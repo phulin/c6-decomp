@@ -22,4 +22,7 @@ inline const GameCore::Game::Climate::DroughtModel & Manager::GetDroughtModel() 
     return m_kValues;
 }
 
+// Linux XP2 RVA 0x2730900
+inline const GameCore::Game::Climate::ClimateDataModel & Manager::GetClimateModel() const { return m_kValues; }
+
 } // namespace GameCore::Game::Climate

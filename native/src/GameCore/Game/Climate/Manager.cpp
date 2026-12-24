@@ -1,5 +1,6 @@
+#include "FAutoVariableArithmetic.inl"
 #include "GameCore/Game/Climate/NotificationData.inl"
-#include "String/Base.inl"
+#include "String/BasicT.inl"
 #include "GameCore/Context/Logging.inl"
 #include "GameCore/Player/AliveIDs.inl"
 #include "GameCore/Optional.inl"
@@ -30,10 +31,10 @@
 #include "GameCore/Definition/RandomEvent_Feature.hpp"
 #include "GameCore/Definition/RandomEvent_Terrain.hpp"
 #include "GameCore/Definition/RandomEvent_Damage.inl"
-#include "GameCore/Definition/RandomEvent_Yield.hpp"
+#include "GameCore/Definition/RandomEvent_Yield.inl"
 #include "GameCore/Definition/RandomEvent_ImprovementPlacement.hpp"
-#include "GameCore/Definition/RandomEvent_Notification.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/RandomEvent_Notification.inl"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Feature_XP2.hpp"
 #include "GameCore/RandomEventEffectOperatorTypes/TypeHash.hpp"
@@ -175,8 +176,8 @@ void Manager::ConsumeResource(GameCore::PlayerTypes ePlayer, GameCore::ResourceT
         xRawAmount = (xRawAmount * GameCore::FixedPoint(100 - iDiscount)) / GameCore::FixedPoint(100);
     }
     bool bFoundExisting = false;
-    auto & resources = EditValues().m_aResourcesExpended.edit();
-    for (GameCore::Game::Climate::ResourceConsumed & kExistingRecord : resources) {
+    for (GameCore::Game::Climate::ResourceConsumed & kExistingRecord :
+         EditValues().m_aResourcesExpended.edit()) {
         if (kExistingRecord.m_ePlayer == ePlayer && kExistingRecord.m_eResource == eResource) {
             kExistingRecord.m_xAmount += xAmount;
             kExistingRecord.m_xRawAmount += xRawAmount;
@@ -197,11 +198,10 @@ void Manager::ConsumeResource(GameCore::PlayerTypes ePlayer, GameCore::ResourceT
         m_kValues.EditValues().m_aResourcesExpended.edit().push_back(kResource);
     }
     if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Event::Type kEvent(0x0d7c38a3);
-        GameCore::Reporting::Value kPlayer(0xf06a2af2, static_cast<int>(ePlayer));
-        GameCore::Reporting::Value kResource(0x74c62f28, static_cast<int>(eResource));
-        GameCore::Reporting::Value kAmount(0x55762793, iAmount);
-        GameCore::Reporting::Event::Send(kEvent, kPlayer, kResource, kAmount);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x0d7c38a3),
+            GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)),
+            GameCore::Reporting::Value(0x74c62f28, static_cast<int>(eResource)),
+            GameCore::Reporting::Value(0x55762793, iAmount));
     }
     if (static_cast<uint>(eUsageType) > 3) {
         return;
@@ -815,63 +815,58 @@ void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, 
 void Manager::SendNotifications() {
     const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
     for (const GameCore::Game::Climate::NotificationData & kNotification :
-         m_kValues.EditValues().m_aTemporaryNotifications) {
+         EditValues().m_aTemporaryNotifications) {
         const GameCore::Definition::RandomEvent_Notification * const pkNotificationDef =
             GameCore::Definitions::GetRandomEvent_NotificationDefinitions().At(
                 kNotification.iNotificationCollectionID);
         const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(kNotification.iPlotLocation);
-        if (pkNotificationDef == nullptr) {
-            continue;
-        }
+        if (pkNotificationDef) {
+            Localization::String szMessage = Localization::Lookup(pkNotificationDef->GetTitle());
+            Localization::String szSummary = Localization::Lookup(pkNotificationDef->GetSummary());
+            szMessage << GetOneOffName(kNotification.iPlotLocation).c_str();
+            szMessage.NameArgument(szMessage.GetArgumentCount(), "Name");
+            szSummary << GetOneOffName(kNotification.iPlotLocation).c_str();
+            szSummary.NameArgument(szSummary.GetArgumentCount(), "Name");
 
-        Localization::String szMessage = Localization::Lookup(pkNotificationDef->GetTitle());
-        Localization::String szSummary = Localization::Lookup(pkNotificationDef->GetSummary());
-        szMessage << GetOneOffName(kNotification.iPlotLocation).c_str();
-        szMessage.NameArgument(szMessage.GetArgumentCount(), "Name");
-        szSummary << GetOneOffName(kNotification.iPlotLocation).c_str();
-        szSummary.NameArgument(szSummary.GetArgumentCount(), "Name");
+            szMessage << kNotification.iFertilityAdded;
+            szMessage.NameArgument(szMessage.GetArgumentCount(), "FertilityAdded");
+            szSummary << kNotification.iFertilityAdded;
+            szSummary.NameArgument(szSummary.GetArgumentCount(), "FertilityAdded");
+            szMessage << kNotification.iPopLost;
+            szMessage.NameArgument(szMessage.GetArgumentCount(), "PopLost");
+            szSummary << kNotification.iPopLost;
+            szSummary.NameArgument(szSummary.GetArgumentCount(), "PopLost");
+            szMessage << kNotification.iTilesDamaged;
+            szMessage.NameArgument(szMessage.GetArgumentCount(), "TilesDamaged");
+            szSummary << kNotification.iTilesDamaged;
+            szSummary.NameArgument(szSummary.GetArgumentCount(), "TilesDamaged");
+            szMessage << kNotification.iUnitsLost;
+            szMessage.NameArgument(szMessage.GetArgumentCount(), "UnitsLost");
+            szSummary << kNotification.iUnitsLost;
+            szSummary.NameArgument(szSummary.GetArgumentCount(), "UnitsLost");
 
-        szMessage << kNotification.iFertilityAdded;
-        szMessage.NameArgument(szMessage.GetArgumentCount(), "FertilityAdded");
-        szSummary << kNotification.iFertilityAdded;
-        szSummary.NameArgument(szSummary.GetArgumentCount(), "FertilityAdded");
-        szMessage << kNotification.iPopLost;
-        szMessage.NameArgument(szMessage.GetArgumentCount(), "PopLost");
-        szSummary << kNotification.iPopLost;
-        szSummary.NameArgument(szSummary.GetArgumentCount(), "PopLost");
-        szMessage << kNotification.iTilesDamaged;
-        szMessage.NameArgument(szMessage.GetArgumentCount(), "TilesDamaged");
-        szSummary << kNotification.iTilesDamaged;
-        szSummary.NameArgument(szSummary.GetArgumentCount(), "TilesDamaged");
-        szMessage << kNotification.iUnitsLost;
-        szMessage.NameArgument(szMessage.GetArgumentCount(), "UnitsLost");
-        szSummary << kNotification.iUnitsLost;
-        szSummary.NameArgument(szSummary.GetArgumentCount(), "UnitsLost");
-
-        const GameCore::Definition::RandomEvent * const pkEvent =
-            GameCore::Definitions::GetRandomEventDefinitions().Find(
+            const auto* pkEvent = GameCore::Definitions::GetRandomEventDefinitions().Find(
                 pkNotificationDef->GetRandomEventTypeHash());
-        if (pkEvent != nullptr && pkEvent->IsGlobal()) {
-            for (GameCore::Player::Instance * const & pkPlayer :
-                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                GameCore::Reporting::Notification::Type kType(pkNotificationDef->GetNotificationTypeHash());
-                GameCore::Reporting::Value kValue(0, false);
-                GameCore::Reporting::Notification::Send(pkPlayer->GetID(), kType, szMessage, szSummary, kValue);
-            }
-        } else {
-            for (GameCore::Player::Instance * const & pkPlayer :
-                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                if (pkPlot == nullptr || !pkPlayer->GetVisibility().IsRevealed(kNotification.iPlotLocation)) {
-                    continue;
+            if (pkEvent && pkEvent->IsGlobal()) {
+                for (GameCore::Player::Instance * const & pkPlayer :
+                     GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                    GameCore::Reporting::Notification::Send(pkPlayer->GetID(),
+                        GameCore::Reporting::Notification::Type(pkNotificationDef->GetNotificationTypeHash()),
+                        szMessage, szSummary, GameCore::Reporting::Value(0, false));
                 }
-                GameCore::Reporting::Notification::Type kType(pkNotificationDef->GetNotificationTypeHash());
-                const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-                GameCore::Reporting::Notification::Send(pkPlayer->GetID(), kType, kLocation,
-                                                        szMessage, szSummary);
+            } else {
+                for (GameCore::Player::Instance * const & pkPlayer :
+                     GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                    if (pkPlayer->GetVisibility().IsRevealed(kNotification.iPlotLocation) && pkPlot) {
+                        GameCore::Reporting::Notification::Send(pkPlayer->GetID(),
+                            GameCore::Reporting::Notification::Type(pkNotificationDef->GetNotificationTypeHash()),
+                            pkPlot->GetLocation(), szMessage, szSummary);
+                    }
+                }
             }
         }
     }
-    m_kValues.EditValues().m_aTemporaryNotifications.clear();
+    EditValues().m_aTemporaryNotifications.clear();
 }
 
 // Linux XP2 RVA 0x296b470
@@ -882,15 +877,16 @@ void Manager::DoTurn() {
     int iThisTurnTotalCO2Footprint = 0;
     for (const GameCore::PlayerTypes & kPlayerID :
          GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        const int iLastCO2 = m_kValues.GetValues().m_aThisTurnCO2Footprint.get()[static_cast<uint>(kPlayerID)];
-        m_kValues.EditValues().m_aLastTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] = iLastCO2;
-        const int iThisCO2 = GetPlayerCO2Footprint(kPlayerID, false);
-        m_kValues.EditValues().m_aThisTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] = iThisCO2;
-        const int iDelta = iThisCO2 - iLastCO2;
-        if (iDelta > m_kValues.GetValues().m_iLastTurnWorstCO2Footprint.get()) {
+        m_kValues.EditValues().m_aLastTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] =
+            m_kValues.GetValues().m_aThisTurnCO2Footprint.get()[static_cast<uint>(kPlayerID)];
+        m_kValues.EditValues().m_aThisTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] =
+            GetPlayerCO2Footprint(kPlayerID, false);
+        const int iDelta = m_kValues.EditValues().m_aThisTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] -
+            m_kValues.EditValues().m_aLastTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)];
+        iThisTurnTotalCO2Footprint += iDelta;
+        if (iDelta > m_kValues.EditValues().m_iLastTurnWorstCO2Footprint.get()) {
             m_kValues.EditValues().m_iLastTurnWorstCO2Footprint = iDelta;
         }
-        iThisTurnTotalCO2Footprint += iDelta;
     }
     const int iAliveMajorCount = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
     m_kValues.EditValues().m_iLastTurnAverageCO2Footprint =
@@ -898,12 +894,9 @@ void Manager::DoTurn() {
 
     if (m_kValues.GetValues().GetTotalForestedTiles() == -1) {
         int iCount = 0;
-        const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-        const int iGridWidth = pkMap->GetGridWidth();
-        for (int iX = 0; iX < iGridWidth; ++iX) {
-            const int iGridHeight = pkMap->GetGridHeight();
-            for (int iY = 0; iY < iGridHeight; ++iY) {
-                const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iX, iY);
+        for (int iX = 0; iX < GameCore::Context::Globals::GetMap()->GetGridWidth(); ++iX) {
+            for (int iY = 0; iY < GameCore::Context::Globals::GetMap()->GetGridHeight(); ++iY) {
+                const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(iX, iY);
                 if (pkPlot == nullptr) {
                     continue;
                 }
@@ -919,15 +912,15 @@ void Manager::DoTurn() {
 
     const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (GetClimateModel().GetTurnFirstResourceConsumed() == -1 &&
-        !GetValues().m_aResourcesExpended.get().empty()) {
+        m_kValues.GetValues().m_aResourcesExpended.get().size() > 0) {
         m_kValues.EditValues().m_iTurnFirstResourceConsumed = iTurn - 1;
     }
     if (GetClimateModel().GetTurnFirstResourceConsumed() < 0) {
         return;
     }
 
-    m_kValues.EditValues().m_iCumulativeDeforestationPoints =
-        GetCurrentTurnDeforestationPoints() + m_kValues.GetValues().m_iCumulativeDeforestationPoints.get();
+    const int iDeforestationPoints = GetCurrentTurnDeforestationPoints();
+    m_kValues.EditValues().m_iCumulativeDeforestationPoints += iDeforestationPoints;
     if (iTurn > m_kValues.GetValues().m_iTurnFirstResourceConsumed.get()) {
         const float fAveragePoints =
             static_cast<float>(m_kValues.GetValues().m_iCumulativeDeforestationPoints.get()) /
@@ -942,8 +935,8 @@ void Manager::DoTurn() {
         }
     }
 
-    const int iAdjustedCO2 = iThisTurnTotalCO2Footprint * (100 + GetCO2FootprintModifier());
-    if (iAdjustedCO2 < 100) {
+    iThisTurnTotalCO2Footprint = iThisTurnTotalCO2Footprint * (100 + GetCO2FootprintModifier()) / 100;
+    if (iThisTurnTotalCO2Footprint <= 0) {
         return;
     }
 
@@ -953,32 +946,33 @@ void Manager::DoTurn() {
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent> &
         pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
     for (GameCore::Definition::RandomEvent * pkEvent : pRandomEvents) {
-        if (pkEvent->GetEffectOperatorTypeHash() != 0x876c673a) {
-            continue;
-        }
-        const int iClimatePoints = pkEvent->GetClimateChangePoints();
-        if (iClimatePoints == GetClimateChangeForLastSeaLevelEvent()) {
-            iPreviousIceLoss = pkEvent->GetIceLoss();
-        }
-        if (iClimatePoints <= GetClimateChangeForLastSeaLevelEvent() ||
-            iClimatePoints <= GetClimateChangeLevel()) {
-            continue;
-        }
-        if (iClimatePointsNextIceLoss == -1 && pkEvent->GetIceLoss() > 0 &&
-            pkEvent->GetIceLoss() != iPreviousIceLoss) {
-            iClimatePointsNextIceLoss = iClimatePoints;
-        }
-        if (iClimatePointsNextSeaLevelRise == -1) {
-            for (const GameCore::Definition::CoastalLowland * pLowland :
-                 GameCore::Definitions::GetCoastalLowlandDefinitions()) {
-                if (pkEvent->GetTypeHash() == pLowland->GetFloodedEventHash() ||
-                    pkEvent->GetTypeHash() == pLowland->GetSubmergedEventHash()) {
-                    iClimatePointsNextSeaLevelRise = iClimatePoints;
-                    break;
+        const uint32 uiTypeHash = pkEvent->GetTypeHash();
+        if (pkEvent->GetEffectOperatorTypeHash() == 0x876c673a) {
+            if (pkEvent->GetClimateChangePoints() == GetClimateChangeForLastSeaLevelEvent()) {
+                iPreviousIceLoss = pkEvent->GetIceLoss();
+            } else if (pkEvent->GetClimateChangePoints() > GetClimateChangeForLastSeaLevelEvent()) {
+                if (pkEvent->GetClimateChangePoints() <= GetClimateChangeLevel()) {
+                    continue;
+                }
+                if (iClimatePointsNextIceLoss == -1 && pkEvent->GetIceLoss() > 0 &&
+                    pkEvent->GetIceLoss() != iPreviousIceLoss) {
+                    iClimatePointsNextIceLoss = pkEvent->GetClimateChangePoints();
+                }
+                if (iClimatePointsNextSeaLevelRise == -1) {
+                    const auto& lowlands = GameCore::Definitions::GetCoastalLowlandDefinitions();
+                    for (auto* kLowland : lowlands) {
+                        [[maybe_unused]] const auto eLowland =
+                            static_cast<GameCore::CoastalLowlandTypes>(kLowland->GetCollectionIndex());
+                        if (kLowland->GetFloodedEventHash() == uiTypeHash) {
+                            iClimatePointsNextSeaLevelRise = pkEvent->GetClimateChangePoints();
+                        } else if (kLowland->GetSubmergedEventHash() == uiTypeHash) {
+                            iClimatePointsNextSeaLevelRise = pkEvent->GetClimateChangePoints();
+                        }
+                    }
                 }
             }
         }
-        if (iClimatePointsNextIceLoss != -1 && iClimatePointsNextSeaLevelRise != -1) {
+        if (iClimatePointsNextSeaLevelRise != -1 && iClimatePointsNextIceLoss != -1) {
             break;
         }
     }
@@ -995,18 +989,17 @@ void Manager::DoTurn() {
         return;
     }
     const int iCO2ForTempRise = pkMapSizeXP2->GetCO2For1DegreeTempRise() / 1000;
-    const int iAverageCO2 = iAdjustedCO2 / 100;
     if (iClimatePointsNextIceLoss != -1) {
         const int iClimateChange = iClimatePointsNextIceLoss - GetClimateChangeFromRealism();
-        const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetTemperatureChange();
+        const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetClimateModel().GetTemperatureChange();
         const int iCO2Needed = static_cast<int>(static_cast<float>(iCO2ForTempRise) * fNeededTempChange);
-        m_kValues.EditValues().m_iNextIceLossTurns = iCO2Needed / iAverageCO2 + 1;
+        m_kValues.EditValues().m_iNextIceLossTurns = iCO2Needed / iThisTurnTotalCO2Footprint + 1;
     }
     if (iClimatePointsNextSeaLevelRise != -1) {
         const int iClimateChange = iClimatePointsNextSeaLevelRise - GetClimateChangeFromRealism();
-        const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetTemperatureChange();
+        const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetClimateModel().GetTemperatureChange();
         const int iCO2Needed = static_cast<int>(static_cast<float>(iCO2ForTempRise) * fNeededTempChange);
-        m_kValues.EditValues().m_iNextSeaLevelRiseTurns = iCO2Needed / iAverageCO2 + 1;
+        m_kValues.EditValues().m_iNextSeaLevelRiseTurns = iCO2Needed / iThisTurnTotalCO2Footprint + 1;
     }
 }
 
@@ -1016,8 +1009,8 @@ void Manager::ApplyStormEffects(GameCore::Game::Climate::Storm & kStorm, int iTu
                                 int & iFertilityAdded) {
     GameCore::Game::RandomEvents & kRandomEvents = GameCore::Game::RandomEvents::Edit();
     GameCore::Map::Feature::Manager & kFeatureManager = GameCore::Map::Feature::Manager::Edit();
-    const GameCore::Definition::RandomEvent * const pkEvent =
-        GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(kStorm.m_eStormType));
+    const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(kStorm.m_eStormType));
     const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (pkEvent == nullptr) {
         return;
@@ -1028,70 +1021,68 @@ void Manager::ApplyStormEffects(GameCore::Game::Climate::Storm & kStorm, int iTu
     GetStormModel().GetStormPlots(kStorm, aPlots);
     GameCore::Game::PlayerRandomDamageArray allDamageDealt;
     for (int iPlotIndex : aPlots) {
-        if (eastl::find(kStorm.m_aPlotsAffected.begin(), kStorm.m_aPlotsAffected.end(), iPlotIndex) !=
+        if (eastl::find(kStorm.m_aPlotsAffected.begin(), kStorm.m_aPlotsAffected.end(), iPlotIndex) ==
             kStorm.m_aPlotsAffected.end()) {
-            continue;
-        }
-        for (const GameCore::Definition::RandomEvent_Damage * const pkDamage : pkEvent->GetDamageCollection()) {
-            if (pkDamage->GetMinTurn().IsValid()) {
-                if (iCurrentTurn - kStorm.m_iStartTurn < pkDamage->GetMinTurn().Get()) {
-                    continue;
+            const auto& pEventDamages = pkEvent->GetDamageCollection();
+            for (const auto* pkDamage : pEventDamages) {
+                if (pkDamage->GetMinTurn().IsValid()) {
+                    if (iCurrentTurn - kStorm.m_iStartTurn < pkDamage->GetMinTurn().Get()) {
+                        continue;
+                    }
                 }
-            }
-            if (pkDamage->GetMaxTurn().IsValid()) {
-                if (iCurrentTurn - kStorm.m_iStartTurn > pkDamage->GetMaxTurn().Get()) {
-                    continue;
+                if (pkDamage->GetMaxTurn().IsValid()) {
+                    if (iCurrentTurn - kStorm.m_iStartTurn > pkDamage->GetMaxTurn().Get()) {
+                        continue;
+                    }
                 }
-            }
-            int iPercentChance = pkDamage->GetPercentage();
-            if (pkDamage->GetCoastalLowlandPercentage().IsValid()) {
-                if (GameCore::Map::Terrain::Manager::Get().GetCoastalLowlandType(iPlotIndex) !=
-                    static_cast<GameCore::CoastalLowlandTypes>(-1)) {
+                int iPercentChance = pkDamage->GetPercentage() * iTurnStrength / 100;
+                if (pkDamage->GetCoastalLowlandPercentage().IsValid() &&
+                    GameCore::Map::Terrain::Manager::Get().GetCoastalLowlandType(iPlotIndex) !=
+                        static_cast<GameCore::CoastalLowlandTypes>(-1)) {
                     iPercentChance = pkDamage->GetCoastalLowlandPercentage().Get();
                 }
+                const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Pillage Improvement Chance");
+                if (iPercentChance > iDiceRoll) {
+                    kRandomEvents.DealEventDamage(pkDamage->GetCollectionIndex(), iPlotIndex, allDamageDealt);
+                }
             }
-            iPercentChance = iPercentChance * iTurnStrength / 100;
-            if (iPercentChance > GameCore::Context::Globals::GetGame()->GetRandNum(100, "Pillage Improvement Chance")) {
-                kRandomEvents.DealEventDamage(pkDamage->GetCollectionIndex(), iPlotIndex, allDamageDealt);
-            }
-        }
 
-        if (HaltStormFertility()) {
-            if (GetFertilityRemovalChance() > 0) {
+            if (!HaltStormFertility()) {
                 const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
                 if (!pkMap->GetPlot(iPlotIndex)->IsWater() &&
                     !pkMap->GetPlot(iPlotIndex)->IsImpassable()) {
-                    iFertilityAdded -= kFeatureManager.DropAllYields(iPlotIndex, GetFertilityRemovalChance());
-                }
-            }
-        } else {
-            const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-            if (!pkMap->GetPlot(iPlotIndex)->IsWater() &&
-                !pkMap->GetPlot(iPlotIndex)->IsImpassable()) {
-                for (const GameCore::Definition::RandomEvent_Yield * const pkYield : pkEvent->GetYieldCollection()) {
-                    const int iPercentChance = pkYield->GetPercentage();
-                    const GameCore::Definition::Yield * const pkYieldInfo =
-                        GameCore::Definitions::GetYieldDefinitions().Find(pkYield->GetYieldTypeHash());
-                    if (pkYieldInfo == nullptr) {
-                        continue;
-                    }
-                    if (iPercentChance * iTurnStrength / 100 <=
-                        GameCore::Context::Globals::GetGame()->GetRandNum(100, "Boosted Yield Chance")) {
-                        continue;
-                    }
-                    kFeatureManager.AddPlotYield(iPlotIndex,
-                        static_cast<GameCore::YieldTypes>(pkYieldInfo->GetCollectionIndex()), pkYield->GetAmount());
-                    ++iFertilityAdded;
-                    GameCore::Map::Plot::Instance * const pkPlot =
-                        GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
-                    allDamageDealt.AdjustFertility(pkPlot->GetOwner(), 1);
-                    if (eastl::find(aEnhancedTiles.begin(), aEnhancedTiles.end(), iPlotIndex) == aEnhancedTiles.end()) {
-                        aEnhancedTiles.push_back(iPlotIndex);
+                    const auto& pEventYields = pkEvent->GetYieldCollection();
+                    for (const auto* pkYield : pEventYields) {
+                        const int iPercentChance = pkYield->GetPercentage() * iTurnStrength / 100;
+                        const GameCore::Definition::Yield * const pkYieldInfo =
+                            GameCore::Definitions::GetYieldDefinitions().Find(pkYield->GetYieldTypeHash());
+                        if (pkYieldInfo) {
+                            const auto eYield = static_cast<GameCore::YieldTypes>(pkYieldInfo->GetCollectionIndex());
+                            const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Boosted Yield Chance");
+                            if (iPercentChance > iDiceRoll) {
+                                auto* pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
+                                kFeatureManager.AddPlotYield(iPlotIndex, eYield, pkYield->GetAmount());
+                                ++iFertilityAdded;
+                                allDamageDealt.AdjustFertility(pkPlot->GetOwner(), 1);
+                                if (eastl::find(aEnhancedTiles.begin(), aEnhancedTiles.end(), iPlotIndex) == aEnhancedTiles.end()) {
+                                    aEnhancedTiles.push_back(iPlotIndex);
+                                }
+                            }
+                        }
                     }
                 }
+            } else {
+                if (GetFertilityRemovalChance() > 0) {
+                    const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
+                    if (!pkMap->GetPlot(iPlotIndex)->IsWater() &&
+                        !pkMap->GetPlot(iPlotIndex)->IsImpassable()) {
+                        const int iDrop = kFeatureManager.DropAllYields(iPlotIndex, GetFertilityRemovalChance());
+                        iFertilityAdded -= iDrop;
+                    }
+                }
             }
+            kStorm.m_aPlotsAffected.push_back(iPlotIndex);
         }
-        kStorm.m_aPlotsAffected.push_back(iPlotIndex);
     }
 
     allDamageDealt.SendSignal(kStorm.m_eStormType);
@@ -1785,87 +1776,89 @@ bool Manager::FindRequiredTilesAroundPlot(
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
     kFoundTiles.clear();
     kFoundTiles.reserve(iRequiredTiles);
-    if (!f_ValidateSingleTile(pkPlot)) {
-        kFoundTiles.clear();
-        return false;
-    }
-    if (iRequiredTiles == 0) {
-        kFoundTiles.clear();
-        return false;
-    }
-    if (iRequiredTiles == 1) {
-        kFoundTiles.push_back(pkPlot->GetIndex());
-        return true;
-    }
-    float fRadius = std::sqrt(12.0f * static_cast<float>(iRequiredTiles) - 3.0f) / 6.0f + 0.5f;
-    uint iRadius = static_cast<uint>(std::floor(fRadius));
-    eastl::vector<bool, eastl::allocator> aEligibleTiles;
-    auto fProcessInnerTile = [&aEligibleTiles, &kFoundTiles, &f_ValidateSingleTile](
-        const GameCore::Map::Plot::Instance * pkCandidatePlot) {
-        bool bEligible = f_ValidateSingleTile(pkCandidatePlot);
-        aEligibleTiles.push_back(bEligible);
-        if (bEligible) {
-            kFoundTiles.push_back(pkCandidatePlot->GetIndex());
+    if (f_ValidateSingleTile(pkPlot)) {
+        switch (iRequiredTiles) {
+        case 0:
+            return false;
+        case 1:
+            kFoundTiles.push_back(pkPlot->GetIndex());
+            return true;
         }
-    };
-    pkMap->IterateNeighbors(pkPlot, iRadius - 1, fProcessInnerTile);
-    uint iInnerTileCount = 3 * iRadius * (iRadius - 1) + 1;
-    bool bAllInnerTilesEligible = true;
-    if (aEligibleTiles.size() == iInnerTileCount) {
-        for (bool bEligible : aEligibleTiles) {
+        const uint iRadius = static_cast<int>(std::floor(
+            std::sqrt(12.0f * static_cast<float>(iRequiredTiles) - 3.0f) / 6.0f + 0.5f));
+        const uint iInnerTileCount = 3 * iRadius * iRadius - 3 * iRadius + 1;
+        eastl::vector<bool, eastl::allocator> aEligibleTiles;
+        auto fProcessInnerTile = [&aEligibleTiles, &kFoundTiles, &f_ValidateSingleTile](
+            const GameCore::Map::Plot::Instance * pkCandidatePlot) {
+            bool bEligible = f_ValidateSingleTile(pkCandidatePlot);
+            aEligibleTiles.push_back(bEligible);
+            if (bEligible) {
+                kFoundTiles.push_back(pkCandidatePlot->GetIndex());
+            }
+        };
+        pkMap->IterateNeighbors(pkPlot, iRadius - 1, fProcessInnerTile);
+        if (aEligibleTiles.size() != iInnerTileCount) {
+            kFoundTiles.clear();
+            return false;
+        }
+        for (bool& bEligible : aEligibleTiles) {
             if (!bEligible) {
-                bAllInnerTilesEligible = false;
+                kFoundTiles.clear();
+                return false;
+            }
+        }
+        if (iRequiredTiles == iInnerTileCount) {
+            return true;
+        }
+        aEligibleTiles.clear();
+        eastl::vector<int, eastl::allocator> aRingTiles;
+        auto fProcessOuterTile = [&aEligibleTiles, &aRingTiles, &f_ValidateSingleTile](
+            const GameCore::Map::Plot::Instance * pkCandidatePlot) {
+            const bool bEligible = f_ValidateSingleTile(pkCandidatePlot);
+            aEligibleTiles.push_back(bEligible);
+            aRingTiles.push_back(pkCandidatePlot->GetIndex());
+        };
+        pkMap->IterateRingClockwise(pkPlot, iRadius, fProcessOuterTile);
+        const uint iRingSize = 6 * iRadius;
+        if (aEligibleTiles.size() != iRingSize) {
+            kFoundTiles.clear();
+            return false;
+        }
+        iRequiredTiles -= iInnerTileCount;
+        GameCore::Game::Climate::PlotIndexVector aCurrentRun;
+        GameCore::Game::Climate::PlotIndexVector aPrefix;
+        for (uint i = 0; i < aEligibleTiles.size(); ++i) {
+            if (!aEligibleTiles[i]) {
+                aCurrentRun.clear();
+            } else {
+                if (aCurrentRun.size() == i) {
+                    aPrefix.push_back(aRingTiles[i]);
+                }
+                aCurrentRun.push_back(aRingTiles[i]);
+                if (aCurrentRun.size() == iRequiredTiles) {
+                    break;
+                }
+            }
+        }
+        if (aCurrentRun.size() == iRequiredTiles) {
+            for (int iPlotIndex : aCurrentRun) {
+                kFoundTiles.push_back(iPlotIndex);
+            }
+            return true;
+        }
+        if (aCurrentRun.size() + aPrefix.size() >= iRequiredTiles) {
+            for (int iPlotIndex : aCurrentRun) {
+                kFoundTiles.push_back(iPlotIndex);
+            }
+            // XP2 tests only the first tile across the ring boundary.
+            for (int iPlotIndex : aPrefix) {
+                if (kFoundTiles.size() < iRequiredTiles) {
+                    kFoundTiles.push_back(iPlotIndex);
+                    return true;
+                }
                 break;
             }
         }
-    } else {
-        bAllInnerTilesEligible = false;
-    }
-    if (!bAllInnerTilesEligible || kFoundTiles.size() != iInnerTileCount) {
-        kFoundTiles.clear();
-        return false;
-    }
-    if (iRequiredTiles == iInnerTileCount) {
-        return true;
-    }
-    eastl::vector<bool, eastl::allocator> aOuterEligibility;
-    eastl::vector<int, eastl::allocator> aRingTiles;
-    auto fProcessOuterTile = [&aOuterEligibility, &aRingTiles, &f_ValidateSingleTile](
-        const GameCore::Map::Plot::Instance * pkCandidatePlot) {
-        const bool bEligible = f_ValidateSingleTile(pkCandidatePlot);
-        aOuterEligibility.push_back(bEligible);
-        aRingTiles.push_back(pkCandidatePlot->GetIndex());
-    };
-    pkMap->IterateRingClockwise(pkPlot, iRadius, fProcessOuterTile);
-    if (aOuterEligibility.size() != 6 * iRadius) {
-        kFoundTiles.clear();
-        return false;
-    }
-    uint iNeededOuterTiles = iRequiredTiles - iInnerTileCount;
-    GameCore::Game::Climate::PlotIndexVector aCurrentRun;
-    GameCore::Game::Climate::PlotIndexVector aPrefix;
-    for (uint i = 0; i < aOuterEligibility.size(); ++i) {
-        if (!aOuterEligibility[i]) {
-            aCurrentRun.clear();
-        } else {
-            if (aCurrentRun.size() == i) {
-                aPrefix.push_back(aRingTiles[i]);
-            }
-            aCurrentRun.push_back(aRingTiles[i]);
-            if (aCurrentRun.size() == iNeededOuterTiles) {
-                break;
-            }
-        }
-    }
-    if (aCurrentRun.size() == iNeededOuterTiles) {
-        kFoundTiles.insert(kFoundTiles.end(), aCurrentRun.begin(), aCurrentRun.end());
-        return true;
-    }
-    if (aCurrentRun.size() + aPrefix.size() >= iNeededOuterTiles &&
-        iInnerTileCount + aCurrentRun.size() < iRequiredTiles && !aPrefix.empty()) {
-        kFoundTiles.insert(kFoundTiles.end(), aCurrentRun.begin(), aCurrentRun.end());
-        kFoundTiles.push_back(aPrefix.front());
-        return true;
     }
     kFoundTiles.clear();
     return false;
@@ -2061,9 +2054,6 @@ GameCore::PlayerTypes Manager::GetStormNearestPlayer(int iPlotIndex) {
     }
     return szReturnValue;
 }
-
-// Linux XP2 RVA 0x2730900
-const GameCore::Game::Climate::ClimateDataModel & Manager::GetClimateModel() const { return m_kValues; }
 
 // Linux XP2 RVA 0x29746f0
 float Manager::GetTemperatureChange() const {

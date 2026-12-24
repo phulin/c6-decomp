@@ -304,11 +304,6 @@ void RandomEvent::SetTerrainCollection(RandomEvent_TerrainReferenceCollection &&
     m_TerrainCollection = std::move(terrainCollection);
 }
 
-// Linux XP2 RVA 0x2974ad0
-const RandomEvent_YieldReferenceCollection & RandomEvent::GetYieldCollection() const {
-    return m_YieldCollection;
-}
-
 // Linux XP2 RVA 0x229d900
 void RandomEvent::SetYieldCollection(RandomEvent_YieldReferenceCollection && yieldCollection) {
     m_YieldCollection = std::move(yieldCollection);
