@@ -132,11 +132,13 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     inline = set()
     table = native / "ports.tsv"
     if not headers_only and table.exists():
-        # Value's last batched getter moved to Value.inl and is emitted by
-        # notification callers. Keep its constructors in the original batch.
-        value = native / "src/GameCore/Reporting/Value.cpp"
-        if value.is_file():
-            paths.add(value)
+        # The last batched getters in these files moved into .inl files
+        # and now emit in callers. Keep the constructors in their original
+        # batches to avoid rebuilding all later translation units.
+        for name in ("GameCore/Reporting/Value.cpp", "GameCore/Lua/Args/Handle.cpp"):
+            owner = native / "src" / name
+            if owner.is_file():
+                paths.add(owner)
         with table.open() as stream:
             for row in csv.DictReader(stream, delimiter="\t"):
                 path = (native / row["output"]).resolve()
