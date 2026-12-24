@@ -1,4 +1,5 @@
 #include "GameCore/Context/Achievements.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "Serialization/FieldStreams.inl"
 
@@ -86,7 +87,8 @@ IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo)
                   writeTo.m_DistrictsPillagedByRandomEvents);
     ReadVersioned(loadFrom, writeTo.m_aiPlagueDoctorsTrained, iVersion, 14,
                   writeTo.m_aiPlagueDoctorsTrained);
-    ReadVersioned(loadFrom, writeTo.m_bCometStrike, iVersion, 15, writeTo.m_bCometStrike);
+    // XP2 uses Newton as the fallback for saves without the comet flag.
+    ReadVersioned(loadFrom, writeTo.m_bCometStrike, iVersion, 15, writeTo.m_bNewton);
     ReadVersioned(loadFrom, writeTo.m_iPlayerCitiesLostInDarkAge, iVersion, 16, 0);
     ReadVersioned(loadFrom, writeTo.m_iPlayerTechBoostsPastCurrentEra, iVersion, 17, 0);
 

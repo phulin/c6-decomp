@@ -192,8 +192,8 @@ uint32 Instance::GetSyncRandomSeed() const {
             Platform::snprintf(
                 szHeapTmp, uiFullLength, "Random Sync Seed: %u\r\n",
                 static_cast<uint>(m_pkGameVariants->GetVariant(Key_SyncRandomSeed)));
-            Platform::strncat(szHeapTmp2, szTmp, uiTotalLength);
-            Platform::strncat(szHeapTmp2, szHeapTmp, uiTotalLength);
+            Platform::strncat(szHeapTmp2, szTmp, uiFullLength);
+            Platform::strncat(szHeapTmp2, szHeapTmp, uiFullLength);
             Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiFullLength);
             Platform::Free(szHeapTmp);
             Platform::Free(szHeapTmp2);
