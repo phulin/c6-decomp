@@ -15,6 +15,7 @@
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include "GameCore/IndexList.inl"
 #include "GameCore/AI/CityKnowledge.inl"
+#include "GameCore/AI/CityKnowledgeOwner.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "Types/Vector.inl"
@@ -80,7 +81,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CManager.hpp"
-#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/WallAttack.inl"
 #include <algorithm>
 #include <cstring>
 
@@ -713,6 +714,18 @@ void Operation::FillInList(GameCore::AI::Operation::OperationDefList & list) {
     }
 }
 
+// Linux XP2 RVA 0x215de60
+void Operation::SyncTeamDefs(FAutoVariableBase * teams) {
+    const unsigned long ownerId = teams->GetOwnerID();
+    const GameCore::Player::ComponentID componentId(ownerId);
+    const GameCore::PlayerTypes owningPlayer = componentId.GetPlayer();
+    auto & militaryAi = GameCore::Player::Manager::GetInstance()
+        .GetPlayer(owningPlayer).GetMilitaryAI();
+    GameCore::AI::Operation::Operation * operation =
+        militaryAi.EditOperation(componentId.GetID());
+    operation->InitializeTeamDefs();
+}
+
 // Linux XP2 RVA 0x21626b0
 void Operation::UpdateEnemyInfo() {
     if (m_forceTargetSwitch.get() && m_backupTarget.get().Location.IsValid()) {
@@ -827,18 +840,6 @@ void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
         m_currentCombatStrength += team.FindBattleLinesAgainst(
             m_target.get().Enemy, m_opDefinition.get().OpName.c_str());
     }
-}
-
-// Linux XP2 RVA 0x215de60
-void Operation::SyncTeamDefs(FAutoVariableBase * teams) {
-    const unsigned long ownerId = teams->GetOwnerID();
-    const GameCore::Player::ComponentID componentId(ownerId);
-    const GameCore::PlayerTypes owningPlayer = componentId.GetPlayer();
-    auto & militaryAi = GameCore::Player::Manager::GetInstance()
-        .GetPlayer(owningPlayer).GetMilitaryAI();
-    GameCore::AI::Operation::Operation * operation =
-        militaryAi.EditOperation(componentId.GetID());
-    operation->InitializeTeamDefs();
 }
 
 // Linux XP2 RVA 0x21618e0
