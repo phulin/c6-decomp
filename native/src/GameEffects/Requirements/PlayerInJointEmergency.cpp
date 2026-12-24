@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerInJointEmergency.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Emergency/Instance.hpp"

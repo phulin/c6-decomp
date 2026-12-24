@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerHasTechnology.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Requirements/ResearchHashes.inl"
 #include "GameCore/City/BuildQueue.hpp"
