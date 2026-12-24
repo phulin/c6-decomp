@@ -17,4 +17,9 @@ inline const StormModel & Manager::GetStormModel() const {
     return m_kValues;
 }
 
+// Linux XP2 RVA 0x21d5d20
+inline const GameCore::Game::Climate::DroughtModel & Manager::GetDroughtModel() const {
+    return m_kValues;
+}
+
 } // namespace GameCore::Game::Climate

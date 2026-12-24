@@ -39,3 +39,8 @@ inline const GameCore::Definition::RandomEvent_DamageReferenceCollection & GameC
 inline int32 GameCore::Definition::RandomEvent::GetDuration() const {
     return m_Duration;
 }
+
+// Linux XP2 RVA 0x2974790
+inline int32 GameCore::Definition::RandomEvent::GetMovement() const {
+    return m_Movement;
+}
