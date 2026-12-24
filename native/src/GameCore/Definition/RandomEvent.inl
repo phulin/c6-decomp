@@ -25,6 +25,11 @@ inline uint32 GameCore::Definition::RandomEvent::GetEffectOperatorTypeHash() con
 // Linux XP2 RVA 0x2a134e0
 inline const GameCore::Definition::Feature * GameCore::Definition::RandomEvent::GetNaturalWonderReference() const { return m_NaturalWonderReference; }
 
+// Linux XP2 RVA 0x2a134f0
+inline bool GameCore::Definition::RandomEvent::IsUnitTriggered() const {
+    return m_UnitTriggered;
+}
+
 // Linux XP2 RVA 0x2752720
 inline int32 GameCore::Definition::RandomEvent::GetSeverity() const {
     return m_Severity;
