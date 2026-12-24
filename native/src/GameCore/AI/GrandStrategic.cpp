@@ -631,21 +631,6 @@ void GrandStrategic::OnEraChanged(GameCore::EraTypes, GameCore::EraTypes) {
     if (!m_pPlayer->IsHuman()) m_commemorateEra = true;
 }
 
-// Linux XP2 RVA 0x213cd50
-const GameCore::IdList& GrandStrategic::GetPrimaryRegions() const {
-    return m_primaryRegions.get();
-}
-
-// Linux XP2 RVA 0x213cd60
-const GameCore::IdList& GrandStrategic::GetSecondaryRegions() const {
-    return m_expansionRegions.get();
-}
-
-// Linux XP2 RVA 0x213cd70
-const GameCore::IdList& GrandStrategic::GetTertiaryRegions() const {
-    return m_tertiaryRegions.get();
-}
-
 // Linux XP2 RVA 0x2123b20
 void GrandStrategic::CreateTertiaryRegions(
     const std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>,

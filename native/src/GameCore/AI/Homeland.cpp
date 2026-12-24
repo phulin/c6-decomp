@@ -39,7 +39,7 @@
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GrandStrategicRegions.inl"
 #include "GameCore/AI/HomelandAiRecruiter.hpp"
 #include "GameCore/AI/HomelandUnit.inl"
 #include "GameCore/AI/InfluenceMap.hpp"
@@ -116,6 +116,7 @@
 #include <algorithm>
 #include <utility>
 
+extern template GameCore::PlotCoord* Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0>>::begin();
 template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 extern template bool FixedPointT<8>::operator==(const FixedPointT&) const;
