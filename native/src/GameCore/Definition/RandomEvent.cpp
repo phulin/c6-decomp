@@ -157,11 +157,6 @@ int32 GameCore::Definition::RandomEvent::GetChanceIncreasePerDegree() const {
     return m_ChanceIncreasePerDegree;
 }
 
-// Linux XP2 RVA 0x2974790
-int32 GameCore::Definition::RandomEvent::GetMovement() const {
-    return m_Movement;
-}
-
 // Linux XP2 RVA 0x2974e60
 bool GameCore::Definition::RandomEvent::IsAvoidTerritory() const {
     return m_AvoidTerritory;

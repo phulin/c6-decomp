@@ -1,3 +1,8 @@
+#include "GameCore/Game/Climate/NotificationData.inl"
+#include "String/Base.inl"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Player/AliveIDs.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Map/IInstance.inl"
@@ -13,7 +18,6 @@
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Climate/Manager.inl"
-#include "GameCore/Game/Climate/NotificationData.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/RandomEvent.inl"
@@ -25,7 +29,7 @@
 #include "GameCore/Definition/PrevailingWind.hpp"
 #include "GameCore/Definition/RandomEvent_Feature.hpp"
 #include "GameCore/Definition/RandomEvent_Terrain.hpp"
-#include "GameCore/Definition/RandomEvent_Damage.hpp"
+#include "GameCore/Definition/RandomEvent_Damage.inl"
 #include "GameCore/Definition/RandomEvent_Yield.hpp"
 #include "GameCore/Definition/RandomEvent_ImprovementPlacement.hpp"
 #include "GameCore/Definition/RandomEvent_Notification.hpp"
@@ -44,7 +48,6 @@
 #include "GameCore/Game/Climate/Drought.hpp"
 #include "GameCore/Game/Climate/DroughtModel.hpp"
 #include "GameCore/Game/Climate/OneOff.hpp"
-#include "GameCore/Game/Climate/NotificationData.hpp"
 #include "GameCore/Game/Climate/ResourceModel.hpp"
 #include "GameCore/Game/Climate/SeaLevelModel.hpp"
 #include "GameCore/Game/Climate/Storm.hpp"
@@ -690,7 +693,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::Drought & kDrought
     const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iCurrentLocation);
     const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
     const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    const int iDuration = kDrought.GetEndTurn();
+    const int iDuration = kDrought.GetEndTurn() - gameTurn;
     if (pEvent == nullptr) {
         return;
     }
@@ -698,30 +701,26 @@ void Manager::SendNotification(const GameCore::Game::Climate::Drought & kDrought
     const GameCore::Game::Climate::DroughtModel & kDroughts = GetDroughtModel();
     Localization::String szMessage;
     Localization::String szSummary;
-    const Localization::String kMessage = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_MESSAGE");
-    szMessage = kMessage;
-    const int iTurnsRemaining = iDuration - gameTurn;
-    if (iFertilityAdded < 0) {
-        const Localization::String kSummary =
-            Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_LOSSES_SUMMARY");
-        szSummary = kSummary;
+    szMessage = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_MESSAGE");
+    if (iFertilityAdded >= 0) {
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_SUMMARY");
+        szSummary << pEvent->GetName();
+        szSummary << kDrought.m_szName.c_str();
+        szSummary << iDuration;
+        szSummary << iTilesDamaged;
     } else {
-        const Localization::String kSummary = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_SUMMARY");
-        szSummary = kSummary;
-    }
-    szSummary << pEvent->GetName();
-    szSummary << kDrought.m_szName.c_str();
-    szSummary << iTurnsRemaining;
-    szSummary << iTilesDamaged;
-    if (iFertilityAdded < 0) {
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_LOSSES_SUMMARY");
+        szSummary << pEvent->GetName();
+        szSummary << kDrought.m_szName.c_str();
+        szSummary << iDuration;
+        szSummary << iTilesDamaged;
         szSummary << -iFertilityAdded;
     }
 
     for (GameCore::Player::Instance * const & kPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        const GameCore::PlayerTypes ePlayer = kPlayer->GetID();
-        if (kDroughts.IsDroughtRevealed(kDrought, ePlayer)) {
-            GameCore::Reporting::Notification::Type kType(0xaaebfd2a);
-            GameCore::Reporting::Notification::Send(ePlayer, kType, kLocation, szMessage, szSummary);
+        if (kDroughts.IsDroughtRevealed(kDrought, kPlayer->GetID())) {
+            GameCore::Reporting::Notification::Send(kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xaaebfd2a),
+                                                    kLocation, szMessage, szSummary);
         }
     }
 
@@ -759,20 +758,17 @@ void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, 
             continue;
         }
         const int iElapsedTurns = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - kOneOff.m_iStartTurn;
-        GameCore::Optional<int> kMinTurn = pkNotification->GetMinTurn();
-        if (kMinTurn.IsValid() && iElapsedTurns < kMinTurn.Get()) {
+        if (pkNotification->GetMinTurn().IsValid() && iElapsedTurns < pkNotification->GetMinTurn().Get()) {
             continue;
         }
-        GameCore::Optional<int> kMaxTurn = pkNotification->GetMaxTurn();
-        if (kMaxTurn.IsValid() && iElapsedTurns > kMaxTurn.Get()) {
+        if (pkNotification->GetMaxTurn().IsValid() && iElapsedTurns > pkNotification->GetMaxTurn().Get()) {
             continue;
         }
 
-        const uint uiNotificationIndex = pkNotification->GetCollectionIndex();
         GameCore::Game::Climate::NotificationData * pkPending = nullptr;
         for (GameCore::Game::Climate::NotificationData & kExisting :
-             m_kValues.EditValues().m_aTemporaryNotifications) {
-            if (kExisting.iNotificationCollectionID != uiNotificationIndex) {
+             EditValues().m_aTemporaryNotifications) {
+            if (kExisting.iNotificationCollectionID != pkNotification->GetCollectionIndex()) {
                 continue;
             }
             const GameCore::Map::Plot::Instance * const pkExistingPlot = pkMap->GetPlot(kExisting.iPlotLocation);
@@ -780,23 +776,25 @@ void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, 
                 continue;
             }
             const int iDistance = pkMap->GetPlotDistance(pkPlot->GetLocation(), pkExistingPlot->GetLocation());
-            GameCore::Optional<int> kRadius = pkNotification->GetCompilationRadius();
-            const int iRadius = kRadius.IsValid() ? kRadius.Get() : 0;
+            int iRadius = 0;
+            if (pkNotification->GetCompilationRadius().IsValid()) {
+                iRadius = pkNotification->GetCompilationRadius().Get();
+            }
             if (iDistance <= iRadius) {
                 pkPending = &kExisting;
             }
         }
         if (pkPending == nullptr) {
             GameCore::Game::Climate::NotificationData kNewNotification;
+            kNewNotification.iNotificationCollectionID = pkNotification->GetCollectionIndex();
             kNewNotification.iPlotLocation = iPlotIndex;
-            kNewNotification.iNotificationCollectionID = uiNotificationIndex;
-            m_kValues.EditValues().m_aTemporaryNotifications.push_back(kNewNotification);
-            pkPending = &m_kValues.EditValues().m_aTemporaryNotifications.back();
+            EditValues().m_aTemporaryNotifications.push_back(kNewNotification);
+            pkPending = &EditValues().m_aTemporaryNotifications.back();
         }
-        pkPending->iTilesDamaged += iTilesDamaged;
-        pkPending->iPopLost += iPopLost;
-        pkPending->iUnitsLost += iUnitsLost;
         pkPending->iFertilityAdded += iFertilityAdded;
+        pkPending->iPopLost += iPopLost;
+        pkPending->iTilesDamaged += iTilesDamaged;
+        pkPending->iUnitsLost += iUnitsLost;
     }
 
     Localization::String szStormTypeName = Localization::Lookup(pkEvent->GetName());
@@ -1146,13 +1144,15 @@ void Manager::ApplyDroughtEffects(GameCore::Game::Climate::Drought & kDrought, i
                     continue;
                 }
             }
-            if (pkDamage->GetPercentage() >
-                GameCore::Context::Globals::GetGame()->GetRandNum(100, "Pillage Improvement Chance")) {
+            const int iPercentChance = pkDamage->GetPercentage();
+            const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Pillage Improvement Chance");
+            if (iPercentChance > iDiceRoll) {
                 kRandomEvents.DealEventDamage(pkDamage->GetCollectionIndex(), iPlotIndex, allDamageDealt);
             }
         }
         if (GetFertilityRemovalChance() > 0) {
-            iFertilityAdded -= kFeatureManager.DropAllYields(iPlotIndex, GetFertilityRemovalChance());
+            const int iDrop = kFeatureManager.DropAllYields(iPlotIndex, GetFertilityRemovalChance());
+            iFertilityAdded -= iDrop;
         }
     }
 
@@ -1368,56 +1368,38 @@ void Manager::CheckForEndingDroughts() {
     const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     for (GameCore::DroughtID kDroughtID : aActiveDroughts) {
         GameCore::Game::Climate::Drought * const pkDrought = m_kValues.EditDroughtByID(kDroughtID);
-        if (pkDrought == nullptr || iTurn < pkDrought->m_iEndTurn) {
-            continue;
-        }
+        if (pkDrought && iTurn >= pkDrought->m_iEndTurn) {
+            const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+            const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(pkDrought->m_eDroughtType));
+            const int iCurrentLocation = pkDrought->GetTurnEndPlot();
+            if (iCurrentLocation >= 0 && pkEvent != nullptr) {
+                const GameCore::PlotCoord kLocation =
+                    GameCore::Context::Globals::GetMap()->GetPlot(iCurrentLocation)->GetLocation();
+                Localization::String szMessage;
+                Localization::String szSummary;
+                szMessage = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_CLEARED_MESSAGE");
+                szSummary = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_CLEARED_SUMMARY");
+                szSummary << pkEvent->GetName();
+                szSummary << pkDrought->m_szName.c_str();
 
-        const GameCore::Definition::RandomEvent * const pkEvent =
-            GameCore::Definitions::GetRandomEventDefinitions().Find(
-                static_cast<uint>(pkDrought->m_eDroughtType));
-        const int iCurrentLocation = pkDrought->GetTurnEndPlot();
-        if (pkEvent != nullptr && iCurrentLocation >= 0) {
-            const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-            const GameCore::Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iCurrentLocation);
-            const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-            Localization::String szMessage;
-            Localization::String szSummary;
-            {
-                const Localization::String kMessage =
-                    Localization::Lookup("LOC_NOTIFICATION_DROUGHT_CLEARED_MESSAGE");
-                szMessage = kMessage;
-            }
-            {
-                const Localization::String kSummary =
-                    Localization::Lookup("LOC_NOTIFICATION_DROUGHT_CLEARED_SUMMARY");
-                szSummary = kSummary;
-            }
-            szSummary << pkEvent->GetName() << pkDrought->m_szName.c_str();
+                for (GameCore::Player::Instance * const & pkPlayer :
+                     GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                    if (GetDroughtModel().IsDroughtRevealed(*pkDrought, pkPlayer->GetID())) {
+                        GameCore::Reporting::Notification::Send(pkPlayer->GetID(),
+                            GameCore::Reporting::Notification::Type(0x14d54449), kLocation, szMessage, szSummary);
+                    }
+                }
 
-            for (GameCore::Player::Instance * const & pkPlayer :
-                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
-                if (GetDroughtModel().IsDroughtRevealed(*pkDrought, ePlayer)) {
-                    GameCore::Reporting::Notification::Type kType(0x14d54449);
-                    GameCore::Reporting::Notification::Send(ePlayer, kType, kLocation,
-                                                            szMessage, szSummary);
+                m_kValues.SetDroughtInactive(kDroughtID);
+                if (!GameCore::Context::Globals::IsGenerating()) {
+                    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa5168c8e),
+                        GameCore::Reporting::Value(0x57c6ed, kDroughtID.GetID()),
+                        GameCore::Reporting::Value(0x8c468e3c, kLocation),
+                        GameCore::Reporting::Value(0xf36f4928, static_cast<int>(
+                            GameCore::Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
+                                GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(kLocation))));
                 }
             }
-        }
-
-        m_kValues.SetDroughtInactive(kDroughtID);
-        if (!GameCore::Context::Globals::IsGenerating()) {
-            GameCore::Reporting::Event::Type kEvent(0xa5168c8e);
-            GameCore::Reporting::Value kDrought(0x57c6ed, kDroughtID.GetID());
-            const GameCore::PlotCoord kLocation =
-                GameCore::Map::GetInstance().GetPlotXY(pkDrought->GetTurnEndPlot());
-            GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
-            const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-            const GameCore::Map::Player::Visibility::Instance & kPlayerVisibility =
-                pkMap->GetPlayerVisibility().GetVisibility(GameCore::Context::Globals::GetLocalObserver());
-            GameCore::Reporting::Value kVisibility(0xf36f4928,
-                static_cast<int>(kPlayerVisibility.GetRevealedState(kLocation)));
-            GameCore::Reporting::Event::Send(kEvent, kDrought, kPlot, kVisibility);
         }
     }
 }
@@ -1429,16 +1411,15 @@ void Manager::MoveActiveStorms() {
     for (GameCore::StormID kStormID : aActiveStorms) {
         aMovesMade.clear();
         GameCore::Game::Climate::Storm * const pkStorm = m_kValues.EditStormByID(kStormID);
-        if (pkStorm == nullptr) {
+        if (!pkStorm) {
             continue;
         }
-        const GameCore::Definition::RandomEvent * const pkEvent =
-            GameCore::Definitions::GetRandomEventDefinitions().Find(
-                static_cast<uint>(pkStorm->m_eStormType));
+        const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+        const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(pkStorm->m_eStormType));
         GameCore::Game::PossibleEvent kEvent;
         kEvent.m_eRandomEvent = pkStorm->m_eStormType;
         kEvent.m_eSeverity = pkStorm->m_eSeverity;
-        if (pkEvent == nullptr) {
+        if (!pkEvent) {
             continue;
         }
 
@@ -1464,8 +1445,8 @@ void Manager::MoveActiveStorms() {
         pkStorm->m_eCurrentDirection = GetStormDirection(iNewStormPlot);
         SendNotification(*pkStorm, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
 
-        eastl::vector<GameCore::Game::HistoricalEvent *, eastl::allocator> pkEvents =
-            GameCore::Game::RandomEvents::Edit().GetEventsForTurn(pkStorm->m_iStartTurn);
+        auto& kRandEvts = GameCore::Game::RandomEvents::Edit();
+        auto pkEvents = kRandEvts.GetEventsForTurn(pkStorm->m_iStartTurn);
         for (GameCore::Game::HistoricalEvent * const pkHistoricalEvent : pkEvents) {
             if (pkHistoricalEvent->m_eRandomEvent == pkStorm->m_eStormType &&
                 pkHistoricalEvent->m_iStartPlot == pkStorm->m_iStartPlot) {
@@ -1482,23 +1463,20 @@ void Manager::MoveActiveStorms() {
         Data::TypedVariantVectorMap kParams;
         kParams.SetVariant(0xa1e5a149, 0);
         kParams.SetVariant(0x57c6ed, kStormID.GetID());
-        const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-        const GameCore::Map::Player::Visibility::Instance & kPlayerVisibility =
-            pkMap->GetPlayerVisibility().GetVisibility(GameCore::Context::Globals::GetLocalObserver());
-        kParams.SetVariant(0xd6fcf3e4,
-            static_cast<int>(kPlayerVisibility.GetRevealedState(pkStorm->m_iCurrentPlot)));
+        kParams.SetVariant(0xd6fcf3e4, static_cast<int>(
+            GameCore::Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(
+                GameCore::Context::Globals::GetLocalObserver()).GetRevealedState(iNewStormPlot)));
         kParams.SetVariant(0x0b9e7c29, aMovesMade.data(), static_cast<uint>(aMovesMade.size()));
-        const GameCore::PlotCoord kLocation = GameCore::Map::GetInstance().GetPlotXY(pkStorm->m_iCurrentPlot);
-        kParams.SetVariant(0x8c468e3c, kLocation,
+        kParams.SetVariant(0x8c468e3c, GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot),
                            Data::VariantValueType::dvt_Coord2DInt32, 0x01000000);
         GameCore::Reporting::Event::Send(0x21e62149, kParams);
 
         if (iElapsedTurns >= iDuration) {
             m_kValues.SetStormInactive(kStormID);
-            GameCore::Reporting::Event::Type kEventType(0xfee911d7);
-            GameCore::Reporting::Value kStorm(0x57c6ed, kStormID.GetID());
-            GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
-            GameCore::Reporting::Event::Send(kEventType, kStorm, kPlot);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfee911d7),
+                GameCore::Reporting::Value(0x57c6ed, kStormID.GetID()),
+                GameCore::Reporting::Value(0x8c468e3c,
+                    GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot)));
         }
 
         GameCore::Interfaces::ILogFile1 * const pkLog =
@@ -1507,9 +1485,9 @@ void Manager::MoveActiveStorms() {
             ::String::Basic szLogMessage;
             szLogMessage.Reserve(0x80);
             szLogMessage.Format("%d, STORM MOVEMENT, ", iTurn);
+            ::String::Basic szPlot;
+            szPlot.Reserve(6);
             for (const int iIndex : aMovesMade) {
-                ::String::Basic szPlot;
-                szPlot.Reserve(6);
                 szPlot.Format("%d,", iIndex);
                 szLogMessage += szPlot;
             }
@@ -1929,17 +1907,15 @@ int Manager::GetNextStormPlot(GameCore::Game::PossibleEvent & kEvent,
     GameCore::Utilities::WeightedVector<int, 1> kPotentialMovePlots;
     int iStormLatitude = pkMap->GetPlotLatitude(pkPlot->GetX(), pkPlot->GetY());
     const auto & pWinds = GameCore::Definitions::GetPrevailingWindDefinitions();
-    for (const GameCore::Definition::PrevailingWind * const & kWind : pWinds) {
+    for (auto * const & kWind : pWinds) {
         GameCore::DirectionTypes eDirection = GameCore::Definition::Utility::NameToDirectionType(
             GameCore::Utilities::MakeHash(kWind->GetDirectionType()));
         if (kWind->GetMinimumLatitude() <= iStormLatitude &&
             kWind->GetMaximumLatitude() >= iStormLatitude) {
-            const GameCore::PlotCoord kPlotLocation = pkPlot->GetLocation();
             const GameCore::Map::Plot::Instance * pkMoveTo =
-                pkMap->GetAdjacentPlot(kPlotLocation, eDirection);
+                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), eDirection);
             if (pkMoveTo != nullptr) {
-                int iPlotIndex = pkMoveTo->GetIndex();
-                kPotentialMovePlots.push_back(iPlotIndex, kWind->GetWeight());
+                kPotentialMovePlots.push_back(pkMoveTo->GetIndex(), kWind->GetWeight());
             }
         }
     }
@@ -1948,12 +1924,14 @@ int Manager::GetNextStormPlot(GameCore::Game::PossibleEvent & kEvent,
             static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
             &GameCore::Game::Instance::GetRandNum);
         iMoveToLocation = kPotentialMovePlots.ChooseByWeight(&fcn, "Storm Direction");
-        const GameCore::Map::Plot::Instance * pkMoveTo = pkMap->GetPlot(iMoveToLocation);
-        int iMoveCost = 2 - IsTerrainValid(kEvent, pkMoveTo->GetTerrainType());
-        iMovesRemaining -= iMoveCost;
-        if (iMovesRemaining < 0) {
-            iMoveToLocation = -1;
+        int iMoveCost = 1;
+        if (!IsTerrainValid(kEvent, pkMap->GetPlot(iMoveToLocation)->GetTerrainType())) {
+            iMoveCost = 2;
         }
+        if (iMovesRemaining < iMoveCost) {
+            return -1;
+        }
+        iMovesRemaining -= iMoveCost;
     }
     return iMoveToLocation;
 }
@@ -1972,16 +1950,15 @@ int Manager::PopulatePossibleEvents(GameCore::RealismSettingTypes eRealism,
     if (fOccurrences > 0.0f && pkEvent != nullptr) {
         GameCore::Game::PossibleEvent kNewEvent;
         kNewEvent.m_eRandomEvent = eEvent;
-        kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(pkEvent->GetSeverity());
         kNewEvent.m_eRiver = static_cast<GameCore::NamedRiverTypes>(-1);
         kNewEvent.m_eVolcano = static_cast<GameCore::NamedVolcanoTypes>(-1);
         kNewEvent.m_eNaturalWonderVolcano = static_cast<GameCore::FeatureTypes>(-1);
+        kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(pkEvent->GetSeverity());
         pkEventList->push_back(kNewEvent);
         int iWeight = GetScaledWeightForMap(static_cast<int>(fOccurrences * 10.0f));
-        fOccurrences = static_cast<float>(iWeight);
         int iThisClimateBoost = static_cast<int>(
-            static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * fOccurrences *
-            GetTemperatureChange());
+            static_cast<float>(iWeight) * pkEvent->GetChanceIncreasePerDegree() *
+            Manager::Get().GetTemperatureChange());
         iThisClimateBoost /= 100;
         iWeightAllocated = iWeight + iThisClimateBoost;
         GameCore::Game::PossibleEvent * pkMostRecentEvent = &pkEventList->back();
@@ -2132,11 +2109,6 @@ void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
 // Linux XP2 RVA 0x296b110
 void Manager::Reset() {
     Manager::Initialize(m_pkParent);
-}
-
-// Linux XP2 RVA 0x21d5d20
-const GameCore::Game::Climate::DroughtModel & Manager::GetDroughtModel() const {
-    return m_kValues;
 }
 
 // Linux XP2 RVA 0x2430380
