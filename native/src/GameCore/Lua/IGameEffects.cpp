@@ -441,6 +441,24 @@ int32_t IGameEffects::lGetModifierTextKey(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cb8d50
+int32_t IGameEffects::lGetObjectName(lua_State* L) {
+    if (lua_gettop(L) != 1)
+        luaL_error(L, "Invalid number of arguments.  Expected - object_instance");
+    const int id = static_cast<int>(luaL_checkinteger(L, 1));
+    std::string value;
+    // Linux XP2 RVA 0x2cbb9d0
+    ::ExecuteGameCore([&] {
+        if (GetInstance(nullptr, 0)) {
+            const auto object = GameEffects::GetModifierObject(id);
+            if (object) value = object->GetName();
+        }
+    });
+    if (value.empty()) return 0;
+    lua_pushstring(L, value.c_str());
+    return 1;
+}
+
 // Linux XP2 RVA 0x2cb8e10
 int32_t IGameEffects::lGetObjectReferenceCount(lua_State* L) {
     if (lua_gettop(L) != 1)
@@ -455,6 +473,24 @@ int32_t IGameEffects::lGetObjectReferenceCount(lua_State* L) {
         }
     });
     lua_pushinteger(L, count);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb8f40
+int32_t IGameEffects::lGetObjectType(lua_State* L) {
+    if (lua_gettop(L) != 1)
+        luaL_error(L, "Invalid number of arguments.  Expected - object_instance");
+    const int id = static_cast<int>(luaL_checkinteger(L, 1));
+    std::string value;
+    // Linux XP2 RVA 0x2cbbb00
+    ::ExecuteGameCore([&] {
+        if (GetInstance(nullptr, 0)) {
+            const auto object = GameEffects::GetModifierObject(id);
+            if (object) value = object->GetTypeName();
+        }
+    });
+    if (value.empty()) return 0;
+    lua_pushstring(L, value.c_str());
     return 1;
 }
 
@@ -476,6 +512,24 @@ int32_t IGameEffects::lGetObjectsPlayerId(lua_State* L) {
     });
     if (playerId == -1) return 0;
     lua_pushinteger(L, playerId);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb8e80
+int32_t IGameEffects::lGetObjectString(lua_State* L) {
+    if (lua_gettop(L) != 1)
+        luaL_error(L, "Invalid number of arguments.  Expected - object_instance");
+    const int id = static_cast<int>(luaL_checkinteger(L, 1));
+    std::string value;
+    // Linux XP2 RVA 0x2cbbc50
+    ::ExecuteGameCore([&] {
+        if (GetInstance(nullptr, 0)) {
+            const auto object = GameEffects::GetModifierObject(id);
+            if (object) value = object->ToString();
+        }
+    });
+    if (value.empty()) return 0;
+    lua_pushstring(L, value.c_str());
     return 1;
 }
 
