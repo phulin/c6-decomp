@@ -204,15 +204,16 @@ void Instance::Initialize() {
     if (!m_pkParent) return;
     m_bTransferredData = false;
 
+    // Linux XP2 RVA 0x2a24b00
     Listen(m_pkParent->GetSignals().PlayerDefeated.Subscribe(
         [this](GameCore::PlayerTypes player, GameCore::DefeatTypes) {
             if (GameCore::Game::Autoplay::Manager::IsActive()) return;
             if (GameCore::Context::Globals::GetConfiguration()->GetGameMode()
                 == GameCore::Configuration::GameModeTypes::HOTSEAT) {
                 const auto& aliveMajors = m_pkParent->GetPlayerManager().GetAliveMajors();
-                for (GameCore::Player::Instance * aliveMajor : aliveMajors) {
-                    if (!aliveMajor || aliveMajor->GetID() == player) continue;
-                    if (aliveMajor->IsHuman() && aliveMajor->IsAlive()) return;
+                for (auto* const& aliveMajor : aliveMajors) {
+                    if (aliveMajor && aliveMajor->GetID() != player
+                        && aliveMajor->IsHuman() && aliveMajor->IsAlive()) return;
                 }
             } else if (m_pkParent->GetLocalPlayer() != player) {
                 return;
