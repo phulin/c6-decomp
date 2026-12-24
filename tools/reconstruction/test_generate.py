@@ -49,6 +49,18 @@ class GenerateTest(unittest.TestCase):
         self.assertNotIn("EastlVectorMap", (include / "A/City.hpp").read_text())
         self.assertTrue((include / "EastlVectorMap.hpp").is_file())
 
+    def test_friend_template_does_not_require_its_definition(self):
+        iterator = record("HashTableForwardIterator")
+        table = record("HashTable_Base", [("cursor", "Types::HashTableForwardIterator<VALUE_T>")])
+        for item in (iterator, table):
+            item.update(namespace="Types", name="Types::" + item["short_name"],
+                        template_decl="template<class VALUE_T>")
+        index = self.headers(iterator, table)
+        self.assertIn(iterator["name"], index[table["name"]]["requires"])
+        self.assertNotIn(table["name"], index[iterator["name"]]["requires"])
+        header = self.root / "include/Types/HashTableForwardIterator.hpp"
+        self.assertIn("template<class> friend struct HashTable_Base;", header.read_text())
+
     def test_cycle_rejected_before_output(self):
         with self.assertRaises(CycleError):
             self.headers(record("X", [("y", "A::Y")]), record("Y", [("x", "A::X")]))

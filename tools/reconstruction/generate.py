@@ -411,6 +411,10 @@ class Tree:
             self.bodies[name] = qualify(o["namespace"], body)
             if kind == "enum":
                 body = body.partition("{")[0]
+            # An unqualified friend template declares the template itself.
+            # Requiring its definition here creates a cycle when the table
+            # also needs the complete iterator. Keep other uses in the scan.
+            body = re.sub(r"\btemplate\s*<[^<>;]+>\s+friend\s+(?:class|struct)\s+\w+\s*;", "", body)
             for token in set(IDENT.findall(body)):
                 ref, nested = self.resolve(token, o["namespace"])
                 self.use(name, ref, nested)
