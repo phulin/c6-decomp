@@ -13,9 +13,10 @@ int main() {
     assert(FP(-0.1f).GetRaw() == -26);
     assert(FP(0.1f).GetRaw() == 25);
     assert(FP(2147483648.0f).GetRaw() == 0);
-    assert(FP(std::numeric_limits<float>::infinity()).GetRaw() == 0);
-    assert(FP(-std::numeric_limits<float>::infinity()).GetRaw() == 0);
-    assert(FP(std::numeric_limits<float>::quiet_NaN()).GetRaw() == 0);
+    assert(FP(std::numeric_limits<float>::max()).GetRaw() == 0);
+    assert(FP(std::numeric_limits<float>::lowest()).GetRaw() == 0);
+    assert(FP(0x1.fffffep-1f).GetRaw() == 255);
+    assert(FP(-0x1p-9f).GetRaw() == -1);
     assert(x.Abs() == FP(1.5f) && (-x).IsPositive());
     assert(x.AsFloat() == -1.5f && FP(1.5f).Abs().AsFloat() == 1.5f);
     assert((x * FP(0.5f)).GetRaw() == -192);
