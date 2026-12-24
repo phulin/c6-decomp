@@ -1019,13 +1019,11 @@ bool Manager::SubmitDiscussionDecision(PlayerTypes eSubmitted, PlayerTypes eTarg
 void Manager::GetItemsFromLastSession(DiscussionVector& outputDiscussions, ResolutionVector& outputResolutions) const {
     outputDiscussions.clear();
     outputResolutions.clear();
-    const int lastNormal = m_iLastNormalSession.get();
-    const int lastSpecial = m_iLastSpecialSession.get();
-    if (lastNormal != -1 && lastNormal > lastSpecial) {
+    if (m_iLastNormalSession.get() > m_iLastSpecialSession.get() && m_iLastNormalSession.get() != -1) {
         for (const auto& reso : m_Resolutions.get()) outputResolutions.push_back(reso.GetResolutionType());
         for (const auto& disc : m_Discussions.get())
             if (disc.iActivatedTurn >= m_iLastNormalSession.get()) outputDiscussions.push_back(&disc);
-    } else if (lastSpecial > lastNormal && lastSpecial != -1) {
+    } else if (m_iLastSpecialSession.get() > m_iLastNormalSession.get() && m_iLastSpecialSession.get() != -1) {
         for (const auto& disc : m_Discussions.get())
             if (disc.iActivatedTurn >= m_iLastSpecialSession.get()) outputDiscussions.push_back(&disc);
     }
