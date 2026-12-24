@@ -605,8 +605,9 @@ int Gold::GetPlotPurchaseCost(GameCore::PlotCoord kCoord, bool ignoreAdjacency) 
 
 // Linux XP2 RVA 0x2888220
 void Gold::SetBuildingFaithPurchaseByDistrict(GameCore::DistrictTypes eDistrict, bool bNewValue) {
-    for (const auto* building : Definitions::GetBuildingDefinitions()) {
-        const auto* district = building->GetPrereqDistrictReference();
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    for (const auto& building : buildings) {
+        const auto& district = building->GetPrereqDistrictReference();
         if (district && district->GetCollectionIndex() == uint(eDistrict)) {
             if (bNewValue) ++m_aiBuildingFaithPurchaseEnabled[building->GetCollectionIndex()];
             else --m_aiBuildingFaithPurchaseEnabled[building->GetCollectionIndex()];
