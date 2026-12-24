@@ -1,0 +1,54 @@
+#include "GameCore/Diplomacy/Statement/Instance.inl"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "Localization/Functions.hpp"
+#include "String/Buffer.inl"
+
+namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x29187a0
+bool Instance::GetDefaultNotificationText(const char* szKey, Localization::String& kMessage,
+                                          Localization::String& kSummary) const {
+    const char* szSuffix = nullptr;
+    if (GetResponseType() == ResponseTypes::Type::INITIAL)
+        szSuffix = "INITIAL";
+    else if (GetResponseType() == ResponseTypes::Type::POSITIVE)
+        szSuffix = "POSITIVE";
+    else if (GetResponseType() == ResponseTypes::Type::NEGATIVE)
+        szSuffix = "NEGATIVE";
+    else
+        return false;
+
+    String::Buffer<256, String::ASCII> key;
+    key.Format("LOC_DIPLOMACY_%s_NOTIFICATION_MESSAGE_%s", szKey, szSuffix);
+    kMessage = Localization::Lookup(key.c_str());
+    kMessage << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+        static_cast<uint>(GetFromPlayer())).GetPlayerName();
+
+    key.Format("LOC_DIPLOMACY_%s_NOTIFICATION_SUMMARY_%s", szKey, szSuffix);
+    kSummary = Localization::Lookup(key.c_str());
+    kSummary << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+        static_cast<uint>(GetFromPlayer())).GetPlayerName();
+    return true;
+}
+
+// Linux XP2 RVA 0x2918960
+bool Instance::GetDefaultNotificationText(const char* szKey, const char* szSuffix,
+                                          Localization::String& kMessage, Localization::String& kSummary) const {
+    if (!szSuffix) return false;
+
+    String::Buffer<256, String::ASCII> key;
+    key.Format("LOC_DIPLOMACY_%s_NOTIFICATION_MESSAGE_%s", szKey, szSuffix);
+    kMessage = Localization::Lookup(key.c_str());
+    kMessage << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+        static_cast<uint>(GetFromPlayer())).GetPlayerName();
+
+    key.Format("LOC_DIPLOMACY_%s_NOTIFICATION_SUMMARY_%s", szKey, szSuffix);
+    kSummary = Localization::Lookup(key.c_str());
+    kSummary << Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+        static_cast<uint>(GetFromPlayer())).GetPlayerName();
+    return true;
+}
+
+} // namespace GameCore::Diplomacy::Statement
