@@ -1,3 +1,7 @@
+#include "GameCore/Definition/CivilizationHash.inl"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
@@ -311,6 +315,7 @@ bool NameManager::GetFirstUnusedCivilizationCityName(Database::IDatabaseConnecti
                     return true;
                 }
             }
+            qFindAnyByContinent->Reset();
         }
     }
 
@@ -328,13 +333,11 @@ bool NameManager::GetFirstUnusedCivilizationCityName(Database::IDatabaseConnecti
         }
 
         const auto & civilizations = GameCore::Definitions::GetCivilizationDefinitions();
-        auto civ = civilizations.begin();
-        const auto civEnd = civilizations.end();
-        for (; civ != civEnd; ++civ) {
-            const GameCore::CivilizationTypes hash = GameCore::CivilizationTypes((*civ)->GetTypeHash());
+        for (const auto& civ : civilizations) {
+            const GameCore::CivilizationTypes hash = GameCore::CivilizationTypes(civ->GetTypeHash());
             if (std::find(everAliveCivHashes.begin(), everAliveCivHashes.end(), hash) != everAliveCivHashes.end())
                 continue;
-            qFindByCivilization->BindText(1, (*civ)->GetCivilizationType(), -1);
+            qFindByCivilization->BindText(1, civ->GetCivilizationType(), -1);
             while (qFindByCivilization->Step()) {
                 cityName = qFindByCivilization->GetText(0);
                 if (!CityNameWasUsed(cityName)) {
@@ -357,6 +360,7 @@ bool NameManager::GetFirstUnusedCivilizationCityName(Database::IDatabaseConnecti
                 return true;
             }
         }
+        qFindAny->Reset();
     }
     return false;
 }
@@ -389,7 +393,6 @@ bool NameManager::PickWeightedRandomName(
         static_cast<GameCore::Game::Instance *>(m_pkParent),
         &GameCore::Game::Instance::GetRandNum);
     GameCore::Utilities::WeightedVector<unsigned int, 25> randomPool;
-    randomPool.reserve(size);
     unsigned int weight = size;
     for (unsigned int index = 0; index < size; ++index) {
         randomPool.push_back(index, static_cast<int>(weight));
