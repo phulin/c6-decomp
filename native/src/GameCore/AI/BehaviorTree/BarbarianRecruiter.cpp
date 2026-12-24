@@ -1,3 +1,5 @@
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "Types/Vector.inl"
 #include "String/BasicT.inl"
 
