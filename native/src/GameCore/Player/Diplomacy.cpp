@@ -79,7 +79,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Diplomacy/Statement/Greeting.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Diplomacy/Statement/MakeAlliance.hpp"
-#include "GameCore/Diplomacy/Statement/MakeDeal.hpp"
+#include "GameCore/Diplomacy/Statement/MakeDeal.inl"
 #include "GameCore/Diplomacy/Statement/MakePeace.hpp"
 #include "GameCore/Diplomacy/Statement/OpenBorders.hpp"
 #include "GameCore/Diplomacy/Statement/ProposeAction.hpp"
@@ -109,7 +109,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Eras.hpp"
 #include "GameCore/Emergency/Manager.hpp"
-#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Instance.inl"
 #include "GameCore/BoostSource.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -122,7 +122,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "Localization/Functions.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -737,16 +737,6 @@ GameCore::DiplomaticVisibilitySources Diplomacy::GetVisibilitySource(GameCore::P
     return m_visibilitySource.get()[static_cast<size_t>(player)];
 }
 
-// Linux XP2 RVA 0x2ab8a90
-int Diplomacy::GetJointWarExperienceRange() const {
-    return m_iJointWarExperienceRange.get();
-}
-
-// Linux XP2 RVA 0x2ab8aa0
-int Diplomacy::GetJointWarPlunderMultiplier() const {
-    return m_iJointWarPlunderMultiplier.get();
-}
-
 // Linux XP2 RVA 0x2ab8ad0
 int Diplomacy::GetFavorPerDelegation() const {
     return m_iFavorPerDelegation.get();
@@ -807,53 +797,47 @@ static unsigned int ConvertAIDiplomaticActionID(GameCore::AI::DiplomaticActions 
 bool Diplomacy::HasPendingNotificationForAction(GameCore::AI::DiplomaticActions action,
                                                 GameCore::PlayerTypes eThisPlayer,
                                                 GameCore::PlayerTypes eOtherPlayer) const {
-    const unsigned int actionHash = Types::GetHash(action);
-    const unsigned int actionType = ConvertAIDiplomaticActionID(
-        static_cast<GameCore::AI::DiplomaticActions>(actionHash));
-    if (!Manager::GetInstance().IsValid(eThisPlayer)) {
-        if (actionHash == 0x4802dde8u || actionHash == 0xd6c8e272u) return true;
-        return false;
+    auto hAIAction = static_cast<AI::DiplomaticActions>(Types::GetHash(action));
+    auto hAction = static_cast<GameCore::Diplomacy::Action::Types::Type>(ConvertAIDiplomaticActionID(hAIAction));
+    bool bHasPendingDeal = false;
+    bool bHasPendingDemand = false;
+    if (Manager::GetInstance().IsValid(eThisPlayer)) {
+        const auto& playerNotifications = Reporting::Notification::Manager::Get().GetPlayerNotifications(eThisPlayer);
+        const auto& notifications = playerNotifications.GetList();
+        for (auto* const notification : notifications) {
+            if (static_cast<unsigned int>(notification->GetType()) == 0xe661da67u &&
+                !notification->IsLocked() && !notification->IsDismissed() && !notification->IsExpired()) {
+                const auto* session = static_cast<const Reporting::Notification::DiplomacySession*>(notification);
+                if (eOtherPlayer == PlayerTypes::NO_PLAYER || session->GetOtherPlayer() == eOtherPlayer) {
+                    auto statement = session->CreateStatement();
+                    if (statement != nullptr) {
+                        if (statement->GetActionType() == GameCore::Diplomacy::Action::Types::Type::MAKE_DEAL &&
+                            statement->ActionRequiresResponse()) {
+                            if (hAIAction == AI::DiplomaticActions::DIPLOACTION_VIEW_DEMAND_TRIBUTE ||
+                                hAIAction == AI::DiplomaticActions::DIPLOACTION_VIEW_TRADE) {
+                                auto dealAction = static_cast<const GameCore::Diplomacy::Statement::MakeDeal*>(
+                                    statement.get())->GetDealAction();
+                                if (dealAction == GameCore::Diplomacy::Deal::ProposalAction::DEMANDED)
+                                    bHasPendingDemand = true;
+                                else
+                                    bHasPendingDeal = true;
+                            } else {
+                                return true;
+                            }
+                        }
+                        if (statement->GetActionType() == hAction) {
+                            if (statement->ActionRequiresResponse()) return true;
+                        }
+                    }
+                }
+            }
+        }
     }
-
-    bool bProposalFive = false;
-    bool bOtherProposal = false;
-    const auto& notifications = Reporting::Notification::Manager::Get()
-                                    .GetPlayerNotifications(eThisPlayer)
-                                    .GetList();
-    for (const Reporting::Notification::Instance* notification : notifications) {
-        if (static_cast<unsigned int>(notification->GetType()) != 0xe661da67u ||
-            notification->IsLocked() || notification->IsDismissed() ||
-            notification->IsExpired()) {
-            continue;
-        }
-        if (eOtherPlayer != PlayerTypes::NO_PLAYER &&
-            static_cast<const Reporting::Notification::DiplomacySession*>(notification)
-                    ->GetOtherPlayer() != eOtherPlayer) {
-            continue;
-        }
-
-        std::unique_ptr<GameCore::Diplomacy::Statement::Instance> statement =
-            static_cast<const Reporting::Notification::DiplomacySession*>(notification)
-                ->CreateStatement();
-        if (!statement || !statement->ActionRequiresResponse()) continue;
-
-        const unsigned int statementActionType =
-            static_cast<unsigned int>(statement->GetActionType());
-        if (statementActionType == 0x84e9dc8au) {
-            if (actionHash != 0x4802dde8u && actionHash != 0xd6c8e272u) return true;
-
-            const GameCore::Diplomacy::Statement::MakeDeal* deal =
-                static_cast<const GameCore::Diplomacy::Statement::MakeDeal*>(statement.get());
-            if (static_cast<unsigned int>(deal->GetDealAction()) == 5u)
-                bProposalFive = true;
-            else
-                bOtherProposal = true;
-        }
-        if (statementActionType == actionType) return true;
+    if (hAIAction == AI::DiplomaticActions::DIPLOACTION_VIEW_TRADE) {
+        return !bHasPendingDeal;
+    } else if (hAIAction == AI::DiplomaticActions::DIPLOACTION_VIEW_DEMAND_TRIBUTE) {
+        return !bHasPendingDemand;
     }
-
-    if (actionHash == 0x4802dde8u) return !bProposalFive;
-    if (actionHash == 0xd6c8e272u) return !bOtherProposal;
     return false;
 }
 
@@ -1738,52 +1722,53 @@ int Diplomacy::ComputeCityWarmongerPoints(const City::Instance* city,
     const Definition::DiplomaticActionCollection& actions =
         Definitions::GetDiplomaticActionDefinitions();
     const uint formalWar = 0x1379da9eu;
-    uint action = static_cast<uint>(-1);
+    int iWarmongerPercent = 0;
     Definition::DiplomaticActionReference actionRef = nullptr;
     switch (warType) {
     case WarTypes::JOINT_WAR:
-        action = 0x236dda8au;
+        actionRef = actions.Find(0x236dda8au);
         break;
     case WarTypes::SURPRISE_WAR:
-        action = 0x1b4d9d8fu;
+        actionRef = actions.Find(0x1b4d9d8fu);
         break;
     case WarTypes::FORMAL_WAR:
-        action = formalWar;
+        actionRef = actions.Find(formalWar);
         break;
     case WarTypes::HOLY_WAR:
-        action = 0x254de4eau;
+        actionRef = actions.Find(0x254de4eau);
         break;
     case WarTypes::RECONQUEST_WAR:
-        action = city->GetOriginalOwner() == GetPlayer().GetID() ? 0xb79338fau : formalWar;
+        if (city->GetOriginalOwner() == GetPlayer().GetID())
+            actionRef = actions.Find(0xb79338fau);
+        else
+            actionRef = actions.Find(formalWar);
         break;
     case WarTypes::LIBERATION_WAR:
         {
             const PlayerTypes originalOwner = city->GetOriginalOwner();
-            if (originalOwner == city->GetOwner()) {
-            action = HasDeclaredFriendship(originalOwner) || HasAllied(originalOwner)
-                ? 0x3d16f838u : formalWar;
-            } else {
-                action = formalWar;
-            }
+            if (city->GetOwner() == originalOwner && (HasDeclaredFriendship(originalOwner) || HasAllied(originalOwner)))
+                actionRef = actions.Find(0x3d16f838u);
+            else
+                actionRef = actions.Find(formalWar);
         }
         break;
     case WarTypes::PROTECTORATE_WAR:
-        action = 0x49ec28f1u;
+        actionRef = actions.Find(0x49ec28f1u);
         break;
     case WarTypes::COLONIAL_WAR:
-        action = 0x79083542u;
+        actionRef = actions.Find(0x79083542u);
         break;
     case WarTypes::TERRITORIAL_WAR:
-        action = 0x8ae1da02u;
+        actionRef = actions.Find(0x8ae1da02u);
         break;
     case WarTypes::GOLDEN_AGE_WAR:
-        action = 0x15b9a4dbu;
+        actionRef = actions.Find(0x15b9a4dbu);
         break;
     case WarTypes::WAR_OF_RETRIBUTION:
-        action = 0x01d50f1cu;
+        actionRef = actions.Find(0x01d50f1cu);
         break;
     case WarTypes::IDEOLOGICAL_WAR:
-        action = 0x64219cd1u;
+        actionRef = actions.Find(0x64219cd1u);
         break;
     case WarTypes::EMERGENCY_WAR: {
         ::Types::Vector<const Emergency::Instance*, ::Types::LinearAlloc::Default<1, 0>> emergencies;
@@ -1798,21 +1783,18 @@ int Diplomacy::ComputeCityWarmongerPoints(const City::Instance* city,
         }
         if (!emergencyParticipant) {
             actionRef = actions.Find(formalWar);
-        } else if (raze || city->GetOriginalOwner() != city->GetOwner()) {
-            action = formalWar;
+            break;
         }
-        break;
     }
+        [[fallthrough]];
     case WarTypes::SUZERAIN_WAR:
     case WarTypes::DEFENSIVE_PACT:
-        if (raze || city->GetOriginalOwner() != city->GetOwner()) action = formalWar;
+        if (raze || city->GetOriginalOwner() != city->GetOwner()) actionRef = actions.Find(formalWar);
         break;
     default:
         break;
     }
 
-    int iWarmongerPercent = 0;
-    if (!actionRef && action != static_cast<uint>(-1)) actionRef = actions.Find(action);
     if (actionRef) {
         iWarmongerPercent = raze ? actionRef->GetRazeWarmongerPercent()
                                  : actionRef->GetCaptureWarmongerPercent();
@@ -1831,31 +1813,31 @@ eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarExperiencePar
 // Linux XP2 RVA 0x2aad0d0
 eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarPartners(
     PlayerTypes eOpponent, int& iMultiplier, int& iRange) const {
-    eastl::vector<PlayerTypes, eastl::allocator> aPartners;
     PlayerTypes eJointWarBuffPlayer = PlayerTypes::NO_PLAYER;
+    eastl::vector<PlayerTypes, eastl::allocator> aPartners;
     Manager& kPlayerManager = Manager::GetInstance();
+    if (!kPlayerManager.IsValid(eOpponent) || Context::Globals::GetPlayer(eOpponent).IsBarbarian())
+        return aPartners;
 
-    if (kPlayerManager.IsValid(eOpponent) &&
-        !Context::Globals::GetPlayer(eOpponent).IsBarbarian()) {
-        for (GameCore::Player::Instance* const& kPlayer : kPlayerManager.GetAliveMajors()) {
-            if (!kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) continue;
-            if (kPlayer->GetDiplomacy().GetJointWarExperienceRange() <= 0 &&
-                kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier() <= 0) continue;
+    for (auto* const& kPlayer : kPlayerManager.GetAliveMajors()) {
+        if (!kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) continue;
+        if (kPlayer->GetDiplomacy().GetJointWarExperienceRange() <= 0 &&
+            kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier() <= 0) continue;
 
-            eJointWarBuffPlayer = kPlayer->GetID();
-            iMultiplier = kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier();
-            iRange = kPlayer->GetDiplomacy().GetJointWarExperienceRange();
-        }
+        eJointWarBuffPlayer = kPlayer->GetID();
+        iMultiplier = kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier();
+        iRange = kPlayer->GetDiplomacy().GetJointWarExperienceRange();
     }
 
-    if (eJointWarBuffPlayer != PlayerTypes::NO_PLAYER) {
-        for (GameCore::Player::Instance* const& kPlayer : kPlayerManager.GetAliveMajors()) {
-            if (kPlayer->GetID() == eJointWarBuffPlayer) {
-                aPartners.push_back(kPlayer->GetID());
-            } else if (kPlayer->GetDiplomacy().HasAllied(eJointWarBuffPlayer) &&
-                       kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) {
-                aPartners.push_back(kPlayer->GetID());
-            }
+    if (eJointWarBuffPlayer == PlayerTypes::NO_PLAYER) return aPartners;
+    for (auto* const& kPlayer : kPlayerManager.GetAliveMajors()) {
+        if (kPlayer->GetID() == eJointWarBuffPlayer) {
+            aPartners.push_back(kPlayer->GetID());
+            continue;
+        }
+        if (kPlayer->GetDiplomacy().HasAllied(eJointWarBuffPlayer) &&
+            kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) {
+            aPartners.push_back(kPlayer->GetID());
         }
     }
     return aPartners;

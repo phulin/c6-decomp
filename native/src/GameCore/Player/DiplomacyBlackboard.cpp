@@ -1,3 +1,5 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
 
 namespace GameCore::Player {
@@ -100,6 +102,16 @@ void DiplomacyBlackboard::ChangeNoPledgesOn(GameCore::PlayerTypes ePlayer, int i
 // Linux XP2 RVA 0x2ab89d0
 void DiplomacyBlackboard::ChangeBrokenPledgesOn(GameCore::PlayerTypes ePlayer, int iDelta) {
     m_aiBrokenPledges[static_cast<size_t>(ePlayer)] += iDelta;
+}
+
+// Linux XP2 RVA 0x2ab8a90
+int Diplomacy::GetJointWarExperienceRange() const {
+    return m_iJointWarExperienceRange.get();
+}
+
+// Linux XP2 RVA 0x2ab8aa0
+int Diplomacy::GetJointWarPlunderMultiplier() const {
+    return m_iJointWarPlunderMultiplier.get();
 }
 
 } // namespace GameCore::Player

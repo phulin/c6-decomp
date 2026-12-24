@@ -2,6 +2,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/TreasuryAccess.inl"
 #include "GameCore/AI/EspionageManager.hpp"
 #include "GameCore/AI/ReligiousManager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -834,11 +835,6 @@ GameCore::Player::Diplomacy & Instance::EditDiplomacy() {
 // Linux XP2 RVA 0x206f260
 const GameCore::Player::Espionage & Instance::GetEspionage() const {
     return *m_pkEspionage;
-}
-
-// Linux XP2 RVA 0x206f340
-const GameCore::Player::Treasury & Instance::GetTreasury() const {
-    return *m_pkTreasury;
 }
 
 // Linux XP2 RVA 0x20a1090
