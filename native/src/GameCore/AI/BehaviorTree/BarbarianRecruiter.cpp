@@ -1,3 +1,5 @@
+#include "GameCore/Unit/BarbarianTribeIndex.inl"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "Types/Vector.inl"
@@ -127,7 +129,7 @@ bool BarbarianRecruiter::ChooseUnitsFrom(
     if (meleeUnits.size() < m_melee || rangedUnits.size() < m_ranged ||
         supportUnits.size() < m_support || siegeUnits.size() < m_siege) {
         if (m_neededTags.size() == 0) {
-            m_neededTags.reserve(m_ranged + m_melee + m_siege + m_support);
+            m_neededTags.reserve(m_melee + m_ranged + m_siege + m_support);
 
             {
                 TagString tag(meleeType);

@@ -330,7 +330,7 @@ void Instance::AddReachablePosition(const GameCore::PlotCoord & location, const 
                     } else {
                         continue;
                     }
-                    if (distance >= 2 && m_combatRange >= 2) {
+                    if (m_combatRange > 1 && distance > 1) {
                         if (!GameCore::Unit::Sight::Manager::CanSeePlot(
                                 m_unit, m_eUnitOwner, distance, moveLocation, targetLocation)) continue;
                     }
