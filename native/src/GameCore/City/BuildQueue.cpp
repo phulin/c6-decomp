@@ -96,6 +96,7 @@
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/Stats.hpp"
+#include "GameCore/Game/DistrictPopulationParameters.inl"
 #include "GameCore/Game/OuterDefenseCooldown.inl"
 #include "GameCore/HashID.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
@@ -1620,8 +1621,9 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTes
         return false;
     }
 
-    if (kLocation.IsValid() && (!bHasDistrict || !bIsPillaged ||
-            !(kLocation == pkExistingDistrict->GetLocation()))) {
+    if (!kLocation.IsValid()) return true;
+    if (bHasDistrict && bIsPillaged && kLocation == pkExistingDistrict->GetLocation()) return true;
+    {
         const auto * pkLocationMap = Context::Globals::GetMap();
         const auto & kImprovementBuilder = pkLocationMap->GetImprovementBuilder();
         const auto & kTerrainBuilder = pkLocationMap->GetTerrainBuilder();

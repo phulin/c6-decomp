@@ -7,6 +7,7 @@
 #include "GameCore/Game/CombatParameters.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Game/DistrictPopulationParameters.inl"
 #include "GameCore/Game/EraParameters.inl"
 
 // Linux XP2 RVA 0x29ad530
@@ -1042,11 +1043,6 @@ int GameCore::Game::GlobalParameters::COMBAT_HEAL_CITY_OUTER_DEFENSES() const {
 // Linux XP2 RVA 0x285fa60
 bool GameCore::Game::GlobalParameters::CITY_CENTER_TRAIN_WHEN_CONTAMINATED() const {
     return m_CITY_CENTER_TRAIN_WHEN_CONTAMINATED;
-}
-
-// Linux XP2 RVA 0x285fce0
-int GameCore::Game::GlobalParameters::DISTRICT_POPULATION_REQUIRED_PER() const {
-    return m_DISTRICT_POPULATION_REQUIRED_PER;
 }
 
 // Linux XP2 RVA 0x2860250
