@@ -32,7 +32,12 @@ def factories(tree, batch_size=32):
     for key, values in sorted(groups.items()):
         entries = sorted(values)
         for start in range(0, len(entries), batch_size):
-            batch = entries[start:start + batch_size]
+            # The plot resource requirement instantiates its own factory (0x2642600).
+            # Filter after batching so the other generated units keep their membership.
+            batch = [(header, name) for header, name in entries[start:start + batch_size]
+                     if header != "GameEffects/Requirements/PlotImprovedResourceClassTypeMatches.hpp"]
+            if not batch:
+                continue
             includes = ['#include "GameEffects/AutoRegister.inl"',
                         f'#include "GameEffects/Factories/{key}.inl"']
             includes.extend(f'#include "{header}"' for header, name in batch)

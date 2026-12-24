@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x237ad20	GameEffects::Requirements::MapHasFeature::GetTypeName	tests/GameEffects/Requirements/Game.cpp feature	implemented	-
 0x237ad40	GameEffects::Requirements::MapHasFeature::OnInitialize	tests/GameEffects/Requirements/Game.cpp feature	implemented	Native FeatureType definition lookup and constant state. The game interface borrows the initializer map and plot yield store.
 0x2380270	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x2380290	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	Borrow TraitType from the retained immutable definition. XP2 takes a pointer into a temporary string.
+0x2380290	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	XP2 stores the TraitType pointer from a temporary string. Its lifetime ends before Test hashes the pointer, so that read is undefined.
 0x2380340	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::Test	tests/GameEffects/Requirements/Game.cpp traits	implemented	XP2 discards both Contains results and returns NotMet. Uses the active definition repository.
 0x23b4dd0	GameEffects::Requirements::GameEraAtLeastExpansion::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
 0x23b4df0	GameEffects::Requirements::GameEraAtLeastExpansion::OnInitialize	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
@@ -20,7 +20,7 @@ rva	implementation	test	status	limits
 0x23b54b0	GameEffects::Requirements::GameEraIs::Test	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
 0x23b5500	GameEffects::Requirements::GameEraIs::OnGameEraChanged	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
 0x23b5550	GameEffects::Requirements::GameHasCivilizationOrLeaderTrait::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x23b5580	GameEffects::Requirements::GameHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	Borrow TraitType from the retained immutable definition. XP2 takes a pointer into a temporary string.
+0x23b5580	GameEffects::Requirements::GameHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	XP2 stores the TraitType pointer from a temporary string. Its lifetime ends before Test hashes the pointer, so that read is undefined.
 0x23b5630	GameEffects::Requirements::GameHasCivilizationOrLeaderTrait::Test	tests/GameEffects/Requirements/Game.cpp traits	implemented	Alive majors and configuration come from the subject game. Uses the active definition repository.
 0x23bfd00	GameEffects::Requirements::PlayerIsSameSex::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
 0x23bfd20	GameEffects::Requirements::PlayerIsSameSex::OnInitialize	tests/GameEffects/Requirements/Game.cpp levels	implemented	-

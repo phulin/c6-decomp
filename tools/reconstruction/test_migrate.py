@@ -299,6 +299,24 @@ class MigrationTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(factories(root))
 
+    def test_standalone_requirement_keeps_other_factory_batches_stable(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            headers = root / "include/GameEffects/Requirements"
+            headers.mkdir(parents=True)
+            rows = []
+            for leaf in ("First", "PlotImprovedResourceClassTypeMatches", "Third"):
+                (headers / (leaf + ".hpp")).touch()
+                name = ("GameEffects::AutoRegister<GameEffects::IRequirementFactory, "
+                        f"GameEffects::Factories::RequirementFactory<GameEffects::Requirements::{leaf}> >")
+                rows.append(json.dumps(dict(owner="GameEffects::AutoRegister", name=name)))
+            (root / "instances.jsonl").write_text("\n".join(rows))
+            batches = dict(factories(root, batch_size=2))
+            self.assertEqual(set(batches), {"RequirementFactory_0", "RequirementFactory_1"})
+            self.assertIn("Requirements::First", batches["RequirementFactory_0"])
+            self.assertIn("Requirements::Third", batches["RequirementFactory_1"])
+            self.assertNotIn("PlotImprovedResourceClassTypeMatches", "".join(batches.values()))
+
     def test_diagnostics_attribute_to_correct_body(self):
         lines = {"/a.cpp": {5: "0x1", 10: "0x2"}}
         log = "/a.cpp:1:1: error: prelude\n/a.cpp:9:2: error: one\n/a.cpp:10:3: error: two\n"
