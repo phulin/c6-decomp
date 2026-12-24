@@ -27,16 +27,6 @@
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x203b770
-IDType Archaeology::GetHomeCityID() const {
-    return m_kVariants.m_kHomeCityID;
-}
-
-// Linux XP2 RVA 0x203b7a0
-bool Archaeology::IsCanExtractSeaArtifacts() const {
-    return m_kVariants.m_bCanExtractSeaArtifacts;
-}
-
 // Linux XP2 RVA 0x24228c0
 void Archaeology::SetCanExtractSeaArtifacts(bool bNewValue) {
     m_kVariants.m_bCanExtractSeaArtifacts = bNewValue;
