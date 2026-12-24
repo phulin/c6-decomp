@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "Types/ArrayWrapper.inl"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Terrain/FeatureCheckOptions.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Area/Container.hpp"
@@ -142,16 +143,6 @@ bool Terrain::Builder::SetFeatureType(GameCore::Map::Plot::Instance * pkPlot, Ga
 // Linux XP2 RVA 0x2d19ba0
 Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions(CheckMultiTiled checkMultiTiled, IgnoreExistingFeature ignoreExistingFeature)
     : eCheckMultiTiled(checkMultiTiled), eIgnoreExistingFeature(ignoreExistingFeature) {}
-
-// Linux XP2 RVA 0x2d19c90
-Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::operator bool() const {
-    return static_cast<bool>(bValue);
-}
-
-// Linux XP2 RVA 0x2d19bb0
-Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::operator bool() const {
-    return static_cast<bool>(bValue);
-}
 
 } // namespace GameCore::Map
 
@@ -1101,6 +1092,7 @@ bool Builder::IsNearFeature(const Map::Plot::Instance* pkPlot, FeatureTypes eNea
 // Linux XP2 RVA 0x2d176c0
 bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFeature,
                              FeatureCheckOptions kOptions) const {
+    bool bIsRiver = false;
     if (kFeature.eFeature == FeatureTypes{-1}) return true;
     if (pkPlot->GetFeatureType() != FeatureTypes{-1} && !static_cast<bool>(kOptions.eIgnoreExistingFeature))
         return false;
@@ -1109,7 +1101,7 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
     if (!pkFeature) return false;
     const bool bIsWorldBuilderMap = Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder();
     if (!bIsWorldBuilderMap || pkFeature->IsFollowRulesInWB()) {
-        const bool bIsRiver = pkPlot->IsRiver() || pkPlot->IsRiverSide();
+        if (pkPlot->IsRiver() || pkPlot->IsRiverSide()) bIsRiver = true;
         const bool bIsCoastalLand = pkPlot->IsCoastalLand(-1);
         if (pkFeature->IsNoCoast() && bIsCoastalLand) return false;
         if (pkFeature->IsCoast() && !bIsCoastalLand) return false;
@@ -1134,8 +1126,8 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         const int iMax = pkFeature->GetMaxDistanceLand();
         if (iMax > 0) {
             bool bFoundValidLand = false;
-            for (int dY = -iMax; dY <= iMax && !bFoundValidLand; ++dY) {
-                for (int dX = -iMax; dX <= iMax; ++dX) {
+            for (int dY = -iMax; iMax >= dY && !bFoundValidLand; ++dY) {
+                for (int dX = -iMax; iMax >= dX; ++dX) {
                     const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
                     if (pkNewPlot) {
                         if (!pkNewPlot->IsWater()) {
@@ -1153,8 +1145,8 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         const int iMin = pkFeature->GetMinDistanceLand();
         if (iMin >= 2) {
             bool bInvalidLand = false;
-            for (int dY = -iMin; dY <= iMin && !bInvalidLand; ++dY) {
-                for (int dX = -iMin; dX <= iMin; ++dX) {
+            for (int dY = -iMin; iMin >= dY && !bInvalidLand; ++dY) {
+                for (int dX = -iMin; iMin >= dX; ++dX) {
                     const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
                     if (pkNewPlot) {
                         if (!pkNewPlot->IsWater()) {
@@ -1174,14 +1166,18 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         const auto& kAdjacentTerrains = pkFeature->GetAdjacentTerrains();
         if (kAdjacentTerrains.GetCount()) {
             bool bHasTerrain = false;
-            for (int iI = 0; iI < 6 && !bHasTerrain; ++iI) {
+            for (int iI = 0; static_cast<uint>(iI) < 6u && !bHasTerrain; ++iI) {
                 const auto* pAdjacentPlot = aAdjacentPlots[iI];
-                if (!pAdjacentPlot) continue;
-                const TerrainTypes eAdjacentTerrainType = pAdjacentPlot->GetTerrainType();
-                for (const auto* const& pkAdjacentTerrain : kAdjacentTerrains) {
-                    if (pkAdjacentTerrain && pkAdjacentTerrain->GetCollectionIndex() == static_cast<uint>(eAdjacentTerrainType)) {
-                        bHasTerrain = true;
-                        break;
+                if (pAdjacentPlot) {
+                    const TerrainTypes eAdjacentTerrainType = pAdjacentPlot->GetTerrainType();
+                    for (const auto* const& pkAdjacentTerrain : kAdjacentTerrains) {
+                        if (pkAdjacentTerrain) {
+                            const auto eTerrain = static_cast<TerrainTypes>(pkAdjacentTerrain->GetCollectionIndex());
+                            if (eTerrain == eAdjacentTerrainType) {
+                                bHasTerrain = true;
+                                break;
+                            }
+                        }
                     }
                 }
             }
@@ -1190,14 +1186,18 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
         const auto& kAdjacentFeatures = pkFeature->GetAdjacentFeatures();
         if (kAdjacentFeatures.GetCount()) {
             bool bHasFeature = false;
-            for (int iI = 0; iI < 6 && !bHasFeature; ++iI) {
+            for (int iI = 0; static_cast<uint>(iI) < 6u && !bHasFeature; ++iI) {
                 const auto* pAdjacentPlot = aAdjacentPlots[iI];
-                if (!pAdjacentPlot) continue;
-                const FeatureTypes eAdjacentFeatureType = pAdjacentPlot->GetFeatureType();
-                for (const auto* const& pkAdjacentFeature : kAdjacentFeatures) {
-                    if (pkAdjacentFeature && pkAdjacentFeature->GetCollectionIndex() == static_cast<uint>(eAdjacentFeatureType)) {
-                        bHasFeature = true;
-                        break;
+                if (pAdjacentPlot) {
+                    const FeatureTypes eAdjacentFeatureType = pAdjacentPlot->GetFeatureType();
+                    for (const auto* const& pkAdjacentFeature : kAdjacentFeatures) {
+                        if (pkAdjacentFeature) {
+                            const auto eFeature = static_cast<FeatureTypes>(pkAdjacentFeature->GetCollectionIndex());
+                            if (eFeature == eAdjacentFeatureType) {
+                                bHasFeature = true;
+                                break;
+                            }
+                        }
                     }
                 }
             }
