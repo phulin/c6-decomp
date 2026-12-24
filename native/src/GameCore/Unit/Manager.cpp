@@ -15,6 +15,8 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/DomainTypes.hpp"
+#include "GameCore/RevealedState.hpp"
 #include "GameCore/Definition/ImprovementReference.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -303,8 +305,7 @@ void Manager::RestoreMovement(Instance* unit) {
     FixedPoint xMovesRemaining(unit->GetMovesRemaining());
     if (xMaxMoves != xMovesRemaining) {
         unit->ChangeMovesRemaining(xMaxMoves - unit->GetMovesRemaining());
-        const Reporting::Event::Type eventType(0x6e8a2f93);
-        Reporting::Event::Send(eventType, unit->GetComponentID(), xMaxMoves);
+        Reporting::Event::Send(Reporting::Event::Type(0x6e8a2f93), unit->GetComponentID(), xMaxMoves);
     }
     bool bCanHeal = !unit->IsBarbarian();
     if (unit->GetActivityType() == static_cast<UnitActivityTypes>(0x5ff1bbdf)) {
@@ -334,22 +335,23 @@ bool Manager::AreTheSameType(UnitTypes firstType, UnitTypes secondType) const {
     const auto& definitions = Definitions::GetUnitDefinitions();
     const auto* first = definitions.At(static_cast<uint>(firstType));
     const auto* second = definitions.At(static_cast<uint>(secondType));
-    if (first && second) {
-        uint firstDomain = first->GetDomainHash();
-        uint secondDomain = second->GetDomainHash();
-        const uint normalizedFirstDomain = firstDomain == 0x44c22cdb ? secondDomain : firstDomain;
-        const uint normalizedSecondDomain = secondDomain == 0x44c22cdb ? firstDomain : secondDomain;
-        if (normalizedFirstDomain == normalizedSecondDomain && normalizedFirstDomain != 0x5397d46f) {
-            if (!first->IsMakeTradeRoute() && !second->IsMakeTradeRoute()) {
-                if (AreSameFormationClass(first, second)) return true;
-                bool bUnit1Combat = true;
-                if (first->GetCombat() <= 0) bUnit1Combat = first->GetRange() > 0;
-                bool bUnit2Combat = true;
-                if (second->GetCombat() <= 0) bUnit2Combat = second->GetRange() > 0;
-                if (bUnit1Combat == bUnit2Combat && AreSameFormationClass(first, second)) return true;
-            }
-        }
+    if (!first || !second) return false;
+    DomainTypes firstDomain = static_cast<DomainTypes>(first->GetDomainHash());
+    DomainTypes secondDomain = static_cast<DomainTypes>(second->GetDomainHash());
+    if (!(firstDomain == DomainTypes::HASH_DOMAIN_HOVER && secondDomain == DomainTypes::HASH_DOMAIN_HOVER)) {
+        if (firstDomain == DomainTypes::HASH_DOMAIN_HOVER)
+            firstDomain = secondDomain;
+        else if (secondDomain == DomainTypes::HASH_DOMAIN_HOVER)
+            secondDomain = firstDomain;
     }
+    if (firstDomain != secondDomain || firstDomain == DomainTypes::HASH_DOMAIN_AIR) return false;
+    if (first->IsMakeTradeRoute() || second->IsMakeTradeRoute()) return false;
+    if (AreSameFormationClass(first, second)) return true;
+    bool bUnit1Combat = true;
+    if (first->GetCombat() <= 0) bUnit1Combat = first->GetRange() > 0;
+    bool bUnit2Combat = true;
+    if (second->GetCombat() <= 0) bUnit2Combat = second->GetRange() > 0;
+    if (bUnit1Combat == bUnit2Combat && AreSameFormationClass(first, second)) return true;
     return false;
 }
 
@@ -371,39 +373,34 @@ bool Manager::AreSameFormationClass(Definition::UnitReference first,
 void Manager::SetHiddenVisibility(Instance* unit, bool hidden) {
     if (!unit) return;
     PlotCoord kUnitLocation = unit->GetLocation();
-    if (!kUnitLocation.IsValid()) {
+    if (kUnitLocation.IsValid()) {
+        const auto& kLocalPlayerVisibility = Context::Globals::GetLocalPlayerVisibility();
+        bool bPrevLocalVisibility = kLocalPlayerVisibility.IsVisible(kUnitLocation) &&
+                                    kLocalPlayerVisibility.IsVisible(unit);
         unit->SetHiddenVisibility(hidden);
-        return;
-    }
 
-    const auto& kLocalPlayerVisibility = Context::Globals::GetLocalPlayerVisibility();
-    bool bPrevLocalVisibility = false;
-    if (kLocalPlayerVisibility.IsVisible(kUnitLocation))
-        bPrevLocalVisibility = kLocalPlayerVisibility.IsVisible(unit);
-    unit->SetHiddenVisibility(hidden);
-
-    const auto& kPlayerVisibility = Context::Globals::GetPlayerVisibility(unit->GetOwner());
-    PlayerTypes eLocalPlayer = Context::Globals::GetLocalPlayer();
-    bool bNewLocalVisibility = true;
-    RevealedState eNewLocalRevealedState = static_cast<RevealedState>(2);
-    if (unit->GetOwner() != eLocalPlayer && !kPlayerVisibility.HasOutgoingVisibilityTo(eLocalPlayer)) {
-        bNewLocalVisibility = false;
-        eNewLocalRevealedState = static_cast<RevealedState>(0);
-        if (kLocalPlayerVisibility.IsVisible(kUnitLocation)) {
-            if (!kLocalPlayerVisibility.IsVisible(unit)) {
-                eNewLocalRevealedState = kLocalPlayerVisibility.GetRevealedState(kUnitLocation);
-                bNewLocalVisibility = true;
+        bool bNewLocalVisibility = false;
+        RevealedState eNewLocalRevealedState = RevealedState::NOT_REVEALED;
+        const auto& kPlayerVisibility = Context::Globals::GetPlayerVisibility(unit->GetOwner());
+        PlayerTypes eLocalPlayer = Context::Globals::GetLocalPlayer();
+        if (eLocalPlayer == unit->GetOwner() || kPlayerVisibility.HasOutgoingVisibilityTo(eLocalPlayer)) {
+            bNewLocalVisibility = true;
+            eNewLocalRevealedState = RevealedState::REVEALED_VISIBLE;
+        } else if (kLocalPlayerVisibility.IsVisible(kUnitLocation) && kLocalPlayerVisibility.IsVisible(unit)) {
+            bNewLocalVisibility = true;
+            eNewLocalRevealedState = kLocalPlayerVisibility.GetRevealedState(kUnitLocation);
+        }
+        if (bNewLocalVisibility != bPrevLocalVisibility) {
+            if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7),
+                    Reporting::Value(0xf0548bb7, unit->GetComponentID()),
+                    Reporting::Value(0xd6fcf3e4, static_cast<int>(eNewLocalRevealedState)),
+                    Reporting::Value(0x6e05ff7, false));
             }
         }
+    } else {
+        unit->SetHiddenVisibility(hidden);
     }
-    if (bNewLocalVisibility == bPrevLocalVisibility) return;
-    if (Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
-
-    const Reporting::Event::Type eventType(0xc1300ee7);
-    const Reporting::Value unitValue(0xf0548bb7, unit->GetComponentID());
-    const Reporting::Value stateValue(0xd6fcf3e4, static_cast<int>(eNewLocalRevealedState));
-    const Reporting::Value hiddenValue(0x6e05ff7, false);
-    Reporting::Event::Send(eventType, unitValue, stateValue, hiddenValue);
 }
 
 // Linux XP2 RVA 0x26aff80
