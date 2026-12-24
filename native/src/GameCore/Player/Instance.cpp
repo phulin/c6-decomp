@@ -749,11 +749,6 @@ GameCore::Player::Heroes & Instance::EditHeroes() {
     return *m_pkHeroes;
 }
 
-// Linux XP2 RVA 0x265a690
-const GameCore::Player::Heroes & Instance::GetHeroes() const {
-    return *m_pkHeroes;
-}
-
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
