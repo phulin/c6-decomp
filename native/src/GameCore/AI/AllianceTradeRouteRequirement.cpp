@@ -1,7 +1,7 @@
 #include "GameCore/AI/AllianceTradeRouteRequirement.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/AI/Trade/City.hpp"
+#include "GameCore/AI/Trade/City.inl"
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"

@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDEquality.inl"
 #include "GameCore/IndexListDestructor.inl"
 #include "GameCore/AI/Trade/City.hpp"
 #include "AutoVariableString.hpp"
@@ -106,16 +107,6 @@ void City::StartTradeRouteFrom(const GameCore::Player::CityID & origin, const Ga
 // Linux XP2 RVA 0x21b5060
 void City::EndTradeRouteFrom(const GameCore::Player::Instance *, const GameCore::Player::Instance *, GameCore::Player::CityID cityID) {
     if (m_city && m_city->GetComponentID() == cityID) m_curTradeRoutes = int(unsigned(m_curTradeRoutes) - 1);
-}
-
-// Linux XP2 RVA 0x20f3740
-City::const_iterator City::begin() const {
-    return m_tradeConnectedCities.begin();
-}
-
-// Linux XP2 RVA 0x20f3750
-City::const_iterator City::end() const {
-    return m_tradeConnectedCities.end();
 }
 
 } // namespace GameCore::AI::Trade

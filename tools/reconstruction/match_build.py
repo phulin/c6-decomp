@@ -101,6 +101,12 @@ def source_contexts(sources, tree, includes=()):
         if (source.resolve() == ROOT / "native/src/GameCore/Map/Route/Manager.cpp"
                 and portal not in includes):
             context.extend(["-include", portal])
+        # XP2 AI/Trade.cpp defines City::HasTradePathTo (246) before
+        # Player::ManageTradeRoutes (371), so its cleanup behavior is visible.
+        trade_city = "GameCore/AI/Trade/City.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/Trade/Player.cpp"
+                and trade_city not in includes):
+            context.extend(["-include", trade_city])
         # CityBuild.cpp contains both BestNetPresentValue (0x1fd5b30,
         # line 838) and its caller AnalyzeTerrain (0x1fd8e00, line 2124).
         # Compile them together to retain the original call context.

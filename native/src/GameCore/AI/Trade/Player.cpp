@@ -20,7 +20,7 @@
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/Functions.hpp"
-#include "GameCore/AI/Trade/City.hpp"
+#include "GameCore/AI/Trade/City.inl"
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -59,6 +59,9 @@
 #include "GameCore/Unit/Trade.hpp"
 
 #include <algorithm>
+
+extern template Types::LinearAlloc::Default<1, 0>::Default();
+extern template FixedPointT<8>::FixedPointT(int);
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_NEEDS_RAILROAD;
@@ -180,9 +183,9 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
                         for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
                             const GameCore::YieldTypes yieldType = static_cast<GameCore::YieldTypes>(uiYield);
                             tradeRouteYield += GameCore::AI::ValueManager::NormalizeYields(
-                                aTradeRouteOriginYields[uiYield], yieldType, m_player);
+                                aTradeRouteOriginYields[static_cast<int>(yieldType)], yieldType, m_player);
                             tradeRouteYield += GameCore::AI::ValueManager::NormalizeYields(
-                                aTradeRouteDestinationYields[uiYield], yieldType, m_player);
+                                aTradeRouteDestinationYields[static_cast<int>(yieldType)], yieldType, m_player);
                         }
                     }
                     if (tradeManager.BestPathConnectingValue(unitCity->GetComponentID(), knownCity.GetId()) == 0) {
@@ -204,7 +207,7 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
                     for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
                         const GameCore::YieldTypes yieldType = static_cast<GameCore::YieldTypes>(uiYield);
                         tradeRouteYield += GameCore::AI::ValueManager::NormalizeYields(
-                            aTradeRouteOriginYields[uiYield], yieldType, m_player);
+                            aTradeRouteOriginYields[static_cast<int>(yieldType)], yieldType, m_player);
                     }
                 }
                 int bonusMultiplier = 1;
@@ -237,13 +240,13 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
     --m_turnsSinceRailroadTree;
     const int TURNS_BETWEEN_RR_STARTS = 10;
     if (m_bestTechDrivenRoad >= GameCore::AI::ROUTE_RAILROAD && m_turnsSinceRailroadTree < 0) {
-        GameCore::AI::GameModifierAnalysis treeTrigger;
         const auto bestCityRoute = [](const GameCore::AI::Trade::City& cityTrade) {
             return std::max_element(cityTrade.begin(), cityTrade.end(),
                 // Linux XP2 RVA 0x21b5eb0
                 [](const GameCore::AI::Trade::CityTradeConnection& lhs,
                    const GameCore::AI::Trade::CityTradeConnection& rhs) { return lhs.RailValue < rhs.RailValue; });
         };
+        GameCore::AI::GameModifierAnalysis treeTrigger;
         for (const GameCore::City::Instance& city : m_player->GetCities()) {
             const GameCore::AI::Trade::City& cityTradeAi = city.GetCityBuildAI().GetTrade();
             const auto bestTrade = bestCityRoute(cityTradeAi);
