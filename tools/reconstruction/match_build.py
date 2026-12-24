@@ -844,6 +844,13 @@ def source_contexts(sources, tree, includes=()):
                 and dispatcher not in includes and source.name != "IHistoricMomentDispatcher.cpp"
                 and "Listen(" in source.read_text()):
             context = ["-include", dispatcher]
+        # Game_Diplomacy.cpp (unit 0x078922f1) defines the archive reader's
+        # index lambda at 0x2980e80 before the five signal callbacks in
+        # DiplomaticRelations::Initialize (0x29819d0).
+        relations = "Serialization/GameCore/Game/DiplomaticRelations.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Game/DiplomaticRelations.cpp"
+                and relations not in includes):
+            context.extend(["-include", relations])
         # The promise turn helpers and ProcessPromises (0x2aadb50)
         # share Player_Diplomacy.cpp, XP2 compilation unit 0x0866d505.
         diplomacy = ROOT / "native/src/GameCore/Player/Diplomacy.cpp"

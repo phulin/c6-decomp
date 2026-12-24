@@ -10,13 +10,21 @@ from unittest.mock import patch
 from match import main, brief_differences, callback_diagnostics, candidate_aliases, identify, mismatch_report, plan_comparisons, select, summarize, verified_text, verify_short_tail
 from match import MODULE, copy_baseline, emitted_copies
 from match_catalog import coverage, factory_context, lua_context
-from match_build import ROOT, inline_overlay
+from match_build import ROOT, inline_overlay, source_contexts
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
                        closure_callback, closure_key, closure_table, compare, invoke_target, linked_aliases, local_target, verified_peer)
 
 
 class MatcherTest(unittest.TestCase):
+    def test_diplomatic_relations_archive_precedes_signal_callbacks(self):
+        source = ROOT / "native/src/GameCore/Game/DiplomaticRelations.cpp"
+        reader = "Serialization/GameCore/Game/DiplomaticRelations.cpp"
+        _, context = next(source_contexts([source], ROOT))
+        self.assertIn(reader, context)
+        _, explicit = next(source_contexts([source], ROOT, [reader]))
+        self.assertNotIn(reader, explicit)
+
     def test_copy_check_selects_only_verified_unregistered_exports_per_object(self):
         rows = [dict(rva=hex(rva), group=group, status=status)
                 for rva, group, status in [(1, "direct", "exact"), (2, "template", "relocated"),
