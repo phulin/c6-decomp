@@ -1643,9 +1643,9 @@ bool Culture::CanFillAllPolicySlots() const {
     for (; fillInfo != fillInfoEnd; ++fillInfo) {
         auto& currentInfo = *fillInfo;
         if (currentInfo.bAllowsAnyPolicy || currentInfo.iNumSlots <= 0) continue;
-        int iNumToAssign = currentInfo.iNumUnlocked;
-        if (currentInfo.iNumSlots < iNumToAssign)
-            iNumToAssign = currentInfo.iNumSlots;
+        int iNumToAssign = currentInfo.iNumSlots;
+        if (currentInfo.iNumUnlocked < iNumToAssign)
+            iNumToAssign = currentInfo.iNumUnlocked;
         currentInfo.iNumUnlocked -= iNumToAssign;
         currentInfo.iNumSlots -= iNumToAssign;
     }
