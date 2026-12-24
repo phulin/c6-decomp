@@ -1,3 +1,4 @@
+#include "GameCore/Definition/RandomEventIndex.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -112,19 +113,9 @@ uint32 GameCore::Definition::RandomEvent::GetTypeHash() const {
     return m_RandomEventTypeHash;
 }
 
-// Linux XP2 RVA 0x2602650
-uint32 GameCore::Definition::RandomEvent::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x2752710
 int32 GameCore::Definition::RandomEvent::GetMinTurnAtRisk() const {
     return m_MinTurnAtRisk;
-}
-
-// Linux XP2 RVA 0x2974410
-int32 GameCore::Definition::RandomEvent::GetClimateChangePoints() const {
-    return m_ClimateChangePoints;
 }
 
 // Linux XP2 RVA 0x2974440
