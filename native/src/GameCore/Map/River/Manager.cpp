@@ -496,20 +496,23 @@ bool Manager::IsFloodplainRevealed(GameCore::NamedRiverTypes eRiver,
     return bReturnValue;
 }
 
-// Linux XP2 RVA 0x2de9720
-GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) const {
-    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-    if (pkPlot) {
-        GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
-        if (eFeature != GameCore::FeatureTypes{-1}) {
-            const uint uiFeatureHash = GameCore::Types::GetHash(eFeature);
-            const auto * pkFloodplainInfo =
-                GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(uiFeatureHash);
-            if (pkFloodplainInfo) return eFeature;
+// Linux XP2 RVA 0x2de7a40
+void Manager::RestoreFloodplains() {
+    GameCore::Map::River::RiverDataModel & kRiverModel = EditRiverModel();
+    auto & aRivers = kRiverModel.m_aRivers;
+    for (auto * pkRiver : aRivers) {
+        if (FindFloodplain(*pkRiver, pkRiver->m_aFloodplainIndices)) {
+            if (pkRiver->m_aFloodplainIndices.size() > 32)
+                pkRiver->m_aFloodplainIndices.resize(32);
+            for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
+                if (iPlotIndex < 0 || iPlotIndex >= static_cast<int>(
+                        EditRiverModel().m_aRiverFloodPlains.get().Size()))
+                    continue;
+                kRiverModel.m_aRiverFloodPlains.edit()[iPlotIndex].push_back(pkRiver->GetID());
+            }
         }
+        pkRiver->StoreRiverFloodingData();
     }
-    return GameCore::FeatureTypes{-1};
 }
 
 } // namespace GameCore::Map::River
@@ -780,23 +783,20 @@ bool Manager::FindFloodplain(const GameCore::Map::River::Instance & river,
     return !aReturnPlotIndices.empty();
 }
 
-// Linux XP2 RVA 0x2de7a40
-void Manager::RestoreFloodplains() {
-    GameCore::Map::River::RiverDataModel & kRiverModel = EditRiverModel();
-    auto & aRivers = kRiverModel.m_aRivers;
-    for (auto * pkRiver : aRivers) {
-        if (FindFloodplain(*pkRiver, pkRiver->m_aFloodplainIndices)) {
-            if (pkRiver->m_aFloodplainIndices.size() > 32)
-                pkRiver->m_aFloodplainIndices.resize(32);
-            for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
-                if (iPlotIndex < 0 || iPlotIndex >= static_cast<int>(
-                        EditRiverModel().m_aRiverFloodPlains.get().Size()))
-                    continue;
-                kRiverModel.m_aRiverFloodPlains.edit()[iPlotIndex].push_back(pkRiver->GetID());
-            }
+// Linux XP2 RVA 0x2de9720
+GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) const {
+    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
+    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
+    if (pkPlot) {
+        GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
+        if (eFeature != GameCore::FeatureTypes{-1}) {
+            const uint uiFeatureHash = GameCore::Types::GetHash(eFeature);
+            const auto * pkFloodplainInfo =
+                GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(uiFeatureHash);
+            if (pkFloodplainInfo) return eFeature;
         }
-        pkRiver->StoreRiverFloodingData();
     }
+    return GameCore::FeatureTypes{-1};
 }
 
 } // namespace GameCore::Map::River

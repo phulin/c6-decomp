@@ -234,10 +234,9 @@ void Instance::ToPlotImprovement(GameCore::Formation::MovementCost::Values& valu
 // Linux XP2 RVA 0x2bed760
 void Instance::AlongRoute(GameCore::Formation::MovementCost::Values& values) {
     if (!values.pkToPlot || !values.pkFromPlot) return;
-    bool pillaged = true;
-    if (values.pkToPlot->IsRoute()) pillaged = values.pkToPlot->IsRoutePillaged();
-    if (values.pkFromPlot->IsRoute()) pillaged |= values.pkFromPlot->IsRoutePillaged();
-    if (pillaged) return;
+    const bool bToRoute = values.pkToPlot->IsRoute() && !values.pkToPlot->IsRoutePillaged();
+    const bool bFromRoute = values.pkFromPlot->IsRoute() && !values.pkFromPlot->IsRoutePillaged();
+    if (!bToRoute || !bFromRoute) return;
     if (IsRiverCrossing(values.pkFromPlot, values.pkToPlot) &&
         !IsBridgeBetweenPlots(values.pkFromPlot, values.pkToPlot)) return;
     const auto* to_route = GameCore::Definitions::GetRouteDefinitions().At(
