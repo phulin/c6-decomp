@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/RandomEvent_Yield.hpp"
+#include "GameCore/Definition/RandomEvent_Yield.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -32,11 +32,6 @@ int32 GameCore::Definition::RandomEvent_Yield::GetDatabaseRowId() const noexcept
 // Linux XP2 RVA 0x22fae40
 void GameCore::Definition::RandomEvent_Yield::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x2974b00
-int32 GameCore::Definition::RandomEvent_Yield::GetPercentage() const {
-    return m_Percentage;
 }
 
 // Linux XP2 RVA 0x2974b10

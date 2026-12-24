@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/RandomEvent_Notification.hpp"
+#include "GameCore/Definition/RandomEvent_Notification.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -22,11 +22,6 @@ uint32 GameCore::Definition::RandomEvent_Notification::GetRandomEventTypeHash() 
 // Linux XP2 RVA 0x2974d00
 uint32 GameCore::Definition::RandomEvent_Notification::GetCollectionIndex() const {
     return m_CollectionIndex;
-}
-
-// Linux XP2 RVA 0x2974fb0
-uint32 GameCore::Definition::RandomEvent_Notification::GetNotificationTypeHash() const {
-    return m_NotificationTypeHash;
 }
 
 namespace GameCore::Definition {
