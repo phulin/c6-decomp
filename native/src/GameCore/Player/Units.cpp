@@ -1,3 +1,7 @@
+#include "GameCore/Utilities/WeightedVectorLifetime.inl"
+#include "GameCore/Unit/EnvironmentalResistance.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "Types/VectorLifetime.inl"
 #include "FixedPointT.inl"
 #include "AutoVariable/Functions.hpp"
 #include "FAutoVariableArithmetic.inl"
@@ -625,8 +629,7 @@ Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters) 
     Unit::Instance* unit = nullptr;
     IDType id = IDType(-1);
     if (parameters.m_uiID != IDType(-1)) {
-        unit = m_kUnits.Find(parameters.m_uiID);
-        if (!unit) {
+        if (!m_kUnits.Find(parameters.m_uiID)) {
             unit = m_kUnits.AddAt(parameters.m_uiID);
             id = parameters.m_uiID;
         }
@@ -644,16 +647,16 @@ Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters) 
         if (!unit->Initialize(parameters, m_pkParent->IsScratch())) {
             m_kUnits.Remove(id);
             unit = nullptr;
-        } else {
-            uint count = m_kUnits.Size();
-            m_uiPeakUnits = Platform::Max(m_uiPeakUnits, count);
+        }
+        if (unit) {
+            m_uiPeakUnits = Platform::Max(m_uiPeakUnits, m_kUnits.Size());
 
             if (parameters.m_uiFormationID != static_cast<uint>(-1)) {
                 auto* formation = m_pkParent->GetFormations().Find(parameters.m_uiFormationID);
                 if (formation) formation->AddUnit(unit->GetID());
             }
-            if (!unit->EditFormation()) m_pkParent->EditFormations().Create(unit->GetID());
-            if (auto* formation = unit->EditFormation()) formation->RestoreMovement();
+            if (!unit->m_pkFormation) m_pkParent->EditFormations().Create(unit->GetID());
+            if (unit->EditFormation()) unit->EditFormation()->RestoreMovement();
 
             if (!parameters.m_bDoNotName) {
                 const auto& units = Definitions::GetUnitDefinitions();
@@ -662,16 +665,18 @@ Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters) 
                     !m_pkParent->IsScratch()) {
                     auto random = fastdelegate::MakeDelegate(
                         Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-                    const char* name = m_pkParent->EditNameManager().GetNextCitizenName(
-                        &random, static_cast<DiplomaticSourceTypes>(0));
-                    unit->EditExperience().SetVeteranName(Unit::Experience::NameString(name));
+                    unit->EditExperience().SetVeteranName(Unit::Experience::NameString(
+                        m_pkParent->EditNameManager().GetNextCitizenName(
+                            &random, static_cast<DiplomaticSourceTypes>(0))));
                 }
             }
         }
     }
 
+    auto* game = Context::Globals::GetGame();
+    auto& createdSignal = game->GetSignals().OnUnitCreated;
     const auto* city = City::CManager::GetCity(parameters.m_CityID);
-    Context::Globals::GetGame()->GetSignals().OnUnitCreated.Dispatch(unit, city);
+    createdSignal.Dispatch(unit, city);
     m_pkParent->GetSignals().OnUnitCreated.Dispatch(unit);
     return unit;
 }
@@ -822,18 +827,19 @@ void Units::Reset() {
     m_xFavoredProductionModifier = FixedPoint(0);
     m_xUpgradeCostModifier = FixedPoint(0);
 
-    const auto* configuration = Context::Globals::GetConfiguration();
     for (auto* const& unit : units) {
-        uint index = unit->GetCollectionIndex();
+        UnitTypes index = static_cast<UnitTypes>(unit->GetCollectionIndex());
 
         FixedPoint startingCostMultiplier(1);
-        if (Types::GetIndex(configuration->GetStartEra()) != EraTypes::NO_ERA) {
+        const auto* configuration = Context::Globals::GetConfiguration();
+        const EraTypes startEra = Types::GetIndex(configuration->GetStartEra());
+        if (startEra != EraTypes::NO_ERA) {
             FixedPoint productionRate(
                 GameCore::Player::Initializer::GetProductionRate(*configuration));
-            startingCostMultiplier = (FixedPoint(64) - productionRate) / FixedPoint(64);
+            startingCostMultiplier = (FixedPoint(100) - productionRate) / FixedPoint(100);
         }
         int cost = Rules::Economic::Get().AdjustForGameSpeed(unit->GetCost());
-        m_aCurrentUnitCost.edit()[index] = (FixedPoint(cost) * startingCostMultiplier).AsInt();
+        m_aCurrentUnitCost.edit()[static_cast<int>(index)] = (FixedPoint(cost) * startingCostMultiplier).AsInt();
 
         if (unit->GetNumRandomChoices() > 0) {
             for (auto* const& it : unitPromotions) {
@@ -903,45 +909,35 @@ int Units::RecomputeCost(UnitTypes eUnit) {
     CostProgressionModels eModel = Definition::Utility::NameToCostProgressionModel(
         kUnitInfo->GetCostProgressionModelHash());
     int iBaseCost = units.At(static_cast<uint>(eUnit))->GetCost();
+    int iUpdatedCost = iBaseCost;
     int iParam1 = kUnitInfo->GetCostProgressionParam1();
 
-    int iData1 = 0;
     switch (eModel) {
     case CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
-        iData1 = m_pkParent->GetStats().GetNumUnitsConstructed(eUnit);
-        break;
-    case CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
-        const int iTechProgress = m_pkParent->GetTechs().GetPercentCompleteAllTechs();
-        const int iCivicProgress = m_pkParent->GetCulture().GetPercentCompleteAllCivics();
-        iData1 = iTechProgress < iCivicProgress ? iCivicProgress : iTechProgress;
+    case CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
+        int iData1 = m_pkParent->GetStats().GetNumUnitsConstructed(eUnit);
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
         break;
     }
-    case CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH:
-        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
-            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
+    case CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES: {
+        int iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
+            eUnit, MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false);
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
         break;
-    case CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH:
-        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
-            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
+    }
+    case CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
+        int iData1 = std::max(m_pkParent->GetTechs().GetPercentCompleteAllTechs(),
+                              m_pkParent->GetCulture().GetPercentCompleteAllCivics());
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
         break;
-    case CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH:
-        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
-            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
-        break;
-    case CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH:
-        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
-            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
-        break;
-    case CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES:
-        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
-            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
-        break;
+    }
     default:
         break;
     }
 
-    int iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
-        eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
     iUpdatedCost = Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost);
     m_aCurrentUnitCost.edit()[static_cast<unsigned long>(eUnit)] = iUpdatedCost;
     return iUpdatedCost;
@@ -959,41 +955,56 @@ void Units::SetCanEverTrain() {
     const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
     const auto& playerConfiguration = configuration.GetPlayerConfiguration(
         static_cast<uint>(m_pkParent->GetID()));
-    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
-        static_cast<uint>(playerConfiguration.GetCivilizationTypeID()));
+    const auto civilizationType = playerConfiguration.GetCivilizationTypeID();
+    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(civilizationType));
     auto civilizationLevelType = m_pkParent->GetLevel();
     const auto* civilizationLevel = Definitions::GetCivilizationLevelDefinitions().Find(
         static_cast<uint>(civilizationLevelType));
     const auto& leaderConfiguration = configuration.GetPlayerConfiguration(
         static_cast<uint>(m_pkParent->GetID()));
-    const auto* leader = Definitions::GetLeaderDefinitions().Find(
-        static_cast<uint>(leaderConfiguration.GetLeaderTypeID()));
+    const auto leaderType = leaderConfiguration.GetLeaderTypeID();
+    const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(leaderType));
 
-    auto it = units.begin();
-    const auto end = units.end();
-    for (; it != end; ++it) {
-        auto* const& unit = *it;
-        const UnitTypes unitType = static_cast<UnitTypes>(unit->GetCollectionIndex());
-        const uint unitIndex = unit->GetCollectionIndex();
-        if (FindFreePass(unitType)) {
-            m_unitBuildMap.edit()[unit->GetCollectionIndex()] = unitType;
+    for (auto* const& unit : units) {
+        if (FindFreePass(static_cast<UnitTypes>(unit->GetCollectionIndex()))) {
+            m_unitBuildMap.edit()[unit->GetCollectionIndex()] = static_cast<UnitTypes>(unit->GetCollectionIndex());
             continue;
         }
-        if (m_unitBuildMap.get()[unitIndex] != noUnit) continue;
+        if (m_unitBuildMap.get()[unit->GetCollectionIndex()] != noUnit) continue;
 
         m_unitBuildMap.edit()[unit->GetCollectionIndex()] =
             static_cast<UnitTypes>(unit->GetCollectionIndex());
-        const uint levelHash = static_cast<uint>(civilizationLevelType);
-        uint restrictionProperty = 0;
-        if (levelHash == 0xc2577075u) restrictionProperty = 0xcfccbbbeu;
-        else if (levelHash == 0xd959ec24u) restrictionProperty = 0x36816838u;
-        else if (levelHash == 0x4e6b0a0u) restrictionProperty = 0xa536e7ceu;
-        else if (levelHash == 0x253718b0u) restrictionProperty = 0x29fc499u;
-        if (restrictionProperty) {
-            const Data::TypedVariant* property = unit->FindProperty(restrictionProperty);
-            if (property && !static_cast<bool>(*property)) {
+        switch (civilizationLevelType) {
+        case CivilizationLevelTypes::CIVILIZATION_LEVEL_TRIBE: {
+            const Data::TypedVariant* const pkCanTrainProp = unit->FindProperty(0x36816838u);
+            if (pkCanTrainProp && !static_cast<bool>(*pkCanTrainProp)) {
                 m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
             }
+            break;
+        }
+        case CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE: {
+            const Data::TypedVariant* const pkCanTrainProp = unit->FindProperty(0xcfccbbbeu);
+            if (pkCanTrainProp && !static_cast<bool>(*pkCanTrainProp)) {
+                m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
+            }
+            break;
+        }
+        case CivilizationLevelTypes::CIVILIZATION_LEVEL_FREE_CITIES: {
+            const Data::TypedVariant* const pkCanTrainProp = unit->FindProperty(0xa536e7ceu);
+            if (pkCanTrainProp && !static_cast<bool>(*pkCanTrainProp)) {
+                m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
+            }
+            break;
+        }
+        case CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV: {
+            const Data::TypedVariant* const pkCanTrainProp = unit->FindProperty(0x29fc499u);
+            if (pkCanTrainProp && !static_cast<bool>(*pkCanTrainProp)) {
+                m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
+            }
+            break;
+        }
+        default:
+            break;
         }
         if (!unit->IsCanTrain()) {
             m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
@@ -1009,35 +1020,36 @@ void Units::SetCanEverTrain() {
         m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
         bool canBuild = m_pkParent->IsBarbarian() && unit->IsAllowBarbarians();
         if (civilization && !canBuild) {
-            for (const auto* trait : civilization->GetTraitCollection()) {
+            for (const auto& trait : civilization->GetTraitCollection()) {
                 if (trait == unit->GetTraitReference()) {
                     canBuild = true;
                     break;
                 }
             }
         }
-        for (const auto* currentLeader = leader; currentLeader && !canBuild;
-             currentLeader = currentLeader->GetInheritLeaderReference()) {
-            for (const auto* trait : currentLeader->GetTraitCollection()) {
+        const auto* currentLeader = leader;
+        while (!canBuild && currentLeader) {
+            for (const auto& trait : currentLeader->GetTraitCollection()) {
                 if (trait == unit->GetTraitReference()) {
                     canBuild = true;
                     break;
                 }
             }
+            currentLeader = currentLeader->GetInheritLeaderReference();
         }
-        if (!canBuild) continue;
-        m_unitBuildMap.edit()[unit->GetCollectionIndex()] =
-            static_cast<UnitTypes>(unit->GetCollectionIndex());
+        if (canBuild) {
+            m_unitBuildMap.edit()[unit->GetCollectionIndex()] =
+                static_cast<UnitTypes>(unit->GetCollectionIndex());
 
-        const auto& replaces = unit->GetReplacesCollection();
-        for (auto replace = replaces.begin(); replace != replaces.end(); ++replace) {
-            const auto* replacement = *replace;
-            if (!replacement) continue;
-            const auto* baseUnit = replacement->GetBaseUnitReference();
-            if (baseUnit) {
-                const uint baseUnitIndex = baseUnit->GetCollectionIndex();
-                const auto replacementType = static_cast<UnitTypes>(unit->GetCollectionIndex());
-                m_unitBuildMap.edit()[baseUnitIndex] = replacementType;
+            const auto& replaces = unit->GetReplacesCollection();
+            for (const auto& replacement : replaces) {
+                if (!replacement) continue;
+                const auto* baseUnit = replacement->GetBaseUnitReference();
+                if (baseUnit) {
+                    const uint baseUnitIndex = baseUnit->GetCollectionIndex();
+                    const auto replacementType = static_cast<UnitTypes>(unit->GetCollectionIndex());
+                    m_unitBuildMap.edit()[baseUnitIndex] = replacementType;
+                }
             }
         }
     }
@@ -1251,7 +1263,7 @@ void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
         }
 
         eastl::vector<RandomPromotionSelection, eastl::allocator> selected;
-        while (weighted.size() > 0) {
+        while (weighted.size() != 0) {
             selected.push_back(weighted.RemoveAtRandom(&random, "Random Promotion"));
         }
         eastl::sort(selected.begin(), selected.end(),
@@ -1261,11 +1273,11 @@ void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
 
         for (uint i = 0; promotions.size() < static_cast<uint>(numChoices) &&
                         i < selected.size(); ++i) {
-            promotions.push_back(std::move(selected[i].m_ePromotion));
+            promotions.push_back(static_cast<UnitPromotionTypes>(selected[i].m_ePromotion));
         }
     }
 
-    for (const auto promotion : promotions) {
+    for (auto& promotion : promotions) {
         ProposedPromotion proposed;
         proposed.m_ePromotion = promotion;
         proposed.m_iUnitID = iUnitID;
@@ -1314,7 +1326,7 @@ void Units::DoTurnActivate() {
     m_aiUnitFuelDemands.edit().resize(resources.GetCount(), 0);
 
     for (auto& unit : m_kUnits) {
-        unit.SetEligibleToHeal(false);
+        unit.m_bHiddenVisibilityForfeited = false;
         if (unit.GetIgnoreResourceMaintenance()) continue;
 
         const auto eUnit = unit.GetType();
@@ -1342,13 +1354,13 @@ void Units::DoTurnActivate() {
             const ResourceTypes eFuelType = static_cast<ResourceTypes>(i);
             const int availableFuel = kPlayerResources.GetResourceAmount(
                 eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-            const int iDeficit = iFuelDemand - availableFuel;
-            if (iDeficit > 0) {
+            if (iFuelDemand > availableFuel) {
                 kPlayerResources.ChangeResourceAmount(
                     eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -availableFuel);
                 Game::Climate::Manager::Edit().ConsumeResource(
                     m_pkParent->GetID(), eFuelType, availableFuel, ResourceUsageType::RESOURCE_USAGE_UNIT);
 
+                const int iDeficit = iFuelDemand - availableFuel;
                 const int iPercentDeficit = iDeficit * 100 / iFuelDemand;
                 const FixedPoint xMaxReduction(
                     Context::Globals::GetParameters()->UNIT_MAX_STR_REDUCTION_INSUFFICIENT_RESOURCES());
@@ -1428,9 +1440,9 @@ void Units::DoEndTurn() {
                     int iContaminationDamage = Game::Fallout::Manager::GetInstance().GetFalloutDamage();
                     int iFalloutResistPercent = pUnit->GetCombatModifiers().GetWMDFalloutResistance();
                     if (iFalloutResistPercent > 0) {
-                        const FixedPoint xResistance(static_cast<float>(iFalloutResistPercent) * 0.01f);
-                        const FixedPoint xDamage(iContaminationDamage);
-                        iContaminationDamage -= (xResistance * xDamage).AsInt();
+                        const int reduction = (FixedPoint(static_cast<float>(iFalloutResistPercent) * 0.01f) *
+                            FixedPoint(iContaminationDamage)).AsInt();
+                        iContaminationDamage -= reduction;
                     }
 
                     Unit::Manager::Edit().ChangeDamage(pUnit, iContaminationDamage, PlayerTypes(-1));
@@ -1449,13 +1461,13 @@ void Units::DoEndTurn() {
                 }
             }
 
-            if (waterDamageBase > 0 && pkPlot->IsWater()) {
+            if (waterDamageBase != 0 && pkPlot->IsWater()) {
                 int curWaterDamage = waterDamageBase;
                 int waterDamageResistPercent = pUnit->GetCombatModifiers().GetWaterDamageResistance();
                 if (waterDamageResistPercent > 0) {
-                    const FixedPoint xResistance(static_cast<float>(waterDamageResistPercent) * 0.01f);
-                    const FixedPoint xDamage(waterDamageBase);
-                    curWaterDamage -= (xResistance * xDamage).AsInt();
+                    const int reduction = (FixedPoint(static_cast<float>(waterDamageResistPercent) * 0.01f) *
+                        FixedPoint(curWaterDamage)).AsInt();
+                    curWaterDamage -= reduction;
                 }
 
                 Unit::Manager::Edit().ChangeDamage(pUnit, curWaterDamage, PlayerTypes(-1));
@@ -1477,25 +1489,18 @@ void Units::DoEndTurn() {
         if (pkLifespanProp) {
             int iLifespanRemaining = static_cast<int>(*pkLifespanProp);
             if (iLifespanRemaining > 0) {
-                pUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iLifespanRemaining - 1);
+                --iLifespanRemaining;
+                pUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iLifespanRemaining);
                 Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pUnit, 0xb16c65f9u);
             }
 
-            if (iLifespanRemaining <= 1) {
+            if (iLifespanRemaining <= 0) {
                 Reporting::Event::Send(Reporting::Event::Type(0x35c46e9e), pUnit->GetComponentID());
-                Localization::String szMessage("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_MESSAGE");
-                Localization::String szSummary("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_SUMMARY");
+                Localization::String szMessage("");
+                Localization::String szSummary("");
                 if (pUnit->IsHero()) {
-                    {
-                        const auto heroMessage =
-                            Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_MESSAGE");
-                        szMessage = heroMessage;
-                    }
-                    {
-                        const auto heroSummary =
-                            Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_SUMMARY");
-                        szSummary = heroSummary;
-                    }
+                    szMessage = Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_MESSAGE");
+                    szSummary = Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_SUMMARY");
                     szSummary << Unit::CManager::GetTypeName(pUnit);
 
                     Data::TypedVariantVectorMap kVarMap;
@@ -1505,16 +1510,8 @@ void Units::DoEndTurn() {
                     Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0xd1b78a2b),
                                                   szMessage, szSummary, kVarMap);
                 } else {
-                    {
-                        const auto message =
-                            Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_MESSAGE");
-                        szMessage = message;
-                    }
-                    {
-                        const auto summary =
-                            Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_SUMMARY");
-                        szSummary = summary;
-                    }
+                    szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_MESSAGE");
+                    szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_SUMMARY");
                     szSummary << Unit::CManager::GetTypeName(pUnit);
                     Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0x3f11d594),
                                                   kLocation, szMessage, szSummary);
@@ -1538,7 +1535,7 @@ void Units::DoEndTurn() {
         pUnit->EditDynamicProperties().SetVariant(0xa281ca07u, -1);
 
         if (pUnit->IsHero()) pUnit->EditHero().DoEndTurn();
-        Unit::Manager::Edit().FinishMoves(pUnit);
+        Unit::Manager::Edit().Heal(pUnit);
 
         UnitActivityTypes eActivityType = pUnit->GetActivityType();
         if (eActivityType == UnitActivityTypes::ACTIVITY_HOLD) {

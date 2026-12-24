@@ -1,3 +1,4 @@
+#include "GameCore/Unit/EnvironmentalResistance.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -237,14 +238,8 @@ int GameCore::Unit::CombatModifiers::GetWMDBlastResistance() const { return m_iW
 // Linux XP2 RVA 0x24231b0
 void GameCore::Unit::CombatModifiers::ChangeWMDBlastResistance(int value) { this->m_iWMDBlastResistance += value; }
 
-// Linux XP2 RVA 0x2bab300
-int GameCore::Unit::CombatModifiers::GetWMDFalloutResistance() const { return m_iWMDFalloutResistance; }
-
 // Linux XP2 RVA 0x24231c0
 void GameCore::Unit::CombatModifiers::ChangeWMDFalloutResistance(int value) { this->m_iWMDFalloutResistance += value; }
-
-// Linux XP2 RVA 0x2bab310
-int GameCore::Unit::CombatModifiers::GetWaterDamageResistance() const { return m_iWaterDamageResistance; }
 
 // Linux XP2 RVA 0x24231e0
 void GameCore::Unit::CombatModifiers::ChangeWaterDamageResistance(int value) { this->m_iWaterDamageResistance += value; }
