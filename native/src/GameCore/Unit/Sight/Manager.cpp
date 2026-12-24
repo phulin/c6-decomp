@@ -33,7 +33,7 @@
 #include "GameCore/Unit/CInstance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/IInstance.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/SightAccess.inl"
 #include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Unit/SightModifiers.hpp"
 

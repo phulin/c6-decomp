@@ -16,7 +16,7 @@
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Unit/CManager.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/SightAccess.inl"
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Unit/Sight/PlotArray.hpp"
@@ -152,18 +152,20 @@ bool RangeAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kReq
 
         if (!kRequest.pkParameters) return false;
         const auto modifiers = kRequest.pkParameters->GetModifiers();
-        if (map->GetPlotDistance(origin, target) > range) return false;
-        if (!HasNecessaryVisionOfPlot(pkUnit, visibility, owner, origin, target, range, indirectFire)) return false;
-        if (!Combat::Manager::TestRangedAttackInto(pkUnit, target)) return false;
-
-        if (modifiers == 16) {
-            const auto & targetUnits = map->GetUnits().GetUnits(target, pkUnit->GetLocationLayer());
-            for (const auto & unitId : targetUnits) {
-                const auto * unit = Unit::CManager::GetUnit(unitId);
-                if (unit && unit->IsCombat()) return true;
+        if (map->GetPlotDistance(origin, target) <= range) {
+            if (HasNecessaryVisionOfPlot(pkUnit, visibility, owner, origin, target, range, indirectFire)) {
+                if (Combat::Manager::TestRangedAttackInto(pkUnit, target)) {
+                    if (modifiers == 16) {
+                        const auto & targetUnits = map->GetUnits().GetUnits(target, pkUnit->GetLocationLayer());
+                        for (const auto & unitId : targetUnits) {
+                            const auto * unit = Unit::CManager::GetUnit(unitId);
+                            if (unit && unit->IsCombat()) return true;
+                        }
+                    } else {
+                        return true;
+                    }
+                }
             }
-        } else {
-            return true;
         }
     } else {
         return true;
