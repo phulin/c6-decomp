@@ -661,15 +661,19 @@ void DiplomaticRelations::ChangeGrievanceScore(GameCore::PlayerTypes a, GameCore
     auto & grievance = GetSymmetricDeal(a, b, m_numGrievances.edit());
     auto & holder = GetSymmetricDeal(a, b, m_grievanceHolder.edit());
     grievance.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (holder.Value == a || holder.Value == static_cast<GameCore::PlayerTypes>(-1)) {
-        if (holder.Value == static_cast<GameCore::PlayerTypes>(-1)) holder.Value = a;
+    GameCore::PlayerTypes otherPlayer;
+    if (holder.Value == a || holder.Value == GameCore::PlayerTypes::NO_PLAYER) {
+        if (holder.Value == GameCore::PlayerTypes::NO_PLAYER) holder.Value = a;
+        otherPlayer = b;
         grievance.Value += amount;
-        if (grievance.Value < 0) holder.Value = b;
     } else {
+        otherPlayer = a;
         grievance.Value -= amount;
-        if (grievance.Value < 0) holder.Value = a;
     }
-    grievance.Value = std::abs(grievance.Value);
+    if (grievance.Value < 0) {
+        holder.Value = otherPlayer;
+        grievance.Value = std::abs(grievance.Value);
+    }
 }
 
 // Linux XP2 RVA 0x29851e0

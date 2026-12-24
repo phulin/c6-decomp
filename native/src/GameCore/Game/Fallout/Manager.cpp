@@ -25,7 +25,8 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/Player/OldPromiseData_Do_Not_Use.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.inl"
@@ -437,20 +438,17 @@ FixedPoint Manager::GetChanceOfNuclearAccident(const City::Instance* city, int m
     if (reactorAge > 0) {
         const auto& randomEvents = Definitions::GetRandomEventDefinitions();
         for (auto* const& randomEvent : randomEvents) {
-            if (randomEvent->GetEffectOperatorTypeHash() != 0x3965526fu ||
-                randomEvent->GetSeverity() < minimumSeverity) continue;
-            if (reactorAge <= randomEvent->GetMinTurnAtRisk()) continue;
-            const auto& frequencies = randomEvent->GetFrequencyCollection();
-            for (const auto* const& frequency : frequencies) {
-                if (frequency->GetRealismSettingTypeHash() != realismHash) continue;
-                auto& economic = Rules::Economic::Get();
-                const FixedPoint frequencyPerTurn = economic.AdjustForGameSpeedInverted(FixedPoint(1));
-                const FixedPoint turnsAtRisk(reactorAge - randomEvent->GetMinTurnAtRisk());
-                const FixedPoint risk = frequencyPerTurn * turnsAtRisk;
-                const FixedPoint occurrences(frequency->GetOccurrencesPerGame());
-                const FixedPoint chance = risk * occurrences;
-                if (baseChancePerTurn < chance) baseChancePerTurn = chance;
-                break;
+            if (randomEvent->GetEffectOperatorTypeHash() == 0x3965526fu &&
+                randomEvent->GetSeverity() >= minimumSeverity && reactorAge > randomEvent->GetMinTurnAtRisk()) {
+                for (auto* const& frequency : randomEvent->GetFrequencyCollection()) {
+                    if (frequency->GetRealismSettingTypeHash() == realismHash) {
+                        baseChancePerTurn = std::max(baseChancePerTurn,
+                            Rules::Economic::Get().AdjustForGameSpeedInverted(FixedPoint(1)) *
+                            FixedPoint(reactorAge - randomEvent->GetMinTurnAtRisk()) *
+                            FixedPoint(frequency->GetOccurrencesPerGame()));
+                        break;
+                    }
+                }
             }
         }
     }
@@ -592,9 +590,8 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
     if (auto* log = Context::Globals::GetLogging()->GetLogFile(0x139cb572u)) {
         ::String::Basic text;
         text.Reserve(128);
-        const int severity = definition->GetSeverity();
         text.Format("%d, NUCLEAR_ACCIDENT, Severity=%d, %s, Location: (%d - %d), Tiles Damaged = %d, Pop Lost = %d, Units Killed = %d",
-                    turn, severity, city->GetName(), location.x, location.y, tiles, population, units);
+                    turn, definition->GetSeverity(), city->GetName(), location.x, location.y, tiles, population, units);
         log->Message(text.c_str());
     }
 }

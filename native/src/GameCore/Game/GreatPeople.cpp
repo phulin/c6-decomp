@@ -305,20 +305,18 @@ bool GreatPeople::HasPassiveEffect(GameCore::GreatPersonIndividualTypes eIndivid
     GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
     const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
         GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
-    if (!pGame || !pIndividualInfo) return false;
-    GameEffects::Instance *const pEffects = pGame->GetGameEffects();
-    if (!pEffects) return false;
-    GameEffects::ModifierDefinitionReferenceList::const_iterator itBegin;
-    GameEffects::ModifierDefinitionReferenceList::const_iterator itEnd;
-    {
-        const GameEffects::ModifierDefinitionReferenceList kModifiers =
-            pEffects->GetDatabaseUtility().GetModifierDefinitions(
-                GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
-                pIndividualInfo->GetGreatPersonIndividualType());
-        itBegin = kModifiers.begin();
-        itEnd = kModifiers.end();
+    if (pGame && pIndividualInfo) {
+        GameEffects::Instance *const pEffects = pGame->GetGameEffects();
+        if (pEffects) {
+            const auto& kDatabaseUtility = pEffects->GetDatabaseUtility();
+            const GameEffects::ModifierDefinitionReferenceList kModifiers =
+                kDatabaseUtility.GetModifierDefinitions(
+                    GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
+                    pIndividualInfo->GetGreatPersonIndividualType());
+            if (!kModifiers.empty()) return true;
+        }
     }
-    return itBegin != itEnd;
+    return false;
 }
 
 // Linux XP2 RVA 0x29d0570

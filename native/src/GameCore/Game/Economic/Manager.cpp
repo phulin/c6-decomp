@@ -78,7 +78,8 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
 #include <algorithm>
@@ -1380,7 +1381,7 @@ bool Manager::CanCreateNewProduct(
     const GameCore::Definition::GreatWork_ImprovementTypeCollection & mappings =
         Definitions::GetGreatWork_ImprovementTypeDefinitions();
     int matchingProducts = 0;
-    for (const GameCore::Definition::GreatWork * greatWork : greatWorks) {
+    for (auto* const& greatWork : greatWorks) {
         if (GameCore::Definition::Utility::NameToGreatWorkObjectType(
                 greatWork->GetGreatWorkObjectTypeHash()) !=
             GameCore::GREATWORKOBJECT_PRODUCT) continue;
