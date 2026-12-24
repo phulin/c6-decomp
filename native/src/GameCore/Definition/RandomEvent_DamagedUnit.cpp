@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/RandomEvent_DamagedUnit.hpp"
+#include "GameCore/Definition/RandomEvent_DamagedUnit.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -11,16 +11,6 @@ void GameCore::Definition::RandomEvent_DamagedUnit::SetDatabaseRowId(int32 rowId
 // Linux XP2 RVA 0x22f9340
 void GameCore::Definition::RandomEvent_DamagedUnit::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x2a13950
-uint32 GameCore::Definition::RandomEvent_DamagedUnit::GetUnitTypeHash() const {
-    return m_UnitTypeHash;
-}
-
-// Linux XP2 RVA 0x2a13960
-uint32 GameCore::Definition::RandomEvent_DamagedUnit::GetRandomEventTypeHash() const {
-    return m_RandomEventTypeHash;
 }
 
 namespace GameCore::Definition {
