@@ -98,9 +98,6 @@ Instance::Instance() = default;
 
 } // namespace GameCore::Barbarian
 
-// Linux XP2 RVA 0x2708f30
-GameCore::BarbarianNameTypes GameCore::Barbarian::Instance::GetTribeNameType() const { return m_tribeName; }
-
 // Linux XP2 RVA 0x263e070
 int GameCore::Barbarian::Instance::GetLocalFoodYield() const { return m_iLocalFoodYield; }
 
@@ -976,31 +973,31 @@ void Instance::ExpelForeignUnitsFromCamp() {
             if (int(eResult) == 2) {
                 Unit::Placement::Set(pkUnit, kNewCoord, 0, 0);
                 pkUnit->FinishMoves();
-            }
-            if (kUnitPlayer.IsHuman()) {
-                const auto * pkTribeNameInfo = GetTribeNameReference();
-                if (int(eResult) == 2) {
+                if (kUnitPlayer.IsHuman()) {
+                    const auto * pkTribeNameInfo = GetTribeNameReference();
                     Localization::String message =
                         Localization::Lookup("LOC_NOTIFICATION_CLAN_RAID_REPRISAL_UNIT_MOVED_MESSAGE");
                     Localization::String summary =
                         Localization::Lookup("LOC_NOTIFICATION_CLAN_RAID_REPRISAL_UNIT_MOVED_SUMMARY");
                     summary << pkUnit->GetName();
                     summary << pkTribeNameInfo->GetTribeDisplayName();
-                    const Reporting::Notification::Type notification(0x1ed7d191u);
-                    Reporting::Notification::Send(pkUnit->GetOwner(), notification, kNewCoord, message, summary);
-                } else {
+                    Reporting::Notification::Send(pkUnit->GetOwner(),
+                        Reporting::Notification::Type(0x1ed7d191u), kNewCoord, message, summary);
+                }
+            } else {
+                if (kUnitPlayer.IsHuman()) {
+                    const auto * pkTribeNameInfo = GetTribeNameReference();
                     Localization::String message =
                         Localization::Lookup("LOC_NOTIFICATION_CLAN_RAID_REPRISAL_UNIT_KILLED_MESSAGE");
                     Localization::String summary =
                         Localization::Lookup("LOC_NOTIFICATION_CLAN_RAID_REPRISAL_UNIT_KILLED_SUMMARY");
                     summary << pkUnit->GetName();
                     summary << pkTribeNameInfo->GetTribeDisplayName();
-                    const Reporting::Notification::Type notification(0x3f11d594u);
-                    Reporting::Notification::Send(pkUnit->GetOwner(), notification, m_campLocation, message, summary);
+                    Reporting::Notification::Send(pkUnit->GetOwner(),
+                        Reporting::Notification::Type(0x3f11d594u), m_campLocation, message, summary);
                 }
-            }
-            if (int(eResult) != 2)
                 Unit::Manager::Edit().Kill(pkUnit, false, PlayerTypes(-1));
+            }
         }
     }
 }

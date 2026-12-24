@@ -1,3 +1,4 @@
+#include "GameCore/Definition/BarbarianTribe.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -55,11 +56,6 @@ void GameCore::Definition::BarbarianTribe::SetCollectionIndex(uint32 index) {
 // Linux XP2 RVA 0x22ac620
 uint32 GameCore::Definition::BarbarianTribe::GetTypeHash() const {
     return m_TribeTypeHash;
-}
-
-// Linux XP2 RVA 0x263cf60
-uint32 GameCore::Definition::BarbarianTribe::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x263cfa0
@@ -227,11 +223,6 @@ const BarbarianAttackForceReferenceCollection & BarbarianTribe::GetAttackCollect
 // Linux XP2 RVA 0x2283670
 void BarbarianTribe::SetAttackCollection(BarbarianAttackForceReferenceCollection && attackCollection) {
     m_AttackCollection = std::move(attackCollection);
-}
-
-// Linux XP2 RVA 0x2832fc0
-const BarbarianTribeNameReferenceCollection & BarbarianTribe::GetTribeNames() const {
-    return m_TribeNames;
 }
 
 // Linux XP2 RVA 0x2283a80

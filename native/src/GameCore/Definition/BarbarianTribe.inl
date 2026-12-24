@@ -14,4 +14,14 @@ inline int32 BarbarianTribe::GetRaidingBoldness() const {
     return m_RaidingBoldness;
 }
 
+// Linux XP2 RVA 0x2832fc0
+inline const BarbarianTribeNameReferenceCollection & BarbarianTribe::GetTribeNames() const {
+    return m_TribeNames;
+}
+
+// Linux XP2 RVA 0x263cf60
+inline uint32 BarbarianTribe::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
 } // namespace GameCore::Definition

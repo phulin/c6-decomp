@@ -1,10 +1,14 @@
+#include "GameCore/Definition/BarbarianTribe.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/BarbarianTribeName.inl"
+#include "GameCore/Barbarian/Instance.inl"
 #include "GameCore/Context/Logging.inl"
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
-#include "Types/Vector.inl"
+#include "Types/VectorEraseRange.inl"
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Message/Functions.inl"
@@ -182,12 +186,12 @@ void Manager::OnCombatOccurred(const Combat::Results& combat) {
             if (attacker->GetBarbarianTribeIndex() != -1)
                 m_tribes.edit()[attacker->GetBarbarianTribeIndex()].OnUnitDied(defender);
         } else if (defender->GetBarbarianTribeIndex() != -1) {
-            m_tribes.edit()[defender->GetBarbarianTribeIndex()].OnUnitDied(attacker);
+            m_tribes.edit()[defender->GetBarbarianTribeIndex()].OnUnitDied(defender);
         }
     } else if (attacker->IsDead()) {
         if (attacker->GetOwner() == m_player->GetID()) {
             if (attacker->GetBarbarianTribeIndex() != -1)
-                m_tribes.edit()[attacker->GetBarbarianTribeIndex()].OnUnitDied(defender);
+                m_tribes.edit()[attacker->GetBarbarianTribeIndex()].OnUnitDied(attacker);
         } else if (defender->GetBarbarianTribeIndex() != -1) {
             m_tribes.edit()[defender->GetBarbarianTribeIndex()].OnUnitDied(attacker);
         }
@@ -640,12 +644,13 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
         for (auto* const& tribe : Definitions::GetBarbarianTribeDefinitions()) {
             if (tribe->IsIsCoastal() && !IsCoastalPlot(plot)) continue;
             if (tribe->GetRequiredResourceReference()) {
-                const auto* map = Context::Globals::GetMap();
-                bool hasResource = false;
-                const Map::Plot::Instance* resourcePlot = nullptr;
+                const auto& map = Context::Globals::GetMap();
                 ResourceTypes resource = static_cast<ResourceTypes>(
                     tribe->GetRequiredResourceReference()->GetCollectionIndex());
-                const auto resourceCheck = [&hasResource, &resourcePlot, resource](
+                bool hasResource = false;
+                const Map::Plot::Instance* resourcePlot = nullptr;
+                // Linux XP2 RVA 0x28318d0
+                auto resourceCheck = [&hasResource, &resourcePlot, resource](
                     const Map::Plot::Instance* neighbor) {
                     if (neighbor->GetResourceType() == resource &&
                         neighbor->GetOwner() == PlayerTypes::NO_PLAYER) {
@@ -663,25 +668,24 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
     }
 
     BarbarianNameTypes newTribe = FindTribeOfType(tribeType, allowDuplicate);
-    if (int(newTribe) == -1) {
+    if (int(newTribe) != -1) {
+        ++m_numCamps;
+        ++m_totalCampsPlaced;
+        CampLocation campLocation;
+        campLocation.SetPlotIndex(plot->GetIndex());
+        m_aCampLocations.edit().push_back(campLocation);
+
+        int index = int(m_tribes.get().size());
+        m_tribes.edit().push_back();
+        m_tribes.edit().back().Initialize(m_player, index, newTribe, plot->GetLocation());
+        auto* pkNewTribe = &m_tribes.edit()[index];
+        Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
+    } else {
         m_managingCampsDirectly = true;
         Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
             plot, ImprovementTypes(-1), PlayerTypes::NO_PLAYER, DirectionTypes(-1), false);
         m_managingCampsDirectly = false;
-        return;
     }
-
-    ++m_numCamps;
-    ++m_totalCampsPlaced;
-    CampLocation campLocation;
-    campLocation.SetPlotIndex(plot->GetIndex());
-    m_aCampLocations.edit().push_back(campLocation);
-
-    int index = int(m_tribes.get().size());
-    m_tribes.edit().push_back();
-    m_tribes.edit().back().Initialize(m_player, index, newTribe, plot->GetLocation());
-    auto* pkNewTribe = &m_tribes.edit()[index];
-    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeCreated.Dispatch(pkNewTribe);
 }
 
 // Linux XP2 RVA 0x282f500
@@ -716,13 +720,11 @@ void Manager::OnImprovementDestroyed(Map::Plot::Instance* plot, PlayerTypes,
 
 // Linux XP2 RVA 0x282fa50
 void Manager::AcquireTechsAndCivics() {
-    const auto& players = Context::Globals::GetPlayerManager().GetAliveMajors();
-    int possibleCount = int(players.size());
+    int possibleCount = int(Context::Globals::GetPlayerManager().GetAliveMajors().size());
     const int techPercent = Context::Globals::GetParameters()->BARBARIAN_TECH_PERCENT();
-    int teamsNeeded = (possibleCount * techPercent + 50) / 100;
-    if (teamsNeeded < 1) teamsNeeded = 1;
+    int teamsNeeded = std::max(1, (possibleCount * techPercent + 50) / 100);
 
-    for (const auto* tech : Definitions::GetTechnologyDefinitions()) {
+    for (auto* const& tech : Definitions::GetTechnologyDefinitions()) {
         TechTypes techType = static_cast<TechTypes>(tech->GetCollectionIndex());
         if (m_player->GetTechs().HasTech(techType)) continue;
         int count = 0;
@@ -732,7 +734,7 @@ void Manager::AcquireTechsAndCivics() {
             m_player->EditTechs().SetTech(techType, true);
     }
 
-    for (const auto* civic : Definitions::GetCivicDefinitions()) {
+    for (auto* const& civic : Definitions::GetCivicDefinitions()) {
         CivicTypes civicType = static_cast<CivicTypes>(civic->GetCollectionIndex());
         if (m_player->GetCulture().HasCivic(civicType)) continue;
         int count = 0;
@@ -752,40 +754,41 @@ BarbarianNameTypes Manager::FindTribeOfType(BarbarianTribeTypes tribeType,
     ::Types::Vector<BarbarianNameTypes, ::Types::LinearAlloc::Default<1, 0> > choiceTribes;
 
     deadTribes.reserve(m_tribes.get().size());
-    const auto* typeDefinition = Definitions::GetBarbarianTribeDefinitions().At(uint(tribeType));
-    const auto& tribesOfType = typeDefinition->GetTribeNames();
-    for (const auto* tribe : tribesOfType)
+    const auto& tribesOfType = Definitions::GetBarbarianTribeDefinitions().At(uint(tribeType))->GetTribeNames();
+    for (const auto& tribe : tribesOfType)
         choiceTribes.push_back(BarbarianNameTypes(tribe->GetCollectionIndex()));
 
     for (const auto& tribe : m_tribes.get()) {
         const auto* def = tribeDefs.At(uint(tribe.GetTribeNameType()));
         if (def->GetTribeTypeReference()->GetCollectionIndex() != int(tribeType)) continue;
         const BarbarianNameTypes eTribeName = tribe.GetTribeNameType();
-        auto first = std::remove(choiceTribes.begin(), choiceTribes.end(), eTribeName);
-        choiceTribes.erase(first, choiceTribes.end());
-        if (tribe.IsAlive()) livingTribes.push_back(eTribeName);
-        else deadTribes.push_back(eTribeName);
+        choiceTribes.erase(std::remove(choiceTribes.begin(), choiceTribes.end(), eTribeName), choiceTribes.end());
+        if (!tribe.IsAlive()) deadTribes.push_back(eTribeName);
+        else livingTribes.push_back(eTribeName);
     }
 
-    const int numChoices = int(choiceTribes.size());
+    int numChoices = int(choiceTribes.size());
     if (numChoices > 0) {
         const uint16 tribeIndex = Context::Globals::GetGame()->GetRandNum(
             uint16(numChoices), "Barb Tribe Roll");
         return choiceTribes[tribeIndex];
     }
-    for (auto eLivingTribe : livingTribes) {
-        auto first = std::remove(deadTribes.begin(), deadTribes.end(), eLivingTribe);
-        deadTribes.erase(first, deadTribes.end());
+    for (const auto& eLivingTribe : livingTribes) {
+        deadTribes.erase(std::remove(deadTribes.begin(), deadTribes.end(), eLivingTribe), deadTribes.end());
     }
-    if (deadTribes.size() > 0) {
+    numChoices = int(deadTribes.size());
+    if (numChoices > 0) {
         const uint16 tribeIndex = Context::Globals::GetGame()->GetRandNum(
-            uint16(deadTribes.size()), "Barb Tribe Roll");
+            uint16(numChoices), "Barb Tribe Roll");
         return deadTribes[tribeIndex];
     }
-    if (allowDuplicate && tribesOfType.GetCount() > 0) {
-        const uint16 tribeIndex = Context::Globals::GetGame()->GetRandNum(
-            uint16(tribesOfType.GetCount()), "Barb Tribe Roll");
-        return BarbarianNameTypes(tribesOfType.At(tribeIndex)->GetCollectionIndex());
+    if (allowDuplicate) {
+        numChoices = tribesOfType.GetCount();
+        if (numChoices > 0) {
+            const uint16 tribeIndex = Context::Globals::GetGame()->GetRandNum(
+                uint16(numChoices), "Barb Tribe Roll");
+            return BarbarianNameTypes(tribesOfType.At(tribeIndex)->GetCollectionIndex());
+        }
     }
     return BarbarianNameTypes(-1);
 }
@@ -845,21 +848,18 @@ bool Manager::StartOperationWithCityTarget(int tribe, const char* operationName,
 
     auto& militaryAi = m_player->GetMilitaryAI();
     const unsigned int opHash = Utilities::MakeHash(operationName);
-    PlotCoord cityLocation = city->GetLocation();
-    AI::Operation::Operation* op = militaryAi.StartMilitaryOperation(opHash, cityLocation, true);
+    AI::Operation::Operation* op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
     if (!op && !militaryAi.HasAnalyzedForces()) {
         militaryAi.EvaluateNewOps();
         Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-        cityLocation = city->GetLocation();
-        op = militaryAi.StartMilitaryOperation(opHash, cityLocation, true);
+        op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
     }
     if (!op) return false;
 
-    const PlotCoord& tribeLocation = m_tribes.get()[tribe].m_campLocation;
+    PlotCoord tribeLocation = m_tribes.get()[tribe].m_campLocation;
     op->SetTargetAndRallyPoints(city->GetLocation(), tribeLocation);
     op->SetEnemyPlayer(city->GetOwner());
-    auto& behaviorTrees = m_player->GetBehaviorTreeManager();
-    auto* tree = behaviorTrees.FindById(op->GetTreeManagerId());
+    auto* tree = m_player->GetBehaviorTreeManager().FindById(op->GetTreeManagerId());
     if (tree) {
         const auto& opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
         AI::GameModifierAnalysis trigger;

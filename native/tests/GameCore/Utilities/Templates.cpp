@@ -1,5 +1,5 @@
 #include "RecycledIDContainer.inl"
-#include "Types/Vector.inl"
+#include "Types/VectorEraseRange.inl"
 #include "GameCore/Utilities/Queue.inl"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/IndexList.inl"
@@ -16,6 +16,7 @@ struct GrowthValue {
 
     explicit GrowthValue(int n) : value(n) {}
     GrowthValue(const GrowthValue&) = default;
+    GrowthValue& operator=(const GrowthValue&) = default;
     GrowthValue(GrowthValue&& other) : value(other.value), moves(other.moves + 1) {}
 };
 
@@ -53,6 +54,13 @@ void linearBlockGrowth() {
     assert(values[0].value == 10 && values[0].moves == 1);
     assert(values[1].value == 20 && values[1].moves == 1);
     assert(values[2].value == 30 && values[2].moves == 0);
+
+    auto* const start = values.begin();
+    assert(values.erase(start + 2, start) == values.end() && values.size() == 3);
+    assert(values.erase(start, start) == start && values.size() == 3);
+    assert(values.erase(start, start + 1) == start + 1);
+    assert(values.size() == 2 && values[0].value == 20 && values[1].value == 30);
+    assert(values.erase(start, start + 2) == start + 2 && values.size() == 0);
 }
 
 struct Catalog {
