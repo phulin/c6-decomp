@@ -300,6 +300,18 @@ headers unchanged. Compare the instruction sequences to select the
 simplest candidate, then verify it under the original method name in the
 real file. Only the regular matcher can confirm its relocations.
 
+### Inspecting one registered function
+
+Use the [register allocation](../../.agents/skills/clang6-regalloc/SKILL.md)
+or [instruction selection](../../.agents/skills/clang6-isel/SKILL.md) skill
+for the relevant pass sequence. The helper reuses the default comparison
+context. It discards the assembly output and leaves Ninja objects alone.
+Run it only when a matcher diff needs diagnosis.
+
+~~~sh
+python3 -B tools/reconstruction/compiler_passes.py 0x20c4c10 --stage greedy --stage physical
+~~~
+
 ### Diagnosing register swaps
 
 If the calls, comparisons and loop instructions agree but registers differ,
