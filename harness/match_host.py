@@ -29,6 +29,8 @@ from host_audit import EXECUTABLE_SHA256, TAG, sha256  # noqa: E402
 from match_elf import DISP, RELA, Elf, Object, abi_peer, shared_span  # noqa: E402
 
 SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL", "String"}
+# Inline functions that only files built with -O1 emitted.
+NORMAL = {"Platform/AtomicLock.cpp", "String/Buffer.cpp", "String/Temp.cpp"}
 GOT_LOADS = (9, 41, 42)
 
 
@@ -93,6 +95,7 @@ class File:
 
     def compare(self, sym, address, size):
         expected = self.image.bytes_at(address, size)
+        self.function = sym, address
         actual = bytearray(self.object.code(sym))
         problems = []
         for rel in self.object.relocations[sym.section]:
@@ -154,7 +157,25 @@ class File:
         if section.name.startswith(".rodata") and not self.object.relocations.get(sym.section):
             data = self.object.data[section.offset + sym.value:section.offset + section.size]
             return seen if image.bytes_at(seen, len(data)) == data else f"constant {section.name} differs"
+        if section.name.startswith(".rodata") and self.jump_table(sym.section, section, sym.value + rel.addend + 4, seen):
+            return seen
         return f"cannot check {sym.name or section.name}"
+
+    def jump_table(self, number, section, start, seen):
+        """Each entry is the distance from the table to a label in the function."""
+        function, address = self.function
+        entries = [r for r in self.object.relocations[number] if r.offset >= start]
+        if not entries or [r.offset for r in entries] != list(range(start, section.size, 4)):
+            return False
+        for rel in entries:
+            place = rel.offset - start
+            label = rel.symbol.value + rel.addend - place - function.value
+            data = self.image.bytes_at(seen + place, 4)
+            if rel.kind != 2 or rel.symbol.section != function.section or len(data) != 4:
+                return False
+            if seen + DISP.unpack(data)[0] != address + label:
+                return False
+        return True
 
     def local(self, sym, address):
         """Prove a function Civ6 does not export. Recursion may assume itself."""
@@ -164,12 +185,15 @@ class File:
             symbols = [s for group in (self.object.functions.values()) for s in group
                        if s.section == sym.section and (sym.info & 15 == 3 or s.value == sym.value)]
             size = self.image.sizes.get(address) or self.image.end(address) - address
+            caller = self.function
             self.proven[key] = len(symbols) >= 1 and size > 0 and self.compare(symbols[0], address, size)[0]
+            self.function = caller
         return self.proven[key]
 
 
 def compile_file(source):
-    level = "-Os" if source.relative_to(HOST).parts[0] in SMALL else "-O1"
+    name = source.relative_to(HOST)
+    level = "-Os" if name.parts[0] in SMALL and str(name) not in NORMAL else "-O1"
     output = WORK / source.relative_to(HOST).with_suffix(".o")
     output.parent.mkdir(parents=True, exist_ok=True)
     text = (ROOT / "target/cpp/reconstruction.ninja").read_text()

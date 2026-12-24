@@ -34,3 +34,8 @@ int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source) {
     }
     return errno = ERANGE;
 }
+
+namespace Platform {
+// Civ6 appends each message to a file named after its channel.
+void LogToFile(const wchar_t*, const char*, unsigned int) {}
+} // namespace Platform

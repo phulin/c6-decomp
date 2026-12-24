@@ -1,9 +1,12 @@
+#include <cctype>
 #include <cstdarg>
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <cwchar>
 
 int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source);
+extern "C" int _wcsicmp(const wchar_t* left, const wchar_t* right);
 extern "C" int _vscprintf(const char* format, va_list arguments);
 
 namespace Platform {
@@ -43,6 +46,57 @@ int vscprintf_dargs(const char* format, ...) {
     const int length = _vscprintf(format, arguments);
     va_end(arguments);
     return length;
+}
+
+// Linux Civ6 VA 0x3c4265e
+void* memmove(void* destination, const void* source, std::size_t bytes) { return ::memmove(destination, source, bytes); }
+
+// Linux Civ6 VA 0x3c437d1
+char* strcpy(char* destination, const char* source) { return ::strcpy(destination, source); }
+
+// Linux Civ6 VA 0x3c43821
+const char* strstr(const char* text, const char* pattern) { return ::strstr(text, pattern); }
+
+// Linux Civ6 VA 0x3c4384e
+const wchar_t* wcsrchr(const wchar_t* text, wchar_t character) { return ::wcsrchr(text, character); }
+
+// Linux Civ6 VA 0x3c43aa7
+int vscprintf(const char* format, va_list arguments) { return _vscprintf(format, arguments); }
+
+// Linux Civ6 VA 0x3c43995
+int vsnprintf(char* destination, std::size_t size, const char* format, va_list arguments) {
+    if (!size) return -1;
+    const int length = ::vsnprintf(destination, size, format, arguments);
+    return length < 0 || length >= static_cast<int>(size) ? -1 : length;
+}
+
+// Linux Civ6 VA 0x3c437b8
+int _wcsicmp(const wchar_t* left, const wchar_t* right) { return ::_wcsicmp(left, right); }
+
+namespace Details {
+
+// Linux Civ6 VA 0x3c3d974
+template<class Character>
+std::size_t impl_strlen(const Character* text) {
+    std::size_t length = 0;
+    while (*text++) ++length;
+    return length;
+}
+
+template std::size_t impl_strlen(const char16_t*);
+
+} // namespace Details
+
+// Linux Civ6 VA 0x3c426d9
+unsigned strhash(const char* text, std::size_t length, bool ignoreCase) {
+    unsigned hash = 0x811c9dc5u;
+    for (std::size_t i = 0; i < length; ++i) {
+        char character = text[i];
+        if (ignoreCase && character >= 'A' && character <= 'Z') character = _tolower(character);
+        hash ^= character;
+        hash *= 0x1000193u;
+    }
+    return hash;
 }
 
 } // namespace Platform
