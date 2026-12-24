@@ -170,72 +170,65 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
         const auto profit = [&units, &coverage](unsigned int i, unsigned int j, unsigned int old) -> unsigned int {
             const CoverageRecord & record = coverage[j];
             const GameCore::PlotCoord & location = record.location;
-            if (!location.IsValid()) return 0;
-            GameCore::Unit::Instance * const unit = units[i];
-            unsigned int numTurns = 0;
-            GameCore::FixedPoint movesRemaining(0);
-            if (unit->GetDomain() != record.domain ||
-                !unit->GetAiPlanner()->TurnsTo(location, numTurns, movesRemaining)) return 0;
-            if (old != -1) {
-                CoverageRecord & fromRecord = coverage[old];
-                --fromRecord.count;
-                if (unit->ExertsZOC()) {
-                    if (fromRecord.next) {
-                        int next = old + 1;
-                        if (next == 6) next = 0;
-                        --coverage[next].count;
+            if (location.IsValid()) {
+                GameCore::Unit::Instance * const unit = units[i];
+                unsigned int numTurns = 0;
+                GameCore::FixedPoint movesRemaining(0);
+                if (unit->GetDomain() == record.domain &&
+                    unit->GetAiPlanner()->TurnsTo(location, numTurns, movesRemaining)) {
+                    if (old != -1) {
+                        CoverageRecord & fromRecord = coverage[old];
+                        --fromRecord.count;
+                        if (unit->ExertsZOC()) {
+                            if (fromRecord.next) {
+                                --coverage[old + 1 == 6 ? 0 : old + 1].count;
+                            }
+                            if (fromRecord.previous) {
+                                --coverage[old == 0 ? 5 : old - 1].count;
+                            }
+                        }
                     }
-                    if (fromRecord.previous) {
-                        int previous = old == 0 ? 5 : old - 1;
-                        --coverage[previous].count;
+                    const unsigned int turnBase = 1 + (numTurns == 1) + !(movesRemaining == GameCore::FixedPoint(0));
+                    const bool isAssigned = unit == record.assigned;
+                    long uncoveredSpots = std::count_if(coverage, coverage + 6,
+                        [](const CoverageRecord & neighbor) { return neighbor.count == 0; });
+                    bool getsBonus = isAssigned && !uncoveredSpots;
+                    if (!isAssigned && !uncoveredSpots) return 0;
+                    const unsigned int doubledScore = isAssigned;
+                    unsigned int score = 1 + (record.count == doubledScore);
+                    if (isAssigned) getsBonus &= record.count == 1;
+                    else if (!record.count) --uncoveredSpots;
+                    if (unit->ExertsZOC()) {
+                        if (record.next) {
+                            const CoverageRecord & neighborRecord = coverage[j + 1 == 6 ? 0 : j + 1];
+                            score += 1 + (neighborRecord.count == doubledScore);
+                            if (isAssigned) getsBonus &= neighborRecord.count == 1;
+                            else if (!neighborRecord.count) --uncoveredSpots;
+                        }
+                        if (record.previous) {
+                            const CoverageRecord & neighborRecord = coverage[j == 0 ? 5 : j - 1];
+                            score += 1 + (neighborRecord.count == doubledScore);
+                            if (isAssigned) getsBonus &= neighborRecord.count == 1;
+                            else if (!neighborRecord.count) --uncoveredSpots;
+                        }
                     }
+                    if (!isAssigned && numTurns == 1 && uncoveredSpots == 0) getsBonus = true;
+                    if (old != -1) {
+                        CoverageRecord & fromRecord = coverage[old];
+                        ++fromRecord.count;
+                        if (unit->ExertsZOC()) {
+                            if (fromRecord.next) {
+                                ++coverage[old + 1 == 6 ? 0 : old + 1].count;
+                            }
+                            if (fromRecord.previous) {
+                                ++coverage[old == 0 ? 5 : old - 1].count;
+                            }
+                        }
+                    }
+                    return score * turnBase + (getsBonus ? 100 : 0);
                 }
             }
-            const unsigned int turnBase = numTurns == 1;
-            const bool isAssigned = record.assigned == unit;
-            long uncoveredSpots = std::count_if(coverage, coverage + 6,
-                [](const CoverageRecord & neighbor) { return neighbor.count == 0; });
-            if (!isAssigned && !uncoveredSpots) return 0;
-            bool getsBonus = isAssigned && !uncoveredSpots;
-            const unsigned int doubledScore = movesRemaining != GameCore::FixedPoint(0);
-            unsigned int score = 0;
-            score += 1 + (record.count == static_cast<int>(isAssigned));
-            if (isAssigned) getsBonus = getsBonus && record.count == 1;
-            else if (!record.count) --uncoveredSpots;
-            if (unit->ExertsZOC()) {
-                if (record.next) {
-                    int next = j + 1;
-                    if (next == 6) next = 0;
-                    const CoverageRecord & neighborRecord = coverage[next];
-                    score += 1 + (neighborRecord.count == static_cast<int>(isAssigned));
-                    if (isAssigned) getsBonus = getsBonus && neighborRecord.count == 1;
-                    else if (!neighborRecord.count) --uncoveredSpots;
-                }
-                if (record.previous) {
-                    const int previous = j == 0 ? 5 : j - 1;
-                    const CoverageRecord & neighborRecord = coverage[previous];
-                    score += 1 + (neighborRecord.count == static_cast<int>(isAssigned));
-                    if (isAssigned) getsBonus = getsBonus && neighborRecord.count == 1;
-                    else if (!neighborRecord.count) --uncoveredSpots;
-                }
-            }
-            if (old != -1) {
-                CoverageRecord & fromRecord = coverage[old];
-                ++fromRecord.count;
-                if (unit->ExertsZOC()) {
-                    if (fromRecord.next) {
-                        int next = old + 1;
-                        if (next == 6) next = 0;
-                        ++coverage[next].count;
-                    }
-                    if (fromRecord.previous) {
-                        int previous = old == 0 ? 5 : old - 1;
-                        ++coverage[previous].count;
-                    }
-                }
-            }
-            const bool closes = !isAssigned && turnBase && !uncoveredSpots;
-            return score * (1 + turnBase + doubledScore) + (getsBonus || closes ? 100 : 0);
+            return 0;
         };
         const auto unitWeight = [](unsigned int, unsigned int) { return 1u; };
         const auto plotCapacity = [](unsigned int) { return 1u; };
@@ -253,13 +246,10 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
                         --fromRecord.count;
                         if (unit->ExertsZOC()) {
                             if (fromRecord.next) {
-                                int next = old + 1;
-                                if (next == 6) next = 0;
-                                --coverage[next].count;
+                                --coverage[old + 1 == 6 ? 0 : old + 1].count;
                             }
                             if (fromRecord.previous) {
-                                int previous = old == 0 ? 5 : old - 1;
-                                --coverage[previous].count;
+                                --coverage[old == 0 ? 5 : old - 1].count;
                             }
                         }
                     }
@@ -280,13 +270,10 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
                 ++record.count;
                 if (unit->ExertsZOC()) {
                     if (record.next) {
-                        int next = j + 1;
-                        if (next == 6) next = 0;
-                        ++coverage[next].count;
+                        ++coverage[j + 1 == 6 ? 0 : j + 1].count;
                     }
                     if (record.previous) {
-                        int previous = j == 0 ? 5 : j - 1;
-                        ++coverage[previous].count;
+                        ++coverage[j == 0 ? 5 : j - 1].count;
                     }
                 }
             }
