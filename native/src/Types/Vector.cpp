@@ -32,6 +32,7 @@ template UIntVector::~Vector();
 template FixedVector::Vector(const FixedVector&);
 template FixedVector::~Vector();
 template const FixedPointT<8>& FixedVector::operator[](size_t) const;
+template GameCore::PlotCoord* Vector<GameCore::PlotCoord, LinearAlloc::Default<1, 0>>::begin();
 template ResourceVector::Vector();
 template ResourceVector::~Vector();
 template Vector<GameCore::Player::ComponentID, LinearAlloc::Default<1, 0>>::~Vector();

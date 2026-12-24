@@ -105,6 +105,9 @@
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/Technology.inl"
 
+template Types::ptr64<FixedPointT<8>>::operator FixedPointT<8>*() const;
+template Types::ptr64<bool>::operator bool*() const;
+
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT;
