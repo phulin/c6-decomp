@@ -200,8 +200,8 @@ def table(name, columns, rows):
         w.writerows(rows)
 
 
-def lines(*args):
-    with subprocess.Popen([*args, IMAGE], stdout=subprocess.PIPE, text=True,
+def lines(*args, image=IMAGE):
+    with subprocess.Popen([*args, image], stdout=subprocess.PIPE, text=True,
                           env=dict(os.environ, LC_ALL="C")) as p:
         yield from p.stdout
         require(p.wait() == 0, f"{args[0]} failed")

@@ -97,14 +97,21 @@ def sources(root, tree):
         yield path
 
 
-def catalog(root):
-    from progress import function_tables, records, sites
+def catalog(root, image):
+    """The verified image defines membership. Source and scope are independent."""
+    from progress import sites
+    from graph import image_symbols
+    from match_scope import annotations
 
+    aliases, sizes, _, _ = image_symbols(image.path)
+    names = {hex(a): aliases[a] for a in sorted(sizes)}
+    details = annotations(root, names)
     direct, shared, _ = sites(root)
-    addresses = {row["rva"] for path in function_tables(root)
-                 for row in records(path)}
-    return {addr: "direct" if addr in direct else "template" if addr in shared else "unmapped"
-            for addr in sorted(addresses, key=lambda a: int(a, 16))}
+    groups = {}
+    for addr, symbols in names.items():
+        groups[addr] = "direct" if addr in direct else "template" if addr in shared else "unmapped"
+        details[addr].update(symbols=symbols, original_size=sizes[int(addr, 16)])
+    return groups, details
 
 
 def callback_key(name):
@@ -465,21 +472,31 @@ def collapse(copies):
     return next(iter(states)) if len(states) == 1 else "mixed"
 
 
-def coverage(addresses, registered, image, objects, aliases, load_common=None):
+def coverage(addresses, registered, image, objects, aliases, load_common=None, details=None):
     scored = {row["rva"]: row["status"] for row in registered}
-    copies = scan(image, objects, aliases, addresses.keys() - scored.keys(), registered, load_common)
+    scope = {addr: details[addr]["scope"] if details is not None else "in" for addr in addresses}
+    eligible = {addr for addr, label in scope.items() if label == "in"}
+    copies = scan(image, objects, aliases, eligible - scored.keys(), registered, load_common)
     groups = defaultdict(Counter)
     results = []
     for address, mapping in addresses.items():
-        if address in scored:
+        if address not in eligible:
+            status = "excluded" if scope[address] != "unknown" else "unclassified"
+            group = "registered" if address in scored else mapping
+        elif address in scored:
             status = scored[address]
             group = "registered"
         else:
             status = collapse(copies.get(address))
             group = mapping
-        groups[group][status] += 1
-        results.append(dict(rva=address, group=group, status=status))
+        if address in eligible:
+            groups[group][status] += 1
+        row = dict(rva=address, group=group, status=status)
+        if details is not None:
+            row.update(details[address])
+        results.append(row)
     totals = sum(groups.values(), Counter())
-    return dict(total=len(addresses), matches=totals["exact"] + totals["relocated"],
+    return dict(total=len(addresses), scope=Counter(scope.values()), eligible=len(eligible),
+                matches=totals["exact"] + totals["relocated"],
                 registered_outside=len(scored.keys() - addresses.keys()),
                 counts=totals, groups=groups, results=results, copies=copies)

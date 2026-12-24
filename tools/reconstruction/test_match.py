@@ -838,6 +838,23 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(result["registered_outside"], 1)
         self.assertEqual(result["counts"], {"different": 1, "missing": 1})
 
+    def test_catalog_scores_only_game_functions(self):
+        scopes = {"0x2000": "in", "0x3000": "library", "0x4000": "out",
+                  "0x5000": "unknown", "0x6000": "in", "0x7000": "library"}
+        details = {a: dict(scope=label) for a, label in scopes.items()}
+        registered = [dict(rva="0x3000", status="exact"), dict(rva="0x2000", status="relocated")]
+        with patch("match_catalog.scan", return_value={}) as scan:
+            report = coverage(dict.fromkeys(scopes, "unmapped"), registered,
+                              self.image, {}, {}, details=details)
+        self.assertEqual(scan.call_args.args[3], {"0x6000"})
+        self.assertEqual(report["total"], 6)
+        self.assertEqual(report["eligible"], 2)
+        self.assertEqual(report["matches"], 1)
+        self.assertEqual(report["counts"], {"relocated": 1, "missing": 1})
+        self.assertEqual(report["scope"], {"in": 2, "library": 2, "out": 1, "unknown": 1})
+        self.assertEqual([row["status"] for row in report["results"]],
+                         ["relocated", "excluded", "excluded", "unclassified", "missing", "excluded"])
+
     def test_catalog_requires_each_weak_copy_to_match(self):
         self.obj.functions["method"] = [self.candidate._replace(info=34)]
         objects = {"one.cpp": self.obj, "two.cpp": self.obj}

@@ -28,7 +28,7 @@ pass diagnostics only. Native tests keep their unoptimized Debug settings.
 
 Use `--profile O1-noalias` for the previous comparison without debug information.
 Use `--profile O1` to reproduce the earlier plain `-O1` comparisons.
-The full catalog at fbce13503 matched 59,150 of 80,794 addresses with plain
+The source-based catalog at fbce13503 matched 59,150 of 80,794 addresses with plain
 `-O1` and 60,025 with strict aliasing disabled, with no losses. Of the 875
 new matches, 869 came from registry code. At 0x243de00, for example, XP2
 increments the stored vector end pointer after writing the new element.
@@ -108,16 +108,32 @@ weak function. The address marker belongs in the directly included `.inl` file.
 This keeps the implementation with its class even when a different caller
 instantiates it. The source audit verifies the include and weak linkage.
 
-For coverage of the original worklist, use `--all --catalog`. Each profile
-keeps the registered comparison and adds a `catalog` report keyed by unique
-addresses in `docs/functions/*.tsv` and `docs/functions/native/*.tsv`.
-Use the native subdirectory for implementations that exist only under
-`native/src`. This keeps the older simulator's pending declarations and
-tests separate from the Clang 6 reconstruction. A native record can name
-a disassembly comparison in its test field. This checks generated code
-and does not imply a running game fixture.
-Registrations outside that set are
-counted separately. Registered rows retain their chosen source and result.
+Use `--all --catalog` to list every function defined in the pinned XP2
+binary. The call graph and matcher read the same symbol table. Each address
+appears once, with all its names in `symbols` and its byte count in
+`original_size`. This includes the seven startup and cleanup routines whose
+sizes the call graph infers. The per-profile JSON has these fields.
+
+* `catalog.total` counts every address. `catalog.scope` breaks this down
+  into `in`, `out`, `library` and any `unknown` decisions.
+* Report progress as `catalog.matches / catalog.eligible`. Both numbers
+  cover only addresses marked `in`. The library and out-of-scope rows
+  stay in `catalog.results` with status `excluded`. An undecided row has
+  status `unclassified`. Neither enters the mismatch list.
+* Each row has a scope reason and a separate `implementation` field from
+  the project notes and scaffold. That field can lag behind the C++.
+  Use the comparison `status` to tell whether the compiler produced a
+  matching body. A helper can match even when it has no source marker.
+
+The scope rules in `match_scope.py` use the original names, documented game
+functions, the runtime worklist, its exclusions and helper ownership.
+`docs/runtime_lua_helpers.tsv` ties each local Lua helper to the callers in
+its original source file. Only copies whose known callers are all excluded
+inherit that exclusion. The tracked tables work without a local graph build.
+Use `docs/functions/native/` for notes on work specific to `native/src`.
+
+In-scope functions listed in `native/ports.tsv` retain their chosen source
+and result in the profile's detailed comparison.
 For other addresses the matcher checks global and weak function definitions
 in all native translation units and the same template instantiations as
 the native archive. The catalog also compares local lambda call operators,
