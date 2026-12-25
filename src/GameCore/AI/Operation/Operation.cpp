@@ -166,11 +166,6 @@ void Operation::SetWarReady(bool ready) {
 
 namespace GameCore::AI::Operation {
 
-// Linux XP2 RVA 0x208e9c0
-const GameCore::PlayerTypes Operation::GetEnemyPlayer() const {
-    return m_target.get().Enemy;
-}
-
 // Linux XP2 RVA 0x214eef0
 GameCore::IDType Operation::GetControlId() const {
     return m_controlId.get();

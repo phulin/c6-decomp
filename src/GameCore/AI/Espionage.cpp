@@ -486,14 +486,13 @@ GameCore::AI::EspionageAct Espionage::GetBestOpFor(
             const FixedPoint mustEscape = Rules::Espionage::Get().GetResultProbability(
                 Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE, operation, spy, nullptr,
                 target->GetLocation());
-            const FixedPoint undetected = Rules::Espionage::Get().GetResultProbability(
+            const FixedPoint probability = mustEscape + Rules::Espionage::Get().GetResultProbability(
                 Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED, operation, spy, nullptr,
                 target->GetLocation());
-            value *= mustEscape + undetected;
+            value *= probability;
             if (!(value > bestValue)) continue;
             const int turns = Rules::Espionage::Get().GetTimeToComplete(operation, spy);
-            const FixedPoint discounted = ValueManager::DiscountFixedAmount(value, discount, turns);
-            value = discounted;
+            value = ValueManager::DiscountFixedAmount(value, discount, turns);
             if (value > bestValue) {
                 bestValue = value;
                 bestAct = act;

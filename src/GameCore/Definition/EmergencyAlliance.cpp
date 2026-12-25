@@ -73,11 +73,6 @@ void GameCore::Definition::EmergencyAlliance::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x272ebc0
-int32 GameCore::Definition::EmergencyAlliance::GetDuration() const {
-    return m_Duration;
-}
-
 // Linux XP2 RVA 0x2938f30
 bool GameCore::Definition::EmergencyAlliance::IsRemovesWarState() const {
     return m_RemovesWarState;
@@ -189,12 +184,6 @@ const char * EmergencyAlliance::GetTypeName() const { return m_EmergencyType.c_s
 
 // Linux XP2 RVA 0x272ea20
 const char * EmergencyAlliance::GetName() const { return m_Name.c_str(); }
-
-// Linux XP2 RVA 0x272ea30
-const GameCore::Definition::EmergencyText * EmergencyAlliance::GetEmergencyTextBlock() const { return m_EmergencyTextBlock; }
-
-// Linux XP2 RVA 0x272eaa0
-const GameCore::Definition::EmergencyGoalText * EmergencyAlliance::GetGoalTextBlock() const { return m_GoalTextBlock; }
 
 // Linux XP2 RVA 0x2938bf0
 const char * EmergencyAlliance::GetEmergencyType() const { return m_EmergencyType.c_str(); }

@@ -1,3 +1,5 @@
+#include "GameCore/AI/Operation/OperationTargetPoint.inl"
+#include "GameCore/AI/Operation/OperationEnemyPlayer.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/OperationDiplomacy.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"

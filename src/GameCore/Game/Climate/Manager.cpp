@@ -2044,9 +2044,6 @@ bool Manager::HaltStormFertility() const {
     return m_kValues.HaltStormFertility();
 }
 
-// Linux XP2 RVA 0x2a13520
-const GameCore::Game::Climate::ResourceModel & Manager::GetResourceModel() const { return m_kValues; }
-
 // Linux XP2 RVA 0x2c87b40
 const GameCore::Game::Climate::SeaLevelModel & Manager::GetSeaLevelModel() const { return m_kValues; }
 

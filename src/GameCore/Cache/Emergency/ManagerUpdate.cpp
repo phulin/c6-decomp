@@ -1,3 +1,12 @@
+#include "GameCore/Cache/Emergency/EventStream/ManagerEntry.hpp"
+#include "GameCore/Definition/EmergencyAlliance.inl"
+#include "GameCore/Definition/EmergencyAllianceText.inl"
+#include "GameCore/Definition/EmergencyReward.inl"
+#include "GameCore/Definition/EmergencyRewardTiers.inl"
+#include "GameCore/Definition/EmergencyAlliance_XP2.inl"
+#include "GameCore/Definition/EmergencyAlliance_XP2Scores.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Player/ReligionAccess.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Cache/Emergency/Manager.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -27,6 +36,12 @@
 #include "GameCore/Reporting/Event/Type.inl"
 
 namespace GameCore::Cache::Emergency {
+
+// Linux XP2 RVA 0x272e7c0
+void Manager::Update(const EventStream::ManagerEntry & kEventData, bool) { m_kValues = kEventData.m_kVariants; }
+
+// Linux XP2 RVA 0x272e7d0
+const Manager::Values & Manager::GetCacheValues() const { return m_kValues; }
 
 // Linux XP2 RVA 0x272ccb0
 Manager::Manager() {}
@@ -62,10 +77,10 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
         const auto* pkDefinition =
             Definitions::GetEmergencyAllianceDefinitions().Find(static_cast<uint>(pkEmergency->eEmergencyType));
         if (pkDefinition) {
+        bool bChanged = false;
         const auto* pkDefinitionXP2 =
             Definitions::GetEmergencyAlliance_XP2Definitions().Find(pkDefinition->GetEmergencyTypeHash());
 
-        bool bChanged = false;
         if (pkCache->typeCache.m_eTarget != pkEmergency->eTarget ||
             pkCache->typeCache.m_eEmergency != pkEmergency->eEmergencyType ||
             !(pkCache->typeCache.m_sCrisisName != "")) {
@@ -167,8 +182,11 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
                 kTentative.NameArgument(kTentative.GetArgumentCount(), "OldPlayerName");
             }
 
-            if (pkEmergency->GetData(GameCore::Emergency::Instance::CITY_ID) != pkEmergency->GetDataEnd()) {
-                if (const auto* pkCity = GameCore::City::CManager::GetCityAt(*pkEmergency->GetData(GameCore::Emergency::Instance::CITY_ID))) {
+            {
+                const auto* pkCity = pkEmergency->GetData(GameCore::Emergency::Instance::CITY_ID) != pkEmergency->GetDataEnd()
+                    ? GameCore::City::CManager::GetCityAt(*pkEmergency->GetData(GameCore::Emergency::Instance::CITY_ID))
+                    : nullptr;
+                if (pkCity) {
                     kDescription << pkCity->GetName();
                     kDescription.NameArgument(kDescription.GetArgumentCount(), "CityName");
                     kDescriptionShort << pkCity->GetName();
@@ -182,7 +200,9 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
                     kTargetShortGoal << pkCity->GetName();
                     kTargetShortGoal.NameArgument(kTargetShortGoal.GetArgumentCount(), "CityName");
                     pkCache->typeCache.m_sCityName = pkCity->GetName();
-                    if (Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetReligion().GetReligionCreated()) {
+                    const auto* pkReligion =
+                        Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetReligion().GetReligionCreated();
+                    if (pkReligion) {
                         const auto sReligion = Context::Globals::GetGame()
                                                    ->GetPlayer(pkEmergency->eTarget)
                                                    .GetReligion()
@@ -214,15 +234,17 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
             kGoal.NameArgument(kGoal.GetArgumentCount(), "Turns");
             kTentative << iTurns;
             kTentative.NameArgument(kTentative.GetArgumentCount(), "Turns");
-            const int iHalfTurns = iTurns / 2 + 1;
-            kDescription << iHalfTurns;
-            kDescription.NameArgument(kDescription.GetArgumentCount(), "HalfTurns");
-            kDescriptionShort << iHalfTurns;
-            kDescriptionShort.NameArgument(kDescriptionShort.GetArgumentCount(), "HalfTurns");
-            kGoal << iHalfTurns;
-            kGoal.NameArgument(kGoal.GetArgumentCount(), "HalfTurns");
-            kTentative << iHalfTurns;
-            kTentative.NameArgument(kTentative.GetArgumentCount(), "HalfTurns");
+            {
+                const int iHalfTurns = iTurns / 2 + 1;
+                kDescription << iHalfTurns;
+                kDescription.NameArgument(kDescription.GetArgumentCount(), "HalfTurns");
+                kDescriptionShort << iHalfTurns;
+                kDescriptionShort.NameArgument(kDescriptionShort.GetArgumentCount(), "HalfTurns");
+                kGoal << iHalfTurns;
+                kGoal.NameArgument(kGoal.GetArgumentCount(), "HalfTurns");
+                kTentative << iHalfTurns;
+                kTentative.NameArgument(kTentative.GetArgumentCount(), "HalfTurns");
+            }
 
             pkCache->typeCache.m_sTypeDescription = kDescription.toUTF8();
             pkCache->typeCache.m_sTypeDescriptionShort = kDescriptionShort.toUTF8();
@@ -250,7 +272,8 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
             for (const auto ePlayer : pkEmergency->m_Members) pkCache->dynamicsCache.m_eCaresAbout.push_back(ePlayer);
 
             pkCache->dynamicsCache.m_sGoalNames.clear();
-            for (auto it = pkEmergency->GetData(GameCore::Emergency::Instance::CITY_ID); it != pkEmergency->GetDataEnd(); ++it) {
+            auto it = pkEmergency->GetData(GameCore::Emergency::Instance::CITY_ID);
+            for (; it != pkEmergency->GetDataEnd(); ++it) {
                 const auto* pkCity = GameCore::City::CManager::GetCityAt(*it);
                 if (!pkCity ||
                     (pkDefinition->GetGoalTriggerHash() == 0xda9861cd && it + 1 != pkEmergency->GetDataEnd())) {
@@ -261,7 +284,9 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
                     auto kTargetListGoal = Localization::Lookup(pkDefinition->GetGoalTextBlock()->GetTargetListGoal());
                     kListGoal << pkCity->GetName();
                     kTargetListGoal << pkCity->GetName();
-                    if (Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetReligion().GetReligionCreated()) {
+                    const auto* pkReligion =
+                        Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetReligion().GetReligionCreated();
+                    if (pkReligion) {
                         const auto sReligion = Context::Globals::GetGame()
                                                    ->GetPlayer(pkEmergency->eTarget)
                                                    .GetReligion()

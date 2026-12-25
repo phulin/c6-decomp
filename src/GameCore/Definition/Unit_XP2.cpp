@@ -85,11 +85,6 @@ int32 GameCore::Definition::Unit_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 
-// Linux XP2 RVA 0x26da270
-bool GameCore::Definition::Unit_XP2::IsCanCauseDisasters() const {
-    return m_CanCauseDisasters;
-}
-
 // Linux XP2 RVA 0x2832740
 bool GameCore::Definition::Unit_XP2::IsMajorCivOnly() const {
     return m_MajorCivOnly;

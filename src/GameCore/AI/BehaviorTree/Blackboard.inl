@@ -4,7 +4,6 @@
 #include "GameCore/AI/BehaviorTree/BlackboardVector.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
 #include "GameCore/PlotCoord.hpp"
-#include "String/BasicT.inl"
 
 namespace GameCore::AI::BehaviorTree {
 
