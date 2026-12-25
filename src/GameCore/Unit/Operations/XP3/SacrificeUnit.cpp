@@ -186,4 +186,29 @@ void SacrificeUnit::Start(GameCore::Unit::Instance * pkUnit,
     }
 }
 
+// Linux XP2 RVA 0x2dab770
+GameCore::UnitOperationTypes SacrificeUnit::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dabeb0
+bool SacrificeUnit::MakeRequest(GameCore::Player::UnitID kUnitID, GameCore::Unit::Operations::Request * pkRequest) {
+    const auto * pkHandler = static_cast<const SacrificeUnit *>(
+        Manager::Get().GetHandlerFromHash(Types::TypeHash::SOOTHSAYER_SACRIFICE));
+    if (!pkHandler) return false;
+    pkRequest->eOperation = pkHandler->GetType();
+    pkRequest->pkParameters = pkHandler->MakeParameters();
+    return true;
+}
+
+// Linux XP2 RVA 0x2dabf50
+bool SacrificeUnit::MakeRequest(const GameCore::PlotCoord & kWhere, GameCore::Unit::Operations::Request * pkRequest) {
+    const auto * pkHandler = static_cast<const SacrificeUnit *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
+    if (!pkHandler) return false;
+    pkRequest->eOperation = GetOperationType();
+    pkRequest->pkParameters = pkHandler->MakeParameters();
+    pkHandler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
+    return true;
+}
+
 } // namespace GameCore::Unit::Operations::XP3

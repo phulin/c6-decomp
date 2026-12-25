@@ -526,4 +526,32 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x21bdec0
 UnitProduction::~UnitProduction() = default;
 
+// Linux XP2 RVA 0x21bf5b0
+GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes aiType) const {
+    GameCore::UnitTypes bestType{-1};
+    GameCore::Utilities::WeightedVector<GameCore::UnitTypes, 1> bestTypes;
+    bestTypes.reserve(static_cast<unsigned int>(m_offenseUnits.size()));
+    FixedPoint bestOverallEfficiency(-1);
+    FixedPoint bestEnemyEfficiency(-1);
+    for (const GameCore::AI::UnitEfficiencyInfo & unitInfo : m_offenseUnits) {
+        if (!unitInfo.CanBuild || !HasUnitAiType(unitInfo.UnitType, aiType)) continue;
+        FixedPoint overallEfficiency = unitInfo.EfficiencyAgainstEveryone;
+        FixedPoint enemyEfficiency = unitInfo.EfficiencyAgainstAllEnemies;
+        // Scouts are worth more the faster they are.
+        if (aiType == GameCore::UnitAITypes(2)) {
+            overallEfficiency *= FixedPoint(unitInfo.Speed);
+            enemyEfficiency *= FixedPoint(unitInfo.Speed);
+        }
+        if (overallEfficiency > bestOverallEfficiency && enemyEfficiency > bestEnemyEfficiency) {
+            bestType = unitInfo.UnitType;
+            bestTypes.push_back(unitInfo.UnitType, 1);
+            bestOverallEfficiency = overallEfficiency;
+            bestEnemyEfficiency = enemyEfficiency;
+        }
+    }
+    if (bestTypes.size() == 1) return bestType;
+    if (bestTypes.size() > 1) return bestType;
+    return GameCore::UnitTypes(-1);
+}
+
 } // namespace GameCore::AI

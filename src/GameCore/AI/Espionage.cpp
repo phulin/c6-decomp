@@ -468,4 +468,39 @@ GameCore::UnitOperationTypes Espionage::GetMostUsedSpyMission() const {
     return GetUnitOperationType(static_cast<GameCore::AI::EspionageAct>(bestAction));
 }
 
+// Linux XP2 RVA 0x20b1dd0
+GameCore::AI::EspionageAct Espionage::GetBestOpFor(
+    GameCore::Player::CityID city, const GameCore::Unit::Instance * spy) const {
+    EspionageAct bestAct = static_cast<EspionageAct>(-1);
+    FixedPoint bestValue(0);
+    const FixedPoint discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    for (const EspionageCityAnalysis & analysis : m_analyses.get()) {
+        if (!(analysis.GetCity() == city)) continue;
+        const City::Instance * target = City::CManager::GetCity(city);
+        if (!target) continue;
+        for (int i = 0; i < 11; ++i) {
+            const EspionageAct act = static_cast<EspionageAct>(i);
+            FixedPoint value = analysis.GetBaseScoreFor(act);
+            if (!(value > bestValue)) continue;
+            const UnitOperationTypes operation = GetUnitOperationOperationType(act);
+            const FixedPoint mustEscape = Rules::Espionage::Get().GetResultProbability(
+                Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE, operation, spy, nullptr,
+                target->GetLocation());
+            const FixedPoint undetected = Rules::Espionage::Get().GetResultProbability(
+                Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED, operation, spy, nullptr,
+                target->GetLocation());
+            value *= mustEscape + undetected;
+            if (!(value > bestValue)) continue;
+            const int turns = Rules::Espionage::Get().GetTimeToComplete(operation, spy);
+            const FixedPoint discounted = ValueManager::DiscountFixedAmount(value, discount, turns);
+            value = discounted;
+            if (value > bestValue) {
+                bestValue = value;
+                bestAct = act;
+            }
+        }
+    }
+    return bestAct;
+}
+
 } // namespace GameCore::AI
