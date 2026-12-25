@@ -18,5 +18,22 @@ python3 -B harness/link.py --partial        # writes target/cpp/harness/c6
 ~~~
 
 `Civ6` was built with Clang 6 at two levels. Platform, Math, Crypto, Path,
-Serialization and the Windows layer use `-Os`. Data, String and Localization
-use the same `-O1` settings as XP2. `match_host.py` picks the level by folder.
+Serialization, String, AutoArchive, ASL and the Windows layer use `-Os`. Data,
+Localization and a few files listed in `match_host.py` use the same `-O1`
+settings as XP2. `match_host.py` picks the level by folder.
+
+One function does not match: `JobManager::SpawnList` does the same work, but
+one address is computed two instructions earlier than in `Civ6`.
+
+## Threading Building Blocks
+
+`JobManager` runs its jobs on Intel TBB. `tbb.py` downloads the public 4.3
+update 6 source from Debian's archive, checks its hash and builds it. `Civ6`
+ships a modified copy with four extra `task_arena` functions, so `tbb.py` adds
+equivalents. Those four, and TBB itself, are not compared with `Civ6`.
+
+## Text
+
+`host/Localization` covers the text class and its arguments. Looking up
+translations, plural forms and ICU formatting are not decompiled. Texts show as
+their keys instead.

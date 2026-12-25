@@ -44,13 +44,19 @@ public:
     void SetID(std::uint64_t);
     void SetDebugFullPayloadDeltaUnion(bool);
     void SetDeltaDesyncCallback(FAutoVariableBase*, desyncCallbackFunction);
+    unsigned int getAutoVariableId(FAutoVariableBase*) const;
+    void RegisterAutoArchiveInstance();
+    void UnregisterAutoArchiveInstance();
 
-private:
+    // XP2 FAutoArchiveClassContainerBase searches the variable list.
+protected:
     // Civ6 VA 0x3c4598d destructor cleanup names all three containers.
     // 0x3c459c8 tests the registration byte before calling the sync
     // interface. 0x3c45760 constructs the final header. Names and
     // member access are inferred. Nonvirtual methods are partial.
     std::vector<FAutoVariableBase*> variables;                                 // 0x08
+
+private:
     std::vector<std::pair<unsigned int, desyncCallbackFunction>> callbacks;   // 0x20
     std::set<FAutoVariableBase*> dirty;                                       // 0x38
     bool registered;                                                         // 0x50

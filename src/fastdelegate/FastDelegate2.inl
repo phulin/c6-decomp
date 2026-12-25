@@ -43,4 +43,40 @@ R FastDelegate2<A, B, R>::operator()(A first, B second) const {
     return (m_Closure.GetClosureThis()->*m_Closure.GetClosureMemPtr())(first, second);
 }
 
+// Linux XP2 RVA 0x294a140
+template<class A, class B, class R>
+void FastDelegate2<A, B, R>::operator=(const FastDelegate2& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2a52040
+template<class A, class B, class R>
+void FastDelegate2<A, B, R>::operator=(DesiredRetType (*function)(A, B)) {
+    bind(function);
+}
+
+// Linux XP2 RVA 0x278b270
+template<class A, class B, class R>
+void FastDelegate2<A, B, R>::bind(DesiredRetType (*function)(A, B)) {
+    m_Closure.bindstaticfunc(this, &FastDelegate2::InvokeStaticFunction, function);
+}
+
+// Linux XP2 RVA 0x2a52180
+template<class A, class B, class R>
+FastDelegate2<A, B, R>::operator unspecified_bool_type() const {
+    return empty() ? nullptr : &SafeBoolStruct::m_nonzero;
+}
+
+// Linux XP2 RVA 0x2a536f0
+template<class A, class B, class R>
+bool FastDelegate2<A, B, R>::empty() const {
+    return !m_Closure;
+}
+
+// Linux XP2 RVA 0x278b2d0
+template<class A, class B, class R>
+R FastDelegate2<A, B, R>::InvokeStaticFunction(A first, B second) const {
+    return (*m_Closure.GetStaticFunction())(first, second);
+}
+
 } // namespace fastdelegate

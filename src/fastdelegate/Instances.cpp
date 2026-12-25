@@ -1,0 +1,65 @@
+#include "FixedPointT.inl"
+#include "GameCore/Events/CacheEventData.hpp"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/FastDelegate2.inl"
+#include "fastdelegate/FastDelegate3.inl"
+#include "fastdelegate/FastDelegate4.inl"
+#include "fastdelegate/FastDelegate5.inl"
+
+class FAutoVariableBase;
+namespace Data { class TypedVariantMap; }
+namespace GameCore::Events { class EventData1; }
+namespace GameCore::Pathfinder { class Instance; class WorkingNode; }
+namespace GameCore::Player { class Instance; }
+
+namespace fastdelegate {
+
+using GameCore::Events::CacheEventData;
+using GameCore::Events::EventData1;
+using GameCore::Pathfinder::WorkingNode;
+using Finder = GameCore::Pathfinder::Instance;
+using Player = GameCore::Player::Instance;
+using Cost = FixedPointT<8u>;
+
+template void FastDelegate1<const CacheEventData&, void>::operator=(const FastDelegate1&);
+template bool FastDelegate1<const CacheEventData&, void>::empty() const;
+template FastDelegate1<FAutoVariableBase*, void>::FastDelegate1(const FastDelegate1&);
+template void FastDelegate1<FAutoVariableBase*, void>::bind(void (*)(FAutoVariableBase*));
+template void FastDelegate1<FAutoVariableBase*, void>::InvokeStaticFunction(FAutoVariableBase*) const;
+template int FastDelegate1<const Player*, int>::operator()(const Player*) const;
+
+template void FastDelegate2<const void*, Finder*, void>::operator=(const FastDelegate2&);
+template FastDelegate2<const void*, Finder*, void>::operator unspecified_bool_type() const;
+template bool FastDelegate2<const void*, Finder*, void>::empty() const;
+template void FastDelegate2<WorkingNode*, Finder*, int>::operator=(int (*)(WorkingNode*, Finder*));
+template void FastDelegate2<unsigned short, const char*, unsigned short>::bind(unsigned short (*)(unsigned short, const char*));
+template unsigned short FastDelegate2<unsigned short, const char*, unsigned short>::InvokeStaticFunction(unsigned short, const char*) const;
+
+using EventDelegate = FastDelegate3<unsigned int, const EventData1*, const Data::TypedVariantMap*, void>;
+template void EventDelegate::operator=(const EventDelegate&);
+template void EventDelegate::bind(void (*)(unsigned int, const EventData1*, const Data::TypedVariantMap*));
+template void EventDelegate::operator()(unsigned int, const EventData1*, const Data::TypedVariantMap*) const;
+template bool EventDelegate::empty() const;
+template void EventDelegate::InvokeStaticFunction(unsigned int, const EventData1*, const Data::TypedVariantMap*) const;
+
+using HeuristicDelegate = FastDelegate4<int, int, const void*, Finder*, int>;
+template void HeuristicDelegate::operator=(const HeuristicDelegate&);
+template void HeuristicDelegate::operator=(int (*)(int, int, const void*, Finder*));
+template void HeuristicDelegate::bind(int (*)(int, int, const void*, Finder*));
+template int HeuristicDelegate::operator()(int, int, const void*, Finder*) const;
+template HeuristicDelegate::operator unspecified_bool_type() const;
+template bool HeuristicDelegate::operator!=(int (*)(int, int, const void*, Finder*));
+template bool HeuristicDelegate::empty() const;
+template int HeuristicDelegate::InvokeStaticFunction(int, int, const void*, Finder*) const;
+
+template void FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Finder*, Cost>::operator=(const FastDelegate5&);
+using RangeDelegate = FastDelegate5<int, int, int, int, Cost, int>;
+template void RangeDelegate::operator=(int (*)(int, int, int, int, Cost));
+template void RangeDelegate::bind(int (*)(int, int, int, int, Cost));
+template int RangeDelegate::operator()(int, int, int, int, Cost) const;
+template bool RangeDelegate::operator==(int (*)(int, int, int, int, Cost));
+template int RangeDelegate::InvokeStaticFunction(int, int, int, int, Cost) const;
+template FastDelegate5<WorkingNode*, int, int&, int&, Finder*, int>::operator unspecified_bool_type() const;
+template bool FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Finder*, int>::empty() const;
+
+} // namespace fastdelegate

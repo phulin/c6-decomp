@@ -100,6 +100,12 @@ template void FAutoVariable<GameCore::City::Trade, GameCore::City::Instance>::re
 // Linux XP2 RVA 0x28b6660
 template void FAutoVariable<GameCore::City::Power, GameCore::City::Instance>::reset();
 template GameCore::Random& FAutoVariable<GameCore::Random, GameCore::Game::Instance>::edit();
+template const AutoVariableString& FAutoVariable<GameCore::Random, GameCore::Game::Instance>::name() const;
+template void FAutoVariable<GameCore::Random, GameCore::Game::Instance>::setStackTraceRemark();
+template size_t FAutoVariable<GameCore::Random, GameCore::Game::Instance>::GetReleaseMemSize() const;
+template void FAutoVariable<GameCore::Random, GameCore::Game::Instance>::SetDeltaDesyncCallback(desyncCallbackFunction);
+template uint32 FAutoVariable<GameCore::Random, GameCore::Game::Instance>::calculateDataHash(const void*, size_t) const;
+template uint32 FAutoVariable<GameCore::Random, GameCore::Game::Instance>::calculateDataHash() const;
 
 // Linux XP2 RVA 0x26925a0
 template void FAutoVariable<GameCore::Random, GameCore::Game::Instance>::reset();
