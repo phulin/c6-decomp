@@ -1,5 +1,6 @@
 #include "Data/VariantSerializationOptions.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/ExecuteScript.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/FormationAccess.inl"
@@ -110,6 +111,18 @@ bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
     out << sFunctionName;
     kParameters.Serialize(out, Data::VariantSerializationOptions::SaveKeyNames);
     return true;
+}
+
+// Linux XP2 RVA 0x2d80a00
+bool ExecuteScript::MakeRequests(const GameCore::PlayerTypes playerId, GameCore::IDType unitId, Request * request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::EXECUTE_SCRIPT);
+    Manager::Get().MakeParameters(request);
+    return true;
+}
+
+// Linux XP2 RVA 0x2702e90
+ExecuteScript::ClassParameters * ExecuteScript::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+    return static_cast<ClassParameters *>(pkParameters.get());
 }
 
 } // namespace GameCore::Unit::Commands

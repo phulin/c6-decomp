@@ -107,4 +107,11 @@ void WMDs::SetWeaponCount(GameCore::WMDTypes eWMD, int iValue) {
         int(m_pkParent->GetID()), index);
 }
 
+// Linux XP2 RVA 0x2bc6390
+bool WMDs::CanDeployWMD(GameCore::WMDTypes eWMD) const {
+    const GameCore::WMDTypes index = Types::GetIndex(eWMD);
+    if (index != GameCore::WMDTypes(-1) && GetWeaponCount(index) > 0) return true;
+    return false;
+}
+
 } // namespace GameCore::Player

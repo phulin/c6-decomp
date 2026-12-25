@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <iterator>
+#include "GameCore/AI/CivKnowledge.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
@@ -473,6 +474,7 @@ extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_BONUS;
 
 namespace GameCore::AI {
 
+extern DiplomaticActions INDEX_DIPLOACTION_USE_NUCLEAR_WEAPON;
 extern DiplomaticActions INDEX_DIPLOACTION_OPEN_BORDERS;
 extern DiplomaticActions INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
@@ -2852,6 +2854,18 @@ bool Diplomatic::CanBuildDeal(
     const auto finalValue = EvaluateDeal(deal, nullptr);
     if (!isEmergencyDeal && (finalValue > allowedDelta || finalValue < -allowedDelta)) return false;
     return true;
+}
+
+// Linux XP2 RVA 0x2062cb0
+bool Diplomatic::WillUseNukesAgainst(GameCore::PlayerTypes enemy) const {
+    if (!m_pPlayer->GetDiplomacy().IsAtWarWith(enemy)) return false;
+    DiplomaticPreference preference = GetActionDesirability(INDEX_DIPLOACTION_USE_NUCLEAR_WEAPON);
+    if (preference == DiplomaticPreference(0))
+        preference = GetPartnerActionPreference(enemy, INDEX_DIPLOACTION_USE_NUCLEAR_WEAPON);
+    if (preference == DiplomaticPreference(1)) return true;
+    if (preference == DiplomaticPreference(-1)) return false;
+    if (m_pPlayer->GetDiplomacy().NukesUsedAgainstMe(enemy) > 0) return true;
+    return m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(enemy).CurrentWarScore() < FixedPoint(0);
 }
 
 } // namespace GameCore::AI

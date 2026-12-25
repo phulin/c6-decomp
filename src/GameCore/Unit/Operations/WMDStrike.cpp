@@ -216,4 +216,15 @@ AutoVariableString WMDStrike::ClassParameters::toString() const {
     return result;
 }
 
+// Linux XP2 RVA 0x2db9ad0
+bool WMDStrike::MakeRequest(GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kTargetLocation, Request * pkRequest) {
+    const auto * pkHandler = static_cast<const WMDStrike *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
+    if (!pkHandler) return false;
+    pkRequest->eOperation = pkHandler->GetType();
+    pkRequest->pkParameters = pkHandler->MakeParameters();
+    pkHandler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kTargetLocation);
+    pkHandler->EditParameters(pkRequest->pkParameters.get())->eWMDType = eWMD;
+    return true;
+}
+
 } // namespace GameCore::Unit::Operations

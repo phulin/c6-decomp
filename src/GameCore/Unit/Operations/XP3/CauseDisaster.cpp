@@ -137,4 +137,13 @@ GameCore::Game::PossibleEvent & CauseDisaster::ChooseEvent(
         static_cast<GameCore::IntRange>(kPossibleEvents.size()), "Soothsayer Event Roll")];
 }
 
+// Linux XP2 RVA 0x2d99910
+bool CauseDisaster::MakeRequest(GameCore::Player::UnitID kUnitID, GameCore::Unit::Operations::Request * pkRequest) {
+    const auto * pkHandler = static_cast<const CauseDisaster *>(Manager::Get().GetHandlerFromHash(Types::TypeHash::CAUSE_DISASTER));
+    if (!pkHandler) return false;
+    pkRequest->eOperation = pkHandler->GetType();
+    pkRequest->pkParameters = pkHandler->MakeParameters();
+    return true;
+}
+
 } // namespace GameCore::Unit::Operations::XP3
