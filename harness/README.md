@@ -92,3 +92,10 @@ equivalents. Those four, and TBB itself, are not compared with `Civ6`.
 `host/Localization` covers the text class and its arguments. Looking up
 translations, plural forms and ICU formatting are not decompiled. Texts show as
 their keys instead.
+
+## Policies
+
+`policies/` holds C++ versions of c6-arena's Lua policies. They answer a
+`Decision`, which names no GameCore type. `python3 tools/policies/compare.py
+science [decisions.jsonl]` checks that they answer as the Lua does. No policy
+here plays a game yet: that needs code that lists the legal choices.
