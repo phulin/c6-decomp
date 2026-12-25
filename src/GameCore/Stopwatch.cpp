@@ -13,7 +13,7 @@ namespace GameCore {
 
 static Platform::SimpleTimer ms_kTimer;
 static int ms_nesting = 0;
-bool Stopwatch::ms_bGlobalDisable = false;
+bool Stopwatch::ms_bGlobalDisable = true;
 int Stopwatch::ms_iLoggingDepth = -1;
 
 // Linux XP2 RVA 0x2d520f0

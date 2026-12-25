@@ -74,5 +74,6 @@ int main(int argc, char** argv) {
     const bool finished = Play::Run(policy, std::atoi(argv[5]), update, write);
     write(finished ? "finished" : "stuck");
     std::fclose(g_trace);
-    return !finished;
+    // Skip tearing the game down. Nothing is left to save.
+    std::_Exit(!finished);
 }

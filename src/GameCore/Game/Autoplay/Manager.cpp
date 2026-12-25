@@ -16,9 +16,9 @@ namespace GameCore::Game::Autoplay {
 
 int Manager::m_iTurns = 0;
 GameCore::PlayerTypes Manager::m_eLocalPlayerResumeAs =
-    static_cast<GameCore::PlayerTypes>(0);
+    static_cast<GameCore::PlayerTypes>(-1);
 GameCore::PlayerTypes Manager::m_eLocalObserveAs =
-    static_cast<GameCore::PlayerTypes>(0);
+    static_cast<GameCore::PlayerTypes>(-1);
 bool Manager::m_bActive = false;
 bool Manager::m_bHasPendingStateChange = false;
 bool Manager::m_bPendingState = false;

@@ -44,7 +44,14 @@ private:
     unsigned Pick(unsigned count);
     void ChooseResearch(GameCore::Player::Instance& player);
     void ChooseProduction(GameCore::Player::Instance& player);
+    void ChooseGovernment(GameCore::Player::Instance& player);
+    void ChooseBeliefs(GameCore::Player::Instance& player);
+    void ChooseGovernors(GameCore::Player::Instance& player);
+    void ChooseGreatPeople(GameCore::Player::Instance& player);
+    void ChooseDiplomacy(GameCore::Player::Instance& player);
+    void OrderCities(GameCore::Player::Instance& player);
     void OrderUnits(GameCore::Player::Instance& player);
+    void CommandUnits(GameCore::Player::Instance& player);
 
     unsigned long long m_state;
     WriteLine m_write;

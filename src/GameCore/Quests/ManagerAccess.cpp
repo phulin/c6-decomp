@@ -5,7 +5,7 @@
 
 namespace GameCore::Quests {
 
-uint Manager::ms_uiComponentIndex;
+uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 // Linux XP2 RVA 0x26a6e50

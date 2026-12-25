@@ -18,7 +18,7 @@
 
 namespace GameCore::ObjectPairing {
 
-uint Manager::ms_uiComponentIndex;
+uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::ObjectPairing
