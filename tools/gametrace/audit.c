@@ -325,6 +325,15 @@ static int enable_content(void) {
         void *const player = ((void *(*)(void *, unsigned))symbol(program, "_ZN8GameCore3App13Configuration4Game8Instance22GetPlayerConfigurationEj"))(game, i);
         ((void (*)(void *, const char *))symbol(program, "_ZN8GameCore3App13Configuration6Player8Instance23SetCivilizationTypeNameEPKc"))(player, leaders[i][0]);
         ((void (*)(void *, const char *))symbol(program, "_ZN8GameCore3App13Configuration6Player8Instance17SetLeaderTypeNameEPKc"))(player, leaders[i][1]);
+        /* The setup menu also stores the choice as DOMAIN::LEADER. Some leader
+         * packs load their rules only when they find it. */
+        char value[128];
+        snprintf(value, sizeof value, "Players:Expansion2_Players::%s", leaders[i][1]);
+        const uint32_t key = ((uint32_t (*)(const char *))symbol(program, "_ZN8GameCore8MakeHashEPKc"))("LEADER_VALUES");
+        void *const values = *(void **)((char *)player + 0x18);
+        void (*set_text)(void *, uint32_t, const char *);
+        *(void **)&set_text = (*(void ***)values)[0xb8 / 8];
+        set_text(values, key, value);
     }
     return 0;
 }

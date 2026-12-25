@@ -80,6 +80,8 @@ def check(tree, build, ports=None, jobs=3, tests=(), headers_only=False):
     flags.append("-I" + str(source_dir))
     options = shlex.join([str(wrapper), *flags, "-I" + str(tree / "include"),
                           "-ferror-limit=0", "-fno-color-diagnostics", "-x", "c++"])
+    # Extra flags for a separate build, such as "-O2" to measure speed.
+    object_flags = os.environ.get("C6_OBJECT_FLAGS", "").replace("$", "$$")
     manifest = build / "reconstruction.ninja"
     src = tree / "include/XP2.hpp"
     work = build / "reconstruction"
@@ -93,7 +95,7 @@ rule declarations
   deps = gcc
   description = Checking native declarations with Clang 6 and libc++ in C++17 mode
 rule object
-  command = $compiler -ffunction-sections -fdata-sections -fPIC -MD -MF $out.d -MT $out -c $in -o $out
+  command = $compiler {object_flags + " " if object_flags else ""}-ffunction-sections -fdata-sections -fPIC -MD -MF $out.d -MT $out -c $in -o $out
   depfile = $out.d
   deps = gcc
   description = Compiling $in
