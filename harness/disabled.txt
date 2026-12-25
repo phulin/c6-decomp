@@ -10,12 +10,7 @@ GameCore::GameSummary::Instance::
 # Usage reports
 Telemetry::
 
-# Failures while loading or applying modifiers. The harness prints these.
-report GameEffects::Logging::(Error|Failed|ModifierIsInvalid|Type)
-# Other modifier log lines
-GameEffects::Logging::
-
-# Names of objects, for those log lines
+# Names of objects, for modifier log lines
 text GameEffects::Objects::\w+::ToString\(
 textref GameEffects::(Modifiers|RequirementSets|Requirements)::\w+::ToString\(
 
