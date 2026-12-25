@@ -1,3 +1,4 @@
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "FixedPointT.inl"
@@ -216,6 +217,26 @@ void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::City::Ref
     pkData->m_bDelayedDeath = pkCity->m_bDelayedDeath.get();
     pkData->m_bTransferring = pkCity->m_bTransferring.get();
     pkData->m_bOccupied = pkCity->IsOccupied(false);
+}
+
+// Linux XP2 RVA 0x271a830
+void Instance::Update(const GameCore::City::Instance* pkCity, bool bUpdateChildObjects, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkCity, m_kValues);
+    Fill(pkCity, m_kValues);
+    if (!bUpdateChildObjects) return;
+    m_kBuildings.Update(&pkCity->GetBuildings(), bSyncCheck, false);
+    m_kCitizens.Update(&pkCity->GetCitizens(), bUpdateChildObjects, bSyncCheck);
+    m_kDistricts.Update(&pkCity->GetDistricts(), bSyncCheck, false);
+    m_kGrowth.Update(&pkCity->GetGrowth(), bSyncCheck, false);
+    m_kCulture.Update(&pkCity->GetCulture(), bSyncCheck, false);
+    m_kGold.Update(&pkCity->GetGold(), bSyncCheck, false);
+    m_kBuildQueue.Update(&pkCity->GetBuildQueue(), bSyncCheck, false);
+    m_kReligion.Update(&pkCity->GetReligion(), bSyncCheck, false);
+    m_kTrade.Update(&pkCity->GetTrade(), bSyncCheck, false);
+    m_kCulturalIdentity.Update(&pkCity->GetCulturalIdentity(), bSyncCheck, false);
+    m_kPower.Update(&pkCity->GetPower(), bSyncCheck, false);
+    if (pkCity->HasCityBuildAI()) m_kCityAi.Update(&pkCity->GetCityBuildAI(), bSyncCheck);
+    m_kProperties.Copy(pkCity->GetDynamicProperties(), nullptr, false);
 }
 
 // Linux XP2 RVA 0x271aa30
