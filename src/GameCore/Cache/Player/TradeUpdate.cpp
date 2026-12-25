@@ -1,0 +1,35 @@
+#include <cstring>
+#include "EASTL/vector.h"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Cache/Player/Trade.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "Localization/String.hpp"
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27eedd0
+void Trade::Update(const GameCore::Player::Trade* pkSource, bool, bool bSyncCheck) {
+    if (bSyncCheck) {
+        GameCore::PlayerTrade::Reflection::Variants1 kVariants;
+        std::memset(static_cast<void*>(&kVariants), 0, sizeof(kVariants));
+        Fill(pkSource, &kVariants);
+    }
+    Fill(pkSource, &m_Variants);
+}
+
+// Linux XP2 RVA 0x27eee60
+void Trade::Fill(const GameCore::Player::Trade* pkTrade, GameCore::PlayerTrade::Reflection::Variants1* pkBuffer) {
+    pkBuffer->m_iNumOutgoingRoutes = pkTrade->CountOutgoingRoutes();
+    pkBuffer->m_iOutgoingRouteCapacity = pkTrade->GetOutgoingRouteCapacity();
+    pkBuffer->m_iFavorPerTurnFromTradingPartners = pkTrade->CalcFavorPerTurnFromTradePartners();
+    pkBuffer->m_iLandRangeRefuel = pkTrade->GetLandRangeRefuel();
+    pkBuffer->m_iWaterRangeRefuel = pkTrade->GetWaterRangeRefuel();
+    const uint uiYields = Definitions::GetYieldDefinitions().GetCount();
+    pkBuffer->m_axInternationalYieldMultipliers.resize(uiYields);
+    for (uint i = 0; i < uiYields; ++i)
+        pkBuffer->m_axInternationalYieldMultipliers[i] = pkTrade->GetInternationalYieldModifier(static_cast<YieldTypes>(i));
+}
+
+} // namespace GameCore::Cache::Player

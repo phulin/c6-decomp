@@ -1,0 +1,23 @@
+#include "GameCore/Cache/Unit/RockBand.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x2807f30
+void RockBand::Update(const GameCore::Unit::RockBand* pkSource, bool, bool bSyncCheck) {
+    if (bSyncCheck) {
+        GameCore::UnitRockBand::Reflection::Variants1 kVariants;
+        Fill(pkSource, &kVariants);
+    }
+    Fill(pkSource, &m_Variants);
+}
+
+// Linux XP2 RVA 0x2807f80
+void RockBand::Fill(const GameCore::Unit::RockBand* pkSource, GameCore::UnitRockBand::Reflection::Variants1* pkBuffer) {
+    pkBuffer->m_iRockBandLevel = pkSource->GetLevel();
+    pkBuffer->m_iAlbumSales = pkSource->GetAlbumSales();
+    pkBuffer->m_bMaxLevel = pkSource->IsMaxLevel();
+    pkBuffer->m_bMaxPromotions = pkSource->IsMaxPromotions();
+}
+
+} // namespace GameCore::Cache::Unit
