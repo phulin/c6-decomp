@@ -145,11 +145,15 @@ public:
     void GetGameCoreLock() override {}
     bool TryGameCoreLock() override { return true; }
     bool IsGameCoreThread() override { return true; }
-    bool IsGameCoreExecuting() override { return true; }
+    // This asks whether another thread is in the middle of an update. The path
+    // finder refuses to work for the screen then.
+    bool IsGameCoreExecuting() override { return false; }
     bool IsAppThread() override { return true; }
 
+    // Civ6 lets a turn reopen unless its timer ran out. There are no timers here.
+    bool RequestTurnUnready(PlayerTypes, Events::TurnRequest::RequestSubTypes) override { return true; }
+
     // Nobody listens to events.
-    bool RequestTurnUnready(PlayerTypes, Events::TurnRequest::RequestSubTypes) override { return false; }
     int SendMessage(unsigned) override { return 0; }
     int SendMessage(Serialization::MemoryOStream&) override { return 0; }
     int SendMessageToLocal(unsigned) override { return 0; }

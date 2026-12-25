@@ -150,8 +150,10 @@ def variable_instances(batch_size=10):
         yield write(WORK / f"FAutoVariable_{start // batch_size}.cpp", "\n".join(lines + [""] + body) + "\n")
 
 
+# A pointer to a member function must be even: an odd one means a virtual call.
 DISABLED = """    .globl {name}
     .type {name}, @function
+    .p2align 1
 {name}:
     xorl %eax, %eax
     ret
@@ -160,6 +162,7 @@ DISABLED = """    .globl {name}
 # Returns an empty std::string, which is 24 zero bytes in libc++.
 EMPTY = """    .globl {name}
     .type {name}, @function
+    .p2align 1
 {name}:
     movq %rdi, %rax
     movq $0, (%rdi)
@@ -171,6 +174,7 @@ EMPTY = """    .globl {name}
 # Returns a reference to an empty std::string.
 EMPTY_REFERENCE = """    .globl {name}
     .type {name}, @function
+    .p2align 1
 {name}:
     leaq .Lempty(%rip), %rax
     ret
@@ -178,6 +182,7 @@ EMPTY_REFERENCE = """    .globl {name}
 
 STUB = """    .globl {name}
     .type {name}, @function
+    .p2align 1
 {name}:
     movq %rdi, %rsi
     leaq .Lname{index}(%rip), %rdi
