@@ -56,3 +56,7 @@ const char* String::toUTF8(unsigned int& length, int) { return base.GetString(le
 // Civ6 wraps the thread in a Windows style handle. The two calls that use it do nothing.
 extern "C" void* GetCurrentThread_Win32() { return ASL::GetCurrentThreadHANDLE(); }
 extern "C" void ASL_OnCreateThread(const char*) {}
+
+// Civ6 makes SQLite's file names ignore case. The harness passes exact names.
+struct sqlite3_vfs;
+extern "C" void ASL_PatchSQLite3VFS(sqlite3_vfs*) {}

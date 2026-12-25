@@ -1,0 +1,22 @@
+# Functions the harness turns off, one pattern per line. Each only watches the
+# game: it returns nothing and changes no game state. link.py makes a disabled
+# function return at once. "report" ones also print their name.
+
+# Steam achievements
+GameCore::Context::Achievements::
+
+# Statistics for the summary and Hall of Fame screens
+GameCore::GameSummary::Instance::
+
+# Usage reports
+Telemetry::
+
+# Failures while loading or applying modifiers. The harness prints these.
+report GameEffects::Logging::(Error|Failed|Duplicate|ModifierIsInvalid|Type)
+# Other modifier log lines
+GameEffects::Logging::
+
+# AI and game system log files
+GameCore::AI::[\w:]+::Log\w+\(
+GameCore::Barbarian::ClansManager::Log\w+\(
+GameCore::Game::(DiplomaticRelations|Eras|HeroesManager|SecretSocietyManager)::Log\w+\(

@@ -20,6 +20,7 @@ import struct
 import subprocess
 import sys
 
+import sqlite
 import tbb
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,7 @@ from eastl_flags import INCLUDE  # noqa: E402
 from host_audit import EXECUTABLE_SHA256, TAG, sha256  # noqa: E402
 from match_elf import DISP, RELA, Elf, Object, abi_peer, shared_span  # noqa: E402
 
-SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL", "String", "AutoArchive"}
+SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL", "String", "AutoArchive", "Database"}
 # Inline functions that only files built with -O1 emitted.
 NORMAL = {"Platform/AtomicLock.cpp", "Platform/SpinLock.cpp", "String/Buffer.cpp", "String/Temp.cpp"}
 GOT_LOADS = (9, 41, 42)
@@ -245,7 +246,7 @@ def compile_file(source):
     command = shlex.split(re.search(r"^compiler = (.*)$", text, re.M)[1])
     command = [flag for flag in command if flag != "-DEASTL_DLL=1"]
     # Host definitions take the place of XP2 ones with the same include path.
-    done = subprocess.run([command[0], "-I", str(HOST), *EASTL, "-isystem", str(tbb.INCLUDE), *command[1:], level, "-fno-aligned-allocation", "-fno-strict-aliasing", "-g", "-fPIC", "-ffunction-sections",
+    done = subprocess.run([command[0], "-I", str(HOST), *EASTL, "-isystem", str(tbb.INCLUDE), "-isystem", str(sqlite.INCLUDE), *command[1:], level, "-fno-aligned-allocation", "-fno-strict-aliasing", "-g", "-fPIC", "-ffunction-sections",
                            "-fdata-sections", "-c", str(source), "-o", str(output)],
                           text=True, capture_output=True)
     return output, done.stderr if done.returncode else ""
@@ -277,6 +278,7 @@ def main():
     sources = [p.resolve() for p in args.sources] or sorted(HOST.rglob("*.cpp"))
     EASTL[:] = eastl()
     tbb.fetch()
+    sqlite.fetch()
     image = Civ6(CIV6)
     names = defaultdict(list)
     for name, address in image.addresses.items():

@@ -138,6 +138,12 @@ bool GameCore::Context::Instance::IsInitialized() const {
     return m_Initialized;
 }
 
+// Linux XP2 RVA 0x290cd40
+bool GameCore::Context::Instance::RestoreVisualState() { return m_pkGame && m_pkGame->RestoreVisualState(); }
+
+// Linux XP2 RVA 0x290cd60
+bool GameCore::Context::Instance::InitializeVisualState() { return m_pkGame && m_pkGame->InitializeVisualState(); }
+
 namespace GameCore::Context {
 
 // Linux XP2 RVA 0x290c920

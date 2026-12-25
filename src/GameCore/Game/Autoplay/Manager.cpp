@@ -159,6 +159,9 @@ void Manager::CheckStateChange() {
     }
 }
 
+// Linux XP2 RVA 0x2a26a20
+bool Manager::IsActive() { return m_bActive; }
+
 // Linux XP2 RVA 0x2824c20
 void Manager::OnPostGameInitialize(bool) {
     CheckStateChange();
