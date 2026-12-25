@@ -1,4 +1,5 @@
 #include "AutoVariableString.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/SharedParameters/SingleUnit.hpp"
 
 #include "Data/TypedVariantMap.hpp"

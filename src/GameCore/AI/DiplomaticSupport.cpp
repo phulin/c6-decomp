@@ -421,7 +421,8 @@ bool DiplomaticSupport::OnDenouncePlayer(
         if (info.iModifierHash == ~0u || entry.second.Value() < worst) {
             worst = entry.second.Value();
             const auto modifier = Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem().GetModifier(entry.first);
-            if (modifier) info.iModifierHash = Utilities::MakeHash(modifier->GetDefinition()->GetId().c_str());
+            if (!modifier) continue;
+            info.iModifierHash = Utilities::MakeHash(modifier->GetDefinition()->GetId().c_str());
         }
     }
     Diplomacy::Manager::SendAction(

@@ -58,7 +58,7 @@ const GameEffects::ModifierSystem & GameEffects::Instance::GetModifierSystem() c
 }
 
 // Linux XP2 RVA 0x23291e0
-GameEffects::RequirementSystem & GameEffects::Instance::GetRequirementSystem() {
+GameEffects::RequirementSystem & GameEffects::Instance::GetRequirementSystem() noexcept {
     return *m_RequirementSystem;
 }
 
