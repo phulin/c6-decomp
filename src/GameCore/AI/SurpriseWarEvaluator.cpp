@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/SurpriseWarEvaluator.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -73,6 +74,22 @@ void SurpriseWarEvaluator::TakeAction(
         GameCore::Diplomacy::Action::SetWarState::Create(
             owner.GetID(), opponent.GetID(),
             GameCore::WarTypes::SURPRISE_WAR, false));
+}
+
+// Linux XP2 RVA 0x208ba50
+void SurpriseWarEvaluator::PrepareAction(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    int warCount = 0;
+    const int majorCount = Player::Manager::GetInstance().GetAliveMajorsCount();
+    for (const PlayerTypes majorId : Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (majorId != owner.GetID() &&
+            (owner.GetDiplomacy().IsAtWarWith(majorId) || owner.GetMilitaryAI().IsPreparingForWarWith(majorId)))
+            ++warCount;
+    }
+    if (warCount > majorCount >> 1) return;
+    if (owner.GetDiplomacy().HasDeclaredFriendship(other.GetID())) return;
+    if (owner.GetDiplomacy().HasAllied(other.GetID())) return;
+    owner.GetMilitaryAI().PrepareForWarWith(other.GetID(), true);
 }
 
 } // namespace GameCore::AI

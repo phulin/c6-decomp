@@ -57,4 +57,25 @@ GameCore::FixedPoint GrantInfluenceEvaluator::Cost(const GameCore::Player::Insta
     return 0;
 }
 
+// Linux XP2 RVA 0x208be20
+bool GrantInfluenceEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other, bool) {
+    const Player::Influence & influence = owner.GetInfluence();
+    return influence.CanGiveInfluence() && influence.GetTokensToGive() > 0 &&
+        influence.CanGiveTokensToPlayer(other.GetID());
+}
+
+// Linux XP2 RVA 0x208be70
+void GrantInfluenceEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x208be80
+void GrantInfluenceEvaluator::TakeAction(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    Player::Influence & influence = owner.EditInfluence();
+    const int tokens = std::min(influence.GetTokensToGive(), other.GetInfluence().GetMostTokensReceived() + 1);
+    for (int i = 0; i < tokens; ++i) influence.GiveTokenToPlayer(other.GetID());
+}
+
 } // namespace GameCore::AI

@@ -1,3 +1,6 @@
+#include "GameCore/Diplomacy/Action/SetWarState.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/MinorCivWarEvaluator.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -85,6 +88,29 @@ GameCore::FixedPoint MinorCivWarEvaluator::Desirability(
 // Linux XP2 RVA 0x20935e0
 GameCore::FixedPoint MinorCivWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
     return 0;
+}
+
+// Linux XP2 RVA 0x208b740
+bool MinorCivWarEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other, bool) {
+    if (!owner.GetDiplomacy().CanDeclareWarOn(other.GetID(), WarTypes::SURPRISE_WAR, false, false, -1, nullptr))
+        return false;
+    return owner.GetMilitaryAI().HasOperationAgainst(
+        other.GetID(), true, 2, static_cast<Operation::OPERATION_POINTS>(5));
+}
+
+// Linux XP2 RVA 0x208b7d0
+void MinorCivWarEvaluator::PrepareAction(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    owner.GetMilitaryAI().PrepareForWarWith(other.GetID(), true);
+}
+
+// Linux XP2 RVA 0x208b800
+void MinorCivWarEvaluator::TakeAction(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    Diplomacy::Manager::SendAction(Diplomacy::Action::SetWarState::Create(
+        owner.GetID(), other.GetID(), WarTypes::SURPRISE_WAR, false));
 }
 
 } // namespace GameCore::AI

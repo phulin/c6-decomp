@@ -65,4 +65,20 @@ GameCore::FixedPoint RequestAssistanceEvaluator::Cost(
     return cost;
 }
 
+// Linux XP2 RVA 0x208b3d0
+bool RequestAssistanceEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other, bool) {
+    return owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_REQUEST_ASSISTANCE, other.GetID(), false, false, false, nullptr, true);
+}
+
+// Linux XP2 RVA 0x2092320
+void RequestAssistanceEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x208b420
+void RequestAssistanceEvaluator::TakeAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
 } // namespace GameCore::AI

@@ -1,3 +1,12 @@
+#include "GameCore/AI/ResearchAgreementEvaluator.hpp"
+#include "GameCore/Diplomacy/Action/SetEmbassy.hpp"
+#include "GameCore/Diplomacy/Action/SetDelegation.hpp"
+#include "GameCore/AI/Economic.hpp"
+#include "GameCore/AI/DefensivePactEvaluator.hpp"
+#include "GameCore/Diplomacy/Action/SetFriend.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/DeclareFriendEvaluator.hpp"
@@ -200,7 +209,8 @@ GameCore::FixedPoint GetTrustValue(const GameCore::Player::Instance &,
 } // namespace GameCore::AI::DiploActions
 
 namespace GameCore::AI {
-
+extern DiplomaticActions INDEX_DIPLOACTION_RESEARCH_AGREEMENT;
+extern DiplomaticActions INDEX_DIPLOACTION_DEFENSIVE_PACT;
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
 extern DiplomaticActions INDEX_DIPLOACTION_DEMAND_TRIBUTE;
@@ -551,5 +561,237 @@ GameCore::FixedPoint ThirdPartyWarEvaluator::Desirability(
         owner, other, diplo, *action, DiploActions::ActionScaling::MODERATE, true);
     return worth;
 }
+
+// Linux XP2 RVA 0x20867d0
+bool DeclareFriendEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other, bool) {
+    if (!owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_DECLARE_FRIENDSHIP, other.GetID(), false, false, false, nullptr, true)) return false;
+    if (other.IsMajor()) {
+        const int nextOffer = owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
+            Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS();
+        if (nextOffer > Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2092f30
+void DeclareFriendEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x2086890
+void DeclareFriendEvaluator::TakeAction(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    Diplomacy::Manager::SendAction(
+        Diplomacy::Action::SetFriend::Create(owner.GetID(), other.GetID(), true, false));
+    owner.EditDiplomacy().SetLastTurnOfferedDeal(
+        other.GetID(), Context::Globals::GetGame()->GetCurrentGameTurn());
+}
+
+// Linux XP2 RVA 0x2087d30
+GameCore::FixedPoint DefensivePactEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_DEFENSIVE_PACT;
+    GameCore::FixedPoint value = DiploActions::GetActionCost(owner, other, diplo, action);
+    value -= DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, false);
+    value -= DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MINOR, true);
+    return value;
+}
+
+// Linux XP2 RVA 0x2087dd0
+GameCore::FixedPoint DefensivePactEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_DEFENSIVE_PACT;
+    GameCore::FixedPoint value = DiploActions::GetActionWorth(owner, other, diplo, action);
+    value += DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, false);
+    value += DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MINOR, true);
+    return value;
+}
+
+// Linux XP2 RVA 0x2087e70
+bool DefensivePactEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other, bool) {
+    return owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_DEFENSIVE_PACT, other.GetID(), false, false, false, nullptr, true);
+}
+
+// Linux XP2 RVA 0x20922d0
+void DefensivePactEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x2087ec0
+void DefensivePactEvaluator::TakeAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x20880b0
+bool DemandTributeEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other, bool) {
+    return owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_DEMAND_TRIBUTE, other.GetID(), false, false, false, nullptr, true);
+}
+
+// Linux XP2 RVA 0x2092290
+void DemandTributeEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x2088100
+void DemandTributeEvaluator::TakeAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x2088390
+bool DiplomaticDelegationEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other, bool) {
+    const auto * definition = Definitions::GetDiplomaticActionDefinitions().At(
+        static_cast<unsigned int>(INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION));
+    if (owner.GetDiplomacy().HasDelegationAt(other.GetID())) return false;
+    if (!owner.GetEconomicAI().CanAfford(
+            FixedPoint(Rules::Economic::Get().GetDiplomaticActionCost(definition->GetDiplomaticActionTypeHash())),
+            Economic::SAVINGS_TYPE::EXPANSION_SAVING, FixedPoint(0.5f)))
+        return false;
+    if (!owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION, other.GetID(), false, false, false, nullptr, true)) return false;
+    return owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
+        Context::Globals::GetParameters()->AI_TURNS_BETWEEN_PEACE_OFFERS() <
+        Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+
+// Linux XP2 RVA 0x2092ef0
+void DiplomaticDelegationEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x20884e0
+void DiplomaticDelegationEvaluator::TakeAction(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    Diplomacy::Manager::SendAction(
+        Diplomacy::Action::SetDelegation::Create(owner.GetID(), other.GetID(), true));
+    owner.EditDiplomacy().SetLastTurnOfferedDeal(
+        other.GetID(), Context::Globals::GetGame()->GetCurrentGameTurn());
+    owner.GetEconomicAI().Spend(
+        FixedPoint(Rules::Economic::Get().GetDiplomaticActionCost(
+            Definitions::GetDiplomaticActionDefinitions().At(
+                static_cast<unsigned int>(INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION))->GetDiplomaticActionTypeHash())),
+        Economic::SAVINGS_TYPE::PURCHASE_SAVING);
+}
+
+// Linux XP2 RVA 0x2088770
+bool DiplomaticEmbassyEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other, bool) {
+    const auto * definition = Definitions::GetDiplomaticActionDefinitions().At(
+        static_cast<unsigned int>(INDEX_DIPLOACTION_RESIDENT_EMBASSY));
+    if (owner.GetDiplomacy().HasEmbassyAt(other.GetID())) return false;
+    if (!owner.GetEconomicAI().CanAfford(
+            FixedPoint(Rules::Economic::Get().GetDiplomaticActionCost(definition->GetDiplomaticActionTypeHash())),
+            Economic::SAVINGS_TYPE::EXPANSION_SAVING, FixedPoint(0.5f)))
+        return false;
+    if (!owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_RESIDENT_EMBASSY, other.GetID(), false, false, false, nullptr, true)) return false;
+    return owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
+        Context::Globals::GetParameters()->AI_TURNS_BETWEEN_PEACE_OFFERS() <
+        Context::Globals::GetGame()->GetCurrentGameTurn();
+}
+
+// Linux XP2 RVA 0x2091d30
+void DiplomaticEmbassyEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x20888c0
+void DiplomaticEmbassyEvaluator::TakeAction(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    Diplomacy::Manager::SendAction(
+        Diplomacy::Action::SetEmbassy::Create(owner.GetID(), other.GetID(), true));
+    owner.EditDiplomacy().SetLastTurnOfferedDeal(
+        other.GetID(), Context::Globals::GetGame()->GetCurrentGameTurn());
+    owner.GetEconomicAI().Spend(
+        FixedPoint(Rules::Economic::Get().GetDiplomaticActionCost(
+            Definitions::GetDiplomaticActionDefinitions().At(
+                static_cast<unsigned int>(INDEX_DIPLOACTION_RESIDENT_EMBASSY))->GetDiplomaticActionTypeHash())),
+        Economic::SAVINGS_TYPE::PURCHASE_SAVING);
+}
+
+// Linux XP2 RVA 0x2089940
+bool MakeAllianceEvaluator::IsReady(
+    const GameCore::Player::Instance &,
+    const GameCore::Player::Instance &, bool) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2092f10
+void MakeAllianceEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x2089950
+void MakeAllianceEvaluator::TakeAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x208a570
+bool OpenBordersEvaluator::IsReady(
+    const GameCore::Player::Instance &,
+    const GameCore::Player::Instance &, bool) {
+    return false;
+}
+
+// Linux XP2 RVA 0x20922b0
+void OpenBordersEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x208a580
+void OpenBordersEvaluator::TakeAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x208a590
+GameCore::FixedPoint ResearchAgreementEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_RESEARCH_AGREEMENT;
+    GameCore::FixedPoint value = DiploActions::GetActionCost(owner, other, diplo, action);
+    value -= DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, false);
+    value -= DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
+    return value;
+}
+
+// Linux XP2 RVA 0x208a630
+GameCore::FixedPoint ResearchAgreementEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_RESEARCH_AGREEMENT;
+    GameCore::FixedPoint value = DiploActions::GetActionWorth(owner, other, diplo, action);
+    value += DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, false);
+    value += DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
+    return value;
+}
+
+// Linux XP2 RVA 0x208a6d0
+bool ResearchAgreementEvaluator::IsReady(
+    const GameCore::Player::Instance &,
+    const GameCore::Player::Instance &, bool) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2092310
+void ResearchAgreementEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x208a6e0
+void ResearchAgreementEvaluator::TakeAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
 } // namespace GameCore::AI
