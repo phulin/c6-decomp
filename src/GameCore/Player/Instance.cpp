@@ -1731,6 +1731,9 @@ bool Instance::AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisib
     return true;
 }
 
+// Linux XP2 RVA 0x208ea90
+const GameCore::AI::Economic & Instance::GetEconomicAI() const { return *m_pkEconomicAI; }
+
 } // namespace GameCore::Player
 
 // Linux XP2 RVA 0x2b31ab0

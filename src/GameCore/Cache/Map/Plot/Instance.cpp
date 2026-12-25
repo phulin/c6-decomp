@@ -1,3 +1,5 @@
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/City/Placement.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
@@ -326,6 +328,19 @@ void Instance::ClearCachedProperties(uint key) {
 void Instance::Fill(const GameCore::Map::Plot::Instance* plot,
                     GameCore::Map::Plot::Reflection::CityAttributes1* data, bool) {
     *data = plot->GetCityAttributes().m_kValues;
+}
+
+// Linux XP2 RVA 0x27f8b90
+const GameCore::Map::Plot::Instance::PropertyMap & Instance::GetDynamicProperties() const {
+    return GameCore::Map::GetInstance().GetPlot(GetIndex())->GetDynamicProperties();
+}
+
+// Linux XP2 RVA 0x27f8bd0
+const GameCore::Map::IInstance & Instance::GetMap() const { return GameCore::Cache::Map::GetInstance(); }
+
+// Linux XP2 RVA 0x27f8be0
+GameCore::Map::IInstance & Instance::EditMap() {
+    return const_cast<GameCore::Cache::Map::Instance &>(GameCore::Cache::Map::GetInstance());
 }
 
 } // namespace GameCore::Cache::Map::Plot

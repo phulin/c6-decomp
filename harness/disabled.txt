@@ -62,3 +62,7 @@ zero GameCore::AI::\w+Evaluator::EvaluateDeal\(
 # another player. It never acts on the answer for a human player, and the
 # policy's players count as human.
 GameCore::AI::DiplomaticSupport::Can\w+\(
+
+# What the screens' Lua scripts can ask about a city. The harness has no screens
+# and no Lua.
+GameCore::Cache::Lua::ICity::l\w+\(

@@ -1,3 +1,8 @@
+#include "GameCore/OrderTypes.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/Definition/ProjectCollection.hpp"
 #include "GameCore/Definition/DistrictCollection.hpp"
 #include "GameCore/Definition/UnitCollection.hpp"
@@ -510,6 +515,217 @@ int BuildQueue::NumEntries(GameCore::HashID eProductionHash) const {
     if (const auto* item = Definitions::GetProjectDefinitions().Find(static_cast<uint>(eProductionHash)))
         return NumEntries(static_cast<ProjectTypes>(item->GetCollectionIndex()));
     return 0;
+}
+
+// Linux XP2 RVA 0x270b130
+int BuildQueue::GetPercentComplete(GameCore::ProjectTypes eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270b050
+int BuildQueue::GetPercentComplete(GameCore::BuildingTypes eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270b0c0
+int BuildQueue::GetPercentComplete(GameCore::DistrictTypes eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270af70
+int BuildQueue::GetPercentComplete(GameCore::HashID eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270afe0
+int BuildQueue::GetPercentComplete(GameCore::UnitTypes eType) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetPercentComplete(eType);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270a270
+GameCore::UnitTypes BuildQueue::GetCurrentProductionUnit() const {
+    if (!GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) return m_kValues.m_eCurrentProductionUnit;
+    GameCore::UnitTypes result = GameCore::UnitTypes(-1);
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionUnit();
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270a2e0
+GameCore::ProjectTypes BuildQueue::GetCurrentProductionProject() const {
+    if (!GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) return m_kValues.m_eCurrentProductionProject;
+    GameCore::ProjectTypes result = GameCore::ProjectTypes(-1);
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionProject();
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270a190
+GameCore::BuildingTypes BuildQueue::GetCurrentProductionBuilding() const {
+    if (!GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) return m_kValues.m_eCurrentProductionBuilding;
+    GameCore::BuildingTypes result = GameCore::BuildingTypes(-1);
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionBuilding();
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270a200
+GameCore::DistrictTypes BuildQueue::GetCurrentProductionDistrict() const {
+    if (!GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) return m_kValues.m_eCurrentProductionDistrict;
+    GameCore::DistrictTypes result = GameCore::DistrictTypes(-1);
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionDistrict();
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270a120
+uint32 BuildQueue::GetCurrentProductionTypeHash() const {
+    if (!GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) return m_kValues.m_uiCurrentProductionTypeHash;
+    uint32 result = 0;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetCurrentProductionTypeHash();
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270a6c0
+int BuildQueue::GetTurnsLeft() const {
+    if (!GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) return m_kValues.m_iCurrentProductionTurnsLeft;
+    int result = 0;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft();
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x2709e60
+int BuildQueue::GetProductionProgress(GameCore::HashID eProductionHash) const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        int result = -1;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetProgress(eProductionHash);
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    }
+    GameCore::OrderTypes eOrder;
+    int iType;
+    if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
+        switch (eOrder) {
+        case OrderTypes::ORDER_TRAIN: return GetUnitProgress(static_cast<GameCore::UnitTypes>(iType));
+        case OrderTypes::ORDER_CONSTRUCT: return GetBuildingProgress(static_cast<GameCore::BuildingTypes>(iType));
+        case OrderTypes::ORDER_ZONE: return GetDistrictProgress(static_cast<GameCore::DistrictTypes>(iType));
+        case OrderTypes::ORDER_ADVANCE: return GetProjectProgress(static_cast<GameCore::ProjectTypes>(iType));
+        default: break;
+        }
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x270a900
+bool BuildQueue::HasProductionProgress(GameCore::HashID eProductionHash) const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        bool result = false;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().HasProductionProgress(eProductionHash);
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    }
+    GameCore::OrderTypes eOrder;
+    int iType;
+    if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
+        switch (eOrder) {
+        case OrderTypes::ORDER_TRAIN: return HasProductionProgress(static_cast<GameCore::UnitTypes>(iType));
+        case OrderTypes::ORDER_CONSTRUCT: return HasProductionProgress(static_cast<GameCore::BuildingTypes>(iType));
+        case OrderTypes::ORDER_ZONE: return HasProductionProgress(static_cast<GameCore::DistrictTypes>(iType));
+        case OrderTypes::ORDER_ADVANCE: return HasProductionProgress(static_cast<GameCore::ProjectTypes>(iType));
+        default: break;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x270a730
+int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash) const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        int result = 0;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft(eProductionHash, 0);
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    } else {
+        GameCore::OrderTypes eOrder;
+        int iType;
+        if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
+            switch (eOrder) {
+            case OrderTypes::ORDER_TRAIN:
+                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit) return m_kValues.m_iCurrentProductionTurnsLeft;
+                break;
+            case OrderTypes::ORDER_CONSTRUCT:
+                if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
+                break;
+            case OrderTypes::ORDER_ZONE:
+                if (static_cast<GameCore::DistrictTypes>(iType) == m_kValues.m_eCurrentProductionDistrict) return m_kValues.m_iCurrentProductionTurnsLeft;
+                break;
+            case OrderTypes::ORDER_ADVANCE:
+                if (static_cast<GameCore::ProjectTypes>(iType) == m_kValues.m_eCurrentProductionProject) return m_kValues.m_iCurrentProductionTurnsLeft;
+                break;
+            default: break;
+            }
+        }
+        return 0;
+    }
+}
+
+// Linux XP2 RVA 0x270a360
+bool BuildQueue::CanProduce(uint uiProductionHash, bool bIsExclusionTest, const GameCore::PlotCoord & kLocation, GameCore::City::Operations::ResultsType * pkResults) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    bool result = false;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID()))
+        result = pkCity->GetBuildQueue().CanProduce(GameCore::HashID(uiProductionHash), bIsExclusionTest, kLocation, pkResults);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270aaa0
+bool BuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
+    return GetConstructionPlot(GameCore::HashID(GameCore::Types::GetHash(eDistrict))) >= 0;
+}
+
+// Linux XP2 RVA 0x270aae0
+int BuildQueue::GetConstructionPlot(GameCore::HashID eProductionHash) const {
+    if (eProductionHash.IsIndex()) return GetConstructionPlot(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
+    const GameCore::BuildingTypes eBuilding = GameCore::Types::GetIndex(static_cast<GameCore::BuildingTypes>(eProductionHash.ID));
+    if (eBuilding != BuildingTypes::NO_BUILDING) return GetConstructionPlot(eBuilding);
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    int result = -1;
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetConstructionPlot(eProductionHash);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x270ab80
+bool BuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
+    return GetConstructionPlot(eProductionHash) >= 0;
+}
+
+// Linux XP2 RVA 0x270b1e0
+int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
+    return GetConstructionPlot(GameCore::HashID(GameCore::Types::GetHash(eDistrict)));
 }
 
 } // namespace GameCore::Cache::City

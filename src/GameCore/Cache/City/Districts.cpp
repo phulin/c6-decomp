@@ -1,3 +1,12 @@
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Cache/City/Districts.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
@@ -73,6 +82,38 @@ void Districts::Fill(const GameCore::City::Districts * pkCityDistricts, GameCore
     auto& v = kValues.m_kVariants;
     v.m_iNumZonedDistrictsRequiringPopulation = pkCityDistricts->GetNumDistricts(true, false, true, false, false);
     v.m_iNumAllowedDistrictsRequiringPopulation = pkCityDistricts->GetNumAllowedDistricts();
+}
+
+// Linux XP2 RVA 0x2715850
+bool Districts::HasDistrict(GameCore::DistrictTypes eDistrict, bool bMustBeComplete, bool bIncludeReplacements) const {
+    eDistrict = GameCore::Types::GetIndex(eDistrict);
+    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+        const GameCore::Cache::District::Instance * pkDistrict = Find(*it);
+        if (pkDistrict && pkDistrict->GetType() == eDistrict) {
+            if (!bMustBeComplete || pkDistrict->IsComplete()) return true;
+            if (bIncludeReplacements
+                && GameCore::Rules::Districts::Get().AreSameOrReplacement(pkDistrict->GetType(), eDistrict)
+                && pkDistrict->IsComplete()) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x27159b0
+int Districts::GetNumDistricts(bool bA, bool bB, bool bC, bool bD) const {
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID()))
+        return pkCity->GetDistricts().GetNumDistricts(bA, bB, bC, bD, false);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2715ac0
+const GameCore::Cache::District::Instance * Districts::GetDistrictAt(int iPlotIndex) const {
+    const GameCore::PlotCoord kLocation = GameCore::Cache::Map::GetInstance().GetPlotXY(iPlotIndex);
+    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+        const GameCore::Cache::District::Instance * pkDistrict = Find(*it);
+        if (pkDistrict && pkDistrict->GetLocation() == kLocation) return pkDistrict;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Cache::City

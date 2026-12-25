@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/City/Reflection/Constants1.hpp"
@@ -253,6 +255,15 @@ void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::City::Ref
     pkData->m_kLocation = pkCity->m_kLocation.get();
     pkData->m_eOriginalOwner = pkCity->m_eOriginalOwner.get();
     pkData->m_bOriginalCapital = pkCity->m_bOriginalCapital.get();
+}
+
+// Linux XP2 RVA 0x271ac90
+GameCore::FixedPoint Instance::GetYield(uint uiYieldType) const {
+    if (const GameCore::Definition::Yield * pkYield = GameCore::Definitions::GetYieldDefinitions().Find(uiYieldType)) {
+        const uint uiIndex = pkYield->GetCollectionIndex();
+        if (uiIndex < m_kValues.m_axCityYields.size()) return m_kValues.m_axCityYields[uiIndex].Value();
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::City

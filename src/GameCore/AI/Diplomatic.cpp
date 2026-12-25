@@ -2868,4 +2868,23 @@ bool Diplomatic::WillUseNukesAgainst(GameCore::PlayerTypes enemy) const {
     return m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(enemy).CurrentWarScore() < FixedPoint(0);
 }
 
+// Linux XP2 RVA 0x2063e00
+GameCore::AI::DiplomaticActions Diplomatic::GetBestAction(const ::Types::Vector<GameCore::AI::DiplomaticActions, ::Types::LinearAlloc::Default<1, 0> > & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const {
+    GameCore::FixedPoint localScore = 0;
+    if (!bestScore) bestScore = &localScore;
+    *bestScore = ValueManager::INVALID_PV;
+    DiplomaticActions best = DiplomaticActions(-1);
+    const DiplomaticActionHandler & handler = m_diploActionEvaluator.get()[static_cast<int>(opponent)];
+    if (!handler.IsInitialized()) return best;
+    for (const DiplomaticActions & action : choices) {
+        if (action == DiplomaticActions(-1)) continue;
+        const GameCore::FixedPoint score = handler.Desirability(action, nullptr, nullptr, DealDirection(0));
+        if (score > *bestScore && (!mustBeReady || handler.IsReady(action, mustBePrepped))) {
+            *bestScore = score;
+            best = action;
+        }
+    }
+    return best;
+}
+
 } // namespace GameCore::AI
