@@ -1,3 +1,5 @@
+#include "AutoVariableString.hpp"
+#include "GameCore/Player/IncursionData.hpp"
 #include "GameCore/Player/IncursionData.inl"
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "AutoVariable/Functions.hpp"
@@ -5131,4 +5133,17 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
     return true;
 }
 
+// Linux XP2 RVA 0x2ab8ba0
+AutoVariableString IncursionData::toString() const {
+    AutoVariableString text;
+    text.sprintf("m_TurnMade=%d", m_TurnMade);
+    return text;
+}
+
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2ab13a0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::IncursionData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

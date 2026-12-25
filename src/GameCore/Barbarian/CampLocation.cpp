@@ -1,3 +1,4 @@
+#include "AutoVariableString.hpp"
 #include "GameCore/Barbarian/CampLocation.hpp"
 
 // Linux XP2 RVA 0x2831cf0
@@ -21,4 +22,18 @@ CampLocation& CampLocation::operator=(const CampLocation&) = default;
 // Linux XP2 RVA 0x2839610
 CampLocation& CampLocation::operator=(CampLocation&&) = default;
 
+// Linux XP2 RVA 0x2833270
+AutoVariableString CampLocation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iPlotIndex=%i", m_iPlotIndex);
+    return text;
+}
+
 } // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x28316d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Barbarian::CampLocation & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

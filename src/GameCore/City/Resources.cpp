@@ -271,4 +271,17 @@ const int Resources::GetExtraAccumulationSpecificResourceModifier(GameCore::Reso
     return m_aiExtraAccumulationSpecificResourceModifier[static_cast<int>(eResource)];
 }
 
+// Linux XP2 RVA 0x28c6d10
+AutoVariableString Resources::toString() const {
+    AutoVariableString text;
+    text += "";
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c6d50
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Resources & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

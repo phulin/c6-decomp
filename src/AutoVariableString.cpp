@@ -1,6 +1,7 @@
 #include "FixedPointT.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "AutoVariableString.hpp"
+#include "String/Basic.hpp"
 #include "GameCore/AgendaTypes.hpp"
 #include "GameCore/BeliefTypes.hpp"
 #include "GameCore/BeliefYieldTypes.hpp"
@@ -398,5 +399,11 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const FixedPointT<8
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::PlotCoord & readFrom) {
     saveTo.reserve(saveTo.size() + 64);
     saveTo.append_sprintf("x: %i, y: %i", readFrom.x, readFrom.y);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2d342c0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const String::Basic & readFrom) {
+    saveTo.append(readFrom.c_str());
     return saveTo;
 }

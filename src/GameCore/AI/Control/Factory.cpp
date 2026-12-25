@@ -106,4 +106,18 @@ bool Factory::DestroyContract(::FAutoArchiveHeader & destroyArchive) {
     return true;
 }
 
+// Linux XP2 RVA 0x201c950
+AutoVariableString Factory::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("Factory: %d", m_currentContractId);
+    return text;
+}
+
 } // namespace GameCore::AI::Control
+
+// Linux XP2 RVA 0x201c900
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Control::Factory & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

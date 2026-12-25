@@ -209,4 +209,21 @@ void CivicAnalyzer::Execute(const uint32 nThreadID) {
     m_isUpdated = true;
 }
 
+// Linux XP2 RVA 0x202a400
+AutoVariableString CivicAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Civic %d, %s / %s / %s, %d turns, %3.1f solo, %3.1f full",
+        m_civic, (m_isOwned ? "Owned" : "Unowned"), (m_isFavored ? "Favored" : "Normal"),
+        (m_hasBoost ? "Boosted" : "Unboosted"), m_turnsToUnlock, m_soloValue.AsFloat(),
+        m_fullValue.AsFloat());
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x202a3b0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CivicAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/ParentPtr.inl"
 
@@ -310,4 +311,20 @@ int Trade::CountIncomingRoutes() const {
     return GameCore::Trade::Manager::Get().CountIncomingRoutes(GetCity().GetComponentID());
 }
 
+// Linux XP2 RVA 0x28c8850
+AutoVariableString Trade::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_iNumForeignRoutesPassingThrough = %d, m_vbTradingPosts = ",
+        m_iNumForeignRoutesPassingThrough);
+    AutoVariable::toStringVec(text, m_vbConstructedTradingPosts);
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c88c0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Trade & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

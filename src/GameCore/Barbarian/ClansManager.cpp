@@ -315,6 +315,14 @@ GameCore::BarbarianTribeTypes GameCore::Barbarian::ClansManager::SelectTribeType
     return static_cast<GameCore::BarbarianTribeTypes>(iSelectedTribe);
 }
 
+// Linux XP2 RVA 0x263c7a0
+AutoVariableString ClansManager::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_iUniqueUnitClaimCounter = %i", m_iUniqueUnitClaimCounter);
+    return text;
+}
+
 } // namespace GameCore::Barbarian
 
 // Linux XP2 RVA 0x2637840
@@ -1479,4 +1487,10 @@ void GameCore::Barbarian::ClansManager::OnTribeRaided(
         sLogString.Format("Raided by %s", szPlayerName.toUTF8());
     }
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
+}
+
+// Linux XP2 RVA 0x263c860
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Barbarian::ClansManager & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }

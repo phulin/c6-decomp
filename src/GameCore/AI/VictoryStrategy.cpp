@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "FixedPointT.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/ParentPtr.inl"
@@ -436,4 +437,33 @@ void VictoryStrategy::EndStrategy(const GameCore::Definition::Strategy & strateg
             *m_player, strategy.GetCollectionIndex(), false);
 }
 
+// Linux XP2 RVA 0x21d8620
+AutoVariableString VictoryStrategy::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Player: ");
+    text << (m_player != nullptr ? m_player->GetID() : PlayerTypes::NO_PLAYER);
+    text.append(", Strategies: ");
+    text << m_pursuingStrategies;
+    text.append(", Forbidden: ");
+    text << m_forbiddenStrategies;
+    text.append(", MustChangeState: ");
+    text << m_mustChangeState;
+    text.append(", Next change: ");
+    text << m_nextTurnChangeAllowed;
+    text.append(", Yields: ");
+    text << m_yieldPriorities;
+    text.append(", PseudoYields: ");
+    text << m_pseudoYieldPriorities;
+    text.append(", Deltas: ");
+    text << m_extraStrategyConditions;
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21d85d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::VictoryStrategy & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

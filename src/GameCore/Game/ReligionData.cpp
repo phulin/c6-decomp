@@ -1,3 +1,6 @@
+#include "Types/Vector.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Religion.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -96,4 +99,26 @@ void ReligionData::SetAwardsEnvoyReligiousPressure(int iNewValue) {
     m_iAwardsEnvoyReligiousPressure = static_cast<int>(static_cast<uint>(m_iAwardsEnvoyReligiousPressure) + iNewValue);
 }
 
+// Linux XP2 RVA 0x2a15b00
+AutoVariableString ReligionData::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eReligion = %i, m_eFounder = %i, m_iTurnFounded = %i, m_szCustomName = %s, m_iAnyoneCondemnsFavor = %i, m_bCondemnProhibited = %i, m_bAutoSpreadsToNewCities = %i, m_bAwardsEnvoy = %i, m_iAwardsEnvoyReligiousPressure = %i, m_Beliefs = {",
+        m_eReligion, m_eFounder, m_iTurnFounded, m_szCustomName.c_str(), m_iAnyoneCondemnsFavor,
+        m_bCondemnProhibited, m_bAutoSpreadsToNewCities, m_bAwardsEnvoy,
+        m_iAwardsEnvoyReligiousPressure);
+    for (auto it = m_Beliefs.begin(); it != m_Beliefs.end(); ++it) {
+        if (it != m_Beliefs.begin()) text += ", ";
+        text.append_sprintf("%i", *it);
+    }
+    text += "}";
+    return text;
+}
+
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2a17540
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::ReligionData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

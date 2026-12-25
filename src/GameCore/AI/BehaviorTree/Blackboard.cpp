@@ -1,3 +1,4 @@
+#include "GameCore/AI/BehaviorTree/Blackboard.hpp"
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/BehaviorTree/Blackboard.inl"
@@ -244,3 +245,9 @@ void Blackboard::Read(Serialization::IStream& stream) {
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+// Linux XP2 RVA 0x26c4220
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::Blackboard & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

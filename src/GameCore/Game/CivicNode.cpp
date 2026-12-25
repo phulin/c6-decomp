@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Game/CivicNode.hpp"
 #include "AutoVariableString.hpp"
@@ -58,4 +59,21 @@ void CivicNode::AddPrereq(GameCore::CivicTypes ePrereq) {
     if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
 }
 
+// Linux XP2 RVA 0x2977500
+AutoVariableString CivicNode::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eType = %i, m_bActive = %i, m_xCost = %d",
+        m_eType, m_bActive, m_xCost.AsFloat());
+    text += ", m_vPrereqs = ";
+    AutoVariable::toStringVec(text, m_vPrereqs);
+    return text;
+}
+
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2979820
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::CivicNode & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

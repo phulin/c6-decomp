@@ -291,4 +291,16 @@ void UnitContainer::Clear() {
 
 namespace GameCore::Map {
 
+// Linux XP2 RVA 0x2a4ebe0
+AutoVariableString UnitContainer::toString() const {
+    AutoVariableString text;
+    return text;
+}
+
 } // namespace GameCore::Map
+
+// Linux XP2 RVA 0x2a4ebf0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::UnitContainer & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/MoveList.hpp"
 #include "AutoVariableString.hpp"
@@ -76,4 +77,22 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x215a610
 MoveList::MoveList() = default;
 
+// Linux XP2 RVA 0x215a530
+AutoVariableString MoveList::toString() const {
+    AutoVariableString text;
+    text.reserve(m_baseMoves.size() * 2 + 12);
+    text = AutoVariableString("Moves: ");
+    for (const auto & move : m_baseMoves) {
+        text << move;
+        text += ":";
+    }
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x215a4e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::MoveList & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

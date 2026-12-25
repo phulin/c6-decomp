@@ -1422,4 +1422,47 @@ void GreatPeople::LogEvent(const char* sEvent, const TimelineEntry& entry) const
     log->Message(line.c_str());
 }
 
+// Linux XP2 RVA 0x29ce450
+AutoVariableString GreatPeople::RejectionEntry::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eIndividual = %i, m_eRejectingPlayer = %i", m_eIndividual, m_eRejectingPlayer);
+    return text;
+}
+
+// Linux XP2 RVA 0x29ce4d0
+AutoVariableString GreatPeople::GuaranteeEntry::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eClass = %i, m_ePlayer = %i, m_eEra=%i", m_eClass, m_ePlayer, m_eEra);
+    return text;
+}
+
+// Linux XP2 RVA 0x29ce2d0
+AutoVariableString GreatPeople::TimelineEntry::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eIndividual = %i, m_eClass = %i, m_eEra = %i, m_iCost = %i, m_eClaimant = %i, m_iTurnGranted = %i",
+        m_eIndividual, m_eClass, m_eEra, m_iCost, m_eClaimant, m_iTurnGranted);
+    return text;
+}
+
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x29d33c0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::GreatPeople::TimelineEntry & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x29d3460
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::GreatPeople::GuaranteeEntry & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x29d3410
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::GreatPeople::RejectionEntry & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/TargetList.hpp"
@@ -62,4 +63,19 @@ GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList 
     return *this;
 }
 
+// Linux XP2 RVA 0x21a8680
+AutoVariableString TargetList::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("%d targets: ", m_targets.size());
+    text << m_targets;
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21a8630
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::TargetList & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

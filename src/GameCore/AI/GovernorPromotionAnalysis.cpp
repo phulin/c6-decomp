@@ -58,4 +58,18 @@ GovernorPromotionAnalysis::GovernorPromotionAnalysis()
       m_forGovernors(),
       m_value(0) {}
 
+// Linux XP2 RVA 0x2116210
+AutoVariableString GovernorPromotionAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Gov Promotion Analysis %d value %d", m_promotion, m_value.AsInt());
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21161c0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::GovernorPromotionAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

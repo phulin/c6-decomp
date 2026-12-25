@@ -1,3 +1,5 @@
+#include "AutoVariable/ToString.inl"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/Definition/ImprovementBuild.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/City/GrowthCity.inl"
@@ -824,6 +826,17 @@ bool Growth::GetAddAmenityPerAdjacentLuxury() const {
     return m_iAddAmenityPerAdjacentLuxury > 0;
 }
 
+// Linux XP2 RVA 0x288c230
+AutoVariableString Growth::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("m_xFood=%i, m_iOtherGrowthModifier=%i",
+        m_xFood.AsInt(), (m_xOtherGrowthModifier * 100).AsInt());
+    text += ", m_aFeatureAppealModifiers=";
+    text << m_aFeatureAppealModifiers;
+    return text;
+}
+
 } // namespace GameCore::City
 
 // Linux XP2 RVA 0x24200a0
@@ -867,3 +880,9 @@ void GameCore::City::Growth::ChangeAmenitiesFromReligionMinimumFollowers(int val
 
 // Linux XP2 RVA 0x288c220
 void GameCore::City::Growth::RestoreVisualState() { BroadcastPopulationChange(); }
+
+// Linux XP2 RVA 0x288c330
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Growth & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

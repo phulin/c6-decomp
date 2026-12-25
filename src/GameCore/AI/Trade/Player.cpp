@@ -275,4 +275,16 @@ namespace GameCore::AI::Trade {
 // Linux XP2 RVA 0x21b50d0
 Player::~Player() = default;
 
+// Linux XP2 RVA 0x21b49b0
+AutoVariableString Player::toString() const {
+    AutoVariableString text("");
+    return text;
+}
+
 } // namespace GameCore::AI::Trade
+
+// Linux XP2 RVA 0x21b4960
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Trade::Player & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

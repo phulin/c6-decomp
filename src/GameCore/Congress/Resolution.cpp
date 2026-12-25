@@ -1,3 +1,5 @@
+#include "GameCore/Congress/Resolution.hpp"
+#include "AutoVariableString.hpp"
 #include "Data/TypedVariantKeyedContainer.inl"
 #include "GameCore/Congress/Resolution.inl"
 #include "GameCore/Congress/Manager.hpp"
@@ -607,3 +609,10 @@ void Resolution::LogOptionsChosen(PlayerTypes player, int option, int target) {
 }
 
 } // namespace GameCore::Congress
+
+// Linux XP2 RVA 0x2c49c60
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Congress::Resolution & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("Congress Resolution");
+    return saveTo;
+}

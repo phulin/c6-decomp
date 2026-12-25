@@ -1,3 +1,5 @@
+#include "AutoVariable/ToString.inl"
+#include "AutoVariableString.hpp"
 #include "GameCore/Pathfinder/ResultNodeArray.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 
@@ -20,4 +22,17 @@ const ResultNode * ResultNodeArray::GetTurnDest(int iTurn) const {
     return onTurn ? current : nullptr;
 }
 
+// Linux XP2 RVA 0x2a53a30
+AutoVariableString ResultNodeArray::toString() const {
+    AutoVariableString text;
+    AutoVariable::toStringVec(text, *this);
+    return text;
+}
+
 } // namespace GameCore::Pathfinder
+
+// Linux XP2 RVA 0x2a53960
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pathfinder::ResultNodeArray & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

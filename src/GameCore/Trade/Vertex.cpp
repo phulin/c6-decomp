@@ -115,4 +115,18 @@ bool Vertex::operator==(const Vertex & rhs) const {
     return m_eType == rhs.m_eType && m_iData1 == rhs.m_iData1 && m_iData2 == rhs.m_iData2;
 }
 
+// Linux XP2 RVA 0x2bf8580
+AutoVariableString Vertex::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eType = %i, m_iData1 = %i, m_iData2 = %i", static_cast<int>(m_eType), m_iData1, m_iData2);
+    return text;
+}
+
 } // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2bfc9c0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Trade::Vertex & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

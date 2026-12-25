@@ -227,4 +227,19 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x2184170
 TechTreeAnalysis::~TechTreeAnalysis() = default;
 
+// Linux XP2 RVA 0x2184070
+AutoVariableString TechTreeAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Goal: %d, Next: %d, Value: %3.1f, Full Value: %3.1f, Turns: %d",
+        m_tech, m_nextTech, m_value.AsFloat(), m_fullValue.AsFloat(), m_turnsToResearch);
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2184020
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::TechTreeAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

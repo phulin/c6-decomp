@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/GovernorAnalysis.hpp"
@@ -38,4 +39,22 @@ namespace GameCore::AI {
 GovernorAnalysis::GovernorAnalysis()
     : m_player(nullptr), m_governor(static_cast<GameCore::GovernorTypes>(-1)) {}
 
+// Linux XP2 RVA 0x2116130
+AutoVariableString GovernorAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Gov Analysis governorType=%d,", m_governor);
+    text += " m_cityIDs=";
+    text << m_cityIds;
+    text += ", m_values=";
+    text << m_values;
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x21160e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::GovernorAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

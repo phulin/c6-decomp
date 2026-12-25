@@ -1,3 +1,7 @@
+#include "String/BasicT.inl"
+#include <string>
+#include "AutoVariableString.hpp"
+#include "TrackedValue.hpp"
 #include "GameAttribute.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Optional.inl"
@@ -164,3 +168,16 @@ template void TrackedValue::AddStep(GameCore::FixedPoint, unsigned, int, const c
 
 // Linux XP2 RVA 0x2f88e98
 const uint TrackedValue::TrackedValueSerializationVersion;
+
+// Linux XP2 RVA 0x2d55690
+AutoVariableString & operator<<(AutoVariableString & saveTo, const TrackedValue & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2d56320
+AutoVariableString TrackedValue::toString() const {
+    std::string tip;
+    GenerateToolTip(0, tip);
+    return AutoVariableString(tip.c_str());
+}

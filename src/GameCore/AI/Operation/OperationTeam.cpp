@@ -1,3 +1,6 @@
+#include "Types/Vector.inl"
+#include "AutoVariable/ToString.inl"
+#include "GameCore/AI/Operation/OperationTeam.hpp"
 #include "GameCore/AI/Operation/OperationTeamMovement.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Player/BoostSupportAccess.inl"
@@ -872,4 +875,25 @@ bool OperationTeam::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDTyp
     return false;
 }
 
+// Linux XP2 RVA 0x215cd50
+AutoVariableString OperationTeam::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("%s ready, %s at mins, need %d, %s enemies near, %d enemy Str, %d my Str,  ",
+        (m_isReady ? "is" : "not"), (m_isAtMinimums ? "is" : "not"), m_neededUnit,
+        (m_hasEnemiesNear ? "are" : "no"), m_localEnemyStrength, m_localTeamStrength);
+    for (size_t i = 0; i < 6; ++i) text.append_sprintf("pos %d=%d,%d, ", static_cast<int>(i), m_opPositions[i].x, m_opPositions[i].y);
+    text.append_sprintf("%d team members: ", m_teamMembers.size());
+    text << m_teamMembers;
+    text.append_sprintf("Endangered: ");
+    text << m_endangeredMembers;
+    return text;
+}
+
 } // namespace GameCore::AI::Operation
+
+// Linux XP2 RVA 0x215cd00
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Operation::OperationTeam & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

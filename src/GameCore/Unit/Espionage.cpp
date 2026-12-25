@@ -273,6 +273,18 @@ int Espionage::GetEspionageTimeReduction(UnitOperationTypes eOperation) const {
     return 0;
 }
 
+// Linux XP2 RVA 0x2c16680
+AutoVariableString Espionage::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eOperation: %d, m_iOperationEndTurn: %d, m_iEstablishInCityTimeReduction: %d, m_iEscapeBoost: %d, m_iBoostAllSpies: %d, m_iNerfAllEnemySpies: %d, m_iVisibilityReductionAllCities: %d, m_bCounterSpyEntireCity: %d, m_iCounterSpyAdjacentLevelBoost: %d, m_eEscapeRoute: %d, m_bEscaping: %d, m_eStolenBoost: %d, m_iSiphonedGold: %d, m_iStolenGreatWorkIndex: %d",
+        m_eOperation, m_iOperationEndTurn, m_iEstablishInCityTimeReduction, m_iEscapeBoost,
+        m_iBoostAllSpies, m_iNerfAllEnemySpies, m_iVisibilityReductionAllCities,
+        m_bCounterSpyEntireCity, m_iCounterSpyAdjacentLevelBoost, m_eEscapeRoute, m_bEscaping,
+        m_eStolenBoost, m_iSiphonedGold, m_iStolenGreatWorkIndex);
+    return text;
+}
+
 } // namespace GameCore::Unit
 
 // Linux XP2 RVA 0x2c16490
@@ -316,4 +328,10 @@ Localization::String GameCore::Unit::Espionage::GetPursuingSpyName() const {
         m_pUnit->GetPlot()->GetLocation());
     if (counterSpy) return Localization::String(counterSpy->GetName());
     return Localization::String("");
+}
+
+// Linux XP2 RVA 0x2c16750
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Espionage & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
 }

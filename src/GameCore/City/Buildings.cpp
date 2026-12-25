@@ -1,3 +1,5 @@
+#include "AutoVariable/ToString.inl"
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Buildings.inl"
 #include "GameCore/ParentPtr.inl"
 
@@ -1423,4 +1425,28 @@ Buildings& Buildings::operator=(const Buildings& source) {
     return *this;
 }
 
+// Linux XP2 RVA 0x28682c0
+AutoVariableString Buildings::toString() const {
+    AutoVariableString text;
+    text += "m_aiBuildingLoc=";
+    text << m_aiBuildingLoc;
+    text += ", m_abPillaged=";
+    text << m_abPillaged;
+    text += ", m_aeEraCreated=";
+    text << m_aeEraCreated;
+    text += ", m_aYieldModifiers=";
+    text << m_aYieldModifiers;
+    text += ", m_aYieldChanges=";
+    text << m_aYieldChanges;
+    text += ", m_aYieldChangesCityStates=";
+    text << m_aYieldChangesCityStates;
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x2868850
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Buildings & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

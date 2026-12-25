@@ -100,4 +100,18 @@ void PolicyAnalysis::Execute(const uint32) {
         &m_player->GetCultureAI().GetPolicyAnalyzers()[static_cast<long>(m_policy)]);
 }
 
+// Linux XP2 RVA 0x202a5f0
+AutoVariableString PolicyAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Policy %d, %3.1f value", m_policy, m_value.AsFloat());
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x202a5a0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::PolicyAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

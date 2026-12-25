@@ -635,4 +635,18 @@ void Gold::SetBuildingFaithPurchaseByDistrict(GameCore::DistrictTypes eDistrict,
     }
 }
 
+// Linux XP2 RVA 0x28890c0
+AutoVariableString Gold::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("m_iPlotCostModifier=%i", m_iPlotCostModifier);
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x2889120
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Gold & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "AutoVariableString.hpp"
 #include "GameCore/Game/Climate/Drought.hpp"
 
 namespace GameCore::Game::Climate {
@@ -58,4 +60,19 @@ int Drought::GetCurrentPlot() const {
     return m_iCurrentPlot;
 }
 
+// Linux XP2 RVA 0x2975140
+AutoVariableString Drought::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDroughtType=%i, m_iStartTurn=%i, m_bActive=%i, m_eSeverity=%i, m_szName=%s",
+        m_eDroughtType, m_iStartTurn, m_bActive, m_eSeverity, m_szName.c_str());
+    return text;
+}
+
 } // namespace GameCore::Game::Climate
+
+// Linux XP2 RVA 0x2972a90
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::Drought & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

@@ -1,3 +1,5 @@
+#include "GameCore/AI/DiplomaticActions.hpp"
+#include "AutoVariableString.hpp"
 #include "GameCore/AI/ResearchAgreementEvaluator.hpp"
 #include "GameCore/Diplomacy/Action/SetEmbassy.hpp"
 #include "GameCore/Diplomacy/Action/SetDelegation.hpp"
@@ -795,3 +797,10 @@ void ResearchAgreementEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x20947d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::DiplomaticActions & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("%i", readFrom);
+    return saveTo;
+}

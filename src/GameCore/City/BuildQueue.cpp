@@ -1,3 +1,5 @@
+#include "AutoVariable/ToString.inl"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/City/Operations/Build.inl"
 #include "GameCore/City/BuildQueue.inl"
@@ -5247,7 +5249,77 @@ void BuildQueue::Reset() {
     m_aDistrictBuildingProductionModifiers.clear();
 }
 
+// Linux XP2 RVA 0x285ce30
+AutoVariableString BuildQueue::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eYield=%i, m_xRiverDistrictProductionMultiplier=%i, m_xRiverWonderProductionMultiplier=%i, m_xProductionOverflow=%i",
+        m_eYield, m_xRiverDistrictProductionMultiplier.AsInt(),
+        m_xRiverWonderProductionMultiplier.AsInt(), m_xProductionOverflow.AsInt());
+    text += ", m_axBuildingProductionModifier=";
+    text << m_xBuildingProductionModifier.AsInt();
+    text += ", m_xBuildingNonWonderProductionModifier=";
+    text << m_xBuildingNonWonderProductionModifier.AsInt();
+    text += ", m_xCityUnitProductionMultiplier=";
+    text << m_xCityUnitProductionModifier.AsInt();
+    text += ", m_xDistrictProductionModifier=";
+    text << m_xDistrictProductionModifier.AsInt();
+    text += ", m_xAdjacentCityRiverBuildingProductionMultiplier=";
+    text << m_xAdjacentCityRiverBuildingProductionMultiplier.AsInt();
+    text += ", m_xAdjacentCityRiverDistrictProductionMultiplier=";
+    text << m_xAdjacentCityRiverDistrictProductionMultiplier.AsInt();
+    text += ", m_xCorpsArmyDiscount";
+    text << m_axCorpsArmyDiscount;
+    text += ", m_bIgnoreStrategicResourceRequirements";
+    text << m_bIgnoreStrategicResourceRequirements;
+    text += ", m_xStrategicResourceRequirementModifier";
+    text << m_xStrategicResourceRequirementModifier.AsInt();
+    text += ", m_xWonderProductionMultiplier=";
+    text << m_xWonderProductionMultiplier;
+    text += ", m_axBuildingProgress=";
+    text << m_axBuildingProgress;
+    text += ", m_aiConstructionPlot=";
+    text << m_aiConstructionPlot;
+    text += ", m_axUnitProgress=";
+    text << m_axUnitProgress;
+    text += ", m_axDistrictProgress=";
+    text << m_axDistrictProgress;
+    text += ", m_axProjectProgress=";
+    text << m_axProjectProgress;
+    text += ", m_aiZoningPlot=";
+    text << m_aiZoningPlot;
+    text += ", m_axBuildingProductionMultiplier=";
+    text << m_axBuildingProductionMultiplier;
+    text += ", m_axUnitProductionMultiplier=";
+    text << m_axUnitProductionMultiplier;
+    text += ", m_axDistrictProductionMultiplier=";
+    text << m_axDistrictProductionMultiplier;
+    text += ", m_axProjectProductionMultiplier=";
+    text << m_axProjectProductionMultiplier;
+    text += ", m_aiExtraUnitCopy=";
+    text << m_aiExtraUnitCopy;
+    text += ", m_axDistrictAdjacentNaturalWonderProductionModifier=";
+    text << m_axDistrictAdjacentNaturalWonderProductionModifier;
+    text += ", m_axWonderAdjacentNaturalWonderProductionModifier=";
+    text << m_axWonderAdjacentNaturalWonderProductionModifier;
+    text += ", m_abFeaturesValidWonders=";
+    text << m_abFeaturesValidWonders;
+    text += ", m_aFeatureOverrides=";
+    text << m_aFeatureOverrides;
+    text += ", m_uiPreviousProductionTypeHash";
+    text << m_uiPreviousProductionTypeHash;
+    text += ", BuildQueueOperations=";
+    text += BuildQueueType::toString();
+    return text;
+}
+
 } // namespace GameCore::City
 
 // Linux XP2 RVA 0x285ce10
 void GameCore::City::BuildQueue::RestoreVisualState() {}
+
+// Linux XP2 RVA 0x285e250
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::BuildQueue & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

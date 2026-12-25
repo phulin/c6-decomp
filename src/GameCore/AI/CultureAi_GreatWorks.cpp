@@ -603,3 +603,9 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
 }
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2053ef0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CultureAi_GreatWorks & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

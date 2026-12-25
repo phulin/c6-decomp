@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/AI/StateVector.hpp"
 #include "AutoVariableString.hpp"
@@ -46,4 +47,18 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x2096650
 StateVector::StateVector() : m_isUpdated(false) {}
 
+// Linux XP2 RVA 0x20953b0
+AutoVariableString StateVector::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text << m_states;
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2095360
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::StateVector & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

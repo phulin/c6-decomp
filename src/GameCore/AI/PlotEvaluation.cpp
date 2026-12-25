@@ -1,3 +1,8 @@
+#include "GameCore/IndexList.inl"
+#include "Types/Vector.inl"
+#include "Types/Vector.inl"
+#include "FixedPointT.inl"
+#include "AutoVariable/ToString.inl"
 #include "GameCore/AI/PlotEvaluation.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Definition/Terrain.hpp"
@@ -5,6 +10,8 @@
 #include "GameCore/Definitions/Functions.hpp"
 
 #include <algorithm>
+
+namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::AI {
 
@@ -33,4 +40,29 @@ void PlotEvaluation::Reset() {
     std::fill(NumFeatures.begin(), NumFeatures.end(), 0);
 }
 
+// Linux XP2 RVA 0x21920b0
+AutoVariableString PlotEvaluation::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Plot %d, %d, Continent %d, Nearest City %d, enemy %d, danger %d, pressure %d, %s coastal, %s freshwater, %s valid, %d new resources, Score %d, Inner ring yield: ",
+        Location.x, Location.y, Continent, MyNearestCity, NearestEnemyCity, Danger,
+        CulturalPressure, (IsCoastal ? "Is" : "Not"), (HasFreshWater ? "Is" : "Not"),
+        (IsValid ? "Is" : "Not"), PlotScore.AsInt(), NewResourcesInInnerRing);
+    for (int yield = 0; yield < NUM_YIELD_TYPES; ++yield) {
+        text << InnerRingYield[yield];
+        text << FullCityYield[yield];
+    }
+    for (uint terrain = 0; terrain < NumTerrains.get().size(); ++terrain) text << NumTerrains[terrain];
+    text << NumResourcesInnerRing;
+    text << NumResources;
+    text << NumFeatures;
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2192060
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::PlotEvaluation & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

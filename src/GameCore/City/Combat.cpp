@@ -223,4 +223,20 @@ int Combat::GetCityFriendlyCombatBonus() const {
     return m_iCityFriendlyCombatBonus;
 }
 
+// Linux XP2 RVA 0x2872030
+AutoVariableString Combat::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("m_iOuterDefenseStrengthModifier=%i, m_iInnerDefenseStrengthModifier=%i, m_iRangedStrikeStrengthModifier=%i, m_bSiegeProtection=%i",
+        m_iOuterDefenseStrengthModifier, m_iInnerDefenseStrengthModifier,
+        m_iRangedStrikeStrengthModifier, m_bSiegeProtection);
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x2872090
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Combat & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
