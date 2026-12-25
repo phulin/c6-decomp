@@ -378,7 +378,12 @@ void DecisionPolicy::ChooseActions(Player::Instance& player) {
             // The heuristic strategy settles war and peace itself.
             if (target == id || m_strategists.count(id) || !diplomacy.HasMet(other->GetID())) continue;
             if (diplomacy.IsAtWarWith(other->GetID())) {
-                if (diplomacy.CanMakePeaceWith(other->GetID(), false, nullptr))
+                if (!diplomacy.CanMakePeaceWith(other->GetID(), false, nullptr)) continue;
+                // The heuristic strategy must agree to peace. The others always do.
+                if (NameFor(*other) == "heuristic" && !m_offers.count({target, id})) {
+                    if (!m_offers.count({id, target}))
+                        question.Add("DIPLOMACY_MAKE_PEACE", [this, id, target] { m_offers.emplace(id, target); }).value = target;
+                } else
                     consider("DIPLOMACY_MAKE_PEACE", PlayerOperations::MAKE_PEACE, target, {{PLAYER, id}, {PLAYER_TWO, target}});
             } else if (diplomacy.CanDeclareWarOn(other->GetID(), WarTypes::SURPRISE_WAR, false, false, -1, nullptr)) {
                 consider("DIPLOMACY_DECLARE_WAR", PlayerOperations::DECLARE_WAR, target, {{PLAYER, id}, {PLAYER_TWO, target}});
@@ -646,10 +651,15 @@ void DecisionPolicy::TakeHeuristicTurn(Player::Instance& player) {
         m_write(("order" + number(command->kind) + " by" + number(command->actor) + " at" + number(command->plot) + " on" +
                  number(command->target)).c_str());
         view.Give(*command);
+        const int enemy = strategist.strategy.GetNextEnemy();
+        if (enemy != Policies::Heuristic::NONE && view.Denounce(enemy)) m_write(("denounce" + number(enemy)).c_str());
     }
 }
 
 void DecisionPolicy::TakeTurn(Player::Instance& player) {
+    // An offer of peace stands until the next turn of the player who made it.
+    const int id = static_cast<int>(player.GetID());
+    m_offers.erase(m_offers.lower_bound({id, 0}), m_offers.lower_bound({id + 1, 0}));
     if (NameFor(player) == "heuristic") return TakeHeuristicTurn(player);
     ChooseResearch(player);
     ChooseGovernment(player);

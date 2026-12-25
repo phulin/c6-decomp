@@ -76,6 +76,18 @@ the original. The arena then needs `C6_ARENA_LUA_TRACE_AUDIT=audit.so`,
 game's settings in `<output>.setup`, which `c6` takes as SETTINGS. Remove the
 original's first line, `started`, before comparing.
 
+The original is slow, so keep what it records:
+
+~~~sh
+python3 tools/gametrace/games.py save NAME LOG RULES TURNS SEED
+python3 tools/gametrace/games.py check
+~~~
+
+`check` replays every kept game at once on the optimized copy described above,
+and stops each at its first different line. Record again only to cover something
+new, or after changing the policy or the trace itself. `--binary
+target/cpp/harness/c6` replays on the ordinary build, which is slower.
+
 ## SQLite
 
 `Civ6` contains SQLite 3.18.0. `sqlite.py` downloads that release from
@@ -115,14 +127,13 @@ type. `play/HeuristicView.cpp` answers from GameCore as the player may see it,
 and carries out the orders. `science` answers what the strategy does not cover:
 beliefs, governors, great people, envoys and commemorations.
 
-Some answers are simpler here than in c6-sim:
+A player denounces the rival it plans to attack. It declares a formal war if the
+denouncement is old enough by the time its troops are ready, and otherwise a
+surprise war. An offer of peace stands for one turn. A `heuristic` player must
+accept it. Great people, religious units and spies stay where they are.
 
-- It counts no bonus against cities from difficulty or leaders.
-- It declares only surprise wars.
-- It strikes from cities but not from Encampments.
-- An offer of peace to another civilization waits until that civilization also
-  plays `heuristic` and accepts.
-- Great people, religious units and spies stay where they are.
+The strategy rarely attacks. It first wants enough troops near each of its
+cities to hold them.
 
 To check the strategy against the Rust, apply `tools/policies/heuristic.patch` to
 a copy of c6-sim at commit 12fb1f8d. Build `tools/policies/heuristic.cpp` with
