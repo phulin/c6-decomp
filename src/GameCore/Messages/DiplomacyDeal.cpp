@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
@@ -90,6 +91,15 @@ BaseMessage* DiplomacyDeal::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h",
                 31, 51, 0) DiplomacyDeal;
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d22730
+void DiplomacyDeal::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "eActionType=%i, eFromPlayer=%i, eToPlayer=%i", m_eActionType, m_eFromPlayer, m_eToPlayer);
 }
 
 } // namespace GameCore::Messages

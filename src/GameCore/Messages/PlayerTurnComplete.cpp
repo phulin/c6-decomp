@@ -214,3 +214,12 @@ BaseMessage* PlayerTurnComplete::CreateMessage() {
 }
 
 } // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d28060
+void PlayerTurnComplete::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "ePlayer=%i, eReason=0x%08x", m_ePlayer, m_eReason);
+}
+
+} // namespace GameCore::Messages

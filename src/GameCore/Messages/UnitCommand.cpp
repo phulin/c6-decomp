@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/UnitCommand.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "Functions.hpp"
@@ -85,6 +86,15 @@ BaseMessage* UnitCommand::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommand.h",
                 29, 51, 0) UnitCommand();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d28770
+void UnitCommand::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "eCommand=%i", m_kRequest.eCommand);
 }
 
 } // namespace GameCore::Messages

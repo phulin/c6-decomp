@@ -1,3 +1,4 @@
+#include "AutoVariableString.hpp"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
@@ -48,6 +49,18 @@ bool SingleLocation::Read(const ::Data::TypedVariantMap& kParameters,
         pOut->SetInvalid();
     }
     return true;
+}
+
+} // namespace GameCore::SharedParameters
+
+namespace GameCore::SharedParameters {
+
+// Linux XP2 RVA 0x2d51df0
+AutoVariableString SingleLocation::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("dest: %d, %d, uiModifiers: %u", kLocation0.x, kLocation0.y, uiModifiers);
+    return result;
 }
 
 } // namespace GameCore::SharedParameters

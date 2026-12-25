@@ -285,3 +285,16 @@ bool MakeTradeRoute::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
 }
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2da05f0
+AutoVariableString MakeTradeRoute::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("resource type: %d (%s), start: %d, %d, end: %d, %d, uiModifiers: %u", static_cast<int>(eResource),
+                   GameCore::Types::GetName(eResource), kLocation0.x, kLocation0.y, kLocation1.x, kLocation1.y, uiModifiers);
+    return result;
+}
+
+} // namespace GameCore::Unit::Operations

@@ -7,6 +7,28 @@
 
 #include "play/Play.hpp"
 
+// Civ6's own controller, exported by the game's program.
+class GameCoreController {
+public:
+    static GameCoreController* GetActiveController();
+    void GetLock() const;
+    void ReleaseLock() const;
+    void ExecuteGameCoreUpdate();
+};
+
+namespace {
+
+// The arena holds the lock while it asks for a decision, as Civ6 does while a
+// player gives orders. audit.c writes the "update" line.
+void Update() {
+    auto* controller = GameCoreController::GetActiveController();
+    controller->ReleaseLock();
+    controller->ExecuteGameCoreUpdate();
+    controller->GetLock();
+}
+
+} // namespace
+
 extern "C" {
 // audit.c fills this in when the library loads.
 __attribute__((visibility("default"))) Play::WriteLine c6_trace_line;
@@ -20,7 +42,7 @@ __attribute__((visibility("default"))) int c6_arena_choose_v1(const void*, std::
         _exit(1);
     }
     Play::RandomPolicy policy(std::strtoull(seed, nullptr, 0), c6_trace_line);
-    const bool finished = Play::Run(policy, std::atoi(turns), c6_trace_line);
+    const bool finished = Play::Run(policy, std::atoi(turns), Update, c6_trace_line);
     c6_trace_line(finished ? "finished" : "stuck");
     std::fflush(nullptr);
     _exit(!finished);

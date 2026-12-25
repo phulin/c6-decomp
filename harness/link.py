@@ -101,12 +101,12 @@ def undefined(objects):
     return dict(zip(names, plain))
 
 
-def constructors(missing):
-    """Pair constructors that differ only in name. No reconstructed class has virtual bases, so a
-    whole-object constructor (C1) is the same function as its base-object one (C2)."""
-    symbols = run(["nm", "--defined-only", str(BUILD / "reconstruction/libxp2.a")]).stdout.split()
+def constructors(missing, objects):
+    """Pair constructors and destructors that differ only in name. No reconstructed class has virtual
+    bases, so the whole-object one (C1, D1) is the same function as the base-object one (C2, D2)."""
+    symbols = run(["nm", "--defined-only", str(BUILD / "reconstruction/libxp2.a"), *map(str, objects)]).stdout.split()
     defined = {name for name in symbols if name.startswith("_Z")}
-    pairs = {name: name.replace("C1E", "C2E") for name in missing if "C1E" in name}
+    pairs = {name: re.sub("([CD])1E", r"\g<1>2E", name) for name in missing if re.search("[CD]1E", name)}
     return {name: twin for name, twin in pairs.items() if twin in defined}
 
 
@@ -256,7 +256,7 @@ def main():
     missing = undefined(objects)
     for name in ("harness_missing", "harness_report"):
         missing.pop(name, None)
-    pairs = constructors(missing)
+    pairs = constructors(missing, objects)
     for name in pairs:
         del missing[name]
     data = [plain for name, plain in missing.items() if is_data(name, plain)]

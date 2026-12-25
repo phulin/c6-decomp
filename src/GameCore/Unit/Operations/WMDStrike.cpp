@@ -204,3 +204,16 @@ bool WMDStrike::CanStart(const Unit::Instance * pkUnit, const Operation & kReque
 }
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2db9550
+AutoVariableString WMDStrike::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("WMD type: %d (%s), loc: %d, %d, uiModifiers: %u", static_cast<int>(eWMDType),
+                   GameCore::Types::GetName(eWMDType), kLocation0.x, kLocation0.y, uiModifiers);
+    return result;
+}
+
+} // namespace GameCore::Unit::Operations

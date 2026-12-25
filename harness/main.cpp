@@ -67,7 +67,11 @@ int main(int argc, char** argv) {
     step("play");
     const Play::WriteLine write = [](const char* line) { std::fprintf(g_trace, "%s\n", line); };
     Play::RandomPolicy policy(std::strtoull(argv[6], nullptr, 0), write);
-    const bool finished = Play::Run(policy, std::atoi(argv[5]), write);
+    const Play::UpdateGame update = [] {
+        GameCore::Context::Globals::EditGame()->Update();
+        std::fputs("update\n", g_trace);
+    };
+    const bool finished = Play::Run(policy, std::atoi(argv[5]), update, write);
     write(finished ? "finished" : "stuck");
     std::fclose(g_trace);
     return !finished;

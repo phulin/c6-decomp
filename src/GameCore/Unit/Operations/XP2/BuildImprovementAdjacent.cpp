@@ -533,3 +533,16 @@ const BuildImprovementAdjacent::ClassParameters * BuildImprovementAdjacent::GetP
 }
 
 } // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Unit::Operations::XP2 {
+
+// Linux XP2 RVA 0x2dc3c50
+AutoVariableString BuildImprovementAdjacent::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("improvement type: %d (%s), location: %d, %d, uiModifiers: %u", static_cast<int>(eImprovementType),
+                   GameCore::Types::GetName(eImprovementType), kLocation0.x, kLocation0.y, uiModifiers);
+    return result;
+}
+
+} // namespace GameCore::Unit::Operations::XP2

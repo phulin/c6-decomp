@@ -9,9 +9,13 @@
 #include "GameCore/City/Operations/Build.hpp"
 #include "GameCore/City/Operations/Request.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/Messages/PlayerOperation.hpp"
+#include "GameCore/Messages/UnitOperation.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -45,6 +49,14 @@ bool MakeOrder(const Unit::Instance& unit, TypeHash type, int x, int y, Unit::Op
     return manager.MakeRequest(type, place, &request) && manager.CanStart(&unit, request, nullptr, false, nullptr);
 }
 
+void Research(Player::Instance& player, Player::Operations::Types::TypeHash type, unsigned key, int choice) {
+    Player::Operations::Request request;
+    request.m_eType = type;
+    request.m_eInsertMode = Player::Operations::Request::EXCLUSIVE;
+    request.EditParameters().SetVariant(key, choice);
+    Send(player, Messages::PlayerOperation(player.GetID(), request));
+}
+
 } // namespace
 
 unsigned RandomPolicy::Pick(unsigned count) {
@@ -67,7 +79,7 @@ void RandomPolicy::ChooseResearch(Player::Instance& player) {
             const TechTypes tech = choices[Pick(static_cast<unsigned>(choices.size()))];
             std::snprintf(line, sizeof line, "order research %d of %zu", static_cast<int>(tech), choices.size());
             m_write(line);
-            techs.SetResearchingTech(tech, Player::Techs::EXCLUSIVE);
+            Research(player, Player::Operations::Types::RESEARCH, 0x14b7f8a8u, static_cast<int>(tech)); // PARAM_TECH_TYPE
         }
     }
     auto& culture = player.EditCulture();
@@ -80,7 +92,7 @@ void RandomPolicy::ChooseResearch(Player::Instance& player) {
             const CivicTypes civic = choices[Pick(static_cast<unsigned>(choices.size()))];
             std::snprintf(line, sizeof line, "order civic %d of %zu", static_cast<int>(civic), choices.size());
             m_write(line);
-            culture.SetProgressingCivic(civic, Player::Culture::EXCLUSIVE);
+            Research(player, Player::Operations::Types::PROGRESS_CIVIC, 0xa60f82f4u, static_cast<int>(civic)); // PARAM_CIVIC_TYPE
         }
     }
 }
@@ -101,10 +113,11 @@ void RandomPolicy::ChooseProduction(Player::Instance& player) {
         for (int i = 0; i < buildings; ++i) consider(BuildingTypes(i));
         if (choices.empty()) continue;
         const unsigned choice = Pick(static_cast<unsigned>(choices.size()));
-        const bool added = queue.Add(choices[choice]);
+        Send(player, Messages::CityOperation(Player::ComponentID(player.GetID(), city.GetID(), Player::ComponentID::CITY),
+                                             choices[choice]));
         char line[96];
-        std::snprintf(line, sizeof line, "order build city %u builds %u of %zu result %d", city.GetID(),
-                      queue.GetCurrentProductionTypeHash(), choices.size(), added);
+        std::snprintf(line, sizeof line, "order build city %u builds %u of %zu", city.GetID(),
+                      queue.GetCurrentProductionTypeHash(), choices.size());
         m_write(line);
     }
 }
@@ -112,7 +125,6 @@ void RandomPolicy::ChooseProduction(Player::Instance& player) {
 void RandomPolicy::OrderUnits(Player::Instance& player) {
     std::vector<unsigned> ids;
     for (const auto& unit : player.GetUnits()) ids.push_back(unit.GetID());
-    auto& manager = Unit::Operations::Manager::Edit();
     char line[96];
     for (const unsigned id : ids) {
         for (int order = 0; order < MAX_ORDERS; ++order) {
@@ -140,7 +152,9 @@ void RandomPolicy::OrderUnits(Player::Instance& player) {
             std::snprintf(line, sizeof line, "order unit %u does %u at %d %d of %zu", id, static_cast<unsigned>(choice.type),
                           choice.x, choice.y, choices.size());
             m_write(line);
-            manager.Add(unit, choice.request, Unit::Operations::CLEAR);
+            Messages::UnitOperation message;
+            message.Init(Player::ComponentID(player.GetID(), id, Player::ComponentID::UNIT), choice.request, Unit::Operations::CLEAR);
+            Send(player, message);
         }
     }
 }

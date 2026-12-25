@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Messages/CityCommand.hpp"
@@ -91,6 +92,20 @@ BaseMessage* CityCommand::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_CityCommand.h",
                 28, 51, 0) CityCommand();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d21290
+void CityCommand::DebugPrintBody(char* buffer, size_t size) const {
+    if (m_kCityOrDistrict.GetType() == Player::ComponentID::DISTRICT)
+        Platform::snprintf(buffer, size, "ePlayer=%i, eDistrict=%i, eCommand=%i", m_kCityOrDistrict.GetOwner(),
+                           m_kCityOrDistrict.GetID(), m_kRequest.eCommand);
+    else
+        Platform::snprintf(buffer, size, "ePlayer=%i, eCity=%i, eCommand=%i", m_kCityOrDistrict.GetOwner(),
+                           m_kCityOrDistrict.GetID(), m_kRequest.eCommand);
 }
 
 } // namespace GameCore::Messages

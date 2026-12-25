@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "harness"))
 import link  # noqa: E402
 
-SOURCES = ("harness/play/Play.cpp", "harness/play/RandomPolicy.cpp", "tools/gametrace/plugin.cpp")
+SOURCES = ("harness/play/Play.cpp", "harness/play/RandomPolicy.cpp", "harness/play/State.cpp",
+           "tools/gametrace/plugin.cpp")
 
 
 def symbols(*command):

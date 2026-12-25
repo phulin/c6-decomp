@@ -1,4 +1,6 @@
 // Small replacements for third-party layers inside Civ6. Not decompiled.
+#include <cstdarg>
+#include <cstdio>
 #include <cerrno>
 #include <cstdint>
 #include <cstring>
@@ -75,3 +77,10 @@ extern "C" int CoCreateGuid(GUID* guid) {
     std::memset(static_cast<void*>(guid), 0x11, 16);
     return 0;
 }
+
+// EASTL's formatter. Only log text uses it.
+namespace EA { namespace StdC {
+int Vsnprintf(char* text, std::size_t size, const char* format, va_list values) {
+    return std::vsnprintf(text, size, format, values);
+}
+}} // namespace EA::StdC

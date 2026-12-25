@@ -16,7 +16,9 @@ services. This directory supplies them instead.
 - `play/` plays the turns. A `Policy` decides for every major civilization.
   `RandomPolicy` picks among legal orders. This code uses GameCore's own
   classes and is also built into a plugin for the original game, so both sides
-  get the same orders.
+  get the same orders. Orders and turn ends are sent as GameCore messages, the
+  way Civ6 sends them. In the original, Civ6's own `GameCoreController` updates
+  the game. `State.cpp` writes the state of the game.
 - `Trace.cpp` writes each random draw in the format of
   `tools/gametrace/audit.c`, which records the original game. The two traces of
   the same settings can be compared line by line.
@@ -39,15 +41,20 @@ Serialization, String, AutoArchive, Database, ASL and the Windows layer use `-Os
 Localization and a few files listed in `match_host.py` use the same `-O1`
 settings as XP2. `match_host.py` picks the level by folder.
 
+In XP2, `Messages::UnitOperation::DebugPrintBody` and
+`SharedParameters::SingleUnit::toString`, which only write log text, use
+different registers.
+
 Six functions do the same work with slightly different instructions:
 `JobManager::SpawnList`, `Database::Hash`, `Connection::ExecuteMultiple`,
 `Connection::QuerySQL`, `Platform::Realloc` and `Platform::ReallocAligned`.
 
 ## Comparing with the original game
 
-Both sides write one line for each random draw, order and update, and list every
-player, city and unit after each player's turn and at each new turn. The same
-settings and seed must give the same lines.
+Both sides write one line for each random draw, order and update. After each
+player's turn and at each new turn they also write every player, city, district
+and unit, and each map tile that changed. The same settings and seed must give
+the same lines.
 
 `tools/gametrace/plugin.py LIBRARY FOLDER` builds `audit.so` and `play.so` for
 the original. The arena then needs `C6_ARENA_LUA_TRACE_AUDIT=audit.so`,

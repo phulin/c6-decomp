@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/GamePaused.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
@@ -64,6 +65,15 @@ BaseMessage* GamePaused::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GamePaused.h",
                 28, 51, 0) GamePaused();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d23190
+void GamePaused::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "gamePaused=%i", m_gamePaused);
 }
 
 } // namespace GameCore::Messages
