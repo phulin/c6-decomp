@@ -14,11 +14,14 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
@@ -43,6 +46,19 @@ extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
 }
 
 namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26f54e0
+ACTION_STATE OperationAirstrikeCityNode::Update(NodeData &, const GameCore::Player::Instance &, BehaviorTree & currentTree) {
+    const auto * op = currentTree.GetOperation();
+    if (op->IsFinished()) return ACTION_STATE::BT_SUCCESS;
+    const auto * plot = Context::Globals::GetMap()->GetPlot(op->GetTargetPoint());
+    const DistrictTypes district = plot->GetCityAttributes().GetDistrictType();
+    if (!plot->IsCity() &&
+        (district == DistrictTypes(-1) ||
+         !Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(district))->IsZOC()))
+        return ACTION_STATE::BT_FAILURE;
+    return ACTION_STATE::BT_SUCCESS;
+}
 
 // Linux XP2 RVA 0x26f55c0
 void OperationAirstrikeCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &,
