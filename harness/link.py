@@ -13,6 +13,7 @@ import shlex
 import subprocess
 import sys
 
+import sqlite
 import tbb
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,7 +62,7 @@ def compile_all(sources, jobs):
             stamp = output.stat().st_mtime
             if all(Path(p).exists() and Path(p).stat().st_mtime <= stamp for p in inputs):
                 return output, ""
-        done = run([command[0], "-I", str(HOST), "-isystem", str(tbb.INCLUDE), *command[1:], "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"),
+        done = run([command[0], "-I", str(HOST), "-isystem", str(tbb.INCLUDE), "-isystem", str(sqlite.INCLUDE), *command[1:], "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"),
                     "-MD", "-MF", str(depends), "-c", str(source), "-o", str(output)])
         if done.returncode:
             output.unlink(missing_ok=True)
@@ -78,7 +79,7 @@ def link(objects, output, *flags):
     return run(["c++", "-nostdlib++", "-o", str(output), *map(str, objects), "-Wl,--gc-sections", "-Wl,--no-demangle", *flags,
                 "-Wl,--whole-archive", str(BUILD / "reconstruction/libxp2.a"), "-Wl,--no-whole-archive", str(tbb.LIBRARY),
                 str(library / "libc++.a"), str(library / "libc++abi.a"),
-                "-l:libsqlite3.so.0", "-lpthread", "-lm", "-ldl"])
+                str(sqlite.LIBRARY), "-lpthread", "-lm", "-ldl"])
 
 
 def undefined(objects):
@@ -131,21 +132,41 @@ def variable_instances(batch_size=10):
         yield write(WORK / f"FAutoVariable_{start // batch_size}.cpp", "\n".join(lines + [""] + body) + "\n")
 
 
+DISABLED = """    .globl {name}
+    .type {name}, @function
+{name}:
+    xorl %eax, %eax
+    ret
+"""
+
 STUB = """    .globl {name}
     .type {name}, @function
 {name}:
     leaq .Lname{index}(%rip), %rdi
-    jmp harness_missing@PLT
+    jmp {handler}@PLT
     .pushsection .rodata.str1.1,"aMS",@progbits,1
 .Lname{index}: .asciz "{plain}"
     .popsection
 """
 
 
+def disabled():
+    """Patterns from disabled.txt, each with whether to report the call."""
+    for line in (ROOT / "harness/disabled.txt").read_text().splitlines():
+        if line and not line.startswith("#"):
+            yield re.compile(r"(void )?" + line.removeprefix("report ")), line.startswith("report ")
+
+
 def stubs(missing):
     text = ["    .text\n"]
+    patterns = list(disabled())
     for index, (name, plain) in enumerate(missing.items()):
-        text.append(STUB.format(name=name, index=index, plain=plain.replace("\\", "\\\\").replace('"', '\\"')))
+        report = next((report for pattern, report in patterns if pattern.match(plain)), None)
+        if report is False and not is_data(name, plain):
+            text.append(DISABLED.format(name=name))
+            continue
+        handler = "harness_report" if report else "harness_missing"
+        text.append(STUB.format(name=name, index=index, handler=handler, plain=plain.replace("\\", "\\\\").replace('"', '\\"')))
     text.append('    .section .note.GNU-stack,"",@progbits\n')
     return "".join(text)
 
@@ -162,6 +183,7 @@ def main():
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     tbb.build(compiler()[0], args.jobs)
+    sqlite.build()
     sources = sorted((ROOT / "harness").rglob("*.cpp"))
     objects, errors = compile_all(sources, args.jobs)
     variables, failed = compile_all(variable_instances(), args.jobs)
@@ -172,7 +194,8 @@ def main():
         if not args.partial:
             raise SystemExit(1)
     missing = undefined(objects)
-    missing.pop("harness_missing", None)
+    for name in ("harness_missing", "harness_report"):
+        missing.pop(name, None)
     data = [plain for name, plain in missing.items() if is_data(name, plain)]
     (WORK / "missing.txt").write_text("".join(f"{plain}\n" for plain in missing.values()))
     print(f"{len(missing)} missing, {len(data)} of them data")

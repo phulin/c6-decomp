@@ -10,3 +10,9 @@ extern "C" [[noreturn]] void harness_missing(const char* name) {
     backtrace_symbols_fd(frames, backtrace(frames, 40), 2);
     std::_Exit(70);
 }
+
+// For functions disabled.txt marks "report".
+extern "C" int harness_report(const char* name) {
+    std::fprintf(stderr, "harness: %s\n", name);
+    return 0;
+}

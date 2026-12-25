@@ -10,6 +10,8 @@ services. This directory supplies them instead.
   They are not decompiled.
 - `link.py` links everything. Functions still missing become stubs that stop
   the program and print their name. `--partial` also stubs missing data.
+- `disabled.txt` lists functions that only watch the game, such as achievements
+  and statistics. The harness makes them return at once.
 
 ~~~sh
 python3 -B harness/match_host.py            # compare host/ with Civ6
@@ -18,12 +20,19 @@ python3 -B harness/link.py --partial        # writes target/cpp/harness/c6
 ~~~
 
 `Civ6` was built with Clang 6 at two levels. Platform, Math, Crypto, Path,
-Serialization, String, AutoArchive, ASL and the Windows layer use `-Os`. Data,
+Serialization, String, AutoArchive, Database, ASL and the Windows layer use `-Os`. Data,
 Localization and a few files listed in `match_host.py` use the same `-O1`
 settings as XP2. `match_host.py` picks the level by folder.
 
-One function does not match: `JobManager::SpawnList` does the same work, but
-one address is computed two instructions earlier than in `Civ6`.
+Four functions do the same work with slightly different instructions:
+`JobManager::SpawnList`, `Database::Hash`, `Connection::ExecuteMultiple` and
+`Connection::QuerySQL`.
+
+## SQLite
+
+`Civ6` contains SQLite 3.18.0. `sqlite.py` downloads that release from
+sqlite.org, checks its hash and builds it. `host/Database` is the layer above
+it. Custom SQL functions, memory statistics and foreign key checks are left out.
 
 ## Threading Building Blocks
 
