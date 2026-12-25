@@ -1,3 +1,4 @@
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/City/Buildings.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantValueType.hpp"
@@ -80,6 +81,22 @@ void Buildings::RestoreVisualState() {
                                              ms_VisualStateArray.size(), Data::VariantValueType::dvt_None, 0);
             Reporting::Event::Send(0xd4d926b0, ms_VisualStateRestore);
         }
+    }
+}
+
+// Linux XP2 RVA 0x2865260
+void Buildings::RestoreVisibility() {
+    const auto& kBuildQueue = GetCity().GetBuildQueue();
+    int iBuilding = 0;
+    for (auto itr = m_aiBuildingLoc.begin(); itr != m_aiBuildingLoc.end(); ++itr, ++iBuilding) {
+        int iPlotIndex = kBuildQueue.GetConstructionPlot(static_cast<BuildingTypes>(iBuilding));
+        if (iPlotIndex == -1) iPlotIndex = *itr;
+        if (iPlotIndex == -1) continue;
+        const PlotCoord kLocation = Context::Globals::GetMap()->GetPlotXY(iPlotIndex);
+        if (!kLocation.IsValid()) continue;
+        const int iState = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(kLocation));
+        if (iState)
+            Reporting::Event::Send(Reporting::Event::Type(0x037a1bee, static_cast<uint>(iBuilding)), kLocation, iState);
     }
 }
 

@@ -1,4 +1,7 @@
 #include "FixedPointT.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Logging/Functions.hpp"
+#include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/TextProvider.hpp"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
@@ -72,6 +75,15 @@ LocalizedString TextProvider::GetText(ModifierReference modifier, const std::str
 LocalizedString TextProvider::GetSummary(ModifierId modifierId) const {
     const std::string key = GetTextKeyByContext(modifierId, "Summary");
     return GetText(modifierId, key);
+}
+
+// Linux XP2 RVA 0x233bd70
+LocalizedString TextProvider::GetText(ModifierId modifierId, const std::string& key) const {
+    LocalizedString str = Localization::Lookup(key.c_str());
+    const auto definition = m_GameEffects.GetModifierSystem().GetModifierDefinition(modifierId);
+    if (definition) PushKnownArguments(definition, str, nullptr);
+    else Logging::CannotFindModifierDefinition(modifierId);
+    return str;
 }
 
 // Linux XP2 RVA 0x233c460
