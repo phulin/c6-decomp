@@ -13,6 +13,13 @@ Vector<T, A>::Vector() : m_nCurrSize(0), m_nPadding(0) {
     m_kBlock.nElements = 0;
 }
 
+// Linux XP2 RVA 0x2007590
+template<class T, class A>
+Vector<T, A>::Vector(const A& kAlloc) : A(kAlloc), m_nCurrSize(0), m_nPadding(0) {
+    m_kBlock.pBlock = nullptr;
+    m_kBlock.nElements = 0;
+}
+
 // Linux XP2 RVA 0x26c64e0
 template<class T, class A>
 Vector<T, A>::~Vector() {

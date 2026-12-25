@@ -12,6 +12,12 @@ inline uint32 MapToRange32(uint32 x, uint32 N) {
     return static_cast<uint32>((static_cast<uint64>(mixed) * N) >> 32);
 }
 
+// How far a slot lies past the preferred one, going round the end of the table.
+// Linux XP2 RVA 0x28e91f0
+inline uint32 ProbeLength(uint32 index, uint32 slot, uint32 nCapacity) {
+    return slot < index ? nCapacity + (slot - index) : slot - index;
+}
+
 // Linux XP2 RVA 0x28e92d0
 inline uint32 FindFirstSlot(uint32 nCapacity, const uint32* pHashes, uint32 nHash, uint32 nMaxProbes) {
     if (!nCapacity || nHash == ~0u) return ~0u;

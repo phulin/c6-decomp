@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Types/HashTable.hpp"
+#include "Types/HashTable_Base.inl"
+#include "Platform/Memory.hpp"
 
 namespace Types {
 
@@ -23,5 +25,54 @@ HashTable<T, Pool, Tag>::~HashTable() {
     delete[] this->m_pHashes;
     delete[] this->m_pValues;
 }
+
+// Linux XP2 RVA 0x2bfe560
+template<class T, unsigned int Pool, unsigned int Tag>
+bool HashTable<T, Pool, Tag>::CanSet() {
+    if (this->CalculateLoadFactor() > m_fMaxLoadFactor) return false;
+    return this->m_nCapacity - this->m_nElements > 1;
+}
+
+// Linux XP2 RVA 0x2bfe580
+template<class T, unsigned int Pool, unsigned int Tag>
+void HashTable<T, Pool, Tag>::Resize(uint nResize) {
+    BASE_TYPE kOld = *this;
+    this->m_nCapacity = 0;
+    this->m_nElements = 0;
+    this->m_nMaxProbe = 0;
+    this->m_pHashes = nullptr;
+    this->m_pValues = nullptr;
+    if (nResize != 0) {
+        this->m_nCapacity = nResize;
+        this->m_pHashes = new (Platform::GetMemBlockType(),
+            "../../../CivTech/Libs/Types/Types_HashTable.h",
+            2428, Pool, Tag) uint[this->m_nCapacity];
+        this->m_pValues = new (Platform::GetMemBlockType(),
+            "../../../CivTech/Libs/Types/Types_HashTable.h",
+            2429, Pool, Tag) T[this->m_nCapacity];
+        this->CopyFrom(kOld);
+    }
+    delete[] kOld.m_pHashes;
+    delete[] kOld.m_pValues;
+}
+
+// Linux XP2 RVA 0x2bfcc40
+template<class T, unsigned int Pool, unsigned int Tag>
+T* HashTable<T, Pool, Tag>::Set(uint nHash, T kVal) {
+    if (!CanSet()) Resize(std::max(2 * this->m_nCapacity, 4u));
+    return this->template Set_Base<NullSelector<T>, true, true>(nHash, kVal, NullSelector<T>());
+}
+
+// Linux XP2 RVA 0x2c2c730
+template<class T, unsigned int Pool, unsigned int Tag>
+const bool HashTable<T, Pool, Tag>::Find(uint nHash) const { return BASE_TYPE::Find(nHash); }
+
+// Linux XP2 RVA 0x2c2cd00
+template<class T, unsigned int Pool, unsigned int Tag>
+uint HashTable<T, Pool, Tag>::Size() const { return this->m_nElements; }
+
+// Linux XP2 RVA 0x2c2c700
+template<class T, unsigned int Pool, unsigned int Tag>
+bool HashTable<T, Pool, Tag>::Empty() const { return Size() == 0; }
 
 } // namespace Types

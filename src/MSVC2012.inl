@@ -58,6 +58,15 @@ Mapped& unordered_map<Key, Mapped, H, Eq, Alloc>::operator[](Key&& key) {
     return it->second;
 }
 
+// Linux XP2 RVA 0x20e8750
+template<class Key, class Mapped, class H, class Eq, class Alloc>
+Mapped& unordered_map<Key, Mapped, H, Eq, Alloc>::operator[](const Key& key) {
+    auto it = this->lower_bound(key);
+    if (it == _Mybase::end())
+        it = _Mybase::emplace(std::piecewise_construct, std::forward_as_tuple(key), std::tuple<>()).first;
+    return it->second;
+}
+
 // Set operations used by the civic and technology prerequisite walks.
 namespace Detail {
 

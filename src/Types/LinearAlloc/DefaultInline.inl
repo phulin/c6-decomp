@@ -16,6 +16,10 @@ DefaultInline<T, N, Pool, Tag>::DefaultInline() = default;
 template<class T, unsigned N, class A>
 DefaultInlineStatic<T, N, A>::DefaultInlineStatic() = default;
 
+// Linux XP2 RVA 0x1ffb260
+template<class T, unsigned N, class A>
+bool DefaultInlineStatic<T, N, A>::operator==(DefaultInlineStatic& other) { return this == &other; }
+
 // Linux XP2 RVA 0x2053630
 template<class T, unsigned N, class A>
 typename DefaultInlineStatic<T, N, A>::type* DefaultInlineStatic<T, N, A>::GetAlignedBuffer() {
