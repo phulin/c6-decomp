@@ -1,5 +1,6 @@
 #include "HeuristicView.hpp"
 
+#include <memory>
 #include <algorithm>
 #include <array>
 #include <string>
@@ -38,6 +39,8 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Diplomacy/Action/SetDenounced.hpp"
+#include "GameCore/Diplomacy/Action/SetWarState.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Formation/Movement.hpp"
@@ -54,6 +57,7 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Messages/CivicsCommand.hpp"
+#include "GameCore/Messages/DiplomacyAction.hpp"
 #include "GameCore/Messages/UnitCommand.hpp"
 #include "GameCore/Messages/UnitOperation.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
@@ -62,8 +66,11 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Initializer.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/UnitID.hpp"
@@ -73,6 +80,7 @@
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameCore/Unit/Commands/EnterFormation.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
@@ -126,6 +134,10 @@ constexpr Key DIRECTIVE = static_cast<Key>(0xc65a8ea6u);
 constexpr int KEEP = 0x029a5a40;
 // Loyalty pressure is in 1/256.
 constexpr long long PRESSURE = 256;
+// What a command's target says about a war, and about what strikes. A city is
+// known by its name and another district by its place.
+enum War { FORMAL, SURPRISE };
+enum Site { CENTER, DISTRICT };
 
 const Map::Instance& World() { return *Context::Globals::GetMap(); }
 const Map::Plot::Instance& PlotAt(int plot) { return *World().GetPlot(plot); }
@@ -311,6 +323,11 @@ int SlotKind(const Player::Culture& culture, int slot) {
 
 using Command = Policies::Heuristic::Command;
 
+void Act(Player::Instance& player, Diplomacy::Action::Instance* action) {
+    const std::unique_ptr<Diplomacy::Action::Instance> owned(action);
+    Send(player, Messages::DiplomacyAction(*owned));
+}
+
 Command MakeCommand(Command::Kind kind, int actor, int plot = NONE, int target = NONE) {
     Command command;
     command.kind = kind;
@@ -318,6 +335,13 @@ Command MakeCommand(Command::Kind kind, int actor, int plot = NONE, int target =
     command.plot = plot;
     command.target = target;
     return command;
+}
+
+// The loyalty pressure of one citizen. A Golden Age makes citizens press half as
+// hard again, and a Dark Age half as hard.
+long long AgePressure(PlayerTypes player) {
+    const auto& eras = Game::Eras::Get();
+    return PRESSURE * (eras.HasGoldenAge(player) ? 3 : eras.HasDarkAge(player) ? 1 : 2) / 2;
 }
 
 bool IsEarly(const char* era) { return std::string(era) == "ERA_ANCIENT" || std::string(era) == "ERA_CLASSICAL"; }
@@ -443,9 +467,7 @@ void HeuristicView::SeeUnits() {
 }
 
 void HeuristicView::SeeCities() {
-    const auto& eras = Game::Eras::Get();
-    // A Golden Age makes citizens press half as hard again, and a Dark Age half as hard.
-    const long long age = PRESSURE * (eras.HasGoldenAge(m_player.GetID()) ? 3 : eras.HasDarkAge(m_player.GetID()) ? 1 : 2) / 2;
+    const long long age = AgePressure(m_player.GetID());
     std::map<int, int> capitals;
     for (const auto& city : m_player.GetCities()) {
         Policies::Heuristic::City view;
@@ -685,11 +707,18 @@ HeuristicView::Action HeuristicView::Prepare(const Command& command) const {
             Send(player, CivicsCommand(player.GetID(), CivicsCommand::MULTI_POLICY_CHANGE, clear, add));
         };
     }
-    case Command::DECLARE_WAR:
-        if (!player.GetDiplomacy().CanDeclareWarOn(PlayerTypes(command.actor), WarTypes::SURPRISE_WAR, false, false, -1, nullptr)) return nullptr;
-        return [&player, self, enemy = command.actor] {
-            Operate(player, PlayerOperations::DECLARE_WAR, {{PLAYER, self}, {PLAYER_TWO, enemy}});
-        };
+    case Command::DECLARE_WAR: {
+        const auto enemy = PlayerTypes(command.actor);
+        const bool formal = target == FORMAL;
+        const auto type = formal ? WarTypes::FORMAL_WAR : WarTypes::SURPRISE_WAR;
+        if (!player.GetDiplomacy().CanDeclareWarOn(enemy, type, false, false, -1, nullptr)) return nullptr;
+        // The player operation only makes surprise wars.
+        if (!formal)
+            return [&player, self, enemy = command.actor] {
+                Operate(player, PlayerOperations::DECLARE_WAR, {{PLAYER, self}, {PLAYER_TWO, enemy}});
+            };
+        return [&player, enemy, type] { Act(player, Diplomacy::Action::SetWarState::Create(player.GetID(), enemy, type, false)); };
+    }
     case Command::MAKE_PEACE: {
         const int enemy = command.actor;
         if (!player.GetDiplomacy().CanMakePeaceWith(PlayerTypes(enemy), false, nullptr)) return nullptr;
@@ -704,16 +733,19 @@ HeuristicView::Action HeuristicView::Prepare(const Command& command) const {
     }
     case Command::KEEP_CITY:
     case Command::CITY_STRIKE: {
-        const auto* city = FindCity(command.actor);
-        if (!city || city->GetOwner() != player.GetID()) return nullptr;
         const bool strike = command.kind == Command::CITY_STRIKE;
+        const auto* district = strike && target == DISTRICT ? FindDistrict(command.actor) : nullptr;
+        if (strike && target == DISTRICT && !district) return nullptr;
+        const auto* city = district ? player.GetCities().Find(district->GetCityID()) : FindCity(command.actor);
+        if (!city || city->GetOwner() != player.GetID()) return nullptr;
+        const auto name = district ? Player::ComponentID(player.GetID(), district->GetID(), Player::ComponentID::DISTRICT) : CityName(player, *city);
         const PlotCoord there = strike ? WhereIs(command.plot) : PlotCoord();
         City::Commands::Request request;
         auto& manager = City::Commands::Manager::Edit();
         const bool made = strike ? manager.MakeRequest(CityCommands::RANGE_ATTACK, Settings({{X, there.x}, {Y, there.y}}), &request)
                                  : manager.MakeRequest(CityCommands::DESTROY, Settings({{DIRECTIVE, KEEP}}), &request);
-        if (!made || !manager.CanStart(city, nullptr, request, false, nullptr)) return nullptr;
-        return [&player, city, request] { Send(player, Messages::CityCommand(CityName(player, *city), request)); };
+        if (!made || !manager.CanStart(city, district, request, false, nullptr)) return nullptr;
+        return [&player, name, request] { Send(player, Messages::CityCommand(name, request)); };
     }
     default: {
         const auto* unit = FindUnit(command.actor);
@@ -815,14 +847,29 @@ std::vector<HeuristicView::Command> HeuristicView::Promotions(int unit) const {
     return promotions;
 }
 
+const District::Instance* HeuristicView::FindDistrict(int plot) const {
+    for (const auto& district : m_player.GetDistricts())
+        if (PlaceOf(district.GetLocation()) == plot) return &district;
+    return nullptr;
+}
+
 std::vector<HeuristicView::Command> HeuristicView::CityStrikes() const {
     std::vector<Command> strikes;
-    for (const auto& city : m_facts.cities)
-        Around(WhereIs(city.second.plot), CITY_REACH, [&](int plot) {
-            // The last number tells a city from other districts, which do not strike here.
-            const Command strike = MakeCommand(Command::CITY_STRIKE, city.first, plot, 0);
+    const auto consider = [&](int actor, int from, int reach, int site) {
+        Around(WhereIs(from), reach, [&](int plot) {
+            const Command strike = MakeCommand(Command::CITY_STRIKE, actor, plot, site);
             if (FindDefender(plot, false) != NONE && Allows(strike)) strikes.push_back(strike);
         });
+    };
+    std::set<int> centers;
+    for (const auto& city : m_facts.cities) {
+        centers.insert(city.second.plot);
+        consider(city.first, city.second.plot, CITY_REACH, CENTER);
+    }
+    for (const auto& district : m_player.GetDistricts()) {
+        const int plot = PlaceOf(district.GetLocation());
+        if (!centers.count(plot) && district.HasRemainingAttacks()) consider(plot, plot, district.GetAttackRange(), DISTRICT);
+    }
     return strikes;
 }
 
@@ -834,8 +881,13 @@ bool HeuristicView::CanEscort(int soldier, int settler) const {
            m_facts.unit_types.at(second->second.type).unit_class == UnitClass::CIVILIAN;
 }
 
-// Every player in the harness has the same difficulty.
-int HeuristicView::CityAttackBonus(int) const { return 0; }
+// Every player in the harness has the same difficulty, so that adds nothing.
+int HeuristicView::CityAttackBonus(int name) const {
+    const auto* unit = FindUnit(name);
+    if (!unit) return 0;
+    const auto& modifiers = unit->GetCombatModifiers();
+    return modifiers.GetPerLuxuryAttackModifier() * m_player.GetResources().GetNumOwnedLuxuries() + modifiers.GetCombatBonusAgainstDistrict();
+}
 
 std::vector<int> HeuristicView::Founders() const {
     std::vector<int> founders;
@@ -873,8 +925,16 @@ Yields HeuristicView::SiteYields(int plot, bool center) const {
     return yields;
 }
 
-// The strategy counts the citizens after the first, and a new city has one.
-long long HeuristicView::OwnPressure(int) const { return 0; }
+long long HeuristicView::OwnPressure(int plot) const {
+    const auto& cities = m_player.GetCities();
+    const auto& configuration = *Context::Globals::GetConfiguration();
+    const bool first = m_facts.cities.empty();
+    int citizens = first ? Player::Initializer::GetStartingCapitalPopulation(configuration)
+                         : Player::Initializer::GetStartingOtherPopulation(configuration);
+    const auto home = cities.GetHomeContinent(), here = PlotAt(plot).GetContinentType();
+    if (home != ContinentTypes(-1) && here != ContinentTypes(-1) && home != here) citizens += cities.GetExtraStartingPopulationOffHomeContinent();
+    return citizens * (AgePressure(m_player.GetID()) + PRESSURE * first);
+}
 
 int HeuristicView::LoyaltySupport(int plot) const {
     return City::CulturalIdentity::IsAlwaysFullyLoyalAtLocation(m_player.GetID(), WhereIs(plot), m_player.GetID()) ? 20 : 0;
@@ -1119,10 +1179,22 @@ std::vector<TradeOrigin> HeuristicView::TradeOrigins() const {
     return origins;
 }
 
-// The game's order to declare war always makes it a surprise war.
 std::vector<HeuristicView::Command> HeuristicView::WarDeclarations(int player) const {
-    const Command war = MakeCommand(Command::DECLARE_WAR, player, NONE, 1);
-    return Allows(war) ? std::vector<Command>{war} : std::vector<Command>{};
+    std::vector<Command> wars;
+    for (const int kind : {FORMAL, SURPRISE}) {
+        const Command war = MakeCommand(Command::DECLARE_WAR, player, NONE, kind);
+        if (Allows(war)) wars.push_back(war);
+    }
+    return wars;
+}
+
+bool HeuristicView::Denounce(int player) const {
+    const auto enemy = PlayerTypes(player);
+    const auto& diplomacy = m_player.GetDiplomacy();
+    if (!Context::Globals::GetPlayer(enemy).IsMajor() || diplomacy.HasDenounced(enemy)) return false;
+    if (!diplomacy.IsDiplomaticActionValid(AI::DiplomaticActions::DIPLOACTION_DENOUNCE, enemy, false, false, false, nullptr, true)) return false;
+    Act(m_player, Diplomacy::Action::SetDenounced::Create(m_player.GetID(), enemy, true, nullptr));
+    return true;
 }
 
 std::vector<HeuristicView::Command> HeuristicView::PeaceOrders(int player) const {

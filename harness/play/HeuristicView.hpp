@@ -10,6 +10,7 @@
 #include "policies/heuristic/View.hpp"
 
 namespace GameCore::City { class Instance; }
+namespace GameCore::District { class Instance; }
 namespace GameCore::Player { class Instance; }
 namespace GameCore::Unit { class Instance; }
 
@@ -42,6 +43,8 @@ public:
     HeuristicView(GameCore::Player::Instance& player, Memory& memory, PeaceOffers& offers);
     // Gives the order. Returns false if the game does not allow it.
     bool Give(const Command& command) const;
+    // Lets the player declare a formal war some turns later, which angers others less.
+    bool Denounce(int player) const;
 
     bool Allows(const Command& command) const override;
     std::vector<int> Steps(int unit) const override;
@@ -109,6 +112,7 @@ private:
 
     const GameCore::Unit::Instance* FindUnit(int name) const;
     const GameCore::City::Instance* FindCity(int name) const;
+    const GameCore::District::Instance* FindDistrict(int plot) const;
     // The best defender in sight there that this player may fight, or NONE.
     int FindDefender(int plot, bool civilian) const;
 

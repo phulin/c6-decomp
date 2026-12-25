@@ -13,6 +13,8 @@ public:
     // The next order. OTHER means that something else must settle a need.
     // Nothing means that no order is legal, not even ending the turn.
     std::optional<Command> Choose(const View& view);
+    // The player it is preparing to attack, or NONE.
+    int GetNextEnemy() const { return m_campaign && !m_campaign->at_war ? m_campaign->owner : NONE; }
 
 private:
     std::optional<Command> SettleNeeds(const View& view);
