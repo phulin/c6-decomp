@@ -10,7 +10,7 @@ void* memcpy(void* destination, const void* source, std::size_t bytes);
 
 namespace String {
 
-static inline bool Contains(const char* characters, char character) {
+static inline bool Contains(const char* characters, const char& character) {
     for (; *characters; ++characters)
         if (character == *characters) return true;
     return false;
@@ -61,7 +61,14 @@ const Tokenizer::iterator& Tokenizer::iterator::operator++() {
         const char* const end = m_pTokenizer->m_acBuffer + m_pTokenizer->m_uiBufferLength;
         const char* const separators = m_pTokenizer->m_szSeparators;
         m_szStart = m_szEnd + 1;
-        while (m_szStart < end && Contains(separators, *m_szStart) && m_eIterType != ITER_TYPE_VERBOSE) ++m_szStart;
+        while (m_szStart < end) {
+            bool skip = true;
+            if (!Contains(separators, *m_szStart)) skip = false;
+            // Verbose iteration returns empty tokens too.
+            if (m_eIterType == ITER_TYPE_VERBOSE) skip = false;
+            if (!skip) break;
+            ++m_szStart;
+        }
         if (m_szStart >= end) {
             m_szStart = nullptr;
             m_szEnd = nullptr;
