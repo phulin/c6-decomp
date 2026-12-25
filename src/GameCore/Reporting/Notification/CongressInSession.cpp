@@ -8,6 +8,9 @@
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Platform/Memory.hpp"
 
+// Linux XP2 RVA 0x2d2ada0
+GameCore::Reporting::Notification::CongressInSession::CongressInSession() : Instance(GameCore::Notifications::Types::NOTIFICATION_WORLD_CONGRESS_BLOCKING) {}
+
 // Linux XP2 RVA 0x2d2ae90
 bool GameCore::Reporting::Notification::CongressInSession::IsValidForPhase() const { return true; }
 

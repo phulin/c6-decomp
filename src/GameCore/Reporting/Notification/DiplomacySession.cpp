@@ -21,6 +21,9 @@
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Platform/Memory.hpp"
 
+// Linux XP2 RVA 0x2d2bb10
+GameCore::Reporting::Notification::DiplomacySession::DiplomacySession() : Instance(GameCore::Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) {}
+
 // Linux XP2 RVA 0x2d2bf30
 bool GameCore::Reporting::Notification::DiplomacySession::IsDuplicate(const GameCore::Reporting::Notification::Instance &) const { return false; }
 

@@ -7,6 +7,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d31e40
+ReciprocalPlayer::ReciprocalPlayer() : Instance(Notifications::Types::NOTIFICATION_DEFAULT) {}
+
 // Linux XP2 RVA 0x2d31e60
 bool ReciprocalPlayer::IsDuplicate(const Instance& kCompareTo) const {
     if (GetType() != kCompareTo.GetType()) return false;

@@ -21,6 +21,7 @@
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "Data/VariantValueType.hpp"
 #include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
@@ -94,6 +95,13 @@ Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Not
       m_iAddedOnTurn(-1), m_iExpireOnTurnDelta(0), m_iCount(-1), m_iLockCount(0),
       m_bDismissed(false), m_bCanUserDismiss(true), m_bBlocksTurnAdvancement(false),
       m_bIsExpired(false), m_bIsAutoActivate(false), m_bHasBeenActivated(false) {}
+
+// Linux XP2 RVA 0x2d2d780
+// Linux XP2 RVA 0x2d2d7c0
+Instance::~Instance() = default;
+
+// Linux XP2 RVA 0x2d2e4a0
+void Instance::SetPool(PoolType* pkPool) { m_pkParent = pkPool; }
 
 // Linux XP2 RVA 0x2d2e1e0
 const Player::Instance& Instance::GetPlayer() const {
@@ -249,6 +257,17 @@ void Instance::Activate(bool bByUser) {
 // Linux XP2 RVA 0x2d2e660
 void Instance::UnregisterDefault() {
     ms_InstancePool.Clear();
+}
+
+// Linux XP2 RVA 0x2d2e630
+Instance* Instance::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
+    const ::Data::TypedVariantKeyedContainer* pkParameters) {
+    return Create([](Notifications::Types eNewType) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Notifications/Notification_Instance.cpp",
+            744, 51, 0) Instance(eNewType);
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 // Linux XP2 RVA 0x2d2e5b0

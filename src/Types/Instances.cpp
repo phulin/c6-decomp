@@ -15,6 +15,7 @@
 #include "GameCore/ImprovementTypes.hpp"
 #include "GameCore/IndexList.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Region/AreaContinentPair.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/Player/CasusBelliData.hpp"
@@ -25,6 +26,7 @@
 #include "Platform/StaticHeapAllocator.inl"
 #include "RecycledIDContainer.inl"
 #include "String/BasicT.inl"
+#include "Types/HashTable.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/LinearAlloc/FixedBuffer.inl"
 #include "Types/StaticArray.inl"
@@ -90,6 +92,34 @@ template const bool& Vector<bool, DefaultInline<bool, 64, 1, 0>>::at(size_t) con
 template GameCore::AI::BoostManager::BoostManagement* Vector<GameCore::AI::BoostManager::BoostManagement, Default<1, 0>>::erase(
     GameCore::AI::BoostManager::BoostManagement*, GameCore::AI::BoostManager::BoostManagement*);
 
+// Linux XP2 RVA 0x2d06d30
+template ArrayWrapper<GameCore::Map::Region::AreaContinentPair> Vector<GameCore::Map::Region::AreaContinentPair, Default<1, 0>>::to_array();
+// Linux XP2 RVA 0x2a13440
+template unsigned Vector<int, Default<1, 0>>::emplace_back(int&);
+// Linux XP2 RVA 0x2d7f960
+template bool Vector<GameCore::Player::ComponentID, DefaultInline<GameCore::Player::ComponentID, 8, 1, 51>>::empty() const;
+// Linux XP2 RVA 0x2b9cab0
+template std::pair<unsigned, unsigned>* Vector<std::pair<unsigned, unsigned>, Default<1, 0>>::erase(
+    std::pair<unsigned, unsigned>*, std::pair<unsigned, unsigned>*);
+
+template struct LinearAlloc::FixedBuffer<unsigned short>;
+// Linux XP2 RVA 0x243bcc0
+template void LinearAlloc::Fixed_BaseInternal<unsigned short>::FreeLinearBlock(const LINEAR_BLOCK&);
+// Linux XP2 RVA 0x2d9b080
+template DefaultInline<unsigned, 8, 51, 0>::DefaultInline();
+template struct LinearAlloc::DefaultInlineStatic<unsigned, 8, Platform::StaticHeapAllocator<51, 0>>;
+
+// Linux XP2 RVA 0x28e8d60
+template uint HashTable<unsigned, 1, 0>::size() const;
+
+// Linux XP2 RVA 0x2a13400
+template int& StaticArray<int, 19>::operator[](size_t);
+// Linux XP2 RVA 0x2a133f0
+template StaticArray<int, 19>& StaticArray<StaticArray<int, 19>, 64>::operator[](size_t);
+// Linux XP2 RVA 0x2add530
+template const unsigned& StaticArray<unsigned, 64>::operator[](size_t) const;
+// Linux XP2 RVA 0x2add4b0
+template void StaticArray<unsigned, 64>::fill(const unsigned&);
 // Linux XP2 RVA 0x2a13b50
 template const int& StaticArray<int, 19>::operator[](size_t) const;
 // Linux XP2 RVA 0x2a13b40

@@ -88,6 +88,10 @@ typename HashTable<T, Pool, Tag>::EmplaceResult HashTable<T, Pool, Tag>::Emplace
 template<class T, unsigned int Pool, unsigned int Tag>
 bool HashTable<T, Pool, Tag>::Erase(uint32 nHash) { return BASE_TYPE::Erase(nHash); }
 
+// Linux XP2 RVA 0x2bfdb00
+template<class T, unsigned int Pool, unsigned int Tag>
+const bool HashTable<T, Pool, Tag>::Find(uint nHash, T* pOut) const { return BASE_TYPE::Find(nHash, pOut); }
+
 // Linux XP2 RVA 0x2c2c710
 template<class T, unsigned int Pool, unsigned int Tag>
 const bool HashTable<T, Pool, Tag>::Find(uint nHash, T** ppOut) const { return BASE_TYPE::Find(nHash, ppOut); }
@@ -95,6 +99,10 @@ const bool HashTable<T, Pool, Tag>::Find(uint nHash, T** ppOut) const { return B
 // Linux XP2 RVA 0x2c2c730
 template<class T, unsigned int Pool, unsigned int Tag>
 const bool HashTable<T, Pool, Tag>::Find(uint nHash) const { return BASE_TYPE::Find(nHash); }
+
+// Linux XP2 RVA 0x28e8d60
+template<class T, unsigned int Pool, unsigned int Tag>
+uint HashTable<T, Pool, Tag>::size() const { return Size(); }
 
 // Linux XP2 RVA 0x2c2cd00
 template<class T, unsigned int Pool, unsigned int Tag>

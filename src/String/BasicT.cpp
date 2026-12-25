@@ -1,4 +1,5 @@
 #include "String/BasicT.inl"
+#include "String/Buffer.inl"
 
 namespace String {
 
@@ -22,5 +23,10 @@ template Utf8String::BasicT(const Utf8String&);
 template Utf8String::BasicT(Utf8String&&);
 template Utf8String::BasicT(const char*);
 template Utf8String::~BasicT();
+
+// Linux XP2 RVA 0x20b42f0
+template void AsciiString::Append(const AsciiString&);
+// Linux XP2 RVA 0x2cfc430
+template void AsciiString::Append(const Buffer<128, ASCII>&);
 
 } // namespace String

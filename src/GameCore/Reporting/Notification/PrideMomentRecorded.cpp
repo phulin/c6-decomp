@@ -7,6 +7,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d31620
+PrideMomentRecorded::PrideMomentRecorded() : Instance(Notifications::Types::NOTIFICATION_PRIDE_MOMENT_RECORDED) {}
+
 // Linux XP2 RVA 0x2d31640
 bool PrideMomentRecorded::IsDuplicate(const Instance& kCompareTo) const {
     if (Instance::IsDuplicate(kCompareTo)) {

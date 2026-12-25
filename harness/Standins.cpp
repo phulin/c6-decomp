@@ -4,6 +4,7 @@
 #include <cstring>
 #include <cwchar>
 #include <ctime>
+#include <strings.h>
 
 #include "Localization/String.hpp"
 
@@ -36,6 +37,12 @@ int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source) {
         destination[size - 1] = 0;
     }
     return errno = ERANGE;
+}
+
+extern "C" int _stricmp(const char* left, const char* right) {
+    if (!left || !right) return errno = EINVAL;
+    const int order = strcasecmp(left, right);
+    return (order > 0) - (order < 0);
 }
 
 namespace Platform {

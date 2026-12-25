@@ -7,6 +7,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d29210
+BoostTech::BoostTech() : Instance(Notifications::Types::NOTIFICATION_TECH_BOOST) {}
+
 // Linux XP2 RVA 0x2d29230
 bool BoostTech::IsDuplicate(const Instance& kCompareTo) const {
     return GetType() == kCompareTo.GetType() &&
