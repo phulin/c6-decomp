@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Unit/InstanceID.inl"
 #include "Types/Vector.inl"
 #include "RecycledIDContainer.inl"
 #include "Platform/Memory.hpp"
@@ -28,7 +29,8 @@ void Units::Update(const GameCore::Player::Units* pkPlayerUnits, bool bUpdateChi
         const auto& kUnit = *it;
         if (kUnit.IsDelayedDeath()) continue;
         kPresent.push_back(kUnit.GetID());
-        m_kUnits.AddAt(kUnit.GetID())->Update(&kUnit, bUpdateChildObjects, bSyncCheck);
+        auto* pkCached = m_kUnits.AddAt(kUnit.GetID());
+        pkCached->Update(&kUnit, bUpdateChildObjects, bSyncCheck);
     }
 
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>> kGone;

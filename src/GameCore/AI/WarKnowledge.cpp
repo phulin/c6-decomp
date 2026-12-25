@@ -13,6 +13,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/AI/WarKnowledgeOpponent.inl"
 
 namespace GameCore::AI {
 
@@ -58,9 +59,6 @@ void WarKnowledge::LoseCity(GameCore::Player::CityID city, const GameCore::AI::C
     const auto value = ValueManager::CityValue(knowledge, nullptr);
     m_currentTally += value * FixedPointT<8>(0.3f) * FixedPointT<8>(isMyCity ? -1 : 1);
 }
-
-// Linux XP2 RVA 0x2003ff0
-GameCore::PlayerTypes WarKnowledge::Opponent() const { return m_opponent; }
 
 // Linux XP2 RVA 0x1fff690
 void WarKnowledge::CaptureUnit(GameCore::UnitTypes capturedUnit, GameCore::FixedPoint unitValue) {

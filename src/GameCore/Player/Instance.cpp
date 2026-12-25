@@ -189,6 +189,7 @@ void GameCore::Player::Instance::InitializeCivilization() {
 #include "GameCore/IndexList.inl"
 #include "RecycledIDContainer.inl"
 #include "FixedPointT.inl"
+#include "GameCore/Player/EspionageAccess.inl"
 
 namespace GameCore::Player {
 
@@ -805,11 +806,6 @@ GameCore::AI::Targets & Instance::EditTargets() {
 // Linux XP2 RVA 0x2020890
 bool Instance::IsParticipant() const {
     return m_bWasEverAlive.get();
-}
-
-// Linux XP2 RVA 0x206f260
-const GameCore::Player::Espionage & Instance::GetEspionage() const {
-    return *m_pkEspionage;
 }
 
 // Linux XP2 RVA 0x20a1090

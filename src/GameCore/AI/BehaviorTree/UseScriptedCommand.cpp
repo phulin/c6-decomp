@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Commands/ExecuteScript.inl"
+#include "GameCore/Player/Instance.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/BehaviorTree/UseScriptedCommand.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
@@ -6,7 +8,6 @@
 #include "GameCore/IdList.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/Unit/Commands/ExecuteScript.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"

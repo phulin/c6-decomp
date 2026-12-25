@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DistrictTravel.inl"
 #include "GameCore/Definition/DistrictTypeHash.inl"
 #include "GameCore/Definition/DistrictOnePerCity.inl"
 #include "GameCore/Definition/DistrictValue.inl"
@@ -399,11 +400,6 @@ GameCore::Optional<int> District::GetHitPoints() const {
 // Linux XP2 RVA 0x222e880
 void District::SetHitPoints(const GameCore::Optional<int> & hitPoints) {
     m_HitPoints = hitPoints;
-}
-
-// Linux XP2 RVA 0x2704970
-int32 District::GetTravelTime() const {
-    return m_TravelTime;
 }
 
 // Linux XP2 RVA 0x26f91a0

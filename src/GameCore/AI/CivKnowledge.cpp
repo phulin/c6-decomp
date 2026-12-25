@@ -33,7 +33,7 @@ GameCore::AI::WarKnowledge & CivKnowledge::EditWarKnowledge(GameCore::PlayerType
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include "GameCore/AI/PlayerKnowledge.hpp"
 #include "GameCore/AI/UnitInfo.hpp"
-#include "GameCore/AI/WarKnowledge.hpp"
+#include "GameCore/AI/WarKnowledgeOpponent.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
