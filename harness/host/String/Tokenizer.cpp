@@ -62,7 +62,8 @@ const Tokenizer::iterator& Tokenizer::iterator::operator++() {
         const char* const separators = m_pTokenizer->m_szSeparators;
         m_szStart = m_szEnd + 1;
         while (m_szStart < end) {
-            bool skip = Contains(separators, *m_szStart);
+            bool skip = true;
+            if (!Contains(separators, *m_szStart)) skip = false;
             // Verbose iteration returns empty tokens too.
             if (m_eIterType == ITER_TYPE_VERBOSE) skip = false;
             if (!skip) break;
