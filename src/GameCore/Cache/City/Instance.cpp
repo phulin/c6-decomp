@@ -219,6 +219,25 @@ void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::City::Ref
     pkData->m_bOccupied = pkCity->IsOccupied(false);
 }
 
+// Linux XP2 RVA 0x271a5f0
+void Instance::Initialize(const GameCore::City::Instance* pkCity, bool bInitializeChildObjects) {
+    Fill(pkCity, m_kValues);
+    if (!bInitializeChildObjects) return;
+    m_kBuildings.Initialize(&pkCity->GetBuildings(), true);
+    m_kCitizens.Initialize(&pkCity->GetCitizens(), true);
+    m_kDistricts.Initialize(&pkCity->GetDistricts(), true);
+    m_kGrowth.Initialize(&pkCity->GetGrowth(), true);
+    m_kCulture.Initialize(&pkCity->GetCulture(), true);
+    m_kGold.Initialize(&pkCity->GetGold(), true);
+    m_kBuildQueue.Initialize(&pkCity->GetBuildQueue(), true);
+    m_kReligion.Initialize(&pkCity->GetReligion(), true);
+    m_kTrade.Initialize(&pkCity->GetTrade(), true);
+    m_kCulturalIdentity.Initialize(&pkCity->GetCulturalIdentity(), true);
+    m_kPower.Initialize(&pkCity->GetPower(), true);
+    if (pkCity->HasCityBuildAI()) m_kCityAi.Initialize(&pkCity->GetCityBuildAI(), true);
+    m_kProperties.Copy(pkCity->GetDynamicProperties(), nullptr, false);
+}
+
 // Linux XP2 RVA 0x271a830
 void Instance::Update(const GameCore::City::Instance* pkCity, bool bUpdateChildObjects, bool bSyncCheck) {
     if (bSyncCheck) Check(pkCity, m_kValues);

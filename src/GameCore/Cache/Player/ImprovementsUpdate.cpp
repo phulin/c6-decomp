@@ -4,6 +4,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27dc9f0
+void Improvements::Initialize(const GameCore::Player::Improvements* pkSource) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27dca00
 void Improvements::Update(const GameCore::Player::Improvements* pkSource, bool, bool) { Fill(pkSource, m_kValues); }
 

@@ -5,6 +5,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27ca0d0
+void Culture::Initialize(const GameCore::Player::Culture* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27ca0e0
 void Culture::Update(const GameCore::Player::Culture* pkCulture, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkCulture, m_kValues);

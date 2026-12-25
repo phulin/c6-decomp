@@ -14,6 +14,21 @@
 
 namespace GameCore::Cache::Unit {
 
+// Linux XP2 RVA 0x2804fe0
+void Instance::Initialize(const GameCore::Unit::Instance* pkUnit, bool bInitializeChildObjects) {
+    Fill(pkUnit, &m_kConstants);
+    Fill(pkUnit, &m_kVariants, false);
+    if (bInitializeChildObjects) {
+        m_kArchaeology.Initialize(&pkUnit->GetArchaeology(), true);
+        m_kExperience.Initialize(&pkUnit->GetExperience(), true);
+        m_kGreatPerson.Initialize(&pkUnit->GetGreatPerson(), true);
+        m_kRockBand.Initialize(&pkUnit->GetRockBand(), true);
+        m_kTrade.Initialize(&pkUnit->GetTrade(), true);
+        m_kAbility.Initialize(pkUnit, true);
+        m_kProperties.Copy(pkUnit->GetDynamicProperties(), nullptr, false);
+    }
+}
+
 // Linux XP2 RVA 0x28050e0
 void Instance::Fill(const GameCore::Unit::Instance* pkUnit, GameCore::Unit::Reflection::Constants1* pkData) {
     pkData->m_id = pkUnit->m_id.get();

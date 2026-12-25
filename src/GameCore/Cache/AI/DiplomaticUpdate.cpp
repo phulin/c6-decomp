@@ -5,6 +5,9 @@
 
 namespace GameCore::Cache::AI {
 
+// Linux XP2 RVA 0x2706060
+void Diplomatic::Initialize(const GameCore::AI::Diplomatic* pkSource, bool) { Update(pkSource, false); }
+
 // Linux XP2 RVA 0x2706070
 void Diplomatic::Update(const GameCore::AI::Diplomatic* pkDiplomaticAI, bool) {
     if (m_pkParent->WasEverAlive()) Fill(pkDiplomaticAI, m_kValues);

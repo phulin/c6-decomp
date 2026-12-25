@@ -513,6 +513,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Player::GreatPeoplePoints": [("GameCore::Cache::Player::GreatPeoplePoints", "0x27dae71")],
         "GameCore::Player::Governors": [("GameCore::Cache::Player::Governors", "0x27d78ab")],
         "GameCore::Unit::Experience": [("GameCore::Cache::Unit::Experience", "0x28014e4, 0x28014fe")],
+        "GameCore::Governor::Instance": [("GameCore::Cache::Governor::Instance", "0x276ce71, 0x276ce8c")],
         "GameCore::Game::NationalParks": [("GameCore::Cache::Game::NationalParks", "0x276422d")],
         # The managers call the protected registration slot on a BaseHandler*.
         "GameCore::City::Commands::BaseHandler": [("Manager", "0x281b462")],
@@ -552,7 +553,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Game::TechNode": [("Techs", "0x2a2c3a0")],
         "String::Buffer::Writer": [("Buffer", "0x2c6a3b0")],
         "String::Tokenizer::iterator": [("Tokenizer", "0x2d70bf0")],
-        "GameCore::Emergency::Instance": [
+        "GameCore::Emergency::Instance": [("GameCore::Cache::Emergency::Manager", "0x272ce48, 0x272cf15, 0x272cf31"), 
             ("Manager", "0x2930220, 0x29308a0"),
             ("GameCore::Congress::Manager", "0x2c4cc81, 0x2c4cc87")],
         "GameCore::City::Buildings": [

@@ -61,6 +61,7 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Emergency/Instance.inl"
+#include "GameCore/Emergency/InstanceData.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/ReligionData.hpp"
@@ -228,20 +229,10 @@ void Manager::GetPendingEmergencies(Manager::EmergencyItemConstReferences & arra
     }
 }
 
-// Linux XP2 RVA 0x206dd30
-::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetDataEnd() const {
-    return m_Data.end();
-}
-
 // Linux XP2 RVA 0x292e7e0
 bool Instance::IsGoalCompleted() const {
     for (bool success : m_Success) if (!success) return false;
     return true;
-}
-
-// Linux XP2 RVA 0x272eb70
-::String::Basic Instance::GetStringData(uint iIndex) const {
-    return iIndex < m_sStringData.size() ? m_sStringData[iIndex] : ::String::Basic("");
 }
 
 // Linux XP2 RVA 0x292eca0

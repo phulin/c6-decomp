@@ -8,6 +8,12 @@
 
 namespace GameCore::Cache::District {
 
+// Linux XP2 RVA 0x2728120
+void Instance::Initialize(const GameCore::District::Instance* pkDistrict, bool) {
+    Fill(pkDistrict, &m_kConstants);
+    Fill(pkDistrict, &m_kVariants, false);
+}
+
 // Linux XP2 RVA 0x2728150
 void Instance::Fill(const GameCore::District::Instance* pkDistrict, GameCore::District::Reflection::Constants1* pkData) {
     pkData->m_id = pkDistrict->m_id.get();

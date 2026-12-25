@@ -3,6 +3,9 @@
 
 namespace GameCore::Cache::Unit {
 
+// Linux XP2 RVA 0x2803110
+void GreatPerson::Initialize(const GameCore::Unit::GreatPerson* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x2803120
 void GreatPerson::Update(const GameCore::Unit::GreatPerson* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {

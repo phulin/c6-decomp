@@ -4,6 +4,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27de5d0
+void Influence::Initialize(const GameCore::Player::Influence* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27de5e0
 void Influence::Update(const GameCore::Player::Influence* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {

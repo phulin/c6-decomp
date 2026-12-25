@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/Context/Instance.hpp"
@@ -18,5 +19,8 @@ const GameCore::Cache::Game::Instance & GetGame() { return GetInstance().GetGame
 
 // Linux XP2 RVA 0x2721d40
 const GameCore::Cache::Map::Instance & GetMap() { return GetInstance().GetMap(); }
+
+// Linux XP2 RVA 0x2721d60
+const GameCore::Cache::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlayer) { return GetInstance().GetPlayer(ePlayer); }
 
 } // namespace GameCore::Cache::Context

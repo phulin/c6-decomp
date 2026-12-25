@@ -3,6 +3,9 @@
 
 namespace GameCore::Cache::Unit {
 
+// Linux XP2 RVA 0x2807f20
+void RockBand::Initialize(const GameCore::Unit::RockBand* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x2807f30
 void RockBand::Update(const GameCore::Unit::RockBand* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {

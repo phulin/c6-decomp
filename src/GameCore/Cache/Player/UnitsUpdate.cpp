@@ -10,11 +10,21 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27f3200
+void Units::Initialize(const GameCore::Player::Units* pkSource, bool bInitializeChildObjects) {
+    const auto itEnd = pkSource->End();
+    for (auto it = pkSource->Begin(); it != itEnd; ++it) {
+        const auto& kUnit = *it;
+        m_kUnits.AddAt(kUnit.GetID())->Initialize(&kUnit, bInitializeChildObjects);
+    }
+}
+
 // Linux XP2 RVA 0x27f32b0
 void Units::Update(const GameCore::Player::Units* pkPlayerUnits, bool bUpdateChildObjects, bool bSyncCheck) {
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>> kPresent;
     const auto itEnd = pkPlayerUnits->End();
-    for (auto it = pkPlayerUnits->Begin(); it != itEnd; ++it) {
+    auto it = pkPlayerUnits->Begin();
+    for (; it != itEnd; ++it) {
         const auto& kUnit = *it;
         if (kUnit.IsDelayedDeath()) continue;
         kPresent.push_back(kUnit.GetID());
@@ -22,14 +32,14 @@ void Units::Update(const GameCore::Player::Units* pkPlayerUnits, bool bUpdateChi
     }
 
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::DefaultInline<unsigned int, 256, 1, 0>> kGone;
-    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) {
-        const unsigned int uiID = (*it).GetID();
+    for (auto itCached = m_kUnits.Begin(); itCached != m_kUnits.End(); ++itCached) {
+        const unsigned int uiID = (*itCached).GetID();
         auto itFound = kPresent.begin();
         for (; itFound != kPresent.end(); ++itFound)
             if (*itFound == uiID) break;
         if (itFound == kPresent.end()) kGone.push_back(uiID);
     }
-    for (auto it = kGone.begin(); it != kGone.end(); ++it) m_kUnits.Remove(*it);
+    for (auto itGone = kGone.begin(); itGone != kGone.end(); ++itGone) m_kUnits.Remove(*itGone);
 }
 
 } // namespace GameCore::Cache::Player

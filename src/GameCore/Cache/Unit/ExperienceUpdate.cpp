@@ -4,6 +4,9 @@
 
 namespace GameCore::Cache::Unit {
 
+// Linux XP2 RVA 0x2801440
+void Experience::Initialize(const GameCore::Unit::Experience* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x2801450
 void Experience::Update(const GameCore::Unit::Experience* pkUnitExperience, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkUnitExperience, m_kValues);

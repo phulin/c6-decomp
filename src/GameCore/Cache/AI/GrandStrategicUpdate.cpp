@@ -7,15 +7,24 @@
 
 namespace GameCore::Cache::AI {
 
+// Linux XP2 RVA 0x2706430
+void GrandStrategic::Initialize(const GameCore::AI::GrandStrategic* pkSource, bool) { Update(pkSource, false); }
+
 // Linux XP2 RVA 0x2706440
 void GrandStrategic::Update(const GameCore::AI::GrandStrategic* pkAI, bool) {
     if (m_pkParent->WasEverAlive()) Fill(pkAI, m_kValues);
 }
 
+// Linux XP2 RVA 0x2706480
+void GrandStrategic::Initialize(const GameCore::AI::CultureAi* pkSource, bool) { Update(pkSource, false); }
+
 // Linux XP2 RVA 0x2706490
 void GrandStrategic::Update(const GameCore::AI::CultureAi* pkAI, bool) {
     if (m_pkParent->WasEverAlive()) Fill(pkAI, m_kValues);
 }
+
+// Linux XP2 RVA 0x27064d0
+void GrandStrategic::Initialize(const GameCore::AI::Research* pkSource, bool) { Update(pkSource, false); }
 
 // Linux XP2 RVA 0x27064e0
 void GrandStrategic::Update(const GameCore::AI::Research* pkAI, bool) {

@@ -1,3 +1,4 @@
+#include "GameAttribute.hpp"
 #include "Platform/Memory.hpp"
 #include "ReflectedIDContainer.inl"
 #include "GameCore/Cache/City/Instance.hpp"
@@ -7,6 +8,15 @@
 #include "Localization/String.hpp"
 
 namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27c9000
+void Cities::Initialize(const GameCore::Player::Cities* pkSource, bool bInitializeChildObjects) {
+    const auto itEnd = pkSource->End();
+    for (auto it = pkSource->Begin(); it != itEnd; ++it) {
+        const auto& kCity = *it;
+        m_kCities.AddAt(kCity.GetID())->Initialize(&kCity, bInitializeChildObjects);
+    }
+}
 
 // Linux XP2 RVA 0x27c90b0
 void Cities::Update(const GameCore::Player::Cities* pkPlayerCities, bool bUpdateChildObjects, bool bSyncCheck) {

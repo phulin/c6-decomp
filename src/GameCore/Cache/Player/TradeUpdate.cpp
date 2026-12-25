@@ -9,6 +9,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27eedc0
+void Trade::Initialize(const GameCore::Player::Trade* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27eedd0
 void Trade::Update(const GameCore::Player::Trade* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {
