@@ -91,6 +91,11 @@ bool DiplomaticSupport::ReadyForWar(const GameCore::Player::Instance & owner, co
     return false;
 }
 
+// Linux XP2 RVA 0x209be50
+bool DiplomaticSupport::DeclaredFriend(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
+    return owner.GetDiplomacy().HasDeclaredFriendship(opponent.GetID());
+}
+
 // Linux XP2 RVA 0x209c900
 bool DiplomaticSupport::OnWarDeclared(GameCore::Player::Instance & diplo, const GameCore::Player::Instance &) {
     return true;

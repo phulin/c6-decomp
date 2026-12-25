@@ -1,7 +1,8 @@
 # Functions the harness turns off, one pattern per line. Each only watches the
 # game: it returns nothing and changes no game state. link.py makes a disabled
 # function return at once. "report" ones also print their name. "text" ones
-# return an empty std::string, "textref" ones a reference to one.
+# return an empty std::string, "textref" ones a reference to one, "zero" ones a
+# FixedPoint of zero.
 
 # Steam achievements
 GameCore::Context::Achievements::
@@ -52,3 +53,12 @@ GameEffects::(Effects|Requirements|RequirementSets)::\w+::PushTextArguments\(
 # Civ6's own AI voting in the World Congress. It skips human players, and the
 # policy's players count as human.
 GameCore::AI::CultureAi::\w+WorldCongressResolution\w*\(
+
+# What Civ6's own major-civ AI thinks a diplomatic deal is worth. It only feeds
+# that AI's attitude to other players.
+zero GameCore::AI::\w+Evaluator::EvaluateDeal\(
+
+# Whether Civ6's own major-civ AI would denounce, attack, befriend or ally with
+# another player. It never acts on the answer for a human player, and the
+# policy's players count as human.
+GameCore::AI::DiplomaticSupport::Can\w+\(

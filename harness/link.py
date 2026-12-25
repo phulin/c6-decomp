@@ -171,6 +171,15 @@ EMPTY = """    .globl {name}
     ret
 """
 
+# Returns a FixedPoint of zero.
+ZERO = """    .globl {name}
+    .type {name}, @function
+{name}:
+    movq %rdi, %rax
+    movl $0, (%rdi)
+    ret
+"""
+
 # Returns a reference to an empty std::string.
 EMPTY_REFERENCE = """    .globl {name}
     .type {name}, @function
@@ -194,10 +203,10 @@ STUB = """    .globl {name}
 
 
 def disabled():
-    """Patterns from disabled.txt, each with its kind: "report", "text", "textref" or ""."""
+    """Patterns from disabled.txt, each with its kind: "report", "text", "textref", "zero" or ""."""
     for line in (ROOT / "harness/disabled.txt").read_text().splitlines():
         if line and not line.startswith("#"):
-            kind, pattern = re.fullmatch(r"(?:(report|text|textref) )?(.*)", line).groups()
+            kind, pattern = re.fullmatch(r"(?:(report|text|textref|zero) )?(.*)", line).groups()
             yield re.compile(r"(void )?" + pattern), kind or ""
 
 
@@ -209,6 +218,8 @@ def stubs(missing, kinds):
             text.append(DISABLED.format(name=name))
         elif kind == "text":
             text.append(EMPTY.format(name=name))
+        elif kind == "zero":
+            text.append(ZERO.format(name=name))
         elif kind == "textref":
             text.append(EMPTY_REFERENCE.format(name=name))
         else:
