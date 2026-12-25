@@ -25,9 +25,17 @@ HOST = ROOT / "harness/host"
 sys.path.insert(0, str(ROOT / "tools/reconstruction"))
 from instantiate import spelling  # noqa: E402
 
-# These call the C++ versions of game scripts when C6_NATIVE_SCRIPTS is set. The
-# library is built without it, so that its code matches the original.
-SCRIPTED = ("Map/Generator.cpp", "Congress/Manager.cpp", "Congress/Resolution.cpp", "Scripting/Manager.cpp")
+# Source files that mention one of these are compiled again with both set. The
+# library is built without them, so that its code matches the original.
+# C6_NATIVE_SCRIPTS calls the C++ versions of game scripts. C6_HEADLESS skips
+# work that only a screen, a log file or Civ6's own major-civ AI would use.
+SWITCHES = ("C6_NATIVE_SCRIPTS", "C6_HEADLESS")
+
+
+def switched():
+    names = run(["grep", "-rlE", "|".join(SWITCHES), "--include=*.cpp", str(ROOT / "src")]).stdout.split()
+    return sorted(map(Path, names))
+
 
 MEMBERS = (
     "uint64 {}::GetOwnerID() const", "void {}::reset()", "void {}::clearDelta()",
@@ -61,7 +69,7 @@ def compile_all(sources, jobs, *flags):
 
     def build(source):
         # Services in different folders can share a file name.
-        base = next((b for b in (HOST, ROOT / "src/GameCore") if source.is_relative_to(b)), source.parent)
+        base = next((b for b in (HOST, ROOT / "src/GameCore", ROOT / "src") if source.is_relative_to(b)), source.parent)
         folder = "".join(part + "_" for part in source.relative_to(base).parent.parts)
         output = WORK / (folder + source.stem + ".o")
         depends = output.with_suffix(".d")
@@ -282,7 +290,7 @@ def main():
     sources = sorted((ROOT / "harness").rglob("*.cpp"))
     objects, errors = compile_all(sources, args.jobs)
     variables, failed = compile_all(variable_instances(), args.jobs)
-    scripted, broken = compile_all([ROOT / "src/GameCore" / name for name in SCRIPTED], args.jobs, "-DC6_NATIVE_SCRIPTS")
+    scripted, broken = compile_all(switched(), args.jobs, *(f"-D{name}" for name in SWITCHES))
     objects += variables + scripted
     failed += broken
     (WORK / "errors.txt").write_text("\n".join(errors + failed))

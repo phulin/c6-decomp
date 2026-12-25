@@ -5,7 +5,16 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "AutoVariable/Functions.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/CivilizationCitizenName.hpp"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Reporting/Status/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/Gossip.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -145,6 +154,7 @@ Manager::Manager()
       m_emptyVisibility(),
       m_gossipItems(),
       m_turnVisibilities(AutoVariableString("m_turnVisibilities"), m_syncArchive) {
+#ifndef C6_HEADLESS
     AgendaKudos::Register(*this);
     AgendaWarning::Register(*this);
     Allied::Register(*this);
@@ -207,6 +217,7 @@ Manager::Manager()
     WMDCityStrike::Register(*this);
     WMDStrike::Register(*this);
     WonderStarted::Register(*this);
+#endif
 }
 
 // Linux XP2 RVA 0x29b1890
@@ -380,6 +391,101 @@ void Manager::RegisterType(GameCore::GossipTypes eType, GameCore::Game::Gossip::
                            GameCore::Game::Gossip::SubscribeToSignalsFunc * pSubscribe,
                            GameCore::Game::Gossip::UnsubscribeFromSignalsFunc * pUnsubscribe) {
     m_kRegisteredHandlers[eType] = RegistrationEntry(pCreate, pSubscribe, pUnsubscribe);
+}
+
+// Linux XP2 RVA 0x29b25d0
+void Manager::AddGossipItem(OccurrenceRef item) {
+    if (m_turnVisibilities.get().size() == 0) return;
+    item->m_iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    m_gossipItems.push_back(item);
+    ReportGossip(item);
+}
+
+// Linux XP2 RVA 0x29b2670
+void Manager::ReportGossip(OccurrenceRef item) {
+    const auto& definitions = Definitions::GetGossipDefinitions();
+    const auto other = item->GetOtherPlayer();
+    for (Player::Instance* const& major : Player::Manager::GetInstance().GetAliveMajors()) {
+        // The better view of the two players the gossip is about.
+        TurnVisibility visibility = GetMostRecent(major->GetID(), item->m_eViewedPlayer);
+        if (other != PlayerTypes::NO_PLAYER) {
+            const auto& otherVisibility = GetMostRecent(major->GetID(), other);
+            if (otherVisibility.GetVisibility() > visibility.GetVisibility()) visibility = otherVisibility;
+        }
+        const auto* definition = definitions.Find(static_cast<uint>(item->m_eType));
+        if (definition && visibility.GetVisibility() >= definition->GetVisibilityLevel()
+            && item->m_eViewedPlayer != major->GetID() && item->GetOtherPlayer() != major->GetID()) {
+            if (definition->IsFilter()) {
+                m_queuedGossips.push_back(item);
+                return;
+            }
+            SendGossip(major->GetID(), item);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x29b2420
+void Manager::SendGossip(PlayerTypes player, const OccurrenceRef item) {
+#ifndef C6_HEADLESS
+    TurnVisibility visibility = GetMostRecent(player, item->m_eViewedPlayer);
+    if (visibility.GetViewedPlayer() == PlayerTypes::NO_PLAYER && item->GetOtherPlayer() != PlayerTypes::NO_PLAYER) {
+        visibility = GetMostRecent(player, item->GetOtherPlayer());
+        visibility.SetViewedPlayer(item->m_eViewedPlayer);
+    }
+
+    auto& diplomacy = Context::Globals::EditPlayer(player).EditDiplomacy();
+    if (diplomacy.HasMet(item->m_eViewedPlayer)) diplomacy.IncrementGossipReports(item->m_eViewedPlayer, item->m_eType);
+    if (diplomacy.HasMet(item->GetOtherPlayer())) diplomacy.IncrementGossipReports(item->GetOtherPlayer(), item->m_eType);
+
+    Localization::String message;
+    if (FormatGossip(message, item, visibility)) {
+        const auto* definition = Definitions::GetGossipDefinitions().Find(static_cast<uint>(item->m_eType));
+        const auto type = static_cast<GossipTypes>(definition->GetGossipTypeHash());
+        Reporting::Status::Send(Reporting::Status::StatusTypes::GOSSIP, 0, player, type, message);
+    }
+#endif
+}
+
+// Linux XP2 RVA 0x29b2840
+bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef item, const TurnVisibility& visibility) const {
+    const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
+    const auto& civilizations = Definitions::GetCivilizationDefinitions();
+    if (!Player::Manager::GetInstance().IsValid(visibility.GetViewingPlayer())) return false;
+    const auto* viewer = civilizations.Find(static_cast<uint>(
+        configuration.GetPlayerConfiguration(static_cast<uint>(visibility.GetViewingPlayer())).GetCivilizationTypeID()));
+    if (!viewer) return false;
+    const auto& citizens = viewer->GetCitizenNameCollection();
+    const auto& sources = Definitions::GetDiplomaticVisibilitySourceDefinitions();
+
+    Localization::String source;
+    if (visibility.GetSource() != DiplomaticVisibilitySources(-1)) {
+        if (const auto* definition = sources.Find(static_cast<uint>(visibility.GetSource()))) {
+            if (const auto* text = definition->GetGossipString()) {
+                source = Localization::Lookup(text);
+                if (sources.At(static_cast<uint>(visibility.GetSource()))->IsFromCitizen()) {
+                    if (visibility.GetSourceNameIndex() < 0
+                        || static_cast<uint>(visibility.GetSourceNameIndex()) >= citizens.GetCount()) return false;
+                    source << citizens.At(static_cast<uint>(visibility.GetSourceNameIndex()))->GetCitizenName();
+                }
+            }
+        }
+    } else {
+        source = Localization::Lookup("LOC_GOSSIP_SOURCE_RUMOR");
+    }
+
+    if (!Player::Manager::GetInstance().IsValid(visibility.GetViewedPlayer())) return false;
+    Localization::String civilization;
+    const auto* viewed = civilizations.Find(static_cast<uint>(
+        configuration.GetPlayerConfiguration(static_cast<uint>(visibility.GetViewedPlayer())).GetCivilizationTypeID()));
+    if (!viewed) return false;
+    civilization = viewed->GetName();
+    const auto& player = Context::Globals::GetPlayer(visibility.GetViewedPlayer());
+    Localization::String description;
+    if (!item->GetDescription(description, player, civilization)) return false;
+    result = Localization::Lookup("LOC_GOSSIP_FULL_STRING");
+    result << source;
+    result << description;
+    return true;
 }
 
 } // namespace GameCore::Game::Gossip

@@ -1,12 +1,16 @@
 #pragma once
 
+#include "EastlVectorMap.hpp"
 #include "GameCore/AI/RegionEvaluator.inl"
 #include "GameCore/Game/DiplomaticRelationship.hpp"
 #include "GameCore/Map/SparsePlotData.inl"
 #include "GameCore/Utilities/Queue.inl"
+#include "GameCore/Utilities/WeightedVector.inl"
 #include "Serialization/Associative.inl"
 #include "Types/HashTable.inl"
 #include "Types/HashTableForwardIterator.inl"
+#include "Types/StaticBitField.hpp"
+#include <EASTL/list.h>
 #include <EASTL/hash_map.h>
 #include <EASTL/map.h>
 
@@ -47,6 +51,71 @@ template<class Key, class Value>
 OStream& operator<<(OStream& stream, const eastl::map<Key, Value>& map) {
     using Writer = SerializeFromAssociativeContainer<eastl::pair<Key, Value>, const eastl::map<Key, Value>>;
     eastl::for_each(map.begin(), map.end(), Writer(stream, map));
+    return stream;
+}
+
+// Linux XP2 RVA 0x2abc770
+template<class Key, class Value>
+IStream& operator>>(IStream& stream, eastl::vector_map<Key, Value>& map) {
+    SerializeToAssociativeContainer<eastl::pair<Key, Value>>(stream, map);
+    return stream;
+}
+
+// A list has no room to reserve.
+// Linux XP2 RVA 0x293a020
+// Linux XP2 RVA 0x293a460
+template<class T, class Container>
+void SerializeToSequenceContainer(IStream& stream, eastl::list<T>& container) {
+    container.clear();
+    unsigned count = 0;
+    stream >> count;
+    for (unsigned i = 0; i < count; ++i) {
+        container.push_back();
+        stream >> container.back();
+    }
+}
+
+// Linux XP2 RVA 0x2939c20
+// Linux XP2 RVA 0x293a210
+template<class T>
+IStream& operator>>(IStream& stream, eastl::list<T>& values) {
+    SerializeToSequenceContainer<T, eastl::list<T>>(stream, values);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2938630
+// Linux XP2 RVA 0x2938690
+template<class T>
+OStream& operator<<(OStream& stream, const eastl::list<T>& values) {
+    using Writer = SerializeFromSequenceContainer<const T, const eastl::list<T>>;
+    eastl::for_each(values.begin(), values.end(), Writer(stream, values));
+    return stream;
+}
+
+// Linux XP2 RVA 0x282b5d0
+template<class T, int N>
+IStream& operator>>(IStream& stream, GameCore::Utilities::WeightedVector<T, N>& values) {
+    values.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x28290b0
+template<class T, int N>
+OStream& operator<<(OStream& stream, const GameCore::Utilities::WeightedVector<T, N>& values) {
+    values.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x21abf00
+template<class T, T BITS>
+IStream& operator>>(IStream& stream, ::Types::StaticBitField<T, BITS>& bits) {
+    unsigned count;
+    stream >> count;
+    for (unsigned i = 0; i < count; ++i) {
+        unsigned bit;
+        stream >> bit;
+        if (bit < static_cast<unsigned>(BITS)) bits.SetBit(bit);
+    }
     return stream;
 }
 
