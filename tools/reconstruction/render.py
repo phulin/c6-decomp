@@ -494,7 +494,21 @@ def _render(record, records, problems, parents, anonymous):
             ("Manager", "0x26e4e70, 0x26e4f0e, 0x26e53fe, 0x26e546e")],
         "GameCore::Shared::GameSummaryRepository": [
             ("GameCore::GameSummary::Instance", "0x2a21588, 0x2a21685")],
-        "GameCore::Game::GreatPeople": [("GameCore::Lua::IGameGreatPeople", "0x2cbd854, 0x2cbd86a")],
+        "GameCore::Game::GreatPeople": [
+            ("GameCore::Lua::IGameGreatPeople", "0x2cbd854, 0x2cbd86a"),
+            ("GameCore::Cache::Game::GreatPeople", "0x2757bfc, 0x2757cf9"),
+        ],
+        "GameCore::Game::Culture": [("GameCore::Cache::Game::Culture", "0x27464a5")],
+        "GameCore::Game::Techs": [("GameCore::Cache::Game::Techs", "0x2769f75")],
+        "GameCore::Game::VictoryManager": [("GameCore::Cache::Game::VictoryManager", "0x276acb0")],
+        "GameCore::Game::Religion": [("GameCore::Cache::Game::Religion", "0x2766d26")],
+        "GameCore::Game::History::Manager": [("GameCore::Cache::Game::History::Manager", "0x275dd92, 0x275e167")],
+        "GameCore::Game::Fallout::Manager": [("GameCore::Cache::Game::Fallout::Manager", "0x275213a")],
+        "GameCore::Player::Heroes": [("GameCore::Cache::Game::HeroesManager", "0x275acb7")],
+        "GameCore::Game::History::Moment": [("GameCore::Cache::Game::History::Manager", "0x275e0b2")],
+        "GameCore::Game::Gossip::Manager": [("GameCore::Cache::Game::Gossip::Manager", "0x2756156, 0x275621c")],
+        "GameCore::ObjectPairing::Manager": [("GameCore::Cache::ObjectPairing::Manager", "0x27c46ca, 0x27c46d6")],
+        "GameCore::Game::NationalParks": [("GameCore::Cache::Game::NationalParks", "0x276422d")],
         # The managers call the protected registration slot on a BaseHandler*.
         "GameCore::City::Commands::BaseHandler": [("Manager", "0x281b462")],
         "GameCore::City::Commands::Destroy": [

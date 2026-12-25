@@ -1,8 +1,35 @@
+#include "EASTL/map.h"
+#include "EASTL/vector.h"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/ObjectPairing/Manager.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Cache::ObjectPairing {
 
+static Manager* ms_pkInstance;
+
+// Linux XP2 RVA 0x27c4600
+Manager::Manager() { ms_pkInstance = this; }
+
+// Linux XP2 RVA 0x27c4680
+Manager::~Manager() { ms_pkInstance = nullptr; }
+
+// Linux XP2 RVA 0x27c46b0
+void Manager::Initialize(const GameCore::ObjectPairing::Manager* pkPairingManager, bool) {
+    Update(pkPairingManager, false, false);
+}
+
+// Linux XP2 RVA 0x27c46c0
+void Manager::Update(const GameCore::ObjectPairing::Manager* pkPairingManager, bool, bool) {
+    m_ChildLists = pkPairingManager->m_ChildLists.get();
+    m_Parents = pkPairingManager->m_Parents.get();
+}
+
 // Linux XP2 RVA 0x27c4700
 void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x27c4bb0
+const Manager& Manager::GetInstance() { return *ms_pkInstance; }
 
 } // namespace GameCore::Cache::ObjectPairing

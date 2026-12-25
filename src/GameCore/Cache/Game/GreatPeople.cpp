@@ -1,8 +1,93 @@
+#include "EASTL/vector.h"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/GreatPeople.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 
 namespace GameCore::Cache::Game {
 
+// Linux XP2 RVA 0x2757bb0
+GreatPeople::GreatPeople() = default;
+
+// Linux XP2 RVA 0x2757bc0
+GreatPeople::~GreatPeople() = default;
+
+// Linux XP2 RVA 0x2757bd0
+void GreatPeople::Initialize(const GameCore::Game::GreatPeople* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+
+// Linux XP2 RVA 0x2757be0
+void GreatPeople::Fill(const GameCore::Game::GreatPeople* pkGame, Values& kValues, bool) {
+    kValues.m_vkPresentTimeline.clear();
+    for (const auto& kSource : pkGame->m_vPresentTimeline.get()) {
+        const auto* pkClass = Definitions::GetGreatPersonClassDefinitions().Find(static_cast<uint>(kSource.m_eClass));
+        if (!pkClass || !pkClass->IsAvailableInTimeline()) continue;
+        GameGreatPeople::Reflection::TimelineEntry1 kEntry;
+        kEntry.m_eIndividual = kSource.m_eIndividual;
+        kEntry.m_eClass = kSource.m_eClass;
+        kEntry.m_eEra = kSource.m_eEra;
+        kEntry.m_iCost = kSource.m_iCost;
+        kEntry.m_eClaimant = kSource.m_eClaimant;
+        kEntry.m_iTurnGranted = kSource.m_iTurnGranted;
+        pkGame->GetActionNameText(kSource.m_eIndividual, kEntry.m_sActionNameText, false);
+        pkGame->GetActionUsageText(kSource.m_eIndividual, kEntry.m_sActionUsageText, false);
+        pkGame->GetActionEffectText(kSource.m_eIndividual, kEntry.m_sActionEffectText, false);
+        pkGame->GetPassiveNameText(kSource.m_eIndividual, kEntry.m_sPassiveNameText);
+        pkGame->GetPassiveEffectText(kSource.m_eIndividual, kEntry.m_sPassiveEffectText);
+        kValues.m_vkPresentTimeline.push_back(kEntry);
+    }
+
+    const auto& vPast = pkGame->m_vPastTimeline.get();
+    const uint uiCount = vPast.size();
+    kValues.m_vkPastTimeline.resize(uiCount);
+    auto* pkEntry = kValues.m_vkPastTimeline.data();
+    for (uint i = 0; i < uiCount; ++i, ++pkEntry) {
+        const auto& kSource = vPast[i];
+        pkEntry->m_eIndividual = kSource.m_eIndividual;
+        pkEntry->m_eClass = kSource.m_eClass;
+        pkEntry->m_eEra = kSource.m_eEra;
+        pkEntry->m_iCost = kSource.m_iCost;
+        pkEntry->m_eClaimant = kSource.m_eClaimant;
+        pkEntry->m_iTurnGranted = kSource.m_iTurnGranted;
+        pkGame->GetActionNameText(kSource.m_eIndividual, pkEntry->m_sActionNameText, true);
+        pkGame->GetActionUsageText(kSource.m_eIndividual, pkEntry->m_sActionUsageText, true);
+        pkGame->GetActionEffectText(kSource.m_eIndividual, pkEntry->m_sActionEffectText, true);
+        pkGame->GetPassiveNameText(kSource.m_eIndividual, pkEntry->m_sPassiveNameText);
+        pkGame->GetPassiveEffectText(kSource.m_eIndividual, pkEntry->m_sPassiveEffectText);
+    }
+}
+
 // Linux XP2 RVA 0x2757e00
 void GreatPeople::Uninitialize() {}
+
+// Linux XP2 RVA 0x2757e10
+void GreatPeople::Update(const GameCore::Game::GreatPeople* pkGame, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkGame, m_kValues);
+    Fill(pkGame, m_kValues, false);
+}
+
+// Linux XP2 RVA 0x2757e40
+void GreatPeople::Check(const GameCore::Game::GreatPeople* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, false);
+}
+
+// Linux XP2 RVA 0x2757e90
+bool GreatPeople::Values::operator==(const Values& rhs) const {
+    if (m_vkPresentTimeline.size() != rhs.m_vkPresentTimeline.size()) return false;
+    if (m_vkPastTimeline.size() != rhs.m_vkPastTimeline.size()) return false;
+    for (uint i = 0; i < m_vkPresentTimeline.size(); ++i)
+        if (m_vkPresentTimeline[i] != rhs.m_vkPresentTimeline[i]) return false;
+    for (uint i = 0; i < m_vkPastTimeline.size(); ++i)
+        if (m_vkPastTimeline[i] != rhs.m_vkPastTimeline[i]) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2757f90
+void GreatPeople::Update(const TimelineVector& vkPresentTimeline, const TimelineVector& vkPastTimeline) {
+    m_kValues.m_vkPresentTimeline = vkPresentTimeline;
+    m_kValues.m_vkPastTimeline = vkPastTimeline;
+}
 
 } // namespace GameCore::Cache::Game
