@@ -10,6 +10,7 @@ class FAutoVariableBase;
 namespace Data { class TypedVariantMap; }
 namespace GameCore::Events { class EventData1; }
 namespace GameCore::Pathfinder { class Instance; class WorkingNode; }
+namespace GameCore::Formation { class Movement; }
 namespace GameCore::Player { class Instance; }
 
 namespace fastdelegate {
@@ -43,6 +44,8 @@ template bool EventDelegate::empty() const;
 template void EventDelegate::InvokeStaticFunction(unsigned int, const EventData1*, const Data::TypedVariantMap*) const;
 
 using HeuristicDelegate = FastDelegate4<int, int, const void*, Finder*, int>;
+template HeuristicDelegate::FastDelegate4(
+    GameCore::Formation::Movement*, int (GameCore::Formation::Movement::*)(int, int, const void*, Finder*));
 template void HeuristicDelegate::operator=(const HeuristicDelegate&);
 template void HeuristicDelegate::operator=(int (*)(int, int, const void*, Finder*));
 template void HeuristicDelegate::bind(int (*)(int, int, const void*, Finder*));

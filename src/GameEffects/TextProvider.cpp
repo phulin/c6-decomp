@@ -53,6 +53,12 @@ std::string TextProvider::GetRequirementTextKeyByContext(
     return text_key;
 }
 
+// Linux XP2 RVA 0x233c7b0
+LocalizedString TextProvider::GetTextByContext(ModifierReference modifier, const std::string& context,
+                                               ModifierObjectReference subject) const {
+    return GetText(modifier, GetTextKeyByContext(modifier->GetDefinition()->GetId(), context), subject);
+}
+
 // Linux XP2 RVA 0x233bbb0
 LocalizedString TextProvider::GetText(ModifierReference modifier, const std::string& key,
                                       ModifierObjectReference subject) const {

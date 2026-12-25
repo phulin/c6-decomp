@@ -1,4 +1,5 @@
 #include "String/Buffer.inl"
+#include "Platform/String.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "AutoVariableString.hpp"
 #include "FixedPointT.inl"
@@ -88,6 +89,19 @@ const char * Manager::GetKeyName(uint hID) {
         return (*it).second.c_str();
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2b567e0
+const char* Manager::GetKeyNameOrNumber(uint uiKey, char* pszBuffer, uint uiBufferSize) {
+    const char* szName = GetKeyName(uiKey);
+    if (szName) {
+        if (pszBuffer) Platform::strncpy(pszBuffer, szName, uiBufferSize);
+        if (std::strlen(szName) < uiBufferSize - 1 && pszBuffer) szName = pszBuffer;
+    } else {
+        if (pszBuffer) Platform::snprintf(pszBuffer, uiBufferSize, "%08x", uiKey);
+        szName = pszBuffer;
+    }
+    return szName;
 }
 
 // Linux XP2 RVA 0x2b56970

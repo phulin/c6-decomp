@@ -356,6 +356,18 @@ bool UnitProduction::HasUnitTagHashes(
     return false;
 }
 
+// Linux XP2 RVA 0x21bf500
+GameCore::UnitTypes UnitProduction::GetBestUnitWith(unsigned int aiTypeHash) const {
+    const auto& definitions = Definitions::GetUnitAiTypeDefinitions();
+    const auto it = std::find_if(definitions.begin(), definitions.end(),
+        [&aiTypeHash](const Definition::UnitAiType* const& definition) {
+            return definition->GetAiTypeHash() == aiTypeHash;
+        });
+    if (it != definitions.end())
+        return GetBestUnitWith(static_cast<UnitAITypes>((*it)->GetCollectionIndex()));
+    return static_cast<UnitTypes>(-1);
+}
+
 // Linux XP2 RVA 0x21beea0
 GameCore::UnitTypes UnitProduction::GetBestUnitWith(
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash,

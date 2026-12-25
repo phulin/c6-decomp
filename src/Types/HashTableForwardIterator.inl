@@ -44,6 +44,12 @@ T& HashTableForwardIterator<T>::value() const {
     return m_kView.m_pValues[m_iCurr];
 }
 
+// Linux XP2 RVA 0x2bfd740
+template<class T>
+T& HashTableForwardIterator<T>::operator*() const {
+    return m_kView.m_pValues[m_iCurr];
+}
+
 // Linux XP2 RVA 0x28e8d00
 template<class T>
 bool HashTableForwardIterator<T>::operator!=(const HashTableForwardIterator& it) const {

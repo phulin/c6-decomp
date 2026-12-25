@@ -2,6 +2,11 @@
 
 #include "Platform/Memory.hpp"
 #include <cstring>
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/PlotCoord.hpp"
 
 namespace Platform { void* memcpy(void*, const void*, std::size_t); }
 
@@ -114,5 +119,23 @@ void ArrayVariant::Clear() {
     m_uiElementSize = 0;
     m_uiElementCount = 0;
 }
+
+} // namespace Data
+
+namespace Data {
+
+template<class T>
+T* ArrayVariant::GetAs() const { return static_cast<T*>(m_pBuffer); }
+
+// Linux XP2 RVA 0x2724970
+template GameCore::PlotCoord* ArrayVariant::GetAs() const;
+// Linux XP2 RVA 0x2724980
+template GameCore::Player::UnitID* ArrayVariant::GetAs() const;
+// Linux XP2 RVA 0x27249a0
+template GameCore::Player::CityID* ArrayVariant::GetAs() const;
+// Linux XP2 RVA 0x27249b0
+template GameCore::Player::DistrictID* ArrayVariant::GetAs() const;
+// Linux XP2 RVA 0x27249c0
+template GameCore::Player::ComponentID* ArrayVariant::GetAs() const;
 
 } // namespace Data

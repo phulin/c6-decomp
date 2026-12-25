@@ -10,4 +10,12 @@ namespace Types {
 template<class T, class A>
 const T& Vector<T, A>::at(size_t i) const { return m_kBlock.pBlock[i]; }
 
+// Linux XP2 RVA 0x2a02450
+template<class T, class A>
+const T* Vector<T, A>::cbegin() const { return m_kBlock.pBlock; }
+
+// Linux XP2 RVA 0x2a02460
+template<class T, class A>
+const T* Vector<T, A>::cend() const { return m_kBlock.pBlock + m_nCurrSize; }
+
 } // namespace Types

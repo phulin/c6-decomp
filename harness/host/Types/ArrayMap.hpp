@@ -48,4 +48,14 @@ typename ArrayMap<K, V, N, Pool, Tag, Allocator>::iterator ArrayMap<K, V, N, Poo
     return end();
 }
 
+// Linux Civ6 VA 0x31ec760
+template<class K, class V, unsigned N, unsigned Pool, unsigned Tag, template<int, int> class Allocator>
+typename ArrayMap<K, V, N, Pool, Tag, Allocator>::const_iterator ArrayMap<K, V, N, Pool, Tag, Allocator>::find(const K& key) const {
+    const const_iterator last = end();
+    for (const_iterator entry = begin(); entry != last; ++entry) {
+        if (entry->first == key) return entry;
+    }
+    return end();
+}
+
 } // namespace Types
