@@ -12,9 +12,9 @@ import random
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-PROGRAM = ROOT / "target/cpp/policies/replay"
 KINDS = """unit_selection production production_control unit research civic commemoration diplomacy trade diplomacy_response
 spy_escape rebel_unit player_action city_economy city_purchases city_yield_focus city_combat governor_optional great_work
 government_optional government policy policy_optional governor great_person congress city_citizens purchase religion""".split()
@@ -24,17 +24,16 @@ WORDS = {
 }
 
 
-def build():
-    PROGRAM.parent.mkdir(parents=True, exist_ok=True)
+def build(program):
     library = next((ROOT / "target/clang6/root").rglob("libc++.a")).parent
     objects = []
     for source in [ROOT / "tools/policies/replay.cpp", *sorted((ROOT / "harness/policies").glob("*.cpp"))]:
-        objects.append(PROGRAM.parent / (source.stem + ".o"))
+        objects.append(program.parent / (source.stem + ".o"))
         subprocess.run([ROOT / "tools/reconstruction/clang6.sh", "-O1", "-fPIC", "-Wall", "-Wextra", "-Werror", "-I", ROOT / "harness",
                         "-c", source, "-o", objects[-1]], check=True)
-    subprocess.run(["cc", "-o", PROGRAM, *objects, library / "libc++.a", library / "libc++abi.a", "-pthread", "-lm", "-ldl",
+    subprocess.run(["cc", "-o", program, *objects, library / "libc++.a", library / "libc++abi.a", "-pthread", "-lm", "-ldl",
                     "-lgcc_s"], check=True)
-    lines = subprocess.run([PROGRAM, "fields"], text=True, capture_output=True, check=True).stdout.splitlines()
+    lines = subprocess.run([program, "fields"], text=True, capture_output=True, check=True).stdout.splitlines()
     return {title: set(names) for title, *names in map(str.split, lines)}
 
 
@@ -144,6 +143,12 @@ def text(decision):
 
 
 def main():
+    # A folder of its own, so that several can run at once.
+    with tempfile.TemporaryDirectory() as folder:
+        raise SystemExit(compare(Path(folder) / "replay"))
+
+
+def compare(program):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("policy", choices=["science", "peaceful", "settle", "random"])
     parser.add_argument("recordings", type=Path, nargs="*", help="decisions.jsonl files; none makes decisions up")
@@ -154,12 +159,12 @@ def main():
     sys.path.insert(0, str(args.arena))
     from c6_arena.policy import LuaPolicy
 
-    fields = build()
+    fields = build(program)
     script = args.arena / f"policies/{args.policy}.lua"
     failed = False
     for source in args.recordings or [None]:
         decisions = recorded(source, fields) if source else invented(script, fields, args.count, args.seed)
-        asked = (PROGRAM.parent / "asked.txt")
+        asked = (program.parent / "asked.txt")
         kinds, answers, given = {}, [], []
         with asked.open("w") as output, LuaPolicy(script) as policy:
             for decision in decisions:
@@ -169,7 +174,7 @@ def main():
                 kinds[decision["kind"]] = kinds.get(decision["kind"], 0) + 1
                 given.append(decision["kind"])
         with asked.open() as questions:
-            ours = subprocess.run([PROGRAM, args.policy], stdin=questions, text=True, capture_output=True)
+            ours = subprocess.run([program, args.policy], stdin=questions, text=True, capture_output=True)
         lines = ours.stdout.splitlines()
         different = [i for i, (a, b) in enumerate(zip(answers, lines)) if a != b]
         print(f"{source or 'made up'}: {len(answers)} decisions of {len(kinds)} kinds, {len(lines)} answered, {len(different)} differ")
@@ -178,7 +183,7 @@ def main():
         if ours.returncode:
             print(ours.stderr[-500:])
         failed |= bool(different) or len(lines) != len(answers)
-    raise SystemExit(failed)
+    return failed
 
 
 if __name__ == "__main__":
