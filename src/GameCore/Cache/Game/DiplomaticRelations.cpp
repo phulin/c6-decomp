@@ -1,8 +1,58 @@
+#include "EASTL/vector.h"
 #include "GameCore/Cache/Game/DiplomaticRelations.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 
 namespace GameCore::Cache::Game {
 
+// Linux XP2 RVA 0x2747170
+DiplomaticRelations::DiplomaticRelations() = default;
+
+// Linux XP2 RVA 0x2747180
+DiplomaticRelations::~DiplomaticRelations() = default;
+
+// Linux XP2 RVA 0x2747190
+void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+
+// Linux XP2 RVA 0x27471a0
+void DiplomaticRelations::Fill(const GameCore::Game::DiplomaticRelations* pkGame, Values& kValues, bool) {
+    constexpr auto SCALING = static_cast<GameSpeed_ScalingTypes>(0xafc894aa);
+    kValues.m_vkGameSpeedCache.m_iMin_War_or_Peace =
+        Rules::Economic::Get().AdjustForGameSpeed(Context::Globals::GetParameters()->DIPLOMACY_PEACE_MIN_TURNS(), SCALING);
+    kValues.m_vkGameSpeedCache.m_iDenounce =
+        Rules::Economic::Get().AdjustForGameSpeed(Context::Globals::GetParameters()->DIPLOMACY_DENOUNCE_TIME_LIMIT(), SCALING);
+
+    const uint uiLevels = Context::Globals::GetParameters()->ALLIANCE_LEVEL_COUNT();
+    const uint uiCount = Definitions::GetAllianceDefinitions().GetCount() * uiLevels;
+    kValues.m_vkCurrentCache.resize(uiCount);
+    auto* pkEntry = kValues.m_vkCurrentCache.data();
+    for (uint i = 0; i < uiCount; ++i, ++pkEntry) {
+        pkEntry->m_eAlliance = static_cast<AllianceTypes>(i / uiLevels);
+        pkEntry->m_iLevel = i - i / uiLevels * uiLevels + 1;
+        pkGame->GetAllianceTypeLevelEffectText(pkEntry->m_sAllEffectsText, pkEntry->m_eAlliance, pkEntry->m_iLevel, true);
+        pkGame->GetAllianceTypeLevelEffectText(pkEntry->m_sSingleEffectsText, pkEntry->m_eAlliance, pkEntry->m_iLevel, false);
+    }
+}
+
 // Linux XP2 RVA 0x27472b0
 void DiplomaticRelations::Uninitialize() {}
+
+// Linux XP2 RVA 0x27472c0
+void DiplomaticRelations::Update(const GameCore::Game::DiplomaticRelations* pkGame, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkGame, m_kValues);
+    Fill(pkGame, m_kValues, false);
+}
+
+// Linux XP2 RVA 0x27472f0
+void DiplomaticRelations::Check(const GameCore::Game::DiplomaticRelations* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, false);
+}
 
 } // namespace GameCore::Cache::Game

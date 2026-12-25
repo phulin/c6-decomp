@@ -1,8 +1,86 @@
+#include "EASTL/vector.h"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/History/Manager.hpp"
+#include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+#include "Localization/String.hpp"
 
 namespace GameCore::Cache::Game::History {
 
+// Linux XP2 RVA 0x275dd50
+Manager::Manager() = default;
+
+// Linux XP2 RVA 0x275dd60
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x275dd70
+void Manager::Initialize(const GameCore::Game::History::Manager* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+
+// Linux XP2 RVA 0x275dd80
+void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Values& kValues, bool) {
+    if (!pkGame) return;
+    const auto& vMoments = pkGame->m_vkMomentList.get();
+    const uint uiCount = vMoments.size();
+    kValues.m_vkMoments.resize(uiCount);
+    auto* pkEntry = kValues.m_vkMoments.data();
+    for (uint i = 0; i < uiCount; ++i) {
+        CopyMoment(*pkEntry, vMoments[i]);
+        ++pkEntry;
+    }
+}
+
 // Linux XP2 RVA 0x275de00
 void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x275de10
+void Manager::Update(const GameCore::Game::History::Manager* pkGame, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkGame, m_kValues);
+    Fill(pkGame, m_kValues, false);
+}
+
+// Linux XP2 RVA 0x275de40
+void Manager::Check(const GameCore::Game::History::Manager* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, false);
+}
+
+// Linux XP2 RVA 0x275de90
+void Manager::Update(const Values& kValues) { m_kValues = kValues; }
+
+// Linux XP2 RVA 0x275dea0
+void Manager::Update(const Moment& kValues) {
+    if (kValues.m_iID != -1) m_kValues.m_vkMoments.push_back(kValues);
+}
+
+// Linux XP2 RVA 0x275e010
+bool Manager::Values::operator==(const Values& rhs) const {
+    if (m_vkMoments.size() != rhs.m_vkMoments.size()) return false;
+    for (uint i = 0; i < m_vkMoments.size(); ++i)
+        if (m_vkMoments[i] != rhs.m_vkMoments[i]) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x275e0a0
+void Manager::CopyMoment(Moment& kDest, const GameCore::Game::History::Moment& kSrc) {
+    kDest.m_eTypeHash = kSrc.m_eTypeHash;
+    kDest.m_eActingPlayerID = kSrc.m_eActingPlayerID;
+    // The original compares here where it should copy, so the plot is never set.
+    static_cast<void>(kDest.m_kActionPlot == kSrc.m_kActionPlot);
+    kDest.m_iTurn = kSrc.m_iTurn;
+    kDest.m_eGameEra = kSrc.m_eGameEra;
+    kDest.m_iID = kSrc.m_iID;
+    kDest.m_iEraScore = kSrc.m_iEraScore;
+    kDest.m_bHasEverBeenCommemorated = kSrc.m_bHasEverBeenCommemorated;
+    kDest.m_kInstanceDescription = kSrc.GenerateInstanceDescription().toUTF8();
+    kDest.m_vExtraData = kSrc.m_vExtraData;
+}
+
+// Linux XP2 RVA 0x275e150
+void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Moment& kValues, bool) {
+    kValues.m_iID = -1;
+    if (!pkGame) return;
+    const auto& vMoments = pkGame->m_vkMomentList.get();
+    if (const uint uiCount = vMoments.size()) CopyMoment(kValues, vMoments[uiCount - 1]);
+}
 
 } // namespace GameCore::Cache::Game::History

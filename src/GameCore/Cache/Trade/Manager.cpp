@@ -24,6 +24,18 @@ Manager::Manager() = default;
 // Linux XP2 RVA 0x27f9330
 Manager::~Manager() = default;
 
+// Linux XP2 RVA 0x27f9340
+void Manager::Initialize(const GameCore::Trade::Manager*, bool) {}
+
+// Linux XP2 RVA 0x27f9350
+void Manager::Fill(const GameCore::Trade::Manager*, TradeManager::Reflection::Constants1*) {}
+
+// Linux XP2 RVA 0x27f9360
+void Manager::Fill(const GameCore::Trade::Manager*, TradeManager::Reflection::Variants1*, bool) {}
+
+// Linux XP2 RVA 0x27f9380
+void Manager::Update(const GameCore::Trade::Manager*, bool, bool) {}
+
 // Linux XP2 RVA 0x27f9390
 bool Manager::CanStartRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, bool ignoreCapacity) const {
     bool result{};

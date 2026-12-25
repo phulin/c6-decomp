@@ -1,8 +1,12 @@
+#include "EASTL/vector.h"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/Fallout/Manager.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/Game/Fallout/EventStream/FalloutEntry.hpp"
 #include "GameCore/Cache/Game/Fallout/EventStream/ReactorEntry.hpp"
+#include "GameCore/Game/Fallout/Instance.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/Fallout/NuclearReactors.hpp"
 
 namespace GameCore::Cache::Game::Fallout {
 
@@ -11,10 +15,34 @@ int Manager::GetFalloutDamageOverride() const {
     return m_kValues.m_damageOverride;
 }
 
+// Linux XP2 RVA 0x27520d0
+Manager::Manager() {}
+
+// Linux XP2 RVA 0x27520e0
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x27520f0
+void Manager::Initialize(const GameCore::Game::Fallout::Manager* pkParent) {
+    m_pkParent = pkParent;
+    Update(pkParent, false, false);
+}
+
+// Linux XP2 RVA 0x2752100
+void Manager::Update(const GameCore::Game::Fallout::Manager* pkParent, bool, bool) { Fill(pkParent, m_kValues); }
+
 // Linux XP2 RVA 0x2752110
 void Manager::Uninitialize() {
     m_kValues.m_Plots.clear();
     m_kValues.m_aNuclearReactors.clear();
+}
+
+// Linux XP2 RVA 0x2752130
+void Manager::Fill(const GameCore::Game::Fallout::Manager* pkFallout, Values& kValues) {
+    const uint uiCount = pkFallout->m_Plots.get().size();
+    kValues.m_Plots.resize(uiCount);
+    pkFallout->GetFalloutData(kValues.m_Plots.data(), uiCount);
+    kValues.m_damageOverride = pkFallout->GetFalloutDamageOverride();
+    pkFallout->GetReactorData(kValues.m_aNuclearReactors);
 }
 
 } // namespace GameCore::Cache::Game::Fallout

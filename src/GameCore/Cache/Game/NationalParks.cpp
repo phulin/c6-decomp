@@ -1,8 +1,58 @@
+#include "EASTL/vector.h"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/NationalParks.hpp"
+#include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Game/ParkData.hpp"
+#include "GameCore/NationalParkID.hpp"
 
 namespace GameCore::Cache::Game {
 
+// Linux XP2 RVA 0x27641f0
+NationalParks::NationalParks() = default;
+
+// Linux XP2 RVA 0x2764200
+NationalParks::~NationalParks() = default;
+
+// Linux XP2 RVA 0x2764210
+void NationalParks::Initialize(const GameCore::Game::NationalParks* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+
+// Linux XP2 RVA 0x2764220
+void NationalParks::Fill(const GameCore::Game::NationalParks* pkGame, Values& kValues, bool) {
+    const auto& vParks = pkGame->m_kParks.get();
+    const uint uiCount = vParks.size();
+    kValues.m_kParks.resize(uiCount);
+    auto* pkEntry = kValues.m_kParks.data();
+    for (uint i = 0; i < uiCount; ++i) {
+        Fill(&vParks[i], *pkEntry, false);
+        ++pkEntry;
+    }
+}
+
 // Linux XP2 RVA 0x2764290
 void NationalParks::Uninitialize() {}
+
+// Linux XP2 RVA 0x27642a0
+void NationalParks::Update(const GameCore::Game::NationalParks* pkGame, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkGame, m_kValues);
+    Fill(pkGame, m_kValues, false);
+}
+
+// Linux XP2 RVA 0x27642d0
+void NationalParks::Check(const GameCore::Game::NationalParks* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, false);
+}
+
+// Linux XP2 RVA 0x2764320
+void NationalParks::Update(const ParkList& vParkList) { m_kValues.m_kParks = vParkList; }
+
+// Linux XP2 RVA 0x2764330
+void NationalParks::Fill(const GameCore::Game::ParkData* pkPark, ParkData& kValues, bool) {
+    kValues.m_eFounder = pkPark->m_eFounder;
+    kValues.m_iTurnFounded = pkPark->m_iTurnFounded;
+    kValues.m_aPlotIndices = pkPark->m_aPlotIndices;
+    kValues.m_szName = pkPark->m_szName;
+    kValues.m_kID = pkPark->GetID();
+}
 
 } // namespace GameCore::Cache::Game
