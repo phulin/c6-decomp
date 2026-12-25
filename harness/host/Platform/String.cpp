@@ -6,7 +6,9 @@
 #include <cstring>
 #include <cwchar>
 
+int strcpy_s(char* destination, std::size_t size, const char* source);
 int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source);
+int wcsncpy_s(wchar_t* destination, std::size_t size, const wchar_t* source, std::size_t count);
 extern "C" int _stricmp(const char* left, const char* right);
 extern "C" int _wcsicmp(const wchar_t* left, const wchar_t* right);
 extern "C" int _vscprintf(const char* format, va_list arguments);
@@ -21,6 +23,17 @@ int strcmp(const char* left, const char* right) { return ::strcmp(left, right); 
 
 // Linux Civ6 VA 0x3c437b3
 int _stricmp(const char* left, const char* right) { return ::_stricmp(left, right); }
+
+// Linux Civ6 VA 0x3c437d6
+wchar_t* wcscpy(wchar_t* destination, const wchar_t* source) { return ::wcscpy(destination, source); }
+
+// Linux Civ6 VA 0x3c437db
+int strcpy_s(char* destination, std::size_t size, const char* source) { return ::strcpy_s(destination, size, source); }
+
+// Linux Civ6 VA 0x3c437f4
+int wcsncpy_s(wchar_t* destination, std::size_t size, const wchar_t* source, std::size_t count) {
+    return ::wcsncpy_s(destination, size, source, count);
+}
 
 // Linux Civ6 VA 0x3c437e0
 int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source) { return ::wcscpy_s(destination, size, source); }

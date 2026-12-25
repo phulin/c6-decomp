@@ -287,4 +287,59 @@ void Connection::ReleaseStatement(sqlite3_stmt* statement) const {
     if (sqlite3_finalize(statement) != SQLITE_OK) Connection::LogError(Connection::ErrorMessage());
 }
 
+// Linux Civ6 VA 0x395b99e
+int Connection::UnRegisterFunction(const char* name) {
+    return sqlite3_create_function_v2(m_pDatabase, name, 0, SQLITE_UTF8, nullptr, nullptr, nullptr, nullptr, nullptr);
+}
+
+// Linux Civ6 VA 0x395c6f6
+bool Connection::ValidateFKConstraints() const {
+    if (m_pLogger) m_pLogger->Log("Validating Foreign Key Constraints...", TYPE_MESSAGE);
+    sqlite3_stmt* tables;
+    if (sqlite3_prepare_v2(m_pDatabase, "select name from sqlite_master where type = 'table'", -1, &tables, nullptr) != SQLITE_OK) return false;
+    bool valid = true;
+    while (sqlite3_step(tables) == SQLITE_ROW) {
+        const auto table = reinterpret_cast<const char*>(sqlite3_column_text(tables, 0));
+        char list[512];
+        sqlite3_snprintf(sizeof(list), list, "pragma foreign_key_list(%s);", table);
+        sqlite3_stmt* keys;
+        if (sqlite3_prepare_v2(m_pDatabase, list, -1, &keys, nullptr) != SQLITE_OK) {
+            valid = false;
+            break;
+        }
+        while (sqlite3_step(keys) == SQLITE_ROW) {
+            const auto target = reinterpret_cast<const char*>(sqlite3_column_text(keys, 2));
+            const auto column = reinterpret_cast<const char*>(sqlite3_column_text(keys, 3));
+            const auto targetColumn = reinterpret_cast<const char*>(sqlite3_column_text(keys, 4));
+            char check[512];
+            char message[1024];
+            sqlite3_snprintf(sizeof(check), check, "select \"%s\" from %s where %s not null and %s not in (select \"%s\" from %s);", column,
+                             table, column, column, targetColumn, target);
+            sqlite3_stmt* missing;
+            if (sqlite3_prepare_v2(m_pDatabase, check, -1, &missing, nullptr) != SQLITE_OK) {
+                sqlite3_snprintf(512, message, "Failure to check references for foreign key %s(%s).", table, column);
+                if (m_pLogger) m_pLogger->Log(message, TYPE_ERROR);
+                const char* error = sqlite3_errmsg(m_pDatabase);
+                if (m_pLogger) m_pLogger->Log(error, TYPE_ERROR);
+                sqlite3_finalize(tables);
+                sqlite3_finalize(keys);
+                if (m_pLogger) m_pLogger->Log("Failed Validation.", TYPE_MESSAGE);
+                return false;
+            }
+            while (sqlite3_step(missing) == SQLITE_ROW) {
+                const auto value = reinterpret_cast<const char*>(sqlite3_column_text(missing, 0));
+                sqlite3_snprintf(sizeof(message), message, "Invalid Reference on %s.%s - \"%s\" does not exist in %s", table, column, value,
+                                 target);
+                if (m_pLogger) m_pLogger->Log(message, TYPE_ERROR);
+                valid = false;
+            }
+            sqlite3_finalize(missing);
+        }
+        sqlite3_finalize(keys);
+    }
+    sqlite3_finalize(tables);
+    if (m_pLogger) m_pLogger->Log(valid ? "Passed Validation." : "Failed Validation.", TYPE_MESSAGE);
+    return valid;
+}
+
 } // namespace Database
