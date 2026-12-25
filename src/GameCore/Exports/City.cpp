@@ -5,6 +5,9 @@
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/InstanceYieldAccess.inl"
+#include "GameCore/Exports/CityBuildings.hpp"
+#include "GameCore/Exports/CityBuildQueue.hpp"
 #include "GameCore/City/Reflection/Constants1.hpp"
 #include "GameCore/City/Reflection/Variants1.hpp"
 #include "GameCore/Interfaces/ICityBuildQueue1.hpp"
@@ -64,6 +67,20 @@ void * City::operator new(size_t bytes) {
 
 // Linux XP2 RVA 0x2c79a60
 City::~City() = default;
+
+// XP2 reaches the city's member directly here and in GetBuildQueue. These call
+// its getter instead.
+// Linux XP2 RVA 0x2c79e10
+const Interfaces::ICityBuildings1 * City::GetBuildings() const {
+    return m_pkCity ? new CityBuildings(const_cast<GameCore::City::Buildings *>(&m_pkCity->GetBuildings()))
+                    : new CityBuildings(&m_pkCacheCity->GetBuildings());
+}
+
+// Linux XP2 RVA 0x2c79ef0
+const Interfaces::ICityBuildQueue1 * City::GetBuildQueue() const {
+    return m_pkCity ? new CityBuildQueue(const_cast<GameCore::City::BuildQueue *>(&m_pkCity->GetBuildQueue()))
+                    : new CityBuildQueue(&m_pkCacheCity->GetBuildQueue());
+}
 
 // Linux XP2 RVA 0x2c79a70
 void * City::QueryInterface(::Types::GUID guidInterface) {

@@ -64,3 +64,17 @@ void * CityBuildQueue::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7a8e0
+int CityBuildQueue::GetProgress(GameCore::BuildingTypes eBuilding) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->GetProgress(eBuilding) : m_pkCacheBuildQueue->GetBuildingProgress(eBuilding);
+}
+
+// Linux XP2 RVA 0x2c7aa00
+bool CityBuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
+    return m_pkBuildQueue ? m_pkBuildQueue->HasBeenPlaced(eBuilding) : m_pkCacheBuildQueue->HasBeenPlaced(eBuilding);
+}
+
+} // namespace GameCore::Exports
