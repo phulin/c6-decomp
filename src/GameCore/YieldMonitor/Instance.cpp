@@ -15,6 +15,7 @@
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Trade/Route.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
+#include "ASL/StdLib/Lower_bound.inl"
 #include "Types/Vector.inl"
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/FastDelegate3.inl"
@@ -23,10 +24,6 @@
 #include <functional>
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
-namespace ASL::StdLib::Lower_bound {
-template<class Iterator, class Value>
-Iterator lower_bound(Iterator first, Iterator last, const Value& value);
-}
 
 namespace GameCore::YieldMonitor {
 

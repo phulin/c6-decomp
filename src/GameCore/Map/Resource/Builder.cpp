@@ -84,7 +84,7 @@ bool Builder::SetResourceType(GameCore::Map::Plot::Instance * pkPlot,
     for (GameCore::PlayerTypes ePlayer :
          GameCore::Player::Manager::GetInstance().GetAliveIDs())
         UpdateRevealedAt(pkPlot, ePlayer);
-    UpdateRevealedAt(pkPlot, static_cast<GameCore::PlayerTypes>(1000));
+    UpdateRevealedAt(pkPlot, GameCore::PlayerTypes::OBSERVER_ID);
 
     if (eNewType != static_cast<GameCore::ResourceTypes>(-1) &&
         !kVisManager.AreVisibilityUpdateMessagesDisabled()) {
@@ -109,7 +109,7 @@ bool Builder::UpdateRevealedAt(const GameCore::Map::Plot::Instance * pkPlot,
         return false;
 
     auto & kVisManager = Context::Globals::EditPlayerVisibility();
-    if (eForPlayer != static_cast<GameCore::PlayerTypes>(1000) &&
+    if (eForPlayer != GameCore::PlayerTypes::OBSERVER_ID &&
         !GameCore::Player::Manager::GetInstance().IsAlive(eForPlayer))
         return false;
 
@@ -121,7 +121,7 @@ bool Builder::UpdateRevealedAt(const GameCore::Map::Plot::Instance * pkPlot,
         return false;
 
     bool bChanged;
-    if (eForPlayer == static_cast<GameCore::PlayerTypes>(1000)) {
+    if (eForPlayer == GameCore::PlayerTypes::OBSERVER_ID) {
         bChanged = kVisManager.SetRevealedResourceType(
             eForPlayer, pkPlot->GetIndex(), pkPlot->GetResourceType());
     } else {
@@ -249,6 +249,36 @@ bool Builder::CanHaveResource(const GameCore::Map::Plot::Instance * pkPlot,
         GameCore::Definitions::GetTerrainDefinitions().At(
             static_cast<uint>(eTerrainType));
     return pkResource->GetValidTerrains().Contains(pkTerrainDefinition);
+}
+
+// Linux XP2 RVA 0x2d0c760
+bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot) {
+    auto & kVisManager = Context::Globals::EditPlayerVisibility();
+    if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1))
+        kVisManager.SetRevealedResourceType(GameCore::PlayerTypes::OBSERVER_ID, pkPlot->GetIndex(), pkPlot->GetResourceType());
+
+    if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+        const GameCore::PlayerTypes eLocalObserver = Context::Globals::GetLocalObserver();
+        if (kVisManager.GetRevealedResourceType(eLocalObserver, pkPlot->GetIndex()) !=
+            static_cast<GameCore::ResourceTypes>(-1)) {
+            Reporting::Event::Send(Reporting::Event::Type(0x195088c7),
+                                   pkPlot->GetLocation());
+            Reporting::Event::Send(
+                Reporting::Event::Type(0x9aea8529), pkPlot->GetLocation(),
+                static_cast<int>(kVisManager.GetVisibility(
+                    Context::Globals::GetLocalObserver())
+                                     .GetRevealedState(pkPlot->GetIndex())));
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d0c860
+bool Builder::RestoreVisualState() {
+    const GameCore::Map::IInstance * pkMap = Context::Globals::GetMap();
+    for (int iI = 0; iI < pkMap->GetPlotCount(); ++iI)
+        RestoreVisualState(pkMap->GetPlotUnchecked(iI));
+    return true;
 }
 
 // Linux XP2 RVA 0x2d0c8b0

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <iterator>
 
 namespace ASL::StdLib::Lower_bound {
@@ -30,6 +31,12 @@ template<class Iterator, class Value, class Compare>
 Iterator lower_bound(Iterator first, Iterator last,
                      const Value& value, Compare compare) {
     return _Lower_bound_unchecked(first, last, value, compare);
+}
+
+// Linux XP2 RVA 0x2c67080
+template<class Iterator, class Value>
+Iterator lower_bound(Iterator first, Iterator last, const Value& value) {
+    return ASL::StdLib::Lower_bound::lower_bound(first, last, value, std::less<>());
 }
 
 } // namespace ASL::StdLib::Lower_bound

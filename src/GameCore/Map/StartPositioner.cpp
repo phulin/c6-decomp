@@ -1,3 +1,4 @@
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/TerrainAccess.inl"
 #include "GameCore/Map/StartRegion/Instance.inl"
@@ -945,6 +946,20 @@ void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kReg
         third.SetNumDivisions(divisions);
         SubdivideRegion(third, bMajor);
     }
+}
+
+// Linux XP2 RVA 0x2d0f750
+bool StartPositioner::RestoreVisualState() {
+    if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+        const auto& map = GameCore::Map::GetInstance();
+        const int plotCount = map.GetPlotCount();
+        for (int i = 0; i < plotCount; ++i) {
+            const GameCore::Map::Plot::Instance* plot = map.GetPlotUnchecked(i);
+            if (plot->IsStartingPlot())
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9aeed0e9, 0x0ffed77c), plot->GetLocation());
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::Map

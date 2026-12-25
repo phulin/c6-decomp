@@ -186,3 +186,19 @@ AutoVariableString TrackedValue::toString() const {
 void TrackedValue::GenerateToolTip(uint32_t depth, std::string & tooltip) const {
     Do_GenerateToolTip(*this, depth, tooltip);
 }
+
+// Linux XP2 RVA 0x2814330
+void TrackedValue::Do_GenerateToolTip(const TrackedValue & value, uint32_t depth, std::string & tooltip) const {
+    for (const auto & step : value.Steps()) {
+        Localization::String text(std::get<1>(step));
+        text << std::get<0>(step).Value().AsFloat();
+        text.NameArgument(text.GetArgumentCount(), "Value");
+        if (text.toUTF8()) {
+            if (tooltip.size() > 0) tooltip.append("[NEWLINE]");
+            for (uint32_t i = 0; i < depth; ++i) tooltip.append(" ");
+            if (depth) tooltip.append("[ICON_Bullet]");
+            tooltip.append(text.toUTF8());
+        }
+        Do_GenerateToolTip(std::get<0>(step), depth + 1, tooltip);
+    }
+}
