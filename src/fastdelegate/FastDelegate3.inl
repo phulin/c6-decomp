@@ -26,4 +26,34 @@ FastDelegate3<A, B, C, R>::FastDelegate3(const FastDelegate3& other) {
     m_Closure.CopyFrom(this, other.m_Closure);
 }
 
+// Linux XP2 RVA 0x2725640
+template<class A, class B, class C, class R>
+void FastDelegate3<A, B, C, R>::operator=(const FastDelegate3& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2708530
+template<class A, class B, class C, class R>
+void FastDelegate3<A, B, C, R>::bind(DesiredRetType (*function)(A, B, C)) {
+    m_Closure.bindstaticfunc(this, &FastDelegate3::InvokeStaticFunction, function);
+}
+
+// Linux XP2 RVA 0x2724730
+template<class A, class B, class C, class R>
+R FastDelegate3<A, B, C, R>::operator()(A first, B second, C third) const {
+    return (m_Closure.GetClosureThis()->*m_Closure.GetClosureMemPtr())(first, second, third);
+}
+
+// Linux XP2 RVA 0x2724720
+template<class A, class B, class C, class R>
+bool FastDelegate3<A, B, C, R>::empty() const {
+    return !m_Closure;
+}
+
+// Linux XP2 RVA 0x2708590
+template<class A, class B, class C, class R>
+R FastDelegate3<A, B, C, R>::InvokeStaticFunction(A first, B second, C third) const {
+    return (*m_Closure.GetStaticFunction())(first, second, third);
+}
+
 } // namespace fastdelegate

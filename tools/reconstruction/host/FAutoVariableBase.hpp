@@ -19,6 +19,7 @@ class OStream;
 class FAutoVariableBase {
 public:
     FAutoVariableBase();
+    static const AutoVariableString& GetEmptyString();
     FAutoVariableBase(const AutoVariableString&, FAutoArchive&);
     FAutoVariableBase(const AutoVariableString&, FAutoArchive&, bool);
     virtual ~FAutoVariableBase() = 0;

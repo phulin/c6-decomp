@@ -4,6 +4,8 @@
 #include <cwchar>
 #include <ctime>
 
+#include "Localization/String.hpp"
+
 // SDL's Linux counter reads the monotonic clock in nanoseconds.
 extern "C" std::uint64_t SDL_GetPerformanceCounter() {
     timespec now;
@@ -39,3 +41,18 @@ namespace Platform {
 // Civ6 appends each message to a file named after its channel.
 void LogToFile(const wchar_t*, const char*, unsigned int) {}
 } // namespace Platform
+
+// Civ6 looks up a text's translation, plural forms and gender, then formats its
+// arguments with ICU. Only the screen needs that. Here a text shows as its key.
+namespace Localization {
+bool String::ParseBaseString() {
+    forms.clear();
+    composed = SharedString();
+    return true;
+}
+const char* String::toUTF8(unsigned int& length, int) { return base.GetString(length); }
+} // namespace Localization
+
+// Civ6 wraps the thread in a Windows style handle. The two calls that use it do nothing.
+extern "C" void* GetCurrentThread_Win32() { return ASL::GetCurrentThreadHANDLE(); }
+extern "C" void ASL_OnCreateThread(const char*) {}

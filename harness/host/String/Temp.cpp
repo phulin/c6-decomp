@@ -24,6 +24,8 @@ extern template class Base<ASCII>;
 using TempBase = BasicT<Platform::StaticTempAllocator<5, 0>, ASCII>;
 using Basic = BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>;
 
+// Linux Civ6 VA 0x2f7cc40
+template TempBase::BasicT();
 // Linux Civ6 VA 0x2f74d40
 template TempBase::~BasicT();
 // Linux Civ6 VA 0x2f74f10

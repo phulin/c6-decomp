@@ -1,8 +1,8 @@
 """Compare harness/host with the pinned Civ6 executable, function by function.
 
 Each `// Linux Civ6 VA 0x...` tag names a definition's address in Civ6. Civ6
-builds Platform, Math, Crypto, Path and Serialization with -Os. Data, String
-and Localization use the same -O1 as XP2. A file picks its level by directory.
+builds most libraries with -Os. Data and Localization use the same -O1 as XP2.
+SMALL and NORMAL below list which files use which.
 
 Relocations are checked, never skipped. An exported symbol must resolve to its
 address in Civ6. A literal must have the same bytes. A local function must
@@ -20,18 +20,22 @@ import struct
 import subprocess
 import sys
 
+import tbb
+
 ROOT = Path(__file__).resolve().parents[1]
 HOST = ROOT / "harness/host"
 WORK = ROOT / "target/cpp/harness/match"
 CIV6 = ROOT.parent / "c6-assets-linux/Civ6"
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/reconstruction")]
+from eastl_flags import INCLUDE  # noqa: E402
 from host_audit import EXECUTABLE_SHA256, TAG, sha256  # noqa: E402
 from match_elf import DISP, RELA, Elf, Object, abi_peer, shared_span  # noqa: E402
 
-SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL", "String"}
+SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL", "String", "AutoArchive"}
 # Inline functions that only files built with -O1 emitted.
-NORMAL = {"Platform/AtomicLock.cpp", "String/Buffer.cpp", "String/Temp.cpp"}
+NORMAL = {"Platform/AtomicLock.cpp", "Platform/SpinLock.cpp", "String/Buffer.cpp", "String/Temp.cpp"}
 GOT_LOADS = (9, 41, 42)
+EASTL = []
 
 
 class Civ6(Elf):
@@ -50,8 +54,11 @@ class Civ6(Elf):
                     self.sizes[sym.value] = sym.size
         slots = {}
         self.got = {}
+        self.tls = {}
         for table in (".rela.dyn", ".rela.plt"):
             for address, info, _ in self.entries(self.named[table], RELA):
+                if info & 0xffffffff == 18:
+                    self.tls[dynamic[info >> 32].name] = address
                 if info & 0xffffffff in (6, 7):
                     slots[address] = dynamic[info >> 32].name
                     self.got[dynamic[info >> 32].name] = address
@@ -98,9 +105,10 @@ class File:
         self.function = sym, address
         actual = bytearray(self.object.code(sym))
         problems = []
+        skipped = self.thread_storage(sym, address, actual, expected, problems)
         for rel in self.object.relocations[sym.section]:
             offset = rel.offset - sym.value
-            if not 0 <= offset <= len(actual) - 4:
+            if not 0 <= offset <= len(actual) - 4 or offset in skipped:
                 continue
             if offset + 4 > len(expected):
                 problems.append(f"+{offset:#x} beyond the original")
@@ -112,6 +120,21 @@ class File:
             else:
                 DISP.pack_into(actual, offset, target + rel.addend - address - offset)
         return bytes(actual) == expected and not problems, problems, bytes(actual)
+
+    def thread_storage(self, sym, address, actual, expected, problems):
+        """The linker turns each __tls_get_addr call into a load through the variable's GOT slot."""
+        skipped = set()
+        for rel in self.object.relocations[sym.section]:
+            start = rel.offset - sym.value - 4
+            if rel.kind != 19 or not 0 <= start <= len(actual) - 16:
+                continue
+            if rel.symbol.name not in self.image.tls:
+                problems.append(f"+{start:#x} no thread slot for {rel.symbol.name}")
+                continue
+            slot = self.image.tls[rel.symbol.name] - (address + start + 16)
+            actual[start:start + 16] = b"\x64\x48\x8b\x04\x25\0\0\0\0\x48\x03\x05" + DISP.pack(slot)
+            skipped |= {start + 4, start + 12}
+        return skipped
 
     def target(self, rel, seen, actual, expected, offset):
         image, sym = self.image, rel.symbol
@@ -191,6 +214,28 @@ class File:
         return self.proven[key]
 
 
+def eastl():
+    """Civ6 links EASTL statically, frees through its own allocator::deallocate and has older containers."""
+    edits = {
+        "allocator.h": [(r"\t\tinline void allocator::deallocate\(void\* p, size_t\)\n\t\t\{.*?\n\t\t\}\n", "", 1)],
+        "vector.h": [(r"if\(EASTL_LIKELY\(n\)\)", "if(n)", 1)],
+        "internal/hashtable.h": [(r"DoInsertKey\((true|false)_type, const key_type& key\)", r"DoInsertKey(const key_type& key, \1_type)", 4)],
+        "hash_map.h": [(r"DoInsertKey\((true|false)_type\(\), (key|eastl::move\(key\))\)", r"DoInsertKey(\2, \1_type())", 6)],
+    }
+    root = WORK / "eastl"
+    for name, changes in edits.items():
+        text = (INCLUDE / "EASTL" / name).read_text()
+        for pattern, replacement, expected in changes:
+            text, count = re.subn(pattern, replacement, text, flags=re.S)
+            if count != expected:
+                raise SystemExit(f"Unexpected EASTL {name}: {pattern}")
+        path = root / "EASTL" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists() or path.read_text() != text:
+            path.write_text(text)
+    return ["-isystem", str(root), "-DEASTL_DLL=0"]
+
+
 def compile_file(source):
     name = source.relative_to(HOST)
     level = "-Os" if name.parts[0] in SMALL and str(name) not in NORMAL else "-O1"
@@ -198,8 +243,9 @@ def compile_file(source):
     output.parent.mkdir(parents=True, exist_ok=True)
     text = (ROOT / "target/cpp/reconstruction.ninja").read_text()
     command = shlex.split(re.search(r"^compiler = (.*)$", text, re.M)[1])
+    command = [flag for flag in command if flag != "-DEASTL_DLL=1"]
     # Host definitions take the place of XP2 ones with the same include path.
-    done = subprocess.run([command[0], "-I", str(HOST), *command[1:], level, "-fno-strict-aliasing", "-g", "-fPIC", "-ffunction-sections",
+    done = subprocess.run([command[0], "-I", str(HOST), *EASTL, "-isystem", str(tbb.INCLUDE), *command[1:], level, "-fno-aligned-allocation", "-fno-strict-aliasing", "-g", "-fPIC", "-ffunction-sections",
                            "-fdata-sections", "-c", str(source), "-o", str(output)],
                           text=True, capture_output=True)
     return output, done.stderr if done.returncode else ""
@@ -229,6 +275,8 @@ def main():
     parser.add_argument("-j", type=int, default=6)
     args = parser.parse_args()
     sources = [p.resolve() for p in args.sources] or sorted(HOST.rglob("*.cpp"))
+    EASTL[:] = eastl()
+    tbb.fetch()
     image = Civ6(CIV6)
     names = defaultdict(list)
     for name, address in image.addresses.items():

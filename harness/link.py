@@ -13,6 +13,8 @@ import shlex
 import subprocess
 import sys
 
+import tbb
+
 ROOT = Path(__file__).resolve().parents[1]
 TREE = ROOT / "target/reconstruction/generated"
 BUILD = ROOT / "target/cpp"
@@ -26,6 +28,9 @@ MEMBERS = (
     "void {}::load(Serialization::IStream&)", "void {}::loadDelta(Serialization::IStream&)",
     "void {}::dummyLoadDelta(Serialization::IStream&)", "void {}::save(Serialization::OStream&) const",
     "void {}::saveDelta(Serialization::OStream&) const",
+    "const AutoVariableString& {}::name() const", "void {}::setStackTraceRemark()",
+    "size_t {}::GetReleaseMemSize() const", "void {}::SetDeltaDesyncCallback(desyncCallbackFunction)",
+    "uint32 {}::calculateDataHash() const", "uint32 {}::calculateDataHash(const void*, size_t) const",
 )
 
 
@@ -52,7 +57,7 @@ def compile_all(sources, jobs):
             stamp = output.stat().st_mtime
             if all(Path(p).exists() and Path(p).stat().st_mtime <= stamp for p in inputs):
                 return output, ""
-        done = run([command[0], "-I", str(HOST), *command[1:], "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"),
+        done = run([command[0], "-I", str(HOST), "-isystem", str(tbb.INCLUDE), *command[1:], "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"),
                     "-MD", "-MF", str(depends), "-c", str(source), "-o", str(output)])
         if done.returncode:
             output.unlink(missing_ok=True)
@@ -67,7 +72,7 @@ def compile_all(sources, jobs):
 def link(objects, output, *flags):
     library = next((ROOT / "target/clang6/root").rglob("libc++.a")).parent
     return run(["c++", "-nostdlib++", "-o", str(output), *map(str, objects), "-Wl,--gc-sections", "-Wl,--no-demangle", *flags,
-                "-Wl,--whole-archive", str(BUILD / "reconstruction/libxp2.a"), "-Wl,--no-whole-archive",
+                "-Wl,--whole-archive", str(BUILD / "reconstruction/libxp2.a"), "-Wl,--no-whole-archive", str(tbb.LIBRARY),
                 str(library / "libc++.a"), str(library / "libc++abi.a"),
                 "-l:libsqlite3.so.0", "-lpthread", "-lm", "-ldl"])
 
@@ -141,6 +146,7 @@ def main():
     parser.add_argument("--partial", action="store_true", help="stub missing data too, to list what remains")
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
+    tbb.build(compiler()[0], args.jobs)
     sources = sorted((ROOT / "harness").rglob("*.cpp"))
     objects, errors = compile_all(sources, args.jobs)
     variables, failed = compile_all(variable_instances(), args.jobs)

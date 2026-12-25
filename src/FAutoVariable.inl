@@ -3,6 +3,10 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"
+#include "FGameSyncInterface.hpp"
+#include "fastdelegate/FastDelegate1.inl"
+#include <Platform/Memory.hpp>
+#include "Serialization/MemoryOStream.hpp"
 
 // Linux XP2 RVA 0x2b3f2e0
 template<class T, class Owner>
@@ -56,4 +60,43 @@ void FAutoVariable<T, Owner>::save(Serialization::OStream& output) const {
 template<class T, class Owner>
 void FAutoVariable<T, Owner>::saveDelta(Serialization::OStream& output) const {
     save(output);
+}
+
+// Linux XP2 RVA 0x2692600
+template<class T, class Owner>
+const AutoVariableString& FAutoVariable<T, Owner>::name() const {
+    return m_owner ? *m_owner->getVariableName(*this) : FAutoVariableBase::GetEmptyString();
+}
+
+// Linux XP2 RVA 0x2692620
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::setStackTraceRemark() {}
+
+// Linux XP2 RVA 0x26927b0
+template<class T, class Owner>
+size_t FAutoVariable<T, Owner>::GetReleaseMemSize() const {
+    return FAutoVariableBase::GetReleaseMemSize() + sizeof(m_owner);
+}
+
+// Linux XP2 RVA 0x26927c0
+template<class T, class Owner>
+void FAutoVariable<T, Owner>::SetDeltaDesyncCallback(desyncCallbackFunction desyncCallback) {
+    m_owner->SetDeltaDesyncCallback(this, desyncCallback);
+}
+
+// Linux XP2 RVA 0x2692800
+template<class T, class Owner>
+uint32 FAutoVariable<T, Owner>::calculateDataHash(const void* data, size_t size) const {
+    return Platform::memhash(data, size);
+}
+
+// Linux XP2 RVA 0x2691e40
+template<class T, class Owner>
+uint32 FAutoVariable<T, Owner>::calculateDataHash() const {
+    if (!m_owner) return 0;
+    Serialization::MemoryOStream& stream = m_owner->GetGameSyncManager()->GetAutoVariableDataStream();
+    stream.SetOffset(0);
+    stream << m_value;
+    const void* data = stream.GetBytes();
+    return calculateDataHash(data, stream.GetOffset());
 }
