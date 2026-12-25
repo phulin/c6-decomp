@@ -61,4 +61,10 @@ void * CityCulture::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2c7b6e0
+void CityCulture::FillCache(GameCore::CityCulture::Reflection::Constants1 *) {}
+
+// Linux XP2 RVA 0x2c7b6f0
+void CityCulture::FillCache(GameCore::CityCulture::Reflection::Variants1 *, bool) {}
+
 } // namespace GameCore::Exports

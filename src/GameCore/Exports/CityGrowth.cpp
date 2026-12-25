@@ -61,4 +61,10 @@ void * CityGrowth::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2c7bdd0
+void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Constants1 *) {}
+
+// Linux XP2 RVA 0x2c7bde0
+void CityGrowth::FillCache(GameCore::CityGrowth::Reflection::Variants1 *, bool) {}
+
 } // namespace GameCore::Exports
