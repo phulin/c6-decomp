@@ -1,3 +1,7 @@
+#include "Localization/String.hpp"
+#include "GameCore/Cache/PlayerTechs/EventStream/Entry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/PlayerTechs/EventStream/Manager.hpp"
@@ -20,6 +24,13 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x27ed360
 const char * Manager::GetName() const {
     return "PlayerTechs";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 4736> ms_aEventInstances;
+
+// Linux XP2 RVA 0x27ed340
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::PlayerTechs::EventStream

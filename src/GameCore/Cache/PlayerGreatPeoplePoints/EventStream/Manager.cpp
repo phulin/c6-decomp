@@ -1,3 +1,6 @@
+#include "GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Entry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Manager.hpp"
@@ -20,6 +23,13 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x27db150
 const char * Manager::GetName() const {
     return "PlayerGreatPeoplePoints";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 1152> ms_aEventInstances;
+
+// Linux XP2 RVA 0x27db0d0
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream

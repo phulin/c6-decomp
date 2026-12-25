@@ -1,3 +1,7 @@
+#include "GameCore/Cache/Emergency/EventStream/ManagerEntry.hpp"
+#include "GameCore/Cache/Emergency/EventStream/InstanceEntry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Emergency/EventStream/Manager.hpp"
@@ -21,6 +25,15 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x2728b90
 const char * Manager::GetName() const {
     return "Emergency";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<InstanceEntry>, 384> ms_aInstanceEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<ManagerEntry>, 1024> ms_aManagerEventInstances;
+
+// Linux XP2 RVA 0x2728b60
+void Manager::Uninitialize() {
+    ms_aInstanceEventInstances.destroy();
+    ms_aManagerEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::Emergency::EventStream

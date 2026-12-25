@@ -1,3 +1,22 @@
+#include "GameCore/Cache/Game/Component/IInstance.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/Techs.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/Gossip/Manager.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
@@ -239,5 +258,65 @@ namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x2762b60
 const GameCore::Cache::Game::Instance & GetInstance() { return GameCore::Cache::Context::GetGame(); }
+
+// Linux XP2 RVA 0x27226d0
+const GameCore::Cache::Player::Instance & Instance::GetPlayer(GameCore::PlayerTypes ePlayer) const {
+    return m_kPlayerManager.GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2722710
+GameCore::PlayerTypes Instance::GetLocalPlayer() const { return m_kPlayerManager.GetLocalPlayer(); }
+
+// Linux XP2 RVA 0x2722720
+GameCore::PlayerTypes Instance::GetLocalObserver() const { return m_kPlayerManager.GetLocalObserver(); }
+
+// Linux XP2 RVA 0x2722730
+bool Instance::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
+    return m_kPlayerManager.ObserverCanSeePlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2722750
+GameCore::Cache::Player::Instance & Instance::EditPlayer(GameCore::PlayerTypes ePlayer) {
+    return m_kPlayerManager.EditPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2762b80
+Instance::Instance(GameCore::Cache::Context::Instance * pkParent)
+    : m_pkParent(pkParent), m_pkMap(nullptr), m_pkVictoryManager(nullptr) {
+    m_pkVictoryManager = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.cpp",
+        85, 51, 0) VictoryManager;
+}
+
+// Linux XP2 RVA 0x2763530
+void Instance::Update(const GameCore::Game::Instance * pkGame, bool bUpdateChildObjects, bool bSyncCheck) {
+    Fill(pkGame, &m_kValues.m_kVariants, false);
+    Fill(pkGame, &m_kValues.m_kConstants);
+    if (bUpdateChildObjects) {
+        m_kPlayerManager.Update(&pkGame->GetPlayerManager(), bUpdateChildObjects, bSyncCheck);
+        m_kTradeManager.Update(&GameCore::Trade::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kGreatPeople.Update(&GameCore::Game::GreatPeople::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kQuestsManager.Update(&GameCore::Quests::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kReligion.Update(&GameCore::Game::Religion::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kHistoryManager.Update(&GameCore::Game::History::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kEras.Update(&GameCore::Game::Eras::Get(), bUpdateChildObjects, bSyncCheck);
+        m_pkMap->Update(&pkGame->GetMap(), bUpdateChildObjects, bSyncCheck);
+        m_kObjectPairing.Update(&GameCore::ObjectPairing::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kGossipManager.Update(&GameCore::Game::Gossip::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kFalloutManager.Update(&GameCore::Game::Fallout::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kNationalParks.Update(&GameCore::Game::NationalParks::Get(), bUpdateChildObjects, bSyncCheck);
+        m_pkVictoryManager->Update(&pkGame->GetVictoryManager(), bUpdateChildObjects, bSyncCheck);
+        m_kGameDiplomacy.Update(&GameCore::Game::DiplomaticRelations::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kEmergencyManager.Update(&GameCore::Emergency::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kTechs.Update(&GameCore::Game::Techs::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kCulture.Update(&GameCore::Game::Culture::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kHeroesManager.Update(&GameCore::Game::HeroesManager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kEconomicManager.Update(&GameCore::Game::Economic::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kBarbarianManager.Update(&GameCore::Barbarian::Manager::Get(), bUpdateChildObjects, bSyncCheck);
+        m_kProperties.Copy(pkGame->GetDynamicProperties(), nullptr, false);
+        for (uint i = 0; i < GetComponentCount(); ++i)
+            static_cast<Component::IInstance *>(EditComponentByIndex(i))->UpdateCache(true, false);
+    }
+}
 
 } // namespace GameCore::Cache::Game

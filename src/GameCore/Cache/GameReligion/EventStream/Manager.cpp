@@ -1,3 +1,6 @@
+#include "GameCore/Cache/GameReligion/EventStream/Entry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/GameReligion/EventStream/Manager.hpp"
@@ -20,6 +23,13 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x2768610
 const char * Manager::GetName() const {
     return "GameReligion";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 768> ms_aEventInstances;
+
+// Linux XP2 RVA 0x27685f0
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::GameReligion::EventStream

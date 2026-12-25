@@ -1,3 +1,6 @@
+#include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/UnitRockBand/EventStream/Manager.hpp"
@@ -21,6 +24,13 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x28082f0
 const char * Manager::GetName() const {
     return "UnitRockBand";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 640> ms_aEventInstances;
+
+// Linux XP2 RVA 0x28082d0
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::UnitRockBand::EventStream

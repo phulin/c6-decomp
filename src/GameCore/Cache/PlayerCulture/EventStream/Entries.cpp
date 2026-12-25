@@ -25,4 +25,9 @@ uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObject
     return id;
 }
 
+// Linux XP2 RVA 0x27cc3d0
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
+}
+
 } // namespace GameCore::Cache::PlayerCulture::EventStream

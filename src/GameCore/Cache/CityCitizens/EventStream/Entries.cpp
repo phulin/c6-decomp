@@ -20,4 +20,9 @@ uint Manager::Add(const GameCore::City::Instance * pkCity, bool bChildObjects) {
     return id;
 }
 
+// Linux XP2 RVA 0x2710850
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
+}
+
 } // namespace GameCore::Cache::CityCitizens::EventStream

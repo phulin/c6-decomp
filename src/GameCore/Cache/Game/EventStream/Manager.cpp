@@ -1,3 +1,7 @@
+#include "GameCore/Cache/Game/EventStream/GamePauseEntry.hpp"
+#include "GameCore/Cache/Game/EventStream/GameEntry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Game/EventStream/Manager.hpp"
@@ -22,6 +26,15 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x274efd0
 const char * Manager::GetName() const {
     return "Game";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<GameEntry>, 1920> ms_aGameEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<GamePauseEntry>, 384> ms_aGamePauseEventInstances;
+
+// Linux XP2 RVA 0x274efa0
+void Manager::Uninitialize() {
+    ms_aGameEventInstances.destroy();
+    ms_aGamePauseEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::Game::EventStream

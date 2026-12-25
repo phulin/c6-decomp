@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Map/Terrain/EventStream/CoastalLowLandEntry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Map/Terrain/EventStream/Manager.hpp"
@@ -21,6 +24,13 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x2815860
 const char * Manager::GetName() const {
     return "PlayerDiplomacy";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<CoastalLowLandEntry>, 896> ms_aPlotEventInstances;
+
+// Linux XP2 RVA 0x2815840
+void Manager::Uninitialize() {
+    ms_aPlotEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream
