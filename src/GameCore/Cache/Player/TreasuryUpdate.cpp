@@ -5,6 +5,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27f0c10
+void Treasury::Initialize(const GameCore::Player::Treasury* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27f0c20
 void Treasury::Update(const GameCore::Player::Treasury* pkTreasury, bool, bool bSyncCheck) {
     if (bSyncCheck) {

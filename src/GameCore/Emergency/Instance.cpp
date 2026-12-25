@@ -4,6 +4,7 @@
 #include "ASL/StdLib/Sort.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "GameCore/Emergency/InstanceData.inl"
 #include <tuple>
 
 template const GameCore::PlayerTypes* Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0>>::end() const;
@@ -38,16 +39,6 @@ uint Instance::GetNumMembers() const {
     return m_Members.size();
 }
 
-// Linux XP2 RVA 0x272ece0
-uint Instance::GetNumGoals() const {
-    return m_Success.size();
-}
-
-// Linux XP2 RVA 0x206dd10
-::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetData(Instance::DataTypes eDataType) const {
-    return m_DataType == eDataType ? m_Data.get_iterator_const(0) : m_Data.end();
-}
-
 // Linux XP2 RVA 0x29338f0
 bool Instance::IsActive() const {
     return !bComplete && !bExpired && iEndingTurn != -1;
@@ -56,11 +47,6 @@ bool Instance::IsActive() const {
 // Linux XP2 RVA 0x2932980
 int Instance::GetTurnsRemaining() const {
     return iEndingTurn - Context::Globals::GetGame()->GetCurrentGameTurn();
-}
-
-// Linux XP2 RVA 0x2430320
-int Instance::GetPlayerScore(PlayerTypes ePlayer) const {
-    return unsigned(ePlayer) < m_PlayerScores.size() ? m_PlayerScores[static_cast<long>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x292f240

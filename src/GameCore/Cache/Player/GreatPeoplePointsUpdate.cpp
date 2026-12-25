@@ -6,6 +6,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27dadd0
+void GreatPeoplePoints::Initialize(const GameCore::Player::GreatPeoplePoints* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27dade0
 void GreatPeoplePoints::Update(const GameCore::Player::GreatPeoplePoints* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {

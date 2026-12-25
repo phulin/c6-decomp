@@ -6,10 +6,13 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27e7c00
+void Resources::Initialize(const GameCore::Player::Resources* pkSource, bool bInitializeChildObjects) { Update(pkSource, bInitializeChildObjects, false); }
+
 // Linux XP2 RVA 0x27e7c10
-void Resources::Update(const GameCore::Player::Resources* pkResources, bool, bool bSyncCheck) {
+void Resources::Update(const GameCore::Player::Resources* pkResources, bool bUpdateChildObjects, bool bSyncCheck) {
     if (bSyncCheck) Check(pkResources, m_kValues);
-    Fill(pkResources, m_kValues, false);
+    Fill(pkResources, m_kValues, bUpdateChildObjects);
 }
 
 // Linux XP2 RVA 0x27e7cc0

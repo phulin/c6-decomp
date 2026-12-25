@@ -6,6 +6,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27ea490
+void Stats::Initialize(const GameCore::Player::Stats* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27ea4a0
 void Stats::Update(const GameCore::Player::Stats* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {

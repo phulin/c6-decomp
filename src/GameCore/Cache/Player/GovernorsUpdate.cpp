@@ -8,8 +8,11 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27d7820
+void Governors::Initialize(const GameCore::Player::Governors* pkSource, bool bInitializeChildObjects) { Update(pkSource, bInitializeChildObjects, false); }
+
 // Linux XP2 RVA 0x27d7830
-void Governors::Update(const GameCore::Player::Governors* pkGovernors, bool, bool) { Fill(pkGovernors, m_kValues, false); }
+void Governors::Update(const GameCore::Player::Governors* pkGovernors, bool bUpdateChildObjects, bool) { Fill(pkGovernors, m_kValues, bUpdateChildObjects); }
 
 // Linux XP2 RVA 0x27d7880
 void Governors::Check(const GameCore::Player::Governors*, const Values&) {}

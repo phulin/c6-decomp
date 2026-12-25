@@ -29,6 +29,36 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27e2430
+void Instance::Initialize(const GameCore::Player::Instance* pkPlayer, bool bInitializeChildObjects) {
+    Fill(pkPlayer, &m_kConstant);
+    Fill(pkPlayer, &m_kVariant, false);
+    if (!bInitializeChildObjects) return;
+
+    m_kProperties.Copy(pkPlayer->GetDynamicProperties(), nullptr, false);
+    EditCities().Initialize(&pkPlayer->GetCities(), true);
+    EditDistricts().Initialize(&pkPlayer->GetDistricts(), true);
+    EditUnits().Initialize(&pkPlayer->GetUnits(), true);
+    EditTechs().Initialize(&pkPlayer->GetTechs(), bInitializeChildObjects);
+    EditCulture().Initialize(&pkPlayer->GetCulture(), bInitializeChildObjects);
+    EditDiplomacy().Initialize(&pkPlayer->GetDiplomacy(), bInitializeChildObjects);
+    EditDiplomaticAI().Initialize(&pkPlayer->GetDiplomaticAI(), bInitializeChildObjects);
+    EditGrandStrategicAI().Initialize(&pkPlayer->GetGrandStrategicAI(), bInitializeChildObjects);
+    EditGrandStrategicAI().Initialize(&pkPlayer->GetCultureAI(), bInitializeChildObjects);
+    EditGrandStrategicAI().Initialize(&pkPlayer->GetResearchAI(), bInitializeChildObjects);
+    EditReligion().Initialize(&pkPlayer->GetReligion(), bInitializeChildObjects);
+    EditResources().Initialize(&pkPlayer->GetResources(), bInitializeChildObjects);
+    EditTrade().Initialize(&pkPlayer->GetTrade(), bInitializeChildObjects);
+    EditTreasury().Initialize(&pkPlayer->GetTreasury(), bInitializeChildObjects);
+    EditWMDs().Initialize(&pkPlayer->GetWMDs());
+    EditImprovements().Initialize(&pkPlayer->GetImprovements());
+    EditStats().Initialize(&pkPlayer->GetStats(), true);
+    EditGreatPeoplePoints().Initialize(&pkPlayer->GetGreatPeoplePoints(), bInitializeChildObjects);
+    EditInfluence().Initialize(&pkPlayer->GetInfluence(), bInitializeChildObjects);
+    EditInfluenceMap().Initialize(&pkPlayer->GetInfluenceMap());
+    EditGovernors().Initialize(&GameCore::Player::Governors::Get(pkPlayer), bInitializeChildObjects);
+}
+
 // Linux XP2 RVA 0x27e2750
 void Instance::Fill(const GameCore::Player::Instance* pkPlayer, GameCore::Player::Reflection::Constants1* pkData) {
     pkData->m_id = pkPlayer->GetID();

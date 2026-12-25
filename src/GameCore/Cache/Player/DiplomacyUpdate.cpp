@@ -16,6 +16,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27cde60
+void Diplomacy::Initialize(const GameCore::Player::Diplomacy* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27cde70
 void Diplomacy::Update(const GameCore::Player::Diplomacy* pkSource, bool, bool bSyncCheck) {
     if (bSyncCheck) {

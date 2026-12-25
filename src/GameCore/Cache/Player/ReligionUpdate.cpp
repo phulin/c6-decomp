@@ -6,6 +6,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27e5670
+void Religion::Initialize(const GameCore::Player::Religion* pkSource, bool) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27e5680
 void Religion::Update(const GameCore::Player::Religion* pkReligion, bool, bool bSyncCheck) {
     if (bSyncCheck) {

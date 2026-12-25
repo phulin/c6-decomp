@@ -9,10 +9,13 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27ec620
+void Techs::Initialize(const GameCore::Player::Techs* pkSource, bool bInitializeChildObjects) { Update(pkSource, bInitializeChildObjects, false); }
+
 // Linux XP2 RVA 0x27ec630
-void Techs::Update(const GameCore::Player::Techs* pkTechs, bool, bool bSyncCheck) {
+void Techs::Update(const GameCore::Player::Techs* pkTechs, bool bUpdateChildObjects, bool bSyncCheck) {
     if (bSyncCheck) Check(pkTechs, m_kValues);
-    Fill(pkTechs, m_kValues, false);
+    Fill(pkTechs, m_kValues, bUpdateChildObjects);
     GetTurnsLeftForTechs(pkTechs, m_TurnsLeftForTech, m_kValues.m_ScienceYield.Value());
 }
 

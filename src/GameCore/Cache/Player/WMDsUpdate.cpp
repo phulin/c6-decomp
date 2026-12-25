@@ -4,6 +4,9 @@
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27f6280
+void WMDs::Initialize(const GameCore::Player::WMDs* pkSource) { Update(pkSource, false, false); }
+
 // Linux XP2 RVA 0x27f6290
 void WMDs::Update(const GameCore::Player::WMDs* pkSource, bool, bool) { Fill(pkSource, m_kValues); }
 
