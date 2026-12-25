@@ -92,6 +92,7 @@ class Elf:
             elif (sym.info == 1 and sym.name and self.sections[sym.section].name
                   in (".data.rel.ro", ".data.rel.ro." + sym.name)):
                 self.relro_objects[sym.name].append(sym)
+                self.local_files[sym] = filename
             elif sym.info == 1 and sym.name and self.sections[sym.section].name.startswith(".rodata"):
                 self.constants[sym.name].append(sym)
                 self.local_files[sym] = filename
@@ -464,6 +465,11 @@ def closure_key(name):
     return name[:token.start()] + "$_" + name[token.end():]
 
 
+def names_lambda(name):
+    """Whether a name mentions a lambda in either Clang spelling, $_0 or UlvE_."""
+    return bool(closure_key(name) or re.search(r"EUl\w*?E\d*_", name))
+
+
 def closure_candidates(image, name):
     if not hasattr(image, "closures"):
         image.closures = defaultdict(list)
@@ -701,7 +707,7 @@ def invoke_target(image, obj, thunk, target, aliases, depth):
     """
     conversion = thunk.name.startswith("_ZZ") and re.search(r"EN\d+\$_\d+8__invokeE", thunk.name)
     if (thunk.size != 5 or target.size != 2 or target.info != 2 or target.name != thunk.name
-            or not (conversion or closure_key(thunk.name))):
+            or not (conversion or names_lambda(thunk.name))):
         return None
     code = image.code(target)
     rels = obj.relocations[thunk.section]
@@ -721,7 +727,7 @@ def invoke_target(image, obj, thunk, target, aliases, depth):
         # tail-call a second local instantiation with the same lambda.
         # Require exact names on both sides and a unique local body.
         expected = op.name
-        if (not closure_key(expected) or expected == thunk.name
+        if (not names_lambda(expected) or expected == thunk.name
                 or obj.functions.get(expected, ()) != [op]
                 or image.functions.get(thunk.name, ()) != [target]):
             return None
@@ -1129,7 +1135,7 @@ def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=N
     return target.value, proof
 
 
-def string_table(image, obj, candidate, rel, address):
+def string_table(image, obj, candidate, rel, address, caller):
     """Verify each absolute string relocation against a linked RELATIVE entry."""
     index = rel.symbol.section
     table = obj.sections[index]
@@ -1139,6 +1145,11 @@ def string_table(image, obj, candidate, rel, address):
         name = table.name.removeprefix(".data.rel.ro.")
         original = image.relro_objects.get(name, ())
         rebuilt = obj.relro_objects.get(name, ())
+        if len(original) > 1:
+            # Each unit has its own copy of a static array in a header, such as
+            # ACTION_STATE_NAMES. Only accept the one in the caller's unit.
+            owner = image.unit_file(caller)
+            original = [t for t in original if owner and image.local_files.get(t) == owner]
         if (len(original) != 1 or len(rebuilt) != 1
                 or original[0].value != address or original[0].size != table.size
                 or rebuilt[0].section != index or rebuilt[0].value or rebuilt[0].size != table.size):
@@ -1239,7 +1250,7 @@ def compare(image, original, obj, candidate, aliases=None, depth=0, memo=None, p
                   and 0 < rel.symbol.section < len(obj.sections)
                   and obj.sections[rel.symbol.section].name.startswith((".data.rel.ro..Lswitch.table.", ".data.rel.ro._ZZ", ".data.rel.ro._ZN"))):
                 addr = place + 4 + DISP.unpack_from(expected, off)[0]
-                proof = string_table(image, obj, candidate, rel, addr)
+                proof = string_table(image, obj, candidate, rel, addr, original.value)
                 if proof:
                     target, evidence[off] = addr, proof
             elif (rel.symbol.info == 3 and not rel.symbol.value and rel.addend == -4

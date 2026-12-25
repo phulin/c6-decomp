@@ -21,6 +21,7 @@ public:
     }
 };
 
+// The shipped game runs every test directly, without the filter and runner.
 template<class T, class Filter, class Runner>
 static bool RunTests(T subject, bool, Filter&, Runner&) {
     bool passed = true;
@@ -28,16 +29,16 @@ static bool RunTests(T subject, bool, Filter&, Runner&) {
     return passed;
 }
 
-template<class T, class Filter>
-static bool RunTests(T subject, bool verbose, Filter& filter) {
-    auto run = [](const UnitTest<T>&, T, bool) {};
-    return RunTests(subject, verbose, filter, run);
+template<class T, class Runner>
+static bool RunTests(T subject, bool verbose, Runner& run) {
+    auto all = [](const UnitTest<T>&) { return true; };
+    return RunTests(subject, verbose, all, run);
 }
 
 template<class T>
 static bool RunTests(T subject, bool verbose) {
-    auto all = [](const UnitTest<T>&, T, bool) { return true; };
-    return RunTests(subject, verbose, all);
+    auto run = [](const UnitTest<T>& test, T subject, bool) { return test.Run(subject); };
+    return RunTests(subject, verbose, run);
 }
 
 } // namespace Testing

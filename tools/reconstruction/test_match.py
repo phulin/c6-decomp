@@ -166,9 +166,18 @@ class MatcherTest(unittest.TestCase):
         symbol = Symbol(name, 1, 7, 0x3000, 16)
         self.image.relro_objects = {name: [symbol]}
         self.assertEqual(self.resolve(PC32, 0x3000).status, "relocated")
+        self.image.unit_file = lambda address: None
         for bad in ([], [symbol, symbol], [symbol._replace(value=0x3010)], [symbol._replace(size=8)]):
             self.image.relro_objects[name] = bad
             self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        # A static array in a header has a copy in every unit that includes it.
+        other = symbol._replace(value=0x3040)
+        self.image.relro_objects[name] = [other, symbol]
+        for owner, files, status in (("A.cpp", ("B.cpp", "A.cpp"), "relocated"), ("B.cpp", ("B.cpp", "A.cpp"), "unresolved"),
+                                     ("A.cpp", ("A.cpp", "A.cpp"), "unresolved"), (None, (None, None), "unresolved")):
+            self.image.unit_file = lambda address: owner
+            self.image.local_files = dict(zip((other, symbol), files))
+            self.assertEqual(self.resolve(PC32, 0x3000).status, status)
         self.image.relro_objects[name] = [symbol]
         del self.image.string_pointers[0x3008]
         self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
@@ -506,9 +515,17 @@ class MatcherTest(unittest.TestCase):
         self.assertIsNone(resolve())
 
     def test_lambda_template_thunk_requires_exact_local_destination(self):
-        thunk = Symbol("_Z4wrapIZ4GamevE3$_0EvT_", 2, 3, 0, 5)
+        for spelling in ("Z4GamevE3$_0", "Z4GamevEUliE_", "Z4GamevEUlvE0_"):
+            with self.subTest(spelling):
+                self.check_template_thunk(spelling)
+        # Without a lambda in its name, a thunk is not one of these.
+        with self.assertRaises(AssertionError):
+            self.check_template_thunk("i")
+
+    def check_template_thunk(self, spelling):
+        thunk = Symbol("_Z4wrapI" + spelling + "EvT_", 2, 3, 0, 5)
         target = thunk._replace(value=0x3100, size=2)
-        body = Symbol("_Z4workIZ4GamevE3$_0EvT_", 2, 4, 0, 1)
+        body = Symbol("_Z4workI" + spelling + "EvT_", 2, 4, 0, 1)
         peer = body._replace(value=0x3110)
         self.obj.functions = {body.name: [body], thunk.name: [thunk]}
         self.obj.relocations = {3: [Relocation(1, PC32, body, -4)], 4: []}
@@ -519,6 +536,7 @@ class MatcherTest(unittest.TestCase):
             self.image.code = lambda s: jump if s == target else code
             return invoke_target(self.image, self.obj, thunk, target, {}, 0)
 
+        self.assertIsNotNone(resolve())
         self.assertEqual(resolve()[1]["callback"]["address"], "0x3110")
         self.assertIsNone(resolve(b"\xeb\x0d"))
         self.assertIsNone(resolve(code=b"\x90"))
