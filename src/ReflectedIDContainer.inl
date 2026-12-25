@@ -173,10 +173,11 @@ T * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::AddAt(GameCore::
     const uint uiBlock = uiIndex / InstancesPerBlock;
     const uint uiSlot = uiIndex - uiBlock * InstancesPerBlock;
     BlockHeader* pkBlock = m_kBlocks[uiBlock];
-    T* pkObject = pkBlock->m_aEntries[uiSlot].m_pObject;
+    T* pkStorage = reinterpret_cast<T*>(pkBlock + 1) + uiSlot;
+    BlockEntry& entry = pkBlock->m_aEntries[uiSlot];
+    T* pkObject = entry.m_pObject;
     if (!pkObject) {
-        pkObject = reinterpret_cast<T*>(pkBlock + 1) + uiSlot;
-        BlockEntry& entry = pkBlock->m_aEntries[uiSlot];
+        pkObject = pkStorage;
         entry.m_pObject = pkObject;
         new (static_cast<void*>(pkObject)) T;
         ++m_uiCount;
