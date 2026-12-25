@@ -53,21 +53,22 @@ int GetFileExtension(const wchar_t* path, wchar_t* extension, std::size_t size) 
 // Linux Civ6 VA 0x39ac58f
 int FindDriveName(const wchar_t* path) {
     if (path) {
-        if ((path[0] == L'\\' && path[1] == L'\\') || (path[0] == L'/' && path[1] == L'/')) {
+        if ((path[0] == L'/' && path[1] == L'/') || (path[0] == L'\\' && path[1] == L'\\')) {
             unsigned index = 2;
-            bool found = false;
-            while (path[index] && !found) {
-                found = path[index] == L'/' || path[index] == L'\\';
-                if (!found) ++index;
+            while (const wchar_t character = path[index]) {
+                const bool found = character == L'/' || character == L'\\';
+                index += !found;
+                if (found) break;
             }
             return index;
         }
         int index = 0;
-        while (path[index] && path[index] != L'/' && path[index] != L'\\') {
-            const bool found = path[index] == L':';
+        do {
+            const wchar_t character = path[index];
+            if (!character || character == L'/' || character == L'\\') break;
             ++index;
-            if (found) return index;
-        }
+            if (character == L':') return index;
+        } while (true);
     }
     return -1;
 }

@@ -49,18 +49,18 @@ static std::size_t CharacterCount(const char* text) { return text ? std::strlen(
 static std::size_t CharacterCount(const wchar_t* text) { return text ? std::wcslen(text) : 0; }
 static std::size_t CharacterCount(const char16_t* text) { return text ? Platform::Details::impl_strlen(text) : 0; }
 
-template<Encoding To, Encoding From, std::size_t Size>
-static Platform::ConvertStringResult Translate(typename EncodingTraits<To>::CharacterType (&target)[Size],
+template<Encoding To, Encoding From>
+static Platform::ConvertStringResult Translate(typename EncodingTraits<To>::CharacterType* target, std::size_t size,
                                                const typename EncodingTraits<From>::CharacterType* source, std::size_t length,
                                                std::size_t* converted) {
-    return Translator::Details::TranslatorHelper<false>::template Translate<To, From>(target, Size, source, length, converted);
+    return Translator::Details::TranslatorHelper<false>::template Translate<To, From>(target, size, source, length, converted);
 }
 
 template<unsigned Size, Encoding E>
 template<Encoding Other>
 Platform::ConvertStringResult Buffer<Size, E>::TranslateFrom(const typename EncodingTraits<Other>::CharacterType* text, size_t length) {
     size_t converted;
-    const Platform::ConvertStringResult result = Translate<E, Other>(m_szBuffer, text, length, &converted);
+    const Platform::ConvertStringResult result = Translate<E, Other>(m_szBuffer, Size, text, length, &converted);
     m_uiLength = static_cast<uint32>(converted);
     return result;
 }
@@ -157,6 +157,8 @@ template const bool Buffer<512, ASCII>::FormatV(const char*, va_list);
 template const bool Buffer<512, ASCII>::Format(const char*, ...);
 // Linux Civ6 VA 0x2f72770
 template Platform::ConvertStringResult Buffer<260, ASCII>::TranslateFrom<WIDE_CHAR>(const wchar_t*);
+// Linux Civ6 VA 0x2f7c720
+template Platform::ConvertStringResult Buffer<256, ASCII>::TranslateFrom<WIDE_CHAR>(const wchar_t*, size_t);
 // Linux Civ6 VA 0x2f72840
 template Platform::ConvertStringResult Buffer<260, ASCII>::TranslateFrom<WIDE_CHAR>(const wchar_t*, size_t);
 // Linux Civ6 VA 0x2f7ccd0

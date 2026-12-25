@@ -297,26 +297,29 @@ int Connection::UnRegisterFunction(const char* name) {
 bool Connection::ValidateFKConstraints() const {
     if (m_pLogger) m_pLogger->Log("Validating Foreign Key Constraints...", TYPE_MESSAGE);
     sqlite3_stmt* tables;
+    sqlite3_stmt* keys;
+    sqlite3_stmt* missing;
+    char list[512];
+    char message[1024];
+    char check[512];
     if (sqlite3_prepare_v2(m_pDatabase, "select name from sqlite_master where type = 'table'", -1, &tables, nullptr) != SQLITE_OK) return false;
     bool valid = true;
+    bool aborted = false;
     while (sqlite3_step(tables) == SQLITE_ROW) {
         const auto table = reinterpret_cast<const char*>(sqlite3_column_text(tables, 0));
-        char list[512];
         sqlite3_snprintf(sizeof(list), list, "pragma foreign_key_list(%s);", table);
-        sqlite3_stmt* keys;
         if (sqlite3_prepare_v2(m_pDatabase, list, -1, &keys, nullptr) != SQLITE_OK) {
+            sqlite3_finalize(tables);
             valid = false;
+            aborted = true;
             break;
         }
         while (sqlite3_step(keys) == SQLITE_ROW) {
             const auto target = reinterpret_cast<const char*>(sqlite3_column_text(keys, 2));
             const auto column = reinterpret_cast<const char*>(sqlite3_column_text(keys, 3));
             const auto targetColumn = reinterpret_cast<const char*>(sqlite3_column_text(keys, 4));
-            char check[512];
-            char message[1024];
             sqlite3_snprintf(sizeof(check), check, "select \"%s\" from %s where %s not null and %s not in (select \"%s\" from %s);", column,
                              table, column, column, targetColumn, target);
-            sqlite3_stmt* missing;
             if (sqlite3_prepare_v2(m_pDatabase, check, -1, &missing, nullptr) != SQLITE_OK) {
                 sqlite3_snprintf(512, message, "Failure to check references for foreign key %s(%s).", table, column);
                 if (m_pLogger) m_pLogger->Log(message, TYPE_ERROR);
@@ -324,8 +327,9 @@ bool Connection::ValidateFKConstraints() const {
                 if (m_pLogger) m_pLogger->Log(error, TYPE_ERROR);
                 sqlite3_finalize(tables);
                 sqlite3_finalize(keys);
-                if (m_pLogger) m_pLogger->Log("Failed Validation.", TYPE_MESSAGE);
-                return false;
+                valid = false;
+                aborted = true;
+                break;
             }
             while (sqlite3_step(missing) == SQLITE_ROW) {
                 const auto value = reinterpret_cast<const char*>(sqlite3_column_text(missing, 0));
@@ -336,10 +340,12 @@ bool Connection::ValidateFKConstraints() const {
             }
             sqlite3_finalize(missing);
         }
+        if (aborted) break;
         sqlite3_finalize(keys);
     }
-    sqlite3_finalize(tables);
-    if (m_pLogger) m_pLogger->Log(valid ? "Passed Validation." : "Failed Validation.", TYPE_MESSAGE);
+    if (!aborted) sqlite3_finalize(tables);
+    const char* const text = valid ? "Passed Validation." : "Failed Validation.";
+    if (m_pLogger) m_pLogger->Log(text, TYPE_MESSAGE);
     return valid;
 }
 

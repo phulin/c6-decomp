@@ -13,12 +13,9 @@ unsigned int Hash(const char* text) {
     const char* end = text;
     while (*end) ++end;
     unsigned int hash = 0x811c9dc5;
-    for (std::size_t left = end - text; left; --left) {
-        const unsigned int value = static_cast<unsigned char>(*text);
-        if (!value) break;
-        ++text;
+    std::size_t left = end - text;
+    for (unsigned int value; left && (value = static_cast<unsigned char>(*text++)); --left)
         hash = hash * 0x1000193 ^ value;
-    }
     return hash;
 }
 
