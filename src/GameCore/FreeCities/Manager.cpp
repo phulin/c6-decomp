@@ -49,7 +49,7 @@ const GameCore::Player::Instance& Manager::GetPlayer() const {
 
 namespace GameCore::FreeCities {
 
-uint Manager::ms_uiComponentIndex;
+uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 // Linux XP2 RVA 0x294da20

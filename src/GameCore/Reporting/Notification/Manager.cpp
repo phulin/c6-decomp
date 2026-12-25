@@ -38,7 +38,7 @@ void Manager::RegisterParameters() {
 // Linux XP2 RVA 0x2d2ed70
 Manager::Manager() = default;
 
-uint Manager::ms_uiComponentIndex;
+uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 static eastl::hash_map<uint, NotificationCreatorFunc*> ms_kNotificationCreatorMap;

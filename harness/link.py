@@ -5,6 +5,7 @@ reconstruction. Every other missing function becomes a stub that stops the
 program and prints its name. Missing data is an error, except with --partial.
 """
 import argparse
+import csv
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
@@ -41,6 +42,8 @@ MEMBERS = (
     "Serialization::OStream& operator<<(Serialization::OStream&, const {}&)",
     "Serialization::IStream& operator>>(Serialization::IStream&, {}&)",
 )
+
+KEPT = []
 
 
 def run(command, **options):
@@ -79,6 +82,35 @@ def compile_all(sources, jobs, *flags):
     return [output for output, error in results if not error], errors
 
 
+def inlined_away(jobs):
+    """An optimized build inlines small functions within a file and drops them, though other files
+    call them. Compile the files that own them again without inlining, to supply those functions.
+    The few that remain come from the normal build."""
+    names = {error["linkage"] for error in json.loads((BUILD / "reconstruction/libxp2.symbols.json").read_text())["errors"]}
+    if not names:
+        return []
+    with (ROOT / "data/ports.tsv").open() as table:
+        owners = {str(ROOT / row["output"]) for row in csv.DictReader(table, delimiter="\t") if row["linkage"] in names}
+    commands = json.loads(run(["ninja", "-C", str(BUILD), "-f", "reconstruction.ninja", "-t", "compdb", "object"]).stdout)
+    folder = BUILD / "kept"
+    folder.mkdir(exist_ok=True)
+
+    def build(entry):
+        source = Path(entry["file"])
+        output = folder / ("_".join(source.relative_to(ROOT).with_suffix("").parts) + ".o")
+        if not output.exists() or output.stat().st_mtime < (BUILD / entry["output"]).stat().st_mtime:
+            command = entry["command"].replace(entry["output"], str(output)) + " -fno-inline"
+            subprocess.run(command, shell=True, cwd=BUILD, check=True, stderr=subprocess.DEVNULL)
+        return output
+
+    with ThreadPoolExecutor(jobs) as pool:
+        kept = list(pool.map(build, [entry for entry in commands if entry["file"] in owners]))
+    library = folder / "libkept.a"
+    library.unlink(missing_ok=True)
+    subprocess.run(["ar", "rcs", str(library), *map(str, kept)], check=True)
+    return [str(library), str(ROOT / "target/cpp/reconstruction/libxp2.a")]
+
+
 def link(objects, output, *flags):
     library = next((ROOT / "target/clang6/root").rglob("libc++.a")).parent
     return run(["c++", "-nostdlib++", "-o", str(output), *map(str, objects), "-Wl,--gc-sections", "-Wl,--no-demangle", *flags,
@@ -86,7 +118,7 @@ def link(objects, output, *flags):
                 "-Wl,--allow-multiple-definition",
                 # Trace.cpp records each random draw.
                 "-Wl,--wrap=_ZN8GameCore6Random3GetEtPKc",
-                "-Wl,--whole-archive", str(BUILD / "reconstruction/libxp2.a"), "-Wl,--no-whole-archive", str(tbb.LIBRARY),
+                "-Wl,--whole-archive", str(BUILD / "reconstruction/libxp2.a"), "-Wl,--no-whole-archive", *KEPT, str(tbb.LIBRARY),
                 str(library / "libc++.a"), str(library / "libc++abi.a"),
                 str(sqlite.LIBRARY), "-lpthread", "-lm", "-ldl"])
 
@@ -104,7 +136,7 @@ def undefined(objects):
 def constructors(missing, objects):
     """Pair constructors and destructors that differ only in name. No reconstructed class has virtual
     bases, so the whole-object one (C1, D1) is the same function as the base-object one (C2, D2)."""
-    symbols = run(["nm", "--defined-only", str(BUILD / "reconstruction/libxp2.a"), *map(str, objects)]).stdout.split()
+    symbols = run(["nm", "--defined-only", str(BUILD / "reconstruction/libxp2.a"), *KEPT, *map(str, objects)]).stdout.split()
     defined = {name for name in symbols if name.startswith("_Z")}
     pairs = {name: re.sub("([CD])1E", r"\g<1>2E", name) for name in missing if re.search("[CD]1E", name)}
     return {name: twin for name, twin in pairs.items() if twin in defined}
@@ -235,7 +267,7 @@ def is_data(name, plain):
 
 
 def main():
-    global BUILD, WORK
+    global BUILD, WORK, KEPT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-j", "--jobs", type=int, default=8)
     parser.add_argument("--partial", action="store_true", help="stub missing data too, to list what remains")
@@ -245,6 +277,7 @@ def main():
     WORK = BUILD / "harness"
     WORK.mkdir(parents=True, exist_ok=True)
     tbb.build(compiler()[0], args.jobs)
+    KEPT = inlined_away(args.jobs)
     sqlite.build()
     sources = sorted((ROOT / "harness").rglob("*.cpp"))
     objects, errors = compile_all(sources, args.jobs)
@@ -257,6 +290,10 @@ def main():
         print(f"{len(errors + failed)} files do not compile, see {WORK / 'errors.txt'}")
         if not args.partial:
             raise SystemExit(1)
+    if KEPT:
+        # The library now holds its own copy of the shared empty string, known by its address. Let the harness's replace it.
+        empty = "ZN6String7Details28GetUniversalEmptyBasicStringEvE5empty"
+        subprocess.run(["objcopy", f"--globalize-symbol=_Z{empty}", f"--globalize-symbol=_ZGV{empty}", str(WORK / "String_BasicT.o")], check=True)
     missing = undefined(objects)
     for name in ("harness_missing", "harness_report"):
         missing.pop(name, None)

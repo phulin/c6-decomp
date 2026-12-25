@@ -49,6 +49,9 @@ Six functions do the same work with slightly different instructions:
 `JobManager::SpawnList`, `Database::Hash`, `Connection::ExecuteMultiple`,
 `Connection::QuerySQL`, `Platform::Realloc` and `Platform::ReallocAligned`.
 
+Matching compares code only. After linking, `python3 harness/globals.py
+ORIGINAL.so` compares the starting values of global variables.
+
 The library is normally built without optimization. To measure speed, build a
 separate optimized copy:
 
