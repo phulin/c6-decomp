@@ -11,8 +11,8 @@ extern "C" [[noreturn]] void harness_missing(const char* name) {
     std::_Exit(70);
 }
 
-// For functions disabled.txt marks "report".
-extern "C" int harness_report(const char* name) {
-    std::fprintf(stderr, "harness: %s\n", name);
+// For functions disabled.txt marks "report". The first argument is often a type hash.
+extern "C" int harness_report(const char* name, unsigned long argument) {
+    std::fprintf(stderr, "harness: %s first argument %#lx\n", name, argument);
     return 0;
 }

@@ -1943,4 +1943,7 @@ namespace GameCore::Emergency {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 
+// Linux XP2 RVA 0x3c05370
+uint Manager::ms_uiComponentID;
+
 } // namespace GameCore::Emergency

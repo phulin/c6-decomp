@@ -24,6 +24,10 @@ HOST = ROOT / "harness/host"
 sys.path.insert(0, str(ROOT / "tools/reconstruction"))
 from instantiate import spelling  # noqa: E402
 
+# These call the C++ versions of game scripts when C6_NATIVE_SCRIPTS is set. The
+# library is built without it, so that its code matches the original.
+SCRIPTED = ("Map/Generator.cpp", "Congress/Manager.cpp", "Congress/Resolution.cpp", "Scripting/Manager.cpp")
+
 MEMBERS = (
     "uint64 {}::GetOwnerID() const", "void {}::reset()", "void {}::clearDelta()",
     "void {}::load(Serialization::IStream&)", "void {}::loadDelta(Serialization::IStream&)",
@@ -48,13 +52,14 @@ def compiler():
     return shlex.split(re.search(r"^compiler = (.*)$", text, re.M)[1])
 
 
-def compile_all(sources, jobs):
+def compile_all(sources, jobs, *flags):
     """Compile what changed. Depfiles name every header an object used."""
     command = compiler()
 
     def build(source):
         # Services in different folders can share a file name.
-        folder = source.relative_to(HOST).parent.as_posix().replace("/", "_") + "_" if source.is_relative_to(HOST) else ""
+        base = next((b for b in (HOST, ROOT / "src/GameCore") if source.is_relative_to(b)), source.parent)
+        folder = "".join(part + "_" for part in source.relative_to(base).parent.parts)
         output = WORK / (folder + source.stem + ".o")
         depends = output.with_suffix(".d")
         if output.exists() and depends.exists():
@@ -62,7 +67,7 @@ def compile_all(sources, jobs):
             stamp = output.stat().st_mtime
             if all(Path(p).exists() and Path(p).stat().st_mtime <= stamp for p in inputs):
                 return output, ""
-        done = run([command[0], "-I", str(HOST), "-isystem", str(tbb.INCLUDE), "-isystem", str(sqlite.INCLUDE), *command[1:], "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"),
+        done = run([command[0], "-I", str(HOST), "-isystem", str(tbb.INCLUDE), "-isystem", str(sqlite.INCLUDE), *command[1:], "-O1", "-g0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-I", str(ROOT / "harness"), *flags,
                     "-MD", "-MF", str(depends), "-c", str(source), "-o", str(output)])
         if done.returncode:
             output.unlink(missing_ok=True)
@@ -77,6 +82,8 @@ def compile_all(sources, jobs):
 def link(objects, output, *flags):
     library = next((ROOT / "target/clang6/root").rglob("libc++.a")).parent
     return run(["c++", "-nostdlib++", "-o", str(output), *map(str, objects), "-Wl,--gc-sections", "-Wl,--no-demangle", *flags,
+                # The first definition wins, which is the harness's own.
+                "-Wl,--allow-multiple-definition",
                 "-Wl,--whole-archive", str(BUILD / "reconstruction/libxp2.a"), "-Wl,--no-whole-archive", str(tbb.LIBRARY),
                 str(library / "libc++.a"), str(library / "libc++abi.a"),
                 str(sqlite.LIBRARY), "-lpthread", "-lm", "-ldl"])
@@ -139,9 +146,29 @@ DISABLED = """    .globl {name}
     ret
 """
 
+# Returns an empty std::string, which is 24 zero bytes in libc++.
+EMPTY = """    .globl {name}
+    .type {name}, @function
+{name}:
+    movq %rdi, %rax
+    movq $0, (%rdi)
+    movq $0, 8(%rdi)
+    movq $0, 16(%rdi)
+    ret
+"""
+
+# Returns a reference to an empty std::string.
+EMPTY_REFERENCE = """    .globl {name}
+    .type {name}, @function
+{name}:
+    leaq .Lempty(%rip), %rax
+    ret
+"""
+
 STUB = """    .globl {name}
     .type {name}, @function
 {name}:
+    movq %rdi, %rsi
     leaq .Lname{index}(%rip), %rdi
     jmp {handler}@PLT
     .pushsection .rodata.str1.1,"aMS",@progbits,1
@@ -151,22 +178,26 @@ STUB = """    .globl {name}
 
 
 def disabled():
-    """Patterns from disabled.txt, each with whether to report the call."""
+    """Patterns from disabled.txt, each with its kind: "report", "text", "textref" or ""."""
     for line in (ROOT / "harness/disabled.txt").read_text().splitlines():
         if line and not line.startswith("#"):
-            yield re.compile(r"(void )?" + line.removeprefix("report ")), line.startswith("report ")
+            kind, pattern = re.fullmatch(r"(?:(report|text|textref) )?(.*)", line).groups()
+            yield re.compile(r"(void )?" + pattern), kind or ""
 
 
-def stubs(missing):
-    text = ["    .text\n"]
-    patterns = list(disabled())
+def stubs(missing, kinds):
+    text = ["    .local .Lempty\n    .comm .Lempty, 24, 8\n    .text\n"]
     for index, (name, plain) in enumerate(missing.items()):
-        report = next((report for pattern, report in patterns if pattern.match(plain)), None)
-        if report is False and not is_data(name, plain):
+        kind = kinds.get(name)
+        if kind == "":
             text.append(DISABLED.format(name=name))
-            continue
-        handler = "harness_report" if report else "harness_missing"
-        text.append(STUB.format(name=name, index=index, handler=handler, plain=plain.replace("\\", "\\\\").replace('"', '\\"')))
+        elif kind == "text":
+            text.append(EMPTY.format(name=name))
+        elif kind == "textref":
+            text.append(EMPTY_REFERENCE.format(name=name))
+        else:
+            handler = "harness_report" if kind == "report" else "harness_missing"
+            text.append(STUB.format(name=name, index=index, handler=handler, plain=plain.replace("\\", "\\\\").replace('"', '\\"')))
     text.append('    .section .note.GNU-stack,"",@progbits\n')
     return "".join(text)
 
@@ -187,7 +218,9 @@ def main():
     sources = sorted((ROOT / "harness").rglob("*.cpp"))
     objects, errors = compile_all(sources, args.jobs)
     variables, failed = compile_all(variable_instances(), args.jobs)
-    objects += variables
+    scripted, broken = compile_all([ROOT / "src/GameCore" / name for name in SCRIPTED], args.jobs, "-DC6_NATIVE_SCRIPTS")
+    objects += variables + scripted
+    failed += broken
     (WORK / "errors.txt").write_text("\n".join(errors + failed))
     if errors + failed:
         print(f"{len(errors + failed)} files do not compile, see {WORK / 'errors.txt'}")
@@ -197,11 +230,16 @@ def main():
     for name in ("harness_missing", "harness_report"):
         missing.pop(name, None)
     data = [plain for name, plain in missing.items() if is_data(name, plain)]
-    (WORK / "missing.txt").write_text("".join(f"{plain}\n" for plain in missing.values()))
-    print(f"{len(missing)} missing, {len(data)} of them data")
+    patterns = list(disabled())
+    kinds = {}
+    for name, plain in missing.items():
+        if not is_data(name, plain):
+            kinds.update({name: kind for pattern, kind in patterns if pattern.match(plain)})
+    (WORK / "missing.txt").write_text("".join(f"{plain}\n" for name, plain in missing.items() if name not in kinds))
+    print(f"{len(missing) - len(kinds)} missing, {len(data)} of them data. {len(kinds)} turned off")
     if data and not args.partial:
         raise SystemExit("\n".join(data))
-    stub = write(WORK / "stubs.s", stubs(missing))
+    stub = write(WORK / "stubs.s", stubs(missing, kinds))
     subprocess.run(["cc", "-c", str(stub), "-o", str(WORK / "stubs.o")], check=True)
     done = link([*objects, WORK / "stubs.o"], WORK / "c6")
     if done.returncode:

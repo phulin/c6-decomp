@@ -1,4 +1,5 @@
 #include "Data/VariantKey.hpp"
+#include "Data/VariantKeyPairArray.hpp"
 #include "Data/VariantManager.hpp"
 
 namespace GameCore::Configuration::Game {
@@ -75,6 +76,8 @@ Data::VariantKey Key_MaxFloodplainSize = Data::VariantManager::DefaultKeyCreator
 
 namespace GameCore::Configuration::Player {
 
+// Linux XP2 RVA 0x3c03cc0
+Data::VariantKeyPairArray<64, 64> Key_Players(64, "PLAYER_");
 Data::VariantKey Key_PlayerID = Data::VariantManager::DefaultKeyCreator("PLAYER_ID");
 Data::VariantKey Key_CivilizationTypeName = Data::VariantManager::DefaultKeyCreator("CIVILIZATION_TYPE_NAME");
 Data::VariantKey Key_CivilizationTypeID = Data::VariantManager::DefaultKeyCreator("CIVILIZATION_TYPE_ID");

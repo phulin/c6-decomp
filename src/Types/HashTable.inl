@@ -63,6 +63,35 @@ T* HashTable<T, Pool, Tag>::Set(uint nHash, T kVal) {
     return this->template Set_Base<NullSelector<T>, true, true>(nHash, kVal, NullSelector<T>());
 }
 
+// Linux XP2 RVA 0x2c2c680
+template<class T, unsigned int Pool, unsigned int Tag>
+void HashTable<T, Pool, Tag>::Reserve(uint nElements) {
+    const uint needed = HashTable_Internal::CalculateNecessaryCapacity(nElements, m_fMaxLoadFactor);
+    Resize(this->m_nCapacity > needed ? this->m_nCapacity : needed);
+}
+
+// Linux XP2 RVA 0x2c2c6a0
+template<class T, unsigned int Pool, unsigned int Tag>
+typename HashTable<T, Pool, Tag>::EmplaceResult HashTable<T, Pool, Tag>::Emplace(uint nHash, T kVal) {
+    EmplaceResult result;
+    result.pOut = nullptr;
+    if (Find(nHash, &result.pOut)) {
+        result.bAdded = false;
+    } else {
+        result.pOut = Set(nHash, kVal);
+        result.bAdded = true;
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2c2c720
+template<class T, unsigned int Pool, unsigned int Tag>
+bool HashTable<T, Pool, Tag>::Erase(uint32 nHash) { return BASE_TYPE::Erase(nHash); }
+
+// Linux XP2 RVA 0x2c2c710
+template<class T, unsigned int Pool, unsigned int Tag>
+const bool HashTable<T, Pool, Tag>::Find(uint nHash, T** ppOut) const { return BASE_TYPE::Find(nHash, ppOut); }
+
 // Linux XP2 RVA 0x2c2c730
 template<class T, unsigned int Pool, unsigned int Tag>
 const bool HashTable<T, Pool, Tag>::Find(uint nHash) const { return BASE_TYPE::Find(nHash); }

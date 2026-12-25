@@ -8,10 +8,16 @@ services. This directory supplies them instead.
   `// Linux Civ6 VA 0x...` tag and must compile to the same machine code.
 - `Standins.cpp` holds small replacements for third-party layers such as SDL.
   They are not decompiled.
+- `Engine.cpp` stands in for the game engine: files, logs, settings and scripts.
+- `main.cpp` runs a game. It takes the two rules databases:
+  `c6 gameplay.sqlite configuration.sqlite`.
 - `link.py` links everything. Functions still missing become stubs that stop
   the program and print their name. `--partial` also stubs missing data.
-- `disabled.txt` lists functions that only watch the game, such as achievements
-  and statistics. The harness makes them return at once.
+- `disabled.txt` lists functions that only watch the game, such as achievements,
+  statistics, gossip and log text. The harness makes them return at once.
+
+Reading and writing saved games is left out. So are native major-civ AI and
+game modes.
 
 ~~~sh
 python3 -B harness/match_host.py            # compare host/ with Civ6
@@ -24,9 +30,9 @@ Serialization, String, AutoArchive, Database, ASL and the Windows layer use `-Os
 Localization and a few files listed in `match_host.py` use the same `-O1`
 settings as XP2. `match_host.py` picks the level by folder.
 
-Four functions do the same work with slightly different instructions:
-`JobManager::SpawnList`, `Database::Hash`, `Connection::ExecuteMultiple` and
-`Connection::QuerySQL`.
+Six functions do the same work with slightly different instructions:
+`JobManager::SpawnList`, `Database::Hash`, `Connection::ExecuteMultiple`,
+`Connection::QuerySQL`, `Platform::Realloc` and `Platform::ReallocAligned`.
 
 ## SQLite
 

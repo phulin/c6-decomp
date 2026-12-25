@@ -1701,4 +1701,7 @@ namespace GameCore::Trade {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 
+// Linux XP2 RVA 0x3c06800
+uint Manager::ms_uiComponentID;
+
 } // namespace GameCore::Trade

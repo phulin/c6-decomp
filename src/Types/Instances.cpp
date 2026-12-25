@@ -4,9 +4,13 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.hpp"
 #include "GameCore/BuildingTypes.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/DistrictTypes.hpp"
 #include "GameCore/Game/Gossip/TurnVisibility.inl"
 #include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/IndexList.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/Player/CasusBelliData.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -75,6 +79,11 @@ template const BehaviorTreePriority<GameCore::ImprovementTypes>& Vector<Behavior
 template GameCore::Player::CasusBelliData& StaticArray<GameCore::Player::CasusBelliData, 64>::operator[](size_t);
 
 } // namespace Types
+
+// Linux XP2 RVA 0x2ab6b40
+template GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>& Types::StaticArray<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Discussion>, &GameCore::Definitions::GetDiscussionDefinitions, void>, 64ul>::operator[](unsigned long);
+// Linux XP2 RVA 0x2ab6b90
+template void Types::StaticArray<int, 64ul>::fill(int const&);
 
 // Linux XP2 RVA 0x2a0d770
 template AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<GameCore::PlayerTypes, 65, true>&);

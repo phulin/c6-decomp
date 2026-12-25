@@ -1,6 +1,7 @@
 # Functions the harness turns off, one pattern per line. Each only watches the
 # game: it returns nothing and changes no game state. link.py makes a disabled
-# function return at once. "report" ones also print their name.
+# function return at once. "report" ones also print their name. "text" ones
+# return an empty std::string, "textref" ones a reference to one.
 
 # Steam achievements
 GameCore::Context::Achievements::
@@ -12,11 +13,23 @@ GameCore::GameSummary::Instance::
 Telemetry::
 
 # Failures while loading or applying modifiers. The harness prints these.
-report GameEffects::Logging::(Error|Failed|Duplicate|ModifierIsInvalid|Type)
+report GameEffects::Logging::(Error|Failed|ModifierIsInvalid|Type)
 # Other modifier log lines
 GameEffects::Logging::
+
+# Names of objects, for those log lines
+text GameEffects::Objects::\w+::ToString\(
+textref GameEffects::(Modifiers|RequirementSets|Requirements)::\w+::ToString\(
 
 # AI and game system log files
 GameCore::AI::[\w:]+::Log\w+\(
 GameCore::Barbarian::ClansManager::Log\w+\(
 GameCore::Game::(DiplomaticRelations|Eras|HeroesManager|SecretSocietyManager)::Log\w+\(
+
+# Gossip messages. Players only read them. This leaves Player::Diplomacy's
+# count of messages seen (m_GossipReportMap) empty in the saved state.
+GameCore::Game::Gossip::\w+::Register\(
+GameCore::Game::Gossip::Manager::SendGossip\(
+
+# The map editor. A normal game only asks whether it is active.
+GameCore::WorldBuilder::\w+::Manager::Initialize\(

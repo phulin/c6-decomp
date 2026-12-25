@@ -396,3 +396,10 @@ const GameCore::Map::Instance & Territory::Builder::GetParent() const {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x3c00594
+uint Builder::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::Map::Territory

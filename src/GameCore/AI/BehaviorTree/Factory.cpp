@@ -607,4 +607,7 @@ namespace GameCore::AI::BehaviorTree {
 
 uint Factory::ms_uiComponentIndex = ~0u;
 
+// Linux XP2 RVA 0x3c019d0
+uint Factory::ms_uiComponentID;
+
 } // namespace GameCore::AI::BehaviorTree

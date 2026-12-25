@@ -274,6 +274,10 @@ inline void BasicT<A, E>::Append(const CharType* text) {
     if (text) Append(text, CharacterCount(text));
 }
 
+// Linux Civ6 VA 0x3c793cc
+template<class A, Encoding E>
+inline void BasicT<A, E>::Append(CharType character) { Append(&character, 1); }
+
 template<class A, Encoding E>
 inline const BasicT<A, E>& BasicT<A, E>::operator+=(const CharType* text) {
     Append(text, CharacterCount(text));

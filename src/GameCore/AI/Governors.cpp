@@ -414,3 +414,10 @@ void Governors::DoKnapsackAssignments() {
     }
 }
 } // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x3bffc5c
+uint Governors::ms_uiComponentIndex = ~0u;
+
+} // namespace GameCore::AI

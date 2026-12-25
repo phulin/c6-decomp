@@ -3,6 +3,7 @@
 #include "Types/HashTable_Internal/Functions.hpp"
 #include "uint64.hpp"
 #include <algorithm>
+#include <cmath>
 
 namespace Types::HashTable_Internal {
 
@@ -16,6 +17,18 @@ inline uint32 MapToRange32(uint32 x, uint32 N) {
 // Linux XP2 RVA 0x28e91f0
 inline uint32 ProbeLength(uint32 index, uint32 slot, uint32 nCapacity) {
     return slot < index ? nCapacity + (slot - index) : slot - index;
+}
+
+// The smallest capacity that keeps this many elements within the load factor.
+// Linux XP2 RVA 0x28e8ea0
+inline uint32 CalculateNecessaryCapacity(uint32 nElements, float fLoadFactor) {
+    if (!nElements) return 0;
+    const float fElements = static_cast<float>(nElements);
+    uint32 nCapacity = static_cast<uint32>(floorf(1.0f / fLoadFactor * fElements)) - 2;
+    do ++nCapacity;
+    while (fElements / nCapacity > fLoadFactor);
+    const uint32 nMinimum = nElements + 1;
+    return std::max(nMinimum > nCapacity ? nMinimum : nCapacity, 4u);
 }
 
 // Linux XP2 RVA 0x28e92d0

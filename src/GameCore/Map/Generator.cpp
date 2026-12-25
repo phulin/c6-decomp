@@ -303,3 +303,10 @@ bool Generator::GetGameInitialItemsOverrides(GameCore::Game::InitialItemsOverrid
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x3c072f0
+GameCore::Random Generator::ms_kRandom;
+
+} // namespace GameCore::Map

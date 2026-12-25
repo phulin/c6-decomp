@@ -39,6 +39,70 @@ const bool HashTable_Base<Value>::Find(uint nHash, Selector kSelector) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2c40f60
+template<class Value>
+template<class Selector>
+const bool HashTable_Base<Value>::Find(uint nHash, Value** ppOut, Selector kSelector) const {
+    uint nSlot = HashTable_Internal::FindFirstSlot(m_nCapacity, m_pHashes, nHash, m_nMaxProbe);
+    if (nSlot == ~0u) return false;
+    while (m_pHashes[nSlot] != ~0u) {
+        if (m_pHashes[nSlot] == nHash && kSelector(m_pValues[nSlot])) {
+            *ppOut = &m_pValues[nSlot];
+            return true;
+        }
+        nSlot = (nSlot + 1) % m_nCapacity;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c40f50
+template<class Value>
+const bool HashTable_Base<Value>::Find(uint nHash, Value** ppOut) const {
+    return Find(nHash, ppOut, NullSelector<Value>());
+}
+
+// Linux XP2 RVA 0x2c41020
+template<class Value>
+template<class Selector>
+bool HashTable_Base<Value>::Erase(uint nHash, Value* pOut, Selector kSelector) {
+    if (nHash == ~0u || m_nElements == 0) return false;
+    uint nSlot = HashTable_Internal::MapToRange32(nHash, m_nCapacity);
+    while (m_pHashes[nSlot] != ~0u) {
+        if (m_pHashes[nSlot] == nHash && kSelector(m_pValues[nSlot])) {
+            if (pOut) *pOut = m_pValues[nSlot];
+            EraseSlot(nSlot);
+            return true;
+        }
+        nSlot = (nSlot + 1) % m_nCapacity;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c41010
+template<class Value>
+bool HashTable_Base<Value>::Erase(uint nHash) {
+    return Erase(nHash, nullptr, NullSelector<Value>());
+}
+
+// Empties a slot, then moves the entries after it back towards their places.
+// Linux XP2 RVA 0x2c410e0
+template<class Value>
+void HashTable_Base<Value>::EraseSlot(uint nSlot) {
+    if (nSlot >= m_nCapacity) return;
+    m_pHashes[nSlot] = ~0u;
+    --m_nElements;
+    nSlot = (nSlot + 1) % m_nCapacity;
+    while (m_pHashes[nSlot] != ~0u) {
+        const uint nHash = m_pHashes[nSlot];
+        Value kVal = m_pValues[nSlot];
+        m_pHashes[nSlot] = ~0u;
+        --m_nElements;
+        Set_Base<NullSelector<Value>, false, true>(nHash, kVal, NullSelector<Value>());
+        nSlot = (nSlot + 1) % m_nCapacity;
+    }
+    if (m_nElements == 0) m_nMaxProbe = 0;
+}
+
 // Linux XP2 RVA 0x2c41170
 template<class Value>
 const bool HashTable_Base<Value>::Find(uint nHash) const {

@@ -1563,3 +1563,13 @@ void Manager::CheckGovernmentTier(GameCore::Player::Instance* player, Government
 }
 
 } // namespace GameCore::Boost
+
+namespace GameCore::Boost {
+
+// Linux XP2 RVA 0x3bffd9c
+uint Manager::ms_uiComponentIndex = ~0u;
+
+// Linux XP2 RVA 0x3c03ac8
+uint Manager::ms_uiComponentID;
+
+} // namespace GameCore::Boost
