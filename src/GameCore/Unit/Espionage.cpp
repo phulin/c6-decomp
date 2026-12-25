@@ -72,11 +72,6 @@ PlotCoord Espionage::GetOperationEndDestination() const {
     return m_kOperationEndDestination;
 }
 
-// Linux XP2 RVA 0x27048f0
-int Espionage::GetOperationEndTurn() const {
-    return m_iOperationEndTurn;
-}
-
 // Linux XP2 RVA 0x2af4a30
 int Espionage::GetBoostAllSpies() const {
     return m_iBoostAllSpies;

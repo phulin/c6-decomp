@@ -41,12 +41,12 @@ void GameAttribute::GenerateModifierToolTip(const TrackedValue& value, uint32_t 
         const auto actual = total_value * std::get<0>(step).Value() / FixedPointT<8>(100);
         text << actual.AsFloat();
         text.NameArgument(text.GetArgumentCount(), "ActualValue");
-        if (text.toUTF8()) {
+        const char* pszText = text.toUTF8();
+        if (pszText) {
             if (tooltip.size() > 0) tooltip.append("[NEWLINE]");
             for (uint32_t i = 0; i < depth; ++i) tooltip.append(" ");
             if (depth) tooltip.append("[ICON_Bullet]");
-            const char* pszText = text.toUTF8();
-            tooltip.append(pszText);
+            tooltip.append(text.toUTF8());
         }
         GenerateModifierToolTip(std::get<0>(step), depth + 1, tooltip, total_value);
     }

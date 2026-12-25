@@ -96,11 +96,6 @@ void EmergencyAlliance_XP2::SetDiscussionCollectionReference(DiscussionReference
     m_DiscussionCollectionReference = std::move(discussionCollectionReference);
 }
 
-// Linux XP2 RVA 0x206dde0
-const EmergencyScoreSourceReferenceCollection & EmergencyAlliance_XP2::GetScoreSources() const {
-    return m_ScoreSources;
-}
-
 // Linux XP2 RVA 0x2290b50
 void EmergencyAlliance_XP2::SetScoreSources(EmergencyScoreSourceReferenceCollection && scoreSources) {
     m_ScoreSources = std::move(scoreSources);

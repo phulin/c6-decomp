@@ -39,21 +39,6 @@ void GameCore::Definition::EmergencyReward::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x272e9c0
-bool GameCore::Definition::EmergencyReward::IsFirstPlace() const {
-    return m_FirstPlace;
-}
-
-// Linux XP2 RVA 0x272e9d0
-bool GameCore::Definition::EmergencyReward::IsBottomTier() const {
-    return m_BottomTier;
-}
-
-// Linux XP2 RVA 0x272e9e0
-bool GameCore::Definition::EmergencyReward::IsTopTier() const {
-    return m_TopTier;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f6c40

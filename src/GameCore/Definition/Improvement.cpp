@@ -217,11 +217,6 @@ void GameCore::Definition::Improvement::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x26d4490
-bool GameCore::Definition::Improvement::IsCanBuildOutsideTerritory() const {
-    return m_CanBuildOutsideTerritory;
-}
-
 // Linux XP2 RVA 0x281fc20
 int32 GameCore::Definition::Improvement::GetWeaponSlots() const {
     return m_WeaponSlots;

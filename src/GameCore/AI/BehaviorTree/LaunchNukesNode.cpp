@@ -71,18 +71,17 @@ void LaunchNukesNode::Execute(NodeData & data, BehaviorTree & currentTree, Manag
                             if (candidate.TargetType >= TARGET_CIVILIAN &&
                                 candidate.TargetType <= TARGET_HIGH_PRIORITY_UNIT) {
                                 int value = 0;
-                                map->IterateNeighbors(map->GetPlot(candidate.Location), radius,
-                                    // Linux XP2 RVA 0x26f1110
-                                    [&map, &value, unit](const Map::Plot::Instance * plot) {
+                                auto visit = [&map, &value, unit](const Map::Plot::Instance * plot) {
                                         for (const auto & other : map->GetUnits().GetUnits(plot->GetLocation(), 0u))
                                             if (other.GetOwner() == unit->GetOwner()) value -= 5;
                                             else value += 1;
-                                    });
+                                    };
+                                map->IterateNeighbors(map->GetPlot(candidate.Location), radius, visit);
                                 if (value > bestValue) {
                                     target = candidate.Location;
-                                    bestWeapon = WMDTypes(weapon->GetCollectionIndex());
                                     bestValue = value;
                                     bestRadius = radius;
+                                    bestWeapon = WMDTypes(weapon->GetCollectionIndex());
                                 }
                             }
                         }

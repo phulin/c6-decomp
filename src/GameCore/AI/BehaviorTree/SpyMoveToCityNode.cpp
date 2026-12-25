@@ -1,3 +1,4 @@
+#include "GameCore/Unit/EspionageOperationEnd.inl"
 #include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/DistrictTravel.inl"
@@ -59,10 +60,10 @@ ACTION_STATE SpyMoveToCityNode::Update(NodeData & data, const Player::Instance &
         !Context::Globals::GetMap()->GetPlot(destination)->GetCityAttributes().IsCity())
         return ACTION_STATE::BT_FAILURE;
 
+    bool isOnWay = false;
     IdList myUnits;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     Interfaces::ILogFile1 * log = Context::Globals::GetLogging()->GetLogFile(0x20100190u);
-    bool isOnWay = false;
     for (const unsigned int & unitId : myUnits) {
         const Unit::Instance * unit = owner.GetUnits().Find(unitId);
         if (!unit->GetDefinition()->IsSpy()) continue;

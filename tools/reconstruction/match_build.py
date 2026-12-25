@@ -1005,6 +1005,18 @@ def source_contexts(sources, tree, includes=()):
             for helper in ("GameCore/TPlotCoord2.cpp", "FixedPointTCopy.inl"):
                 if helper not in includes and helper not in context:
                     context.extend(["-include", helper])
+        # XP2 builds the operation nodes as one unit. OperationChangeTarget
+        # (0x26fdac0) reads the target point first, so GetEnemyPlayer has no
+        # cleanup edge in OperationDiplomacy::Execute (0x26fe750).
+        # GameAttribute's tooltip helpers (0x271bd10, 0x271bea0) are inline
+        # copies emitted with the city cache, after its FixedPoint assignments.
+        for name, neighbour in (
+                ("GameCore/AI/BehaviorTree/OperationDiplomacy.cpp",
+                 "GameCore/AI/BehaviorTree/OperationChangeTarget.cpp"),
+                ("GameAttributeText.cpp", "GameCore/Cache/City/Instance.cpp")):
+            if (source.resolve() == ROOT / "src" / name
+                    and neighbour not in includes and neighbour not in context):
+                context.extend(["-include", neighbour])
         if context and len(sources) <= 20:
             print(f"Automatic includes for {source.relative_to(ROOT) if source.is_relative_to(ROOT) else source}"
                   f" {shlex.join(context)}", file=sys.stderr)

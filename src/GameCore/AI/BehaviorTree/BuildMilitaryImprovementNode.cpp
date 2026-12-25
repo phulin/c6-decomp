@@ -1,3 +1,13 @@
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Definition/ImprovementTerritory.inl"
+#include "GameCore/Definition/Improvement.inl"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/ImprovementDefense.inl"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
 #include "GameCore/Player/Instance.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
@@ -75,12 +85,13 @@ ACTION_STATE BuildMilitaryImprovementNode::Update(NodeData & data, const Player:
                     if (validUnit) validTypes.push_back(UnitTypes(validUnit->GetUnitReference()->GetCollectionIndex()));
                 }
                 for (const Unit::Instance * const & builder : builders) {
-                    if (std::find(validTypes.begin(), validTypes.end(), builder->GetType()) != validTypes.end() &&
-                        improvementBuilder.CanBuildImprovement(ImprovementTypes(improvement->GetCollectionIndex()),
-                                                               owner.GetID(), builder->GetType(), false)) {
-                        myData.SpecificWorker = builder->GetID();
-                        myData.SpecificImprovement = ImprovementTypes(improvement->GetCollectionIndex());
-                        return ACTION_STATE::BT_SUCCESS;
+                    if (std::find(validTypes.begin(), validTypes.end(), builder->GetType()) != validTypes.end()) {
+                        if (improvementBuilder.CanBuildImprovement(ImprovementTypes(improvement->GetCollectionIndex()),
+                                                                   owner.GetID(), builder->GetType(), false)) {
+                            myData.SpecificWorker = builder->GetID();
+                            myData.SpecificImprovement = ImprovementTypes(improvement->GetCollectionIndex());
+                            return ACTION_STATE::BT_SUCCESS;
+                        }
                     }
                 }
             }

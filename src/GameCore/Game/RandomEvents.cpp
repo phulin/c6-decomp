@@ -1,3 +1,4 @@
+#include "GameCore/Game/Climate/ManagerResourceModel.inl"
 #include "GameCore/Definition/RandomEventTypeHash.inl"
 #include "GameCore/Definition/RandomEventIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
