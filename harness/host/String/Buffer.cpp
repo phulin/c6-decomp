@@ -3,6 +3,7 @@
 
 #include <cstdarg>
 #include <cstring>
+#include <cwchar>
 
 namespace Platform::Details {
 
@@ -41,6 +42,7 @@ Platform::ConvertStringResult TranslatorHelper<Same>::Translate(typename Encodin
 } // namespace Translator::Details
 
 static std::size_t CharacterCount(const char* text) { return text ? std::strlen(text) : 0; }
+static std::size_t CharacterCount(const wchar_t* text) { return text ? std::wcslen(text) : 0; }
 static std::size_t CharacterCount(const char16_t* text) { return text ? Platform::Details::impl_strlen(text) : 0; }
 
 template<Encoding To, Encoding From, std::size_t Size>
@@ -100,5 +102,9 @@ template Platform::ConvertStringResult Buffer<260, WIDE_CHAR>::TranslateFrom<UTF
 template Platform::ConvertStringResult Buffer<260, WIDE_CHAR>::TranslateFrom<UTF16>(const char16_t*);
 // Linux Civ6 VA 0x3255cc0
 template Platform::ConvertStringResult Buffer<260, WIDE_CHAR>::TranslateFrom<UTF16>(const char16_t*, size_t);
+// Linux Civ6 VA 0x31d0540
+template Platform::ConvertStringResult Buffer<260, UTF8>::TranslateFrom<WIDE_CHAR>(const wchar_t*);
+// Linux Civ6 VA 0x2f89740
+template Platform::ConvertStringResult Buffer<260, UTF8>::TranslateFrom<WIDE_CHAR>(const wchar_t*, size_t);
 
 } // namespace String

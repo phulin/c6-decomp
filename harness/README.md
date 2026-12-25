@@ -9,8 +9,12 @@ services. This directory supplies them instead.
 - `Standins.cpp` holds small replacements for third-party layers such as SDL.
   They are not decompiled.
 - `Engine.cpp` stands in for the game engine: files, logs, settings and scripts.
-- `main.cpp` runs a game. It takes the two rules databases:
-  `c6 gameplay.sqlite configuration.sqlite`.
+- `main.cpp` runs a game: `c6 GAMEPLAY.sqlite CONFIGURATION.sqlite SETTINGS TRACE`.
+  It takes the two rules databases and the settings of a recorded game, and
+  writes the trace. `Settings.cpp` reads the settings.
+- `Trace.cpp` writes each random draw in the format of
+  `tools/gametrace/audit.c`, which records the original game. The two traces of
+  the same settings can be compared line by line.
 - `link.py` links everything. Functions still missing become stubs that stop
   the program and print their name. `--partial` also stubs missing data.
 - `disabled.txt` lists functions that only watch the game, such as achievements,

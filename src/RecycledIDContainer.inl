@@ -94,6 +94,24 @@ T* RecycledIDContainer<T, N, B>::NextIndex(int* i) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2cedac0
+template<class T, unsigned N, unsigned B>
+const T* RecycledIDContainer<T, N, B>::EndIndex(int* i) const {
+    *i = GetLastIndex();
+    return PrevIndex(i);
+}
+
+// Linux XP2 RVA 0x2cedb90
+template<class T, unsigned N, unsigned B>
+const T* RecycledIDContainer<T, N, B>::PrevIndex(int* i) const {
+    while (*i >= 0) {
+        auto* object = GetAtIndex(*i);
+        --*i;
+        if (object) return object;
+    }
+    return nullptr;
+}
+
 // Linux XP2 template RecycledIDContainer.Reserve
 template<class T, unsigned N, unsigned B>
 void RecycledIDContainer<T, N, B>::Reserve(uint count) {
@@ -471,6 +489,10 @@ typename RecycledIDContainer<T, N, B>::const_iterator RecycledIDContainer<T, N, 
 // Linux XP2 RVA 0x2d0a2d0
 template<class T, unsigned N, unsigned B>
 typename RecycledIDContainer<T, N, B>::const_iterator RecycledIDContainer<T, N, B>::begin() const { return Begin(); }
+
+// Linux XP2 RVA 0x294d2f0
+template<class T, unsigned N, unsigned B>
+typename RecycledIDContainer<T, N, B>::const_iterator RecycledIDContainer<T, N, B>::cbegin() const { return Begin(); }
 
 // Linux XP2 RVA 0x2d0a2e0
 template<class T, unsigned N, unsigned B>

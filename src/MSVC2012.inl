@@ -198,14 +198,13 @@ auto _Hash<Traits>::_End(size_type bucket) const -> const_iterator {
 template<class Traits>
 auto _Hash<Traits>::find(const key_type& key) const -> const_iterator { return lower_bound(key); }
 
+// Linux XP2 RVA 0x20f3e80
 template<class Traits>
 auto _Hash<Traits>::lower_bound(const key_type& key) const -> const_iterator {
     const auto bucket = _Hashval(key);
     for (auto it = _Begin(bucket); it != _End(bucket); ++it) {
-        if (!Traits::operator()(_Key(*it), key)) {
-            if (!Traits::operator()(key, _Key(*it))) return it;
-            break;
-        }
+        if (!Traits::operator()(_Key(*it), key))
+            return Traits::operator()(key, _Key(*it)) ? end() : it;
     }
     return end();
 }

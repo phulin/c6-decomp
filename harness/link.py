@@ -84,6 +84,8 @@ def link(objects, output, *flags):
     return run(["c++", "-nostdlib++", "-o", str(output), *map(str, objects), "-Wl,--gc-sections", "-Wl,--no-demangle", *flags,
                 # The first definition wins, which is the harness's own.
                 "-Wl,--allow-multiple-definition",
+                # Trace.cpp records each random draw.
+                "-Wl,--wrap=_ZN8GameCore6Random3GetEtPKc",
                 "-Wl,--whole-archive", str(BUILD / "reconstruction/libxp2.a"), "-Wl,--no-whole-archive", str(tbb.LIBRARY),
                 str(library / "libc++.a"), str(library / "libc++abi.a"),
                 str(sqlite.LIBRARY), "-lpthread", "-lm", "-ldl"])
@@ -97,6 +99,15 @@ def undefined(objects):
     names = sorted(set(re.findall(r"undefined reference to `([^']+)'", done.stderr)))
     plain = run(["c++filt"], input="\n".join(names)).stdout.splitlines()
     return dict(zip(names, plain))
+
+
+def constructors(missing):
+    """Pair constructors that differ only in name. No reconstructed class has virtual bases, so a
+    whole-object constructor (C1) is the same function as its base-object one (C2)."""
+    symbols = run(["nm", "--defined-only", str(BUILD / "reconstruction/libxp2.a")]).stdout.split()
+    defined = {name for name in symbols if name.startswith("_Z")}
+    pairs = {name: name.replace("C1E", "C2E") for name in missing if "C1E" in name}
+    return {name: twin for name, twin in pairs.items() if twin in defined}
 
 
 def write(path, text):
@@ -229,6 +240,9 @@ def main():
     missing = undefined(objects)
     for name in ("harness_missing", "harness_report"):
         missing.pop(name, None)
+    pairs = constructors(missing)
+    for name in pairs:
+        del missing[name]
     data = [plain for name, plain in missing.items() if is_data(name, plain)]
     patterns = list(disabled())
     kinds = {}
@@ -241,7 +255,8 @@ def main():
         raise SystemExit("\n".join(data))
     stub = write(WORK / "stubs.s", stubs(missing, kinds))
     subprocess.run(["cc", "-c", str(stub), "-o", str(WORK / "stubs.o")], check=True)
-    done = link([*objects, WORK / "stubs.o"], WORK / "c6")
+    done = link([*objects, WORK / "stubs.o"], WORK / "c6",
+                *(f"-Wl,--defsym={name}={twin}" for name, twin in pairs.items()))
     if done.returncode:
         problems = [line for line in done.stderr.splitlines() if "warning:" not in line and "in function" not in line]
         raise SystemExit("\n".join(problems[-40:]))

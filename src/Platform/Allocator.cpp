@@ -15,24 +15,25 @@ void* Platform::memset(void* dest, int value, std::size_t bytes) {
 }
 
 namespace {
-// The host rounds up before allocating on its 16-byte aligned heap.
+// The host rounds up before allocating on its 16-byte aligned heap. It returns
+// null for zero bytes, which the first empty map asks for.
 // Pair each allocation with the corresponding ordinary C++ delete here.
 std::size_t roundedSize(std::size_t bytes) {
     static_assert(__STDCPP_DEFAULT_NEW_ALIGNMENT__ >= 16);
-    const auto rounded = (bytes + 15) & ~std::size_t(15);
-    if (!rounded) throw std::bad_alloc();
-    return rounded;
+    return (bytes + 15) & ~std::size_t(15);
 }
 }
 
 // Linux Civ6 VA 0x3c428f2
 void* operator new(std::size_t bytes, int, const char*, int, int, int) {
-    return ::operator new(roundedSize(bytes));
+    const std::size_t size = roundedSize(bytes);
+    return size ? ::operator new(size) : nullptr;
 }
 
 // Linux Civ6 VA 0x3c4292f
 void* operator new[](std::size_t bytes, int, const char*, int, int, int) {
-    return ::operator new[](roundedSize(bytes));
+    const std::size_t size = roundedSize(bytes);
+    return size ? ::operator new[](size) : nullptr;
 }
 
 // Linux Civ6 VA 0x3c4297b

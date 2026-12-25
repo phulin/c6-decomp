@@ -2,15 +2,20 @@
 #include "AutoVariable/ToString.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.hpp"
+#include "GameCore/AI/BoostManager.hpp"
+#include "GameCore/Barbarian/Instance.inl"
 #include "GameCore/BuildingTypes.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/DistrictTypes.hpp"
 #include "GameCore/Game/Gossip/TurnVisibility.inl"
 #include "GameCore/ImprovementTypes.hpp"
 #include "GameCore/IndexList.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/Player/CasusBelliData.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -18,6 +23,7 @@
 #include "GameCore/Trade/PathfinderCachingJob.hpp"
 #include "GameCore/UnitTypes.hpp"
 #include "Platform/StaticHeapAllocator.inl"
+#include "RecycledIDContainer.inl"
 #include "String/BasicT.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/LinearAlloc/FixedBuffer.inl"
@@ -74,7 +80,20 @@ template const BehaviorTreePriority<GameCore::DistrictTypes>& Vector<BehaviorTre
 template const BehaviorTreePriority<GameCore::UnitTypes>& Vector<BehaviorTreePriority<GameCore::UnitTypes>, Default<1, 0>>::at(size_t) const;
 // Linux XP2 RVA 0x26deb60
 template const BehaviorTreePriority<GameCore::ImprovementTypes>& Vector<BehaviorTreePriority<GameCore::ImprovementTypes>, Default<1, 0>>::at(size_t) const;
+// Linux XP2 RVA 0x2849950
+template void Vector<GameCore::Message::Handle, Default<1, 0>>::reserve(size_t);
+// Linux XP2 RVA 0x2832700
+template const GameCore::Barbarian::Instance& Vector<GameCore::Barbarian::Instance, Default<1, 0>>::at(size_t) const;
+// Linux XP2 RVA 0x214f1c0
+template const bool& Vector<bool, DefaultInline<bool, 64, 1, 0>>::at(size_t) const;
+// Linux XP2 RVA 0x1fccaa0
+template GameCore::AI::BoostManager::BoostManagement* Vector<GameCore::AI::BoostManager::BoostManagement, Default<1, 0>>::erase(
+    GameCore::AI::BoostManager::BoostManagement*, GameCore::AI::BoostManager::BoostManagement*);
 
+// Linux XP2 RVA 0x2a13b50
+template const int& StaticArray<int, 19>::operator[](size_t) const;
+// Linux XP2 RVA 0x2a13b40
+template const StaticArray<int, 19>& StaticArray<StaticArray<int, 19>, 64>::operator[](size_t) const;
 // Linux XP2 RVA 0x2ab6b30
 template GameCore::Player::CasusBelliData& StaticArray<GameCore::Player::CasusBelliData, 64>::operator[](size_t);
 
@@ -88,6 +107,8 @@ template void Types::StaticArray<int, 64ul>::fill(int const&);
 // Linux XP2 RVA 0x2a0d770
 template AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<GameCore::PlayerTypes, 65, true>&);
 // Linux XP2 RVA 0x2b54140
+template<class T>
+std::size_t eastl::hash<T>::operator()(const T& value) const { return static_cast<std::size_t>(value); }
 template struct eastl::hash<GameCore::TeamTypes>;
 
 // These copy constructors are inline. Using them here emits them for other files.
@@ -96,3 +117,10 @@ template struct eastl::hash<GameCore::TeamTypes>;
     new (memory) GameCore::Player::ComponentID(id);
     new (memory) GameCore::Game::Gossip::TurnVisibility(visibility);
 }
+
+// Linux XP2 RVA 0x2cedac0
+template const GameCore::Map::Area::Instance* RecycledIDContainer<GameCore::Map::Area::Instance, 8, 16>::EndIndex(int*) const;
+// Linux XP2 RVA 0x2cedb90
+template const GameCore::Map::Area::Instance* RecycledIDContainer<GameCore::Map::Area::Instance, 8, 16>::PrevIndex(int*) const;
+// Linux XP2 RVA 0x294d2f0
+template RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator RecycledIDContainer<GameCore::City::Instance, 8, 16>::cbegin() const;
