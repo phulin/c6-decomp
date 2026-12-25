@@ -1,13 +1,16 @@
-// Plays a game on the compiled C++: c6 GAMEPLAY.sqlite CONFIGURATION.sqlite
+// Plays a game on the compiled C++. See usage below.
 #include <cstdio>
 
-#include "Data/TypedVariantMap.hpp"
 #include "Database/Database.hpp"
 #include "Engine.hpp"
 #include "GameCore/Cache/Context/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Game/Initializer.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
+#include "Settings.hpp"
+#include "Trace.hpp"
 
 namespace Platform {
 class JobManager {
@@ -35,7 +38,12 @@ void step(const char* name) { std::fprintf(stderr, "harness: %s\n", name); }
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 3) return std::fprintf(stderr, "usage: c6 GAMEPLAY.sqlite CONFIGURATION.sqlite\n"), 2;
+    if (argc != 5) return std::fprintf(stderr, "usage: c6 GAMEPLAY.sqlite CONFIGURATION.sqlite SETTINGS TRACE\n"), 2;
+    Data::TypedVariantMap settings;
+    if (!ReadSettings(argv[3], settings)) return std::fprintf(stderr, "cannot read %s\n", argv[3]), 1;
+    g_trace = std::fopen(argv[4], "w");
+    if (!g_trace) return std::fprintf(stderr, "cannot write %s\n", argv[4]), 1;
+    std::setvbuf(g_trace, nullptr, _IOLBF, 0);
     // One thread keeps the order of jobs the same in every run.
     Platform::JobManager::Initialize(1);
     if (!Database::Initialize()) return std::fprintf(stderr, "SQLite did not start\n"), 1;
@@ -46,8 +54,14 @@ int main(int argc, char** argv) {
     step("load rules");
     context->StartupGame();
     step("new game");
-    Data::TypedVariantMap configuration;
-    context->InitializeNewGame(&configuration, nullptr);
+    // The recorded settings already name every player. Civ6 still shuffles the
+    // spare city states here, which uses random draws.
+    context->SetConfiguration(settings);
+    auto& configuration = context->EditConfiguration();
+    context->InitializeSyncRandomSeed(static_cast<int>(configuration.GetSyncRandomSeed()));
+    GameCore::Game::Initializer::ResolveRandomValues(configuration);
+    if (!context->InitializeNewGame(&settings, nullptr)) return std::fprintf(stderr, "the game did not start\n"), 1;
     step("update");
     context->GetGame()->Update();
+    std::fclose(g_trace);
 }

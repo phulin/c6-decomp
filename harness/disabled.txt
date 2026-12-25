@@ -26,6 +26,9 @@ GameCore::AI::[\w:]+::Log\w+\(
 GameCore::Barbarian::ClansManager::Log\w+\(
 GameCore::Game::(DiplomaticRelations|Eras|HeroesManager|SecretSocietyManager)::Log\w+\(
 
+# Map analysis log file
+GameCore::Map::(MapAnalysis::LogRegions|RegionCell::Log)\(
+
 # Gossip messages. Players only read them. This leaves Player::Diplomacy's
 # count of messages seen (m_GossipReportMap) empty in the saved state.
 GameCore::Game::Gossip::\w+::Register\(

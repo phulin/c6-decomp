@@ -11,6 +11,10 @@ namespace GameCore::Barbarian {
 // Linux XP2 RVA 0x2832ce0
 CampLocation::CampLocation() : m_iPlotIndex(-1) {}
 
+// XP2 expands these copies wherever it uses them.
+CampLocation::CampLocation(const CampLocation& rhs) : m_iPlotIndex(rhs.m_iPlotIndex) {}
+CampLocation::CampLocation(CampLocation&& rhs) : m_iPlotIndex(rhs.m_iPlotIndex) {}
+
 // Linux XP2 RVA 0x28337f0
 CampLocation& CampLocation::operator=(const CampLocation&) = default;
 
