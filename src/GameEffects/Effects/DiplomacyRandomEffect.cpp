@@ -1,5 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyRandomEffect.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
@@ -26,6 +27,8 @@ bool GameEffects::Effects::DiplomacyRandomEffect::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+const int DiplomacyRandomEffect::RELATIONSHIP_SET = GameCore::Utilities::MakeHash("RELATIONSHIP_SET");
 
 // Linux XP2 RVA 0x23ace00
 bool DiplomacyRandomEffect::Apply(const GameEffects::PlayerReference & object, int modifierId) {

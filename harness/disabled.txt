@@ -72,3 +72,7 @@ Database::Connection::(RegisterFunction|LogMemoryStats)\(
 
 # Printing the loosely typed property maps, for desync reports only.
 operator<<\(AutoVariableString&, Data::(Typed)?VariantMap const&\)
+
+# Civ6's own major-civ AI: calling a victory's Lua function and choosing city sites.
+GameCore::AI::VictorySupportFunctions::CallLuaFunction\(
+GameCore::AI::SiteEvaluationJob::

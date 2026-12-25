@@ -68,6 +68,12 @@ LocalizedString TextProvider::GetText(ModifierReference modifier, const std::str
     return str;
 }
 
+// Linux XP2 RVA 0x233bc70
+LocalizedString TextProvider::GetSummary(ModifierId modifierId) const {
+    const std::string key = GetTextKeyByContext(modifierId, "Summary");
+    return GetText(modifierId, key);
+}
+
 // Linux XP2 RVA 0x233c460
 void TextProvider::PushKnownArguments(const ModifierDefinitionReference& definition,
                                       LocalizedString& str,

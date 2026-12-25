@@ -138,4 +138,8 @@ Value* HashMap<Key, Value, Index, Pool, Tag>::Set(const Key& kKey, Value kVal) {
 template<class Key, class Value, class Index, int Pool, unsigned Tag>
 uint HashMap<Key, Value, Index, Pool, Tag>::size() const { return this->Size(); }
 
+// Linux XP2 RVA 0x2bfdf20
+template<class Key, class Value, class Index, int Pool, unsigned Tag>
+uint HashMap<Key, Value, Index, Pool, Tag>::Size() const { return this->m_nElements; }
+
 } // namespace Types

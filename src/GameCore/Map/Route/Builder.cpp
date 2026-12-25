@@ -422,6 +422,14 @@ void Builder::UpgradePlayerRoutes(GameCore::PlayerTypes ePlayer) {
     }
 }
 
+// Linux XP2 RVA 0x2bce230
+bool Builder::RestoreVisualState() {
+    const GameCore::Map::IInstance* pkMap = Context::Globals::GetMap();
+    for (int iI = 0; iI < pkMap->GetPlotCount(); ++iI)
+        RestoreVisualState(pkMap->GetPlotUnchecked(iI), false);
+    return true;
+}
+
 // Linux XP2 RVA 0x2bce280
 bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance* pkPlot) {
     const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();

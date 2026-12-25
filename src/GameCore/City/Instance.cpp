@@ -1705,3 +1705,18 @@ bool GameCore::City::Instance::RestoreVisualState() {
     EditBuildings().RestoreVisualState();
     return success;
 }
+
+// Linux XP2 RVA 0x2898630
+bool GameCore::City::Instance::RestoreVisibility() {
+    const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
+    Reporting::Event::Send(Reporting::Event::Type(0x1d355e83u), GetComponentID(), state);
+    auto& districts = EditDistricts();
+    bool success = true;
+    for (auto it = districts.Begin(); it != districts.End(); ++it) {
+        if (auto* district = districts.EditDistrictByID(*it))
+            success &= district->RestoreVisibility();
+    }
+    EditBuildQueue().RestoreVisibility();
+    EditBuildings().RestoreVisibility();
+    return success;
+}

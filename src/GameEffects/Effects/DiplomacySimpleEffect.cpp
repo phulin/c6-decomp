@@ -67,6 +67,8 @@ bool DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize(const GameEffects::Ef
     return true;
 }
 
+const int DiplomacySimpleEffect::MESSAGE_SENT_TURN = GameCore::Utilities::MakeHash("MESSAGE_SENT_TURN");
+
 // Linux XP2 RVA 0x2368060
 bool DiplomacySimpleEffect::CanSendStatement(GameCore::PlayerTypes otherPlayer, int modifierId) {
     const int currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
