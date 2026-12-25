@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Governor.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
@@ -48,11 +49,6 @@ int32 Governor::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x2236960
 void Governor::SetDatabaseRowId(int32 rowId) {
     m_DatabaseRowId = rowId;
-}
-
-// Linux XP2 RVA 0x20e9f30
-uint32 Governor::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x22d4070
@@ -177,11 +173,6 @@ int32 Governor::GetTransitionStrength() const {
 // Linux XP2 RVA 0x2236990
 void Governor::SetTransitionStrength(int32 transitionStrength) {
     m_TransitionStrength = transitionStrength;
-}
-
-// Linux XP2 RVA 0x21192f0
-const GovernorPromotionReferenceCollection & Governor::GetPromotionCollection() const {
-    return m_PromotionCollection;
 }
 
 // Linux XP2 RVA 0x2295210

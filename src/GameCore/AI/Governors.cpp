@@ -31,8 +31,9 @@
 #include "Platform/Memory.hpp"
 #include "String/Basic.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Governor.hpp"
-#include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Governor.inl"
+#include "GameCore/Definition/GovernorPromotion.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
@@ -151,10 +152,8 @@ void Governors::LogGovernorAnalysis() const {
                           .Value().AsInt());
         for (const auto * const & promotion : governorDef->GetPromotionCollection()) {
             if (!promotion) continue;
-            addition.Format(", %d:%s",
-                            m_governorPromotionAnalyzers.get()[promotion->GetCollectionIndex()]
-                                .Value().AsInt(),
-                            promotion->GetGovernorPromotionType());
+            const auto & analysis = m_governorPromotionAnalyzers.get()[promotion->GetCollectionIndex()];
+            addition.Format(", %d:%s", analysis.Value().AsInt(), promotion->GetGovernorPromotionType());
             scores += addition;
         }
         log->Message(scores.c_str());

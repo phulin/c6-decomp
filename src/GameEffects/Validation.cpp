@@ -142,19 +142,20 @@ void Validation::LogAllReferences(const GameEffects::ModifierObjectReference& ob
     Logging::LogMessage(object->ToString());
 
     auto modifiers = m_GameEffects.GetModifierSystem().GetModifiersReferencing(object);
-    if (!modifiers.empty()) {
+    if (modifiers.size() > 0) {
         Logging::LogMessage("The following modifiers are referencing this object...");
         for (const auto& modifier : modifiers) Logging::LogMessage(modifier->ToString());
     }
 
-    auto requirementSets = m_GameEffects.GetRequirementSystem().GetRequirementSetsReferencing(object);
-    if (!requirementSets.empty()) {
+    auto& requirementSystem = m_GameEffects.GetRequirementSystem();
+    auto requirementSets = requirementSystem.GetRequirementSetsReferencing(object);
+    if (requirementSets.size() > 0) {
         Logging::LogMessage("The following requirement sets are referencing this object...");
         for (const auto& requirementSet : requirementSets) Logging::LogMessage(requirementSet->ToString());
     }
 
-    auto requirements = m_GameEffects.GetRequirementSystem().GetRequirementsReferencing(object);
-    if (!requirements.empty()) {
+    auto requirements = requirementSystem.GetRequirementsReferencing(object);
+    if (requirements.size() > 0) {
         Logging::LogMessage("The following requirement sets are referencing this object...");
         for (const auto& requirement : requirements) Logging::LogMessage(requirement->ToString());
     }

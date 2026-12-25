@@ -923,6 +923,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred nonthrowing empty property resolver",
                                  witness=f"{min(addresses):#x}, 0x2260d20"))
             decl = decl.removesuffix(";") + " noexcept;"
+        # LogAllReferences holds two live lists when it reads the requirement
+        # system, and that call has no unwind cleanup.
+        if owner == "GameEffects::Instance" and 0x23291e0 in addresses:
+            problems.append(dict(name=owner, reason="inferred nonthrowing requirement system getter",
+                                 witness="0x23291e0, 0x233d8d0"))
+            decl = decl.removesuffix(";") + " noexcept;"
         # TurnVisibility reads a signed byte. The loop in AddTurnVisibility
         # has no unwind cleanup for the live dynamic visibility list.
         if owner == "GameCore::Game::Gossip::TurnVisibility" and 0x29b3130 in addresses:

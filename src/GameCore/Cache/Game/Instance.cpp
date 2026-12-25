@@ -259,11 +259,6 @@ namespace GameCore::Cache::Game {
 // Linux XP2 RVA 0x2762b60
 const GameCore::Cache::Game::Instance & GetInstance() { return GameCore::Cache::Context::GetGame(); }
 
-// Linux XP2 RVA 0x27226d0
-const GameCore::Cache::Player::Instance & Instance::GetPlayer(GameCore::PlayerTypes ePlayer) const {
-    return m_kPlayerManager.GetPlayer(ePlayer);
-}
-
 // Linux XP2 RVA 0x2722710
 GameCore::PlayerTypes Instance::GetLocalPlayer() const { return m_kPlayerManager.GetLocalPlayer(); }
 
@@ -273,11 +268,6 @@ GameCore::PlayerTypes Instance::GetLocalObserver() const { return m_kPlayerManag
 // Linux XP2 RVA 0x2722730
 bool Instance::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
     return m_kPlayerManager.ObserverCanSeePlayer(ePlayer);
-}
-
-// Linux XP2 RVA 0x2722750
-GameCore::Cache::Player::Instance & Instance::EditPlayer(GameCore::PlayerTypes ePlayer) {
-    return m_kPlayerManager.EditPlayer(ePlayer);
 }
 
 // Linux XP2 RVA 0x2762b80

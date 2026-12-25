@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Unit/Commands/RaidClan.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Barbarian/Instance.hpp"
@@ -166,8 +167,9 @@ Localization::String RaidClan::GetCommandHelpText(
             const auto * pkDefinition = Definitions::GetBarbarianTribeDefinitions().At(
                 static_cast<uint>(pkTribe->GetTribeType()));
             if (pkDefinition) {
-                const int iInterval = pkDefinition->GetProperty(0xbe5fbb29u);
-                const int iPoints = pkDefinition->GetProperty(0xcce287cbu);
+                int iInterval, iPoints;
+                iInterval = pkDefinition->GetProperty(0xbe5fbb29u);
+                iPoints = pkDefinition->GetProperty(0xcce287cbu);
                 const int iGold = barbarians.GetClansManager().GetRaidClanGoldReward(pkTribe->GetTribeIndex(), ePlayer);
                 text << iGold;
                 text << std::abs(iPoints);

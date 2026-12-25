@@ -122,7 +122,7 @@ bool Connection::ExecuteMultiple(const char* sql, int length) const {
     const char* tail = sql;
     int result = sqlite3_prepare_v2(m_pDatabase, sql, length, &statement, &tail);
     while (statement) {
-        const int used = tail - sql;
+        const int rest = length - static_cast<int>(tail - sql);
         int step;
         do {
             step = sqlite3_step(statement);
@@ -132,7 +132,7 @@ bool Connection::ExecuteMultiple(const char* sql, int length) const {
             Connection::LogError(Connection::ErrorMessage());
             return false;
         }
-        length -= used;
+        length = rest;
         sql = tail;
         result = sqlite3_prepare_v2(m_pDatabase, sql, length, &statement, &tail);
     }
@@ -188,10 +188,11 @@ int Connection::QueryCount() const {
 
 // Linux Civ6 VA 0x395ca02
 const char* Connection::QuerySQL(int query) const {
-    int index = 0;
-    for (sqlite3_stmt* statement = sqlite3_next_stmt(m_pDatabase, nullptr); statement;
-         statement = sqlite3_next_stmt(m_pDatabase, statement), ++index)
-        if (index == query) return sqlite3_sql(statement);
+    sqlite3_stmt* statement = sqlite3_next_stmt(m_pDatabase, nullptr);
+    while (statement) {
+        if (query-- == 0) return sqlite3_sql(statement);
+        statement = sqlite3_next_stmt(m_pDatabase, statement);
+    }
     return nullptr;
 }
 

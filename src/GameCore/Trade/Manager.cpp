@@ -217,7 +217,7 @@ void Manager::LogEvent(const char * event, Player::CityID originCity,
         line.Append(",");
         line.Append(otherInfo);
     }
-    pLogFile->Message("%s", line.c_str());
+    pLogFile->Message(line.c_str());
 }
 
 // Linux XP2 RVA 0x2c05a00
