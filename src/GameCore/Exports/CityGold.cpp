@@ -1,3 +1,4 @@
+#include "GameCore/HashID.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -61,5 +62,27 @@ void * CityGold::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
+
+// Linux XP2 RVA 0x2c7bb30
+int CityGold::GetPurchaseCost(GameCore::YieldTypes ePurchaseYield, unsigned int itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) {
+    return m_pkGold ? m_pkGold->GetPurchaseCostByHash(ePurchaseYield, itemHash, eMilitaryFormation)
+        : m_pkCacheGold->GetPurchaseCost(ePurchaseYield, itemHash, eMilitaryFormation);
+}
+
+// Linux XP2 RVA 0x2c7bb90
+int CityGold::GetPlotPurchaseCost(GameCore::PlotCoord kCoord) {
+    return m_pkGold ? m_pkGold->GetPlotPurchaseCost(kCoord, false) : m_pkCacheGold->GetPlotPurchaseCost(kCoord);
+}
+
+// Linux XP2 RVA 0x2c7bbe0
+bool CityGold::CanPlaceUnit(unsigned int unitHash) {
+    return m_pkGold ? m_pkGold->CanPlaceUnitByHash(unitHash) : m_pkCacheGold->CanPlaceUnit(unitHash);
+}
+
+// Linux XP2 RVA 0x2c7bc20
+void CityGold::FillCache(GameCore::CityGold::Reflection::Constants1 *) {}
+
+// Linux XP2 RVA 0x2c7bc30
+void CityGold::FillCache(GameCore::CityGold::Reflection::Variants1 *, bool) {}
 
 } // namespace GameCore::Exports

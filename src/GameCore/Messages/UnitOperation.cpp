@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/Request.inl"
 #include "AutoVariableString.hpp"
 #include "Platform/String.hpp"
 #include "GameCore/Messages/UnitOperation.hpp"
@@ -25,18 +26,6 @@
 bool GameCore::Messages::UnitOperation::GetUnreadiesTurn() const {
     return true;
 }
-
-namespace GameCore::Unit::Operations {
-
-// Linux XP2 RVA 0x2d28d10
-inline AutoVariableString Request::toString() const {
-    AutoVariableString result = Operation::toString();
-    result.reserve(result.size() + 64);
-    result.append_sprintf(", bAppend: %i, bFromUser: %i", bAppend, bFromUser);
-    return result;
-}
-
-} // namespace GameCore::Unit::Operations
 
 namespace GameCore::Messages {
 

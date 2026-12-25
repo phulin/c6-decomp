@@ -61,4 +61,16 @@ void * CityCitizens::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2c7b1a0
+bool CityCitizens::IsPlotWorked(const GameCore::PlotCoord & kLocation) const {
+    return m_pkCityCitizens ? m_pkCityCitizens->IsPlotWorked(kLocation)
+        : m_pkCacheCityCitizens->IsPlotWorked(kLocation);
+}
+
+// Linux XP2 RVA 0x2c7b1c0
+void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Constants1 *) {}
+
+// Linux XP2 RVA 0x2c7b1d0
+void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Variants1 *, bool) {}
+
 } // namespace GameCore::Exports

@@ -535,7 +535,11 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Emergency::Instance": [
             ("Manager", "0x2930220, 0x29308a0"),
             ("GameCore::Congress::Manager", "0x2c4cc81, 0x2c4cc87")],
-        "GameCore::City::Buildings": [("GameCore::Cache::City::Buildings", "0x270dd70")],
+        "GameCore::City::Buildings": [
+            ("GameCore::Cache::City::Buildings", "0x270dd70"),
+            ("GameCore::Exports::CityBuildings", "0x2c7ae3c, 0x2c7ae7d, 0x2c7af30")],
+        "GameCore::Cache::City::Buildings": [
+            ("GameCore::Exports::CityBuildings", "0x2c7ae49, 0x2c7aeb3, 0x2c7af3a")],
         "GameCore::Formation::Instance": [
             ("GameCore::Combat::Manager", "0x28d70a4, 0x28d7ec0, 0x28de377"),
             ("GameCore::Player::Formations", "0x2b04e66, 0x2b04e7b"),
@@ -635,7 +639,9 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Reporting::Notification::Instance": [
             ("PlayerNotifications", "0x2d30b90"), ("Manager", "0x2d2f700")],
         "GameCore::Reporting::Notification::PlayerNotifications": [("Manager", "0x2d2f640")],
-        "GameCore::City::BuildQueue": [("GameCore::Rules::Cities::Instance", "0x2bd683f, 0x2bd68bc")],
+        "GameCore::City::BuildQueue": [
+            ("GameCore::Exports::CityBuildQueue", "0x2c7aacc, 0x2c7aaec, 0x2c7ab0c"),
+            ("GameCore::Rules::Cities::Instance", "0x2bd683f, 0x2bd68bc")],
         "GameCore::Game::PlayerRandomDamageArray": [("RandomEvents", "0x2a0fd1c, 0x2a0ff95")],
     }
     for friend, witness in friends.get(owner, ()):

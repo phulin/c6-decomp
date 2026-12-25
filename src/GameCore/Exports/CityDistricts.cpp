@@ -1,3 +1,5 @@
+#include "GameCore/Cache/District/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -60,5 +62,35 @@ void * CityDistricts::QueryInterface(::Types::GUID guidInterface) {
     }
     return nullptr;
 }
+
+// Linux XP2 RVA 0x2c7b900
+GameCore::DistrictTypes CityDistricts::GetDistrictAt(int iPlotIndex, bool bMustBeComplete) const {
+    if (m_pkCityDistricts) {
+        const GameCore::District::Instance * pkDistrict = m_pkCityDistricts->GetDistrictAt(iPlotIndex);
+        if (!bMustBeComplete || pkDistrict->IsComplete()) return pkDistrict->GetType();
+    } else {
+        const GameCore::Cache::District::Instance * pkDistrict = m_pkCacheCityDistricts->GetDistrictAt(iPlotIndex);
+        if (!bMustBeComplete || pkDistrict->IsComplete()) return pkDistrict->GetType();
+    }
+    return GameCore::DistrictTypes(-1);
+}
+
+// Linux XP2 RVA 0x2c7b890
+bool CityDistricts::HasDistrict(GameCore::DistrictTypes eDistrictType, bool bMustBeComplete, bool bAllowReplacements) const {
+    return m_pkCityDistricts ? m_pkCityDistricts->HasDistrict(eDistrictType, bMustBeComplete, bAllowReplacements)
+        : m_pkCacheCityDistricts->HasDistrict(eDistrictType, bMustBeComplete, bAllowReplacements);
+}
+
+// Linux XP2 RVA 0x2c7b8c0
+int CityDistricts::GetNumDistricts(bool bIgnoreInternal, bool bMustBeComplete, bool bMustHavePopulationRequirement, bool bMustBeSpecialty) const {
+    return m_pkCityDistricts ? m_pkCityDistricts->GetNumDistricts(bIgnoreInternal, bMustBeComplete, bMustHavePopulationRequirement, bMustBeSpecialty, false)
+        : m_pkCacheCityDistricts->GetNumDistricts(bIgnoreInternal, bMustBeComplete, bMustHavePopulationRequirement, bMustBeSpecialty);
+}
+
+// Linux XP2 RVA 0x2c7b980
+void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Constants1 *) {}
+
+// Linux XP2 RVA 0x2c7b990
+void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Variants1 *, bool) {}
 
 } // namespace GameCore::Exports

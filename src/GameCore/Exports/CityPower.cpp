@@ -60,4 +60,29 @@ void * CityPower::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2c7c290
+GameCore::FixedPoint CityPower::GetFreePower() const {
+    return m_pkPower ? m_pkPower->GetFreePower() : m_pkCachePower->GetFreePower();
+}
+
+// Linux XP2 RVA 0x2c7c2c0
+GameCore::FixedPoint CityPower::GetTemporaryPower() const {
+    return m_pkPower ? m_pkPower->GetTemporaryPower() : m_pkCachePower->GetTemporaryPower();
+}
+
+// Linux XP2 RVA 0x2c7c2f0
+GameCore::FixedPoint CityPower::GetRequiredPower() const {
+    return m_pkPower ? m_pkPower->GetRequiredPower() : m_pkCachePower->GetRequiredPower();
+}
+
+// Linux XP2 RVA 0x2c7c320
+GameCore::FixedPoint CityPower::GetMissingPower() const {
+    return m_pkPower ? m_pkPower->GetMissingPower() : m_pkCachePower->GetMissingPower();
+}
+
+// Linux XP2 RVA 0x2c7c350
+bool CityPower::IsFullyPowered() const {
+    return m_pkPower ? m_pkPower->IsFullyPowered() : m_pkCachePower->IsFullyPowered();
+}
+
 } // namespace GameCore::Exports
