@@ -26,4 +26,19 @@ GameCore::FixedPoint DefaultDiplomaticActionEvaluator::EvaluateDeal(
     return FixedPoint{0};
 }
 
+// Linux XP2 RVA 0x2092370
+bool DefaultDiplomaticActionEvaluator::IsReady(
+    const GameCore::Player::Instance &,
+    const GameCore::Player::Instance &, bool) {
+    return false;
+}
+
+// Linux XP2 RVA 0x2092380
+void DefaultDiplomaticActionEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x2092390
+void DefaultDiplomaticActionEvaluator::TakeAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
 } // namespace GameCore::AI

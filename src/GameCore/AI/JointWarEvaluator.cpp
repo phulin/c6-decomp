@@ -64,4 +64,19 @@ GameCore::FixedPoint JointWarEvaluator::Desirability(
     return 0;
 }
 
+// Linux XP2 RVA 0x2088bb0
+bool JointWarEvaluator::IsReady(
+    const GameCore::Player::Instance &,
+    const GameCore::Player::Instance &, bool) {
+    return false;
+}
+
+// Linux XP2 RVA 0x20922f0
+void JointWarEvaluator::PrepareAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x2088bc0
+void JointWarEvaluator::TakeAction(
+    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
 } // namespace GameCore::AI

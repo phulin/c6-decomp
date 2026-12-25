@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/DeclareWarEvaluator.hpp"
 #include "GameCore/AI/ActionEvalVector.hpp"
@@ -126,6 +127,22 @@ void DeclareWarEvaluator::TakeAction(
 // Linux XP2 RVA 0x2092b70
 GameCore::FixedPoint DeclareWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *, GameCore::WarTypes) {
     return 0;
+}
+
+// Linux XP2 RVA 0x2086c40
+void DeclareWarEvaluator::PrepareAction(
+    GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
+    int warCount = 0;
+    const int majorCount = Player::Manager::GetInstance().GetAliveMajorsCount();
+    for (const PlayerTypes majorId : Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (majorId != owner.GetID() &&
+            (owner.GetDiplomacy().IsAtWarWith(majorId) || owner.GetMilitaryAI().IsPreparingForWarWith(majorId)))
+            ++warCount;
+    }
+    if (warCount > majorCount >> 1) return;
+    if (owner.GetDiplomacy().HasDeclaredFriendship(other.GetID())) return;
+    if (owner.GetDiplomacy().HasAllied(other.GetID())) return;
+    owner.GetMilitaryAI().PrepareForWarWith(other.GetID(), true);
 }
 
 } // namespace GameCore::AI
