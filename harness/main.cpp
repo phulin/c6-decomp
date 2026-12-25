@@ -7,6 +7,8 @@
 #include "GameCore/Cache/Context/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Game/Resolver/Functions.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Game/Initializer.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
@@ -57,12 +59,19 @@ int main(int argc, char** argv) {
     step("load rules");
     context->StartupGame();
     step("new game");
-    // The recorded settings already name every player. Civ6 still shuffles the
-    // spare city states here, which uses random draws.
+    // The recorded settings already name every player. Civ6 shuffled the city
+    // states to choose them, which used random draws. Choose them again.
     context->SetConfiguration(settings);
     auto& configuration = context->EditConfiguration();
     context->InitializeSyncRandomSeed(static_cast<int>(configuration.GetSyncRandomSeed()));
+    for (auto& player : configuration.EditPlayers()) {
+        if (player.GetCivilizationLevelTypeID() != GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) continue;
+        player.SetSlotStatus(GameCore::SlotStatus::SS_CLOSED);
+        player.SetCivilizationTypeName(nullptr);
+        player.SetCivilizationLevelTypeName(nullptr);
+    }
     GameCore::Game::Initializer::ResolveRandomValues(configuration);
+    GameCore::Configuration::Game::Resolver::CITY_STATE_COUNT(configuration);
     if (!context->InitializeNewGame(&settings, nullptr)) return std::fprintf(stderr, "the game did not start\n"), 1;
     step("play");
     const Play::WriteLine write = [](const char* line) { std::fprintf(g_trace, "%s\n", line); };
