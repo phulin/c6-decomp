@@ -6,13 +6,16 @@
 #include <string>
 #include <vector>
 
+#include "HeuristicView.hpp"
 #include "Play.hpp"
 #include "policies/Decision.hpp"
+#include "policies/heuristic/Heuristic.hpp"
 
 namespace Play {
 
 // Plays each civilization with one of the policies in harness/policies. It lists
-// the legal answers to each decision, asks, and gives the order.
+// the legal answers to each decision, asks, and gives the order. "heuristic"
+// looks at the game itself, and leaves to "science" what it does not cover.
 class DecisionPolicy final : public Policy {
 public:
     // Policy names split by commas, one for each civilization in turn. The last
@@ -24,6 +27,14 @@ private:
     // One decision, and what to do for each answer.
     struct Question;
 
+    // The heuristic strategy, and what one player has seen with it.
+    struct Strategist {
+        Policies::Heuristic::Player strategy;
+        Memory memory;
+    };
+
+    const std::string& NameFor(const GameCore::Player::Instance& player) const;
+    void TakeHeuristicTurn(GameCore::Player::Instance& player);
     std::size_t Ask(GameCore::Player::Instance& player, Question& question);
     void ChooseResearch(GameCore::Player::Instance& player);
     void ChooseGovernment(GameCore::Player::Instance& player);
@@ -39,6 +50,8 @@ private:
 
     std::vector<std::string> m_names;
     std::map<int, std::unique_ptr<Policies::Policy>> m_policies;
+    std::map<int, Strategist> m_strategists;
+    PeaceOffers m_offers;
     unsigned long long m_state;
     WriteLine m_write;
 };

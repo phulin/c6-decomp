@@ -102,9 +102,33 @@ their keys instead.
 science [decisions.jsonl]` checks that they answer as the Lua does.
 
 POLICIES names one policy for each civilization in turn, split by commas:
-`science`, `peaceful`, `settle` or `any`. The last one also plays the rest.
+`science`, `peaceful`, `settle`, `any` or `heuristic`. The last one also plays the rest.
 `random`, the default, is `RandomPolicy` for everyone. To add a policy, derive
 from `Policies::Policy` and name it in `play/DecisionPolicy.cpp`.
+
+### The heuristic strategy
+
+`policies/heuristic/` is a C++ version of c6-sim's heuristic policy. It scouts,
+settles, builds, trades, defends and fights wars in the Ancient and Classical
+eras. It asks about the game through `Heuristic::View`, which names no GameCore
+type. `play/HeuristicView.cpp` answers from GameCore as the player may see it,
+and carries out the orders. `science` answers what the strategy does not cover:
+beliefs, governors, great people, envoys and commemorations.
+
+Some answers are simpler here than in c6-sim:
+
+- It counts no bonus against cities from difficulty or leaders.
+- It declares only surprise wars.
+- It strikes from cities but not from Encampments.
+- An offer of peace to another civilization waits until that civilization also
+  plays `heuristic` and accepts.
+- Great people, religious units and spies stay where they are.
+
+To check the strategy against the Rust, apply `tools/policies/heuristic.patch` to
+a copy of c6-sim at commit 12fb1f8d. Build `tools/policies/heuristic.cpp` with
+the files in `policies/heuristic/` and name the program in `C6_BRIDGE`. Then
+c6-sim's `bridge` example and its heuristic tests ask it for each order too, and
+stop at the first difference.
 
 `DecisionPolicy` does not yet offer deals, World Congress votes, spy missions,
 changes to a full build queue, or worked tiles. It leaves unknown the facts it

@@ -1,0 +1,665 @@
+--- a/src/hex.rs
++++ b/src/hex.rs
+@@ -261,6 +261,7 @@
+ }
+ 
+ impl HexGeometry {
++    pub(crate) fn shape(&self) -> (u32, u32, bool) { (self.width, self.height, self.wrap_x) }
+     pub fn new(width: u32, height: u32, wrap_x: bool) -> Option<Self> {
+         if width == 0
+             || height == 0
+--- a/src/policy/heuristic/bridge.rs
++++ b/src/policy/heuristic/bridge.rs
+@@ -0,0 +1,509 @@
++//! Asks c6-decomp's C++ copy of this policy for the same order.
++use super::*;
++use crate::{
++    action_space::{ActionFamily, Availability},
++    diplomacy::{CasusBelli, Command as Diplomacy, DecisionScope, Quest, Terms},
++    engine::{AttackMode, AttackTarget},
++    fortifications::FortifiedSiteId,
++    geography,
++    ids::*,
++    model::{BuildingKind, City, Feature, PlayerKind, Production, UnitFormation},
++    player_view::{ConstructionCategory, ConstructionMethod},
++    query::terrain_feature_yields,
++    research::{ResearchKey, ResearchKind, membership::{CivicId, TechnologyId}},
++    rules::{DistrictFamily, Domain, FormationClass, ResourceClass, StartMovementCondition},
++    tactics::Command as Tactics,
++    trade::Command as Trade,
++    yields::Yields,
++};
++use std::{
++    fmt::{Display, Write as _},
++    io::{BufRead, BufReader, Write},
++    process::{Child, ChildStdin, ChildStdout, Stdio},
++};
++
++pub(super) struct Bridge {
++    _child: Child,
++    input: ChildStdin,
++    output: BufReader<ChildStdout>,
++    pub decisions: usize,
++    pub kinds: BTreeMap<i32, usize>,
++}
++
++/// kind, actor, plot, target, mode, cards
++type Code = (i32, i64, i64, i64, i32, Vec<i32>);
++fn code(kind: i32, actor: u32, plot: Option<PlotId>, target: Option<u32>) -> Code {
++    (kind, actor.into(), plot.map_or(-1, |p| p.0.into()), target.map_or(-1, i64::from), 0, Vec::new())
++}
++struct Out(String);
++impl Out {
++    fn put(&mut self, value: impl Display) { write!(self.0, "{value} ").unwrap(); }
++    fn flag(&mut self, value: bool) { self.put(i32::from(value)); }
++    fn id(&mut self, value: Option<u32>) { self.put(value.map_or(-1, i64::from)); }
++    fn yields(&mut self, y: Yields) { for v in [y.food, y.production, y.gold, y.science, y.culture, y.faith] { self.put(v); } }
++    fn plots(&mut self, plots: impl IntoIterator<Item = PlotId>) {
++        let plots: Vec<_> = plots.into_iter().collect();
++        self.put(plots.len());
++        for p in plots { self.put(p.0); }
++    }
++    fn code(&mut self, c: &Code) {
++        self.put(format!("{} {} {} {} {} {}", c.0, c.1, c.2, c.3, c.4, c.5.len()));
++        for card in &c.5 { self.put(card); }
++    }
++    fn codes(&mut self, all: Vec<Code>) { self.put(all.len()); for c in &all { self.code(c); } }
++}
++
++const END: i32 = 1;
++const MOVE: i32 = 2;
++const ATTACK: i32 = 3;
++const FOUND: i32 = 4;
++const HEAL: i32 = 5;
++const PROMOTE: i32 = 6;
++const CAPTURE: i32 = 7;
++const ESCORT: i32 = 8;
++const STRIKE: i32 = 9;
++const IMPROVE: i32 = 10;
++const REPAIR: i32 = 11;
++const TRADE: i32 = 12;
++const ORIGIN: i32 = 13;
++const WAR: i32 = 14;
++const PEACE: i32 = 15;
++const RESEARCH: i32 = 16;
++const CIVIC: i32 = 17;
++const BUILD: i32 = 18;
++const GOVERNMENT: i32 = 19;
++const POLICIES: i32 = 20;
++const KEEP: i32 = 21;
++
++fn mode(m: AttackMode) -> i32 { match m { AttackMode::Melee => 0, AttackMode::Ranged => 1, AttackMode::Bombard => 2 } }
++fn site(s: FortifiedSiteId) -> (u32, u32) { match s { FortifiedSiteId::City(c) => (c.0, 0), FortifiedSiteId::District(d) => (d.0, 1) } }
++
++fn items(view: &PlayerView<'_>, city: CityId) -> Vec<Production> {
++    let construction = view.construction();
++    let Ok(local) = construction.city(city) else { return Vec::new() };
++    use ConstructionCategory::*;
++    [Units, Buildings, Districts, Repairs, Projects]
++        .into_iter()
++        .flat_map(|category| local.candidates(category, ConstructionMethod::Select))
++        .filter(|(_, choice)| matches!(choice.availability, Availability::Known))
++        .map(|(item, _)| item)
++        .filter(|item| view.city_production_cost(city, item).is_some())
++        .collect()
++}
++
++fn encode(view: &PlayerView<'_>, command: &Command) -> Code {
++    use Command as C;
++    match command {
++        C::EndTurn => code(END, 0, None, None),
++        C::MoveUnit { unit, to } => code(MOVE, unit.0, Some(*to), None),
++        C::Attack { attacker, mode: m, plot, .. } => { let mut c = code(ATTACK, attacker.0, Some(*plot), None); c.4 = mode(*m); c }
++        C::FoundCity { settler, .. } => code(FOUND, settler.0, None, None),
++        C::FortifyUntilHealed { unit } => code(HEAL, unit.0, None, None),
++        C::ImproveTile { builder, plot, improvement, .. } => code(IMPROVE, builder.0, Some(*plot), Some(*improvement as u32)),
++        C::RepairTile { builder, .. } => code(REPAIR, builder.0, view.owned_unit(*builder).map(|u| u.plot), None),
++        C::ChooseResearch { technology } => code(RESEARCH, 0, None, Some(*technology as u32)),
++        C::ChooseCivic { civic } => code(CIVIC, 0, None, Some(*civic as u32)),
++        C::SetProduction { city, production } => code(BUILD, city.0, None, items(view, *city).iter().position(|i| i == production).map(|i| i as u32)),
++        C::SetGovernment { government } => code(GOVERNMENT, 0, None, Some(*government as u32)),
++        C::SetPolicies { policies } => { let mut c = code(POLICIES, 0, None, None); c.5 = policies.iter().map(|&p| p as i32).collect(); c }
++        C::System(SystemCommand::ResolveCapturedCity { city, .. }) => code(KEEP, city.0, None, None),
++        C::System(SystemCommand::Trade(Trade::Establish { trader, destination })) => code(TRADE, trader.0, None, Some(destination.0)),
++        C::System(SystemCommand::Trade(Trade::ChangeOrigin { trader, city })) => code(ORIGIN, trader.0, None, Some(city.0)),
++        C::System(SystemCommand::Diplomacy(d)) => match d {
++            Diplomacy::DeclareWar { target, casus_belli } => code(WAR, target.0.into(), None, Some(u32::from(*casus_belli != CasusBelli::Formal))),
++            Diplomacy::MakePeace { city_state } => code(PEACE, city_state.0.into(), None, None),
++            Diplomacy::Propose { target, .. } => code(PEACE, target.0.into(), None, None),
++            Diplomacy::Respond { offer, .. } => code(PEACE, view.diplomatic_offer(*offer).map_or(0, |o| o.proposer.0.into()), None, Some(*offer as u32)),
++            _ => code(99, 0, None, None),
++        },
++        C::System(SystemCommand::Tactics(t)) => match t {
++            Tactics::LinkEscort { unit, target } => code(ESCORT, unit.0, None, Some(target.0)),
++            Tactics::CaptureCivilian { unit, target } => code(CAPTURE, unit.0, None, Some(target.0)),
++            Tactics::Promote { unit, promotion } => code(PROMOTE, unit.0, None, Some(*promotion as u32)),
++            Tactics::DefensiveStrike { site: s, plot } => { let (id, kind) = site(*s); code(STRIKE, id, Some(*plot), Some(kind)) }
++            _ => code(99, 1, None, None),
++        },
++        _ => code(99, 2, None, None),
++    }
++}
++
++fn wars(player: PlayerId) -> [Command; 2] {
++    [CasusBelli::Formal, CasusBelli::Surprise]
++        .map(|casus_belli| Command::System(SystemCommand::Diplomacy(Diplomacy::DeclareWar { target: player, casus_belli })))
++}
++
++fn peace_orders(view: &PlayerView<'_>, player: PlayerId) -> Vec<Command> {
++    let peace = Terms { peace: true, ..Terms::default() };
++    let system = |d| Command::System(SystemCommand::Diplomacy(d));
++    if view.known_player(player).is_some_and(|p| p.kind == PlayerKind::CityState) {
++        return vec![system(Diplomacy::MakePeace { city_state: player })];
++    }
++    let mut all: Vec<_> = view.diplomatic_scopes().filter_map(|scope| {
++        let DecisionScope::Offer(offer) = scope else { return None };
++        let pending = view.diplomatic_offer(offer)?;
++        (pending.target == view.player() && pending.proposer == player && pending.give == peace && pending.receive == peace)
++            .then(|| system(Diplomacy::Respond { offer, accept: true }))
++    }).collect();
++    let duration = view.diplomatic_scope_options(DecisionScope::Deal(player)).into_iter().find_map(|f| match f.choices {
++        ActionFamily::NegotiatedDeal(deal) if deal.peace_required => Some(deal.duration.min),
++        _ => None,
++    });
++    if let Some(duration) = duration {
++        all.push(system(Diplomacy::Propose { target: player, give: peace.clone(), receive: peace.clone(), duration }));
++    }
++    all
++}
++
++fn must_fight(view: &PlayerView<'_>, enemy: PlayerId) -> bool {
++    let actor = view.player();
++    view.congress_emergencies().any(|e| {
++        e.started && !e.resolved && e.deadline > view.turn() && e.kind.armed().is_some()
++            && ((e.kind.aggressor() == Some(actor) && e.members.contains(&enemy))
++                || (e.kind.aggressor() == Some(enemy) && e.members.contains(&actor)))
++    })
++}
++
++fn terrain(t: Terrain) -> i32 { t as i32 }
++fn feature(f: Option<Feature>) -> i32 {
++    use Feature::*;
++    match f {
++        None => 0, Some(Woods) => 1, Some(Rainforest) => 2, Some(Marsh) => 3, Some(Floodplains) => 4, Some(Reef) => 5, Some(Oasis) => 6,
++        Some(Geothermal) => 7, Some(BurningWoods | BurningRainforest | BurntWoods | BurntRainforest) => 8, Some(Ice) => 9,
++    }
++}
++fn unit_name(k: UnitKind) -> &'static str {
++    use UnitKind::*;
++    match k { Settler => "UNIT_SETTLER", Builder => "UNIT_BUILDER", Warrior => "UNIT_WARRIOR", EagleWarrior => "UNIT_AZTEC_EAGLE_WARRIOR", Gaesatae => "UNIT_GAUL_GAESATAE", _ => "-" }
++}
++fn technology_name(t: TechnologyId) -> &'static str {
++    use TechnologyId::*;
++    match t {
++        Archery => "TECH_ARCHERY", AnimalHusbandry => "TECH_ANIMAL_HUSBANDRY", Masonry => "TECH_MASONRY", Mining => "TECH_MINING", Writing => "TECH_WRITING",
++        Pottery => "TECH_POTTERY", Currency => "TECH_CURRENCY", BronzeWorking => "TECH_BRONZE_WORKING", Irrigation => "TECH_IRRIGATION", Sailing => "TECH_SAILING",
++        Wheel => "TECH_THE_WHEEL", HorsebackRiding => "TECH_HORSEBACK_RIDING", IronWorking => "TECH_IRON_WORKING", Construction => "TECH_CONSTRUCTION",
++        Engineering => "TECH_ENGINEERING", CelestialNavigation => "TECH_CELESTIAL_NAVIGATION", _ => "-",
++    }
++}
++fn civic_name(c: CivicId) -> &'static str {
++    use CivicId::*;
++    match c {
++        CodeOfLaws => "CIVIC_CODE_OF_LAWS", PoliticalPhilosophy => "CIVIC_POLITICAL_PHILOSOPHY", ForeignTrade => "CIVIC_FOREIGN_TRADE", EarlyEmpire => "CIVIC_EARLY_EMPIRE",
++        Craftsmanship => "CIVIC_CRAFTSMANSHIP", StateWorkforce => "CIVIC_STATE_WORKFORCE", MilitaryTradition => "CIVIC_MILITARY_TRADITION", DramaAndPoetry => "CIVIC_DRAMA_POETRY",
++        GamesAndRecreation => "CIVIC_GAMES_RECREATION", RecordedHistory => "CIVIC_RECORDED_HISTORY", DefensiveTactics => "CIVIC_DEFENSIVE_TACTICS",
++        Mysticism => "CIVIC_MYSTICISM", MilitaryTraining => "CIVIC_MILITARY_TRAINING", Theology => "CIVIC_THEOLOGY", _ => "-",
++    }
++}
++fn building_name(b: BuildingKind) -> &'static str {
++    use BuildingKind::*;
++    match b {
++        AncientWalls => "BUILDING_WALLS", Monument => "BUILDING_MONUMENT", Granary => "BUILDING_GRANARY", WaterMill => "BUILDING_WATER_MILL",
++        Lighthouse => "BUILDING_LIGHTHOUSE", Library => "BUILDING_LIBRARY", Market => "BUILDING_MARKET", Workshop => "BUILDING_WORKSHOP", _ => "-",
++    }
++}
++fn district_name(d: DistrictFamily) -> &'static str {
++    use DistrictFamily::*;
++    match d {
++        Campus => "DISTRICT_CAMPUS", CommercialHub => "DISTRICT_COMMERCIAL_HUB", Harbor => "DISTRICT_HARBOR", GovernmentPlaza => "DISTRICT_GOVERNMENT",
++        TheaterSquare => "DISTRICT_THEATER", IndustrialZone => "DISTRICT_INDUSTRIAL_ZONE", Aqueduct => "DISTRICT_AQUEDUCT", HolySite => "DISTRICT_HOLY_SITE", _ => "-",
++    }
++}
++fn government_name(g: GovernmentKind) -> &'static str {
++    use GovernmentKind::*;
++    match g {
++        Chiefdom => "GOVERNMENT_CHIEFDOM", Autocracy => "GOVERNMENT_AUTOCRACY", Oligarchy => "GOVERNMENT_OLIGARCHY", ClassicalRepublic => "GOVERNMENT_CLASSICAL_REPUBLIC",
++        Monarchy => "GOVERNMENT_MONARCHY", Theocracy => "GOVERNMENT_THEOCRACY", MerchantRepublic => "GOVERNMENT_MERCHANT_REPUBLIC", Fascism => "GOVERNMENT_FASCISM",
++        Communism => "GOVERNMENT_COMMUNISM", Democracy => "GOVERNMENT_DEMOCRACY", CorporateLibertarianism => "GOVERNMENT_CORPORATE_LIBERTARIANISM",
++        DigitalDemocracy => "GOVERNMENT_DIGITAL_DEMOCRACY", SyntheticTechnocracy => "GOVERNMENT_SYNTHETIC_TECHNOCRACY",
++    }
++}
++fn policy_name(p: PolicyKind) -> &'static str {
++    use PolicyKind::*;
++    match p {
++        UrbanPlanning => "POLICY_URBAN_PLANNING", Colonization => "POLICY_COLONIZATION", Discipline => "POLICY_DISCIPLINE", CharismaticLeader => "POLICY_CHARISMATIC_LEADER",
++        Agoge => "POLICY_AGOGE", Ilkum => "POLICY_ILKUM", Conscription => "POLICY_CONSCRIPTION", GodKing => "POLICY_GOD_KING", Survey => "POLICY_SURVEY", _ => "-",
++    }
++}
++
++fn facts(view: &PlayerView<'_>, seed: u64) -> String {
++    let mut o = Out(String::new());
++    let f = view.movement_facts();
++    let rules = view.heuristic_rules();
++    let geometry = f.geometry().unwrap();
++    let sights = view.military_sightings();
++    let me = view.player();
++    o.put("turn"); o.put(seed); o.put(view.turn()); o.put(me.0); o.flag(view.end_turn_option().is_some());
++    let (width, height, wraps) = geometry.shape();
++    o.put(width); o.put(height); o.flag(wraps);
++    for n in 0..geometry.plot_count() {
++        let p = PlotId(n as u32);
++        let Some(t) = view.known_plot(p) else { o.put(0); continue };
++        let wonder = view.known_natural_wonder_at(p).map(|(_, k)| k);
++        o.put(1); o.flag(view.is_visible(p)); o.put(terrain(t.terrain)); o.put(feature(t.feature));
++        for b in [t.hills, t.river, t.road.exists(), t.route_pillaged, view.visible_tribal_village(p), t.district.is_some(), t.wonder.is_some(), t.improvement.as_ref().is_some_and(|i| i.pillaged)] { o.flag(b); }
++        o.id(t.resource.map(|r| r as u32)); o.id(t.owner.map(|x| x.0.into())); o.id(t.city.map(|x| x.0)); o.id(t.improvement.as_ref().map(|i| i.kind as u32));
++        o.flag(wonder.is_some());
++        o.flag(wonder.is_some_and(|k| !geography::definition(k).passable));
++        o.flag(wonder.is_some_and(|k| geography::definition(k).freshwater));
++        o.put(crate::query::movement::wonder_surcharge(wonder));
++        o.yields(terrain_feature_yields(t));
++    }
++    let known: Vec<_> = rules.units.iter().collect();
++    o.put(known.len());
++    for (kind, d) in known {
++                o.put(kind as i32); o.put(unit_name(kind));
++        o.put(match d.class {
++            UnitClass::Melee => 0, UnitClass::Ranged => 1, UnitClass::AntiCavalry => 2, UnitClass::LightCavalry => 3, UnitClass::HeavyCavalry => 4,
++            UnitClass::Siege => 5, UnitClass::Recon => 6, UnitClass::Civilian => 7, UnitClass::Religious => 8, UnitClass::Support => 9, _ => 10,
++        });
++        o.put(match d.domain { Domain::Land => 0, Domain::Sea => 1, Domain::Air => 2 });
++        for v in [d.melee, d.ranged, d.bombard, d.range as i32, d.movement, d.charges as i32] { o.put(v); }
++        o.put(d.start_movement_bonus.filter(|b| b.condition == StartMovementCondition::OpenTerrain).map_or(0, |b| b.amount));
++        for m in [AttackMode::Melee, AttackMode::Ranged, AttackMode::Bombard] { o.flag(d.attack_modes.contains(&m)); }
++        for b in [d.can_found, d.can_trade, rules.stock_unit_can_capture(kind) == Some(true), d.can_fight_while_embarked, d.formation_class() == FormationClass::LandCombat] { o.flag(b); }
++    }
++    let all: Vec<_> = rules.resources.iter().collect();
++    o.put(all.len());
++    for (k, d) in all { o.put(k as i32); o.put(match d.class { ResourceClass::Bonus => 0, ResourceClass::Luxury => 1, ResourceClass::Strategic => 2 }); o.id(d.improvement.map(|i| i as u32)); }
++    let all: Vec<_> = rules.improvements.iter().collect();
++    o.put(all.len());
++    for (k, d) in all { o.put(k as i32); o.yields(d.yields); o.put(d.housing_hundredths); o.put(d.amenities); o.id(d.requirements.technology.map(|t| t as u32)); }
++
++    o.put(view.owned_units().count());
++    for (id, u) in view.owned_units() {
++        o.put(id.0); o.put(u.kind as i32); o.put(u.plot.0); o.put(u.hp); o.put(u.charges); o.flag(!u.movement.is_empty()); o.flag(u.attacks_remaining > 0); o.flag(u.embarked);
++        o.id(f.escort(id).ok().flatten().map(|g| g.anchor.0));
++    }
++    let unplaced: Vec<_> = view.owned_unplaced_units().collect();
++    o.put(unplaced.len());
++    for (_, u) in unplaced { o.put(u.kind as i32); }
++    o.put(view.owned_cities().count());
++    for (id, c) in view.owned_cities() {
++        o.put(id.0); o.put(c.plot.0); o.put(c.population); o.put(c.founded_turn); o.put(view.city_housing_room(id).unwrap_or(1000)); o.flag(c.naval_access == Some(true));
++        o.plots(c.territory.iter().copied()); o.plots(c.worked_plots.iter().copied());
++        let training: Vec<_> = c.production_schedule.active().into_iter().chain(c.production_schedule.waiting.iter())
++            .filter_map(|p| match p { Production::Unit(u) => Some(u.kind as i32), _ => None }).collect();
++        o.put(training.len()); for t in training { o.put(t); }
++    }
++    let mut units: Vec<_> = sights.units.current_entries().map(|(i, u)| (i, u, true)).collect();
++    let mut cities: Vec<_> = sights.cities.current_entries().map(|(i, u)| (i, u, true)).collect();
++    if let Some(k) = view.entity_knowledge() {
++        units.extend(k.units.last_seen_entries().filter(|(i, u)| sights.units.current(*i).is_none() && !view.is_visible(u.plot)).map(|(i, u)| (i, u, false)));
++        cities.extend(k.cities.last_seen_entries().filter(|(i, u)| sights.cities.current(*i).is_none() && !view.is_visible(u.plot)).map(|(i, u)| (i, u, false)));
++    }
++    o.put(units.len());
++    for (id, u, current) in units { o.put(id.0); o.put(u.owner.0); o.put(u.kind as i32); o.put(u.plot.0); o.put(u.hp); o.flag(u.embarked); o.flag(u.patrolling); o.flag(current); }
++    o.put(cities.len());
++    for (id, c, current) in cities { o.put(id.0); o.put(c.owner.0); o.put(c.plot.0); o.put(c.population); o.put(c.hp); o.put(c.walls); o.flag(c.capital); o.flag(c.protected_capital); o.flag(current); }
++    o.plots(view.visible_barbarian_outposts());
++    let rankings = view.world_rankings();
++    o.put(view.known_players().count());
++    for (id, p) in view.known_players() {
++        o.put(id.0); o.put(match p.kind { PlayerKind::Major => 0, PlayerKind::CityState => 1, _ => 2 });
++        o.flag(p.alive); o.flag(p.at_war); o.flag(p.open_borders); o.flag(view.military_partner(id)); o.flag(must_fight(view, id));
++        o.flag(rankings.as_ref().is_some_and(|r| war::domination_threat(r, id)));
++    }
++    let hostile: Vec<_> = (0..64u8).filter(|&i| f.at_war(PlayerId(i.into()))).collect();
++    o.put(hostile.len()); for i in hostile { o.put(i); }
++    let pressure = view.settlement_cities();
++    o.put(pressure.len()); for c in pressure { o.put(c.plot.0); o.put(c.owner.0); o.put(c.pressure); }
++    o.put(f.player.government.map_or("-", government_name));
++    o.flag(view.has_completed_research(TechnologyId::Archery.into()));
++    o.put(view.trade_capacity());
++    let needs = view.obligations();
++    let top = needs.iter().map(Obligation::priority).max();
++    o.id(needs.iter().find_map(|n| match n { Obligation::CapturedCity(c) => Some(c.0), _ => None }));
++    o.flag(needs.contains(&Obligation::PolicyLoadout));
++    // Lower needs wait for higher ones.
++    let low = |n: &Obligation| Some(n.priority()) == top;
++    o.flag(needs.iter().any(|n| *n == Obligation::Research && low(n))); o.flag(needs.iter().any(|n| *n == Obligation::Civic && low(n)));
++    o.flag(needs.iter().any(|n| !matches!(n, Obligation::CapturedCity(_) | Obligation::PolicyLoadout | Obligation::Research | Obligation::Civic | Obligation::Production(_))));
++    let production: Vec<_> = needs.iter().filter(|n| low(n)).filter_map(|n| match n { Obligation::Production(c) => Some(c.0), _ => None }).collect();
++    o.put(production.len()); for c in production { o.put(c); }
++    o.0
++}
++
++impl HeuristicPolicy {
++    /// Panics if the C++ gives another order.
++    pub(super) fn check_bridge(&mut self, view: &PlayerView<'_>, before: &Activation, ours: Option<&Command>) {
++        let Ok(program) = std::env::var("C6_BRIDGE") else { return };
++        if !view.is_alive() { return }
++        let mut bridge = self.bridge.take().unwrap_or_else(|| {
++            let mut child = std::process::Command::new(program).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
++            Bridge { input: child.stdin.take().unwrap(), output: BufReader::new(child.stdout.take().unwrap()), _child: child, decisions: 0, kinds: BTreeMap::new() }
++        });
++        let expected = match ours {
++            None => code(-1, 0, None, None),
++            Some(_) if self.fell_back => code(0, 0, None, None),
++            Some(c) => encode(view, c),
++        };
++        writeln!(bridge.input, "{}", facts(view, self.seed)).unwrap();
++        // Commands the C++ has been told of, so that it can ask about them again.
++        let mut told: Vec<(Code, Command)> = Vec::new();
++        let answer = loop {
++            let mut line = String::new();
++            if bridge.output.read_line(&mut line).unwrap() == 0 { panic!("the C++ stopped on turn {}", view.turn()) }
++            let mut words = line.split_whitespace();
++            let query = words.next().unwrap().to_owned();
++            let n: Vec<i64> = words.map(|w| w.parse().unwrap()).collect();
++            let unit = |i: usize| UnitId(n[i] as u32);
++            let plot = |i: usize| PlotId(n[i] as u32);
++            let as_code = |n: &[i64]| -> Code { (n[0] as i32, n[1], n[2], n[3], n[4] as i32, n[6..].iter().map(|&c| c as i32).collect()) };
++            let mut o = Out(String::new());
++            let mut tell = |o: &mut Out, commands: Vec<Command>| {
++                let codes: Vec<_> = commands.iter().map(|c| encode(view, c)).collect();
++                told.extend(codes.iter().cloned().zip(commands));
++                o.codes(codes);
++            };
++            match query.as_str() {
++                "answer" => break as_code(&n),
++                "allows" => {
++                    let c = as_code(&n);
++                    let id = c.1 as u32;
++                    let command = match c.0 {
++                        END => Some(Command::EndTurn),
++                        MOVE => Some(Command::MoveUnit { unit: UnitId(id), to: PlotId(c.2 as u32) }),
++                        FOUND => Some(found_city(view, UnitId(id))),
++                        HEAL => Some(Command::FortifyUntilHealed { unit: UnitId(id) }),
++                        ESCORT => Some(Command::System(SystemCommand::Tactics(Tactics::LinkEscort { unit: UnitId(id), target: UnitId(c.3 as u32) }))),
++                        KEEP => Some(Command::System(SystemCommand::ResolveCapturedCity { city: CityId(id), disposition: CaptureDisposition::Keep })),
++                        BUILD => items(view, CityId(id)).get(c.3 as usize).map(|p| Command::SetProduction { city: CityId(id), production: p.clone() }),
++                        ATTACK => {
++                            let m = [AttackMode::Melee, AttackMode::Ranged, AttackMode::Bombard][c.4 as usize];
++                            Some(crate::engine::Command::Attack { attacker: UnitId(id), mode: m, plot: PlotId(c.2 as u32) })
++                        }
++                        POLICIES => view.policy_loadout_options().unwrap().map(|p| Command::SetPolicies {
++                            policies: c.5.iter().map(|&k| p.cards.iter().find(|x| x.key as i32 == k).unwrap().key).collect() }),
++                        _ => told.iter().find(|(known, _)| *known == c).map(|(_, command)| command.clone()),
++                    }.unwrap_or_else(|| panic!("unknown command {c:?}"));
++                    o.flag(before.can_attempt_production(&command) && view.allows(&command).unwrap_or(false));
++                }
++                "steps" => o.plots(view.move_unit_destinations(unit(0))),
++                "route" => o.plots(view.plan_move_to(unit(0), plot(1)).unwrap_or_default()),
++                "moves" => o.flag(view.move_unit_remaining(unit(0), plot(1)).is_some_and(|m| !m.is_empty())),
++                "river" => o.flag(view.movement_facts().river(plot(0), plot(1))),
++                "cliff" => o.flag(view.settlement_known_cliff(plot(0), plot(1))),
++                "target" => {
++                    let m = [AttackMode::Melee, AttackMode::Ranged, AttackMode::Bombard][n[1] as usize];
++                    match view.resolved_attack(unit(0), m, plot(2)) {
++                        None => o.put("0 0 0"),
++                        Some(AttackTarget::Unit(u)) => { o.put("1 0"); o.put(u.0); }
++                        Some(AttackTarget::City(c)) => { o.put("1 1"); o.put(c.0); }
++                        #[allow(unreachable_patterns)]
++                        Some(_) => o.put("1 0 -1"),
++                    }
++                }
++                "attacks" => tell(&mut o, view.attack_commands(unit(0)).into_iter().collect()),
++                "captures" => tell(&mut o, view.civilian_capture_commands(unit(0)).into_iter().map(|t| Command::System(SystemCommand::Tactics(t))).collect()),
++                "promotions" => tell(&mut o, view.promotion_commands(unit(0)).into_iter().map(|t| Command::System(SystemCommand::Tactics(t))).collect()),
++                "strikes" => tell(&mut o, view.defensive_strike_sites().flat_map(|site| view.defensive_strike_options(site).into_iter()
++                    .map(move |e| Command::System(SystemCommand::Tactics(Tactics::DefensiveStrike { site, plot: e.plot })))).collect()),
++                "escort" => o.flag(crate::tactics::escort_compatible(view.heuristic_rules(), view.owned_unit(unit(0)).unwrap(), view.owned_unit(unit(1)).unwrap())),
++                "bonus" => o.put(view.known_city_attack_bonus(unit(0))),
++                "founders" => { let f = view.eligible_founders(); o.put(f.len()); for u in f { o.put(u.0); } }
++                "canfound" => o.flag(view.settlement_can_found()),
++                "forbids" => o.flag(!view.settlement_origin_allows(plot(0))),
++                "reserved" => o.flag(view.settlement_reserved(plot(0))),
++                "yields" => o.yields(view.settlement_yields(plot(0), n[1] != 0).0),
++                "pressure" => o.put(view.settlement_self_pressure(plot(0))),
++                "support" => o.put(view.settlement_loyalty_support(plot(0))),
++                "embarks" => o.flag(view.settlement_movement(plot(0)).can_embark),
++                "sails" => o.flag(view.settlement_movement(plot(0)).can_enter_ocean),
++                "research" => {
++                    let kind = if n[0] != 0 { ResearchKind::Civic } else { ResearchKind::Technology };
++                    let options: Vec<_> = view.direct_research_options(kind).into_iter().filter_map(|c| {
++                        let (key, id, name): (ResearchKey, i32, _) = match c {
++                            Command::ChooseResearch { technology } => (technology.into(), technology as i32, technology_name(technology)),
++                            Command::ChooseCivic { civic } => (civic.into(), civic as i32, civic_name(civic)),
++                            _ => return None,
++                        };
++                        let remaining = view.research_remaining(key)?;
++                        let era = kind.definitions(view.heuristic_rules()).get(&key)?.era;
++                        told.push((encode(view, &c), c));
++                        Some((id, name, remaining, matches!(era, crate::model::Era::Ancient | crate::model::Era::Classical)))
++                    }).collect();
++                    o.put(options.len());
++                    for (a, b, c, d) in options { o.put(a); o.put(b); o.put(c); o.flag(d); }
++                }
++                "governments" => {
++                    let all: Vec<_> = view.government_options().into_iter().filter(|(_, q)| q.gold_cost == 0).map(|(g, _)| g).collect();
++                    o.put(all.len());
++                    for g in all { o.put(g as i32); o.put(government_name(g)); let c = Command::SetGovernment { government: g }; told.push((encode(view, &c), c)); }
++                }
++                "policies" => match view.policy_loadout_options().unwrap() {
++                    None => o.put(0),
++                    Some(p) => {
++                        o.put(1); for s in p.slots { o.put(s); } o.put(p.maximum_cards); o.put(p.cards.len());
++                        for c in &p.cards { o.put(c.key as i32); o.put(policy_name(c.key));
++                            o.put(match c.slot { PolicySlot::Military => 0, PolicySlot::Economic => 1, PolicySlot::Diplomatic => 2, PolicySlot::Wildcard => 3 }); }
++                        o.put(p.current.len()); for &c in &p.current { o.put(c as i32); }
++                    }
++                },
++                "canset" => {
++                    let p = view.policy_loadout_options().unwrap().unwrap();
++                    let cards: Vec<_> = n[1..].iter().map(|&k| p.cards.iter().find(|x| i64::from(x.key as i32) == k).unwrap().key).collect();
++                    o.flag(p.contains(&cards));
++                }
++                "production" => {
++                    let city = CityId(n[0] as u32);
++                    let turns = view.unit_training_turns(city);
++                    let all = items(view, city);
++                    o.put(all.len());
++                    for p in &all {
++                        let (kind, id, name, at, formation) = match p {
++                            Production::Unit(u) => (0, u.kind as i32, "-", None, u.formation != UnitFormation::Single),
++                            Production::Building(b) => (1, *b as i32, building_name(*b), None, false),
++                            Production::District { kind, plot, .. } => (2, 0, district_name(kind.stock_family()), Some(plot.0), false),
++                            Production::Repair(_) => (3, 0, "-", None, false),
++                            Production::Project(_) => (4, 0, "-", None, false),
++                            Production::Wonder { plot, .. } => (5, 0, "-", Some(plot.0), false),
++                        };
++                        o.put(kind); o.put(id); o.id(at); o.put(name); o.flag(formation);
++                        o.put(view.city_production_cost(city, p).unwrap());
++                        o.put(view.owned_city(city).unwrap().production_schedule.bank.investment(p).map_or(0, |w| w.invested.hundredths()));
++                        o.put(turns.as_ref().and_then(|t| t(p)).unwrap_or(-1));
++                    }
++                }
++                "improvements" => { let all: Vec<_> = view.ordinary_improvement_prospects(plot(0)).map(|(k, _)| k as i32).collect(); o.put(all.len()); for k in all { o.put(k); } }
++                "ready" => o.flag(view.may_offer_worker_options(unit(0), view.owned_unit(unit(0)).unwrap())),
++                "work" => tell(&mut o, view.worker_options(unit(0)).into_iter().filter(|c| matches!(c, Command::RepairTile { .. } | Command::ImproveTile { .. })).collect()),
++                "routes" => {
++                    let mut all = Out(String::new()); let mut count = 0;
++                    for order in view.trade_orders() {
++                        let Trade::Establish { trader, destination } = order else { continue };
++                        let Some((path, income)) = view.trade_route_estimate(trader, destination) else { continue };
++                        count += 1;
++                        all.put(trader.0); all.put(destination.0); all.plots(path.path.iter().copied()); all.yields(income);
++                        all.flag(view.owned_city(destination).is_some());
++                        all.flag(path.path.last().and_then(|&p| view.known_plot(p)?.owner).is_some_and(|w| view.city_state_quest(w) == Some(&Quest::TradeRoute)));
++                        let c = Command::System(SystemCommand::Trade(order)); told.push((encode(view, &c), c));
++                    }
++                    o.put(count); o.0 += &all.0;
++                }
++                "origins" => {
++                    let all: Vec<_> = view.trade_orders().into_iter().filter(|c| matches!(c, Trade::ChangeOrigin { .. })).collect();
++                    o.put(all.len());
++                    for order in all { if let Trade::ChangeOrigin { trader, city } = order { o.put(trader.0); o.put(city.0); }
++                        let c = Command::System(SystemCommand::Trade(order)); told.push((encode(view, &c), c)); }
++                }
++                "wars" => {
++                    let known = wars(PlayerId(n[0] as _)).into_iter().filter(|c| matches!(c, Command::System(SystemCommand::Diplomacy(d)) if view.diplomatic_availability(d) == Some(Availability::Known))).collect();
++                    tell(&mut o, known);
++                }
++                "peace" => tell(&mut o, peace_orders(view, PlayerId(n[0] as _))),
++                other => panic!("unknown query {other}"),
++            }
++            writeln!(bridge.input, "{}", o.0).unwrap();
++        };
++        bridge.decisions += 1;
++        *bridge.kinds.entry(expected.0).or_default() += 1;
++        if answer != expected {
++            eprintln!("DIFFERENT turn {} player {:?} decision {}: Rust {expected:?} ({ours:?}), C++ {answer:?}", view.turn(), view.player(), bridge.decisions);
++            std::process::exit(3);
++        }
++        self.bridge = Some(bridge);
++    }
++}
++impl Drop for Bridge {
++    fn drop(&mut self) { println!("same: {} decisions, by kind {:?}", self.decisions, self.kinds); }
++}
++#[allow(dead_code)] fn _unused(_: City) {}
+--- a/src/policy/heuristic/war/strategy_tests.rs
++++ b/src/policy/heuristic/war/strategy_tests.rs
+@@ -238,3 +238,44 @@
+     assert!(plan(&view).is_some());
+     assert_eq!(recruitment(&view, HOME, &[(UnitKind::Archer, 3)]), None);
+ }
++
++/// Plays many small wars and trading empires, so that the C++ copy is asked about them.
++#[test]
++fn bridge_campaigns() {
++    use crate::{policy::{MajorPolicy, run_self_play_with_policy}, research::membership::CivicId};
++    let armies: [&[(UnitKind, u32)]; 6] = [
++        &[(UnitKind::Swordsman, 199), (UnitKind::Swordsman, 200), (UnitKind::Archer, 201)],
++        &[(UnitKind::Swordsman, 199), (UnitKind::Swordsman, 200), (UnitKind::Swordsman, 175), (UnitKind::Catapult, 198), (UnitKind::Archer, 223)],
++        &[(UnitKind::Horseman, 199), (UnitKind::Horseman, 200), (UnitKind::Horseman, 222), (UnitKind::Warrior, 197)],
++        &[(UnitKind::Warrior, 199), (UnitKind::Warrior, 200), (UnitKind::Archer, 198), (UnitKind::Archer, 174)],
++        &[(UnitKind::Trader, 196), (UnitKind::Trader, 151), (UnitKind::Trader, 290), (UnitKind::Warrior, 150)],
++        &[(UnitKind::Knight, 199), (UnitKind::Knight, 200), (UnitKind::Catapult, 222), (UnitKind::Trader, 196)],
++    ];
++    let which: usize = std::env::var("C6_CASE").map_or(0, |n| n.parse().unwrap());
++    let (army, war) = (which % 6, which / 6 % 2 == 1);
++    let (mut sim, rival, target, _) = front_with_army(armies[army].iter().map(|&(k, p)| (k, PlotId(p))));
++    let actor = sim.game.active_player;
++    sim.game.players.get_mut(rival).unwrap().met.insert(actor);
++    sim.game.diplomacy.relation_mut(actor, rival).at_war = war;
++    place_city(&mut sim, actor, PlotId(150), 4);
++    place_city(&mut sim, actor, PlotId(292), 3);
++    let far = place_city(&mut sim, rival, PlotId(208), 3);
++    if which >= 12 { for c in [target, far] { sim.game.cities.get_mut(c).unwrap().hp = 60; } }
++    for p in [actor, rival] {
++        sim.game.players.get_mut(p).unwrap().civics.insert(CivicId::CodeOfLaws);
++        sim.game.players.get_mut(p).unwrap().civics.insert(CivicId::ForeignTrade);
++        sim.game.players.get_mut(p).unwrap().civic_research = Default::default();
++        sim.game.players.get_mut(p).unwrap().research = Default::default();
++    }
++    for (id, _) in sim.game.units.iter().map(|(i, u)| (i, u.owner)).collect::<Vec<_>>() {
++        if let Some(def) = sim.rules.units.get(sim.game.units.get(id).unwrap().kind) {
++            let charges = def.charges;
++            sim.game.units.get_mut(id).unwrap().charges = charges;
++        }
++    }
++    sim.game.turn += 15;
++    sim.game.world.victory_conditions = crate::model::VictoryConditions::from_enabled([crate::model::VictoryKind::Score]);
++    reveal(&mut sim);
++    let result = run_self_play_with_policy(&mut sim, MajorPolicy::Heuristic, Some(1500));
++    println!("case {which}: {:?}", result.map(|r| (r.turn, r.actions, r.finished, r.winner, r.cities, r.units)));
++}
+--- a/src/policy/heuristic/war.rs
++++ b/src/policy/heuristic/war.rs
+@@ -645,7 +645,7 @@
+     }
+ }
+ 
+-fn domination_threat(rankings: &WorldRankings, rival: PlayerId) -> bool {
++pub(super) fn domination_threat(rankings: &WorldRankings, rival: PlayerId) -> bool {
+     let Some(claimants) = rankings.known_capital_claimants else {
+         return false;
+     };
+--- a/src/policy/heuristic.rs
++++ b/src/policy/heuristic.rs
+@@ -1,5 +1,6 @@
+ //! An external policy for Ancient and Classical exploration, expansion, and warfare.
+ 
++mod bridge;
+ mod economy;
+ mod military;
+ mod operations;
+@@ -42,6 +43,8 @@
+     campaign: Option<war::Campaign>,
+     campaign_plans: usize,
+     recalled_defenders: BTreeSet<UnitId>,
++    bridge: Option<bridge::Bridge>,
++    fell_back: bool,
+ }
+ 
+ impl HeuristicPolicy {
+@@ -55,6 +58,8 @@
+             campaign: None,
+             campaign_plans: 0,
+             recalled_defenders: BTreeSet::new(),
++            bridge: None,
++            fell_back: false,
+         }
+     }
+ 
+@@ -97,6 +102,7 @@
+         {
+             return Ok(Some(command));
+         }
++        self.fell_back = true;
+         self.fallback.activation.begin(view.turn(), view.player());
+         self.fallback
+             .activation
+@@ -439,6 +445,8 @@
+             self.campaign_plans = 0;
+             self.recalled_defenders.clear();
+         }
++        self.fell_back = false;
++        let before = self.activation.clone();
+         let command = if !view.obligations().is_empty() {
+             self.required(view)?
+         } else if self.activation.count >= self.activation.budget {
+@@ -446,6 +454,7 @@
+         } else {
+             self.optional(view)
+         };
++        self.check_bridge(view, &before, command.as_ref());
+         if let Some(command) = &command
+             && *command != Command::EndTurn
+         {
+--- a/examples/bridge.rs
++++ b/examples/bridge.rs
+@@ -0,0 +1,30 @@
++//! bridge SEED TURNS WIDTH HEIGHT MAJORS CITY_STATES [HEALTH FROM_TURN]
++//! With HEALTH, every unit and city of players after the first has at most that much from FROM_TURN on.
++use c6_sim::{content::stock_rules, engine::Simulator, ids::PlayerId, model::UnitKind, policy::{MajorPolicy, run_self_play_with_policy}, setup::{GameConfig, new_game}};
++fn main() -> Result<(), Box<dyn std::error::Error>> {
++    let n: Vec<u64> = std::env::args().skip(1).map(|a| a.parse().unwrap()).collect();
++    let game = new_game(stock_rules(), GameConfig {
++        seed: n[0], turn_limit: n[1] as _, width: n[2] as _, height: n[3] as _, major_players: n[4] as _, city_states: n[5] as _,
++        ..GameConfig::default()
++    })?;
++    let mut sim = Simulator::new(game)?;
++    let weak = n.get(6).copied();
++    loop {
++        let r = run_self_play_with_policy(&mut sim, MajorPolicy::Heuristic, weak.map(|_| 12))?;
++        if r.finished || weak.is_none() {
++            println!("seed {} turn {} actions {} cities {} units {} finished {}", r.seed, r.turn, r.actions, r.cities, r.units, r.finished);
++            return Ok(());
++        }
++        if u64::from(r.turn) < n[7] { continue; }
++        let ids: Vec<_> = sim.game.units.iter().map(|(id, _)| id).collect();
++        for (n, id) in ids.into_iter().enumerate() {
++            let u = sim.game.units.get_mut(id).unwrap();
++            if u.owner != PlayerId(0) {
++                u.hp = u.hp.min(weak.unwrap() as i32);
++            } else if matches!(u.kind, UnitKind::Warrior | UnitKind::Scout | UnitKind::Slinger | UnitKind::Archer | UnitKind::Spearman) {
++                u.kind = if n % 3 == 0 { UnitKind::Catapult } else { UnitKind::Swordsman };
++                u.hp = 100;
++            }
++        }
++    }
++}

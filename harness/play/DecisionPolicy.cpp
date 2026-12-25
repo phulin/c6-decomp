@@ -68,6 +68,8 @@ namespace {
 constexpr int MAX_ORDERS = 8;
 // How many times to ask about one thing in one turn.
 constexpr int MAX_ROUNDS = 16;
+// How many orders the heuristic strategy gets in one turn.
+constexpr int MAX_HEURISTIC_ORDERS = 1000;
 // How far from a city to look for places to build or attack.
 constexpr int CITY_REACH = 3;
 // Tells a move to attack what is there.
@@ -97,7 +99,8 @@ constexpr Command COMMANDS[] = {
 };
 
 std::unique_ptr<Policies::Policy> MakePolicy(const std::string& name) {
-    if (name == "science") return std::make_unique<Policies::Science>();
+    // For the heuristic strategy, this answers what it does not cover.
+    if (name == "science" || name == "heuristic") return std::make_unique<Policies::Science>();
     if (name == "peaceful") return std::make_unique<Policies::Peaceful>();
     if (name == "settle") return std::make_unique<Policies::Settle>();
     if (name == "any") return std::make_unique<Policies::Random>();
@@ -176,11 +179,15 @@ std::unique_ptr<Policy> CreatePolicy(const std::string& names, unsigned long lon
     return std::make_unique<DecisionPolicy>(names, seed, write);
 }
 
+const std::string& DecisionPolicy::NameFor(const Player::Instance& player) const {
+    return m_names[std::min(static_cast<std::size_t>(player.GetID()), m_names.size() - 1)];
+}
+
 std::size_t DecisionPolicy::Ask(Player::Instance& player, Question& question) {
     auto& decision = question.decision;
     const int id = static_cast<int>(player.GetID());
     auto& policy = m_policies[id];
-    if (!policy) policy = MakePolicy(m_names[std::min(static_cast<std::size_t>(id), m_names.size() - 1)]);
+    if (!policy) policy = MakePolicy(NameFor(player));
     decision.owner = id;
     decision.observation = Observe(player);
     // splitmix64
@@ -368,7 +375,8 @@ void DecisionPolicy::ChooseActions(Player::Instance& player) {
                          {{PLAYER, static_cast<int>(other->GetID())}});
         for (const auto* other : players.GetAliveMajors()) {
             const int target = static_cast<int>(other->GetID());
-            if (target == id || !diplomacy.HasMet(other->GetID())) continue;
+            // The heuristic strategy settles war and peace itself.
+            if (target == id || m_strategists.count(id) || !diplomacy.HasMet(other->GetID())) continue;
             if (diplomacy.IsAtWarWith(other->GetID())) {
                 if (diplomacy.CanMakePeaceWith(other->GetID(), false, nullptr))
                     consider("DIPLOMACY_MAKE_PEACE", PlayerOperations::MAKE_PEACE, target, {{PLAYER, id}, {PLAYER_TWO, target}});
@@ -610,7 +618,39 @@ void DecisionPolicy::OrderUnits(Player::Instance& player) {
     }
 }
 
+void DecisionPolicy::TakeHeuristicTurn(Player::Instance& player) {
+    using Policies::Heuristic::Command;
+    const int id = static_cast<int>(player.GetID());
+    const unsigned long long seed = m_state + static_cast<unsigned long long>(id);
+    auto& strategist = m_strategists.try_emplace(id, Strategist{Policies::Heuristic::Player(seed), {}}).first->second;
+    ChooseBeliefs(player);
+    ChooseGovernors(player);
+    ChooseCommemorations(player);
+    ChooseActions(player);
+    bool left = false;
+    for (int count = 0; count < MAX_HEURISTIC_ORDERS; ++count) {
+        const HeuristicView view(player, strategist.memory, m_offers);
+        const auto command = strategist.strategy.Choose(view);
+        if (!command || command->kind == Command::END_TURN) return;
+        const bool other = command->kind == Command::OTHER;
+        // Stop if nothing here can settle what it left.
+        if (other && left) return;
+        left = other;
+        if (other) {
+            ChooseResearch(player);
+            ChooseGovernment(player);
+            ChooseProduction(player);
+            continue;
+        }
+        const auto number = [](int value) { return " " + std::to_string(value); };
+        m_write(("order" + number(command->kind) + " by" + number(command->actor) + " at" + number(command->plot) + " on" +
+                 number(command->target)).c_str());
+        view.Give(*command);
+    }
+}
+
 void DecisionPolicy::TakeTurn(Player::Instance& player) {
+    if (NameFor(player) == "heuristic") return TakeHeuristicTurn(player);
     ChooseResearch(player);
     ChooseGovernment(player);
     ChooseBeliefs(player);

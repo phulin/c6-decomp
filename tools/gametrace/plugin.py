@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "harness"))
 import link  # noqa: E402
 
-SOURCES = (*sorted((ROOT / "harness/play").glob("*.cpp")), *sorted((ROOT / "harness/policies").glob("*.cpp")),
+SOURCES = (*sorted((ROOT / "harness/play").glob("*.cpp")), *sorted((ROOT / "harness/policies").rglob("*.cpp")),
            ROOT / "tools/gametrace/plugin.cpp")
 
 
