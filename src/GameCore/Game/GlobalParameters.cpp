@@ -2570,3 +2570,8 @@ int GameCore::Game::GlobalParameters::TECH_COST_PERCENT_CHANGE_AFTER_GAME_ERA() 
 
 // Linux XP2 RVA 0x2a2e490
 int GameCore::Game::GlobalParameters::TECH_COST_PERCENT_CHANGE_BEFORE_GAME_ERA() const { return m_TECH_COST_PERCENT_CHANGE_BEFORE_GAME_ERA; }
+
+// Linux XP2 RVA 0x208e8e0
+int GameCore::Game::GlobalParameters::AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() const {
+    return m_AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS;
+}

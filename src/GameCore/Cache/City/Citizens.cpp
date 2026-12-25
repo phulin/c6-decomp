@@ -78,4 +78,7 @@ void Citizens::Fill(const GameCore::City::Citizens* source, Values& values) {
     std::memcpy(values.m_abDisfavoredYields.data(), source->m_disfavoredYields.data(), yields);
 }
 
+// Linux XP2 RVA 0x27105a0
+bool Citizens::IsPlotWorked(const GameCore::PlotCoord & kPlot) const { return GetPlotWorkers(kPlot) > 0; }
+
 } // namespace GameCore::Cache::City

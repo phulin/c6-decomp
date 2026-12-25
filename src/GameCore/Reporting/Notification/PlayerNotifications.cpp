@@ -150,4 +150,11 @@ void PlayerNotifications::Cleanup() {
     }
 }
 
+// Linux XP2 RVA 0x2d312b0
+void PlayerNotifications::RestoreVisualState() {
+    Reporting::Event::Send(Reporting::Event::Type(0xb93df1b5u));
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it)
+        if (!(*it)->IsDismissed()) Reporting::Event::Send(Reporting::Event::Type(0xf26f3acfu), (*it)->GetID());
+}
+
 } // namespace GameCore::Reporting::Notification

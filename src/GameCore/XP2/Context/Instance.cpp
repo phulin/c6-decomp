@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Cache/Context/Instance.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Platform/Memory.hpp"
@@ -43,5 +44,11 @@ void Instance::GetSerializationVersion(uint* major, uint* minor, const char** ex
 
 // Linux XP2 RVA 0x2d76ac0
 void GameCore::XP2::Context::Instance::RegisterComponents(uint) {}
+
+// Linux XP2 RVA 0x2d76a50
+GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
+    return new (Platform::GetMemBlockType(), source, 0x32, 0x33, 0)
+        GameCore::XP2::Cache::Context::Instance();
+}
 
 } // namespace GameCore::XP2::Context

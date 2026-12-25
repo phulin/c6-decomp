@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.hpp"
 #include "Types/Vector.inl"
 #include <cstring>
 #include "GameCore/Cache/City/Buildings.hpp"
@@ -62,6 +63,24 @@ void Buildings::Fill(const GameCore::City::Buildings * pkCityBuildings, GameCore
     std::memcpy(kValues.m_aiBuildingLoc.data(), pkCityBuildings->m_aiBuildingLoc.data(), count * sizeof(short));
     kValues.m_abPillaged.resize(count);
     std::memcpy(kValues.m_abPillaged.data(), pkCityBuildings->m_abPillaged.data(), count);
+}
+
+// Linux XP2 RVA 0x270de50
+bool Buildings::HasBuilding(GameCore::BuildingTypes eBuilding) const {
+    const int iIndex = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
+    return static_cast<unsigned int>(iIndex) < m_kValues.m_aiBuildingLoc.size() ? m_kValues.m_aiBuildingLoc[iIndex] >= 0 : false;
+}
+
+// Linux XP2 RVA 0x270de90
+int Buildings::GetBuildingLocation(GameCore::BuildingTypes eBuilding) const {
+    const int iIndex = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
+    return static_cast<unsigned int>(iIndex) < m_kValues.m_aiBuildingLoc.size() ? m_kValues.m_aiBuildingLoc[iIndex] : -1;
+}
+
+// Linux XP2 RVA 0x270dfa0
+bool Buildings::IsPillaged(GameCore::BuildingTypes eBuilding) const {
+    const int iIndex = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
+    return static_cast<unsigned int>(iIndex) < m_kValues.m_aiBuildingLoc.size() ? m_kValues.m_abPillaged[iIndex] : false;
 }
 
 } // namespace GameCore::Cache::City

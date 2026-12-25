@@ -578,4 +578,11 @@ GameCore::Scripting::Manager& Instance::GetScripting() {
     return *m_pkScriptingManager;
 }
 
+// Linux XP2 RVA 0x290d6f0
+GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        0x283, 51, 0) GameCore::Cache::Context::Instance;
+}
+
 } // namespace GameCore::Context

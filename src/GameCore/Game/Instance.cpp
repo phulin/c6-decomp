@@ -663,4 +663,32 @@ void Instance::SetRandomSeed(GameCore::Random::SeedType newSeed) {
     m_kSyncRandom.edit().Reseed(newSeed);
 }
 
+// Linux XP2 RVA 0x2661690
+bool Instance::RestoreVisualState() {
+    bool bResult = EditMap().RestoreVisualState();
+    for (uint i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->RestoreVisualState(Component::VisualStateSequence::PrePlayer);
+    GetSignals().OnRestoreVisualState.Dispatch(Component::VisualStateSequence::PrePlayer, bResult);
+    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive())
+        bResult &= pkPlayer->RestoreVisualState();
+    for (uint i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->RestoreVisualState(Component::VisualStateSequence::PostPlayer);
+    GetSignals().OnRestoreVisualState.Dispatch(Component::VisualStateSequence::PostPlayer, bResult);
+    return bResult;
+}
+
+// Linux XP2 RVA 0x26617c0
+bool Instance::InitializeVisualState() {
+    bool bResult = EditMap().RestoreVisualState();
+    for (uint i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->InitializeVisualState(Component::VisualStateSequence::PrePlayer);
+    GetSignals().OnInitializeVisualState.Dispatch(Component::VisualStateSequence::PrePlayer, bResult);
+    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive())
+        bResult &= pkPlayer->RestoreVisibility();
+    for (uint i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->InitializeVisualState(Component::VisualStateSequence::PostPlayer);
+    GetSignals().OnInitializeVisualState.Dispatch(Component::VisualStateSequence::PostPlayer, bResult);
+    return bResult;
+}
+
 } // namespace GameCore::Game

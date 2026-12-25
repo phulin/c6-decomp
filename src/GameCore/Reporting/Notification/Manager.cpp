@@ -306,4 +306,11 @@ void Manager::Cleanup(PlayerTypes ePlayer) {
     EditPlayerNotifications(ePlayer).Cleanup();
 }
 
+// Linux XP2 RVA 0x2d2f650
+bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+    if (eSequence == GameCore::Game::Component::VisualStateSequence::PostPlayer)
+        RestoreVisualState(static_cast<Game::Instance*>(m_pkParent)->GetLocalPlayer());
+    return true;
+}
+
 } // namespace GameCore::Reporting::Notification

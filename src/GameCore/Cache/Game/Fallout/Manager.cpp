@@ -11,4 +11,10 @@ int Manager::GetFalloutDamageOverride() const {
     return m_kValues.m_damageOverride;
 }
 
+// Linux XP2 RVA 0x2752110
+void Manager::Uninitialize() {
+    m_kValues.m_Plots.clear();
+    m_kValues.m_aNuclearReactors.clear();
+}
+
 } // namespace GameCore::Cache::Game::Fallout

@@ -67,4 +67,19 @@ void Manager::Uninitialize() {
     m_bIsInitialized = false;
 }
 
+// Linux XP2 RVA 0x27e3d80
+void Manager::DeallocateInstance(GameCore::PlayerTypes ePlayer, GameCore::Cache::Player::Instance * pkInstance) {
+    if (ePlayer == PlayerTypes::NO_PLAYER || !pkInstance) return;
+    const int iIndex = m_aIDToIndex[static_cast<unsigned int>(ePlayer)];
+    if (iIndex >= 0) {
+        m_aIndexToPlayer[iIndex] = nullptr;
+        m_aAllocatedPlayers[iIndex].reset();
+    } else {
+        delete pkInstance;
+    }
+    m_aIDToPlayer[static_cast<int>(ePlayer)] = nullptr;
+    m_aIDToIndex[static_cast<unsigned int>(ePlayer)] = -1;
+    m_aIDToID[static_cast<unsigned int>(ePlayer)] = PlayerTypes::NO_PLAYER;
+}
+
 } // namespace GameCore::Cache::Player
