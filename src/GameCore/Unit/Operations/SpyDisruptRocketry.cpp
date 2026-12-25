@@ -1,3 +1,4 @@
+#include "Localization/String.hpp"
 #include "GameCore/Unit/Operations/SpyDisruptRocketry.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -297,6 +298,18 @@ bool SpyDisruptRocketry::Deactivate(Unit::Instance * pkUnit, const Node & kNode)
         Rules::Espionage::Get().ResetSpyData(pkUnit);
     }
     return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2daec10
+Localization::String SpyDisruptRocketry::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_ROCKETRY_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2daecd0
+Localization::String SpyDisruptRocketry::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    return Localization::String("");
 }
 
 } // namespace GameCore::Unit::Operations

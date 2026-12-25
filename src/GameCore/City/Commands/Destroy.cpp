@@ -197,4 +197,13 @@ bool Destroy::MakeRequest(Destroy::DirectiveTypes directive, Request* pkRequest)
     return true;
 }
 
+// Linux XP2 RVA 0x2819c60
+AutoVariableString Destroy::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("uiModifiers: %u, eDirective: %u",
+        uiModifiers, eDirective);
+    return result;
+}
+
 } // namespace GameCore::City::Commands

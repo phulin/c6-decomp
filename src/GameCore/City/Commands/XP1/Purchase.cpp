@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/City/Commands/XP1/Purchase.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
 #include "AutoVariableString.hpp"
@@ -322,6 +323,19 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
             pkCity->GetComponentID(), pkCity->GetLocation(), static_cast<int>(eDistrict), 0);
         BaseHandler::Start(pkCity, pkDistrict, kRequest);
     }
+}
+
+// Linux XP2 RVA 0x28209d0
+AutoVariableString Purchase::ClassParameters::toString() const {
+    if (eDirective == 2) {
+        AutoVariableString result;
+        result.reserve(128);
+        result.sprintf("uiModifiers: %u, eDirective: ORDER_ZONE, eDistrictType: %s (%d), eYieldType: %d, x: %d, y: %d",
+            uiModifiers, GameCore::Types::GetName(eDistrictType), static_cast<int>(eDistrictType),
+            static_cast<int>(eYieldType), kLocation0.x, kLocation0.y);
+        return result;
+    }
+    return GameCore::City::Commands::Purchase::ClassParameters::toString();
 }
 
 } // namespace GameCore::City::Commands::XP1

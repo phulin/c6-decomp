@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/City/Commands/WMDStrike.hpp"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "Data/TypedVariant.hpp"
@@ -227,6 +228,16 @@ bool WMDStrike::ClassParameters::Read(const ::Data::TypedVariantMap& parameters)
     if (const auto* type = parameters.FindVariant(0xa7c79e07u))
         eWMDType = static_cast<WMDTypes>(type->GetValue().m_iValue);
     return success;
+}
+
+// Linux XP2 RVA 0x281f340
+AutoVariableString WMDStrike::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("uiModifiers: %u, eWMDType: %s (%d), srcX: %d, srcY: %d, destX: %d, destY: %d",
+        uiModifiers, GameCore::Types::GetName(eWMDType), static_cast<int>(eWMDType),
+        kLocation0.x, kLocation0.y, kLocation1.x, kLocation1.y);
+    return result;
 }
 
 } // namespace GameCore::City::Commands

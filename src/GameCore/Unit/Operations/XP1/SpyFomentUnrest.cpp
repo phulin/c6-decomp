@@ -264,4 +264,21 @@ bool SpyFomentUnrest::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
 
+// Linux XP2 RVA 0x2dbd2c0
+Localization::String SpyFomentUnrest::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_FOMENT_UNREST_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2dbd380
+Localization::String SpyFomentUnrest::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    const int iBase = Context::Globals::GetParameters()->ESPIONAGE_FOMENT_UNREST_BASE_LOYALTY_CHANGE();
+    const FixedPoint fLoyalty(iBase + Context::Globals::GetParameters()->ESPIONAGE_FOMENT_UNREST_LEVEL_LOYALTY_CHANGE() *
+        pkUnit->GetExperience().GetLevel());
+    Localization::String text = Localization::Lookup("LOC_ESPIONAGE_FOMENT_UNREST_ESTIMATE");
+    text << fLoyalty.AsInt();
+    return text;
+}
+
 } // namespace GameCore::Unit::Operations::XP1

@@ -160,4 +160,18 @@ BaseHandler * RansomClan::Create() {
         210, 51, 0) RansomClan();
 }
 
+// Linux XP2 RVA 0x26a6950
+Localization::String RansomClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+    Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_RANSOM_HELP");
+    if (GameCore::Unit::Instance * pkUnit = kTribe.FindFirstRansomUnit(m_ePlayer)) {
+        const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
+        const int iCost = clans.GetRansomClanGoldCost(kTribe.GetTribeIndex(), m_ePlayer, pkUnit);
+        const int iPoints = std::abs(clans.GetOperationConversionPointChange(kTribe, m_eOperationType));
+        text << iCost;
+        text << pkUnit->GetDefinition()->GetName();
+        text << iPoints;
+    }
+    return text;
+}
+
 } // namespace GameCore::Player::Operations

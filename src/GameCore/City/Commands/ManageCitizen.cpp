@@ -148,4 +148,13 @@ bool ManageCitizen::ClassParameters::Read(const ::Data::TypedVariantMap& paramet
     return SharedParameters::SingleLocation::Read(parameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
 }
 
+// Linux XP2 RVA 0x281a930
+AutoVariableString ManageCitizen::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("uiModifiers: %u, eDirective: %u, x: %d, y: %d",
+        uiModifiers, eDirective, kLocation0.x, kLocation0.y);
+    return result;
+}
+
 } // namespace GameCore::City::Commands

@@ -1,3 +1,5 @@
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Player/Operations/InciteClan.hpp"
 #include "GameCore/Player/Operations/InciteClanDirectives.hpp"
 #include "GameCore/Barbarian/Instance.hpp"
@@ -177,6 +179,28 @@ void InciteClan::Start() {
         pkTribe, m_ePlayer, eAgainstPlayer);
     Reporting::Event::Send(Reporting::Event::Type(0xeb93226eu), kLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eAgainstPlayer));
+}
+
+// Linux XP2 RVA 0x26a5fc0
+Localization::String InciteClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const {
+    const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
+    const int iInterval = clans.GetOperationInterval(kTribe, m_eOperationType);
+    const int iPoints = std::abs(clans.GetOperationConversionPointChange(kTribe, m_eOperationType));
+    if (eAgainstPlayer != GameCore::PlayerTypes(-1)) {
+        const int iCost = clans.GetInciteClanGoldCost(kTribe.GetTribeIndex(), m_ePlayer, eAgainstPlayer);
+        const auto & kPlayer = Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(eAgainstPlayer));
+        Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_INCITE_HELP");
+        text << iCost;
+        text << iPoints;
+        text << iInterval;
+        text << kPlayer.GetCivilizationShortDescription();
+        return text;
+    } else {
+        Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_INCITE_HELP_GENERIC");
+        text << iPoints;
+        text << iInterval;
+        return text;
+    }
 }
 
 } // namespace GameCore::Player::Operations

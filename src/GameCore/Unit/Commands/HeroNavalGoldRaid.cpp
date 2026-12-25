@@ -227,4 +227,13 @@ void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& k
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
+// Linux XP2 RVA 0x2d887d0
+Localization::String HeroNavalGoldRaid::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    const int iGold = GetCurrentScaledValue(ePlayer, m_iBaseRaidGold, true);
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << iGold;
+    return text;
+}
+
 } // namespace GameCore::Unit::Commands

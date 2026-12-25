@@ -336,4 +336,16 @@ void SpySabotageProduction::PillageAllBuildingsInTile(Unit::Instance *pkUnit) {
     }
 }
 
+// Linux XP2 RVA 0x2db2ac0
+Localization::String SpySabotageProduction::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_SABOTAGE_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2db2b80
+Localization::String SpySabotageProduction::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    return Localization::String("");
+}
+
 } // namespace GameCore::Unit::Operations

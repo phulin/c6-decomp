@@ -1,3 +1,4 @@
+#include "Localization/Functions.hpp"
 #include "GameCore/Unit/Commands/HeroTransformUnit.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
@@ -221,6 +222,14 @@ void HeroTransformUnit::Start(GameCore::Unit::Instance* pkUnit,
     Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
                            pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d8a650
+Localization::String HeroTransformUnit::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << m_iTargetUnitLifespan;
+    return text;
 }
 
 } // namespace GameCore::Unit::Commands

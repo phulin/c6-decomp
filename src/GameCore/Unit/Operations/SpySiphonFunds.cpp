@@ -1,3 +1,4 @@
+#include "Localization/String.hpp"
 #include "GameCore/Unit/Operations/SpySiphonFunds.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/City/CManager.hpp"
@@ -274,6 +275,30 @@ bool SpySiphonFunds::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
         Rules::Espionage::Get().ResetSpyData(pkUnit);
     }
     return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2db3c60
+Localization::String SpySiphonFunds::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = Localization::Lookup("LOC_ESPIONAGE_SIPHON_REWARD");
+    text << Rules::Espionage::Get().GetTimeToComplete(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit);
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2db3d40
+Localization::String SpySiphonFunds::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    if (pkPlot) {
+        const GameCore::UnitOperationTypes eOperation = static_cast<GameCore::UnitOperationTypes>(GetHash());
+        const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (pkCity) {
+            const int iGoldPerTurn = pkCity->GetYield(YIELD_GOLD).AsInt() + 1;
+            const int iGold = iGoldPerTurn * Rules::Espionage::Get().GetTimeToComplete(eOperation, pkUnit);
+            Localization::String text = Localization::Lookup("LOC_ESPIONAGE_SIPHON_ESTIMATE");
+            text << iGold;
+            return text;
+        }
+    }
+    return Localization::String("");
 }
 
 } // namespace GameCore::Unit::Operations

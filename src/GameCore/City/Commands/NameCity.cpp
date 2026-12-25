@@ -115,4 +115,13 @@ bool NameCity::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) 
     return true;
 }
 
+// Linux XP2 RVA 0x281c440
+AutoVariableString NameCity::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("uiModifiers: %u",
+        uiModifiers);
+    return result;
+}
+
 } // namespace GameCore::City::Commands

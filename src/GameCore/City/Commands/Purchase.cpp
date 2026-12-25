@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/City/Commands/Purchase.hpp"
 #include "GameCore/City/Commands/Types/TypeHash.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
@@ -399,6 +400,29 @@ bool Purchase::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequ
     pkRequest->pkParameters = handler->MakeParameters();
     handler->SetParameters(kLocation, pkRequest->pkParameters.get());
     return true;
+}
+
+// Linux XP2 RVA 0x281cbd0
+AutoVariableString Purchase::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    if (eDirective == 1) {
+        result.sprintf("uiModifiers: %u, eDirective: ORDER_CONSTRUCT, eBuildingType: %s (%d), eYieldType: %d, x: %d, y: %d",
+            uiModifiers, GameCore::Types::GetName(eBuildingType), static_cast<int>(eBuildingType),
+            static_cast<int>(eYieldType), kLocation0.x, kLocation0.y);
+    } else if (eDirective == 0) {
+        result.sprintf("uiModifiers: %u, eDirective: ORDER_TRAIN, eUnitType: %s (%d), eMilitaryFormationType: %d, eYieldType: %d, x: %d, y: %d",
+            uiModifiers, GameCore::Types::GetName(eUnitType), static_cast<int>(eUnitType),
+            static_cast<int>(eMilitaryFormationType), static_cast<int>(eYieldType), kLocation0.x, kLocation0.y);
+    } else if (eDirective == 4) {
+        result.sprintf("uiModifiers: %u, eDirective: ORDER_BUY_PLOT, eYieldType: %d, x: %d, y: %d",
+            uiModifiers, static_cast<int>(eYieldType), kLocation0.x, kLocation0.y);
+    } else {
+        result.sprintf("uiModifiers: %u, eDirective: %u, eBuildingType/eUnitType: %d, eMilitaryFormationType: %d, eYieldType: %d, x: %d, y: %d",
+            uiModifiers, eDirective, static_cast<int>(eBuildingType),
+            static_cast<int>(eMilitaryFormationType), static_cast<int>(eYieldType), kLocation0.x, kLocation0.y);
+    }
+    return result;
 }
 
 } // namespace GameCore::City::Commands

@@ -137,4 +137,13 @@ void SetFocus::Start(GameCore::City::Instance* city, District::Instance* distric
     BaseHandler::Start(city, district, request);
 }
 
+// Linux XP2 RVA 0x2819660
+AutoVariableString SetFocus::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("uiModifiers: %u, eDirective: %u, eYield: %d, bIsFavor: %d",
+        uiModifiers, eDirective, static_cast<int>(eYield), bIsFavor);
+    return result;
+}
+
 } // namespace GameCore::City::Commands

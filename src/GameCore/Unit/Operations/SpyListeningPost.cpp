@@ -1,3 +1,4 @@
+#include "Localization/String.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Unit/Operations/SpyListeningPost.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -172,6 +173,21 @@ bool SpyListeningPost::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
         }
     }
     return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2db1a90
+Localization::String SpyListeningPost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const auto eOperation = static_cast<GameCore::UnitOperationTypes>(GetHash());
+    const int iTurns = Rules::Espionage::Get().GetTimeToComplete(eOperation, pkUnit);
+    Localization::String text = Localization::Lookup("LOC_ESPIONAGE_LISTENING_POST");
+    text << iTurns;
+    return text;
+}
+
+// Linux XP2 RVA 0x2db1af0
+Localization::String SpyListeningPost::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    return Localization::String("");
 }
 
 } // namespace GameCore::Unit::Operations
