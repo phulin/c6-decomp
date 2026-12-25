@@ -10,11 +10,12 @@ services. This directory supplies them instead.
   They are not decompiled.
 - `Engine.cpp` stands in for the game engine: files, logs, settings and scripts.
 - `main.cpp` runs a game:
-  `c6 GAMEPLAY.sqlite CONFIGURATION.sqlite SETTINGS TRACE TURNS SEED`. It takes
-  the two rules databases and the settings of a recorded game, and writes the
-  trace. `Settings.cpp` reads the settings.
+  `c6 GAMEPLAY.sqlite CONFIGURATION.sqlite SETTINGS TRACE TURNS SEED [POLICIES]`.
+  It takes the two rules databases and the settings of a recorded game, and
+  writes the trace. `Settings.cpp` reads the settings.
 - `play/` plays the turns. A `Policy` decides for every major civilization.
-  `RandomPolicy` picks among legal orders. This code uses GameCore's own
+  `RandomPolicy` picks among legal orders. `DecisionPolicy` lists the legal
+  answers to each decision and lets a policy from `policies/` choose. This code uses GameCore's own
   classes and is also built into a plugin for the original game, so both sides
   get the same orders. Orders and turn ends are sent as GameCore messages, the
   way Civ6 sends them. In the original, Civ6's own `GameCoreController` updates
@@ -70,7 +71,8 @@ the same lines.
 
 `tools/gametrace/plugin.py LIBRARY FOLDER` builds `audit.so` and `play.so` for
 the original. The arena then needs `C6_ARENA_LUA_TRACE_AUDIT=audit.so`,
-`C6_ARENA_POLICY_LIBRARY=play.so` and an output file. The output also gets the
+`C6_ARENA_POLICY_LIBRARY=play.so` and an output file. A line such as
+`policies science` in `<output>.config` picks who plays. The output also gets the
 game's settings in `<output>.setup`, which `c6` takes as SETTINGS. Remove the
 original's first line, `started`, before comparing.
 
@@ -97,5 +99,13 @@ their keys instead.
 
 `policies/` holds C++ versions of c6-arena's Lua policies. They answer a
 `Decision`, which names no GameCore type. `python3 tools/policies/compare.py
-science [decisions.jsonl]` checks that they answer as the Lua does. No policy
-here plays a game yet: that needs code that lists the legal choices.
+science [decisions.jsonl]` checks that they answer as the Lua does.
+
+POLICIES names one policy for each civilization in turn, split by commas:
+`science`, `peaceful`, `settle` or `any`. The last one also plays the rest.
+`random`, the default, is `RandomPolicy` for everyone. To add a policy, derive
+from `Policies::Policy` and name it in `play/DecisionPolicy.cpp`.
+
+`DecisionPolicy` does not yet offer deals, World Congress votes, spy missions,
+changes to a full build queue, or worked tiles. It leaves unknown the facts it
+does not work out, such as expected damage and the yield of an improvement.

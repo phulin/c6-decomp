@@ -1,3 +1,4 @@
+#include "Orders.hpp"
 #include "Play.hpp"
 
 #include <cstdio>
@@ -56,40 +57,11 @@ namespace {
 
 using namespace GameCore;
 using Unit::Operations::Types::TypeHash;
-namespace CityCommands = City::Commands::Types;
-namespace PlayerOperations = Player::Operations::Types;
-namespace UnitCommands = Unit::Commands::Types;
 
 // How many orders one unit gets in one turn before it must stop.
 constexpr int MAX_ORDERS = 8;
 // How far from a city to look for places to build or attack.
 constexpr int CITY_REACH = 3;
-
-// Names of the values in an order, as GameCore hashes them.
-enum Key : unsigned {
-    X = 0x53777b05u,
-    Y = 0x4a6c4a44u,
-    X1 = 0x24704b93u,
-    Y1 = 0x3d6b7ad2u,
-    IMPROVEMENT = 0xcbcb6fb5u,
-    PROMOTION = 0xc8b78a39u,
-    BUILDING = 0xb5361112u,
-    UNIT = 0x8ec26d13u,
-    YIELD = 0x2b8aba02u,
-    TECH = 0x14b7f8a8u,
-    CIVIC = 0xa60f82f4u,
-    BELIEF = 0xa44b2907u,
-    PLAYER = 0x0483191cu,
-    PLAYER_TWO = 0x6f25158bu,
-    PERSON = 0x385fc342u,
-    GOVERNOR = 0xaf5e1625u,
-    GOVERNOR_PROMOTION = 0x6d4bd4eau,
-    CITY = 0xe5f2cf9bu,
-};
-using Values = std::vector<std::pair<Key, int>>;
-
-// The hash of BELIEF_CLASS_PANTHEON.
-constexpr unsigned PANTHEON = 0x7fa7256eu;
 
 // Orders whose only setting is a place on the map.
 constexpr TypeHash UNIT_ORDERS[] = {
@@ -110,29 +82,6 @@ constexpr UnitCommands::TypeHash UNIT_COMMANDS[] = {
 
 // Places to try, relative to the unit. Six of them touch it, depending on its row.
 constexpr int NEAR[][2] = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
-
-::Data::TypedVariantMap Settings(const Values& values) {
-    ::Data::TypedVariantMap settings;
-    for (const auto& value : values) settings.SetVariant(value.first, value.second);
-    return settings;
-}
-
-bool MakeOrder(const Unit::Instance& unit, TypeHash type, const Values& values, Unit::Operations::Request& request) {
-    const auto& manager = Unit::Operations::Manager::Get();
-    return manager.MakeRequest(type, Settings(values), &request) && manager.CanStart(&unit, request, nullptr, false, nullptr);
-}
-
-void Operate(Player::Instance& player, PlayerOperations::TypeHash type, const Values& values) {
-    Player::Operations::Request request;
-    request.m_eType = type;
-    request.m_eInsertMode = Player::Operations::Request::EXCLUSIVE;
-    for (const auto& value : values) request.EditParameters().SetVariant(value.first, value.second);
-    Send(player, Messages::PlayerOperation(player.GetID(), request));
-}
-
-Player::ComponentID Name(const Player::Instance& player, const City::Instance& city) {
-    return Player::ComponentID(player.GetID(), city.GetID(), Player::ComponentID::CITY);
-}
 
 } // namespace
 
@@ -279,7 +228,7 @@ void RandomPolicy::ChooseDiplomacy(Player::Instance& player) {
     const int id = static_cast<int>(player.GetID());
     char line[96];
     for (const auto* other : Context::Globals::GetPlayerManager().GetAliveMinors()) {
-        if (!player.GetInfluence().CanGiveTokensToPlayer(other->GetID())) continue;
+        if (player.GetInfluence().GetTokensToGive() <= 0 || !player.GetInfluence().CanGiveTokensToPlayer(other->GetID())) continue;
         std::snprintf(line, sizeof line, "order envoy to %d", static_cast<int>(other->GetID()));
         m_write(line);
         Operate(player, PlayerOperations::GIVE_INFLUENCE_TOKEN, {{PLAYER, static_cast<int>(other->GetID())}});
@@ -308,7 +257,7 @@ void RandomPolicy::ChooseProduction(Player::Instance& player) {
         std::vector<Requests> choices;
         const auto consider = [&](auto type) {
             City::Operations::Request request;
-            if (Build::MakeRequest(type, &request) && queue.CanProduce(request, false, nullptr)) choices.push_back({request});
+            if (Build::MakeRequest(type, &request) && CanBuild(queue, request)) choices.push_back({request});
         };
         const auto place = [&](auto type) {
             Requests requests;
@@ -316,7 +265,7 @@ void RandomPolicy::ChooseProduction(Player::Instance& player) {
                 for (int x = city.GetX() - CITY_REACH; x <= city.GetX() + CITY_REACH; ++x) {
                     City::Operations::Request request;
                     if (map.IsPlot(x, y) && Build::MakeRequest(type, PlotCoord(x, y), &request) &&
-                        queue.CanProduce(request, false, nullptr))
+                        CanBuild(queue, request))
                         requests.push_back(request);
                 }
             if (!requests.empty()) choices.push_back(requests);
@@ -335,7 +284,7 @@ void RandomPolicy::ChooseProduction(Player::Instance& player) {
         if (choices.empty()) continue;
         const Requests& places = choices[Pick(static_cast<unsigned>(choices.size()))];
         const auto& request = places[places.size() == 1 ? 0 : Pick(static_cast<unsigned>(places.size()))];
-        Send(player, Messages::CityOperation(Name(player, city), request));
+        Send(player, Messages::CityOperation(CityName(player, city), request));
         char line[96];
         std::snprintf(line, sizeof line, "order build city %u builds %u of %zu in %zu places", city.GetID(),
                       queue.GetCurrentProductionTypeHash(), choices.size(), places.size());
@@ -385,7 +334,7 @@ void RandomPolicy::OrderCities(Player::Instance& player) {
         char line[128];
         std::snprintf(line, sizeof line, "order city %u %s %d %d of %zu", id, choice.name, choice.what, choice.where, choices.size());
         m_write(line);
-        Send(player, Messages::CityCommand(Name(player, *city), choice.request));
+        Send(player, Messages::CityCommand(CityName(player, *city), choice.request));
     }
 }
 

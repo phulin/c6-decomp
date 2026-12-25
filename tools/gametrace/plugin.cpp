@@ -5,7 +5,7 @@
 #include <cstdlib>
 #include <unistd.h>
 
-#include "play/Play.hpp"
+#include "play/DecisionPolicy.hpp"
 
 // Civ6's own controller, exported by the game's program.
 class GameCoreController {
@@ -30,19 +30,20 @@ void Update() {
 } // namespace
 
 extern "C" {
-// audit.c fills this in when the library loads.
+// audit.c fills these in when the library loads.
 __attribute__((visibility("default"))) Play::WriteLine c6_trace_line;
+__attribute__((visibility("default"))) const char* c6_trace_policies;
 
 // The arena asks for its first decision once the game is ready to play.
 __attribute__((visibility("default"))) int c6_arena_choose_v1(const void*, std::uint32_t*) {
     const char* turns = std::getenv("C6_ARENA_ROUNDS");
     const char* seed = std::getenv("C6_ARENA_SEED");
-    if (!c6_trace_line || !turns || !seed) {
+    if (!c6_trace_line || !c6_trace_policies || !turns || !seed) {
         std::fprintf(stderr, "play.so needs audit.so, C6_ARENA_ROUNDS and C6_ARENA_SEED\n");
         _exit(1);
     }
-    Play::RandomPolicy policy(std::strtoull(seed, nullptr, 0), c6_trace_line);
-    const bool finished = Play::Run(policy, std::atoi(turns), Update, c6_trace_line);
+    const auto policy = Play::CreatePolicy(c6_trace_policies, std::strtoull(seed, nullptr, 0), c6_trace_line);
+    const bool finished = Play::Run(*policy, std::atoi(turns), Update, c6_trace_line);
     c6_trace_line(finished ? "finished" : "stuck");
     std::fflush(nullptr);
     _exit(!finished);

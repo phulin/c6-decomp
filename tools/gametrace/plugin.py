@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "harness"))
 import link  # noqa: E402
 
-SOURCES = ("harness/play/Play.cpp", "harness/play/RandomPolicy.cpp", "harness/play/State.cpp",
-           "tools/gametrace/plugin.cpp")
+SOURCES = (*sorted((ROOT / "harness/play").glob("*.cpp")), *sorted((ROOT / "harness/policies").glob("*.cpp")),
+           ROOT / "tools/gametrace/plugin.cpp")
 
 
 def symbols(*command):
@@ -32,17 +32,19 @@ def main():
     exported = set(symbols("-D", "--defined-only", str(library)))
     objects = []
     for source in SOURCES:
-        output = args.output / (Path(source).stem + ".o")
+        output = args.output / (source.stem + ".o")
         subprocess.run([*link.compiler(), "-O1", "-g0", "-fPIC", "-I", str(ROOT / "harness"),
-                        "-c", str(ROOT / source), "-o", str(output)], check=True)
+                        "-c", str(source), "-o", str(output)], check=True)
         # The game exports only one of each pair of equal constructors.
         for name in set(symbols("--undefined-only", str(output))) - exported:
             twin = re.sub(r"([CD])1E", r"\g<1>2E", name)
             if twin != name and twin in exported:
                 subprocess.run(["objcopy", f"--redefine-sym={name}={twin}", str(output)], check=True)
         objects.append(str(output))
-    subprocess.run(["c++", "-shared", "-Wl,--allow-shlib-undefined", "-o", str(args.output / "play.so"), *objects,
-                    str(library)], check=True)
+    # The policies use more of the C++ library than the game exports. Keep that copy private.
+    standard = next((ROOT / "target/clang6/root").rglob("libc++.a")).parent
+    subprocess.run(["cc", "-shared", "-Wl,--allow-shlib-undefined", "-Wl,--exclude-libs,ALL", "-o", str(args.output / "play.so"),
+                    *objects, str(library), str(standard / "libc++.a"), str(standard / "libc++abi.a"), "-lgcc_s"], check=True)
     subprocess.run(["cc", "-O2", "-fPIC", "-shared", "-o", str(args.output / "audit.so"),
                     str(ROOT / "tools/gametrace/audit.c")], check=True)
 

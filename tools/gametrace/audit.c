@@ -12,6 +12,8 @@
  *                   The runner itself only turns on Gathering Storm.
  *   player SLOT CIVILIZATION LEADER   who plays, such as
  *                   player 0 CIVILIZATION_ROME LEADER_TRAJAN
+ *   policies NAMES  which policies in harness/policies play, split by commas.
+ *                   "random" gives harness/play's RandomPolicy.
  * <output> is a text log. <output>.setup has the settings of the new game.
  * <output>.seen has a 32-bit number for each function in the plan: its place in
  * the order of first calls, or 0.
@@ -305,6 +307,8 @@ static char content[40][40];
 static unsigned content_count;
 static char leaders[8][2][64];
 static char map_size[64];
+/* Who plays, for play.so. */
+static char policies[256] = "random";
 static int city_states = -1;
 #define PROGRAM(result, name) ((result (*)())symbol(program, name))
 #define PLAYER_CONFIGURATION "_ZN8GameCore3App13Configuration6Player8Instance"
@@ -437,6 +441,7 @@ static void read_config(void) {
         if (sscanf(row, "core %4095s", core_path) == 1) continue;
         if (sscanf(row, "coverage %4095s", plan_path) == 1) continue;
         if (sscanf(row, "record %d", &record) == 1) continue;
+        if (sscanf(row, "policies %255s", policies) == 1) continue;
         if (sscanf(row, "mapsize %63s", map_size) == 1) continue;
         if (sscanf(row, "citystates %d", &city_states) == 1) continue;
         if (content_count < sizeof content / sizeof *content && sscanf(row, "content %39s", content[content_count]) == 1) {
@@ -494,7 +499,10 @@ unsigned int la_objopen(struct link_map *map, Lmid_t space, uintptr_t *cookie) {
         make_writable(enable, sizeof code);
         memcpy((void *)enable, code, sizeof code);
     }
-    if (ends_with(map->l_name, "/play.so")) *(void **)symbol(map, "c6_trace_line") = (void *)plugin_line;
+    if (ends_with(map->l_name, "/play.so")) {
+        *(void **)symbol(map, "c6_trace_line") = (void *)plugin_line;
+        *(const char **)symbol(map, "c6_trace_policies") = policies;
+    }
     if (!core && ends_with(map->l_name, "libGameCore_XP2.so")) {
         core = map;
         /* The dynamic section's addresses are not relocated yet, so the
