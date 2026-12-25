@@ -1,5 +1,12 @@
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Player/ComponentIDInvalid.inl"
+#include "GameCore/Player/EspionageAccess.inl"
+#include "GameCore/Unit/EspionageEscape.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Player/Instance.inl"
 #include "Types/Vector.inl"
-#include "FixedPointT.inl"
+#include "FixedPointT.hpp"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/SpyDoOperationNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
@@ -44,43 +51,43 @@ ACTION_STATE SpyDoOperationNode::Update(NodeData & data, const Player::Instance 
     bool hasSpy = false;
     for (const unsigned int & unitId : myUnits) {
         const Unit::Instance * unit = owner.GetUnits().Find(unitId);
-        if (!unit->GetDefinition()->IsSpy()) continue;
-        const Player::CityID cityId = unit->GetPlot()->GetCityAttributes().GetOwningCity();
-        if (cityId.IsInvalid()) continue;
+        if (unit->GetDefinition()->IsSpy()) {
+            const Player::CityID cityId = unit->GetPlot()->GetCityAttributes().GetOwningCity();
+            if (cityId.IsInvalid()) continue;
 
-        if (myData.GainingSources &&
-            unit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn())
-            myData.GainingSources = false;
-        if (myData.HasStartedOp) {
-            if (unit->GetEspionage().GetOperationEndTurn() > Context::Globals::GetGame()->GetCurrentGameTurn())
-                return ACTION_STATE::BT_RUNNING;
-            if (log) {
-                const char * operationName = Definitions::GetUnitOperationDefinitions().Find(
-                    static_cast<unsigned int>(Espionage::GetUnitOperationType(act)))->GetOperationType();
-                log->Message("%d, %d, %d, %s, COMPLETE, %d:%d",
-                             Context::Globals::GetGame()->GetCurrentGameTurn(), owner.GetID(), unit->GetID(),
-                             operationName, unit->GetLocation().x, unit->GetLocation().y);
-            }
-            return unit->GetEspionage().IsEscapingSpy() ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
-        }
-        if (!myData.GainingSources && myData.MinimumOdds.Get()) {
-            const UnitOperationTypes operation = Espionage::GetUnitOperationType(act);
-            const FixedPoint success =
-                Rules::Espionage::Get().GetResultProbability(Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE,
-                                                             operation, unit, nullptr, unit->GetLocation()) +
-                Rules::Espionage::Get().GetResultProbability(Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED,
-                                                             operation, unit, nullptr, unit->GetLocation());
-            const int odds = (success * FixedPoint(100)).AsInt();
-            if (odds < *myData.MinimumOdds.Get()) {
-                if ((!myData.AllowGainSources.Get() || *myData.AllowGainSources.Get()) &&
-                    !owner.GetEspionage().IsCityWithSources(cityId)) {
-                    myData.GainingSources = true;
+            if (myData.GainingSources &&
+                unit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn())
+                myData.GainingSources = false;
+            if (myData.HasStartedOp) {
+                if (unit->GetEspionage().GetOperationEndTurn() > Context::Globals::GetGame()->GetCurrentGameTurn())
                     return ACTION_STATE::BT_RUNNING;
+                if (log) {
+                    const char * const & operationName = Definitions::GetUnitOperationDefinitions().Find(
+                        static_cast<unsigned int>(Espionage::GetUnitOperationType(act)))->GetOperationType();
+                    log->Message("%d, %d, %d, %s, COMPLETE, %d:%d",
+                                 Context::Globals::GetGame()->GetCurrentGameTurn(), owner.GetID(), unit->GetID(),
+                                 operationName, unit->GetLocation().x, unit->GetLocation().y);
                 }
-                return ACTION_STATE::BT_FAILURE;
+                return unit->GetEspionage().IsEscapingSpy() ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
             }
+            if (!myData.GainingSources && myData.MinimumOdds.Get()) {
+                const UnitOperationTypes operation = Espionage::GetUnitOperationType(act);
+                const FixedPoint success =
+                    Rules::Espionage::Get().GetResultProbability(Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE,
+                                                                 operation, unit, nullptr, unit->GetLocation()) +
+                    Rules::Espionage::Get().GetResultProbability(Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED,
+                                                                 operation, unit, nullptr, unit->GetLocation());
+                if ((success * FixedPoint(100)).AsInt() < *myData.MinimumOdds.Get()) {
+                    if ((!myData.AllowGainSources.Get() || *myData.AllowGainSources.Get()) &&
+                        !owner.GetEspionage().IsCityWithSources(cityId)) {
+                        myData.GainingSources = true;
+                        return ACTION_STATE::BT_RUNNING;
+                    }
+                    return ACTION_STATE::BT_FAILURE;
+                }
+            }
+            hasSpy = true;
         }
-        hasSpy = true;
     }
     return hasSpy ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_FAILURE;
 }
@@ -106,7 +113,7 @@ void SpyDoOperationNode::Execute(NodeData & data, BehaviorTree & currentTree, Ma
                 Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
                 myData.HasStartedOp = true;
                 if (log) {
-                    const char * operationName = Definitions::GetUnitOperationDefinitions().Find(
+                    const char * const & operationName = Definitions::GetUnitOperationDefinitions().Find(
                         static_cast<unsigned int>(Espionage::GetUnitOperationType(act)))->GetOperationType();
                     log->Message("%d, %d, %d, %s, BEGIN, %d:%d",
                                  Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(), unit->GetID(),

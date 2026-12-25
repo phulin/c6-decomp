@@ -1,3 +1,6 @@
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/AI/Operation/OperationTargetPoint.inl"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
@@ -43,8 +46,8 @@ ACTION_STATE OperationNavalEscort::Update(NodeData & data, const Player::Instanc
             if (!unit || unit->IsDelayedDeath()) continue;
             if (unit->GetDomain() == DomainTypes::DOMAIN_LAND && unit->IsEmbarked()) {
                 unit->GetFormation()->GetUnits(&formationUnits);
-                int seaUnits = 0;
                 int landUnits = 0;
+                int seaUnits = 0;
                 for (const Unit::Instance * member : formationUnits) {
                     if (member->GetDomain() == DomainTypes::DOMAIN_LAND) ++landUnits;
                     else if (member->GetDomain() == DomainTypes::DOMAIN_SEA) ++seaUnits;
@@ -94,7 +97,7 @@ void OperationNavalEscort::Execute(NodeData & data, BehaviorTree & currentTree, 
 
     bool needsEscort = false;
     for (const unsigned int & unitId : myUnits) {
-        Unit::Instance * const & unit = player.GetUnits().Find(unitId);
+        Unit::Instance * unit = player.GetUnits().Find(unitId);
         if (!unit || unit->IsDelayedDeath()) continue;
         if (unit->GetDomain() == DomainTypes::DOMAIN_SEA) {
             if (unit->GetFormation()->GetUnitCount() > 1) busyEscorts.push_back(unit);
@@ -120,8 +123,8 @@ void OperationNavalEscort::Execute(NodeData & data, BehaviorTree & currentTree, 
     }
 
     for (const auto & unit : unescorted) {
-        Unit::Instance * escort = nullptr;
         int escortDistance = 0;
+        Unit::Instance * escort = nullptr;
         for (const auto & candidate : freeEscorts) {
             const int distance = map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation());
             if (!escort || distance < escortDistance) {
@@ -129,31 +132,31 @@ void OperationNavalEscort::Execute(NodeData & data, BehaviorTree & currentTree, 
                 escortDistance = distance;
             }
         }
-        if (!escort) continue;
-
-        Unit::Operations::Request request =
-            Unit::Operations::MoveTo::MakeRequest(unit->GetLocation().x, unit->GetLocation().y, 0);
-        Unit::Operations::Manager::Edit().Add(escort, request, Unit::Operations::USE_REQUEST);
-        if (escort->GetLocation() == unit->GetLocation()) {
-            Unit::Commands::Request enterFormation;
-            Unit::Commands::EnterFormation::MakeRequests(escort->GetComponentID(), &enterFormation);
-            if (Unit::Commands::Manager::Edit().CanStart(escort, enterFormation, false, nullptr))
-                Unit::Commands::Manager::Edit().Execute(escort, enterFormation);
-        }
-        if (unit->GetFormation()->GetMovesRemaining() > FixedPoint(0)) {
-            if (unit->GetLocation() != escort->GetLocation()) {
-                request = Unit::Operations::MoveTo::MakeRequest(escort->GetLocation().x, escort->GetLocation().y, 8);
-                Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
-                if (escort->GetLocation() == unit->GetLocation()) {
-                    Unit::Commands::Request enterFormation;
-                    Unit::Commands::EnterFormation::MakeRequests(unit->GetComponentID(), &enterFormation);
-                    if (Unit::Commands::Manager::Edit().CanStart(unit, enterFormation, false, nullptr))
-                        Unit::Commands::Manager::Edit().Execute(unit, enterFormation);
-                }
+        if (escort) {
+            Unit::Operations::Request request =
+                Unit::Operations::MoveTo::MakeRequest(unit->GetLocation().x, unit->GetLocation().y, 0);
+            Unit::Operations::Manager::Edit().Add(escort, request, Unit::Operations::USE_REQUEST);
+            if (escort->GetLocation() == unit->GetLocation()) {
+                Unit::Commands::Request enterFormation;
+                Unit::Commands::EnterFormation::MakeRequests(escort->GetComponentID(), &enterFormation);
+                if (Unit::Commands::Manager::Edit().CanStart(escort, enterFormation, false, nullptr))
+                    Unit::Commands::Manager::Edit().Execute(escort, enterFormation);
             }
-            request = Unit::Operations::MoveTo::MakeRequest(
-                target.x, target.y, unit->GetFormation()->GetDomain() == DomainTypes::DOMAIN_SEA ? 0 : 8);
-            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+            if (unit->GetFormation()->GetMovesRemaining() > FixedPoint(0)) {
+                if (unit->GetLocation() != escort->GetLocation()) {
+                    request = Unit::Operations::MoveTo::MakeRequest(escort->GetLocation().x, escort->GetLocation().y, 8);
+                    Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+                    if (escort->GetLocation() == unit->GetLocation()) {
+                        Unit::Commands::Request enterFormation;
+                        Unit::Commands::EnterFormation::MakeRequests(unit->GetComponentID(), &enterFormation);
+                        if (Unit::Commands::Manager::Edit().CanStart(unit, enterFormation, false, nullptr))
+                            Unit::Commands::Manager::Edit().Execute(unit, enterFormation);
+                    }
+                }
+                request = Unit::Operations::MoveTo::MakeRequest(
+                    target.x, target.y, unit->GetFormation()->GetDomain() == DomainTypes::DOMAIN_SEA ? 0 : 8);
+                Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+            }
         }
     }
 }

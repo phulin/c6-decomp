@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/BehaviorTree/ArchaeologistDonateNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"

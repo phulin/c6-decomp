@@ -13,6 +13,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
+#include "GameCore/Cache/Unit/InstanceID.inl"
 
 namespace GameCore::Cache::Unit {
 
@@ -29,11 +30,6 @@ GameCore::DomainTypes Instance::GetDomain() const {
 // Linux XP2 RVA 0x2728800
 GameCore::Player::UnitID Instance::GetComponentID() const {
     return {m_kVariants.m_eOwner, m_kConstants.m_id};
-}
-
-// Linux XP2 RVA 0x278a580
-uint Instance::GetID() const {
-    return m_kConstants.m_id;
 }
 
 // Linux XP2 RVA 0x278a6a0

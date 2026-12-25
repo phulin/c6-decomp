@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Commands/ExecuteScript.inl"
 #include "Data/VariantSerializationOptions.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/Commands/Request.hpp"
@@ -118,11 +119,6 @@ bool ExecuteScript::MakeRequests(const GameCore::PlayerTypes playerId, GameCore:
     request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::EXECUTE_SCRIPT);
     Manager::Get().MakeParameters(request);
     return true;
-}
-
-// Linux XP2 RVA 0x2702e90
-ExecuteScript::ClassParameters * ExecuteScript::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
-    return static_cast<ClassParameters *>(pkParameters.get());
 }
 
 } // namespace GameCore::Unit::Commands

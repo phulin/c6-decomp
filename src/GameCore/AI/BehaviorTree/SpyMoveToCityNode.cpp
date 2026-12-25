@@ -1,3 +1,10 @@
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/DistrictTravel.inl"
+#include "GameCore/Player/EspionageAccess.inl"
+#include "GameCore/Unit/EspionageEscape.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Player/Instance.inl"
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
@@ -113,8 +120,10 @@ void SpyMoveToCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                 if (city) {
                     for (const auto & districtId : city->GetDistricts()) {
                         const District::Instance * district = city->GetDistricts().GetDistrictByID(districtId);
-                        if (district && district->GetDefinition()->GetTravelTime() > 0)
-                            escapeRoutes.push_back(district->GetType(), 1);
+                        if (district) {
+                            const int travelTime = district->GetDefinition()->GetTravelTime();
+                            if (travelTime > 0) escapeRoutes.push_back(district->GetType(), 1);
+                        }
                     }
                 }
                 if (escapeRoutes.size() > 0) {

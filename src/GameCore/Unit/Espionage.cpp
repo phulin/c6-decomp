@@ -1,3 +1,4 @@
+#include "GameCore/Unit/EspionageEscape.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -74,11 +75,6 @@ PlotCoord Espionage::GetOperationEndDestination() const {
 // Linux XP2 RVA 0x27048f0
 int Espionage::GetOperationEndTurn() const {
     return m_iOperationEndTurn;
-}
-
-// Linux XP2 RVA 0x2704940
-bool Espionage::IsEscapingSpy() const {
-    return m_bEscaping;
 }
 
 // Linux XP2 RVA 0x2af4a30

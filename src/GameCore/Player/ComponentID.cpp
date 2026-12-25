@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentIDInvalid.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentIDEquality.inl"
@@ -18,11 +19,6 @@ ComponentID::ComponentID(uint64 newBits)
 uint64 ComponentID::GetBits() const {
     return (std::uint64_t{m_nID} << 32) | (std::uint32_t{static_cast<std::uint16_t>(m_eType)} << 16)
         | static_cast<std::uint16_t>(m_eOwner);
-}
-
-// Linux XP2 RVA 0x21a37d0
-bool ComponentID::IsInvalid() const {
-    return m_eOwner == -1 && m_nID == INVALID_ID;
 }
 
 // Linux XP2 RVA 0x2724910

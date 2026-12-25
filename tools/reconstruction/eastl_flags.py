@@ -183,7 +183,10 @@ def xp2_iterator_access(include):
         "internal/hashtable.h": (None, (
             ("const_iterator", "begin() const"), ("const_iterator", "end() const"))),
         "internal/red_black_tree.h": ("rbtree<K, V, C, A, E, bM, bU>", (
-            ("iterator", "begin()"), ("iterator", "end()"))),
+            ("iterator", "begin()"), ("iterator", "end()"),
+            # DiplomacyBlackboard::toString (0x2ada980) gives begin and end
+            # their own cleanup entries in each const map loop.
+            ("const_iterator", "begin() const"), ("const_iterator", "end() const"))),
         # IsFloodable (0x2de9d00) saves the stack before its early return.
         # Clang 6 would shrink-wrap the call if size() were noexcept.
         "vector.h": ("vector<T, Allocator>", (
