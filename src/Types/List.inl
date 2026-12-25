@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Types/List.hpp"
+#include "Types/CustomList.inl"
 #include "Types/SparseVector.inl"
 
 namespace Types {
@@ -60,5 +61,35 @@ CustomList_Core<T, Allocator, Tail>::iterator::~iterator() = default;
 
 template<class T, unsigned int Pool, unsigned int SubID>
 List<T, Pool, SubID>::iterator::~iterator() = default;
+
+// Linux XP2 RVA 0x2d4dae0
+template<class T, unsigned int Pool, unsigned int SubID>
+List<T, Pool, SubID>::iterator::iterator(unsigned uiPos, List* pVec) : BASE_TYPE::iterator(uiPos, pVec) {}
+
+// Linux XP2 RVA 0x2d4d720
+template<class T, unsigned int Pool, unsigned int SubID>
+T& List<T, Pool, SubID>::iterator::operator*() { return BASE_TYPE::iterator::operator*().data; }
+
+// Linux XP2 RVA 0x2d4d6c0
+template<class T, unsigned int Pool, unsigned int SubID>
+typename List<T, Pool, SubID>::iterator List<T, Pool, SubID>::begin() { return iterator(this->m_uiFirst, this); }
+
+// Linux XP2 RVA 0x2d4d6f0
+template<class T, unsigned int Pool, unsigned int SubID>
+typename List<T, Pool, SubID>::iterator List<T, Pool, SubID>::end() { return iterator(NoListNode, this); }
+
+// Linux XP2 RVA 0x2d4d770
+template<class T, unsigned int Pool, unsigned int SubID>
+void List<T, Pool, SubID>::clear() { BASE_TYPE::clear(); }
+
+// Linux XP2 RVA 0x2d4d810
+template<class T, unsigned int Pool, unsigned int SubID>
+T& List<T, Pool, SubID>::back() { return BASE_TYPE::back().data; }
+
+// Linux XP2 RVA 0x2d4d830
+template<class T, unsigned int Pool, unsigned int SubID>
+typename List<T, Pool, SubID>::iterator List<T, Pool, SubID>::erase(iterator it) {
+    return iterator(BASE_TYPE::erase(it).get_index(), this);
+}
 
 } // namespace Types

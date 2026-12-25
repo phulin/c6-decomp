@@ -74,4 +74,72 @@ unsigned SparseVectorNodePolicy<T>::SV_GetNext() const {
 template<class T>
 SparseVectorNodePolicy<T>::SparseVectorNodePolicy() = default;
 
+// Linux XP2 RVA 0x27bbcb0
+template<class T>
+bool SparseVectorNodePolicy<T>::SV_GetDeleted() const { return m_bDeleted; }
+
+// Linux XP2 RVA 0x27bbcd0
+template<class T>
+void SparseVectorNodePolicy<T>::SV_SetNext(unsigned uiNodeIndex) { uiNext = uiNodeIndex; }
+
+// Linux XP2 RVA 0x27bbcc0
+template<class T>
+void SparseVectorNodePolicy<T>::SV_Free() {}
+
+// Linux XP2 RVA 0x27bb6b0
+template<class T, class A>
+void SparseVector<T, A>::Reserve(unsigned uiResSize) { m_vec.reserve(uiResSize); }
+
+// Linux XP2 RVA 0x27bb760
+template<class T, class A>
+void SparseVector<T, A>::destroy() {
+    clear();
+    m_vec.deallocate();
+}
+
+// Linux XP2 RVA 0x27bb780
+template<class T, class A>
+bool SparseVector<T, A>::is_element_valid(unsigned uiIndex) const {
+    return uiIndex < m_vec.size() && !m_vec[uiIndex].SV_GetDeleted();
+}
+
+// Linux XP2 RVA 0x27bb7c0
+template<class T, class A>
+T& SparseVector<T, A>::operator[](unsigned ui) { return m_vec[ui]; }
+
+// The free nodes form a list. Keep the lowest one at its head.
+// Linux XP2 RVA 0x27bb7d0
+template<class T, class A>
+void SparseVector<T, A>::Free(unsigned uiIndex) {
+    T& node = m_vec[uiIndex];
+    node.SV_Free();
+    node.SV_SetDeleted(true);
+    if (m_uiFirstEmpty > uiIndex) {
+        node.SV_SetNext(m_uiFirstEmpty);
+        m_uiFirstEmpty = uiIndex;
+    } else {
+        T& first = m_vec[m_uiFirstEmpty];
+        node.SV_SetNext(first.SV_GetNext());
+        first.SV_SetNext(uiIndex);
+    }
+    --m_uiSize;
+}
+
+// Linux XP2 RVA 0x2d4dd50
+template<class T, class A>
+bool SparseVector<T, A>::FreeIfDeleted(unsigned uiIndex) {
+    T& node = m_vec[uiIndex];
+    if (!node.SV_GetDeleted()) return false;
+    if (m_uiFirstEmpty > uiIndex) {
+        node.SV_SetNext(m_uiFirstEmpty);
+        m_uiFirstEmpty = uiIndex;
+    } else {
+        T& first = m_vec[m_uiFirstEmpty];
+        node.SV_SetNext(first.SV_GetNext());
+        first.SV_SetNext(uiIndex);
+    }
+    --m_uiSize;
+    return true;
+}
+
 } // namespace Types
