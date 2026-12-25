@@ -112,4 +112,11 @@ uint HashTable<T, Pool, Tag>::Size() const { return this->m_nElements; }
 template<class T, unsigned int Pool, unsigned int Tag>
 bool HashTable<T, Pool, Tag>::Empty() const { return Size() == 0; }
 
+// Linux XP2 RVA 0x2c32040
+template<class T, unsigned int Pool, unsigned int Tag>
+HashTable<T, Pool, Tag>& HashTable<T, Pool, Tag>::operator=(const HashTable& rhs) {
+    if (this != &rhs) this->CopyFrom(rhs);
+    return *this;
+}
+
 } // namespace Types

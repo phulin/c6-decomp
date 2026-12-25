@@ -19,3 +19,6 @@ template class Types::ConstHashTableForwardIterator<GameCore::Trade::Edge*>;
 
 template struct Types::HashTable<unsigned char, 1, 0>;
 template struct Types::HashTable_Base<unsigned char>;
+
+// Script names are looked up in this table.
+template class Types::ConstHashTableForwardIterator<unsigned char>;
