@@ -6,6 +6,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Logging/Functions.hpp"
 
+#include <cstdio>
 #include <sstream>
 
 // Linux XP2 .data 0x3bffc60
@@ -13,9 +14,22 @@ static GameEffects::Logging::LogPriority s_LogPriority = GameEffects::Logging::L
 
 namespace GameEffects::Logging {
 
+// Linux XP2 RVA 0x2328a90
+void Initialize() {
+#ifndef C6_HEADLESS
+    auto* logging = GameCore::Context::Globals::GetLogging();
+    logging->SetLogFileName(0xc95e0bc4u, L"GameEffects.log", 5, nullptr);
+    s_LogPriority = static_cast<LogPriority>(logging->GetTypeLevel(0xc95e0bc4u));
+#endif
+}
+
 // Linux XP2 RVA 0x2329580
 LogPriority GetLogPriority() {
+#ifdef C6_HEADLESS  // The harness prints warnings and writes no log
+    return LogPriority::Minimal;
+#else
     return s_LogPriority;
+#endif
 }
 
 // Linux XP2 RVA 0x232b7f0
@@ -49,6 +63,10 @@ void LogMessage(const std::string& message) {
 
 // Linux XP2 RVA 0x2329790
 void LogWarning(const std::string& warning) {
+#ifdef C6_HEADLESS
+    std::fprintf(stderr, "GameEffects: %s\n", warning.c_str());
+    return;
+#endif
     if (GetLogPriority() < LogPriority::Detailed) return;
     if (auto* log = GameCore::Context::Globals::GetLogging()->GetLogFile(0xc95e0bc4u))
         log->Message("[Turn: %i] Warning: %s", GetCurrentGameTurn(), warning.c_str());
