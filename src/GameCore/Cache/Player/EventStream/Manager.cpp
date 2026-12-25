@@ -1,3 +1,8 @@
+#include "GameCore/Cache/Player/EventStream/PlayerInitializationEntry.hpp"
+#include "GameCore/Cache/Player/EventStream/PlayerManagerEntry.hpp"
+#include "GameCore/Cache/Player/EventStream/PlayerEntry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Player/EventStream/Manager.hpp"
@@ -22,6 +27,17 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x27d2370
 const char * Manager::GetName() const {
     return "Player";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<PlayerEntry>, 2944> ms_aPlayerEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<PlayerManagerEntry>, 384> ms_aPlayerManagerEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<PlayerInitializationEntry>, 384> ms_aPlayerInitializationEventInstances;
+
+// Linux XP2 RVA 0x27d2330
+void Manager::Uninitialize() {
+    ms_aPlayerEventInstances.destroy();
+    ms_aPlayerManagerEventInstances.destroy();
+    ms_aPlayerInitializationEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::Player::EventStream

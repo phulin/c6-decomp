@@ -1,3 +1,6 @@
+#include "GameCore/Cache/PlayerInfluence/EventStream/Entry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/PlayerInfluence/EventStream/Manager.hpp"
@@ -20,6 +23,13 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x27e0630
 const char * Manager::GetName() const {
     return "PlayerInfluence";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 6144> ms_aEventInstances;
+
+// Linux XP2 RVA 0x27e0610
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::PlayerInfluence::EventStream

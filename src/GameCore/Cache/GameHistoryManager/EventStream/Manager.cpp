@@ -1,3 +1,7 @@
+#include "GameCore/Cache/GameHistoryManager/EventStream/MomentEntry.hpp"
+#include "GameCore/Cache/GameHistoryManager/EventStream/RebuildEntry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/GameHistoryManager/EventStream/Manager.hpp"
@@ -21,6 +25,15 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x275fa90
 const char * Manager::GetName() const {
     return "GameHistoryManager";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<RebuildEntry>, 768> ms_aRebuildEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<MomentEntry>, 1536> ms_aMomentEventInstances;
+
+// Linux XP2 RVA 0x275fa60
+void Manager::Uninitialize() {
+    ms_aRebuildEventInstances.destroy();
+    ms_aMomentEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::GameHistoryManager::EventStream

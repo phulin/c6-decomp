@@ -1,3 +1,9 @@
+#include "GameCore/Cache/Map/EventStream/PlotAppealEntry.hpp"
+#include "GameCore/Cache/Map/EventStream/PlotPropertiesEntry.hpp"
+#include "GameCore/Cache/Map/EventStream/VisibilityEntry.hpp"
+#include "GameCore/Cache/Map/EventStream/PlotEntry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Map/EventStream/Manager.hpp"
@@ -14,6 +20,19 @@ void Manager::Initialize() {
     Dispatcher::RegisterEntryType("PLOT_APPEAL");
     Dispatcher::RegisterEntryType("VISIBILITY");
     RegisterEvents();
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<PlotEntry>, 1408> ms_aPlotEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<VisibilityEntry>, 640> ms_aVisibilityEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<PlotPropertiesEntry>, 768> ms_aPlotPropertiesEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<PlotAppealEntry>, 512> ms_aPlotAppealEventInstances;
+
+// Linux XP2 RVA 0x27bc440
+void Manager::Uninitialize() {
+    ms_aPlotEventInstances.destroy();
+    ms_aVisibilityEventInstances.destroy();
+    ms_aPlotPropertiesEventInstances.destroy();
+    ms_aPlotAppealEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::Map::EventStream

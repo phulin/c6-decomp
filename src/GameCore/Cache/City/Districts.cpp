@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Player/Districts.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
 #include "GameCore/Rules/Districts/Instance.hpp"
 #include "GameCore/Rules/Districts/Functions.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -114,6 +117,12 @@ const GameCore::Cache::District::Instance * Districts::GetDistrictAt(int iPlotIn
         if (pkDistrict && pkDistrict->GetLocation() == kLocation) return pkDistrict;
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2715800
+GameCore::Cache::District::Instance * Districts::Find(GameCore::IDType id) const {
+    const GameCore::Cache::Player::Instance * pkPlayer = GameCore::Cache::Player::Manager::GetInstance().GetValidPlayer(m_pkParent->GetOwner());
+    return pkPlayer ? pkPlayer->GetDistricts().Find(id) : nullptr;
 }
 
 } // namespace GameCore::Cache::City

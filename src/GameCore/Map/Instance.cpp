@@ -727,4 +727,13 @@ void Instance::InitPlots() {
     EditFeaturePlots().Initialize();
 }
 
+// Linux XP2 RVA 0x2a48490
+bool Instance::RestoreVisualState() {
+    bool bResult = GetResourceBuilder().RestoreVisualState();
+    bResult &= GetImprovementBuilder().RestoreVisualState();
+    bResult &= GetRouteBuilder().RestoreVisualState();
+    bResult &= GetStartPositioner().RestoreVisualState();
+    return bResult;
+}
+
 } // namespace GameCore::Map

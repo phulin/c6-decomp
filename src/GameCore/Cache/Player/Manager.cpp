@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Player/Manager.inl"
 
@@ -80,6 +81,15 @@ void Manager::DeallocateInstance(GameCore::PlayerTypes ePlayer, GameCore::Cache:
     m_aIDToPlayer[static_cast<int>(ePlayer)] = nullptr;
     m_aIDToIndex[static_cast<unsigned int>(ePlayer)] = -1;
     m_aIDToID[static_cast<unsigned int>(ePlayer)] = PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x27e3e30
+void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
+    m_eLocalPlayer = pkManager->GetLocalPlayer();
+    m_eLocalObserver = pkManager->GetLocalObserver();
+    for (const PlayerTypes ePlayer : pkManager->GetWasEverAliveIDs())
+        EditPlayer(ePlayer).Update(&pkManager->GetPlayer(ePlayer), bUpdateChildObjects, bSyncCheck);
+    UpdateLists();
 }
 
 } // namespace GameCore::Cache::Player

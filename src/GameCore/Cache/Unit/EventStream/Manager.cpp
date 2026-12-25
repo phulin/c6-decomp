@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Unit/EventStream/Entry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Unit/EventStream/Manager.hpp"
@@ -21,6 +24,13 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x27ff220
 const char * Manager::GetName() const {
     return "Unit";
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<Entry>, 4992> ms_aEventInstances;
+
+// Linux XP2 RVA 0x27ff200
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::Unit::EventStream

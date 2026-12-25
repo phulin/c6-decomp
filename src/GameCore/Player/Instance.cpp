@@ -1734,6 +1734,26 @@ bool Instance::AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisib
 // Linux XP2 RVA 0x208ea90
 const GameCore::AI::Economic & Instance::GetEconomicAI() const { return *m_pkEconomicAI; }
 
+// Linux XP2 RVA 0x2b312f0
+bool Instance::RestoreVisualState() {
+    bool bResult = true;
+    GameCore::Player::Cities & kCities = EditCities();
+    for (auto it = kCities.Begin(); it != kCities.End(); ++it) bResult &= (*it).RestoreVisualState();
+    GameCore::Player::Units & kUnits = EditUnits();
+    for (auto it = kUnits.Begin(); it != kUnits.End(); ++it) bResult &= (*it).RestoreVisualState();
+    return bResult;
+}
+
+// Linux XP2 RVA 0x2b31410
+bool Instance::RestoreVisibility() {
+    bool bResult = true;
+    GameCore::Player::Cities & kCities = EditCities();
+    for (auto it = kCities.Begin(); it != kCities.End(); ++it) bResult &= (*it).RestoreVisibility();
+    GameCore::Player::Units & kUnits = EditUnits();
+    for (auto it = kUnits.Begin(); it != kUnits.End(); ++it) bResult &= (*it).RestoreVisibility();
+    return bResult;
+}
+
 } // namespace GameCore::Player
 
 // Linux XP2 RVA 0x2b31ab0

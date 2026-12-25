@@ -41,4 +41,9 @@ void Manager::Destroy(uint uiID) {
     EventStreamPolicy::FreeNode(ms_aEventInstances, uiID);
 }
 
+// Linux XP2 RVA 0x27f16b0
+void Manager::Uninitialize() {
+    ms_aEventInstances.destroy();
+}
+
 } // namespace GameCore::Cache::PlayerTreasury::EventStream

@@ -1,3 +1,7 @@
+#include "GameCore/Cache/Game/Fallout/EventStream/ReactorEntry.hpp"
+#include "GameCore/Cache/Game/Fallout/EventStream/FalloutEntry.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
+#include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Game/Fallout/EventStream/Manager.hpp"
@@ -12,6 +16,15 @@ void Manager::Initialize() {
     Dispatcher::RegisterEntryType("GAME_FALLOUT_MANAGER");
     Dispatcher::RegisterEntryType("GAME_REACTOR_MANAGER");
     RegisterEvents();
+}
+
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<FalloutEntry>, 512> ms_aFalloutEventInstances;
+static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<ReactorEntry>, 384> ms_aReactorEventInstances;
+
+// Linux XP2 RVA 0x2752f00
+void Manager::Uninitialize() {
+    ms_aFalloutEventInstances.destroy();
+    ms_aReactorEventInstances.destroy();
 }
 
 } // namespace GameCore::Cache::Game::Fallout::EventStream

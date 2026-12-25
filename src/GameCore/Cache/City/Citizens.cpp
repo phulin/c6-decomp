@@ -1,4 +1,6 @@
 #include <cstring>
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Cache/City/Manager.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Cache/City/Citizens.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
@@ -80,5 +82,11 @@ void Citizens::Fill(const GameCore::City::Citizens* source, Values& values) {
 
 // Linux XP2 RVA 0x27105a0
 bool Citizens::IsPlotWorked(const GameCore::PlotCoord & kPlot) const { return GetPlotWorkers(kPlot) > 0; }
+
+// Linux XP2 RVA 0x27105b0
+int Citizens::GetPlotWorkers(const GameCore::PlotCoord & kPlot) const {
+    if (m_pkParent) return GetPlotIndexWorkers(Manager::GetCityIndexFromPlot(m_pkParent->GetComponentID(), kPlot));
+    return 0;
+}
 
 } // namespace GameCore::Cache::City
