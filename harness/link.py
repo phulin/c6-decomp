@@ -31,6 +31,10 @@ MEMBERS = (
     "const AutoVariableString& {}::name() const", "void {}::setStackTraceRemark()",
     "size_t {}::GetReleaseMemSize() const", "void {}::SetDeltaDesyncCallback(desyncCallbackFunction)",
     "uint32 {}::calculateDataHash() const", "uint32 {}::calculateDataHash(const void*, size_t) const",
+    "bool {}::compare(Serialization::IStream&, const AutoVariableCallStack&) const",
+    "AutoVariableString {}::debugDump(const AutoVariableCallStack&) const", "AutoVariableString {}::toString() const",
+    "Serialization::OStream& operator<<(Serialization::OStream&, const {}&)",
+    "Serialization::IStream& operator>>(Serialization::IStream&, {}&)",
 )
 
 
@@ -97,22 +101,33 @@ def variable_instances(batch_size=10):
     """FAutoVariable members are defined for every type. Instantiate them for each recorded one."""
     with (TREE / "coverage.jsonl").open() as stream:
         homes = {r["name"]: r["header"] for r in map(json.loads, stream) if r["header"]}
+    # Text operators that take a named class or enum, by the type's name.
+    texts = {}
+    with (TREE / "free-functions.jsonl").open() as stream:
+        for r in map(json.loads, stream):
+            if r["short_name"] == "operator<<" and r["type"] == "AutoVariableString &":
+                argument = r["params"][1]["type"]
+                texts[argument.removeprefix("const ").removesuffix(" &").removeprefix("::")] = argument
     with (TREE / "instances.jsonl").open() as stream:
         names = sorted({spelling(r["name"]) for r in map(json.loads, stream) if r["owner"] == "FAutoVariable"})
     for start in range(0, len(names), batch_size):
         headers = {"GameCore/Definition/DefinitionCollectionWithTypeIndex.inl", "GameCore/Definitions/Functions.hpp",
                    "FixedPointT.inl", "GameCore/IndexList.inl"}
-        body = []
+        body, printed = [], set()
         for name in names[start:start + batch_size]:
             for token in re.findall(r"(?:\w+::)+\w+", name):
                 header = homes.get(token, token.replace("::", "/") + ".hpp")
                 if (TREE / "include" / header).is_file():
                     headers.add(header)
+                if token in texts:
+                    printed.add(texts[token])
             body += [f"template {signature.format(name)};" for signature in MEMBERS]
         lines = [f'#include "{path}"' for path in sorted(headers)]
         lines += [f'#include "{path}"' for path in (
             "GameCore/AI/Control/Functions.hpp", "GameCore/Map/Player/Visibility/Functions.hpp",
-            "Serialization/GameContainers.inl", "Streams.hpp", "FAutoVariable.inl")]
+            "Serialization/GameContainers.inl", "Streams.hpp", "FAutoVariable.inl", "Serialization/AutoVariable.inl",
+            "AutoVariable/ToString.inl", "FAutoVariableText.inl")]
+        lines += [f"AutoVariableString& operator<<(AutoVariableString&, {argument});" for argument in sorted(printed)]
         yield write(WORK / f"FAutoVariable_{start // batch_size}.cpp", "\n".join(lines + [""] + body) + "\n")
 
 

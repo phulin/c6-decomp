@@ -1,5 +1,5 @@
 #include "EASTL/fixed_vector.h"
-#include "AutoVariable/ToStringVec.inl"
+#include "AutoVariable/ToString.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.hpp"
 #include "GameCore/BuildingTypes.hpp"
