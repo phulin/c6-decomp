@@ -7,6 +7,11 @@
  *   coverage PLAN   put a breakpoint on each listed stock function that
  *                   the harness has not changed. The first call removes it and is recorded.
  *   record 1        log every random draw and every Exports::Game::Update
+ *   content ID      also turn on this package of the game's content, such as an
+ *                   expansion or leader pack. ID is from its .modinfo file.
+ *                   The runner itself only turns on Gathering Storm.
+ *   player SLOT CIVILIZATION LEADER   who plays, such as
+ *                   player 0 CIVILIZATION_ROME LEADER_TRAJAN
  * <output> is a text log. <output>.setup has the settings of the new game.
  * <output>.seen has a 32-bit number for each function in the plan: its place in
  * the order of first calls, or 0.
@@ -72,8 +77,8 @@ static void fail(const char *reason, const char *detail) {
     __builtin_unreachable();
 }
 
-/* A symbol a loaded library defines, without asking this library's loader. */
-static uintptr_t symbol(const struct link_map *library, const char *name) {
+/* A symbol a loaded library defines, or 0, without asking this library's loader. */
+static uintptr_t find(const struct link_map *library, const char *name) {
     const Elf64_Sym *symbols = NULL;
     const char *strings = NULL;
     const uint32_t *hash = NULL;
@@ -82,7 +87,11 @@ static uintptr_t symbol(const struct link_map *library, const char *name) {
         if (entry->d_tag == DT_STRTAB) strings = (const void *)entry->d_un.d_ptr;
         if (entry->d_tag == DT_GNU_HASH) hash = (const void *)entry->d_un.d_ptr;
     }
-    if (!symbols || !strings || !hash) fail("no symbol tables in", library->l_name);
+    if (!symbols || !strings || !hash) return 0;
+    /* The loader adds the library's address to these only later. */
+    if ((uintptr_t)symbols < library->l_addr) symbols = (const void *)((uintptr_t)symbols + library->l_addr);
+    if ((uintptr_t)strings < library->l_addr) strings += library->l_addr;
+    if ((uintptr_t)hash < library->l_addr) hash = (const void *)((uintptr_t)hash + library->l_addr);
     uint32_t value = 5381;
     for (const char *c = name; *c; ++c) value = value * 33 + (unsigned char)*c;
     const uint32_t bucket_count = hash[0], first = hash[1];
@@ -97,8 +106,13 @@ static uintptr_t symbol(const struct link_map *library, const char *name) {
             if (entry & 1) break;
         }
     }
-    fail("a library does not define", name);
     return 0;
+}
+
+static uintptr_t symbol(const struct link_map *library, const char *name) {
+    const uintptr_t address = find(library, name);
+    if (!address) fail("a library does not define", name);
+    return address;
 }
 
 static void *map_file(const char *path, size_t *size) {
@@ -287,6 +301,34 @@ static long recorded_new_game(void **exported_context, const char *settings, voi
     return new_game(held, settings, errors);
 }
 
+static char content[40][40];
+static unsigned content_count;
+static char leaders[8][2][64];
+
+/* Replaces the runner's c6_linux_new_game_content_enable. */
+static int enable_content(void) {
+    char *const framework = ((char *(*)(void))symbol(program, "_ZN19AppModdingFramework11GetInstanceEv"))();
+    void *const packages = ((void *(*)(char *))symbol(program, "_ZN19AppModdingFramework19GetModdingFrameworkEv"))(framework);
+    void *const game = ((void *(*)(void))symbol(program, "_ZN8GameCore3App13Configuration4Game17EditConfigurationEv"))();
+    for (unsigned i = 0; i < content_count; ++i) {
+        _Alignas(16) unsigned char id[16];
+        int32_t handle;
+        ((void (*)(void *, const char *))symbol(program, "_ZN7Modding5ModIdC2EPKc"))(id, content[i]);
+        ((void (*)(void *))symbol(program, "_ZN7Modding9ModHandleC2Ev"))(&handle);
+        if (!((_Bool (*)(void *, void *, void *))symbol(program, "_ZNK7Modding9Framework12GetModHandleERKNS_5ModIdERNS_9ModHandleE"))(packages, id, &handle))
+            fail("the game does not have content", content[i]);
+        ((void (*)(void *, void *))symbol(program, "_ZN8GameCore3App13Configuration4Game8Instance13AddEnabledModERKN7Modding9ModHandleE"))(game, &handle);
+        ((void (*)(void *, void *))symbol(program, "_ZN8GameCore3App13Configuration4Game8Instance14AddRequiredModERKN7Modding9ModHandleE"))(game, &handle);
+    }
+    for (unsigned i = 0; i < 8; ++i) {
+        if (!leaders[i][0][0]) continue;
+        void *const player = ((void *(*)(void *, unsigned))symbol(program, "_ZN8GameCore3App13Configuration4Game8Instance22GetPlayerConfigurationEj"))(game, i);
+        ((void (*)(void *, const char *))symbol(program, "_ZN8GameCore3App13Configuration6Player8Instance23SetCivilizationTypeNameEPKc"))(player, leaders[i][0]);
+        ((void (*)(void *, const char *))symbol(program, "_ZN8GameCore3App13Configuration6Player8Instance17SetLeaderTypeNameEPKc"))(player, leaders[i][1]);
+    }
+    return 0;
+}
+
 static uintptr_t startup;
 static uint8_t startup_byte;
 
@@ -366,6 +408,16 @@ static void read_config(void) {
         if (sscanf(row, "core %4095s", core_path) == 1) continue;
         if (sscanf(row, "coverage %4095s", plan_path) == 1) continue;
         if (sscanf(row, "record %d", &record) == 1) continue;
+        if (content_count < sizeof content / sizeof *content && sscanf(row, "content %39s", content[content_count]) == 1) {
+            ++content_count;
+            continue;
+        }
+        unsigned slot;
+        char civilization[64], leader[64];
+        if (sscanf(row, "player %u %63s %63s", &slot, civilization, leader) == 3 && slot < 8) {
+            strcpy(leaders[slot][0], civilization), strcpy(leaders[slot][1], leader);
+            continue;
+        }
         fail("unknown setting:", row);
     }
 }
@@ -402,6 +454,15 @@ unsigned int la_objopen(struct link_map *map, Lmid_t space, uintptr_t *cookie) {
         program = map;
     }
     if (output < 0) return 0;
+    const uintptr_t enable = content_count ? find(map, "c6_linux_new_game_content_enable") : 0;
+    if (enable) {
+        /* mov $enable_content, %rax; jmp *%rax */
+        uint8_t code[12] = {0x48, 0xb8, [10] = 0xff, 0xe0};
+        const uintptr_t target = (uintptr_t)enable_content;
+        memcpy(code + 2, &target, 8);
+        make_writable(enable, sizeof code);
+        memcpy((void *)enable, code, sizeof code);
+    }
     if (ends_with(map->l_name, "/play.so")) *(void **)symbol(map, "c6_trace_line") = (void *)plugin_line;
     if (!core && ends_with(map->l_name, "libGameCore_XP2.so")) {
         core = map;
