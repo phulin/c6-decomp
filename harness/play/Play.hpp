@@ -4,6 +4,7 @@
 // GameCore's harness and built as a plugin for the original game, so both sides
 // make the same calls and write the same lines.
 
+namespace GameCore::Messages { class BaseMessage; }
 namespace GameCore::Player { class Instance; }
 
 namespace Play {
@@ -20,9 +21,17 @@ public:
 
 using WriteLine = void (*)(const char* line);
 
+// Runs one update of the game and writes "update". Civ6's own controller does
+// this in the original game.
+using UpdateGame = void (*)();
+
+// Gives the game a message as Civ6 does when one arrives from the player or the
+// network. The game carries it out before this returns.
+void Send(GameCore::Player::Instance& sender, const GameCore::Messages::BaseMessage& message);
+
 // Plays until `turns` more game turns have passed. Returns false if the game
 // stops making progress.
-bool Run(Policy& policy, int turns, WriteLine write);
+bool Run(Policy& policy, int turns, UpdateGame update, WriteLine write);
 
 // Chooses among legal orders at random. Uses its own random numbers, not the
 // game's.

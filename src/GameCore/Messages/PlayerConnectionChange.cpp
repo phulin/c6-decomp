@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/PlayerConnectionChange.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "Data/VariantKey.hpp"
@@ -208,6 +209,15 @@ BaseMessage* PlayerConnectionChange::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerConnect.h",
                 33, 51, 0) PlayerConnectionChange();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d26b60
+void PlayerConnectionChange::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "ePlayer=%i, m_bConnecting=%i, m_bkicked=%i", m_ePlayer, m_bConnecting, m_bkicked);
 }
 
 } // namespace GameCore::Messages

@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Messages/CityOperation.hpp"
@@ -81,6 +82,15 @@ BaseMessage* CityOperation::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h",
                 28, 51, 0) CityOperation();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d217b0
+void CityOperation::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "ePlayer=%i, eCity=%i, eOperation=0x%X", m_kCity.GetOwner(), m_kCity.GetID(), m_kRequest.eOperation);
 }
 
 } // namespace GameCore::Messages

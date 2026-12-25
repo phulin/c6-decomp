@@ -1,3 +1,4 @@
+#include "AutoVariableString.hpp"
 #include "GameCore/SharedParameters/SingleUnit.hpp"
 
 #include "Data/TypedVariantMap.hpp"
@@ -45,6 +46,18 @@ bool SingleUnit::Read(const ::Data::TypedVariantMap & kParameters, uint uiPlayer
 // Linux XP2 RVA 0x2d51fb0
 bool SingleUnit::Read(const ::Data::TypedVariantMap & kParameters) {
     return Read(kParameters, 0xd6ee6f87, 0x438a2440, &kUnit0);
+}
+
+} // namespace GameCore::SharedParameters
+
+namespace GameCore::SharedParameters {
+
+// Linux XP2 RVA 0x2d51f40
+AutoVariableString SingleUnit::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("Unit ID: %d:%d, uiModifiers: %u", static_cast<int>(kUnit0.GetPlayer()), kUnit0.GetID(), uiModifiers);
+    return result;
 }
 
 } // namespace GameCore::SharedParameters

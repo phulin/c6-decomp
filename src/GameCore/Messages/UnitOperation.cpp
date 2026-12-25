@@ -1,3 +1,5 @@
+#include "AutoVariableString.hpp"
+#include "Platform/String.hpp"
 #include "GameCore/Messages/UnitOperation.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
@@ -23,6 +25,18 @@
 bool GameCore::Messages::UnitOperation::GetUnreadiesTurn() const {
     return true;
 }
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2d28d10
+inline AutoVariableString Request::toString() const {
+    AutoVariableString result = Operation::toString();
+    result.reserve(result.size() + 64);
+    result.append_sprintf(", bAppend: %i, bFromUser: %i", bAppend, bFromUser);
+    return result;
+}
+
+} // namespace GameCore::Unit::Operations
 
 namespace GameCore::Messages {
 
@@ -76,6 +90,20 @@ BaseMessage* UnitOperation::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitOperation.h",
                 29, 51, 0) UnitOperation();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d28b30
+void UnitOperation::DebugPrintBody(char* buffer, size_t size) const {
+    eastl::basic_string<char, eastl::allocator> text;
+    text.reserve(128);
+    text.sprintf("Unit=%u, Owner=%i, InsertMode=%i, Request={", m_kUnit.GetID(), m_kUnit.GetOwner(), m_eInsertMode);
+    text.append(m_kRequest.toString().c_str());
+    text.append("}");
+    Platform::snprintf(buffer, size, "%s", text.c_str());
 }
 
 } // namespace GameCore::Messages

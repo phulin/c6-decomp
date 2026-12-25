@@ -159,3 +159,12 @@ BaseMessage* GameUpdate::CreateMessage() {
 }
 
 } // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d23730
+void GameUpdate::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "From=%i, Passes=%d, InitialTurnProcessing=%i", m_eFrom, m_uiPasses, m_bInitialTurnProcessing);
+}
+
+} // namespace GameCore::Messages

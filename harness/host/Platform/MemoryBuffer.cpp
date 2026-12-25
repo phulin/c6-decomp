@@ -152,4 +152,18 @@ bool MemoryBuffer::GrowToFit(size_t capacity) {
     return true;
 }
 
+// Linux Civ6 VA 0x3c3d8be
+bool MemoryBuffer::GrowToFit(size_t capacity, size_t alignment) {
+    if (alignment == 0) return GrowToFit(capacity);
+    if (m_nCapacity >= capacity && reinterpret_cast<size_t>(m_pBytes) % alignment == 0) return true;
+    if (!m_pAlloc) return false;
+    byte* bytes = static_cast<byte*>(m_pAlloc->Allocate(capacity, alignment));
+    if (!bytes) return false;
+    memcpy(bytes, m_pBytes, m_nOffset);
+    m_pAlloc->Free(m_pBytes);
+    m_nCapacity = capacity;
+    m_pBytes = bytes;
+    return true;
+}
+
 } // namespace Platform

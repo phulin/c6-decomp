@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/PlayerSwap.hpp"
 #include "Data/VariantKey.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -136,6 +137,15 @@ BaseMessage* PlayerSwap::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSwap.h",
                 29, 51, 0) PlayerSwap();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d279e0
+void PlayerSwap::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "m_firstPlayer=%i, m_secondPlayer=%i", m_firstPlayer, m_secondPlayer);
 }
 
 } // namespace GameCore::Messages

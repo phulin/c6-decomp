@@ -1,3 +1,4 @@
+#include "Platform/String.hpp"
 #include "GameCore/Messages/PlayerSnapshotStatus.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -166,6 +167,15 @@ BaseMessage* PlayerSnapshotStatus::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSnapshotStatus.h",
                 29, 51, 0) PlayerSnapshotStatus();
+}
+
+} // namespace GameCore::Messages
+
+namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d27680
+void PlayerSnapshotStatus::DebugPrintBody(char* buffer, size_t size) const {
+    Platform::snprintf(buffer, size, "ePlayer=%i, snapShotProcessed=%i, snapShotType=%i", m_ePlayer, m_snapShotProcessed, m_snapShotType);
 }
 
 } // namespace GameCore::Messages
