@@ -1,5 +1,6 @@
 // Plays a game on the compiled C++. See usage below.
 #include <cstdio>
+#include <cstdlib>
 
 #include "Database/Database.hpp"
 #include "Engine.hpp"
@@ -10,6 +11,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
 #include "Settings.hpp"
+#include "play/Play.hpp"
 #include "Trace.hpp"
 
 namespace Platform {
@@ -38,7 +40,8 @@ void step(const char* name) { std::fprintf(stderr, "harness: %s\n", name); }
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 5) return std::fprintf(stderr, "usage: c6 GAMEPLAY.sqlite CONFIGURATION.sqlite SETTINGS TRACE\n"), 2;
+    if (argc != 7)
+        return std::fprintf(stderr, "usage: c6 GAMEPLAY.sqlite CONFIGURATION.sqlite SETTINGS TRACE TURNS SEED\n"), 2;
     Data::TypedVariantMap settings;
     if (!ReadSettings(argv[3], settings)) return std::fprintf(stderr, "cannot read %s\n", argv[3]), 1;
     g_trace = std::fopen(argv[4], "w");
@@ -61,7 +64,11 @@ int main(int argc, char** argv) {
     context->InitializeSyncRandomSeed(static_cast<int>(configuration.GetSyncRandomSeed()));
     GameCore::Game::Initializer::ResolveRandomValues(configuration);
     if (!context->InitializeNewGame(&settings, nullptr)) return std::fprintf(stderr, "the game did not start\n"), 1;
-    step("update");
-    context->GetGame()->Update();
+    step("play");
+    const Play::WriteLine write = [](const char* line) { std::fprintf(g_trace, "%s\n", line); };
+    Play::RandomPolicy policy(std::strtoull(argv[6], nullptr, 0), write);
+    const bool finished = Play::Run(policy, std::atoi(argv[5]), write);
+    write(finished ? "finished" : "stuck");
     std::fclose(g_trace);
+    return !finished;
 }

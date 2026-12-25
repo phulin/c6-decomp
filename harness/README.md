@@ -9,9 +9,14 @@ services. This directory supplies them instead.
 - `Standins.cpp` holds small replacements for third-party layers such as SDL.
   They are not decompiled.
 - `Engine.cpp` stands in for the game engine: files, logs, settings and scripts.
-- `main.cpp` runs a game: `c6 GAMEPLAY.sqlite CONFIGURATION.sqlite SETTINGS TRACE`.
-  It takes the two rules databases and the settings of a recorded game, and
-  writes the trace. `Settings.cpp` reads the settings.
+- `main.cpp` runs a game:
+  `c6 GAMEPLAY.sqlite CONFIGURATION.sqlite SETTINGS TRACE TURNS SEED`. It takes
+  the two rules databases and the settings of a recorded game, and writes the
+  trace. `Settings.cpp` reads the settings.
+- `play/` plays the turns. A `Policy` decides for every major civilization.
+  `RandomPolicy` picks among legal orders. This code uses GameCore's own
+  classes and is also built into a plugin for the original game, so both sides
+  get the same orders.
 - `Trace.cpp` writes each random draw in the format of
   `tools/gametrace/audit.c`, which records the original game. The two traces of
   the same settings can be compared line by line.
@@ -37,6 +42,18 @@ settings as XP2. `match_host.py` picks the level by folder.
 Six functions do the same work with slightly different instructions:
 `JobManager::SpawnList`, `Database::Hash`, `Connection::ExecuteMultiple`,
 `Connection::QuerySQL`, `Platform::Realloc` and `Platform::ReallocAligned`.
+
+## Comparing with the original game
+
+Both sides write one line for each random draw, order and update, and list every
+player, city and unit after each player's turn and at each new turn. The same
+settings and seed must give the same lines.
+
+`tools/gametrace/plugin.py LIBRARY FOLDER` builds `audit.so` and `play.so` for
+the original. The arena then needs `C6_ARENA_LUA_TRACE_AUDIT=audit.so`,
+`C6_ARENA_POLICY_LIBRARY=play.so` and an output file. The output also gets the
+game's settings in `<output>.setup`, which `c6` takes as SETTINGS. Remove the
+original's first line, `started`, before comparing.
 
 ## SQLite
 

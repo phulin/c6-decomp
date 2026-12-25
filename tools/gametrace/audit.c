@@ -175,13 +175,20 @@ static unsigned recorded_random(void *random, unsigned short bound, const char *
 }
 
 static void (*game_update)(void *);
-static unsigned update_count;
 
 /* Exports::Game::Update passes on the game it holds. */
 static void recorded_update(void **exported_game) {
     game_update(exported_game[1]);
     take();
-    line("update %u\n", ++update_count);
+    line("update\n");
+    flush();
+    release();
+}
+
+/* plugin.cpp writes its lines through this. */
+static void plugin_line(const char *text) {
+    take();
+    line("%s\n", text);
     flush();
     release();
 }
@@ -395,6 +402,7 @@ unsigned int la_objopen(struct link_map *map, Lmid_t space, uintptr_t *cookie) {
         program = map;
     }
     if (output < 0) return 0;
+    if (ends_with(map->l_name, "/play.so")) *(void **)symbol(map, "c6_trace_line") = (void *)plugin_line;
     if (!core && ends_with(map->l_name, "libGameCore_XP2.so")) {
         core = map;
         /* The dynamic section's addresses are not relocated yet, so the
