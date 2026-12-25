@@ -181,3 +181,8 @@ AutoVariableString TrackedValue::toString() const {
     GenerateToolTip(0, tip);
     return AutoVariableString(tip.c_str());
 }
+
+// Linux XP2 RVA 0x28142a0
+void TrackedValue::GenerateToolTip(uint32_t depth, std::string & tooltip) const {
+    Do_GenerateToolTip(*this, depth, tooltip);
+}
