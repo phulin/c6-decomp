@@ -4,9 +4,6 @@
 # return an empty std::string, "textref" ones a reference to one, "zero" ones a
 # FixedPoint of zero.
 
-# Steam achievements
-GameCore::Context::Achievements::
-
 # Statistics for the summary and Hall of Fame screens
 GameCore::GameSummary::Instance::
 

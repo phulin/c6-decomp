@@ -12,6 +12,9 @@
 namespace std::MSVC2012 {
 
 template<>
+struct hash<int> : Detail::_Bitwise_hash<int> {};
+
+template<>
 struct hash<unsigned> : Detail::_Bitwise_hash<unsigned> {};
 
 template<>
@@ -33,6 +36,13 @@ struct hash<std::string> {
 template<class Key, class Mapped, class H, class Eq, class Alloc>
 unordered_map<Key, Mapped, H, Eq, Alloc>::unordered_map()
     : _Mybase(Detail::_Uhash_compare<Key, H, Eq>(H(), Eq()), Alloc()) {}
+
+// Linux XP2 RVA 0x2907240
+template<class Key, class Mapped, class H, class Eq, class Alloc>
+unordered_map<Key, Mapped, H, Eq, Alloc>::unordered_map(std::initializer_list<std::pair<const Key, Mapped>> entries)
+    : _Mybase(Detail::_Uhash_compare<Key, H, Eq>(H(), Eq()), Alloc()) {
+    this->insert(entries.begin(), entries.end());
+}
 
 // XP2 0x29fc860, 0x29fc890. Multiple leaders can share an alias.
 template<class Key, class Mapped, class H, class Eq, class Alloc>
@@ -115,6 +125,13 @@ void _Hash<Traits>::_Init(size_type count) {
 // Linux XP2 RVA 0x251ffd0
 template<class Traits>
 auto _Hash<Traits>::_Unchecked_end() -> iterator { return _List.end(); }
+
+// Linux XP2 RVA 0x290ac40
+template<class Traits>
+template<class Iterator>
+void _Hash<Traits>::insert(Iterator first, Iterator last) {
+    for (; first != last; ++first) emplace(*first);
+}
 
 // Linux XP2 RVA 0x2520120
 template<class Traits>

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <initializer_list>
 #include <functional>
 #include <list>
 #include <memory>
@@ -83,6 +84,8 @@ public:
     iterator lower_bound(const key_type& key);
     const_iterator lower_bound(const key_type& key) const;
     std::pair<iterator, bool> insert(const key_type& key);
+    template<class Iterator>
+    void insert(Iterator first, Iterator last);
     iterator end();
 
 protected:
@@ -113,6 +116,7 @@ public:
     using _Mybase = Detail::_Hash<Detail::_Umap_traits<
         Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>>;
     unordered_map();
+    unordered_map(std::initializer_list<std::pair<const Key, Mapped>> entries);
     Mapped& operator[](const Key& key);
     Mapped& operator[](Key&& key);
 };
