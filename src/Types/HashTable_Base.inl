@@ -196,4 +196,8 @@ Value* HashTable_Base<Value>::Set_Base(uint nHash, Value kVal, Selector kSelecto
     }
 }
 
+// Linux XP2 RVA 0x2c04630
+template<class Value>
+const bool HashTable_Base<Value>::Find(uint nHash, Value* pOut) const { return Find(nHash, pOut, NullSelector<Value>()); }
+
 } // namespace Types

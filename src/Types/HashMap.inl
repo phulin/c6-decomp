@@ -134,4 +134,8 @@ Value* HashMap<Key, Value, Index, Pool, Tag>::Set(const Key& kKey, Value kVal) {
     return &this->template Set_Base<KEY_SELECTOR, true, true>(Index::Hash(kKey), kInternalValue, kSelector)->kValue;
 }
 
+// Linux XP2 RVA 0x2bfcad0
+template<class Key, class Value, class Index, int Pool, unsigned Tag>
+uint HashMap<Key, Value, Index, Pool, Tag>::size() const { return this->Size(); }
+
 } // namespace Types

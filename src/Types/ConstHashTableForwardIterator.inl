@@ -42,4 +42,12 @@ bool ConstHashTableForwardIterator<T>::operator!=(const ConstHashTableForwardIte
     return !(it == *this);
 }
 
+// Linux XP2 RVA 0x2c2ccc0
+template<class T>
+const uint ConstHashTableForwardIterator<T>::key() const { return m_kView.m_pHashes[m_iCurr]; }
+
+// Linux XP2 RVA 0x2c2ccd0
+template<class T>
+const T& ConstHashTableForwardIterator<T>::value() const { return m_kView.m_pValues[m_iCurr]; }
+
 } // namespace Types

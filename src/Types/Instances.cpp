@@ -140,6 +140,8 @@ template AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_
 template<class T>
 std::size_t eastl::hash<T>::operator()(const T& value) const { return static_cast<std::size_t>(value); }
 template struct eastl::hash<GameCore::TeamTypes>;
+// Linux XP2 RVA 0x29b5ca0
+template struct eastl::hash<GameCore::GossipTypes>;
 
 // These copy constructors are inline. Using them here emits them for other files.
 [[gnu::used]] static void EmitCopies(void* memory, const GameCore::Player::ComponentID& id,
