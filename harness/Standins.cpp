@@ -1,6 +1,7 @@
 // Small replacements for third-party layers inside Civ6. Not decompiled.
 #include <cerrno>
 #include <cstdint>
+#include <cstring>
 #include <cwchar>
 #include <ctime>
 
@@ -60,3 +61,10 @@ extern "C" void ASL_OnCreateThread(const char*) {}
 // Civ6 makes SQLite's file names ignore case. The harness passes exact names.
 struct sqlite3_vfs;
 extern "C" void ASL_PatchSQLite3VFS(sqlite3_vfs*) {}
+
+// A fixed value, so that every run is the same. Only WorldBuilder names its map with it.
+struct GUID;
+extern "C" int CoCreateGuid(GUID* guid) {
+    std::memset(static_cast<void*>(guid), 0x11, 16);
+    return 0;
+}

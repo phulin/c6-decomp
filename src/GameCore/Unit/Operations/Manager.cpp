@@ -733,4 +733,7 @@ namespace GameCore::Unit::Operations {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 
+// Linux XP2 RVA 0x3c07d18
+uint Manager::ms_uiComponentID;
+
 } // namespace GameCore::Unit::Operations

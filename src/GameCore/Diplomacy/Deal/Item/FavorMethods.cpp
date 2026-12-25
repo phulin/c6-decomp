@@ -2,6 +2,9 @@
 
 namespace GameCore::Diplomacy::Deal::Item {
 
+// Linux XP2 RVA 0x3c00528
+uint Favor::ms_uiTypeHash = 0x89431d84;
+
 // Linux XP2 RVA 0x2c70470
 uint Favor::GetType() const { return ms_uiTypeHash; }
 

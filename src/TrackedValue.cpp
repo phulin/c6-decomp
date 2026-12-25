@@ -161,3 +161,6 @@ template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const cha
 template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&, int&, int&);
 template void TrackedValue::AddStep(GameCore::FixedPoint, unsigned, int, const char*, float&&);
 template void TrackedValue::AddStep(GameCore::FixedPoint, unsigned, int, const char*, int&&);
+
+// Linux XP2 RVA 0x2f88e98
+const uint TrackedValue::TrackedValueSerializationVersion;

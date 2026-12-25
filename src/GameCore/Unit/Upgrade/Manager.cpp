@@ -316,4 +316,7 @@ namespace GameCore::Unit::Upgrade {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 
+// Linux XP2 RVA 0x3c068a8
+uint Manager::ms_uiComponentID;
+
 } // namespace GameCore::Unit::Upgrade

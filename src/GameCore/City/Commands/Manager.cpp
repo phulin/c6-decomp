@@ -191,4 +191,7 @@ namespace GameCore::City::Commands {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 
+// Linux XP2 RVA 0x3c03aa0
+uint Manager::ms_uiComponentID;
+
 } // namespace GameCore::City::Commands

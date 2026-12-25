@@ -3,6 +3,9 @@
 
 namespace GameCore::Diplomacy::Deal::Item {
 
+// Linux XP2 RVA 0x3c00530
+uint GreatWork::ms_uiTypeHash = 0x7b595c2d;
+
 // Linux XP2 RVA 0x2c71cd0
 uint GreatWork::GetType() const { return ms_uiTypeHash; }
 

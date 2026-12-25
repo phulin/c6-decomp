@@ -3,6 +3,9 @@
 
 namespace GameCore::Diplomacy::Deal::Item {
 
+// Linux XP2 RVA 0x3c0051c
+uint Agreements::ms_uiTypeHash = 0x8bbf84cc;
+
 // Linux XP2 RVA 0x2c6db20
 uint Agreements::GetType() const { return ms_uiTypeHash; }
 

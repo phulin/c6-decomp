@@ -11,7 +11,11 @@ namespace Data { class TypedVariantMap; }
 namespace GameCore::Events { class EventData1; }
 namespace GameCore::Pathfinder { class Instance; class WorkingNode; }
 namespace GameCore::Formation { class Movement; }
+namespace GameCore::Map::Area { class Builder; }
+namespace GameCore::Map::Region { class Builder; }
+namespace GameCore::Map::Territory { class Builder; }
 namespace GameCore::Player { class Instance; }
+namespace GameCore::Trade { class Movement; }
 
 namespace fastdelegate {
 
@@ -46,6 +50,14 @@ template void EventDelegate::InvokeStaticFunction(unsigned int, const EventData1
 using HeuristicDelegate = FastDelegate4<int, int, const void*, Finder*, int>;
 template HeuristicDelegate::FastDelegate4(
     GameCore::Formation::Movement*, int (GameCore::Formation::Movement::*)(int, int, const void*, Finder*));
+// Linux XP2 RVA 0x2cec440
+template HeuristicDelegate::FastDelegate4(GameCore::Map::Area::Builder*, int (GameCore::Map::Area::Builder::*)(int, int, const void*, Finder*));
+// Linux XP2 RVA 0x2d09420
+template HeuristicDelegate::FastDelegate4(GameCore::Map::Region::Builder*, int (GameCore::Map::Region::Builder::*)(int, int, const void*, Finder*));
+// Linux XP2 RVA 0x2d1df10
+template HeuristicDelegate::FastDelegate4(GameCore::Map::Territory::Builder*, int (GameCore::Map::Territory::Builder::*)(int, int, const void*, Finder*));
+// Linux XP2 RVA 0x2c11070
+template HeuristicDelegate::FastDelegate4(GameCore::Trade::Movement*, int (GameCore::Trade::Movement::*)(int, int, const void*, Finder*));
 template void HeuristicDelegate::operator=(const HeuristicDelegate&);
 template void HeuristicDelegate::operator=(int (*)(int, int, const void*, Finder*));
 template void HeuristicDelegate::bind(int (*)(int, int, const void*, Finder*));

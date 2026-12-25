@@ -2,6 +2,7 @@
 #include <cstdarg>
 #include <cstddef>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <cwchar>
 
@@ -69,6 +70,15 @@ int vsnprintf(char* destination, std::size_t size, const char* format, va_list a
     const int length = ::vsnprintf(destination, size, format, arguments);
     return length < 0 || length >= static_cast<int>(size) ? -1 : length;
 }
+
+// Linux Civ6 VA 0x3c43b36
+long strtol(const char* text, char** end, int base) { return ::strtol(text, end, base); }
+
+// Linux Civ6 VA 0x3c43b72
+double strtod(const char* text, char** end) { return ::strtod(text, end); }
+
+// Linux Civ6 VA 0x3c4266d
+int memcmp(const void* left, const void* right, std::size_t bytes) { return ::memcmp(left, right, bytes); }
 
 // Linux Civ6 VA 0x3c437b8
 int _wcsicmp(const wchar_t* left, const wchar_t* right) { return ::_wcsicmp(left, right); }
