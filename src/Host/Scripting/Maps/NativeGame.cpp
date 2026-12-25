@@ -513,9 +513,8 @@ Rules ReadRules() {
     ReadParameters(rules.parameters);
     ReadConfiguration(rules.configuration);
     const int era = int(Globals::GetContext()->GetConfiguration().GetStartEra());
-    int index = 0;
-    ForEachRow("select ChronologyIndex from Eras order by rowid", [&](Database::IDatabaseQuery1& row) {
-        if (index++ == era) rules.startEra = row.GetInt(0);
+    ForEachRow("select e.ChronologyIndex, t.Hash from Eras e join Types t on t.Type = e.EraType", [&](Database::IDatabaseQuery1& row) {
+        if (row.GetInt(1) == era) rules.startEra = row.GetInt(0);
     });
     return rules;
 }

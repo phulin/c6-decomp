@@ -12,6 +12,9 @@
  *                   The runner itself only turns on Gathering Storm.
  *   player SLOT CIVILIZATION LEADER   who plays, such as
  *                   player 0 CIVILIZATION_ROME LEADER_TRAJAN
+ *   speed TYPE      the game speed, such as GAMESPEED_ONLINE
+ *   era TYPE        the starting era, such as ERA_ATOMIC
+ *   turnlimit COUNT  end the game after this many turns
  *   policies NAMES  which policies in harness/policies play, split by commas.
  *                   "random" gives harness/play's RandomPolicy.
  * <output> is a text log. <output>.setup has the settings of the new game.
@@ -306,11 +309,13 @@ static long recorded_new_game(void **exported_context, const char *settings, voi
 static char content[40][40];
 static unsigned content_count;
 static char leaders[8][2][64];
-static char map_size[64];
+static char map_size[64], game_speed[64], start_era[64];
+static int turn_limit;
 /* Who plays, for play.so. */
 static char policies[256] = "random";
 static int city_states = -1;
 #define PROGRAM(result, name) ((result (*)())symbol(program, name))
+#define GAME_CONFIGURATION "_ZN8GameCore3App13Configuration4Game8Instance"
 #define PLAYER_CONFIGURATION "_ZN8GameCore3App13Configuration6Player8Instance"
 
 /* Replaces the runner's c6_linux_new_game_content_enable. */
@@ -333,6 +338,13 @@ static int enable_content(void) {
     if (map_size[0]) {
         void *const map = PROGRAM(void *, "_ZN8GameCore3App13Configuration4Game8Instance20EditMapConfigurationEv")(game);
         PROGRAM(void, "_ZN8GameCore3App13Configuration3Map8Instance10SetMapSizeENS_12MapSizeTypesE")(map, hash(map_size));
+    }
+    if (game_speed[0])
+        PROGRAM(void, GAME_CONFIGURATION "16SetGameSpeedTypeENS_14GameSpeedTypesE")(game, hash(game_speed));
+    if (start_era[0]) PROGRAM(void, GAME_CONFIGURATION "11SetStartEraENS_8EraTypesE")(game, hash(start_era));
+    if (turn_limit) {
+        PROGRAM(void, GAME_CONFIGURATION "16SetTurnLimitTypeENS_14TurnLimitTypesE")(game, hash("TURNLIMIT_CUSTOM"));
+        PROGRAM(void, GAME_CONFIGURATION "11SetMaxTurnsEi")(game, turn_limit);
     }
     if (city_states >= 0)
         set_number(PROGRAM(void *, "_ZN8GameCore3App13Configuration4Game8Instance13GetGameValuesEv")(game), hash("CITY_STATE_COUNT"), city_states);
@@ -444,6 +456,9 @@ static void read_config(void) {
         if (sscanf(row, "policies %255s", policies) == 1) continue;
         if (sscanf(row, "mapsize %63s", map_size) == 1) continue;
         if (sscanf(row, "citystates %d", &city_states) == 1) continue;
+        if (sscanf(row, "speed %63s", game_speed) == 1) continue;
+        if (sscanf(row, "era %63s", start_era) == 1) continue;
+        if (sscanf(row, "turnlimit %d", &turn_limit) == 1) continue;
         if (content_count < sizeof content / sizeof *content && sscanf(row, "content %39s", content[content_count]) == 1) {
             ++content_count;
             continue;
