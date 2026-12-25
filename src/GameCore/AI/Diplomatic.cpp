@@ -1,3 +1,5 @@
+#include "GameCore/AI/TradeItem.hpp"
+#include "AutoVariableString.hpp"
 #include <algorithm>
 #include <iterator>
 #include "GameCore/AI/CivKnowledge.hpp"
@@ -2888,3 +2890,12 @@ GameCore::AI::DiplomaticActions Diplomatic::GetBestAction(const ::Types::Vector<
 }
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x205d530
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::TradeItem & readFrom) {
+    AutoVariableString text;
+    text.reserve(128);
+    text.sprintf("Offered trade: turn %d item %d", readFrom.GameTurn, readFrom.ItemType);
+    saveTo += text;
+    return saveTo;
+}

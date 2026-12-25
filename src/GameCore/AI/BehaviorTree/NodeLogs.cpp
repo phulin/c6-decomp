@@ -1,3 +1,9 @@
+#include "GameCore/Definition/NodeDefinition.hpp"
+#include "AutoVariable/ToString.inl"
+#include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
+#include "GameCore/AI/BehaviorTree/DecisionState.hpp"
+#include "GameCore/AI/BehaviorTree/ACTION_STATE.hpp"
+#include "AutoVariableString.hpp"
 #include "GameCore/AI/Operation/OperationTeamMovement.inl"
 #include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
 #include "GameCore/AI/BehaviorTree/ChooseCityForBuildingNode.hpp"
@@ -100,6 +106,13 @@
 #include "GameCore/PlotCoord.hpp"
 #include "String/Basic.hpp"
 #include "Types/Vector.inl"
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x3ab4290
+static const char * const ACTION_STATE_NAMES[] = {"READY", "SUCCESS", "RUNNING", "FAILURE", "ERROR", "DEFERRED", "INVALID"};
+
+} // namespace GameCore::AI::BehaviorTree
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -773,3 +786,26 @@ const char* OperationDiplomacy::Log(const NodeData&, ACTION_STATE result, const 
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+// Linux XP2 RVA 0x26ec640
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::ACTION_STATE & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("%s", GameCore::AI::BehaviorTree::ACTION_STATE_NAMES[static_cast<int>(readFrom)]);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x26ec690
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::DecisionState & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("State %d:%d:%d:%d:%d", readFrom.FirstChild, readFrom.LastChild, readFrom.Jump, readFrom.Parent, readFrom.StartAt);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x26ec6e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BehaviorTree::NodeDefinition & readFrom) {
+    saveTo.reserve(saveTo.size() + 64);
+    saveTo.append_sprintf("Def %d:%s %d shared, NodeData=", readFrom.NodeShape,
+        GameCore::Definitions::GetNodeDefinitionDefinitions().At(static_cast<uint>(readFrom.NodeType))->GetNodeType(), readFrom.NumSharedData);
+    saveTo << readFrom.Data.ToStringNodeData(readFrom.NodeType);
+    return saveTo;
+}

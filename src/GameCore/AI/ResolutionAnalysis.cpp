@@ -59,4 +59,18 @@ void ResolutionAnalysis::Initialize(GameCore::ResolutionTypes resolution, const 
     m_optionTwoValue = 0;
 }
 
+// Linux XP2 RVA 0x202a6a0
+AutoVariableString ResolutionAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Resolution %d, %3.1f value", m_resolution, m_value.AsFloat());
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x202a650
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::ResolutionAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

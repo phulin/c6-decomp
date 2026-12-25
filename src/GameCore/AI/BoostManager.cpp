@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
@@ -283,4 +284,20 @@ void BoostManager::ManageBoosts(
     }
 }
 
+// Linux XP2 RVA 0x1fc9820
+AutoVariableString BoostManager::toString() const {
+    AutoVariableString text;
+    text << m_managedBoosts.size();
+    text += " of ";
+    text << m_allowedActiveBoosts;
+    text += " trees managed";
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x1fc97d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BoostManager & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

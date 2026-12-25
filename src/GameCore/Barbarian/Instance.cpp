@@ -1,3 +1,6 @@
+#include "AutoVariable/ToString.inl"
+#include "GameCore/Definition/BarbarianTribeName.hpp"
+#include "GameCore/Barbarian/Instance.hpp"
 #include "GameCore/Game/Signals.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Optional.inl"
@@ -1035,4 +1038,32 @@ void Instance::ExpelTribeUnitsFromPlayerTerritory(PlayerTypes ePlayer) {
     }
 }
 
+// Linux XP2 RVA 0x2825470
+AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("Tribe: %d, name: %s, %s, Location: %d %d, Boldness: %d, Scouts: %d of %d, Next Warrior: %d of %d",
+        m_tribeIndex,
+        Definitions::GetBarbarianTribeNameDefinitions().At(static_cast<uint>(m_tribeName))->GetTribeNameType(),
+        (m_living ? "Living" : "Dead"), m_campLocation.x, m_campLocation.y, m_boldness,
+        m_curNumScouts, m_maxNumScouts, m_turnsSinceLastWarriorSpawn, m_turnsBetweenWarriorSpawn);
+    text.append_sprintf(", %d military of %d",
+        m_numStandardMilitaryUnits, m_maxStandardMilitaryUnits);
+    text.append_sprintf(", scout died %d, Raiding: %d and %d, Trees: %d and %d, Cities: ",
+        m_turnsSinceScoutDeath, m_raidingScore, m_turnsInEnemyTerritory, m_scoutingBehaviorTree,
+        m_raidingBehaviorTree);
+    text << m_scoutedCities;
+    text << m_raidedCities;
+    text.append_sprintf(", [Clans Mode] Last Tech Steal turn: %d, Conversion Points: %i ",
+        m_iTechStealTurnsCooldown, m_iConversionPoints);
+    text << m_clanTechs;
+    return text;
+}
+
 } // namespace GameCore::Barbarian
+
+// Linux XP2 RVA 0x2825420
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Barbarian::Instance & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

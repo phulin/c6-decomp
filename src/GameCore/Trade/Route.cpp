@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Trade/Route.hpp"
 #include "FixedPointT.inl"
@@ -140,4 +141,21 @@ FixedPoint Route::GetDestinationYieldBonus(YieldTypes yield) const {
     return bonus;
 }
 
+// Linux XP2 RVA 0x2c11a50
+AutoVariableString Route::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iID = %i, m_iStartTurn = %i, m_kTraderUnit.GetOwner() = %i, m_kTraderUnit.GetID() = %i, m_eResourceType = %i, m_iResourceQuantity = %i, m_Origin.GetOwner() = %i, m_Origin.GetID() = %i, m_Destination.GetOwner() = %i, m_Destination.GetID() = %i",
+        m_iID, m_iStartTurn, m_kTraderUnit.GetOwner(), m_kTraderUnit.GetID(), m_eResourceType,
+        m_iResourceQuantity, m_Origin.GetOwner(), m_Origin.GetID(), m_Destination.GetOwner(),
+        m_Destination.GetID());
+    return text;
+}
+
 } // namespace GameCore::Trade
+
+// Linux XP2 RVA 0x2c11d50
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Trade::Route & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

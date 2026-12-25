@@ -351,7 +351,29 @@ bool Experience::GetPromoteNoFinishMoves() const {
     return m_iPromoteNoFinishMoves > 0;
 }
 
+// Linux XP2 RVA 0x2c18dd0
+AutoVariableString Experience::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_bCanPromote: %i, m_bCanPromoteNotifyNeeded: %i, m_bExperienceLocked: %i, m_iExperience: %i, m_iLevel: %i, m_iStoredPromotions: %i, m_iPromoteNoFinishMoves: %i, m_xGeneralExperienceModifier: %f, m_xAttackingExperienceModifier: %i, m_sVeteranName: %s, m_abPromotionsEarned: {",
+        m_bCanPromote, m_bCanPromoteNotifyNeeded, m_bExperienceLocked, m_iExperience, m_iLevel,
+        m_iStoredPromotions, m_iPromoteNoFinishMoves, m_xGeneralExperienceModifier.AsFloat(),
+        m_xAttackingExperienceModifierPercent.AsInt(), m_sVeteranName.c_str());
+    for (auto it = m_abPromotionsEarned.begin(); it != m_abPromotionsEarned.end(); ++it) {
+        if (it != m_abPromotionsEarned.begin()) text += ", ";
+        text.append_sprintf("%i", *it);
+    }
+    text += "}";
+    return text;
+}
+
 } // namespace GameCore::Unit
 
 // Linux XP2 RVA 0x28bcd50
 void GameCore::Unit::Experience::ChangeStoredPromotions(int value) { this->m_iStoredPromotions += value; }
+
+// Linux XP2 RVA 0x2c18f30
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Experience & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

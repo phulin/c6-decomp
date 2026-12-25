@@ -131,4 +131,19 @@ void Volcano::DoTurn(int iCurrentTurn) {
     }
 }
 
+// Linux XP2 RVA 0x2dd9940
+AutoVariableString Volcano::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eVolcano=%i, m_iPlotIndex=%i, m_uiDiscoveringCivHash=%i , m_iTurnActive=%i, m_szCustomName=%i",
+        m_eVolcano, m_iPlotIndex, m_uiDiscoveringCivHash, m_iTurnActive, m_szCustomName.c_str());
+    return text;
+}
+
 } // namespace GameCore::Map::Feature
+
+// Linux XP2 RVA 0x2dd8530
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Feature::Volcano & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

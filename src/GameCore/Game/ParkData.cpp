@@ -40,3 +40,9 @@ NationalParkID ParkData::GetID() const {
 String::Basic ParkData::GetName() const { return m_szName; }
 
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2a07440
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::ParkData & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

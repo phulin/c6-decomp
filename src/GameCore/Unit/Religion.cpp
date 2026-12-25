@@ -212,4 +212,23 @@ int Religion::GetInitiationYieldPopulation(YieldTypes eYield) const {
     return amount;
 }
 
+// Linux XP2 RVA 0x2c43fb0
+AutoVariableString Religion::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_iReligiousStrength: %i m_eReligionType: %i m_iSpreadCharges: %i _iSReligiousHealCharges: %i m_iNWDeferredCharges: %i m_eInitiationYield: %i m_iInitiationAmount: %i m_iEvictPercent: %i m_iForeignSpreadModifier: %i m_bConvertsBarbarians: %i m_bNoForeignSpread: %i m_bRelicUponDeath: %i m_iLandVictorySpread %i m_iPlunderImprovementFaithYield %i m_iPlunderDistrictFaithYield %i m_eRelicSource %i",
+        m_iReligiousStrength, m_eReligionType, m_iSpreadCharges, m_iReligiousHealCharges,
+        m_iNWDeferredCharges, m_eInitiationYield, m_iInitiationAmount, m_iEvictPercent,
+        m_iForeignSpreadModifier, m_bConvertsBarbarians, m_bNoForeignSpread, m_bRelicUponDeath,
+        m_iLandVictorySpread, m_iPlunderImprovementFaithYield, m_iPlunderDistrictFaithYield,
+        m_eRelicSource);
+    return text;
+}
+
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x2c44280
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Religion & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

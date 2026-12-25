@@ -1,3 +1,4 @@
+#include "AutoVariableString.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Unit/Hero.hpp"
 #include "GameCore/ParentPtr.inl"
@@ -122,4 +123,18 @@ Hero::Hero() : m_pUnit(nullptr), m_eClass(HeroClassTypes::NO_HERO_CLASS) {
     Reset();
 }
 
+// Linux XP2 RVA 0x2c1bd40
+AutoVariableString Hero::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eClass: %i", m_eClass);
+    return text;
+}
+
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x2c1c120
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Hero & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

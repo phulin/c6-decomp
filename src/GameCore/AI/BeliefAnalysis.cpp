@@ -82,4 +82,19 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x217a9e0
 GameCore::AI::BeliefAnalysis & BeliefAnalysis::operator=(const GameCore::AI::BeliefAnalysis & rhs) = default;
 
+// Linux XP2 RVA 0x2171f70
+AutoVariableString BeliefAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Belief %d, Player %d, Taken: %d, Value %3.1f",
+        m_belief, m_player, m_isTaken, m_expectedBonusValue.AsFloat());
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x2171f20
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::BeliefAnalysis & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

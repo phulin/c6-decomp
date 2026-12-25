@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "GameAttribute.inl"
 #include "Types/VectorLifetime.inl"
 #include "Types/Vector.inl"
@@ -426,4 +427,24 @@ void CityPlanner::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     citySiteHandler.ExecuteAgendaQuery(m_settlePreferences, agenda, m_player->GetHandicap());
 }
 
+// Linux XP2 RVA 0x211ecc0
+AutoVariableString CityPlanner::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Expansion: %d, Turns since last city: %d, Wonders: ",
+        m_expansionScore, m_turnsSinceCityFounding);
+    AutoVariable::toStringVec(text, m_wonderPreferences);
+    text.append("Districts: ");
+    AutoVariable::toStringVec(text, m_districtPreferences);
+    text.append("Evaluators: ");
+    text << m_settlePreferences;
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x211ec70
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CityPlanner & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

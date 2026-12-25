@@ -295,4 +295,23 @@ void RockBand::Reset() {
     m_aiModifiedTourismBombValueImprovement.resize(Definitions::GetImprovementDefinitions().GetCount(), 0);
 }
 
+// Linux XP2 RVA 0x2c454e0
+AutoVariableString RockBand::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_iLevel: %i, m_iAlbumSales: %i, m_iPostTourismBombForeignLoyalty: %i, m_iModifiedRockbandLevelNationalPark: %i, m_iModifiedTourismBombValueNationalPark: %i, m_iModifiedRockbandLevelNaturalWonder: %i, m_iModifiedTourismBombValueNaturalWonder: %i, m_iModifiedTourismBombPlayerRange: %i, m_ModifiedTourismBombValueAtRange: %i, m_iModifiedTourismBombConvertCity: %i, m_iModifiedTourismBombValueTargetPeace: %i",
+        m_iLevel, m_iAlbumSales, m_iPostTourismBombForeignLoyalty,
+        m_iModifiedRockbandLevelNationalPark, m_iModifiedTourismBombValueNationalPark,
+        m_iModifiedRockbandLevelNaturalWonder, m_iModifiedTourismBombValueNaturalWonder,
+        m_iModifiedTourismBombPlayerRange, m_iModifiedTourismBombValueAtRange,
+        m_iModifiedTourismBombConvertCity, m_iModifiedTourismBombValueTargetPeace);
+    return text;
+}
+
 } // namespace GameCore::Unit
+
+// Linux XP2 RVA 0x2c45580
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::RockBand & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

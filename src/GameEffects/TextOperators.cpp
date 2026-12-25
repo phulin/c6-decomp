@@ -1,0 +1,53 @@
+#include "AutoVariable/ToString.inl"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
+#include "GameEffects/ModifierId.hpp"
+#include "GameEffects/RequirementSetId.hpp"
+#include "Types/guid_t.hpp"
+
+#include <memory>
+#include <string>
+#include <vector>
+
+// Linux XP2 RVA 0x233cc20
+AutoVariableString & operator<<(AutoVariableString & saveTo, const Types::guid_t & readFrom) {
+    saveTo.reserve(saveTo.size() + 64);
+    saveTo.append_sprintf("{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
+        readFrom.data1, readFrom.data2, readFrom.data3, readFrom.data4[0], readFrom.data4[1],
+        readFrom.data4[2], readFrom.data4[3], readFrom.data4[4], readFrom.data4[5],
+        readFrom.data4[6], readFrom.data4[7]);
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x233ca50
+AutoVariableString & operator<<(AutoVariableString & saveTo, const std::shared_ptr<GameEffects::IModifierDefinition> & readFrom) {
+    saveTo.reserve(saveTo.size() + 256);
+    saveTo.append_sprintf(
+        "id=%s, typeId=%u, permanent=%i, runOnce=%i, ownerRequirementSetId=%s, subjectRequirementSetId=%s",
+        readFrom->GetId().c_str(), readFrom->GetTypeId(), readFrom->IsPermanent(), readFrom->IsRunOnce(),
+        readFrom->GetOwnerRequirementSetId().c_str(), readFrom->GetSubjectRequirementSetId().c_str());
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x233cb40
+AutoVariableString & operator<<(AutoVariableString & saveTo, const std::shared_ptr<GameEffects::IModifierObject> & readFrom) {
+    saveTo.reserve(saveTo.size() + 256);
+    if (readFrom) {
+        if (readFrom->IsTemporary()) saveTo += "IsTemporary, ";
+        saveTo += "typeId=";
+        saveTo << readFrom->GetTypeId();
+        saveTo += ", ";
+        saveTo += readFrom->ToString().c_str();
+    } else {
+        saveTo.append("NULL ModifierObjectReference");
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x233ccb0
+AutoVariableString & operator<<(AutoVariableString & saveTo,
+        const std::vector<std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::shared_ptr<GameEffects::IModifierObject>>> & readFrom) {
+    AutoVariable::toStringVec(saveTo, readFrom);
+    return saveTo;
+}

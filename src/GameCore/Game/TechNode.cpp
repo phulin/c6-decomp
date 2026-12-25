@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Game/TechNode.hpp"
 #include "AutoVariableString.hpp"
@@ -59,4 +60,21 @@ void TechNode::AddPrereq(GameCore::TechTypes ePrereq) {
     if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
 }
 
+// Linux XP2 RVA 0x2a2c630
+AutoVariableString TechNode::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eType = %i, m_bActive = %i, m_xCost = %d",
+        m_eType, m_bActive, m_xCost.AsFloat());
+    text += ", m_vPrereqs = ";
+    AutoVariable::toStringVec(text, m_vPrereqs);
+    return text;
+}
+
 } // namespace GameCore::Game
+
+// Linux XP2 RVA 0x2a2d6e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::TechNode & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

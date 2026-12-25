@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "GameCore/City/DistrictsList.inl"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/ParentPtr.inl"
@@ -687,4 +688,17 @@ bool Districts::HasDistrictOfMilitaryDomain(GameCore::DomainTypes eDomain) const
     return false;
 }
 
+// Linux XP2 RVA 0x2885490
+AutoVariableString Districts::toString() const {
+    AutoVariableString text("m_kDistricts=");
+    text << m_kDistricts;
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x2886a50
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Districts & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

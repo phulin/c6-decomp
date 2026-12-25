@@ -21,4 +21,18 @@ PlotEntry::PlotEntry() = default;
 // Linux XP2 RVA 0x2c482c0
 PlotEntry::PlotEntry(uint uiIndex, int iRing) : m_uiIndex(uiIndex), m_iRing(iRing) {}
 
+// Linux XP2 RVA 0x2c45990
+AutoVariableString PlotEntry::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("Plot %d, ring %d", m_uiIndex, m_iRing);
+    return text;
+}
+
 } // namespace GameCore::Unit::Sight
+
+// Linux XP2 RVA 0x2c45940
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Sight::PlotEntry & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

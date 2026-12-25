@@ -901,4 +901,20 @@ void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Defa
     }
 }
 
+// Linux XP2 RVA 0x2882430
+AutoVariableString Culture::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("m_xCulture=%i, m_iPlotsAcquired=%i, m_iPlotsAcquiredFromCulture=%i, m_iBorderExpansionModifier=%i, m_iNextPlot=%i",
+        m_xCulture.AsInt(), m_iPlotsAcquired, m_iPlotsAcquiredFromCulture,
+        m_iBorderExpansionModifier, m_iNextBuyablePlot);
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28825d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Culture & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

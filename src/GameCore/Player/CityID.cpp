@@ -1,3 +1,4 @@
+#include "AutoVariableString.hpp"
 #include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::Player {
@@ -12,3 +13,9 @@ CityID::CityID() {
 }
 
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2d555f0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::CityID & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

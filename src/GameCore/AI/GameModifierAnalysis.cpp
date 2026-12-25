@@ -1,3 +1,4 @@
+#include "AutoVariableString.hpp"
 #include "GameCore/AI/CollectionIndexData.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "Types/Vector.inl"
@@ -53,3 +54,10 @@ GameModifierAnalysis::GameModifierAnalysis()
       CollectionIndex() {}
 
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x20e4050
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::GameModifierAnalysis & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("Modifier Analysis");
+    return saveTo;
+}

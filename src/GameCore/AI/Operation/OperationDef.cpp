@@ -28,4 +28,18 @@ OperationDef::OperationDef(const GameCore::AI::Operation::OperationDef & rhs)
       MaxDistInWorld(rhs.MaxDistInWorld), MaxTargetStrength(rhs.MaxTargetStrength),
       MaxTargetDefense(rhs.MaxTargetDefense), MinOddsOfSuccess(rhs.MinOddsOfSuccess), SelfStart(rhs.SelfStart) {}
 
+// Linux XP2 RVA 0x215cbc0
+AutoVariableString OperationDef::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("op %s", OpName.c_str());
+    return text;
+}
+
 } // namespace GameCore::AI::Operation
+
+// Linux XP2 RVA 0x215cb70
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Operation::OperationDef & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

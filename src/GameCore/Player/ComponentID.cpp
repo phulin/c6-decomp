@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentIDEquality.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
@@ -53,4 +54,18 @@ bool ComponentID::operator<(const GameCore::Player::ComponentID & rhs) const {
     return bits < rhs.GetBits();
 }
 
+// Linux XP2 RVA 0x2d56260
+AutoVariableString ComponentID::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("%i:%i:%i", m_eType, m_eOwner, m_nID);
+    return text;
+}
+
 } // namespace GameCore::Player
+
+// Linux XP2 RVA 0x2d555a0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Player::ComponentID & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

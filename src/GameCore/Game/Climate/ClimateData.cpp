@@ -1,3 +1,5 @@
+#include "GameCore/Game/Climate/ResourceConsumed.hpp"
+#include "GameCore/Game/Climate/CarbonSequestered.hpp"
 #include "GameCore/Game/Climate/Drought.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -853,4 +855,33 @@ const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByID(const GameCor
     return &m_aOneOffs.get()[kID.GetID()];
 }
 
+// Linux XP2 RVA 0x2975050
+AutoVariableString CarbonSequestered::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePlayer=%i, m_iAmount=%i", m_ePlayer, m_iAmount);
+    return text;
+}
+
+// Linux XP2 RVA 0x2974fe0
+AutoVariableString ResourceConsumed::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ePlayer=%i, m_eResource=%i, m_xAmount=%i",
+        m_ePlayer, m_eResource, m_xAmount.AsInt());
+    return text;
+}
+
 } // namespace GameCore::Game::Climate
+
+// Linux XP2 RVA 0x29729a0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::ResourceConsumed & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x29729f0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::CarbonSequestered & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

@@ -1,3 +1,4 @@
+#include "GameCore/Random.hpp"
 #include "GameCore/RandomAccess.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -166,4 +167,19 @@ namespace GameCore {
 // Linux XP2 RVA 0x2d48ca0
 bool Random::operator!=(const GameCore::Random & other) const { return !(*this == other); }
 
+// Linux XP2 RVA 0x2d48bb0
+AutoVariableString Random::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_ulRandomSeed=%u, m_ulCallCount=%u, m_ulResetCount=%u, m_bSynchronous=%i",
+        m_ulRandomSeed, m_ulCallCount, m_ulResetCount, m_bSynchronous);
+    return text;
+}
+
 } // namespace GameCore
+
+// Linux XP2 RVA 0x2d48b60
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Random & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

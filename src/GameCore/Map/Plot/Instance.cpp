@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/ImprovementOwner.inl"
 #include "GameCore/Map/Plot/GeographyAccess.inl"
 #include "GameCore/Map/Plot/LandmassAccess.inl"
@@ -1249,4 +1250,16 @@ bool Instance::IsFlatlands() const {
     return !IsWater() && !IsHills() && !IsMountain();
 }
 
+// Linux XP2 RVA 0x2bc84a0
+AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    return text;
+}
+
 } // namespace GameCore::Map::Plot
+
+// Linux XP2 RVA 0x2bc8450
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Plot::Instance & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

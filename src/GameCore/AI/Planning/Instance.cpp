@@ -1,3 +1,5 @@
+#include "GameCore/Unit/IInstance.hpp"
+#include "AutoVariableString.hpp"
 #include "GameCore/Combat/AttackType.inl"
 #include "GameCore/Combat/Results.inl"
 #include "GameCore/Player/ComponentID.inl"
@@ -351,4 +353,19 @@ void Instance::AddReachablePosition(const GameCore::PlotCoord & location, const 
     (void)mapWidth;
 }
 
+// Linux XP2 RVA 0x21b7820
+AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("Unit %i:%i, %i plots, %i targets",
+        m_unit->GetType(), m_unit->GetID(), m_availablePlots.size(), m_availableTargets.size());
+    return text;
+}
+
 } // namespace GameCore::AI::Planning
+
+// Linux XP2 RVA 0x21b77d0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::Planning::Instance & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

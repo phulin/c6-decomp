@@ -399,4 +399,18 @@ bool Instance::StartRetaliationBehaviorTree(GameCore::PlayerTypes target) {
     return started;
 }
 
+// Linux XP2 RVA 0x294bc20
+AutoVariableString Instance::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("Free City: %d, UrbanDefenses: %d", m_cityIndex, m_iUrbanDefenses);
+    return text;
+}
+
 } // namespace GameCore::FreeCities
+
+// Linux XP2 RVA 0x294bbd0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::FreeCities::Instance & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "AutoVariableString.hpp"
 #include "GameCore/Game/Climate/Storm.hpp"
 
 namespace GameCore::Game::Climate {
@@ -50,4 +52,19 @@ int Storm::GetTurnEndPlot() const {
     return m_aTurnEndPlots.size() ? m_aTurnEndPlots[m_aTurnEndPlots.size() - 1] : -1;
 }
 
+// Linux XP2 RVA 0x29750b0
+AutoVariableString Storm::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eStormType=%i, m_iStartTurn=%i, m_bActive=%i, m_eSeverity=%i, m_szName=%s",
+        m_eStormType, m_iStartTurn, m_bActive, m_eSeverity, m_szName.c_str());
+    return text;
+}
+
 } // namespace GameCore::Game::Climate
+
+// Linux XP2 RVA 0x2972a40
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Climate::Storm & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

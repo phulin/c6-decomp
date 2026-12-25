@@ -725,4 +725,18 @@ void Religion::RecomputeNextReligion() {
     }
 }
 
+// Linux XP2 RVA 0x28c4dc0
+AutoVariableString Religion::toString() const {
+    AutoVariableString text;
+    text.reserve(0x20);
+    text.sprintf("m_eMajorityReligion=%i", m_eMajorityReligion);
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28c5120
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Religion & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

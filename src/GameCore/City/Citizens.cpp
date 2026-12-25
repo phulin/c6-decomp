@@ -1,3 +1,5 @@
+#include "AutoVariable/ToString.inl"
+#include "AutoVariableString.hpp"
 #include "GameCore/Optional.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
@@ -438,4 +440,23 @@ void SimpleScoring::Initialize(
     }
 }
 
+// Linux XP2 RVA 0x286fd20
+AutoVariableString Citizens::toString() const {
+    AutoVariableString text;
+    text.reserve(0x40);
+    text.sprintf("m_iNumUnassignedCitizens=%i, m_iNumCitizensWorkingPlots=%i",
+        m_iNumUnassignedCitizens, m_iNumCitizensWorkingPlots);
+    text += ", m_aiWorkingPlot=";
+    text << m_aiWorkingPlot;
+    text += ", m_aiForcedWorkingPlot=";
+    text << m_aiForcedWorkingPlot;
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x286fdb0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Citizens & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

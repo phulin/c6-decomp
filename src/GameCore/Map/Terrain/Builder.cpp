@@ -1,3 +1,8 @@
+#include "GameCore/Map/Terrain/NamedTerritory.hpp"
+#include "GameCore/Map/Terrain/MountainRange.hpp"
+#include "GameCore/Map/Terrain/Desert.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/Map/Terrain/CoastalLowland.hpp"
 #include "GameCore/Definition/FeatureRemovalTech.inl"
 #include <algorithm>
 #include "Types/ArrayWrapper.inl"
@@ -1540,4 +1545,64 @@ void Builder::OnTerrainOrFeatureChanged(Map::Plot::Instance* pkPlot) {
     }
 }
 
+// Linux XP2 RVA 0x2df30a0
+AutoVariableString CoastalLowland::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eLowland=%i, m_iPlotIndex=%i, m_bFlooded=%i, m_bSubmerged=%i, m_bProtected=%i",
+        m_eLowland, m_iPlotIndex, m_bFlooded, m_bSubmerged, m_bProtected);
+    return text;
+}
+
+// Linux XP2 RVA 0x2df3110
+AutoVariableString Desert::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eDesert=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
+        m_eDesert, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
+    return text;
+}
+
+// Linux XP2 RVA 0x2df3190
+AutoVariableString MountainRange::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eMountainRange=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
+        m_eMountainRange, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
+    return text;
+}
+
+// Linux XP2 RVA 0x2df3210
+AutoVariableString NamedTerritory::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_eNamedTerritory=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
+        m_eNamedTerritory, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
+    return text;
+}
+
 } // namespace GameCore::Map::Terrain
+
+// Linux XP2 RVA 0x2df1530
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::MountainRange & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2df1490
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::CoastalLowland & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2df1580
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::NamedTerritory & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2df14e0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map::Terrain::Desert & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

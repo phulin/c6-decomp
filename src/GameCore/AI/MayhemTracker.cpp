@@ -292,4 +292,18 @@ void MayhemTracker::LogCombatEvent(const GameCore::Combat::Results & results) {
     (void) interceptorUnit;
 }
 
+// Linux XP2 RVA 0x20f4660
+AutoVariableString MayhemTracker::toString() const {
+    AutoVariableString text;
+    text.reserve(0x10);
+    text.sprintf("Mayhem: %d", m_currentMayhem);
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x20f4610
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::MayhemTracker & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

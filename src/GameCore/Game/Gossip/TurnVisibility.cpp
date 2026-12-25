@@ -1,3 +1,4 @@
+#include "GameCore/Game/Gossip/TurnVisibility.hpp"
 #include "GameCore/Game/Gossip/TurnVisibility.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
@@ -62,4 +63,20 @@ void TurnVisibility::SetSourceNameIndex(int iNewValue) {
     m_iSourceNameIndex = iNewValue;
 }
 
+// Linux XP2 RVA 0x29b38b0
+AutoVariableString TurnVisibility::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_iTurn = %i, m_cViewingPlayer = %i, m_cViewedPlayer = %i, m_cVisibility = %i, m_cSource = %i, m_iSourceNameIndex = %i",
+        GetTurn(), GetViewingPlayer(), GetViewedPlayer(), GetVisibility(), GetSource(),
+        GetSourceNameIndex());
+    return text;
+}
+
 } // namespace GameCore::Game::Gossip
+
+// Linux XP2 RVA 0x29b2d20
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Game::Gossip::TurnVisibility & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

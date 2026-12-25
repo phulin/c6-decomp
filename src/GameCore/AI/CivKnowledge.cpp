@@ -1,3 +1,4 @@
+#include "AutoVariable/ToString.inl"
 #include "GameCore/Map/Area/Instance.inl"
 #include "GameCore/Map/Region/Instance.inl"
 #include "GameCore/Definition/Unit.inl"
@@ -585,4 +586,33 @@ const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() const {
 CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, const GameCore::PlotCoord & location)
     : UnitType(unit), Num(1), Location(location) {}
 
+// Linux XP2 RVA 0x1ffdbe0
+AutoVariableString CivKnowledge::toString() const {
+    AutoVariableString text;
+    text.sprintf("Player %d, Cities: ", m_owner);
+    text << m_knownCities;
+    for (size_t player = 0; player < 64; ++player) {
+        text.append_sprintf("Army %d: ", static_cast<int>(player));
+        text << m_playerArmies[player];
+    }
+    for (size_t player = 0; player < 64; ++player) {
+        text.append_sprintf("Player Knowledge %d: %3.1f",
+        static_cast<int>(player), m_playerKnowledge[player].VictoryProgress().AsFloat());
+        text.append_sprintf("War %d: %3.1f of %3.1f", m_warKnowledge[player].Opponent(),
+            m_warKnowledge[player].CurrentWarScore().AsFloat(), m_warKnowledge[player].Goal().AsFloat());
+    }
+    text.append(" Barbs: ");
+    text << m_barbarians;
+    text.append("Yields & errors: ");
+    text << m_yieldAverage;
+    text << m_yieldError;
+    return text;
+}
+
 } // namespace GameCore::AI
+
+// Linux XP2 RVA 0x1ffdb90
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI::CivKnowledge & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

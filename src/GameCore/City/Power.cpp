@@ -1,3 +1,5 @@
+#include "AutoVariable/ToString.inl"
+#include "GameCore/City/Power.hpp"
 #include "GameCore/City/Power.inl"
 #include "GameCore/ParentPtr.inl"
 
@@ -491,4 +493,29 @@ void Power::ChangeGeneratedPower(GameCore::FixedPoint xGeneratedPower,
     }
 }
 
+// Linux XP2 RVA 0x28bf750
+AutoVariableString Power::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("m_xFreePower = %d, m_xTemporaryPower = %d, m_xRequiredPowerTotal = %d, m_xRequiredPowerFromModifiers = %d, m_bEverGeneratedPower = %d, m_iTurnLastNotifiedNeedPower = %d, ",
+        m_xFreePower.AsFloat(), m_xTemporaryPower.AsFloat(), m_xRequiredPowerTotal.AsFloat(),
+        m_xRequiredPowerFromModifiers.AsFloat(), m_bEverGeneratedPower,
+        m_iTurnLastNotifiedNeedPower);
+    text.append("m_vFreePowerSources = ");
+    text << m_vFreePowerSources;
+    text.append("m_vTemporaryPowerSources = ");
+    text << m_vTemporaryPowerSources;
+    text.append("m_vRequiredPowerSources = ");
+    text << m_vRequiredPowerSources;
+    text.append("m_vGeneratedPowerSources = ");
+    text << m_vGeneratedPowerSources;
+    return text;
+}
+
 } // namespace GameCore::City
+
+// Linux XP2 RVA 0x28bfaa0
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::Power & readFrom) {
+    saveTo += readFrom.toString();
+    return saveTo;
+}

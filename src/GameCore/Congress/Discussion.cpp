@@ -1,3 +1,4 @@
+#include "AutoVariableString.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -98,3 +99,10 @@ void Discussion::LogVotes(Interfaces::ILogFile1* log, PlayerTypes player, int nu
 void Discussion::LogOptionsChosen(Interfaces::ILogFile1*, PlayerTypes, int, int) {}
 
 } // namespace GameCore::Congress
+
+// Linux XP2 RVA 0x2c49c90
+AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Congress::Discussion & readFrom) {
+    saveTo.reserve(saveTo.size() + 32);
+    saveTo.append_sprintf("Congress Discussion");
+    return saveTo;
+}
