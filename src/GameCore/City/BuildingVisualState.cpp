@@ -1,4 +1,4 @@
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/City/Buildings.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantValueType.hpp"
