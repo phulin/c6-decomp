@@ -62,3 +62,12 @@ void * CityBuildings::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7afd0
+bool CityBuildings::HasBuilding(GameCore::BuildingTypes eBuilding) const {
+    return m_pkBuildings ? m_pkBuildings->HasBuilding(eBuilding) : m_pkCacheBuildings->HasBuilding(eBuilding);
+}
+
+} // namespace GameCore::Exports

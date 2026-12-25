@@ -48,3 +48,7 @@ GameCore::AI::CongressSupport::\w+\(GameCore::Player::Instance const&, int
 # Wording shown to players
 Localization::String::Compose\(
 GameEffects::(Effects|Requirements|RequirementSets)::\w+::PushTextArguments\(
+
+# Civ6's own AI voting in the World Congress. It skips human players, and the
+# policy's players count as human.
+GameCore::AI::CultureAi::\w+WorldCongressResolution\w*\(
