@@ -10,6 +10,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d28e10
+AcknowledgeEmergency::AcknowledgeEmergency() : Instance(Notifications::Types::NOTIFICATION_EMERGENCY_NEEDS_ATTENTION) {}
+
 // Linux XP2 RVA 0x2d28ea0
 bool AcknowledgeEmergency::IsValidForPhase() const {
     return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());

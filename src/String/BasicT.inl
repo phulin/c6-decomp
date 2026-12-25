@@ -201,4 +201,14 @@ const bool BasicT<A, E>::operator==(const BasicT& other) const {
 // Keep this host instantiation outside the calling translation units.
 extern template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::~BasicT();
 
+// Linux XP2 RVA 0x20b42f0
+template<class A, Encoding E>
+template<class OtherAlloc>
+void BasicT<A, E>::Append(const BasicT<OtherAlloc, E>& sRhs) { Append(sRhs.c_str(), sRhs.GetLength()); }
+
+// Linux XP2 RVA 0x2cfc430
+template<class A, Encoding E>
+template<unsigned OtherSize>
+void BasicT<A, E>::Append(const Buffer<OtherSize, E>& sRhs) { Append(sRhs.c_str(), sRhs.GetLength()); }
+
 } // namespace String

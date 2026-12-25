@@ -7,6 +7,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d2a680
+CivicDiscovered::CivicDiscovered() : Instance(Notifications::Types::NOTIFICATION_CIVIC_DISCOVERED) {}
+
 // Linux XP2 RVA 0x2d2a6a0
 bool CivicDiscovered::IsDuplicate(const Instance& kCompareTo) const {
     return GetType() == kCompareTo.GetType() &&

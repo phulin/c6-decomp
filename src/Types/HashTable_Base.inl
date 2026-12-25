@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Types/HashTable_Base.hpp"
+#include "Types/ConstHashTableForwardIterator.inl"
 #include "Types/HashTableView.inl"
 #include "Types/HashTable_Internal/Functions.inl"
 #include "Types/NullSelector.inl"
@@ -9,6 +10,14 @@
 #include <utility>
 
 namespace Types {
+
+// Linux XP2 RVA 0x2bfd810
+template<class Value>
+typename HashTable_Base<Value>::const_iterator HashTable_Base<Value>::begin() const { return const_iterator(View(), 0); }
+
+// Linux XP2 RVA 0x2bfd850
+template<class Value>
+typename HashTable_Base<Value>::const_iterator HashTable_Base<Value>::end() const { return const_iterator(View(), m_nCapacity); }
 
 // Linux XP2 RVA 0x2c03a30
 template<class Value>

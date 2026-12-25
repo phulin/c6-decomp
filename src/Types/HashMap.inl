@@ -26,6 +26,13 @@ const bool HashMap<Key, Value, Index, Pool, Tag>::Find(const Key& kKey) const {
     return BASE_TYPE::Find(Index::Hash(kKey), Selector);
 }
 
+// Linux XP2 RVA 0x2bfdb20
+template<class Key, class Value, class Index, int Pool, unsigned Tag>
+bool HashMap<Key, Value, Index, Pool, Tag>::Erase(const Key& kKey) {
+    auto Selector = [&kKey](const INTERNAL_VALUE_T& entry) { return kKey == entry.kKey; };
+    return BASE_TYPE::Erase(Index::Hash(kKey), nullptr, Selector);
+}
+
 // Linux XP2 RVA 0x2bfe380
 template<class Key, class Value, class Index, int Pool, unsigned Tag>
 HashMap<Key, Value, Index, Pool, Tag>::HashMap() : HashMap(0.7f) {}

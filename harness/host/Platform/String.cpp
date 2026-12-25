@@ -7,6 +7,7 @@
 #include <cwchar>
 
 int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source);
+extern "C" int _stricmp(const char* left, const char* right);
 extern "C" int _wcsicmp(const wchar_t* left, const wchar_t* right);
 extern "C" int _vscprintf(const char* format, va_list arguments);
 
@@ -17,6 +18,9 @@ void* memcpy(void* destination, const void* source, std::size_t bytes) { return 
 
 // Linux Civ6 VA 0x3c437a9
 int strcmp(const char* left, const char* right) { return ::strcmp(left, right); }
+
+// Linux Civ6 VA 0x3c437b3
+int _stricmp(const char* left, const char* right) { return ::_stricmp(left, right); }
 
 // Linux Civ6 VA 0x3c437e0
 int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source) { return ::wcscpy_s(destination, size, source); }

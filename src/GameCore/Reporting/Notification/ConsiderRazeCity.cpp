@@ -12,6 +12,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d2b710
+ConsiderRazeCity::ConsiderRazeCity() : Instance(Notifications::Types::NOTIFICATION_CONSIDER_RAZE_CITY) {}
+
 // Linux XP2 RVA 0x2d2b760
 bool ConsiderRazeCity::IsExpired() const {
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city)

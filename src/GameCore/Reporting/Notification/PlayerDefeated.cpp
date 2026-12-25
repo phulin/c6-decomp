@@ -11,6 +11,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d313d0
+PlayerDefeated::PlayerDefeated() : Instance(Notifications::Types::NOTIFICATION_PLAYER_DEFEATED) {}
+
 // Linux XP2 RVA 0x2d31430
 bool PlayerDefeated::IsValidForPhase() const {
     return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Types/ArrayWrapper.inl"
 #include "Types/VectorLifetime.inl"
 
 #include <new>
@@ -92,6 +93,19 @@ template<class T, class A>
 T& Vector<T, A>::emplace_back() {
     const unsigned index = push_back();
     return m_kBlock.pBlock[index];
+}
+
+// Linux XP2 RVA 0x2d06d30
+template<class T, class A>
+ArrayWrapper<T> Vector<T, A>::to_array() { return ArrayWrapper<T>(begin(), size()); }
+
+// Linux XP2 RVA 0x2a13440
+template<class T, class A>
+template<class... Args>
+unsigned Vector<T, A>::emplace_back(Args&&... args) {
+    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_kBlock.nElements + 1, false);
+    ::new (m_kBlock.pBlock + m_nCurrSize) T(std::forward<Args>(args)...);
+    return m_nCurrSize++;
 }
 
 // Linux XP2 RVA 0x26e7890

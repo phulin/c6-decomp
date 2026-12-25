@@ -24,6 +24,18 @@ class ArchiveFactory final : public FAutoArchiveFactory {
     void UnRegisterAutoArchiveType(AutoVariableString) override {}
 };
 
+// GameCore fills these in before it asks scripts about an event.
+class NoArguments final : public Interfaces::IScriptSystemArgs1 {
+    void Push(bool) override {}
+    void Push(const char*, std::size_t) override {}
+    void Push(int) override {}
+    void Push(float) override {}
+    void PushNULL() override {}
+    void Push(Interfaces::IScriptSystemArg1*) override {}
+    void Push(const Data::TypedVariantKeyedContainer&) override {}
+    void Push(Data::TypedVariantKeyedContainer&&) override {}
+};
+
 // GameCore never gets a Lua state, so it runs no Lua. The map script and
 // WorldCongress.lua have C++ versions.
 class NoScripts final : public Interfaces::IScriptSystem1 {
@@ -35,8 +47,8 @@ class NoScripts final : public Interfaces::IScriptSystem1 {
     bool FileExists(const wchar_t*, bool) override { return false; }
     unsigned int GetGameplayScriptCount() override { return 0; }
     const wchar_t* GetGameplayScript(unsigned int) override { return nullptr; }
-    IScriptSystemArgs1* CreateArgs() override { return nullptr; }
-    IScriptSystemArgs1* CreateArgs(unsigned int) override { return nullptr; }
+    IScriptSystemArgs1* CreateArgs() override { return &arguments_; }
+    IScriptSystemArgs1* CreateArgs(unsigned int) override { return &arguments_; }
     void DestroyArgs(IScriptSystemArgs1*) override {}
     bool CallCFunction(lua_State*, int (*)(lua_State*), void*) override { return false; }
     bool CallFunction(lua_State*, unsigned int, unsigned int) override { return false; }
@@ -58,6 +70,8 @@ class NoScripts final : public Interfaces::IScriptSystem1 {
     void UnlockAccess() override {}
     void PumpGarbage(lua_State*) override {}
     void Log(const char*) override {}
+
+    NoArguments arguments_;
 };
 
 constexpr unsigned DatabaseLog = 219963701;

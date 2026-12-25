@@ -10,6 +10,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d2a810
+ClaimGreatPerson::ClaimGreatPerson() : Instance(Notifications::Types::NOTIFICATION_CLAIM_GREAT_PERSON) {}
+
 // Linux XP2 RVA 0x2d2a8b0
 bool ClaimGreatPerson::IsValidForPhase() const {
     return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());

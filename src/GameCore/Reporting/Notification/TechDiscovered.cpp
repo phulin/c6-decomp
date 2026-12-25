@@ -7,6 +7,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d32070
+TechDiscovered::TechDiscovered() : Instance(Notifications::Types::NOTIFICATION_TECH_DISCOVERED) {}
+
 // Linux XP2 RVA 0x2d32090
 bool TechDiscovered::IsDuplicate(const Instance& kCompareTo) const {
     return GetType() == kCompareTo.GetType() &&

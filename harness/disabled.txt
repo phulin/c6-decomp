@@ -35,4 +35,4 @@ GameCore::Game::Gossip::\w+::Register\(
 GameCore::Game::Gossip::Manager::SendGossip\(
 
 # The map editor. A normal game only asks whether it is active.
-GameCore::WorldBuilder::\w+::Manager::Initialize\(
+GameCore::WorldBuilder::(\w+::Manager::Initialize|Manager::CloseSerializationDatabase)\(

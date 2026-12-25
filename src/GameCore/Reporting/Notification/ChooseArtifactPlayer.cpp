@@ -12,6 +12,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d293a0
+ChooseArtifactPlayer::ChooseArtifactPlayer() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_ARTIFACT_PLAYER) {}
+
 // Linux XP2 RVA 0x2d294d0
 bool ChooseArtifactPlayer::IsValidForPhase() const {
     return Phase::Processor::IsAllowTacticalCommands(GetPlayerID());

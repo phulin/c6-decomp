@@ -10,6 +10,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d2ccd0
+GiveInfluenceToken::GiveInfluenceToken() : Instance(Notifications::Types::NOTIFICATION_GIVE_INFLUENCE_TOKEN) {}
+
 // Linux XP2 RVA 0x2d2cd80
 bool GiveInfluenceToken::IsValidForPhase() const {
     return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());

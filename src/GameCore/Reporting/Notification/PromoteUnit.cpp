@@ -17,6 +17,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d317b0
+PromoteUnit::PromoteUnit() : Instance(Notifications::Types::NOTIFICATION_UNIT_PROMOTION_AVAILABLE) {}
+
 // Linux XP2 RVA 0x2d31850
 bool PromoteUnit::IsDuplicate(const Instance& kCompareTo) const {
     return Instance::IsDuplicate(kCompareTo) && GetCount() == kCompareTo.GetCount();

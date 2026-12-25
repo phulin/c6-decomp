@@ -3,6 +3,9 @@
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Platform/Memory.hpp"
 
+// Linux XP2 RVA 0x2d2af50
+GameCore::Reporting::Notification::CongressResults::CongressResults() : Instance(GameCore::Notifications::Types::NOTIFICATION_WORLD_CONGRESS_RESULTS) {}
+
 // Linux XP2 RVA 0x2d2aff0
 bool GameCore::Reporting::Notification::CongressResults::IsExpired() const { return false; }
 

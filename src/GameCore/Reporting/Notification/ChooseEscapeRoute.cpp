@@ -10,6 +10,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d29d80
+ChooseEscapeRoute::ChooseEscapeRoute() : Instance(Notifications::Types::NOTIFICATION_SPY_CHOOSE_ESCAPE_ROUTE) {}
+
 // Linux XP2 RVA 0x2d29e10
 bool ChooseEscapeRoute::IsValidForPhase() const {
     return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());

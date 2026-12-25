@@ -159,6 +159,20 @@ Serialization::IStream& operator>>(Serialization::IStream& stream, TypedVariant&
     return stream;
 }
 
+// Linux Civ6 VA 0x39673c0
+TypedVariant::operator const TypedVariantKeyedContainer*() const {
+    if (m_type.GetType() == VariantValueType::dvt_TypedVariantMap || m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap)
+        return static_cast<const TypedVariantKeyedContainer*>(m_value.m_pBuffer);
+    return nullptr;
+}
+
+// Linux Civ6 VA 0x39673f0
+TypedVariant::operator TypedVariantKeyedContainer*() {
+    if (m_type.GetType() == VariantValueType::dvt_TypedVariantMap || m_type.GetType() == VariantValueType::dvt_TypedVariantVectorMap)
+        return static_cast<TypedVariantKeyedContainer*>(m_value.m_pBuffer);
+    return nullptr;
+}
+
 // Linux Civ6 VA 0x3967420
 TypedVariant::operator const VariantContainer*() const {
     if (m_type.GetType() == VariantValueType::dvt_VariantMap || m_type.GetType() == VariantValueType::dvt_VariantVector

@@ -18,6 +18,10 @@ void ConstHashTableForwardIterator<T>::AdvanceIfNeeded() {
         ++m_iCurr;
 }
 
+// Linux XP2 RVA 0x2bfd8b0
+template<class T>
+const T& ConstHashTableForwardIterator<T>::operator*() const { return m_kView.m_pValues[m_iCurr]; }
+
 // Linux XP2 RVA 0x2bfcbb0
 template<class T>
 ConstHashTableForwardIterator<T>& ConstHashTableForwardIterator<T>::operator++() {

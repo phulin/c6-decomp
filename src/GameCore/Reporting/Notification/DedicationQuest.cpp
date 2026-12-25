@@ -7,6 +7,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d2b930
+DedicationQuest::DedicationQuest() : Instance(Notifications::Types::NOTIFICATION_DEFAULT) {}
+
 // Linux XP2 RVA 0x2d2b950
 bool DedicationQuest::IsDuplicate(const Instance& kCompareTo) const {
     if (GetType() != kCompareTo.GetType()) return false;

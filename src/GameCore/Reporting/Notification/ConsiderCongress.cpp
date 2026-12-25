@@ -14,6 +14,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d2b0b0
+ConsiderCongress::ConsiderCongress() : Instance(Notifications::Types::NOTIFICATION_WORLD_CONGRESS_SPECIAL_SESSION_BLOCKING) {}
+
 // Linux XP2 RVA 0x2d2b1e0
 bool ConsiderCongress::IsValidForPhase() const {
     return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());

@@ -10,6 +10,9 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
+// Linux XP2 RVA 0x2d2d3c0
+GovernorPromotionNotification::GovernorPromotionNotification() : Instance(Notifications::Types::NOTIFICATION_GOVERNOR_PROMOTION_AVAILABLE) {}
+
 // Linux XP2 RVA 0x2d2d470
 bool GovernorPromotionNotification::IsValidForPhase() const {
     return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());

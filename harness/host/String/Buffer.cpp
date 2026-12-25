@@ -90,6 +90,10 @@ const bool Buffer<Size, E>::Format(const CharType* format, ...) {
     return result;
 }
 
+// Linux Civ6 VA 0x3375620
+template const bool Buffer<128, ASCII>::FormatV(const char*, va_list);
+// Linux Civ6 VA 0x3374cb0
+template const bool Buffer<128, ASCII>::Format(const char*, ...);
 // Linux Civ6 VA 0x2f7d0c0
 template const bool Buffer<256, ASCII>::FormatV(const char*, va_list);
 // Linux Civ6 VA 0x2f723f0

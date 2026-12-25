@@ -15,6 +15,7 @@ template struct Types::HashTable<GameCore::Trade::Edge*, 51, 0>;
 template struct Types::HashTable_Base<GameCore::Trade::Edge*>;
 template struct Types::HashTableView<GameCore::Trade::Edge*>;
 template class Types::HashTableForwardIterator<GameCore::Trade::Edge*>;
+template class Types::ConstHashTableForwardIterator<GameCore::Trade::Edge*>;
 
 template struct Types::HashTable<unsigned char, 1, 0>;
 template struct Types::HashTable_Base<unsigned char>;
