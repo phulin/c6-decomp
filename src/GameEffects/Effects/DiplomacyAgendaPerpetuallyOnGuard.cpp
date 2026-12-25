@@ -66,4 +66,10 @@ bool DiplomacyAgendaPerpetuallyOnGuard::Apply(const GameEffects::PlayerReference
     return true;
 }
 
+
+// Linux XP2 RVA 0x2364920
+void DiplomacyAgendaPerpetuallyOnGuard::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

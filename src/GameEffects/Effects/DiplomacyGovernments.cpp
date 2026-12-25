@@ -69,4 +69,10 @@ bool DiplomacyGovernments::Remove(const GameEffects::PlayerReference & object, i
     return true;
 }
 
+
+// Linux XP2 RVA 0x2367300
+void DiplomacyGovernments::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

@@ -62,6 +62,7 @@ bool GameEffects::Modifiers::DynamicModifier::WasActivated() const { return m_Wa
 #include <algorithm>
 #include <functional>
 #include <utility>
+#include <sstream>
 
 namespace GameEffects::Logging {
 void DetachingModifier(const std::string&, const std::string&);
@@ -599,6 +600,19 @@ void DynamicModifier::RemoveTrackedSubject(GameEffects::ModifierObjectReference&
         RemoveEffects(it->second);
         m_TrackedSubjects.erase(it);
     }
+}
+
+
+// Linux XP2 RVA 0x2333060
+const std::string& DynamicModifier::ToString() const {
+    if (m_String.empty()) {
+        std::stringstream text;
+        const auto& definition = DynamicModifier::GetDefinition();
+        const char* id = definition ? definition->GetId().c_str() : "Unknown Definition";
+        text << DynamicModifier::GetInstanceId() << ":" << id;
+        m_String = text.str();
+    }
+    return m_String;
 }
 
 } // namespace GameEffects::Modifiers

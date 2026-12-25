@@ -11,6 +11,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 // Linux XP2 RVA 0x23645c0
 bool GameEffects::Effects::DiplomacyAgendaParanoid::SupportsRemove() const {
@@ -79,6 +81,17 @@ bool DiplomacyAgendaParanoid::Apply(const GameEffects::PlayerReference & object,
     SetModifierValue(diploAdjustment);
     DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
+}
+
+
+// Linux XP2 RVA 0x23645d0
+void DiplomacyAgendaParanoid::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_DominantMilitaryPercentage << m_NearbyCityRange << m_ParanoiaModifier << m_NoThreatModifier;
+    str.NameArgument(str.GetArgumentCount() - 3, "DominantMilitaryPercentage");
+    str.NameArgument(str.GetArgumentCount() - 2, "NearbyCityRange");
+    str.NameArgument(str.GetArgumentCount() - 1, "ParanoiaModifier");
+    str.NameArgument(str.GetArgumentCount(), "NoThreatModifier");
 }
 
 } // namespace GameEffects::Effects

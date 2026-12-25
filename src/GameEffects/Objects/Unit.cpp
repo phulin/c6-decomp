@@ -29,6 +29,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include <sstream>
 
 // Linux XP2 RVA 0x23f14a0
 bool GameEffects::Objects::Unit::IsFixedLocation() const {
@@ -182,6 +183,18 @@ bool Unit::operator==(const IModifierObject& rhs) const {
     return m_Unit == other.m_Unit &&
            m_SubType == other.m_SubType &&
            m_SubValue == other.m_SubValue;
+}
+
+
+// Linux XP2 RVA 0x23f0f20
+std::string Unit::ToString() const {
+    std::stringstream text;
+    text << "Unit: " << m_Unit.GetID() << ", Owner: " << static_cast<int>(m_Unit.GetOwner())
+         << ", SubType: " << static_cast<int>(m_SubType) << ", SubValue: " << m_SubValue;
+    if (const auto* unit = Unit::GetUnit()) {
+        text << ", Type: " << static_cast<int>(unit->GetType()) << " Position: " << unit->GetX() << "x" << unit->GetY();
+    }
+    return text.str();
 }
 
 } // namespace GameEffects::Objects

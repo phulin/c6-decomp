@@ -66,4 +66,10 @@ bool DiplomacyNewWarmonger::DiplomacySimpleEffect_Initialize(const GameEffects::
     return true;
 }
 
+
+// Linux XP2 RVA 0x23dc300
+void DiplomacyNewWarmonger::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

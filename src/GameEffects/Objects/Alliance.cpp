@@ -8,6 +8,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include <sstream>
 
 namespace GameEffects::Objects {
 
@@ -81,6 +82,15 @@ bool Alliance::operator==(const IModifierObject& rhs) const {
         return false;
     const auto& other = static_cast<const Alliance&>(rhs);
     return m_Alliance == other.m_Alliance;
+}
+
+
+// Linux XP2 RVA 0x23e81a0
+std::string Alliance::ToString() const {
+    std::stringstream text;
+    text << "Alliance between: " << static_cast<int>(std::get<0>(m_Alliance)) << " and "
+         << static_cast<int>(std::get<1>(m_Alliance));
+    return text.str();
 }
 
 } // namespace GameEffects::Objects

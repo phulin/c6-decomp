@@ -21,6 +21,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include <sstream>
 
 namespace GameEffects::Objects {
 
@@ -94,6 +95,16 @@ bool Belief::operator==(const IModifierObject& rhs) const {
         return false;
     const auto& other = static_cast<const Belief&>(rhs);
     return m_Belief == other.m_Belief;
+}
+
+
+// Linux XP2 RVA 0x23e88a0
+std::string Belief::ToString() const {
+    const auto founder = std::get<1>(m_Belief);
+    std::stringstream text;
+    text << "Belief: " << static_cast<int>(std::get<0>(m_Belief)) << ", Player: " << static_cast<int>(std::get<0>(founder))
+         << ", Religion: " << static_cast<int>(std::get<1>(founder));
+    return text.str();
 }
 
 } // namespace GameEffects::Objects

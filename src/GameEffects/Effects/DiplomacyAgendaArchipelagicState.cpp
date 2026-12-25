@@ -95,4 +95,10 @@ GameCore::FixedPoint DiplomacyAgendaArchipelagicState::GetIslandPercentage(
     return iPoints / GameCore::FixedPoint(3 * iNumCities);
 }
 
+
+// Linux XP2 RVA 0x2360700
+void DiplomacyAgendaArchipelagicState::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

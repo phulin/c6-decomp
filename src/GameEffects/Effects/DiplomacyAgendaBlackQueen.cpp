@@ -12,6 +12,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 // Linux XP2 RVA 0x2360fd0
 bool GameEffects::Effects::DiplomacyAgendaBlackQueen::SupportsRemove() const {
@@ -85,6 +87,16 @@ bool DiplomacyAgendaBlackQueen::Apply(const GameEffects::PlayerReference & objec
     SetModifierValue(modifier);
     DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
+}
+
+
+// Linux XP2 RVA 0x2360fe0
+void DiplomacyAgendaBlackQueen::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_TopEspionagePercentage << m_TopEspionageBonus << m_SpyStrengthMultiplier;
+    str.NameArgument(str.GetArgumentCount() - 2, "TopEspionagePercent");
+    str.NameArgument(str.GetArgumentCount() - 1, "TopEspionageBonus");
+    str.NameArgument(str.GetArgumentCount(), "SpyStrengthMultiplier");
 }
 
 } // namespace GameEffects::Effects

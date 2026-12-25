@@ -65,4 +65,10 @@ bool DiplomacyBrokenPledge::Remove(const GameEffects::PlayerReference & object, 
     return true;
 }
 
+
+// Linux XP2 RVA 0x23ac900
+void DiplomacyBrokenPledge::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

@@ -17,6 +17,8 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects::Effects {
 
@@ -92,6 +94,13 @@ bool AdjustUnitStrengthFromCulturalIdentity::Remove(
         combat->AdjustPlayerStrengthModifier(player->GetID(), -amount);
     }
     return true;
+}
+
+
+// Linux XP2 RVA 0x23a9ca0
+void AdjustUnitStrengthFromCulturalIdentity::PushTextArguments(LocalizedString& str, int, ModifierObjectReference) const {
+    str << m_iCalculatedAmount;
+    str.NameArgument(str.GetArgumentCount(), "CalculatedAmount");
 }
 
 } // namespace GameEffects::Effects

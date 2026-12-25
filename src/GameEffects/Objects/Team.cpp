@@ -24,6 +24,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include <sstream>
 
 namespace GameEffects::Objects {
 
@@ -117,6 +118,14 @@ bool Team::operator==(const IModifierObject& rhs) const {
         return false;
     const auto& other = static_cast<const Team&>(rhs);
     return m_Team == other.m_Team;
+}
+
+
+// Linux XP2 RVA 0x23efaf0
+std::string Team::ToString() const {
+    std::stringstream text;
+    text << "Team: " << static_cast<int>(m_Team);
+    return text.str();
 }
 
 } // namespace GameEffects::Objects

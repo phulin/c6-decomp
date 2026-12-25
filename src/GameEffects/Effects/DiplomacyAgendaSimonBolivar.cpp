@@ -71,4 +71,10 @@ bool DiplomacyAgendaSimonBolivar::DiplomacySimpleEffect_Initialize(const GameEff
     return true;
 }
 
+
+// Linux XP2 RVA 0x23d9dc0
+void DiplomacyAgendaSimonBolivar::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

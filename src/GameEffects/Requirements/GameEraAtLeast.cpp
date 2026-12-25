@@ -28,6 +28,8 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -86,6 +88,13 @@ bool GameEraAtLeast::IsEraReached() const {
         if (era && era->GetChronologyIndex() >= m_minGameEraChronIndex) return true;
     }
     return false;
+}
+
+
+// Linux XP2 RVA 0x237a010
+void GameEraAtLeast::PushTextArguments(LocalizedString& str) const {
+    str.PushArgument(SubRequirementStateIcon(IsEraReached() ? SubRequirementState::Completed : SubRequirementState::InProgress));
+    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }
 
 } // namespace GameEffects::Requirements

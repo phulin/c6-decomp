@@ -88,4 +88,10 @@ bool DiplomacyEspionage::DiplomacySimpleEffect_Initialize(const GameEffects::Eff
     return true;
 }
 
+
+// Linux XP2 RVA 0x2366e60
+void DiplomacyEspionage::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

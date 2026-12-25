@@ -87,4 +87,10 @@ bool DiplomacyArchaeology::Apply(const GameEffects::PlayerReference & object, in
     return true;
 }
 
+
+// Linux XP2 RVA 0x2365e40
+void DiplomacyArchaeology::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

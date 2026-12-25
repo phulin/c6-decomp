@@ -7,6 +7,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 // Linux XP2 RVA 0x2366b50
 bool GameEffects::Effects::DiplomacyConvertCity::SupportsRemove() const {
@@ -46,6 +48,14 @@ bool DiplomacyConvertCity::DiplomacySimpleEffect_Initialize(const GameEffects::E
     const ArgumentProcessor args(parameters);
     m_ConversionPenalty = unsigned(args.GetNumericValue("ConversionPenalty", 2).AsInt());
     return true;
+}
+
+
+// Linux XP2 RVA 0x2366b60
+void DiplomacyConvertCity::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_ConversionPenalty;
+    str.NameArgument(str.GetArgumentCount(), "ConversionPenalty");
 }
 
 } // namespace GameEffects::Effects

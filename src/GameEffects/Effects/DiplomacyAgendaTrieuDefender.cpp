@@ -64,4 +64,10 @@ bool DiplomacyAgendaTrieuDefender::Apply(const GameEffects::PlayerReference & ob
     return true;
 }
 
+
+// Linux XP2 RVA 0x23650f0
+void DiplomacyAgendaTrieuDefender::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

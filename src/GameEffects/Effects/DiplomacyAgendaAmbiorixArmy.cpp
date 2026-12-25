@@ -62,4 +62,10 @@ bool DiplomacyAgendaAmbiorixArmy::Apply(const GameEffects::PlayerReference & obj
     return true;
 }
 
+
+// Linux XP2 RVA 0x2360070
+void DiplomacyAgendaAmbiorixArmy::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

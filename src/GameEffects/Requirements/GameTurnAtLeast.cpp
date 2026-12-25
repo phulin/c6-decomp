@@ -24,6 +24,8 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -76,6 +78,19 @@ bool GameTurnAtLeast::IsTurnAtLeast() const {
         if (turn - view->GetGame()->GetGameStartTurn() >= m_MinGameTurn) return true;
     }
     return false;
+}
+
+
+// Linux XP2 RVA 0x237a3e0
+void GameTurnAtLeast::PushTextArguments(LocalizedString& str) const {
+    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
+    if (view) {
+        const int turn = view->GetGame()->GetCurrentGameTurn();
+        str.PushArgument(turn - view->GetGame()->GetGameStartTurn());
+        str.NameArgument(str.GetArgumentCount(), "ElapsedTurns");
+        str.PushArgument(SubRequirementStateIcon(IsTurnAtLeast() ? SubRequirementState::Completed : SubRequirementState::InProgress));
+        str.NameArgument(str.GetArgumentCount(), "StatusIcon");
+    }
 }
 
 } // namespace GameEffects::Requirements

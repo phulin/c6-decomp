@@ -70,4 +70,10 @@ bool DiplomacyOneSidedTrades::DiplomacySimpleEffect_Initialize(const EffectParam
     return true;
 }
 
+
+// Linux XP2 RVA 0x23678d0
+void DiplomacyOneSidedTrades::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

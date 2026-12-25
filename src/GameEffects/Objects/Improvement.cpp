@@ -27,6 +27,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include <sstream>
 
 // Linux XP2 RVA 0x23ed0b0
 bool GameEffects::Objects::Improvement::IsFixedLocation() const {
@@ -176,6 +177,15 @@ bool Improvement::operator==(const IModifierObject& rhs) const {
         return false;
     const auto& other = static_cast<const Improvement&>(rhs);
     return m_Improvement == other.m_Improvement;
+}
+
+
+// Linux XP2 RVA 0x23ecc60
+std::string Improvement::ToString() const {
+    std::stringstream text;
+    text << "Improvement: " << static_cast<int>(m_Improvement.eImprovement) << ", PlotIndex: " << m_Improvement.PlotIndex
+         << ", Owner: " << static_cast<int>(m_Improvement.ePlayerId);
+    return text.str();
 }
 
 } // namespace GameEffects::Objects

@@ -212,4 +212,48 @@ GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
     return GameEffects::RequirementState::NotMet;
 }
 
+
+// Linux XP2 RVA 0x2381fa0
+void PlayerHasGoldenHordeVictory::PushTextArguments(LocalizedString& str) const {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return;
+    const auto& subject = GetSubject();
+    auto* view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) return;
+    const auto playerID = view->GetPlayerId();
+    const auto* game = context->GetGame();
+    if (!game) return;
+    if (auto* player = view->EditPlayer()) {
+        str.PushArgument(GetBarbariansKilledNum(player));
+        str.NameArgument(str.GetArgumentCount(), "BarbsKilled");
+        str.PushArgument(GetBarbariansCampsClearedNum(player));
+        str.NameArgument(str.GetArgumentCount(), "BarbCamps");
+        str.PushArgument(GetUnpillagedImprovementNum(player));
+        str.NameArgument(str.GetArgumentCount(), "UnpillagedNum");
+    }
+    const auto& players = game->GetPlayerManager().GetAliveMajors();
+    PlayerScoreVec points;
+    AddStatusIcon("BarbsKilledIcon", playerID, str, players, GetBarbariansKilledScore);
+    AddStatusIcon("BarbCampsIcon", playerID, str, players, GetBarbariansCampsClearedScore);
+    AddStatusIcon("UnpillagedIcon", playerID, str, players, GetUnpillagedImprovementScore);
+    CalculatePoints(points, players, GetBarbariansKilledScore);
+    CalculatePoints(points, players, GetBarbariansCampsClearedScore);
+    CalculatePoints(points, players, GetUnpillagedImprovementScore);
+    int score = 0;
+    for (auto row = points.begin(); row != points.end(); ++row) {
+        if (std::get<0>(*row)->GetID() == playerID) {
+            score = std::get<1>(*row);
+            break;
+        }
+    }
+    str.PushArgument(score);
+    str.NameArgument(str.GetArgumentCount(), "VictoryPoints");
+    FilterByHighestScore(points);
+    auto state = SubRequirementState::InProgress;
+    if (ContainsPlayer(points, playerID)) state = points.size() == 1 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    str.PushArgument(SubRequirementStateIcon(state));
+    str.NameArgument(str.GetArgumentCount(), "VictoryStatusIcon");
+}
+
 } // namespace GameEffects::Requirements

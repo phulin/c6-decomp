@@ -59,4 +59,10 @@ bool DiplomacyCulturalId::DiplomacySimpleEffect_Initialize(const GameEffects::Ef
     return true;
 }
 
+
+// Linux XP2 RVA 0x23abd30
+void DiplomacyCulturalId::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

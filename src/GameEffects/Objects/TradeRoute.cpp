@@ -17,6 +17,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 
 #include <string>
+#include <sstream>
 
 namespace GameEffects::Objects {
 
@@ -127,6 +128,19 @@ bool TradeRoute::operator==(const IModifierObject& rhs) const {
     const auto& other = static_cast<const TradeRoute&>(rhs);
     return m_OriginCity == other.m_OriginCity &&
            m_DestinationCity == other.m_DestinationCity;
+}
+
+
+// Linux XP2 RVA 0x23f0460
+std::string TradeRoute::ToString() const {
+    const auto* origin = GameCore::City::CManager::GetCity(m_OriginCity);
+    const auto* destination = GameCore::City::CManager::GetCity(m_DestinationCity);
+    if (origin && destination) {
+        std::stringstream text;
+        text << "Trade Route between: " << origin->GetName() << " and " << destination->GetName();
+        return text.str();
+    }
+    return "Unknown Trade Route";
 }
 
 } // namespace GameEffects::Objects

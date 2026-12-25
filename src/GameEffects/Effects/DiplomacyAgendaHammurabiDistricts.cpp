@@ -93,4 +93,10 @@ bool DiplomacyAgendaHammurabiDistricts::Apply(const GameEffects::PlayerReference
     return true;
 }
 
+
+// Linux XP2 RVA 0x23627e0
+void DiplomacyAgendaHammurabiDistricts::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

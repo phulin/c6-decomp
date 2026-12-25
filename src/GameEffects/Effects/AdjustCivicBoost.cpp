@@ -69,4 +69,8 @@ bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffec
 // Linux XP2 RVA 0x2349ba0
 bool AdjustCivicBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
+
+// Linux XP2 RVA 0x2349b80
+void AdjustCivicBoost::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
+
 } // namespace GameEffects::Effects

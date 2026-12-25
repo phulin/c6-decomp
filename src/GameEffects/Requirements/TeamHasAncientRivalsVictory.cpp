@@ -18,6 +18,8 @@
 #include "GameEffects/ITeamInterface.hpp"
 #include "GameEffects/Requirements/Victory/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -119,6 +121,48 @@ RequirementState TeamHasAncientRivalsVictory::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+
+// Linux XP2 RVA 0x23922c0
+void TeamHasAncientRivalsVictory::PushTextArguments(LocalizedString& str) const {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return;
+    const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
+    if (!subject) return;
+    const auto* game = context->GetGame();
+    if (!game) return;
+    const auto* members = subject->GetTeamPlayers();
+    const auto team = subject->GetTeam();
+    const auto hexes = static_cast<int>(Victory::CalcTeamPointsSum(members, GetNumRevealedHexes));
+    str.PushArgument(hexes);
+    str.NameArgument(str.GetArgumentCount(), "HexesExplored");
+    const auto pillaged = static_cast<int>(Victory::CalcTeamPointsSum(members, GetNumTilesPillaged));
+    str.PushArgument(pillaged);
+    str.NameArgument(str.GetArgumentCount(), "TilesPillaged");
+    const auto civics = static_cast<int>(Victory::CalcTeamPointsSum(members, GetNumCivicsCompleted));
+    str.PushArgument(civics);
+    str.NameArgument(str.GetArgumentCount(), "CivicsCompleted");
+    const auto wonders = static_cast<int>(Victory::CalcTeamPointsSum(members, GetNumWonders));
+    str.PushArgument(wonders);
+    str.NameArgument(str.GetArgumentCount(), "WondersPossessed");
+    const auto& teams = game->GetPlayerManager().GetTeamPlayersMap();
+    Victory::AddStatusIcon("ExploredStatusIcon", team, str, teams, GetNumRevealedHexes);
+    Victory::AddStatusIcon("PillagedStatusIcon", team, str, teams, GetNumTilesPillaged);
+    Victory::AddStatusIcon("CivicsStatusIcon", team, str, teams, GetNumCivicsCompleted);
+    Victory::AddStatusIcon("WondersStatusIcon", team, str, teams, GetNumWonders);
+    Victory::TeamScoreVec points;
+    Victory::CalculatePoints(points, teams, GetNumRevealedHexes);
+    Victory::CalculatePoints(points, teams, GetNumTilesPillaged);
+    Victory::CalculatePoints(points, teams, GetNumCivicsCompleted);
+    Victory::CalculatePoints(points, teams, GetNumWonders);
+    str.PushArgument(std::max(Victory::GetScoreForTeam(points, team), 0));
+    str.NameArgument(str.GetArgumentCount(), "VictoryPoints");
+    Victory::FilterByHighestScore(points);
+    auto state = SubRequirementState::InProgress;
+    if (Victory::ContainsTeam(points, team)) state = points.size() == 1 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    str.PushArgument(SubRequirementStateIcon(state));
+    str.NameArgument(str.GetArgumentCount(), "VictoryStatusIcon");
 }
 
 } // namespace GameEffects::Requirements

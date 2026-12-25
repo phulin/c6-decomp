@@ -88,4 +88,8 @@ bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string & fieldName, 
 // Linux XP2 RVA 0x23d8650
 bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
+
+// Linux XP2 RVA 0x23d8630
+void AdjustUnitPostCombatYield::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
+
 } // namespace GameEffects::Effects

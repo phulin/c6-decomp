@@ -14,6 +14,8 @@
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 #include <utility>
 
 namespace GameEffects::Requirements {
@@ -82,6 +84,20 @@ bool PlayerHasMostReligionFollowers::CheckFollowerCount(
         if (otherCount == subjectCount) tiedPlayers.push_back(std::move(*it));
     }
     return true;
+}
+
+
+// Linux XP2 RVA 0x2384110
+void PlayerHasMostReligionFollowers::PushTextArguments(LocalizedString& str) const {
+    PlayerInstancePtrVec tied;
+    int count;
+    auto state = SubRequirementState::InProgress;
+    if (CheckFollowerCount(count, tied)) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    const char* icon = SubRequirementStateIcon(state);
+    str.PushArgument(count);
+    str.NameArgument(str.GetArgumentCount(), "NumFollowers");
+    str.PushArgument(icon);
+    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }
 
 } // namespace GameEffects::Requirements

@@ -178,4 +178,10 @@ bool DiplomacyAgendaWithShieldOrOnIt::Apply(const GameEffects::PlayerReference &
     return true;
 }
 
+
+// Linux XP2 RVA 0x23659e0
+void DiplomacyAgendaWithShieldOrOnIt::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

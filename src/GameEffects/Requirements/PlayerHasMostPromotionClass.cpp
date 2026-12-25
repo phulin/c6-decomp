@@ -16,6 +16,9 @@
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "Localization/String.hpp"
 
 namespace Platform {
 int strcmp(const char * left, const char * right);
@@ -123,6 +126,36 @@ void PlayerHasMostPromotionClass::OnUnitCreatedOrDestroyed(GameCore::Unit::Insta
     const auto * promotionClass = unit->GetDefinition()->GetPromotionClass();
     if (promotionClass && Platform::strcmp(promotionClass, m_promotionClass.c_str()) == 0)
         Invalidate();
+}
+
+
+// Linux XP2 RVA 0x23837f0
+void PlayerHasMostPromotionClass::PushTextArguments(LocalizedString& str) const {
+    const auto& subject = GetSubject();
+    const auto* context = subject->QueryInterface<IGameInterface>();
+    if (!context) return;
+    const auto* view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) return;
+    const auto* game = context->GetGame();
+    if (!game) return;
+    int count;
+    PlayerInstancePtrVec tied;
+    auto state = SubRequirementState::InProgress;
+    if (CheckUnitCount(count, tied)) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    str.PushArgument(SubRequirementStateIcon(state));
+    str.NameArgument(str.GetArgumentCount(), "PromotionStatusIcon");
+    str.PushArgument(count);
+    str.NameArgument(str.GetArgumentCount(), "NumPromotionClass");
+    bool nukeWar = false;
+    for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
+        if (player->GetStats().GetWMDCityHits() > 0) {
+            nukeWar = true;
+            break;
+        }
+    }
+    str.PushArgument(SubRequirementStateIcon(nukeWar ? SubRequirementState::Failed : SubRequirementState::Completed));
+    str.NameArgument(str.GetArgumentCount(), "NoNukeWarStatusIcon");
 }
 
 } // namespace GameEffects::Requirements

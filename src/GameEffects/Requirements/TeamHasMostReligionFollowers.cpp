@@ -10,6 +10,8 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Requirements/Victory/Functions.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -61,6 +63,20 @@ RequirementState TeamHasMostReligionFollowers::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+
+// Linux XP2 RVA 0x2394680
+void TeamHasMostReligionFollowers::PushTextArguments(LocalizedString& str) const {
+    Victory::TeamListPtrVec tied;
+    int count;
+    auto state = SubRequirementState::InProgress;
+    if (CheckFollowerCount(count, tied)) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    const char* icon = SubRequirementStateIcon(state);
+    str.PushArgument(count);
+    str.NameArgument(str.GetArgumentCount(), "NumFollowers");
+    str.PushArgument(icon);
+    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }
 
 } // namespace GameEffects::Requirements

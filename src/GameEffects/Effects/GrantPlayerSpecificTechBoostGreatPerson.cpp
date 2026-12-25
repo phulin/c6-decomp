@@ -86,4 +86,8 @@ bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string
 // Linux XP2 RVA 0x236c1e0
 bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
+
+// Linux XP2 RVA 0x236c1c0
+void GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
+
 } // namespace GameEffects::Effects

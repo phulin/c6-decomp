@@ -78,4 +78,10 @@ const char * DiplomacyAgendaBullMoose::GetEffectNameTextKey(GameCore::PlayerType
     return result;
 }
 
+
+// Linux XP2 RVA 0x235f820
+void DiplomacyAgendaBullMoose::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

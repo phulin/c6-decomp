@@ -131,4 +131,13 @@ bool Emergency::operator==(const IModifierObject& rhs) const {
     return m_Emergency == other.m_Emergency;
 }
 
+
+// Linux XP2 RVA 0x23eafa0
+std::string Emergency::ToString() const {
+    std::stringstream text;
+    text << "Emergency Targeting " << static_cast<int>(std::get<0>(m_Emergency)) << " of type "
+         << static_cast<int>(std::get<1>(m_Emergency));
+    return text.str();
+}
+
 } // namespace GameEffects::Objects
