@@ -201,45 +201,47 @@ void JobManager::PushJobOntoList(JobListHandle handle, Job* job, JobSet* set, Jo
     lists[static_cast<unsigned>(handle) - 1].push_back(*job->task);
 }
 
-// tbb::task_list with its fields readable, to append with checks in between.
-struct TaskListLayout {
+// Gives the compiler a fact, and unlike __builtin_assume accepts function calls.
+inline void Assume(bool condition) { __builtin_assume(condition); }
+
+// A view of tbb::task_list, whose fields are private.
+struct TaskLinks {
     tbb::task* first;
-    tbb::task** next;
+    tbb::task** tail;
+
+    static tbb::task*& Next(tbb::task& task) { return reinterpret_cast<tbb::task**>(&task)[-1]; }
 };
-static_assert(sizeof(TaskListLayout) == sizeof(tbb::task_list), "tbb::task_list layout");
+static_assert(sizeof(TaskLinks) == sizeof(tbb::task_list), "tbb::task_list layout");
 
-// The task_prefix fields just before a task.
-inline tbb::task*& NextTask(tbb::task& task) { return reinterpret_cast<tbb::task**>(&task)[-1]; }
-#define TASK_STATE(task) (reinterpret_cast<const unsigned char*>(&(task))[-12])
-
-// Civ6 keeps a branch for each of the two checks on `set`: the first ends the
-// block before `set` is updated, the second separates clearing the task's link
-// from appending the task.
+// Appends to `ready` by hand: Civ6 has a check between clearing the task's link
+// and linking the task in, which task_list::push_back leaves no room for.
 // Linux Civ6 VA 0x3c3f226
 void JobManager::SpawnList(JobListHandle handle) {
     tbb::task_list ready;
-    TaskListLayout& tail = reinterpret_cast<TaskListLayout&>(ready);
+    TaskLinks& links = reinterpret_cast<TaskLinks&>(ready);
     JobList& list = lists[static_cast<unsigned>(handle) - 1];
     JobSet* set = nullptr;
     while (!list.empty()) {
         tbb::task& task = list.pop_front();
         if (task.ref_count() == 0) {
             JobSet* owner = static_cast<JobTask&>(task).jobSet();
-            JobSet* const previous = set;
+            const bool first = !set;
             // All jobs on a list belong to one set.
-            if (owner == set) __builtin_assume(true);
-            else __builtin_assume(!set);
-            if (!set) set = owner;
-            NextTask(task) = nullptr;
-            __builtin_assume(TASK_STATE(task) == tbb::task::allocated);
-            if (previous) __builtin_assume(owner == previous);
-            *tail.next = &task;
-            tail.next = &NextTask(task);
+            if (owner == set) {
+            } else {
+                Assume(first);
+            }
+            if (first) set = owner;
+
+            TaskLinks::Next(task) = nullptr;
+            Assume(task.state() == tbb::task::allocated);
+            if (!first) Assume(owner == set);
+            *links.tail = &task;
+            links.tail = &TaskLinks::Next(task);
         }
     }
     if (!ready.empty()) set->m_pCurrentTasks->spawn(ready);
 }
-#undef TASK_STATE
 
 // Linux Civ6 VA 0x3c3f2ce
 JobListHandle JobManager::CreateJobList() { return lists.Allocate(); }
