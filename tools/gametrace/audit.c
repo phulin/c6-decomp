@@ -304,6 +304,10 @@ static long recorded_new_game(void **exported_context, const char *settings, voi
 static char content[40][40];
 static unsigned content_count;
 static char leaders[8][2][64];
+static char map_size[64];
+static int city_states = -1;
+#define PROGRAM(result, name) ((result (*)())symbol(program, name))
+#define PLAYER_CONFIGURATION "_ZN8GameCore3App13Configuration6Player8Instance"
 
 /* Replaces the runner's c6_linux_new_game_content_enable. */
 static int enable_content(void) {
@@ -320,20 +324,36 @@ static int enable_content(void) {
         ((void (*)(void *, void *))symbol(program, "_ZN8GameCore3App13Configuration4Game8Instance13AddEnabledModERKN7Modding9ModHandleE"))(game, &handle);
         ((void (*)(void *, void *))symbol(program, "_ZN8GameCore3App13Configuration4Game8Instance14AddRequiredModERKN7Modding9ModHandleE"))(game, &handle);
     }
+    uint32_t (*const hash)(const char *) = (uint32_t (*)(const char *))symbol(program, "_ZN8GameCore8MakeHashEPKc");
+    void (*const set_number)(void *, uint32_t, int) = (void (*)(void *, uint32_t, int))symbol(program, "_ZN4Data15TypedVariantMap10SetVariantEji");
+    if (map_size[0]) {
+        void *const map = PROGRAM(void *, "_ZN8GameCore3App13Configuration4Game8Instance20EditMapConfigurationEv")(game);
+        PROGRAM(void, "_ZN8GameCore3App13Configuration3Map8Instance10SetMapSizeENS_12MapSizeTypesE")(map, hash(map_size));
+    }
+    if (city_states >= 0)
+        set_number(PROGRAM(void *, "_ZN8GameCore3App13Configuration4Game8Instance13GetGameValuesEv")(game), hash("CITY_STATE_COUNT"), city_states);
     for (unsigned i = 0; i < 8; ++i) {
         if (!leaders[i][0][0]) continue;
         void *const player = ((void *(*)(void *, unsigned))symbol(program, "_ZN8GameCore3App13Configuration4Game8Instance22GetPlayerConfigurationEj"))(game, i);
+        /* The arena fills in the first two players only. */
+        if (i >= 2) PROGRAM(void, PLAYER_CONFIGURATION "11SetMajorCivEv")(player);
         ((void (*)(void *, const char *))symbol(program, "_ZN8GameCore3App13Configuration6Player8Instance23SetCivilizationTypeNameEPKc"))(player, leaders[i][0]);
         ((void (*)(void *, const char *))symbol(program, "_ZN8GameCore3App13Configuration6Player8Instance17SetLeaderTypeNameEPKc"))(player, leaders[i][1]);
         /* The setup menu also stores the choice as DOMAIN::LEADER. Some leader
          * packs load their rules only when they find it. */
         char value[128];
         snprintf(value, sizeof value, "Players:Expansion2_Players::%s", leaders[i][1]);
-        const uint32_t key = ((uint32_t (*)(const char *))symbol(program, "_ZN8GameCore8MakeHashEPKc"))("LEADER_VALUES");
+        const uint32_t key = hash("LEADER_VALUES");
         void *const values = *(void **)((char *)player + 0x18);
         void (*set_text)(void *, uint32_t, const char *);
         *(void **)&set_text = (*(void ***)values)[0xb8 / 8];
         set_text(values, key, value);
+        if (i >= 2) {
+            PROGRAM(void, PLAYER_CONFIGURATION "7SetTeamENS_9TeamTypesE")(player, i);
+            PROGRAM(void, PLAYER_CONFIGURATION "17SetHandicapTypeIDENS_13HandicapTypesE")(player, hash("DIFFICULTY_PRINCE"));
+            PROGRAM(void, PLAYER_CONFIGURATION "8SetAliveEb")(player, 1);
+            PROGRAM(void, PLAYER_CONFIGURATION "13SetSlotStatusENS_10SlotStatusE")(player, 3); /* SS_TAKEN */
+        }
     }
     return 0;
 }
@@ -417,6 +437,8 @@ static void read_config(void) {
         if (sscanf(row, "core %4095s", core_path) == 1) continue;
         if (sscanf(row, "coverage %4095s", plan_path) == 1) continue;
         if (sscanf(row, "record %d", &record) == 1) continue;
+        if (sscanf(row, "mapsize %63s", map_size) == 1) continue;
+        if (sscanf(row, "citystates %d", &city_states) == 1) continue;
         if (content_count < sizeof content / sizeof *content && sscanf(row, "content %39s", content[content_count]) == 1) {
             ++content_count;
             continue;
