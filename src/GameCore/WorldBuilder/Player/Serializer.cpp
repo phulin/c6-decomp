@@ -11,7 +11,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameCore/WorldBuilder/SerializationDatabase.hpp"
-#include "String/Tokenizer.hpp"
+#include "String/Tokenizer.inl"
 
 #include <cstring>
 

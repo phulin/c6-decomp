@@ -108,7 +108,7 @@ public:
     virtual void LogError(const char* message) const;
     virtual bool RegisterFunction(const char* name, int arguments, bool deterministic, IDatabaseScalerFunction* function);
     virtual bool RegisterFunction(const char* name, int arguments, bool deterministic, IDatabaseAggregateFunction* function);
-    virtual bool UnRegisterFunction(const char* name);
+    virtual int UnRegisterFunction(const char* name);
     virtual void LogMemoryStats();
     virtual bool ValidateFKConstraints() const;
     virtual int ErrorCode() const;

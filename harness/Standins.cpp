@@ -41,6 +41,32 @@ int wcscpy_s(wchar_t* destination, std::size_t size, const wchar_t* source) {
     return errno = ERANGE;
 }
 
+int strcpy_s(char* destination, std::size_t size, const char* source) {
+    if (!destination || !source) return errno = EINVAL;
+    const std::size_t length = std::strlen(source);
+    if (length < size) {
+        std::memcpy(destination, source, length + 1);
+        return 0;
+    }
+    if (size) {
+        std::memcpy(destination, source, size - 1);
+        destination[size - 1] = 0;
+    }
+    return errno = EINVAL;
+}
+
+int wcsncpy_s(wchar_t* destination, std::size_t size, const wchar_t* source, std::size_t count) {
+    if (!destination || !size || !source) return errno = EINVAL;
+    const std::size_t length = wcsnlen(source, count);
+    if (length < size) {
+        std::wmemcpy(destination, source, length);
+        destination[length] = 0;
+        return 0;
+    }
+    destination[0] = 0;
+    return errno = ERANGE;
+}
+
 extern "C" int _stricmp(const char* left, const char* right) {
     if (!left || !right) return errno = EINVAL;
     const int order = strcasecmp(left, right);

@@ -532,6 +532,7 @@ def _render(record, records, problems, parents, anonymous):
             ("Manager", "0x2b511ad, 0x2b51882, 0x2b51ee6")],
         "GameCore::Game::TechNode": [("Techs", "0x2a2c3a0")],
         "String::Buffer::Writer": [("Buffer", "0x2c6a3b0")],
+        "String::Tokenizer::iterator": [("Tokenizer", "0x2d70bf0")],
         "GameCore::Emergency::Instance": [
             ("Manager", "0x2930220, 0x29308a0"),
             ("GameCore::Congress::Manager", "0x2c4cc81, 0x2c4cc87")],
