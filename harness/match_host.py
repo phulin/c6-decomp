@@ -165,6 +165,14 @@ class File:
         literal = self.object.literal(sym) if rel.addend == -4 else None
         if literal:
             return seen if image.bytes_at(seen, len(literal)) == literal else f"literal {literal[:40]!r} differs"
+        if section.flags & 32 and section.stride == 1 and sym.info & 15 == 3 and not self.object.relocations.get(sym.section):
+            # The end of a string ("true" + 4) is given as an offset into its section.
+            strings = self.object.data[section.offset:section.offset + section.size]
+            at = sym.value + rel.addend + 4
+            start = strings.rfind(b"\0", 0, at) + 1
+            literal = strings[start:strings.index(b"\0", at) + 1]
+            place = seen + rel.addend + 4 - (at - start)
+            return seen if image.bytes_at(place, len(literal)) == literal else f"literal {literal[:40]!r} differs"
         if section.flags & 4:
             return seen if self.local(sym, seen) else f"local function {sym.name or section.name} differs"
         if section.name.startswith((".bss", ".data")):

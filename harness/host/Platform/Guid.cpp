@@ -38,16 +38,18 @@ void CreateGUID(Types::guid_t& guid) {
 static inline bool IsSeparator(char character) { return character == ' ' || character == '{' || character == '-'; }
 
 static inline void SkipSeparators(const char* text, unsigned length, unsigned& at) {
-    while (at < length && IsSeparator(text[at])) ++at;
+    unsigned next = at;
+    while (next < length && IsSeparator(text[next])) ++next;
+    at = next;
 }
 
-// Read up to two hexadecimal digits for each byte in T.
 template<class T>
 static bool ReadHex(const char* text, unsigned length, unsigned& at, T& value) {
     SkipSeparators(text, length, at);
     value = 0;
     if (at >= length) return false;
-    for (unsigned digit = 0; digit < sizeof(T) * 2 && at < length; ++digit, ++at) {
+    int digit = sizeof(T) * 2;
+    do {
         const char character = text[at];
         T number;
         if (character >= '0' && character <= '9') number = character - '0';
@@ -55,22 +57,24 @@ static bool ReadHex(const char* text, unsigned length, unsigned& at, T& value) {
         else if (character >= 'A' && character <= 'F') number = character - 'A' + 10;
         else return false;
         value = (value << 4) + number;
-    }
+        ++at;
+    } while (at < length && --digit);
     return true;
 }
 
 // Linux Civ6 VA 0x3c3c3fb
 bool StringToGUID(Types::guid_t* guid, const char* text, unsigned length) {
-    if (!text) return false;
-    unsigned at = 0;
-    Types::guid_t result;
-    if (!ReadHex(text, length, at, result.data1)) return false;
-    if (!ReadHex(text, length, at, result.data2)) return false;
-    if (!ReadHex(text, length, at, result.data3)) return false;
-    for (unsigned i = 0; i < 8; ++i)
-        if (!ReadHex(text, length, at, result.data4[i])) return false;
-    if (guid) *guid = result;
-    return true;
+    if (text) {
+        Types::guid_t result;
+        unsigned at = 0;
+        if (ReadHex(text, length, at, result.data1) && ReadHex(text, length, at, result.data2) && ReadHex(text, length, at, result.data3)) {
+            for (unsigned i = 0; i < 8; ++i)
+                if (!ReadHex(text, length, at, result.data4[i])) return false;
+            if (guid) *guid = result;
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux Civ6 VA 0x3c3c65a

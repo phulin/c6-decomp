@@ -3,6 +3,10 @@
 
 namespace String {
 
+// Linux Civ6 VA 0x53d2900 (ASCII), 0x53d2910 (UTF8)
+template<Encoding E>
+const typename Base<E>::CharType* const Base<E>::EmptyString = &Terminator;
+
 template const char* const Base<ASCII>::EmptyString;
 template const char* const Base<UTF8>::EmptyString;
 template bool Base<ASCII>::IsEmpty() const;
