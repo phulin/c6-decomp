@@ -546,6 +546,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::City::Instance": [
             ("BuildQueue", "0x284defa, 0x284df2c"),
             ("GameCore::Cache::City::Instance", "0x271abb0"),
+            ("GameCore::Exports::City", "0x2c79e2f, 0x2c79f0f"),
             ("GameCore::Player::Cities", "0x2a58ead, 0x2a58ec1, 0x2a59226, 0x2a59237"),
         ],
         "GameCore::Map::Instance": [

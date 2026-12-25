@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -5,7 +6,6 @@
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/InstanceYieldAccess.inl"
 #include "GameCore/Exports/CityBuildings.hpp"
 #include "GameCore/Exports/CityBuildQueue.hpp"
 #include "GameCore/City/Reflection/Constants1.hpp"
@@ -68,18 +68,16 @@ void * City::operator new(size_t bytes) {
 // Linux XP2 RVA 0x2c79a60
 City::~City() = default;
 
-// XP2 reaches the city's member directly here and in GetBuildQueue. These call
-// its getter instead.
 // Linux XP2 RVA 0x2c79e10
 const Interfaces::ICityBuildings1 * City::GetBuildings() const {
-    return m_pkCity ? new CityBuildings(const_cast<GameCore::City::Buildings *>(&m_pkCity->GetBuildings()))
-                    : new CityBuildings(&m_pkCacheCity->GetBuildings());
+    if (m_pkCity) return new CityBuildings(const_cast<GameCore::City::Buildings *>(&m_pkCity->m_kBuildings.get()));
+    return new CityBuildings(&m_pkCacheCity->GetBuildings());
 }
 
 // Linux XP2 RVA 0x2c79ef0
 const Interfaces::ICityBuildQueue1 * City::GetBuildQueue() const {
-    return m_pkCity ? new CityBuildQueue(const_cast<GameCore::City::BuildQueue *>(&m_pkCity->GetBuildQueue()))
-                    : new CityBuildQueue(&m_pkCacheCity->GetBuildQueue());
+    if (m_pkCity) return new CityBuildQueue(const_cast<GameCore::City::BuildQueue *>(&m_pkCity->m_kBuildQueue.get()));
+    return new CityBuildQueue(&m_pkCacheCity->GetBuildQueue());
 }
 
 // Linux XP2 RVA 0x2c79a70
