@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Unit/Espionage.inl"
 #include "GameCore/Unit/Operations/SpyGainSources.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -180,6 +182,37 @@ bool SpyGainSources::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
     Rules::Espionage::Get().ResetSpyData(pkUnit);
     return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2dafb90
+Localization::String SpyGainSources::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const GameCore::UnitOperationTypes eOperation = static_cast<GameCore::UnitOperationTypes>(GetHash());
+    const int iTurns = Rules::Espionage::Get().GetTimeToComplete(eOperation, pkUnit);
+    if (const auto * pkDefinition = Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(eOperation))) {
+        const int iBaseDuration = pkDefinition->GetTurns() * Context::Globals::GetParameters()->ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER();
+        const int iDuration = Rules::Economic::Get().AdjustForGameSpeed(iBaseDuration);
+        Localization::String text = Localization::Lookup("LOC_ESPIONAGE_GAIN_SOURCES");
+        text << iTurns;
+        text << iDuration;
+        return text;
+    }
+    return Localization::String();
+}
+
+// Linux XP2 RVA 0x2dafc50
+Localization::String SpyGainSources::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    if (const auto * pkDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash())) {
+        const int iBonus = Context::Globals::GetParameters()->ESPIONAGE_BONUS_GAIN_SOURCES();
+        const int iBaseDuration = pkDefinition->GetTurns() * Context::Globals::GetParameters()->ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER();
+        const int iDuration = Rules::Economic::Get().AdjustForGameSpeed(iBaseDuration);
+        Localization::String text;
+        text = Localization::Lookup("LOC_SPYMISSIONDETAILS_UNITOPERATION_SPY_GAIN_SOURCES");
+        text << iBonus;
+        text << iDuration;
+        return text;
+    }
+    return Localization::String();
 }
 
 } // namespace GameCore::Unit::Operations

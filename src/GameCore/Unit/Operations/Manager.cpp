@@ -1,3 +1,5 @@
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -735,5 +737,21 @@ uint Manager::ms_uiComponentIndex = ~0u;
 
 // Linux XP2 RVA 0x3c07d18
 uint Manager::ms_uiComponentID;
+
+// Linux XP2 RVA 0x2da2d40
+Localization::String Manager::GetOperationConfirmationText(
+    GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit) const {
+    const auto & definitions = Definitions::GetUnitOperationDefinitions();
+    return GetHandlerFromHash(static_cast<Types::TypeHash>(definitions.At(
+        static_cast<uint>(eOperation))->GetTypeHash()))->GetOperationConfirmationText(pkUnit);
+}
+
+// Linux XP2 RVA 0x2da2da0
+Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationTypes eOperation,
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    const auto & definitions = Definitions::GetUnitOperationDefinitions();
+    return GetHandlerFromHash(static_cast<Types::TypeHash>(definitions.At(
+        static_cast<uint>(eOperation))->GetTypeHash()))->GetOperationDetailText(pkUnit, pkPlot);
+}
 
 } // namespace GameCore::Unit::Operations

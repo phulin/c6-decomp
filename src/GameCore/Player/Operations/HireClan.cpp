@@ -1,3 +1,5 @@
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/Player/Operations/HireClan.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Barbarian/ClansManager.hpp"
@@ -214,6 +216,29 @@ BaseHandler * HireClan::Create() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.cpp",
         305, 51, 0) HireClan();
+}
+
+// Linux XP2 RVA 0x26a5620
+Localization::String HireClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+    const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
+    const GameCore::UnitTypes eUnit = clans.SelectBestTribeHireUnit(kTribe);
+    const int iCost = clans.GetHireClanGoldCost(kTribe.GetTribeIndex(), m_ePlayer, eUnit);
+    const int iInterval = clans.GetOperationInterval(kTribe, m_eOperationType);
+    const int iPoints = clans.GetOperationConversionPointChange(kTribe, m_eOperationType);
+    Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_HIRE_HELP");
+    text << iCost;
+    text << std::abs(iPoints);
+    text << iInterval;
+    if (eUnit != GameCore::UnitTypes(-1)) {
+        if (const auto * pkDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit))) {
+            text << pkDefinition->GetName();
+            if (const Map::Plot::Instance * pkPlot = FindSpawnPlot(kTribe, nullptr)) {
+                if (const City::Instance * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity()))
+                    text << pkCity->GetName();
+            }
+        }
+    }
+    return text;
 }
 
 } // namespace GameCore::Player::Operations

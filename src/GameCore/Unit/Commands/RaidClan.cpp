@@ -155,4 +155,27 @@ void RaidClan::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
     BaseHandler::Start(pkUnit, kCommand);
 }
 
+// Linux XP2 RVA 0x2d90b00
+Localization::String RaidClan::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    const GameCore::PlotCoord kLocation = pkUnit->GetLocation();
+    if (kLocation.IsValid()) {
+        auto & barbarians = Barbarian::Manager::Edit();
+        if (const Barbarian::Instance * pkTribe = barbarians.GetTribeByCampLocation(kLocation)) {
+            const auto * pkDefinition = Definitions::GetBarbarianTribeDefinitions().At(
+                static_cast<uint>(pkTribe->GetTribeType()));
+            if (pkDefinition) {
+                const int iInterval = pkDefinition->GetProperty(0xbe5fbb29u);
+                const int iPoints = pkDefinition->GetProperty(0xcce287cbu);
+                const int iGold = barbarians.GetClansManager().GetRaidClanGoldReward(pkTribe->GetTribeIndex(), ePlayer);
+                text << iGold;
+                text << std::abs(iPoints);
+                text << iInterval;
+            }
+        }
+    }
+    return text;
+}
+
 } // namespace GameCore::Unit::Commands

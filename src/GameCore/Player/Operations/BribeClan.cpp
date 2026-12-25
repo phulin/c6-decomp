@@ -156,4 +156,17 @@ BaseHandler * BribeClan::Create() {
         201, 51, 0) BribeClan();
 }
 
+// Linux XP2 RVA 0x26a4c00
+Localization::String BribeClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
+    const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
+    const int iCost = clans.GetBribeClanGoldCost(kTribe.GetTribeIndex(), m_ePlayer);
+    const int iInterval = clans.GetOperationInterval(kTribe, m_eOperationType);
+    const int iPoints = std::abs(clans.GetOperationConversionPointChange(kTribe, m_eOperationType));
+    Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_BRIBE_HELP");
+    text << iCost;
+    text << iInterval;
+    text << iPoints;
+    return text;
+}
+
 } // namespace GameCore::Player::Operations

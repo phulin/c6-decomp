@@ -1,3 +1,4 @@
+#include "Localization/Functions.hpp"
 #include "GameCore/Unit/Commands/HeroAreaDamageHeal.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Definition/UnitCommand.hpp"
@@ -166,6 +167,14 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
         GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+// Linux XP2 RVA 0x2d840a0
+Localization::String HeroAreaDamageHeal::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << m_iStrength;
+    return text;
 }
 
 } // namespace GameCore::Unit::Commands

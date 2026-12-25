@@ -1,3 +1,4 @@
+#include "Localization/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Lua/Args/Handle.hpp"
@@ -200,6 +201,17 @@ int BaseHandler::GetTimeToComplete(Unit::Instance * pkUnit) const {
 // Linux XP2 RVA 0x2d96890
 bool BaseHandler::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
     return false;
+}
+
+// Linux XP2 RVA 0x2d96840
+Localization::String BaseHandler::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    return Localization::String("");
+}
+
+// Linux XP2 RVA 0x2d96860
+Localization::String BaseHandler::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    return Localization::String("");
 }
 
 } // namespace GameCore::Unit::Operations

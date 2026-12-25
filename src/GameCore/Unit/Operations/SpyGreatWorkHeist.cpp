@@ -345,4 +345,27 @@ GreatWorkListIndex SpyGreatWorkHeist::HasGreatWorkToSteal(const Unit::Instance *
     return static_cast<GreatWorkListIndex>(-1);
 }
 
+// Linux XP2 RVA 0x2db0730
+Localization::String SpyGreatWorkHeist::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_HEIST_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2db07f0
+Localization::String SpyGreatWorkHeist::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    if (pkPlot) {
+        const auto & greatWorks = Definitions::GetGreatWorkDefinitions();
+        const City::Instance * pkCity = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (pkCity) {
+            const GameCore::GreatWorkListIndex eWork = HasGreatWorkToSteal(pkUnit, pkCity);
+            if (eWork != GameCore::GreatWorkListIndex(-1)) {
+                return Localization::String(greatWorks.At(static_cast<uint>(
+                    Game::Culture::Get().GetGreatWorks()[static_cast<uint>(eWork)].m_eType))->GetName());
+            }
+        }
+    }
+    return Localization::String("");
+}
+
 } // namespace GameCore::Unit::Operations

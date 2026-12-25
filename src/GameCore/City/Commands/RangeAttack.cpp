@@ -214,4 +214,13 @@ void RangeAttack::Start(GameCore::City::Instance* city,
     BaseHandler::Start(city, district, request);
 }
 
+// Linux XP2 RVA 0x281ded0
+AutoVariableString RangeAttack::ClassParameters::toString() const {
+    AutoVariableString result;
+    result.reserve(128);
+    result.sprintf("uiModifiers: %u, x: %d, y: %d",
+        uiModifiers, kLocation0.x, kLocation0.y);
+    return result;
+}
+
 } // namespace GameCore::City::Commands

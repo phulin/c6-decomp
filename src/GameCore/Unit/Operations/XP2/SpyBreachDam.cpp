@@ -350,4 +350,16 @@ bool SpyBreachDam::HasDamToBreach(const Unit::Instance *pkUnit,
         static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), pkDistrict->GetLocation());
 }
 
+// Linux XP2 RVA 0x2dc9290
+Localization::String SpyBreachDam::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_BREACH_DAM_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2dc9350
+Localization::String SpyBreachDam::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    return Localization::String("");
+}
+
 } // namespace GameCore::Unit::Operations::XP2

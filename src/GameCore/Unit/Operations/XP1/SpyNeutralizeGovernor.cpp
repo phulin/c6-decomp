@@ -273,4 +273,19 @@ bool SpyNeutralizeGovernor::Deactivate(Unit::Instance * pkUnit, const Node & kNo
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
 
+// Linux XP2 RVA 0x2dbed80
+Localization::String SpyNeutralizeGovernor::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_NEUTRALIZE_GOVERNOR_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2dbee40
+Localization::String SpyNeutralizeGovernor::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    const int iTurns = GetNeutralizationDuration(pkUnit);
+    Localization::String text = Localization::Lookup("LOC_ESPIONAGE_NEUTRALIZE_GOVERNOR_ESTIMATE");
+    text << iTurns;
+    return text;
+}
+
 } // namespace GameCore::Unit::Operations::XP1

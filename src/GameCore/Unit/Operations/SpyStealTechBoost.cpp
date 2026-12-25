@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Unit/Operations/SpyStealTechBoost.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
@@ -346,6 +348,34 @@ bool SpyStealTechBoost::Deactivate(Unit::Instance * pkUnit, const Node & kNode) 
         Rules::Espionage::Get().ResetSpyData(pkUnit);
     }
     return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2db4c80
+Localization::String SpyStealTechBoost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_TECH_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2db4d40
+Localization::String SpyStealTechBoost::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    if (pkPlot) {
+        const Player::Instance & kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+        const auto & technologies = Definitions::GetTechnologyDefinitions();
+        const City::Instance * pkCity = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (pkCity) {
+            const int iBoosts = kPlayer.GetEspionage().GetExtraStealTechBoosts() + 1;
+            const GameCore::TechTypes eTech = _FindBestBoostToSteal(pkUnit->GetOwner(), pkCity->GetOwner());
+            if (eTech != GameCore::TechTypes(-1)) {
+                Localization::String text;
+                text = Localization::Lookup("LOC_ESPIONAGE_STEAL_TECH_ESTIMATE");
+                text << iBoosts;
+                text << technologies.At(static_cast<uint>(eTech))->GetName();
+                return text;
+            }
+        }
+    }
+    return Localization::String("");
 }
 
 } // namespace GameCore::Unit::Operations

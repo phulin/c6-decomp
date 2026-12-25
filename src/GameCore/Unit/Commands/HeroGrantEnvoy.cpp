@@ -150,4 +150,13 @@ void HeroGrantEnvoy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
+// Linux XP2 RVA 0x2d86c00
+Localization::String HeroGrantEnvoy::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    const int iFaith = GetCurrentScaledValue(ePlayer, m_iSuzerainFaith, true);
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << iFaith;
+    return text;
+}
+
 } // namespace GameCore::Unit::Commands

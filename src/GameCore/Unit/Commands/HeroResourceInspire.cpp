@@ -188,4 +188,15 @@ void HeroResourceInspire::Start(GameCore::Unit::Instance* pkUnit, const Command&
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
+// Linux XP2 RVA 0x2d892e0
+Localization::String HeroResourceInspire::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    const int iScience = GetCurrentScaledValue(ePlayer, m_iRewardScience, true);
+    const int iCulture = GetCurrentScaledValue(ePlayer, m_iRewardCulture, true);
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << iScience;
+    text << iCulture;
+    return text;
+}
+
 } // namespace GameCore::Unit::Commands

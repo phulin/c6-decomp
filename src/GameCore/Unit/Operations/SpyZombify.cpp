@@ -1,3 +1,5 @@
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
@@ -372,6 +374,23 @@ bool SpyZombify::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
         Rules::Espionage::Get().ResetSpyData(pkUnit);
     }
     return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2db6940
+Localization::String SpyZombify::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_PARTISAN_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2db6a00
+Localization::String SpyZombify::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    if (Definitions::GetUnitOperationDefinitions().Find(GetHash())) {
+        Localization::String text;
+        text = Localization::Lookup("LOC_UNITCOMMAND_SPY_SUMMON_ZOMBIES_DESCRIPTION");
+        return text;
+    }
+    return Localization::String("");
 }
 
 } // namespace GameCore::Unit::Operations

@@ -407,4 +407,21 @@ bool SpyFabricateScandal::Deactivate(Unit::Instance * pkUnit, const Node & kNode
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
 
+// Linux XP2 RVA 0x2dbb2e0
+Localization::String SpyFabricateScandal::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
+    const Localization::String text = Localization::Lookup("LOC_ESPIONAGE_FABRICATE_SCANDAL_REWARD");
+    return Rules::Espionage::Get().BuildOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(GetHash()), pkUnit, text);
+}
+
+// Linux XP2 RVA 0x2dbb3a0
+Localization::String SpyFabricateScandal::GetOperationDetailText(
+    GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
+    const int iBase = Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_BASE_ENVOYS_REMOVED();
+    const int iEnvoys = iBase + pkUnit->GetExperience().GetLevel() *
+        Context::Globals::GetParameters()->ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED();
+    Localization::String text = Localization::Lookup("LOC_ESPIONAGE_FABRICATE_SCANDAL_ESTIMATE");
+    text << iEnvoys;
+    return text;
+}
+
 } // namespace GameCore::Unit::Operations::XP1
