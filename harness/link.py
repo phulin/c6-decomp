@@ -235,10 +235,14 @@ def is_data(name, plain):
 
 
 def main():
+    global BUILD, WORK
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-j", "--jobs", type=int, default=8)
     parser.add_argument("--partial", action="store_true", help="stub missing data too, to list what remains")
+    parser.add_argument("--build", type=Path, default=BUILD, help="the CMake build to link, such as an optimized one")
     args = parser.parse_args()
+    BUILD = args.build.resolve()
+    WORK = BUILD / "harness"
     WORK.mkdir(parents=True, exist_ok=True)
     tbb.build(compiler()[0], args.jobs)
     sqlite.build()

@@ -49,6 +49,15 @@ Six functions do the same work with slightly different instructions:
 `JobManager::SpawnList`, `Database::Hash`, `Connection::ExecuteMultiple`,
 `Connection::QuerySQL`, `Platform::Realloc` and `Platform::ReallocAligned`.
 
+The library is normally built without optimization. To measure speed, build a
+separate optimized copy:
+
+~~~sh
+C6_OBJECT_FLAGS="-O2 -g1 -fno-strict-aliasing" \
+  python3 -B tools/reconstruction/check.py --build target/cpp-profile -j 8
+python3 -B harness/link.py --partial --build target/cpp-profile
+~~~
+
 ## Comparing with the original game
 
 Both sides write one line for each random draw, order and update. After each
