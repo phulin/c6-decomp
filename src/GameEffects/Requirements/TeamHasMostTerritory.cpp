@@ -14,6 +14,8 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/ITeamInterface.hpp"
 #include "GameEffects/Requirements/Victory/Functions.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -66,6 +68,23 @@ RequirementState TeamHasMostTerritory::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+
+// Linux XP2 RVA 0x2394bc0
+void TeamHasMostTerritory::PushTextArguments(LocalizedString& str) const {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
+    if (!context || !subject) return;
+    const auto team = subject->GetTeam();
+    const auto* game = context->GetGame();
+    if (!game) return;
+    const auto territorySize = static_cast<int>(Victory::CalcTeamPointsSum(subject->GetTeamPlayers(), GetTerritorySize));
+    str.PushArgument(territorySize);
+    str.NameArgument(str.GetArgumentCount(), "TerritorySize");
+    game->GetPlayerManager().GetAliveMajors();
+    Victory::TeamScoreVec scores;
+    Victory::AddStatusIcon("TerritorySizeIcon", team, str, game->GetPlayerManager().GetTeamPlayersMap(), GetTerritorySize);
 }
 
 } // namespace GameEffects::Requirements

@@ -10,6 +10,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 #include <algorithm>
 
@@ -72,6 +74,18 @@ bool DiplomacyAgendaShortLifeGlory::DiplomacySimpleEffect_Initialize(const GameE
     m_iNotAtWarPenalty = args.GetNumericValue("NotAtWarPenalty", -3).AsInt();
     m_iSinceWarPenaltyTurns = args.GetNumericValue("SinceWarPenaltyTurns", 20).AsInt();
     return true;
+}
+
+
+// Linux XP2 RVA 0x23ac640
+void DiplomacyAgendaShortLifeGlory::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_iMajorWarBonus << m_iEachWarDeclaredBonus << m_iMaxWarDeclaredBonus << m_iNotAtWarPenalty << m_iSinceWarPenaltyTurns;
+    str.NameArgument(str.GetArgumentCount() - 4, "MajorWarBonus");
+    str.NameArgument(str.GetArgumentCount() - 3, "EachWarDeclaredBonus");
+    str.NameArgument(str.GetArgumentCount() - 2, "MaxWarDeclaredBonus");
+    str.NameArgument(str.GetArgumentCount() - 1, "NotAtWarPenalty");
+    str.NameArgument(str.GetArgumentCount(), "SinceWarPenaltyTurns");
 }
 
 } // namespace GameEffects::Effects

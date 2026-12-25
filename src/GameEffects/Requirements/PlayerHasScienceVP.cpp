@@ -11,6 +11,8 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
 
@@ -70,6 +72,19 @@ bool PlayerHasScienceVP::GetProgress(int & current, int & total) const {
     current = view->GetPlayer()->GetStats().GetScienceVictoryPoints().AsInt();
     total = view->GetPlayer()->GetStats().GetScienceVictoryPointsTotalNeeded().AsInt();
     return true;
+}
+
+
+// Linux XP2 RVA 0x23f3440
+void PlayerHasScienceVP::PushTextArguments(LocalizedString& str) const {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view || !view->GetPlayer()) return;
+    const int current = view->GetPlayer()->GetStats().GetScienceVictoryPoints().AsInt();
+    const int total = view->GetPlayer()->GetStats().GetScienceVictoryPointsTotalNeeded().AsInt();
+    str.PushArgument(current);
+    str.NameArgument(str.GetArgumentCount(), "NumVictoryPoints");
+    str.PushArgument(total);
+    str.NameArgument(str.GetArgumentCount(), "TotalVictoryPoints");
 }
 
 } // namespace GameEffects::Requirements

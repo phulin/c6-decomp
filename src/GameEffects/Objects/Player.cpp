@@ -23,6 +23,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include <sstream>
 
 namespace GameEffects::Objects {
 
@@ -133,6 +134,14 @@ bool Player::operator==(const IModifierObject& rhs) const {
     return m_Player == other.m_Player &&
            m_SubType == other.m_SubType &&
            m_SubValue == other.m_SubValue;
+}
+
+
+// Linux XP2 RVA 0x23ed8c0
+std::string Player::ToString() const {
+    std::stringstream text;
+    text << "Player: " << static_cast<int>(m_Player);
+    return text.str();
 }
 
 } // namespace GameEffects::Objects

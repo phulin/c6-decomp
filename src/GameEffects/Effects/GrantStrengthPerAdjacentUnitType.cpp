@@ -24,6 +24,8 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "RecycledIDContainer.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "Types/Vector.inl"
 
 // Linux XP2 RVA 0x236d3e0
@@ -122,5 +124,12 @@ bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fiel
 
 // Linux XP2 RVA 0x236d6f0
 bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
+
+
+// Linux XP2 RVA 0x236d6b0
+void GrantStrengthPerAdjacentUnitType::PushTextArguments(LocalizedString& str, int, ModifierObjectReference) const {
+    str << m_iCalculatedAmount;
+    str.NameArgument(str.GetArgumentCount(), "CalculatedAmount");
+}
 
 } // namespace GameEffects::Effects

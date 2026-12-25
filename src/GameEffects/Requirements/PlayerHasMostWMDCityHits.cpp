@@ -14,6 +14,9 @@
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "Localization/String.hpp"
 #include <utility>
 
 namespace GameEffects::Requirements {
@@ -114,6 +117,38 @@ RequirementState PlayerHasMostWMDCityHits::Test() {
         if ((*it)->GetID() < id) return RequirementState::NotMet;
     }
     return RequirementState::Met;
+}
+
+
+// Linux XP2 RVA 0x2384500
+void PlayerHasMostWMDCityHits::PushTextArguments(LocalizedString& str) const {
+    const auto& subject = GetSubject();
+    const auto* context = subject->QueryInterface<IGameInterface>();
+    if (!context) return;
+    const auto* view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) return;
+    const auto* game = context->GetGame();
+    if (!game) return;
+    const auto* player = view->GetPlayer();
+    player->GetID();
+    str.PushArgument(player->GetStats().GetWMDCityHits());
+    str.NameArgument(str.GetArgumentCount(), "NukedCityCenters");
+    int hits;
+    PlayerInstancePtrVec tied;
+    auto state = SubRequirementState::InProgress;
+    if (CheckWMDHitCount(hits, tied)) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    str.PushArgument(SubRequirementStateIcon(state));
+    str.NameArgument(str.GetArgumentCount(), "NukeCountStatusIcon");
+    bool nukeWar = false;
+    for (const auto* player : game->GetPlayerManager().GetAliveMajors()) {
+        if (player->GetStats().GetWMDCityHits() > 0) {
+            nukeWar = true;
+            break;
+        }
+    }
+    str.PushArgument(SubRequirementStateIcon(nukeWar ? SubRequirementState::Completed : SubRequirementState::InProgress));
+    str.NameArgument(str.GetArgumentCount(), "NukeWarStatusIcon");
 }
 
 } // namespace GameEffects::Requirements

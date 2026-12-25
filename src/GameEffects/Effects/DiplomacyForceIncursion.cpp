@@ -67,4 +67,10 @@ const char * DiplomacyForceIncursion::GetEffectNameTextKey(GameCore::PlayerTypes
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_INCURSION";
 }
 
+
+// Linux XP2 RVA 0x2367050
+void DiplomacyForceIncursion::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

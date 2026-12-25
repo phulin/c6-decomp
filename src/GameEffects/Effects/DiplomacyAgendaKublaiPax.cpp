@@ -90,4 +90,10 @@ bool DiplomacyAgendaKublaiPax::DiplomacySimpleEffect_Initialize(const GameEffect
     return true;
 }
 
+
+// Linux XP2 RVA 0x2362d80
+void DiplomacyAgendaKublaiPax::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

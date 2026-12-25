@@ -15,6 +15,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 // Linux XP2 RVA 0x2360ac0
 bool GameEffects::Effects::DiplomacyAgendaAyyubidDynasty::SupportsRemove() const {
@@ -88,6 +90,16 @@ bool DiplomacyAgendaAyyubidDynasty::HasOurReligiousBuilding(GameCore::PlayerType
     for (const auto& city : GameCore::Context::Globals::GetPlayer(ePlayer).GetCities().GetList())
         if (city.GetBuildings().HasBuilding(eBuilding)) return true;
     return false;
+}
+
+
+// Linux XP2 RVA 0x2360ad0
+void DiplomacyAgendaAyyubidDynasty::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_HasBuildingBonus << m_StartedOtherReligionPenalty << m_FightingOurReligionPenalty;
+    str.NameArgument(str.GetArgumentCount() - 2, "HasBuildingBonus");
+    str.NameArgument(str.GetArgumentCount() - 1, "StartedOtherReligionPenalty");
+    str.NameArgument(str.GetArgumentCount(), "FightingOurReligionPenalty");
 }
 
 } // namespace GameEffects::Effects

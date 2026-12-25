@@ -16,6 +16,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include <sstream>
 
 // Linux XP2 RVA 0x23ec5d0
 bool GameEffects::Objects::Governor::IsFixedLocation() const {
@@ -207,6 +208,15 @@ const GameEffects::PlotReference Governor::GetPlot() const {
 const GameEffects::PlotIndex Governor::GetPlotIndex() const {
     const auto* plot = Governor::GetPlot();
     return plot ? plot->GetIndex() : -1;
+}
+
+
+// Linux XP2 RVA 0x23ebeb0
+std::string Governor::ToString() const {
+    std::stringstream text;
+    text << "Governor (" << m_Governor.GetID() << ")" << ", Owner: " << static_cast<int>(m_Governor.GetOwner());
+    if (const auto* governor = Governor::GetGovernor()) text << ", Name: " << governor->GetName().c_str();
+    return text.str();
 }
 
 } // namespace GameEffects::Objects

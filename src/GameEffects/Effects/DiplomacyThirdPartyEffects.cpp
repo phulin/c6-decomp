@@ -345,4 +345,10 @@ int DiplomacyThirdPartyEffects::CalculateAlliedWithEnemy(GameCore::PlayerTypes o
     return retVal;
 }
 
+
+// Linux XP2 RVA 0x2369410
+void DiplomacyThirdPartyEffects::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

@@ -8,6 +8,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 // Linux XP2 RVA 0x2364d20
 bool GameEffects::Effects::DiplomacyAgendaQueenNile::SupportsRemove() const {
@@ -72,6 +74,17 @@ bool DiplomacyAgendaQueenNile::DiplomacySimpleEffect_Initialize(const GameEffect
     m_EquivalentMilitaryPercentage = args.GetNumericValue("EquivalentMilitaryPercentage", 20).AsInt() * 0.01f;
     m_BetterMilitaryBonus = args.GetNumericValue("BetterMilitaryBonus", 5).AsInt();
     return true;
+}
+
+
+// Linux XP2 RVA 0x2364d30
+void DiplomacyAgendaQueenNile::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_TopMilitaryPercentage << m_EquivalentMilitaryPercentage << m_TopMilitaryBonus << m_BetterMilitaryBonus;
+    str.NameArgument(str.GetArgumentCount() - 3, "TopMilitaryPercent");
+    str.NameArgument(str.GetArgumentCount() - 2, "EquivalentMilitaryPercent");
+    str.NameArgument(str.GetArgumentCount() - 1, "TopMilitaryBonus");
+    str.NameArgument(str.GetArgumentCount(), "BetterMilitaryBonus");
 }
 
 } // namespace GameEffects::Effects

@@ -13,6 +13,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IGameInterface.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -61,6 +63,28 @@ RequirementState GameTurnMaxReached::IsTurnLimitReached() const {
             return RequirementState::AlwaysMet;
     }
     return RequirementState::NotMet;
+}
+
+
+// Linux XP2 RVA 0x237a740
+void GameTurnMaxReached::PushTextArguments(LocalizedString& str) const {
+    const auto* view = GetSubject()->QueryInterface<IGameInterface>();
+    if (view) {
+        str.PushArgument(view->GetGame()->GetMaxGameTurns());
+        str.NameArgument(str.GetArgumentCount(), "MaxGameTurn");
+        const int turn = view->GetGame()->GetCurrentGameTurn();
+        str.PushArgument(turn - view->GetGame()->GetGameStartTurn());
+        str.NameArgument(str.GetArgumentCount(), "ElapsedTurns");
+        const auto state = IsTurnLimitReached();
+        auto icon = SubRequirementState::InProgress;
+        if (state == RequirementState::NeverMet) {
+            icon = SubRequirementState::Failed;
+        } else if (state == RequirementState::AlwaysMet) {
+            icon = SubRequirementState::Completed;
+        }
+        str.PushArgument(SubRequirementStateIcon(icon));
+        str.NameArgument(str.GetArgumentCount(), "StatusIcon");
+    }
 }
 
 } // namespace GameEffects::Requirements

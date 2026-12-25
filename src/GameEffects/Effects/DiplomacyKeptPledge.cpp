@@ -65,4 +65,10 @@ bool DiplomacyKeptPledge::DiplomacySimpleEffect_Initialize(const GameEffects::Ef
     return true;
 }
 
+
+// Linux XP2 RVA 0x23acae0
+void DiplomacyKeptPledge::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

@@ -23,6 +23,8 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include <cstdlib>
 
 // Linux XP2 RVA 0x2367c10
@@ -89,5 +91,14 @@ const char * DiplomacySettledCities::GetEffectNameTextKey(GameCore::PlayerTypes)
 
 // Linux XP2 RVA 0x2367c00
 bool DiplomacySettledCities::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+
+// Linux XP2 RVA 0x2367c20
+void DiplomacySettledCities::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_IncludeCapital << m_Penalty;
+    str.NameArgument(str.GetArgumentCount() - 1, "IncludesCapital");
+    str.NameArgument(str.GetArgumentCount(), "Penalty");
+}
 
 } // namespace GameEffects::Effects

@@ -28,6 +28,8 @@
 #include "GameCore/Player/Techs.hpp"
 #include "TechTypesHash.hpp"
 #include "TechTypesSet.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -112,6 +114,43 @@ RequirementState PlayerHasTechnology::Test() {
 // Linux XP2 RVA 0x2385930
 void PlayerHasTechnology::OnTechnologyResearched(const GameCore::Player::Instance* player, GameCore::TechTypes tech) {
     if (m_Technology == tech && m_PlayerId == player->GetID()) Invalidate();
+}
+
+
+// Linux XP2 RVA 0x2385670
+void PlayerHasTechnology::PushTextArguments(LocalizedString& str) const {
+    if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER ||
+        m_Technology == GameCore::TechTypes::NO_TECH) return;
+
+    int total = 0;
+    int current = 0;
+    auto& player = GameCore::Context::Globals::GetPlayerManager().GetPlayer(m_PlayerId);
+    const auto& techs = player.GetTechs();
+    TechTypesSet visited;
+    std::function<void(GameCore::TechTypes)> visitTech =
+        // Linux XP2 RVA 0x2403ee0
+        [&visited, &total, &techs, &current, &visitTech](GameCore::TechTypes tech) {
+            visited.insert(tech);
+            total += techs.GetResearchCost(tech);
+            current += techs.GetResearchProgress(tech).AsInt();
+
+            const auto* definition = GameCore::Definitions::GetTechnologyDefinitions().At(
+                static_cast<uint32_t>(tech));
+            if (!definition) return;
+
+            for (const auto* prerequisite : definition->GetPrereqTechCollection()) {
+                const auto prerequisiteTech = GameCore::TechTypes(
+                    prerequisite->GetPrereqTechReference()->GetCollectionIndex());
+                if (visited.find(prerequisiteTech) == visited.end()) visitTech(prerequisiteTech);
+            }
+        };
+    visitTech(m_Technology);
+    str.PushArgument(techs.EstimateTurnsTo(m_Technology));
+    str.NameArgument(str.GetArgumentCount(), "EstimatedTurns");
+    str.PushArgument(current);
+    str.NameArgument(str.GetArgumentCount(), "NumCompleted");
+    str.PushArgument(total);
+    str.NameArgument(str.GetArgumentCount(), "NumTotal");
 }
 
 } // namespace GameEffects::Requirements

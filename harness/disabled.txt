@@ -10,9 +10,6 @@ GameCore::GameSummary::Instance::
 # Usage reports
 Telemetry::
 
-# Names of objects, for modifier log lines
-text GameEffects::Objects::\w+::ToString\(
-textref GameEffects::(Modifiers|RequirementSets|Requirements)::\w+::ToString\(
 
 # AI and game system log files
 GameCore::AI::[\w:]+::Log\w+\(
@@ -35,7 +32,6 @@ GameCore::AI::CongressSupport::\w+\(GameCore::Player::Instance const&, int
 
 # Wording shown to players
 Localization::String::Compose\(
-GameEffects::(Effects|Requirements|RequirementSets)::\w+::PushTextArguments\(
 
 # Civ6's own AI voting in the World Congress. It skips human players, and the
 # policy's players count as human.

@@ -11,6 +11,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_CULTURE; }
 
@@ -87,6 +89,17 @@ int DiplomacyAgendaBushido::GetFaithCultureStrength(GameCore::PlayerTypes ePlaye
     const int faith = player.GetYieldRate(GameCore::YIELD_FAITH).AsInt();
     const int culture = player.GetYieldRate(GameCore::YIELD_CULTURE).AsInt();
     return std::max(1, int(unsigned(faith) + unsigned(culture)));
+}
+
+
+// Linux XP2 RVA 0x23614d0
+void DiplomacyAgendaBushido::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_TopMilitaryPercentage << m_TopFaithCulturePercentage << m_FollowsBushidoBonus << m_IgnoresBushidoPenalty;
+    str.NameArgument(str.GetArgumentCount() - 3, "TopMilitaryPercent");
+    str.NameArgument(str.GetArgumentCount() - 2, "TopFaithCulturePercent");
+    str.NameArgument(str.GetArgumentCount() - 1, "FollowsBushidoBonus");
+    str.NameArgument(str.GetArgumentCount(), "IgnoresBushidoPenalty");
 }
 
 } // namespace GameEffects::Effects

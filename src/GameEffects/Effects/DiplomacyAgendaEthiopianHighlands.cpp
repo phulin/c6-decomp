@@ -95,4 +95,10 @@ bool DiplomacyAgendaEthiopianHighlands::Apply(const GameEffects::PlayerReference
     return true;
 }
 
+
+// Linux XP2 RVA 0x235fdc0
+void DiplomacyAgendaEthiopianHighlands::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

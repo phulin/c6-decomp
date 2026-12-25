@@ -17,6 +17,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "GameCore/City/Manager.hpp"
 #include <algorithm>
 
 namespace GameEffects::Requirements {
@@ -199,6 +200,29 @@ void PlayerHasCompStompVictory::AwardPoints(PlayerScoreVec& points,
                 std::get<1>(*it) = static_cast<int>(static_cast<unsigned>(std::get<1>(*it)) + std::get<1>(row));
             }
         });
+}
+
+
+// Linux XP2 RVA 0x2380470
+void PlayerHasCompStompVictory::PushTextArguments(LocalizedString& str) const {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return;
+    const auto& subject = GetSubject();
+    auto* view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) return;
+    const auto playerID = view->GetPlayerId();
+    const auto* game = context->GetGame();
+    if (!game) return;
+    if (auto* player = view->EditPlayer()) {
+        str.PushArgument(GetAICitiesCaptured(player));
+        str.NameArgument(str.GetArgumentCount(), "AICitiesCaptured");
+    }
+    str.PushArgument(static_cast<int>(GameCore::City::Manager::GetNumOriginalAICities(true)));
+    str.NameArgument(str.GetArgumentCount(), "TotalAICities");
+    const auto& players = game->GetPlayerManager().GetAliveMajors();
+    PlayerScoreVec scores;
+    AddStatusIcon("CompStompIcon", playerID, str, players, GetAICitiesCaptured);
 }
 
 } // namespace GameEffects::Requirements

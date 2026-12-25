@@ -28,6 +28,8 @@
 #include "GameEffects/ModifierSystem.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantKeyedContainer.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -167,5 +169,12 @@ bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldNam
 
 // Linux XP2 RVA 0x2350980
 bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
+
+
+// Linux XP2 RVA 0x2350940
+void AdjustPlayerStrengthModifier::PushTextArguments(LocalizedString& str, int, ModifierObjectReference) const {
+    str << m_AmountApplied;
+    str.NameArgument(str.GetArgumentCount(), "Property");
+}
 
 } // namespace GameEffects::Effects

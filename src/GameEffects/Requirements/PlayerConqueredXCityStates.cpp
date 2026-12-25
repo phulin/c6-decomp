@@ -16,6 +16,8 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
 
@@ -84,6 +86,30 @@ RequirementState PlayerConqueredXCityStates::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+
+// Linux XP2 RVA 0x237cc70
+void PlayerConqueredXCityStates::PushTextArguments(LocalizedString& str) const {
+    const auto& subject = GetSubject();
+    const auto* context = subject->QueryInterface<IGameInterface>();
+    if (!context) return;
+    const auto* view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) view = subject->QueryInterface<IPlayerInterface>();
+    if (!view) return;
+    const auto* game = context->GetGame();
+    if (!game) return;
+    const auto* player = view->GetPlayer();
+    player->GetID();
+    const int captured = player->GetCities().GetNumCapturedCityStates();
+    str.PushArgument(captured);
+    str.NameArgument(str.GetArgumentCount(), "CurrentConquered");
+    auto state = SubRequirementState::Failed;
+    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() > 0) {
+        state = captured >= m_conqueredTriggerCount.AsInt() ? SubRequirementState::Completed : SubRequirementState::InProgress;
+    }
+    str.PushArgument(SubRequirementStateIcon(state));
+    str.NameArgument(str.GetArgumentCount(), "StatusIcon");
 }
 
 } // namespace GameEffects::Requirements

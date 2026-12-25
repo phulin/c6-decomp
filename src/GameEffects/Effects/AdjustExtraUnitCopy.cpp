@@ -128,4 +128,8 @@ bool AdjustExtraUnitCopy::GetMetaDataValue(const std::string & fieldName, GameEf
 // Linux XP2 RVA 0x234bb10
 bool AdjustExtraUnitCopy::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
+
+// Linux XP2 RVA 0x234baf0
+void AdjustExtraUnitCopy::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
+
 } // namespace GameEffects::Effects

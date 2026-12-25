@@ -10,6 +10,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 // Linux XP2 RVA 0x2364080
 bool GameEffects::Effects::DiplomacyAgendaOptimusPrinceps::SupportsRemove() const {
@@ -72,6 +74,17 @@ bool DiplomacyAgendaOptimusPrinceps::DiplomacySimpleEffect_Initialize(const Game
     m_EquivalentTerritoryPercentage = args.GetNumericValue("EquivalentTerritoryPercentage", 20).AsInt() * 0.01f;
     m_BetterTerritoryBonus = args.GetNumericValue("BetterTerritoryBonus", 5).AsInt();
     return true;
+}
+
+
+// Linux XP2 RVA 0x2364090
+void DiplomacyAgendaOptimusPrinceps::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+    str << m_TopTerritoryPercentage << m_EquivalentTerritoryPercentage << m_TopTerritoryBonus << m_BetterTerritoryBonus;
+    str.NameArgument(str.GetArgumentCount() - 3, "TopTerritoryPercent");
+    str.NameArgument(str.GetArgumentCount() - 2, "EquivalentTerritoryPercent");
+    str.NameArgument(str.GetArgumentCount() - 1, "TopTerritoryBonus");
+    str.NameArgument(str.GetArgumentCount(), "BetterTerritoryBonus");
 }
 
 } // namespace GameEffects::Effects

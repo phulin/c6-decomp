@@ -17,6 +17,8 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "TrackedValue.hpp"
+#include "GameEffects/Functions.hpp"
+#include "Localization/String.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Math.inl"
 
@@ -93,6 +95,27 @@ RequirementState TeamDiplomaticVictory::Test() {
             return RequirementState::AlwaysMet;
     }
     return RequirementState::NotMet;
+}
+
+
+// Linux XP2 RVA 0x23f4230
+void TeamDiplomaticVictory::PushTextArguments(LocalizedString& str) const {
+    if (m_Team == GameCore::TeamTypes::NO_TEAM) return;
+    const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
+    if (!members) return;
+
+    int current = 0;
+    const int total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
+    for (auto player = members->begin(), end = members->end(); player != end; ++player) {
+        if (*player && (*player)->IsAlive()) {
+            const int playerPoints = (*player)->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+            current = Platform::Max(current, playerPoints);
+        }
+    }
+    str.PushArgument(current);
+    str.NameArgument(str.GetArgumentCount(), "NumDiplomaticPoints");
+    str.PushArgument(total);
+    str.NameArgument(str.GetArgumentCount(), "TotalDiplomaticPoints");
 }
 
 } // namespace GameEffects::Requirements

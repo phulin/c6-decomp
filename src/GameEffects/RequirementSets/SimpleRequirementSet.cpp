@@ -13,6 +13,7 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameCore/Message/Signal.inl"
+#include <sstream>
 
 namespace GameEffects::RequirementSets {
 
@@ -176,6 +177,20 @@ void SimpleRequirementSet::RemoveAllRequirements() {
     handles.clear();
     members.clear();
 }
+
+
+// Linux XP2 RVA 0x23372b0
+const std::string& SimpleRequirementSet::ToString() const {
+    if (m_String.empty()) {
+        std::stringstream text;
+        text << GetInstanceId() << ":" << SimpleRequirementSet::GetDefinition()->GetId();
+        m_String = text.str();
+    }
+    return m_String;
+}
+
+// Linux XP2 RVA 0x23374e0
+void SimpleRequirementSet::PushTextArguments(LocalizedString&) const {}
 
 } // namespace GameEffects::RequirementSets
 

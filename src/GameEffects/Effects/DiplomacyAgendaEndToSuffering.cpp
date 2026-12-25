@@ -100,4 +100,10 @@ const char * DiplomacyAgendaEndToSuffering::GetEffectNameTextKey(GameCore::Playe
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_END_TO_SUFFERING";
 }
 
+
+// Linux XP2 RVA 0x2361ab0
+void DiplomacyAgendaEndToSuffering::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
+    DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
+}
+
 } // namespace GameEffects::Effects

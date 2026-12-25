@@ -29,6 +29,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include <sstream>
 
 // Linux XP2 RVA 0x23ea8b0
 bool GameEffects::Objects::District::IsFixedLocation() const {
@@ -204,6 +205,24 @@ bool District::operator==(const IModifierObject& rhs) const {
     return m_District == other.m_District &&
            m_SubType == other.m_SubType &&
            m_SubValue == other.m_SubValue;
+}
+
+
+// Linux XP2 RVA 0x23ea250
+std::string District::ToString() const {
+    std::stringstream text;
+    text << "District: " << m_District.GetID() << ", Owner: " << static_cast<int>(m_District.GetOwner())
+         << ", SubType: " << static_cast<int>(m_SubType) << ", SubValue: " << m_SubValue;
+    if (const auto* district = District::GetDistrict()) {
+        const auto* city = district->GetCity();
+        text << ", City: ";
+        if (city) {
+            text << city->GetID();
+        } else {
+            text << "NULL";
+        }
+    }
+    return text.str();
 }
 
 } // namespace GameEffects::Objects

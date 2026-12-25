@@ -73,4 +73,8 @@ bool AdjustTechnologyBoost::GetMetaDataValue(const std::string & fieldName, Game
 // Linux XP2 RVA 0x23547c0
 bool AdjustTechnologyBoost::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const { return false; }
 
+
+// Linux XP2 RVA 0x23547a0
+void AdjustTechnologyBoost::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
+
 } // namespace GameEffects::Effects

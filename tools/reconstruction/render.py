@@ -401,6 +401,15 @@ def exported_members(owner):
         yield f"{name}& operator=({param}){default};"
 
 
+# Classes whose const ToString stores its text in m_String, with that method's address.
+STRING_CACHES = {
+    "GameEffects::Requirements::SimpleRequirement": "0x233ae30",
+    "GameEffects::Requirements::ConstRequirement": "0x233a7c0",
+    "GameEffects::RequirementSets::SimpleRequirementSet": "0x23372b0",
+    "GameEffects::Modifiers::DynamicModifier": "0x2333060",
+}
+
+
 def _render(record, records, problems, parents, anonymous):
     owner = record["name"]
     head = _head(record, anonymous)
@@ -803,10 +812,9 @@ def _render(record, records, problems, parents, anonymous):
                                  witness="0x289c400"))
             emit(member, "mutable " + member["decl"])
         elif (kind == "field" and member["name"] == "m_String"
-              and owner in ("GameEffects::Requirements::SimpleRequirement",
-                            "GameEffects::Requirements::ConstRequirement")):
-            # Both const ToString methods store the cached representation at +0x70.
-            witness = "0x233ae30" if owner.endswith("SimpleRequirement") else "0x233a7c0"
+              and owner in STRING_CACHES):
+            # Each const ToString method stores the text it builds.
+            witness = STRING_CACHES[owner]
             problems.append(dict(name=owner, reason="inferred mutable m_String", witness=witness))
             emit(member, "mutable " + member["decl"])
         elif kind == "field" and member.get("type_name") in inline:
