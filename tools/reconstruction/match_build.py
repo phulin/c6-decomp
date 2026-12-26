@@ -985,8 +985,10 @@ def source_contexts(sources, tree, includes=()):
              # The lake and sea loops at 0x2d1ae86 and 0x2d1b0a0 also
              # see the copy initializer, but not the two-int constructor.
              # MarkMapCells also copies both endpoints without cleanup.
+             # ReadPlots (0x2d64bb0) copies coordinates without a cleanup too.
              or source.resolve() in (ROOT / "src/GameCore/Player/Culture.cpp",
                                      ROOT / "src/GameCore/Map/Territory/Builder.cpp",
+                                     ROOT / "src/GameCore/WorldBuilder/Map/Functions.cpp",
                                      ROOT / "src/GameCore/Map/MapAnalysis.cpp"))
                 # OperationSupport.cpp retains cleanup for the goal and starting
                 # position copies at 0x26fbae0 + 0x3b8 and + 0x5ba.

@@ -32,30 +32,32 @@ GameCore::FixedPoint ThirdPartyWarEvaluator::EvaluateDeal(
     int & dealData, uint & secondData, GameCore::AI::DealDirection direction) {
     const GameCore::PlayerTypes target = static_cast<GameCore::PlayerTypes>(dealData);
     const GameCore::WarTypes warType = static_cast<GameCore::WarTypes>(secondData);
-    if (target != GameCore::PlayerTypes{-1} && warType != GameCore::WarTypes::NO_WAR) {
-        bool knowsCity = false;
-        for (const auto & city : a.GetTargets().GetKnowledgeBase().GetKnownCities()) {
-            if (city.GetOwner() == target) {
-                knowsCity = true;
-                break;
-            }
+    if (target == GameCore::PlayerTypes{-1} || warType == GameCore::WarTypes::NO_WAR) {
+        if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) return GameCore::AI::ValueManager::INVALID_PV;
+        return GameCore::AI::ValueManager::INVALID_PV * GameCore::FixedPoint(-1);
+    }
+    bool knowsCity = false;
+    for (const auto & city : a.GetTargets().GetKnowledgeBase().GetKnownCities()) {
+        if (city.GetOwner() == target) {
+            knowsCity = true;
+            break;
         }
-        if (knowsCity || a.GetDiplomacy().IsAtWarWith(target)) {
-            const GameCore::FixedPoint formalValue = GameCore::AI::ValueManager::Value(
-                GameCore::WarTypes::FORMAL_WAR, a.GetGrandStrategicAI().GetPlayerDiscount(), 5, a, target, false);
-            if (direction == GameCore::AI::DealDirection::FROM_A_TO_B) {
-                const GameCore::FixedPoint value = GameCore::AI::ValueManager::Value(
-                    warType, a.GetGrandStrategicAI().GetPlayerDiscount(), 5, a, target, false);
-                if (formalValue < GameCore::FixedPoint(0)) return -value;
-                return std::max(formalValue * GameCore::FixedPoint(0.5f) - value,
-                                GameCore::FixedPoint(100) * GameCore::FixedPoint(-1));
-            }
+    }
+    if (knowsCity || a.GetDiplomacy().IsAtWarWith(target)) {
+        const GameCore::FixedPoint formalValue = GameCore::AI::ValueManager::Value(
+            GameCore::WarTypes::FORMAL_WAR, a.GetGrandStrategicAI().GetPlayerDiscount(), 5, a, target, false);
+        if (direction == GameCore::AI::DealDirection::FROM_A_TO_B) {
             const GameCore::FixedPoint value = GameCore::AI::ValueManager::Value(
                 warType, a.GetGrandStrategicAI().GetPlayerDiscount(), 5, a, target, false);
-            if (formalValue < GameCore::FixedPoint(0))
-                return std::max(value, GameCore::FixedPoint(100) * GameCore::FixedPoint(-1));
-            return value - formalValue;
+            if (formalValue < GameCore::FixedPoint(0)) return -value;
+            return std::max(formalValue * GameCore::FixedPoint(0.5f) - value,
+                            GameCore::FixedPoint(100) * GameCore::FixedPoint(-1));
         }
+        const GameCore::FixedPoint value = GameCore::AI::ValueManager::Value(
+            warType, a.GetGrandStrategicAI().GetPlayerDiscount(), 5, a, target, false);
+        if (formalValue < GameCore::FixedPoint(0))
+            return std::max(value, GameCore::FixedPoint(100) * GameCore::FixedPoint(-1));
+        return value - formalValue;
     }
     if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) return GameCore::AI::ValueManager::INVALID_PV;
     return GameCore::AI::ValueManager::INVALID_PV * GameCore::FixedPoint(-1);

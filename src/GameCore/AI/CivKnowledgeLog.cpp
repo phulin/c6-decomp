@@ -13,6 +13,12 @@
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "String/Basic.hpp"
 #include "Types/Vector.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+
+namespace GameCore::Definition {
+// Find comes before At, which uses the same vector access.
+template const Yield* DefinitionCollectionWithTypeIndex<Yield>::Find(uint32_t) const;
+}
 
 // Emitted first, so that the compiler knows they cannot throw.
 template Types::ptr64<FixedPointT<8>>::operator FixedPointT<8>*() const;

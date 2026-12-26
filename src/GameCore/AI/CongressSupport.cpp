@@ -61,6 +61,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "RecycledIDContainer.inl"
+#include "GameCore/Definition/BuildingTraits.inl"
 
 #include <algorithm>
 #include <limits>
@@ -535,7 +536,7 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
                 for (const auto& pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
                     if (pPlayer->GetID() != owner.GetID()) {
                         const GameCore::FixedPoint xLead =
-                            pPlayer->GetGreatPeoplePoints().GetCachedPointsPerTurn(eClass) - xOurPoints;
+                            xOurPoints - pPlayer->GetGreatPeoplePoints().GetCachedPointsPerTurn(eClass);
                         xLargestLead = std::max(xLargestLead, xLead);
                         if (xLead < 0) {
                             bIsLast = false;
