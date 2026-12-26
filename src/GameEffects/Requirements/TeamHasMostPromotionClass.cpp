@@ -4,9 +4,12 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/InstancePlayers.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
@@ -180,8 +183,9 @@ void TeamHasMostPromotionClass::PushTextArguments(LocalizedString& str) const {
     if (!game) return;
     int count;
     Victory::TeamListPtrVec tied;
+    const bool hasMost = CheckUnitCount(count, tied);
     auto state = SubRequirementState::InProgress;
-    if (CheckUnitCount(count, tied)) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    if (hasMost) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
     str.PushArgument(SubRequirementStateIcon(state));
     str.NameArgument(str.GetArgumentCount(), "PromotionStatusIcon");
     str.PushArgument(count);

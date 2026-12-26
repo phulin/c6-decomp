@@ -78,7 +78,7 @@ GameEffects::ModifierObjectReference DefaultMakeObject(
 namespace GameEffects {
 
 // Linux XP2 RVA 0x23292e0
-const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState) {
+const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState) noexcept {
     switch (static_cast<unsigned>(curState)) {
         case 0: return "[ICON_Bolt]";
         case 1: return "[ICON_Checkmark]";

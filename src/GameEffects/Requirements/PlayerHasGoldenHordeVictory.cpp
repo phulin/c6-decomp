@@ -2,6 +2,7 @@
 #include "fastdelegate/FastDelegate1.inl"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/InstancePlayers.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -16,6 +17,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Manager.inl"
 #include "GameEffects/Instance.hpp"
 #include "Localization/String.hpp"
 #include <algorithm>
@@ -250,8 +252,9 @@ void PlayerHasGoldenHordeVictory::PushTextArguments(LocalizedString& str) const 
     str.PushArgument(score);
     str.NameArgument(str.GetArgumentCount(), "VictoryPoints");
     FilterByHighestScore(points);
+    const bool leading = ContainsPlayer(points, playerID);
     auto state = SubRequirementState::InProgress;
-    if (ContainsPlayer(points, playerID)) state = points.size() == 1 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    if (leading) state = points.size() == 1 ? SubRequirementState::Completed : SubRequirementState::Tied;
     str.PushArgument(SubRequirementStateIcon(state));
     str.NameArgument(str.GetArgumentCount(), "VictoryStatusIcon");
 }

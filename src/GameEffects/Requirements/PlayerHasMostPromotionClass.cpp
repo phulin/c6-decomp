@@ -1,6 +1,7 @@
 #include "GameEffects/Requirements/PlayerHasMostPromotionClass.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/InstancePlayers.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
@@ -13,6 +14,8 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
@@ -141,8 +144,9 @@ void PlayerHasMostPromotionClass::PushTextArguments(LocalizedString& str) const 
     if (!game) return;
     int count;
     PlayerInstancePtrVec tied;
+    const bool hasMost = CheckUnitCount(count, tied);
     auto state = SubRequirementState::InProgress;
-    if (CheckUnitCount(count, tied)) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    if (hasMost) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
     str.PushArgument(SubRequirementStateIcon(state));
     str.NameArgument(str.GetArgumentCount(), "PromotionStatusIcon");
     str.PushArgument(count);

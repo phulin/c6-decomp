@@ -16,6 +16,9 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/InstancePlayers.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
 #include "Localization/String.hpp"
 #include <utility>
 
@@ -136,8 +139,9 @@ void PlayerHasMostWMDCityHits::PushTextArguments(LocalizedString& str) const {
     str.NameArgument(str.GetArgumentCount(), "NukedCityCenters");
     int hits;
     PlayerInstancePtrVec tied;
+    const bool hasMost = CheckWMDHitCount(hits, tied);
     auto state = SubRequirementState::InProgress;
-    if (CheckWMDHitCount(hits, tied)) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    if (hasMost) state = tied.size() == 0 ? SubRequirementState::Completed : SubRequirementState::Tied;
     str.PushArgument(SubRequirementStateIcon(state));
     str.NameArgument(str.GetArgumentCount(), "NukeCountStatusIcon");
     bool nukeWar = false;

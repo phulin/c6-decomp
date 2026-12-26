@@ -1,3 +1,4 @@
+#include "GameCore/Player/ManagerTeams.inl"
 #include "GameCore/Player/ManagerMinorIDs.inl"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -93,9 +94,6 @@ const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() c
 
 // Linux XP2 RVA 0x20b9e30
 const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs; }
-
-// Linux XP2 RVA 0x24274a0
-const GameCore::Player::TeamMap & GameCore::Player::Manager::GetTeamPlayersMap() const { return m_aTeamPlayersMap; }
 
 // Linux XP2 RVA 0x2b53250
 void GameCore::Player::Manager::CreateComponents() {}

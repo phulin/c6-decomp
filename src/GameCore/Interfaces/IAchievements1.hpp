@@ -15,7 +15,7 @@ public:
     virtual bool IncrementStat(const char* stat, const char* achievement, int unlockThreshold, int progressDelta, int delta) = 0;
     virtual bool ShowProgress(const char* achievement, uint current, uint required) = 0;
     virtual void Entry8() = 0;
-    virtual bool SetStat(const char* name, int value, bool store) = 0;
+    virtual bool SetStat(const char* name, int value) = 0;
 };
 
 } // namespace GameCore::Interfaces

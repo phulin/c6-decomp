@@ -18,6 +18,8 @@
 #include "GameEffects/ITeamInterface.hpp"
 #include "GameEffects/Requirements/Victory/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/InstancePlayers.inl"
+#include "GameCore/Player/Manager.inl"
 #include "GameEffects/Functions.hpp"
 #include "Localization/String.hpp"
 
@@ -156,11 +158,14 @@ void TeamHasAncientRivalsVictory::PushTextArguments(LocalizedString& str) const 
     Victory::CalculatePoints(points, teams, GetNumTilesPillaged);
     Victory::CalculatePoints(points, teams, GetNumCivicsCompleted);
     Victory::CalculatePoints(points, teams, GetNumWonders);
-    str.PushArgument(std::max(Victory::GetScoreForTeam(points, team), 0));
+    int score = Victory::GetScoreForTeam(points, team);
+    if (score < 0) score = 0;
+    str.PushArgument(score);
     str.NameArgument(str.GetArgumentCount(), "VictoryPoints");
     Victory::FilterByHighestScore(points);
+    const bool leading = Victory::ContainsTeam(points, team);
     auto state = SubRequirementState::InProgress;
-    if (Victory::ContainsTeam(points, team)) state = points.size() == 1 ? SubRequirementState::Completed : SubRequirementState::Tied;
+    if (leading) state = points.size() == 1 ? SubRequirementState::Completed : SubRequirementState::Tied;
     str.PushArgument(SubRequirementStateIcon(state));
     str.NameArgument(str.GetArgumentCount(), "VictoryStatusIcon");
 }

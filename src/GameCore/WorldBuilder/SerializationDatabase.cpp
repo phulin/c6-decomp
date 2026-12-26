@@ -1,6 +1,7 @@
 #include "GameCore/WorldBuilder/SerializationDatabase.hpp"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Context/EngineUtilityAccess.inl"
 #include "String/Buffer.inl"
 #include "String/TempT.inl"
 

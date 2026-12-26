@@ -9,6 +9,7 @@
 #include "GameCore/Cache/City/Trade.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Lua/MethodWrapper.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -75,8 +76,10 @@ int32 ICityTrade::lHasTradeRouteFrom(lua_State* L) {
     const auto player = static_cast<PlayerTypes>(lua_tointeger(L, 2));
     bool found = false;
     for (const auto& route : routes) {
-        if (route.m_kOriginCity.GetPlayer() == player) found = true;
-        if (found) break;
+        if (route.m_kOriginCity.GetPlayer() == player) {
+            found = true;
+            break;
+        }
     }
     lua_pushboolean(L, found);
     return 1;

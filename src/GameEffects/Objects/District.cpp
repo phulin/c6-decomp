@@ -213,7 +213,8 @@ std::string District::ToString() const {
     std::stringstream text;
     text << "District: " << m_District.GetID() << ", Owner: " << static_cast<int>(m_District.GetOwner())
          << ", SubType: " << static_cast<int>(m_SubType) << ", SubValue: " << m_SubValue;
-    if (const auto* district = District::GetDistrict()) {
+    const auto* district = District::GetDistrict();
+    if (district) {
         const auto* city = district->GetCity();
         text << ", City: ";
         if (city) {
