@@ -10,6 +10,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Unit/Archaeology.hpp"
 

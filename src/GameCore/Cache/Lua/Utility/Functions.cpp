@@ -8,7 +8,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "Lua/Table.hpp"
+#include "Lua/Table.inl"
 #include "lua_State.hpp"
 
 namespace GameCore::Cache::Lua::Utility {
