@@ -7,7 +7,7 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GlobalAi.hpp"
-#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/Planning/Instance.inl"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Planning/UnitPlanningJob.inl"
 #include "GameCore/AI/Targets.hpp"
@@ -53,7 +53,6 @@ template ptr64<GameCore::AI::Planning::Instance::MoveInformation>::operator
     GameCore::AI::Planning::Instance::MoveInformation*() const;
 template void Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAlloc::Default<1, 0>>::Destroy(
     GameCore::AI::Planning::Instance::MoveInformation*, unsigned);
-template unsigned Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAlloc::Default<1, 0>>::size() const;
 } // namespace Types
 
 // Linux XP2 RVA 0x21a36f0
@@ -82,9 +81,6 @@ void Instance::Reinitialize(const GameCore::AI::Targets & targets, int) {
 
 // Linux XP2 RVA 0x21b9d80
 const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
-
-// Linux XP2 RVA 0x21b9d90
-size_t Instance::size() const { return m_availablePlots.size(); }
 
 // Linux XP2 RVA 0x21b8910
 bool Instance::CanReach(const GameCore::PlotCoord & location, uint numTurns, bool movesRemain,
