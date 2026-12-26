@@ -104,6 +104,10 @@ before reading them, even with empty braces.
 with `python3 -B tools/reconstruction/match.py 0x2bbaa50`. This uses a separate
 incremental code generation step and leaves the native test settings unchanged.
 
+The matcher does not look at what text says. After a build, run
+`python3 -B tools/reconstruction/match_text.py` to list functions whose text
+the original lacks. Functions that use a table of text can be listed wrongly.
+
 ## Reading the results
 
 `generated/include/XP2.hpp` includes all generated declarations. Use each

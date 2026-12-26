@@ -263,12 +263,12 @@ int32 ICityBuildQueue::lGetSize(lua_State* L) {
 int32 ICityBuildQueue::lCanProduce(lua_State* L) {
     const auto* queue = GetInstance(L, 1, true);
     ::Data::TypedVariantMap parameters;
-    uint productionHash = ~0u;
-    bool hasHash = false;
     bool wantsResults = false;
     bool exclusionTest = false;
     bool hasParameters = false;
     bool hasExclusionTest = false;
+    bool hasHash = false;
+    uint productionHash = ~0u;
     const int count = lua_gettop(L);
     if (count >= 2) {
         if (lua_istable(L, 2)) {
