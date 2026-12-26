@@ -55,7 +55,9 @@ T* RecycledIDContainer<T, N, B>::GetAtIndex(int index) const {
 template<class T, unsigned N, unsigned B>
 typename RecycledIDContainer<T, N, B>::BlockEntry& RecycledIDContainer<T, N, B>::GetBlockEntry(GameCore::IDType id) {
     const uint i = id & IndexBitsMask;
-    return m_kBlocks[i / N]->m_aEntries[i % N];
+    const uint block = i / N;
+    const uint offset = i - block * N;
+    return m_kBlocks[block]->m_aEntries[offset];
 }
 
 // Linux XP2 RVA 0x2a5d350
@@ -341,11 +343,13 @@ void RecycledIDContainer<T, N, B>::Destroy() {
 // Linux XP2 RVA 0x2bac900
 template<class T, unsigned N, unsigned B>
 uint RecycledIDContainer<T, N, B>::GetIndex(const BlockEntry* entry) {
-    uint first = 0;
-    for (auto* block : m_kBlocks) {
-        auto* start = block->m_aEntries;
-        if (entry >= start && entry < start + N) return first + (entry - start);
-        first += N;
+    if (m_kBlocks.size() > 0) {
+        uint first = 0;
+        for (auto* block : m_kBlocks) {
+            auto* start = block->m_aEntries;
+            if (entry >= start && entry < start + N) return first + (entry - start);
+            first += N;
+        }
     }
     return InvalidID;
 }
@@ -359,7 +363,7 @@ typename RecycledIDContainer<T, N, B>::iterator RecycledIDContainer<T, N, B>::Re
 
 // Linux XP2 RVA 0x2ba1810
 template<class T, unsigned N, unsigned B>
-RecycledIDContainer<T, N, B>::iterator::iterator() : m_pkBlock(nullptr) {}
+RecycledIDContainer<T, N, B>::iterator::iterator() {}
 
 // Linux XP2 RVA 0x2d20570
 template<class T, unsigned N, unsigned B>
@@ -427,7 +431,7 @@ typename RecycledIDContainer<T, N, B>::iterator RecycledIDContainer<T, N, B>::en
 
 // Linux XP2 RVA 0x2bab1a0
 template<class T, unsigned N, unsigned B>
-RecycledIDContainer<T, N, B>::const_iterator::const_iterator() : m_pkBlock(nullptr) {}
+RecycledIDContainer<T, N, B>::const_iterator::const_iterator() {}
 
 // Linux XP2 RVA 0x2d20030
 template<class T, unsigned N, unsigned B>

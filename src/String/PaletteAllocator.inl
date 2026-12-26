@@ -87,9 +87,8 @@ void* PaletteAllocator<N, Allocator>::Bin::Alloc(uint bytes) {
 // Linux XP2 RVA 0x2724d40
 template<unsigned N, class Allocator>
 PaletteAllocator<N, Allocator>::Bin::Bin(uint alignment)
-    : pNext(nullptr), uiAlignment(alignment), uiCurrentOffset(0) {
-    if (alignment > BaseAlignment) uiCurrentOffset = alignment - BaseAlignment;
-}
+    : pNext(nullptr), uiAlignment(alignment),
+      uiCurrentOffset(alignment > BaseAlignment ? alignment - BaseAlignment : 0) {}
 
 // Linux XP2 RVA 0x2724d90
 template<unsigned N, class Allocator>
