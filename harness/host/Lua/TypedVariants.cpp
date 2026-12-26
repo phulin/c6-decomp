@@ -10,6 +10,12 @@ namespace Lua {
 template<>
 inline bool Details::Get<bool>(lua_State* L, int index) { return lua_toboolean(L, index); }
 
+template<>
+inline void Details::ArgValidator<double>::Validate(lua_Number&, bool&, lua_State*) {}
+
+template<>
+inline double Details::FromLuaAnalog<double>::Convert(lua_Number value) { return value; }
+
 // Linux Civ6 VA 0x3255ff0
 Value::operator bool() const { return GetAs<bool>(); }
 
