@@ -14,6 +14,12 @@
 #include <algorithm>
 #include "Types/Vector.inl"
 #include "Types/VectorAt.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+
+namespace GameCore::Definition {
+// Find comes before At, which uses the same vector access.
+template const Unit* DefinitionCollectionWithTypeIndex<Unit>::Find(uint32_t) const;
+}
 
 namespace GameCore::AI {
 
