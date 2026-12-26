@@ -312,31 +312,19 @@ void _Hash<Traits>::_Insert_bucket(iterator node, size_type bucket) {
         if (pos == first) first = node;
         return;
     }
-    if constexpr (!std::is_same<typename Traits::value_type, key_type>::value) {
-        // XP2 0x244e810 inserts at the low end of an existing map bucket.
-        _List.splice(first, _List, node);
-        if (first == end()) last = node;
-        first = node;
-        return;
-    }
-    if (first == end()) first = node;
-    else _List.splice(std::next(last), _List, node);
-    last = node;
+    // XP2 0x2520140 (set) and 0x244e560 (map) insert at the low end of an
+    // existing bucket. The first entry of a bucket goes to the end of the list.
+    _List.splice(first, _List, node);
+    if (first == end()) last = node;
+    first = node;
 }
 
 // Linux XP2 RVA 0x25206e0
 template<class Traits>
 void _Hash<Traits>::_Reinsert() {
-    if constexpr (!std::is_same<typename Traits::value_type, key_type>::value) {
-        // XP2 0x244e500 moves each original node out of the unindexed prefix.
-        for (auto remaining = _List.size(); remaining; --remaining) {
-            auto node = _List.begin();
-            _Insert_bucket(node, _Hashval(_Key(*node)));
-        }
-        return;
-    }
-    for (auto it = _List.begin(); it != _List.end();) {
-        const auto node = it++;
+    // Each original node moves out of the unindexed prefix.
+    for (auto remaining = _List.size(); remaining; --remaining) {
+        auto node = _List.begin();
         _Insert_bucket(node, _Hashval(_Key(*node)));
     }
 }
@@ -358,7 +346,8 @@ auto _Hash<Traits>::insert(const key_type& key) -> std::pair<iterator, bool> {
     auto it = find(key);
     if (it != end()) return {it, false};
     const auto bucket = _Hashval(key);
-    it = _List.emplace(end(), key);
+    _List.push_front(key);
+    it = _List.begin();
     _Insert_bucket(it, bucket);
     _Check_size();
     return {it, true};

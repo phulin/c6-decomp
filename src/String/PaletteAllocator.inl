@@ -37,10 +37,8 @@ template<unsigned N, class Allocator>
 void* PaletteAllocator<N, Allocator>::Alloc(uint bytes, uint alignment) {
     const uint size = (bytes + alignment - 1) & -alignment;
     if (size >= BinSize - MinBinSize) {
-        uint offset = 0;
-        if (alignment > BaseAlignment) offset = alignment - BaseAlignment;
-        auto* block = static_cast<byte*>(AllocBlock(size));
-        return block ? block + offset : nullptr;
+        const uint offset = alignment <= BaseAlignment ? 0 : alignment - BaseAlignment;
+        return static_cast<byte*>(AllocBlock(size)) + offset;
     }
 
     for (auto* bin = m_pBins; bin; bin = bin->pNext) {
@@ -88,7 +86,7 @@ void* PaletteAllocator<N, Allocator>::Bin::Alloc(uint bytes) {
 template<unsigned N, class Allocator>
 PaletteAllocator<N, Allocator>::Bin::Bin(uint alignment)
     : pNext(nullptr), uiAlignment(alignment),
-      uiCurrentOffset(alignment > BaseAlignment ? alignment - BaseAlignment : 0) {}
+      uiCurrentOffset(alignment <= BaseAlignment ? 0 : alignment - BaseAlignment) {}
 
 // Linux XP2 RVA 0x2724d90
 template<unsigned N, class Allocator>
