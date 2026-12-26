@@ -267,7 +267,6 @@ void Vector<T, A>::assign(unsigned count, const T& value) {
     if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
     if (count < m_nCurrSize) {
         Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
-        m_nCurrSize = count;
     }
     assign_impl(count, value, std::is_copy_assignable<T>{});
     m_nCurrSize = count;

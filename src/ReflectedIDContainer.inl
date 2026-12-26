@@ -60,7 +60,10 @@ T * ReflectedIDContainer<T, InstancesPerBlock, IndexBitsTotal>::Find(GameCore::I
     if (id != static_cast<uint>(-1)) {
         const uint uiIndex = id & ((1u << IndexBitsTotal) - 1);
         const uint uiBlock = uiIndex / InstancesPerBlock;
-        if (uiBlock < m_kBlocks.size()) return m_kBlocks[uiBlock]->m_aEntries[uiIndex - uiBlock * InstancesPerBlock].m_pObject;
+        if (uiBlock < m_kBlocks.size()) {
+            const uint uiOffset = uiIndex - uiBlock * InstancesPerBlock;
+            return m_kBlocks[uiBlock]->m_aEntries[uiOffset].m_pObject;
+        }
     }
     return nullptr;
 }
