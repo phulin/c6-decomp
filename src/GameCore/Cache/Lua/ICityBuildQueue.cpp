@@ -12,6 +12,8 @@
 #include "GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "GameCore/Cache/Lua/ICity.hpp"
 #include "Data/TypedVariantMap.hpp"
+#include "GameCore/City/Operations/BuildParameters.inl"
+#include "Lua/Table.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace Lua::Details { void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map); }
@@ -336,6 +338,44 @@ int32 ICityBuildQueue::lCanProduce(lua_State* L) {
         lua_pushboolean(L, false);
     }
     return 1;
+}
+
+// Linux XP2 RVA 0x2774f80
+int32 ICityBuildQueue::lGetAt(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    const auto index = static_cast<uint>(lua_tointeger(L, 2));
+    if (index < queue->GetSize()) {
+        if (const auto* node = queue->GetAt(index)) {
+            ::Lua::Table entry = ::Lua::Table::Create(L, 0, 6);
+            entry["Directive"] = static_cast<int>(node->eDirective);
+            switch (node->eDirective) {
+            case OrderTypes::ORDER_CONSTRUCT:
+                entry["BuildingType"] = static_cast<int>(node->GetBuildingType());
+                break;
+            case OrderTypes::ORDER_TRAIN:
+                entry["UnitType"] = static_cast<int>(node->GetUnitType());
+                entry["MilitaryFormationType"] = static_cast<int>(node->GetMilitaryFormationType());
+                break;
+            case OrderTypes::ORDER_ZONE:
+                entry["DistrictType"] = static_cast<int>(node->GetDistrictType());
+                break;
+            case OrderTypes::ORDER_ADVANCE:
+                entry["ProjectType"] = static_cast<int>(node->GetProjectType());
+                break;
+            }
+            entry["Modifiers"] = static_cast<int>(node->uiModifiers);
+
+            {
+                ::Lua::Table location = ::Lua::Table::Create(L, 0, 2);
+                location["x"] = static_cast<int>(node->GetLocation().x);
+                location["y"] = static_cast<int>(node->GetLocation().y);
+                entry["Location"] = location;
+            }
+            entry.Push();
+            return 1;
+        }
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

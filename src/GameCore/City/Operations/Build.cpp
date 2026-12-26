@@ -1,3 +1,4 @@
+#include "GameCore/City/Operations/BuildParameters.inl"
 #include "GameCore/City/Operations/Build.inl"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariant.hpp"
@@ -46,40 +47,20 @@ void Build::ClassParameters::SetLocation(const GameCore::PlotCoord & kTheLocatio
     kLocation = kTheLocation;
 }
 
-// Linux XP2 RVA 0x1fe4b50
-GameCore::UnitTypes Build::ClassParameters::GetUnitType() const { return eUnitType; }
-
 // Linux XP2 RVA 0x2822970
 void Build::ClassParameters::SetUnitType(GameCore::UnitTypes value) { eUnitType = value; }
-
-// Linux XP2 RVA 0x270bb70
-GameCore::BuildingTypes Build::ClassParameters::GetBuildingType() const { return eBuildingType; }
 
 // Linux XP2 RVA 0x2822960
 void Build::ClassParameters::SetBuildingType(GameCore::BuildingTypes value) { eBuildingType = value; }
 
-// Linux XP2 RVA 0x270bb80
-GameCore::DistrictTypes Build::ClassParameters::GetDistrictType() const { return eDistrictType; }
-
 // Linux XP2 RVA 0x2822990
 void Build::ClassParameters::SetDistrictType(GameCore::DistrictTypes value) { eDistrictType = value; }
-
-// Linux XP2 RVA 0x2424f00
-GameCore::ProjectTypes Build::ClassParameters::GetProjectType() const { return eProjectType; }
 
 // Linux XP2 RVA 0x28229a0
 void Build::ClassParameters::SetProjectType(GameCore::ProjectTypes value) { eProjectType = value; }
 
 // Linux XP2 RVA 0x2822950
 void Build::ClassParameters::SetModifiers(uint value) { uiModifiers = value; }
-
-// Linux XP2 RVA 0x2775520
-const GameCore::PlotCoord & Build::ClassParameters::GetLocation() const { return kLocation; }
-
-// Linux XP2 RVA 0x2775510
-GameCore::MilitaryFormationTypes Build::ClassParameters::GetMilitaryFormationType() const {
-    return eMilitaryFormationType;
-}
 
 // Linux XP2 RVA 0x2822980
 void Build::ClassParameters::SetMilitaryFormationType(GameCore::MilitaryFormationTypes value) {
