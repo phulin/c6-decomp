@@ -2429,10 +2429,11 @@ void Achievements::OnPlayerTurnInitializationComplete(Player::Instance* pPlayer)
                 const auto* capitalPlot = capital->GetPlot();
                 const auto* map = Globals::GetMap();
                 for (auto city = pPlayer->GetCities().Begin(); city != pPlayer->GetCities().End(); ++city) {
-                    if (map->GetPlotDistance(capitalPlot->GetLocation(), PlotCoord(city->GetLocation())) >= 60 &&
-                        Trade::Manager::Get().BestPathConnectingValue(capital->GetComponentID(),
-                                                                       city->GetComponentID()) > 0) {
-                        UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_19");
+                    if (map->GetPlotDistance(capitalPlot->GetLocation(), PlotCoord(city->GetLocation())) >= 60) {
+                        if (Trade::Manager::Get().BestPathConnectingValue(capital->GetComponentID(),
+                                                                           city->GetComponentID()) > 0) {
+                            UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_3_19");
+                        }
                     }
                 }
             }
