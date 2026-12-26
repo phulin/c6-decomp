@@ -1,4 +1,5 @@
 #include "AutoVariable/ToString.inl"
+#include "GameCore/AI/CivArmyKnowledge.inl"
 #include "GameCore/Map/Area/Instance.inl"
 #include "GameCore/Map/Region/Instance.inl"
 #include "GameCore/Definition/Unit.inl"
@@ -560,11 +561,6 @@ void CivKnowledge::InitializePlayer(GameCore::PlayerTypes player) {
 // Linux XP2 RVA 0x2002030
 const GameCore::AI::PlayerKnowledge & CivKnowledge::GetPlayerKnowledge(GameCore::PlayerTypes player) const {
     return m_playerKnowledge[GameCore::Player::Manager::GetInstance().GetPlayerToIndex()[int(player)]];
-}
-
-// Linux XP2 RVA 0x2004220
-const GameCore::AI::ArmyKnowledge & CivKnowledge::GetArmyKnowledge(GameCore::PlayerTypes player) const {
-    return m_playerArmies[int(player)];
 }
 
 // Linux XP2 RVA 0x20bd100

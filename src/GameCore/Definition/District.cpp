@@ -1,4 +1,5 @@
 #include "GameCore/Definition/DistrictTravel.inl"
+#include "GameCore/Definition/DistrictPlacement.inl"
 #include "GameCore/Definition/DistrictTypeHash.inl"
 #include "GameCore/Definition/DistrictOnePerCity.inl"
 #include "GameCore/Definition/DistrictValue.inl"
@@ -252,12 +253,6 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x200dcb0
 const char * District::GetDistrictType() const { return m_DistrictType.c_str(); }
-
-// Linux XP2 RVA 0x20a0ff0
-const GameCore::Definition::Trait * District::GetTraitReference() const { return m_TraitReference; }
-
-// Linux XP2 RVA 0x20a1000
-bool District::IsCityCenter() const { return m_CityCenter; }
 
 // Linux XP2 RVA 0x20e2c10
 const char * District::GetTypeName() const { return m_DistrictType.c_str(); }
