@@ -23,7 +23,7 @@
 #include "GameCore/Utilities/ShuffleArray.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
-#include "Path/FixedBuffer.hpp"
+#include "Path/FixedBuffer.inl"
 #include "String/Buffer.hpp"
 #include "String/Buffer.inl"
 #include "Types/HashTable.inl"

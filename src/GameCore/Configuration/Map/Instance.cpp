@@ -3,7 +3,7 @@
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Utility.hpp"
 #include "Data/VariantKey.hpp"
-#include "Path/FixedBuffer.hpp"
+#include "Path/FixedBuffer.inl"
 #include "Platform/Memory.hpp"
 #include "Platform/String.hpp"
 #include "String/Buffer.hpp"

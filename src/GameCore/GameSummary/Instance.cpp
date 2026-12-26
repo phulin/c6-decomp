@@ -64,7 +64,7 @@ Instance::Instance(GameCore::Game::Instance * pkParent)
 #include "GameCore/Types/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "Path/FixedBuffer.hpp"
+#include "Path/FixedBuffer.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 

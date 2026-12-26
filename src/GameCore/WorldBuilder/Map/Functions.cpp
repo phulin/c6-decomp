@@ -33,7 +33,7 @@
 #include "GameCore/Map/Terrain/Manager.hpp"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Types/Functions.hpp"
-#include "Path/FixedBuffer.hpp"
+#include "Path/FixedBuffer.inl"
 #include "String/Buffer.inl"
 #include "String/Functions.hpp"
 

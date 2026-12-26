@@ -1,17 +1,1 @@
-#include "Path/FixedBuffer.hpp"
-#include "String/BufferIOPath.inl"
-
-namespace Path {
-
-// Linux XP2 RVA 0x28e8b00
-FixedBuffer::FixedBuffer() : String::BufferIOPath<260>() {}
-
-// Linux XP2 RVA 0x2907af0
-FixedBuffer::FixedBuffer(const FixedBuffer& source)
-    : String::BufferIOPath<260>(source) {}
-
-// Linux XP2 RVA 0x2907980
-FixedBuffer::FixedBuffer(const Types::IOPath* source)
-    : String::BufferIOPath<260>(source) {}
-
-} // namespace Path
+#include "Path/FixedBuffer.inl"

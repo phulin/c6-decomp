@@ -4,8 +4,12 @@
 #include "String/Base.inl"
 
 #include <cstring>
-#include <string>
-#include <type_traits>
+#include <cwchar>
+
+namespace Platform {
+void* memcpy(void*, const void*, std::size_t);
+int wcscmp(const wchar_t*, const wchar_t*);
+}
 
 namespace String {
 
@@ -13,6 +17,26 @@ namespace String {
 // local copy of the character-count helper.
 static std::size_t Length(const char* text) {
     return std::strlen(text);
+}
+
+// Linux XP2 RVA 0x28eaaf0
+static std::size_t Length(const wchar_t* text) {
+    return std::wcslen(text);
+}
+
+// Linux XP2 RVA 0x21643d0
+static std::size_t SafeLength(const char* text) {
+    return text ? std::strlen(text) : 0;
+}
+
+// Linux XP2 RVA 0x2d735f0
+static std::size_t SafeLength(const wchar_t* text) {
+    return text ? std::wcslen(text) : 0;
+}
+
+// Linux XP2 RVA 0x2905630
+static bool Equals(const wchar_t* left, const wchar_t* right) {
+    return Platform::wcscmp(left, right) == 0;
 }
 
 // Linux XP2 RVA 0x2c6af90
@@ -34,10 +58,7 @@ typename Buffer<N, E>::CharType* Buffer<N, E>::Writer::GetBuffer() {
 // Linux XP2 RVA 0x2c6a3e0
 template<unsigned N, Encoding E>
 Buffer<N, E>::Writer::~Writer() {
-    if constexpr (std::is_same<CharType, char>::value)
-        m_pBuffer->m_uiLength = static_cast<uint32>(Length(m_pBuffer->m_szBuffer));
-    else
-        m_pBuffer->m_uiLength = static_cast<uint32>(std::char_traits<CharType>::length(m_pBuffer->m_szBuffer));
+    m_pBuffer->m_uiLength = static_cast<uint32>(Length(m_pBuffer->m_szBuffer));
 }
 
 // Linux XP2 RVA 0x2c6a3b0
@@ -82,18 +103,42 @@ const Buffer<N, E>& Buffer<N, E>::operator=(const CharType* text) {
 // Linux XP2 RVA 0x2694860
 template<unsigned N, Encoding E>
 const bool Buffer<N, E>::Assign(const CharType* text) {
-    return Assign(text, text ? std::char_traits<CharType>::length(text) : 0);
+    const std::size_t length = SafeLength(text);
+    const std::size_t size = length + 1;
+    if (size > N) {
+        Platform::memcpy(m_szBuffer, text, N * sizeof(CharType));
+        m_szBuffer[N - 1] = 0;
+        m_uiLength = N - 1;
+        return false;
+    }
+    if (size > 1) {
+        Platform::memcpy(m_szBuffer, text, size * sizeof(CharType));
+        m_uiLength = static_cast<uint32>(length);
+        return true;
+    }
+    m_szBuffer[0] = 0;
+    m_uiLength = 0;
+    return true;
 }
 
 // Linux XP2 RVA 0x2694a50
 template<unsigned N, Encoding E>
 const bool Buffer<N, E>::Assign(const CharType* text, size_t length) {
-    const size_t copied = length < N ? length : N;
-    if (copied) std::memmove(m_szBuffer, text, copied * sizeof(CharType));
-    const auto stored = length < N ? length : N - 1;
-    m_szBuffer[stored] = 0;
-    m_uiLength = static_cast<uint32>(stored);
-    return length < N;
+    if (length >= N) {
+        Platform::memcpy(m_szBuffer, text, N * sizeof(CharType));
+        m_szBuffer[N - 1] = 0;
+        m_uiLength = N - 1;
+        return false;
+    }
+    if (length > 0) {
+        Platform::memcpy(m_szBuffer, text, length * sizeof(CharType));
+        m_szBuffer[length] = 0;
+        m_uiLength = static_cast<uint32>(length);
+        return true;
+    }
+    m_szBuffer[0] = 0;
+    m_uiLength = 0;
+    return true;
 }
 
 // Linux XP2 RVA 0x2694ab0
@@ -103,5 +148,17 @@ const size_t Buffer<N, E>::GetLength() const { return m_uiLength; }
 // Linux XP2 RVA 0x2781480
 template<unsigned N, Encoding E>
 const size_t Buffer<N, E>::GetBufferSize() const { return N; }
+
+// Linux XP2 RVA 0x2907360
+template<unsigned N, Encoding E>
+const bool Buffer<N, E>::operator==(const Buffer& other) const {
+    return Equals(this->m_sz, other.m_sz);
+}
+
+// Linux XP2 RVA 0x2907480
+template<unsigned N, Encoding E>
+const bool Buffer<N, E>::operator==(const CharType* text) const {
+    return text && Equals(this->m_sz, text);
+}
 
 } // namespace String
