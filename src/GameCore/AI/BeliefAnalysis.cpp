@@ -2,6 +2,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
+#include "GameCore/AI/BeliefAnalysisJob.hpp"
 #include "GameCore/AI/GlobalAi.inl"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "AutoVariableString.hpp"
@@ -11,6 +12,11 @@
 #include "GameCore/Definition/BeliefClass.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Definition/BeliefCollection.hpp"
 #include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
 
@@ -62,6 +68,36 @@ BeliefAnalysis::BeliefAnalysis(GameCore::AI::BeliefAnalysis && rhs)
     std::swap(m_modAnalyzers, rhs.m_modAnalyzers);
 }
 
+// Linux XP2 RVA 0x2172270
+void BeliefAnalysis::Execute(const uint32 threadId) {
+    if (!m_player || m_belief == BeliefTypes::NO_BELIEF) return;
+
+    const auto& religion = Game::Religion::Get();
+    m_isTaken = false;
+    if (religion.IsInSomePantheon(m_belief) || religion.IsInSomeReligion(m_belief)) {
+        m_isTaken = true;
+        m_expectedBonusValue = -1;
+        return;
+    }
+
+    const auto* myReligion = religion.GetReligionCreatedByPlayer(m_player->GetID());
+    if (myReligion) {
+        for (const auto& belief : myReligion->m_Beliefs) {
+            const auto* beliefDef = Definitions::GetBeliefDefinitions().At(uint(belief));
+            if (beliefDef && BeliefClassTypes(beliefDef->GetBeliefClassTypeReference()->GetCollectionIndex()) == m_beliefClass) {
+                m_isTaken = true;
+                m_expectedBonusValue = -1;
+                return;
+            }
+        }
+    }
+
+    m_expectedBonusValue = 0;
+    const FixedPoint discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    m_expectedBonusValue = ValueManager::Value(m_belief, discount, 0,
+        Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::LONG), *m_player, &m_modAnalyzers);
+}
+
 // Linux XP2 RVA 0x2179f00
 GameCore::BeliefTypes BeliefAnalysis::GetBelief() const { return m_belief; }
 
@@ -98,3 +134,26 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+// Linux XP2 RVA 0x21813e0
+void GameCore::AI::BeliefAnalysisJob::ResetTurn() {
+    this->m_isUpdated = false;
+}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2172420
+void BeliefAnalysisJob::Execute(const uint32 threadId) {
+    if (m_evaluations) {
+        for (auto& evaluation : *m_evaluations) evaluation.Execute(threadId);
+    }
+    m_isUpdated = true;
+}
+
+// Linux XP2 RVA 0x2172410
+void BeliefAnalysisJob::Initialize(::Types::Vector<GameCore::AI::BeliefAnalysis, ::Types::LinearAlloc::Default<1, 0> > & evaluations) { m_evaluations = &evaluations; }
+
+// Linux XP2 RVA 0x21723e0
+BeliefAnalysisJob::BeliefAnalysisJob() : m_evaluations(nullptr), m_isUpdated(false) {}
+
+} // namespace GameCore::AI

@@ -108,6 +108,29 @@ bool GameSummaryRepository::SetDataSetValue(uint index, uint player, uint turn, 
     return true;
 }
 
+// Linux XP2 RVA 0x2d3c5e0
+bool GameSummaryRepository::AddValueToDataSet(uint index, uint player, uint turn, GameCore::FixedPoint value) {
+    if (index >= m_DataSets.size()) return false;
+    auto& values = std::get<2>(m_DataSets[index]);
+    unsigned previous = 0;
+    auto position = values.cend();
+    for (auto it = values.rbegin(); it != values.rend(); ++it) {
+        auto& [owner, time, sample] = *it;
+        if (owner == player) {
+            if (time == turn) {
+                sample += value;
+                return true;
+            }
+            if (time > previous && time < turn) {
+                previous = time;
+                position = it.base();
+            }
+        }
+    }
+    values.emplace(position, player, turn, value);
+    return true;
+}
+
 // Linux XP2 RVA 0x2d3c6a0
 GameCore::FixedPoint GameSummaryRepository::SumTurnDataForPlayer(uint index, uint player, uint turn) const {
     FixedPoint sum(0);

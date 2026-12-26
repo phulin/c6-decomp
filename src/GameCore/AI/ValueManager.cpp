@@ -1,45 +1,10 @@
-#include "GameCore/Optional.inl"
-#include "GameCore/Map/River/InstanceDistrictValue.inl"
-#include "GameCore/Game/GlobalParametersDistrictValue.inl"
-#include "GameCore/Definition/ResourceDistrictValue.inl"
-#include "GameCore/Definition/GreatPersonClassDistrictValue.inl"
-#include "GameCore/Definition/District_GreatPersonPointValue.inl"
-#include "GameCore/Definition/District_XP2Value.inl"
-#include "GameCore/Definition/DistrictValue.inl"
-#include "GameCore/Context/Parameters.inl"
-#include "GameCore/Player/InstanceResources.inl"
-#include "GameCore/Player/ManagerMinorIDs.inl"
-#include "GameCore/Player/ComponentIDAssignment.inl"
-#include "GameCore/Player/ComponentIDAccess.inl"
-#include "GameCore/AI/CivKnowledge.inl"
-#include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
-#include "GameCore/Definition/Building.inl"
-#include "GameCore/Definition/ProjectBuildingCost.inl"
-#include "GameCore/Definition/ProjectBuilding.inl"
-#include "GameCore/Definition/ProjectSpaceRace.inl"
-#include "HEXVecConstructors.inl"
-#include "GameCore/Map/PlotDistance.inl"
-#include "GameCore/Map/PlotIndex.inl"
-#include "GameCore/Map/Plot/Instance.inl"
-#include "GameCore/Player/Instance.inl"
-#include "GameCore/Definition/ImprovementBuild.inl"
-#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
-#include "GameCore/Definition/UnitTypeHash.inl"
-#include "GameCore/Definition/ImprovementDefense.inl"
-#include "GameCore/Player/ErasAccess.inl"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Types/Functions.hpp"
-#include "GameCore/AI/ValueManager.hpp"
-#include "HEXVec_i.inl"
-#include "GameCore/IndexList.inl"
-#include "GameCore/Player/ComponentID.inl"
-#include "FixedPointT.inl"
-#include "Types/Vector.inl"
-#include "GameCore/AI/AiMapChange.hpp"
 #include "ASL/StdLib/Sort.inl"
+#include "FixedPointT.inl"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CityKnowledge.inl"
+#include "GameCore/AI/CivKnowledge.inl"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
@@ -53,160 +18,201 @@
 #include "GameCore/AI/ReligiousManager.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/Targets.hpp"
-#include "GameCore/AI/WarKnowledge.hpp"
 #include "GameCore/AI/UnitCombatAnalyzer.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/AI/WarKnowledge.hpp"
 #include "GameCore/AdjacencyBonusTypes.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Citizens.hpp"
-#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Combat.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Instance.inl"
-#include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/City/Resources.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
 #include "GameCore/Definition/AppealHousingChange.hpp"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/Building_GreatPersonPoint.hpp"
 #include "GameCore/Definition/Building_GreatWork.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Building_YieldChange.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/District.inl"
+#include "GameCore/Definition/DistrictValue.inl"
 #include "GameCore/Definition/District_Adjacency.inl"
 #include "GameCore/Definition/District_GreatPersonPoint.hpp"
+#include "GameCore/Definition/District_GreatPersonPointValue.inl"
 #include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Definition/District_XP2Value.inl"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
 #include "GameCore/Definition/EmergencyScoreSource.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/Feature_AdjacentYield.hpp"
 #include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Feature_AdjacentYield.hpp"
 #include "GameCore/Definition/Feature_Remove.hpp"
 #include "GameCore/Definition/Feature_XP2.hpp"
 #include "GameCore/Definition/Feature_YieldChange.hpp"
-#include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Definition/Government.hpp"
+#include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Definition/Government_SlotCount.hpp"
 #include "GameCore/Definition/Government_XP2.hpp"
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definition/GovernorCannotAssign.hpp"
+#include "GameCore/Definition/GovernorPromotion.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatPersonClassDistrictValue.inl"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/ImprovementDefense.inl"
 #include "GameCore/Definition/Improvement_Adjacency.hpp"
 #include "GameCore/Definition/Improvement_Tourism.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.inl"
 #include "GameCore/Definition/Improvement_ValidResource.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "GameCore/Definition/Policy.inl"
 #include "GameCore/Definition/Policy_XP1.inl"
-#include "GameCore/Definition/ProjectPrereq.hpp"
 #include "GameCore/Definition/Project.inl"
+#include "GameCore/Definition/ProjectBuilding.inl"
+#include "GameCore/Definition/ProjectBuildingCost.inl"
+#include "GameCore/Definition/ProjectPrereq.hpp"
+#include "GameCore/Definition/ProjectSpaceRace.inl"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
 #include "GameCore/Definition/Project_GreatPersonPoint.hpp"
 #include "GameCore/Definition/Project_XP1.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
-#include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/PseudoYield.inl"
-#include "GameCore/Definition/Resource_Harvest.hpp"
+#include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/Resource.inl"
+#include "GameCore/Definition/ResourceDistrictValue.inl"
 #include "GameCore/Definition/Resource_Consumption.hpp"
+#include "GameCore/Definition/Resource_Harvest.hpp"
 #include "GameCore/Definition/Resource_ValidFeature.hpp"
 #include "GameCore/Definition/Resource_YieldChange.hpp"
-#include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Definition/Technology.hpp"
-#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Definition/Terrain_YieldChange.hpp"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitCapture.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/UnitTypeHash.inl"
 #include "GameCore/Definition/UnitUpgrade.hpp"
 #include "GameCore/Definition/Unit_MODE.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
-#include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
-#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Emergency/Instance.inl"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/Climate/DroughtModel.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GlobalParametersDistrictValue.inl"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/NationalParks.hpp"
-#include "GameCore/Map/Feature/Volcano.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/IndexList.inl"
 #include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/Feature/Volcano.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributesWonder.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
-#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/PlotDistance.inl"
+#include "GameCore/Map/PlotIndex.inl"
 #include "GameCore/Map/River/Instance.hpp"
+#include "GameCore/Map/River/InstanceDistrictValue.inl"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Optional.inl"
+#include "GameCore/Player/Cities.inl"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Espionage.hpp"
-#include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Influence.hpp"
-#include "GameCore/Player/Cities.inl"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/ErasAccess.inl"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Improvements.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceResources.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/ManagerMinorIDs.inl"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/PlotCoordOperations.inl"
-#include "GameCore/Rules/Economic/Instance.hpp"
-#include "GameCore/Unit/Experience.hpp"
-#include "GameCore/Unit/CManager.hpp"
-#include "GameCore/Unit/Instance.hpp"
-#include "GameCore/AI/AiTarget.hpp"
-#include "GameCore/Unit/RockBand.hpp"
-#include "GameCore/Unit/Upgrade/Manager.hpp"
-#include "GameEffects/Instance.hpp"
-#include "GameEffects/PlotYieldData.hpp"
-#include "Hex/GridPolicy_Base.hpp"
-#include "RecycledIDContainer.inl"
-#include "GameCore/City/Combat.hpp"
-#include "GameCore/Map/Plot/CityAttributesWonder.inl"
-#include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
-#include "GameCore/Map/Terrain/Manager.hpp"
-#include "GameCore/Player/Manager.inl"
-#include "GameCore/Player/Units.hpp"
-#include "GameCore/ObjectPairing/Manager.hpp"
-#include "GameCore/District/Instance.hpp"
 #include "GameCore/Requirements/Results.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Rules/Era/Shared/Instance.hpp"
-#include "GameCore/Rules/Economic/Functions.hpp"
-#include "GameCore/Rules/Units/Instance.hpp"
 #include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/PlotYieldData.hpp"
+#include "HEXVecConstructors.inl"
+#include "HEXVec_i.inl"
+#include "Hex/GridPolicy_Base.hpp"
+#include "RecycledIDContainer.inl"
+#include "Types/Vector.inl"
 
 #include <functional>
 #include <type_traits>
@@ -757,6 +763,137 @@ GameCore::FixedPoint ValueManager::Value(
         value += ModifierValue(modAnalysis, *mods, changes);
     }
     return value;
+}
+
+// Linux XP2 RVA 0x21c2ee0
+GameCore::FixedPoint ValueManager::Value(
+    GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate,
+    int startTurn, int endTurn, const GameCore::Player::Instance & player,
+    const ModList * mods) {
+    if (startTurn >= endTurn) return INVALID_PV;
+
+    GameCore::AI::GameModifierAnalysis modAnalysis;
+    modAnalysis.StartTurn = startTurn;
+    modAnalysis.TimeHorizon = endTurn;
+    modAnalysis.Player = &player;
+    modAnalysis.Opponent = player.GetID();
+    modAnalysis.DiscountRate = discountRate.AsFloat();
+    auto religion = player.GetReligion().GetReligionTypeCreated();
+    if (religion == GameCore::ReligionTypes::NO_RELIGION)
+        religion = player.GetReligion().GetReligionInMajorityOfCities();
+    modAnalysis.Religion = religion;
+
+    GameCore::FixedPoint beliefValue{0};
+    if (mods) {
+        GameCore::AI::AiMapChanges changes;
+        beliefValue += ModifierValue(modAnalysis, *mods, changes);
+    }
+    return beliefValue;
+}
+
+// Linux XP2 RVA 0x21cfab0
+GameCore::FixedPoint ValueManager::Value(
+    GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate,
+    int startTurn, int endTurn, const GameCore::Player::Instance & player,
+    const GameCore::City::Instance * city, const ModList * mods) {
+    const int VALUE_NO_CITY = 10;
+    const int VALUE_CANNOT_ASSIGN = 20;
+    const int TURNS_TO_ESTABLISH = 5;
+    const int MINIMUM_CITY_VALUE = 20;
+
+    GameCore::FixedPoint baseValue{0};
+    const auto * governorDef = GameCore::Definitions::GetGovernorDefinitions().At(
+        static_cast<unsigned>(governor));
+    const auto * cannotAssignDef = GameCore::Definitions::GetGovernorCannotAssignDefinitions().Find(
+        governorDef->GetGovernorTypeHash());
+    GameCore::FixedPoint governorValue{city ? 0
+        : !cannotAssignDef || !cannotAssignDef->IsCannotAssign() ? VALUE_NO_CITY : VALUE_CANNOT_ASSIGN};
+    if (governorDef) {
+        const GameCore::FixedPoint identityPressure{governorDef->GetIdentityPressure()};
+        GameCore::FixedPoint pressureNeeded{0};
+
+        if (city && cannotAssignDef && cannotAssignDef->IsCannotAssign()) return INVALID_PV;
+
+        if (city && !(cannotAssignDef && cannotAssignDef->IsCannotAssign())) {
+            const auto cityId = city->GetComponentID();
+            const auto & governors = GameCore::Player::Governors::Get(player);
+            // Linux XP2 RVA 0x21d3d40
+            auto assigned = std::find_if(governors.begin(), governors.end(),
+                [cityId](const GameCore::Governor::Instance & other) {
+                    return other.GetAssignedCityID() == cityId;
+                });
+            if (assigned == governors.end() || assigned->GetType() == governor) {
+                if (city->GetOwner() == player.GetID()) {
+                    GameCore::FixedPoint loyalty = city->GetCulturalIdentity().CalculateLoyaltyPerTurn();
+                    if (assigned != governors.end()) loyalty -= identityPressure;
+                    pressureNeeded = loyalty <= GameCore::FixedPoint{0}
+                        ? identityPressure + loyalty : GameCore::FixedPoint{0};
+
+                    const int arrivalTurn = startTurn + (assigned != governors.end() ? 0 : TURNS_TO_ESTABLISH);
+                    governorValue = std::max(
+                        DiscountTimedIncomeStream(
+                            baseValue + (loyalty < GameCore::FixedPoint{0}
+                                ? identityPressure - pressureNeeded : GameCore::FixedPoint{0}),
+                            discountRate, arrivalTurn, endTurn),
+                        GameCore::FixedPoint{MINIMUM_CITY_VALUE});
+
+                    if (loyalty < GameCore::FixedPoint{0} && pressureNeeded > GameCore::FixedPoint{0})
+                        governorValue += CityCaptureValue(city->GetComponentID(), discountRate, player, true, false);
+                }
+            }
+        }
+
+        GameCore::AI::GameModifierAnalysis modAnalysis;
+        modAnalysis.Player = &player;
+        modAnalysis.City = city;
+        modAnalysis.DiscountRate = discountRate.AsFloat();
+        modAnalysis.Governor = governor;
+        modAnalysis.StartTurn = startTurn;
+        modAnalysis.TimeHorizon = endTurn;
+        modAnalysis.DiscountRate = discountRate.AsFloat();
+        if (mods) {
+            GameCore::AI::AiMapChanges changes;
+            governorValue += ModifierValue(modAnalysis, *mods, changes);
+        }
+    }
+    return governorValue;
+}
+
+// Linux XP2 RVA 0x21d0010
+GameCore::FixedPoint ValueManager::Value(
+    GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate,
+    int startTurn, int endTurn, const GameCore::Player::Instance & player,
+    const ModList * mods) {
+    if (govPromotion == GameCore::GovernorPromotionTypes::NO_GOVERNOR_PROMOTION) return 0;
+
+    const int MINIMUM_VALUE = 5;
+    const int SECRET_SOCIETY_LEVEL_VALUE = 250;
+    const auto & governors = GameCore::Player::Governors::Get(player);
+    const auto * promotionDef = GameCore::Definitions::GetGovernorPromotionDefinitions().At(
+        static_cast<unsigned>(govPromotion));
+    GameCore::FixedPoint bestValue{MINIMUM_VALUE};
+    for (const auto * const & governorDef : promotionDef->GetGovernorCollection()) {
+        const auto governor = static_cast<GameCore::GovernorTypes>(governorDef->GetCollectionIndex());
+        if (governor == GameCore::GovernorTypes::NO_GOVERNOR || !governors.HasGovernor(governor)) return -1;
+
+        GameCore::FixedPoint promotionValue{0};
+        if (governorDef->GetSecretSocietyCollection().GetCount() != 0)
+            promotionValue = promotionDef->GetLevel() * SECRET_SOCIETY_LEVEL_VALUE;
+
+        GameCore::AI::GameModifierAnalysis modAnalysis;
+        modAnalysis.Player = &player;
+        modAnalysis.City = governors.GetAssignedCity(governors.GetGovernor(governor));
+        modAnalysis.DiscountRate = discountRate.AsFloat();
+        modAnalysis.StartTurn = 0;
+        modAnalysis.TimeHorizon = endTurn;
+        modAnalysis.DiscountRate = discountRate.AsFloat();
+        if (mods) {
+            GameCore::AI::AiMapChanges changes;
+            promotionValue += ModifierValue(modAnalysis, *mods, changes);
+        }
+        bestValue = std::max(bestValue, promotionValue);
+    }
+    return bestValue;
 }
 
 // Linux XP2 RVA 0x21d0d00

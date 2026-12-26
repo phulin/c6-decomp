@@ -5,7 +5,6 @@
 # FixedPoint of zero.
 
 # Statistics for the summary and Hall of Fame screens
-GameCore::GameSummary::Instance::
 
 # Usage reports
 Telemetry::
