@@ -1,30 +1,35 @@
-#include "RecycledIDContainer.inl"
-#include "GameCore/Player/ComponentID.hpp"
-#include "Data/TypedVariantVectorMap.hpp"
-#include "FAutoVariableAccess.inl"
+#include "GameCore/PlotCoordInvalid.inl"
+#include "GameCore/TPlotCoord2.inl"
+#include "GameCore/AI/CityKnowledge.inl"
+#include "GameCore/City/Religion.inl"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/Definition/Religion.inl"
 #include "AutoVariable/Functions.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
-#include "FAutoArchiveClassContainer.inl"
 #include "FixedPointT.inl"
-#include "Types/Vector.inl"
-#include "Types/VectorSize.inl"
-#include "GameCore/AI/Control/Handle.inl"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
-#include "GameCore/BoundedKnapsack.inl"
-#include "GameCore/AI/CityReligionAnalysis.hpp"
-#include "GameCore/AI/Religious.hpp"
-#include "FAutoArchive.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
-#include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/CityReligionAnalysis.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/Religious.hpp"
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/BoundedKnapsack.inl"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
@@ -32,53 +37,69 @@
 #include "GameCore/City/Commands/Request.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Manager.hpp"
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/GreatPersonClass.inl"
+#include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Definition/GreatPersonClass.inl"
+#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
-#include "GameCore/Message/Signal.inl"
-#include "GameCore/Message/Functions.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.inl"
-#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
 #include "GameCore/Player/Operations/Types/TypeHash.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/Player/Signals.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Commands/Delete.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Religion.inl"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
+#include "RecycledIDContainer.inl"
+#include "Types/Vector.inl"
+#include "Types/VectorSize.inl"
 #include <cmath>
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE;
+} // namespace GameCore
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;
@@ -459,6 +480,91 @@ bool Religious::DoTurn(Control::ControlPriority priority) {
     return true;
 }
 
+// Linux XP2 RVA 0x2174670
+void Religious::OnReligionCreated() {
+    Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+    if (!m_player || m_player->IsHuman()) {
+        return;
+    }
+    auto& gameReligion = Game::Religion::Edit();
+    m_favoredReligion = ReligionTypes{-1};
+    Context::Globals::GetGame()->GetGlobalAi();
+    const LeaderTypes eLeader = GlobalAi::GetLeaderType(m_player);
+    if (eLeader != LeaderTypes{-1}) {
+        for (const auto& pReligion :
+             Definitions::GetLeaderDefinitions().At(static_cast<uint>(eLeader))->GetReligionCollection()) {
+            if (pReligion &&
+                !gameReligion.GetReligion(static_cast<ReligionTypes>(pReligion->GetCollectionIndex()))) {
+                m_favoredReligion = static_cast<ReligionTypes>(pReligion->GetCollectionIndex());
+                gameReligion.FoundReligion(m_player->GetID(), m_favoredReligion.get(), nullptr);
+            }
+        }
+    }
+    if (m_favoredReligion == ReligionTypes{-1}) {
+        const auto* pCivilization =
+            Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(m_player->GetCivilizationType()));
+        if (pCivilization) {
+            for (const auto& pReligion : pCivilization->GetReligionCollection()) {
+                if (pReligion &&
+                    !gameReligion.GetReligion(static_cast<ReligionTypes>(pReligion->GetCollectionIndex()))) {
+                    m_favoredReligion = static_cast<ReligionTypes>(pReligion->GetCollectionIndex());
+                    gameReligion.FoundReligion(m_player->GetID(), m_favoredReligion.get(), nullptr);
+                }
+            }
+        }
+    }
+    if (m_favoredReligion == ReligionTypes{-1}) {
+        const auto& religions = Definitions::GetReligionDefinitions();
+        Utilities::WeightedVector<ReligionTypes, 1> choices;
+        for (const auto& pReligion : religions) {
+            if (pReligion->GetCollectionIndex() != 0 && !pReligion->IsRequiresCustomName() &&
+                !gameReligion.GetReligion(static_cast<ReligionTypes>(pReligion->GetCollectionIndex()))) {
+                choices.push_back(static_cast<ReligionTypes>(pReligion->GetCollectionIndex()), 1);
+            }
+        }
+        if (choices.size() > 0) {
+            Random::RandomNumberDelegate random =
+                fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+            m_favoredReligion = choices.ChooseAtRandom(&random, "Random Religion Choice");
+            gameReligion.FoundReligion(m_player->GetID(), m_favoredReligion.get(), nullptr);
+        }
+    }
+    const int iBeliefs = m_player->GetReligion().GetNumBeliefsEarned();
+    for (int i = 1; i < iBeliefs; ++i) {
+        OnReligiousBeliefAdded();
+    }
+}
+
+// Linux XP2 RVA 0x2174a00
+void Religious::OnReligiousBeliefAdded() {
+    if (!m_player || m_player->IsHuman()) {
+        return;
+    }
+    auto& gameReligion = Game::Religion::Edit();
+    const ReligionTypes eReligion = m_player->GetReligion().GetReligionTypeCreated();
+    Definitions::GetBeliefDefinitions();
+    BeliefTypes eBestBelief{-1};
+    GameCore::FixedPoint xBestBonus(0);
+    bool bFoundFollowerBelief = false;
+    for (const auto& analysis : m_beliefAnalyzers.get()) {
+        const bool bFollowerBelief = analysis.GetBeliefClass() == BeliefClassTypes{1};
+        if (analysis.IsTaken() || analysis.GetBeliefClass() == BeliefClassTypes{0}) {
+            continue;
+        }
+        const bool bBetter = analysis.GetBonus() > xBestBonus;
+        if ((eBestBelief == BeliefTypes{-1} || bBetter || (!bFoundFollowerBelief && bFollowerBelief)) &&
+            gameReligion.IsNewTypeForReligion(analysis.GetBelief(), eReligion) &&
+            (!bFoundFollowerBelief || bFollowerBelief)) {
+            eBestBelief = analysis.GetBelief();
+            xBestBonus = analysis.GetBonus();
+            bFoundFollowerBelief = bFollowerBelief;
+        }
+    }
+    if (eBestBelief != BeliefTypes{-1}) {
+        gameReligion.AddBelief(m_player->GetID(), eBestBelief);
+    }
+}
+
 // Linux XP2 RVA 0x2174bb0
 bool Religious::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     if (!contract->Validate(*this)) return false;
@@ -476,6 +582,155 @@ bool Religious::ClaimedHeroes(GameCore::UnitTypes unit) {
         if (heroes.GetHeroClaimPlayer(heroType) == m_player->GetID()) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2174cc0
+GameCore::AI::OffTurnProcessingStatus Religious::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (m_doneOffTurn || !m_player->GetGrandStrategicAI().GetUnitProduction().IsReady()) {
+        return OffTurnProcessingStatus::NOT_PROCESSED;
+    }
+    if (!m_player->GetResearchAI().HasAnalyzedTechTree() || !m_player->GetCultureAI().HasAnalyzedCivicTree()) {
+        return OffTurnProcessingStatus::PROCESSED_CONTINUE;
+    }
+    const auto* pPlayer = m_player;
+    for (const auto& city : pPlayer->GetCities().GetList()) {
+        if (!city.GetCityBuildAI().HasAnalyzedSurroundings()) {
+            return OffTurnProcessingStatus::PROCESSED_CONTINUE;
+        }
+    }
+    m_doneOffTurn = true;
+    auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+    globalAi.SubmitJob(m_jobAnalyzer, "Belief Analysis");
+    globalAi.RunJobs();
+
+    m_conversionInfo.edit().clear();
+    if (m_favoredReligion != ReligionTypes{-1}) {
+        const auto& gameReligion = Game::Religion::Get();
+        const PlotCoord holyCity = m_player->GetReligion().GetHolyCity()
+                                       ? m_player->GetReligion().GetHolyCity()->GetLocation()
+                                       : PlotCoord();
+        const auto& knownCities = m_player->GetTargets().GetKnowledgeBase().GetKnownCities();
+        m_conversionInfo.edit().reserve(knownCities.size());
+        bool bHasHolyCityBonus = false;
+        for (const auto& unit : m_player->GetUnits()) {
+            if (unit.GetCombatModifiers().GetNumberHolyCitiesCombatModifier() > 0) {
+                bHasHolyCityBonus = true;
+                break;
+            }
+        }
+        CityReligionAnalysis analysis;
+        for (const auto& knownCity : knownCities) {
+            if (knownCity.TimeSinceSeen() > 1) {
+                continue;
+            }
+            const auto* pCity = City::CManager::GetCity(knownCity.GetId());
+            if (!pCity || !pCity->GetReligion().CanConvert()) {
+                continue;
+            }
+            if (m_player->GetDiplomacy().IsPromiseMade(knownCity.GetOwner(), PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES, nullptr, nullptr, nullptr)) {
+                continue;
+            }
+            if (m_player->GetDiplomacy().HasPermanentAlliance(pCity->GetOwner()) &&
+                gameReligion.GetReligionCreatedByPlayer(pCity->GetOwner())) {
+                continue;
+            }
+            analysis.CityId = knownCity.GetId();
+            analysis.Location = knownCity.GetLocation();
+            analysis.ReachableLocation = knownCity.GetLocation();
+            if (m_player->GetDiplomacy().IsAtWarWith(pCity->GetOwner())) {
+                analysis.ReachableLocation.SetInvalid();
+            }
+            analysis.ConversionScore = 0;
+            analysis.StrengthNeededForMajority = 0;
+            analysis.CommittedConversionScore = 0;
+            analysis.AssignedUnits.clear();
+            const auto& cityReligion = pCity->GetReligion();
+            analysis.AlreadyConverted = cityReligion.GetMajorityReligion() == m_favoredReligion.get();
+            const ReligionTypes eMajority = cityReligion.GetMajorityReligion();
+            bool bIsHolyCity = false;
+            if (bHasHolyCityBonus && eMajority != ReligionTypes{-1}) {
+                for (const auto& religion : Game::Religion::Get().GetReligions()) {
+                    if (religion.m_kHolyCityCoord == analysis.Location) {
+                        bIsHolyCity = true;
+                        break;
+                    }
+                }
+            }
+            m_conversionInfo.edit().push_back(analysis);
+            auto& conversion = m_conversionInfo.edit().back();
+            auto& xScore = conversion.ConversionScore;
+            if (analysis.AlreadyConverted) {
+                if (pCity->GetOwner() == m_player->GetID() &&
+                    pCity->GetPopulation() - cityReligion.GetNumFollowers(m_favoredReligion.get()) >
+                        cityReligion.GetNumFollowers(ReligionTypes{-1})) {
+                    xScore = 20;
+                    if (pCity->GetLocation() == holyCity) {
+                        xScore *= 10;
+                    }
+                }
+                continue;
+            }
+            const GameCore::FixedPoint xPressure = cityReligion.PressureNeededForMajority(m_favoredReligion.get());
+            m_conversionInfo.edit().back().StrengthNeededForMajority = xPressure;
+            xScore = std::max(300 - xPressure.AsInt(), 50);
+            if (pCity->GetOwner() == m_player->GetID()) {
+                xScore *= 5;
+            } else if (m_onlyConvertOwnCities.get()) {
+                xScore = 0;
+            } else if (!gameReligion.GetReligionCreatedByPlayer(pCity->GetOwner())) {
+                xScore *= 3;
+            }
+            if (cityReligion.GetMajorityReligion() == ReligionTypes{-1}) {
+                xScore *= 2;
+            }
+            if (pCity->GetLocation() == holyCity) {
+                xScore *= 10;
+            }
+            if (bIsHolyCity) {
+                xScore *= 5;
+            }
+            if (Player::Manager::GetInstance().IsMajor(pCity->GetOwner()) &&
+                Player::Manager::GetInstance().GetPlayer(pCity->GetOwner()).GetReligion().GetReligionInMajorityOfCities() !=
+                    m_favoredReligion.get()) {
+                xScore = ValueManager::NormalizePseudoYields(xScore, PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE, m_player,
+                                                             PlayerTypes{-1});
+            }
+            if (m_player->GetInfluence().GetDuplicateTokensWhenSameReligion() > 0 &&
+                Player::Manager::GetInstance().GetPlayer(pCity->GetOwner()).IsMinor()) {
+                xScore *= m_player->GetInfluence().GetDuplicateTokensWhenSameReligion() + 1;
+            }
+        }
+        m_conversionInfo.edit().resize(m_conversionInfo.get().size());
+    } else {
+        const auto& knownCities = m_player->GetTargets().GetKnowledgeBase().GetKnownCities();
+        m_conversionInfo.edit().reserve(knownCities.size());
+        CityReligionAnalysis analysis;
+        for (const auto& knownCity : knownCities) {
+            if (knownCity.TimeSinceSeen() > 1) {
+                continue;
+            }
+            const auto* pCity = City::CManager::GetCity(knownCity.GetId());
+            if (!pCity || pCity->GetOwner() == m_player->GetID() ||
+                m_player->GetDiplomacy().HasPermanentAlliance(pCity->GetOwner())) {
+                continue;
+            }
+            analysis.CityId = knownCity.GetId();
+            analysis.Location = knownCity.GetLocation();
+            analysis.ReachableLocation = knownCity.GetLocation();
+            analysis.ConversionScore = 0;
+            analysis.StrengthNeededForMajority = 0;
+            analysis.CommittedConversionScore = 0;
+            analysis.AssignedUnits.clear();
+            m_conversionInfo.edit().push_back(analysis);
+            auto& converted = m_conversionInfo.edit().back();
+            converted.ConversionScore = GameCore::FixedPoint(100) - pCity->GetCulturalIdentity().GetLoyalty();
+            if (m_player->GetDiplomacy().IsAtWarWith(pCity->GetOwner())) {
+                converted.ConversionScore *= 1.5f;
+            }
+        }
+        m_conversionInfo.edit().resize(m_conversionInfo.get().size());
+    }
+    return shouldContinue();
 }
 
 // Linux XP2 RVA 0x21758a0
@@ -650,6 +905,23 @@ void Religious::PurchaseGreatPeople() {
     if (Player::Operations::Manager::CanStart(m_player->GetID(), patronRequest, false, nullptr)) {
         Messages::PlayerOperation patronOp(m_player->GetID(), patronRequest);
         patronOp.Execute();
+    }
+}
+
+// Linux XP2 RVA 0x21760c0
+void Religious::LogBeliefAnalyzers() {
+    const int iTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const PlayerTypes ePlayer = m_player->GetID();
+    auto* pLog = Context::Globals::GetLogging()->GetLogFile(0x239efebdu);
+    if (!pLog) {
+        return;
+    }
+    for (const auto& analysis : m_beliefAnalyzers.get()) {
+        const auto* pBelief = Definitions::GetBeliefDefinitions().At(static_cast<uint>(analysis.GetBelief()));
+        if (pBelief) {
+            pLog->Message("%d, %d, %s, %3.1f", iTurn, ePlayer, pBelief->GetBeliefType(),
+                          analysis.GetBonus().AsFloat());
+        }
     }
 }
 

@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "GameCore/Definition/Building_XP2.inl"
 #include "GameCore/AI/CivArmyKnowledge.inl"
 #include "GameCore/Definition/BuildingPower.inl"
 #include "GameCore/Definition/BuildingPlacement.inl"

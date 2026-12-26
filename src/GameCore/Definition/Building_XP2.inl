@@ -14,4 +14,9 @@ inline uint32 Building_XP2::GetBuildingTypeHash() const {
     return m_BuildingTypeHash;
 }
 
+// Linux XP2 RVA 0x20a12b0
+inline const Building * Building_XP2::GetBuildingReference() const {
+    return m_BuildingReference;
+}
+
 } // namespace GameCore::Definition

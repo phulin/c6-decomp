@@ -25,16 +25,11 @@ GameCore::WorldBuilder::(\w+::Manager::Initialize|Manager::CloseSerializationDat
 # Civ6's own major-civ AI rating spy targets, cities to convert, beliefs,
 # and governors between turns. The harness's policy decides
 # instead.
-GameCore::AI::(Espionage|Religious)::DoOffTurn\(
-GameCore::AI::Religious::On\w+\(
+GameCore::AI::Espionage::DoOffTurn\(
 GameCore::AI::Governor(Promotion)?Analysis::Evaluate\(
 
 # Wording shown to players
 Localization::String::Compose\(
-
-# Civ6's own AI voting in the World Congress. It skips human players, and the
-# policy's players count as human.
-GameCore::AI::CultureAi::\w+WorldCongressResolution\w*\(
 
 # What Civ6's own major-civ AI thinks a diplomatic deal is worth. It only feeds
 # that AI's attitude to other players.
@@ -58,4 +53,4 @@ operator<<\(AutoVariableString&, Data::(Typed)?VariantMap const&\)
 # Civ6's own major-civ AI: calling a victory's Lua function and choosing city sites.
 GameCore::AI::VictorySupportFunctions::CallLuaFunction\(
 GameCore::AI::SiteEvaluationJob::
-GameCore::AI::(GrandStrategic::GetBestSettleLocations|Research::GetBestTechsToResearch|CultureAi::GetBestCivicsToResearch)\(
+GameCore::AI::(GrandStrategic::GetBestSettleLocations|Research::GetBestTechsToResearch)\(

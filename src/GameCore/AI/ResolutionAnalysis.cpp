@@ -1,3 +1,4 @@
+#include "GameCore/AI/ResolutionBestOption.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/ResolutionAnalysis.hpp"
@@ -8,11 +9,6 @@
 #include "GameCore/Player/Instance.hpp"
 
 #include <algorithm>
-
-// Linux XP2 RVA 0x2037ad0
-int GameCore::AI::ResolutionAnalysis::BestOption() const {
-    return m_bestOption;
-}
 
 namespace GameCore::AI {
 
@@ -36,11 +32,6 @@ void ResolutionAnalysis::Execute() {
         m_bestOption = m_optionOneValue >= m_optionTwoValue ? 1 : 2;
         m_value = std::max(m_optionOneValue, m_optionTwoValue);
     }
-}
-
-// Linux XP2 RVA 0x2037ab0
-GameCore::FixedPoint ResolutionAnalysis::Value() const {
-    return m_value;
 }
 
 } // namespace GameCore::AI

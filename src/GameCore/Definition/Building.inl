@@ -54,4 +54,14 @@ inline const Building_CitizenYieldChangeReferenceCollection & Building::GetCitiz
     return m_CitizenYieldChangesReference;
 }
 
+// Linux XP2 RVA 0x21d5460
+inline int32 Building::GetHousing() const {
+    return m_Housing;
+}
+
+// Linux XP2 RVA 0x21d5370
+inline int32 Building::GetEntertainment() const {
+    return m_Entertainment;
+}
+
 } // namespace GameCore::Definition
