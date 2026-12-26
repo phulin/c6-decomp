@@ -40,7 +40,8 @@ T* CustomIterableBlockAllocator<T, Bytes, Hook, Align>::AllocRaw() {
     const bool newBlock = !this->m_pEmptyListHead;
     T* slot = CustomBlockAllocator<T, Bytes, Hook, Align>::AllocRaw();
     if (newBlock) {
-        for (uint i = CustomBlockAllocator<T, Bytes, Hook, Align>::ElementsPerBlock(); i-- > 0;)
+        constexpr auto count = (Bytes - sizeof(typename CustomBlockAllocator<T, Bytes, Hook, Align>::Node*)) / sizeof(T);
+        for (auto i = count; i-- > 0;)
             this->m_pHead->at(i).ALLOC_InitializeBlockElement();
     }
     slot->ALLOC_SetDeleted(false);
@@ -66,8 +67,10 @@ template<class T, int Bytes, class Hook, int Align>
 void CustomIterableBlockAllocator<T, Bytes, Hook, Align>::FreeAll() {
     if (!this->m_nElements) return;
     this->m_pEmptyListHead = nullptr;
-    for (Node* block = this->m_pHead; block; block = block->pNextNode) {
-        for (uint i = CustomBlockAllocator<T, Bytes, Hook, Align>::ElementsPerBlock(); i-- > 0;) {
+    constexpr auto count = (Bytes - sizeof(typename CustomBlockAllocator<T, Bytes, Hook, Align>::Node*)) / sizeof(T);
+    Node* block = this->m_pHead;
+    do {
+        for (auto i = count; i-- > 0;) {
             T* slot = &block->at(i);
             if (!slot->ALLOC_GetDeleted()) {
                 slot->~T();
@@ -77,7 +80,8 @@ void CustomIterableBlockAllocator<T, Bytes, Hook, Align>::FreeAll() {
             slot->ALLOC_SetNext(this->m_pEmptyListHead);
             this->m_pEmptyListHead = slot;
         }
-    }
+        block = block->pNextNode;
+    } while (block);
     this->m_nElements = 0;
 }
 
