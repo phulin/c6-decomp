@@ -9,6 +9,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Hexspace/Functions.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 
 namespace GameCore::Map {
 extern CircumCircleFuncPtr CircumCircleFunc;
@@ -451,6 +455,26 @@ void MergeRegion::PruneUnitFaces() {
         }
         if (isUnitFace) faceIt = m_triangles.erase(faceIt);
         else ++faceIt;
+    }
+}
+
+// Linux XP2 RVA 0x2cf3c50
+void MergeRegion::LogRegion() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u);
+    if (!log) return;
+    for (uint i = 0; i < m_triangles.size(); ++i) {
+        const int a = m_edges[m_triangles[i].edges[0]].verts[0];
+        const int b = m_edges[m_triangles[i].edges[0]].verts[1];
+        int c = m_edges[m_triangles[i].edges[1]].verts[0];
+        const int other = m_edges[m_triangles[i].edges[1]].verts[1];
+        if (c == a || c == b) c = other;
+        m_edges[m_triangles[i].edges[2]].verts[0];
+        m_edges[m_triangles[i].edges[2]].verts[1];
+        const PlotCoord& plotA = m_pVerts->at(m_vertIndices[a]);
+        const PlotCoord& plotB = m_pVerts->at(m_vertIndices[b]);
+        const PlotCoord& plotC = m_pVerts->at(m_vertIndices[c]);
+        log->Message(", %d:%d, %d:%d, %d:%d", Hexspace::XToPlotX(plotA.x, plotA.y), plotA.y,
+                     Hexspace::XToPlotX(plotB.x, plotB.y), plotB.y, Hexspace::XToPlotX(plotC.x, plotC.y), plotC.y);
     }
 }
 

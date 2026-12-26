@@ -104,6 +104,8 @@
 0x2183be0	GameCore::AI::TechTreeAnalysis	m_fullValue,m_hasBoost,m_hasTech,m_isLeaf,m_isRepeatable,m_nextTech,m_player,m_tech,m_turnsToResearch,m_value
 0x2183d00	GameCore::AI::Research	Write
 0x2183e20	GameCore::AI::Research	Read
+0x2191a70	GameCore::AI::SiteEvaluationJob	m_playerId,m_scanSize,m_regionId,m_settleSpot,m_results,m_hasGoodSpot,m_completed
+0x2191af0	GameCore::AI::SiteEvaluationJob	m_playerId,m_scanSize,m_regionId,m_settleSpot,m_results,m_hasGoodSpot,m_completed,m_planner
 0x2195460	GameCore::AI::Tactical	Write
 0x21954f0	GameCore::AI::Tactical	Read
 0x21a7950	GameCore::AI::TargetList	m_targets

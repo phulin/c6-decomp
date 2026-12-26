@@ -16,4 +16,10 @@ inline bool Instance::IsAlive() const { return m_living; }
 // Linux XP2 RVA 0x2708f30
 inline GameCore::BarbarianNameTypes Instance::GetTribeNameType() const { return m_tribeName; }
 
+// Linux XP2 RVA 0x263e070
+inline int Instance::GetLocalFoodYield() const { return m_iLocalFoodYield; }
+
+// Linux XP2 RVA 0x263e010
+inline const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const { return m_kProperties; }
+
 } // namespace GameCore::Barbarian

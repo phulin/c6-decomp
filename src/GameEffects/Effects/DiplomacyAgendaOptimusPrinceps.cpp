@@ -80,7 +80,9 @@ bool DiplomacyAgendaOptimusPrinceps::DiplomacySimpleEffect_Initialize(const Game
 // Linux XP2 RVA 0x2364090
 void DiplomacyAgendaOptimusPrinceps::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-    str << m_TopTerritoryPercentage << m_EquivalentTerritoryPercentage << m_TopTerritoryBonus << m_BetterTerritoryBonus;
+    str << m_TopTerritoryPercentage << m_EquivalentTerritoryPercentage
+        << static_cast<int>(m_TopTerritoryBonus)
+        << static_cast<int>(m_BetterTerritoryBonus);
     str.NameArgument(str.GetArgumentCount() - 3, "TopTerritoryPercent");
     str.NameArgument(str.GetArgumentCount() - 2, "EquivalentTerritoryPercent");
     str.NameArgument(str.GetArgumentCount() - 1, "TopTerritoryBonus");

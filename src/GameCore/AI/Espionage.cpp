@@ -1,15 +1,14 @@
-#include "GameCore/Context/Logging.inl"
-#include "FAutoVariableDestructor.inl"
-#include "FAutoVariableAccess.inl"
 #include "AutoVariable/Functions.hpp"
-#include "FAutoVariableConstructor.inl"
+#include "FAutoArchive.hpp"
 #include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"
-#include "GameCore/Player/ComponentID.hpp"
-#include "Types/Vector.inl"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/AI/Espionage.hpp"
 #include "GameCore/AI/AiEvent.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/Espionage.hpp"
 #include "GameCore/AI/EspionageCityAnalysis.inl"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
@@ -17,15 +16,18 @@
 #include "GameCore/AI/GlobalAi.inl"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueHorizon.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "FAutoArchive.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitOperation.hpp"
 #include "GameCore/Definition/UnitPromotion.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Signals.hpp"
@@ -33,6 +35,8 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Units.hpp"
@@ -44,7 +48,6 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Unit/Operations/SpyDisruptRocketry.hpp"
 #include "GameCore/Unit/Operations/SpyGainSources.hpp"
 #include "GameCore/Unit/Operations/SpyGreatWorkHeist.hpp"
@@ -60,6 +63,7 @@
 #include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
 #include "String/BasicT.inl"
+#include "Types/Vector.inl"
 
 #include <algorithm>
 
@@ -220,6 +224,35 @@ bool Espionage::Initialize(GameCore::Player::Instance * player) {
     m_spyMissionsAgainstMe.edit().assign(static_cast<unsigned>(EspionageAct::NUM_ESPIONAGE_ACTIONS), 0);
     m_Initialized = true;
     return true;
+}
+
+// Linux XP2 RVA 0x20b2c70
+GameCore::AI::OffTurnProcessingStatus Espionage::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (m_doneOffTurn.get() || !m_player->GetResearchAI().HasAnalyzedTechTree()
+        || !(m_player->GetCultureAI().HasAnalyzedPolicyTree() || m_player->IsBarbarian()))
+        return OffTurnProcessingStatus::NOT_PROCESSED;
+
+    const auto& knownCities = m_player->GetTargets().GetKnowledgeBase().GetKnownCities();
+    m_analyses.edit().clear();
+    m_analyses.edit().reserve(knownCities.size());
+    for (const CityKnowledge& knownCity : knownCities) {
+        m_analyses.edit().push_back();
+        int numCaptures = 0;
+        for (size_t i = 0; i < m_citySpyMemoryCityId.get().size(); ++i) {
+            if (knownCity.GetId() == m_citySpyMemoryCityId.get().at(i)) {
+                numCaptures = m_citySpyMemoryCaptures.get().at(i);
+                break;
+            }
+        }
+        m_analyses.edit().back().Initialize(knownCity.GetId(), numCaptures);
+    }
+
+    m_analyzer.Initialize(m_analyses.edit(), m_player->GetID());
+    GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+    globalAi.SubmitJob(m_analyzer, "Espionage");
+    globalAi.RunJobs();
+    m_doneOffTurn = true;
+    return shouldContinue();
 }
 
 // Linux XP2 RVA 0x20b9ef0

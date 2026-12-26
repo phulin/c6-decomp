@@ -47,7 +47,9 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/Player/Manager.hpp"
 
 // Linux XP2 RVA 0x2185920
 bool GameCore::AI::Research::IsInitialized() const {
@@ -59,6 +61,74 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x1fe50b0
 bool Research::HasAnalyzedTechTree() const {
     return m_treeAnalyzer.IsUpdated() && m_doneOffTurn.get();
+}
+
+// Linux XP2 RVA 0x2186dd0
+TechTypes Research::GetBestResearchAgreementTech(PlayerTypes partner) const {
+    FixedPoint bestValue = 0;
+    TechTypes bestTech{-1};
+    if (partner != PlayerTypes{-1}) {
+        const auto& partnerTechs = GameCore::Player::Manager::GetInstance().GetPlayer(partner).GetTechs();
+        for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
+            if (!analysis.HasBoost() && !analysis.HasTech() && analysis.Value() > bestValue &&
+                !partnerTechs.HasTech(analysis.GoalTech()) && !partnerTechs.HasBoostBeenTriggered(analysis.GoalTech())) {
+                bestValue = analysis.Value();
+                bestTech = analysis.GoalTech();
+            }
+        }
+    }
+    return bestTech;
+}
+
+// Linux XP2 RVA 0x2186410
+void Research::LogTechScores() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xa461f845u);
+    if (!log || !log->IsEnabled()) return;
+    const auto& definitions = Definitions::GetTechnologyDefinitions();
+    const TechTypes current = m_pPlayer->GetTechs().GetResearchingTech();
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
+        if (analysis.GetNumTurns() < 0 && !analysis.HasTech()) continue;
+        log->Message("%d, %d, Tech, %s, %3.1f, %s, %d", gameTurn, m_pPlayer->GetID(),
+                     definitions.At(static_cast<uint>(analysis.GoalTech()))->GetTechnologyType(),
+                     analysis.HasTech() ? 0.0f : analysis.Value().AsFloat(),
+                     analysis.HasTech() ? "OWNED"
+                     : analysis.GoalTech() == current ? "RESEARCHING"
+                     : analysis.GoalTech() == m_researchTarget.get() ? "GOAL"
+                     : analysis.HasBoost() ? "BOOSTED" : "",
+                     analysis.GetNumTurns());
+    }
+    for (const auto& contract : m_managedContracts.get()) contract->LogContract(log, *this);
+}
+
+// Linux XP2 RVA 0x21867e0
+void Research::GetBestTechsToResearch(
+    uint numTechs, GameCore::FixedPoint minScore,
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& techs,
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& scores) const {
+    techs.clear();
+    scores.clear();
+    FixedPoint lowestScore = minScore;
+    Context::Globals::GetMap();
+    for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
+        if (analysis.GoalTech() == TechTypes(-1)
+            || !m_pPlayer->GetTechs().CanResearch(analysis.GoalTech())) continue;
+        const uint techHash =
+            Definitions::GetTechnologyDefinitions().At(static_cast<uint>(analysis.GoalTech()))->GetTypeHash();
+        const FixedPoint score = analysis.Value();
+        if (score <= minScore) break;
+        if (scores.size() >= numTechs && score < lowestScore) break;
+        if (scores.size() < numTechs) {
+            lowestScore = scores.size() ? std::min(lowestScore, score) : score;
+            techs.push_back(techHash);
+            scores.push_back(score.AsInt());
+        } else {
+            const int index = std::min_element(scores.begin(), scores.end()) - scores.begin();
+            techs[index] = techHash;
+            scores[index] = score.AsInt();
+            lowestScore = *std::min_element(scores.begin(), scores.end());
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2187060

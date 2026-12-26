@@ -13,6 +13,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/AI/WarKnowledgeOpponent.inl"
 
 namespace GameCore::AI {
@@ -20,6 +21,13 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x1fff550
 WarKnowledge::WarKnowledge()
     : m_opponent{-1}, m_isActive(false), m_goalScore{0}, m_currentTally{0} {}
+
+// Linux XP2 RVA 0x1fff9f0
+void WarKnowledge::LogWarKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
+    if (log && m_opponent != PlayerTypes(-1))
+        log->Message("%d, %d, WAR %d, , %s active, %3.2f, %3.2f", gameTurn, owner, m_opponent,
+                     m_isActive ? "Is" : "Not", m_currentTally.AsFloat(), m_goalScore.AsFloat());
+}
 
 // Linux XP2 RVA 0x2004700
 GameCore::FixedPoint WarKnowledge::CurrentWarScore() const {

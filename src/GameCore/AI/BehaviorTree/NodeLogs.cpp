@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Definition/NodeDefinition.hpp"
 #include "AutoVariable/ToString.inl"
 #include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
@@ -103,13 +104,18 @@
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/AI/BehaviorTree/GatherBuildingsNode.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "String/Basic.hpp"
 #include "Types/Vector.inl"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/Lua/Args/Handle.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x3ab4290
 static const char * const ACTION_STATE_NAMES[] = {"READY", "SUCCESS", "RUNNING", "FAILURE", "ERROR", "DEFERRED", "INVALID"};
 
 } // namespace GameCore::AI::BehaviorTree
@@ -117,6 +123,20 @@ static const char * const ACTION_STATE_NAMES[] = {"READY", "SUCCESS", "RUNNING",
 namespace GameCore::AI::BehaviorTree {
 
 // These write the text that Manager puts after each node in the AI logs.
+
+// Linux XP2 RVA 0x26b74f0
+void BehaviorTree::LogNode(Interfaces::ILogFile1* log, const NodeDefinition& def, const NodeData& data,
+                           ACTION_STATE result) {
+    if (!log) return;
+    ::String::Basic text;
+    if (Definitions::GetNodeDefinitionDefinitions().At(static_cast<uint>(def.NodeType))->GetNodeType()) {
+        log->Message("%d, %d, %s, %s, %s, %s, %s", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     m_treeManager->GetOwner()->GetID(), m_ownerName.get().c_str(), m_name.get().c_str(),
+                     ACTION_STATE_NAMES[static_cast<int>(result)],
+                     Definitions::GetNodeDefinitionDefinitions().At(static_cast<uint>(def.NodeType))->GetNodeType(),
+                     s_LogFunctions[def.NodeType](data, result, *this, text));
+    }
+}
 
 // Linux XP2 RVA 0x26b1c60
 const char* ArcheologistDigNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
@@ -783,6 +803,29 @@ const char* OperationDiplomacy::Log(const NodeData&, ACTION_STATE result, const 
                       owner->GetDiplomacy().IsAtWarWith(enemy) ? "Is" : "Not");
     }
     return output.c_str();
+}
+
+// Linux XP2 RVA 0x26e4030
+const char* GatherBuildingsNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
+    return output.c_str();
+}
+
+// Linux XP2 RVA 0x26d6770
+ACTION_STATE LuaScriptNode::Update(NodeData& data, ACTION_STATE, bool, const Player::Instance&, BehaviorTree&) {
+    const LuaScriptData& script = data.LuaScript;
+    const ::String::Basic* functionName = script.FunctionName.Get();
+    if (!functionName) return ACTION_STATE::BT_ERROR;
+    PlotCoord location;
+    static Data::TypedVariantManager ms_kVariantManager;
+    Data::TypedVariantMap results(&ms_kVariantManager);
+    Lua::Args::Handle args;
+    Interfaces::IScriptSystem1* scriptSystem = Context::Globals::GetScriptSystem();
+    if (Lua::Utility::CallProcessor(scriptSystem, functionName->c_str(), args.get(), results)) {
+        const Data::TypedVariant* result = results.FindVariant(0x7301dd9eu);
+        if (result && static_cast<int>(*result) > 0) return ACTION_STATE::BT_SUCCESS;
+        return ACTION_STATE::BT_FAILURE;
+    }
+    return ACTION_STATE::BT_FAILURE;
 }
 
 } // namespace GameCore::AI::BehaviorTree

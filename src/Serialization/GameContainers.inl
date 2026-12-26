@@ -9,7 +9,7 @@
 #include "Serialization/Associative.inl"
 #include "Types/HashTable.inl"
 #include "Types/HashTableForwardIterator.inl"
-#include "Types/StaticBitField.hpp"
+#include "Types/StaticBitField.inl"
 #include <EASTL/list.h>
 #include <EASTL/hash_map.h>
 #include <EASTL/map.h>

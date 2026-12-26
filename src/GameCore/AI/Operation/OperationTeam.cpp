@@ -211,6 +211,22 @@ bool OperationTeam::MatchUnitsForFormation(GameCore::UnitAITypes combatTag, Game
     return ready;
 }
 
+// Linux XP2 RVA 0x2160330
+void OperationTeam::LogStatus(int gameTurn, PlayerTypes playerId, const char* opName, unsigned int teamNumber) const {
+    const Player::Instance& player = Context::Globals::GetPlayer(playerId);
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+    if (!log) return;
+    ::String::Basic members("");
+    for (const auto member : m_teamMembers) {
+        const Unit::Instance* unit = player.GetUnits().Find(member);
+        if (!unit) continue;
+        members += Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()))->GetUnitType();
+        members += "; ";
+    }
+    log->Message("%d, %d, %s, ,%d, %s, %s", gameTurn, playerId, opName, teamNumber,
+                 m_isReady ? "Ready" : "Not Ready", members.c_str());
+}
+
 // Linux XP2 RVA 0x2161420
 void OperationTeam::UpdateMovePoints() {
     if (!m_player) return;

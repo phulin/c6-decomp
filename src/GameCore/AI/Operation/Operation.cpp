@@ -147,6 +147,16 @@ void Operation::Uninitialize() {
     }
 }
 
+// Linux XP2 RVA 0x2163cf0
+void Operation::LogStatus() const {
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const PlayerTypes playerId = m_player->GetID();
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+    if (!log || !log->IsEnabled()) return;
+    for (size_t i = 0; i < m_teams.get().size(); ++i)
+        m_teams.get()[i].LogStatus(gameTurn, playerId, m_opDefinition.get().OpName.c_str(), static_cast<uint>(i));
+}
+
 // Linux XP2 RVA 0x26e6170
 void Operation::ForceTargetSwitch() {
     m_forceTargetSwitch = true;

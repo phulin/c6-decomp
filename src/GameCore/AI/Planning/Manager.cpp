@@ -44,13 +44,16 @@
 #include "Types/Vector.inl"
 
 #include <algorithm>
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Definition/Unit.hpp"
 
-// XP2 sees both operations before clear(), so the destructor needs no unwind path.
+// XP2 sees these before their callers, which then need no unwind path.
 namespace Types {
 template ptr64<GameCore::AI::Planning::Instance::MoveInformation>::operator
     GameCore::AI::Planning::Instance::MoveInformation*() const;
 template void Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAlloc::Default<1, 0>>::Destroy(
     GameCore::AI::Planning::Instance::MoveInformation*, unsigned);
+template unsigned Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAlloc::Default<1, 0>>::size() const;
 } // namespace Types
 
 // Linux XP2 RVA 0x21a36f0
@@ -204,6 +207,29 @@ void Manager::InitializeSignals() {
         Message::Slot(this, &Manager::DoTurnActivate));
     m_turnDeactivatedSignal = m_player->GetSignals().OnDoTurnDeactivate.Subscribe(
         Message::Slot(this, &Manager::DoTurnDeactivate));
+}
+
+// Linux XP2 RVA 0x21b9040
+void Manager::LogPlanningOutput() const {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x5a8a30ceu);
+    if (!log || !log->IsEnabled()) return;
+    Context::Globals::GetMap();
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (const Instance& planner : m_unitPlanners.get()) {
+        const Unit::Instance* unit = planner.GetUnit();
+        if (!unit) continue;
+        ::String::Basic plots;
+        ::String::Basic text;
+        for (const auto& plan : planner) {
+            text.Format(", %d:%d(%d/%d)", plan.ReachablePosition.x, plan.ReachablePosition.y, plan.NumTurns, plan.MovesRemaining.AsInt());
+            plots.Append(text.c_str());
+        }
+        ::String::Basic line;
+        line.Format("%d, %d, %s, %d", gameTurn, m_player->GetID(), unit->GetDefinition()->GetUnitType(),
+                    planner.size());
+        line.Append(plots);
+        log->Message(line.c_str());
+    }
 }
 
 // Linux XP2 RVA 0x21b94b0

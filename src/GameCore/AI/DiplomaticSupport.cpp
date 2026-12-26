@@ -28,6 +28,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -339,6 +340,75 @@ DiplomaticActions INDEX_DIPLOACTION_THIRD_PARTY_WAR;
 DiplomaticActions INDEX_DIPLOACTION_USE_NUCLEAR_WEAPON;
 DiplomaticActions INDEX_DIPLOACTION_VIEW_DEMAND;
 DiplomaticActions INDEX_DIPLOACTION_VIEW_TRADE;
+
+// Linux XP2 RVA 0x209b8b0
+bool DiplomaticSupport::CanDenounce(const Player::Instance& owner, const Player::Instance& opponent) {
+    return !owner.IsHuman() &&
+           owner.GetDiplomaticAI().GetActionDesirability(INDEX_DIPLOACTION_DENOUNCE) !=
+               DiplomaticPreference::DISFAVORED &&
+           owner.GetDiplomacy().IsDiplomaticActionValid(INDEX_DIPLOACTION_DENOUNCE, opponent.GetID(), false, false,
+                                                        false, nullptr, true) &&
+           owner.GetDiplomacy().CanDeclareWarOn(opponent.GetID(), WarTypes::SURPRISE_WAR, false, false, -1, nullptr);
+}
+
+// Linux XP2 RVA 0x209b980
+bool DiplomaticSupport::CanGoToWar(const Player::Instance& owner, const Player::Instance& opponent) {
+    if (owner.IsHuman() || owner.GetDiplomacy().NumMajorCivWars() > 2 ||
+        !owner.GetMilitaryAI().HasActiveOperationAgainst(opponent.GetID(), true, PlotCoord(), 5))
+        return false;
+    const Diplomatic& diplomaticAI = owner.GetDiplomaticAI();
+    return diplomaticAI.GetActionDesirability(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR) !=
+               DiplomaticPreference::DISFAVORED &&
+           diplomaticAI.DealValue(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent.GetID()) >= FixedPoint(0) &&
+           owner.GetDiplomacy().CanDeclareWarOn(opponent.GetID(), WarTypes::FORMAL_WAR, false, false, -1, nullptr);
+}
+
+// Linux XP2 RVA 0x209bac0
+bool DiplomaticSupport::CanDeclareFriendship(const Player::Instance& owner, const Player::Instance& opponent) {
+    if (!owner.GetDiplomacy().IsDiplomaticActionValid(INDEX_DIPLOACTION_DECLARE_FRIENDSHIP, opponent.GetID(), false,
+                                                      false, false, nullptr, true))
+        return false;
+    if (owner.GetDiplomaticAI().GetPartnerActionClosed(opponent.GetID(), INDEX_DIPLOACTION_DECLARE_FRIENDSHIP))
+        return false;
+    if (opponent.IsMajor()) {
+        const int lastOffer = owner.GetDiplomacy().GetLastTurnOfferedDeal(opponent.GetID());
+        if (lastOffer + Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() >
+            Context::Globals::GetGame()->GetCurrentGameTurn())
+            return false;
+    }
+    return !(owner.GetDiplomaticAI().GetDiploActionEvaluators()[static_cast<int>(opponent.GetID())].Desirability(
+                 INDEX_DIPLOACTION_DECLARE_FRIENDSHIP, nullptr, nullptr, DealDirection::FROM_A_TO_B) < FixedPoint(0));
+}
+
+// Linux XP2 RVA 0x209bc10
+bool DiplomaticSupport::CanOfferAlliance(const Player::Instance& owner, const Player::Instance& opponent) {
+    if (opponent.IsMajor()) {
+        const int lastOffer = owner.GetDiplomacy().GetLastTurnOfferedDeal(opponent.GetID());
+        if (lastOffer + Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() >
+            Context::Globals::GetGame()->GetCurrentGameTurn())
+            return false;
+    }
+    DiplomaticActions action{-1};
+    for (const auto& alliance : Definitions::GetAllianceDefinitions()) {
+        alliance->GetCollectionIndex();
+        const auto& actions = alliance->GetActionCollection();
+        const auto first = actions.begin();
+        if (first != actions.end()) action = static_cast<DiplomaticActions>((*first)->GetCollectionIndex());
+        if (action == DiplomaticActions{-1}) continue;
+        if (!owner.GetDiplomacy().IsDiplomaticActionValid(action, opponent.GetID(), false, false, false, nullptr,
+                                                          true))
+            continue;
+        if (opponent.IsHuman()) return true;
+        const FixedPoint cost =
+            opponent.GetDiplomaticAI().GetDiploActionEvaluators()[static_cast<int>(owner.GetID())].Cost(
+                action, nullptr, nullptr, DealDirection::FROM_B_TO_A);
+        const FixedPoint goldValue = ValueManager::NormalizeYields(FixedPoint(1), YIELD_GOLD, &owner);
+        const FixedPoint gold = cost / goldValue;
+        if (owner.GetEconomicAI().CanAfford(gold, Economic::SAVINGS_TYPE::EXPANSION_SAVING, FixedPoint(0.5f)))
+            return true;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x209bee0
 bool DiplomaticSupport::GoToWar(

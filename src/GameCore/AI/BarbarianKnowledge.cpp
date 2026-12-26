@@ -2,6 +2,7 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::AI {
@@ -22,6 +23,11 @@ void BarbarianKnowledge::UpdateCamp(const GameCore::Map::Plot::Instance & plot) 
         plot.GetLocation(), static_cast<GameCore::PlayerTypes>(-1),
         static_cast<GameCore::PlayerTypes>(-1), nullptr, 1);
     m_guard = unit ? unit->GetType() : static_cast<GameCore::UnitTypes>(-1);
+}
+
+// Linux XP2 RVA 0x1fff520
+void BarbarianKnowledge::LogBarbarianKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
+    if (log) log->Message("%d, %d, CAMP, %d:%d, %d", gameTurn, owner, m_campLocation.x, m_campLocation.y, m_guard);
 }
 
 } // namespace GameCore::AI

@@ -315,6 +315,7 @@ def main():
         if not is_data(name, plain):
             kinds.update({name: kind for pattern, kind in patterns if pattern.match(plain)})
     (WORK / "missing.txt").write_text("".join(f"{plain}\n" for name, plain in missing.items() if name not in kinds))
+    (WORK / "off.txt").write_text("".join(f"{missing[name]}\n" for name in kinds))
     print(f"{len(missing) - len(kinds)} missing, {len(data)} of them data. {len(kinds)} turned off")
     if data and not args.partial:
         raise SystemExit("\n".join(data))

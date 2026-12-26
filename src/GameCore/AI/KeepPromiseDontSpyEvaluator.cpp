@@ -27,4 +27,11 @@ void KeepPromiseDontSpyEvaluator::PrepareAction(
 void KeepPromiseDontSpyEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
+// Linux XP2 RVA 0x2093520
+GameCore::FixedPoint KeepPromiseDontSpyEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
 } // namespace GameCore::AI

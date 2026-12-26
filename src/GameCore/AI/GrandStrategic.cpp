@@ -1,44 +1,37 @@
-#include "GameCore/Context/Logging.inl"
+#include "ASL/StdLib/Sort.inl"
+#include "AutoVariable/Functions.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariable.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
-#include "FAutoArchiveClassContainer.inl"
-#include "Types/Vector.inl"
-#include "AutoVariable/Functions.hpp"
-#include "GameCore/Message/Functions.inl"
-#include "ASL/StdLib/Sort.inl"
-#include "Data/TypedVariantVectorMap.hpp"
 #include "FixedPointT.inl"
-#include "FAutoVariable.inl"
-#include "GameCore/IndexList.inl"
-#include "GameCore/Message/Signal.inl"
-#include "GameCore/PlotCoordOperations.inl"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/IndexSerializer/Functions.hpp"
-#include "GameCore/AI/Functions.hpp"
-#include "GameCore/Types/Functions.hpp"
-#include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/AI/GrandStrategic.inl"
-#include "GameCore/Player/ComponentID.inl"
-#include "GameCore/Player/ComponentIDAssignment.inl"
+#include "GameAttribute.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 #include "GameCore/AI/Economic.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GrandStrategic.inl"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/AI/RegionEvaluator.inl"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/SettleScoreInformation.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.inl"
 #include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -48,46 +41,54 @@
 #include "GameCore/Definition/Strategy.hpp"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
-#include "RecycledIDContainer.inl"
-#include "GameCore/AI/RegionEvaluator.inl"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GlobalParametersStrategy.inl"
-#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/IndexList.inl"
+#include "GameCore/IndexSerializer/Functions.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Area/Container.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/Map/Region/Chokepoint.hpp"
+#include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAssignment.inl"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
-#include "GameCore/Player/Religion.hpp"
-#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
-#include "GameCore/Messages/PlayerOperation.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Interfaces/ILogFile1.hpp"
-#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "RecycledIDContainer.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "String/Basic.hpp"
+#include "Types/Vector.inl"
 #include <algorithm>
 #include <functional>
 #include <utility>
@@ -506,6 +507,58 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
             log->Message(", , %d:%d, %3.2f", site.Location.x, site.Location.y,
                          static_cast<double>(site.Score.AsFloat()));
         }
+    }
+}
+
+// Linux XP2 RVA 0x2123ba0
+void GrandStrategic::GetBestSettleLocations(
+    uint numSpots, GameCore::FixedPoint minScore,
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& locations,
+    ::Types::Vector<GameCore::AI::SettleScoreInformation, ::Types::LinearAlloc::Default<1, 0>>& scores) const {
+    locations.clear();
+    scores.clear();
+    ::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>> bestScores;
+    FixedPoint lowestScore = minScore;
+    const auto* map = Context::Globals::GetMap();
+    ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0>> chosen(numSpots);
+    for (const auto& region : m_settleCities.get()) {
+        if (!region.HasLocation()) continue;
+        chosen.clear();
+        for (const CitySettleSiteEvaluation& evaluation : region) {
+            if (evaluation.Score <= minScore) break;
+            if (bestScores.size() >= numSpots && evaluation.Score < lowestScore) break;
+            bool isTooClose = false;
+            for (const PlotCoord& location : chosen) {
+                if (map->GetPlotDistance(location, evaluation.Location) < 3) {
+                    isTooClose = true;
+                    break;
+                }
+            }
+            if (isTooClose) continue;
+            chosen.push_back(evaluation.Location);
+            if (bestScores.size() < numSpots) {
+                lowestScore = bestScores.size() ? std::min(lowestScore, evaluation.Score) : evaluation.Score;
+                locations.push_back(map->GetPlot(evaluation.Location)->GetIndex());
+                bestScores.push_back(evaluation.Score);
+            } else {
+                const int index = std::min_element(bestScores.begin(), bestScores.end()) - bestScores.begin();
+                locations[index] = map->GetPlot(evaluation.Location)->GetIndex();
+                bestScores[index] = evaluation.Score;
+                lowestScore = *std::min_element(bestScores.begin(), bestScores.end());
+            }
+        }
+    }
+
+    PlotEvaluation scratchpad;
+    scratchpad.Initialize();
+    CitySettleSiteEvaluation evaluation;
+    for (size_t i = 0; i < bestScores.size(); ++i) {
+        const Map::Plot::Instance* plot = map->GetPlot(locations[i]);
+        if (!plot) continue;
+        m_cityPlanner.get().EvaluateSettleLocation(plot, evaluation, scratchpad);
+        SettleScoreInformation information;
+        m_cityPlanner.get().ScorePlot(scratchpad, &information);
+        scores.push_back(information);
     }
 }
 

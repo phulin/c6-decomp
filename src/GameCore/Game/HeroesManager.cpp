@@ -300,6 +300,18 @@ bool HeroesManager::IsAllowedToUse(const PlayerTypes ePlayer) const {
     return static_cast<int>(Capabilities::Manager::Get().GetAllowance(ePlayer, 0x82ef2304u)) == 1;
 }
 
+// Linux XP2 RVA 0x2657a00
+void HeroesManager::LogEvent(HeroClassTypes eHeroClass, PlayerTypes ePlayer, ::String::Basic sEvent) const {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x6f716dadu);
+    if (!log || !log->IsEnabled() || !GetParent()) return;
+    const auto* definition = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
+    const char* name = definition ? definition->GetName() : "None";
+    const int gameTurn = GetParent()->GetCurrentGameTurn();
+    ::String::Basic text("");
+    text.Format("%d, %i, %s, %s", gameTurn, ePlayer, Localization::Lookup(name).toUTF8(), sEvent.c_str());
+    log->MessageV(text.c_str());
+}
+
 // Linux XP2 RVA 0x2658540
 HeroClassTypes HeroesManager::GetUnitHeroClassType(const UnitTypes eUnitType) {
     if (eUnitType == UnitTypes(-1))

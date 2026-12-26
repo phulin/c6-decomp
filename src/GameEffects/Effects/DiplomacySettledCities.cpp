@@ -96,7 +96,7 @@ bool DiplomacySettledCities::Remove(const GameEffects::PlayerReference & object,
 // Linux XP2 RVA 0x2367c20
 void DiplomacySettledCities::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-    str << m_IncludeCapital << m_Penalty;
+    str << m_IncludeCapital << static_cast<int>(m_Penalty);
     str.NameArgument(str.GetArgumentCount() - 1, "IncludesCapital");
     str.NameArgument(str.GetArgumentCount(), "Penalty");
 }

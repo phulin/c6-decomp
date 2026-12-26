@@ -9,7 +9,11 @@
 #include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include <algorithm>
 #include "Types/Vector.inl"
+#include "Types/VectorAt.inl"
 
 namespace GameCore::AI {
 
@@ -137,6 +141,26 @@ int ArmyKnowledge::Units(uint index, GameCore::AI::ArmyKnowledge::UnitInfoList &
 // Linux XP2 RVA 0x1fff230
 void ArmyKnowledge::Reset() {
     for (auto& units : m_armySize) units.clear();
+}
+
+// Linux XP2 RVA 0x1fff270
+void ArmyKnowledge::LogArmyKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
+    if (!log || m_armySize.size() == 0) return;
+    ::String::BasicA units("");
+    ::String::BasicA text;
+    for (size_t i = 0; i < Definitions::GetUnitDefinitions().GetCount(); ++i) {
+        const auto& seen = m_armySize.at(i);
+        if (seen.size() == 0) continue;
+        // Linux XP2 RVA 0x2002370
+        const auto newest = std::max_element(seen.begin(), seen.end(), [](const UnitInfo& a, const UnitInfo& b) {
+            return a.TurnsSinceObservation < b.TurnsSinceObservation;
+        });
+        const int turnsSince = newest != seen.end() ? static_cast<int>(newest->TurnsSinceObservation) : -1;
+        text.Format("%s %d %d,", Definitions::GetUnitDefinitions().At(static_cast<uint>(i))->GetUnitType(),
+                    seen.size(), turnsSince);
+        units += text;
+    }
+    log->Message("%d, %d, ARMY,, %s", gameTurn, owner, units.c_str());
 }
 
 // Linux XP2 RVA 0x20bcfb0

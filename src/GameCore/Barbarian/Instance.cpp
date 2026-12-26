@@ -112,14 +112,8 @@ Instance::Instance() = default;
 
 } // namespace GameCore::Barbarian
 
-// Linux XP2 RVA 0x263e070
-int GameCore::Barbarian::Instance::GetLocalFoodYield() const { return m_iLocalFoodYield; }
-
 // Linux XP2 RVA 0x26a4d50
 ::Data::TypedVariantMap & GameCore::Barbarian::Instance::EditDynamicProperties() { return m_kProperties; }
-
-// Linux XP2 RVA 0x263e010
-const ::Data::TypedVariantMap & GameCore::Barbarian::Instance::GetDynamicProperties() const { return m_kProperties; }
 
 // Linux XP2 RVA 0x2832c90
 void GameCore::Barbarian::Instance::SetAlive(bool value) { this->m_living = value; }

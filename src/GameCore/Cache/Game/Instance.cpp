@@ -35,6 +35,39 @@
 
 namespace GameCore::Cache::Game {
 
+static const char* const source = "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_Instance.cpp";
+
+// Linux XP2 RVA 0x2762b40
+bool Instance::IsKindOf(uint uiType) const { return uiType == 0x49ec56a8u; }
+
+// Linux XP2 RVA 0x2762b50
+bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0x49ec56a8u; }
+
+// Linux XP2 RVA 0x2762f30
+// Linux XP2 RVA 0x2763070
+Instance::~Instance() {
+    delete m_pkVictoryManager;
+    delete m_pkMap;
+}
+
+// Linux XP2 RVA 0x2763940
+GameCore::Cache::Map::Instance * Instance::CreateMap() {
+    return new (Platform::GetMemBlockType(), source, 0x146, 0x33, 0) GameCore::Cache::Map::Instance(this);
+}
+
+// Linux XP2 RVA 0x27639c0
+void Instance::RegisterComponents() { EditParent().RegisterComponents(0xbd0269ddu); }
+
+// Linux XP2 RVA 0x2763b10
+void Instance::CreateComponents() {
+    for (const auto& entry : m_kComponentRegistry) {
+        AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
+    }
+    m_pkMap = CreateMap();
+    m_pkMap->RegisterComponents();
+    m_pkMap->CreateComponents();
+}
+
 // Linux XP2 RVA 0x27226c0
 const GameCore::Cache::Map::Instance & Instance::GetMap() const {
     return *m_pkMap;

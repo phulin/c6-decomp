@@ -34,6 +34,11 @@
 
 #include <algorithm>
 #include <utility>
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/Args/Handle.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH, YIELD_CULTURE, YIELD_SCIENCE;
@@ -536,4 +541,20 @@ bool VictorySupportFunctions::GoodYieldEmpire(const GameCore::Player::Instance &
     const int neededRanking = numMajorsMet * threshold / 100;
     return ranking >= neededRanking;
 }
+
+// Linux XP2 RVA 0x21db970
+bool VictorySupportFunctions::CallLuaFunction(const GameCore::Player::Instance& player, int threshold, const char* functionName) {
+#ifndef C6_HEADLESS
+    if (functionName) {
+        GameCore::Lua::Args::Handle args;
+        GameCore::Interfaces::IScriptSystem1* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+        args->Push(static_cast<int>(player.GetID()));
+        args->Push(threshold);
+        bool result = false;
+        if (GameCore::Lua::Utility::CallHook(scriptSystem, functionName, args.get(), result)) return result;
+    }
+#endif
+    return false;
+}
+
 } // namespace GameCore::AI

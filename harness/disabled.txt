@@ -4,40 +4,14 @@
 # return an empty std::string, "textref" ones a reference to one, "zero" ones a
 # FixedPoint of zero.
 
-# Statistics for the summary and Hall of Fame screens
-
 # Usage reports
 Telemetry::
-
-
-# AI and game system log files
-GameCore::AI::[\w:]+::Log\w+\(
-GameCore::Barbarian::ClansManager::Log\w+\(
-GameCore::Game::(DiplomaticRelations|Eras|HeroesManager|SecretSocietyManager)::Log\w+\(
-
-# Map analysis log file
-GameCore::Map::(MapAnalysis::LogRegions|RegionCell::Log)\(
 
 # The map editor. A normal game only asks whether it is active.
 GameCore::WorldBuilder::(\w+::Manager::Initialize|Manager::CloseSerializationDatabase)\(
 
-# Civ6's own major-civ AI rating spy targets, cities to convert, beliefs,
-# and governors between turns. The harness's policy decides
-# instead.
-GameCore::AI::Espionage::DoOffTurn\(
-GameCore::AI::Governor(Promotion)?Analysis::Evaluate\(
-
 # Wording shown to players
 Localization::String::Compose\(
-
-# What Civ6's own major-civ AI thinks a diplomatic deal is worth. It only feeds
-# that AI's attitude to other players.
-zero GameCore::AI::\w+Evaluator::EvaluateDeal\(
-
-# Whether Civ6's own major-civ AI would denounce, attack, befriend or ally with
-# another player. It never acts on the answer for a human player, and the
-# policy's players count as human.
-GameCore::AI::DiplomaticSupport::Can\w+\(
 
 # What the screens' Lua scripts can ask about a city. The harness has no screens
 # and no Lua.
@@ -49,7 +23,5 @@ Database::Connection::(RegisterFunction|LogMemoryStats)\(
 # Printing the loosely typed property maps, for desync reports only.
 operator<<\(AutoVariableString&, Data::(Typed)?VariantMap const&\)
 
-# Civ6's own major-civ AI: calling a victory's Lua function and choosing city sites.
+# Civ6's own major-civ AI: calling a victory's Lua function.
 GameCore::AI::VictorySupportFunctions::CallLuaFunction\(
-GameCore::AI::SiteEvaluationJob::
-GameCore::AI::(GrandStrategic::GetBestSettleLocations|Research::GetBestTechsToResearch)\(

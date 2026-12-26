@@ -27,4 +27,11 @@ void KeepPromiseDontSettleTooNearEvaluator::PrepareAction(
 void KeepPromiseDontSettleTooNearEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
+// Linux XP2 RVA 0x20935b0
+GameCore::FixedPoint KeepPromiseDontSettleTooNearEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
 } // namespace GameCore::AI
