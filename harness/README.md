@@ -25,11 +25,13 @@ services. This directory supplies them instead.
   the same settings can be compared line by line.
 - `link.py` links everything. Functions still missing become stubs that stop
   the program and print their name. `--partial` also stubs missing data.
-- `disabled.txt` lists functions that only watch the game, such as achievements,
-  statistics, gossip and log text. The harness makes them return at once.
-
-Reading and writing saved games is left out. So are native major-civ AI and
-game modes.
+  The only ones left are the script engine's own (`lua_*`, `hks_*`), which the
+  harness never calls.
+- `disabled.txt` lists the few host functions it turns off: sending usage
+  reports, composing text for players and printing property maps.
+- Library functions the harness skips keep their real code behind
+  `#ifndef C6_HEADLESS`: achievements, statistics, gossip and log text. Native
+  scripts are behind `C6_NATIVE_SCRIPTS`. `link.py` sets both names.
 
 ~~~sh
 python3 -B harness/match_host.py            # compare host/ with Civ6

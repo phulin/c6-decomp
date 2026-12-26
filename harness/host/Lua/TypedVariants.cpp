@@ -1,6 +1,7 @@
 #include "Data/TypedVariantManager.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "Lua/Host.hpp"
+#include "Lua/Details/Conversions.inl"
 #include "Lua/Table.inl"
 #include "Platform/Memory.hpp"
 
