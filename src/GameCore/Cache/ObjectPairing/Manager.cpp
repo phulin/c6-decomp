@@ -4,6 +4,7 @@
 #include "GameCore/Cache/ObjectPairing/Manager.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
 
 namespace GameCore::Cache::ObjectPairing {
 

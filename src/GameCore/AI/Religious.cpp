@@ -27,6 +27,7 @@
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/Utilities/WeightedVectorLifetime.inl"
 #include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/BoundedKnapsack.inl"

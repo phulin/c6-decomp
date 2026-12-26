@@ -1,3 +1,4 @@
+#include "GameCore/City/Placement.inl"
 #include "GameCore/WorldBuilder/City/Serializer.hpp"
 #include "GameCore/WorldBuilder/City/Functions.hpp"
 #include "GameCore/WorldBuilder/City/Manager.hpp"

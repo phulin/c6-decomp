@@ -1,5 +1,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "Database/IDatabaseConnection1.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/PlayerID.inl"
 #include "GameCore/Definition/Civilization.hpp"

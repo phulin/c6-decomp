@@ -14,6 +14,7 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/Player/Instance.inl"
+#include "Types/VectorLifetime.inl"
 
 namespace GameCore::AI {
 

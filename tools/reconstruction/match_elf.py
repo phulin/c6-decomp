@@ -845,10 +845,21 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth, memo=None):
     # jump (e.g. ASL _Pop_heap_0 calls _Dist_type at 0x240a970). Require
     # the same named PLT calls in both builds, at the same offsets.
     code = bytearray(common.code(local))
-    imports = {}
+    imports, literals = {}, {}
     for r in common.relocations[local.section]:
         off = r.offset - local.value
         if not 0 <= off < local.size:
+            continue
+        # ListBase's constructor (0x2d66b90) names its allocator before
+        # jumping to DoInit. Accept the string only by its full contents.
+        if (r.kind == PC32 and r.addend == -4 and 0 < off <= local.size - 4
+                and off not in literals and (literal := common.literal(r.symbol))):
+            place = peer.value + off + 4
+            address = place + DISP.unpack_from(image.code(peer), off)[0]
+            if not image.literal_matches(address, literal):
+                return None
+            literals[off] = literal
+            DISP.pack_into(code, off, address - place)
             continue
         if (r.kind != PLT32 or r.addend != -4 or not 0 < off <= local.size - 4
                 or code[off - 1] != 0xe8 or off in imports or r.symbol.name not in image.plt):
@@ -862,6 +873,12 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth, memo=None):
     shortened = False
     for rel in sorted(obj.relocations[sym.section], key=lambda r: r.offset):
         off = rel.offset - sym.value
+        if off in literals:
+            if (shortened or rel.kind != PC32 or rel.addend != -4
+                    or obj.literal(rel.symbol) != literals.pop(off)):
+                return None
+            references[off] = dict(kind="literal", symbol=rel.symbol.name)
+            continue
         if off in imports:
             if (shortened or rel.kind != PLT32 or rel.addend != -4 or split[off - 1] != 0xe8
                     or imports.pop(off) != rel.symbol.name):
@@ -890,7 +907,7 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth, memo=None):
                 or siblings[0].value != local.value + delta or target != peer.value + delta):
             return None
         references[off] = proof
-    if not shortened or imports:
+    if not shortened or imports or literals:
         return None
     return peer.value, dict(kind="function", symbol=sym.name, peer=peer.name,
                             address=hex(peer.value), common_text=True, references=references)

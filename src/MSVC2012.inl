@@ -353,11 +353,16 @@ auto _Hash<Traits>::insert(const key_type& key) -> std::pair<iterator, bool> {
     return {it, true};
 }
 
-// XP2 0x2d75d80 adds a moved entry.
+// XP2 0x2d75720 adds a moved entry.
 template<class Traits>
-template<class Value, class>
-auto _Hash<Traits>::insert(Value&& value) -> std::pair<iterator, bool> {
-    return emplace(std::forward<Value>(value));
+auto _Hash<Traits>::insert(typename Traits::value_type&& value) -> std::pair<iterator, bool> {
+    return emplace(std::move(value));
+}
+
+// XP2 0x2d5b560. Erasing an empty range drops the const without changing the list.
+template<class Traits>
+auto _Hash<Traits>::_Make_iter(const_iterator node) const -> iterator {
+    return const_cast<_Mylist&>(_List).erase(node, node);
 }
 
 // XP2 0x2d5b5f0
@@ -379,8 +384,9 @@ void _Hash<Traits>::_Erase_bucket(iterator node, size_type bucket) {
 
 // XP2 0x2d5a6d0
 template<class Traits>
-auto _Hash<Traits>::erase(iterator node) -> iterator {
-    _Erase_bucket(node, _Hashval(_Key(*node)));
+auto _Hash<Traits>::erase(const_iterator node) -> iterator {
+    const auto bucket = _Hashval(_Key(*node));
+    _Erase_bucket(_Make_iter(node), bucket);
     return _List.erase(node);
 }
 

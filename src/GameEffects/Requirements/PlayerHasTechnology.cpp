@@ -131,8 +131,8 @@ void PlayerHasTechnology::PushTextArguments(LocalizedString& str) const {
         // Linux XP2 RVA 0x2403ee0
         [&visited, &total, &techs, &current, &visitTech](GameCore::TechTypes tech) {
             visited.insert(tech);
-            total += techs.GetResearchCost(tech);
-            current += techs.GetResearchProgress(tech).AsInt();
+            ++total;
+            if (techs.HasTech(tech)) ++current;
 
             const auto* definition = GameCore::Definitions::GetTechnologyDefinitions().At(
                 static_cast<uint32_t>(tech));

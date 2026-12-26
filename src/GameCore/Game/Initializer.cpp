@@ -7,6 +7,7 @@
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/InitializationParameters.inl"
 #include "GameCore/Player/Diplomacy.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.inl"

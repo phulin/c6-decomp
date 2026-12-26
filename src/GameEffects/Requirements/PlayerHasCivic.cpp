@@ -126,8 +126,8 @@ void PlayerHasCivic::PushTextArguments(LocalizedString& str) const {
     // Linux XP2 RVA 0x2401600
     [&seen, &total, &culture, &current, &visit](GameCore::CivicTypes civic) {
         seen.insert(civic);
-        total += culture.GetCultureCost(civic);
-        current += culture.GetCulturalProgress(civic).AsInt();
+        ++total;
+        if (culture.HasCivic(civic)) ++current;
         const auto * definition = GameCore::Definitions::GetCivicDefinitions().At(
             static_cast<unsigned int>(civic));
         if (!definition) return;

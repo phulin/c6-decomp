@@ -37,6 +37,7 @@
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "Path/FixedBuffer.inl"
+#include "String/BasicT.inl"
 #include "String/Buffer.inl"
 #include "String/Functions.hpp"
 
@@ -454,14 +455,20 @@ bool ReadPlots(IDatabasePtr pkDatabase, GameCore::Map::Instance* pkMap) {
 bool ReadStartPositions(IDatabasePtr pkDatabase, GameCore::Map::Instance* pkMap) {
     auto& positions = pkMap->GetStartPositioner();
     const auto getType = [](const char* type) {
-        if (!type) return 0;
-        if (Platform::_stricmp(type, "PLAYER") == 0) return 1;
-        if (Platform::_stricmp(type, "LEADER") == 0) return 2;
-        if (Platform::_stricmp(type, "CIV") == 0) return 3;
-        if (Platform::_stricmp(type, "CIVILIZATION") == 0) return 3;
-        if (Platform::_stricmp(type, "RANDOM_MAJOR") == 0) return 4;
-        if (Platform::_stricmp(type, "RANDOM_MINOR") == 0) return 5;
-        return 0;
+        int startType = 0;
+        if (type) {
+            if (Platform::_stricmp(type, "PLAYER") == 0)
+                startType = 1;
+            else if (Platform::_stricmp(type, "LEADER") == 0)
+                startType = 2;
+            else if (Platform::_stricmp(type, "CIV") == 0 || Platform::_stricmp(type, "CIVILIZATION") == 0)
+                startType = 3;
+            else if (Platform::_stricmp(type, "RANDOM_MAJOR") == 0)
+                startType = 4;
+            else if (Platform::_stricmp(type, "RANDOM_MINOR") == 0)
+                startType = 5;
+        }
+        return startType;
     };
     const auto apply = [&positions, getType](Database::IDatabaseQuery1* pQuery) {
         const int plot = pQuery->GetInt(0);
@@ -471,9 +478,11 @@ bool ReadStartPositions(IDatabasePtr pkDatabase, GameCore::Map::Instance* pkMap)
         case 0:
             positions.ClearStartPosition(plot);
             break;
-        case 1:
-            positions.SetStartPosition(plot, Player::Serializer::SerializedIDToPlayerID(pQuery->GetInt(2)));
+        case 1: {
+            const auto player = Player::Serializer::SerializedIDToPlayerID(pQuery->GetInt(2));
+            positions.SetStartPosition(plot, player);
             break;
+        }
         case 2: {
             const auto leader = Types::GetIndex(static_cast<LeaderTypes>(Utilities::MakeHash(pQuery->GetText(2))));
             WorldBuilder::Manager::GetInstance().IsActive();

@@ -89,6 +89,7 @@
 #include "Serialization/OStream.hpp"
 #include "String/Basic.hpp"
 #include "Types/Vector.inl"
+#include "Types/VectorSize.inl"
 #include <algorithm>
 #include <functional>
 #include <utility>

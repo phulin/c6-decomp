@@ -6,6 +6,7 @@
 #include "GameCore/Cache/Game/Climate/StormUpdateData.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
+#include "GameCore/DroughtID.inl"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"

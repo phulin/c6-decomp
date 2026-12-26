@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/MapRemoveCliffsInDirection.hpp"
 #include "GameEffects/IModifierObject.hpp"

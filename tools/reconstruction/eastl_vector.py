@@ -44,6 +44,19 @@ def _allocation(root):
         (signature, "void deallocate(void* p, size_t n, size_t, size_t) { deallocate(p, n); }\n\t\t" + signature)
         for signature in ("void deallocate(void* p, size_t n)", "void deallocate(void* /*p*/, size_t /*n*/)")
     ])
+    # Fixed lists free nodes through the same helper (0x2cd14c0), so their
+    # allocator needs the aligned overload too (0x2cd14e0).
+    header = root / "internal/fixed_pool.h"
+    text = header.read_text()
+    start = text.index("class fixed_node_allocator")
+    end = text.index("class fixed_hashtable_allocator")
+    nodes = text[start:end]
+    old = "void deallocate(void* p, size_t)\n"
+    aligned = "void deallocate(void* p, size_t n, size_t, size_t) { deallocate(p, n); }\n\n\t\t"
+    if nodes.count(old) != 2:
+        raise ValueError("Unexpected EASTL fixed node allocator")
+    if aligned not in nodes:
+        header.write_text(text[:start] + nodes.replace(old, aligned + old) + text[end:])
     _replace(root / "vector.h", [
         (f"EASTLFree(mAllocator, {args});",
          f"deallocate_memory(mAllocator, {args}, EASTL_ALIGN_OF(T), 0);")

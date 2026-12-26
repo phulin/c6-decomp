@@ -458,6 +458,25 @@ def xp2_list(header):
     if text.count(old) + text.count(new) != 1:
         raise ValueError("Unexpected EASTL list comparator sort")
     text = text.replace(old, new)
+    # Every node is freed through the aligned helper (e.g. 0x2d66a40 + 0x3e),
+    # with the alignment of its value: 4 for EntryStatus, 8 for pointers.
+    for node in ("pTemp", "p"):
+        old = f"EASTLFree(mAllocator, {node}, sizeof(node_type));"
+        new = f"deallocate_memory(mAllocator, {node}, sizeof(node_type), EASTL_ALIGN_OF(T), 0);"
+        if text.count(old) + text.count(new) != 1:
+            raise ValueError("Unexpected EASTL list deallocation")
+        text = text.replace(old, new)
+    # Whole-list and range splices always relink. The local copies at 0x2d66c90
+    # and 0x2d66ce0 lost their unused arguments, so neither compares allocators,
+    # and ReadPlots (0x2d64bb0) emits no insert or erase as a fallback.
+    for tail in ("insert(position, x.begin(), x.end());\n\t\t\tx.clear();",
+                 "insert(position, first, last);\n\t\t\tx.erase(first, last);"):
+        end = "\t\telse\n\t\t{\n\t\t\t" + tail + "\n\t\t}\n"
+        if end not in text:
+            continue
+        head, rest = text.split(end)
+        head, body = head.rsplit("\t\tif(mAllocator == x.mAllocator)\n", 1)
+        text = head + body + rest
     if text != original:
         header.write_text(text)
 

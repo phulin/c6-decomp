@@ -29,8 +29,8 @@ class MatcherTest(unittest.TestCase):
         for path, definition in (
                 ("GameCore/Barbarian/Instance.cpp", "GameCore/Unit/ArchivedOwner.inl"),
                 ("GameCore/Barbarian/Manager.cpp", "Types/CharPointer.inl"),
-                ("GameCore/Map/Territory/Builder.cpp", "GameCore/PlotCoordCopy.cpp"),
-                ("GameCore/Map/MapAnalysis.cpp", "GameCore/PlotCoordCopy.cpp"),
+                ("GameCore/Player/Culture.cpp", "GameCore/PlotCoordCopy.cpp"),
+                ("GameCore/WorldBuilder/Map/Functions.cpp", "GameCore/PlotCoordCopy.cpp"),
                 ("GameCore/Player/Resources.cpp", "GameCore/Player/CityID.cpp"),
                 ("GameCore/Player/Resources.cpp", "GameCore/Player/ComponentIDConstructors.cpp"),
                 ("Serialization/GameCore/Game/DiplomaticRelations.cpp", "GameCore/Game/DiplomaticRelations.cpp"),
@@ -604,7 +604,8 @@ class MatcherTest(unittest.TestCase):
         self.assertIsNone(resolve())
         common = self.obj.common_text = SimpleNamespace(
             functions={local.name: [local], dest.name: [dest]}, relocations={3: []},
-            sections={3: SimpleNamespace(name=".text")}, code=lambda sym: original)
+            sections={3: SimpleNamespace(name=".text")}, code=lambda sym: original,
+            literal=lambda sym: None)
         address, proof = resolve()
         self.assertEqual(address, 0x3100)
         self.assertTrue(proof["common_text"])
@@ -637,6 +638,24 @@ class MatcherTest(unittest.TestCase):
         self.assertIsNone(resolve())
         common.relocations[3] = [call]
         self.obj.relocations[3].pop(0)
+        self.assertIsNone(resolve())
+
+        # ListBase's constructor (0x2d66b90) names its allocator first.
+        text = Symbol(".L.str", 0, 5, 0, 0)
+        load = Relocation(0x101, PC32, text, -4)
+        named = b"\xbf\x40\0\0\0" + original[5:]
+        self.image.code = lambda sym: named if sym == target else b"\xc3"
+        common.code = lambda sym: b"\xbf\0\0\0\0" + original[5:]
+        self.obj.code = lambda sym: b"\xbf\0\0\0\0\xe9\0\0\0\0\xc3" if sym == helper else b"\xc3"
+        self.obj.relocations[3].insert(0, load._replace(offset=1))
+        common.relocations[3] = [load]
+        self.obj.literal = common.literal = lambda sym: b"EASTL\0" if sym == text else None
+        self.image.literal_matches = lambda address, value: (address, value) == (0x3145, b"EASTL\0")
+        self.assertEqual(resolve()[1]["references"][1]["kind"], "literal")
+        self.obj.literal = lambda sym: b"other\0" if sym == text else None
+        self.assertIsNone(resolve())
+        self.obj.literal = common.literal
+        self.image.literal_matches = lambda address, value: False
         self.assertIsNone(resolve())
 
     def test_short_jump_requires_matching_unsplit_caller_and_proven_local_callee(self):

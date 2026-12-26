@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Congress/Policy.inl"
 #include "CoreComponentContainer.inl"
 #include "GameCore/AI/CultureAi.hpp"

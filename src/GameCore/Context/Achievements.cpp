@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Context/Achievements.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "Database/IDatabaseConnection1.hpp"
@@ -144,6 +145,7 @@
 #include "RecycledIDContainer.inl"
 #include "String/Buffer.inl"
 #include "Types/Vector.inl"
+#include "Types/VectorSize.inl"
 
 #include <algorithm>
 #include <cstring>
@@ -347,7 +349,7 @@ bool Achievements::StartupGame() {
             m_OnCityPopulationChangedHandle = signals.OnCityPopulationChanged.Subscribe(
                 [this](const City::Instance* pkCity, int change) { OnCityPopulationChanged(pkCity, change); });
             m_OnCityLostToDarkAgeHandle = signals.OnCityLostToDarkAge.Subscribe(
-                [this](City::Instance* pkCity) { OnCityLostToDarkAge(pkCity); });
+                [this](const City::Instance* pkCity) { OnCityLostToDarkAge(pkCity); });
             m_OnCivicBoostTriggeredHandle = signals.OnCivicBoostTriggered.Subscribe(
                 [this](Player::Instance* pkPlayer, CivicTypes eCivic) { OnCivicBoostTriggered(pkPlayer, eCivic); });
             m_OnCombatOccurredHandle = signals.OnCombatOccurred.Subscribe(
@@ -1696,10 +1698,10 @@ void Achievements::OnImprovementConstructed(Map::Plot::Instance* pPlot, const Im
                 city->GetBuildings().GetBuildingsAtLocation(plot->GetIndex(), buildings);
                 for (const auto building : buildings) {
                     const auto* definition = Definitions::GetBuildingDefinitions().At(static_cast<uint>(building));
-                    if (definition && Rules::Buildings::Get().AreSameOrReplacement(
-                                          static_cast<BuildingTypes>(definition->GetCollectionIndex()), templeType)) {
+                    if (!definition) continue;
+                    auto& rules = Rules::Buildings::Get();
+                    if (rules.AreSameOrReplacement(static_cast<BuildingTypes>(definition->GetCollectionIndex()), templeType))
                         nearTemple = true;
-                    }
                 }
             });
             if (nearTemple) UnlockAchievement(pPlot->GetOwner(), "NEW_ACHIEVEMENT_3_1");
@@ -2222,7 +2224,8 @@ void Achievements::OnGameTurnStarted(uint) {
             const auto& cityPlots = map->GetCityPlots();
             const auto* museum = Definitions::GetImprovementDefinitions().Find(Utilities::MakeHash("IMPROVEMENT_OPEN_AIR_MUSEUM"));
             if (museum) {
-                static const int Terrains[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
+                // The search below stops before the two water terrains.
+                static const int Terrains[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
                 const auto museumType = static_cast<ImprovementTypes>(museum->GetCollectionIndex());
                 int distinct = 0;
                 const Map::Plot::Instance* cityPlot;
@@ -2885,8 +2888,8 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
                     map->IterateNeighbors(plot, 1, [&districts](const Map::Plot::Instance* neighbor) {
                         if (neighbor && neighbor->GetCityAttributes().GetDistrictType() != DistrictTypes::NO_DISTRICT &&
                             !neighbor->GetCityAttributes().IsDistrictPillaged()) {
-                            const auto districtType = neighbor->GetCityAttributes().GetDistrictType();
-                            const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<uint>(districtType));
+                            const auto* district = Definitions::GetDistrictDefinitions().At(
+                                static_cast<uint>(neighbor->GetCityAttributes().GetDistrictType()));
                             if (district->IsCityCenter() || district->GetAdjacencyYieldChanges().GetCount() != 0) {
                                 ++districts;
                             }
@@ -2962,12 +2965,19 @@ void Achievements::OnDistrictConstructed(District::Instance* pDistrict) {
                 world->IterateNeighbors(pDistrict->GetPlot(), 1,
                     [&paired, owner, built, spaceportType, seowonType](const Map::Plot::Instance* neighbor) {
                         if (!neighbor || neighbor->GetOwner() != owner) return;
-                        if ((built == Built::SPACEPORT && neighbor->GetDistrictType() == seowonType) ||
-                            (built == Built::SEOWON && neighbor->GetDistrictType() == spaceportType)) {
-                            if (neighbor->GetCityAttributes().IsDistrictComplete() &&
-                                !neighbor->GetCityAttributes().IsDistrictPillaged()) {
-                                paired = true;
-                            }
+                        switch (built) {
+                        case Built::SEOWON:
+                            if (neighbor->GetDistrictType() != spaceportType) return;
+                            break;
+                        case Built::SPACEPORT:
+                            if (neighbor->GetDistrictType() != seowonType) return;
+                            break;
+                        default:
+                            return;
+                        }
+                        if (neighbor->GetCityAttributes().IsDistrictComplete() &&
+                            !neighbor->GetCityAttributes().IsDistrictPillaged()) {
+                            paired = true;
                         }
                     });
                 if (paired) UnlockAchievement(owner, "RAF_ACHIEVEMENT_17");

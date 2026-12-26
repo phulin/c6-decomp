@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "HEXVecConstructors.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/FeatureAdjacencyEffect.hpp"

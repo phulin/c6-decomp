@@ -1,4 +1,5 @@
 #include "GameCore/Tuner/Manager.hpp"
+#include "Path/FixedBuffer.inl"
 #include "Types/List.inl"
 #include "String/Buffer.inl"
 #include "GameCore/Context/Globals.hpp"

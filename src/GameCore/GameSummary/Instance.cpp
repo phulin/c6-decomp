@@ -1,4 +1,5 @@
 #include "GameCore/Optional.inl"
+#include "GameCore/Player/ComponentID.inl"
 #include "MSVC2012.inl"
 #include "String/Base.inl"
 #include "String/Buffer.inl"
@@ -23,6 +24,20 @@
 #include "GameCore/Unit/Instance.hpp"
 
 template Types::ptr64<const char>::operator const char*() const;
+
+namespace std::MSVC2012::Detail {
+
+using PlayerObjectHash = _Hash<_Umap_traits<int, int,
+    _Uhash_compare<int, std::MSVC2012::hash<int>, std::equal_to<int>>,
+    std::allocator<std::pair<const int, int>>, false>>;
+
+// XP2's PlayerTypes converts to an int key by itself (0x2a25a80).
+template<> template<>
+inline auto PlayerObjectHash::emplace(GameCore::PlayerTypes&& ePlayer, int& iObject) -> std::pair<iterator, bool> {
+    return emplace(int(ePlayer), iObject);
+}
+
+} // namespace std::MSVC2012::Detail
 
 namespace GameCore::GameSummary {
 
@@ -410,7 +425,7 @@ void Instance::TransferDataToHallofFame() {
             pHallofFame->SetRulesetType(szRuleset, szDifficulty, "KIND_DIFFICULTY", Types::GetDisplayName(eDifficulty), nullptr);
 
             int iPlayerObject = pHallofFame->CreateObject(iGame, 0, "Player", nullptr, -1, nullptr, nullptr);
-            playerIds.emplace(int(pPlayer->GetID()), iPlayerObject);
+            playerIds.emplace(pPlayer->GetID(), iPlayerObject);
 
             Localization::String playerName = Localization::Lookup(playerConfiguration.GetPlayerName());
             Localization::String civilizationName = Localization::Lookup(playerConfiguration.GetCivilizationShortDescription());

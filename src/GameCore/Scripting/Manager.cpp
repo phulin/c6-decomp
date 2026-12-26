@@ -1,4 +1,5 @@
 #include "GameCore/Scripting/Manager.hpp"
+#include "Path/FixedBuffer.inl"
 #include "Types/List.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
