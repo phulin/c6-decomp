@@ -28,11 +28,6 @@ void TurnVisibility::SetViewingPlayer(GameCore::PlayerTypes eNewValue) {
     m_cViewingPlayer = static_cast<char>(eNewValue);
 }
 
-// Linux XP2 RVA 0x2756fd0
-GameCore::PlayerTypes TurnVisibility::GetViewedPlayer() const {
-    return static_cast<GameCore::PlayerTypes>(m_cViewedPlayer);
-}
-
 // Linux XP2 RVA 0x29b3180
 void TurnVisibility::SetViewedPlayer(GameCore::PlayerTypes eNewValue) {
     m_cViewedPlayer = static_cast<char>(eNewValue);
