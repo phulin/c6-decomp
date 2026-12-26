@@ -44,7 +44,7 @@
 #include "GameCore/City/GreatWorkBuilding.hpp"
 #include "GameCore/City/GreatWorkSlot.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Congress/Discussion.hpp"
+#include "GameCore/Congress/Discussion.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/Policy.hpp"
 #include "GameCore/Context/Globals.hpp"

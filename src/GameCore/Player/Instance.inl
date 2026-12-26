@@ -15,6 +15,11 @@ inline GameCore::Player::Signals & Instance::GetSignals() {
     return *m_pkPlayerSignals.get();
 }
 
+// Linux XP2 RVA 0x2907230
+inline GameCore::Player::Scoring & Instance::EditScoring() {
+    return *m_pkScoring;
+}
+
 // Linux XP2 RVA 0x1fccde0
 inline GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() {
     return *m_pkBehaviorMonitor;
