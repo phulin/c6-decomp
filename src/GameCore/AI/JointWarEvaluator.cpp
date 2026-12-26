@@ -98,10 +98,8 @@ GameCore::FixedPoint JointWarEvaluator::EvaluateDeal(
         const auto & diplomacy = a.GetDiplomacy();
         const auto & diplomaticAI = a.GetDiplomaticAI();
         const int oldestDenouncement = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - 5;
-        int rank = 1;
-        do {
-            if (rank > GameCore::Player::Manager::GetInstance().GetAliveMajorsCount())
-                return GameCore::AI::ValueManager::INVALID_PV;
+        for (int rank = 1; target == GameCore::PlayerTypes{-1} &&
+                           rank <= GameCore::Player::Manager::GetInstance().GetAliveMajorsCount(); ++rank) {
             for (const auto & player : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
                 if (diplomaticAI.GetThreatRanking(player) == rank &&
                     (diplomacy.HasBeenDenouncedBy(player) ||
@@ -110,17 +108,17 @@ GameCore::FixedPoint JointWarEvaluator::EvaluateDeal(
                     break;
                 }
             }
-            ++rank;
-        } while (target == GameCore::PlayerTypes{-1});
+        }
 
-        if (GameCore::Game::DiplomaticRelations::Get().IsAtWar(target, a.GetID()) ||
+        if (target == GameCore::PlayerTypes{-1} ||
+            GameCore::Game::DiplomaticRelations::Get().IsAtWar(target, a.GetID()) ||
             GameCore::Game::DiplomaticRelations::Get().IsAtWar(target, b.GetID()))
             return GameCore::AI::ValueManager::INVALID_PV;
         const bool canDeclare =
             (a.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, true, false, -1, nullptr) &&
              b.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, true, false, -1, nullptr)) ||
-            (a.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, false, false, -1, nullptr) &&
-             b.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, false, false, -1, nullptr));
+            a.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, false, false, -1, nullptr) ||
+            b.GetDiplomacy().CanDeclareWarOn(target, GameCore::WarTypes::JOINT_WAR, false, false, -1, nullptr);
         if (!canDeclare) return GameCore::AI::ValueManager::INVALID_PV;
         if (GameCore::Game::DiplomaticRelations::Get().IsAllied(target, b.GetID()) || target == a.GetID() ||
             target == b.GetID())
