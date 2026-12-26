@@ -189,6 +189,7 @@ void GameCore::Player::Instance::InitializeCivilization() {
 #include "GameCore/IndexList.inl"
 #include "RecycledIDContainer.inl"
 #include "FixedPointT.inl"
+#include "GameCore/Player/InstanceScratch.inl"
 #include "GameCore/Player/EspionageAccess.inl"
 
 namespace GameCore::Player {
@@ -831,16 +832,6 @@ bool Instance::WasEverAlive() const {
 // Linux XP2 RVA 0x21de240
 const ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1, 0> > & Instance::GetAgendas() const {
     return m_aPlayerAgendas.get();
-}
-
-// Linux XP2 RVA 0x21e3b30
-bool Instance::IsObserver() const {
-    return m_bIsObserver;
-}
-
-// Linux XP2 RVA 0x21e3b40
-bool Instance::IsScratch() const {
-    return m_bIsScratch;
 }
 
 // Linux XP2 RVA 0x24204c0
