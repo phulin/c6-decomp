@@ -587,6 +587,8 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Map::Terrain::Builder", "0x2d14821, 0x2d14b04"),
             ("GameCore::Cache::Map::Instance", "0x27c3480, 0x27c34a0"),
             ("GameCore::Map::Resource::Builder", "0x2d0bf87, 0x2d0bfa7")],
+        "GameCore::AI::EspionageCityAnalysis": [
+            ("GameCore::AI::EspionageAnalyzer", "0x20b0210, 0x20b05b7, 0x20b132a")],
         "GameCore::AI::DiplomaticTransition": [
             ("DiplomaticSupport", "SetupFunctions 0x209c947, 0x209c983, 0x209c98f, 0x209c9cc")],
         "GameCore::AI::Military": [("GameCore::Barbarian::Manager", "0x2830e28")],
@@ -681,6 +683,10 @@ def _render(record, records, problems, parents, anonymous):
         problems.append(dict(name=owner, reason="inferred cache access to protected queue methods",
                              witness="0x2709730, 0x2709a90"))
         lines.append("    friend class GameCore::Cache::City::BuildQueue;")
+    if owner == "Serialization::IStream":
+        # XP2 never reads this type, so its records leave the overload out.
+        problems.append(dict(name=owner, reason="overload declared from the host", witness="Civ6 0x2f68a60"))
+        lines.append("    void ReadObject(uint64& value);")
     if owner in ("GameCore::Cache::City::BuildQueue", "GameCore::Cache::City::Citizens"):
         witness = "0x270c380" if owner.endswith("BuildQueue") else "0x2710920"
         manager = "GameCore::Cache::City" + owner.split("::")[-1] + "::EventStream::Manager"

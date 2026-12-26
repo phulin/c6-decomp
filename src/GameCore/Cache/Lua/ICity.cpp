@@ -4,6 +4,35 @@
 #include "GameCore/Lua/API.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Cache/AI/CityBuild.hpp"
+#include "GameCore/Cache/City/Buildings.hpp"
+#include "GameCore/Cache/City/BuildQueue.hpp"
+#include "GameCore/Cache/City/Citizens.hpp"
+#include "GameCore/Cache/City/Culture.hpp"
+#include "GameCore/Cache/City/Districts.hpp"
+#include "GameCore/Cache/City/Gold.hpp"
+#include "GameCore/Cache/City/Growth.hpp"
+#include "GameCore/Cache/City/Religion.hpp"
+#include "GameCore/Cache/City/Trade.hpp"
+#include "GameCore/Cache/Lua/IAiCityBuild.hpp"
+#include "GameCore/Cache/Lua/ICityBuildings.hpp"
+#include "GameCore/Cache/Lua/ICityBuildQueue.hpp"
+#include "GameCore/Cache/Lua/ICityCitizens.hpp"
+#include "GameCore/Cache/Lua/ICityCulture.hpp"
+#include "GameCore/Cache/Lua/ICityDistricts.hpp"
+#include "GameCore/Cache/Lua/ICityGold.hpp"
+#include "GameCore/Cache/Lua/ICityGrowth.hpp"
+#include "GameCore/Cache/Lua/ICityReligion.hpp"
+#include "GameCore/Cache/Lua/ICityTrade.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Lua/Details/Functions.hpp"
+#include <string>
 
 namespace GameCore::Cache::Lua {
 
@@ -94,6 +123,238 @@ void ICity::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetHousingAdvice");
     hks_pushnamedcclosure(L, lGetComponentID, 0, "lGetComponentID", 0);
     lua_setfield(L, t, "GetComponentID");
+}
+
+// Linux XP2 RVA 0x2771670
+int32 ICity::lGetLocation(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLocation());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27716b0
+int32 ICity::lGetName(lua_State* L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetName());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27716e0
+int32 ICity::lGetProperty(lua_State* L) {
+    const auto& properties = GetInstance(L, 1, true)->GetProperties();
+    unsigned int key = 0;
+    if (lua_isnumber(L, 2)) {
+        key = static_cast<unsigned int>(lua_tointeger(L, 2));
+    } else if (lua_isstring(L, 2)) {
+        const char* name = lua_tostring(L, 2);
+        if (!*name) return 0;
+        key = properties.GetManager()->CreateKey(name);
+    }
+
+    const Data::TypedVariant* value = properties.FindVariant(key);
+    if (!value) return 0;
+    GameCore::Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27717a0
+int32 ICity::lGetProperties(lua_State* L) {
+    const auto& properties = GetInstance(L, 1, true)->GetProperties();
+    GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMap(L, properties, true);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27717f0
+int32 ICity::lGetBuildings(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityBuildings::Push(L, &city->EditBuildings());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771820
+int32 ICity::lGetBuildQueue(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityBuildQueue::Push(L, &city->EditBuildQueue());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771850
+int32 ICity::lGetCitizens(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityCitizens::Push(L, &city->EditCitizens());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771880
+int32 ICity::lGetDistricts(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityDistricts::Push(L, &city->EditDistricts());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27718b0
+int32 ICity::lGetGold(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityGold::Push(L, &city->EditGold());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27718e0
+int32 ICity::lGetGrowth(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityGrowth::Push(L, &city->EditGrowth());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771910
+int32 ICity::lGetCulture(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityCulture::Push(L, &city->EditCulture());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771940
+int32 ICity::lGetReligion(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityReligion::Push(L, &city->EditReligion());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771970
+int32 ICity::lGetTrade(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    ICityTrade::Push(L, &city->EditTrade());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27719a0
+int32 ICity::lGetCityAI(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    IAiCityBuild::Push(L, &city->EditCityAi());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27719d0
+int32 ICity::lGetLastTransferType(lua_State* L) {
+    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1, true)->GetLastTransferType()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771a00
+int32 ICity::lGetYield(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    lua_pushnumber(L, city->GetYield(Utility::GetTypeHash(L, 2)).AsFloat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771a60
+int32 ICity::lGetYieldToolTip(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    if (!city) return 0;
+    lua_pushstring(L, city->GetYieldToolTip(Utility::GetTypeHash(L, 2)).c_str());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771ae0
+int32 ICity::lGetBuildingYield(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    if (!city) return 0;
+    const uint building = Utility::GetTypeHash(L, 2);
+    const uint yield = Utility::GetTypeHash(L, 3);
+    lua_pushnumber(L, city->GetBuildingYield(building, yield).AsFloat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771b70
+int32 ICity::lGetBuildingPotentialYield(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    if (!city) return 0;
+    const uint building = Utility::GetTypeHash(L, 2);
+    const uint yield = Utility::GetTypeHash(L, 3);
+    const bool withPower = lua_toboolean(L, 4) != 0;
+    lua_pushnumber(L, city->GetBuildingPotentialYield(building, yield, withPower).AsFloat());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771c10
+int32 ICity::lGetAmenityAdvice(lua_State* L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetAmenityAdvice().c_str());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771c80
+int32 ICity::lGetHousingAdvice(lua_State* L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetHousingAdvice().c_str());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771cf0
+int32 ICity::lGetComponentID(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2771d50
+int32 ICity::lGetX(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetX);
+}
+
+// Linux XP2 RVA 0x2771d60
+int32 ICity::lGetY(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetY);
+}
+
+// Linux XP2 RVA 0x2771d70
+int32 ICity::lGetID(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetID);
+}
+
+// Linux XP2 RVA 0x2771d80
+int32 ICity::lGetDistrictID(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetDistrictID);
+}
+
+// Linux XP2 RVA 0x2771d90
+int32 ICity::lGetOwner(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetOwner);
+}
+
+// Linux XP2 RVA 0x2771da0
+int32 ICity::lGetOriginalOwner(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetOriginalOwner);
+}
+
+// Linux XP2 RVA 0x2771db0
+int32 ICity::lGetOwnerBeforeOccupation(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetOwnerBeforeOccupation);
+}
+
+// Linux XP2 RVA 0x2771dc0
+int32 ICity::lGetPopulation(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetPopulation);
+}
+
+// Linux XP2 RVA 0x2771dd0
+int32 ICity::lIsCapital(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::IsCapital);
+}
+
+// Linux XP2 RVA 0x2771de0
+int32 ICity::lIsOriginalCapital(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::IsOriginalCapital);
+}
+
+// Linux XP2 RVA 0x2771df0
+int32 ICity::lIsOccupied(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::IsOccupied);
+}
+
+// Linux XP2 RVA 0x2771e00
+int32 ICity::lCanRaze(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::CanRaze);
+}
+
+// Linux XP2 RVA 0x2771e10
+int32 ICity::lGetJustConqueredFrom(lua_State* L) {
+    return BasicLuaMethod(L, &City::Instance::GetJustConqueredFrom);
 }
 
 } // namespace GameCore::Cache::Lua

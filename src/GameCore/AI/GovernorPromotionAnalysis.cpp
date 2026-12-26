@@ -1,13 +1,20 @@
+#include "AutoVariableString.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GovernorPromotionAnalysis.hpp"
-#include "AutoVariableString.hpp"
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Governor.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/NameManager.hpp"
 
 namespace GameCore::AI {
 
@@ -28,6 +35,15 @@ void GovernorPromotionAnalysis::Initialize(
                 static_cast<GameCore::GovernorTypes>(governor->GetCollectionIndex()));
         }
     }
+}
+
+// Linux XP2 RVA 0x21169f0
+void GovernorPromotionAnalysis::Evaluate() {
+    if (m_promotion == GovernorPromotionTypes(-1)) return;
+    const FixedPoint discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    const auto& modifiers = Context::Globals::GetGame()->GetGlobalAi().GetGovernorPromotionModifierAnalyzers();
+    m_value = std::max(ValueManager::Value(m_promotion, discount, 0, 100, *m_player,
+                                           &modifiers[static_cast<int>(m_promotion)]), FixedPoint(10));
 }
 
 // Linux XP2 RVA 0x2118030

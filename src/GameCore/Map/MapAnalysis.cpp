@@ -263,6 +263,18 @@ MapAnalysis::ChokePointLine::ChokePointLine(const GameCore::Map::Plot::Instance&
       EndPointB_AreaId(endB.GetArea()->GetID()), ChokepointID(GameCore::IDType(-1)),
       IsInChain(false) {}
 
+// Linux XP2 RVA 0x2cf7a30
+void MapAnalysis::LogRegions() {
+    Context::Globals::GetLogging()->SetLogFileName(0x94ee4ab3u, L"AI_ChokePoint.csv", 0, "Region, Vert, Vert, Vert");
+    Context::Globals::GetLogging()->SetTypeEnabled(0x94ee4ab3u, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x94ee4ab3u);
+    if (!log) return;
+    for (uint i = 0; i < m_regions.size(); ++i) {
+        log->Message("%d", i);
+        m_regions[i].LogRegion();
+    }
+}
+
 // Linux XP2 RVA 0x2d00690
 bool MapAnalysis::ChokePointLine::operator==(const ChokePointLine& rhs) const {
     return rhs.EndPointA == EndPointA && rhs.EndPointB == EndPointB;

@@ -78,4 +78,11 @@ void GrantInfluenceEvaluator::TakeAction(
     for (int i = 0; i < tokens; ++i) influence.GiveTokenToPlayer(other.GetID());
 }
 
+// Linux XP2 RVA 0x20935d0
+GameCore::FixedPoint GrantInfluenceEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
 } // namespace GameCore::AI

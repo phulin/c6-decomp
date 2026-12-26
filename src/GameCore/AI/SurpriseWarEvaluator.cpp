@@ -92,4 +92,11 @@ void SurpriseWarEvaluator::PrepareAction(
     owner.GetMilitaryAI().PrepareForWarWith(other.GetID(), true);
 }
 
+// Linux XP2 RVA 0x20924b0
+GameCore::FixedPoint SurpriseWarEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
 } // namespace GameCore::AI

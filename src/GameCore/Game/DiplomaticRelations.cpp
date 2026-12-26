@@ -54,6 +54,10 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.inl"
+#include "String/Buffer.inl"
 #include "GameCore/Reporting/Value.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.hpp"
@@ -562,6 +566,121 @@ void DiplomaticRelations::LogDiplomaticEvent(PlayerTypes eInitiator, PlayerTypes
                      static_cast<int>(eRecipient), szEvent.c_str(), szDetails.c_str(), fMayhem, iVisibility);
         log->Message(event.c_str());
     }
+}
+
+// Linux XP2 RVA 0x29820f0
+void DiplomaticRelations::LogAllianceMade(const Player::Instance* player1,
+                                          const Player::Instance* player2, uint alliance) {
+    if (static_cast<AllianceTypes>(alliance) != AllianceTypes::NO_ALLIANCE)
+        LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Alliance Starts",
+                           GameCore::Types::GetDisplayName(static_cast<AllianceTypes>(alliance)));
+}
+
+// Linux XP2 RVA 0x2982190
+void DiplomaticRelations::LogAllianceEnded(const Player::Instance* player1,
+                                           const Player::Instance* player2, uint alliance) {
+    if (static_cast<AllianceTypes>(alliance) != AllianceTypes::NO_ALLIANCE)
+        LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Alliance Ends",
+                           GameCore::Types::GetDisplayName(static_cast<AllianceTypes>(alliance)));
+}
+
+// Linux XP2 RVA 0x2982250
+void DiplomaticRelations::LogDeal(const Player::Instance* player1, const Player::Instance* player2,
+                                  Diplomacy::Deal::ProposalAction status,
+                                  const Diplomacy::Deal::Instance& deal) {
+    using Diplomacy::Deal::ProposalAction;
+    ::String::Basic szEvent("Deal ERROR");
+    switch (status) {
+    case ProposalAction::ACCEPTED:
+        szEvent = "Deal Accepted";
+        break;
+    case ProposalAction::REJECTED:
+        szEvent = "Deal Rejected";
+        break;
+    case ProposalAction::ADJUSTED:
+        szEvent = "Deal Adjusted";
+        break;
+    case ProposalAction::PROPOSED:
+        szEvent = "Deal Proposed";
+        break;
+    case ProposalAction::DEMANDED:
+        szEvent = "Deal Demanded";
+        break;
+    default:
+        szEvent.Format("Deal status %d", status);
+        break;
+    case ProposalAction::CLOSED:
+        szEvent = "Deal Closed";
+        break;
+    case ProposalAction::GIFTED:
+        szEvent = "Deal Gifted";
+        break;
+    case ProposalAction::REJECTED_PERMANENT:
+        szEvent = "Deal Rejected For Good";
+        break;
+    }
+
+    ::String::Basic szDetails;
+    ::String::Basic szItem;
+    for (const auto& pItem : deal.GetItems()) {
+        if (!pItem) continue;
+        ::String::Buffer<256, ::String::Encoding::ASCII> szDescription;
+        pItem->ItemDescription(szDescription.GetBufferWriter(), szDescription.GetBufferSize());
+        szItem.Format("%d %s for %d turns from %d to %d; ", pItem->GetAmount(), szDescription.c_str(),
+                      pItem->GetDuration(), static_cast<int>(pItem->GetFromPlayer()),
+                      static_cast<int>(pItem->GetToPlayer()));
+        szDetails += szItem;
+    }
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), szEvent, szDetails);
+}
+
+// Linux XP2 RVA 0x2986160
+void DiplomaticRelations::LogPromiseKept(const Player::Instance* player1, const Player::Instance* player2,
+                                         PromiseTypes promise) {
+    const char* szPromise = "";
+    switch (promise) {
+    case PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES:
+        szPromise = "Convert Cities";
+        break;
+    case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS:
+        szPromise = "Artifacts";
+        break;
+    case PromiseTypes::PROMISE_DONT_SPY_ON_ME:
+        szPromise = "Spy";
+        break;
+    case PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME:
+        szPromise = "Settle";
+        break;
+    default:
+        break;
+    }
+    LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Promise Kept", szPromise);
+}
+
+// Linux XP2 RVA 0x2986250
+void DiplomaticRelations::LogPromiseBroken(const Player::Instance* player1, const Player::Instance* player2,
+                                           PromiseTypes promise, bool bPromiseMade) {
+    const char* szPromise = "";
+    switch (promise) {
+    case PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES:
+        szPromise = "Convert Cities";
+        break;
+    case PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS:
+        szPromise = "Artifacts";
+        break;
+    case PromiseTypes::PROMISE_DONT_SPY_ON_ME:
+        szPromise = "Spy";
+        break;
+    case PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME:
+        szPromise = "Settle";
+        break;
+    default:
+        break;
+    }
+    if (bPromiseMade)
+        LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Promise Broken", szPromise);
+    else
+        LogDiplomaticEvent(player1->GetID(), player2->GetID(), "Promise Not Made But Behavior Repeated", szPromise);
 }
 
 // Linux XP2 RVA 0x2985c70

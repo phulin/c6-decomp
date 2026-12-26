@@ -1,5 +1,16 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/ThirdPartyWarEvaluator.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/WarTypes.hpp"
+#include "Types/Vector.inl"
+#include <algorithm>
 
 namespace GameCore::AI {
 
@@ -13,6 +24,41 @@ bool ThirdPartyWarEvaluator::IsReady(
     const GameCore::Player::Instance &,
     const GameCore::Player::Instance &, bool) {
     return false;
+}
+
+// Linux XP2 RVA 0x2089400
+GameCore::FixedPoint ThirdPartyWarEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance & a, const GameCore::Player::Instance &,
+    int & dealData, uint & secondData, GameCore::AI::DealDirection direction) {
+    const GameCore::PlayerTypes target = static_cast<GameCore::PlayerTypes>(dealData);
+    const GameCore::WarTypes warType = static_cast<GameCore::WarTypes>(secondData);
+    if (target != GameCore::PlayerTypes{-1} && warType != GameCore::WarTypes::NO_WAR) {
+        bool knowsCity = false;
+        for (const auto & city : a.GetTargets().GetKnowledgeBase().GetKnownCities()) {
+            if (city.GetOwner() == target) {
+                knowsCity = true;
+                break;
+            }
+        }
+        if (knowsCity || a.GetDiplomacy().IsAtWarWith(target)) {
+            const GameCore::FixedPoint formalValue = GameCore::AI::ValueManager::Value(
+                GameCore::WarTypes::FORMAL_WAR, a.GetGrandStrategicAI().GetPlayerDiscount(), 5, a, target, false);
+            if (direction == GameCore::AI::DealDirection::FROM_A_TO_B) {
+                const GameCore::FixedPoint value = GameCore::AI::ValueManager::Value(
+                    warType, a.GetGrandStrategicAI().GetPlayerDiscount(), 5, a, target, false);
+                if (formalValue < GameCore::FixedPoint(0)) return -value;
+                return std::max(formalValue * GameCore::FixedPoint(0.5f) - value,
+                                GameCore::FixedPoint(100) * GameCore::FixedPoint(-1));
+            }
+            const GameCore::FixedPoint value = GameCore::AI::ValueManager::Value(
+                warType, a.GetGrandStrategicAI().GetPlayerDiscount(), 5, a, target, false);
+            if (formalValue < GameCore::FixedPoint(0))
+                return std::max(value, GameCore::FixedPoint(100) * GameCore::FixedPoint(-1));
+            return value - formalValue;
+        }
+    }
+    if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) return GameCore::AI::ValueManager::INVALID_PV;
+    return GameCore::AI::ValueManager::INVALID_PV * GameCore::FixedPoint(-1);
 }
 
 // Linux XP2 RVA 0x2092300

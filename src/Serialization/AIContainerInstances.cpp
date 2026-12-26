@@ -1,3 +1,9 @@
+#include "Types/VectorLifetime.inl"
+#include "GameCore/AI/SiteEvaluationJob.hpp"
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/AI/TriggeredTransition.hpp"
+#include "GameCore/AI/DiplomaticTransition.hpp"
+#include "GameCore/AI/DiplomaticActions.hpp"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/BarbarianKnowledge.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
@@ -18,6 +24,16 @@
 
 // Streams of whole containers. The element operators live beside their types.
 namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::MilitaryDefense::Assignment&);
+IStream& operator>>(IStream&, GameCore::AI::MilitaryDefense::Assignment&);
+OStream& operator<<(OStream&, const GameCore::AI::DiplomaticActions&);
+IStream& operator>>(IStream&, GameCore::AI::DiplomaticActions&);
+OStream& operator<<(OStream&, const GameCore::AI::TriggeredTransition&);
+IStream& operator>>(IStream&, GameCore::AI::TriggeredTransition&);
+OStream& operator<<(OStream&, const GameCore::AI::DiplomaticTransition&);
+IStream& operator>>(IStream&, GameCore::AI::DiplomaticTransition&);
+OStream& operator<<(OStream&, const GameCore::AI::SiteEvaluationJob&);
+IStream& operator>>(IStream&, GameCore::AI::SiteEvaluationJob&);
 OStream& operator<<(OStream&, const GameCore::AI::AiTarget&);
 IStream& operator>>(IStream&, GameCore::AI::AiTarget&);
 OStream& operator<<(OStream&, const GameCore::AI::BarbarianKnowledge&);
@@ -98,3 +114,25 @@ template Serialization::IStream& Serialization::operator>><Types::Vector<GameCor
 template Serialization::IStream& Serialization::operator>><unsigned int, GameCore::AI::ExplorationInfo>(Serialization::IStream&, eastl::map<unsigned int, GameCore::AI::ExplorationInfo, eastl::less<unsigned int>, eastl::allocator>&);
 // Linux XP2 RVA 0x21abf00
 template Serialization::IStream& Serialization::operator>><int, 16>(Serialization::IStream&, Types::StaticBitField<int, 16>&);
+// Linux XP2 RVA 0x214d6a0
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x214d720
+template Serialization::IStream& Serialization::operator>><GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::MilitaryDefense::Assignment, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x20967d0
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::DiplomaticActions>(Serialization::OStream&, eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator> const&);
+// Linux XP2 RVA 0x2096870
+template Serialization::IStream& Serialization::operator>><GameCore::AI::DiplomaticActions>(Serialization::IStream&, eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>&);
+// Linux XP2 RVA 0x2096950
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::TriggeredTransition>(Serialization::OStream&, eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator> const&);
+// Linux XP2 RVA 0x2098aa0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::TriggeredTransition>(Serialization::IStream&, eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>&);
+// Linux XP2 RVA 0x20968f0
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::DiplomaticTransition>(Serialization::OStream&, eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator> const&);
+// Linux XP2 RVA 0x2098410
+template Serialization::IStream& Serialization::operator>><GameCore::AI::DiplomaticTransition>(Serialization::IStream&, eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>&);
+// Linux XP2 RVA 0x2133ac0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::SiteEvaluationJob, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::SiteEvaluationJob, Types::LinearAlloc::Default<1u, 0u> >&);
+// Linux XP2 RVA 0x2194790
+template Serialization::OStream& Serialization::operator<< <GameCore::AI::PlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::AI::PlotEvaluation, Types::LinearAlloc::Default<1u, 0u> > const&);
+// Linux XP2 RVA 0x21947f0
+template Serialization::IStream& Serialization::operator>><GameCore::AI::PlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::AI::PlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >&);

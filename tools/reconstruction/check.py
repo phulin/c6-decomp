@@ -120,6 +120,8 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         # CityKnowledge's sequence operators would instantiate the wrong
         # stream overloads for GrandStrategic's archived region evaluators.
         source_dir / "GameCore/AI/CityKnowledge.cpp",
+        # It instantiates the FixedPoint copy that Governors declares extern.
+        source_dir / "GameCore/AI/EspionageAnalyzer.cpp",
         # The file-local variant manager requires host startup support.
         source_dir / "GameCore/AI/Operation/OperationEvaluator.cpp",
         source_dir / "GameCore/Map/Instance.cpp",

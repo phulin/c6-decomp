@@ -81,4 +81,11 @@ void RequestAssistanceEvaluator::PrepareAction(
 void RequestAssistanceEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
+// Linux XP2 RVA 0x2092330
+GameCore::FixedPoint RequestAssistanceEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
 } // namespace GameCore::AI

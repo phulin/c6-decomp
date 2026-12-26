@@ -552,6 +552,42 @@ const GameCore::Game::Instance * Eras::GetParent() const {
     return static_cast<Game::Instance*>(m_pkParent);
 }
 
+// Linux XP2 RVA 0x299a620
+void Eras::LogGoldenAgesAndDarkAges(EraTypes eEra, const eastl::vector<bool>& vPreviousGoldenAges,
+                                    const eastl::vector<bool>& vPreviousDarkAges) {
+    Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
+    if (!pLog || !pLog->IsEnabled()) return;
+    const int iTurn = GetParent()->GetCurrentGameTurn();
+    const auto* const pkEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
+    if (!pkEraInfo) return;
+
+    ::String::Basic sLogString("");
+    for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+        const int iPlayer = static_cast<int>(ePlayer);
+        if (iPlayer == -1 || static_cast<int>(vPreviousGoldenAges.size()) <= iPlayer
+            || static_cast<int>(vPreviousDarkAges.size()) <= iPlayer
+            || static_cast<int>(m_vCurrentScores.get().size()) <= iPlayer) continue;
+
+        const Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+        ::String::Basic sDarkAge(HasDarkAge(ePlayer)
+            ? vPreviousDarkAges[iPlayer] ? "DarkAge Consecutive" : "DarkAge" : "-");
+        ::String::Basic sGoldenAge(HasGoldenAge(ePlayer)
+            ? vPreviousGoldenAges[iPlayer] ? "GoldenAge Consecutive" : "GoldenAge" : "-");
+        ::String::Basic sCommemorations("");
+        const auto& kCommemorations = Definitions::GetCommemorationTypeDefinitions();
+        const auto& vActiveCommemorations = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
+        for (const auto& eCommemoration : vActiveCommemorations) {
+            if (!sCommemorations.IsEmpty()) sCommemorations += " / ";
+            sCommemorations += kCommemorations.At(static_cast<uint>(eCommemoration))->GetCommemorationType();
+        }
+        sLogString.Format("%d, %s, %s, %s, %s, %s, %d, %s", iTurn, pkEraInfo->GetName(),
+                          kPlayer.GetCivilizationDescription(), sDarkAge.c_str(), sGoldenAge.c_str(),
+                          sCommemorations.c_str(), m_vCurrentScores.get()[iPlayer].GetTotalScore(),
+                          m_vCurrentScores.get()[iPlayer].GetLogString().c_str());
+        pLog->Message(sLogString.c_str());
+    }
+}
+
 // Linux XP2 RVA 0x299aa40
 GameCore::Game::Instance * Eras::EditParent() {
     return static_cast<Game::Instance*>(m_pkParent);
@@ -902,6 +938,26 @@ int Eras::GetPlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer)
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
     return m_vCurrentScores.get()[index].iEraScorePerUnitPromotionEarned;
+}
+
+// Linux XP2 RVA 0x299ab90
+void Eras::LogPrideMoment(int momentId, MomentTypes momentType, PlayerTypes player) {
+    Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
+    if (!pLog || !pLog->IsEnabled() || Context::Globals::GetLogging()->GetTypeLevel(0xb10225beu) == 0)
+        return;
+    const EraTypes eEra = GetCurrentEra();
+    const auto* const pkEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
+    if (!pkEraInfo) return;
+
+    const Player::Instance& kPlayer = Context::Globals::GetPlayer(player);
+    ::String::Basic sLogString("");
+    const auto* const pkMomentInfo = Definitions::GetMomentDefinitions().Find(static_cast<uint>(momentType));
+    if (!pkMomentInfo) return;
+    sLogString.Format("%d, %s, %s, %s, %d", GetParent()->GetCurrentGameTurn(), pkEraInfo->GetName(),
+                      kPlayer.GetCivilizationDescription(), pkMomentInfo->GetName(),
+                      History::Manager::Get().GetEraScore(
+                          static_cast<MomentTypes>(pkMomentInfo->GetCollectionIndex()), kPlayer.GetID()));
+    pLog->Message(sLogString.c_str());
 }
 
 } // namespace GameCore::Game

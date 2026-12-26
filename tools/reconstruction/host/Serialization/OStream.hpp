@@ -7,6 +7,7 @@
 #include "uint.hpp"
 #include "word.hpp"
 #include <cstddef>
+#include "uint64.hpp"
 
 namespace Platform { class MemoryBuffer; }
 
@@ -61,6 +62,8 @@ protected:
     void WriteObject(const int32& value);
     // XP2 declaration 0x2add8f0
     void WriteObject(const int64& value);
+    // Linux Civ6 VA 0x2f68b70
+    void WriteObject(const uint64& value);
     // XP2 declaration 0x20e9e30
     void WriteObject(const float& value);
     // XP2 declaration 0x2d51680

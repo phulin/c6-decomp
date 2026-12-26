@@ -44,6 +44,9 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include <algorithm>
 #include <cmath>
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Player/Techs.hpp"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;
@@ -486,6 +489,37 @@ GameCore::FixedPoint OpenBordersEvaluator::Desirability(
     return worth;
 }
 
+// Linux XP2 RVA 0x208a6f0
+GameCore::FixedPoint ResearchAgreementEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance & a, const GameCore::Player::Instance & b,
+    int & dealData, uint &, GameCore::AI::DealDirection direction) {
+    const GameCore::TechTypes tech =
+        GameCore::Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(dealData))
+            ? static_cast<GameCore::TechTypes>(
+                  GameCore::Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(dealData))->GetCollectionIndex())
+            : GameCore::TechTypes{-1};
+    if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) {
+        GameCore::FixedPoint cost = Cost(a, b, &a.GetDiplomaticAI());
+        if (tech != GameCore::TechTypes{-1}) {
+            if (!a.GetTechs().CanResearch(tech)) cost += GameCore::FixedPoint(50);
+        } else {
+            cost = -GameCore::AI::ValueManager::INVALID_PV;
+        }
+        return cost;
+    }
+    GameCore::FixedPoint desirability = Desirability(a, b, &a.GetDiplomaticAI());
+    if (tech != GameCore::TechTypes{-1}) {
+        if (!a.GetTechs().CanResearch(tech)) desirability += GameCore::FixedPoint(50);
+    } else {
+        const GameCore::TechTypes best = a.GetResearchAI().GetBestResearchAgreementTech(b.GetID());
+        if (best != GameCore::TechTypes{-1}) {
+            dealData = static_cast<int>(best);
+            return desirability + GameCore::FixedPoint(a.GetTechs().CanResearch(best) ? 50 : 0);
+        }
+    }
+    return desirability;
+}
+
 // Linux XP2 RVA 0x208bff0
 GameCore::FixedPoint KeepPromiseDontConvertEvaluator::Cost(
     const GameCore::Player::Instance & owner,
@@ -795,6 +829,55 @@ void ResearchAgreementEvaluator::PrepareAction(
 // Linux XP2 RVA 0x208a6e0
 void ResearchAgreementEvaluator::TakeAction(
     GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+// Linux XP2 RVA 0x2091d80
+GameCore::FixedPoint DiplomaticEmbassyEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
+// Linux XP2 RVA 0x20922a0
+GameCore::FixedPoint DemandTributeEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
+// Linux XP2 RVA 0x20922c0
+GameCore::FixedPoint OpenBordersEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
+// Linux XP2 RVA 0x20922e0
+GameCore::FixedPoint DefensivePactEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
+// Linux XP2 RVA 0x2092f00
+GameCore::FixedPoint DiplomaticDelegationEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
+// Linux XP2 RVA 0x2092f20
+GameCore::FixedPoint MakeAllianceEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
+
+// Linux XP2 RVA 0x2092f40
+GameCore::FixedPoint DeclareFriendEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
+    GameCore::AI::DealDirection) {
+    return 0;
+}
 
 } // namespace GameCore::AI
 

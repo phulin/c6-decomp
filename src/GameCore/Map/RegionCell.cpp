@@ -1,8 +1,15 @@
+#include <EASTL/fixed_string.h>
 #include "FixedPointT.inl"
-#include "GameCore/TPlotCoord2.inl"
-#include "GameCore/Map/RegionCell.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Map/MapAnalysis.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
+#include "GameCore/Map/RegionCell.hpp"
+#include "GameCore/TPlotCoord2.inl"
+#include "GameCore/Map/Functions.hpp"
+#include "String/Buffer.inl"
+
+// Emitted first, so that the compiler knows it cannot throw.
+template FixedPointT<8>::FixedPointT(int);
 
 namespace GameCore::Map {
 
@@ -98,6 +105,30 @@ GameCore::Map::RegionCell & RegionCell::operator=(GameCore::Map::RegionCell && r
     m_isChokePoint = rhs.m_isChokePoint;
     m_hasBeenPruned = rhs.m_hasBeenPruned;
     return *this;
+}
+
+// Linux XP2 RVA 0x2cf4ec0
+void RegionCell::Log(Interfaces::ILogFile1* log) {
+    if (!log || !log->IsEnabled()) return;
+    ::String::Buffer<128, ::String::ASCII> text;
+    eastl::fixed_string<char, 512, true> links;
+    eastl::fixed_string<char, 512, true> chokePoints;
+    for (const int cell : m_linkedCells) {
+        text.Format("%d: ", cell);
+        links.append(text.c_str(), text.GetLength());
+    }
+    FloatCoord delta;
+    PlotCoord plot = CoordToPlot(m_hexCoord, delta, false);
+    const FixedPoint x = delta.x + FixedPoint(plot.x);
+    const FixedPoint y = delta.y + FixedPoint(plot.y);
+    for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
+        text.Format("%d-%d: ", m_chokePointCells[i], m_chokePointCells[i + 1]);
+        chokePoints.append(text.c_str(), text.GetLength());
+    }
+    const char* region = m_isRegion ? "REGION" : "";
+    const char* choke = m_isChokePoint ? "CHOKE" : "";
+    log->Message(", %3.2f:%3.2f, %3.2f, %s, %s, %s, %s", x.AsFloat(), y.AsFloat(), m_radius.AsFloat(), links.c_str(),
+                 region, choke, chokePoints.c_str());
 }
 
 // Linux XP2 RVA 0x2cf51c0

@@ -59,6 +59,51 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20f46d0
 MayhemTracker::~MayhemTracker() = default;
 
+// Linux XP2 RVA 0x20f4d90
+void MayhemTracker::LogDeath(const Unit::Instance* attacker, const District::Instance* deadDistrict,
+                             PlayerTypes districtOwner) {
+    const DistrictTypes districtType = deadDistrict->GetType();
+    const bool isCity =
+        Definitions::GetDistrictDefinitions().At(static_cast<uint>(districtType))->IsCityCenter();
+    float mayhem = isCity ? Context::Globals::GetParameters()->MAYHEM_CITY_DEATH()
+                          : Context::Globals::GetParameters()->MAYHEM_DISTRICT_DEATH();
+    const char* description = "District Death";
+    if (attacker->IsBarbarian()) {
+        mayhem = isCity ? Context::Globals::GetParameters()->MAYHEM_CITY_DEATH_WITH_BARBARIANS()
+                        : Context::Globals::GetParameters()->MAYHEM_DISTRICT_DEATH_WITH_BARBARIANS();
+        description = "Barb District Death";
+    }
+    m_currentMayhem += mayhem;
+
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     description, attacker->GetOwner(),
+                     Definitions::GetUnitDefinitions().At(static_cast<uint>(attacker->GetType()))->GetUnitType(),
+                     districtOwner,
+                     Definitions::GetDistrictDefinitions()
+                         .At(static_cast<uint>(deadDistrict->GetType()))->GetDistrictType(),
+                     mayhem, m_currentMayhem);
+}
+
+// Linux XP2 RVA 0x20f4f30
+void MayhemTracker::LogCombatEvent(const Unit::Instance* attacker, const Unit::Instance* defender) {
+    float mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT();
+    const char* description = "Combat";
+    if (attacker->IsBarbarian() || defender->IsBarbarian()) {
+        mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT_WITH_BARBARIANS();
+        description = "Barb Combat";
+    }
+    m_currentMayhem += mayhem;
+
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     description, attacker->GetOwner(),
+                     Definitions::GetUnitDefinitions().At(static_cast<uint>(attacker->GetType()))->GetUnitType(),
+                     defender->GetOwner(),
+                     Definitions::GetUnitDefinitions().At(static_cast<uint>(defender->GetType()))->GetUnitType(),
+                     mayhem, m_currentMayhem);
+}
+
 // Linux XP2 RVA 0x20f52f0
 void MayhemTracker::LogPlayerDestruction(GameCore::Player::Instance * player) {
     float newMayhem = Context::Globals::GetParameters()->MAYHEM_PLAYER_DESTROYED();
@@ -74,6 +119,17 @@ void MayhemTracker::LogPlayerDestruction(GameCore::Player::Instance * player) {
             "Player Destroyed", player->GetID(), "", "", "",
             newMayhem, m_currentMayhem);
     }
+}
+
+// Linux XP2 RVA 0x20f53c0
+void MayhemTracker::LogPeace(const Player::Instance* team1, const Player::Instance* team2) {
+    const float mayhem = Context::Globals::GetParameters()->MAYHEM_PEACE();
+    if (team1->IsBarbarian() || team2->IsBarbarian()) return;
+    m_currentMayhem += mayhem;
+
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     "Make peace", team1->GetID(), "", team2->GetID(), "", mayhem, m_currentMayhem);
 }
 
 // Linux XP2 RVA 0x20f5790

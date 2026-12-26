@@ -1,3 +1,4 @@
+#include "GameCore/AI/TradeKnowledge.inl"
 #include "GameCore/AI/CivKnowledge.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Player/Cities.inl"
@@ -58,11 +59,6 @@ void TradeKnowledge::DoTurnActivate() {
 // Linux XP2 RVA 0x2000350
 void TradeKnowledge::Reset() {
     m_bestTradeCity.Clear();
-}
-
-// Linux XP2 RVA 0x2004750
-const GameCore::AI::CityTradeInfo & TradeKnowledge::GetBestTradeCity() const {
-    return m_bestTradeCity;
 }
 
 } // namespace GameCore::AI

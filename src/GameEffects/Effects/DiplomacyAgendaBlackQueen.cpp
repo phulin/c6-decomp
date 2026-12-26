@@ -93,7 +93,7 @@ bool DiplomacyAgendaBlackQueen::Apply(const GameEffects::PlayerReference & objec
 // Linux XP2 RVA 0x2360fe0
 void DiplomacyAgendaBlackQueen::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-    str << m_TopEspionagePercentage << m_TopEspionageBonus << m_SpyStrengthMultiplier;
+    str << m_TopEspionagePercentage << static_cast<int>(m_TopEspionageBonus) << m_SpyStrengthMultiplier;
     str.NameArgument(str.GetArgumentCount() - 2, "TopEspionagePercent");
     str.NameArgument(str.GetArgumentCount() - 1, "TopEspionageBonus");
     str.NameArgument(str.GetArgumentCount(), "SpyStrengthMultiplier");

@@ -1,5 +1,10 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/AI/CityPlanner.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/SiteEvaluationJob.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Resource.hpp"
@@ -7,10 +12,41 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexSerializer/Functions.inl"
+#include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
 
 namespace Serialization {
+
+// Linux XP2 RVA 0x2191a70
+OStream& operator<<(OStream& saveTo, const GameCore::AI::SiteEvaluationJob& readFrom) {
+    const int version = 1;
+    saveTo << version;
+    EnumToStream(saveTo, readFrom.m_playerId);
+    saveTo << readFrom.m_scanSize;
+    saveTo << readFrom.m_regionId;
+    saveTo << readFrom.m_settleSpot;
+    saveTo << readFrom.m_results;
+    saveTo << readFrom.m_hasGoodSpot;
+    saveTo << readFrom.m_completed;
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x2191af0
+IStream& operator>>(IStream& loadFrom, GameCore::AI::SiteEvaluationJob& writeTo) {
+    int version;
+    loadFrom >> version;
+    EnumFromStream(loadFrom, writeTo.m_playerId);
+    loadFrom >> writeTo.m_scanSize;
+    loadFrom >> writeTo.m_regionId;
+    loadFrom >> writeTo.m_settleSpot;
+    loadFrom >> writeTo.m_results;
+    loadFrom >> writeTo.m_hasGoodSpot;
+    loadFrom >> writeTo.m_completed;
+    writeTo.m_planner = &GameCore::Player::Manager::GetInstance().GetPlayer(writeTo.m_playerId)
+                             .GetGrandStrategicAI().GetCityPlanner();
+    return loadFrom;
+}
 
 // Linux XP2 RVA 0x2191b90
 OStream& operator<<(OStream& stream, const GameCore::AI::PlotEvaluation& value) {

@@ -28,6 +28,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include <cstring>
 
 // Linux XP2 RVA 0x21279a0
@@ -66,6 +67,27 @@ void VictoryStrategy::Uninitialize() {
     m_nextTurnChangeAllowed.clear();
     m_pseudoYieldPriorities.clear();
     m_yieldPriorities.clear();
+}
+
+// Linux XP2 RVA 0x21d9740
+void VictoryStrategy::LogVictories(bool startedExclusive) const {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x1dc59580u);
+    if (!log || !log->IsEnabled()) return;
+    const auto& definitions = Definitions::GetStrategyDefinitions();
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (size_t i = 0; i < definitions.GetCount(); ++i) {
+        if (m_mustChangeState[i]) {
+            log->Message("%d, %d, %s, %s", gameTurn, m_player->GetID(),
+                         definitions.At(static_cast<uint>(i))->GetStrategyType(),
+                         m_forbiddenStrategies[i] ? "Forbidden"
+                         : !m_pursuingStrategies[i] ? "Stopped"
+                         : m_meetsExclusiveCondition[i] ? "Exclusive" : "Following");
+        } else if (startedExclusive && m_pursuingStrategies[i]
+                   && definitions.At(static_cast<uint>(i))->GetVictoryReference()) {
+            log->Message("%d, %d, %s, %s", gameTurn, m_player->GetID(),
+                         definitions.At(static_cast<uint>(i))->GetStrategyType(), "Exclusive");
+        }
+    }
 }
 
 } // namespace GameCore::AI

@@ -86,7 +86,9 @@ bool DiplomacyAgendaLastVikingKing::DiplomacySimpleEffect_Initialize(const GameE
 // Linux XP2 RVA 0x23631d0
 void DiplomacyAgendaLastVikingKing::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-    str << m_TopMilitaryPercentage << m_EquivalentMilitaryPercentage << m_TopMilitaryBonus << m_BetterMilitaryBonus;
+    str << m_TopMilitaryPercentage << m_EquivalentMilitaryPercentage
+        << static_cast<int>(m_TopMilitaryBonus)
+        << static_cast<int>(m_BetterMilitaryBonus);
     str.NameArgument(str.GetArgumentCount() - 3, "TopMilitaryPercent");
     str.NameArgument(str.GetArgumentCount() - 2, "EquivalentMilitaryPercent");
     str.NameArgument(str.GetArgumentCount() - 1, "TopMilitaryBonus");

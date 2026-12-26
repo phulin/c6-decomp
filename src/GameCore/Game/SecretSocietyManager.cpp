@@ -52,6 +52,7 @@
 #include "Localization/String.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 
 namespace GameCore::Game {
 
@@ -69,6 +70,18 @@ void SecretSocietyManager::Initialize(Game::IInstance* parent) {
     SecretSocietyManager::Reset();
     SubscribeToSignals();
     InitializeLogging();
+}
+
+// Linux XP2 RVA 0x2dccf70
+void SecretSocietyManager::LogEvent(SecretSocietyTypes eSociety, ::String::Basic sEvent) {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x92bed9bcu);
+    if (!log || !log->IsEnabled() || !GetParent()) return;
+    const auto* definition = Definitions::GetSecretSocietyDefinitions().Find(static_cast<uint32>(eSociety));
+    const char* name = definition ? definition->GetName() : "None";
+    const int gameTurn = GetParent()->GetCurrentGameTurn();
+    ::String::Basic text("");
+    text.Format("%d, %s, %s", gameTurn, name, sEvent.c_str());
+    log->Message(text.c_str());
 }
 
 // Linux XP2 RVA 0x2dcd970

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DiplomaticAction.inl"
 #include "GameCore/AI/TradeItem.hpp"
 #include "AutoVariableString.hpp"
 #include <algorithm>
@@ -893,6 +894,57 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
 
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20602e0
+void Diplomatic::LogDiplomaticScores() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x63048aa5u);
+    if (!log || !log->IsEnabled()) return;
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    ::String::Basic scores("");
+    ::String::Basic score("");
+    ::String::Basic threats("");
+    ::String::Basic threat("");
+    scores.Format("%d, %d, ,", gameTurn, m_pPlayer->GetID());
+    threats.Format("%d, %d, Threat and Trust,", gameTurn, m_pPlayer->GetID());
+    for (int i = 0; i < 64; ++i) {
+        if (m_diplomaticStates.get()[i].IsValid()) {
+            score.Format(", %d:%s", m_diplomaticScores.get()[i].AsInt(), m_diplomaticStates.get()[i].GetStateName());
+            threat.Format(", %3.2f:%d:%3.2f", m_playerThreats.get().at(i).AsFloat(),
+                          GetThreatRanking(static_cast<PlayerTypes>(i)), m_playerTrusts.get().at(i).AsFloat());
+        } else {
+            score = ",";
+            threat = ",";
+        }
+        scores += score;
+        threats += threat;
+    }
+    log->Message(scores.c_str());
+    log->Message(threats.c_str());
+}
+
+// Linux XP2 RVA 0x20605d0
+void Diplomatic::LogActionScores() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x63048aa5u);
+    if (!log || !log->IsEnabled()) return;
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (const auto& definition : Definitions::GetDiplomaticActionDefinitions()) {
+        ::String::Basic scores("");
+        ::String::Basic score("");
+        scores.Format("%d, %d, %s, ", gameTurn, m_pPlayer->GetID(), definition->GetDiplomaticActionType());
+        const auto action = static_cast<DiplomaticActions>(definition->GetCollectionIndex());
+        for (int i = 0; i < 64; ++i) {
+            if (m_diploActionEvaluator.get()[i].IsInitialized()) {
+                score.Format(", %3.1f:%3.1f", m_diploActionEvaluator.get()[i].Desirability(action, nullptr, nullptr, DealDirection::FROM_A_TO_B).AsFloat(),
+                             m_diploActionEvaluator.get()[i].Cost(action, nullptr, nullptr, DealDirection::FROM_B_TO_A).AsFloat());
+                scores += score;
+            } else {
+                score = ",";
+                scores += score;
+            }
+        }
+        log->Message(scores.c_str());
+    }
+}
 
 // Linux XP2 RVA 0x206f9d0
 bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {

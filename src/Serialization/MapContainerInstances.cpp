@@ -1,3 +1,7 @@
+#include "Types/Vector.inl"
+#include "Types/LinearAlloc/DefaultInline.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Map/Feature/ExtraYield.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Continent/Instance.hpp"
 #include "GameCore/Map/Feature/Eruption.hpp"
@@ -14,6 +18,8 @@
 
 // Streams of whole containers. The element operators live beside their types.
 namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::Map::Feature::ExtraYield&);
+IStream& operator>>(IStream&, GameCore::Map::Feature::ExtraYield&);
 IStream& operator>>(IStream&, GameCore::Map::Feature::FeatureYields&);
 OStream& operator<<(OStream&, const GameCore::Map::Area::Instance&);
 IStream& operator>>(IStream&, GameCore::Map::Area::Instance&);
@@ -73,3 +79,13 @@ template Serialization::IStream& Serialization::operator>><GameCore::Map::River:
 template Serialization::IStream& Serialization::operator>><GameCore::Map::Territory::Instance, 8u, 16u>(Serialization::IStream&, RecycledIDContainer<GameCore::Map::Territory::Instance, 8u, 16u>&);
 // Linux XP2 RVA 0x2dd8ee0
 template Serialization::IStream& Serialization::operator>><GameCore::Map::Feature::FeatureYields>(Serialization::IStream&, eastl::vector<GameCore::Map::Feature::FeatureYields, eastl::allocator>&);
+// Linux XP2 RVA 0x2dd8740
+template Serialization::IStream& Serialization::operator>><GameCore::Map::Feature::ExtraYield>(Serialization::IStream&, eastl::vector<GameCore::Map::Feature::ExtraYield, eastl::allocator>&);
+// Linux XP2 RVA 0x2d02f50
+template Serialization::OStream& Serialization::operator<< <GameCore::PlotCoord, Types::LinearAlloc::DefaultInline<GameCore::PlotCoord, 2u, 1u, 0u> >(Serialization::OStream&, Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::DefaultInline<GameCore::PlotCoord, 2u, 1u, 0u> > const&);
+// Linux XP2 RVA 0x2d03010
+template Serialization::IStream& Serialization::operator>><GameCore::PlotCoord, Types::LinearAlloc::DefaultInline<GameCore::PlotCoord, 2u, 1u, 0u> >(Serialization::IStream&, Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::DefaultInline<GameCore::PlotCoord, 2u, 1u, 0u> >&);
+// Linux XP2 RVA 0x2d02fb0
+template Serialization::OStream& Serialization::operator<< <unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> >(Serialization::OStream&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> > const&);
+// Linux XP2 RVA 0x2d03020
+template Serialization::IStream& Serialization::operator>><unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> >(Serialization::IStream&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> >&);

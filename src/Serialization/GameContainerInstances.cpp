@@ -186,3 +186,7 @@ template Serialization::IStream& Serialization::operator>><GameCore::PlayerTypes
 template Serialization::IStream& Serialization::operator>><GameCore::Emergency::EmergencySignal>(Serialization::IStream&, eastl::list<GameCore::Emergency::EmergencySignal, eastl::allocator>&);
 // Linux XP2 RVA 0x2939c20
 template Serialization::IStream& Serialization::operator>><GameCore::Emergency::Instance>(Serialization::IStream&, eastl::list<GameCore::Emergency::Instance, eastl::allocator>&);
+// Linux XP2 RVA 0x2a42ae0
+template Serialization::OStream& Serialization::operator<< <unsigned short>(Serialization::OStream&, eastl::vector<unsigned short, eastl::allocator> const&);
+// Linux XP2 RVA 0x2a42b40
+template Serialization::IStream& Serialization::operator>><unsigned short>(Serialization::IStream&, eastl::vector<unsigned short, eastl::allocator>&);

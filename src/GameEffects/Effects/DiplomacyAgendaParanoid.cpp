@@ -87,7 +87,10 @@ bool DiplomacyAgendaParanoid::Apply(const GameEffects::PlayerReference & object,
 // Linux XP2 RVA 0x23645d0
 void DiplomacyAgendaParanoid::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-    str << m_DominantMilitaryPercentage << m_NearbyCityRange << m_ParanoiaModifier << m_NoThreatModifier;
+    str << m_DominantMilitaryPercentage
+        << static_cast<int>(m_NearbyCityRange)
+        << static_cast<int>(m_ParanoiaModifier)
+        << static_cast<int>(m_NoThreatModifier);
     str.NameArgument(str.GetArgumentCount() - 3, "DominantMilitaryPercentage");
     str.NameArgument(str.GetArgumentCount() - 2, "NearbyCityRange");
     str.NameArgument(str.GetArgumentCount() - 1, "ParanoiaModifier");

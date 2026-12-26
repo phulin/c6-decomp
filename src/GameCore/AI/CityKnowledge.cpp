@@ -39,6 +39,8 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include <numeric>
 #include <algorithm>
 
 template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
@@ -73,6 +75,18 @@ void CityKnowledge::IncrementTurn() {
 // Linux XP2 RVA 0x1ffe870
 int CityKnowledge::GetNumDistricts() const {
     return int(std::count(m_cityDistricts.begin(), m_cityDistricts.end(), 1));
+}
+
+// Linux XP2 RVA 0x1ffeab0
+void CityKnowledge::LogCityKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
+    if (!log) return;
+    const int totalYield = std::accumulate(m_expectedYield.begin(), m_expectedYield.end(), 0);
+    const int totalResources = std::accumulate(m_ownedResources.begin(), m_ownedResources.end(), 0);
+    log->Message("%d, %d, CITY, %d:%d, %d, %d, %d, %3.2f, %d, %d, %d, %d, %d, %s original capital, %s capital",
+                 gameTurn, owner, m_location.x, m_location.y, m_turnsSinceObservation, m_population,
+                 m_currentLoyalty.AsInt(), m_loyaltyChangePerTurn.AsFloat(), GetNumDefensiveDistricts(),
+                 GetNumDefenses(), GetDefense(false), totalYield, totalResources,
+                 m_isOriginalCapital ? "Is" : "Not", m_isCapital ? "Is" : "Not");
 }
 
 // Linux XP2 RVA 0x2002e00

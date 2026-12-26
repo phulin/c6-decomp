@@ -125,6 +125,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 
 #include <algorithm>
+#include "GameCore/Interfaces/ILogFile1.hpp"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; extern YieldTypes YIELD_FAITH; }
 namespace GameCore::Configuration::Player { extern Data::VariantKey Key_SlotStatus; }
@@ -313,6 +314,18 @@ GameCore::BarbarianTribeTypes GameCore::Barbarian::ClansManager::SelectTribeType
     const int iSelectedTribe = aWeightedValidTribes.ChooseByWeight(
         &fcn, "[ClansManager::SelectTribeTypeForPlot] Choosing Weighted Tribe");
     return static_cast<GameCore::BarbarianTribeTypes>(iSelectedTribe);
+}
+
+// Linux XP2 RVA 0x263c5c0
+void ClansManager::LogEvent(int iTribeIndex, ::String::Basic sEvent) {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xcd7a5a71u);
+    if (!log || !log->IsEnabled()) return;
+    const auto* tribeName = m_pBarbarianManager->GetTribe(iTribeIndex)->GetTribeNameReference();
+    const char* name = tribeName ? tribeName->GetTribeDisplayName() : "Unnamed Tribe";
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    ::String::Basic text("");
+    text.Format("%i, %i, %s, %s", gameTurn, iTribeIndex, Localization::Lookup(name).toUTF8(), sEvent.c_str());
+    log->MessageV(text.c_str());
 }
 
 // Linux XP2 RVA 0x263c7a0
@@ -1161,6 +1174,50 @@ int GameCore::Barbarian::ClansManager::SelectNextTribeToClaimUniqueUnit() {
     auto* pkTribe = m_pBarbarianManager->GetTribe(iSelectedTribeIndex);
     return pkTribe ? iSelectedTribeIndex : -1;
 }
+
+namespace GameCore::Barbarian {
+
+// Linux XP2 RVA 0x2638560
+void ClansManager::LogStats() {
+    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xbd83c46cu);
+    if (!log) return;
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const uint tribeCount = m_pBarbarianManager->GetTribes().size();
+    if (tribeCount == 0) {
+        ::String::Basic text("");
+        text.Format("%i, 0, NO ACTIVE TRIBES", gameTurn);
+        log->MessageV(text.c_str());
+        return;
+    }
+    eastl::vector<int> unitCounts;
+    unitCounts.resize(tribeCount);
+    for (const auto& unit : m_pBarbarianManager->GetPlayer()->GetUnits()) {
+        const int tribeIndex = unit.GetBarbarianTribeIndex();
+        if (tribeIndex >= 0 && tribeIndex < static_cast<int>(unitCounts.size())) ++unitCounts[tribeIndex];
+    }
+    for (const auto& tribe : m_pBarbarianManager->GetTribes()) {
+        if (!tribe.IsAlive()) continue;
+        const auto* tribeName = tribe.GetTribeNameReference();
+        const char* name = tribeName ? tribeName->GetTribeDisplayName() : "Unnamed Tribe";
+        const int tribeIndex = tribe.GetTribeIndex();
+        const int conversionPoints = tribe.GetConversionPoints();
+        const int food = tribe.GetLocalFoodYield();
+        const int units = unitCounts[tribeIndex];
+        const int claims = CountTribeUniqueUnitClaims(tribeIndex);
+        const int value1 = tribe.GetDynamicProperties().GetVariant(0xf52acf1u);
+        const int value2 = tribe.GetDynamicProperties().GetVariant(0x4bdc643au);
+        const int value3 = tribe.GetDynamicProperties().GetVariant(0x6d0cafau);
+        const int value4 = tribe.GetDynamicProperties().GetVariant(0x5766bce2u);
+        const int value5 = tribe.GetDynamicProperties().GetVariant(0xbe04240du);
+        ::String::Basic text("");
+        text.Format("%i, %i, %s, %i, %i, %i, %i, %i, %i, %i, %i, %i", gameTurn, tribeIndex,
+                    Localization::Lookup(name).toUTF8(), food, conversionPoints, units, claims, value1, value2,
+                    value3, value4, value5);
+        log->MessageV(text.c_str());
+    }
+}
+
+} // namespace GameCore::Barbarian
 
 // Linux XP2 RVA 0x2639ff0
 bool GameCore::Barbarian::ClansManager::CanTribeClaimUniqueUnit(
