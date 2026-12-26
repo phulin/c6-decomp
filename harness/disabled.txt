@@ -5,7 +5,7 @@
 # FixedPoint of zero.
 
 # Usage reports
-Telemetry::
+Telemetry::(PublishEvent|GetSessionHash)\(
 
 # Wording shown to players
 Localization::String::Compose\(

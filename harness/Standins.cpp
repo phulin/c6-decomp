@@ -55,6 +55,18 @@ int strcpy_s(char* destination, std::size_t size, const char* source) {
     return errno = EINVAL;
 }
 
+int strncpy_s(char* destination, std::size_t size, const char* source, std::size_t count) {
+    if (!destination || !size || !source) return errno = EINVAL;
+    const std::size_t length = strnlen(source, count);
+    if (length < size) {
+        std::memcpy(destination, source, length);
+        destination[length] = 0;
+        return 0;
+    }
+    destination[0] = 0;
+    return errno = ERANGE;
+}
+
 int wcsncpy_s(wchar_t* destination, std::size_t size, const wchar_t* source, std::size_t count) {
     if (!destination || !size || !source) return errno = EINVAL;
     const std::size_t length = wcsnlen(source, count);

@@ -54,7 +54,7 @@ bool DiplomacyConvertCity::DiplomacySimpleEffect_Initialize(const GameEffects::E
 // Linux XP2 RVA 0x2366b60
 void DiplomacyConvertCity::PushTextArguments(LocalizedString& str, int modifierId, ModifierObjectReference subject) const {
     DiplomacySimpleEffect::PushTextArguments(str, modifierId, subject);
-    str << m_ConversionPenalty;
+    str << static_cast<int>(m_ConversionPenalty);
     str.NameArgument(str.GetArgumentCount(), "ConversionPenalty");
 }
 
