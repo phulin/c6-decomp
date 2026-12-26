@@ -7,7 +7,7 @@
 #include "GameCore/Congress/Discussion.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/Resolution.inl"
-#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Resolution.inl"
 #include "GameCore/Definition/ResolutionCollection.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"

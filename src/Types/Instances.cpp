@@ -68,6 +68,8 @@ template GameCore::Player::ComponentID* Vector<GameCore::Player::ComponentID, De
 template GameCore::Player::ComponentID& Vector<GameCore::Player::ComponentID, Default<1, 0>>::operator[](size_t);
 // Linux XP2 RVA 0x2bfd3b0
 template GameCore::Trade::PathfinderCachingJob::WorkEntry& Vector<GameCore::Trade::PathfinderCachingJob::WorkEntry, Default<1, 0>>::at(size_t);
+// Linux XP2 RVA 0x203bcb0
+template const int& Vector<int, Default<1, 0>>::at(size_t) const;
 // Linux XP2 RVA 0x2145260
 template const short& Vector<short, Default<1, 0>>::at(size_t) const;
 // Linux XP2 RVA 0x2a52780

@@ -235,50 +235,49 @@ int SiteEvaluationJob::GetBestImprovementFor(YieldTypes yield, const PlotCoord& 
 void SiteEvaluationJob::Log() const {
     const auto logId = Utilities::MakeHash("PLAYER_SETTLEMENT_ANALYSIS_LOG_ID");
     if (!Context::Globals::GetLogging()->GetTypeLevel(logId)) return;
-    Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(logId);
-    if (!log) return;
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(logId)) {
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        AutoVariableString innerYields;
+        AutoVariableString totalYields;
+        ::String::Basic terrains;
+        ::String::Basic resourcesInner;
+        ::String::Basic resourcesTotal;
+        ::String::Basic features;
+        terrains.Reserve(18 * 4);
+        resourcesInner.Reserve(Definitions::GetResourceDefinitions().GetCount() * 4);
+        resourcesTotal.Reserve(Definitions::GetResourceDefinitions().GetCount() * 4);
+        features.Reserve(Definitions::GetFeatureDefinitions().GetCount() * 4);
 
-    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    AutoVariableString innerYields;
-    AutoVariableString totalYields;
-    ::String::Basic terrains;
-    ::String::Basic resourcesInner;
-    ::String::Basic resourcesTotal;
-    ::String::Basic features;
-    terrains.Reserve(18 * 4);
-    resourcesInner.Reserve(Definitions::GetResourceDefinitions().GetCount() * 4);
-    resourcesTotal.Reserve(Definitions::GetResourceDefinitions().GetCount() * 4);
-    features.Reserve(Definitions::GetFeatureDefinitions().GetCount() * 4);
-
-    ::String::Basic item;
-    for (const PlotEvaluation& evaluation : m_results) {
-        innerYields << evaluation.InnerRingYield;
-        totalYields << evaluation.FullCityYield;
-        terrains.Empty();
-        for (uint i = 0; i < 18; ++i) {
-            item.Format("%d-", evaluation.NumTerrains[i]);
-            terrains += item;
+        ::String::Basic item;
+        for (const PlotEvaluation& evaluation : m_results) {
+            innerYields << evaluation.InnerRingYield;
+            totalYields << evaluation.FullCityYield;
+            terrains.Empty();
+            for (uint i = 0; i < 18; ++i) {
+                item.Format("%d-", evaluation.NumTerrains[i]);
+                terrains += item;
+            }
+            resourcesInner.Empty();
+            resourcesTotal.Empty();
+            for (uint i = 0; i < Definitions::GetResourceDefinitions().GetCount(); ++i) {
+                item.Format("%d-", evaluation.NumResourcesInnerRing[i]);
+                resourcesInner += item;
+                item.Format("%d-", evaluation.NumResources[i]);
+                resourcesTotal += item;
+            }
+            features.Empty();
+            for (uint i = 0; i < Definitions::GetFeatureDefinitions().GetCount(); ++i) {
+                item.Format("%d-", evaluation.NumFeatures[i]);
+                features += item;
+            }
+            log->Message("%d, %d, %d, %d-%d, %s, %s, %s, %d, %d, %s, %s, %s, %d, %s, %s, %s", turn, m_playerId,
+                         m_regionId, evaluation.Location.x, evaluation.Location.y, innerYields.c_str(),
+                         totalYields.c_str(), terrains.c_str(), evaluation.MyNearestCity,
+                         evaluation.NearestEnemyCity, evaluation.IsCoastal ? "True" : "False",
+                         evaluation.HasFreshWater ? "True" : "False", evaluation.IsValid ? "True" : "False",
+                         evaluation.NewResourcesInInnerRing, resourcesInner.c_str(), resourcesTotal.c_str(),
+                         features.c_str());
         }
-        resourcesInner.Empty();
-        resourcesTotal.Empty();
-        for (uint i = 0; i < Definitions::GetResourceDefinitions().GetCount(); ++i) {
-            item.Format("%d-", evaluation.NumResourcesInnerRing[i]);
-            resourcesInner += item;
-            item.Format("%d-", evaluation.NumResources[i]);
-            resourcesTotal += item;
-        }
-        features.Empty();
-        for (uint i = 0; i < Definitions::GetFeatureDefinitions().GetCount(); ++i) {
-            item.Format("%d-", evaluation.NumFeatures[i]);
-            features += item;
-        }
-        log->Message("%d, %d, %d, %d-%d, %s, %s, %s, %d, %d, %s, %s, %s, %d, %s, %s, %s", turn, m_playerId,
-                     m_regionId, evaluation.Location.x, evaluation.Location.y, innerYields.c_str(),
-                     totalYields.c_str(), terrains.c_str(), evaluation.MyNearestCity,
-                     evaluation.NearestEnemyCity, evaluation.IsCoastal ? "True" : "False",
-                     evaluation.HasFreshWater ? "True" : "False", evaluation.IsValid ? "True" : "False",
-                     evaluation.NewResourcesInInnerRing, resourcesInner.c_str(), resourcesTotal.c_str(),
-                     features.c_str());
     }
 }
 

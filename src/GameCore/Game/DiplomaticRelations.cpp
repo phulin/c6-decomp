@@ -4,6 +4,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Game/DiplomaticRelationship.inl"
 #include "GameCore/Game/DiplomaticDeals.inl"
 #include "GameCore/Game/Signals.inl"

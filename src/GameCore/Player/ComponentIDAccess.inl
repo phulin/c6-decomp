@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDValue.inl"
 
 namespace GameCore::Player {
 
@@ -11,9 +12,6 @@ inline GameCore::PlayerTypes ComponentID::GetOwner() const { return PlayerTypes{
 inline bool ComponentID::IsValid() const {
     return m_eOwner != -1 && m_nID != INVALID_ID;
 }
-
-// Linux XP2 RVA 0x1fd1080
-inline uint ComponentID::GetID() const { return m_nID; }
 
 // Linux XP2 RVA 0x2166b20
 inline GameCore::Player::ComponentID::Type ComponentID::GetType() const {
