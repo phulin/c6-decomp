@@ -38,6 +38,8 @@ struct ConnectionBase : Database::IDatabaseConnection1 {
     void SetLogger(Database::IDatabaseLogger*) override { std::abort(); }
     void LogMessage(const char*) const override { std::abort(); }
     void LogWarning(const char*) const override { std::abort(); }
+    void LogError(const char*) const override { std::abort(); }
+    void RegisterFunction(const char*, int, bool, Database::IDatabaseScalerFunction*) override { std::abort(); }
 };
 
 } // namespace Test
