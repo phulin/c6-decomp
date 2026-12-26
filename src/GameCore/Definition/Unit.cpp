@@ -1,4 +1,5 @@
 #include "GameCore/Definition/UnitMeleeStrength.inl"
+#include "GameCore/Definition/UnitPromotionClassReference.inl"
 #include "GameCore/Definition/UnitPseudoYield.inl"
 #include "GameCore/Definition/UnitTypeHash.inl"
 #include "GameCore/Definition/UnitMaintenance.inl"
@@ -398,9 +399,6 @@ const char * Unit::GetUnitType() const { return m_UnitType.c_str(); }
 
 // Linux XP2 RVA 0x1fe5290
 const char * Unit::GetPromotionClass() const { return m_PromotionClass.IsValid() ? m_PromotionClass.Get().c_str() : nullptr; }
-
-// Linux XP2 RVA 0x20a1110
-const GameCore::Definition::UnitPromotionClass * Unit::GetPromotionClassReference() const { return m_PromotionClassReference; }
 
 // Linux XP2 RVA 0x20e2c00
 const char * Unit::GetTypeName() const { return m_UnitType.c_str(); }

@@ -23,12 +23,11 @@ GameCore::Map::(MapAnalysis::LogRegions|RegionCell::Log)\(
 GameCore::WorldBuilder::(\w+::Manager::Initialize|Manager::CloseSerializationDatabase)\(
 
 # Civ6's own major-civ AI rating spy targets, cities to convert, beliefs,
-# governors and World Congress votes between turns. The harness's policy decides
+# and governors between turns. The harness's policy decides
 # instead.
 GameCore::AI::(Espionage|Religious)::DoOffTurn\(
 GameCore::AI::Religious::On\w+\(
 GameCore::AI::Governor(Promotion)?Analysis::Evaluate\(
-GameCore::AI::CongressSupport::\w+\(GameCore::Player::Instance const&, int
 
 # Wording shown to players
 Localization::String::Compose\(
