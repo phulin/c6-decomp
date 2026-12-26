@@ -174,10 +174,14 @@ inline __attribute__((always_inline)) hksUint32 Rotate(hksUint32 value, int bits
     return value << bits | value >> (32 - bits);
 }
 
-inline __attribute__((always_inline)) void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const hksUint32* words) {
-    a += words[0];
-    b += words[1];
-    c += words[2];
+inline __attribute__((always_inline)) hksUint32 WordAt(const unsigned char* bytes, int index) {
+    return reinterpret_cast<const hksUint32*>(bytes)[index];
+}
+
+inline __attribute__((always_inline)) void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const unsigned char* bytes) {
+    a += WordAt(bytes, 0);
+    b += WordAt(bytes, 1);
+    c += WordAt(bytes, 2);
     a -= c; a ^= Rotate(c, 4); c += b;
     b -= a; b ^= Rotate(a, 6); a += c;
     c -= b; c ^= Rotate(b, 8); b += a;
@@ -190,30 +194,29 @@ inline __attribute__((always_inline)) void MixWords(hksUint32& a, hksUint32& b, 
 inline __attribute__((always_inline)) hksUint32 HashString(const char* text, std::size_t length) {
     hksUint32 a, b, c;
     a = b = c = 0x6b6f7265 + static_cast<hksUint32>(length);
+    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(text);
     std::size_t remaining = length < 31 ? length : 31;
-    const hksUint32* words = reinterpret_cast<const hksUint32*>(text);
     // At most 31 characters count, so two rounds always suffice.
     if (remaining > 12) {
-        MixWords(a, b, c, words);
+        MixWords(a, b, c, bytes);
         remaining -= 12;
-        words += 3;
+        bytes += 12;
         if (remaining > 12) {
-            MixWords(a, b, c, words);
+            MixWords(a, b, c, bytes);
             remaining -= 12;
-            words += 3;
+            bytes += 12;
         }
     }
-    const unsigned char* const bytes = reinterpret_cast<const unsigned char*>(words);
     switch (remaining) {
-    case 12: c += words[2]; b += words[1]; a += words[0]; break;
+    case 12: c += WordAt(bytes, 2); b += WordAt(bytes, 1); a += WordAt(bytes, 0); break;
     case 11: c += static_cast<hksUint32>(bytes[10]) << 8;
     case 10: c += static_cast<hksUint32>(bytes[9]) << 16;
     case 9: c += static_cast<hksUint32>(bytes[8]) << 24;
-    case 8: b += words[1]; a += words[0]; break;
+    case 8: b += WordAt(bytes, 1); a += WordAt(bytes, 0); break;
     case 7: b += static_cast<hksUint32>(bytes[6]) << 8;
     case 6: b += static_cast<hksUint32>(bytes[5]) << 16;
     case 5: b += static_cast<hksUint32>(bytes[4]) << 24;
-    case 4: a += words[0]; break;
+    case 4: a += WordAt(bytes, 0); break;
     case 3: a += static_cast<hksUint32>(bytes[2]) << 8;
     case 2: a += static_cast<hksUint32>(bytes[1]) << 16;
     case 1: a += static_cast<hksUint32>(bytes[0]) << 24; break;

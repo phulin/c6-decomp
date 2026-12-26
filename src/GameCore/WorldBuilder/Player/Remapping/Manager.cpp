@@ -56,9 +56,9 @@ bool Manager::ResolveRemapping(const Configuration::Game::Instance& kConfig) {
         if (!player.IsParticipant()) continue;
         const char* civilization = player.GetCivilizationTypeName(false);
         const char* leader = player.GetLeaderTypeName(false);
-        Entry* best = nullptr;
         bool bestCivilization = false;
         bool bestLeader = false;
+        Entry* best = nullptr;
         for (auto& entry : ms_kRemapList) {
             if (entry.eTargetPlayer == PlayerTypes(-1)) {
                 const int civilizationOrder = entry.szCivilizationType.Compare(civilization);
@@ -73,9 +73,10 @@ bool Manager::ResolveRemapping(const Configuration::Game::Instance& kConfig) {
                         bestLeader = true;
                         bestCivilization = civilizationOrder == 0;
                     } else if (!bestCivilization && civilizationOrder == 0) {
-                        if (!bestLeader || leaderOrder == 0) {
+                        const bool sameLeader = leaderOrder == 0;
+                        if (!bestLeader || sameLeader) {
                             best = &entry;
-                            bestLeader = leaderOrder == 0;
+                            bestLeader = sameLeader;
                             bestCivilization = true;
                         }
                     }
