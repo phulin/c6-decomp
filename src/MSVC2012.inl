@@ -145,7 +145,7 @@ auto _Hash<Traits>::find(const key_type& key) -> iterator { return lower_bound(k
 template<class Traits>
 auto _Hash<Traits>::_Hashval(const key_type& key) const -> size_type {
     size_type slot = Traits::operator()(key) & _Mask;
-    if (slot >= _Maxidx) slot -= (_Mask >> 1) + 1;
+    if (_Maxidx <= slot) slot -= (_Mask >> 1) + 1;
     return slot;
 }
 

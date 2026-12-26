@@ -2,6 +2,7 @@
 
 #include "fastdelegate/FastDelegate2.hpp"
 #include "fastdelegate/detail/ClosurePtr.inl"
+#include "fastdelegate/detail/ImplicitCast.inl"
 
 namespace fastdelegate {
 
@@ -33,8 +34,7 @@ FastDelegate2<A, B, R>::FastDelegate2(DesiredRetType (*function)(A, B)) {
 template<class A, class B, class R>
 template<class C, class D>
 FastDelegate2<A, B, R>::FastDelegate2(D* object, DesiredRetType (C::*method)(A, B)) {
-    C* base = object;
-    m_Closure.bindmemfunc(base, method);
+    m_Closure.bindmemfunc(detail::implicit_cast<C*>(object), method);
 }
 
 // Linux XP2 RVA 0x2053bc0

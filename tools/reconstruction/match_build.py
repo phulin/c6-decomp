@@ -601,14 +601,6 @@ def source_contexts(sources, tree, includes=()):
             for path in ("GameEffects/Instance.cpp", "GameEffects/DatabaseUtility.cpp"):
                 if path not in includes and path not in context:
                     context.extend(["-include", path])
-        # WorldBuilder_Mod_Manager.cpp defines these constructors in the
-        # same unit. With both bodies visible, the final construction at
-        # 0x2d67ca0 needs no cleanup for WorldBuilderSettings.
-        if source.resolve() == ROOT / "src/GameCore/WorldBuilder/Mod/Manager.cpp":
-            for path in ("GameCore/WorldBuilder/Mod/CommonData.cpp",
-                         "GameCore/WorldBuilder/Mod/LocalizationStringTable.cpp"):
-                if path not in includes:
-                    context.extend(["-include", path])
         # Cache_Player_Techs.cpp contains Values (0x27ecba0) and Variants1
         # (0x27ecd80). The call at 0x27ecc2f has no GameAttribute cleanup.
         variants = "GameCore/PlayerTechs/Reflection/Variants1.cpp"
