@@ -1,3 +1,14 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/GreatWorkCollection.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatWork.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "Types/Vector.inl"
 #include <cstring>
@@ -6,6 +17,11 @@
 #include "GameCore/Cache/CityBuildings/EventStream/Entry.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "Localization/String.hpp"
+
+namespace GameCore {
+extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
+extern GreatWorkObjectTypes GREATWORKOBJECT_HERO;
+}
 
 namespace GameCore::Cache::City {
 
@@ -81,6 +97,100 @@ int Buildings::GetBuildingLocation(GameCore::BuildingTypes eBuilding) const {
 bool Buildings::IsPillaged(GameCore::BuildingTypes eBuilding) const {
     const int iIndex = static_cast<int>(GameCore::Types::GetIndex(eBuilding));
     return static_cast<unsigned int>(iIndex) < m_kValues.m_aiBuildingLoc.size() ? m_kValues.m_abPillaged[iIndex] : false;
+}
+
+// Linux XP2 RVA 0x270dfe0
+int Buildings::GetNumGreatWorkSlots(GameCore::BuildingTypes eBuilding) const {
+    eBuilding = GameCore::Types::GetIndex(eBuilding);
+    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
+        return pkCity->GetBuildings().GetNumGreatWorkSlots(eBuilding);
+    return 0;
+}
+
+// Linux XP2 RVA 0x270e060
+GameCore::GreatWorkListIndex Buildings::GetGreatWorkInSlot(GameCore::BuildingTypes eBuilding, int iSlot) const {
+    eBuilding = GameCore::Types::GetIndex(eBuilding);
+    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
+        return pkCity->GetBuildings().GetGreatWorkInSlot(eBuilding, iSlot);
+    return static_cast<GameCore::GreatWorkListIndex>(-1);
+}
+
+// Linux XP2 RVA 0x270e0e0
+GameCore::GreatWorkSlotTypes Buildings::GetGreatWorkSlotType(GameCore::BuildingTypes eBuilding, int iSlot) const {
+    eBuilding = GameCore::Types::GetIndex(eBuilding);
+    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
+        return pkCity->GetBuildings().GetGreatWorkSlotType(eBuilding, iSlot);
+    return static_cast<GameCore::GreatWorkSlotTypes>(-1);
+}
+
+// Linux XP2 RVA 0x270e160
+GameCore::GreatWorkTypes Buildings::GetGreatWorkTypeFromIndex(GameCore::GreatWorkListIndex iIndex) const {
+    if (iIndex == static_cast<GameCore::GreatWorkListIndex>(-1)) return static_cast<GameCore::GreatWorkTypes>(-1);
+    return GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<int>(iIndex)].m_eType;
+}
+
+// Linux XP2 RVA 0x270e190
+GameCore::PlayerTypes Buildings::GetPlayerFromIndex(GameCore::GreatWorkListIndex iIndex) const {
+    return GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<int>(iIndex)].m_ePlayer;
+}
+
+// Linux XP2 RVA 0x270e1b0
+int Buildings::GetTurnFromIndex(GameCore::GreatWorkListIndex iIndex) const {
+    return GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<int>(iIndex)].m_iTurnCreated;
+}
+
+// Linux XP2 RVA 0x270e1d0
+const char * Buildings::GetCreatorNameFromIndex(GameCore::GreatWorkListIndex iIndex) const {
+    const auto& work = GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<int>(iIndex)];
+    const auto* definition = GameCore::Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(work.m_eType));
+    const auto type = static_cast<GameCore::GreatWorkObjectTypes>(definition->GetGreatWorkObjectReference()->GetCollectionIndex());
+    if (type == GREATWORKOBJECT_ARTIFACT || type == GREATWORKOBJECT_HERO) {
+        const auto& player = GameCore::Context::Globals::GetPlayer(work.m_ePlayer);
+        const char* name = player.GetName();
+        if (!name || !*name) {
+            if (player.GetCivilizationType() == static_cast<GameCore::CivilizationTypes>(0x972b6a23))
+                return "LOC_CIVILIZATION_BARBARIAN_NAME";
+        }
+        return name;
+    }
+    return work.m_szGreatPersonName.c_str();
+}
+
+// Linux XP2 RVA 0x270e280
+bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) const {
+    eBuilding = GameCore::Types::GetIndex(eBuilding);
+    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
+        return pkCity->GetBuildings().IsBuildingThemedCorrectly(eBuilding);
+    return false;
+}
+
+// Linux XP2 RVA 0x270e300
+int Buildings::GetBuildingYieldFromGreatWorks(GameCore::YieldTypes eYield, GameCore::BuildingTypes eBuilding) const {
+    eBuilding = GameCore::Types::GetIndex(eBuilding);
+    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
+        return pkCity->GetBuildings().GetBuildingYieldFromGreatWorks(eYield, eBuilding);
+    return 0;
+}
+
+// Linux XP2 RVA 0x270e380
+int Buildings::GetBuildingTourismFromGreatWorks(bool bReligious, GameCore::BuildingTypes eBuilding) const {
+    eBuilding = GameCore::Types::GetIndex(eBuilding);
+    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
+        return pkCity->GetBuildings().GetBuildingTourismFromGreatWorks(bReligious, eBuilding);
+    return 0;
+}
+
+// Linux XP2 RVA 0x270e400
+int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
+    GameCore::Types::GetIndex(eBuilding);
+    return 0;
+}
+
+// Linux XP2 RVA 0x270e410
+bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const {
+    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
+        return pkCity->GetBuildings().GetBuildingNameOverride(eBuilding, OutNameLocString);
+    return false;
 }
 
 } // namespace GameCore::Cache::City

@@ -84,9 +84,12 @@ public:
     iterator lower_bound(const key_type& key);
     const_iterator lower_bound(const key_type& key) const;
     std::pair<iterator, bool> insert(const key_type& key);
+    template<class Value, class = std::enable_if_t<std::is_constructible<typename Traits::value_type, Value&&>::value>>
+    std::pair<iterator, bool> insert(Value&& value);
     template<class Iterator>
     void insert(Iterator first, Iterator last);
     iterator end();
+    iterator erase(iterator node);
 
 protected:
     void _Init(size_type count);
@@ -98,6 +101,7 @@ protected:
     void _Reinsert();
     void _Check_size();
     void _Insert_bucket(iterator node, size_type bucket);
+    void _Erase_bucket(iterator node, size_type bucket);
     _Mylist _List;
     _Myvec _Vec;
     size_type _Mask;

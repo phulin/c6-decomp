@@ -1,0 +1,193 @@
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Cache/Map/River/Manager.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
+
+namespace GameCore::Cache::Map::River {
+
+uint Manager::ms_uiComponentIndex = ~0u;
+
+// Linux XP2 RVA 0x28150f0
+const Manager& Manager::Get() {
+    return *static_cast<const Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2815110
+const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
+    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2815130
+const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
+    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2815150
+Manager& Manager::Edit() {
+    return *static_cast<Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2815170
+Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
+    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2815190
+Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
+    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x28151b0
+void Manager::RegisterComponent(const char* pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Map::EditInstance().RegisterComponent(pszComponentID, kFunc);
+}
+
+// Linux XP2 RVA 0x2815220
+Manager* Manager::CreateComponent(GameCore::Map::IInstance* pkParent) {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_River_Manager.cpp", 21, 51, 0) Manager(pkParent);
+}
+
+// Linux XP2 RVA 0x28152a0
+Manager::Manager(ParentType* pkParent) : GameCore::Cache::Map::Component::IInstance(pkParent) {}
+
+// Linux XP2 RVA 0x28152d0
+void Manager::Initialize(GameCore::Map::IInstance* pkParent) {
+    m_pkParent = pkParent;
+    InitializeCache(true);
+}
+
+// Linux XP2 RVA 0x28152f0
+void Manager::Uninitialize() {}
+
+// Linux XP2 RVA 0x2815300
+void Manager::Reset() {}
+
+// Linux XP2 RVA 0x2815310
+void Manager::InitializeCache(bool bInitailizeChildObjects) {
+    UpdateCache(bInitailizeChildObjects, false);
+}
+
+// Linux XP2 RVA 0x2815320
+void Manager::UpdateCache(bool, bool) {}
+
+// Linux XP2 RVA 0x2815330
+uint RiverDataModel::GetNumRivers() const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumRivers();
+}
+
+// Linux XP2 RVA 0x2815350
+NamedRiverTypes RiverDataModel::GetRiverTypeAtIndex(uint uiIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverTypeAtIndex(uiIndex);
+}
+
+// Linux XP2 RVA 0x2815370
+RiverID RiverDataModel::GetRiverIDAtIndex(uint uiIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDAtIndex(uiIndex);
+}
+
+// Linux XP2 RVA 0x2815390
+int RiverDataModel::GetRiverIndexByID(RiverID kID) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIndexByID(kID);
+}
+
+// Linux XP2 RVA 0x28153b0
+NamedRiverTypesVector RiverDataModel::GetRiverTypes(int iPlotIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverTypes(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x28153e0
+const RiverIDVector& RiverDataModel::GetRiverIDs(int iPlotIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDs(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x2815400
+RiverID RiverDataModel::GetRiverIDAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDAtEdge(iPlotIndex, eEdgeDirection);
+}
+
+// Linux XP2 RVA 0x2815430
+Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverNameString(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x2815460
+Localization::String RiverDataModel::GetRiverName(NamedRiverTypes eRiver) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverName(eRiver);
+}
+
+// Linux XP2 RVA 0x2815490
+PlotIndexPairVectorPtr RiverDataModel::GetRiverEdges(NamedRiverTypes eRiver) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverEdges(eRiver);
+}
+
+// Linux XP2 RVA 0x28154b0
+PlotIndexPairVectorPtr RiverDataModel::GetRiverEdgesAtIndex(uint uiIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverEdgesAtIndex(uiIndex);
+}
+
+// Linux XP2 RVA 0x28154d0
+PlotIndexVectorPtr RiverDataModel::GetRiverPlotsAtIndex(uint uiIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverPlotsAtIndex(uiIndex);
+}
+
+// Linux XP2 RVA 0x28154f0
+PlotCoord RiverDataModel::GetFloodplainLocation(NamedRiverTypes eRiver) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodplainLocation(eRiver);
+}
+
+// Linux XP2 RVA 0x2815520
+PlotIndexVectorPtr RiverDataModel::GetFloodplainPlots(NamedRiverTypes eRiver) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodplainPlots(eRiver);
+}
+
+// Linux XP2 RVA 0x2815540
+PlotIndexVectorPtr RiverDataModel::GetFloodplainPlotsAtIndex(uint uiIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodplainPlotsAtIndex(uiIndex);
+}
+
+// Linux XP2 RVA 0x2815560
+int RiverDataModel::GetNumFloodableRivers() const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumFloodableRivers();
+}
+
+// Linux XP2 RVA 0x2815580
+int RiverDataModel::GetNumFloods() const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumFloods();
+}
+
+// Linux XP2 RVA 0x28155a0
+NamedRiverTypes RiverDataModel::GetRiverForFloodplain(int iPlotIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverForFloodplain(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x28155c0
+bool RiverDataModel::CanBeFlooded(int iPlotIndex) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::CanBeFlooded(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x28155e0
+bool RiverDataModel::IsFlooded(int iPlotIndex, FloodInfo* pkFloodInfo) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::IsFlooded(iPlotIndex, pkFloodInfo);
+}
+
+// Linux XP2 RVA 0x2815610
+bool RiverDataModel::HasDistrictOnFloodplain(DistrictTypes eDistrict, NamedRiverTypes eRiver, bool bMustBeCompleted, PlayerTypes eFilterByPlayer, PlayerTypes& eOwningPlayer) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::HasDistrictOnFloodplain(eDistrict, eRiver, bMustBeCompleted, eFilterByPlayer, eOwningPlayer);
+}
+
+// Linux XP2 RVA 0x2815650
+bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTypes eRiver, bool bMustBeCompleted, PlayerTypes eFilterByPlayer, PlayerTypes& eOwningPlayer) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::HasWonderOnFloodplain(eBuilding, eRiver, bMustBeCompleted, eFilterByPlayer, eOwningPlayer);
+}
+
+// Linux XP2 RVA 0x2815690
+bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) const {
+    return GameCore::Map::River::Manager::Get().GetRiverModel().GameCore::Map::River::RiverDataModel::AvoidsRandomEvent(iPlotIndex, eEvent);
+}
+
+} // namespace GameCore::Cache::Map::River

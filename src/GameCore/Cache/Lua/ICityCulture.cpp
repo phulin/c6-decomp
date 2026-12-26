@@ -3,7 +3,9 @@
 #include "GameCore/Cache/City/Culture.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Lua/MethodWrapper.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -38,6 +40,42 @@ void ICityCulture::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetCultureYield");
     hks_pushnamedcclosure(L, lGetTourism, 0, "lGetTourism", 0);
     lua_setfield(L, t, "GetTourism");
+}
+
+// Linux XP2 RVA 0x2779e30
+int32 ICityCulture::lGetCity(lua_State* L) {
+    ICity::Push(L, GetInstance(L, 1, true)->GetCity());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2779e80
+int32 ICityCulture::lGetTurnsUntilExpansion(lua_State* L) {
+    return BasicLuaMethod(L, &City::Culture::GetTurnsUntilExpansion);
+}
+
+// Linux XP2 RVA 0x2779e90
+int32 ICityCulture::lGetNextPlotCultureCost(lua_State* L) {
+    return BasicLuaMethod(L, &City::Culture::GetNextPlotCultureCost);
+}
+
+// Linux XP2 RVA 0x2779ea0
+int32 ICityCulture::lGetNextPlot(lua_State* L) {
+    return BasicLuaMethod(L, &City::Culture::GetNextPlot);
+}
+
+// Linux XP2 RVA 0x2779eb0
+int32 ICityCulture::lGetCurrentCulture(lua_State* L) {
+    return BasicLuaMethod(L, &City::Culture::GetCurrentCulture);
+}
+
+// Linux XP2 RVA 0x2779ec0
+int32 ICityCulture::lGetCultureYield(lua_State* L) {
+    return BasicLuaMethod(L, &City::Culture::GetCultureYield);
+}
+
+// Linux XP2 RVA 0x2779ed0
+int32 ICityCulture::lGetTourism(lua_State* L) {
+    return BasicLuaMethod(L, &City::Culture::GetTourism);
 }
 
 } // namespace GameCore::Cache::Lua

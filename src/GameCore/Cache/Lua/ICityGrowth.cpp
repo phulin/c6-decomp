@@ -3,7 +3,10 @@
 #include "GameCore/Cache/City/Growth.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "GameCore/HappinessTypes.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Lua/MethodWrapper.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -100,6 +103,197 @@ void ICityGrowth::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetHappiness");
     hks_pushnamedcclosure(L, lGetHappinessNonFoodYieldModifier, 0, "lGetHappinessNonFoodYieldModifier", 0);
     lua_setfield(L, t, "GetHappinessNonFoodYieldModifier");
+}
+
+// Linux XP2 RVA 0x277b780
+int32 ICityGrowth::lGetCity(lua_State* L) {
+    ICity::Push(L, GetInstance(L, 1, true)->GetCity());
+    return 1;
+}
+
+// Linux XP2 RVA 0x277b7d0
+int32 ICityGrowth::lGetTurnsUntilGrowth(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetTurnsUntilGrowth);
+}
+
+// Linux XP2 RVA 0x277b7e0
+int32 ICityGrowth::lGetTurnsUntilStarvation(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetTurnsUntilStarvation);
+}
+
+// Linux XP2 RVA 0x277b7f0
+int32 ICityGrowth::lGetFoodSurplus(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetFoodSurplus);
+}
+
+// Linux XP2 RVA 0x277b800
+int32 ICityGrowth::lGetHousingGrowthModifier(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingGrowthModifier);
+}
+
+// Linux XP2 RVA 0x277b810
+int32 ICityGrowth::lGetHappinessGrowthModifier(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHappinessGrowthModifier);
+}
+
+// Linux XP2 RVA 0x277b820
+int32 ICityGrowth::lGetOtherGrowthModifier(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetOtherGrowthModifier);
+}
+
+// Linux XP2 RVA 0x277b830
+int32 ICityGrowth::lGetOccupationGrowthModifier(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetOccupationGrowthModifier);
+}
+
+// Linux XP2 RVA 0x277b840
+int32 ICityGrowth::lGetOverallGrowthModifier(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetOverallGrowthModifier);
+}
+
+// Linux XP2 RVA 0x277b850
+int32 ICityGrowth::lGetHousing(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousing);
+}
+
+// Linux XP2 RVA 0x277b860
+int32 ICityGrowth::lGetHousingFromWater(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingFromWater);
+}
+
+// Linux XP2 RVA 0x277b870
+int32 ICityGrowth::lGetHousingFromBuildings(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingFromBuildings);
+}
+
+// Linux XP2 RVA 0x277b880
+int32 ICityGrowth::lGetHousingFromImprovements(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingFromImprovements);
+}
+
+// Linux XP2 RVA 0x277b890
+int32 ICityGrowth::lGetHousingFromDistricts(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingFromDistricts);
+}
+
+// Linux XP2 RVA 0x277b8a0
+int32 ICityGrowth::lGetHousingFromCivics(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingFromCivics);
+}
+
+// Linux XP2 RVA 0x277b8b0
+int32 ICityGrowth::lGetHousingFromGreatPeople(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingFromGreatPeople);
+}
+
+// Linux XP2 RVA 0x277b8c0
+int32 ICityGrowth::lGetHousingFromStartingEra(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingFromStartingEra);
+}
+
+// Linux XP2 RVA 0x277b8d0
+int32 ICityGrowth::lGetHousingFromGreatWorks(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHousingFromGreatWorks);
+}
+
+// Linux XP2 RVA 0x277b8e0
+int32 ICityGrowth::lGetFood(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetFood);
+}
+
+// Linux XP2 RVA 0x277b8f0
+int32 ICityGrowth::lGetGrowthThreshold(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetGrowthThreshold);
+}
+
+// Linux XP2 RVA 0x277b900
+int32 ICityGrowth::lGetAmenitiesNeeded(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesNeeded);
+}
+
+// Linux XP2 RVA 0x277b910
+int32 ICityGrowth::lGetAmenities(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenities);
+}
+
+// Linux XP2 RVA 0x277b920
+int32 ICityGrowth::lGetAmenitiesFromLuxuries(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromLuxuries);
+}
+
+// Linux XP2 RVA 0x277b930
+int32 ICityGrowth::lGetAmenitiesFromEntertainment(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromEntertainment);
+}
+
+// Linux XP2 RVA 0x277b940
+int32 ICityGrowth::lGetAmenitiesFromCivics(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromCivics);
+}
+
+// Linux XP2 RVA 0x277b950
+int32 ICityGrowth::lGetAmenitiesFromGreatPeople(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromGreatPeople);
+}
+
+// Linux XP2 RVA 0x277b960
+int32 ICityGrowth::lGetAmenitiesFromCityStates(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromCityStates);
+}
+
+// Linux XP2 RVA 0x277b970
+int32 ICityGrowth::lGetAmenitiesFromReligion(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromReligion);
+}
+
+// Linux XP2 RVA 0x277b980
+int32 ICityGrowth::lGetAmenitiesFromNationalParks(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromNationalParks);
+}
+
+// Linux XP2 RVA 0x277b990
+int32 ICityGrowth::lGetAmenitiesFromStartingEra(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromStartingEra);
+}
+
+// Linux XP2 RVA 0x277b9a0
+int32 ICityGrowth::lGetAmenitiesFromImprovements(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromImprovements);
+}
+
+// Linux XP2 RVA 0x277b9b0
+int32 ICityGrowth::lGetAmenitiesLostFromWarWeariness(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesLostFromWarWeariness);
+}
+
+// Linux XP2 RVA 0x277b9c0
+int32 ICityGrowth::lGetAmenitiesLostFromBankruptcy(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesLostFromBankruptcy);
+}
+
+// Linux XP2 RVA 0x277b9d0
+int32 ICityGrowth::lGetAmenitiesFromDistricts(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromDistricts);
+}
+
+// Linux XP2 RVA 0x277b9e0
+int32 ICityGrowth::lGetAmenitiesFromNaturalWonders(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromNaturalWonders);
+}
+
+// Linux XP2 RVA 0x277b9f0
+int32 ICityGrowth::lGetAmenitiesFromTraits(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetAmenitiesFromTraits);
+}
+
+// Linux XP2 RVA 0x277ba00
+int32 ICityGrowth::lGetHappiness(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHappiness);
+}
+
+// Linux XP2 RVA 0x277ba10
+int32 ICityGrowth::lGetHappinessNonFoodYieldModifier(lua_State* L) {
+    return BasicLuaMethod(L, &City::Growth::GetHappinessNonFoodYieldModifier);
 }
 
 } // namespace GameCore::Cache::Lua

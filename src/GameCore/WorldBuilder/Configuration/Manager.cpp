@@ -6,6 +6,11 @@
 #include "GameCore/WorldBuilder/ValueChangeHandler.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
 #include "GameCore/WorldBuilder/ValueEntry.hpp"
+#include "GameCore/WorldBuilder/Configuration/MapScriptHandler.inl"
+#include "GameCore/WorldBuilder/Configuration/RulesetHandler.inl"
+#include "Platform/Memory.hpp"
+
+static const char* const configurationManagerSource = "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Manager.cpp";
 
 namespace GameCore::WorldBuilder::Configuration {
 
@@ -31,5 +36,27 @@ Manager::Manager() = default;
 
 // Linux XP2 RVA 0x2d5d8a0
 Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x2d5d8c0
+void Manager::Initialize() {
+    ClearValueHandlers();
+    RegisterValueHandler(0x6ced5ca0u, new (Platform::GetMemBlockType(), configurationManagerSource, 39, 51, 0) MapScriptHandler(&m_kChangedObjects));
+    RegisterValueHandler(0xc45925deu, new (Platform::GetMemBlockType(), configurationManagerSource, 40, 51, 0) RulesetHandler(&m_kChangedObjects));
+}
+
+// Linux XP2 RVA 0x2d5da00
+void Manager::RegisterValueHandler(uint uiType, ConfigurationValueHandler* pkHandler) {
+    const auto it = m_kValueHandlers.find(uiType);
+    if (it != m_kValueHandlers.end()) {
+        delete it->second;
+        if (pkHandler) {
+            it->second = pkHandler;
+        } else {
+            m_kValueHandlers.erase(it);
+            return;
+        }
+    }
+    if (pkHandler) m_kValueHandlers[uiType] = pkHandler;
+}
 
 } // namespace GameCore::WorldBuilder::Configuration

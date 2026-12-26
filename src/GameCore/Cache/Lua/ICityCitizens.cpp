@@ -3,7 +3,11 @@
 #include "GameCore/Cache/City/Citizens.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Lua/MethodWrapper.inl"
 
 namespace GameCore::Cache::Lua {
 
@@ -30,6 +34,28 @@ void ICityCitizens::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsFavoredYield");
     hks_pushnamedcclosure(L, lIsDisfavoredYield, 0, "lIsDisfavoredYield", 0);
     lua_setfield(L, t, "IsDisfavoredYield");
+}
+
+// Linux XP2 RVA 0x2776860
+int32 ICityCitizens::lIsPlotWorked(lua_State* L) {
+    const int x = lua_tointeger(L, 2);
+    const int y = lua_tointeger(L, 3);
+    const PlotCoord location(x, y);
+    if (Context::GetMap().GetPlot(x, y)) {
+        lua_pushboolean(L, GetInstance(L, 1, true)->IsPlotWorked(location));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2776910
+int32 ICityCitizens::lIsFavoredYield(lua_State* L) {
+    return BasicLuaMethod(L, &City::Citizens::IsFavoredYield);
+}
+
+// Linux XP2 RVA 0x2776920
+int32 ICityCitizens::lIsDisfavoredYield(lua_State* L) {
+    return BasicLuaMethod(L, &City::Citizens::IsDisfavoredYield);
 }
 
 } // namespace GameCore::Cache::Lua

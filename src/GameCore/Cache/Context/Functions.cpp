@@ -23,4 +23,7 @@ const GameCore::Cache::Map::Instance & GetMap() { return GetInstance().GetMap();
 // Linux XP2 RVA 0x2721d60
 const GameCore::Cache::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlayer) { return GetInstance().GetPlayer(ePlayer); }
 
+// Linux XP2 RVA 0x2721f70
+GameCore::Cache::Map::Instance & EditMap() { return EditInstance().EditMap(); }
+
 } // namespace GameCore::Cache::Context

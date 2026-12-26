@@ -1,0 +1,27 @@
+#include "GameCore/WorldBuilder/City/PopulationHandler.inl"
+#include "GameCore/WorldBuilder/ValueEntry.inl"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d5cc10
+bool PopulationHandler::Validate(const Player::ComponentID&, uint uiType) { return uiType == 0x4eb5c27u; }
+
+// Linux XP2 RVA 0x2d5cc20
+bool PopulationHandler::SetOriginal(const Player::ComponentID& kID, ValueEntry& kEntry) {
+    const auto* city = GameCore::City::CManager::EditCity(kID);
+    if (!city) return false;
+    kEntry.SetValue(Data::TypedVariant(city->GetPopulation()));
+    return true;
+}
+
+// Linux XP2 RVA 0x2d5cc80
+bool PopulationHandler::SetTarget(const Player::ComponentID& kID, const ValueEntry& kEntry) {
+    auto* city = GameCore::City::CManager::EditCity(kID);
+    if (!city) return false;
+    city->ChangePopulation(static_cast<int>(kEntry.GetValue()) - city->GetPopulation());
+    return true;
+}
+
+} // namespace GameCore::WorldBuilder::City

@@ -1,3 +1,6 @@
+#include "GameCore/Cache/City/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Data/TypedVariant.hpp"
 #include "GameCore/OrderTypes.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,6 +31,8 @@
 #include "GameCore/PlotCoord.hpp"
 
 namespace GameCore::Cache::City {
+
+static constexpr auto BuildOperation = static_cast<GameCore::City::Operations::Types::TypeHash>(0x2c0f4a46u);
 
 // Linux XP2 RVA 0x27096e0
 BuildQueue::BuildQueue(GameCore::Cache::City::Instance * pkParent)
@@ -728,6 +733,67 @@ bool BuildQueue::HasBeenPlaced(GameCore::HashID eProductionHash) const {
 // Linux XP2 RVA 0x270b1e0
 int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
     return GetConstructionPlot(GameCore::HashID(GameCore::Types::GetHash(eDistrict)));
+}
+
+// Linux XP2 RVA 0x270a480
+bool BuildQueue::CanProduce(uint eProductionHash, const ::Data::TypedVariantMap & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const {
+    ::Data::TypedVariantMap parameters;
+    parameters = kParameters;
+    parameters.SetVariant(0x053af4aeu, eProductionHash);
+    return Manager::CanStartOperation(GetCity()->GetComponentID(), BuildOperation, parameters, bIsExclusionTest, pkResults);
+}
+
+// Linux XP2 RVA 0x270a530
+bool BuildQueue::CanProduce(uint eProductionHash, const ::Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const {
+    const auto* exclusionTest = GameCore::Utilities::FindVariant(kParameters, 0x9d2d8804u);
+    const bool isExclusionTest = exclusionTest ? static_cast<bool>(*exclusionTest) : false;
+    ::Data::TypedVariantMap parameters;
+    parameters = kParameters;
+    parameters.SetVariant(0x053af4aeu, eProductionHash);
+    return Manager::CanStartOperation(GetCity()->GetComponentID(), BuildOperation, parameters, isExclusionTest, pkResults);
+}
+
+// Linux XP2 RVA 0x270a600
+bool BuildQueue::CanProduce(const ::Data::TypedVariantMap & kParameters, bool bIsExclusionTest, GameCore::City::Operations::ResultsType * pkResults) const {
+    return Manager::CanStartOperation(GetCity()->GetComponentID(), BuildOperation, kParameters, bIsExclusionTest, pkResults);
+}
+
+// Linux XP2 RVA 0x270a650
+bool BuildQueue::CanProduce(const ::Data::TypedVariantMap & kParameters, GameCore::City::Operations::ResultsType * pkResults) const {
+    const auto* exclusionTest = GameCore::Utilities::FindVariant(kParameters, 0x9d2d8804u);
+    const bool isExclusionTest = exclusionTest ? static_cast<bool>(*exclusionTest) : false;
+    return Manager::CanStartOperation(GetCity()->GetComponentID(), BuildOperation, kParameters, isExclusionTest, pkResults);
+}
+
+// Linux XP2 RVA 0x270a810
+int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifier) const {
+    if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+        int result = 0;
+        if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID())) result = pkCity->GetBuildQueue().GetTurnsLeft(eProductionHash, eTypeModifier);
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        return result;
+    } else {
+        GameCore::OrderTypes eOrder;
+        int iType;
+        if (GameCore::City::BuildQueue::ProductionHashToOrderType(eProductionHash, &eOrder, &iType)) {
+            switch (eOrder) {
+            case OrderTypes::ORDER_TRAIN:
+                if (static_cast<GameCore::UnitTypes>(iType) == m_kValues.m_eCurrentProductionUnit && m_kValues.m_uiCurrentProductionTypeModifier == eTypeModifier) return m_kValues.m_iCurrentProductionTurnsLeft;
+                break;
+            case OrderTypes::ORDER_CONSTRUCT:
+                if (static_cast<GameCore::BuildingTypes>(iType) == m_kValues.m_eCurrentProductionBuilding) return m_kValues.m_iCurrentProductionTurnsLeft;
+                break;
+            case OrderTypes::ORDER_ZONE:
+                if (static_cast<GameCore::DistrictTypes>(iType) == m_kValues.m_eCurrentProductionDistrict) return m_kValues.m_iCurrentProductionTurnsLeft;
+                break;
+            case OrderTypes::ORDER_ADVANCE:
+                if (static_cast<GameCore::ProjectTypes>(iType) == m_kValues.m_eCurrentProductionProject) return m_kValues.m_iCurrentProductionTurnsLeft;
+                break;
+            default: break;
+            }
+        }
+        return 0;
+    }
 }
 
 } // namespace GameCore::Cache::City

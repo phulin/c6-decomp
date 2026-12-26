@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/CityAttributesWorking.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Map/Plot/CityAttributesWonder.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -130,11 +131,6 @@ void Plot::CityAttributes::SetDomainValid(GameCore::DomainMask eDomainMask, bool
     const auto mask = static_cast<int>(eDomainMask);
     if (bValid) m_kValues.m_validDomains |= mask;
     else m_kValues.m_validDomains &= ~mask;
-}
-
-// Linux XP2 RVA 0x2d67050
-void Plot::CityAttributes::SetWorkingCity(GameCore::Player::ComponentID::IDType idValue) {
-    m_kValues.m_idWorkingCity = idValue;
 }
 
 // Linux XP2 RVA 0x2a42630

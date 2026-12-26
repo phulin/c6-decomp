@@ -6,7 +6,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Phase/Processor.hpp"
 #include "Types/Vector.inl"
-#include "GameCore/Congress/Discussion.hpp"
+#include "GameCore/Congress/Discussion.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/ResolutionBuildingTarget.hpp"
 #include "GameCore/Congress/ResolutionDistrictTarget.hpp"
@@ -51,12 +51,6 @@ Discussion::Discussion() {
 }
 
 } // namespace GameCore::Congress
-
-// Linux XP2 RVA 0x280cec0
-GameCore::PlayerTypes GameCore::Congress::Discussion::GetRequestingPlayer() const { return eProposingPlayer; }
-
-// Linux XP2 RVA 0x2038dc0
-GameCore::DiscussionTypes GameCore::Congress::Discussion::GetDiscussionType() const { return eDiscussionPoint; }
 
 namespace GameCore::Congress {
 

@@ -3,7 +3,18 @@
 #include "GameCore/Cache/City/BuildQueue.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "Lua/Details/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+
+namespace Lua::Details { void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map); }
 
 namespace GameCore::Cache::Lua {
 
@@ -72,6 +83,259 @@ void ICityBuildQueue::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetSize");
     hks_pushnamedcclosure(L, lGetAt, 0, "lGetAt", 0);
     lua_setfield(L, t, "GetAt");
+}
+
+// Linux XP2 RVA 0x2774360
+int32 ICityBuildQueue::lGetCity(lua_State* L) {
+    ICity::Push(L, GetInstance(L, 1, true)->GetCity());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774390
+int32 ICityBuildQueue::lGetProductionYield(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetProductionYield());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27743c0
+int32 ICityBuildQueue::lGetPreviousProductionTypeHash(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetPreviousProductionTypeHash());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27743f0
+int32 ICityBuildQueue::lGetCurrentProductionTypeHash(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetCurrentProductionTypeHash());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27748d0
+int32 ICityBuildQueue::lGetTurnsLeft(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    int turns;
+    if (lua_gettop(L) >= 2) {
+        const uint type = Utility::GetTypeHash(L, 2);
+        if (lua_isnumber(L, 3)) {
+            const uint modifier = lua_tointeger(L, 3);
+            static_cast<void>(modifier);
+            turns = queue->GetTurnsLeft(HashID(type), lua_tointeger(L, 3));
+        } else {
+            turns = queue->GetTurnsLeft(HashID(type));
+        }
+    } else {
+        turns = queue->GetTurnsLeft();
+    }
+    lua_pushinteger(L, turns);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774990
+int32 ICityBuildQueue::lHasProductionProgress(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushboolean(L, queue->HasProductionProgress(HashID(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27749f0
+int32 ICityBuildQueue::lHasBeenPlaced(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushboolean(L, queue->HasBeenPlaced(HashID(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774a50
+int32 ICityBuildQueue::lGetConstructionsAtLocation(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>> buildings;
+    int plot;
+    if (Utility::GetPlotIndex(L, &plot, 2, 0, nullptr)) {
+        queue->GetConstructionsAtLocation(plot, buildings);
+        lua_createtable(L, buildings.size(), 0);
+        int index = 1;
+        for (const auto building : buildings) {
+            lua_pushinteger(L, static_cast<int>(building));
+            lua_rawseti(L, -2, index);
+            ++index;
+        }
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774b40
+int32 ICityBuildQueue::lGetConstructionPlot(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetConstructionPlot(HashID(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774ba0
+int32 ICityBuildQueue::lGetNumEntriesOfProductionTypeHash(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->NumEntries(HashID(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774c00
+int32 ICityBuildQueue::lGetUnitProgress(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetUnitProgress(static_cast<UnitTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774c50
+int32 ICityBuildQueue::lGetBuildingProgress(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetBuildingProgress(static_cast<BuildingTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774ca0
+int32 ICityBuildQueue::lGetDistrictProgress(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetDistrictProgress(static_cast<DistrictTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774cf0
+int32 ICityBuildQueue::lGetProjectProgress(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetProjectProgress(static_cast<ProjectTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774d40
+int32 ICityBuildQueue::lGetUnitCost(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetUnitCost(static_cast<UnitTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774d90
+int32 ICityBuildQueue::lGetUnitCorpsCost(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetUnitCorpsCost(static_cast<UnitTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774de0
+int32 ICityBuildQueue::lGetUnitArmyCost(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetUnitArmyCost(static_cast<UnitTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774e30
+int32 ICityBuildQueue::lGetBuildingCost(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetBuildingCost(static_cast<BuildingTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774e80
+int32 ICityBuildQueue::lGetDistrictCost(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetDistrictCost(static_cast<DistrictTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774ed0
+int32 ICityBuildQueue::lGetProjectCost(lua_State* L) {
+    auto* queue = GetInstance(L, 1, true);
+    lua_pushinteger(L, queue->GetProjectCost(static_cast<ProjectTypes>(Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774f20
+int32 ICityBuildQueue::lGetCurrentProductionTypeModifier(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetCurrentProductionTypeModifier());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774f50
+int32 ICityBuildQueue::lGetSize(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetSize());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2774420
+int32 ICityBuildQueue::lCanProduce(lua_State* L) {
+    const auto* queue = GetInstance(L, 1, true);
+    ::Data::TypedVariantMap parameters;
+    uint productionHash = ~0u;
+    bool hasHash = false;
+    bool wantsResults = false;
+    bool exclusionTest = false;
+    bool hasParameters = false;
+    bool hasExclusionTest = false;
+    const int count = lua_gettop(L);
+    if (count >= 2) {
+        if (lua_istable(L, 2)) {
+            ::Lua::Details::TableToTypedVariantMap(L, 2, &parameters);
+            hasParameters = true;
+            if (count >= 3) {
+                if (lua_isboolean(L, 3)) {
+                    exclusionTest = lua_toboolean(L, 3);
+                    hasExclusionTest = true;
+                }
+                if (count >= 4 && lua_isboolean(L, 4)) wantsResults = lua_toboolean(L, 4);
+            }
+        } else {
+            productionHash = Utility::GetTypeHash(L, 2);
+            hasHash = true;
+            if (count >= 3) {
+                int next = 3;
+                if (lua_isboolean(L, 3)) {
+                    exclusionTest = lua_toboolean(L, 3);
+                    hasExclusionTest = true;
+                    next = 4;
+                    if (lua_istable(L, 4)) {
+                        ::Lua::Details::TableToTypedVariantMap(L, 4, &parameters);
+                        hasParameters = true;
+                        next = 5;
+                    }
+                } else if (lua_istable(L, 3)) {
+                    ::Lua::Details::TableToTypedVariantMap(L, 3, &parameters);
+                    hasParameters = true;
+                    next = 4;
+                }
+                if (count >= next && lua_isboolean(L, next)) wantsResults = lua_toboolean(L, next);
+            }
+        }
+        if (wantsResults) {
+            ::Data::TypedVariantMap results;
+            if (hasParameters) {
+                if (hasHash) {
+                    if (hasExclusionTest) lua_pushboolean(L, queue->CanProduce(productionHash, parameters, exclusionTest, &results));
+                    else lua_pushboolean(L, queue->CanProduce(productionHash, parameters, &results));
+                } else if (hasExclusionTest) {
+                    lua_pushboolean(L, queue->CanProduce(parameters, exclusionTest, &results));
+                } else {
+                    lua_pushboolean(L, queue->CanProduce(parameters, &results));
+                }
+            } else {
+                lua_pushboolean(L, queue->CanProduce(productionHash, exclusionTest, GameCore::PlotCoord(), &results));
+            }
+            if (results.GetSize()) GameCore::Context::Globals::GetScriptSystem()->PushDataVariantMap(L, results, false);
+            else lua_pushnil(L);
+            return 2;
+        }
+        if (hasParameters) {
+            if (hasHash) {
+                if (hasExclusionTest) lua_pushboolean(L, queue->CanProduce(productionHash, parameters, exclusionTest, nullptr));
+                else lua_pushboolean(L, queue->CanProduce(productionHash, parameters, nullptr));
+            } else if (hasExclusionTest) {
+                lua_pushboolean(L, queue->CanProduce(parameters, exclusionTest, nullptr));
+            } else {
+                lua_pushboolean(L, queue->CanProduce(parameters, nullptr));
+            }
+        } else {
+            lua_pushboolean(L, queue->CanProduce(productionHash, exclusionTest, GameCore::PlotCoord(), nullptr));
+        }
+
+    } else {
+        lua_pushboolean(L, false);
+    }
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

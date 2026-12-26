@@ -1,3 +1,11 @@
+#include "GameCore/Cache/City/Manager.hpp"
+#include "GameCore/Cache/District/Instance.hpp"
+#include "GameCore/City/Advisor.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingCollection.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -15,6 +23,8 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameAttribute.hpp"
+
+namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::Cache::City {
 
@@ -304,6 +314,101 @@ GameCore::FixedPoint Instance::GetYield(uint uiYieldType) const {
         if (uiIndex < m_kValues.m_axCityYields.size()) return m_kValues.m_axCityYields[uiIndex].Value();
     }
     return 0;
+}
+
+// Linux XP2 RVA 0x271ac50
+uint Instance::GetDistrictID() const {
+    if (const auto* district = Manager::GetDistrictAt(GetLocation())) return district->GetID();
+    return static_cast<uint>(-1);
+}
+
+// Linux XP2 RVA 0x271ad10
+GameCore::FixedPoint Instance::GetBuildingYield(uint uiBuildingType, uint uiYieldType) const {
+    if (const GameCore::Definition::Yield * pkYield = GameCore::Definitions::GetYieldDefinitions().Find(uiYieldType)) {
+        const int iIndex = pkYield->GetCollectionIndex();
+        if (iIndex < GameCore::NUM_YIELD_TYPES) {
+            if (const auto* yields = GetBuildingYields(uiBuildingType)) return yields->m_axYields[iIndex];
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x271ad90
+const GameCore::City::Instance::BuildingYields * Instance::GetBuildingYields(uint uiBuildingType) const {
+    if (const GameCore::Definition::Building * pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(uiBuildingType)) {
+        const auto eBuilding = static_cast<GameCore::BuildingTypes>(pkBuilding->GetCollectionIndex());
+        for (const auto& yields : m_kValues.m_aCityBuildingYields) {
+            if (yields.m_eBuildingType == eBuilding) return &yields;
+            if (yields.m_eBuildingType > eBuilding) return nullptr;
+        }
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x271adf0
+GameCore::FixedPoint Instance::GetBuildingPotentialYield(uint uiBuildingType, uint uiYieldType, bool bWithCityPower) const {
+    if (const GameCore::Definition::Yield * pkYield = GameCore::Definitions::GetYieldDefinitions().Find(uiYieldType)) {
+        const int iIndex = pkYield->GetCollectionIndex();
+        if (iIndex < GameCore::NUM_YIELD_TYPES) {
+            if (const auto* yields = GetBuildingPotentialYields(uiBuildingType, bWithCityPower)) return yields->m_axYields[iIndex];
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x271ae80
+const GameCore::City::Instance::BuildingYields * Instance::GetBuildingPotentialYields(uint uiBuildingType, bool bWithCityPower) const {
+    if (const GameCore::Definition::Building * pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(uiBuildingType)) {
+        const uint uiIndex = pkBuilding->GetCollectionIndex();
+        if (bWithCityPower) {
+            if (uiIndex < m_kValues.m_aCityBuildingPotentialYieldsWithCityPower.size())
+                return &m_kValues.m_aCityBuildingPotentialYieldsWithCityPower[uiIndex];
+        } else {
+            if (uiIndex < m_kValues.m_aCityBuildingPotentialYieldsWithoutCityPower.size())
+                return &m_kValues.m_aCityBuildingPotentialYieldsWithoutCityPower[uiIndex];
+        }
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x271af20
+std::string Instance::GetYieldToolTip(uint uiYieldType) const {
+    if (const GameCore::Definition::Yield * pkYield = GameCore::Definitions::GetYieldDefinitions().Find(uiYieldType)) {
+        const uint uiIndex = pkYield->GetCollectionIndex();
+        if (uiIndex < m_kValues.m_axCityYields.size()) return m_kValues.m_axCityYields[uiIndex].GenerateToolTip();
+    }
+    return std::string();
+}
+
+// Linux XP2 RVA 0x271afa0
+std::string Instance::GetAmenityAdvice() const {
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(GetComponentID())) return GameCore::City::Advisor::GetAmenityAdvice(pkCity);
+    return "";
+}
+
+// Linux XP2 RVA 0x271b010
+std::string Instance::GetHousingAdvice() const {
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(GetComponentID())) return GameCore::City::Advisor::GetHousingAdvice(pkCity);
+    return "";
+}
+
+// Linux XP2 RVA 0x271b160
+bool Instance::CanRaze() const {
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::EditCity(GetComponentID()))
+        return GameCore::Rules::Players::Get().CanRaze(pkCity, GameCore::PlayerTypes::NO_PLAYER);
+    return true;
+}
+
+// Linux XP2 RVA 0x271b1b0
+GameCore::CityTransferTypes Instance::GetLastTransferType() const {
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(GetComponentID())) return pkCity->GetLastTransferType();
+    return GameCore::CityTransferTypes::BY_COMBAT;
+}
+
+// Linux XP2 RVA 0x271b1f0
+GameCore::PlayerTypes Instance::GetJustConqueredFrom() const {
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(GetComponentID())) return pkCity->GetJustConqueredFrom();
+    return GameCore::PlayerTypes::NO_PLAYER;
 }
 
 } // namespace GameCore::Cache::City

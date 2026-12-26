@@ -9,6 +9,8 @@
 #include "Data/VariantValueType.hpp"
 #include "Platform/Memory.hpp"
 
+#include <cstring>
+
 namespace Platform { void* memcpy(void* destination, const void* source, std::size_t bytes); }
 
 // Allocation records name the original source file.
@@ -37,6 +39,17 @@ TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& variant, VariantV
     }
     variant.SetType(type);
     return variant;
+}
+
+static std::size_t Length(const char* text) { return text ? std::strlen(text) : 0; }
+
+// Linux Civ6 VA 0x395e310
+TypedVariant& TypedVariantManager::CreateVariant(TypedVariant& variant, const char* value) {
+    if (value && *value)
+        return CreateVariant(variant, VariantValueType::dvt_char8, value, 1, Length(value) + 1,
+                             static_cast<unsigned int>(Flags::OwnsMemory));
+    return CreateVariant(variant, VariantValueType::dvt_char8, nullptr, 0, 0,
+                         static_cast<unsigned int>(Flags::OwnsMemory));
 }
 
 // Linux Civ6 VA 0x395e680

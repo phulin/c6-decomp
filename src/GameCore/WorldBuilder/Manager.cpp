@@ -53,6 +53,21 @@ static Manager * ms_pkInstance = nullptr;
 
 static SerializationDatabase ms_kSerializationDatabase;
 
+// Linux XP2 RVA 0x2d5e2d0
+void Manager::CloseSerializationDatabase() {
+    if (ms_kSerializationDatabase.IsIntialized()) ms_kSerializationDatabase.Uninitialize();
+}
+
+// Linux XP2 RVA 0x2d5e2f0
+IDatabasePtr Manager::OpenSerializationDatabase(const ::Types::IOPath* pszPath,
+                                                SerializationDatabase::ErrorCode* pkErrorCode) {
+    SerializationDatabase::ErrorCode result = SerializationDatabase::ErrorCode::None;
+    if (!ms_kSerializationDatabase.IsIntialized()) ms_kSerializationDatabase.Open(pszPath, &result);
+    if (pkErrorCode) *pkErrorCode = result;
+    if (result != SerializationDatabase::ErrorCode::None) CloseSerializationDatabase();
+    return ms_kSerializationDatabase.GetDatabaseConnection();
+}
+
 // Linux XP2 RVA 0x2d5e4f0
 bool Manager::ReadGameStateFromSerializationDatabase() {
     IDatabasePtr database = ms_kSerializationDatabase.GetDatabaseConnection();

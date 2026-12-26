@@ -1,3 +1,4 @@
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
@@ -235,6 +236,16 @@ bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
 // Linux XP2 RVA 0x2ce7c20
 bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     return IMapPlot::GetPlotIndex(L, piPlotIndex, iParamIndex, iExtraParameters, piNextParamIndex);
+}
+
+// Linux XP2 RVA 0x2ce7c50
+GameCore::Unit::Instance* GetUnitInstance(lua_State* L, int iParamIndex) {
+    if (CheckScopedInstanceType(L, iParamIndex, IUnit::GetTypeName()))
+        return IUnit::GetInstance(L, iParamIndex, true);
+    Player::ComponentID id;
+    if (::Lua::Details::Get(L, &id, iParamIndex) && id.IsValid() && id.GetType() == Player::ComponentID::UNIT)
+        return Context::Globals::GetPlayer(id.GetPlayer()).GetUnits().Find(id.GetID());
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2ce7c30

@@ -31,6 +31,7 @@ public:
     TypedVariant& CreateVariant(TypedVariant&, const float*, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, VariantValueType, const void*, unsigned int, unsigned int, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, const TypedVariant&);
+    TypedVariant& CreateVariant(TypedVariant&, const char*);
     // Civ6 0x395e680. XP2 0x23ae35b uses the returned variant directly.
     TypedVariant& CreateVariantMap(TypedVariant&);
     // Civ6 0x395e720 and 0x395e7c0 likewise return the destination.
