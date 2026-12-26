@@ -140,6 +140,7 @@
 #include "MSVC2012.inl"
 #include "Path/FixedBuffer.hpp"
 #include "RecycledIDContainer.inl"
+#include "String/Base.inl"
 #include "String/Buffer.inl"
 #include "Types/Vector.inl"
 
@@ -2650,7 +2651,8 @@ void Achievements::OnNationalParkConstructed(PlayerTypes ePlayer, PlotCoord) {
     for (int i = 0; i < map->GetPlotCount(); ++i) {
         const auto* plot = Globals::GetMap()->GetPlot(i);
         if (!plot || plot->GetOwner() != ePlayer) continue;
-        if (!Game::NationalParks::Get().IsNationalPark(plot->GetLocation())) continue;
+        const auto& parks = Game::NationalParks::Get();
+        if (!parks.IsNationalPark(plot->GetLocation())) continue;
         const auto feature = plot->GetFeatureType();
         if (feature == FeatureTypes::NO_FEATURE) continue;
         if (std::strcmp(Definitions::GetFeatureDefinitions().At(static_cast<uint>(feature))->GetTypeName(),
