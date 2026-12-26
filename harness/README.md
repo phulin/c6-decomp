@@ -30,7 +30,7 @@ services. This directory supplies them instead.
 - `disabled.txt` lists the few host functions it turns off: sending usage
   reports, composing text for players and printing property maps.
 - Library functions the harness skips keep their real code behind
-  `#ifndef C6_HEADLESS`: achievements, statistics, gossip and log text. Native
+  `#ifndef C6_HEADLESS`: achievements, gossip and log text, for example. Native
   scripts are behind `C6_NATIVE_SCRIPTS`. `link.py` sets both names.
 
 ~~~sh
