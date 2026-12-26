@@ -31,6 +31,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -102,6 +103,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/LandmassAccess.inl"
+#include "GameCore/Map/Plot/RouteType.inl"
 #include "GameCore/Map/Plot/TerrainAccess.inl"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Message/Functions.inl"
@@ -2186,8 +2188,8 @@ void Achievements::OnGameTurnStarted(uint) {
                 bool hasDam = false;
                 bool hasAqueduct = false;
                 bool hasBridge = false;
-                bool hasTunnel = false;
                 bool hasRailroad = false;
+                bool hasTunnel = false;
                 uint zombies = 0;
                 Map::CityPlotArray plots;
                 cityPlots.GetPurchasedPlots(city->GetComponentID(), plots);
@@ -2222,25 +2224,27 @@ void Achievements::OnGameTurnStarted(uint) {
             if (museum) {
                 static const int Terrains[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
                 const auto museumType = static_cast<ImprovementTypes>(museum->GetCollectionIndex());
-                int seen[5] = {};
                 int distinct = 0;
                 const Map::Plot::Instance* cityPlot;
-                for (auto city = major->GetCities().Begin(); city != major->GetCities().End(); ++city) {
-                    Map::CityPlotArray plots;
-                    cityPlots.GetPurchasedPlots(city->GetComponentID(), plots);
-                    for (const auto index : plots) {
-                        if (map->GetPlot(index)->GetImprovementType() != museumType) continue;
-                        cityPlot = map->GetPlot(city->GetLocation());
-                        if (cityPlot) {
-                            for (uint i = 0; i < 15; ++i) {
-                                if (static_cast<int>(cityPlot->GetTerrainType()) == Terrains[i] && seen[i / 3] == 0) {
-                                    seen[i / 3] = 1;
-                                    ++distinct;
-                                    break;
+                {
+                    int seen[5] = {};
+                    for (auto city = major->GetCities().Begin(); city != major->GetCities().End(); ++city) {
+                        Map::CityPlotArray plots;
+                        cityPlots.GetPurchasedPlots(city->GetComponentID(), plots);
+                        for (const auto index : plots) {
+                            if (map->GetPlot(index)->GetImprovementType() != museumType) continue;
+                            cityPlot = map->GetPlot(city->GetLocation());
+                            if (cityPlot) {
+                                for (uint i = 0; i < 15; ++i) {
+                                    if (static_cast<int>(cityPlot->GetTerrainType()) == Terrains[i] && seen[i / 3] == 0) {
+                                        seen[i / 3] = 1;
+                                        ++distinct;
+                                        break;
+                                    }
                                 }
                             }
+                            break;
                         }
-                        break;
                     }
                 }
                 if (distinct >= 5) {
