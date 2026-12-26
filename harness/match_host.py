@@ -34,7 +34,7 @@ from match_elf import DISP, RELA, Elf, Object, abi_peer, shared_span  # noqa: E4
 
 SMALL = {"Platform", "Math", "Crypto", "Path", "Serialization", "Windows", "ASL", "String", "AutoArchive", "Database"}
 # Inline functions that only files built with -O1 emitted.
-NORMAL = {"Platform/AtomicLock.cpp", "Platform/SpinLock.cpp", "String/Buffer.cpp", "String/Temp.cpp"}
+NORMAL = {"Platform/AtomicLock.cpp", "Platform/SpinLock.cpp", "String/Buffer.cpp", "String/Temp.cpp", "String/BasicTTranslate.cpp"}
 GOT_LOADS = (9, 41, 42)
 EASTL = []
 

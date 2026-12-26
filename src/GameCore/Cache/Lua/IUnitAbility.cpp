@@ -3,6 +3,8 @@
 #include "GameCore/Cache/Unit/Ability.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/Cache/Unit/Ability.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
@@ -26,6 +28,20 @@ void IUnitAbility::Register(lua_State* L) {
 void IUnitAbility::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetAbilities, 0, "lGetAbilities", 0);
     lua_setfield(L, t, "GetAbilities");
+}
+
+// Linux XP2 RVA 0x27af800
+int32 IUnitAbility::lGetAbilities(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    Types::Vector<UnitAbilityTypes, Types::LinearAlloc::Default<1, 0>> values;
+    values = unit->GetAbilities();
+    lua_createtable(L, values.size(), 0);
+    int index = 1;
+    for (auto value : values) {
+        lua_pushinteger(L, static_cast<int>(value));
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

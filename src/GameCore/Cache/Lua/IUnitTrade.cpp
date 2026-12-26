@@ -3,6 +3,8 @@
 #include "GameCore/Cache/Unit/Trade.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "Lua/Details/Functions.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
@@ -28,6 +30,18 @@ void IUnitTrade::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetLastOriginTradeCityComponentID");
     hks_pushnamedcclosure(L, lGetLastDestinationTradeCityComponentID, 0, "lGetLastDestinationTradeCityComponentID", 0);
     lua_setfield(L, t, "GetLastDestinationTradeCityComponentID");
+}
+
+// Linux XP2 RVA 0x27b49f0
+int32 IUnitTrade::lGetLastOriginTradeCityComponentID(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLastOriginTradeCityComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b4a30
+int32 IUnitTrade::lGetLastDestinationTradeCityComponentID(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLastDestinationTradeCityComponentID());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

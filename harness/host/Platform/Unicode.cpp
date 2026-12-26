@@ -63,7 +63,7 @@ extern unsigned char firstByteMark[7];
 template<class From>
 static inline int NextCharacter(const From*& source, const From* end) {
     int character = *source++;
-    if (source < end && (character & 0xfffffc00) == 0xd800) {
+    if (source < end && static_cast<From>(character & 0xfffffc00) == 0xd800) {
         const int low = *source;
         if ((low & 0xfffffc00) == 0xdc00) {
             character = (character << 10) + low - 0x35fdc00;
@@ -132,6 +132,8 @@ ConvertStringResult ConvertToUTF8(const From** sourceStart, const From* sourceEn
 
 extern template unsigned GetConvertToUTF8Size(const char32_t*, unsigned);
 extern template ConvertStringResult ConvertToUTF8(const char32_t**, const char32_t*, unsigned char**, const unsigned char*);
+extern template unsigned GetConvertToUTF8Size(const char16_t*, unsigned);
+extern template ConvertStringResult ConvertToUTF8(const char16_t**, const char16_t*, unsigned char**, const unsigned char*);
 
 } // namespace UTF
 
@@ -141,6 +143,20 @@ ConvertStringResult ConvertString_VS2010(To* target, std::size_t size, const Fro
 // Linux Civ6 VA 0x3c43421
 template<>
 ConvertStringResult ConvertString_VS2010(char* target, std::size_t size, const char32_t* source, std::size_t length, std::size_t* converted) {
+    if (target) {
+        unsigned char* next = reinterpret_cast<unsigned char*>(target);
+        const ConvertStringResult result = UTF::ConvertToUTF8(&source, source + length, &next, reinterpret_cast<unsigned char*>(target) + size - 1);
+        *next = 0;
+        *converted = next - reinterpret_cast<unsigned char*>(target);
+        return result;
+    }
+    *converted = UTF::GetConvertToUTF8Size(source, length);
+    return ConvertString_CalcLength;
+}
+
+// Linux Civ6 VA 0x3c433b8
+template<>
+ConvertStringResult ConvertString_VS2010(char* target, std::size_t size, const char16_t* source, std::size_t length, std::size_t* converted) {
     if (target) {
         unsigned char* next = reinterpret_cast<unsigned char*>(target);
         const ConvertStringResult result = UTF::ConvertToUTF8(&source, source + length, &next, reinterpret_cast<unsigned char*>(target) + size - 1);
@@ -220,6 +236,8 @@ ConvertStringResult ConvertString(To* target, std::size_t size, const From* sour
     return ConvertString_VS2010(target, size, source, length, converted);
 }
 
+// Linux Civ6 VA 0x3c43bfa
+template ConvertStringResult ConvertString(char*, std::size_t, const char16_t*, std::size_t, std::size_t*);
 // Linux Civ6 VA 0x3c43c88
 template ConvertStringResult ConvertString(char*, std::size_t, const wchar_t*, std::size_t, std::size_t*);
 // Linux Civ6 VA 0x3c43f93
@@ -247,6 +265,10 @@ signed char bytesFromFUTF8[256] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5,
 };
+// Linux Civ6 VA 0x3c440fe
+template unsigned GetConvertToUTF8Size(const char16_t*, unsigned);
+// Linux Civ6 VA 0x3c441bb
+template ConvertStringResult ConvertToUTF8(const char16_t**, const char16_t*, unsigned char**, const unsigned char*);
 
 } // namespace UTF
 

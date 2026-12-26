@@ -25,6 +25,8 @@ template const bool Utf8String::operator==(const char*) const;
 template const bool Utf8String::operator==(const Utf8String&) const;
 // Linux Civ6 VA 0x3c7b7b0
 template const bool Utf8String::operator!=(const char*) const;
+// Linux Civ6 VA 0x3c7b9dc
+template void Utf8String::Reserve(size_t);
 // Linux Civ6 VA 0x3c7c3d4
 template void Utf8String::Format(const char*, ...);
 

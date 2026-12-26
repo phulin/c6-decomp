@@ -193,6 +193,11 @@ void Manager::StartupGame() {
     return;
 }
 
+// Linux XP2 RVA 0x2d41bd0
+GameCore::WorldBuilder::Map::Manager & Manager::GetMapManager() {
+    return m_kMapManager;
+}
+
 } // namespace GameCore::WorldBuilder
 
 // Linux XP2 RVA 0x2d5e240

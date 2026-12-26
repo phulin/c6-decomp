@@ -32,4 +32,14 @@ void Manager::Uninitialize() {}
 // Linux XP2 RVA 0x27c4bb0
 const Manager& Manager::GetInstance() { return *ms_pkInstance; }
 
+// Linux XP2 RVA 0x27c4ac0
+const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent) const {
+    if (kParent != nullptr) {
+        const auto found = m_ChildLists.find(kParent);
+        if (found != m_ChildLists.end()) return found->second;
+    }
+    static const IDArray kEmpty;
+    return kEmpty;
+}
+
 } // namespace GameCore::Cache::ObjectPairing

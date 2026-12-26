@@ -60,6 +60,9 @@ def inline_definitions(root):
             inl = source.with_suffix(".inl")
             marker = f"// Linux XP2 RVA {row['rva']}\n"
             caller = root / row["output"]
+            if marker in caller.read_text():
+                # The source file defines it inline for its own use.
+                continue
             if not (root / "src" / inl).is_file():
                 # A header-only method may be emitted in a consumer even if
                 # its own source file never calls it. Require a unique body

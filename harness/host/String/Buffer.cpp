@@ -1,60 +1,17 @@
-#include "Platform/Unicode.hpp"
 #include "String/Buffer.hpp"
+#include "String/Translator.inl"
 
 #include <cstdarg>
 #include <cstring>
-#include <cwchar>
 
 namespace Platform {
 void* memcpy(void* destination, const void* source, std::size_t bytes);
 }
 
-namespace Platform::Details {
-
-template<class Character>
-std::size_t impl_strlen(const Character* text);
-extern template std::size_t impl_strlen(const char16_t*);
-
-} // namespace Platform::Details
-
 namespace String {
 
 std::size_t GetFormatedLength(const char* format, va_list arguments);
 int FormatBufferV(char* buffer, std::size_t size, const char* format, va_list arguments);
-
-namespace Translator::Details {
-
-template<bool Same>
-struct TranslatorHelper {
-    template<Encoding To, Encoding From>
-    static Platform::ConvertStringResult Translate(typename EncodingTraits<To>::CharacterType* target, std::size_t size,
-                                                   const typename EncodingTraits<From>::CharacterType* source, std::size_t length,
-                                                   std::size_t* converted);
-};
-
-template<bool Same>
-template<Encoding To, Encoding From>
-Platform::ConvertStringResult TranslatorHelper<Same>::Translate(typename EncodingTraits<To>::CharacterType* target, std::size_t size,
-                                                                const typename EncodingTraits<From>::CharacterType* source,
-                                                                std::size_t length, std::size_t* converted) {
-    std::size_t count;
-    const Platform::ConvertStringResult result = Platform::ConvertString(target, size, source, length, &count);
-    if (converted) *converted = static_cast<uint32>(count);
-    return result;
-}
-
-} // namespace Translator::Details
-
-static std::size_t CharacterCount(const char* text) { return text ? std::strlen(text) : 0; }
-static std::size_t CharacterCount(const wchar_t* text) { return text ? std::wcslen(text) : 0; }
-static std::size_t CharacterCount(const char16_t* text) { return text ? Platform::Details::impl_strlen(text) : 0; }
-
-template<Encoding To, Encoding From>
-static Platform::ConvertStringResult Translate(typename EncodingTraits<To>::CharacterType* target, std::size_t size,
-                                               const typename EncodingTraits<From>::CharacterType* source, std::size_t length,
-                                               std::size_t* converted) {
-    return Translator::Details::TranslatorHelper<false>::template Translate<To, From>(target, size, source, length, converted);
-}
 
 template<unsigned Size, Encoding E>
 template<Encoding Other>
@@ -179,6 +136,10 @@ template Platform::ConvertStringResult Buffer<260, WIDE_CHAR>::TranslateFrom<UTF
 template Platform::ConvertStringResult Buffer<260, WIDE_CHAR>::TranslateFrom<UTF16>(const char16_t*);
 // Linux Civ6 VA 0x3255cc0
 template Platform::ConvertStringResult Buffer<260, WIDE_CHAR>::TranslateFrom<UTF16>(const char16_t*, size_t);
+// Linux Civ6 VA 0x31f90f0
+template Platform::ConvertStringResult Buffer<260, UTF8>::TranslateFrom<UTF16>(const char16_t*);
+// Linux Civ6 VA 0x31f9160
+template Platform::ConvertStringResult Buffer<260, UTF8>::TranslateFrom<UTF16>(const char16_t*, size_t);
 // Linux Civ6 VA 0x31d0540
 template Platform::ConvertStringResult Buffer<260, UTF8>::TranslateFrom<WIDE_CHAR>(const wchar_t*);
 // Linux Civ6 VA 0x2f89740
