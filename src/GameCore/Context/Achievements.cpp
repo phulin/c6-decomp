@@ -1153,21 +1153,22 @@ void Achievements::Check_VictoryMapTypeAchievements(PlayerTypes player) {
     const auto& configuration = m_Context->GetConfiguration();
     Path::FixedBuffer script;
     configuration.GetMapConfiguration().GetScript(script.GetBufferWriter(), script.GetBufferSize());
-    if (script.GetLength() == 0) return;
-    Path::FixedBuffer title;
-    Path::GetFileTitle(script.c_str(), title.GetBufferWriter(), title.GetBufferSize());
-    const std::vector<std::tuple<Path::FixedBuffer, std::string>> cheevos = {
-        {L"Continents", "NEW_ACHIEVEMENT_3_31"},
-        {L"InlandSea", "NEW_ACHIEVEMENT_4_0"},
-        {L"Island_Plates", "NEW_ACHIEVEMENT_4_1"},
-        {L"Shuffle", "NEW_ACHIEVEMENT_4_2"},
-        {L"Pangaea", "NEW_ACHIEVEMENT_4_3"},
-        {L"Fractal", "NEW_ACHIEVEMENT_4_4"},
-        {L"Archipelago", "RAF_ACHIEVEMENT_10"},
-        {L"Archipelago_XP2", "RAF_ACHIEVEMENT_10"},
-    };
-    for (auto cheevo : cheevos) {
-        if (std::get<0>(cheevo) == title) UnlockAchievement(player, std::get<1>(cheevo).c_str());
+    if (script.GetLength() != 0) {
+        Path::FixedBuffer title;
+        Path::GetFileTitle(script.c_str(), title.GetBufferWriter(), title.GetBufferSize());
+        const std::vector<std::tuple<Path::FixedBuffer, std::string>> cheevos = {
+            {L"Continents", "NEW_ACHIEVEMENT_3_31"},
+            {L"InlandSea", "NEW_ACHIEVEMENT_4_0"},
+            {L"Island_Plates", "NEW_ACHIEVEMENT_4_1"},
+            {L"Shuffle", "NEW_ACHIEVEMENT_4_2"},
+            {L"Pangaea", "NEW_ACHIEVEMENT_4_3"},
+            {L"Fractal", "NEW_ACHIEVEMENT_4_4"},
+            {L"Archipelago", "RAF_ACHIEVEMENT_10"},
+            {L"Archipelago_XP2", "RAF_ACHIEVEMENT_10"},
+        };
+        for (auto cheevo : cheevos) {
+            if (std::get<0>(cheevo) == title) UnlockAchievement(player, std::get<1>(cheevo).c_str());
+        }
     }
 }
 

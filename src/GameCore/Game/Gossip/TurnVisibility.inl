@@ -19,4 +19,9 @@ inline int TurnVisibility::GetVisibility() const {
     return m_cVisibility;
 }
 
+// Linux XP2 RVA 0x2756fd0
+inline GameCore::PlayerTypes TurnVisibility::GetViewedPlayer() const {
+    return static_cast<GameCore::PlayerTypes>(m_cViewedPlayer);
+}
+
 } // namespace GameCore::Game::Gossip

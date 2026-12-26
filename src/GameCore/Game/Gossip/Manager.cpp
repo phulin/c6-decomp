@@ -457,10 +457,12 @@ bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef ite
     const auto& citizens = viewer->GetCitizenNameCollection();
     const auto& sources = Definitions::GetDiplomaticVisibilitySourceDefinitions();
 
+    const char* text = nullptr;
     Localization::String source;
     if (visibility.GetSource() != DiplomaticVisibilitySources(-1)) {
         if (const auto* definition = sources.Find(static_cast<uint>(visibility.GetSource()))) {
-            if (const auto* text = definition->GetGossipString()) {
+            text = definition->GetGossipString();
+            if (text) {
                 source = Localization::Lookup(text);
                 if (sources.At(static_cast<uint>(visibility.GetSource()))->IsFromCitizen()) {
                     if (visibility.GetSourceNameIndex() < 0
@@ -475,8 +477,9 @@ bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef ite
 
     if (!Player::Manager::GetInstance().IsValid(visibility.GetViewedPlayer())) return false;
     Localization::String civilization;
-    const auto* viewed = civilizations.Find(static_cast<uint>(
-        configuration.GetPlayerConfiguration(static_cast<uint>(visibility.GetViewedPlayer())).GetCivilizationTypeID()));
+    const auto viewedType =
+        configuration.GetPlayerConfiguration(static_cast<uint>(visibility.GetViewedPlayer())).GetCivilizationTypeID();
+    const auto* viewed = civilizations.Find(static_cast<uint>(viewedType));
     if (!viewed) return false;
     civilization = viewed->GetName();
     const auto& player = Context::Globals::GetPlayer(visibility.GetViewedPlayer());

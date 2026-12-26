@@ -22813,7 +22813,7 @@ rva	output	evidence	linkage
 0x2756e30	src/GameCore/Game/Gossip/Manager.cpp	included	_ZNK8GameCore10Definition6Gossip18GetVisibilityLevelEv
 0x2756fb0	src/GameCore/Game/Gossip/TurnVisibility.cpp	instructions	_ZNK8GameCore4Game6Gossip14TurnVisibility7GetTurnEv
 0x2756fc0	src/GameCore/Game/Gossip/TurnVisibility.cpp	native	_ZNK8GameCore4Game6Gossip14TurnVisibility16GetViewingPlayerEv
-0x2756fd0	src/GameCore/Game/Gossip/TurnVisibility.cpp	native	_ZNK8GameCore4Game6Gossip14TurnVisibility15GetViewedPlayerEv
+0x2756fd0	src/GameCore/Game/Gossip/Manager.cpp	included	_ZNK8GameCore4Game6Gossip14TurnVisibility15GetViewedPlayerEv
 0x2757170	src/GameCore/Cache/Game/Gossip/OccurenceString.cpp	inline	_ZN8GameCore5Cache4Game6Gossip15OccurenceStringC2Ev
 0x2757bb0	src/GameCore/Cache/Game/GreatPeople.cpp	native	_ZN8GameCore5Cache4Game11GreatPeopleC1Ev
 0x2757bc0	src/GameCore/Cache/Game/GreatPeople.cpp	native	_ZN8GameCore5Cache4Game11GreatPeopleD1Ev
