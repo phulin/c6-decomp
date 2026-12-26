@@ -554,6 +554,7 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
         GameCore::FixedPoint xNeutralThreshold(0);
         GameCore::FixedPoint xEnemyThreshold(0);
         GreatPersonClassTypes eNeutralClass = GreatPersonClassTypes{-1};
+        GreatPersonClassTypes eEnemyClass = GreatPersonClassTypes{-1};
         const auto& available = Game::GreatPeople::Get();
         for (const auto& pClass : Definitions::GetGreatPersonClassDefinitions()) {
             const GreatPersonClassTypes eClass = static_cast<GreatPersonClassTypes>(pClass->GetCollectionIndex());
@@ -586,9 +587,9 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
                                     GameCore::FixedPoint(available.GetRecruitCost(pPlayer->GetID(), eIndividual)) -
                                     pPlayer->GetGreatPeoplePoints().GetPointsTotal(eClass);
                                 if (owner.GetDiplomacy().IsAtWarWith(pPlayer->GetID())) {
-                                    if (xRemaining < xEnemyThreshold || eBestClass == GreatPersonClassTypes{-1}) {
+                                    if (xRemaining < xEnemyThreshold || eEnemyClass == GreatPersonClassTypes{-1}) {
                                         xEnemyThreshold = xRemaining;
-                                        eBestClass = eClass;
+                                        eEnemyClass = eClass;
                                     }
                                 } else if (xRemaining < xNeutralThreshold ||
                                            eNeutralClass == GreatPersonClassTypes{-1}) {
@@ -601,9 +602,7 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
                 }
             }
         }
-        if (eBestClass == GreatPersonClassTypes{-1}) {
-            eBestClass = eNeutralClass;
-        }
+        eBestClass = eEnemyClass != GreatPersonClassTypes{-1} ? eEnemyClass : eNeutralClass;
     }
     output.GreatPersonClass = eBestClass;
     return output.GreatPersonClass != GreatPersonClassTypes{-1};
