@@ -345,9 +345,12 @@ template<class T, unsigned N, unsigned B>
 uint RecycledIDContainer<T, N, B>::GetIndex(const BlockEntry* entry) {
     if (m_kBlocks.size() > 0) {
         uint first = 0;
-        for (auto* block : m_kBlocks) {
-            auto* start = block->m_aEntries;
-            if (entry >= start && entry < start + N) return first + (entry - start);
+        for (auto it = m_kBlocks.begin(); it != m_kBlocks.end(); ++it) {
+            const auto* start = (*it)->m_aEntries;
+            if (entry >= start && entry < start + N) {
+                const uint offset = reinterpret_cast<uintptr_t>(entry) - reinterpret_cast<uintptr_t>(start);
+                return first + offset / sizeof(BlockEntry);
+            }
             first += N;
         }
     }
