@@ -417,118 +417,121 @@ void CultureAi::VoteForWorldCongressResolution(GameCore::Congress::Manager& cong
     const GameCore::FixedPoint xFavorPercent = GameCore::FixedPoint(iFavor * 100) / xTotalValue;
     for (const ResolutionTypes eResolution : resolutions) {
         const GameCore::FixedPoint xValue = m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).Value();
-        const int iMaxVotes =
-            std::max(GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(std::max(iRemainingFavor, 0)), 0);
-        GameCore::FixedPoint xVotes = xValue / 2;
-        if (iTotalCost > iFavor) {
-            const GameCore::FixedPoint xScaledFavor = xValue.ScaleByPercentage(xFavorPercent, nullptr);
-            xVotes = GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(xScaledFavor.AsInt());
-        }
-        const int iVotes = std::max(std::min(iMaxVotes, xVotes.AsInt()), 1);
-        congress.SubmitResolutionVotes(m_player->GetID(), eResolution, iVotes);
-        iRemainingFavor -= GameCore::Rules::Economic::Get().GetFavorCostOfVotes(iVotes);
+        {
+            const int iMaxVotes =
+                std::max(GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(std::max(iRemainingFavor, 0)), 0);
+            GameCore::FixedPoint xVotes = xValue / 2;
+            if (iTotalCost > iFavor) {
+                const GameCore::FixedPoint xScaledFavor = xValue.ScaleByPercentage(xFavorPercent, nullptr);
+                xVotes = GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(xScaledFavor.AsInt());
+            }
+            const int iVotes = std::max(std::min(iMaxVotes, xVotes.AsInt()), 1);
+            congress.SubmitResolutionVotes(m_player->GetID(), eResolution, iVotes);
+            iRemainingFavor -= GameCore::Rules::Economic::Get().GetFavorCostOfVotes(iVotes);
 
-        const int iOption = m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).BestOption();
-        if (iOption == 1 || iOption == 2) {
-            const auto& support = Game::GetInstance().GetGlobalAi().GetCongressSupport();
-            GameModifierAnalysis analysis;
-            support.FindTarget(
-                Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetAITargetChooserHash(),
-                *m_player, iOption, analysis);
-            if (analysis.District != DistrictTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.District);
-                continue;
-            } else if (analysis.Feature != FeatureTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Feature);
-                continue;
-            } else if (analysis.Government != GovernmentTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Government);
-                continue;
-            } else if (analysis.GreatPersonClass != GreatPersonClassTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.GreatPersonClass);
-                continue;
-            } else if (analysis.GreatWorkObject != GreatWorkObjectTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.GreatWorkObject);
-                continue;
-            } else if (analysis.MinorCivType != MinorCivBonusTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.MinorCivType);
-                continue;
-            } else if (analysis.Opponent != PlayerTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Opponent);
-                continue;
-            } else if (analysis.Policy != PolicyTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Policy);
-                continue;
-            } else if (analysis.Project != ProjectTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Project);
-                continue;
-            } else if (analysis.Religion != ReligionTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Religion);
-                continue;
-            } else if (analysis.Resource != ResourceTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Resource);
-                continue;
-            } else if (analysis.Yield != YieldTypes{-1}) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Yield);
-                continue;
-            } else if (analysis.UnitPromotionClass != UnitPromotionClassTypes::NO_PROMOTION_CLASS) {
-                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.UnitPromotionClass);
-                continue;
+            const int iOption = m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).BestOption();
+            if (iOption == 1 || iOption == 2) {
+                const auto& support = Game::GetInstance().GetGlobalAi().GetCongressSupport();
+                GameModifierAnalysis analysis;
+                support.FindTarget(
+                    Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetAITargetChooserHash(),
+                    *m_player, iOption, analysis);
+                if (analysis.District != DistrictTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.District);
+                    continue;
+                } else if (analysis.Feature != FeatureTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Feature);
+                    continue;
+                } else if (analysis.Government != GovernmentTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Government);
+                    continue;
+                } else if (analysis.GreatPersonClass != GreatPersonClassTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.GreatPersonClass);
+                    continue;
+                } else if (analysis.GreatWorkObject != GreatWorkObjectTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.GreatWorkObject);
+                    continue;
+                } else if (analysis.MinorCivType != MinorCivBonusTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.MinorCivType);
+                    continue;
+                } else if (analysis.Opponent != PlayerTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Opponent);
+                    continue;
+                } else if (analysis.Policy != PolicyTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Policy);
+                    continue;
+                } else if (analysis.Project != ProjectTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Project);
+                    continue;
+                } else if (analysis.Religion != ReligionTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Religion);
+                    continue;
+                } else if (analysis.Resource != ResourceTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Resource);
+                    continue;
+                } else if (analysis.Yield != YieldTypes{-1}) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Yield);
+                    continue;
+                } else if (analysis.UnitPromotionClass != UnitPromotionClassTypes::NO_PROMOTION_CLASS) {
+                    TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.UnitPromotionClass);
+                    continue;
+                }
+            }
+            m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).BestOption();
+            const auto* pDefinition = Definitions::GetResolutionDefinitions().Find(static_cast<uint>(eResolution));
+            const uint uiTargetKind = pDefinition->GetTargetKindHash();
+            switch (uiTargetKind) {
+            case 0x971e421cu:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, PlayerTypes{-1});
+                break;
+            case 0x855d97a5u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ResourceTypes{-1});
+                break;
+            case 0xdf6d7483u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, FeatureTypes{-1});
+                break;
+            case 0xa0ac91ecu:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GreatPersonClassTypes{-1});
+                break;
+            case 0x12739664u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, MinorCivBonusTypes{-1});
+                break;
+            case 0xa886d6d0u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GovernorTypes{-1});
+                break;
+            case 0x2999974au:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ReligionTypes{-1});
+                break;
+            case 0x9ecbb9d8u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GreatWorkObjectTypes{-1});
+                break;
+            case 0x080d3734u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, DistrictTypes{-1});
+                break;
+            case 0xd8a30267u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, BuildingTypes{-1});
+                break;
+            case 0x5f149060u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GovernmentTypes{-1});
+                break;
+            case 0xef09d10bu:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ProjectTypes{-1});
+                break;
+            case 0x9bccf485u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, UnitOperationTypes{-1});
+                break;
+            case 0xff7a3d6fu:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, PolicyTypes{-1});
+                break;
+            case 0xb1ee7844u:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, YieldTypes{-1});
+                break;
+            case 0x3fb57bdbu:
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, UnitPromotionClassTypes::NO_PROMOTION_CLASS);
+                break;
             }
         }
-        m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).BestOption();
-        const auto* pDefinition = Definitions::GetResolutionDefinitions().Find(static_cast<uint>(eResolution));
-        const uint uiTargetKind = pDefinition->GetTargetKindHash();
-        switch (uiTargetKind) {
-        case 0x971e421cu:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, PlayerTypes{-1});
-            break;
-        case 0x855d97a5u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ResourceTypes{-1});
-            break;
-        case 0xdf6d7483u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, FeatureTypes{-1});
-            break;
-        case 0xa0ac91ecu:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GreatPersonClassTypes{-1});
-            break;
-        case 0x12739664u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, MinorCivBonusTypes{-1});
-            break;
-        case 0xa886d6d0u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GovernorTypes{-1});
-            break;
-        case 0x2999974au:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ReligionTypes{-1});
-            break;
-        case 0x9ecbb9d8u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GreatWorkObjectTypes{-1});
-            break;
-        case 0x080d3734u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, DistrictTypes{-1});
-            break;
-        case 0xd8a30267u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, BuildingTypes{-1});
-            break;
-        case 0x5f149060u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GovernmentTypes{-1});
-            break;
-        case 0xef09d10bu:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ProjectTypes{-1});
-            break;
-        case 0x9bccf485u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, UnitOperationTypes{-1});
-            break;
-        case 0xff7a3d6fu:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, PolicyTypes{-1});
-            break;
-        case 0xb1ee7844u:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, YieldTypes{-1});
-            break;
-        case 0x3fb57bdbu:
-            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, UnitPromotionClassTypes::NO_PROMOTION_CLASS);
-            break;
-        }
+        const int iFavorLeft = std::max(iRemainingFavor, 0); // unused, as is the second BestOption call above
     }
     BidOnWorldCongressResolution(congress);
 }
