@@ -1,7 +1,14 @@
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/District/Instance.hpp"
 #include "GameCore/Cache/District/EventStream/Entry.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
@@ -113,6 +120,69 @@ int Instance::GetY() const {
 // Linux XP2 RVA 0x2715cf0
 GameCore::PlotCoord Instance::GetLocation() const {
     return m_kConstants.m_kLocation;
+}
+
+// Linux XP2 RVA 0x2728340
+int Instance::GetMaxDamage(GameCore::DefenseTypes eDefenseType) const {
+    if (const auto* district = GameCore::City::CManager::GetDistrict(GetComponentID())) return district->GetMaxDamage(eDefenseType);
+    return -1;
+}
+
+// Linux XP2 RVA 0x2728380
+GameCore::FixedPoint Instance::GetBaseDefenseStrength() const {
+    if (const auto* district = GameCore::City::CManager::GetDistrict(GetComponentID())) return district->GetBaseDefenseStrength();
+    return -1;
+}
+
+// Linux XP2 RVA 0x27283d0
+GameCore::FixedPoint Instance::GetDefenseStrength() const {
+    if (const auto* district = GameCore::City::CManager::GetDistrict(GetComponentID())) return district->GetDefenseStrength(false);
+    return -1;
+}
+
+// Linux XP2 RVA 0x2728420
+GameCore::FixedPoint Instance::GetAttackStrength() const {
+    if (const auto* district = GameCore::City::CManager::GetDistrict(GetComponentID())) return district->GetAttackStrength(false);
+    return -1;
+}
+
+// Linux XP2 RVA 0x2728470
+bool Instance::CanAttack() const {
+    if (const auto* district = GameCore::City::CManager::GetDistrict(GetComponentID())) return district->CanAttack();
+    return false;
+}
+
+// Linux XP2 RVA 0x27284b0
+GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
+    if (const auto* district = GameCore::City::CManager::GetDistrict(GetComponentID())) return district->GetYield(eYield);
+    return -1;
+}
+
+// Linux XP2 RVA 0x2728510
+GameCore::FixedPoint Instance::GetAdjacencyYield(GameCore::YieldTypes eYield) const {
+    if (const auto* district = GameCore::City::CManager::GetDistrict(GetComponentID())) return district->GetAdjacencyYield(eYield, true);
+    return -1;
+}
+
+// Linux XP2 RVA 0x27285d0
+int Instance::GetYieldIncludingBuildings(GameCore::YieldTypes eYield) const {
+    if (const auto* district = GameCore::City::CManager::GetDistrict(GetComponentID())) return district->GetYieldIncludingBuildings(eYield);
+    return -1;
+}
+
+// Linux XP2 RVA 0x2728620
+bool Instance::GetAirUnits(ComponentIDArray& kUnitList) {
+    for (auto child = m_kVariants.m_aChildUnits.begin(); child != m_kVariants.m_aChildUnits.end(); ++child) {
+        if (child->GetType() != 1) continue;
+        auto* unit = Context::GetPlayer(GetOwner()).GetUnits().Find(child->GetID());
+        if (unit && !unit->IsDelayedDeath() && unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) kUnitList.push_back(unit->GetComponentID());
+    }
+    return kUnitList.size() != 0;
+}
+
+// Linux XP2 RVA 0x2728750
+GameCore::Player::DistrictID Instance::GetComponentID() const {
+    return GameCore::Player::DistrictID(m_kVariants.m_eOwner, m_kConstants.m_id);
 }
 
 } // namespace GameCore::Cache::District
