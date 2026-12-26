@@ -52,6 +52,7 @@
 #include "Platform/Memory.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
+#include "GameCore/Game/InstancePlayers.inl"
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
 namespace GameCore::Message::SignalBase {
@@ -220,11 +221,6 @@ const GameCore::Player::Instance & Instance::GetPlayer(GameCore::PlayerTypes ePl
 
 // Linux XP2 RVA 0x2667730
 GameCore::Player::Manager & Instance::EditPlayerManager() {
-    return *m_pkPlayers;
-}
-
-// Linux XP2 RVA 0x24251c0
-const GameCore::Player::Manager & Instance::GetPlayerManager() const {
     return *m_pkPlayers;
 }
 

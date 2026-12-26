@@ -322,7 +322,7 @@ int Stats::GetBarbarianCampsCleared() const {
 }
 
 // Linux XP2 RVA 0x2425f30
-int Stats::GetWMDCityHits() const {
+int Stats::GetWMDCityHits() const noexcept {
     return m_iWMDCityHits.get();
 }
 

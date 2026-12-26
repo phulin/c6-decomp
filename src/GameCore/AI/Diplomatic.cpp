@@ -9,7 +9,7 @@
 #include "FixedPointT.inl"
 #include "RecycledIDContainer.inl"
 #include "Types/VectorEraseRange.inl"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 #include "GameCore/IndexList.inl"
 #include "FAutoVariableCopy.inl"
 #include "AutoVariable/Functions.hpp"

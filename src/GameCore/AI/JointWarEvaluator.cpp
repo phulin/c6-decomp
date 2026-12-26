@@ -13,6 +13,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/Player/Instance.inl"
 
 namespace GameCore::AI {
 

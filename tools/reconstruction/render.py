@@ -944,6 +944,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred nonthrowing requirement system getter",
                                  witness="0x23291e0, 0x233d8d0"))
             decl = decl.removesuffix(";") + " noexcept;"
+        # Four victory requirements read the city hits while a list of tied
+        # players or teams is live, and that call has no unwind cleanup.
+        if owner == "GameCore::Player::Stats" and 0x2425f30 in addresses:
+            problems.append(dict(name=owner, reason="inferred nonthrowing city hit getter",
+                                 witness="0x2425f30, 0x2384500"))
+            decl = decl.removesuffix(";") + " noexcept;"
         # TurnVisibility reads a signed byte. The loop in AddTurnVisibility
         # has no unwind cleanup for the live dynamic visibility list.
         if owner == "GameCore::Game::Gossip::TurnVisibility" and 0x29b3130 in addresses:

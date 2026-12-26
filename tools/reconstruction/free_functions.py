@@ -42,6 +42,12 @@ def omission(row, tree, private, ident):
             break
 
 
+# Callers with live objects have no unwind cleanup for these calls.
+NONTHROWING = {
+    0x23292e0,  # SubRequirementStateIcon, from PushTextArguments at 0x2384500
+}
+
+
 def add_functions(tree, rows, ident, header, qualify):
     groups = defaultdict(list)
     private = {r["name"] + "::" + m["name"] for r in tree.records.values()
@@ -74,6 +80,8 @@ def add_functions(tree, rows, ident, header, qualify):
             lines.append("template<class T> T Get(lua_State * L, int idx);")
         for row in sorted(group, key=lambda r: (r["name"], r["linkage"])):
             decl = tree.spell(row["decl"])
+            if NONTHROWING.intersection(row["rvas"]):
+                decl = decl.removesuffix(";") + " noexcept;"
             for token in ident.findall(decl):
                 ref, nested = tree.resolve(token, ns)
                 tree.use(owner, ref, nested)
