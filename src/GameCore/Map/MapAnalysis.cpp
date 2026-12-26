@@ -24,6 +24,16 @@
 
 #include <algorithm>
 #include <cmath>
+#include "GameCore/PlotCoordXY.inl"
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cf07f0
+GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
+    return {a.x - b.x, a.y - b.y};
+}
+
+} // namespace GameCore::Map
 
 // Linux XP2 RVA 0x2cf55b0
 void GameCore::Map::MapAnalysis::Initialize() {

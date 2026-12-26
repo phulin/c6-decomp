@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Unit/Placement.hpp"
 
 #include "FAutoVariableAccess.inl"

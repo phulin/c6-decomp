@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Unit/Operations/SpyTravelNewCity.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/City/CManager.hpp"

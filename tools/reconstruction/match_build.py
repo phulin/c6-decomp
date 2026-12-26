@@ -486,9 +486,6 @@ def source_contexts(sources, tree, includes=()):
                                  # Both expulsion paths construct their
                                  # location without a cleanup at +0xf5 / +0xed.
                                  ROOT / "src/GameCore/Player/Diplomacy.cpp",
-                                 # Movement constructs the normalized point and invalid
-                                 # paradrop point without cleanup (+0x970, +0x776).
-                                 ROOT / "src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp",
                                  # Route construction (0x2bce500) and the move
                                  # to safety (0x219fe60) see coordinate copies.
                                  ROOT / "src/GameCore/AI/Tactical.cpp",
@@ -982,17 +979,9 @@ def source_contexts(sources, tree, includes=()):
         # fixed-point template instantiations in PlotCoord.cpp.
         copy_coord = "GameCore/PlotCoordCopy.cpp"
         if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
-             # The lake and sea loops at 0x2d1ae86 and 0x2d1b0a0 also
-             # see the copy initializer, but not the two-int constructor.
-             # MarkMapCells also copies both endpoints without cleanup.
              # ReadPlots (0x2d64bb0) copies coordinates without a cleanup too.
              or source.resolve() in (ROOT / "src/GameCore/Player/Culture.cpp",
-                                     ROOT / "src/GameCore/Map/Territory/Builder.cpp",
-                                     ROOT / "src/GameCore/WorldBuilder/Map/Functions.cpp",
-                                     ROOT / "src/GameCore/Map/MapAnalysis.cpp"))
-                # OperationSupport.cpp retains cleanup for the goal and starting
-                # position copies at 0x26fbae0 + 0x3b8 and + 0x5ba.
-                and source.resolve() != ROOT / "src/GameCore/AI/BehaviorTree/OperationMoveNode.cpp"
+                                     ROOT / "src/GameCore/WorldBuilder/Map/Functions.cpp"))
                 and not nearest_city and copy_coord not in includes and source.name != "PlotCoordCopy.cpp"):
             context.extend(["-include", copy_coord])
         # Tactical.cpp sees coordinate equality and the promotion discount

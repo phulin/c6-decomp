@@ -4,6 +4,7 @@
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "lua_State.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"

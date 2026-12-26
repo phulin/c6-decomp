@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "HEXVecConstructors.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "GameCore/Map/Territory/Builder.inl"

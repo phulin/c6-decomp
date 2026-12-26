@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Trade/Vertex.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Boost/Manager.hpp"

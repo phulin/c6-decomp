@@ -8,6 +8,7 @@
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Pathfinder/WorkingNode.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "fastdelegate/MakeDelegate.inl"
 
 namespace GameCore::Map {

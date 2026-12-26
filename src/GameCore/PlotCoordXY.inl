@@ -1,7 +1,6 @@
 #pragma once
 
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/TPlotCoord2.inl"
 
 namespace GameCore {
 

@@ -17,6 +17,7 @@ GameCore::City::Instance & Districts::EditCity() {
 
 } // namespace GameCore::City
 
+#include "GameCore/PlotCoordXY.inl"
 #include "Types/Vector.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"

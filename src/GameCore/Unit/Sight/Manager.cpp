@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Unit/SightModifiers.inl"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

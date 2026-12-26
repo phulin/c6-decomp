@@ -23,6 +23,7 @@
 #include "GameCore/Map/Landmass/Container.inl"
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "RecycledIDContainer.inl"

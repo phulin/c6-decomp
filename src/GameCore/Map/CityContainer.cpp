@@ -6,6 +6,7 @@
 #include "GameCore/Map/Plot/CityAttributes.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordXY.inl"
 
 // Linux XP2 RVA 0x2a41620
 void GameCore::Map::CityContainer::Uninitialize() {

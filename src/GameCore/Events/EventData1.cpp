@@ -1,4 +1,5 @@
 #include "GameCore/Events/EventData1.hpp"
+#include "GameCore/PlotCoordXY.inl"
 
 namespace GameCore::Events {
 

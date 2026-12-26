@@ -1,4 +1,5 @@
 #include "GameCore/Map/Region/Builder.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "HEXVec_i.inl"
 #include "GameCore/Map/Area/Container.inl"
 #include "GameCore/Map/Area/Instance.inl"

@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "Platform/Memory.hpp"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

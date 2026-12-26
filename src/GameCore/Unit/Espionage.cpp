@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Unit/EspionageEscape.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/Espionage.hpp"

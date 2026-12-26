@@ -7,6 +7,7 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordXY.inl"
 
 namespace GameCore::City {
 

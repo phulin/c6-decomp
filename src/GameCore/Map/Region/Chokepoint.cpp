@@ -1,4 +1,5 @@
 #include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "Types/Vector.inl"

@@ -58,6 +58,8 @@
 
 #include <algorithm>
 #include <climits>
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
 
 // The equality operation is visible when XP2 instantiates inequality.
 template bool GameCore::TPlotCoord2<int>::operator==(const GameCore::TPlotCoord2<int>&) const;

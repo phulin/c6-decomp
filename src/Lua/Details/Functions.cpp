@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "Lua/Details/Functions.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Player/ComponentID.hpp"

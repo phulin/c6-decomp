@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/Era.inl"
 #include "GameCore/Player/CultureAccess.inl"

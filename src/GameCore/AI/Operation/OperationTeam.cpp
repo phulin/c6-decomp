@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "Types/Vector.inl"
 #include "AutoVariable/ToString.inl"
 #include "GameCore/AI/Operation/OperationTeam.hpp"

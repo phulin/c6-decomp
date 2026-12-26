@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/ICityCitizens.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/City/Citizens.hpp"
 #include "lua_State.hpp"

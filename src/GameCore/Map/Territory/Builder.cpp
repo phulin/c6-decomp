@@ -25,6 +25,8 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/TPlotCoord2.inl"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "EASTL/sort.h"
 #include "fastdelegate/MakeDelegate.inl"

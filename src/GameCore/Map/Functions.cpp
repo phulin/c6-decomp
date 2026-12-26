@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/TPlotCoord2.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -198,11 +199,6 @@ GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoord,
     const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
     return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
         ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
-}
-
-// Linux XP2 RVA 0x2cf07f0
-GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
-    return {a.x - b.x, a.y - b.y};
 }
 
 // Linux XP2 RVA 0x2cf0bc0

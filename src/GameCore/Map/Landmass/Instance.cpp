@@ -1,5 +1,6 @@
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Game/GlobalParameters.inl"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/TPlotCoord2.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"

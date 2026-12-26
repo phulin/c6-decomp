@@ -2,6 +2,7 @@
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"

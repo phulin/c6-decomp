@@ -21,6 +21,7 @@ Instance & Cities::EditPlayer() {
 
 } // namespace GameCore::Player
 
+#include "GameCore/PlotCoordXY.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/City/Instance.inl"

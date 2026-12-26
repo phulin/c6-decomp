@@ -16,6 +16,7 @@
 #include "GameCore/Map/CityPlots.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameCore/Rules/Yields/Functions.hpp"

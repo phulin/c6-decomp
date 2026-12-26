@@ -14,6 +14,7 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"

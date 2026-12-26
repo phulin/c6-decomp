@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Unit/Espionage.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/EspionageBonus.hpp"
