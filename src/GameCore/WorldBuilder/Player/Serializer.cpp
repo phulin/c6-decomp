@@ -8,16 +8,27 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Manager.inl"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/WorldBuilder/Player/Remapping/Manager.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameCore/WorldBuilder/SerializationDatabase.hpp"
 #include "String/Tokenizer.inl"
 
 #include <cstring>
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/WorldBuilder/Player/Remapping/RemapList.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/WorldBuilder/Player/Remapping/Entry.hpp"
 
 namespace Platform {
 int _stricmp(const char*, const char*);
 long strtol(const char*, char**, int);
+double strtod(const char*, char**);
 }
 
 namespace GameCore::WorldBuilder::Player {
@@ -161,6 +172,94 @@ bool Serializer::ReadRequiredConfiguration(
     }
     bResult = true;
     return bResult;
+}
+
+// Linux XP2 RVA 0x2d708f0
+static void ApplyPlayerAttribute(GameCore::Player::Instance& player, const char* type, const char* name,
+                                 const char* value) {
+    if (!Platform::_stricmp(type, "Era")) {
+        const EraTypes era = GameCore::Types::GetIndex(static_cast<EraTypes>(Utilities::MakeHash(name)));
+        if (era != EraTypes(-1)) player.EditEras().SetStartingEra(era);
+    }
+    if (!Platform::_stricmp(type, "Tech")) {
+        const TechTypes tech = GameCore::Types::GetIndex(static_cast<TechTypes>(Utilities::MakeHash(name)));
+        if (tech != TechTypes(-1) && static_cast<int>(Platform::strtol(value, nullptr, 10)) == 100)
+            player.EditTechs().SetTech(tech, true);
+    }
+    if (!Platform::_stricmp(type, "Civic")) {
+        const CivicTypes civic = GameCore::Types::GetIndex(static_cast<CivicTypes>(Utilities::MakeHash(name)));
+        if (civic != CivicTypes(-1) && static_cast<int>(Platform::strtol(value, nullptr, 10)) == 100)
+            player.EditCulture().SetCivic(civic, true);
+    }
+    if (!Platform::_stricmp(type, "Treasury") && !Platform::_stricmp(name, "Balance")) {
+        const float balance = static_cast<float>(Platform::strtod(value, nullptr));
+        if (balance > 0.0f) player.EditTreasury().SetGoldBalance(FixedPoint(balance));
+    }
+    if (!Platform::_stricmp(type, "Religion") && !Platform::_stricmp(name, "Balance")) {
+        const float balance = static_cast<float>(Platform::strtod(value, nullptr));
+        if (balance > 0.0f) player.EditReligion().SetFaithBalance(FixedPoint(balance));
+    }
+}
+
+// Linux XP2 RVA 0x2d6fd60
+static void ReadAttributes(IDatabasePtr db, GameCore::Player::Instance& player) {
+    if (SerializationDatabase::ColumnExists(db, "PlayerAttributes", "Type")) {
+        Database::QueryPtr pQuery(db->Query("SELECT Type, Name, Value from PlayerAttributes WHERE ID=?", -1));
+        if (pQuery) {
+            const Remapping::Entry* remap;
+            int id;
+            remap = Remapping::Manager::FindTarget(player.GetID());
+            id = remap ? remap->uiWorldBuilderPlayerID : static_cast<uint>(player.GetID());
+            pQuery->Bind(1, id);
+            while (pQuery->Step())
+                ApplyPlayerAttribute(player, pQuery->GetText(0), pQuery->GetText(1), pQuery->GetText(2));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2d6fd00
+bool Serializer::ReadGameStateAttributes(IDatabasePtr pkDatabase) {
+    auto& players = GameCore::Player::Manager::GetInstance();
+    for (PlayerTypes player = PlayerTypes(0); players.IsValidRange(player); player = PlayerTypes(static_cast<int>(player) + 1)) {
+        if (players.IsValid(player)) ReadAttributes(pkDatabase, players.GetPlayer(player));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d70620
+bool Serializer::GetRemappingList(IDatabasePtr pkDatabase, Remapping::RemapList& kList) {
+    const auto& leaders = Definitions::GetLeaderDefinitions();
+    const auto& civilizations = Definitions::GetCivilizationDefinitions();
+    Database::QueryPtr pQuery(pkDatabase->Query(
+        "SELECT ID, CivilizationType, LeaderType, CivilizationLevelType, Status, Initialized from Players order by ID",
+        -1));
+    while (pQuery->Step()) {
+        const char* civilization = pQuery->GetText(1);
+        const char* leader = pQuery->GetText(2);
+        const int civIndex = civilizations.FindIndex(civilization);
+        const int leaderIndex = leaders.FindIndex(leader);
+        if ((civIndex < 0 && std::strcmp(civilization, "UNDEFINED") && std::strcmp(civilization, "RANDOM")) ||
+            (leaderIndex < 0 && std::strcmp(leader, "UNDEFINED") && std::strcmp(civilization, "RANDOM")))
+            continue;
+        Remapping::Entry entry;
+        entry.uiWorldBuilderPlayerID = pQuery->GetInt(0);
+        entry.szCivilizationType = pQuery->GetText(1);
+        entry.szLeaderType = pQuery->GetText(2);
+        entry.szCivilizationLevelType = pQuery->GetText(3);
+        entry.eTargetPlayer = PlayerTypes(-1);
+        if ((entry.szCivilizationType.GetLength() != 0 && entry.szCivilizationType.Compare("RANDOM") != 0 &&
+             entry.szCivilizationType.Compare("UNDEFINED") != 0) ||
+            (entry.szLeaderType.GetLength() != 0 && entry.szLeaderType.Compare("RANDOM") != 0 &&
+             entry.szLeaderType.Compare("UNDEFINED") != 0))
+            kList.push_back(entry);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d708d0
+PlayerTypes Serializer::SerializedIDToPlayerID(int id) {
+    if (const auto* entry = Remapping::Manager::FindSource(id)) return entry->eTargetPlayer;
+    return PlayerTypes(id);
 }
 
 } // namespace GameCore::WorldBuilder::Player

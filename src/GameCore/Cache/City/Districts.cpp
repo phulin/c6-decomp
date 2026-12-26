@@ -125,4 +125,50 @@ GameCore::Cache::District::Instance * Districts::Find(GameCore::IDType id) const
     return pkPlayer ? pkPlayer->GetDistricts().Find(id) : nullptr;
 }
 
+// Linux XP2 RVA 0x2715940
+const GameCore::Cache::District::Instance * Districts::GetDistrict(GameCore::DistrictTypes eDistrict) const {
+    eDistrict = GameCore::Types::GetIndex(eDistrict);
+    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+        const GameCore::Cache::District::Instance * pkDistrict = Find(*it);
+        if (pkDistrict && pkDistrict->GetType() == eDistrict) return pkDistrict;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2715a20
+bool Districts::IsComplete(GameCore::DistrictTypes eDistrict, int iPlotIndex) const {
+    eDistrict = GameCore::Types::GetIndex(eDistrict);
+    if (iPlotIndex >= 0) {
+        if (const GameCore::Cache::District::Instance * pkDistrict = GetDistrictAt(iPlotIndex)) return pkDistrict->IsComplete();
+        return false;
+    }
+    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+        const GameCore::Cache::District::Instance * pkDistrict = Find(*it);
+        if (pkDistrict && pkDistrict->GetType() == eDistrict && pkDistrict->IsComplete()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2715b70
+bool Districts::IsPillaged(GameCore::DistrictTypes eDistrict, int iPlotIndex) const {
+    eDistrict = GameCore::Types::GetIndex(eDistrict);
+    if (iPlotIndex >= 0) {
+        if (const GameCore::Cache::District::Instance * pkDistrict = GetDistrictAt(iPlotIndex)) return pkDistrict->IsPillaged();
+        return false;
+    }
+    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+        const GameCore::Cache::District::Instance * pkDistrict = Find(*it);
+        if (pkDistrict && pkDistrict->GetType() == eDistrict && pkDistrict->IsPillaged()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2715c10
+bool Districts::IsContaminated(GameCore::DistrictTypes eDistrict) const {
+    eDistrict = GameCore::Types::GetIndex(eDistrict);
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID()))
+        return pkCity->GetDistricts().IsContaminated(eDistrict);
+    return false;
+}
+
 } // namespace GameCore::Cache::City

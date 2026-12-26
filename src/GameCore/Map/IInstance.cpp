@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <algorithm>
 #include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/IInstanceIsPlot.inl"
 #include "GameCore/Map/PlotDistance.inl"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -467,11 +468,6 @@ GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(const GameCore::Plot
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x27993b0
-bool IInstance::IsPlot(const GameCore::PlotCoord & kLocation) const {
-    return kLocation.x >= 0 && kLocation.x < GetGridWidth() && kLocation.y >= 0 && kLocation.y < GetGridHeight();
-}
 
 // Linux XP2 RVA 0x21a3ee0
 GameCore::PlotCoord IInstance::GetPlotXY(int iIndex) const {

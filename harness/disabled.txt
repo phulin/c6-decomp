@@ -7,21 +7,9 @@
 # Usage reports
 Telemetry::
 
-# The map editor. A normal game only asks whether it is active.
-GameCore::WorldBuilder::(\w+::Manager::Initialize|Manager::CloseSerializationDatabase)\(
-
 # Wording shown to players
 Localization::String::Compose\(
-
-# What the screens' Lua scripts can ask about a city. The harness has no screens
-# and no Lua.
-GameCore::Cache::Lua::ICity::l\w+\(
-
-# Adding functions to SQLite and printing its memory use. Nothing calls them.
-Database::Connection::(RegisterFunction|LogMemoryStats)\(
 
 # Printing the loosely typed property maps, for desync reports only.
 operator<<\(AutoVariableString&, Data::(Typed)?VariantMap const&\)
 
-# Civ6's own major-civ AI: calling a victory's Lua function.
-GameCore::AI::VictorySupportFunctions::CallLuaFunction\(

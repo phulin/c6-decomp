@@ -100,7 +100,7 @@ rule object
   deps = gcc
   description = Compiling $in
 rule link
-  command = cc -Wl,--gc-sections -o $out $in -pthread -lm -ldl -lgcc_s
+  command = cc -Wl,--gc-sections -Wl,-z,muldefs -o $out $in -pthread -lm -ldl -lgcc_s
   description = Linking $out
 rule test_archive
   command = ar rcsT $out.$$$$.tmp $in && mv $out.$$$$.tmp $out
@@ -228,6 +228,8 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
             # The keys hash their names with the host key creator.
             "reconstruction/src/GameCore/Configuration/Keys.o",
             "reconstruction/src/GameCore/AI/Operation/OperationEvaluator.o",
+            # The shared empty value belongs to the host variant manager.
+            "reconstruction/src/GameCore/WorldBuilder/ChangedObjects.o",
         }
         test_archive = "reconstruction/test-" + Path(archive).name
         members = [obj for obj in objects if obj not in startup]

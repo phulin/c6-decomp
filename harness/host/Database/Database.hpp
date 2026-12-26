@@ -1,14 +1,18 @@
 #pragma once
-// Civ6's thin layer over SQLite. Custom SQL functions, memory statistics and
-// foreign key validation are declared for the vtable but not implemented.
+// Civ6's thin layer over SQLite.
 #include <memory>
 #include <vector>
 
 #include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseFunctionContext1.hpp"
 #include "Database/IDatabaseLogger.hpp"
 #include "Database/IDatabaseQuery1.hpp"
+#include "Database/IDatabaseScalerFunction.hpp"
 
 struct sqlite3;
+struct sqlite3_context;
+struct Mem;
+typedef struct Mem sqlite3_value;
 struct sqlite3_stmt;
 
 namespace Database {
@@ -21,8 +25,12 @@ struct GUID {
 };
 bool operator==(const GUID& left, const GUID& right);
 
-class IDatabaseScalerFunction;
-class IDatabaseAggregateFunction;
+class IDatabaseAggregateFunction {
+public:
+    virtual ~IDatabaseAggregateFunction() {}
+    virtual void Step(IDatabaseFunctionContext1* context) = 0;
+    virtual void Finalize(IDatabaseFunctionContext1* context) = 0;
+};
 
 class IDatabaseMemoryAllocator {
 public:
@@ -105,9 +113,9 @@ public:
     void SetLogger(IDatabaseLogger* logger) override;
     void LogMessage(const char* message) const override;
     void LogWarning(const char* message) const override;
-    virtual void LogError(const char* message) const;
-    virtual bool RegisterFunction(const char* name, int arguments, bool deterministic, IDatabaseScalerFunction* function);
-    virtual bool RegisterFunction(const char* name, int arguments, bool deterministic, IDatabaseAggregateFunction* function);
+    void LogError(const char* message) const override;
+    void RegisterFunction(const char* name, int arguments, bool deterministic, IDatabaseScalerFunction* function) override;
+    virtual void RegisterFunction(const char* name, int arguments, bool deterministic, IDatabaseAggregateFunction* function);
     virtual int UnRegisterFunction(const char* name);
     virtual void LogMemoryStats();
     virtual bool ValidateFKConstraints() const;
@@ -194,6 +202,44 @@ private:
     Connection* m_pConnection;
     sqlite3_stmt* m_pStatement;
     std::vector<unsigned int> m_ColumnHashes;
+};
+
+class FunctionContext : public IDatabaseFunctionContext1 {
+public:
+    FunctionContext(sqlite3_context* context, unsigned int arguments, sqlite3_value** values);
+    static void* operator new(std::size_t bytes);
+    static void operator delete(void* data);
+
+    void* QueryInterface(GUID id) override;
+    void Destroy() override;
+    unsigned int GetArgumentCount() const override;
+    ColumnTypes GetArgumentType(unsigned int argument) const override;
+    const char* GetText(unsigned int argument) override;
+    bool GetBool(unsigned int argument) override;
+    int GetInt(unsigned int argument) override;
+    long GetInt64(unsigned int argument) override;
+    double GetReal(unsigned int argument) override;
+    void SetErrorResult(const char* message) override;
+    void SetNULLResult() override;
+    void SetResult(int value) override;
+    void SetResult(long value) override;
+    void SetResult(double value) override;
+    void SetResult(const char* text) override;
+    void SetResult(const char* text, int length) override;
+    void SetResultLiteral(const char* text) override;
+    virtual ~FunctionContext();
+
+    int IncrementReference();
+    int DecrementReference();
+    int GetReferenceCount();
+    sqlite3_context* Sqlite3Context();
+    sqlite3_value** Sqlite3Values();
+
+private:
+    int m_iReferences;
+    sqlite3_context* m_pContext;
+    unsigned int m_uiArguments;
+    sqlite3_value** m_pValues;
 };
 
 } // namespace Database

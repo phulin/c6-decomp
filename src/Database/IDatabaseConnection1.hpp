@@ -8,8 +8,9 @@ namespace Database {
 
 class IDatabaseLogger;
 class IDatabaseQuery1;
+class IDatabaseScalerFunction;
 
-// Linux Civ6 Connection vtable at 0x53b30a0, through LogWarning (+0xd8).
+// Linux Civ6 Connection vtable at 0x53b30a0, through RegisterFunction (+0xe8).
 class IDatabaseConnection1 : public IDatabaseUnknown {
 public:
     virtual void Close() = 0;
@@ -38,6 +39,8 @@ public:
     virtual void SetLogger(IDatabaseLogger*) = 0;
     virtual void LogMessage(const char*) const = 0;
     virtual void LogWarning(const char*) const = 0;
+    virtual void LogError(const char*) const = 0;
+    virtual void RegisterFunction(const char*, int, bool, IDatabaseScalerFunction*) = 0;
 };
 
 } // namespace Database

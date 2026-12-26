@@ -1,4 +1,5 @@
 #include <cstring>
+#include <sstream>
 
 #include <sqlite3.h>
 
@@ -286,6 +287,95 @@ sqlite3* Connection::GetSQLite() { return m_pDatabase; }
 // Linux Civ6 VA 0x395ccbe
 void Connection::ReleaseStatement(sqlite3_stmt* statement) const {
     if (sqlite3_finalize(statement) != SQLITE_OK) Connection::LogError(Connection::ErrorMessage());
+}
+
+static void CallScalerFunction(sqlite3_context* context, int arguments, sqlite3_value** values) {
+    if (auto* function = static_cast<IDatabaseScalerFunction*>(sqlite3_user_data(context))) {
+        FunctionContext call(context, arguments, values);
+        function->Execute(&call);
+    }
+}
+
+static void DeleteScalerFunction(void* data) { delete static_cast<IDatabaseScalerFunction*>(data); }
+
+// Linux Civ6 VA 0x395b7d8
+void Connection::RegisterFunction(const char* name, int arguments, bool deterministic,
+                                  IDatabaseScalerFunction* function) {
+    const int flags = deterministic ? SQLITE_UTF8 | SQLITE_DETERMINISTIC : SQLITE_UTF8;
+    sqlite3_create_function_v2(m_pDatabase, name, arguments, flags, function, CallScalerFunction, nullptr,
+                                      nullptr, DeleteScalerFunction);
+}
+
+static void StepAggregateFunction(sqlite3_context* context, int arguments, sqlite3_value** values) {
+    if (auto* function = static_cast<IDatabaseAggregateFunction*>(sqlite3_user_data(context))) {
+        FunctionContext call(context, arguments, values);
+        function->Step(&call);
+    }
+}
+
+static void FinalizeAggregateFunction(sqlite3_context* context) {
+    if (auto* function = static_cast<IDatabaseAggregateFunction*>(sqlite3_user_data(context))) {
+        FunctionContext call(context, 0, nullptr);
+        function->Finalize(&call);
+    }
+}
+
+static void DeleteAggregateFunction(void* data) { delete static_cast<IDatabaseAggregateFunction*>(data); }
+
+// Linux Civ6 VA 0x395b886
+void Connection::RegisterFunction(const char* name, int arguments, bool deterministic,
+                                  IDatabaseAggregateFunction* function) {
+    const int flags = deterministic ? SQLITE_UTF8 | SQLITE_DETERMINISTIC : SQLITE_UTF8;
+    sqlite3_create_function_v2(m_pDatabase, name, arguments, flags, function, nullptr, StepAggregateFunction,
+                                      FinalizeAggregateFunction, DeleteAggregateFunction);
+}
+
+// Linux Civ6 VA 0x395b9ce
+void Connection::LogMemoryStats() {
+    int unused;
+    int mallocCurrent, mallocMax, pageCurrent, pageMax, scratchCurrent, scratchMax, lookAsideCurrent, lookAsideMax;
+    int pageOverflow, pageOverflowMax, scratchOverflow, scratchOverflowMax;
+    int mallocLargest, pageLargest, scratchLargest;
+    sqlite3_status(SQLITE_STATUS_MEMORY_USED, &mallocCurrent, &mallocMax, 0);
+    sqlite3_status(SQLITE_STATUS_PAGECACHE_USED, &pageCurrent, &pageMax, 0);
+    sqlite3_status(SQLITE_STATUS_SCRATCH_USED, &scratchCurrent, &scratchMax, 0);
+    sqlite3_status(SQLITE_STATUS_MALLOC_SIZE, &unused, &mallocLargest, 0);
+    sqlite3_status(SQLITE_STATUS_PAGECACHE_SIZE, &unused, &pageLargest, 0);
+    sqlite3_status(SQLITE_STATUS_SCRATCH_SIZE, &unused, &scratchLargest, 0);
+    sqlite3_status(SQLITE_STATUS_PAGECACHE_OVERFLOW, &pageOverflow, &pageOverflowMax, 0);
+    sqlite3_status(SQLITE_STATUS_SCRATCH_OVERFLOW, &scratchOverflow, &scratchOverflowMax, 0);
+    sqlite3_db_status(m_pDatabase, SQLITE_DBSTATUS_LOOKASIDE_USED, &lookAsideCurrent, &lookAsideMax, 0);
+    int statements = -1;
+    sqlite3_stmt* statement = nullptr;
+    do {
+        statement = sqlite3_next_stmt(m_pDatabase, statement);
+        ++statements;
+    } while (statement);
+
+    std::stringstream text;
+    text << std::endl;
+    text << "-- SQLite Memory Statistics --" << std::endl;
+    text << "Memory Usage:" << std::endl;
+    text << "\t\t[Cur]\t\t[Max]" << std::endl;
+    text << "Malloc:\t\t" << mallocCurrent << "\t\t" << mallocMax << std::endl;
+    text << "PageCache:\t" << pageCurrent << "\t\t" << pageMax << std::endl;
+    text << "LookAside:\t" << lookAsideCurrent << "\t\t" << lookAsideMax << std::endl;
+    text << "Scratch:\t" << scratchCurrent << "\t\t" << scratchMax << std::endl;
+    text << std::endl;
+    text << "Static Buffer Overflows:" << std::endl;
+    text << "\t\t[TooLarge]\t[NoSpace]" << std::endl;
+    text << "PageCache:\t" << pageOverflow << "\t\t" << pageOverflowMax << std::endl;
+    text << "Scratch:\t" << scratchOverflow << "\t\t" << scratchOverflowMax << std::endl;
+    text << std::endl;
+    text << "Largest Allocations:" << std::endl;
+    text << "Malloc:\t\t" << mallocLargest << std::endl;
+    text << "PageCache:\t" << pageLargest << std::endl;
+    text << "Scratch:\t" << scratchLargest << std::endl;
+    text << std::endl;
+    text << "Prepared Statements:" << std::endl;
+    text << "Current:\t\t" << statements << std::endl;
+    text << "------------------------------";
+    if (m_pLogger) m_pLogger->Log(text.str().c_str(), TYPE_MESSAGE);
 }
 
 // Linux Civ6 VA 0x395b99e

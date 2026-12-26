@@ -3,7 +3,24 @@
 #include "GameCore/Cache/District/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/Cache/City/Manager.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "Lua/Details/Functions.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+
+namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
 namespace GameCore::Cache::Lua {
 
@@ -75,5 +92,114 @@ void IDistrict::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lIsUnderSiege, 0, "lIsUnderSiege", 0);
     lua_setfield(L, t, "IsUnderSiege");
 }
+
+// Linux XP2 RVA 0x2781a80
+int32 IDistrict::lGetLocation(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLocation());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2781ac0
+int32 IDistrict::lGetCity(lua_State* L) {
+    if (auto* district = GetInstance(L, 1, true)) {
+        ICity::Push(L, const_cast<City::Instance*>(City::Manager::GetCity(district->GetCityID())));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2781b20
+int32 IDistrict::lGetComponentID(lua_State* L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2781b60
+int32 IDistrict::lGetAirUnits(lua_State* L) {
+    ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>> unitIDs;
+    ::Types::Vector<const Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>> units;
+    if (auto* district = GetInstance(L, 1, true)) {
+        district->GetAirUnits(unitIDs);
+        for (auto it = unitIDs.begin(); it != unitIDs.end(); ++it) {
+            if (it->IsValid()) {
+                if (const auto* unit = Context::GetPlayer(it->GetOwner()).GetUnits().Find(it->GetID())) units.push_back(unit);
+            }
+        }
+    }
+    lua_pushboolean(L, units.size() != 0);
+    lua_createtable(L, units.size(), 0);
+    int index = 1;
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        IUnit::Push(L, const_cast<Unit::Instance*>(*it));
+        lua_rawseti(L, -2, index++);
+    }
+    return 2;
+}
+
+// Linux XP2 RVA 0x2781d10
+int32 IDistrict::lGetReligionHealRate(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetYieldIncludingBuildings(GameCore::YIELD_FAITH));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2781d70
+inline int32 IDistrict::lGetX(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetX); }
+
+// Linux XP2 RVA 0x2781d80
+inline int32 IDistrict::lGetY(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetY); }
+
+// Linux XP2 RVA 0x2781d90
+inline int32 IDistrict::lGetID(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetID); }
+
+// Linux XP2 RVA 0x2781da0
+inline int32 IDistrict::lIsComplete(lua_State* L) { return BasicLuaMethod(L, &District::Instance::IsComplete); }
+
+// Linux XP2 RVA 0x2781db0
+inline int32 IDistrict::lIsPillaged(lua_State* L) { return BasicLuaMethod(L, &District::Instance::IsPillaged); }
+
+// Linux XP2 RVA 0x2781dc0
+inline int32 IDistrict::lGetOwner(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetOwner); }
+
+// Linux XP2 RVA 0x2781dd0
+inline int32 IDistrict::lGetType(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetType); }
+
+// Linux XP2 RVA 0x2781de0
+inline int32 IDistrict::lGetDamage(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetDamage); }
+
+// Linux XP2 RVA 0x2781df0
+inline int32 IDistrict::lGetMaxDamage(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetMaxDamage); }
+
+// Linux XP2 RVA 0x2781e00
+inline int32 IDistrict::lGetBaseDefenseStrength(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetBaseDefenseStrength); }
+
+// Linux XP2 RVA 0x2781e10
+inline int32 IDistrict::lGetDefenseStrength(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetDefenseStrength); }
+
+// Linux XP2 RVA 0x2781e20
+inline int32 IDistrict::lGetAttackStrength(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetAttackStrength); }
+
+// Linux XP2 RVA 0x2781e30
+inline int32 IDistrict::lCanAttack(lua_State* L) { return BasicLuaMethod(L, &District::Instance::CanAttack); }
+
+// Linux XP2 RVA 0x2781e40
+inline int32 IDistrict::lGetYield(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetYield); }
+
+// Linux XP2 RVA 0x2781e50
+inline int32 IDistrict::lGetAdjacencyYield(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetAdjacencyYield); }
+
+// Linux XP2 RVA 0x2781e60
+inline int32 IDistrict::lGetAirUnitCount(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetAirUnitCount); }
+
+// Linux XP2 RVA 0x2781e70
+inline int32 IDistrict::lGetAirSlots(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetAirSlots); }
+
+// Linux XP2 RVA 0x2781e80
+inline int32 IDistrict::lGetExtraRegionalRange(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetExtraRegionalRange); }
+
+// Linux XP2 RVA 0x2781e90
+inline int32 IDistrict::lGetExtraRegionalEntertainment(lua_State* L) { return BasicLuaMethod(L, &District::Instance::GetExtraRegionalEntertainment); }
+
+// Linux XP2 RVA 0x2781ea0
+inline int32 IDistrict::lIsUnderSiege(lua_State* L) { return BasicLuaMethod(L, &District::Instance::IsUnderSiege); }
 
 } // namespace GameCore::Cache::Lua

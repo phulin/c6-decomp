@@ -30,6 +30,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/YieldMonitor/Functions.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
 
@@ -340,6 +341,30 @@ void Instance::Update(const GameCore::Game::Instance * pkGame, bool bUpdateChild
         for (uint i = 0; i < GetComponentCount(); ++i)
             static_cast<Component::IInstance *>(EditComponentByIndex(i))->UpdateCache(true, false);
     }
+}
+
+// Linux XP2 RVA 0x27639e0
+uint Instance::RegisterComponent(const char* pszComponentName, GameCore::Game::CreateComponentFunc kFunc) {
+    if (!pszComponentName) return UINT32_MAX;
+    const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
+    auto itr = m_kComponentRegistry.begin();
+    uint uiIndex = 0;
+    for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
+        if (itr->m_uiID == uiComponentID) break;
+    }
+    if (itr != m_kComponentRegistry.end()) {
+        itr->m_uiID = uiComponentID;
+        itr->m_szID = pszComponentName;
+        itr->m_kCreator = kFunc;
+    } else {
+        ComponentEntry kEntry;
+        kEntry.m_uiID = uiComponentID;
+        kEntry.m_szID = pszComponentName;
+        kEntry.m_kCreator = kFunc;
+        uiIndex = m_kComponentRegistry.size();
+        m_kComponentRegistry.push_back(std::move(kEntry));
+    }
+    return uiIndex;
 }
 
 } // namespace GameCore::Cache::Game

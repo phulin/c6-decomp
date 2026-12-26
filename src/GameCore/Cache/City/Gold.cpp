@@ -58,4 +58,18 @@ bool Gold::CanPlaceUnit(uint uiUnitHash) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2719a20
+bool Gold::IsBuildingFaithPurchaseEnabled(uint uiTypeHash) const {
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID()))
+        return pkCity->GetGold().IsBuildingFaithPurchaseEnabled(GameCore::HashID(uiTypeHash));
+    return false;
+}
+
+// Linux XP2 RVA 0x2719a80
+bool Gold::IsUnitFaithPurchaseEnabled(uint uiTypeHash) const {
+    if (const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(m_pkParent->GetComponentID()))
+        return pkCity->GetGold().IsUnitFaithPurchaseEnabled(GameCore::HashID(uiTypeHash));
+    return false;
+}
+
 } // namespace GameCore::Cache::City

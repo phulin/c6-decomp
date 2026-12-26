@@ -364,6 +364,37 @@ auto _Hash<Traits>::insert(const key_type& key) -> std::pair<iterator, bool> {
     return {it, true};
 }
 
+// XP2 0x2d75d80 adds a moved entry.
+template<class Traits>
+template<class Value, class>
+auto _Hash<Traits>::insert(Value&& value) -> std::pair<iterator, bool> {
+    return emplace(std::forward<Value>(value));
+}
+
+// XP2 0x2d5b5f0
+template<class Traits>
+void _Hash<Traits>::_Erase_bucket(iterator node, size_type bucket) {
+    auto& first = _Vec[2 * bucket];
+    auto& last = _Vec[2 * bucket + 1];
+    if (first == node) {
+        if (last == node) {
+            first = _Unchecked_end();
+            last = _Unchecked_end();
+        } else {
+            ++first;
+        }
+    } else if (last == node) {
+        --last;
+    }
+}
+
+// XP2 0x2d5a6d0
+template<class Traits>
+auto _Hash<Traits>::erase(iterator node) -> iterator {
+    _Erase_bucket(node, _Hashval(_Key(*node)));
+    return _List.erase(node);
+}
+
 } // namespace Detail
 
 // Linux XP2 RVA 0x2425860

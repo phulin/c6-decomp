@@ -1,3 +1,8 @@
+#include "GameCore/Cache/District/Instance.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/Player/Districts.hpp"
+#include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Cache/Player/Cities.hpp"
 #include "GameCore/Cache/Player/Manager.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
@@ -104,6 +109,16 @@ void Manager::RequestCommand(const GameCore::Player::ComponentID & kCityOrDistri
     GameCore::Messages::CityCommand message;
     message.Init(kCityOrDistrict, request);
     GameCore::Messages::Manager::BroadcastMessage(message);
+}
+
+// Linux XP2 RVA 0x271c260
+const GameCore::Cache::District::Instance * Manager::GetDistrictAt(const GameCore::PlotCoord & kLocation) {
+    if (kLocation.IsValid()) {
+        const GameCore::Player::ComponentID kDistrict = Context::GetMap().GetCities().GetDistrict(kLocation);
+        if (kDistrict.IsValid())
+            return Context::GetPlayer(kDistrict.GetPlayer()).GetDistricts().Find(kDistrict.GetID());
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Cache::City
