@@ -270,7 +270,9 @@ Achievements::Achievements(Context::Instance* context)
       m_OnBarbarianTribeUnitRansomed(),
       m_OnBarbarianTribeIncited(),
       m_OnTradingPostChanged(),
-      m_OnUnitTakeDefenseDamage() {}
+      m_OnUnitTakeDefenseDamage() {
+    Reset();
+}
 
 // Linux XP2 RVA 0x28edbe0
 void Achievements::Reset() {
@@ -978,7 +980,7 @@ void Achievements::Check_VictoryDifficultyAchievements(PlayerTypes player) {
         if (difficulty == "DIFFICULTY_DEITY") {
             auto& alexander = Globals::GetPlayer(player);
             std::unique_ptr<Database::IDatabaseQuery1> ranking(Globals::GetContext()->GetGameplayDatabase()->Query(
-                "SELECT Score from HistoricRankings where HistoricLeader=\"LOC_ALEXANDER_ENDGAME_RANKING_LEADER_1_NAME\"", -1));
+                "SELECT Score from HistoricRankings where HistoricLeader='LOC_ALEXANDER_ENDGAME_RANKING_LEADER_1_NAME'", -1));
             if (ranking) {
                 ranking->Step();
                 const int score = ranking->GetInt(0);
@@ -1626,21 +1628,22 @@ void Achievements::OnImprovementConstructed(Map::Plot::Instance* pPlot, const Im
         for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city) {
             Map::CityPlotArray plots;
             cityPlots.GetPurchasedPlots(city->GetComponentID(), plots);
-            bool hasGeothermal = false;
-            bool hasSolar = false;
-            bool hasWind = false;
-            const bool hasDam = dam && city->GetBuildings().HasBuilding(static_cast<BuildingTypes>(dam->GetCollectionIndex()));
+            int hasGeothermal = 0;
+            int hasWind = 0;
+            int hasSolar = 0;
+            int hasDam = 0;
+            if (dam) hasDam = city->GetBuildings().HasBuilding(static_cast<BuildingTypes>(dam->GetCollectionIndex()));
             for (const auto index : plots) {
                 const auto* plot = map->GetPlot(index);
                 const auto improvement = plot->GetImprovementType();
                 if (geothermal && improvement == static_cast<ImprovementTypes>(geothermal->GetCollectionIndex())) {
-                    hasGeothermal = true;
+                    hasGeothermal = 1;
                 } else if (solar && improvement == static_cast<ImprovementTypes>(solar->GetCollectionIndex())) {
-                    hasSolar = true;
+                    hasSolar = 1;
                 } else if (wind && improvement == static_cast<ImprovementTypes>(wind->GetCollectionIndex())) {
-                    hasWind = true;
+                    hasWind = 1;
                 }
-                if (hasDam && hasSolar && hasWind && hasGeothermal) {
+                if (hasGeothermal == 1 && hasWind == 1 && hasSolar == 1 && hasDam) {
                     UnlockAchievement(plot->GetOwner(), "VSV_ACHIEVEMENT_31");
                 }
             }
