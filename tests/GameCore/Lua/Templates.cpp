@@ -130,10 +130,12 @@ void hks_pushnamedcclosure(lua_State* L, lua_CFunction f, int n, const char* nam
     lua_pushcclosure(L, f, n);
 }
 
-void Lua::Details::CCallWithErrorHandling(lua_State* L, lua_CFunction f, void* data) {
+bool Lua::Details::CCallWithErrorHandling(lua_State* L, lua_CFunction f, void* data) {
     check(!data, "registration context");
     auto call = symbol<int (*)(lua_State*, lua_CFunction, void*)>("lua_cpcall");
-    check(call(L, f, data) == 0, "protected registration");
+    const bool succeeded = call(L, f, data) == 0;
+    check(succeeded, "protected registration");
+    return succeeded;
 }
 
 namespace {

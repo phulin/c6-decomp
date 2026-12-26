@@ -3,6 +3,9 @@
 #include "GameCore/Cache/Unit/Experience.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
@@ -38,6 +41,57 @@ void IUnitExperience::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPromotions");
     hks_pushnamedcclosure(L, lGetVeteranName, 0, "lGetVeteranName", 0);
     lua_setfield(L, t, "GetVeteranName");
+}
+
+// Linux XP2 RVA 0x27b06c0
+int32 IUnitExperience::lGetUnit(lua_State* L) {
+    IUnit::Push(L, GetInstance(L, 1, true)->GetUnit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b06f0
+int32 IUnitExperience::lGetExperiencePoints(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetExperiencePoints());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b0720
+int32 IUnitExperience::lGetExperienceForNextLevel(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetExperienceForNextLevel());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b0750
+int32 IUnitExperience::lGetLevel(lua_State* L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetLevel());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b0780
+int32 IUnitExperience::lHasPromotion(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    lua_pushboolean(L, unit->HasPromotion(static_cast<UnitPromotionTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b07d0
+int32 IUnitExperience::lGetPromotions(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    Types::Vector<UnitPromotionTypes, Types::LinearAlloc::Default<1, 0>> values;
+    unit->GetPromotions(values);
+    lua_createtable(L, values.size(), 0);
+    int index = 1;
+    for (auto value : values) {
+        lua_pushinteger(L, static_cast<int>(value));
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b08a0
+int32 IUnitExperience::lGetVeteranName(lua_State* L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetVeteranName());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

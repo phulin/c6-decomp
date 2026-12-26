@@ -8,11 +8,26 @@
 #include "GameCore/WorldBuilder/Mod/MetaData.hpp"
 #include "GameCore/WorldBuilder/Mod/WorldBuilderSettings.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
+#include "Localization/String.hpp"
+#include "String/Buffer.inl"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
 
 namespace Platform {
 int strcmp(const char*, const char*);
+bool IsEmptyGUID(const ::Types::GUID&);
+void CreateGUID(::Types::GUID&);
+char* GUIDToString(char*, unsigned int, const ::Types::GUID&, bool);
+}
+
+namespace Localization {
+String Lookup(const char*);
+class Language {
+public:
+    const char* GetType() const;
+};
+const Language* GetCurrentLanguage();
 }
 
 namespace GameCore::WorldBuilder::Mod {
@@ -321,6 +336,59 @@ MapSettings& Manager::EditMapSettings() {
 // Linux XP2 RVA 0x2d68180
 LocalizationStringTable& Manager::EditLocalizationStrings() {
     return m_kLocalizationStrings;
+}
+
+// Linux XP2 RVA 0x2d67d30
+void Manager::Initialize() {
+    ::Types::GUID guid = WorldBuilder::Manager::GetInstance().GetID();
+    if (Platform::IsEmptyGUID(guid)) Platform::CreateGUID(guid);
+    m_kMetaData.SetID(guid);
+    m_kMetaData.SetVersion(1);
+    m_kMapSettings.SetID("MAP");
+    m_kMapSettings.SetDirty(false);
+    m_kWorldBuilderSettings.SetID("WORLDBUILDER");
+
+    ::String::Buffer<64, ::String::ASCII> id;
+    Platform::GUIDToString(id.GetBufferWriter(), id.GetBufferSize(), guid, false);
+
+    ::String::Buffer<512, ::String::ASCII> key;
+    key.Format("LOC_%s_MOD_TITLE", id.c_str());
+    m_kMetaData.SetTitle(key.c_str());
+    {
+        auto text = Localization::Lookup("LOC_WORLDBUILDER_DEFAULT_MOD_TITLE");
+        if (!text.IsEmpty()) m_kLocalizationStrings.Add(Localization::GetCurrentLanguage()->GetType(), key.c_str(), text.toUTF8());
+    }
+
+    key.Format("LOC_%s_MOD_DESCRIPTION", id.c_str());
+    m_kMetaData.SetDescription(key.c_str());
+    {
+        auto text = Localization::Lookup("LOC_WORLDBUILDER_DEFAULT_MOD_DESCRIPTION");
+        if (!text.IsEmpty()) m_kLocalizationStrings.Add(Localization::GetCurrentLanguage()->GetType(), key.c_str(), text.toUTF8());
+    }
+
+    key.Format("LOC_%s_MAP_NAME", id.c_str());
+    m_kMapSettings.SetName(key.c_str());
+    {
+        auto text = Localization::Lookup("LOC_WORLDBUILDER_DEFAULT_MAP_NAME");
+        if (!text.IsEmpty()) m_kLocalizationStrings.Add(Localization::GetCurrentLanguage()->GetType(), key.c_str(), text.toUTF8());
+    }
+
+    key.Format("LOC_%s_MAP_DESCRIPTION", id.c_str());
+    m_kMapSettings.SetDescription(key.c_str());
+    {
+        auto text = Localization::Lookup("LOC_WORLDBUILDER_DEFAULT_MAP_DESCRIPTION");
+        if (!text.IsEmpty()) m_kLocalizationStrings.Add(Localization::GetCurrentLanguage()->GetType(), key.c_str(), text.toUTF8());
+    }
+}
+
+// Linux XP2 RVA 0x2d68190
+Manager& Manager::GetInstance() {
+    return WorldBuilder::Manager::GetInstance().GetModManager();
+}
+
+// Linux XP2 RVA 0x2d67c90
+void WorldBuilderSettings::SetID(const char* pszID) {
+    SetString(m_szID, pszID);
 }
 
 } // namespace GameCore::WorldBuilder::Mod

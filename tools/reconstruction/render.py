@@ -496,6 +496,7 @@ def _render(record, records, problems, parents, anonymous):
                                ("TypedVariantMap", "Civ6 0x3960742, 0x3960891"),
                                ("TypedVariantVectorMap", "Civ6 0x3965a70, 0x3965ffa")],
         "Lua::Table::Field": [("Table", "0x27754d0, 0x2785eb0, 0x278b810")],
+        "Lua::Table::iterator": [("Table", "Civ6 0x3bf9160, 0x3bf9230")],
         "GameCore::AI::BehaviorTree::SharedData": [
             ("Factory", "0x26e1a88, 0x26e1b9b, 0x26e1dc8")],
         "GameCore::AI::BehaviorTree::BehaviorTree": [

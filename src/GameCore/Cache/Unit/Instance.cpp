@@ -9,11 +9,20 @@
 #include "GameCore/Cache/UnitGreatPerson/EventStream/Entry.hpp"
 #include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
 #include "GameCore/Cache/UnitTrade/EventStream/Entry.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/ObjectPairing/Manager.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Cache/Unit/InstanceID.inl"
+#include "GameCore/Cache/Unit/InstanceOwner.inl"
 
 namespace GameCore::Cache::Unit {
 
@@ -30,11 +39,6 @@ GameCore::DomainTypes Instance::GetDomain() const {
 // Linux XP2 RVA 0x2728800
 GameCore::Player::UnitID Instance::GetComponentID() const {
     return {m_kVariants.m_eOwner, m_kConstants.m_id};
-}
-
-// Linux XP2 RVA 0x278a6a0
-GameCore::PlayerTypes Instance::GetOwner() const {
-    return m_kVariants.m_eOwner;
 }
 
 // Linux XP2 RVA 0x27ae420
@@ -391,5 +395,53 @@ namespace GameCore::Cache::Unit {
 Instance::Instance()
     : m_kArchaeology(this), m_kExperience(this), m_kGreatPerson(this),
       m_kRockBand(this), m_kTrade(this), m_kAbility(this) {}
+
+// Linux XP2 RVA 0x2805820
+bool Instance::IsHuman() const {
+    return GetOwner() != PlayerTypes::NO_PLAYER && Context::GetPlayer(GetOwner()).IsHuman();
+}
+
+// Linux XP2 RVA 0x2805850
+int Instance::GetFormationUnitCount() const {
+    if (const auto* unit = GameCore::Unit::CManager::GetUnit(GetComponentID())) return unit->GetFormationUnitCount();
+    return -1;
+}
+
+// Linux XP2 RVA 0x2805890
+int Instance::GetFormationID() const {
+    if (const auto* unit = GameCore::Unit::CManager::GetUnit(GetComponentID())) return unit->GetFormationID();
+    return -1;
+}
+
+// Linux XP2 RVA 0x28058e0
+Localization::String Instance::GetLootName() const {
+    if (const auto* unit = GameCore::Unit::CManager::GetUnit(GetComponentID())) return unit->GetEspionage().GetLootName();
+    return "";
+}
+
+// Linux XP2 RVA 0x2805930
+Localization::String Instance::GetPursuingSpyName() const {
+    if (const auto* unit = GameCore::Unit::CManager::GetUnit(GetComponentID())) return unit->GetEspionage().GetPursuingSpyName();
+    return "";
+}
+
+// Linux XP2 RVA 0x2805980
+int Instance::GetBarbarianTribeIndex() const {
+    int tribe = -1;
+    const auto* unit = GameCore::Unit::CManager::GetUnit(GetComponentID());
+    if (unit && unit->IsBarbarian()) tribe = unit->GetBarbarianTribeIndex();
+    return tribe;
+}
+
+// Linux XP2 RVA 0x28059d0
+bool Instance::GetAirUnits(eastl::vector<const Instance*, eastl::allocator>* pkUnitList) const {
+    const auto& children = ObjectPairing::Manager::GetInstance().GetChildren(GetComponentID());
+    for (auto child = children.begin(); child != children.end(); ++child) {
+        if (child->GetType() != 1) continue;
+        const auto* unit = Context::GetPlayer(GetOwner()).GetUnits().Find(child->GetID());
+        if (unit && unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) pkUnitList->push_back(unit);
+    }
+    return pkUnitList->size() != 0;
+}
 
 } // namespace GameCore::Cache::Unit

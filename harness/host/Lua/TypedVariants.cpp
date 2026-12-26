@@ -1,0 +1,76 @@
+#include "Data/TypedVariantManager.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Lua/Host.hpp"
+#include "Lua/Table.inl"
+#include "Platform/Memory.hpp"
+
+namespace Lua {
+
+template<>
+inline bool Details::Get<bool>(lua_State* L, int index) { return lua_toboolean(L, index); }
+
+// Linux Civ6 VA 0x3255ff0
+Value::operator bool() const { return GetAs<bool>(); }
+
+// Linux Civ6 VA 0x3bf5400
+Value::operator double() const { return GetAs<double>(); }
+
+namespace Details {
+
+// Copies a script table into a property map, and the tables in it into maps of
+// their own.
+// Linux Civ6 VA 0x3bf4380
+void TableToTypedVariantMap(lua_State* L, Table& table, ::Data::TypedVariantMap* map) {
+    for (auto field = table.begin(); field != table.end(); ++field) {
+        unsigned int key;
+        if (field->first.GetType() == TYPE_STRING) {
+            const String name = field->first.ToString();
+            key = map->GetManager()->RegisterKey(name.c_str());
+        } else {
+            key = field->first.GetAs<int>();
+        }
+
+        switch (field->second.GetType()) {
+        case TYPE_NIL: map->SetVariant(key, 0u); break;
+        case TYPE_BOOLEAN: {
+            const bool flag = field->second;
+            map->SetVariant(key, flag);
+            break;
+        }
+        case TYPE_NUMBER: {
+            const int whole = field->second;
+            const double number = field->second;
+            if (number != whole) map->SetVariant(key, static_cast<float>(number));
+            else map->SetVariant(key, whole);
+            break;
+        }
+        case TYPE_STRING: {
+            const char* const text = field->second;
+            map->SetVariant(key, text);
+            break;
+        }
+        case TYPE_TABLE: {
+            Table child(field->second);
+            auto* childMap = new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../CivTech/Libs/Lua/Lua_DataVariantSupport.cpp", 516, 51, 0) ::Data::TypedVariantMap;
+            childMap->SetManager(map->GetManager());
+            map->SetVariant(key, childMap);
+            TableToTypedVariantMap(L, child, childMap);
+            break;
+        }
+        default: break;
+        }
+    }
+}
+
+// Linux Civ6 VA 0x3bf4310
+void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map) {
+    if (lua_istable(L, index)) {
+        Table table(L, index);
+        TableToTypedVariantMap(L, table, map);
+    }
+}
+
+} // namespace Details
+
+} // namespace Lua

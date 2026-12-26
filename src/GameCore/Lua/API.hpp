@@ -53,7 +53,7 @@ HksObject hks_obj_newlstringhashed(lua_State*, const char*, std::size_t, unsigne
 void hks_pushnamedcclosure(lua_State*, lua_CFunction, int, const char*, int);
 
 namespace Lua::Details {
-void CCallWithErrorHandling(lua_State*, lua_CFunction, void*);
+bool CCallWithErrorHandling(lua_State*, lua_CFunction, void*);
 }
 
 namespace Platform {

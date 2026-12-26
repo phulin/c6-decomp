@@ -11,7 +11,7 @@
 namespace Platform {
 int _stricmp(const char*, const char*);
 long strtol(const char*, char**, int);
-bool StringToGUID(::Types::GUID&, const char*);
+bool StringToGUID(::Types::GUID*, const char*);
 bool IsEmptyGUID(const ::Types::GUID&);
 } // namespace Platform
 
@@ -26,7 +26,7 @@ int StringToInt(const char* pszString) {
 static void ApplyModMetaData(MetaData& kMetaData, const char* name, const char* value) {
     if (Platform::_stricmp(name, "ID") == 0) {
         ::Types::GUID id;
-        if (Platform::StringToGUID(id, value)) {
+        if (Platform::StringToGUID(&id, value)) {
             kMetaData.SetID(id);
             WorldBuilder::Manager::GetInstance().SetMod(true);
             if (Platform::IsEmptyGUID(WorldBuilder::Manager::GetInstance().GetID()))

@@ -9,4 +9,9 @@ const Instance& GetInstance() {
     return Context::Globals::GetConfiguration()->GetMapConfiguration();
 }
 
+// Linux XP2 RVA 0x28eaa40
+Instance& EditInstance() {
+    return Context::Globals::EditConfiguration()->EditMapConfiguration();
+}
+
 } // namespace GameCore::Configuration::Map

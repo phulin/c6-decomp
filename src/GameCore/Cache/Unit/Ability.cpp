@@ -1,15 +1,10 @@
 #include "Types/Vector.inl"
-#include "GameCore/Cache/Unit/Ability.hpp"
+#include "GameCore/Cache/Unit/Ability.inl"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitAbility/EventStream/Entry.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::Cache::Unit {
-
-// Linux XP2 RVA 0x27afa10
-const ::Types::Vector<GameCore::UnitAbilityTypes, ::Types::LinearAlloc::Default<1, 0> > & Ability::GetAbilities() const {
-    return m_kVariants.m_aAbilities;
-}
 
 // Linux XP2 RVA 0x27fb030
 Ability::Ability(GameCore::Cache::Unit::Instance * pkParent)
