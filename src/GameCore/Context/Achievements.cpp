@@ -138,9 +138,8 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "MSVC2012.inl"
-#include "Path/FixedBuffer.hpp"
+#include "Path/FixedBuffer.inl"
 #include "RecycledIDContainer.inl"
-#include "String/Base.inl"
 #include "String/Buffer.inl"
 #include "Types/Vector.inl"
 

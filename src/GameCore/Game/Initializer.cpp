@@ -103,7 +103,7 @@
 #include "ASL/StdLib/Sort.inl"
 #include "MSVC2012.hpp"
 #include "MSVC2012.inl"
-#include "Path/FixedBuffer.hpp"
+#include "Path/FixedBuffer.inl"
 #include "String/BufferIOPath.inl"
 #include "String/Functions.hpp"
 #include "Telemetry/TagData.inl"

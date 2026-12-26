@@ -26869,7 +26869,7 @@ rva	output	evidence	linkage
 0x28e8a60	src/GameCore/Definition/Civilization.cpp	source	_ZNK8GameCore10Definition12Civilization12GetAdjectiveEv
 0x28e8a80	src/GameCore/Configuration/Game/Resolver/Functions.cpp	included	_ZNK8GameCore13Configuration4Game8Instance19GetMapConfigurationEv
 0x28e8af0	src/GameCore/Game/Initializer.cpp	included	_ZN8GameCore4Game8Instance13GetSyncRandomEv
-0x28e8b00	src/Path/FixedBuffer.cpp	native	_ZN4Path11FixedBufferC2Ev
+0x28e8b00	src/Path/FixedBuffer.cpp	included	_ZN4Path11FixedBufferC2Ev
 0x28e8cc0	src/GameCore/Configuration/Game/Resolver/Functions.cpp	included	_ZN5Types14HashTable_BaseIjE5beginEv
 0x28e8d00	src/GameCore/Configuration/Game/Resolver/Functions.cpp	included	_ZNK5Types24HashTableForwardIteratorIjEneERKS1_
 0x28e8d20	src/GameCore/Configuration/Game/Resolver/Functions.cpp	included	_ZN5Types14HashTable_BaseIjE3endEv
@@ -27090,8 +27090,8 @@ rva	output	evidence	linkage
 0x2907850	src/GameCore/Definition/RandomEvent.cpp	source	_ZNK8GameCore10Definition11RandomEvent18GetRandomEventTypeEv
 0x2907860	src/GameCore/Congress/Resolution.cpp	native	_ZNK8GameCore8Congress10Resolution23GetResolutionTypeStringEv
 0x2907880	src/GameCore/Definition/ResolutionEffect.cpp	source	_ZNK8GameCore10Definition16ResolutionEffect13GetModifierIdEv
-0x2907980	src/Path/FixedBuffer.cpp	native	_ZN4Path11FixedBufferC2EPKw
-0x2907af0	src/Path/FixedBuffer.cpp	native	_ZN4Path11FixedBufferC2ERKS0_
+0x2907980	src/Path/FixedBuffer.cpp	included	_ZN4Path11FixedBufferC2EPKw
+0x2907af0	src/Path/FixedBuffer.cpp	included	_ZN4Path11FixedBufferC2ERKS0_
 0x290b8a0	src/GameCore/Context/Globals.cpp	native	_ZN8GameCore7Context7Globals6GetMapEv
 0x290b8b0	src/GameCore/Context/Globals.cpp	transform	_ZN8GameCore7Context7Globals7EditMapEv
 0x290b8c0	src/GameCore/Context/Globals.cpp	native	_ZN8GameCore7Context7Globals10GetLogFileEv
