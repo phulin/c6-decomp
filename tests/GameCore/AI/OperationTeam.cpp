@@ -2,6 +2,7 @@
 #include "GameCore/AI/CivKnowledge.hpp"
 #include "GameCore/AI/Operation/OperationTarget.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/PlotCoordXY.inl"
 
 #include <cassert>
 

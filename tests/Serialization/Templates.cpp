@@ -1,6 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/RelicSource.hpp"
 #include "GameCore/AI/BehaviorTree/DataTypes.hpp"
 #include "GameCore/City/Operations/Types/TypeHash.hpp"

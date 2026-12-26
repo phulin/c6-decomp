@@ -14,6 +14,7 @@
 
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/PlotCoordXY.inl"
 
 // Compile all methods on observed types, including calls whose stream and
 // map dependencies are still pending. Runtime checks below use small rows.

@@ -1,6 +1,6 @@
 #include "GameCore/Pathfinder/WorkingNode.hpp"
 #include "GameCore/Pathfinder/NodeVector.inl"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "FixedPointT.inl"
 
 #include <cassert>

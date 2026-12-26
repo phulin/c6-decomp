@@ -6,6 +6,7 @@
 
 #include "GameCore/City/Combat.hpp"
 #include "GameCore/ParentPtr.inl"
+#include "GameCore/PlotCoordXY.inl"
 
 #include <cassert>
 

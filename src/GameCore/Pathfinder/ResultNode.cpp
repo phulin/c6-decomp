@@ -13,6 +13,7 @@
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
+#include "GameCore/PlotCoordXY.inl"
 
 // Linux XP2 RVA 0x27b3af0
 int GameCore::Pathfinder::ResultNode::GetTurns() const {

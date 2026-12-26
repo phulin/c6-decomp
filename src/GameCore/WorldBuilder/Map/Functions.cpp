@@ -11,6 +11,7 @@
 #include "Data/TypedVariantManager.hpp"
 #include "EASTL/list.h"
 #include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Configuration.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Map/Area/Builder.hpp"
@@ -18,13 +19,14 @@
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Map/InitializationParameters.inl"
 #include "GameCore/Map/IInstanceIsPlot.inl"
+#include "GameCore/Map/IInstancePlotXY.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Builder.hpp"
 #include "GameCore/Map/Player/Visibility/VisibilityUpdates.inl"
 #include "GameCore/Map/Plot/TerrainAccess.inl"
 #include "GameCore/Map/Properties/Types.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
-#include "GameCore/Map/River/Instance.hpp"
+#include "GameCore/Map/River/Instance.inl"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/StartPosInfo.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
@@ -32,6 +34,7 @@
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
 #include "GameCore/Map/Terrain/Manager.hpp"
 #include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "Path/FixedBuffer.inl"
 #include "String/Buffer.inl"
@@ -45,6 +48,47 @@ long strtol(const char*, char**, int);
 }
 
 namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d630a0
+bool WriteMap(IDatabasePtr pkDatabase, const GameCore::Map::Instance* pkMap) {
+    {
+        Database::QueryPtr pQuery(pkDatabase->Query(
+            "INSERT INTO Map (ID, Width, Height, TopLatitude, BottomLatitude, WrapX, WrapY, MapSizeType) VALUES (?,?,?,?,?,?,?,?)",
+            -1));
+        if (pQuery) {
+            pQuery->BindText(1, "Default", -1);
+            pQuery->Bind(2, pkMap->GetGridWidth());
+            pQuery->Bind(3, pkMap->GetGridHeight());
+            pQuery->Bind(4, pkMap->GetTopLatitude());
+            pQuery->Bind(5, pkMap->GetBottomLatitude());
+            pQuery->Bind(6, static_cast<int>(pkMap->IsWrapX()));
+            pQuery->Bind(7, static_cast<int>(pkMap->IsWrapY()));
+            pQuery->BindText(8, Types::GetName(pkMap->GetMapSize()), -1);
+            pQuery->Execute();
+        }
+    }
+    {
+        Database::QueryPtr pQuery(pkDatabase->Query("INSERT INTO MapAttributes (Name, Value) VALUES (?,?)", -1));
+        if (pQuery) {
+            const auto& config = *Context::Globals::GetConfiguration();
+            const auto& mapConfig = config.GetMapConfiguration();
+            ::String::Buffer<260, ::String::ASCII> script;
+            if (mapConfig.GetScript(script.GetBufferWriter(), script.GetBufferSize())) {
+                pQuery->BindText(1, "MapScript", -1);
+                pQuery->BindText(2, script.c_str(), -1);
+                pQuery->Execute();
+                pQuery->Reset();
+            }
+            if (config.GetRuleSet()) {
+                pQuery->BindText(1, "Ruleset", -1);
+                pQuery->BindText(2, config.GetRuleSet(), -1);
+                pQuery->Execute();
+                pQuery->Reset();
+            }
+        }
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x2d636d0
 static void ApplyMapAttribute(GameCore::Configuration::Game::Instance& kConfig,

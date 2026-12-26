@@ -1,4 +1,5 @@
 #include "GameCore/Combat/Results.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include <cassert>
 #include <cstring>
 

@@ -2201,7 +2201,7 @@ void Achievements::OnGameTurnStarted(uint) {
                         hasTunnel = true;
                     }
                     if (plot->GetRouteType() == railroad) hasRailroad = true;
-                    if (hasCanal && hasDam && hasAqueduct && hasBridge && hasRailroad && hasTunnel) {
+                    if (hasCanal && hasDam && hasAqueduct && hasRailroad && hasBridge && hasTunnel) {
                         UnlockAchievement(plot->GetOwner(), "VSV_ACHIEVEMENT_13");
                     }
                 }
@@ -2210,7 +2210,8 @@ void Achievements::OnGameTurnStarted(uint) {
                     for (auto unit = player.GetUnits().Begin(); unit != player.GetUnits().End(); ++unit) {
                         if (static_cast<UnitTypes>(zombie->GetCollectionIndex()) == unit->GetType()) ++zombies;
                     }
-                    if (zombies >= 20) UnlockAchievement(player.GetID(), "STK6_ACHIEVEMENT_03");
+                    if (zombies < 20) continue;
+                    UnlockAchievement(player.GetID(), "STK6_ACHIEVEMENT_03");
                 }
             }
         }

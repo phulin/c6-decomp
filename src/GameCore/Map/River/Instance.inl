@@ -19,6 +19,26 @@ inline const String::Basic & River::Instance::GetCustomName() const {
     return m_szCustomName;
 }
 
+// Linux XP2 RVA 0x2d67020
+inline void River::Instance::SetType(GameCore::NamedRiverTypes eType) {
+    m_eRiver = eType;
+}
+
+// Linux XP2 RVA 0x2d67000
+inline GameCore::CivilizationTypes River::Instance::GetDiscoveringCiv() const {
+    return static_cast<CivilizationTypes>(m_uiDiscoveringCivHash);
+}
+
+// Linux XP2 RVA 0x2d67030
+inline void River::Instance::SetDiscoveringCiv(GameCore::CivilizationTypes eCiv) {
+    m_uiDiscoveringCivHash = static_cast<uint>(eCiv);
+}
+
+// Linux XP2 RVA 0x2d67040
+inline void River::Instance::SetCustomName(const String::Basic & kStr) {
+    m_szCustomName = kStr;
+}
+
 // Linux XP2 RVA 0x2de9d00
 inline bool River::Instance::IsFloodable() const {
     return m_eRiver != NamedRiverTypes{-1} && m_aFloodplainIndices.size() > 0;

@@ -1,7 +1,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameEffects/PlotYieldData.hpp"
 
 #include <cassert>

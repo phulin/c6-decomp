@@ -11,6 +11,7 @@
 #include "GameEffects/Memory/Allocator.inl"
 #include "Types/guid_t.hpp"
 #include "MSVC2012.inl"
+#include "GameCore/PlotCoordXY.inl"
 
 #include <cassert>
 #include <cstdlib>

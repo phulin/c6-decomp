@@ -9,6 +9,7 @@
 #include "GameCore/Map/StartPosInfo.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "RecycledIDContainer.inl"
+#include "GameCore/PlotCoordXY.inl"
 
 #include <cassert>
 #include <utility>

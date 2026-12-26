@@ -1,5 +1,5 @@
 #include "GameCore/Pathfinder/PackedCoord.hpp"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordXY.inl"
 
 namespace GameCore::Pathfinder {
 

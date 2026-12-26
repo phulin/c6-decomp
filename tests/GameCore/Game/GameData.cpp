@@ -3,6 +3,7 @@
 #include "GameCore/Game/ArchaeologicalRecord.hpp"
 #include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
 #include "GameCore/Game/Gossip/TurnVisibility.inl"
+#include "GameCore/PlotCoordXY.inl"
 
 #include <cassert>
 

@@ -16,27 +16,13 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
+#include "GameCore/PlotCoordXY.inl"
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d67020
-void River::Instance::SetType(GameCore::NamedRiverTypes eType) {
-    m_eRiver = eType;
-}
 
 // Linux XP2 RVA 0x2de9d20
 uint River::Instance::GetNumFloods() const {
     return m_aFloods.size();
-}
-
-// Linux XP2 RVA 0x2d67000
-GameCore::CivilizationTypes River::Instance::GetDiscoveringCiv() const {
-    return static_cast<CivilizationTypes>(m_uiDiscoveringCivHash);
-}
-
-// Linux XP2 RVA 0x2d67030
-void River::Instance::SetDiscoveringCiv(GameCore::CivilizationTypes eCiv) {
-    m_uiDiscoveringCivHash = static_cast<uint>(eCiv);
 }
 
 // Linux XP2 RVA 0x2de9d90
@@ -67,15 +53,6 @@ const GameCore::Map::River::PlotIndexPairVector & River::Instance::GetEdges() co
 // Linux XP2 RVA 0x2d61460
 int River::Instance::GetEdgeCount() const {
     return m_aRiverEdgeList.size();
-}
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d67040
-void River::Instance::SetCustomName(const String::Basic & kStr) {
-    m_szCustomName = kStr;
 }
 
 } // namespace GameCore::Map
