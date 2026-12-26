@@ -5,6 +5,7 @@
 #include "GameCore/WorldBuilder/Mod/Serializer.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameCore/WorldBuilder/Unit/Serializer.hpp"
+#include "GameCore/WorldBuilder/ChangedObjects.hpp"
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
 #include "Types/guid_t.hpp"
@@ -41,19 +42,28 @@ struct Connection final : Test::ConnectionBase {
 Connection primary("primary");
 Connection bootstrap("bootstrap");
 
+// Supplies the connections without opening any files. An explicit
+// instantiation may name the private members it sets.
+void Open(GameCore::WorldBuilder::SerializationDatabase& database);
+
+template<auto Bootstrap, auto Primary>
+struct Connections {
+    friend void Open(GameCore::WorldBuilder::SerializationDatabase& database) {
+        (database.*Bootstrap).reset(&bootstrap);
+        (database.*Primary).reset(&primary);
+    }
+};
+template struct Connections<&GameCore::WorldBuilder::SerializationDatabase::m_BootstrapConnection,
+                            &GameCore::WorldBuilder::SerializationDatabase::m_DatabaseConnection>;
+
 } // namespace
 
 namespace GameCore::WorldBuilder {
 
-// Supply connections at the file-opening boundary without performing host I/O.
-IDatabasePtr SerializationDatabase::Open(const ::Types::IOPath*, ErrorCode*) {
-    m_BootstrapConnection.reset(&bootstrap);
-    m_DatabaseConnection.reset(&primary);
-    return m_DatabaseConnection.get();
-}
-
 // No editor values should be present in this test.
 ValueEntry::~ValueEntry() { std::abort(); }
+
+void ChangedObjects::Clear() {}
 
 // An unopened database must never reach any of the state readers.
 bool Player::Serializer::ReadGameStateAttributes(IDatabasePtr) { std::abort(); }
@@ -61,6 +71,8 @@ bool Map::Serializer::Read(IDatabasePtr) { std::abort(); }
 bool City::Serializer::Read(IDatabasePtr) { std::abort(); }
 bool Unit::Serializer::Read(IDatabasePtr) { std::abort(); }
 bool Mod::Serializer::Read(IDatabasePtr) { std::abort(); }
+bool Map::Serializer::ReadRequiredConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::Configuration::Game::Instance & kConfig) { std::abort(); }
+bool Player::Serializer::ReadRequiredConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::Configuration::Game::Instance & kConfig) { std::abort(); }
 
 } // namespace GameCore::WorldBuilder
 
@@ -73,7 +85,7 @@ int main() {
     assert(database.Uninitialize());
     assert(!database.IsIntialized());
     auto* opened = new SerializationDatabase;
-    opened->Open(nullptr, nullptr);
+    Open(*opened);
     assert(opened->IsIntialized());
     assert(opened->GetDatabaseConnection() == &primary);
     primary.count = 2;
@@ -91,7 +103,7 @@ int main() {
     primary.count = bootstrap.count = 0;
     {
         SerializationDatabase clean;
-        clean.Open(nullptr, nullptr);
+        Open(clean);
         assert(clean.Uninitialize());
         assert(!clean.IsIntialized());
         assert(clean.GetDatabaseConnection() == nullptr);
