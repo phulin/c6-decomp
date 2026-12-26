@@ -566,7 +566,7 @@ void CultureAi::BidOnWorldCongressResolution(GameCore::Congress::Manager& congre
         if (xValue == 0) {
             iSide = Game::GetInstance().GetRandNum(2, "Random World Congress Discussion Side");
             iVotes = Game::GetInstance().GetRandNum(3, "Random World Congress Discussion Votes") + 1;
-            iVotes = std::min(iMaxVotes, iVotes);
+            iVotes = std::min(iVotes, iMaxVotes);
         }
         const auto* pFavoredDefinition =
             Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(pDiscussion->GetDiscussionType()));
