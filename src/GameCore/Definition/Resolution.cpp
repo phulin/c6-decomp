@@ -37,11 +37,6 @@ void Resolution::SetAILuaTargetChooser(const char * aILuaTargetChooser) {
     else m_AILuaTargetChooser.Clear();
 }
 
-// Linux XP2 RVA 0x2037af0
-uint32 Resolution::GetAITargetChooserHash() const {
-    return m_AITargetChooserHash;
-}
-
 // Linux XP2 RVA 0x22149e0
 void Resolution::SetAITargetChooser(const char * aITargetChooser) {
     if (aITargetChooser) m_AITargetChooser = ::String::Basic(aITargetChooser);
@@ -111,11 +106,6 @@ void Resolution::SetResolutionType(const char * resolutionType) {
     if (resolutionType) m_ResolutionType = resolutionType;
     else m_ResolutionType.Empty();
     m_ResolutionTypeHash = resolutionType ? GameCore::Utilities::MakeHash(resolutionType) : 0;
-}
-
-// Linux XP2 RVA 0x2038950
-uint32 Resolution::GetTargetKindHash() const {
-    return m_TargetKindHash;
 }
 
 // Linux XP2 RVA 0x2214c90

@@ -48,11 +48,6 @@ bool GameCore::AI::CityKnowledge::IsOccupied() const {
     return m_isOccupied;
 }
 
-// Linux XP2 RVA 0x20def20
-int GameCore::AI::CityKnowledge::TimeSinceSeen() const {
-    return m_turnsSinceObservation;
-}
-
 // Linux XP2 RVA 0x21b6ec0
 int GameCore::AI::CityKnowledge::GetPopulation() const {
     return m_population;

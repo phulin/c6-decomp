@@ -9,4 +9,9 @@ inline const GameCore::PlotCoord & CityKnowledge::GetLocation() const {
     return m_location;
 }
 
+// Linux XP2 RVA 0x20def20
+inline int CityKnowledge::TimeSinceSeen() const {
+    return m_turnsSinceObservation;
+}
+
 } // namespace GameCore::AI

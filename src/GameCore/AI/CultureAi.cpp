@@ -1,111 +1,128 @@
-#include "GameCore/Definition/DiscussionEmergency.inl"
-#include "GameCore/AI/CivicAnalysis.inl"
-#include "GameCore/Unit/Archaeology.inl"
-#include "GameCore/ParentPtr.inl"
-#include "GameCore/PlotCoordOperations.inl"
-#include "GameCore/Context/Parameters.inl"
-#include "GameCore/Game/GlobalParameters.inl"
-#include "GameCore/Map/Plot/Instance.inl"
-#include "GameCore/Definition/EmergencyAlliance.inl"
-#include "RecycledIDContainer.inl"
-#include "GameCore/Context/Logging.inl"
-#include "GameCore/Player/Instance.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Message/Functions.inl"
-#include "GameCore/Player/ComponentID.hpp"
-#include "FAutoVariable.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/AI/GlobalAiCongressSupport.inl"
+#include "GameCore/Congress/Policy.inl"
+#include "GameCore/Definition/Discussion.inl"
+#include "GameCore/Definition/VotingBlocker.inl"
+#include "GameCore/Definition/Resolution.inl"
+#include "GameCore/AI/ResolutionBestOption.inl"
+#include "Types/VectorAt.inl"
+#include "ASL/StdLib/Sort.inl"
 #include "AutoVariable/Functions.hpp"
 #include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariable.hpp"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
-#include "GameCore/Player/Operations/Request.hpp"
-#include "Types/Vector.inl"
-#include "GameCore/AI/CultureAiAnalyzers.inl"
-#include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/AI/CivicAnalysis.hpp"
-#include "GameCore/AI/Control/Handle.inl"
-#include "GameCore/AI/Control/Contract.hpp"
-#include "GameCore/AI/Control/Manager.hpp"
-#include "GameCore/AI/Functions.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/AiEvent.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "ASL/StdLib/Sort.inl"
+#include "GameCore/AI/ResolutionChoice.inl"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/AI/CivicAnalysis.hpp"
+#include "GameCore/AI/CivicAnalysis.inl"
+#include "GameCore/AI/CongressSupport.hpp"
+#include "GameCore/AI/Control/Contract.hpp"
+#include "GameCore/AI/Control/Handle.inl"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/CultureAiAnalyzers.inl"
+#include "GameCore/AI/Economic.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Lists/Handler.inl"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/PolicyAnalysis.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/ResolutionAnalysis.hpp"
 #include "GameCore/AI/RockBandAnalysis.hpp"
-#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/AI/ValueHorizon.hpp"
-#include "GameCore/AI/Lists/Handler.inl"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/GreatWorkBuilding.hpp"
+#include "GameCore/City/GreatWorkSlot.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Congress/Discussion.hpp"
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Congress/Policy.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Definition/CongressAiChange.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/CongressAiChange.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/DiscussionEmergency.inl"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance.inl"
 #include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "GameCore/Definition/Government.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "GameCore/Definition/Government.hpp"
-#include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/VotingBlocker.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Emergency/Manager.hpp"
-#include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/ArchaeologicalRecord.hpp"
+#include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GlobalParameters.inl"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/NationalParks.hpp"
-#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
-#include "FixedPointT.inl"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/PlotCoord.hpp"
-#include "GameCore/City/GreatWorkBuilding.hpp"
-#include "GameCore/City/GreatWorkSlot.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Messages/CivicsCommand.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
-#include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Congress.hpp"
 #include "GameCore/Player/Culture.inl"
-#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Operations/ParameterMap.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
 #include "GameCore/Player/Operations/Types/TypeHash.hpp"
 #include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/PromiseTypes.hpp"
 #include "GameCore/ProposalRestrictionReasons.hpp"
-#include "GameCore/Message/Signal.inl"
-#include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Unit/Archaeology.hpp"
+#include "GameCore/Unit/Archaeology.inl"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameEffects/Instance.hpp"
-
-#include "ASL/StdLib/Sort.inl"
+#include "RecycledIDContainer.inl"
+#include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
+
 
 #include <algorithm>
 
@@ -362,9 +379,385 @@ void CultureAi::InitializeLists() {
     m_threadedRockbandAnalyzer.Initialize(m_rockbandAnalyzers.edit(), m_player->GetID());
 }
 
+// Linux XP2 RVA 0x202d250
+void CultureAi::VoteForWorldCongressResolution(GameCore::Congress::Manager& congress) {
+    if (m_player->IsHuman() || !m_player->IsMajor() || !m_player->IsAlive()) {
+        return;
+    }
+    ::Types::Vector<ResolutionTypes, ::Types::LinearAlloc::Default<1, 0>> resolutions;
+    congress.GetResolutionsToVoteOn(resolutions, m_player->GetID());
+    const auto compareResolutions = [this](const ResolutionTypes& lhs, const ResolutionTypes& rhs) {
+        const auto& favored = m_favoredResolutions.get();
+        if (favored.at(static_cast<int>(lhs)) != 0 && favored.at(static_cast<int>(rhs)) == 0) {
+            return true;
+        }
+        if (favored.at(static_cast<int>(lhs)) == 0 && favored.at(static_cast<int>(rhs)) != 0) {
+            return false;
+        }
+        const auto& analyzers = m_resolutionAnalyzers.get();
+        return analyzers.at(static_cast<int>(lhs)).Value() > analyzers.at(static_cast<int>(rhs)).Value();
+    };
+    ASL::StdLib::Sort::sort(resolutions.begin(), resolutions.end(), compareResolutions);
+
+    const int iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+    int iTotalCost = 0;
+    GameCore::FixedPoint xTotalValue(0);
+    for (const ResolutionTypes eResolution : resolutions) {
+        const int iVotes = m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).Value().AsInt() / 2;
+        iTotalCost += GameCore::Rules::Economic::Get().GetFavorCostOfVotes(iVotes);
+        xTotalValue += std::max(m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).Value(),
+                                GameCore::FixedPoint(0));
+    }
+    {
+        const GameCore::FixedPoint xOne(1);
+        iTotalCost = std::max(iTotalCost, 1);
+        xTotalValue = std::max(xTotalValue, xOne);
+    }
+    int iRemainingFavor = iFavor;
+    const GameCore::FixedPoint xFavorPercent = GameCore::FixedPoint(iFavor * 100) / xTotalValue;
+    for (const ResolutionTypes eResolution : resolutions) {
+        const GameCore::FixedPoint xValue = m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).Value();
+        const int iMaxVotes =
+            std::max(GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(std::max(iRemainingFavor, 0)), 0);
+        GameCore::FixedPoint xVotes = xValue / 2;
+        if (iTotalCost > iFavor) {
+            const GameCore::FixedPoint xScaledFavor = xValue.ScaleByPercentage(xFavorPercent, nullptr);
+            xVotes = GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(xScaledFavor.AsInt());
+        }
+        const int iVotes = std::max(std::min(iMaxVotes, xVotes.AsInt()), 1);
+        congress.SubmitResolutionVotes(m_player->GetID(), eResolution, iVotes);
+        iRemainingFavor -= GameCore::Rules::Economic::Get().GetFavorCostOfVotes(iVotes);
+
+        const int iOption = m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).BestOption();
+        if (iOption == 1 || iOption == 2) {
+            const auto& support = Game::GetInstance().GetGlobalAi().GetCongressSupport();
+            GameModifierAnalysis analysis;
+            support.FindTarget(
+                Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetAITargetChooserHash(),
+                *m_player, iOption, analysis);
+            if (analysis.District != DistrictTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.District);
+                continue;
+            } else if (analysis.Feature != FeatureTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Feature);
+                continue;
+            } else if (analysis.Government != GovernmentTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Government);
+                continue;
+            } else if (analysis.GreatPersonClass != GreatPersonClassTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.GreatPersonClass);
+                continue;
+            } else if (analysis.GreatWorkObject != GreatWorkObjectTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.GreatWorkObject);
+                continue;
+            } else if (analysis.MinorCivType != MinorCivBonusTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.MinorCivType);
+                continue;
+            } else if (analysis.Opponent != PlayerTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Opponent);
+                continue;
+            } else if (analysis.Policy != PolicyTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Policy);
+                continue;
+            } else if (analysis.Project != ProjectTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Project);
+                continue;
+            } else if (analysis.Religion != ReligionTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Religion);
+                continue;
+            } else if (analysis.Resource != ResourceTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Resource);
+                continue;
+            } else if (analysis.Yield != YieldTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Yield);
+                continue;
+            } else if (analysis.UnitPromotionClass != UnitPromotionClassTypes::NO_PROMOTION_CLASS) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.UnitPromotionClass);
+                continue;
+            }
+        }
+        m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).BestOption();
+        const auto* pDefinition = Definitions::GetResolutionDefinitions().Find(static_cast<uint>(eResolution));
+        const uint uiTargetKind = pDefinition->GetTargetKindHash();
+        switch (uiTargetKind) {
+        case 0x971e421cu:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, PlayerTypes{-1});
+            break;
+        case 0x855d97a5u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ResourceTypes{-1});
+            break;
+        case 0xdf6d7483u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, FeatureTypes{-1});
+            break;
+        case 0xa0ac91ecu:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GreatPersonClassTypes{-1});
+            break;
+        case 0x12739664u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, MinorCivBonusTypes{-1});
+            break;
+        case 0xa886d6d0u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GovernorTypes{-1});
+            break;
+        case 0x2999974au:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ReligionTypes{-1});
+            break;
+        case 0x9ecbb9d8u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GreatWorkObjectTypes{-1});
+            break;
+        case 0x080d3734u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, DistrictTypes{-1});
+            break;
+        case 0xd8a30267u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, BuildingTypes{-1});
+            break;
+        case 0x5f149060u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, GovernmentTypes{-1});
+            break;
+        case 0xef09d10bu:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, ProjectTypes{-1});
+            break;
+        case 0x9bccf485u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, UnitOperationTypes{-1});
+            break;
+        case 0xff7a3d6fu:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, PolicyTypes{-1});
+            break;
+        case 0xb1ee7844u:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, YieldTypes{-1});
+            break;
+        case 0x3fb57bdbu:
+            TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, UnitPromotionClassTypes::NO_PROMOTION_CLASS);
+            break;
+        }
+    }
+    BidOnWorldCongressResolution(congress);
+}
+
+// Linux XP2 RVA 0x202de80
+void CultureAi::BidOnWorldCongressResolution(GameCore::Congress::Manager& congress) {
+    if (m_player->IsHuman() || !m_player->IsMajor() || !m_player->IsAlive()) {
+        return;
+    }
+    ::Types::Vector<const Congress::Discussion*, ::Types::LinearAlloc::Default<1, 0>> discussions;
+    ::Types::Vector<VotingRestrictionReasons, ::Types::LinearAlloc::Default<1, 0>> restrictions;
+    congress.GetDiscussionsToVoteOn(discussions, restrictions, m_player->GetID());
+    int iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+    const GameCore::FixedPoint xDiscount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    int iDiscussion = 0;
+    for (const auto& pDiscussion : discussions) {
+        const auto* pDefinition =
+            Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(pDiscussion->GetDiscussionType()));
+        GameCore::FixedPoint xValue(0);
+        bool bIgnoreFavored = false;
+        if (pDefinition) {
+            if (const auto* pEmergency = pDefinition->GetEmergencyReference()) {
+                const EmergencyTypes eEmergency = static_cast<EmergencyTypes>(pEmergency->GetCollectionIndex());
+                xValue = ValueManager::Value(eEmergency, xDiscount, 0, 30,
+                                             *m_player, static_cast<PlayerTypes>(pDiscussion->GetTarget()), bIgnoreFavored);
+            }
+        }
+        const int iMaxVotes = std::max(GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(std::max(iFavor, 0)), 0);
+        int iVotes = std::max(
+            1, std::min(iMaxVotes, GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(xValue.Abs().AsInt() / 2)));
+        int iSide = xValue > 0;
+        if (xValue < 0 && static_cast<int>(m_player->GetID()) != pDiscussion->GetTarget()) {
+            iVotes = std::min(iVotes, 1);
+        }
+        if (xValue == 0) {
+            iSide = Game::GetInstance().GetRandNum(2, "Random World Congress Discussion Side");
+            iVotes = Game::GetInstance().GetRandNum(3, "Random World Congress Discussion Votes") + 1;
+            iVotes = std::min(iMaxVotes, iVotes);
+        }
+        const auto* pFavoredDefinition =
+            Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(pDiscussion->GetDiscussionType()));
+        if (!pFavoredDefinition) {
+            continue;
+        }
+        const DiscussionTypes eDiscussion = static_cast<DiscussionTypes>(pFavoredDefinition->GetCollectionIndex());
+        if (!bIgnoreFavored) {
+            if (IsDiscussionFavored(eDiscussion)) {
+                iSide = 1;
+            } else if (IsDiscussionDisfavored(eDiscussion)) {
+                iSide = 0;
+            }
+        }
+        const int iSignedVotes = (iSide ? 1 : -1) * iVotes;
+        if (iSignedVotes != 0) {
+            const auto* pBlocker =
+                Definitions::GetVotingBlockerDefinitions().Find(static_cast<uint>(restrictions[iDiscussion]));
+            const bool bUpvote = iSide != 0;
+            if (!pBlocker) {
+                congress.SubmitVotes(m_player->GetID(), *pDiscussion, iSignedVotes);
+                iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+            } else if (bUpvote) {
+                if (!pBlocker->IsNoUpvote()) {
+                    congress.SubmitVotes(m_player->GetID(), *pDiscussion, iSignedVotes);
+                    iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+                } else if (!pBlocker->IsNoDownvote()) {
+                    congress.SubmitVotes(m_player->GetID(), *pDiscussion, -1);
+                    iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+                }
+            } else {
+                if (!pBlocker->IsNoDownvote()) {
+                    congress.SubmitVotes(m_player->GetID(), *pDiscussion, iSignedVotes);
+                    iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+                } else if (!pBlocker->IsNoUpvote()) {
+                    congress.SubmitVotes(m_player->GetID(), *pDiscussion, 1);
+                    iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+                }
+            }
+        }
+        ++iDiscussion;
+    }
+}
+
+// Linux XP2 RVA 0x202e530
+void CultureAi::ChooseWorldCongressResolutionOptions(GameCore::Congress::Manager& congress) {
+    if (m_player->IsHuman() || !m_player->IsMajor() || !m_player->IsAlive()) {
+        return;
+    }
+    ::Types::Vector<ResolutionTypes, ::Types::LinearAlloc::Default<1, 0>> resolutions;
+    congress.GetResolutionsToDecideOn(resolutions, m_player->GetID());
+    for (const auto& eResolution : resolutions) {
+        const int iOption = m_resolutionAnalyzers.get().at(static_cast<int>(eResolution)).BestOption();
+        if (iOption == 1 || iOption == 2) {
+            const auto& support = Game::GetInstance().GetGlobalAi().GetCongressSupport();
+            GameModifierAnalysis analysis;
+            support.FindTarget(
+                Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetAITargetChooserHash(),
+                *m_player, iOption, analysis);
+            if (analysis.Opponent != PlayerTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Opponent);
+                continue;
+            } else if (analysis.Resource != ResourceTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Resource);
+                continue;
+            } else if (analysis.Religion != ReligionTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Religion);
+                continue;
+            } else if (analysis.GreatWorkObject != GreatWorkObjectTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.GreatWorkObject);
+                continue;
+            } else if (analysis.Policy != PolicyTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Policy);
+                continue;
+            } else if (analysis.Government != GovernmentTypes{-1}) {
+                TryToSubmitChoiceAndOption(congress, m_player->GetID(), eResolution, iOption, analysis.Government);
+                continue;
+            }
+        }
+        const auto* pDefinition = Definitions::GetResolutionDefinitions().Find(static_cast<uint>(eResolution));
+        const uint uiTargetKind = pDefinition->GetTargetKindHash();
+        switch (uiTargetKind) {
+        case 0x971e421cu:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, PlayerTypes{0}, 1);
+            break;
+        case 0x855d97a5u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, ResourceTypes{0}, 1);
+            break;
+        case 0xdf6d7483u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, FeatureTypes{0}, 1);
+            break;
+        case 0xa0ac91ecu:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, GreatPersonClassTypes{0}, 1);
+            break;
+        case 0x12739664u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, MinorCivBonusTypes{0}, 1);
+            break;
+        case 0xa886d6d0u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, GovernorTypes{0}, 1);
+            break;
+        case 0x2999974au:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, ReligionTypes{0}, 1);
+            break;
+        case 0x9ecbb9d8u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, GreatWorkObjectTypes{0}, 1);
+            break;
+        case 0x080d3734u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, DistrictTypes{0}, 1);
+            break;
+        case 0xd8a30267u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, BuildingTypes{0}, 1);
+            break;
+        case 0x5f149060u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, GovernmentTypes{0}, 1);
+            break;
+        case 0xef09d10bu:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, ProjectTypes{0}, 1);
+            break;
+        case 0xff7a3d6fu:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, PolicyTypes{0}, 1);
+            break;
+        case 0xb1ee7844u:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, YieldTypes{0}, 1);
+            break;
+        case 0x3fb57bdbu:
+            Congress::Manager::Edit().SubmitResolutionDecisionFromUi(m_player->GetID(), eResolution, UnitPromotionClassTypes{0}, 1);
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x202ecb0
+void CultureAi::GetBestCivicsToResearch(uint numCivics, GameCore::FixedPoint minScore,
+                                        ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& civics,
+                                        ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& scores) const {
+    civics.clear();
+    scores.clear();
+    GameCore::FixedPoint xLowest(minScore);
+    Context::Globals::GetMap();
+    for (const auto& analysis : m_civicAnalyzers.get()) {
+        if (analysis.GoalCivic() == CivicTypes{-1} || !m_player->GetCulture().CanProgress(analysis.GoalCivic())) {
+            continue;
+        }
+        const uint uiCivic =
+            Definitions::GetCivicDefinitions().At(static_cast<uint>(analysis.GoalCivic()))->GetTypeHash();
+        const GameCore::FixedPoint xValue = analysis.Value();
+        if (xValue <= minScore || (scores.size() >= numCivics && xValue < xLowest)) {
+            break;
+        }
+        if (scores.size() < numCivics) {
+            xLowest = scores.size() == 0 ? xValue : std::min(xLowest, xValue);
+            civics.push_back(uiCivic);
+            scores.push_back(xValue.AsInt());
+        } else {
+            const int iLowest = static_cast<uint>(std::min_element(scores.begin(), scores.end()) - scores.begin());
+            civics[iLowest] = uiCivic;
+            scores[iLowest] = xValue.AsInt();
+            xLowest = *std::min_element(scores.begin(), scores.end());
+        }
+    }
+}
+
 // Linux XP2 RVA 0x20310b0
 void CultureAi::InitializePostLoad() {
     for (auto& handle : m_managedContracts.edit()) handle.InitializePostLoad();
+}
+
+// Linux XP2 RVA 0x2031270
+void CultureAi::LogPolicyScores() {
+    auto* pLog = Context::Globals::GetLogging()->GetLogFile(0xbbf4c665u);
+    if (!pLog || !pLog->IsEnabled()) {
+        return;
+    }
+    const auto& policies = Definitions::GetPolicyDefinitions();
+    const auto& civics = Definitions::GetCivicDefinitions();
+    policies.GetCount();
+    const int iTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (const auto& analysis : m_civicAnalyzers.get()) {
+        if (analysis.TurnsNeeded() >= 0) {
+            pLog->Message("%d, %d, Civic, %s, %3.1f, %d", iTurn, m_player->GetID(),
+                          civics.At(static_cast<uint>(analysis.GoalCivic()))->GetCivicType(),
+                          analysis.Value().AsFloat(), analysis.TurnsNeeded());
+        }
+    }
+    for (const auto& analysis : m_policyAnalyzers.get()) {
+        if (analysis.Value() > 0) {
+            pLog->Message("%d, %d, Policies, %s, %3.1f", iTurn, m_player->GetID(),
+                          policies.At(static_cast<uint>(analysis.Policy()))->GetPolicyType(),
+                          analysis.Value().AsFloat());
+        }
+    }
 }
 
 // Linux XP2 RVA 0x203b850

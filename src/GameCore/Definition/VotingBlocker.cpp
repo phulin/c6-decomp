@@ -1,17 +1,8 @@
+#include "GameCore/Definition/VotingBlocker.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Definition/VotingBlocker.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x2038ed0
-bool GameCore::Definition::VotingBlocker::IsNoDownvote() const {
-    return m_NoDownvote;
-}
-
-// Linux XP2 RVA 0x2038ee0
-bool GameCore::Definition::VotingBlocker::IsNoUpvote() const {
-    return m_NoUpvote;
-}
 
 // Linux XP2 RVA 0x2051360
 uint32 GameCore::Definition::VotingBlocker::GetTypeHash() const {

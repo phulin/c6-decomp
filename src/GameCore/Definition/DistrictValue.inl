@@ -44,4 +44,9 @@ inline const ProjectReferenceCollection & District::GetProjectCollection() const
     return m_ProjectCollection;
 }
 
+// Linux XP2 RVA 0x284bfa0
+inline int32 District::GetEntertainment() const {
+    return m_Entertainment;
+}
+
 } // namespace GameCore::Definition

@@ -34,4 +34,14 @@ inline const char * Resolution::GetValidationLua() const {
     return m_ValidationLua.IsValid() ? m_ValidationLua.Get().c_str() : nullptr;
 }
 
+// Linux XP2 RVA 0x2037af0
+inline uint32 Resolution::GetAITargetChooserHash() const {
+    return m_AITargetChooserHash;
+}
+
+// Linux XP2 RVA 0x2038950
+inline uint32 Resolution::GetTargetKindHash() const {
+    return m_TargetKindHash;
+}
+
 } // namespace GameCore::Definition

@@ -199,11 +199,6 @@ int32 GameCore::Definition::District::GetAirSlots() const {
     return m_AirSlots;
 }
 
-// Linux XP2 RVA 0x284bfa0
-int32 GameCore::Definition::District::GetEntertainment() const {
-    return m_Entertainment;
-}
-
 // Linux XP2 RVA 0x285fd10
 float GameCore::Definition::District::GetMaxPerPlayer() const {
     return m_MaxPerPlayer;

@@ -33,16 +33,6 @@ int32 GameCore::Definition::Building::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 
-// Linux XP2 RVA 0x21d5370
-int32 GameCore::Definition::Building::GetEntertainment() const {
-    return m_Entertainment;
-}
-
-// Linux XP2 RVA 0x21d5460
-int32 GameCore::Definition::Building::GetHousing() const {
-    return m_Housing;
-}
-
 // Linux XP2 RVA 0x21e3a80
 bool GameCore::Definition::Building::IsEnabledByReligion() const {
     return m_EnabledByReligion;
