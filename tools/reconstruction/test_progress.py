@@ -61,6 +61,17 @@ class NativeSitesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate native marker"):
             progress.sites(self.root)
 
+    def test_definition_and_explicit_instantiation(self):
+        instance = "// Linux XP2 RVA 0x10\ntemplate void Hash<int>();\n"
+        definition = "// Linux XP2 RVA 0x10\n// Linux XP2 template Hash\ntemplate<class T>\nvoid Hash() {}\n"
+        self.source.write_text(definition)
+        self.source.with_suffix(".cpp").write_text(instance)
+        direct, _, _ = progress.sites(self.root)
+        self.assertEqual(direct, {"0x10": "src/Hash.inl"})
+        self.source.with_suffix(".cpp").write_text(instance * 2)
+        with self.assertRaisesRegex(ValueError, "duplicate native marker"):
+            progress.sites(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

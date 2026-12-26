@@ -14,6 +14,7 @@ from inventory import IMAGE, MODULE, digest
 import template_sites
 
 ADDRESS = re.compile(r"^\s*// Linux XP2 RVA (0x[0-9a-f]+)\b")
+INSTANTIATION = re.compile(r"template\s+[^<\s]")
 FIELDS = ("rva", "output", "evidence", "linkage")
 
 
@@ -29,17 +30,31 @@ def function_tables(root):
 
 
 def sites(root):
-    """Treat related template and direct markers as one covered address."""
+    """Treat related template and direct markers as one covered address.
+
+    A template definition and its explicit instantiation may share an address.
+    """
     direct, operations = {}, {}
+    instantiated = {}
     for path in sorted((root / "src").rglob("*")):
         if path.suffix not in {".hpp", ".inl", ".cpp"}:
             continue
-        for line in path.read_text().splitlines():
+        lines = path.read_text().splitlines()
+        for number, line in enumerate(lines):
             for pattern, index in ((ADDRESS, direct), (template_sites.MARKER, operations)):
                 m = pattern.match(line)
                 if m:
+                    code = next((text for text in lines[number + 1:]
+                                 if text and not text.startswith("//")), "")
+                    explicit = bool(INSTANTIATION.match(code))
                     if m[1] in index:
-                        raise ValueError(f"duplicate native marker {m[1]} in {path} and {index[m[1]]}")
+                        if pattern is not ADDRESS or instantiated[m[1]] in (None, explicit):
+                            raise ValueError(f"duplicate native marker {m[1]} in {path} and {index[m[1]]}")
+                        instantiated[m[1]] = None  # A third marker is always a duplicate.
+                        if explicit:
+                            continue
+                    elif pattern is ADDRESS:
+                        instantiated[m[1]] = explicit
                     index[m[1]] = str(path.relative_to(root))
     problems = []
     by_file = defaultdict(list)

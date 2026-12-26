@@ -96,11 +96,6 @@ void Resolution::SetName(const char * name) {
     else m_Name.Empty();
 }
 
-// Linux XP2 RVA 0x280cd30
-uint32 Resolution::GetResolutionTypeHash() const {
-    return m_ResolutionTypeHash;
-}
-
 // Linux XP2 RVA 0x2214c50
 void Resolution::SetResolutionType(const char * resolutionType) {
     if (resolutionType) m_ResolutionType = resolutionType;

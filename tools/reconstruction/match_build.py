@@ -862,7 +862,9 @@ def source_contexts(sources, tree, includes=()):
             # and assignment have no cleanup. GetComponentID still does.
             # Only the CityID fallback also has cleanup in those three.
             component = "GameCore/Player/ComponentID.cpp"
-            if source.stem in {"Governor", "City", "Unit", "District"} and component not in includes:
+            # Unit includes the assignment itself: ToString (0x23f0f20)
+            # sees GetID, but its call to GetOwner has a cleanup.
+            if source.stem in {"Governor", "City", "District"} and component not in includes:
                 context.extend(["-include", component])
             if source.stem in {"Unit", "District"}:
                 identifier = f"GameCore/Player/{source.stem}ID.cpp"
@@ -959,6 +961,7 @@ def source_contexts(sources, tree, includes=()):
         constructors = "GameCore/Player/ComponentIDConstructors.cpp"
         if (("GameCore/Player/ComponentID.cpp" in context
              or source.resolve() in (diplomacy, ROOT / "src/GameCore/Player/Trade.cpp",
+                                    ROOT / "src/GameEffects/Objects/Unit.cpp",
                                     ROOT / "src/GameCore/Messages/PlayerConnectionChange.cpp",
                                     ROOT / "src/GameCore/Messages/PlayerSnapshotStatus.cpp",
                                     ROOT / "src/GameCore/Barbarian/ClansManager.cpp",
@@ -1005,7 +1008,10 @@ def source_contexts(sources, tree, includes=()):
         for name, neighbour in (
                 ("GameCore/AI/BehaviorTree/OperationDiplomacy.cpp",
                  "GameCore/AI/BehaviorTree/OperationChangeTarget.cpp"),
-                ("GameAttributeText.cpp", "GameCore/Cache/City/Instance.cpp")):
+                ("GameAttributeText.cpp", "GameCore/Cache/City/Instance.cpp"),
+                # SiteEvaluationJob::Log (0x21933d0) reads the terrain counts
+                # without a cleanup edge; the city planner comes first.
+                ("GameCore/AI/SiteEvaluationJob.cpp", "GameCore/AI/CityPlanner.cpp")):
             if (source.resolve() == ROOT / "src" / name
                     and neighbour not in includes and neighbour not in context):
                 context.extend(["-include", neighbour])

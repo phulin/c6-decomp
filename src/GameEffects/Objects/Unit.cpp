@@ -1,5 +1,6 @@
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDValue.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/Logging/Functions.hpp"
@@ -191,7 +192,8 @@ std::string Unit::ToString() const {
     std::stringstream text;
     text << "Unit: " << m_Unit.GetID() << ", Owner: " << static_cast<int>(m_Unit.GetOwner())
          << ", SubType: " << static_cast<int>(m_SubType) << ", SubValue: " << m_SubValue;
-    if (const auto* unit = Unit::GetUnit()) {
+    const auto* unit = Unit::GetUnit();
+    if (unit) {
         text << ", Type: " << static_cast<int>(unit->GetType()) << " Position: " << unit->GetX() << "x" << unit->GetY();
     }
     return text.str();

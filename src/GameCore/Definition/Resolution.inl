@@ -44,4 +44,9 @@ inline uint32 Resolution::GetTargetKindHash() const {
     return m_TargetKindHash;
 }
 
+// Linux XP2 RVA 0x280cd30
+inline uint32 Resolution::GetResolutionTypeHash() const {
+    return m_ResolutionTypeHash;
+}
+
 } // namespace GameCore::Definition

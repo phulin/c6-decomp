@@ -8,6 +8,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
 #include "RecycledIDContainer.inl"
+#include "Types/VectorAt.inl"
 #include "Types/VectorEraseRange.inl"
 #include "String/BasicT.hpp"
 #include "GameCore/IndexList.inl"
@@ -466,6 +467,9 @@ GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/Instance.hpp"
+
+// Instantiated in Types/Instances.cpp.
+extern template const int& Types::Vector<int, Types::LinearAlloc::Default<1, 0>>::at(size_t) const;
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD, YIELD_CULTURE;

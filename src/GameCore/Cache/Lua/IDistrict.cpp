@@ -19,6 +19,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
@@ -118,11 +119,13 @@ int32 IDistrict::lGetComponentID(lua_State* L) {
 int32 IDistrict::lGetAirUnits(lua_State* L) {
     ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>> unitIDs;
     ::Types::Vector<const Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>> units;
-    if (auto* district = GetInstance(L, 1, true)) {
+    auto* district = GetInstance(L, 1, true);
+    if (district) {
         district->GetAirUnits(unitIDs);
         for (auto it = unitIDs.begin(); it != unitIDs.end(); ++it) {
             if (it->IsValid()) {
-                if (const auto* unit = Context::GetPlayer(it->GetOwner()).GetUnits().Find(it->GetID())) units.push_back(unit);
+                const auto& player = Context::GetPlayer(it->GetOwner());
+                if (auto* unit = player.GetUnits().Find(it->GetID())) units.push_back(unit);
             }
         }
     }
