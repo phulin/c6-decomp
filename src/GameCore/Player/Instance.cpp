@@ -999,11 +999,6 @@ int Instance::GetPillageImprovementModifiers() const {
     return m_iModifiedPillageImprovement.get();
 }
 
-// Linux XP2 RVA 0x2907230
-GameCore::Player::Scoring & Instance::EditScoring() {
-    return *m_pkScoring;
-}
-
 // Linux XP2 RVA 0x2974bb0
 GameCore::Player::NameManager & Instance::EditNameManager() {
     return *m_pkNameManager;

@@ -25,7 +25,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Context/Instance.inl"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Continent.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
