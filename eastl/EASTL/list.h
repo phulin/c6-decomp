@@ -1859,7 +1859,7 @@ namespace eastl
 	template <typename Compare>
 	void list<T, Allocator>::sort(Compare compare)
 	{
-		if constexpr (!eastl::is_same<Allocator, eastl::allocator>::value)
+		if (!eastl::is_same<Allocator, eastl::allocator>::value)
 			DoSort(begin(), end(), size(), compare);
 		else if((mNode.mpNext != &mNode) && (mNode.mpPrev != mNode.mpNext))
 		{

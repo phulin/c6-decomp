@@ -30,7 +30,7 @@ class Buffer : public ::String::Base<TEncoding> {
         // XP2 declaration 0x2d40a20
         // XP2 declaration 0x2d45670
         // XP2 declaration 0x2d683c0
-        operator CharType *();
+        operator CharType *() { return m_pBuffer->m_szBuffer; }
         // XP2 declaration 0x2a46bd0
         CharType * GetBuffer();
         // XP2 declaration 0x2781490

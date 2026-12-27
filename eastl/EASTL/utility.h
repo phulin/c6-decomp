@@ -248,10 +248,9 @@ namespace eastl
 		typedef typename eastl::iterator_traits<ForwardIterator1>::reference  reference_a;
 		typedef typename eastl::iterator_traits<ForwardIterator2>::reference  reference_b;
 
-		if constexpr (eastl::type_and<eastl::is_same<value_type_a, value_type_b>::value, eastl::is_same<value_type_a&, reference_a>::value, eastl::is_same<value_type_b&, reference_b>::value >::value)
-			swap(*a, *b);
-		else
-			eastl::iter_swap_impl<false>::iter_swap(a, b);
+		C6If(C6Bool<eastl::type_and<eastl::is_same<value_type_a, value_type_b>::value, eastl::is_same<value_type_a&, reference_a>::value, eastl::is_same<value_type_b&, reference_b>::value >::value>(),
+			[&](auto id) { swap(*id(a), *id(b)); },
+			[&](auto id) { eastl::iter_swap_impl<false>::iter_swap(id(a), id(b)); });
 	}
 
 

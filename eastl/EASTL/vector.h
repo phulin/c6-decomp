@@ -570,10 +570,9 @@ namespace eastl
 	inline vector<T, Allocator>::vector(size_type n, const allocator_type& allocator)
 		: base_type(n, allocator)
 	{
-		if constexpr (eastl::is_copy_constructible<value_type>::value)
-            eastl::uninitialized_fill_n_ptr(mpBegin, n, value_type());
-        else
-            eastl::uninitialized_default_fill_n(mpBegin, n);
+		C6If(C6Bool<eastl::is_copy_constructible<value_type>::value>(),
+            [&](auto id) { eastl::uninitialized_fill_n_ptr(id(mpBegin), n, value_type()); },
+            [&](auto id) { eastl::uninitialized_default_fill_n(id(mpBegin), n); });
 		mpEnd = mpBegin + n;
 	}
 
@@ -1096,7 +1095,7 @@ namespace eastl
 	{
 		if(mpEnd < mpCapacity)
 			::new((void*)mpEnd++) value_type(value);
-		else if constexpr (vector_can_grow<Allocator>::value)
+		else if (vector_can_grow<Allocator>::value)
             DoInsertValue(mpEnd, value);
         else
             EASTL_FAIL_MSG("fixed_vector capacity exceeded");
@@ -1109,7 +1108,7 @@ namespace eastl
 		{
 			if (mpEnd < mpCapacity)
 				::new((void*)mpEnd++) value_type(EASTL_MOVE_INLINE(value));
-            else if constexpr (vector_can_grow<Allocator>::value)
+            else if (vector_can_grow<Allocator>::value)
                 DoInsertValue(mpEnd, EASTL_MOVE_INLINE(value));
             else
                 EASTL_FAIL_MSG("fixed_vector capacity exceeded");

@@ -593,8 +593,8 @@ void Manager::Activate(GameCore::Unit::Instance* pkUnit) {
             } else {
                 return;
             }
-        } else if (const auto* node = queue.Front();
-                   CanStart(pkUnit, *node, pkUnit->GetPlot(), false, nullptr)) {
+        } else { const auto* node = queue.Front();
+            if (CanStart(pkUnit, *node, pkUnit->GetPlot(), false, nullptr)) {
             StartData data;
             Start(pkUnit, data);
             if (data.bDelete) {
@@ -617,7 +617,7 @@ void Manager::Activate(GameCore::Unit::Instance* pkUnit) {
             } else {
                 return;
             }
-        }
+        } }
 
         if (pkUnit->IsDelayedDeath() || pkUnit->GetOperationQueue().IsEmpty()) {
             return;

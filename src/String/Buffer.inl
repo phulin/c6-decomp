@@ -44,10 +44,6 @@ template<unsigned N, Encoding E>
 Buffer<N, E>::Writer::Writer(Buffer* buffer) : m_pBuffer(buffer) {}
 
 // Linux XP2 RVA 0x2c6a3c0
-template<unsigned N, Encoding E>
-Buffer<N, E>::Writer::operator CharType*() {
-    return m_pBuffer->m_szBuffer;
-}
 
 // Linux XP2 RVA 0x2a46bd0
 template<unsigned N, Encoding E>

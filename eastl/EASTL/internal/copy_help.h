@@ -187,7 +187,7 @@ namespace eastl
         template<class Input, class Output>
         static Output do_move(Input first, Input last, Output dest)
         {
-            if constexpr (InputWrapped || OutputWrapped)
+            if (InputWrapped || OutputWrapped)
                 return Output(eastl::move_chooser(eastl::unwrap_generic_iterator(first),
                     eastl::unwrap_generic_iterator(last), eastl::unwrap_generic_iterator(dest)));
             else
