@@ -68,7 +68,7 @@ public:
     // XP2 declaration 0x2af0700
     Espionage();
     // XP2 declaration 0x2af0df0
-    ~Espionage();
+    ~Espionage() = default;
     // XP2 declaration 0x2af0f20
     GameCore::Player::Espionage & operator=(const GameCore::Player::Espionage & rhs);
     // XP2 declaration 0x2af1000

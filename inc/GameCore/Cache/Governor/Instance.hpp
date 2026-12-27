@@ -26,7 +26,7 @@ protected:
     GameCore::Cache::Governor::Instance::GovernorPromotionTypeArray m_abHasPromotion;
 public:
     // XP2 declaration 0x276cc60
-    Instance();
+    Instance() = default;
     // XP2 declaration 0x276cca0
     void Initialize(const GameCore::Governor::Instance * pkGovernor, bool bInitailizeChildObjects);
     // XP2 declaration 0x276cee0

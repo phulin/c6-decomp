@@ -184,8 +184,6 @@ int Targets::NumUnrevealedTiles() const {
     return int(count);
 }
 
-// Linux XP2 RVA 0x21a8d50
-Targets::~Targets() = default;
 
 } // namespace GameCore::AI
 

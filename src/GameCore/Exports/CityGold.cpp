@@ -53,8 +53,6 @@ void * CityGold::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c7bab0
-CityGold::~CityGold() = default;
 
 // Linux XP2 RVA 0x2c7bac0
 void * CityGold::QueryInterface(::Types::GUID guidInterface) {

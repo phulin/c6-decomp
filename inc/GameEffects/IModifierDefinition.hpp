@@ -13,7 +13,7 @@ class IModifierDefinition : public std::enable_shared_from_this<GameEffects::IMo
 public:
     // XP2 declaration 0x243a640
     // XP2 declaration 0x243a650
-    virtual ~IModifierDefinition();
+    virtual ~IModifierDefinition() = default;
     virtual const GameEffects::ModifierId & GetId() const = 0;
     virtual GameEffects::ModifierTypeId GetTypeId() const = 0;
     virtual bool IsPermanent() const = 0;

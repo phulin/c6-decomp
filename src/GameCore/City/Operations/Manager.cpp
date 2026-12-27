@@ -69,9 +69,6 @@ void Manager::Uninitialize() {
     m_kHandlerMap.clear();
 }
 
-// Linux XP2 RVA 0x2822c80
-// Linux XP2 RVA 0x2822cb0
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2822db0
 BaseHandler * Manager::GetHandler(CityOperationTypes eOperation) {

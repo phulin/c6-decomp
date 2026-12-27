@@ -37,8 +37,6 @@ Scoring::Scoring(const GameCore::Player::Instance* player)
     GameCore::Context::Globals::GetLogging()->SetTypeEnabled(GAME_PLAYER_SCORE, true);
 }
 
-// Linux XP2 RVA 0x2b7bf00
-Scoring::~Scoring() = default;
 
 // Linux XP2 RVA 0x2b7bf10
 int Scoring::CalculateScore(bool forceUpdates) {

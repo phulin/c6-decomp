@@ -32,7 +32,7 @@ class MoveList {
     GameCore::AI::MoveList::MoveTypeList m_moves;
 public:
     // XP2 declaration 0x215a610
-    MoveList();
+    MoveList() = default;
     // XP2 declaration 0x215a640
     ~MoveList();
     // XP2 declaration 0x215a670

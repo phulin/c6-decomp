@@ -26,7 +26,7 @@ public:
     GameEffects::Effects::AdjustExtraUnitCopyTag & operator=(GameEffects::Effects::AdjustExtraUnitCopyTag &&);
     // XP2 declaration 0x2431bb0
     // XP2 declaration 0x2431bd0
-    virtual ~AdjustExtraUnitCopyTag();
+    virtual ~AdjustExtraUnitCopyTag() = default;
     // XP2 declaration 0x234bb20
     static const char * GetTypeName();
     // XP2 declaration 0x234bb30

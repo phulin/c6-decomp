@@ -23,7 +23,7 @@ class Technology {
     GameCore::Analysis::Technology::TechGraph m_vTechGraph;
 public:
     // XP2 declaration 0x21e5240
-    Technology();
+    Technology() = default;
     // XP2 declaration 0x21e5250
     void Initialize();
     // XP2 declaration 0x21e5520

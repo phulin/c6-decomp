@@ -223,9 +223,6 @@ Manager::Manager()
 #endif
 }
 
-// Linux XP2 RVA 0x29b1890
-// Linux XP2 RVA 0x29b18f0
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x29b1910
 void Manager::Initialize(GameCore::Game::IInstance * pkParent) {

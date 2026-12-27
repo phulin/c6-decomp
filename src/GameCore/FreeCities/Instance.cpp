@@ -93,8 +93,6 @@ void GameCore::FreeCities::Instance::InitializeSignals() {
 
 namespace GameCore::FreeCities {
 
-// Linux XP2 RVA 0x294bc80
-Instance::Instance() = default;
 
 } // namespace GameCore::FreeCities
 

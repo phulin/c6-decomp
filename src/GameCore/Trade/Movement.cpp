@@ -65,8 +65,6 @@ Movement Movement::ms_kInstance;
 // Linux XP2 RVA 0x2c0f420
 Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1) {}
 
-// Linux XP2 RVA 0x2c0f440
-Movement::~Movement() = default;
 
 } // namespace GameCore::Trade
 

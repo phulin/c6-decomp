@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x23e7e50
     Alliance(const GameEffects::AllianceReference & alliance);
     // XP2 declaration 0x23e7f00
-    virtual ~Alliance();
+    virtual ~Alliance() = default;
     // XP2 declaration 0x23e7f20
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23e80e0

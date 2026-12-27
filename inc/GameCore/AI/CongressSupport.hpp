@@ -13,7 +13,7 @@ class CongressSupport {
     eastl::hash_map<unsigned int, std::function<bool (const GameCore::Player::Instance &, int, GameCore::AI::GameModifierAnalysis &)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false> m_selectorFunctions;
 public:
     // XP2 declaration 0x209c9e0
-    CongressSupport();
+    CongressSupport() = default;
     // XP2 declaration 0x209ca10
     void Initialize();
     // XP2 declaration 0x209fdf0

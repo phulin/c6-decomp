@@ -34,7 +34,7 @@ public:
     ArgumentProcessor(const GameEffects::RequirementParameters & parameters);
     // XP2 declaration 0x20dd310
     // XP2 declaration 0x20e0c60
-    virtual ~ArgumentProcessor();
+    virtual ~ArgumentProcessor() = default;
     // XP2 declaration 0x23262a0
     bool GetArgumentDependencies(GameEffects::ArgumentProcessor::ArgumentName name, bool & depends_on_owner) const;
     // XP2 declaration 0x23263c0

@@ -16,7 +16,7 @@ class PlayerIsCloseToVictory final : public GameEffects::Requirements::SimpleReq
     GameCore::Message::Handle m_OnOwnerTurnStart;
 public:
     // XP2 declaration 0x252d500
-    PlayerIsCloseToVictory();
+    PlayerIsCloseToVictory() = default;
     // XP2 declaration 0x2385f10
     // XP2 declaration 0x2385f70
     virtual ~PlayerIsCloseToVictory();

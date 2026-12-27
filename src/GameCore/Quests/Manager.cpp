@@ -87,9 +87,6 @@ Manager::Manager()
     m_syncArchive.SetID(kComponentID.GetBits());
 }
 
-// Linux XP2 RVA 0x26a71e0
-// Linux XP2 RVA 0x26a7260
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x26a7280
 void Manager::Initialize(GameCore::Game::IInstance* pkParent) {

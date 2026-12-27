@@ -616,8 +616,6 @@ void Research::InitializePostLoad() {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2184fa0
-Research::~Research() = default;
 
 // Linux XP2 RVA 0x2187200
 void Research::AddPlayerAgenda(GameCore::AgendaTypes agenda) {

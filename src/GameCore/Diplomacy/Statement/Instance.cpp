@@ -19,9 +19,6 @@
 
 namespace GameCore::Diplomacy::Statement {
 
-// Linux XP2 RVA 0x2918110
-// Linux XP2 RVA 0x2918120
-Instance::~Instance() = default;
 
 
 

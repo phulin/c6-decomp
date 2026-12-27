@@ -6,11 +6,7 @@
 
 namespace GameCore::Cache::Game {
 
-// Linux XP2 RVA 0x2746400
-Culture::Culture() = default;
 
-// Linux XP2 RVA 0x2746410
-Culture::~Culture() = default;
 
 // Linux XP2 RVA 0x2746430
 void Culture::Initialize(const GameCore::Game::Culture* pkGame, bool) { Fill(pkGame, m_kValues, false); }

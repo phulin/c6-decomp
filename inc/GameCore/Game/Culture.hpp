@@ -62,7 +62,7 @@ public:
     Culture();
     // XP2 declaration 0x2977850
     // XP2 declaration 0x29778b0
-    virtual ~Culture();
+    virtual ~Culture() = default;
     Culture(const GameCore::Game::Culture &);
     GameCore::Game::Culture & operator=(const GameCore::Game::Culture &);
     // XP2 declaration 0x29778d0

@@ -14,7 +14,6 @@
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 namespace GameCore::Game::Capabilities {
-inline Manager::~Manager() = default;
 }
 namespace GameCore::Game::Capabilities {
 inline bool Manager::HasInstance() {

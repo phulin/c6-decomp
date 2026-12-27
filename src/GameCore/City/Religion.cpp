@@ -99,8 +99,6 @@ Religion::Religion() {
     m_iNumExtraPromotions = 0;
 }
 
-// Linux XP2 RVA 0x28c2c50
-Religion::~Religion() = default;
 
 // Linux XP2 RVA 0x28c2c70
 void Religion::Initialize(GameCore::City::Instance * pCity) {

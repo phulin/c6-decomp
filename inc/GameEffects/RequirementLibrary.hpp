@@ -24,7 +24,7 @@ public:
     GameEffects::RequirementLibrary & operator=(GameEffects::RequirementLibrary &&);
     // XP2 declaration 0x241dd80
     // XP2 declaration 0x2438de0
-    virtual ~RequirementLibrary();
+    virtual ~RequirementLibrary() = default;
     // XP2 declaration 0x23362c0
     void Initialize();
     // XP2 declaration 0x23362d0

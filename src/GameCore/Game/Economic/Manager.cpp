@@ -180,9 +180,6 @@ Manager::Manager()
         GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_ECONOMIC).GetBits());
 }
 
-// Linux XP2 RVA 0x26468d0
-// Linux XP2 RVA 0x2646990
-Manager::~Manager() {}
 
 // Linux XP2 RVA 0x26469b0
 void Manager::Initialize(GameCore::Game::IInstance * parent) {

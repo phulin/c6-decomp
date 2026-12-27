@@ -664,8 +664,6 @@ void Instance::Uninitialize() {
     m_OldRepository.ClearDataSets();
 }
 
-// Linux XP2 RVA 0x2a25e90
-Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2a23e70
 GameCore::FixedPoint Instance::SumTurnDataForPlayer(GameCore::PlayerTypes player, uint turn, GameCore::GameSummary::DataSetType dataSet) const {

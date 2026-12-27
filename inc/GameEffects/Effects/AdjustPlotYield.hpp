@@ -16,14 +16,14 @@ class AdjustPlotYield final : public GameEffects::Effects::BaseEffect {
     std::vector<GameCore::YieldTypes, std::allocator<GameCore::YieldTypes> > m_Yields;
 public:
     // XP2 declaration 0x24a7110
-    AdjustPlotYield();
+    AdjustPlotYield() = default;
     AdjustPlotYield(const GameEffects::Effects::AdjustPlotYield &);
     AdjustPlotYield(GameEffects::Effects::AdjustPlotYield &&);
     GameEffects::Effects::AdjustPlotYield & operator=(const GameEffects::Effects::AdjustPlotYield &);
     GameEffects::Effects::AdjustPlotYield & operator=(GameEffects::Effects::AdjustPlotYield &&);
     // XP2 declaration 0x24327a0
     // XP2 declaration 0x24327d0
-    virtual ~AdjustPlotYield();
+    virtual ~AdjustPlotYield() = default;
     // XP2 declaration 0x2352ed0
     static const char * GetTypeName();
     // XP2 declaration 0x2352ee0

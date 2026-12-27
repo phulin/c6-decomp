@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x27dadb0
     GreatPeoplePoints(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27dadc0
-    ~GreatPeoplePoints();
+    ~GreatPeoplePoints() = default;
     // XP2 declaration 0x27dadd0
     void Initialize(const GameCore::Player::GreatPeoplePoints * pkGreatPeoplePoints, bool bInitializeChildObjects);
     // XP2 declaration 0x27dae50

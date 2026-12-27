@@ -5,5 +5,4 @@ namespace GameCore::Unit::Operations {
 inline BaseHandler::BaseHandler() noexcept = default;
 }
 namespace GameCore::Unit::Operations {
-inline BaseHandler::~BaseHandler() = default;
 }

@@ -33,7 +33,6 @@ namespace GameCore::AI {
 inline GameCore::UnitTypes TechTreeAnalysis::GetUnit(int i) const { return m_units[i]; }
 }
 namespace GameCore::AI {
-inline TechTreeAnalysis::~TechTreeAnalysis() = default;
 }
 namespace GameCore::AI {
 inline AutoVariableString TechTreeAnalysis::toString() const {

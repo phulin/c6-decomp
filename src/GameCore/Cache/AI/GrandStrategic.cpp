@@ -61,7 +61,5 @@ const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & Gran
 
 namespace GameCore::Cache::AI {
 
-// Linux XP2 RVA 0x2706420
-GrandStrategic::~GrandStrategic() = default;
 
 } // namespace GameCore::Cache::AI

@@ -18,7 +18,7 @@ public:
     GameCore::PlayerTypes ePlayer;
     GameCore::Events::EventTypes eEvent;
     // XP2 declaration 0x293a520
-    EmergencySignal();
+    EmergencySignal() = default;
     // XP2 declaration 0x2939020
     EmergencySignal(const GameCore::PlayerTypes ePlayer, const GameCore::Emergency::Instance * pInstance, const GameCore::Events::EventTypes eEvent);
 };

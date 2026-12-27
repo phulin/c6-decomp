@@ -52,8 +52,6 @@ void * MapUnits::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8c0d0
-MapUnits::~MapUnits() = default;
 
 // Linux XP2 RVA 0x2c8c0e0
 void * MapUnits::QueryInterface(::Types::GUID guidInterface) {

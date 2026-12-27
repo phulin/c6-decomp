@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x23ef780
     Team(const GameCore::TeamTypes eTeam);
     // XP2 declaration 0x23ef800
-    virtual ~Team();
+    virtual ~Team() = default;
     // XP2 declaration 0x23ef820
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23ef910

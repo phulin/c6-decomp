@@ -32,11 +32,7 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28870b0
-EventManager::~EventManager() = default;
 
-// Linux XP2 RVA 0x28870a0
-EventManager::EventManager() = default;
 
 // Linux XP2 RVA 0x28870c0
 void EventManager::Initialize(GameCore::City::Instance * pCity) {

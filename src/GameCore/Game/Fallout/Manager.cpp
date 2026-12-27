@@ -271,9 +271,6 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
 
 namespace GameCore::Game::Fallout {
 
-// Linux XP2 RVA 0x29a84b0
-// Linux XP2 RVA 0x29a8510
-Manager::~Manager() = default;
 
 } // namespace GameCore::Game::Fallout
 

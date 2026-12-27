@@ -27,7 +27,7 @@ public:
     ValueChangeHandler(GameCore::WorldBuilder::ChangedObjects * pkChangedObjects);
     // XP2 declaration 0x2d5cce0
     // XP2 declaration 0x2d757c0
-    virtual ~ValueChangeHandler();
+    virtual ~ValueChangeHandler() = default;
     // XP2 declaration 0x2d74c70
     virtual GameCore::WorldBuilder::ValueChangedEntry * Add(const GameCore::Player::ComponentID & kID, uint uiType, const char * pszName);
     // XP2 declaration 0x2d74fc0

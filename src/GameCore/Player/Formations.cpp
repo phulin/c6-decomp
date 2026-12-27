@@ -19,8 +19,6 @@ void Formations::Uninitialize() { Reset(); }
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b04de0
-Formations::~Formations() = default;
 
 } // namespace GameCore::Player
 

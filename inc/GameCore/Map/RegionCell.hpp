@@ -27,7 +27,7 @@ public:
     // XP2 declaration 0x2cf4d20
     RegionCell();
     // XP2 declaration 0x2cf4d90
-    ~RegionCell();
+    ~RegionCell() = default;
     RegionCell(const GameCore::Map::RegionCell &);
     GameCore::Map::RegionCell & operator=(const GameCore::Map::RegionCell &);
     // XP2 declaration 0x2cf4dc0

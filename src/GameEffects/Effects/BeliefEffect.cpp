@@ -8,8 +8,6 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x235e930
 bool BeliefEffect::Remove(GameEffects::BeliefReference player) { return false; }
 
-// Linux XP2 RVA 0x246b030
-BeliefEffect::BeliefEffect() = default;
 
 // Linux XP2 RVA 0x235e8b0
 bool BeliefEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {

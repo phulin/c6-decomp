@@ -33,7 +33,7 @@ public:
     // XP2 declaration 0x2d098b0
     Container(GameCore::Map::Instance * map);
     // XP2 declaration 0x2d09920
-    ~Container();
+    ~Container() = default;
     // XP2 declaration 0x2d09940
     void Uninitialize();
     // XP2 declaration 0x2127a20

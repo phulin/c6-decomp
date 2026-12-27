@@ -29,9 +29,6 @@ MilitaryDefense& MilitaryDefense::operator=(MilitaryDefense&& other) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2146610
-// Linux XP2 RVA 0x2146640
-MilitaryDefense::~MilitaryDefense() = default;
 
 
 

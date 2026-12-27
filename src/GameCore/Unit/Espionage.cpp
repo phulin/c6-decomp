@@ -36,8 +36,6 @@
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x2c15fe0
-Espionage::~Espionage() = default;
 
 
 
@@ -94,8 +92,6 @@ void Espionage::SetOperation(UnitOperationTypes eOperation) {
     m_eOperation = Types::GetIndex(eOperation);
 }
 
-// Linux XP2 RVA 0x2c15f80
-Espionage::Espionage() = default;
 
 // Linux XP2 RVA 0x2c16040
 void Espionage::Reset() {

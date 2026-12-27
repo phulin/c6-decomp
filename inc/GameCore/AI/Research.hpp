@@ -67,7 +67,7 @@ public:
     // XP2 declaration 0x2184a60
     Research();
     // XP2 declaration 0x2184fa0
-    ~Research();
+    ~Research() = default;
     // XP2 declaration 0x2185090
     bool Initialize(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x21871b0

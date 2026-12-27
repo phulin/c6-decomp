@@ -37,7 +37,7 @@ public:
     // XP2 declaration 0x23ebac0
     Governor(const GameCore::Governor::Instance * governor, GameEffects::GovernorSubType subType, int32_t subValue);
     // XP2 declaration 0x23ebc00
-    virtual ~Governor();
+    virtual ~Governor() = default;
     // XP2 declaration 0x23ebc20
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23ebd30

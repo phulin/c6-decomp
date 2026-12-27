@@ -28,8 +28,6 @@ namespace GameEffects {
 
 
 
-// Linux XP2 RVA 0x23f1810
-PlotYields::~PlotYields() = default;
 
 // Linux XP2 RVA 0x23f1840
 PlotYields::Handle PlotYields::AddPlotYields(

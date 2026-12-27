@@ -26,11 +26,7 @@
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x2c43e30
-Religion::Religion() = default;
 
-// Linux XP2 RVA 0x2c43e60
-Religion::~Religion() = default;
 
 
 

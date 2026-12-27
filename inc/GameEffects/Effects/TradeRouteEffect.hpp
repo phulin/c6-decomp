@@ -13,7 +13,7 @@ namespace GameEffects::Effects {
 class TradeRouteEffect : public GameEffects::Effects::BaseEffect {
 public:
     // XP2 declaration 0x2592790
-    TradeRouteEffect();
+    TradeRouteEffect() = default;
     TradeRouteEffect(const GameEffects::Effects::TradeRouteEffect &);
     TradeRouteEffect(GameEffects::Effects::TradeRouteEffect &&);
     GameEffects::Effects::TradeRouteEffect & operator=(const GameEffects::Effects::TradeRouteEffect &);

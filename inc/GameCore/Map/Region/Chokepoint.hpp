@@ -33,7 +33,7 @@ public:
     // XP2 declaration 0x2d02b70
     Chokepoint();
     // XP2 declaration 0x2d02bd0
-    ~Chokepoint();
+    ~Chokepoint() = default;
     // XP2 declaration 0x2d02c00
     void Initialize(GameCore::IDType iID, const GameCore::PlotCoord & endPointA, const GameCore::PlotCoord & endPointB);
     // XP2 declaration 0x2d02e90

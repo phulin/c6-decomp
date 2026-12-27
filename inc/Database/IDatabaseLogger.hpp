@@ -10,9 +10,9 @@ class IDatabaseLogger {
 public:
     // XP2 declaration 0x2d32a40
     // XP2 declaration 0x2d32a50
-    virtual ~IDatabaseLogger();
+    virtual ~IDatabaseLogger() = default;
     virtual void Log(const char *, ::Database::LogTypes) = 0;
-    IDatabaseLogger();
+    IDatabaseLogger() = default;
 };
 
 } // namespace Database

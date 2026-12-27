@@ -29,8 +29,6 @@ GameCore::City::Commands::XP1::Destroy * Destroy::Create() {
         27, 51, 0) Destroy();
 }
 
-// Linux XP2 RVA 0x281ffa0
-Destroy::Destroy() = default;
 
 // Linux XP2 RVA 0x281ff00
 void Destroy::Register() {

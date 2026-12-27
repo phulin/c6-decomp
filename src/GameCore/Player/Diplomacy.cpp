@@ -475,8 +475,6 @@ GameCore::AI::DiplomaticStates Diplomacy::GetDiplomaticState(GameCore::PlayerTyp
     return static_cast<AI::DiplomaticStates>(m_pPlayer->GetDiplomaticAI().GetDiplomaticStateIndex(eOtherPlayer));
 }
 
-// Linux XP2 RVA 0x2aa0a90
-Diplomacy::~Diplomacy() = default;
 
 
 

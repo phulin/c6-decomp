@@ -21,8 +21,6 @@ CityPlots::CityPlots(GameCore::Cache::Map::Instance * pkParent)
     ms_kCityAttributeCache.Reserve(0x100);
 }
 
-// Linux XP2 RVA 0x27bb270
-CityPlots::~CityPlots() = default;
 
 // Linux XP2 RVA 0x27bb280
 bool CityPlots::Initialize() {

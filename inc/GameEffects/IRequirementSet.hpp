@@ -20,7 +20,7 @@ public:
     using OnStateChangedEvent = GameCore::Message::Signal<void (const GameEffects::IRequirementSet *, GameEffects::RequirementState, GameEffects::RequirementState), GameCore::Message::SignalBase::CollectorDefault<void> >;
     // XP2 declaration 0x243a180
     // XP2 declaration 0x243a190
-    virtual ~IRequirementSet();
+    virtual ~IRequirementSet() = default;
     virtual bool Initialize(const GameEffects::RequirementSetParameters &) = 0;
     virtual void Attach() = 0;
     virtual void Detach() = 0;

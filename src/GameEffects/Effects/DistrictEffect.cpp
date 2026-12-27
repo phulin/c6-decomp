@@ -8,8 +8,6 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x23694e0
 bool DistrictEffect::Remove(GameEffects::DistrictReference district) { return false; }
 
-// Linux XP2 RVA 0x2480e50
-DistrictEffect::DistrictEffect() = default;
 
 // Linux XP2 RVA 0x2369460
 bool DistrictEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {

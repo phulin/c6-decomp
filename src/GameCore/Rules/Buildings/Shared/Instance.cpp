@@ -9,8 +9,6 @@
 
 namespace GameCore::Rules::Buildings::Shared {
 
-// Linux XP2 RVA 0x26ac030
-Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26ac040
 bool Instance::AreSameOrReplacement(BuildingTypes first, BuildingTypes second) {

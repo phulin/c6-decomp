@@ -22,9 +22,9 @@ protected:
     GameCore::TradeManager::Reflection::Variants1 m_kVariants;
 public:
     // XP2 declaration 0x27f9320
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x27f9330
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x27f9340
     void Initialize(const GameCore::Trade::Manager * pkTradeManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x27f9370

@@ -1,7 +1,6 @@
 #pragma once
 #include "GameEffects/TypeInfoArgument.hpp"
 namespace GameEffects {
-inline TypeInfoArgument::~TypeInfoArgument() = default;
 }
 namespace GameEffects {
 inline const char* TypeInfoArgument::GetName() const { return m_Name.c_str(); }

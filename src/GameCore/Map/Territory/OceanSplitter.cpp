@@ -52,8 +52,6 @@ GameCore::Map::Territory::OceanSplitter::OceanSplitter(GameCore::Map::Territory:
     m_aSingularPoints.resize(static_cast<size_t>(static_cast<long long>(dimensions.j) * dimensions.i));
 }
 
-// Linux XP2 RVA 0x2d1cca0
-GameCore::Map::Territory::OceanSplitter::~OceanSplitter() {}
 
 // Linux XP2 RVA 0x2d1d1b0
 uint GameCore::Map::Territory::OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(

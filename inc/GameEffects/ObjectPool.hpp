@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x2335030
     ObjectPool();
     // XP2 declaration 0x2335090
-    ~ObjectPool();
+    ~ObjectPool() = default;
     ObjectPool(const GameEffects::ObjectPool &);
     ObjectPool(GameEffects::ObjectPool &&);
     GameEffects::ObjectPool & operator=(const GameEffects::ObjectPool &);

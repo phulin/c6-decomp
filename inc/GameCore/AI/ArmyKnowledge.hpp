@@ -35,9 +35,9 @@ class ArmyKnowledge {
     GameCore::AI::ArmyKnowledge::ArmyInfoList m_armySize;
 public:
     // XP2 declaration 0x1ffec30
-    ArmyKnowledge();
+    ArmyKnowledge() = default;
     // XP2 declaration 0x1ffec40
-    ~ArmyKnowledge();
+    ~ArmyKnowledge() = default;
     // XP2 declaration 0x1ffec50
     void Initialize();
     // XP2 declaration 0x1ffec70

@@ -16,7 +16,7 @@ public:
     // XP2 declaration 0x2ba0b10
     TurnManager(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2ba0b20
-    ~TurnManager();
+    ~TurnManager() = default;
     // XP2 declaration 0x2ba0b30
     void Initialize(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2ba0b40

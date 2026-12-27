@@ -52,8 +52,6 @@ Manager * Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(), source, 54, 51, 0) Manager();
 }
 
-// Linux XP2 RVA 0x2d7bc60
-Manager::Manager() = default;
 
 // Linux XP2 RVA 0x2d7bc80
 void Manager::RegisterNotifications() {

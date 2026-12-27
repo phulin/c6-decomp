@@ -100,8 +100,6 @@ bool GameCore::City::Culture::GetNoCultureBorderExpansion() const {
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x287fe50
-Culture::~Culture() = default;
 
 
 

@@ -37,8 +37,6 @@
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x232f040
-ModifierSystem::~ModifierSystem() = default;
 
 } // namespace GameEffects
 

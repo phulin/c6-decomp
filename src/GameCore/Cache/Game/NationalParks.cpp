@@ -8,11 +8,7 @@
 
 namespace GameCore::Cache::Game {
 
-// Linux XP2 RVA 0x27641f0
-NationalParks::NationalParks() = default;
 
-// Linux XP2 RVA 0x2764200
-NationalParks::~NationalParks() = default;
 
 // Linux XP2 RVA 0x2764210
 void NationalParks::Initialize(const GameCore::Game::NationalParks* pkGame, bool) { Fill(pkGame, m_kValues, false); }

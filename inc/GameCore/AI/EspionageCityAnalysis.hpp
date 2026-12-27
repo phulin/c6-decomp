@@ -32,7 +32,7 @@ class EspionageCityAnalysis {
     int m_numCaptures;
 public:
     // XP2 declaration 0x20b00a0
-    EspionageCityAnalysis();
+    EspionageCityAnalysis() = default;
     // XP2 declaration 0x20b00e0
     void Initialize(GameCore::Player::CityID cityId, int numCaptures);
     // XP2 declaration 0x20b3da0

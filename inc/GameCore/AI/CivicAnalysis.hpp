@@ -44,7 +44,7 @@ public:
     // XP2 declaration 0x202a7e0
     CivicAnalysis();
     // XP2 declaration 0x202a850
-    ~CivicAnalysis();
+    ~CivicAnalysis() = default;
     // XP2 declaration 0x20282c0
     void Initialize(GameCore::CivicTypes civic, const GameCore::Player::Instance * player);
     // XP2 declaration 0x202a870

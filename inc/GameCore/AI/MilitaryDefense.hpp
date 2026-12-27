@@ -54,7 +54,7 @@ public:
     GameCore::AI::MilitaryDefense & operator=(GameCore::AI::MilitaryDefense && other);
     // XP2 declaration 0x2146610
     // XP2 declaration 0x2146640
-    virtual ~MilitaryDefense();
+    virtual ~MilitaryDefense() = default;
     // XP2 declaration 0x2146660
     void Initialize(const GameCore::City::Instance * city);
     // XP2 declaration 0x21466a0

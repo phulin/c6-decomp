@@ -70,8 +70,6 @@ void VictorySupportFunctions::Uninitialize() {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x21d9ee0
-VictorySupportFunctions::VictorySupportFunctions() = default;
 
 // Linux XP2 RVA 0x21d9f10
 void VictorySupportFunctions::Initialize() {

@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x293b1e0
     GameCapabilities(const GameCore::Game::Capabilities::Manager * pkGameCapabilities);
     // XP2 declaration 0x293b210
-    ~GameCapabilities();
+    ~GameCapabilities() = default;
     // XP2 declaration 0x293b220
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x293b290

@@ -1567,8 +1567,6 @@ void Diplomatic::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCo
     }
 }
 
-// Linux XP2 RVA 0x205e370
-Diplomatic::~Diplomatic() = default;
 
 // Linux XP2 RVA 0x2063f10
 GameCore::FixedPoint Diplomatic::EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const {

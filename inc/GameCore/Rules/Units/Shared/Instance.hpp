@@ -10,7 +10,7 @@ namespace GameCore::Rules::Units::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ae910
-    Instance();
+    Instance() = default;
     // XP2 declaration 0x26ae920
     bool AreSameOrReplacement(GameCore::UnitTypes eUnit1, GameCore::UnitTypes eUnit2);
     // XP2 declaration 0x26aea30

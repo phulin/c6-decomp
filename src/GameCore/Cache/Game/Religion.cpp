@@ -7,11 +7,7 @@
 
 namespace GameCore::Cache::Game {
 
-// Linux XP2 RVA 0x2766ce0
-Religion::Religion() = default;
 
-// Linux XP2 RVA 0x2766cf0
-Religion::~Religion() = default;
 
 // Linux XP2 RVA 0x2766d00
 void Religion::Initialize(const GameCore::Game::Religion* pkGame, bool) { Fill(pkGame, m_kValues, false); }

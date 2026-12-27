@@ -204,9 +204,6 @@ Congress::Congress()
     Reset();
 }
 
-// Linux XP2 RVA 0x2a66320
-// Linux XP2 RVA 0x2a66430
-Congress::~Congress() = default;
 
 // Linux XP2 RVA 0x2a66450
 void Congress::Initialize(GameCore::Player::IInstance* player) {

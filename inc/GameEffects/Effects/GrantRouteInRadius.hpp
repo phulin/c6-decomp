@@ -16,7 +16,7 @@ class GrantRouteInRadius : public GameEffects::Effects::BaseEffect {
     GameCore::RouteTypes m_eRoute;
 public:
     // XP2 declaration 0x261fa80
-    GrantRouteInRadius();
+    GrantRouteInRadius() = default;
     GrantRouteInRadius(const GameEffects::Effects::GrantRouteInRadius &);
     GrantRouteInRadius(GameEffects::Effects::GrantRouteInRadius &&);
     GameEffects::Effects::GrantRouteInRadius & operator=(const GameEffects::Effects::GrantRouteInRadius &);

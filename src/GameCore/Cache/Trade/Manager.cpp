@@ -19,11 +19,7 @@ void ExecuteGameCore(T func) {
 
 namespace GameCore::Cache::Trade {
 
-// Linux XP2 RVA 0x27f9320
-Manager::Manager() = default;
 
-// Linux XP2 RVA 0x27f9330
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x27f9340
 void Manager::Initialize(const GameCore::Trade::Manager*, bool) {}

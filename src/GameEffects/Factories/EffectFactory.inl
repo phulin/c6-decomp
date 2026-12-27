@@ -51,7 +51,8 @@ ModifierEffectReference EffectFactory<EffectType>::Create(const EffectParameters
 template<class EffectType>
 ValidateDefinitionResult EffectFactory<EffectType>::ValidateDefinition(
     const ModifierDefinitionReference& definition) {
-    return definition ? ValidateDefinitionResult::Valid : ValidateDefinitionResult::MissingDefinition;
+    if (!definition) return ValidateDefinitionResult::MissingDefinition;
+    return ValidateDefinitionResult::Valid;
 }
 
 } // namespace GameEffects::Factories

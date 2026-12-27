@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x2a415f0
     CityContainer(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2a41600
-    ~CityContainer();
+    ~CityContainer() = default;
     // XP2 declaration 0x2a41610
     void Initialize(uint uiWidth, uint uiHeight);
     // XP2 declaration 0x2a41620

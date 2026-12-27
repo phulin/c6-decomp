@@ -46,8 +46,6 @@ void * UnitRockBand::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c94420
-UnitRockBand::~UnitRockBand() = default;
 
 // Linux XP2 RVA 0x2c94430
 void * UnitRockBand::QueryInterface(::Types::GUID guidInterface) {

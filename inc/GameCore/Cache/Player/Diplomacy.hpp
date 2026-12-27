@@ -36,7 +36,7 @@ public:
     // XP2 declaration 0x27cde40
     Diplomacy(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27cde50
-    ~Diplomacy();
+    ~Diplomacy() = default;
     // XP2 declaration 0x27cde60
     void Initialize(const GameCore::Player::Diplomacy * pkDiplomacy, bool bInitailizeChildObjects);
     // XP2 declaration 0x27cdee0

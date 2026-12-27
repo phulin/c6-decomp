@@ -2522,8 +2522,6 @@ void Tactical::Write(Serialization::OStream& stream) const {
     stream << m_zombieType;
 }
 
-// Linux XP2 RVA 0x2195ab0
-Tactical::~Tactical() {}
 
 // Linux XP2 RVA 0x2196380
 void Tactical::Uninitialize() {

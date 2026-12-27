@@ -72,8 +72,6 @@ int WMDs::GetAllWMDCounts() const {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2bc6140
-WMDs::~WMDs() = default;
 
 } // namespace GameCore::Player
 

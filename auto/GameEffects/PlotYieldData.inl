@@ -27,7 +27,6 @@ inline PlotIndex PlotYieldData::GetPlotIndex() const {
 }
 }
 namespace GameEffects {
-inline PlotYieldData::~PlotYieldData() = default;
 }
 namespace GameEffects {
 inline GameCore::PlotCoord PlotYieldData::GetPlotLocation() const {

@@ -51,8 +51,6 @@ void * PlayerReligion::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8ffd0
-PlayerReligion::~PlayerReligion() = default;
 
 // Linux XP2 RVA 0x2c8ffe0
 void * PlayerReligion::QueryInterface(::Types::GUID guidInterface) {

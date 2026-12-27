@@ -20,14 +20,14 @@ class AttachModifierToMinorCivBonusType final : public GameEffects::Effects::Bas
     GameEffects::ModifierId m_ModifierId;
 public:
     // XP2 declaration 0x2617400
-    AttachModifierToMinorCivBonusType();
+    AttachModifierToMinorCivBonusType() = default;
     AttachModifierToMinorCivBonusType(const GameEffects::Effects::AttachModifierToMinorCivBonusType &);
     AttachModifierToMinorCivBonusType(GameEffects::Effects::AttachModifierToMinorCivBonusType &&);
     GameEffects::Effects::AttachModifierToMinorCivBonusType & operator=(const GameEffects::Effects::AttachModifierToMinorCivBonusType &);
     GameEffects::Effects::AttachModifierToMinorCivBonusType & operator=(GameEffects::Effects::AttachModifierToMinorCivBonusType &&);
     // XP2 declaration 0x2438790
     // XP2 declaration 0x24387c0
-    virtual ~AttachModifierToMinorCivBonusType();
+    virtual ~AttachModifierToMinorCivBonusType() = default;
     // XP2 declaration 0x23d8fd0
     static const char * GetTypeName();
     // XP2 declaration 0x23d8fe0

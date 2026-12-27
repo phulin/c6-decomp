@@ -17,7 +17,7 @@ public:
     static ::Types::GUID GetInterfaceId();
     // XP2 declaration 0x2c93dc0
     // XP2 declaration 0x2c93dd0
-    virtual ~IUnit2();
+    virtual ~IUnit2() = default;
     virtual void GetAbilities(::Types::Vector<GameCore::UnitAbilityTypes, ::Types::LinearAlloc::Default<1, 0> > &) const = 0;
     virtual void GetPromotions(::Types::Vector<GameCore::UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0> > &) const = 0;
 };

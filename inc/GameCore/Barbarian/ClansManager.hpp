@@ -62,7 +62,7 @@ private:
     int m_iConversionPointThreshold;
 public:
     // XP2 declaration 0x2636e20
-    ClansManager();
+    ClansManager() = default;
     // XP2 declaration 0x2637020
     virtual void Initialize(GameCore::Barbarian::Manager * pkParent);
     // XP2 declaration 0x26377a0

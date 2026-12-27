@@ -53,8 +53,6 @@ void * MapTerrainManager::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8bdc0
-MapTerrainManager::~MapTerrainManager() = default;
 
 // Linux XP2 RVA 0x2c8bdd0
 void * MapTerrainManager::QueryInterface(::Types::GUID guidInterface) {

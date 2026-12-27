@@ -19,7 +19,7 @@ public:
     struct Parameters {
         GameCore::PlotCoord m_kWhere;
         // XP2 declaration 0x263d9b0
-        Parameters();
+        Parameters() = default;
         Parameters(int, int);
         // XP2 declaration 0x28bcf00
         Parameters(const GameCore::PlotCoord & kWhere);

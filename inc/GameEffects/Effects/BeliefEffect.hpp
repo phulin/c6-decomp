@@ -11,7 +11,7 @@ namespace GameEffects::Effects {
 class BeliefEffect : public GameEffects::Effects::BaseEffect {
 public:
     // XP2 declaration 0x246b030
-    BeliefEffect();
+    BeliefEffect() = default;
     BeliefEffect(const GameEffects::Effects::BeliefEffect &);
     BeliefEffect(GameEffects::Effects::BeliefEffect &&);
     GameEffects::Effects::BeliefEffect & operator=(const GameEffects::Effects::BeliefEffect &);

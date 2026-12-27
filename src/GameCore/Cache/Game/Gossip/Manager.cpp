@@ -20,8 +20,6 @@ Manager::Manager() {
         new (Platform::GetMemBlockType(), SOURCE_FILE, 47, 0x33, 0) GameCore::Game::Gossip::TurnVisibility);
 }
 
-// Linux XP2 RVA 0x2756100
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2756130
 void Manager::Initialize(const GameCore::Game::Gossip::Manager* pkParent) {

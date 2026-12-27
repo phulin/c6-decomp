@@ -51,8 +51,6 @@ void * CityCitizens::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c7b120
-CityCitizens::~CityCitizens() = default;
 
 // Linux XP2 RVA 0x2c7b130
 void * CityCitizens::QueryInterface(::Types::GUID guidInterface) {

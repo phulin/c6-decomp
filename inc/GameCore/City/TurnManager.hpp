@@ -10,9 +10,9 @@ class TurnManager {
     GameCore::City::Instance * m_pCity;
 public:
     // XP2 declaration 0x28c8f10
-    TurnManager();
+    TurnManager() = default;
     // XP2 declaration 0x28c8f20
-    ~TurnManager();
+    ~TurnManager() = default;
     // XP2 declaration 0x28c8f30
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x28c8f40

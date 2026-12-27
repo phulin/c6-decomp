@@ -70,10 +70,10 @@ private:
     std::vector<std::tuple<unsigned int, unsigned int, GameCore::Shared::GameSummaryRepository::PlotState>, std::allocator<std::tuple<unsigned int, unsigned int, GameCore::Shared::GameSummaryRepository::PlotState> > > m_PlotStates;
 public:
     // XP2 declaration 0x2a25a20
-    GameSummaryRepository();
+    GameSummaryRepository() = default;
     // XP2 declaration 0x2a25ef0
     // XP2 declaration 0x2a25f30
-    virtual ~GameSummaryRepository();
+    virtual ~GameSummaryRepository() = default;
     // XP2 declaration 0x2d3b5c0
     uint AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType);
     // XP2 declaration 0x2d3b780

@@ -36,7 +36,7 @@ public:
     Repository();
     // XP2 declaration 0x2a2bfe0
     // XP2 declaration 0x2a2c040
-    virtual ~Repository();
+    virtual ~Repository() = default;
     // XP2 declaration 0x2d35810
     const std::deque<GameCore::GameSummary::RulesetType, std::allocator<GameCore::GameSummary::RulesetType> > & GetRulesetTypes() const;
     // XP2 declaration 0x2d35820

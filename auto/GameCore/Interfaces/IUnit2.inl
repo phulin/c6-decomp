@@ -2,7 +2,6 @@
 #include "GameCore/Interfaces/IUnit2.hpp"
 #include "Types/guid_t.hpp"
 namespace GameCore::Interfaces {
-inline IUnit2::~IUnit2() = default;
 }
 namespace GameCore::Interfaces {
 inline ::Types::GUID IUnit2::GetInterfaceId() {

@@ -28,7 +28,7 @@ public:
     // XP2 declaration 0x23f1790
     PlotYields(GameEffects::Instance & gameEffects);
     // XP2 declaration 0x23f1810
-    ~PlotYields();
+    ~PlotYields() = default;
     PlotYields(const GameEffects::PlotYields &);
     PlotYields(GameEffects::PlotYields &&);
     GameEffects::PlotYields & operator=(const GameEffects::PlotYields &);

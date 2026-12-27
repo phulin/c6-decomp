@@ -217,8 +217,6 @@ void DiplomaticActionHandler::DesirabilityEvaluator::Evaluate() {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x20858b0
-DiplomaticActionHandler::~DiplomaticActionHandler() = default;
 
 // Linux XP2 RVA 0x2085990
 GameCore::AI::DiplomaticActionHandler & DiplomaticActionHandler::operator=(GameCore::AI::DiplomaticActionHandler && rhs) {

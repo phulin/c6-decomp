@@ -26,8 +26,6 @@ void GameCore::Map::Area::Container::Initialize() {
 
 namespace GameCore::Map::Area {
 
-// Linux XP2 RVA 0x2cec5b0
-Container::~Container() = default;
 
 } // namespace GameCore::Map::Area
 

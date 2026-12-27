@@ -77,8 +77,6 @@ void * City::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c79a60
-City::~City() = default;
 
 // Linux XP2 RVA 0x2c79e10
 const Interfaces::ICityBuildings1 * City::GetBuildings() const {

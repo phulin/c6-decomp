@@ -45,8 +45,6 @@ void * GameCapabilities::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x293b210
-GameCapabilities::~GameCapabilities() = default;
 
 // Linux XP2 RVA 0x293b220
 void * GameCapabilities::QueryInterface(::Types::GUID guidInterface) {

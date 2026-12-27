@@ -52,7 +52,7 @@ public:
     // XP2 declaration 0x28be590
     Power();
     // XP2 declaration 0x28be660
-    ~Power();
+    ~Power() = default;
     // XP2 declaration 0x28be6a0
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x28be540

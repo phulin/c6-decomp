@@ -114,9 +114,6 @@ Religion::Religion()
     m_syncArchive.SetID(componentID.GetBits());
 }
 
-// Linux XP2 RVA 0x2a15f30
-// Linux XP2 RVA 0x2a15f80
-Religion::~Religion() = default;
 
 // Linux XP2 RVA 0x2a15fa0
 void Religion::Initialize(GameCore::Game::IInstance * pkParent) {

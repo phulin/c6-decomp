@@ -12,7 +12,7 @@ struct HeroDiscoverySourceData {
     // XP2 declaration 0x24245a0
     HeroDiscoverySourceData();
     // XP2 declaration 0x24245c0
-    ~HeroDiscoverySourceData();
+    ~HeroDiscoverySourceData() = default;
 };
 
 } // namespace GameCore::Player

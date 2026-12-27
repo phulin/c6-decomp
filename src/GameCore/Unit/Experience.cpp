@@ -227,8 +227,6 @@ bool Experience::CanEarnExperience(const GameCore::Unit::Instance*) const {
     return !m_bExperienceLocked;
 }
 
-// Linux XP2 RVA 0x2c180e0
-Experience::~Experience() = default;
 
 
 

@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x2c91150
     PlayerUnits(const GameCore::Cache::Player::Units * pkPlayerUnits);
     // XP2 declaration 0x2c91190
-    ~PlayerUnits();
+    ~PlayerUnits() = default;
     // XP2 declaration 0x2c911a0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c91210

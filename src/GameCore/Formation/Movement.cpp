@@ -1265,8 +1265,6 @@ void Movement::Initialize(GameCore::Map::Instance * parent) {
 
 namespace GameCore::Formation {
 
-// Linux XP2 RVA 0x2945f30
-Movement::~Movement() = default;
 
 } // namespace GameCore::Formation
 

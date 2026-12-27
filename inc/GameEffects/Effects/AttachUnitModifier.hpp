@@ -19,14 +19,14 @@ class AttachUnitModifier final : public GameEffects::Effects::BaseEffect {
     GameEffects::ModifierId m_ModifierId;
 public:
     // XP2 declaration 0x259b510
-    AttachUnitModifier();
+    AttachUnitModifier() = default;
     AttachUnitModifier(const GameEffects::Effects::AttachUnitModifier &);
     AttachUnitModifier(GameEffects::Effects::AttachUnitModifier &&);
     GameEffects::Effects::AttachUnitModifier & operator=(const GameEffects::Effects::AttachUnitModifier &);
     GameEffects::Effects::AttachUnitModifier & operator=(GameEffects::Effects::AttachUnitModifier &&);
     // XP2 declaration 0x2436a20
     // XP2 declaration 0x2436a50
-    virtual ~AttachUnitModifier();
+    virtual ~AttachUnitModifier() = default;
     // XP2 declaration 0x23ab6f0
     static const char * GetTypeName();
     // XP2 declaration 0x23ab700

@@ -7,7 +7,7 @@ namespace GameCore::Rules::Appeal::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ac020
-    Instance();
+    Instance() = default;
 };
 
 } // namespace GameCore::Rules::Appeal::Shared

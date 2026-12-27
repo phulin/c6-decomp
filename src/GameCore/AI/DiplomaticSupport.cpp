@@ -142,8 +142,6 @@ void DiplomaticSupport::SetupFunctions(GameCore::AI::DiplomaticTransition & stat
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x209ac00
-DiplomaticSupport::DiplomaticSupport() = default;
 
 // Linux XP2 RVA 0x209ac70
 void DiplomaticSupport::Initialize() {

@@ -38,7 +38,5 @@ bool WMDs::CanDeployWMD(GameCore::WMDTypes eWMD) const {
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27f6270
-WMDs::~WMDs() = default;
 
 } // namespace GameCore::Cache::Player

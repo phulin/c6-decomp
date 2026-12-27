@@ -47,8 +47,6 @@ Instance & Cities::EditPlayer() {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2a589c0
-Cities::~Cities() = default;
 
 } // namespace GameCore::Player
 

@@ -14,14 +14,14 @@ namespace GameEffects::Effects {
 class BaseEffect : public GameEffects::IModifierEffect {
 public:
     // XP2 declaration 0x243bc60
-    BaseEffect();
+    BaseEffect() = default;
     BaseEffect(const GameEffects::Effects::BaseEffect &);
     BaseEffect(GameEffects::Effects::BaseEffect &&);
     GameEffects::Effects::BaseEffect & operator=(const GameEffects::Effects::BaseEffect &);
     GameEffects::Effects::BaseEffect & operator=(GameEffects::Effects::BaseEffect &&);
     // XP2 declaration 0x2430a30
     // XP2 declaration 0x2431c70
-    virtual ~BaseEffect();
+    virtual ~BaseEffect() = default;
     // XP2 declaration 0x2327cd0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);
     // XP2 declaration 0x2327ce0

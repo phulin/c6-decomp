@@ -44,7 +44,7 @@ public:
     // XP2 declaration 0x28c66b0
     Resources();
     // XP2 declaration 0x28c6740
-    ~Resources();
+    ~Resources() = default;
     // XP2 declaration 0x28c65d0
     void Initialize(GameCore::City::Instance * city);
     // XP2 declaration 0x28c65c0

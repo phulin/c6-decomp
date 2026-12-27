@@ -34,7 +34,7 @@ public:
     DiplomacySimpleEffect();
     // XP2 declaration 0x2433e90
     // XP2 declaration 0x2434220
-    virtual ~DiplomacySimpleEffect();
+    virtual ~DiplomacySimpleEffect() = default;
     // XP2 declaration 0x2367d70
     static const char * GetTypeName();
     // XP2 declaration 0x2367d80

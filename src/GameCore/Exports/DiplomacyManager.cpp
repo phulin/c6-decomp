@@ -46,8 +46,6 @@ void * DiplomacyManager::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c85580
-DiplomacyManager::~DiplomacyManager() = default;
 
 // Linux XP2 RVA 0x2c85590
 void * DiplomacyManager::QueryInterface(::Types::GUID guidInterface) {

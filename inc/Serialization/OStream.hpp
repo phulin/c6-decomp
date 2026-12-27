@@ -31,7 +31,7 @@ namespace Serialization {
 class OStream {
 public:
     // XP2 declaration 0x2a46d30
-    virtual ~OStream();
+    virtual ~OStream() = default;
     virtual bool IsOpen() const = 0;
     virtual std::size_t GetOffset() const = 0;
     virtual void SetOffset(std::size_t) = 0;

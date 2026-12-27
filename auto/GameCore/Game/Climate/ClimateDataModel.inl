@@ -21,5 +21,4 @@ inline int ClimateDataModel::GetClimateChangeFromTemperature() const {
 }
 }
 namespace GameCore::Game::Climate {
-inline ClimateDataModel::ClimateDataModel() = default;
 }

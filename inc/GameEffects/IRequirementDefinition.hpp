@@ -12,7 +12,7 @@ class IRequirementDefinition {
 public:
     // XP2 declaration 0x243a710
     // XP2 declaration 0x243a720
-    virtual ~IRequirementDefinition();
+    virtual ~IRequirementDefinition() = default;
     virtual const GameEffects::RequirementId & GetId() const = 0;
     virtual GameEffects::RequirementTypeId GetTypeId() const = 0;
     virtual const GameEffects::ArgumentList & GetArguments() const = 0;

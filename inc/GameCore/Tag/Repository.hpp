@@ -23,7 +23,7 @@ public:
     Repository(const GameCore::Tag::Repository &);
     GameCore::Tag::Repository & operator=(const GameCore::Tag::Repository &);
     // XP2 declaration 0x290dfa0
-    ~Repository();
+    ~Repository() = default;
     // XP2 declaration 0x2d52e00
     std::vector<unsigned int, std::allocator<unsigned int> > GetTaggedTypes(GameCore::Tag::Repository::TagLookupId tagId) const;
     // XP2 declaration 0x2d52f10

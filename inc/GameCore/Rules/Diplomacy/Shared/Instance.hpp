@@ -7,7 +7,7 @@ namespace GameCore::Rules::Diplomacy::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ad540
-    Instance();
+    Instance() = default;
 };
 
 } // namespace GameCore::Rules::Diplomacy::Shared

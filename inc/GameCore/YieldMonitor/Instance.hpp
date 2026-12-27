@@ -26,7 +26,7 @@ private:
         GameCore::Player::CityID m_Origin;
         GameCore::Player::CityID m_Destination;
         // XP2 declaration 0x2c671b0
-        TradeYieldsKey();
+        TradeYieldsKey() = default;
         // XP2 declaration 0x2c67050
         TradeYieldsKey(GameCore::Player::CityID kOrigin, GameCore::Player::CityID kDestination);
         // XP2 declaration 0x2c67660
@@ -43,9 +43,9 @@ protected:
     std::vector<GameCore::YieldMonitor::Instance::TradeYields, std::allocator<GameCore::YieldMonitor::Instance::TradeYields> > m_TradeYields;
 public:
     // XP2 declaration 0x2c66bc0
-    Instance();
+    Instance() = default;
     // XP2 declaration 0x2c66bd0
-    ~Instance();
+    ~Instance() = default;
     // XP2 declaration 0x2c660d0
     void Initialize();
     // XP2 declaration 0x2c663d0

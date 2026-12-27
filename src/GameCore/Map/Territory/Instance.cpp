@@ -56,11 +56,7 @@ int Instance::GetMinLatitude() const {
 
 namespace GameCore::Map::Territory {
 
-// Linux XP2 RVA 0x2d04130
-Instance::Instance() = default;
 
-// Linux XP2 RVA 0x2d04190
-Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Territory
 

@@ -51,8 +51,6 @@ void * CityReligion::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c7c480
-CityReligion::~CityReligion() = default;
 
 // Linux XP2 RVA 0x2c7c490
 void * CityReligion::QueryInterface(::Types::GUID guidInterface) {

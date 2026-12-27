@@ -32,7 +32,7 @@ public:
     // XP2 declaration 0x2c7a5b0
     CityBuildQueue(const GameCore::Cache::City::BuildQueue * pkBuildQueue);
     // XP2 declaration 0x2c7a5f0
-    ~CityBuildQueue();
+    ~CityBuildQueue() = default;
     // XP2 declaration 0x2c7a600
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c7a670

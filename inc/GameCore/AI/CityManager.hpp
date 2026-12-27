@@ -36,7 +36,7 @@ public:
     // XP2 declaration 0x1fcf640
     CityManager(GameCore::Player::Instance * pkPlayer);
     // XP2 declaration 0x1fcf700
-    ~CityManager();
+    ~CityManager() = default;
     // XP2 declaration 0x1fcf740
     void Initialize(GameCore::Player::Instance * pkPlayer);
     // XP2 declaration 0x1fcfe00

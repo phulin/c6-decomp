@@ -181,9 +181,6 @@ RandomEvents::RandomEvents()
         GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_RANDOM_EVENTS).GetBits());
 }
 
-// Linux XP2 RVA 0x2a0f280
-// Linux XP2 RVA 0x2a0f2e0
-RandomEvents::~RandomEvents() = default;
 
 // Linux XP2 RVA 0x2a0f460
 void RandomEvents::Reset() {

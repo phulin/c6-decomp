@@ -129,7 +129,7 @@ public:
     Diplomatic();
     // XP2 declaration 0x205e370
     // XP2 declaration 0x205e600
-    virtual ~Diplomatic();
+    virtual ~Diplomatic() = default;
     Diplomatic(const GameCore::AI::Diplomatic &);
     GameCore::AI::Diplomatic & operator=(const GameCore::AI::Diplomatic &);
     // XP2 declaration 0x205e620

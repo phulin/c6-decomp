@@ -26,8 +26,6 @@
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a428e0
-FeaturePlots::~FeaturePlots() = default;
 
 } // namespace GameCore::Map
 

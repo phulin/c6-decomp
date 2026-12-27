@@ -84,7 +84,6 @@ inline SecretSocietyManager * SecretSocietyManager::CreateComponent() {
 }
 }
 namespace GameCore::Game {
-inline SecretSocietyManager::~SecretSocietyManager() = default;
 }
 namespace GameCore::Game {
 inline bool SecretSocietyManager::IsAllowedToUse(GameCore::PlayerTypes ePlayer) const {

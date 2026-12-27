@@ -14,14 +14,14 @@ class AlliancePlayersShareSuzerain final : public GameEffects::Effects::BaseEffe
     GameEffects::ModifierObjectReference m_Owner;
 public:
     // XP2 declaration 0x259a430
-    AlliancePlayersShareSuzerain();
+    AlliancePlayersShareSuzerain() = default;
     AlliancePlayersShareSuzerain(const GameEffects::Effects::AlliancePlayersShareSuzerain &);
     AlliancePlayersShareSuzerain(GameEffects::Effects::AlliancePlayersShareSuzerain &&);
     GameEffects::Effects::AlliancePlayersShareSuzerain & operator=(const GameEffects::Effects::AlliancePlayersShareSuzerain &);
     GameEffects::Effects::AlliancePlayersShareSuzerain & operator=(GameEffects::Effects::AlliancePlayersShareSuzerain &&);
     // XP2 declaration 0x2436930
     // XP2 declaration 0x2436960
-    virtual ~AlliancePlayersShareSuzerain();
+    virtual ~AlliancePlayersShareSuzerain() = default;
     // XP2 declaration 0x23aabf0
     static const char * GetTypeName();
     // XP2 declaration 0x23aac00

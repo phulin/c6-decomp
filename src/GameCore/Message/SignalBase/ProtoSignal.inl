@@ -75,12 +75,13 @@ ProtoSignal<R(Args...), Collector>::ProtoSignal(const CallbackFunction method)
 // Linux XP2 template ProtoSignal.~ProtoSignal
 template<class Collector, class R, class... Args>
 ProtoSignal<R(Args...), Collector>::~ProtoSignal() {
-    if (!m_callbackRing) return;
     // XP2 0x266bdc0 detaches outstanding subscriptions without deleting them.
-    while (m_callbackRing->Next != m_callbackRing)
-        m_callbackRing->Next->Unlink();
-    m_callbackRing->Dec_Ref();
-    m_callbackRing->Dec_Ref();
+    if (m_callbackRing) {
+        while (m_callbackRing->Next != m_callbackRing)
+            m_callbackRing->Next->Unlink();
+        m_callbackRing->Dec_Ref();
+        m_callbackRing->Dec_Ref();
+    }
 }
 
 // Linux XP2 RVA 0x2667740

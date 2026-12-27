@@ -9,11 +9,7 @@
 
 namespace GameCore::Cache::Game {
 
-// Linux XP2 RVA 0x2757bb0
-GreatPeople::GreatPeople() = default;
 
-// Linux XP2 RVA 0x2757bc0
-GreatPeople::~GreatPeople() = default;
 
 // Linux XP2 RVA 0x2757bd0
 void GreatPeople::Initialize(const GameCore::Game::GreatPeople* pkGame, bool) { Fill(pkGame, m_kValues, false); }

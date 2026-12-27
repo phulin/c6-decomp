@@ -40,8 +40,6 @@ String::Basic Route::toLogString() const {
     return retValue;
 }
 
-// Linux XP2 RVA 0x2c117a0
-Route::~Route() = default;
 
 } // namespace GameCore::Trade
 

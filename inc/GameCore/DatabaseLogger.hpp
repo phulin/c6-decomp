@@ -15,7 +15,7 @@ public:
     DatabaseLogger(const char * szContext);
     // XP2 declaration 0x2d32960
     // XP2 declaration 0x2d32970
-    virtual ~DatabaseLogger();
+    virtual ~DatabaseLogger() = default;
     // XP2 declaration 0x2d32990
     virtual void Log(const char * szMessage, ::Database::LogTypes eType);
 };

@@ -47,8 +47,6 @@ void Manager::ClearValueHandlers() {
 
 namespace GameCore::WorldBuilder::City {
 
-// Linux XP2 RVA 0x2d59590
-Manager::Manager() = default;
 
 // Linux XP2 RVA 0x2d59660
 void Manager::Initialize() {

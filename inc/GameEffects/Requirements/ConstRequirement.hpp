@@ -32,7 +32,7 @@ public:
     GameEffects::Requirements::ConstRequirement & operator=(GameEffects::Requirements::ConstRequirement &&);
     // XP2 declaration 0x2430ba0
     // XP2 declaration 0x2436f40
-    virtual ~ConstRequirement();
+    virtual ~ConstRequirement() = default;
     // XP2 declaration 0x233a4c0
     virtual bool Initialize(const GameEffects::RequirementParameters & parameters);
     // XP2 declaration 0x233a5c0

@@ -16,11 +16,7 @@ int Manager::GetFalloutDamageOverride() const {
     return m_kValues.m_damageOverride;
 }
 
-// Linux XP2 RVA 0x27520d0
-Manager::Manager() {}
 
-// Linux XP2 RVA 0x27520e0
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x27520f0
 void Manager::Initialize(const GameCore::Game::Fallout::Manager* pkParent) {

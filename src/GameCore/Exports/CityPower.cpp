@@ -50,8 +50,6 @@ void * CityPower::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c7c210
-CityPower::~CityPower() = default;
 
 // Linux XP2 RVA 0x2c7c220
 void * CityPower::QueryInterface(::Types::GUID guidInterface) {

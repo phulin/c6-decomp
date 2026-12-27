@@ -8,11 +8,7 @@
 
 namespace GameCore::Cache::Game::History {
 
-// Linux XP2 RVA 0x275dd50
-Manager::Manager() = default;
 
-// Linux XP2 RVA 0x275dd60
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x275dd70
 void Manager::Initialize(const GameCore::Game::History::Manager* pkGame, bool) { Fill(pkGame, m_kValues, false); }

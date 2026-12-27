@@ -75,8 +75,6 @@ namespace GameCore::Map::Region {
 // Linux XP2 RVA 0x2d02b70
 Chokepoint::Chokepoint() : m_initialized(false), m_id(~0u) {}
 
-// Linux XP2 RVA 0x2d02bd0
-Chokepoint::~Chokepoint() = default;
 
 } // namespace GameCore::Map::Region
 

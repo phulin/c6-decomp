@@ -9,7 +9,6 @@
 #include "Types/guid_t.hpp"
 #include "lua_State.hpp"
 namespace GameCore::Interfaces {
-inline IUnit1::~IUnit1() = default;
 }
 namespace GameCore::Interfaces {
 inline ::Types::GUID IUnit1::GetInterfaceId() {

@@ -37,11 +37,7 @@ void * ScriptSystemUtility::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c92b80
-ScriptSystemUtility::ScriptSystemUtility() = default;
 
-// Linux XP2 RVA 0x2c92ba0
-ScriptSystemUtility::~ScriptSystemUtility() = default;
 
 // Linux XP2 RVA 0x2c92bb0
 void * ScriptSystemUtility::QueryInterface(::Types::GUID id) {

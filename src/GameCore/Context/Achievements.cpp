@@ -302,8 +302,6 @@ void Achievements::Reset() {
     m_iPlayerTechBoostsPastCurrentEra = 0;
 }
 
-// Linux XP2 RVA 0x28edda0
-Achievements::~Achievements() {}
 
 // Linux XP2 RVA 0x28ee210
 bool Achievements::StartupGame() {

@@ -140,8 +140,6 @@ Manager::Manager()
     m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_CLIMATE).GetBits());
 }
 
-// Linux XP2 RVA 0x296b090
-Manager::~Manager() {}
 
 // Linux XP2 RVA 0x296c310
 void Manager::ResetPlayerTurnResourceConsumption(GameCore::PlayerTypes ePlayer) {

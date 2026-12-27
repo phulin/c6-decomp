@@ -3,11 +3,7 @@
 
 namespace GameCore::Cache::Quests {
 
-// Linux XP2 RVA 0x27f8cc0
-Manager::Manager() {}
 
-// Linux XP2 RVA 0x27f8cd0
-Manager::~Manager() {}
 
 // Linux XP2 RVA 0x27f8ce0
 void Manager::Initialize(const GameCore::Quests::Manager*, bool) {}

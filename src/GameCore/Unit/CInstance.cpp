@@ -90,9 +90,6 @@ bool CInstance::IsEmbarked() const {
     return GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT && m_bEmbarked.get();
 }
 
-// Linux XP2 RVA 0x2c12ad0
-// Linux XP2 RVA 0x2c12b40
-CInstance::~CInstance() = default;
 
 } // namespace GameCore::Unit
 

@@ -25,7 +25,7 @@ private:
     GameCore::Analysis::Civic::CivicGraph m_vCivicGraph;
 public:
     // XP2 declaration 0x21df270
-    Civic();
+    Civic() = default;
     // XP2 declaration 0x21df280
     void Initialize();
     // XP2 declaration 0x21df550

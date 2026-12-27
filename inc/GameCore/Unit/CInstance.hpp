@@ -32,7 +32,7 @@ public:
     CInstance();
     // XP2 declaration 0x2c12ad0
     // XP2 declaration 0x2c12b40
-    virtual ~CInstance();
+    virtual ~CInstance() = default;
     // XP2 declaration 0x1fe4f10
     GameCore::DomainTypes GetDomain() const;
     // XP2 declaration 0x2c12ca0

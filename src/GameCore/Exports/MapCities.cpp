@@ -51,8 +51,6 @@ void * MapCities::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8a990
-MapCities::~MapCities() = default;
 
 // Linux XP2 RVA 0x2c8a9a0
 void * MapCities::QueryInterface(::Types::GUID guidInterface) {

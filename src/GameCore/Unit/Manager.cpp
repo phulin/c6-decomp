@@ -52,8 +52,6 @@ void GameCore::Unit::Manager::Uninitialize() {
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x26aee10
-Manager::Manager() = default;
 
 // Linux XP2 RVA 0x26aee60
 void Manager::Initialize(Game::IInstance* pkParent) {
@@ -105,9 +103,6 @@ void Manager::Reset() {
     Initialize(parent);
 }
 
-// Linux XP2 RVA 0x26aee30
-// Linux XP2 RVA 0x26aee40
-Manager::~Manager() = default;
 
 } // namespace GameCore::Unit
 

@@ -56,8 +56,6 @@ void * District::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c857f0
-District::~District() = default;
 
 // Linux XP2 RVA 0x2c85800
 void * District::QueryInterface(::Types::GUID guidInterface) {

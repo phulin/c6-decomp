@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x2c8ff90
     PlayerReligion(const GameCore::Cache::Player::Religion * pkReligion);
     // XP2 declaration 0x2c8ffd0
-    ~PlayerReligion();
+    ~PlayerReligion() = default;
     // XP2 declaration 0x2c8ffe0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c90050

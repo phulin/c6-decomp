@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x2756000
     Manager();
     // XP2 declaration 0x2756100
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x2756130
     void Initialize(const GameCore::Game::Gossip::Manager * pkParent);
     // XP2 declaration 0x27562e0

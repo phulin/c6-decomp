@@ -48,7 +48,7 @@ public:
     Container(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2d1e3e0
     // XP2 declaration 0x2d1e410
-    virtual ~Container();
+    virtual ~Container() = default;
     // XP2 declaration 0x2d1e8f0
     virtual void Initialize(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2d1e940

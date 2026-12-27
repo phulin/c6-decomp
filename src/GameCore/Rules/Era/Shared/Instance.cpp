@@ -16,8 +16,6 @@
 
 namespace GameCore::Rules::Era::Shared {
 
-// Linux XP2 RVA 0x26adc10
-Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26adc20
 GameCore::EraTypes Instance::GetFirstEra() {

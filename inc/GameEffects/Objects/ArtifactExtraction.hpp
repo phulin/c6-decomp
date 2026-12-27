@@ -33,7 +33,7 @@ public:
     // XP2 declaration 0x23723d0
     ArtifactExtraction(GameCore::PlotCoord iPlotId, int iTurn);
     // XP2 declaration 0x23724a0
-    virtual ~ArtifactExtraction();
+    virtual ~ArtifactExtraction() = default;
     // XP2 declaration 0x23724c0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x2372560

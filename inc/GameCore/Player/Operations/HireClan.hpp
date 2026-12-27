@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x26a4dc0
     HireClan();
     // XP2 declaration 0x26a58b0
-    virtual ~HireClan();
+    virtual ~HireClan() = default;
     // XP2 declaration 0x26a4de0
     virtual bool CanStart(bool bIsExclusionTest, GameCore::Player::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x26a50a0

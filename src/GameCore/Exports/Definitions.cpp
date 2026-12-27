@@ -57,11 +57,7 @@ void* Definitions::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c7ea60
-Definitions::Definitions() = default;
 
-// Linux XP2 RVA 0x2c7ea90
-Definitions::~Definitions() = default;
 
 // Linux XP2 RVA 0x2c7eaa0
 void * Definitions::QueryInterface(::Types::GUID guidInterface) {

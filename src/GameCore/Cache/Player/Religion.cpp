@@ -69,8 +69,6 @@ GameCore::Player::CityID Religion::GetHolyCityID() const {
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27e5660
-Religion::~Religion() = default;
 
 } // namespace GameCore::Cache::Player
 

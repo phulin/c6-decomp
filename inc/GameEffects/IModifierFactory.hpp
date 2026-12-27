@@ -15,7 +15,7 @@ class IModifierFactory {
 public:
     // XP2 declaration 0x2430a60
     // XP2 declaration 0x2438fb0
-    virtual ~IModifierFactory();
+    virtual ~IModifierFactory() = default;
     virtual GameEffects::ModifierReference Create(const GameEffects::ModifierObjectReference &, const GameEffects::ModifierDefinitionReference &) = 0;
     virtual bool ExtendArguments(GameEffects::ModifierDefinitionReference &) const = 0;
     virtual GameEffects::ValidateDefinitionResult ValidateDefinition(const GameEffects::ModifierDefinitionReference &) const = 0;

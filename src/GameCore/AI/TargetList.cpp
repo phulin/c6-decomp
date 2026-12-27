@@ -8,9 +8,6 @@
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x21a8ca0
-// Linux XP2 RVA 0x21a8cc0
-TargetList::~TargetList() = default;
 
 
 
@@ -33,8 +30,6 @@ TargetList::TargetList(GameCore::AI::TargetList && rhs) {
 
 
 
-// Linux XP2 RVA 0x21a8c80
-TargetList::TargetList() = default;
 
 // Linux XP2 RVA 0x21a8d30
 GameCore::AI::TargetList & TargetList::operator=(GameCore::AI::TargetList && rhs) {

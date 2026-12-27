@@ -59,7 +59,7 @@ public:
     // XP2 declaration 0x27ca080
     Culture(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27ca0b0
-    ~Culture();
+    ~Culture() = default;
     // XP2 declaration 0x27ca0d0
     void Initialize(const GameCore::Player::Culture * pkCulture, bool bInitailizeChildObjects);
     // XP2 declaration 0x27ca140

@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x2c90c30
     PlayerTrade(const GameCore::Cache::Player::Trade * pkTrade);
     // XP2 declaration 0x2c90c70
-    ~PlayerTrade();
+    ~PlayerTrade() = default;
     // XP2 declaration 0x2c90c80
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c90cf0

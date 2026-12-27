@@ -1097,9 +1097,6 @@ void Manager::RegisterComponent(const char * pszComponentID, Game::CreateCompone
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x2c054f0
-// Linux XP2 RVA 0x2c05570
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2c055e0
 void Manager::InitializeLogging() const {

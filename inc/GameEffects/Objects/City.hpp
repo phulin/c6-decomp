@@ -35,7 +35,7 @@ public:
     // XP2 declaration 0x23e8d70
     City(const GameCore::City::Instance * city, GameEffects::CitySubType subType, int32_t subValue);
     // XP2 declaration 0x23e8ea0
-    virtual ~City();
+    virtual ~City() = default;
     // XP2 declaration 0x23e8ec0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23e8ee0

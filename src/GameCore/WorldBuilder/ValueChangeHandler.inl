@@ -16,9 +16,6 @@ inline ValueChangeHandler::ValueChangeHandler(ChangedObjects* pkChangedObjects) 
 // Linux XP2 RVA 0x2d5ccd0
 inline bool ValueChangeHandler::Validate(const GameCore::Player::ComponentID&, const char*) { return true; }
 
-// Linux XP2 RVA 0x2d5cce0
-// Linux XP2 RVA 0x2d757c0
-inline ValueChangeHandler::~ValueChangeHandler() {}
 
 // Linux XP2 RVA 0x2d5de60
 inline bool ValueChangeHandler::Validate(const GameCore::Player::ComponentID&, uint) { return true; }

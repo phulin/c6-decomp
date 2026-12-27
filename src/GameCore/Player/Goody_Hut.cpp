@@ -112,8 +112,6 @@ Goody_Hut::Goody_Hut(GameCore::Player::Instance * pkParent)
       m_pkParent(pkParent),
       m_aiPlayerGoodies("m_aiPlayerGoodies", m_syncArchive) {}
 
-// Linux XP2 RVA 0x2b06290
-Goody_Hut::~Goody_Hut() = default;
 
 } // namespace GameCore::Player
 

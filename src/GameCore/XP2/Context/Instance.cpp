@@ -21,8 +21,6 @@ const char* CIV6_SERIALIZATION_EXTENDED_VERSION_INFO = "";
 constexpr const char* source =
     "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Target/Target_Context_Instance.cpp";
 
-// Linux XP2 RVA 0x2d769b0
-Instance::Instance() {}
 
 // Linux XP2 RVA 0x2d769d0
 GameCore::Game::Instance* Instance::CreateGame() {

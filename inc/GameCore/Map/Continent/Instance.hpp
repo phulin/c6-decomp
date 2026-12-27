@@ -29,7 +29,7 @@ public:
     // XP2 declaration 0x2d01810
     Instance();
     // XP2 declaration 0x2d01830
-    ~Instance();
+    ~Instance() = default;
     // XP2 declaration 0x2d01840
     void Initialize(int iID, bool bWater);
     void SetID(int);

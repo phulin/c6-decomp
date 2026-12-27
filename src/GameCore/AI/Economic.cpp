@@ -571,8 +571,6 @@ void Economic::InitializeSignals() {
         });
 }
 
-// Linux XP2 RVA 0x20a3b80
-Economic::~Economic() = default;
 
 // Linux XP2 RVA 0x20a42d0
 void Economic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {

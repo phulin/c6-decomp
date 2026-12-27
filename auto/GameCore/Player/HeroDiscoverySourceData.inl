@@ -6,5 +6,4 @@ inline HeroDiscoverySourceData::HeroDiscoverySourceData()
 }
 }
 namespace GameCore::Player {
-inline HeroDiscoverySourceData::~HeroDiscoverySourceData() = default;
 }

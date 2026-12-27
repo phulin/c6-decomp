@@ -22,9 +22,6 @@ namespace GameEffects::Objects {
 
 // In XP2 these destructors share the ModifierObject body at 0x23358c0.
 // Keep their definitions together so Clang can emit the same aliases.
-// Linux XP2 RVA 0x23358c0
-// Linux XP2 RVA 0x2335910
-ModifierObject::~ModifierObject() = default;
 
 
 

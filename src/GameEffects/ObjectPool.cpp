@@ -32,8 +32,6 @@ ObjectPool::ObjectPool()
       m_TemporaryReferencesByType(),
       m_TemporaryReferencesById() {}
 
-// Linux XP2 RVA 0x2335090
-ObjectPool::~ObjectPool() = default;
 
 // Linux XP2 RVA 0x23289f0
 void ObjectPool::ClearObjects() {

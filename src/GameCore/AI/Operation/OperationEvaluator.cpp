@@ -82,9 +82,6 @@ OperationEvaluator::OperationEvaluator(const GameCore::Player::Instance * player
       m_rally(),
       m_target() {}
 
-// Linux XP2 RVA 0x216fe90
-// Linux XP2 RVA 0x216fea0
-OperationEvaluator::~OperationEvaluator() = default;
 
 // Linux XP2 RVA 0x216fdf0
 void OperationEvaluator::ShutdownGame() {

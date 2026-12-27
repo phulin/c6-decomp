@@ -106,7 +106,7 @@ private:
     int m_iLocalFoodYield;
 public:
     // XP2 declaration 0x28255d0
-    Instance();
+    Instance() = default;
     // XP2 declaration 0x28256e0
     void Initialize(GameCore::Player::Instance * player, int index, GameCore::BarbarianNameTypes tribeType, const GameCore::PlotCoord & campLocation);
     // XP2 declaration 0x2825e70

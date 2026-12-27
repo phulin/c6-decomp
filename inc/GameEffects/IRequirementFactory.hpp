@@ -15,7 +15,7 @@ class IRequirementFactory {
 public:
     // XP2 declaration 0x2450500
     // XP2 declaration 0x25cead0
-    virtual ~IRequirementFactory();
+    virtual ~IRequirementFactory() = default;
     virtual const char * GetTypeName() const = 0;
     virtual void GetTypeInfo(GameEffects::TypeInfo &) const = 0;
     virtual GameEffects::RequirementReference Create(const GameEffects::RequirementParameters &) = 0;

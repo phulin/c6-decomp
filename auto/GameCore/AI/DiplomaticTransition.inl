@@ -28,5 +28,4 @@ inline GameCore::FixedPoint DiplomaticTransition::TransitionScore() const {
 }
 }
 namespace GameCore::AI {
-inline DiplomaticTransition::~DiplomaticTransition() = default;
 }

@@ -111,9 +111,6 @@ void Governors::Register(const char * componentID, GameCore::Player::CreateAICom
     ms_uiComponentIndex = GameCore::Player::Manager::GetInstance().RegisterAIComponent(componentID, create);
 }
 
-// Linux XP2 RVA 0x2116fb0
-// Linux XP2 RVA 0x2117040
-Governors::~Governors() = default;
 
 // Linux XP2 RVA 0x21170b0
 void Governors::Uninitialize() {

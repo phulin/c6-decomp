@@ -52,8 +52,6 @@ FlavorManager::FlavorManager()
       m_personalityFlavor("m_personalityFlavor", m_syncArchive),
       m_activeFlavor("m_activeFlavor", m_syncArchive) {}
 
-// Linux XP2 RVA 0x20ba7d0
-FlavorManager::~FlavorManager() = default;
 
 } // namespace GameCore::AI
 

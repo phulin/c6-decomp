@@ -111,9 +111,6 @@ DiplomaticRelations::DiplomaticRelations()
       m_GrievanceLog("m_GrievanceLog", m_syncArchive),
       m_alliesShareVis("m_alliesShareVis", m_syncArchive) {}
 
-// Linux XP2 RVA 0x2981860
-// Linux XP2 RVA 0x29819b0
-DiplomaticRelations::~DiplomaticRelations() = default;
 
 // Linux XP2 RVA 0x29819d0
 void DiplomaticRelations::Initialize(GameCore::Game::IInstance * pkParent) {

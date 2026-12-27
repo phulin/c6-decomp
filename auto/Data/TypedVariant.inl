@@ -1,7 +1,6 @@
 #pragma once
 #include "Data/TypedVariant.hpp"
 namespace Data {
-inline TypedVariant::TypedVariant() = default;
 }
 namespace Data {
 inline TypedVariant::TypedVariant(bool value) {

@@ -16,7 +16,7 @@ private:
     eastl::hash_map<unsigned int, std::function<bool (GameCore::Player::Instance &, const GameCore::Player::Instance &)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false> m_transitionFunctions;
 public:
     // XP2 declaration 0x209ac00
-    DiplomaticSupport();
+    DiplomaticSupport() = default;
     // XP2 declaration 0x209ac70
     void Initialize();
     // XP2 declaration 0x209c910

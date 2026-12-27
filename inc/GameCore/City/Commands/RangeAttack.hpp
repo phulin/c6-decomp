@@ -24,7 +24,7 @@ class RangeAttack : public GameCore::City::Commands::BaseHandler {
     struct ClassParameters;
     struct ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
         // XP2 declaration 0x281e720
-        ClassParameters();
+        ClassParameters() = default;
         // XP2 declaration 0x281de70
         virtual bool Read(::Serialization::IStream & loadFrom);
         // XP2 declaration 0x281de30

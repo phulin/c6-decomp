@@ -48,8 +48,6 @@ void * TradeManager::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c92ea0
-TradeManager::~TradeManager() = default;
 
 // Linux XP2 RVA 0x2c92eb0
 void * TradeManager::QueryInterface(::Types::GUID guidInterface) {

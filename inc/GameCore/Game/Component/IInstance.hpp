@@ -12,10 +12,10 @@ namespace GameCore::Game::Component {
 class IInstance : public CoreComponent<GameCore::Game::IInstance> {
 public:
     // XP2 declaration 0x2976d30
-    IInstance();
+    IInstance() = default;
     // XP2 declaration 0x2976d50
     // XP2 declaration 0x2976d60
-    virtual ~IInstance();
+    virtual ~IInstance() = default;
     // XP2 declaration 0x2976d70
     virtual void DoTurn();
     // XP2 declaration 0x2976d80

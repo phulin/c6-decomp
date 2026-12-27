@@ -28,7 +28,7 @@ public:
     static ::Types::GUID GetInterfaceId();
     // XP2 declaration 0x2c93da0
     // XP2 declaration 0x2c93db0
-    virtual ~IUnit1();
+    virtual ~IUnit1() = default;
     virtual uint GetID() const = 0;
     virtual GameCore::Player::UnitID GetComponentID() const = 0;
     virtual GameCore::UnitTypes GetType() const = 0;

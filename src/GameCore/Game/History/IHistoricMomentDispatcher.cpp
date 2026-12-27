@@ -47,9 +47,6 @@
 
 namespace GameCore::Game::History {
 
-// Linux XP2 RVA 0x29ed790
-// Linux XP2 RVA 0x29eda10
-IHistoricMomentDispatcher::~IHistoricMomentDispatcher() = default;
 
 // Linux XP2 RVA 0x29ed4f0
 void IHistoricMomentDispatcher::Shutdown() {

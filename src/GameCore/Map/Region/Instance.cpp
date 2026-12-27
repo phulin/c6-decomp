@@ -23,8 +23,6 @@ void GameCore::Map::Region::Instance::Uninitialize() {
 
 namespace GameCore::Map::Region {
 
-// Linux XP2 RVA 0x2d029e0
-Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Region
 

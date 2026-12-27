@@ -260,12 +260,7 @@ Manager* Manager::CreateComponent() {
                 "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_Climate.cpp", 302, 51, 0) Manager();
 }
 
-// Linux XP2 RVA 0x2730040
-Manager::Manager() {}
 
-// Linux XP2 RVA 0x2730080
-// Linux XP2 RVA 0x27300b0
-Manager::~Manager() {}
 
 // Linux XP2 RVA 0x27300d0
 void Manager::Initialize(GameCore::Game::IInstance* pkParent) { m_pkParent = pkParent; }

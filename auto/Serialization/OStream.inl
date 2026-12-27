@@ -2,7 +2,6 @@
 #include "Serialization/OStream.hpp"
 #include "Serialization/OStream.inl"
 namespace Serialization {
-inline OStream::~OStream() = default;
 }
 namespace Serialization {
 inline void OStream::WriteObject(const bool& value) {

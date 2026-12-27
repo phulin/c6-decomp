@@ -29,7 +29,7 @@ public:
     // XP2 declaration 0x2a428c0
     FeaturePlots(GameCore::Map::Instance * pkParent);
     // XP2 declaration 0x2a428e0
-    ~FeaturePlots();
+    ~FeaturePlots() = default;
     // XP2 declaration 0x2a428f0
     bool Initialize();
     bool IsInitialized() const;

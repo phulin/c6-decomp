@@ -19,7 +19,7 @@ public:
     TypeInfoArgument(const char * szName);
     // XP2 declaration 0x2438e00
     // XP2 declaration 0x2438e70
-    virtual ~TypeInfoArgument();
+    virtual ~TypeInfoArgument() = default;
     // XP2 declaration 0x233ce20
     GameEffects::TypeInfoArgument & Name(const char * szName);
     // XP2 declaration 0x2327b90

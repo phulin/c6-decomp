@@ -9,5 +9,4 @@ inline GameCore::CityCommandTypes BaseHandler::GetType() const {
 }
 }
 namespace GameCore::City::Commands {
-inline BaseHandler::~BaseHandler() = default;
 }

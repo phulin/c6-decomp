@@ -87,7 +87,7 @@ public:
     Manager();
     // XP2 declaration 0x26468d0
     // XP2 declaration 0x2646990
-    virtual ~Manager();
+    virtual ~Manager() = default;
     Manager(const GameCore::Game::Economic::Manager &);
     GameCore::Game::Economic::Manager & operator=(const GameCore::Game::Economic::Manager &);
     // XP2 declaration 0x26469b0

@@ -23,8 +23,6 @@
 
 namespace GameCore::Rules::Combat::Shared {
 
-// Linux XP2 RVA 0x26ac700
-Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26ac710
 GameCore::FixedPoint Instance::GetNumberHolyCitiesCombatBonus(

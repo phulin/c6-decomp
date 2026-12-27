@@ -46,8 +46,6 @@ void * GameReligion::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c88b00
-GameReligion::~GameReligion() = default;
 
 // Linux XP2 RVA 0x2c88b10
 void * GameReligion::QueryInterface(::Types::GUID guidInterface) {

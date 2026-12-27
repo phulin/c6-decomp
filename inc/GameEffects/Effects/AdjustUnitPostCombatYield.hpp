@@ -21,14 +21,14 @@ class AdjustUnitPostCombatYield final : public GameEffects::IModifierEffect {
     bool m_bReligiousCombat;
 public:
     // XP2 declaration 0x2614e40
-    AdjustUnitPostCombatYield();
+    AdjustUnitPostCombatYield() = default;
     AdjustUnitPostCombatYield(const GameEffects::Effects::AdjustUnitPostCombatYield &);
     AdjustUnitPostCombatYield(GameEffects::Effects::AdjustUnitPostCombatYield &&);
     GameEffects::Effects::AdjustUnitPostCombatYield & operator=(const GameEffects::Effects::AdjustUnitPostCombatYield &);
     GameEffects::Effects::AdjustUnitPostCombatYield & operator=(GameEffects::Effects::AdjustUnitPostCombatYield &&);
     // XP2 declaration 0x2438660
     // XP2 declaration 0x2438680
-    virtual ~AdjustUnitPostCombatYield();
+    virtual ~AdjustUnitPostCombatYield() = default;
     // XP2 declaration 0x23d83e0
     static const char * GetTypeName();
     // XP2 declaration 0x23d83f0

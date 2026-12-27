@@ -53,8 +53,6 @@ void * MapRiverManager::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8b880
-MapRiverManager::~MapRiverManager() = default;
 
 // Linux XP2 RVA 0x2c8b890
 void * MapRiverManager::QueryInterface(::Types::GUID guidInterface) {

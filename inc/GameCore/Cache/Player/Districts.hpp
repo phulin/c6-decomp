@@ -21,7 +21,7 @@ public:
     // XP2 declaration 0x27d13d0
     Districts(GameCore::Cache::Player::Instance * pkParent);
     // XP2 declaration 0x27d13e0
-    ~Districts();
+    ~Districts() = default;
     // XP2 declaration 0x27d13f0
     void Initialize(const GameCore::Player::Districts * pkPlayerDistricts, bool bInitailizeChildObjects);
     // XP2 declaration 0x27d1490

@@ -15,9 +15,6 @@ DatabaseLogger::DatabaseLogger(const char* szContext) {
     m_Context = szContext;
 }
 
-// Linux XP2 RVA 0x2d32960
-// Linux XP2 RVA 0x2d32970
-DatabaseLogger::~DatabaseLogger() = default;
 
 // Linux XP2 RVA 0x2d32990
 void DatabaseLogger::Log(const char* szMessage, ::Database::LogTypes eType) {

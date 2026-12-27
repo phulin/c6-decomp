@@ -47,8 +47,6 @@ void * QuestsManager::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c92a40
-QuestsManager::~QuestsManager() = default;
 
 // Linux XP2 RVA 0x2c92a50
 void * QuestsManager::QueryInterface(::Types::GUID guidInterface) {

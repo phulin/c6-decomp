@@ -49,8 +49,6 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x28c66b0
 Resources::Resources() : m_pCity(nullptr) {}
 
-// Linux XP2 RVA 0x28c6740
-Resources::~Resources() = default;
 
 // Linux XP2 RVA 0x28c65d0
 void Resources::Initialize(GameCore::City::Instance * city) {

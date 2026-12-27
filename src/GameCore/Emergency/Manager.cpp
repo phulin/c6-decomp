@@ -726,8 +726,6 @@ Manager::Manager() {
     Context::Globals::GetLogging()->SetTypeEnabled(GAME_EMERGENCY_LOGGING, true);
 }
 
-// Linux XP2 RVA 0x292a620
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x292f160
 bool Manager::GetNextEmergencyThatNeedsPlayerAttention(

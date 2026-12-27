@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x23e8620
     Belief(const GameEffects::BeliefReference & belief);
     // XP2 declaration 0x23e86b0
-    virtual ~Belief();
+    virtual ~Belief() = default;
     // XP2 declaration 0x23e86d0
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23e87b0

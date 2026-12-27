@@ -6,7 +6,5 @@
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c896e0
-InfluenceMap::~InfluenceMap() = default;
 
 } // namespace GameCore::Exports

@@ -17,7 +17,7 @@ struct Instance {
     Instance();
     // XP2 declaration 0x2d51cd0
     // XP2 declaration 0x2d51fd0
-    virtual ~Instance();
+    virtual ~Instance() = default;
     // XP2 declaration 0x2d9c430
     uint GetModifiers() const;
     // XP2 declaration 0x21a3950

@@ -54,7 +54,7 @@ public:
     IInstance(GameCore::Game::IInstance * pkParent);
     // XP2 declaration 0x2a443c0
     // XP2 declaration 0x2a443f0
-    virtual ~IInstance();
+    virtual ~IInstance() = default;
     // XP2 declaration 0x2a44400
     uint RegisterComponent(const char * pszComponentName, GameCore::Map::CreateComponentFunc kFunc);
     // XP2 declaration 0x2a44510

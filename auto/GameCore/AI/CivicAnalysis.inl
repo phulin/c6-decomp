@@ -13,7 +13,6 @@ namespace GameCore::AI {
 inline GameCore::CivicTypes CivicAnalysis::NextCivicNeeded() const { return m_nextCivicNeeded; }
 }
 namespace GameCore::AI {
-inline CivicAnalysis::~CivicAnalysis() = default;
 }
 namespace GameCore::AI {
 inline GameCore::FixedPoint CivicAnalysis::Value() const {

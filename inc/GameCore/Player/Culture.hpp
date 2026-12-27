@@ -132,7 +132,7 @@ public:
     // XP2 declaration 0x2a6fdd0
     Culture(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2a71590
-    ~Culture();
+    ~Culture() = default;
     // XP2 declaration 0x2a718a0
     GameCore::Player::Culture & operator=(const GameCore::Player::Culture & rhs);
     // XP2 declaration 0x2a71d60

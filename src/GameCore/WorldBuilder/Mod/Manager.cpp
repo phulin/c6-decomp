@@ -308,11 +308,7 @@ const GameCore::WorldBuilder::Mod::MetaData & Manager::GetMetaData() const {
     return m_kMetaData;
 }
 
-// Linux XP2 RVA 0x2d67ca0
-Manager::Manager() = default;
 
-// Linux XP2 RVA 0x2d67d00
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2d68150
 MetaData& Manager::EditMetaData() {

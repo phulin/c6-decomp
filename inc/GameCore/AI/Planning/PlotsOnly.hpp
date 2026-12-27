@@ -21,9 +21,9 @@ class PlotsOnly {
     bool m_mustHaveMovesRemaining;
 public:
     // XP2 declaration 0x21b78b0
-    PlotsOnly();
+    PlotsOnly() = default;
     // XP2 declaration 0x21b78c0
-    ~PlotsOnly();
+    ~PlotsOnly() = default;
     // XP2 declaration 0x21b78d0
     void Initialize(const GameCore::Unit::Instance * unit, bool requireMovesRemaining, int numTurns);
     // XP2 declaration 0x21b7910

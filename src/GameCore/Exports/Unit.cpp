@@ -20,9 +20,6 @@
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c93730
-// Linux XP2 RVA 0x2c93760
-Unit::~Unit() = default;
 
 // Linux XP2 RVA 0x2c93690
 Unit::Unit(GameCore::Unit::Instance * pkUnit)

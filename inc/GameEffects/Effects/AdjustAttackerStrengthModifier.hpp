@@ -20,14 +20,14 @@ class AdjustAttackerStrengthModifier final : public GameEffects::Effects::BaseEf
     int m_StackPercent;
 public:
     // XP2 declaration 0x25751a0
-    AdjustAttackerStrengthModifier();
+    AdjustAttackerStrengthModifier() = default;
     AdjustAttackerStrengthModifier(const GameEffects::Effects::AdjustAttackerStrengthModifier &);
     AdjustAttackerStrengthModifier(GameEffects::Effects::AdjustAttackerStrengthModifier &&);
     GameEffects::Effects::AdjustAttackerStrengthModifier & operator=(const GameEffects::Effects::AdjustAttackerStrengthModifier &);
     GameEffects::Effects::AdjustAttackerStrengthModifier & operator=(GameEffects::Effects::AdjustAttackerStrengthModifier &&);
     // XP2 declaration 0x24358c0
     // XP2 declaration 0x24358f0
-    virtual ~AdjustAttackerStrengthModifier();
+    virtual ~AdjustAttackerStrengthModifier() = default;
     // XP2 declaration 0x23a1c40
     static const char * GetTypeName();
     // XP2 declaration 0x23a1c50

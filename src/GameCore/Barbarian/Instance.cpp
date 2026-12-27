@@ -106,8 +106,6 @@ namespace GameCore { extern YieldTypes YIELD_FOOD; }
 
 namespace GameCore::Barbarian {
 
-// Linux XP2 RVA 0x28255d0
-Instance::Instance() = default;
 
 } // namespace GameCore::Barbarian
 

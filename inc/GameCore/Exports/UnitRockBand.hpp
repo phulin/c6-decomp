@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x2c943f0
     UnitRockBand(GameCore::Unit::RockBand * pkRockBand);
     // XP2 declaration 0x2c94420
-    ~UnitRockBand();
+    ~UnitRockBand() = default;
     // XP2 declaration 0x2c94430
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c944a0

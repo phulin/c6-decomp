@@ -77,8 +77,6 @@ Heroes::Heroes(GameCore::Player::Instance* pkParent)
       m_aeHeroClaims("m_aeHeroClaims", m_syncArchive),
       m_eDiscoverHeroProject(ProjectTypes::NO_PROJECT) {}
 
-// Linux XP2 RVA 0x269b910
-Heroes::~Heroes() = default;
 
 
 

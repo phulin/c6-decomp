@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x26a5960
     InciteClan();
     // XP2 declaration 0x26a6230
-    virtual ~InciteClan();
+    virtual ~InciteClan() = default;
     // XP2 declaration 0x26a5980
     virtual bool CanStart(bool bIsExclusionTest, GameCore::Player::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x26a5d60

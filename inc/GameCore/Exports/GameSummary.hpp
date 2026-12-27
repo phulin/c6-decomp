@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x2c88e60
     GameSummary(GameCore::GameSummary::Instance * pkGameSummary);
     // XP2 declaration 0x2c88e90
-    ~GameSummary();
+    ~GameSummary() = default;
     // XP2 declaration 0x2c88ea0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c88f10

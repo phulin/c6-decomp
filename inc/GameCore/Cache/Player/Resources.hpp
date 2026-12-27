@@ -43,7 +43,7 @@ public:
     // XP2 declaration 0x27e7be0
     Resources(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27e7bf0
-    ~Resources();
+    ~Resources() = default;
     // XP2 declaration 0x27e7c00
     void Initialize(const GameCore::Player::Resources * pkResources, bool bInitailizeChildObjects);
     // XP2 declaration 0x27e7c40

@@ -36,8 +36,6 @@ void Manager::RegisterParameters() {
     GameCore::Utilities::RegisterAlias(0xd0aca1c8, GameCore::Utilities::MakeHash("Summary"));
 }
 
-// Linux XP2 RVA 0x2d2ed70
-Manager::Manager() = default;
 
 uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
@@ -67,9 +65,6 @@ Manager* Manager::CreateComponent() {
         46, 51, 0) Manager();
 }
 
-// Linux XP2 RVA 0x2d2edb0
-// Linux XP2 RVA 0x2d2ede0
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2d2ee00
 void Manager::Initialize(Game::IInstance* pkParent) {

@@ -50,9 +50,9 @@ class Espionage {
     bool m_bEscaping;
 public:
     // XP2 declaration 0x2c15f80
-    Espionage();
+    Espionage() = default;
     // XP2 declaration 0x2c15fe0
-    ~Espionage();
+    ~Espionage() = default;
     // XP2 declaration 0x2c16000
     void Initialize(GameCore::Unit::Instance * pUnit);
     // XP2 declaration 0x2c16040

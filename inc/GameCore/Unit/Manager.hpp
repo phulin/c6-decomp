@@ -40,10 +40,10 @@ public:
     // XP2 declaration 0x26aeda0
     static GameCore::Unit::Manager * CreateComponent();
     // XP2 declaration 0x26aee10
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x26aee30
     // XP2 declaration 0x26aee40
-    virtual ~Manager();
+    virtual ~Manager() = default;
     // XP2 declaration 0x26aee60
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
     // XP2 declaration 0x26aee70

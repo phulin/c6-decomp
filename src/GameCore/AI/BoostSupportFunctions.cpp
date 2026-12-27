@@ -203,8 +203,6 @@ bool BoostSupportFunctions::HasUnit(const GameCore::Definition::Boost & boost, c
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1fca5c0
-BoostSupportFunctions::BoostSupportFunctions() = default;
 
 // Linux XP2 RVA 0x1fcae90
 bool BoostSupportFunctions::NoTechFor(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {

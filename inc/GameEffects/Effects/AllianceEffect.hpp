@@ -11,7 +11,7 @@ namespace GameEffects::Effects {
 class AllianceEffect : public GameEffects::Effects::BaseEffect {
 public:
     // XP2 declaration 0x2597930
-    AllianceEffect();
+    AllianceEffect() = default;
     AllianceEffect(const GameEffects::Effects::AllianceEffect &);
     AllianceEffect(GameEffects::Effects::AllianceEffect &&);
     GameEffects::Effects::AllianceEffect & operator=(const GameEffects::Effects::AllianceEffect &);

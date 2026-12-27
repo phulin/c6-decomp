@@ -766,9 +766,6 @@ GreatPeople::GreatPeople()
         GameCore::Player::ComponentID::GAME_GREATPEOPLE).GetBits());
 }
 
-// Linux XP2 RVA 0x29ce810
-// Linux XP2 RVA 0x29ce8a0
-GreatPeople::~GreatPeople() = default;
 
 // Linux XP2 RVA 0x29ceba0
 const GreatPeople::TimelineEntry * GreatPeople::GetAvailablePerson(GameCore::GreatPersonClassTypes eClass) const {

@@ -13,8 +13,6 @@ inline IDatabaseScalerFunction::~IDatabaseScalerFunction() = default;
 
 namespace GameCore::Serializer {
 
-// Linux XP2 RVA 0x2d32220
-DatabaseHashFunction::DatabaseHashFunction() = default;
 
 // Linux XP2 RVA 0x2d32240
 void DatabaseHashFunction::Execute(Database::IDatabaseFunctionContext1* context) {

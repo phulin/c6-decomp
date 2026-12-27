@@ -18,8 +18,6 @@ namespace GameCore::Map::Continent {
 Instance::Instance()
     : m_eContinentType(ContinentTypes::NO_CONTINENT), m_iNumPlots(0), m_uiFertility(0) {}
 
-// Linux XP2 RVA 0x2d01830
-Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Continent
 

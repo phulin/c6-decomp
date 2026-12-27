@@ -61,8 +61,6 @@ void * Plot::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c92000
-Plot::~Plot() = default;
 
 // Linux XP2 RVA 0x2c92010
 void * Plot::QueryInterface(::Types::GUID guidInterface) {

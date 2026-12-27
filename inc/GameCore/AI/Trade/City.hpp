@@ -37,7 +37,7 @@ public:
     // XP2 declaration 0x21b49d0
     City();
     // XP2 declaration 0x21b4a10
-    ~City();
+    ~City() = default;
     // XP2 declaration 0x21b4a30
     void Initialize(GameCore::City::Instance * city);
     // XP2 declaration 0x21b4a40

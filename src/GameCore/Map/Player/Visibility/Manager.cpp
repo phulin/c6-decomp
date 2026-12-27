@@ -142,8 +142,6 @@ bool Player::Visibility::Manager::IsVisibleToAnyHuman(const GameCore::PlotCoord 
 
 namespace GameCore::Map::Player::Visibility {
 
-// Linux XP2 RVA 0x2bc1510
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2bc1800
 void Manager::Destroy() {

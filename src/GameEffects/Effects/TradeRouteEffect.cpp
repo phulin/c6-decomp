@@ -29,8 +29,6 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x23af6b0
 bool TradeRouteEffect::Initialize(const GameEffects::EffectParameters &) { return true; }
 
-// Linux XP2 RVA 0x2592790
-TradeRouteEffect::TradeRouteEffect() = default;
 
 // Linux XP2 RVA 0x23af6c0
 bool TradeRouteEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {

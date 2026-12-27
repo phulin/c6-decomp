@@ -38,10 +38,10 @@ public:
     // XP2 declaration 0x2d2ed00
     static GameCore::Reporting::Notification::Manager * CreateComponent();
     // XP2 declaration 0x2d2ed70
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x2d2edb0
     // XP2 declaration 0x2d2ede0
-    virtual ~Manager();
+    virtual ~Manager() = default;
     // XP2 declaration 0x2d2ee00
     using GameCore::Game::Component::IInstance::Update;
     virtual void Initialize(GameCore::Game::IInstance * pkParent);

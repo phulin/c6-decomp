@@ -34,7 +34,7 @@ public:
     BaseHandler(uint);
     // XP2 declaration 0x2d95620
     // XP2 declaration 0x2d96880
-    virtual ~BaseHandler();
+    virtual ~BaseHandler() = default;
     // XP2 declaration 0x2d95610
     GameCore::UnitOperationTypes GetType() const;
     // XP2 declaration 0x2d95650

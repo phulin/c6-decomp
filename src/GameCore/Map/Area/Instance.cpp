@@ -40,11 +40,7 @@ void Instance::Uninitialize() { Reset(); }
 
 namespace GameCore::Map::Area {
 
-// Linux XP2 RVA 0x2d01350
-Instance::Instance() = default;
 
-// Linux XP2 RVA 0x2d01420
-Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Area
 

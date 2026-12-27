@@ -1,7 +1,6 @@
 #pragma once
 #include "GameEffects/Objects/Game.hpp"
 namespace GameEffects::Objects {
-inline Game::~Game() = default;
 }
 namespace GameEffects::Objects {
 inline Game::Game(GameEffects::GameSubType subType, int32_t subValue)

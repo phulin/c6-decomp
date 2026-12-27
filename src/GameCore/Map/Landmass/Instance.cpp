@@ -27,8 +27,6 @@ bool GameCore::Map::Landmass::Instance::IsWater() const {
 
 namespace GameCore::Map::Landmass {
 
-// Linux XP2 RVA 0x2d026c0
-Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Landmass
 

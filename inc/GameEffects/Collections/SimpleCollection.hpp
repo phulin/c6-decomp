@@ -25,7 +25,7 @@ public:
     SimpleCollection();
     // XP2 declaration 0x24309e0
     // XP2 declaration 0x2430a20
-    virtual ~SimpleCollection();
+    virtual ~SimpleCollection() = default;
     SimpleCollection(const GameEffects::Collections::SimpleCollection &);
     SimpleCollection(GameEffects::Collections::SimpleCollection &&);
     GameEffects::Collections::SimpleCollection & operator=(const GameEffects::Collections::SimpleCollection &);

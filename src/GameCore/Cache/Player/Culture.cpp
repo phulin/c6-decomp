@@ -133,8 +133,6 @@ bool Culture::DoesLockExist(GameCore::GovernmentTypes) const {
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27ca0b0
-Culture::~Culture() = default;
 
 } // namespace GameCore::Cache::Player
 

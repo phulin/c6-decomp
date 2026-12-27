@@ -30,7 +30,7 @@ public:
     // XP2 declaration 0x20ba6e0
     FlavorManager();
     // XP2 declaration 0x20ba7d0
-    ~FlavorManager();
+    ~FlavorManager() = default;
 private:
     // XP2 declaration 0x20ba680
     void Read(::Serialization::IStream & stream);

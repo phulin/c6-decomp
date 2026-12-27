@@ -22,9 +22,6 @@ MovementPathFinder::MovementPathFinder()
     : m_pkPathFormation(nullptr), m_uiModifiers(0), m_searchTurns(0),
       m_searchMovesRemaining(0), m_searchOffset(0) {}
 
-// Linux XP2 RVA 0x294b940
-// Linux XP2 RVA 0x294b950
-MovementPathFinder::~MovementPathFinder() = default;
 
 // Linux XP2 RVA 0x294b970
 void MovementPathFinder::Initialize(const GameCore::Pathfinder::InitializationParameters& kParams) {

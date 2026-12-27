@@ -16,5 +16,4 @@ inline void TradeKnowledge::IncrementTurn() {
 }
 }
 namespace GameCore::AI {
-inline TradeKnowledge::~TradeKnowledge() = default;
 }

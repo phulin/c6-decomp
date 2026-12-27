@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x2c88780
     GameNationalParks(GameCore::Cache::Game::NationalParks * pkGameNationalParks);
     // XP2 declaration 0x2c887c0
-    ~GameNationalParks();
+    ~GameNationalParks() = default;
     // XP2 declaration 0x2c887d0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c88840

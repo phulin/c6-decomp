@@ -18,9 +18,9 @@ protected:
     GameCore::QuestsManager::Reflection::Variants1 m_kVariants;
 public:
     // XP2 declaration 0x27f8cc0
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x27f8cd0
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x27f8ce0
     void Initialize(const GameCore::Quests::Manager * pkQuestsManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x27f8d10

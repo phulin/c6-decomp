@@ -66,7 +66,6 @@ inline bool RegionCell::HasBeenPruned() const {
 }
 }
 namespace GameCore::Map {
-inline RegionCell::~RegionCell() = default;
 }
 namespace GameCore::Map {
 inline void RegionCell::ChangeChokePoint(int from, int to) {

@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x2bf8780
     Edge();
     // XP2 declaration 0x2bf8c30
-    ~Edge();
+    ~Edge() = default;
     // XP2 declaration 0x2bf8cc0
     Edge(const GameCore::Trade::Edge & rhs);
     // XP2 declaration 0x2bf9100

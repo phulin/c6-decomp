@@ -27,8 +27,6 @@
 
 namespace GameCore::Quests::Logic {
 
-// Linux XP2 RVA 0x2c94c30
-BaseQuest::BaseQuest() = default;
 
 
 // Linux XP2 RVA 0x2c94c80

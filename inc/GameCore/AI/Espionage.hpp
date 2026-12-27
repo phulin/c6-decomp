@@ -67,7 +67,7 @@ public:
     // XP2 declaration 0x20b1410
     Espionage();
     // XP2 declaration 0x20b1b30
-    ~Espionage();
+    ~Espionage() = default;
     // XP2 declaration 0x20b1c40
     bool Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x20b1d00

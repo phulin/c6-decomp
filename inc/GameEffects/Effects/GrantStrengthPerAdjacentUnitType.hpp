@@ -25,14 +25,14 @@ class GrantStrengthPerAdjacentUnitType final : public GameEffects::IModifierEffe
     GameCore::UnitTypes m_eUnitType;
 public:
     // XP2 declaration 0x24ef4c0
-    GrantStrengthPerAdjacentUnitType();
+    GrantStrengthPerAdjacentUnitType() = default;
     GrantStrengthPerAdjacentUnitType(const GameEffects::Effects::GrantStrengthPerAdjacentUnitType &);
     GrantStrengthPerAdjacentUnitType(GameEffects::Effects::GrantStrengthPerAdjacentUnitType &&);
     GameEffects::Effects::GrantStrengthPerAdjacentUnitType & operator=(const GameEffects::Effects::GrantStrengthPerAdjacentUnitType &);
     GameEffects::Effects::GrantStrengthPerAdjacentUnitType & operator=(GameEffects::Effects::GrantStrengthPerAdjacentUnitType &&);
     // XP2 declaration 0x24348b0
     // XP2 declaration 0x24348e0
-    virtual ~GrantStrengthPerAdjacentUnitType();
+    virtual ~GrantStrengthPerAdjacentUnitType() = default;
     // XP2 declaration 0x236d290
     static const char * GetTypeName();
     // XP2 declaration 0x236d2a0

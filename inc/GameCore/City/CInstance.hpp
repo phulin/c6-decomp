@@ -15,7 +15,7 @@ public:
     CInstance();
     // XP2 declaration 0x286d140
     // XP2 declaration 0x286d170
-    virtual ~CInstance();
+    virtual ~CInstance() = default;
     virtual const char * GetName() const = 0;
     // XP2 declaration 0x20bd090
     bool IsDelayedDeath() const;

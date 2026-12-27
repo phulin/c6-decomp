@@ -54,8 +54,6 @@ const GameCore::Player::Instance & Improvements::GetPlayer() const { return *m_p
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b1cf00
-Improvements::~Improvements() = default;
 
 } // namespace GameCore::Player
 

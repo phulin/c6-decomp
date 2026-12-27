@@ -16,7 +16,7 @@ class IModifierEffectFactory {
 public:
     // XP2 declaration 0x243fb90
     // XP2 declaration 0x24b4390
-    virtual ~IModifierEffectFactory();
+    virtual ~IModifierEffectFactory() = default;
     virtual GameEffects::EffectTypeId GetTypeId() const = 0;
     virtual const char * GetTypeName() const = 0;
     virtual void GetTypeInfo(GameEffects::TypeInfo &) const = 0;

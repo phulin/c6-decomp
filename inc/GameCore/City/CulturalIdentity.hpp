@@ -66,7 +66,7 @@ public:
     // XP2 declaration 0x2872620
     CulturalIdentity();
     // XP2 declaration 0x2872de0
-    ~CulturalIdentity();
+    ~CulturalIdentity() = default;
     // XP2 declaration 0x2872bb0
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x2872ea0

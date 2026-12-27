@@ -19,9 +19,9 @@ namespace GameCore::WorldBuilder::Player {
 class Manager {
 public:
     // XP2 declaration 0x2d6dcb0
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x2d6dcc0
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x2d6dcd0
     void Initialize();
     // XP2 declaration 0x2d6dce0

@@ -53,8 +53,6 @@ void * CityDistricts::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c7b810
-CityDistricts::~CityDistricts() = default;
 
 // Linux XP2 RVA 0x2c7b820
 void * CityDistricts::QueryInterface(::Types::GUID guidInterface) {

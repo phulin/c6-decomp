@@ -52,8 +52,6 @@ void * PlayerCulture::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8e280
-PlayerCulture::~PlayerCulture() = default;
 
 // Linux XP2 RVA 0x2c8e290
 void * PlayerCulture::QueryInterface(::Types::GUID guidInterface) {

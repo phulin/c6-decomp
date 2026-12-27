@@ -9,10 +9,10 @@ namespace GameCore::AI {
 class PlayerComponent {
 public:
     // XP2 declaration 0x2824740
-    PlayerComponent();
+    PlayerComponent() = default;
     // XP2 declaration 0x2824750
     // XP2 declaration 0x2824760
-    virtual ~PlayerComponent();
+    virtual ~PlayerComponent() = default;
     virtual void Initialize(GameCore::Player::IInstance *) = 0;
     virtual void Uninitialize() = 0;
 };

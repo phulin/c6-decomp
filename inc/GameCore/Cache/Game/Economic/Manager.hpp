@@ -33,9 +33,9 @@ protected:
     GameCore::Cache::Game::Economic::Manager::Values m_kValues;
 public:
     // XP2 declaration 0x2747e30
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x2747e40
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x2747e50
     void Initialize(const GameCore::Game::Economic::Manager * pkParent, bool bInitailizeChildObjects);
     // XP2 declaration 0x2747e70

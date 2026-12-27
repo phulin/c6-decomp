@@ -51,8 +51,6 @@ void * PlayerTrade::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c90c70
-PlayerTrade::~PlayerTrade() = default;
 
 // Linux XP2 RVA 0x2c90c80
 void * PlayerTrade::QueryInterface(::Types::GUID guidInterface) {

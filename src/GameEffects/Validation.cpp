@@ -33,8 +33,6 @@ namespace GameEffects {
 // Linux XP2 RVA 0x233d5b0
 Validation::Validation(GameEffects::Instance & gameEffects) : m_GameEffects(gameEffects) {}
 
-// Linux XP2 RVA 0x233d5c0
-Validation::~Validation() = default;
 
 // Linux XP2 RVA 0x2328ad0
 void Validation::PreInit_Database_CheckDynamicModifiers() {

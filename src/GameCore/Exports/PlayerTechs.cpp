@@ -51,8 +51,6 @@ void * PlayerTechs::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c90670
-PlayerTechs::~PlayerTechs() = default;
 
 // Linux XP2 RVA 0x2c90680
 void * PlayerTechs::QueryInterface(::Types::GUID guidInterface) {

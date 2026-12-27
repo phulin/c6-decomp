@@ -20,14 +20,14 @@ class AttachModifierToAdjacentPlotUnits final : public GameEffects::Effects::Bas
     GameEffects::ArgumentList m_Arguments;
 public:
     // XP2 declaration 0x259a9d0
-    AttachModifierToAdjacentPlotUnits();
+    AttachModifierToAdjacentPlotUnits() = default;
     AttachModifierToAdjacentPlotUnits(const GameEffects::Effects::AttachModifierToAdjacentPlotUnits &);
     AttachModifierToAdjacentPlotUnits(GameEffects::Effects::AttachModifierToAdjacentPlotUnits &&);
     GameEffects::Effects::AttachModifierToAdjacentPlotUnits & operator=(const GameEffects::Effects::AttachModifierToAdjacentPlotUnits &);
     GameEffects::Effects::AttachModifierToAdjacentPlotUnits & operator=(GameEffects::Effects::AttachModifierToAdjacentPlotUnits &&);
     // XP2 declaration 0x2436980
     // XP2 declaration 0x24369b0
-    virtual ~AttachModifierToAdjacentPlotUnits();
+    virtual ~AttachModifierToAdjacentPlotUnits() = default;
     // XP2 declaration 0x23aad10
     static const char * GetTypeName();
     // XP2 declaration 0x23aad20

@@ -52,8 +52,6 @@ void * MapCityPlots::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8ab80
-MapCityPlots::~MapCityPlots() = default;
 
 // Linux XP2 RVA 0x2c8ab90
 void * MapCityPlots::QueryInterface(::Types::GUID guidInterface) {

@@ -20,5 +20,4 @@ inline ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int tu
 }
 }
 namespace GameEffects::Objects {
-inline ArtifactExtraction::~ArtifactExtraction() = default;
 }

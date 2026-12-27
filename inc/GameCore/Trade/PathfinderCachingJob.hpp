@@ -37,7 +37,7 @@ public:
     PathfinderCachingJob();
     // XP2 declaration 0x2bf95d0
     // XP2 declaration 0x2bf9600
-    virtual ~PathfinderCachingJob();
+    virtual ~PathfinderCachingJob() = default;
     // XP2 declaration 0x2bf9620
     void Initialize(GameCore::Trade::PathfinderCachingJob::WorkEntryArray * pkWorkEntries, GameCore::Trade::PathfinderCachingJob::WorkEntryInUseArray * pkInUseEntries);
     // XP2 declaration 0x2bf9630

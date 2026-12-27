@@ -7,7 +7,7 @@ namespace GameCore::Rules::Civics::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ac6e0
-    Instance();
+    Instance() = default;
 };
 
 } // namespace GameCore::Rules::Civics::Shared

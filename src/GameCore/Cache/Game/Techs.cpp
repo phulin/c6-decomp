@@ -6,11 +6,7 @@
 
 namespace GameCore::Cache::Game {
 
-// Linux XP2 RVA 0x2769ed0
-Techs::Techs() = default;
 
-// Linux XP2 RVA 0x2769ee0
-Techs::~Techs() = default;
 
 // Linux XP2 RVA 0x2769f00
 void Techs::Initialize(const GameCore::Game::Techs* pkGame, bool) { Fill(pkGame, m_kValues, false); }

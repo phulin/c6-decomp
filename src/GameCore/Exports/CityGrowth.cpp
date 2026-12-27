@@ -51,8 +51,6 @@ void * CityGrowth::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c7bd50
-CityGrowth::~CityGrowth() = default;
 
 // Linux XP2 RVA 0x2c7bd60
 void * CityGrowth::QueryInterface(::Types::GUID guidInterface) {

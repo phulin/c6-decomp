@@ -51,8 +51,6 @@ void Archaeology::Initialize(Instance* pUnit) {
 
 
 
-// Linux XP2 RVA 0x2c12010
-Archaeology::Archaeology() = default;
 
 // Linux XP2 RVA 0x2c39e90
 Archaeology& Archaeology::operator=(Archaeology && rhs) = default;

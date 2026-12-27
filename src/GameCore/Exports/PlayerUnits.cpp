@@ -51,8 +51,6 @@ void * PlayerUnits::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c91190
-PlayerUnits::~PlayerUnits() = default;
 
 // Linux XP2 RVA 0x2c911a0
 void * PlayerUnits::QueryInterface(::Types::GUID guidInterface) {

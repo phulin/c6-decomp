@@ -25,9 +25,9 @@ protected:
     GameCore::Cache::Game::Religion::Values m_kValues;
 public:
     // XP2 declaration 0x2766ce0
-    Religion();
+    Religion() = default;
     // XP2 declaration 0x2766cf0
-    ~Religion();
+    ~Religion() = default;
     // XP2 declaration 0x2766d00
     void Initialize(const GameCore::Game::Religion * pkGameReligion, bool bInitailizeChildObjects);
     // XP2 declaration 0x2766df0

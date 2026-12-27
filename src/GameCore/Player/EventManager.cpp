@@ -36,8 +36,6 @@ void EventManager::Initialize(GameCore::Player::Instance * value) { this->m_pPla
 // Linux XP2 RVA 0x2afff60
 EventManager::EventManager(GameCore::Player::Instance * pPlayer) : m_pPlayer(pPlayer) {}
 
-// Linux XP2 RVA 0x2b003d0
-EventManager::~EventManager() {}
 
 // Linux XP2 RVA 0x2b00560
 void EventManager::InitializeListeners(GameCore::Game::Instance * game) {

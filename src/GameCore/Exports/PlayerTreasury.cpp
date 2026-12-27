@@ -51,8 +51,6 @@ void * PlayerTreasury::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c90e50
-PlayerTreasury::~PlayerTreasury() = default;
 
 // Linux XP2 RVA 0x2c90e60
 void * PlayerTreasury::QueryInterface(::Types::GUID guidInterface) {

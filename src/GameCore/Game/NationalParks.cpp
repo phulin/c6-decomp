@@ -134,8 +134,6 @@ NationalParks::NationalParks()
     m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_NATIONALPARKS).GetBits());
 }
 
-// Linux XP2 RVA 0x2a04de0
-NationalParks::~NationalParks() = default;
 
 // Linux XP2 RVA 0x2a04ea0
 void NationalParks::DesignatePark(PlayerTypes ePlayer, PlotCoord kBaseTile) {

@@ -15,9 +15,9 @@ class EventManager {
     GameCore::Message::Handle m_resourcesTradedHandle;
 public:
     // XP2 declaration 0x28870a0
-    EventManager();
+    EventManager() = default;
     // XP2 declaration 0x28870b0
-    ~EventManager();
+    ~EventManager() = default;
     // XP2 declaration 0x28870c0
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x2887170

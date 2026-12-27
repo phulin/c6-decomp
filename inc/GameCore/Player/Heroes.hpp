@@ -53,7 +53,7 @@ public:
     // XP2 declaration 0x269b610
     Heroes(GameCore::Player::Instance * pkParent);
     // XP2 declaration 0x269b910
-    ~Heroes();
+    ~Heroes() = default;
     // XP2 declaration 0x269b9a0
     void Initialize(GameCore::Player::Instance * pkPlayer);
     // XP2 declaration 0x269bdb0

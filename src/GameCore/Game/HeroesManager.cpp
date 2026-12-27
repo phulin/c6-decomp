@@ -1060,8 +1060,6 @@ HeroesManager::HeroesManager()
       m_iLowLifespanThreshold(10),
       m_uiGoodyHutImprovementHash(Utilities::MakeHash("IMPROVEMENT_GOODY_HUT")) {}
 
-// Linux XP2 RVA 0x26550c0
-HeroesManager::~HeroesManager() = default;
 
 // Linux XP2 RVA 0x2655220
 void HeroesManager::Initialize(Game::IInstance* parent) {

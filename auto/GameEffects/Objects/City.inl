@@ -7,5 +7,4 @@ inline int32_t City::GetCitySubValue() const {
 }
 inline GameEffects::CitySubType GameEffects::Objects::City::GetCitySubType() const { return m_SubType; }
 namespace GameEffects::Objects {
-inline City::~City() = default;
 }

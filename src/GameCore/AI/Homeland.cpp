@@ -736,8 +736,6 @@ void Homeland::Write(Serialization::OStream & stream) const {
     stream << m_prioritizedMoves;
 }
 
-// Linux XP2 RVA 0x2134ea0
-Homeland::~Homeland() {}
 
 // Linux XP2 RVA 0x21354d0
 void Homeland::Uninitialize() {

@@ -67,8 +67,6 @@ static const int CurrentVersion = 2;
 CityManager::CityManager(GameCore::Player::Instance * pkPlayer)
     : m_pkPlayer(pkPlayer), m_eState(InitializationState::UNINITIALIZED) {}
 
-// Linux XP2 RVA 0x1fcf700
-CityManager::~CityManager() = default;
 
 // Linux XP2 RVA 0x1fcf740
 void CityManager::Initialize(GameCore::Player::Instance * pkPlayer) {

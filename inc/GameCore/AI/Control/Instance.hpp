@@ -30,7 +30,7 @@ public:
     // XP2 declaration 0x201cee0
     Instance();
     // XP2 declaration 0x201cf10
-    ~Instance();
+    ~Instance() = default;
     // XP2 declaration 0x201cf20
     bool Initialize(GameCore::IDType id, GameCore::AI::Control::Callbacks * functionoid);
     // XP2 declaration 0x200df60

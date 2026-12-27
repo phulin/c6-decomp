@@ -45,8 +45,6 @@ void * GameSummary::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c88e90
-GameSummary::~GameSummary() = default;
 
 // Linux XP2 RVA 0x2c88ea0
 void * GameSummary::QueryInterface(::Types::GUID guidInterface) {

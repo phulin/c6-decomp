@@ -92,7 +92,7 @@ public:
     // XP2 declaration 0x211fe30
     GrandStrategic();
     // XP2 declaration 0x21205d0
-    ~GrandStrategic();
+    ~GrandStrategic() = default;
     // XP2 declaration 0x2120740
     void Initialize(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2121260

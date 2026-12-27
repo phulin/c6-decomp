@@ -666,8 +666,6 @@ namespace GameCore::Map {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2cf5560
-MapAnalysis::~MapAnalysis() = default;
 
 // Linux XP2 RVA 0x2cf55c0
 void MapAnalysis::Uninitialize() {

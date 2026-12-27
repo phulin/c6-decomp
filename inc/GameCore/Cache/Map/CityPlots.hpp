@@ -23,7 +23,7 @@ public:
     // XP2 declaration 0x27bb230
     CityPlots(GameCore::Cache::Map::Instance * pkParent);
     // XP2 declaration 0x27bb270
-    ~CityPlots();
+    ~CityPlots() = default;
     // XP2 declaration 0x27bb280
     bool Initialize();
     bool IsInitialized() const;

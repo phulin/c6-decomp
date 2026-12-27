@@ -51,8 +51,6 @@ void * PlayerGreatPeoplePoints::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8fab0
-PlayerGreatPeoplePoints::~PlayerGreatPeoplePoints() = default;
 
 // Linux XP2 RVA 0x2c8fac0
 void * PlayerGreatPeoplePoints::QueryInterface(::Types::GUID guidInterface) {

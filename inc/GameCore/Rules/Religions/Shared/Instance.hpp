@@ -7,7 +7,7 @@ namespace GameCore::Rules::Religions::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ae8f0
-    Instance();
+    Instance() = default;
 };
 
 } // namespace GameCore::Rules::Religions::Shared

@@ -44,8 +44,6 @@ void Trade::ChangeNumForeignRoutesPassingThrough(int delta) {
     m_iNumForeignRoutesPassingThrough = std::max(0, static_cast<int>(static_cast<unsigned>(m_iNumForeignRoutesPassingThrough) + delta));
 }
 
-// Linux XP2 RVA 0x28c7c20
-Trade::~Trade() = default;
 
 // Linux XP2 RVA 0x28c77e0
 void Trade::InitializeLists() {

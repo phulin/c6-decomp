@@ -88,7 +88,7 @@ public:
     DiplomaticRelations();
     // XP2 declaration 0x2981860
     // XP2 declaration 0x29819b0
-    virtual ~DiplomaticRelations();
+    virtual ~DiplomaticRelations() = default;
     // XP2 declaration 0x29819d0
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
     // XP2 declaration 0x2982610

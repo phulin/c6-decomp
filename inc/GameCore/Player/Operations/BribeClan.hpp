@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x26a4720
     BribeClan();
     // XP2 declaration 0x26a4d90
-    virtual ~BribeClan();
+    virtual ~BribeClan() = default;
     // XP2 declaration 0x26a4740
     virtual bool CanStart(bool bIsExclusionTest, GameCore::Player::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x26a49e0

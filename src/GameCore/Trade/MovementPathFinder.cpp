@@ -32,8 +32,5 @@ void MovementPathFinder::Uninitialize() {
     Pathfinder::Instance::Uninitialize();
 }
 
-// Linux XP2 RVA 0x26aebd0
-// Linux XP2 RVA 0x26aebe0
-MovementPathFinder::~MovementPathFinder() = default;
 
 } // namespace GameCore::Trade

@@ -186,8 +186,6 @@ void GameCore::Player::TurnManager::DoTurnActivate(bool bFirstTime) {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2ba0b20
-TurnManager::~TurnManager() = default;
 
 } // namespace GameCore::Player
 

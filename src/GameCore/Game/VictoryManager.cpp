@@ -56,8 +56,6 @@ VictoryManager::VictoryManager()
       m_WinningTeam(static_cast<GameCore::TeamTypes>(-1)),
       m_WinningVictoryType(static_cast<GameCore::VictoryTypes>(-1)) {}
 
-// Linux XP2 RVA 0x2a31af0
-VictoryManager::~VictoryManager() = default;
 
 // Linux XP2 RVA 0x2a31b30
 bool VictoryManager::Initialize() {

@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x2c8ab40
     MapCityPlots(const GameCore::Cache::Map::CityPlots * pkMapCityPlots);
     // XP2 declaration 0x2c8ab80
-    ~MapCityPlots();
+    ~MapCityPlots() = default;
     // XP2 declaration 0x2c8ab90
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c8ac00

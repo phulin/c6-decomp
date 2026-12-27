@@ -119,9 +119,6 @@ Manager::Manager()
         GameCore::Player::ComponentID::OBJECTPAIRING_MANAGER).GetBits());
 }
 
-// Linux XP2 RVA 0x26966e0
-// Linux XP2 RVA 0x2696720
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2696740
 void Manager::Initialize(Game::IInstance* pkParent) {

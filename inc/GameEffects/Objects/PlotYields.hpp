@@ -36,7 +36,7 @@ public:
     PlotYields(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride);
     // XP2 declaration 0x2438c80
     // XP2 declaration 0x2438d00
-    virtual ~PlotYields();
+    virtual ~PlotYields() = default;
     // XP2 declaration 0x23ede20
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
     // XP2 declaration 0x23edec0

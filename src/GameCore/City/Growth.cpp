@@ -90,8 +90,6 @@ void GameCore::City::Growth::DoFoundCity() {
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x288a250
-Growth::~Growth() = default;
 
 
 

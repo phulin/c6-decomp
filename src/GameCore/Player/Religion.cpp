@@ -92,8 +92,6 @@ GameCore::Player::Instance & Religion::EditPlayer() {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b5e670
-Religion::~Religion() = default;
 
 } // namespace GameCore::Player
 

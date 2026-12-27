@@ -88,7 +88,5 @@ bool HeroesManager::Values::operator==(const Values& rhs) const {
 // Linux XP2 RVA 0x275b060
 HeroesManager::PlayerHeroesCacheData::PlayerHeroesCacheData() : eOriginBuildingType(static_cast<BuildingTypes>(-1)) {}
 
-// Linux XP2 RVA 0x275b180
-HeroesManager::PlayerHeroesCacheData::~PlayerHeroesCacheData() = default;
 
 } // namespace GameCore::Cache::Game

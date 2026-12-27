@@ -249,8 +249,6 @@ bool Culture::DoesLockExist(GameCore::GovernmentTypes) const {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2a71590
-Culture::~Culture() = default;
 
 } // namespace GameCore::Player
 

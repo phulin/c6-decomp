@@ -941,8 +941,6 @@ bool GlobalAi::IsInstanced() {
 
 
 
-// Linux XP2 RVA 0x20f6760
-GlobalAi::~GlobalAi() = default;
 
 } // namespace GameCore::AI
 

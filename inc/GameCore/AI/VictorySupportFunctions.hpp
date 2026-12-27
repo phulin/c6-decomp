@@ -14,7 +14,7 @@ class VictorySupportFunctions {
     eastl::hash_map<unsigned int, std::function<bool (const GameCore::Player::Instance &, int, const char *)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false> m_victoryConditionFunctions;
 public:
     // XP2 declaration 0x21d9ee0
-    VictorySupportFunctions();
+    VictorySupportFunctions() = default;
     // XP2 declaration 0x21d9f10
     void Initialize();
     // XP2 declaration 0x21dbca0

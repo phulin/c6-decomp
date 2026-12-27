@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x2c93e00
     UnitCommands();
     // XP2 declaration 0x2c93e20
-    ~UnitCommands();
+    ~UnitCommands() = default;
     // XP2 declaration 0x2c93e30
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c93ea0

@@ -36,10 +36,10 @@ public:
     const GameCore::Cache::Game::Instance & GetParent() const;
     GameCore::Cache::Game::Instance & EditParent();
     // XP2 declaration 0x2730040
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x2730080
     // XP2 declaration 0x27300b0
-    virtual ~Manager();
+    virtual ~Manager() = default;
     Manager(const GameCore::Cache::Game::Climate::Manager &);
     GameCore::Cache::Game::Climate::Manager & operator=(const GameCore::Cache::Game::Climate::Manager &);
     // XP2 declaration 0x27300d0

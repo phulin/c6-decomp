@@ -55,8 +55,6 @@ inline GameCore::AI::ArmyKnowledge::const_iterator ArmyKnowledge::end() const {
 }
 }
 namespace GameCore::AI {
-inline ArmyKnowledge::ArmyKnowledge() = default;
 }
 namespace GameCore::AI {
-inline ArmyKnowledge::~ArmyKnowledge() = default;
 }

@@ -137,7 +137,5 @@ void Manager::RunPlayerEconomyAnalysis(const GameCore::Player::Instance * player
 
 namespace GameCore::Analysis {
 
-// Linux XP2 RVA 0x21e18a0
-Manager::Manager() = default;
 
 } // namespace GameCore::Analysis

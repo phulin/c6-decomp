@@ -19,7 +19,6 @@ inline GameCore::FixedPoint EspionageCityAnalysis::GetBaseScoreFor(GameCore::AI:
 }
 }
 namespace GameCore::AI {
-inline EspionageCityAnalysis::EspionageCityAnalysis() = default;
 }
 namespace GameCore::AI {
 inline AutoVariableString EspionageCityAnalysis::toString() const {

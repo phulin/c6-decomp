@@ -12,11 +12,7 @@
 
 namespace GameCore::Cache::Game {
 
-// Linux XP2 RVA 0x2747170
-DiplomaticRelations::DiplomaticRelations() = default;
 
-// Linux XP2 RVA 0x2747180
-DiplomaticRelations::~DiplomaticRelations() = default;
 
 // Linux XP2 RVA 0x2747190
 void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations* pkGame, bool) { Fill(pkGame, m_kValues, false); }

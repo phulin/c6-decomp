@@ -22,14 +22,14 @@ class AdjustUnitProduction final : public GameEffects::IModifierEffect {
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > m_ProductionModifiers;
 public:
     // XP2 declaration 0x24c59c0
-    AdjustUnitProduction();
+    AdjustUnitProduction() = default;
     AdjustUnitProduction(const GameEffects::Effects::AdjustUnitProduction &);
     AdjustUnitProduction(GameEffects::Effects::AdjustUnitProduction &&);
     GameEffects::Effects::AdjustUnitProduction & operator=(const GameEffects::Effects::AdjustUnitProduction &);
     GameEffects::Effects::AdjustUnitProduction & operator=(GameEffects::Effects::AdjustUnitProduction &&);
     // XP2 declaration 0x2433520
     // XP2 declaration 0x2433550
-    virtual ~AdjustUnitProduction();
+    virtual ~AdjustUnitProduction() = default;
     // XP2 declaration 0x235a210
     static const char * GetTypeName();
     // XP2 declaration 0x235a220

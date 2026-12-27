@@ -24,7 +24,6 @@ inline void BarbarianKnowledge::LogBarbarianKnowledge(int gameTurn, PlayerTypes 
 }
 }
 namespace GameCore::AI {
-inline BarbarianKnowledge::~BarbarianKnowledge() = default;
 }
 namespace GameCore::AI {
 inline BarbarianKnowledge::BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot)

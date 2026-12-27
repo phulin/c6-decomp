@@ -45,8 +45,6 @@ void * FeatureLayout::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c85b60
-FeatureLayout::~FeatureLayout() = default;
 
 // Linux XP2 RVA 0x2c85b70
 void * FeatureLayout::QueryInterface(::Types::GUID guidInterface) {

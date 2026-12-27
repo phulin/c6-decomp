@@ -20,14 +20,14 @@ class AttachModifierToPlayerType final : public GameEffects::Effects::BaseEffect
     GameEffects::ModifierId m_ModifierId;
 public:
     // XP2 declaration 0x2617980
-    AttachModifierToPlayerType();
+    AttachModifierToPlayerType() = default;
     AttachModifierToPlayerType(const GameEffects::Effects::AttachModifierToPlayerType &);
     AttachModifierToPlayerType(GameEffects::Effects::AttachModifierToPlayerType &&);
     GameEffects::Effects::AttachModifierToPlayerType & operator=(const GameEffects::Effects::AttachModifierToPlayerType &);
     GameEffects::Effects::AttachModifierToPlayerType & operator=(GameEffects::Effects::AttachModifierToPlayerType &&);
     // XP2 declaration 0x24387e0
     // XP2 declaration 0x2438810
-    virtual ~AttachModifierToPlayerType();
+    virtual ~AttachModifierToPlayerType() = default;
     // XP2 declaration 0x23d9440
     static const char * GetTypeName();
     // XP2 declaration 0x23d9450

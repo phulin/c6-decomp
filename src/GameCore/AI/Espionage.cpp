@@ -273,8 +273,6 @@ GameCore::AI::OffTurnProcessingStatus Espionage::DoOffTurn(GameCore::AI::ShouldC
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x20b1b30
-Espionage::~Espionage() = default;
 
 // Linux XP2 RVA 0x20b1dc0
 GameCore::PlayerTypes Espionage::GetOwner() const {

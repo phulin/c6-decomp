@@ -68,7 +68,7 @@ public:
     // XP2 declaration 0x288a180
     Growth();
     // XP2 declaration 0x288a250
-    ~Growth();
+    ~Growth() = default;
     // XP2 declaration 0x288a270
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x288c5d0

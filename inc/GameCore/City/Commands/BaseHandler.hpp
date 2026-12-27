@@ -28,7 +28,7 @@ public:
     BaseHandler(uint);
     // XP2 declaration 0x2705d00
     // XP2 declaration 0x2819470
-    virtual ~BaseHandler();
+    virtual ~BaseHandler() = default;
     // XP2 declaration 0x2819460
     GameCore::CityCommandTypes GetType() const;
     // XP2 declaration 0x2705d30

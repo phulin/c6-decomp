@@ -23,7 +23,7 @@ public:
     // XP2 declaration 0x27f0b30
     Treasury(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27f0bf0
-    ~Treasury();
+    ~Treasury() = default;
     // XP2 declaration 0x27f0c10
     void Initialize(const GameCore::Player::Treasury * pkTreasury, bool bInitailizeChildObjects);
     // XP2 declaration 0x27f0e00

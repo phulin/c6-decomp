@@ -114,8 +114,6 @@ void City::EndTradeRouteFrom(const GameCore::Player::Instance *, const GameCore:
 
 namespace GameCore::AI::Trade {
 
-// Linux XP2 RVA 0x21b4a10
-City::~City() = default;
 
 // Linux XP2 RVA 0x21b48e0
 AutoVariableString City::toString() const {

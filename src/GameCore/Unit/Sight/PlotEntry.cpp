@@ -16,8 +16,6 @@
 
 namespace GameCore::Unit::Sight {
 
-// Linux XP2 RVA 0x2c38670
-PlotEntry::PlotEntry() = default;
 
 
 

@@ -345,8 +345,6 @@ Manager::Manager()
       m_blackboard("m_blackboard", m_syncArchive),
       m_player(nullptr) {}
 
-// Linux XP2 RVA 0x26e4390
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x26e4460
 void Manager::Initialize(Player::Instance* player) {

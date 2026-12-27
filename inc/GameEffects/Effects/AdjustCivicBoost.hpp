@@ -17,14 +17,14 @@ class AdjustCivicBoost final : public GameEffects::IModifierEffect {
     int m_Amount;
 public:
     // XP2 declaration 0x247f840
-    AdjustCivicBoost();
+    AdjustCivicBoost() = default;
     AdjustCivicBoost(const GameEffects::Effects::AdjustCivicBoost &);
     AdjustCivicBoost(GameEffects::Effects::AdjustCivicBoost &&);
     GameEffects::Effects::AdjustCivicBoost & operator=(const GameEffects::Effects::AdjustCivicBoost &);
     GameEffects::Effects::AdjustCivicBoost & operator=(GameEffects::Effects::AdjustCivicBoost &&);
     // XP2 declaration 0x2431790
     // XP2 declaration 0x24317b0
-    virtual ~AdjustCivicBoost();
+    virtual ~AdjustCivicBoost() = default;
     // XP2 declaration 0x23499d0
     static const char * GetTypeName();
     // XP2 declaration 0x23499e0

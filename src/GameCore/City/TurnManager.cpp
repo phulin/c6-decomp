@@ -26,11 +26,7 @@ void TurnManager::Initialize(GameCore::City::Instance * city) { m_pCity = city; 
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28c8f10
-TurnManager::TurnManager() = default;
 
-// Linux XP2 RVA 0x28c8f20
-TurnManager::~TurnManager() = default;
 
 // Linux XP2 RVA 0x28c8f50
 void TurnManager::DoTurnActivate() {

@@ -50,8 +50,6 @@ void * GameAsynch::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c86c50
-GameAsynch::~GameAsynch() = default;
 
 // Linux XP2 RVA 0x2c86c60
 void * GameAsynch::QueryInterface(::Types::GUID guidInterface) {

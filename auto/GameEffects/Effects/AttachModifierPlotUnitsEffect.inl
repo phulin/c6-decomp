@@ -29,5 +29,4 @@
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 namespace GameEffects::Effects {
-inline AttachModifierPlotUnitsEffect::~AttachModifierPlotUnitsEffect() = default;
 }

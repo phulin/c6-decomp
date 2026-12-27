@@ -60,7 +60,7 @@ public:
     // XP2 declaration 0x2195820
     Tactical();
     // XP2 declaration 0x2195ab0
-    ~Tactical();
+    ~Tactical() = default;
     // XP2 declaration 0x2195b70
     bool Initialize(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2196310

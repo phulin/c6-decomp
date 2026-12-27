@@ -24,7 +24,7 @@ public:
     // XP2 declaration 0x2d32ad0
     Instance();
     // XP2 declaration 0x2d32af0
-    ~Instance();
+    ~Instance() = default;
     // XP2 declaration 0x2d32b30
     void Initialize(int iNewXs, int iNewYs, int iGrain, GameCore::Random & random, int iFlags, GameCore::Fractal::Instance * pRifts, int iFracXExp, int iFracYExp);
     // XP2 declaration 0x2d33430

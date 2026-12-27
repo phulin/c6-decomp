@@ -28,7 +28,7 @@ class StringTable {
     GameCore::AI::BehaviorTree::StringTable::DataList m_indexTable;
 public:
     // XP2 declaration 0x26c42b0
-    StringTable();
+    StringTable() = default;
     // XP2 declaration 0x26c42c0
     bool GetIndex(uint stringHash, GameCore::AI::BehaviorTree::DataTypes dataType, unsigned int & index);
     // XP2 declaration 0x26c43b0

@@ -81,7 +81,7 @@ public:
     Congress();
     // XP2 declaration 0x2a66320
     // XP2 declaration 0x2a66430
-    virtual ~Congress();
+    virtual ~Congress() = default;
     // XP2 declaration 0x2a66450
     virtual void Initialize(GameCore::Player::IInstance * pPlayer);
     // XP2 declaration 0x2a664f0

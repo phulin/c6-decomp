@@ -15,8 +15,6 @@
 
 namespace GameCore::Rules::Units::Shared {
 
-// Linux XP2 RVA 0x26ae910
-Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26ae920
 bool Instance::AreSameOrReplacement(UnitTypes first, UnitTypes second) {

@@ -29,9 +29,9 @@ protected:
     GameCore::Cache::Game::History::Manager::Values m_kValues;
 public:
     // XP2 declaration 0x275dd50
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x275dd60
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x275dd70
     void Initialize(const GameCore::Game::History::Manager * pkGameHistoryManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x275de00

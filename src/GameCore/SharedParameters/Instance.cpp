@@ -11,9 +11,6 @@ namespace GameCore::SharedParameters {
 // Linux XP2 RVA 0x2d51cb0
 Instance::Instance() : uiModifiers(0) {}
 
-// Linux XP2 RVA 0x2d51cd0
-// Linux XP2 RVA 0x2d51fd0
-Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2d51fe0
 AutoVariableString Instance::toString() const {

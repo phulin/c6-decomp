@@ -10,7 +10,7 @@ class IVolcano {
 public:
     // XP2 declaration 0x2dd9c20
     // XP2 declaration 0x2dd9c30
-    virtual ~IVolcano();
+    virtual ~IVolcano() = default;
     virtual bool IsNaturalWonder() const = 0;
     virtual bool IsActive() const = 0;
     virtual bool IsErupting(GameCore::RandomEventSeverityTypes *, int *) const = 0;

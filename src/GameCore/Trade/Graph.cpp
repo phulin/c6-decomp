@@ -92,8 +92,6 @@ Graph::Graph()
     m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
 }
 
-// Linux XP2 RVA 0x2bf9940
-Graph::~Graph() = default;
 
 // Linux XP2 RVA 0x2bf99a0
 void Graph::Initialize() {

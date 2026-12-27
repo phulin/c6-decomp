@@ -28,7 +28,7 @@ public:
     // XP2 declaration 0x2d84150
     HeroBaseHandler();
     // XP2 declaration 0x2d84630
-    virtual ~HeroBaseHandler();
+    virtual ~HeroBaseHandler() = default;
     // XP2 declaration 0x2d84180
     void Initialize();
     // XP2 declaration 0x2d841f0

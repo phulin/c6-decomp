@@ -31,121 +31,54 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2574c30
-AdjustAlliancePlayerStrengthModifier::AdjustAlliancePlayerStrengthModifier() = default;
 
 
 
-// Linux XP2 RVA 0x25751a0
-AdjustAttackerStrengthModifier::AdjustAttackerStrengthModifier() = default;
-
-// Linux XP2 RVA 0x24358c0
-// Linux XP2 RVA 0x24358f0
-AdjustAttackerStrengthModifier::~AdjustAttackerStrengthModifier() = default;
-
-// Linux XP2 RVA 0x247f840
-AdjustCivicBoost::AdjustCivicBoost() = default;
-
-// Linux XP2 RVA 0x2431790
-// Linux XP2 RVA 0x24317b0
-AdjustCivicBoost::~AdjustCivicBoost() = default;
-
-// Linux XP2 RVA 0x25803a0
-AdjustDefenderStrengthModifier::AdjustDefenderStrengthModifier() = default;
-
-// Linux XP2 RVA 0x2435d10
-// Linux XP2 RVA 0x2435d40
-AdjustDefenderStrengthModifier::~AdjustDefenderStrengthModifier() = default;
 
 
 
-// Linux XP2 RVA 0x249cfe0
-AdjustPlayerStrengthModifier::AdjustPlayerStrengthModifier() = default;
 
 
 
-// Linux XP2 RVA 0x24a7110
-AdjustPlotYield::AdjustPlotYield() = default;
-
-// Linux XP2 RVA 0x24327a0
-// Linux XP2 RVA 0x24327d0
-AdjustPlotYield::~AdjustPlotYield() = default;
-
-// Linux XP2 RVA 0x24acf60
-AdjustTechnologyBoost::AdjustTechnologyBoost() = default;
-
-// Linux XP2 RVA 0x2432a30
-// Linux XP2 RVA 0x2432a50
-AdjustTechnologyBoost::~AdjustTechnologyBoost() = default;
-
-// Linux XP2 RVA 0x2593db0
-AdjustUnitCombatUnitCapture::AdjustUnitCombatUnitCapture() = default;
 
 
 
-// Linux XP2 RVA 0x2614e40
-AdjustUnitPostCombatYield::AdjustUnitPostCombatYield() = default;
-
-// Linux XP2 RVA 0x2438660
-// Linux XP2 RVA 0x2438680
-AdjustUnitPostCombatYield::~AdjustUnitPostCombatYield() = default;
-
-// Linux XP2 RVA 0x24c59c0
-AdjustUnitProduction::AdjustUnitProduction() = default;
-
-// Linux XP2 RVA 0x2433520
-// Linux XP2 RVA 0x2433550
-AdjustUnitProduction::~AdjustUnitProduction() = default;
-
-// Linux XP2 RVA 0x25968e0
-AdjustUnitStrengthFromCulturalIdentity::AdjustUnitStrengthFromCulturalIdentity() = default;
 
 
 
-// Linux XP2 RVA 0x2597930
-AllianceEffect::AllianceEffect() = default;
 
 
 
-// Linux XP2 RVA 0x24d0d00
-AttachModifierEffect::AttachModifierEffect() = default;
 
 
 
-// Linux XP2 RVA 0x259af80
-AttachModifierPlotUnitsEffect::AttachModifierPlotUnitsEffect() = default;
 
 
 
-// Linux XP2 RVA 0x259a9d0
-AttachModifierToAdjacentPlotUnits::AttachModifierToAdjacentPlotUnits() = default;
 
 
 
-// Linux XP2 RVA 0x2617400
-AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType() = default;
-
-// Linux XP2 RVA 0x2438790
-// Linux XP2 RVA 0x24387c0
-AttachModifierToMinorCivBonusType::~AttachModifierToMinorCivBonusType() = default;
-
-// Linux XP2 RVA 0x2617980
-AttachModifierToPlayerType::AttachModifierToPlayerType() = default;
-
-// Linux XP2 RVA 0x24387e0
-// Linux XP2 RVA 0x2438810
-AttachModifierToPlayerType::~AttachModifierToPlayerType() = default;
-
-// Linux XP2 RVA 0x259b510
-AttachUnitModifier::AttachUnitModifier() = default;
 
 
 
-// Linux XP2 RVA 0x261fa80
-GrantRouteInRadius::GrantRouteInRadius() = default;
 
-// Linux XP2 RVA 0x24ef4c0
-GrantStrengthPerAdjacentUnitType::GrantStrengthPerAdjacentUnitType() = default;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

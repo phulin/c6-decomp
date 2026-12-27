@@ -27,7 +27,7 @@ public:
     // XP2 declaration 0x2c92e70
     TradeManager(GameCore::Trade::Manager * pkTradeManager);
     // XP2 declaration 0x2c92ea0
-    ~TradeManager();
+    ~TradeManager() = default;
     // XP2 declaration 0x2c92eb0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c92f20

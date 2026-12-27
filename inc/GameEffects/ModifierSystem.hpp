@@ -39,7 +39,7 @@ public:
     // XP2 declaration 0x232efd0
     ModifierSystem(GameEffects::Instance & gameEffects);
     // XP2 declaration 0x232f040
-    ~ModifierSystem();
+    ~ModifierSystem() = default;
     ModifierSystem(const GameEffects::ModifierSystem &);
     ModifierSystem(GameEffects::ModifierSystem &&);
     // XP2 declaration 0x2328cf0

@@ -20,7 +20,7 @@ public:
     MemoryOStream(void*, std::size_t);
     MemoryOStream(Platform::Allocator&, std::size_t);
     // XP2 declaration 0x2a46cb0
-    ~MemoryOStream() override;
+    ~MemoryOStream() override= default;
     bool IsOpen() const override;
     std::size_t GetOffset() const override;
     void SetOffset(std::size_t) override;

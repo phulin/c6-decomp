@@ -55,8 +55,6 @@ GameCore::City::Commands::RangeAttack * RangeAttack::Create() {
         25, 51, 0) RangeAttack();
 }
 
-// Linux XP2 RVA 0x281e720
-RangeAttack::ClassParameters::ClassParameters() {}
 
 // Linux XP2 RVA 0x281dda0
 void RangeAttack::Register() {

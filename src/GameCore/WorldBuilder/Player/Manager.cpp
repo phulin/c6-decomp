@@ -21,10 +21,6 @@ void Manager::Uninitialize() {
 
 namespace GameCore::WorldBuilder::Player {
 
-// Linux XP2 RVA 0x2d6dcb0
-Manager::Manager() = default;
 
-// Linux XP2 RVA 0x2d6dcc0
-Manager::~Manager() = default;
 
 } // namespace GameCore::WorldBuilder::Player

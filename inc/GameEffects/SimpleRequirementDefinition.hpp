@@ -31,7 +31,7 @@ public:
     GameEffects::SimpleRequirementDefinition & operator=(GameEffects::SimpleRequirementDefinition &&);
     // XP2 declaration 0x2430c80
     // XP2 declaration 0x2430cb0
-    virtual ~SimpleRequirementDefinition();
+    virtual ~SimpleRequirementDefinition() = default;
     // XP2 declaration 0x233b670
     virtual const GameEffects::RequirementId & GetId() const;
     // XP2 declaration 0x233b680

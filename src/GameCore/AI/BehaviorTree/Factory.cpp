@@ -78,9 +78,6 @@ void Factory::RegisterComponent(const char * pszComponentID,
 Factory::Factory() : m_protoypeBehaviorTrees(nullptr) {
 }
 
-// Linux XP2 RVA 0x26e03b0
-// Linux XP2 RVA 0x26e0430
-Factory::~Factory() = default;
 
 // Linux XP2 RVA 0x26e0d10
 void Factory::Reset() {

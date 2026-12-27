@@ -8,9 +8,4 @@ bool GameCore::WorldBuilder::Command::Instance::IsValid() const {
     return true;
 }
 
-// Linux XP2 RVA 0x2d5cd10
-GameCore::WorldBuilder::Command::Instance::Instance() = default;
 
-// Linux XP2 RVA 0x2d5cd20
-// Linux XP2 RVA 0x2d5cd30
-GameCore::WorldBuilder::Command::Instance::~Instance() = default;

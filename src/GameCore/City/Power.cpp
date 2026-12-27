@@ -63,8 +63,6 @@ Power::Power()
       m_iTurnLastNotifiedNeedPower(0),
       m_iModifiedFreePower(0) {}
 
-// Linux XP2 RVA 0x28be660
-Power::~Power() = default;
 
 // Linux XP2 RVA 0x28be6e0
 void Power::DoTurnActivate() {

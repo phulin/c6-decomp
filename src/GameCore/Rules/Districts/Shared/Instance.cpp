@@ -12,8 +12,6 @@
 
 namespace GameCore::Rules::Districts::Shared {
 
-// Linux XP2 RVA 0x26ad550
-Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26ad670
 bool Instance::DistrictsMatch(const District::Instance* a, const District::Instance* b, bool exact) {

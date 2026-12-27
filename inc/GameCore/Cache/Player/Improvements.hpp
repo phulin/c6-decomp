@@ -27,7 +27,7 @@ public:
     // XP2 declaration 0x27dc9d0
     Improvements(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27dc9e0
-    ~Improvements();
+    ~Improvements() = default;
     // XP2 declaration 0x27dc9f0
     void Initialize(const GameCore::Player::Improvements * pkPlayerImprovements);
     // XP2 declaration 0x27dca10

@@ -10,7 +10,7 @@ class IInstance {
 public:
     // XP2 declaration 0x2a49e80
     // XP2 declaration 0x2a49e90
-    virtual ~IInstance();
+    virtual ~IInstance() = default;
     virtual bool IsKindOf(uint) const = 0;
     virtual bool IsFinalKindOf(uint) const = 0;
 };

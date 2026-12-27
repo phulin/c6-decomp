@@ -59,11 +59,7 @@ Manager* Manager::CreateComponent() {
                 "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_World_Congress.cpp", 35, 51, 0) Manager();
 }
 
-// Linux XP2 RVA 0x280b780
-Manager::Manager() {}
 
-// Linux XP2 RVA 0x280b7c0
-Manager::~Manager() {}
 
 // Linux XP2 RVA 0x280b810
 void Manager::Initialize(GameCore::Game::IInstance* pkParent) { m_pkParent = pkParent; }

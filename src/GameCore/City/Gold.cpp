@@ -73,8 +73,6 @@ namespace GameCore { extern YieldTypes YIELD_GOLD, YIELD_PRODUCTION; }
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x2887930
-Gold::Gold() = default;
 
 // Linux XP2 RVA 0x2887a50
 void Gold::Initialize(Instance* pCity) {
@@ -386,8 +384,6 @@ void GameCore::City::Gold::DoFoundCity() {
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x2887a00
-Gold::~Gold() = default;
 
 
 

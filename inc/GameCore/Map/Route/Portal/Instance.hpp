@@ -23,7 +23,7 @@ public:
     Instance();
     // XP2 declaration 0x2bd1110
     // XP2 declaration 0x2bd1140
-    virtual ~Instance();
+    virtual ~Instance() = default;
     // XP2 declaration 0x2bcf3a0
     void Initialize(int iEntrancePlotIndex);
     // XP2 declaration 0x2bd0fe0

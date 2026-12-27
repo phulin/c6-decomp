@@ -59,8 +59,6 @@ void Governors::Update(const GameCore::Cache::PlayerGovernors::EventStream::Entr
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27d7810
-Governors::~Governors() = default;
 
 // Linux XP2 RVA 0x27d7e80
 bool Governors::GetGovernorList(eastl::vector<const GameCore::Cache::Governor::Instance *, eastl::allocator> * pGovernorList) const {

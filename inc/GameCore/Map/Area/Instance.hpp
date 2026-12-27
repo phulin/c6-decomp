@@ -52,9 +52,9 @@ protected:
     bool m_bCanyons;
 public:
     // XP2 declaration 0x2d01350
-    Instance();
+    Instance() = default;
     // XP2 declaration 0x2d01420
-    ~Instance();
+    ~Instance() = default;
     // XP2 declaration 0x2d01470
     void Initialize(uint iID, bool bWater);
     // XP2 declaration 0x2d01490

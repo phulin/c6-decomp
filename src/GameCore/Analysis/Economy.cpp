@@ -21,8 +21,6 @@ extern YieldTypes YIELD_GOLD;
 
 namespace GameCore::Analysis {
 
-// Linux XP2 RVA 0x21e1420
-Economy::Economy() = default;
 
 // Linux XP2 RVA 0x21e15e0
 FixedPoint Economy::CalculatePlayerYieldGrossRate(const Player::Instance * player, YieldTypes yieldType) const {

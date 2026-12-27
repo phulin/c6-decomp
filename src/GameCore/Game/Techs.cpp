@@ -82,9 +82,6 @@ Techs::Techs()
     m_syncArchive.SetID(componentID.GetBits());
 }
 
-// Linux XP2 RVA 0x2a2c840
-// Linux XP2 RVA 0x2a2c890
-Techs::~Techs() = default;
 
 // Linux XP2 RVA 0x2a2c8d0
 void Techs::InitializeNewGame() {

@@ -12,8 +12,6 @@ inline Table::Table(const Table& other) : m_kLuaVal(other.m_kLuaVal) {}
 // Linux XP2 RVA 0x27b3f30
 inline Table::Table(const Value& value) : m_kLuaVal(value) {}
 
-// Linux XP2 RVA 0x2ccc4b0
-inline Table::Table() = default;
 
 // Linux XP2 RVA 0x2ccc4c0
 inline const Table& Table::operator=(const Table& other) {

@@ -347,8 +347,6 @@ void Citizens::ChangeNumCitizens(int change) {
         TryAssignAllWorkers(true);
 }
 
-// Linux XP2 RVA 0x286eb20
-Citizens::~Citizens() = default;
 
 // Linux XP2 RVA 0x286f3e0
 bool Citizens::IsPlotWorked(const GameCore::PlotCoord & kLocation) const {

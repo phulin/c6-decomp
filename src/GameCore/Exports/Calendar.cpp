@@ -45,8 +45,6 @@ void * Calendar::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c787a0
-Calendar::~Calendar() = default;
 
 // Linux XP2 RVA 0x2c787b0
 void * Calendar::QueryInterface(::Types::GUID guidInterface) {

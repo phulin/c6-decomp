@@ -84,9 +84,6 @@ bool IInstance::Initialize(UnitTypes eUnitType) {
     return m_kDefinitionRef != nullptr;
 }
 
-// Linux XP2 RVA 0x2c1c590
-// Linux XP2 RVA 0x2c1c630
-IInstance::~IInstance() = default;
 
 // Linux XP2 RVA 0x2c1c790
 uint IInstance::GetLocationLayer() const {

@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x27f6260
     WMDs(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27f6270
-    ~WMDs();
+    ~WMDs() = default;
     // XP2 declaration 0x27f6280
     void Initialize(const GameCore::Player::WMDs * pkPlayerWMDs);
     // XP2 declaration 0x27f62a0

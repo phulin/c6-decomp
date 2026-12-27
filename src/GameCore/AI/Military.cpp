@@ -514,8 +514,6 @@ bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeRead
     return false;
 }
 
-// Linux XP2 RVA 0x2147540
-Military::~Military() = default;
 
 // Linux XP2 RVA 0x2147700
 void Military::Initialize(GameCore::Player::Instance* player) {

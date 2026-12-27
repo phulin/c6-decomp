@@ -33,11 +33,7 @@ void Manager::ClearValueHandlers() {
 
 namespace GameCore::WorldBuilder::Map {
 
-// Linux XP2 RVA 0x2d5fee0
-Manager::Manager() = default;
 
-// Linux XP2 RVA 0x2d5ff10
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2d5ff30
 void Manager::Initialize() {

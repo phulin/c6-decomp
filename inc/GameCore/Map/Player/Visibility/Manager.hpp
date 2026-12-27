@@ -56,7 +56,7 @@ public:
     // XP2 declaration 0x2bc14d0
     Manager();
     // XP2 declaration 0x2bc1510
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x2bc1570
     void Initialize(uint uiGridWidth, uint uiGridHeight, bool bWrapX, bool bWrapY);
     // XP2 declaration 0x2bc1800

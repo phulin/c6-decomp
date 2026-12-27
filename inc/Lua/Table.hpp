@@ -88,7 +88,7 @@ class Table {
     ::Lua::Value m_kLuaVal;
 public:
     // XP2 declaration 0x2ccc4b0
-    Table();
+    Table() = default;
     // XP2 declaration 0x2775530
     Table(const ::Lua::Table & kRhs);
     // XP2 declaration 0x27b3f30
@@ -99,7 +99,7 @@ public:
     Table(lua_State *, const char *);
     Table(lua_State *);
     // XP2 declaration 0x27755a0
-    ~Table();
+    ~Table() = default;
     static ::Lua::Table Create(lua_State *, unsigned int, unsigned int);
     void Swap(::Lua::Table &);
     // XP2 declaration 0x2ccc4c0

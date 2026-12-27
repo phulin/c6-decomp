@@ -151,9 +151,6 @@ Religious::Religious()
     m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
 }
 
-// Linux XP2 RVA 0x2172b00
-// Linux XP2 RVA 0x2172c20
-Religious::~Religious() = default;
 
 
 

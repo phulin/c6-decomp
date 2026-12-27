@@ -33,7 +33,7 @@ class Instance {
 public:
     // XP2 declaration 0x2918110
     // XP2 declaration 0x2918120
-    virtual ~Instance();
+    virtual ~Instance() = default;
     // XP2 declaration 0x29156d0
     GameCore::Diplomacy::Statement::Types::Type GetType() const;
     void SetType(GameCore::Diplomacy::Statement::Types::Type);

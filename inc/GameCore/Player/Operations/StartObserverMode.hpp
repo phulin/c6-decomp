@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x2b5a450
     StartObserverMode();
     // XP2 declaration 0x2b5a600
-    virtual ~StartObserverMode();
+    virtual ~StartObserverMode() = default;
     // XP2 declaration 0x2b5a470
     virtual bool CanStart(bool bIsExclusionTest, GameCore::Player::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x2b5a480

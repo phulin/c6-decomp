@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x1fffc90
     TradeKnowledge();
     // XP2 declaration 0x1fffcb0
-    ~TradeKnowledge();
+    ~TradeKnowledge() = default;
     // XP2 declaration 0x1fffcc0
     void Initialize(GameCore::PlayerTypes player);
     // XP2 declaration 0x1fffcd0

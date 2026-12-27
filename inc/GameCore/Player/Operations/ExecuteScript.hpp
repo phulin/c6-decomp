@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x2b560a0
     ExecuteScript();
     // XP2 declaration 0x2b562d0
-    virtual ~ExecuteScript();
+    virtual ~ExecuteScript() = default;
     // XP2 declaration 0x2b561d0
     virtual bool CanStart(bool bIsExclusionTest, GameCore::Player::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x2b561e0

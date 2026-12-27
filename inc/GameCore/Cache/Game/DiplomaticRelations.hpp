@@ -25,9 +25,9 @@ protected:
     GameCore::Cache::Game::DiplomaticRelations::Values m_kValues;
 public:
     // XP2 declaration 0x2747170
-    DiplomaticRelations();
+    DiplomaticRelations() = default;
     // XP2 declaration 0x2747180
-    ~DiplomaticRelations();
+    ~DiplomaticRelations() = default;
     // XP2 declaration 0x2747190
     void Initialize(const GameCore::Game::DiplomaticRelations * pkGameDiplomacy, bool bInitailizeChildObjects);
     // XP2 declaration 0x27472b0

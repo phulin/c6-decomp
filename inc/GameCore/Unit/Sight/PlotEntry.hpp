@@ -13,7 +13,7 @@ public:
     uint m_uiIndex;
     int m_iRing;
     // XP2 declaration 0x2c38670
-    PlotEntry();
+    PlotEntry() = default;
     // XP2 declaration 0x2c482c0
     PlotEntry(uint uiIndex, int iRing);
     // XP2 declaration 0x2c45990

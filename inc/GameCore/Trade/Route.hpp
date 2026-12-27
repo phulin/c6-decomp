@@ -41,7 +41,7 @@ public:
     // XP2 declaration 0x2c116d0
     Route();
     // XP2 declaration 0x2c117a0
-    ~Route();
+    ~Route() = default;
     // XP2 declaration 0x2c117c0
     void Initialize(int id, int startTurn, GameCore::Player::UnitID traderUnit, GameCore::Player::CityID origin, GameCore::Player::CityID destination);
     bool operator==(const GameCore::Trade::Route &) const;

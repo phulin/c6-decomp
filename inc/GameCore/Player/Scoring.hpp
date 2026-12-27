@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x2b7bdd0
     Scoring(const GameCore::Player::Instance * player);
     // XP2 declaration 0x2b7bf00
-    ~Scoring();
+    ~Scoring() = default;
     // XP2 declaration 0x2b7bf10
     int CalculateScore(bool bForceUpdates);
     // XP2 declaration 0x2b7c1d0

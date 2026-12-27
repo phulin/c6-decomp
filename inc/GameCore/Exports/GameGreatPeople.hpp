@@ -23,7 +23,7 @@ public:
     // XP2 declaration 0x2c88320
     GameGreatPeople(GameCore::Game::GreatPeople * pkGameGreatPeople);
     // XP2 declaration 0x2c88350
-    ~GameGreatPeople();
+    ~GameGreatPeople() = default;
     // XP2 declaration 0x2c88360
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c883d0

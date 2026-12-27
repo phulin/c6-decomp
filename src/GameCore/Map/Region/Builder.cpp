@@ -41,8 +41,6 @@ namespace GameCore::Map::Region {
 Builder::Builder(GameCore::Map::Instance* map)
     : m_isInitialized(false), m_map(map), m_regionFinder(nullptr) {}
 
-// Linux XP2 RVA 0x2d04570
-Builder::~Builder() = default;
 
 // Linux XP2 RVA 0x2d04580
 void Builder::Initialize() {

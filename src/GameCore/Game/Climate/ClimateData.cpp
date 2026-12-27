@@ -67,8 +67,6 @@ extern Data::VariantKey Key_MapTemperatureType;
 
 namespace GameCore::Game::Climate {
 
-// Linux XP2 RVA 0x2967940
-ClimateData::ClimateData() {}
 
 // Linux XP2 RVA 0x2967d70
 ClimateData::ClimateData(FAutoArchive & kParentArchive)

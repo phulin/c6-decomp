@@ -22,7 +22,7 @@ public:
     Job(const Job&);
     // XP2 declaration 0x203d010
     Job& operator=(const Job&);
-    virtual ~Job();
+    virtual ~Job() = default;
     virtual void Execute(unsigned int nThreadID) = 0;
 
 private:

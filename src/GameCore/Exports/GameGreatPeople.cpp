@@ -46,8 +46,6 @@ void * GameGreatPeople::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c88350
-GameGreatPeople::~GameGreatPeople() = default;
 
 // Linux XP2 RVA 0x2c88360
 void * GameGreatPeople::QueryInterface(::Types::GUID guidInterface) {

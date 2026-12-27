@@ -42,7 +42,7 @@ public:
     GameEffects::Effects::DiplomacyBaseEffect & operator=(GameEffects::Effects::DiplomacyBaseEffect &&);
     // XP2 declaration 0x2434050
     // XP2 declaration 0x2434060
-    virtual ~DiplomacyBaseEffect();
+    virtual ~DiplomacyBaseEffect() = default;
     // XP2 declaration 0x2365ee0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters) final;
     // XP2 declaration 0x2366290

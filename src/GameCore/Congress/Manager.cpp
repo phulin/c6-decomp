@@ -754,9 +754,6 @@ int Manager::CalculateOriginalCapitalFavor(PlayerTypes id) const {
     return static_cast<int>(count * penalty);
 }
 
-// Linux XP2 RVA 0x2c4a260
-// Linux XP2 RVA 0x2c4a310
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x2c49df0
 Manager::Manager()

@@ -17,7 +17,7 @@ class IModifier : public std::enable_shared_from_this<GameEffects::IModifier> {
 public:
     // XP2 declaration 0x2439c60
     // XP2 declaration 0x2439c70
-    virtual ~IModifier();
+    virtual ~IModifier() = default;
     virtual int GetInstanceId() const = 0;
     virtual void SetInstanceId(int) = 0;
     virtual const GameEffects::ModifierDefinitionReference & GetDefinition() const = 0;

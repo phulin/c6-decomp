@@ -77,9 +77,6 @@ IInstance::IInstance(GameCore::Game::IInstance * pkParent) {
     m_kConstants = {0, 0, 0, 90, -90, static_cast<GameCore::MapSizeTypes>(-1), false, false};
 }
 
-// Linux XP2 RVA 0x2a443c0
-IInstance::~IInstance() {
-}
 
 // Linux XP2 RVA 0x2a44400
 uint IInstance::RegisterComponent(const char * pszComponentName, GameCore::Map::CreateComponentFunc kFunc) {

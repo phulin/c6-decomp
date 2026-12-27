@@ -6,12 +6,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b1c5e0
-IInstance::IInstance() = default;
 
-// Linux XP2 RVA 0x2b1c600
-// Linux XP2 RVA 0x2b1c630
-IInstance::~IInstance() = default;
 
 // Linux XP2 RVA 0x2b1c650
 const GameCore::Player::Component::IInstance * IInstance::GetComponentByIndex(uint index) const {

@@ -22,7 +22,7 @@ public:
     // XP2 declaration 0x23f1c80
     PlotYieldData(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride);
     // XP2 declaration 0x243d770
-    ~PlotYieldData();
+    ~PlotYieldData() = default;
     PlotYieldData(const GameEffects::PlotYieldData &);
     PlotYieldData(GameEffects::PlotYieldData &&);
     GameEffects::PlotYieldData & operator=(const GameEffects::PlotYieldData &);

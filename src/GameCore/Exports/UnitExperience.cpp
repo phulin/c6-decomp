@@ -46,8 +46,6 @@ void * UnitExperience::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c93f90
-UnitExperience::~UnitExperience() = default;
 
 // Linux XP2 RVA 0x2c93fa0
 void * UnitExperience::QueryInterface(::Types::GUID guidInterface) {

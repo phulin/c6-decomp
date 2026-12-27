@@ -11,7 +11,7 @@ namespace GameEffects::Effects {
 class DistrictEffect : public GameEffects::Effects::BaseEffect {
 public:
     // XP2 declaration 0x2480e50
-    DistrictEffect();
+    DistrictEffect() = default;
     DistrictEffect(const GameEffects::Effects::DistrictEffect &);
     DistrictEffect(GameEffects::Effects::DistrictEffect &&);
     GameEffects::Effects::DistrictEffect & operator=(const GameEffects::Effects::DistrictEffect &);

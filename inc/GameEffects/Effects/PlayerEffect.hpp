@@ -11,7 +11,7 @@ namespace GameEffects::Effects {
 class PlayerEffect : public GameEffects::Effects::BaseEffect {
 public:
     // XP2 declaration 0x2468a90
-    PlayerEffect();
+    PlayerEffect() = default;
     PlayerEffect(const GameEffects::Effects::PlayerEffect &);
     PlayerEffect(GameEffects::Effects::PlayerEffect &&);
     GameEffects::Effects::PlayerEffect & operator=(const GameEffects::Effects::PlayerEffect &);

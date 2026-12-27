@@ -33,7 +33,7 @@ public:
     GameEffects::SimpleModifierDefinition & operator=(GameEffects::SimpleModifierDefinition &&);
     // XP2 declaration 0x2430c20
     // XP2 declaration 0x2430c60
-    virtual ~SimpleModifierDefinition();
+    virtual ~SimpleModifierDefinition() = default;
     // XP2 declaration 0x233b500
     virtual const GameEffects::ModifierId & GetId() const;
     // XP2 declaration 0x233b510

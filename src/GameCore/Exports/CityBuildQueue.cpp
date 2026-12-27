@@ -53,8 +53,6 @@ void * CityBuildQueue::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c7a5f0
-CityBuildQueue::~CityBuildQueue() = default;
 
 // Linux XP2 RVA 0x2c7a600
 void * CityBuildQueue::QueryInterface(::Types::GUID guidInterface) {

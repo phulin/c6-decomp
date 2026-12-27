@@ -23,14 +23,14 @@ class AdjustUnitStrengthFromCulturalIdentity final : public GameEffects::Effects
     int m_iCalculatedAmount;
 public:
     // XP2 declaration 0x25968e0
-    AdjustUnitStrengthFromCulturalIdentity();
+    AdjustUnitStrengthFromCulturalIdentity() = default;
     AdjustUnitStrengthFromCulturalIdentity(const GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity &);
     AdjustUnitStrengthFromCulturalIdentity(GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity &&);
     GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity & operator=(const GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity &);
     GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity & operator=(GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity &&);
     // XP2 declaration 0x2436610
     // XP2 declaration 0x2436640
-    virtual ~AdjustUnitStrengthFromCulturalIdentity();
+    virtual ~AdjustUnitStrengthFromCulturalIdentity() = default;
     // XP2 declaration 0x23a98f0
     static const char * GetTypeName();
     // XP2 declaration 0x23a9900

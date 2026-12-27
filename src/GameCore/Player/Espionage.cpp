@@ -132,8 +132,6 @@ Espionage::Espionage()
     Reset();
 }
 
-// Linux XP2 RVA 0x2af0df0
-Espionage::~Espionage() = default;
 
 // Linux XP2 RVA 0x2af0d00
 void Espionage::Reset() {

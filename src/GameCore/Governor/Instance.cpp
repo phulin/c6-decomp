@@ -180,8 +180,6 @@ void Instance::Initialize() {
     m_aGrievanceScore.clear();
 }
 
-// Linux XP2 RVA 0x2a36c90
-Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2a36cf0
 const GameCore::City::Instance* Instance::GetAssignedCity() const {

@@ -17,7 +17,7 @@ namespace GameCore::Game::Climate {
 class ClimateDataModel : public virtual GameCore::Game::Climate::SeaLevelModel, public virtual GameCore::Game::Climate::AtmosphereModel, public virtual GameCore::Game::Climate::ResourceModel, public virtual GameCore::Game::Climate::StormModel, public virtual GameCore::Game::Climate::DroughtModel, public virtual GameCore::Game::Climate::OneOffModel {
 public:
     // XP2 declaration 0x2730d30
-    ClimateDataModel();
+    ClimateDataModel() = default;
     // XP2 declaration 0x243d5d0
     int GetClimateChangeLevel() const;
     // XP2 declaration 0x2975300

@@ -141,7 +141,6 @@ inline void ClansManager::InitializeLogging() {
 }
 }
 namespace GameCore::Barbarian {
-inline ClansManager::ClansManager() = default;
 }
 namespace GameCore::Barbarian {
 inline bool ClansManager::IsActive() {

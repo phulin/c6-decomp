@@ -29,8 +29,6 @@ void GameCore::Fractal::Instance::Destroy() {
 
 namespace GameCore::Fractal {
 
-// Linux XP2 RVA 0x2d32af0
-Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2d32b10
 void Instance::Reset() {

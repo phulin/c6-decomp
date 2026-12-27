@@ -52,8 +52,6 @@ Instance::Instance()
       m_destroy(false),
       m_callbacks(nullptr) {}
 
-// Linux XP2 RVA 0x201cf10
-Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x201cf20
 bool Instance::Initialize(GameCore::IDType id, Callbacks* functionoid) {

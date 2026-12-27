@@ -37,7 +37,7 @@ public:
     // XP2 declaration 0x21bde90
     UnitProduction();
     // XP2 declaration 0x21bdec0
-    ~UnitProduction();
+    ~UnitProduction() = default;
     // XP2 declaration 0x21bdee0
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x21bdef0

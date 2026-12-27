@@ -22,8 +22,6 @@ IDatabaseConnection1* CreateConnection(const char*, int, IDatabaseLogger*);
 
 namespace GameCore::WorldBuilder {
 
-// Linux XP2 RVA 0x2d72c70
-SerializationDatabase::SerializationDatabase() = default;
 
 // Linux XP2 RVA 0x2d72c90
 // Linux XP2 RVA 0x2d72e60

@@ -130,9 +130,6 @@ GameCore::Context::Instance::Instance()
     m_Achievements.reset(new Achievements(this));
 }
 
-// Linux XP2 RVA 0x290c200
-// Linux XP2 RVA 0x290c310
-GameCore::Context::Instance::~Instance() {}
 
 // Linux XP2 RVA 0x290c910
 bool GameCore::Context::Instance::IsInitialized() const {

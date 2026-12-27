@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x2704f60
     static GameCore::City::Commands::XP2::Purchase * Create();
     // XP2 declaration 0x2704fd0
-    Purchase();
+    Purchase() = default;
     // XP2 declaration 0x2704ff0
     virtual bool CanStart(const GameCore::City::Instance * pkCity, const GameCore::District::Instance * pkDistrict, const GameCore::City::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::City::Commands::ResultsType * pkResults);
     // XP2 declaration 0x27057e0

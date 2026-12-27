@@ -74,7 +74,5 @@ bool Instance::CanAssignToMajorCiv() const {
 
 namespace GameCore::Cache::Governor {
 
-// Linux XP2 RVA 0x276cc60
-Instance::Instance() = default;
 
 } // namespace GameCore::Cache::Governor

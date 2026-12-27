@@ -13,8 +13,6 @@
 
 namespace GameCore::Analysis {
 
-// Linux XP2 RVA 0x21df270
-Civic::Civic() = default;
 
 // Linux XP2 RVA 0x21df280
 void Civic::Initialize() { BuildCivicGraph(); }

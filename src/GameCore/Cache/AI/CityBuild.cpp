@@ -50,8 +50,6 @@ void CityBuild::Update(const GameCore::Cache::City::EventStream::Entry & kEventD
 
 namespace GameCore::Cache::AI {
 
-// Linux XP2 RVA 0x2705d80
-CityBuild::~CityBuild() = default;
 
 // Linux XP2 RVA 0x2705dc0
 void CityBuild::Fill(const GameCore::AI::CityBuild * pkCityAi, GameCore::Cache::AI::CityBuild::Values & kValues) {

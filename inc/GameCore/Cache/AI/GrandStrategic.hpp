@@ -29,7 +29,7 @@ public:
     // XP2 declaration 0x2706410
     GrandStrategic(GameCore::Cache::Player::Instance * pkParent);
     // XP2 declaration 0x2706420
-    ~GrandStrategic();
+    ~GrandStrategic() = default;
     // XP2 declaration 0x2706430
     void Initialize(const GameCore::AI::GrandStrategic * pkGrandStrategicAI, bool bInitializeChildObjects);
     // XP2 declaration 0x2706480

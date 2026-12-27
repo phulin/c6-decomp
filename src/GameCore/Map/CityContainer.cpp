@@ -36,8 +36,6 @@ void CityContainer::Initialize(uint width, uint height) {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a41600
-CityContainer::~CityContainer() = default;
 
 } // namespace GameCore::Map
 

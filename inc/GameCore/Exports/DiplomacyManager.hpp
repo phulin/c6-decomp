@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x2c85560
     DiplomacyManager();
     // XP2 declaration 0x2c85580
-    ~DiplomacyManager();
+    ~DiplomacyManager() = default;
     // XP2 declaration 0x2c85590
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c85600

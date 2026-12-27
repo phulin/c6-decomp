@@ -51,8 +51,6 @@ void * PlayerCities::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8d300
-PlayerCities::~PlayerCities() = default;
 
 // Linux XP2 RVA 0x2c8d310
 void * PlayerCities::QueryInterface(::Types::GUID guidInterface) {

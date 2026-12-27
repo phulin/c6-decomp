@@ -25,8 +25,6 @@ void OperationConditionFunctions::Uninitialize() {
 
 namespace GameCore::AI::Operation {
 
-// Linux XP2 RVA 0x215e070
-OperationConditionFunctions::OperationConditionFunctions() = default;
 
 // Linux XP2 RVA 0x215e0a0
 void OperationConditionFunctions::Initialize() {

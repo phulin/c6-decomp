@@ -17,7 +17,7 @@ namespace GameCore::Rules::Cities::Shared {
 class Instance {
 public:
     // XP2 declaration 0x26ac210
-    Instance();
+    Instance() = default;
     // XP2 declaration 0x26ac220
     const GameCore::Map::Plot::Instance * GetBestWonderLocation(const GameCore::City::Instance * pCity, GameCore::BuildingTypes eWonder);
     // XP2 declaration 0x26ac310

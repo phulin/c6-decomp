@@ -23,7 +23,6 @@ void CRC::InitTable(unsigned int polynomial) {
 }
 
 // Linux Civ6 VA 0x39508c8
-CRC::~CRC() = default;
 
 // Linux Civ6 VA 0x39508ee
 unsigned int CRC::CalcString(const char* text, unsigned int seed) const {

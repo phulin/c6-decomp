@@ -48,8 +48,6 @@ namespace GameCore::AI::BehaviorTree {
 // Linux XP2 RVA 0x26c5190
 Blackboard::JobHolder::JobHolder() : Jobs(nullptr) {}
 
-// Linux XP2 RVA 0x26c48b0
-Blackboard::JobHolder::~JobHolder() = default;
 
 // Linux XP2 RVA 0x26c4460
 Blackboard::Blackboard() : m_jobIndex(1) {
@@ -67,8 +65,6 @@ Blackboard::Blackboard() : m_jobIndex(1) {
     m_indexer[11] = &m_civicsData;
 }
 
-// Linux XP2 RVA 0x26c46a0
-Blackboard::~Blackboard() = default;
 
 // Linux XP2 RVA 0x26c4740
 void Blackboard::Initialize() {

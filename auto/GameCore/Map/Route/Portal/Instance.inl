@@ -10,7 +10,6 @@
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
 namespace GameCore::Map::Route::Portal {
-inline Instance::~Instance() = default;
 }
 namespace GameCore::Map {
 inline uint Route::Portal::Instance::GetExitCount() const {

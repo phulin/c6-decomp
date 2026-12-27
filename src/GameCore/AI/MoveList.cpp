@@ -73,8 +73,6 @@ void MoveList::Modify(GameCore::AgendaTypes agenda, GameCore::AI::MoveListType l
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x215a610
-MoveList::MoveList() = default;
 
 // Linux XP2 RVA 0x215a530
 AutoVariableString MoveList::toString() const {

@@ -34,7 +34,7 @@ public:
     // XP2 declaration 0x1fff490
     BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot);
     // XP2 declaration 0x20043a0
-    ~BarbarianKnowledge();
+    ~BarbarianKnowledge() = default;
     // XP2 declaration 0x1fff4b0
     void IncrementTurn();
     // XP2 declaration 0x1fff4c0

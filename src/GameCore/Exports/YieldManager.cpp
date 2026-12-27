@@ -45,8 +45,6 @@ void * YieldManager::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c94810
-YieldManager::~YieldManager() = default;
 
 // Linux XP2 RVA 0x2c94820
 void * YieldManager::QueryInterface(::Types::GUID guidInterface) {

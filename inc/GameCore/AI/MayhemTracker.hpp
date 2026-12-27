@@ -37,7 +37,7 @@ public:
     // XP2 declaration 0x20f46c0
     MayhemTracker();
     // XP2 declaration 0x20f46d0
-    ~MayhemTracker();
+    ~MayhemTracker() = default;
     // XP2 declaration 0x20f46e0
     void Reset(GameCore::AI::GlobalAi & globalAi);
     // XP2 declaration 0x2988a20

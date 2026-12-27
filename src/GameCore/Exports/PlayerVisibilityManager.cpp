@@ -52,8 +52,6 @@ void * PlayerVisibilityManager::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c919f0
-PlayerVisibilityManager::~PlayerVisibilityManager() = default;
 
 // Linux XP2 RVA 0x2c91a00
 void * PlayerVisibilityManager::QueryInterface(::Types::GUID guidInterface) {

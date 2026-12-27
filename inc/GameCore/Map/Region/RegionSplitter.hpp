@@ -47,7 +47,7 @@ public:
     // XP2 declaration 0x2d064e0
     RegionSplitter(GameCore::Map::Instance * pMap);
     // XP2 declaration 0x2d07140
-    ~RegionSplitter();
+    ~RegionSplitter() = default;
     // XP2 declaration 0x2d06b00
     HEXVec_i ToHexFromGrid(FGXInt2 i2Pos);
     // XP2 declaration 0x2d06670

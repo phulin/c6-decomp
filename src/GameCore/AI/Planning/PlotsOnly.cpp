@@ -24,11 +24,7 @@ namespace GameCore::AI::Planning {
 
 
 
-// Linux XP2 RVA 0x21b78b0
-PlotsOnly::PlotsOnly() = default;
 
-// Linux XP2 RVA 0x21b78c0
-PlotsOnly::~PlotsOnly() = default;
 
 // Linux XP2 RVA 0x21b78d0
 void PlotsOnly::Initialize(const GameCore::Unit::Instance* unit, bool requireMovesRemaining, int numTurns) {

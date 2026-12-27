@@ -655,11 +655,7 @@
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x220a250
-Repository::Repository() = default;
 
-// Linux XP2 RVA 0x220b180
-Repository::~Repository() = default;
 
 // Linux XP2 RVA 0x220c0b0
 void Repository::Initialize(::Database::IDatabaseConnection1 * db) {

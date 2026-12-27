@@ -6,7 +6,6 @@ inline ModifierLibrary::ModifierLibrary(GameEffects::Instance& gameEffects)
     : m_GameEffects(gameEffects) {}
 }
 namespace GameEffects {
-inline ModifierLibrary::~ModifierLibrary() = default;
 }
 namespace GameEffects {
 inline ModifierFactoryReference ModifierLibrary::GetModifierFactoryByType(ModifierTypeId typeId) const {

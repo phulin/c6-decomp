@@ -6,4 +6,3 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
-inline GameEffects::SimpleRequirementDefinition::~SimpleRequirementDefinition() = default;

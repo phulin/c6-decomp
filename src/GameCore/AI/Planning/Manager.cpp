@@ -192,8 +192,6 @@ Manager::Manager()
       m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(3), false),
       m_unitPlanners("m_unitPlanners", m_syncArchive) {}
 
-// Linux XP2 RVA 0x21b8ce0
-Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x21b7600
 void Manager::InitializeSignals() {

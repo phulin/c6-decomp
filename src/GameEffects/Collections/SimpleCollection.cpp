@@ -19,9 +19,6 @@ void SimpleCollection::PushTextArguments(LocalizedString&) const {}
 // Linux XP2 RVA 0x2327030
 SimpleCollection::SimpleCollection() : m_OnChangedEvent(nullptr), m_OnItemsAddedOrRemovedEvent(nullptr) {}
 
-// Linux XP2 RVA 0x24309e0
-// Linux XP2 RVA 0x2430a20
-SimpleCollection::~SimpleCollection() = default;
 
 // Linux XP2 RVA 0x23270e0
 bool SimpleCollection::Initialize(const CollectionParameters& parameters) {

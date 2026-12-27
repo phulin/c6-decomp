@@ -30,14 +30,14 @@ class AdjustPlayerStrengthModifier final : public GameEffects::IModifierEffect {
     int m_AmountApplied;
 public:
     // XP2 declaration 0x249cfe0
-    AdjustPlayerStrengthModifier();
+    AdjustPlayerStrengthModifier() = default;
     AdjustPlayerStrengthModifier(const GameEffects::Effects::AdjustPlayerStrengthModifier &);
     AdjustPlayerStrengthModifier(GameEffects::Effects::AdjustPlayerStrengthModifier &&);
     GameEffects::Effects::AdjustPlayerStrengthModifier & operator=(const GameEffects::Effects::AdjustPlayerStrengthModifier &);
     GameEffects::Effects::AdjustPlayerStrengthModifier & operator=(GameEffects::Effects::AdjustPlayerStrengthModifier &&);
     // XP2 declaration 0x24323a0
     // XP2 declaration 0x24323d0
-    virtual ~AdjustPlayerStrengthModifier();
+    virtual ~AdjustPlayerStrengthModifier() = default;
     // XP2 declaration 0x2350280
     static const char * GetTypeName();
     // XP2 declaration 0x2350290

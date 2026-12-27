@@ -2,7 +2,6 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 namespace GameEffects {
-inline ArgumentProcessor::~ArgumentProcessor() = default;
 }
 namespace GameEffects {
 inline const ArgumentDefinition* ArgumentProcessor::FindArgument(ArgumentName name) const {

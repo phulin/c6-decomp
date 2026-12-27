@@ -84,8 +84,6 @@ int Influence::GetLevyTurnLimit() const {
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27de5c0
-Influence::~Influence() = default;
 
 } // namespace GameCore::Cache::Player
 

@@ -273,8 +273,6 @@ void Player::UnlockNewRoute(GameCore::RouteTypes route) {
 
 namespace GameCore::AI::Trade {
 
-// Linux XP2 RVA 0x21b50d0
-Player::~Player() = default;
 
 // Linux XP2 RVA 0x21b49b0
 AutoVariableString Player::toString() const {

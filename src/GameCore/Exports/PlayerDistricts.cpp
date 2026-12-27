@@ -51,8 +51,6 @@ void * PlayerDistricts::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c8f280
-PlayerDistricts::~PlayerDistricts() = default;
 
 // Linux XP2 RVA 0x2c8f290
 void * PlayerDistricts::QueryInterface(::Types::GUID guidInterface) {

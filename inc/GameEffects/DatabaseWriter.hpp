@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x23273c0
     DatabaseWriter(::Database::IDatabaseConnection1 * db);
     // XP2 declaration 0x290d8f0
-    ~DatabaseWriter();
+    ~DatabaseWriter() = default;
     // XP2 declaration 0x23274b0
     void Write();
 private:

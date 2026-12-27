@@ -12,8 +12,6 @@
 
 namespace GameCore::Map::Region {
 
-// Linux XP2 RVA 0x2d09920
-Container::~Container() = default;
 
 } // namespace GameCore::Map::Region
 

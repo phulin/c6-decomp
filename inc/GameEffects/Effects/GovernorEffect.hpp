@@ -13,7 +13,7 @@ namespace GameEffects::Effects {
 class GovernorEffect : public GameEffects::Effects::BaseEffect {
 public:
     // XP2 declaration 0x25834f0
-    GovernorEffect();
+    GovernorEffect() = default;
     GovernorEffect(const GameEffects::Effects::GovernorEffect &);
     GovernorEffect(GameEffects::Effects::GovernorEffect &&);
     GameEffects::Effects::GovernorEffect & operator=(const GameEffects::Effects::GovernorEffect &);

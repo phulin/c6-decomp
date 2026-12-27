@@ -35,9 +35,6 @@ namespace GameEffects::Objects {
 ProposedCombat::ProposedCombat(const GameEffects::ProposedCombat& proposedCombat)
     : m_ProposedCombat(proposedCombat) {}
 
-// Linux XP2 RVA 0x23ef200
-// Linux XP2 RVA 0x23ef250
-ProposedCombat::~ProposedCombat() = default;
 
 // Linux XP2 RVA 0x23ef290
 std::string ProposedCombat::GetTypeName() const {

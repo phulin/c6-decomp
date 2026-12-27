@@ -20,14 +20,14 @@ class AttachModifierEffect final : public GameEffects::Effects::BaseEffect {
     GameEffects::ArgumentList m_Arguments;
 public:
     // XP2 declaration 0x24d0d00
-    AttachModifierEffect();
+    AttachModifierEffect() = default;
     AttachModifierEffect(const GameEffects::Effects::AttachModifierEffect &);
     AttachModifierEffect(GameEffects::Effects::AttachModifierEffect &&);
     GameEffects::Effects::AttachModifierEffect & operator=(const GameEffects::Effects::AttachModifierEffect &);
     GameEffects::Effects::AttachModifierEffect & operator=(GameEffects::Effects::AttachModifierEffect &&);
     // XP2 declaration 0x2433af0
     // XP2 declaration 0x2433b20
-    virtual ~AttachModifierEffect();
+    virtual ~AttachModifierEffect() = default;
     // XP2 declaration 0x235e370
     static const char * GetTypeName();
     // XP2 declaration 0x235e380

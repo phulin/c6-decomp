@@ -762,8 +762,6 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
 
 namespace GameCore::AI::Operation {
 
-// Linux XP2 RVA 0x215e2f0
-OperationTeam::~OperationTeam() = default;
 
 
 

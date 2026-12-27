@@ -30,7 +30,7 @@ public:
     // XP2 declaration 0x2b04dd0
     Formations(GameCore::Player::Instance * pkParent);
     // XP2 declaration 0x2b04de0
-    ~Formations();
+    ~Formations() = default;
     // XP2 declaration 0x2b04e00
     void Initialize(GameCore::Player::Instance * pkParent);
     // XP2 declaration 0x2b04e10

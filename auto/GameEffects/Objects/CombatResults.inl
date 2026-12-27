@@ -21,5 +21,4 @@ inline CombatResults::CombatResults(const GameCore::Combat::Results * results)
 }
 }
 namespace GameEffects::Objects {
-inline CombatResults::~CombatResults() = default;
 }

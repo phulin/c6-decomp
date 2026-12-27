@@ -119,9 +119,6 @@ Culture::Culture()
         GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_CULTURE).GetBits());
 }
 
-// Linux XP2 RVA 0x2977850
-// Linux XP2 RVA 0x29778b0
-Culture::~Culture() = default;
 
 // Linux XP2 RVA 0x2977aa0
 void Culture::InitializeNewGame() {

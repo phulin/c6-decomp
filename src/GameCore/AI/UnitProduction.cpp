@@ -518,8 +518,6 @@ bool UnitProduction::OffenseSortAgainst(const GameCore::AI::UnitEfficiencyInfo& 
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x21bdec0
-UnitProduction::~UnitProduction() = default;
 
 // Linux XP2 RVA 0x21bf5b0
 GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes aiType) const {

@@ -71,8 +71,6 @@
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x209c9e0
-CongressSupport::CongressSupport() = default;
 
 // Linux XP2 RVA 0x209ca10
 void CongressSupport::Initialize() {

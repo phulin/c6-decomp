@@ -41,7 +41,7 @@ public:
     Manager(const GameCore::WorldBuilder::Manager &);
     GameCore::WorldBuilder::Manager & operator=(const GameCore::WorldBuilder::Manager &);
     // XP2 declaration 0x290d890
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x2d5e0e0
     void Initialize();
     // XP2 declaration 0x2d5e170

@@ -63,7 +63,7 @@ public:
     // XP2 declaration 0x2a58540
     Cities(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2a589c0
-    ~Cities();
+    ~Cities() = default;
     // XP2 declaration 0x2a58b80
     void Initialize(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2a58d30

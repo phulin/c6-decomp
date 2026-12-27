@@ -17,14 +17,14 @@ class AdjustTechnologyBoost final : public GameEffects::IModifierEffect {
     int m_Amount;
 public:
     // XP2 declaration 0x24acf60
-    AdjustTechnologyBoost();
+    AdjustTechnologyBoost() = default;
     AdjustTechnologyBoost(const GameEffects::Effects::AdjustTechnologyBoost &);
     AdjustTechnologyBoost(GameEffects::Effects::AdjustTechnologyBoost &&);
     GameEffects::Effects::AdjustTechnologyBoost & operator=(const GameEffects::Effects::AdjustTechnologyBoost &);
     GameEffects::Effects::AdjustTechnologyBoost & operator=(GameEffects::Effects::AdjustTechnologyBoost &&);
     // XP2 declaration 0x2432a30
     // XP2 declaration 0x2432a50
-    virtual ~AdjustTechnologyBoost();
+    virtual ~AdjustTechnologyBoost() = default;
     // XP2 declaration 0x23545e0
     static const char * GetTypeName();
     // XP2 declaration 0x23545f0

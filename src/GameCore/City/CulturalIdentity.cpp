@@ -220,8 +220,6 @@ CulturalIdentity::CulturalIdentity()
     Initialize(nullptr);
 }
 
-// Linux XP2 RVA 0x2872de0
-CulturalIdentity::~CulturalIdentity() = default;
 
 // Linux XP2 RVA 0x2872bb0
 void CulturalIdentity::Initialize(GameCore::City::Instance * pCity) {

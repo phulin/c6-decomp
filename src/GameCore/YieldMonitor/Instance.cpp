@@ -217,8 +217,6 @@ void Instance::CheckForTradeYieldChanges() {
     GameCore::Trade::Manager::Get().IterateRoutes(visitRoute);
 }
 
-// Linux XP2 RVA 0x2c671b0
-Instance::TradeYieldsKey::TradeYieldsKey() = default;
 
 // Linux XP2 RVA 0x2c67090
 const bool Instance::TradeYieldsKey::operator!=(const GameCore::YieldMonitor::Instance::TradeYieldsKey& rhs) const {

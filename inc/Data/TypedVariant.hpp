@@ -37,7 +37,7 @@ class TypedVariant {
     ::Data::ArrayVariant m_value;
 public:
     // XP2 declaration 0x2429580
-    TypedVariant();
+    TypedVariant() = default;
     ~TypedVariant();
     // XP2 declaration 0x2d40340
     TypedVariant(bool bValue);

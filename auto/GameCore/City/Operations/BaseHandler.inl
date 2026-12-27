@@ -4,5 +4,4 @@ namespace GameCore::City::Operations {
 inline BaseHandler::BaseHandler() noexcept = default;
 }
 namespace GameCore::City::Operations {
-inline BaseHandler::~BaseHandler() = default;
 }

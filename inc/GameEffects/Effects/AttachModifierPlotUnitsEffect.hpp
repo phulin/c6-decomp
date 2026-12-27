@@ -20,14 +20,14 @@ class AttachModifierPlotUnitsEffect final : public GameEffects::Effects::BaseEff
     GameEffects::ArgumentList m_Arguments;
 public:
     // XP2 declaration 0x259af80
-    AttachModifierPlotUnitsEffect();
+    AttachModifierPlotUnitsEffect() = default;
     AttachModifierPlotUnitsEffect(const GameEffects::Effects::AttachModifierPlotUnitsEffect &);
     AttachModifierPlotUnitsEffect(GameEffects::Effects::AttachModifierPlotUnitsEffect &&);
     GameEffects::Effects::AttachModifierPlotUnitsEffect & operator=(const GameEffects::Effects::AttachModifierPlotUnitsEffect &);
     GameEffects::Effects::AttachModifierPlotUnitsEffect & operator=(GameEffects::Effects::AttachModifierPlotUnitsEffect &&);
     // XP2 declaration 0x24369d0
     // XP2 declaration 0x2436a00
-    virtual ~AttachModifierPlotUnitsEffect();
+    virtual ~AttachModifierPlotUnitsEffect() = default;
     // XP2 declaration 0x23ab240
     static const char * GetTypeName();
     // XP2 declaration 0x23ab250

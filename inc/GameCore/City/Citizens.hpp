@@ -40,7 +40,7 @@ public:
     // XP2 declaration 0x286e990
     Citizens();
     // XP2 declaration 0x286eb20
-    ~Citizens();
+    ~Citizens() = default;
     // XP2 declaration 0x286ea40
     void Initialize(GameCore::City::Instance * pCity);
     // XP2 declaration 0x286eb60

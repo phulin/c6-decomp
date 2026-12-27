@@ -8,8 +8,6 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2369900
 bool GameEffect::Remove(GameEffects::GameReference game) { return false; }
 
-// Linux XP2 RVA 0x248d020
-GameEffect::GameEffect() = default;
 
 // Linux XP2 RVA 0x2369880
 bool GameEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {

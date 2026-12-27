@@ -14,7 +14,6 @@ inline DiplomacyBaseEffect::DiplomacyBaseEffect()
       m_AccumulationValue(0), m_accumulates(false), m_updateWhileDead(true) {}
 }
 namespace GameEffects::Effects {
-inline DiplomacyBaseEffect::~DiplomacyBaseEffect() = default;
 }
 namespace GameEffects::Effects {
 inline void DiplomacyBaseEffect::SetModifierValue(int value) {

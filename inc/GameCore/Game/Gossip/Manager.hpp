@@ -63,7 +63,7 @@ public:
     Manager();
     // XP2 declaration 0x29b1890
     // XP2 declaration 0x29b18f0
-    virtual ~Manager();
+    virtual ~Manager() = default;
     // XP2 declaration 0x29b1910
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
     // XP2 declaration 0x29b1aa0

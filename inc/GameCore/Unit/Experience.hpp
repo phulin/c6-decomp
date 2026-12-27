@@ -51,7 +51,7 @@ public:
     // XP2 declaration 0x2c17fe0
     Experience();
     // XP2 declaration 0x2c180e0
-    ~Experience();
+    ~Experience() = default;
     // XP2 declaration 0x2c18100
     void Initialize(GameCore::Unit::Instance * pUnit);
     // XP2 declaration 0x2c18060

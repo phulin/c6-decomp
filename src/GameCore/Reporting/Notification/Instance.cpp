@@ -87,9 +87,6 @@ Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Not
       m_bDismissed(false), m_bCanUserDismiss(true), m_bBlocksTurnAdvancement(false),
       m_bIsExpired(false), m_bIsAutoActivate(false), m_bHasBeenActivated(false) {}
 
-// Linux XP2 RVA 0x2d2d780
-// Linux XP2 RVA 0x2d2d7c0
-Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2d2e4a0
 void Instance::SetPool(PoolType* pkPool) { m_pkParent = pkPool; }

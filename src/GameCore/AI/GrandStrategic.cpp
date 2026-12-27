@@ -632,8 +632,6 @@ void GrandStrategic::CommemorateEraChange() {
     }
 }
 
-// Linux XP2 RVA 0x21205d0
-GrandStrategic::~GrandStrategic() = default;
 
 } // namespace GameCore::AI
 

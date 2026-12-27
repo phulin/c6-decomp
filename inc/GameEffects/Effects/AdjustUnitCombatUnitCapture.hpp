@@ -22,14 +22,14 @@ class AdjustUnitCombatUnitCapture final : public GameEffects::Effects::BaseEffec
     GameCore::UnitTypes m_eCapturedUnitType;
 public:
     // XP2 declaration 0x2593db0
-    AdjustUnitCombatUnitCapture();
+    AdjustUnitCombatUnitCapture() = default;
     AdjustUnitCombatUnitCapture(const GameEffects::Effects::AdjustUnitCombatUnitCapture &);
     AdjustUnitCombatUnitCapture(GameEffects::Effects::AdjustUnitCombatUnitCapture &&);
     GameEffects::Effects::AdjustUnitCombatUnitCapture & operator=(const GameEffects::Effects::AdjustUnitCombatUnitCapture &);
     GameEffects::Effects::AdjustUnitCombatUnitCapture & operator=(GameEffects::Effects::AdjustUnitCombatUnitCapture &&);
     // XP2 declaration 0x24364b0
     // XP2 declaration 0x24364e0
-    virtual ~AdjustUnitCombatUnitCapture();
+    virtual ~AdjustUnitCombatUnitCapture() = default;
     // XP2 declaration 0x23a9010
     static const char * GetTypeName();
     // XP2 declaration 0x23a9020

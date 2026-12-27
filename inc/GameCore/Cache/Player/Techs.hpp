@@ -42,7 +42,7 @@ public:
     // XP2 declaration 0x27ec5d0
     Techs(GameCore::Cache::Player::Instance * pkPlayer);
     // XP2 declaration 0x27ec600
-    ~Techs();
+    ~Techs() = default;
     // XP2 declaration 0x27ec620
     void Initialize(const GameCore::Player::Techs * pkTechs, bool bInitailizeChildObjects);
     // XP2 declaration 0x27ec6a0

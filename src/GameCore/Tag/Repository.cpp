@@ -9,8 +9,6 @@
 
 namespace GameCore::Tag {
 
-// Linux XP2 RVA 0x290dfa0
-Repository::~Repository() = default;
 
 // Linux XP2 RVA 0x2d52630
 Repository::Repository(::Database::IDatabaseConnection1* database) {

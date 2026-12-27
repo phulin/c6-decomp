@@ -36,7 +36,7 @@ public:
     ModifierObject();
     // XP2 declaration 0x23358c0
     // XP2 declaration 0x2335910
-    virtual ~ModifierObject();
+    virtual ~ModifierObject() = default;
     // XP2 declaration 0x2335920
     virtual GameEffects::ModifierObjectReference GetPrimaryObject();
     // XP2 declaration 0x2335940

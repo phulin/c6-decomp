@@ -24,7 +24,7 @@ public:
     BaseHandler();
     // XP2 declaration 0x26a4d70
     // XP2 declaration 0x2b56080
-    virtual ~BaseHandler();
+    virtual ~BaseHandler() = default;
     // XP2 declaration 0x2b55fe0
     void Initialize(GameCore::PlayerTypes ePlayer, const GameCore::Player::Operations::ParameterMap & kParameters);
     // XP2 declaration 0x2b55ff0

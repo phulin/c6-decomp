@@ -12,7 +12,7 @@ namespace GameEffects::RequirementSets {
 class TestAny final : public GameEffects::RequirementSets::SimpleRequirementSet {
 public:
     // XP2 declaration 0x244dab0
-    TestAny();
+    TestAny() = default;
     // XP2 declaration 0x2430ac0
     virtual ~TestAny() = default;
     // XP2 declaration 0x23379f0

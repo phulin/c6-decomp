@@ -285,8 +285,6 @@ Governors::Governors()
       m_iDiplomaticFavor(AutoVariableString("m_iDiplomaticFavor"), m_syncArchive, 0, false) {
 }
 
-// Linux XP2 RVA 0x2b09880
-Governors::~Governors() = default;
 
 // Linux XP2 RVA 0x2b09920
 void Governors::Initialize(GameCore::Player::IInstance * pPlayer) {

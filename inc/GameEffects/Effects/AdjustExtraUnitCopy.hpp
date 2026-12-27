@@ -20,14 +20,14 @@ class AdjustExtraUnitCopy final : public GameEffects::IModifierEffect {
     int m_Amount;
 public:
     // XP2 declaration 0x2488490
-    AdjustExtraUnitCopy();
+    AdjustExtraUnitCopy() = default;
     AdjustExtraUnitCopy(const GameEffects::Effects::AdjustExtraUnitCopy &);
     AdjustExtraUnitCopy(GameEffects::Effects::AdjustExtraUnitCopy &&);
     GameEffects::Effects::AdjustExtraUnitCopy & operator=(const GameEffects::Effects::AdjustExtraUnitCopy &);
     GameEffects::Effects::AdjustExtraUnitCopy & operator=(GameEffects::Effects::AdjustExtraUnitCopy &&);
     // XP2 declaration 0x2431b50
     // XP2 declaration 0x2431b60
-    virtual ~AdjustExtraUnitCopy();
+    virtual ~AdjustExtraUnitCopy() = default;
     // XP2 declaration 0x234b890
     static const char * GetTypeName();
     // XP2 declaration 0x234b8a0

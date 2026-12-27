@@ -46,7 +46,7 @@ public:
         // XP2 declaration 0x26c5190
         JobHolder();
         // XP2 declaration 0x26c48b0
-        ~JobHolder();
+        ~JobHolder() = default;
     };
 private:
     GameCore::AI::BehaviorTree::BlackboardVector<::Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, ::Types::LinearAlloc::Default<1, 0> > > m_unitsData;
@@ -69,7 +69,7 @@ public:
     // XP2 declaration 0x26c4460
     Blackboard();
     // XP2 declaration 0x26c46a0
-    ~Blackboard();
+    ~Blackboard() = default;
     // XP2 declaration 0x26c4740
     void Initialize();
     // XP2 declaration 0x26c4810

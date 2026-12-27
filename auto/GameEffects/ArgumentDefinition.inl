@@ -1,7 +1,6 @@
 #pragma once
 #include "GameEffects/ArgumentDefinition.hpp"
 namespace GameEffects {
-inline ArgumentDefinition::ArgumentDefinition() = default;
 }
 namespace GameEffects {
 inline bool ArgumentDefinition::operator==(const ArgumentDefinition& rhs) const {

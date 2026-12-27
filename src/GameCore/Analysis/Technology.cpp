@@ -13,8 +13,6 @@
 
 namespace GameCore::Analysis {
 
-// Linux XP2 RVA 0x21e5240
-Technology::Technology() = default;
 
 // Linux XP2 RVA 0x21e5250
 void Technology::Initialize() { BuildTechGraph(); }

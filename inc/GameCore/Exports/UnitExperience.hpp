@@ -21,7 +21,7 @@ public:
     // XP2 declaration 0x2c93f60
     UnitExperience(GameCore::Unit::Experience * pkExperience);
     // XP2 declaration 0x2c93f90
-    ~UnitExperience();
+    ~UnitExperience() = default;
     // XP2 declaration 0x2c93fa0
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c94010

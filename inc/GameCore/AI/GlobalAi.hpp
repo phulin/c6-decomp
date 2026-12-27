@@ -138,7 +138,7 @@ public:
     // XP2 declaration 0x20f59a0
     GlobalAi();
     // XP2 declaration 0x20f6760
-    ~GlobalAi();
+    ~GlobalAi() = default;
     // XP2 declaration 0x20f6b10
     void Initialize();
     // XP2 declaration 0x20f9a10

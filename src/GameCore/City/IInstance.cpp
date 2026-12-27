@@ -50,9 +50,6 @@ void IInstance::Initialize(const IInitializationParameters&) {
 
 
 
-// Linux XP2 RVA 0x288cdc0
-// Linux XP2 RVA 0x288ce30
-IInstance::~IInstance() = default;
 
 // Linux XP2 RVA 0x288ce90
 bool IInstance::IsHuman() const {

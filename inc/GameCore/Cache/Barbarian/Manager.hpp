@@ -23,9 +23,9 @@ class Manager {
     GameCore::Cache::Barbarian::Manager::Values m_kValues;
 public:
     // XP2 declaration 0x2708980
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x2708990
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x27089a0
     void Initialize(const GameCore::Barbarian::Manager * pkBarbarianManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x27089c0

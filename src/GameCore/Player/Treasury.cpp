@@ -700,8 +700,6 @@ bool Treasury::CanAffordDistrict(uint uiCityID, GameCore::DistrictTypes eDistric
     return false;
 }
 
-// Linux XP2 RVA 0x2b99a40
-Treasury::~Treasury() = default;
 
 } // namespace GameCore::Player
 

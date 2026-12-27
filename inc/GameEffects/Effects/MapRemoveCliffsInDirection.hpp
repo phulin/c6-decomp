@@ -16,7 +16,7 @@ class MapRemoveCliffsInDirection : public GameEffects::Effects::BaseEffect {
     uint m_uiDirectionMask;
 public:
     // XP2 declaration 0x24f4bb0
-    MapRemoveCliffsInDirection();
+    MapRemoveCliffsInDirection() = default;
     MapRemoveCliffsInDirection(const GameEffects::Effects::MapRemoveCliffsInDirection &);
     MapRemoveCliffsInDirection(GameEffects::Effects::MapRemoveCliffsInDirection &&);
     GameEffects::Effects::MapRemoveCliffsInDirection & operator=(const GameEffects::Effects::MapRemoveCliffsInDirection &);

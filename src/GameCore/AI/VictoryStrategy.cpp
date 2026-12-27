@@ -141,9 +141,6 @@ void VictoryStrategy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     handler.ExecuteAgendaQuery(m_extraStrategyConditions, agenda, m_player->GetHandicap());
 }
 
-// Linux XP2 RVA 0x21d8980
-// Linux XP2 RVA 0x21d8900
-VictoryStrategy::~VictoryStrategy() = default;
 
 // Linux XP2 RVA 0x21d8390
 void VictoryStrategy::InitializeLists(const GameCore::Player::Instance * player) {

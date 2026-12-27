@@ -26,8 +26,6 @@ void Instance::Process(CommandTypes::Type eCommand, PlayerTypes eFromPlayer, con
 
 
 
-// Linux XP2 RVA 0x2916d10
-Instance::Instance() = default;
 
 // Linux XP2 RVA 0x2916d70
 Instance::~Instance() {

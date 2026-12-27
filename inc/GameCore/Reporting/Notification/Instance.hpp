@@ -56,7 +56,7 @@ public:
     Instance(GameCore::Notifications::Types eType);
     // XP2 declaration 0x2d2d780
     // XP2 declaration 0x2d2d7c0
-    virtual ~Instance();
+    virtual ~Instance() = default;
     // XP2 declaration 0x2d2e1e0
     const GameCore::Player::Instance & GetPlayer() const;
     // XP2 declaration 0x2cd0560

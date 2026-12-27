@@ -10,10 +10,6 @@ void GameCore::Map::Team::Attributes::Initialize(uint iPlotCount) {
 
 namespace GameCore::Map::Team {
 
-// Linux XP2 RVA 0x2a4da70
-Attributes::Attributes() = default;
 
-// Linux XP2 RVA 0x2a4da80
-Attributes::~Attributes() = default;
 
 } // namespace GameCore::Map::Team

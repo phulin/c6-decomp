@@ -41,8 +41,6 @@ bool PlayerIsCloseToVictory::OnInitialize(const RequirementParameters& parameter
     return true;
 }
 
-// Linux XP2 RVA 0x252d500
-PlayerIsCloseToVictory::PlayerIsCloseToVictory() = default;
 
 // Linux XP2 RVA 0x2386060
 RequirementState PlayerIsCloseToVictory::Test() {

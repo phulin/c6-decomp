@@ -89,7 +89,7 @@ public:
     // XP2 declaration 0x2b5d9b0
     Religion(GameCore::Player::Instance * pPlayer);
     // XP2 declaration 0x2b5e670
-    ~Religion();
+    ~Religion() = default;
     // XP2 declaration 0x2b5e830
     void Initialize(GameCore::Player::Instance * pPlayer, GameCore::Game::Religion * pGameReligion);
     // XP2 declaration 0x2b5edc0

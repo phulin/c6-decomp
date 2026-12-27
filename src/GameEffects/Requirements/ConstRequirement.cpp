@@ -79,9 +79,6 @@ bool ConstRequirement::OnInitialize(const GameEffects::RequirementParameters &) 
 ConstRequirement::ConstRequirement()
     : m_Id(-1), m_OnStateChanged(), m_State(RequirementState::NotMet) {}
 
-// Linux XP2 RVA 0x2430ba0
-// Linux XP2 RVA 0x2436f40
-ConstRequirement::~ConstRequirement() = default;
 
 // Linux XP2 RVA 0x233a4c0
 bool ConstRequirement::Initialize(const RequirementParameters& parameters) {

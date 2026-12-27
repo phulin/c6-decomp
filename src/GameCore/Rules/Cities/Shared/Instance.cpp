@@ -35,8 +35,6 @@ extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
 
 namespace GameCore::Rules::Cities::Shared {
 
-// Linux XP2 RVA 0x26ac210
-Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26ac220
 const GameCore::Map::Plot::Instance * Instance::GetBestWonderLocation(

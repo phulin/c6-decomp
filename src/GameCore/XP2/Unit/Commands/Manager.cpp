@@ -63,8 +63,6 @@
 
 namespace GameCore::XP2::Unit::Commands {
 
-// Linux XP2 RVA 0x2d7beb0
-Manager::Manager() = default;
 
 // Linux XP2 RVA 0x2d7be40
 Manager* Manager::CreateComponent() {

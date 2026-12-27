@@ -53,8 +53,6 @@ void * GameNationalParks::operator new(size_t bytes) {
     return Context::Allocate(bytes);
 }
 
-// Linux XP2 RVA 0x2c887c0
-GameNationalParks::~GameNationalParks() = default;
 
 // Linux XP2 RVA 0x2c887d0
 void * GameNationalParks::QueryInterface(::Types::GUID guidInterface) {

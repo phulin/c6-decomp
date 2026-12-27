@@ -33,7 +33,7 @@ public:
     IInstance();
     // XP2 declaration 0x288cdc0
     // XP2 declaration 0x288ce30
-    virtual ~IInstance();
+    virtual ~IInstance() = default;
     // XP2 declaration 0x1fe2720
     uint GetID() const;
     // XP2 declaration 0x1fe2200

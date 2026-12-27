@@ -31,9 +31,9 @@ class Manager {
     GameCore::WorldBuilder::ChangedObjects m_kChangedObjects;
 public:
     // XP2 declaration 0x2d5fee0
-    Manager();
+    Manager() = default;
     // XP2 declaration 0x2d5ff10
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x2d5ff30
     void Initialize();
     // XP2 declaration 0x2d600a0

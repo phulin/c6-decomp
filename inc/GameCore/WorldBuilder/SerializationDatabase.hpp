@@ -17,7 +17,7 @@ private:
     std::unique_ptr<::Database::IDatabaseConnection1, std::default_delete<::Database::IDatabaseConnection1> > m_BootstrapConnection;
 public:
     // XP2 declaration 0x2d72c70
-    SerializationDatabase();
+    SerializationDatabase() = default;
     // XP2 declaration 0x2d72c90
     // XP2 declaration 0x2d72e60
     virtual ~SerializationDatabase();

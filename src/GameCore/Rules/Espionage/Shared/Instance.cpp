@@ -43,8 +43,6 @@ extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE;
 
 namespace GameCore::Rules::Espionage::Shared {
 
-// Linux XP2 RVA 0x26ae230
-Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26ae240
 void Instance::AwardCounterYield(GameCore::Unit::Instance* pkUnit, GameCore::PlayerTypes ePlayer) {

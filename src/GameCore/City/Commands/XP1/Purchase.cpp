@@ -62,8 +62,6 @@ GameCore::City::Commands::XP1::Purchase * Purchase::Create() {
         38, 51, 0) Purchase();
 }
 
-// Linux XP2 RVA 0x2820700
-Purchase::Purchase() = default;
 
 // Linux XP2 RVA 0x2820660
 void Purchase::Register() {

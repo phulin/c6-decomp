@@ -32,7 +32,7 @@ public:
     // XP2 declaration 0x27f31e0
     Units(GameCore::Cache::Player::Instance * pkParent);
     // XP2 declaration 0x27f31f0
-    ~Units();
+    ~Units() = default;
     // XP2 declaration 0x27f3200
     void Initialize(const GameCore::Player::Units * pkPlayerUnits, bool bInitailizeChildObjects);
     // XP2 declaration 0x27f32a0

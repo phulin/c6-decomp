@@ -22,7 +22,7 @@ public:
     Manager(const GameCore::Game::Capabilities::Manager &);
     GameCore::Game::Capabilities::Manager & operator=(const GameCore::Game::Capabilities::Manager &);
     // XP2 declaration 0x290deb0
-    ~Manager();
+    ~Manager() = default;
     // XP2 declaration 0x2965520
     void Initialize(GameCore::Game::IInstance * pkGame);
     // XP2 declaration 0x29653b0

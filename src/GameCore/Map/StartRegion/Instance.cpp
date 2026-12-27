@@ -27,8 +27,6 @@ void GameCore::Map::StartRegion::Instance::SetFertility(unsigned int uiFertility
 
 namespace GameCore::Map::StartRegion {
 
-// Linux XP2 RVA 0x2d03de0
-Instance::~Instance() = default;
 
 } // namespace GameCore::Map::StartRegion
 

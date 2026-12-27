@@ -4,11 +4,7 @@
 
 namespace GameCore::Cache::Game {
 
-// Linux XP2 RVA 0x276ac80
-VictoryManager::VictoryManager() = default;
 
-// Linux XP2 RVA 0x276ac90
-VictoryManager::~VictoryManager() = default;
 
 // Linux XP2 RVA 0x276aca0
 void VictoryManager::Initialize(const GameCore::Game::VictoryManager* pkGame, bool) { Fill(pkGame, m_kValues, false); }

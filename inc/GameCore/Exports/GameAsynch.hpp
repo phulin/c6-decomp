@@ -25,7 +25,7 @@ public:
     // XP2 declaration 0x2c86c10
     GameAsynch(const GameCore::Cache::Game::Instance * pkGame);
     // XP2 declaration 0x2c86c50
-    ~GameAsynch();
+    ~GameAsynch() = default;
     // XP2 declaration 0x2c86c60
     virtual void * QueryInterface(::Types::GUID guidInterface);
     // XP2 declaration 0x2c86cf0

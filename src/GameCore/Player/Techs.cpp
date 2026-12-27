@@ -117,8 +117,6 @@ Techs::Techs(GameCore::Player::Instance* pPlayer)
       m_iNumTechsRepeated("m_iNumTechsRepeated", m_syncArchive),
       m_iFreeTechBoostWonderEra("m_iFreeTechBoostWonderEra", m_syncArchive) {}
 
-// Linux XP2 RVA 0x2b8a800
-Techs::~Techs() = default;
 
 } // namespace GameCore::Player
 

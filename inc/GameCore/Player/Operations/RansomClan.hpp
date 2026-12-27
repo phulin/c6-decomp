@@ -20,7 +20,7 @@ public:
     // XP2 declaration 0x26a63a0
     RansomClan();
     // XP2 declaration 0x26a6b50
-    virtual ~RansomClan();
+    virtual ~RansomClan() = default;
     // XP2 declaration 0x26a63c0
     virtual bool CanStart(bool bIsExclusionTest, GameCore::Player::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x26a6590

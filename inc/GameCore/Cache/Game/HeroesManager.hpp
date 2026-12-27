@@ -26,7 +26,7 @@ private:
         // XP2 declaration 0x275b060
         PlayerHeroesCacheData();
         // XP2 declaration 0x275b180
-        ~PlayerHeroesCacheData();
+        ~PlayerHeroesCacheData() = default;
     };
     class HeroCacheData {
     public:
@@ -45,9 +45,9 @@ private:
     GameCore::Cache::Game::HeroesManager::Values m_kValues;
 public:
     // XP2 declaration 0x275aab0
-    HeroesManager();
+    HeroesManager() = default;
     // XP2 declaration 0x275aac0
-    ~HeroesManager();
+    ~HeroesManager() = default;
     // XP2 declaration 0x275aad0
     void Initialize(const GameCore::Game::HeroesManager * pkGameHeroesManager);
     // XP2 declaration 0x275ad20

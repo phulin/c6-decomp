@@ -46,9 +46,9 @@ class Religion {
     GameCore::Unit::InitiationYieldPopulationList m_aInitiationYieldPopulation;
 public:
     // XP2 declaration 0x2c43e30
-    Religion();
+    Religion() = default;
     // XP2 declaration 0x2c43e60
-    ~Religion();
+    ~Religion() = default;
     // XP2 declaration 0x2c43e80
     void Initialize(GameCore::Unit::Instance * pUnit);
     // XP2 declaration 0x2c43ec0

@@ -14,7 +14,7 @@ namespace GameCore::XP2::Context {
 class Instance : public GameCore::Context::Instance {
 public:
     // XP2 declaration 0x2d769b0
-    Instance();
+    Instance() = default;
     // XP2 declaration 0x2d76ac0
     virtual void RegisterComponents(uint uiComponentType);
     // XP2 declaration 0x2d76ad0

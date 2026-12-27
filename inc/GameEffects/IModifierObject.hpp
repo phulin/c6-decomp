@@ -20,7 +20,7 @@ class IModifierObject : public std::enable_shared_from_this<GameEffects::IModifi
 public:
     // XP2 declaration 0x2439e10
     // XP2 declaration 0x2439e20
-    virtual ~IModifierObject();
+    virtual ~IModifierObject() = default;
     virtual GameEffects::ModifierObjectTypeId GetTypeId() const = 0;
     virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId &, bool) = 0;
     virtual GameEffects::ModifierObjectReference GetPrimaryObject() = 0;

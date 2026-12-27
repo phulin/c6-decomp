@@ -176,8 +176,6 @@ void StartPositioner::SetPlotStartPositionState(int iPlot, bool bIsStartPos) {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d0cf00
-StartPositioner::~StartPositioner() = default;
 
 } // namespace GameCore::Map
 

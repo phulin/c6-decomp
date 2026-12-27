@@ -124,7 +124,7 @@ public:
     GreatPeople();
     // XP2 declaration 0x29ce810
     // XP2 declaration 0x29ce8a0
-    virtual ~GreatPeople();
+    virtual ~GreatPeople() = default;
     GreatPeople(const GameCore::Game::GreatPeople &);
     GameCore::Game::GreatPeople & operator=(const GameCore::Game::GreatPeople &);
     // XP2 declaration 0x29ce8c0
