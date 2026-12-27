@@ -39,13 +39,13 @@ LinearBlock<T> DefaultInlineStatic<T, N, A>::AllocLinearBlock(
     }
     if (count == old.nElements) return old;
     LINEAR_BLOCK block;
-    unsigned capacity = count;
     if (!exact) {
-        if (old.nElements >= count) return old;
+        if (count <= old.nElements) return old;
         const unsigned doubled = 2 * old.nElements;
-        if (doubled >= count) capacity = doubled;
+        block.nElements = count > doubled ? count : doubled;
+    } else {
+        block.nElements = count;
     }
-    block.nElements = capacity;
     const unsigned bytes = block.nElements * static_cast<unsigned>(sizeof(T));
     block.pBlock = static_cast<T*>(A::StaticAlloc(bytes, DefaultAlignment));
     return block;

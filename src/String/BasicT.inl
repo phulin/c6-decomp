@@ -63,10 +63,12 @@ template<class A, Encoding E>
 __declspec(noinline) typename BasicT<A, E>::CharType* BasicT<A, E>::Alloc(size_t bytes) {
     using Header = Details::BasicStringHeader;
     void* storage = A::StaticAlloc(sizeof(Header) + bytes, STRING_DATA_ALIGNMENT);
-    if (!storage) return nullptr;
-    auto* header = new (storage) Header;
-    header->uiAllocSize = static_cast<uint32>(bytes);
-    return reinterpret_cast<CharType*>(header + 1);
+    if (storage) {
+        auto* header = new (storage) Header;
+        header->uiAllocSize = static_cast<uint32>(bytes);
+        return reinterpret_cast<CharType*>(header + 1);
+    }
+    return nullptr;
 }
 
 // Linux Civ6 VA 0x3c79a44
@@ -111,19 +113,23 @@ void BasicT<A, E>::Empty() {
 // Linux Civ6 VA 0x3c78a14
 template<class A, Encoding E>
 __declspec(noinline) const bool BasicT<A, E>::Assign(const CharType* text, size_t length) {
-    if (!text || !*text || !length) {
-        if (this->c_str() == GetEmptyString()) return true;
-        length = 0;
+    if (text && *text && length) {
+        if (length + 1 > GetAllocSize()) {
+            Free(this->m_sz);
+            auto* data = Alloc(length + 1);
+            if (!data) {
+                this->m_sz = GetEmptyString();
+                return false;
+            }
+            this->m_sz = data;
+        }
+        Platform::memcpy(str(), text, length);
+        str()[length] = 0;
+        UpdateLength(length);
+    } else if (this->c_str() != GetEmptyString()) {
+        str()[0] = 0;
+        UpdateLength(0);
     }
-    if (length + 1 > GetAllocSize()) {
-        Empty();
-        auto* data = Alloc(length + 1);
-        if (!data) return false;
-        this->m_sz = data;
-    }
-    if (length) std::memmove(str(), text, length);
-    str()[length] = 0;
-    UpdateLength(length);
     return true;
 }
 

@@ -89,8 +89,7 @@ template<class Collector, class R, class... Args>
 Handle ProtoSignal<R(Args...), Collector>::Subscribe(const CallbackFunction cb) {
     ++m_count;
     EnsureRing();
-    const size_t handle = m_callbackRing->AddBefore(cb);
-    return Handle(handle, this);
+    return Handle(m_callbackRing->AddBefore(cb), this);
 }
 
 // Linux XP2 RVA 0x268e9d0
@@ -98,12 +97,14 @@ Handle ProtoSignal<R(Args...), Collector>::Subscribe(const CallbackFunction cb) 
 template<class Collector, class R, class... Args>
 bool ProtoSignal<R(Args...), Collector>::Unsubscribe(Handle& connection) {
     auto* link = reinterpret_cast<SignalLink*>(connection.clear());
-    if (!link) return false;
-    --m_count;
-    // The traversal holds a link reference, but XP2 releases the target immediately.
-    link->Function = nullptr;
-    link->Dec_Ref();
-    return true;
+    if (link) {
+        --m_count;
+        // The traversal holds a link reference, but XP2 releases the target immediately.
+        link->Function = nullptr;
+        link->Dec_Ref();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 template ProtoSignal.GetSubscriptionCount

@@ -1409,7 +1409,9 @@ namespace eastl
 		// resets the container to an empty state without freeing the memory of 
 		// the contained objects. This is useful for very quickly tearing down a 
 		// container built into scratch memory.
-		mpBegin = mpEnd = mpCapacity = NULL;
+		mpBegin = NULL;
+		mpEnd = NULL;
+		mpCapacity = NULL;
 	}
 
 
@@ -1792,7 +1794,9 @@ namespace eastl
 	{                                            // and some functions that need to clear our capacity (e.g. operator=) aren't supposed to require default-constructibility. 
 		DoDestroyValues(mpBegin, mpEnd);
 		DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
-		mpBegin = mpEnd = mpCapacity = NULL;
+		mpBegin = NULL;
+		mpEnd = NULL;
+		mpCapacity = NULL;
 	}
 
 
