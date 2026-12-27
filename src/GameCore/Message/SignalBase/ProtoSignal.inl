@@ -89,7 +89,8 @@ template<class Collector, class R, class... Args>
 Handle ProtoSignal<R(Args...), Collector>::Subscribe(const CallbackFunction cb) {
     ++m_count;
     EnsureRing();
-    return {m_callbackRing->AddBefore(cb), this};
+    const size_t handle = m_callbackRing->AddBefore(cb);
+    return Handle(handle, this);
 }
 
 // Linux XP2 RVA 0x268e9d0

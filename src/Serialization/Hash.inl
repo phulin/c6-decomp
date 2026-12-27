@@ -31,7 +31,8 @@ template<class Collection>
 // Linux XP2 template Serialization.WriteIndexToHash
 template<class Collection>
 void WriteIndexToHash(OStream& out, uint index, const Collection& definitions) {
-    out << IndexToHash(index, definitions);
+    const uint hash = IndexToHash(index, definitions);
+    out << hash;
 }
 
 // Linux XP2 template Serialization.ReadHashToIndex

@@ -47,7 +47,7 @@ T* RecycledIDContainer<T, N, B>::GetAtIndex(int index) const {
     const uint i = index;
     const uint block = i / N;
     if (block >= m_kBlocks.size()) return nullptr;
-    const uint offset = i - block * N;
+    const int offset = i - block * N;
     return m_kBlocks[block]->m_aEntries[offset].m_pObject;
 }
 
@@ -117,7 +117,7 @@ const T* RecycledIDContainer<T, N, B>::PrevIndex(int* i) const {
 // Linux XP2 template RecycledIDContainer.Reserve
 template<class T, unsigned N, unsigned B>
 void RecycledIDContainer<T, N, B>::Reserve(uint count) {
-    if (Capacity() >= count) return;
+    if (count <= Capacity()) return;
     const uint missing = count - Capacity();
     uint blocks = missing / N;
     if (blocks * N < missing) ++blocks;
@@ -128,7 +128,7 @@ void RecycledIDContainer<T, N, B>::Reserve(uint count) {
 template<class T, unsigned N, unsigned B>
 void RecycledIDContainer<T, N, B>::AddBlock() {
     const uint first = m_kBlocks.size() * N;
-    if (first > IndexBitsMask) return;
+    if (first >= IndexBitsMask + 1) return;
     // The payload array directly follows the header in the same allocation.
     void* data = Platform::Malloc(sizeof(BlockHeader) + sizeof(T) * N,
         "../../../Civ6/Src/GameCore/Interfaces/RecycledIDContainer.h", 740, 1, 0);
@@ -153,6 +153,32 @@ void RecycledIDContainer<T, N, B>::AddBlock() {
     last.m_pObject = nullptr;
     last.m_uiPrev = InvalidID;
     m_uiTailFreeEntry = first + N - 1;
+}
+
+template<class T, unsigned N, unsigned B>
+__forceinline void RecycledIDContainer<T, N, B>::LinkEntry(BlockEntry* entry, uint index) {
+    if (m_pTailAllocatedEntry) {
+        for (int i = index + 1; i < GetLastIndex() + 1; ++i) {
+            if (GetAtIndex(i)) {
+                auto& next = GetBlockEntry(i);
+                entry->m_kLink.m_pPrev = next.m_kLink.m_pPrev;
+                next.m_kLink.m_pPrev = entry;
+                entry->m_kLink.m_pNext = &next;
+                if (!entry->m_kLink.m_pPrev) m_pHeadAllocatedEntry = entry;
+                else entry->m_kLink.m_pPrev->m_kLink.m_pNext = entry;
+                return;
+            }
+        }
+        m_pTailAllocatedEntry->m_kLink.m_pNext = entry;
+        entry->m_kLink.m_pPrev = m_pTailAllocatedEntry;
+        entry->m_kLink.m_pNext = nullptr;
+        m_pTailAllocatedEntry = entry;
+    } else {
+        m_pHeadAllocatedEntry = entry;
+        m_pTailAllocatedEntry = entry;
+        entry->m_kLink.m_pPrev = nullptr;
+        entry->m_kLink.m_pNext = nullptr;
+    }
 }
 
 // Linux XP2 template RecycledIDContainer.AddAt
@@ -194,26 +220,7 @@ T* RecycledIDContainer<T, N, B>::AddAt(GameCore::IDType id) {
     T* object = reinterpret_cast<T*>(storage + sizeof(T) * offset);
     entry->m_pObject = object;
 
-    if (m_pTailAllocatedEntry) {
-        int cursor = index + 1;
-        if (NextIndex(&cursor)) {
-            auto& next = GetBlockEntry(cursor - 1);
-            entry->m_kLink.m_pPrev = next.m_kLink.m_pPrev;
-            next.m_kLink.m_pPrev = entry;
-            entry->m_kLink.m_pNext = &next;
-            if (entry->m_kLink.m_pPrev) entry->m_kLink.m_pPrev->m_kLink.m_pNext = entry;
-            else m_pHeadAllocatedEntry = entry;
-        } else {
-            m_pTailAllocatedEntry->m_kLink.m_pNext = entry;
-            entry->m_kLink.m_pPrev = m_pTailAllocatedEntry;
-            entry->m_kLink.m_pNext = nullptr;
-            m_pTailAllocatedEntry = entry;
-        }
-    } else {
-        m_pHeadAllocatedEntry = entry;
-        m_pTailAllocatedEntry = entry;
-        entry->m_kLink = {nullptr, nullptr};
-    }
+    LinkEntry(entry, index);
 
     ::new (object) T();
     ++m_uiCount;
@@ -225,8 +232,8 @@ T* RecycledIDContainer<T, N, B>::AddAt(GameCore::IDType id) {
 template<class T, unsigned N, unsigned B>
 GameCore::IDType RecycledIDContainer<T, N, B>::Add(T** out) {
     if (m_uiHeadFreeEntry == InvalidID) AddBlock();
-    if (m_uiHeadFreeEntry == InvalidID) return InvalidID;
     const uint index = m_uiHeadFreeEntry;
+    if (index != InvalidID) {
     const uint blockIndex = index / N;
     const uint offset = index - blockIndex * N;
     auto* block = m_kBlocks[blockIndex];
@@ -237,26 +244,7 @@ GameCore::IDType RecycledIDContainer<T, N, B>::Add(T** out) {
     m_uiHeadFreeEntry = entry.m_uiPrev;
     if (m_uiHeadFreeEntry == InvalidID) m_uiTailFreeEntry = InvalidID;
 
-    if (m_pTailAllocatedEntry) {
-        int cursor = index + 1;
-        if (NextIndex(&cursor)) {
-            auto& next = GetBlockEntry(cursor - 1);
-            entry.m_kLink.m_pPrev = next.m_kLink.m_pPrev;
-            next.m_kLink.m_pPrev = &entry;
-            entry.m_kLink.m_pNext = &next;
-            if (entry.m_kLink.m_pPrev) entry.m_kLink.m_pPrev->m_kLink.m_pNext = &entry;
-            else m_pHeadAllocatedEntry = &entry;
-        } else {
-            m_pTailAllocatedEntry->m_kLink.m_pNext = &entry;
-            entry.m_kLink.m_pPrev = m_pTailAllocatedEntry;
-            entry.m_kLink.m_pNext = nullptr;
-            m_pTailAllocatedEntry = &entry;
-        }
-    } else {
-        m_pHeadAllocatedEntry = &entry;
-        m_pTailAllocatedEntry = &entry;
-        entry.m_kLink = {nullptr, nullptr};
-    }
+    LinkEntry(&entry, index);
 
     ::new (object) T();
     ++m_uiCount;
@@ -264,6 +252,8 @@ GameCore::IDType RecycledIDContainer<T, N, B>::Add(T** out) {
     if (index > m_uiLastIndex) m_uiLastIndex = index;
     m_uiCurrentIDBits += 1u << B;
     return m_uiCurrentIDBits | index;
+    }
+    return InvalidID;
 }
 
 // Linux XP2 template RecycledIDContainer.Remove
@@ -272,11 +262,11 @@ typename RecycledIDContainer<T, N, B>::BlockEntry* RecycledIDContainer<T, N, B>:
     BlockEntry* next = nullptr;
     const uint index = id & IndexBitsMask;
     const uint blockIndex = index / N;
-    if (blockIndex >= m_kBlocks.size()) return nullptr;
+    if (blockIndex < m_kBlocks.size()) {
     const uint offset = index - blockIndex * N;
     auto* block = m_kBlocks[blockIndex];
     auto& entry = block->m_aEntries[offset];
-    if (!entry.m_pObject) return nullptr;
+    if (entry.m_pObject) {
     entry.m_pObject->~T();
     entry.m_pObject = nullptr;
 
@@ -300,6 +290,8 @@ typename RecycledIDContainer<T, N, B>::BlockEntry* RecycledIDContainer<T, N, B>:
     m_uiHeadFreeEntry = index;
     if (m_uiTailFreeEntry == InvalidID) m_uiTailFreeEntry = index;
     --m_uiCount;
+    }
+    }
     return next;
 }
 

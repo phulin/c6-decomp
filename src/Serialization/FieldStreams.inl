@@ -47,3 +47,5 @@ IStream& ReadVersioned(IStream& stream, T& field, int version, int&& required, D
 }
 
 } // namespace Serialization
+
+#include "Serialization/AutoVariable.inl"

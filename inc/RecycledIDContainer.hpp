@@ -31,6 +31,7 @@ public:
     class iterator;
 private:
     enum Bits { IndexBitsMask = 65535, IDCycleBits = IndexBitsTotal, InvalidID = -1, };
+    void LinkEntry(BlockEntry* entry, uint index);
     using BlockArray = eastl::vector<BlockHeader *, eastl::allocator>;
 public:
     class const_iterator {
