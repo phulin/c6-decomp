@@ -1,5 +1,6 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTreeControlCallbacks.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "au/GameCore/AI/BehaviorTree/BehaviorTreeControlCallbacks.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

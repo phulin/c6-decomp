@@ -4,6 +4,7 @@
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Game/ParkData.hpp"
 #include "GameCore/NationalParkID.hpp"
+#include "au/GameCore/Cache/Game/NationalParks.cpp.h"
 
 namespace GameCore::Cache::Game {
 

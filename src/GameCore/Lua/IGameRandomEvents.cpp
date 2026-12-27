@@ -4,6 +4,7 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticInstance.inl"
+#include "au/GameCore/Lua/IGameRandomEvents.cpp.h"
 
 namespace GameCore::Lua {
 

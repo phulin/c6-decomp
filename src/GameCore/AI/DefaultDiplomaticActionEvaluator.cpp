@@ -3,6 +3,7 @@
 #include "FixedPointT.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/DefaultDiplomaticActionEvaluator.cpp.h"
 
 namespace GameCore::AI {
 

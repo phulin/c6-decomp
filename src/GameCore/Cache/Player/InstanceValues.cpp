@@ -1,5 +1,6 @@
 #include "GameCore/Cache/Player/InstanceValues.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
+#include "au/GameCore/Cache/Player/InstanceValues.cpp.h"
 
 namespace GameCore::Cache::Player {
 

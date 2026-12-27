@@ -16,6 +16,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustNaturalWonderAmenity.cpp.h"
 
 // Linux XP2 RVA 0x23d2280
 bool GameEffects::Effects::AdjustNaturalWonderAmenity::SupportsRemove() const {

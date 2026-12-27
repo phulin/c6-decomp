@@ -1,22 +1,27 @@
-#include "auto/AutoVariableString.inl"
+#if AU < 2
+#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
 #include "FAutoArchivePriority.inl"
 #include "FAutoArchive.inl"
-#include "auto/FAutoArchive.inl"
 #include "FAutoArchiveClassContainer.inl"
-#include "auto/FAutoArchiveHeader.inl"
-#include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"
-#include "FAutoVariable.inl"
-#include "FixedPointT.inl"
-#include "auto/GameCore/AI/InfluenceMap.inl"
-#include "auto/GameCore/Message/Handle.inl"
-#include "Platform/StaticHeapAllocator.inl"
 #include "Types/ArrayWrapper.inl"
 #include "Types/Vector.inl"
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/pair.inl"
+#endif
+#if AU < 3
+#include "auto/AutoVariableString.inl"
+#include "auto/FAutoArchive.inl"
+#include "auto/FAutoArchiveHeader.inl"
+#include "auto/GameCore/AI/InfluenceMap.inl"
+#include "auto/GameCore/Message/Handle.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

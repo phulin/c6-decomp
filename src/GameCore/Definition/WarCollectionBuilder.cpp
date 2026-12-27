@@ -3,6 +3,7 @@
 #include "GameCore/Definition/WarCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/War.hpp"
+#include "au/GameCore/Definition/WarCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,14 +26,8 @@ GameCore::Definition::War * WarCollectionBuilder::BuildDefinition(::Database::ID
     return row;
 }
 
-// Linux XP2 RVA 0x221f7b0
-const char * WarCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Wars";
-}
 
-// Linux XP2 RVA 0x221f7c0
-const char * WarCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, Name, WarType FROM Wars ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -38,6 +38,7 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/AI/BoostManager.cpp.h"
 
 #include <algorithm>
 

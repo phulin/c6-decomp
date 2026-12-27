@@ -31,6 +31,7 @@
 #include "Serialization/OStream.inl"
 #include "Types/Vector.inl"
 #include "lua_State.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/GreatWork.cpp.h"
 #include <memory>
 #include <utility>
 
@@ -55,9 +56,7 @@ bool GameCore::Diplomacy::Deal::Item::GreatWork::HasPossibleAmounts() const {
 
 namespace GameCore::Diplomacy::Deal::Item {
 
-// Linux XP2 RVA 0x2c71110
-// Linux XP2 RVA 0x2c71120
-GreatWork::~GreatWork() = default;
+
 
 // Linux XP2 RVA 0x2c710b0
 void GreatWork::SetGreatWorkIndex(GameCore::GreatWorkListIndex index) {

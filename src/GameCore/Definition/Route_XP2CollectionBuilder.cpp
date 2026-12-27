@@ -4,6 +4,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Route_XP2.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "au/GameCore/Definition/Route_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,15 +24,8 @@ GameCore::Definition::Route_XP2 * Route_XP2CollectionBuilder::BuildDefinition(::
     return row;
 }
 
-// Linux XP2 RVA 0x2216ea0
-const char * Route_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Routes_XP2";
-}
 
-// Linux XP2 RVA 0x2216eb0
-const char * Route_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BuildOnlyWithUnit, BuildWithUnitChargeCost, PrereqTech, RouteType FROM Routes_XP2 "
-           "ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

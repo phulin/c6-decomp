@@ -3,6 +3,7 @@
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Emergency/Manager.cpp.h"
 
 namespace Serialization {
 

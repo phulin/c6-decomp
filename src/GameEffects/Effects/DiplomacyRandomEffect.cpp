@@ -20,6 +20,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/DiplomacyRandomEffect.cpp.h"
 
 // Linux XP2 RVA 0x23acf40
 bool GameEffects::Effects::DiplomacyRandomEffect::SupportsRemove() const {

@@ -15,6 +15,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/Requirements/PlayerTurnStarted.cpp.h"
 
 namespace GameEffects::Requirements {
 

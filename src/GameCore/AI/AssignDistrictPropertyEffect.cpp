@@ -3,6 +3,7 @@
 #include "GameCore/AI/AssignDistrictPropertyEffect.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AssignDistrictPropertyEffect.cpp.h"
 
 namespace GameCore::AI {
 

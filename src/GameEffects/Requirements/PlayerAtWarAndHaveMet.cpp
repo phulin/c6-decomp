@@ -18,6 +18,7 @@
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameEffects/Requirements/PlayerAtWarAndHaveMet.cpp.h"
 
 namespace GameEffects::Requirements {
 

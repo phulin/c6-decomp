@@ -1,6 +1,7 @@
 #include "GameCore/Map/Terrain/MountainRange.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Map/Terrain/MountainRange.cpp.h"
 
 namespace Serialization {
 

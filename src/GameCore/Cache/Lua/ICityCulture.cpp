@@ -6,11 +6,11 @@
 #include "GameCore/Cache/Lua/ICity.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Lua/MethodWrapper.inl"
+#include "au/GameCore/Cache/Lua/ICityCulture.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2773e80
-const char * ICityCulture::GetTypeName() { return "CacheCityCulture"; }
+
 
 // Linux XP2 RVA 0x2779cd0
 void ICityCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

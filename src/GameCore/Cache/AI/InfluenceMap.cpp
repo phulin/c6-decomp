@@ -3,6 +3,7 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Cache/AI/InfluenceMap.cpp.h"
 
 // Linux XP2 RVA 0x2708810
 void GameCore::Cache::AI::InfluenceMap::Uninitialize() {

@@ -14,28 +14,17 @@
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Unit/Archaeology.hpp"
+#include "au/GameCore/Cache/Unit/Archaeology.cpp.h"
 
 namespace GameCore::Cache::Unit {
 
-// Linux XP2 RVA 0x27b03a0
-int Archaeology::GetArtifactIndex() const {
-    return m_Variants.m_iArtifactIndex;
-}
 
-// Linux XP2 RVA 0x27b0400
-GameCore::GreatWorkListIndex Archaeology::GetGreatWorkIndex() const {
-    return m_Variants.m_iGreatWorkIndex;
-}
 
-// Linux XP2 RVA 0x27b0460
-GameCore::IDType Archaeology::GetHomeCityID() const {
-    return m_Variants.m_kHomeCityID;
-}
 
-// Linux XP2 RVA 0x27b04c0
-GameCore::BuildingTypes Archaeology::GetHomeBuilding() const {
-    return m_Variants.m_eHomeBuilding;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x27fcc60
 Archaeology::Archaeology(GameCore::Cache::Unit::Instance * pkParent)

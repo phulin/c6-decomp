@@ -3,6 +3,7 @@
 #include "GameCore/GameSummary/Repository.hpp"
 #include "GameCore/GameSummary/InternedString.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/GameSummary/Repository.cpp.h"
 #include <string>
 #include <utility>
 

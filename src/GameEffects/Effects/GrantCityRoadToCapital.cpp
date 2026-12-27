@@ -14,6 +14,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/GrantCityRoadToCapital.cpp.h"
 
 // Linux XP2 RVA 0x2369d50
 bool GameEffects::Effects::GrantCityRoadToCapital::SupportsRemove() const {

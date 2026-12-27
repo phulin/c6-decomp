@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/TargetCitySpyYieldPercent.hpp"
+#include "au/GameCore/Player/TargetCitySpyYieldPercent.cpp.h"
 
 namespace GameCore::Player {
 

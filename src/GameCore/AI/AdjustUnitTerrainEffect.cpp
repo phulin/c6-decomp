@@ -13,6 +13,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/AdjustUnitTerrainEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;

@@ -3,6 +3,7 @@
 #include "GameCore/Definition/Improvement_ValidFeatureCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_ValidFeature.hpp"
+#include "au/GameCore/Definition/Improvement_ValidFeatureCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,15 +27,8 @@ GameCore::Definition::Improvement_ValidFeature * Improvement_ValidFeatureCollect
     return row;
 }
 
-// Linux XP2 RVA 0x2200af0
-const char * Improvement_ValidFeatureCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Improvement_ValidFeatures";
-}
 
-// Linux XP2 RVA 0x2200b00
-const char * Improvement_ValidFeatureCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, FeatureType, ImprovementType, PrereqCivic, PrereqTech FROM Improvement_ValidFeatures "
-           "ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

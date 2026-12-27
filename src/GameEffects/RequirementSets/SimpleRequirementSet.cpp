@@ -13,6 +13,7 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/RequirementSets/SimpleRequirementSet.cpp.h"
 #include <sstream>
 
 namespace GameEffects::RequirementSets {

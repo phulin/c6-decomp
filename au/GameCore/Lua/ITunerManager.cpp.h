@@ -1,7 +1,10 @@
+#if AU < 2
 #include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Lua/StaticInstance.inl"
 #include "Path/FixedBuffer.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/Buffer.inl"
 #include "String/BufferIOPath.inl"
@@ -20,3 +23,4 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif

@@ -16,6 +16,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IBeliefInterface.hpp"
 #include "GameCore/City/Religion.hpp"
+#include "au/GameEffects/Requirements/CityFollowsPantheon.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -6,6 +6,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameCore/Unit/CManager.cpp.h"
 
 namespace GameCore::Unit {
 

@@ -5,6 +5,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Game/History/NationalParkCreatedDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

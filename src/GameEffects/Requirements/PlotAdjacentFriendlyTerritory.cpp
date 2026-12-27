@@ -26,6 +26,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
+#include "au/GameEffects/Requirements/PlotAdjacentFriendlyTerritory.cpp.h"
 
 namespace GameEffects::Requirements {
 

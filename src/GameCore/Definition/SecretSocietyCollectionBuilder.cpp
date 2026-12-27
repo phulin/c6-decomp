@@ -3,6 +3,7 @@
 #include "GameCore/Definition/SecretSocietyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/SecretSociety.hpp"
+#include "au/GameCore/Definition/SecretSocietyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -30,16 +31,8 @@ GameCore::Definition::SecretSociety * SecretSocietyCollectionBuilder::BuildDefin
     return row;
 }
 
-// Linux XP2 RVA 0x2217aa0
-const char * SecretSocietyCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from SecretSocieties";
-}
 
-// Linux XP2 RVA 0x2217ab0
-const char * SecretSocietyCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, DiscoverAtBarbarianCampBaseChance, DiscoverAtCityStateBaseChance, "
-           "DiscoverAtGoodyHutBaseChance, DiscoverAtNaturalWonderBaseChance, DiscoveryText, GovernorType, "
-           "IconString, MembershipText, Name, SecretSocietyType, SmallIcon FROM SecretSocieties ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -1,12 +1,13 @@
+#if AU < 2
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/IndexListDestructor.inl"
-#include "auto/GameCore/Lua/IUnitRockBand.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/Movement/PlotEntry.inl"
-#include "auto/GameCore/Unit/RockBand.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
@@ -18,3 +19,8 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Lua/IUnitRockBand.inl"
+#include "auto/GameCore/Unit/RockBand.inl"
+#endif

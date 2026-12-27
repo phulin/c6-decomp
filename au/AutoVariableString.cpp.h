@@ -1,4 +1,4 @@
-#include "auto/AutoVariableString.inl"
+#if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordInvalid.inl"
@@ -6,10 +6,16 @@
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/TPlotCoord2.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#include "TFGXInt2.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
 #include "String/TempT.inl"
-#include "TFGXInt2.inl"
 #include "Types/Ptr64Support/Storage.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/AutoVariableString.inl"
+#endif

@@ -1,5 +1,6 @@
 #include "GameCore/AI/PlayerPlotYieldsAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "au/GameCore/AI/PlayerPlotYieldsAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

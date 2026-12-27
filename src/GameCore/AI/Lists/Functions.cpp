@@ -1,6 +1,7 @@
 #include "GameCore/AI/Lists/Functions.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/Lists/QueryValue.hpp"
+#include "au/GameCore/AI/Lists/Functions.cpp.h"
 
 namespace GameCore::AI::Lists {
 

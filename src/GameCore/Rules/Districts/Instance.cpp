@@ -86,6 +86,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Districts/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2be2cb0
 void GameCore::Rules::Districts::Instance::InitializePostLoad() {

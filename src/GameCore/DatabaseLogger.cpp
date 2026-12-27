@@ -3,6 +3,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "au/GameCore/DatabaseLogger.cpp.h"
 
 namespace GameCore {
 

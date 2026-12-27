@@ -8,6 +8,7 @@
 #include "GameCore/City/Gold.hpp"
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/City/Gold.cpp.h"
 
 namespace Serialization {
 

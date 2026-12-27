@@ -4,6 +4,7 @@
 #include "GameCore/Unit/EspionageBonus.hpp"
 #include "GameCore/Unit/EspionageTimeReduction.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Unit/Espionage.cpp.h"
 
 namespace Serialization {
 

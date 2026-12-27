@@ -22,6 +22,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "RecycledIDContainer.inl"
+#include "au/GameEffects/Requirements/PlayerHasFeature.cpp.h"
 
 namespace GameEffects::Requirements {
 

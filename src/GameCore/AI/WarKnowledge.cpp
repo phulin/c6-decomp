@@ -15,12 +15,11 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/AI/WarKnowledgeOpponent.inl"
+#include "au/GameCore/AI/WarKnowledge.cpp.h"
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1fff550
-WarKnowledge::WarKnowledge()
-    : m_opponent(static_cast<decltype(m_opponent)>(-1)), m_isActive(false), m_goalScore(static_cast<decltype(m_goalScore)>(0)), m_currentTally(static_cast<decltype(m_currentTally)>(0)) {}
+
 
 // Linux XP2 RVA 0x1fff9f0
 void WarKnowledge::LogWarKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
@@ -29,24 +28,9 @@ void WarKnowledge::LogWarKnowledge(int gameTurn, PlayerTypes owner, Interfaces::
                      m_isActive ? "Is" : "Not", m_currentTally.AsFloat(), m_goalScore.AsFloat());
 }
 
-// Linux XP2 RVA 0x2004700
-GameCore::FixedPoint WarKnowledge::CurrentWarScore() const {
-    return m_currentTally;
-}
 
-// Linux XP2 RVA 0x1fff5b0
-void WarKnowledge::DecayScore() {
-    const int SCORE_DECAY = 10;
-    int decayAmount = m_currentTally.Abs() > GameCore::FixedPoint{1000}
-        ? SCORE_DECAY * 10 : SCORE_DECAY;
-    if (m_currentTally.IsPositive()) {
-        m_currentTally = std::max(
-            m_currentTally - GameCore::FixedPoint{decayAmount}, GameCore::FixedPoint{0});
-    } else {
-        m_currentTally = std::min(
-            m_currentTally + GameCore::FixedPoint{decayAmount}, GameCore::FixedPoint{0});
-    }
-}
+
+
 
 // Linux XP2 RVA 0x1fff6a0
 void WarKnowledge::CaptureCity(GameCore::Player::CityID city) {}
@@ -73,10 +57,7 @@ void WarKnowledge::CaptureUnit(GameCore::UnitTypes capturedUnit, GameCore::Fixed
     m_currentTally += unitValue;
 }
 
-// Linux XP2 RVA 0x2004720
-GameCore::FixedPoint WarKnowledge::Goal() const {
-    return m_goalScore;
-}
+
 
 // Linux XP2 RVA 0x1fff6b0
 void WarKnowledge::EnemyKilledMyUnit(const GameCore::Unit::Instance * unit) {

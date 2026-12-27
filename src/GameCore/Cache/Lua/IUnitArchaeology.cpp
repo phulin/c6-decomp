@@ -8,11 +8,11 @@
 #include "Types/Vector.inl"
 #include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/IUnitArchaeology.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27af690
-const char * IUnitArchaeology::GetTypeName() { return "CacheUnitArchaeology"; }
+
 
 // Linux XP2 RVA 0x27afdd0
 void IUnitArchaeology::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

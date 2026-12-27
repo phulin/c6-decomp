@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/FeatureOverride.hpp"
+#include "au/GameCore/City/FeatureOverride.cpp.h"
 
 namespace GameCore::City {
 

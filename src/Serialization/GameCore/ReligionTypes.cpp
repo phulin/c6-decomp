@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/ReligionTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/ReligionTypes.cpp.h"
 
 namespace Serialization {
 

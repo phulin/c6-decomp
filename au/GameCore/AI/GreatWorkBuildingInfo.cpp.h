@@ -1,8 +1,9 @@
-#include "auto/GameCore/Definition/Building_GreatWork.inl"
+#if AU < 2
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -11,3 +12,8 @@
 #include "Types/Vector.inl"
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Definition/Building_GreatWork.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#endif

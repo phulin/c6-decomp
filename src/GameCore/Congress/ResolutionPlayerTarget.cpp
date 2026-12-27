@@ -2,6 +2,7 @@
 #include "GameCore/Congress/TargetStreams.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "Types/StaticArray.inl"
+#include "au/GameCore/Congress/ResolutionPlayerTarget.cpp.h"
 #include <string>
 
 namespace GameCore::Congress {

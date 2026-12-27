@@ -14,6 +14,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/XP1/TeleportToCity.cpp.h"
 
 namespace GameCore::Unit::Operations::XP1 {
 

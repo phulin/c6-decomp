@@ -1,8 +1,14 @@
-#include "auto/Data/ArrayVariant.inl"
+#if AU < 2
 #include "Data/TypedVariant.inl"
 #include "Data/TypedVariantKeyedContainer.inl"
 #include "Data/VariantType.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
+#include "String/PaletteAllocator.inl"
+#endif
+#if AU < 3
+#include "auto/Data/ArrayVariant.inl"
 #include "auto/Data/VariantType.inl"
 #include "auto/GameCore/Player/Operations/Request.inl"
-#include "Platform/StaticHeapAllocator.inl"
-#include "String/PaletteAllocator.inl"
+#endif

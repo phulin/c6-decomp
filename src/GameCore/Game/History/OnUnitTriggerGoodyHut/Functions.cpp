@@ -12,6 +12,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnUnitTriggerGoodyHut {
 

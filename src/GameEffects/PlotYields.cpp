@@ -19,19 +19,14 @@
 #include "GameEffects/PlotYieldData.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/PlotYields.cpp.h"
 
 #include <algorithm>
 #include <utility>
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x23f1790
-PlotYields::PlotYields(GameEffects::Instance & gameEffects)
-    : m_GameEffects(gameEffects),
-      m_Counter(0),
-      m_CollectionItemAddedEvent(),
-      m_ObjectHandles(),
-      m_Objects() {}
+
 
 // Linux XP2 RVA 0x23f1810
 PlotYields::~PlotYields() = default;
@@ -100,8 +95,6 @@ const GameEffects::PlotYieldData * PlotYields::GetPlotYields(Handle handle) cons
 
 } // namespace GameEffects
 
-// Linux XP2 RVA 0x233ec90
-const GameEffects::ModifierObjectReferenceList & GameEffects::PlotYields::GetCollection() const { return m_Objects; }
 
-// Linux XP2 RVA 0x233ed30
-GameEffects::SignalWithObject & GameEffects::PlotYields::GetCollectionItemAddedEvent() { return m_CollectionItemAddedEvent; }
+
+

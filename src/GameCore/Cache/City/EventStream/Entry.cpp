@@ -2,6 +2,7 @@
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameAttribute.hpp"
+#include "au/GameCore/Cache/City/EventStream/Entry.cpp.h"
 
 namespace GameCore::Cache::City::EventStream {
 

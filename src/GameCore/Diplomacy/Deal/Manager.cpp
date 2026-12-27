@@ -47,6 +47,7 @@
 #include "Serialization/Functions.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Diplomacy/Deal/Manager.cpp.h"
 #include <algorithm>
 #include <utility>
 
@@ -391,7 +392,7 @@ ValidationResult Manager::EnactWorkingDeal(PlayerTypes eThisPlayer, PlayerTypes 
     pkDeal->Enact();
     Context::Globals::EditPlayer(eThisPlayer).EditDiplomacy().RecheckVisibilityOn(eOtherPlayer);
     Context::Globals::EditPlayer(eOtherPlayer).EditDiplomacy().RecheckVisibilityOn(eThisPlayer);
-    Reporting::Event::Send(Reporting::Event::Type(0x1c9372d), static_cast<int>(eThisPlayer), static_cast<int>(eOtherPlayer));
+    Reporting::Event::Send(0x1c9372d, static_cast<int>(eThisPlayer), static_cast<int>(eOtherPlayer));
     RemoveExpiredDeals();
     return eResult;
 }
@@ -420,7 +421,7 @@ void Manager::RemoveExpiredDeals() {
             ++itr;
             continue;
         }
-        Reporting::Event::Send(Reporting::Event::Type(0xe2f6f44f), static_cast<int>(itr->get()->GetPlayer1()),
+        Reporting::Event::Send(0xe2f6f44f, static_cast<int>(itr->get()->GetPlayer1()),
                               static_cast<int>(itr->get()->GetPlayer2()), static_cast<int>(itr->get()->GetID()));
         itr = _INTERNAL::RemoveDeal(itr);
     }
@@ -606,7 +607,7 @@ ProposalAction Manager::CreateDiplomacySession(ProposalAction eAction, const Ins
                                                PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
     Statement::MakeDeal* pkStatement = Statement::MakeDeal::Create(eFromPlayer, eToPlayer, kDeal, eAction, ProposalAction::NONE);
     if (!Diplomacy::Manager::RequestSession(pkStatement))
-        Reporting::Event::Send(Reporting::Event::Type(0x34ef1bb7), static_cast<int>(eFromPlayer),
+        Reporting::Event::Send(0x34ef1bb7, static_cast<int>(eFromPlayer),
                               static_cast<int>(eToPlayer), static_cast<int>(eAction));
     return ProposalAction::PENDING;
 }

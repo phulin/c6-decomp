@@ -11,6 +11,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustPlayerWarmongerMultiplier.cpp.h"
 
 // Linux XP2 RVA 0x23a84c0
 bool GameEffects::Effects::AdjustPlayerWarmongerMultiplier::SupportsRemove() const {

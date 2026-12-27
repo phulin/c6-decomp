@@ -18,6 +18,7 @@
 #include "GameCore/Cache/District/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "au/GameCore/Cache/City/Districts.cpp.h"
 
 namespace GameCore::Cache::City {
 
@@ -69,10 +70,7 @@ void Districts::Update(const GameCore::City::Districts * pkCityDistricts, bool b
     Fill(pkCityDistricts, m_kValues);
 }
 
-// Linux XP2 RVA 0x277a700
-const GameCore::Cache::City::Districts::DistrictIDList & Districts::GetList() const {
-    return m_kDistricts;
-}
+
 
 // Linux XP2 RVA 0x2715c80
 void Districts::Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues) {

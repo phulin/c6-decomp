@@ -27,6 +27,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroKillWeakerUnit.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -197,12 +198,12 @@ void HeroKillWeakerUnit::Start(GameCore::Unit::Instance* pkUnit, const Command& 
     if (!target) return;
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x58692e31u), target->GetLocation(),
+        0x58692e31u, target->GetLocation(),
         pkUnit->GetX(), pkUnit->GetY());
     player.EditUnits().DelayedDestroy(target);
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        0x81748a58u, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
 
     HeroBaseHandler::Start(pkUnit, kCommand);

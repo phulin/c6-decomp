@@ -42,6 +42,7 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/Sequence.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/AI.cpp.h"
 #include <cstring>
 
 namespace Serialization {

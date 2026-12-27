@@ -1,14 +1,10 @@
 #include "GameCore/Player/MessageData.hpp"
 #include "AutoVariableString.hpp"
+#include "au/GameCore/Player/MessageData.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2abc6d0
-MessageData::MessageData()
-    : m_isKudo(true),
-      m_recipient(PlayerTypes(-1)),
-      m_messageHash(0),
-      m_isHiddenAgenda(false) {}
+
 
 // Linux XP2 RVA 0x2ab8bf0
 AutoVariableString MessageData::toString() const {

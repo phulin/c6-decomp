@@ -47,6 +47,7 @@
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "au/GameCore/AI/DiplomaticActions.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;

@@ -1,17 +1,15 @@
 #include "EASTL/fixed_vector.h"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Player/Manager.hpp"
+#include "au/GameCore/Cache/Player/ManagerLists.cpp.h"
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x2722890
-PlayerTypes Manager::GetLocalPlayer() const { return m_eLocalPlayer; }
 
-// Linux XP2 RVA 0x27228a0
-PlayerTypes Manager::GetLocalObserver() const { return m_eLocalObserver; }
 
-// Linux XP2 RVA 0x27228e0
-Instance& Manager::EditPlayer(PlayerTypes ePlayer) { return *m_aIDToPlayer[static_cast<int>(ePlayer)]; }
+
+
+
 
 // Linux XP2 RVA 0x27e3f00
 void Manager::UpdateLists() {

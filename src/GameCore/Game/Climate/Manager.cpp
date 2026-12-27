@@ -114,6 +114,7 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "fastdelegate/MakeDelegate.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Game/Climate/Manager.cpp.h"
 
 // Linux XP2 RVA 0x296b100
 void GameCore::Game::Climate::Manager::Uninitialize() {
@@ -204,7 +205,7 @@ void Manager::ConsumeResource(GameCore::PlayerTypes ePlayer, GameCore::ResourceT
         m_kValues.EditValues().m_aResourcesExpended.edit().push_back(kResource);
     }
     if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x0d7c38a3),
+        GameCore::Reporting::Event::Send(0x0d7c38a3,
             GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)),
             GameCore::Reporting::Value(0x74c62f28, static_cast<int>(eResource)),
             GameCore::Reporting::Value(0x55762793, iAmount));
@@ -332,7 +333,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         if (pkGame != nullptr) {
             pkGame->GetSignals().OnRandomEventSeaLevel.Dispatch(kEvent.m_eRandomEvent);
         }
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x2bea7bcb),
+        GameCore::Reporting::Event::Send(0x2bea7bcb,
             GameCore::Reporting::Value(0x0b7da8da, pkEvent->GetRandomEventType()),
             GameCore::Reporting::Value(0xa1e5a149, pkEvent->GetRandomEventTypeHash()));
         return;
@@ -379,7 +380,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kThisTurnEvent.m_szName = kStorm.m_szName;
 
         if (!GameCore::Context::Globals::IsGenerating()) {
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x13b135e4),
+            GameCore::Reporting::Event::Send(0x13b135e4,
                 GameCore::Reporting::Value(0x57c6ed, uiStormID),
                 GameCore::Reporting::Value(0x8c468e3c, GameCore::Map::GetInstance().GetPlotXY(kStorm.m_iCurrentPlot)),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(
@@ -435,7 +436,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kThisTurnEvent.m_szName = kDrought.m_szName;
 
         if (!GameCore::Context::Globals::IsGenerating()) {
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x07f2abd3),
+            GameCore::Reporting::Event::Send(0x07f2abd3,
                 GameCore::Reporting::Value(0x57c6ed, uiDroughtID),
                 GameCore::Reporting::Value(0x8c468e3c, GameCore::Map::GetInstance().GetPlotXY(kDrought.m_iCurrentPlot)),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(
@@ -718,7 +719,7 @@ void Manager::MoveActiveStorms() {
 
         if (iElapsedTurns >= iDuration) {
             m_kValues.SetStormInactive(kStormID);
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfee911d7),
+            GameCore::Reporting::Event::Send(0xfee911d7,
                 GameCore::Reporting::Value(0x57c6ed, kStormID.GetID()),
                 GameCore::Reporting::Value(0x8c468e3c,
                     GameCore::Map::GetInstance().GetPlotXY(iNewStormPlot)));
@@ -1443,7 +1444,7 @@ void Manager::CheckForEndingDroughts() {
 
                 m_kValues.SetDroughtInactive(kDroughtID);
                 if (!GameCore::Context::Globals::IsGenerating()) {
-                    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa5168c8e),
+                    GameCore::Reporting::Event::Send(0xa5168c8e,
                         GameCore::Reporting::Value(0x57c6ed, kDroughtID.GetID()),
                         GameCore::Reporting::Value(0x8c468e3c, kLocation),
                         GameCore::Reporting::Value(0xf36f4928, static_cast<int>(
@@ -2036,10 +2037,7 @@ GameCore::PlayerTypes Manager::GetStormNearestPlayer(int iPlotIndex) {
     return szReturnValue;
 }
 
-// Linux XP2 RVA 0x29746f0
-float Manager::GetTemperatureChange() const {
-    return m_kValues.GetTemperatureChange();
-}
+
 
 // Linux XP2 RVA 0x2974ab0
 bool Manager::HaltStormFertility() const {
@@ -2049,8 +2047,7 @@ bool Manager::HaltStormFertility() const {
 // Linux XP2 RVA 0x2c87b40
 const GameCore::Game::Climate::SeaLevelModel & Manager::GetSeaLevelModel() const { return m_kValues; }
 
-// Linux XP2 RVA 0x2c87b90
-const GameCore::Game::Climate::AtmosphereModel & Manager::GetAtmosphereModel() const { return m_kValues; }
+
 
 // Linux XP2 RVA 0x296ae80
 const GameCore::Game::Climate::Manager & Manager::Get() {
@@ -2079,20 +2076,14 @@ void Manager::Reset() {
     Manager::Initialize(m_pkParent);
 }
 
-// Linux XP2 RVA 0x2430380
-int Manager::GetClimateChangeLevel() const {
-    return m_kValues.GetClimateChangeLevel();
-}
+
 
 // Linux XP2 RVA 0x2974490
 int Manager::GetClimateChangeFromRealism() const {
     return m_kValues.GetClimateChangeFromRealism();
 }
 
-// Linux XP2 RVA 0x2974420
-int Manager::GetClimateChangeForLastSeaLevelEvent() const {
-    return m_kValues.GetClimateChangeForLastSeaLevelEvent();
-}
+
 
 // Linux XP2 RVA 0x2974580
 void Manager::SetClimateChangeForLastSeaLevelEvent(int iLevel) {
@@ -2109,60 +2100,30 @@ void Manager::SetSeverityForLastSeaLevelEvent(int iLevel) {
     m_kValues.SetSeverityForLastSeaLevelEvent(iLevel);
 }
 
-// Linux XP2 RVA 0x2a13500
-int Manager::GetTotalCO2Footprint() const {
-    return m_kValues.GetTotalCO2Footprint();
-}
 
-// Linux XP2 RVA 0x242d2e0
-int Manager::GetPlayerCO2Footprint(GameCore::PlayerTypes ePlayer, bool bLastTurn) const {
-    return m_kValues.GetPlayerCO2Footprint(ePlayer, bLastTurn);
-}
 
-// Linux XP2 RVA 0x2939330
-int Manager::GetPlayerThisTurnCO2(GameCore::PlayerTypes ePlayer) const {
-    return m_kValues.GetPlayerThisTurnCO2(ePlayer);
-}
 
-// Linux XP2 RVA 0x2939350
-int Manager::GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) const {
-    return m_kValues.GetPlayerLastTurnCO2(ePlayer);
-}
 
-// Linux XP2 RVA 0x2939390
-int Manager::GetLastTurnAverageCO2() const {
-    return m_kValues.GetLastTurnAverageCO2();
-}
 
-// Linux XP2 RVA 0x2939370
-int Manager::GetLastTurnWorstCO2() const {
-    return m_kValues.GetLastTurnWorstCO2();
-}
 
-// Linux XP2 RVA 0x2df1f60
-void Manager::ChangeTilesFlooded(int iDelta) {
-    m_kValues.ChangeTilesFlooded(iDelta);
-}
 
-// Linux XP2 RVA 0x2df1f80
-void Manager::ChangeTilesSubmerged(int iDelta) {
-    m_kValues.ChangeTilesSubmerged(iDelta);
-}
 
-// Linux XP2 RVA 0x29743f0
-int Manager::GetCO2FootprintModifier() const {
-    return m_kValues.GetCO2FootprintModifier();
-}
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2974b30
 int Manager::GetFertilityRemovalChance() const {
     return m_kValues.GetFertilityRemovalChance();
 }
 
-// Linux XP2 RVA 0x2967930
-void Manager::PostUnserialize() {
-    InitializeLists();
-}
+
 
 } // namespace GameCore::Game::Climate
 
@@ -2172,7 +2133,7 @@ bool GameCore::Game::Climate::Manager::RestoreVisualState(Component::VisualState
     for (auto id : m_kValues.EditValues().m_aActiveStorms) {
         const auto* storm = m_kValues.GetStormByID(id);
         if (!storm) continue;
-        Reporting::Event::Send(Reporting::Event::Type(0x13b135e4u),
+        Reporting::Event::Send(0x13b135e4u,
             Reporting::Value(0x57c6edu, id.GetID()),
             Reporting::Value(0x8c468e3cu, Map::GetInstance().GetPlotXY(storm->m_iCurrentPlot)),
             Reporting::Value(0xd6fcf3e4u, static_cast<int>(
@@ -2182,7 +2143,7 @@ bool GameCore::Game::Climate::Manager::RestoreVisualState(Component::VisualState
     for (auto id : m_kValues.EditValues().m_aActiveDroughts) {
         const auto* drought = m_kValues.GetDroughtByID(id);
         if (!drought) continue;
-        Reporting::Event::Send(Reporting::Event::Type(0x07f2abd3u),
+        Reporting::Event::Send(0x07f2abd3u,
             Reporting::Value(0x57c6edu, id.GetID()),
             Reporting::Value(0x8c468e3cu, Map::GetInstance().GetPlotXY(drought->m_iCurrentPlot)),
             Reporting::Value(0xd6fcf3e4u, static_cast<int>(

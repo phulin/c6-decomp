@@ -3,6 +3,7 @@
 #include "GameCore/Definition/RandomAgendaCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomAgenda.hpp"
+#include "au/GameCore/Definition/RandomAgendaCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,14 +17,8 @@ GameCore::Definition::RandomAgenda * RandomAgendaCollectionBuilder::BuildDefinit
     return row;
 }
 
-// Linux XP2 RVA 0x2207e70
-const char * RandomAgendaCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomAgendas";
-}
 
-// Linux XP2 RVA 0x2207e80
-const char * RandomAgendaCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AgendaType, GameLimit FROM RandomAgendas ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

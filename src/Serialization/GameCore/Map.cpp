@@ -3,6 +3,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/PlotVector.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Map.cpp.h"
 
 namespace Serialization {
 

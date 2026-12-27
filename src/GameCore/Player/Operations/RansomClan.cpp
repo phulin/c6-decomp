@@ -35,6 +35,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Player/Operations/RansomClan.cpp.h"
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_UNIT_CAPTURED;
@@ -134,7 +135,7 @@ void RansomClan::Start() {
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeUnitRansomed.Dispatch(
         pkTribe, pkRecoveredUnit, m_ePlayer);
-    Reporting::Event::Send(Reporting::Event::Type(0xa172bfau), kLocation,
+    Reporting::Event::Send(0xa172bfau, kLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eRansomUnit));
 }
 

@@ -15,6 +15,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameEffects/Requirements/PlayerPeacefulOnContinent.cpp.h"
 
 namespace GameEffects::Requirements {
 

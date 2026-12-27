@@ -6,6 +6,7 @@
 #include "GameCore/HashID.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/GovernorID.hpp"
+#include "au/GameCore/Cache/Governor/Instance.cpp.h"
 
 namespace GameCore::Cache::Governor {
 

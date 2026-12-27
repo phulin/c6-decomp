@@ -1,6 +1,7 @@
 #include "GameCore/Definition/ExcludedAdjacencyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ExcludedAdjacency.hpp"
+#include "au/GameCore/Definition/ExcludedAdjacencyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::ExcludedAdjacency * ExcludedAdjacencyCollectionBuilder::Bu
     return row;
 }
 
-// Linux XP2 RVA 0x21f83d0
-const char * ExcludedAdjacencyCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ExcludedAdjacencies";
-}
 
-// Linux XP2 RVA 0x21f83e0
-const char * ExcludedAdjacencyCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, TraitType, YieldChangeId FROM ExcludedAdjacencies ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

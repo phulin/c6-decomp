@@ -9,6 +9,7 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "au/GameCore/AI/GrantFreeResourceVisibilityEffect.cpp.h"
 
 namespace GameCore::AI {
 

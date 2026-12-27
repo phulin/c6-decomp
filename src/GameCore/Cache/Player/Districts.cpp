@@ -6,6 +6,7 @@
 #include "GameCore/Cache/District/Instance.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
+#include "au/GameCore/Cache/Player/Districts.cpp.h"
 
 namespace GameCore::Cache::Player {
 

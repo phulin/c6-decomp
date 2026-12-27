@@ -2,26 +2,15 @@
 #include "GameCore/Definition/Government_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/Government_XP2.cpp.h"
 
-// Linux XP2 RVA 0x21d6fc0
-uint32 GameCore::Definition::Government_XP2::GetTypeHash() const {
-    return m_GovernmentTypeHash;
-}
 
-// Linux XP2 RVA 0x2236830
-void GameCore::Definition::Government_XP2::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x2236840
-void GameCore::Definition::Government_XP2::SetFavor(int32 favor) {
-    this->m_Favor = favor;
-}
 
-// Linux XP2 RVA 0x22d1fe0
-void GameCore::Definition::Government_XP2::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
+
+
+
+
 
 namespace GameCore::Definition {
 
@@ -36,18 +25,13 @@ void Government_XP2::SetGovernmentType(const char * governmentType) {
     }
 }
 
-// Linux XP2 RVA 0x231c370
-void Government_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
-    _ResolveProperties(query, GetTypeName());
-}
+
 
 // Linux XP2 RVA 0x231c3a0
 const char * Government_XP2::GetTypeName() const {
     return m_GovernmentType.c_str();
 }
 
-// Linux XP2 RVA 0x227c6f0
-// Linux XP2 RVA 0x227c720
-Government_XP2::~Government_XP2() = default;
+
 
 } // namespace GameCore::Definition

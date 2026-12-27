@@ -9,6 +9,7 @@
 #include "Types/Vector.inl"
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/City/Districts.cpp.h"
 
 // The legacy pillage migration uses the shared boolean vector subscript.
 extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);

@@ -2,6 +2,7 @@
 #include "GameCore/AI/ReligiousManager.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/ReligiousManager.cpp.h"
 
 namespace Serialization {
 

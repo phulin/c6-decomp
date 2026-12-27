@@ -4,14 +4,13 @@
 #include "GameCore/Game/Economic/PlayerCorporation.hpp"
 #include "GameCore/Game/Economic/PlayerIndustry.hpp"
 #include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "au/GameCore/Cache/Game/Economic/Manager.cpp.h"
 
 namespace GameCore::Cache::Game::Economic {
 
-// Linux XP2 RVA 0x2747e30
-Manager::Manager() {}
 
-// Linux XP2 RVA 0x2747e40
-Manager::~Manager() = default;
+
+
 
 // Linux XP2 RVA 0x2747e50
 void Manager::Initialize(const GameCore::Game::Economic::Manager* pkParent, bool) {
@@ -19,13 +18,9 @@ void Manager::Initialize(const GameCore::Game::Economic::Manager* pkParent, bool
     Update(pkParent, false, false);
 }
 
-// Linux XP2 RVA 0x2747e60
-void Manager::Update(const GameCore::Game::Economic::Manager* pkEconomicManager, bool, bool) {
-    Fill(pkEconomicManager, m_kValues);
-}
 
-// Linux XP2 RVA 0x2747e70
-void Manager::Uninitialize() {}
+
+
 
 // Linux XP2 RVA 0x2747e80
 void Manager::Fill(const GameCore::Game::Economic::Manager* pkEconomicManager, Values& kValues) {

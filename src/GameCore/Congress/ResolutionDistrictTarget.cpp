@@ -4,6 +4,7 @@
 #include "Types/StaticArray.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "au/GameCore/Congress/ResolutionDistrictTarget.cpp.h"
 
 namespace GameCore::Congress {
 

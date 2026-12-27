@@ -13,6 +13,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Map/Route/Manager.cpp.h"
 #include <utility>
 
 namespace GameCore::Map::Route {

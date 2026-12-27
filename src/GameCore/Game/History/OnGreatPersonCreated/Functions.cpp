@@ -15,6 +15,7 @@
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Game/History/OnGreatPersonCreated/Functions.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;

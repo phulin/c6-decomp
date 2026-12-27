@@ -12,10 +12,10 @@
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
+#include "au/GameCore/Unit/Operations/Node.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2da30b0
-Node::Node() : iPushTurn(0) {}
+
 
 } // namespace GameCore::Unit::Operations

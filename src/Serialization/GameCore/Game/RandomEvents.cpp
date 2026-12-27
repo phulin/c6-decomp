@@ -1,6 +1,7 @@
 #include "GameCore/Game/RandomEvents.hpp"
 #include "FixedPointT.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/RandomEvents.cpp.h"
 
 namespace Serialization {
 

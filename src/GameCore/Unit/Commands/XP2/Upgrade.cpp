@@ -57,6 +57,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Commands/XP2/Upgrade.cpp.h"
 
 #include <vector>
 
@@ -190,7 +191,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Comm
         }
 
         player->EditStats().UnitUpgraded(upgraded);
-        Reporting::Event::Send(Reporting::Event::Type(0x4b7440e9u), upgraded->GetComponentID(),
+        Reporting::Event::Send(0x4b7440e9u, upgraded->GetComponentID(),
                                static_cast<int>(upgraded->GetType()));
         std::vector<GameCore::Unit::Instance*> upgradedUnits;
         upgradedUnits.push_back(upgraded);

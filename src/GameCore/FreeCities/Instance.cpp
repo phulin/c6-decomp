@@ -79,6 +79,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Utilities/WeightedVector.inl"
+#include "au/GameCore/FreeCities/Instance.cpp.h"
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
@@ -88,10 +89,7 @@ extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
 void GameCore::FreeCities::Instance::InitializeSignals() {
 }
 
-// Linux XP2 RVA 0x2cb2690
-int GameCore::FreeCities::Instance::GetIndex() const {
-    return m_cityIndex;
-}
+
 
 namespace GameCore::FreeCities {
 
@@ -100,20 +98,13 @@ Instance::Instance() = default;
 
 } // namespace GameCore::FreeCities
 
-// Linux XP2 RVA 0x2cb2630
-const GameCore::PlotCoord & GameCore::FreeCities::Instance::GetLocation() const { return m_cityLocation; }
+
 
 namespace GameCore::FreeCities {
 
-// Linux XP2 RVA 0x2cb26a0
-int Instance::GetX() const {
-    return m_cityLocation.x;
-}
 
-// Linux XP2 RVA 0x2cb26b0
-int Instance::GetY() const {
-    return m_cityLocation.y;
-}
+
+
 
 // Linux XP2 RVA 0x294bce0
 void Instance::Initialize(GameCore::Player::Instance * player,

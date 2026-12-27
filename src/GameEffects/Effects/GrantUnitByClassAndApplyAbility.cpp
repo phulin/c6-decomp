@@ -25,6 +25,7 @@
 #include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/GrantUnitByClassAndApplyAbility.cpp.h"
 
 // Linux XP2 RVA 0x236dd70
 bool GameEffects::Effects::GrantUnitByClassAndApplyAbility::SupportsRemove() const {

@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/WarTypes.hpp"
 #include "Serialization/Hash.inl"
+#include "au/Serialization/GameCore/WarTypes.cpp.h"
 
 namespace Serialization {
 

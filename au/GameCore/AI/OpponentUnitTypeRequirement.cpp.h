@@ -1,10 +1,10 @@
+#if AU < 2
 #include "GameCore/AI/CollectionIndexData.inl"
 #include "GameCore/AI/GameRequirementAnalysis.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Definition/UnitCombatRange.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
 #include "GameCore/Definition/UnitMeleeStrength.inl"
@@ -14,7 +14,6 @@
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitProductionTraits.inl"
 #include "GameCore/Definition/UnitTypeHash.inl"
-#include "auto/GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitAiInfoCollection.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"
@@ -25,10 +24,11 @@
 #include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDValue.inl"
-#include "auto/GameCore/Player/ComponentID.inl"
 #include "GameEffects/Memory/Allocator.inl"
 #include "MSVC2012.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -43,3 +43,9 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Unit.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#endif

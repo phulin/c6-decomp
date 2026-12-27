@@ -12,6 +12,7 @@
 #include "GameCore/WorldBuilder/Command/BlockCommand.hpp"
 #include "GameCore/WorldBuilder/Command/Instance.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+#include "au/GameCore/WorldBuilder/Command/Manager.cpp.h"
 
 namespace GameCore::WorldBuilder::Command {
 

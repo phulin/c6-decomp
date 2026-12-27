@@ -11,6 +11,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
+#include "au/GameCore/AI/EspionageManager.cpp.h"
 
 namespace GameCore::AI {
 
@@ -134,10 +135,7 @@ void EspionageManager::Initialize() {
     }
 }
 
-// Linux XP2 RVA 0x20b9bd0
-void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
-    if (ePlayer != static_cast<PlayerTypes>(-1)) AddEspionageAi(ePlayer);
-}
+
 
 } // namespace GameCore::AI
 

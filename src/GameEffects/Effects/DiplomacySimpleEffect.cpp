@@ -25,6 +25,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
+#include "au/GameEffects/Effects/DiplomacySimpleEffect.cpp.h"
 
 // Linux XP2 RVA 0x2368150
 bool GameEffects::Effects::DiplomacySimpleEffect::SupportsRemove() const {

@@ -33,6 +33,7 @@
 #include "Localization/String.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/XP3/SacrificeUnit.cpp.h"
 #include <EASTL/fixed_vector.h>
 
 namespace GameCore::Unit::Operations::XP3 {
@@ -173,9 +174,9 @@ void SacrificeUnit::Start(GameCore::Unit::Instance * pkUnit,
         if (pkTarget->GetFormationClass() != static_cast<GameCore::FormationClassTypes>(0)) continue;
 
         GameCore::Context::Globals::GetGame()->GetSignals().OnUnitSacrificed.Dispatch(pkTarget, pkUnit);
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xee3a2c37u),
+        GameCore::Reporting::Event::Send(0xee3a2c37u,
             pkTarget->GetComponentID(), pkTarget->GetLocation());
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc1300ee7u),
+        GameCore::Reporting::Event::Send(0xc1300ee7u,
             pkTarget->GetComponentID(), 0);
         kPlayer.EditUnits().DelayedDestroy(pkTarget);
         pkUnit->FinishMoves();

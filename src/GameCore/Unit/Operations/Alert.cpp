@@ -27,6 +27,7 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/Alert.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

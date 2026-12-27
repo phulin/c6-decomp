@@ -35,6 +35,7 @@
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
+#include "au/GameCore/AI/BehaviorTree/OperationAttackUnits.cpp.h"
 
 #include <algorithm>
 

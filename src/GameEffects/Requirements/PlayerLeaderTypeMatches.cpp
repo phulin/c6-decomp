@@ -8,6 +8,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "au/GameEffects/Requirements/PlayerLeaderTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

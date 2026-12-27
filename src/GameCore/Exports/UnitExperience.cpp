@@ -5,6 +5,7 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/UnitExperience/Reflection/Variants1.hpp"
+#include "au/GameCore/Exports/UnitExperience.cpp.h"
 
 namespace GameCore::Exports {
 

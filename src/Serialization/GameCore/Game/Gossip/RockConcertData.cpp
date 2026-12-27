@@ -1,5 +1,6 @@
 #include "GameCore/Game/Gossip/RockConcertData.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/RockConcertData.cpp.h"
 
 namespace Serialization {
 

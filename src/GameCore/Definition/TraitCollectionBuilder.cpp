@@ -4,6 +4,7 @@
 #include "GameCore/Definition/TraitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Trait.hpp"
+#include "au/GameCore/Definition/TraitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -27,14 +28,8 @@ GameCore::Definition::Trait * TraitCollectionBuilder::BuildDefinition(::Database
     return row;
 }
 
-// Linux XP2 RVA 0x221a360
-const char * TraitCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Traits";
-}
 
-// Linux XP2 RVA 0x221a370
-const char * TraitCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, InternalOnly, Name, TraitType FROM Traits ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

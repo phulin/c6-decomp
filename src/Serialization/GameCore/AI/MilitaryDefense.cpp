@@ -3,6 +3,7 @@
 #include "Serialization/Enum.inl"
 #include "GameCore/AI/MilitaryDefense.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/MilitaryDefense.cpp.h"
 
 namespace Serialization {
 

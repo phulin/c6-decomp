@@ -45,6 +45,7 @@
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "au/GameCore/City/Placement.cpp.h"
 
 namespace GameCore::City {
 
@@ -70,7 +71,7 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Insta
             pkPlot, static_cast<GameCore::FeatureTypes>(-1), static_cast<GameCore::DirectionTypes>(-1));
     }
 
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xfa5b1159),
+    GameCore::Reporting::Event::Send(0xfa5b1159,
         pkInstance->GetComponentID(), pkPlot->GetLocation());
     GameCore::Rules::Appeal::Get().Update(pkPlot->GetLocation());
     GameCore::Player::Instance * pkPlayer = &GameCore::Context::Globals::GetPlayer(pkInstance->GetOwner());
@@ -145,7 +146,7 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Insta
         const GameCore::RevealedState eVisState = GameCore::Context::Globals::GetLocalPlayerVisibility()
             .GetRevealedState(pkPlot->GetLocation());
         if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1d355e83),
+            GameCore::Reporting::Event::Send(0x1d355e83,
                 pkInstance->GetComponentID(), static_cast<int>(eVisState));
         }
     }
@@ -154,7 +155,7 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::City::Insta
     kExpelOptions.eOnFailureAction = GameCore::Rules::Placement::ExpelOptions::KILL_ON_FAILURE;
     kExpelOptions.eMapLayer = static_cast<GameCore::Map::UnitLayers>(-1);
     GameCore::Rules::Placement::Get().ExpelFromPlot(pkPlot->GetLocation(), &kExpelOptions);
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x2b1ba0f8),
+    GameCore::Reporting::Event::Send(0x2b1ba0f8,
         pkInstance->GetComponentID(), pkPlot->GetLocation());
     return VALID_LOCATION;
 }
@@ -173,13 +174,13 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::Set(GameCore::District::I
     if (!pkInstance->IsComplete()) {
         iPercentComplete = pkCity->GetBuildQueue().GetPercentComplete(pkInstance->GetType());
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc3183902),
+    GameCore::Reporting::Event::Send(0xc3183902,
         pkInstance->GetComponentID(), pkInstance->GetLocation(), iPercentComplete, 0);
     if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
         const GameCore::RevealedState eVisState = GameCore::Context::Globals::GetLocalPlayerVisibility()
             .GetRevealedState(iX, iY);
         if (eVisState != GameCore::RevealedState::NOT_REVEALED) {
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x28d6ebbe),
+            GameCore::Reporting::Event::Send(0x28d6ebbe,
                 pkInstance->GetComponentID(), static_cast<int>(eVisState));
         }
     }
@@ -217,20 +218,15 @@ void Placement::Remove(GameCore::City::Instance * pkInstance) {
             }
         }
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1d355e83), kCityID, 0);
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x53f22816), kCityID);
+    GameCore::Reporting::Event::Send(0x1d355e83, kCityID, 0);
+    GameCore::Reporting::Event::Send(0x53f22816, kCityID);
     kMapCityPlots.Clear(kCityID);
     if (pkPlot->IsCoastalLand(-1) && pkPlot->HasCityAttributes()) {
         pkMap->GetCityPlots().SetValidDomains(pkPlot);
     }
 }
 
-// Linux XP2 RVA 0x28bd7a0
-GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidLocation(GameCore::City::Instance * pkInstance, int iX, int iY) {
-    const GameCore::PlotCoord kPrevLocation = pkInstance->GetLocation();
-    if (kPrevLocation.IsValid()) return INVALID_LOCATION;
-    return IsValidFoundLocation(pkInstance->GetOwner(), iX, iY) ? VALID_LOCATION : INVALID_LOCATION;
-}
+
 
 // Linux XP2 RVA 0x28bda20
 GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidFoundLocation(GameCore::PlayerTypes ePlayer, int iX, int iY) {

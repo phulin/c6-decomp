@@ -2,6 +2,7 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Map/Component/IInstance.cpp.h"
 
 // Linux XP2 RVA 0x2a426a0
 void GameCore::Map::Component::IInstance::DoTurn() {

@@ -1,5 +1,6 @@
 #include "GameCore/Map/Region/Container.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Map/Region/Container.cpp.h"
 
 namespace Serialization {
 

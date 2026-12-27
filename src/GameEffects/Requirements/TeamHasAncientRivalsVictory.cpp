@@ -22,6 +22,7 @@
 #include "GameCore/Player/Manager.inl"
 #include "GameEffects/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Requirements/TeamHasAncientRivalsVictory.cpp.h"
 
 namespace GameEffects::Requirements {
 

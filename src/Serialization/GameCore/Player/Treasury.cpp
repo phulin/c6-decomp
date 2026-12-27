@@ -6,6 +6,7 @@
 #include "GameCore/Player/Treasury.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/Player/Treasury.cpp.h"
 
 namespace Serialization {
 

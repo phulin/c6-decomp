@@ -7,6 +7,7 @@
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustCityPopulationEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

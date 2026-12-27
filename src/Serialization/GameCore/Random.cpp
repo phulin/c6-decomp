@@ -1,5 +1,6 @@
 #include "GameCore/Random.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Random.cpp.h"
 
 namespace Serialization {
 

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Route_ValidBuildUnitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Route_ValidBuildUnit.hpp"
+#include "au/GameCore/Definition/Route_ValidBuildUnitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::Route_ValidBuildUnit * Route_ValidBuildUnitCollectionBuild
     return row;
 }
 
-// Linux XP2 RVA 0x2216ce0
-const char * Route_ValidBuildUnitCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Route_ValidBuildUnits";
-}
 
-// Linux XP2 RVA 0x2216cf0
-const char * Route_ValidBuildUnitCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, RouteType, UnitType FROM Route_ValidBuildUnits ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

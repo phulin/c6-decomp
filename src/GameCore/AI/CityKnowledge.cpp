@@ -40,37 +40,23 @@
 #include "Serialization/OStream.hpp"
 
 #include "GameCore/Interfaces/ILogFile1.hpp"
+#include "au/GameCore/AI/CityKnowledge.cpp.h"
 #include <numeric>
 #include <algorithm>
 
 template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
 
-// Linux XP2 RVA 0x206f300
-bool GameCore::AI::CityKnowledge::IsOccupied() const {
-    return m_isOccupied;
-}
 
-// Linux XP2 RVA 0x21b6ec0
-int GameCore::AI::CityKnowledge::GetPopulation() const {
-    return m_population;
-}
 
-// Linux XP2 RVA 0x21d6670
-bool GameCore::AI::CityKnowledge::IsOriginalCapitalCity() const {
-    return m_isOriginalCapital;
-}
 
-// Linux XP2 RVA 0x21d6680
-bool GameCore::AI::CityKnowledge::IsCapitalCity() const {
-    return m_isCapital;
-}
+
+
+
+
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1ffe270
-void CityKnowledge::IncrementTurn() {
-    m_turnsSinceObservation = int(unsigned(m_turnsSinceObservation) + 1);
-}
+
 
 // Linux XP2 RVA 0x1ffe870
 int CityKnowledge::GetNumDistricts() const {
@@ -89,40 +75,19 @@ void CityKnowledge::LogCityKnowledge(int gameTurn, PlayerTypes owner, Interfaces
                  m_isOriginalCapital ? "Is" : "Not", m_isCapital ? "Is" : "Not");
 }
 
-// Linux XP2 RVA 0x2002e00
-int CityKnowledge::GetNumDefensiveDistricts() const {
-    return int(m_cityDefenses.size());
-}
 
-// Linux XP2 RVA 0x2003a00
-GameCore::Player::CityID CityKnowledge::GetId() const {
-    return m_id;
-}
 
-// Linux XP2 RVA 0x20b3e40
-GameCore::FixedPoint CityKnowledge::GetLoyaltyChange() const {
-    return m_loyaltyChangePerTurn;
-}
 
-// Linux XP2 RVA 0x20b3e60
-GameCore::PlayerTypes CityKnowledge::GetNextHighestIdentity() const {
-    return m_nextCivIdentity;
-}
 
-// Linux XP2 RVA 0x20b3e70
-GameCore::FixedPoint CityKnowledge::GetLoyalty() const {
-    return m_currentLoyalty;
-}
 
-// Linux XP2 RVA 0x20def30
-GameCore::ReligionTypes CityKnowledge::GetReligion() const {
-    return m_cityReligion;
-}
 
-// Linux XP2 RVA 0x21d6690
-int CityKnowledge::GetExpectedYield(GameCore::YieldTypes yieldType) const {
-    return m_expectedYield[int(yieldType)];
-}
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x1ffe8c0
 int CityKnowledge::GetNumWonders() const {
@@ -278,11 +243,9 @@ CityKnowledge::CityKnowledge()
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x21d66c0
-const ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::CityKnowledge::GetCityGreatWorks() const { return m_greatWorksInCity; }
 
-// Linux XP2 RVA 0x21d66d0
-const GameCore::AI::CityKnowledge::ResourceIndexList<int> & GameCore::AI::CityKnowledge::GetOwnedResources() const { return m_ownedResources; }
+
+
 
 namespace GameCore::AI {
 

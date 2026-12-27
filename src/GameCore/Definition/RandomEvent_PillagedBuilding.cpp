@@ -2,26 +2,15 @@
 #include "GameCore/Definition/RandomEvent_PillagedBuilding.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/RandomEvent_PillagedBuilding.cpp.h"
 
-// Linux XP2 RVA 0x2246030
-void GameCore::Definition::RandomEvent_PillagedBuilding::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x22fa240
-void GameCore::Definition::RandomEvent_PillagedBuilding::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
 
-// Linux XP2 RVA 0x2a13910
-uint32 GameCore::Definition::RandomEvent_PillagedBuilding::GetBuildingTypeHash() const {
-    return m_BuildingTypeHash;
-}
 
-// Linux XP2 RVA 0x2a13920
-uint32 GameCore::Definition::RandomEvent_PillagedBuilding::GetRandomEventTypeHash() const {
-    return m_RandomEventTypeHash;
-}
+
+
+
+
 
 namespace GameCore::Definition {
 
@@ -47,11 +36,8 @@ void RandomEvent_PillagedBuilding::SetRandomEventType(const char * randomEventTy
     }
 }
 
-// Linux XP2 RVA 0x231db40
-void RandomEvent_PillagedBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
-// Linux XP2 RVA 0x227f780
-// Linux XP2 RVA 0x227f7b0
-RandomEvent_PillagedBuilding::~RandomEvent_PillagedBuilding() = default;
+
+
 
 } // namespace GameCore::Definition

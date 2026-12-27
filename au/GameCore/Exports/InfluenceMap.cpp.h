@@ -1,16 +1,6 @@
-#include "auto/AutoVariableString.inl"
-#include "FAutoArchivePriority.inl"
-#include "FAutoArchive.inl"
-#include "auto/FAutoArchive.inl"
-#include "FAutoArchiveClassContainer.inl"
-#include "auto/FAutoArchiveHeader.inl"
+#if AU < 2
 #include "FAutoVariableAccess.inl"
-#include "FAutoVariableDestructor.inl"
-#include "FAutoVariableConstructor.inl"
-#include "FAutoVariable.inl"
 #include "FixedPointT.inl"
-#include "auto/GameCore/AI/InfluenceMap.inl"
-#include "auto/GameCore/Message/Handle.inl"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordInvalid.inl"
 #include "GameCore/PlotCoordXY.inl"
@@ -18,6 +8,15 @@
 #include "GameCore/TPlotCoord2.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #include "TFGXInt2.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
+#include "FAutoArchivePriority.inl"
+#include "FAutoArchive.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultStatic.inl"
@@ -29,6 +28,12 @@
 #include "Types/VectorCapacity.inl"
 #include "Types/pair.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/AutoVariableString.inl"
+#include "auto/FAutoArchive.inl"
+#include "auto/FAutoArchiveHeader.inl"
+#include "auto/GameCore/AI/InfluenceMap.inl"
+#include "auto/GameCore/Message/Handle.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

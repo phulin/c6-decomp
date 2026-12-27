@@ -30,6 +30,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "au/GameEffects/Requirements/UnitInEnemyTerritory.cpp.h"
 
 namespace GameEffects::Requirements {
 

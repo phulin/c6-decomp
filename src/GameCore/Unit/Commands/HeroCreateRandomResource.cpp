@@ -19,6 +19,7 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Unit/Commands/HeroCreateRandomResource.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -136,10 +137,10 @@ void HeroCreateRandomResource::Start(GameCore::Unit::Instance* pkUnit, const Com
         editMap->GetResourceBuilder().SetResourceType(editPlot, resourceType, 1);
 
         Reporting::Event::Send(
-            Reporting::Event::Type(0x869c969eu), pkUnit->GetComponentID(), pkUnit->GetLocation(),
+            0x869c969eu, pkUnit->GetComponentID(), pkUnit->GetLocation(),
             editPlot->GetX(), editPlot->GetY());
         Reporting::Event::Send(
-            Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(), pkUnit->GetLocation(),
+            0x81748a58u, pkUnit->GetComponentID(), pkUnit->GetLocation(),
             pkUnit->GetX(), pkUnit->GetY());
         HeroBaseHandler::Start(pkUnit, kCommand);
     }

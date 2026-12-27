@@ -1,6 +1,7 @@
 #include "AutoVariable/ToString.inl"
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/ParentPtr.inl"
+#include "au/GameCore/City/Trade.cpp.h"
 
 namespace GameCore::City {
 

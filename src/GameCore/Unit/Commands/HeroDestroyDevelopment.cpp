@@ -21,6 +21,7 @@
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroDestroyDevelopment.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -126,7 +127,7 @@ void HeroDestroyDevelopment::Start(GameCore::Unit::Instance* pkUnit, const Comma
     city->EditDistricts().SetPillaged(district->GetType(), district->GetLocation(), true,
                                       pkUnit->GetOwner(), static_cast<GameCore::CityTransferTypes>(-1));
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x4d091d3d), pkUnit->GetComponentID(),
+        0x4d091d3d, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

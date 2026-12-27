@@ -2,21 +2,13 @@
 #include "GameCore/Optional.inl"
 #include "GameCore/Definition/AllianceEffect.hpp"
 #include "Database/IDatabaseQuery1.hpp"
+#include "au/GameCore/Definition/AllianceEffect.cpp.h"
 
-// Linux XP2 RVA 0x2221a90
-void GameCore::Definition::AllianceEffect::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x2221aa0
-void GameCore::Definition::AllianceEffect::SetLevelRequirement(int32 levelRequirement) {
-    this->m_LevelRequirement = levelRequirement;
-}
 
-// Linux XP2 RVA 0x22aaa90
-void GameCore::Definition::AllianceEffect::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
+
+
+
 
 namespace GameCore::Definition {
 
@@ -32,11 +24,8 @@ void AllianceEffect::SetModifierID(const char * modifierID) {
     else m_ModifierID.Clear();
 }
 
-// Linux XP2 RVA 0x231ac20
-void AllianceEffect::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
-// Linux XP2 RVA 0x2278600
-// Linux XP2 RVA 0x2278630
-AllianceEffect::~AllianceEffect() = default;
+
+
 
 } // namespace GameCore::Definition

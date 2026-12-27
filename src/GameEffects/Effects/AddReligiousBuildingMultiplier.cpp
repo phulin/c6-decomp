@@ -21,6 +21,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AddReligiousBuildingMultiplier.cpp.h"
 
 // Linux XP2 RVA 0x23445e0
 bool GameEffects::Effects::AddReligiousBuildingMultiplier::SupportsRemove() const {

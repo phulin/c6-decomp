@@ -21,6 +21,7 @@
 #include "GameCore/OneOffID.inl"
 #include "GameCore/StormID.hpp"
 #include "Lua/Table.inl"
+#include "au/GameCore/Lua/IGameClimate.cpp.h"
 
 namespace GameCore::Lua {
 

@@ -2,19 +2,13 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CityNameCollectionBuilder.hpp"
 #include "GameCore/Definition/CityName.hpp"
+#include "au/GameCore/Definition/CityNameCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x21ef120
-const char * CityNameCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CityNames";
-}
 
-// Linux XP2 RVA 0x21ef130
-const char * CityNameCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CityName, CivilizationType, ContinentType, ID, LeaderType, SortIndex FROM CityNames "
-           "ORDER BY rowid";
-}
+
+
 
 // Linux XP2 RVA 0x21eef60
 CityName * CityNameCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

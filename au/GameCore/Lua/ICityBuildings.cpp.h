@@ -1,7 +1,9 @@
+#if AU < 2
 #include "GameCore/City/Buildings.inl"
-#include "auto/GameCore/City/Buildings.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
@@ -13,3 +15,7 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/City/Buildings.inl"
+#endif

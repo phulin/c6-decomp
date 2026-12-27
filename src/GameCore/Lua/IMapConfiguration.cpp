@@ -9,6 +9,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "au/GameCore/Lua/IMapConfiguration.cpp.h"
 
 namespace GameCore::Lua {
 

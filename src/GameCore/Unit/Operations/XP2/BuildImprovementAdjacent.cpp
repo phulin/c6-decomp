@@ -73,6 +73,7 @@
 #include "Serialization/OStream.hpp"
 #include "Serialization/OStream.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/XP2/BuildImprovementAdjacent.cpp.h"
 
 namespace GameCore {
 inline bool operator==(int iValue, ImprovementTypes eValue) {
@@ -410,7 +411,7 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Node & kNode,
     GameCore::Unit::Operations::StartData & kCallerData) {
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb6b48d9cu),
+        GameCore::Reporting::Event::Send(0xb6b48d9cu,
             pkUnit->GetX(), pkUnit->GetY());
     }
 
@@ -471,7 +472,7 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
                 GameCore::Unit::Instance * pkFortifiedUnit =
                     GameCore::Unit::CManager::EditUnit(*itr);
                 pkFortifiedUnit->SetFortifyTurns(pkImprovement->GetGrantFortification());
-                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xf90fc0ebu),
+                GameCore::Reporting::Event::Send(0xf90fc0ebu,
                     pkFortifiedUnit->GetComponentID());
             }
         }
@@ -482,7 +483,7 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
             if (GameCore::City::Instance * pCity =
                     GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity())) {
                 pCity->EditCitizens().ReallocateCitizens();
-                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe808a01eu),
+                GameCore::Reporting::Event::Send(0xe808a01eu,
                     pCity->GetComponentID());
             }
         }
@@ -491,7 +492,7 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
         if (pkUnit->GetBuildCharges() > 0) {
             pkUnit->FinishMoves();
         } else if (pkUnit->IsEmbarked() || !pkUnit->IsCombat()) {
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc1300ee7u),
+            GameCore::Reporting::Event::Send(0xc1300ee7u,
                 pkUnit->GetComponentID(), 0);
             kPlayer.EditUnits().DelayedDestroy(pkUnit);
         }

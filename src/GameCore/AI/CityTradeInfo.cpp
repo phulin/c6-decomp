@@ -1,13 +1,11 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CityTradeInfo.hpp"
+#include "au/GameCore/AI/CityTradeInfo.cpp.h"
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x20038b0
-CityTradeInfo::CityTradeInfo() {
-    Clear();
-}
+
 
 // Linux XP2 RVA 0x1fffbe0
 void CityTradeInfo::Clear() {

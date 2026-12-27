@@ -1,6 +1,7 @@
 #include "GameCore/Definition/UnitCaptureCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitCapture.hpp"
+#include "au/GameCore/Definition/UnitCaptureCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::UnitCapture * UnitCaptureCollectionBuilder::BuildDefinitio
     return row;
 }
 
-// Linux XP2 RVA 0x221c8d0
-const char * UnitCaptureCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitCaptures";
-}
 
-// Linux XP2 RVA 0x221c8e0
-const char * UnitCaptureCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BecomesUnitType, CapturedUnitType FROM UnitCaptures ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

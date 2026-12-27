@@ -1,6 +1,7 @@
 #include "AutoVariable/ToString.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
+#include "au/GameCore/AI/CitySiteEvaluationText.cpp.h"
 
 namespace GameCore::AI {
 

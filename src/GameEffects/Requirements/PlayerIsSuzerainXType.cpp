@@ -24,6 +24,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "au/GameEffects/Requirements/PlayerIsSuzerainXType.cpp.h"
 
 namespace GameEffects::Requirements {
 

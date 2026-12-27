@@ -14,6 +14,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/GrantYieldPerExcessLuxuries.cpp.h"
 
 // Linux XP2 RVA 0x236f070
 bool GameEffects::Effects::GrantYieldPerExcessLuxuries::SupportsRemove() const {

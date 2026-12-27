@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/History/Moment.cpp.h"
 
 namespace Serialization {
 

@@ -7,6 +7,7 @@
 #include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Game/History/UnitPromotedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

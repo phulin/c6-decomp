@@ -18,6 +18,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustBuildingYieldForDistrictEffect.cpp.h"
 
 namespace GameCore::AI {
 

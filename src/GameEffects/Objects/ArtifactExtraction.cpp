@@ -12,6 +12,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include "au/GameEffects/Objects/ArtifactExtraction.cpp.h"
 
 // Linux XP2 RVA 0x23729d0
 bool GameEffects::Objects::ArtifactExtraction::IsFixedLocation() const {

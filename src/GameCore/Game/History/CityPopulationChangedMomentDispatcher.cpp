@@ -6,6 +6,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/History/CityPopulationChangedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

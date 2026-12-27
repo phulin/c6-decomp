@@ -6,6 +6,7 @@
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/RequirementSets/TestAny.cpp.h"
 
 namespace GameEffects::RequirementSets {
 

@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/YieldPerTerrainType.hpp"
+#include "au/GameCore/City/YieldPerTerrainType.cpp.h"
 
 namespace GameCore::City {
 

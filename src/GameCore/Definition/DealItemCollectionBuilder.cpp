@@ -1,6 +1,7 @@
 #include "GameCore/Definition/DealItemCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DealItem.hpp"
+#include "au/GameCore/Definition/DealItemCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,14 +17,8 @@ GameCore::Definition::DealItem * DealItemCollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
-// Linux XP2 RVA 0x21f1cb0
-const char * DealItemCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from DealItems";
-}
 
-// Linux XP2 RVA 0x21f1cc0
-const char * DealItemCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AllowDurationTrade, DealItemType, Description, Name FROM DealItems ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

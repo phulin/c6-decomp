@@ -1,6 +1,7 @@
 #include "GameCore/Definition/GreatWork_YieldChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatWork_YieldChange.hpp"
+#include "au/GameCore/Definition/GreatWork_YieldChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::GreatWork_YieldChange * GreatWork_YieldChangeCollectionBui
     return row;
 }
 
-// Linux XP2 RVA 0x21fe380
-const char * GreatWork_YieldChangeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GreatWork_YieldChanges";
-}
 
-// Linux XP2 RVA 0x21fe390
-const char * GreatWork_YieldChangeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GreatWorkType, YieldChange, YieldType FROM GreatWork_YieldChanges ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

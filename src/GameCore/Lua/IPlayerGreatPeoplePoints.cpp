@@ -3,11 +3,11 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "au/GameCore/Lua/IPlayerGreatPeoplePoints.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd62b0
-const char * IPlayerGreatPeoplePoints::GetTypeName() { return "PlayerGreatPeoplePoints"; }
+
 
 // Linux XP2 RVA 0x2cda280
 void IPlayerGreatPeoplePoints::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

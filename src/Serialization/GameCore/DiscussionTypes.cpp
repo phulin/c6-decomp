@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/DiscussionTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/DiscussionTypes.cpp.h"
 
 namespace Serialization {
 

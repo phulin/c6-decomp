@@ -25,16 +25,13 @@
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Utilities/Queue.hpp"
+#include "au/GameCore/Game/CivicNode.cpp.h"
 
-// Linux XP2 RVA 0x297a950
-bool GameCore::Game::CivicNode::IsActive() const {
-    return m_bActive;
-}
+
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2746770
-GameCore::CivicTypes CivicNode::GetType() const { return m_eType; }
+
 
 // Linux XP2 RVA 0x29773f0
 CivicNode::CivicNode() : m_eType(CivicTypes::NO_CIVIC), m_bActive(true), m_xCost(-1) {}
@@ -42,22 +39,11 @@ CivicNode::CivicNode() : m_eType(CivicTypes::NO_CIVIC), m_bActive(true), m_xCost
 // Linux XP2 RVA 0x2977420
 CivicNode::CivicNode(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost) : m_eType(eType), m_bActive(bActive), m_xCost(xCost) {}
 
-// Linux XP2 RVA 0x2746780
-GameCore::FixedPoint CivicNode::GetCost() const {
-    return m_xCost;
-}
 
-// Linux XP2 RVA 0x27467a0
-const GameCore::Game::CivicList & CivicNode::GetPrereqs() const {
-    return m_vPrereqs;
-}
 
-// Linux XP2 RVA 0x2977450
-void CivicNode::AddPrereq(GameCore::CivicTypes ePrereq) {
-    const auto found = eastl::find_if(m_vPrereqs.begin(), m_vPrereqs.end(),
-        [ePrereq](GameCore::CivicTypes value) { return value == ePrereq; });
-    if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
-}
+
+
+
 
 // Linux XP2 RVA 0x2977500
 AutoVariableString CivicNode::toString() const {

@@ -2,6 +2,7 @@
 #include "GameCore/AI/BehaviorTree/RunBehaviorTreeNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "au/GameCore/AI/BehaviorTree/RunBehaviorTreeNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

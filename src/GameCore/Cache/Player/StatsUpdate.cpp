@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Player/Stats.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/Player/StatsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

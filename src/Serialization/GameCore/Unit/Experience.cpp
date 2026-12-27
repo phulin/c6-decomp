@@ -5,6 +5,7 @@
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
 #include "String/BasicT.inl"
+#include "au/Serialization/GameCore/Unit/Experience.cpp.h"
 
 namespace Serialization {
 

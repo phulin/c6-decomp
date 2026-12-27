@@ -1,6 +1,7 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/DiplomaticDeals.inl"
 #include "GameCore/Game/GrievanceLogItem.hpp"
+#include "au/GameCore/Game/DiplomaticDeals.cpp.h"
 
 namespace GameCore::Game {
 

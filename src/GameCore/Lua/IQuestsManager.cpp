@@ -3,11 +3,11 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "au/GameCore/Lua/IQuestsManager.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cb55d0
-const char * IQuestsManager::GetTypeName() { return "QuestsManager"; }
+
 
 // Linux XP2 RVA 0x2cdf640
 void IQuestsManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

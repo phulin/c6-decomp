@@ -30,6 +30,7 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/XP2/TourismBomb.cpp.h"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -128,7 +129,7 @@ void TourismBomb::Start(GameCore::Unit::Instance * pkUnit,
     if (pkUnit && GameCore::Rules::Tourism::CanEverTourismBomb(pkUnit)) {
         if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+                0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
         }
 
         GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -139,7 +140,7 @@ void TourismBomb::Start(GameCore::Unit::Instance * pkUnit,
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0x981a9186u, 0x47cab1cdu), pkUnit->GetComponentID());
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xe9615c9bu), pkUnit->GetComponentID(), pkUnit->GetLocation());
+                0xe9615c9bu, pkUnit->GetComponentID(), pkUnit->GetLocation());
         }
 
         const GameCore::PlayerTypes target = pkUnit->GetPlot()->GetOwner();
@@ -175,13 +176,13 @@ void TourismBomb::Start(GameCore::Unit::Instance * pkUnit,
 
                     if (visible) {
                         GameCore::Reporting::Event::Send(
-                            GameCore::Reporting::Event::Type(0x90cac3dfu), pkUnit->GetComponentID(),
+                            0x90cac3dfu, pkUnit->GetComponentID(),
                             pkUnit->GetPlot()->GetLocation(), static_cast<int>(result), amount);
                         if (pkUnit->GetOwner() != GameCore::Game::GetInstance().GetLocalPlayer()) {
                             auto text = Localization::Lookup("LOC_ROCK_BAND_FLOAT_ON");
                             text << amount;
                             GameCore::Reporting::Event::Send(
-                                GameCore::Reporting::Event::Type(0x45b517d6u), pkUnit->GetComponentID(),
+                                0x45b517d6u, pkUnit->GetComponentID(),
                                 pkUnit->GetLocation(), text);
                         }
                     }

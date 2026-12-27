@@ -4,6 +4,7 @@
 #include "Serialization/ElementArray.inl"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/EspionageCityAnalysis.cpp.h"
 
 namespace Serialization {
 

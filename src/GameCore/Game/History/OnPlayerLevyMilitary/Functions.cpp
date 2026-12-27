@@ -12,6 +12,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameCore/Game/History/OnPlayerLevyMilitary/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnPlayerLevyMilitary {
 

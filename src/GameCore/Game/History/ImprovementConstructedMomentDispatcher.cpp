@@ -19,6 +19,7 @@
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/History/ImprovementConstructedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

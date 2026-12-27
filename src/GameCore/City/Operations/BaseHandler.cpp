@@ -49,6 +49,7 @@
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/City/Operations/BaseHandler.cpp.h"
 
 // Linux XP2 RVA 0x28216c0
 uint GameCore::City::Operations::BaseHandler::GetHash() const {
@@ -71,8 +72,7 @@ const GameCore::SharedParameters::Instance * BaseHandler::GetParameters(const Ga
 
 namespace GameCore::City::Operations {
 
-// Linux XP2 RVA 0x2822940
-BaseHandler::BaseHandler() noexcept = default;
+
 
 // Linux XP2 RVA 0x28215f0
 void BaseHandler::Start(GameCore::City::Instance * pkCity, const Request &) {
@@ -97,9 +97,7 @@ bool BaseHandler::MakeRequest(const ::Data::TypedVariantMap & kParameters, Reque
     return true;
 }
 
-// Linux XP2 RVA 0x2821690
-// Linux XP2 RVA 0x28216a0
-BaseHandler::~BaseHandler() = default;
+
 
 // Linux XP2 RVA 0x28216b0
 CityOperationTypes BaseHandler::GetType() const {

@@ -4,6 +4,7 @@
 #include "Types/StaticArray.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
+#include "au/GameCore/Congress/ResolutionGreatPersonClassTarget.cpp.h"
 
 namespace GameCore::Congress {
 

@@ -1,5 +1,6 @@
 #include "GameCore/AI/Control/Functions.hpp"
 #include "Platform/SimpleTimer.hpp"
+#include "au/GameCore/AI/Control/Functions.cpp.h"
 
 namespace GameCore::AI::Control {
 

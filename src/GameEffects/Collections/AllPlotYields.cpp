@@ -7,6 +7,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/PlotYields.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/AllPlotYields.cpp.h"
 
 namespace GameEffects::Collections {
 

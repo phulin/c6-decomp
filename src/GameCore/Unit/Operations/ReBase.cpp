@@ -33,6 +33,7 @@
 #include "Platform/Memory.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Player/ComponentID.inl"
+#include "au/GameCore/Unit/Operations/ReBase.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

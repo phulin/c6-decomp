@@ -24,6 +24,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameEffects/Logging/Functions.hpp"
+#include "au/GameEffects/Validation.cpp.h"
 
 #include <sstream>
 

@@ -64,6 +64,7 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/AI/Control/Contract.cpp.h"
 
 namespace GameCore::AI::Control {
 
@@ -172,15 +173,9 @@ Contract* Handle::get() {
     return m_contract;
 }
 
-// Linux XP2 RVA 0x1fe3a80
-GameCore::AI::Control::Contract * Handle::operator->() {
-    return get();
-}
 
-// Linux XP2 RVA 0x1fe4900
-const GameCore::AI::Control::Contract * Handle::operator->() const {
-    return get();
-}
+
+
 
 // Linux XP2 RVA 0x2018550
 const GameCore::AI::Control::Contract * Handle::get() const {
@@ -219,17 +214,13 @@ void GameCore::AI::Control::Contract::InitializePostLoad() {
 
 namespace GameCore::AI::Control {
 
-// Linux XP2 RVA 0x200dc60
-IDType Contract::GetOwner() const { return m_owner.get(); }
 
-// Linux XP2 RVA 0x1fe48c0
-Contract::ContractProgress Contract::GetProgress() const { return m_status.get(); }
 
-// Linux XP2 RVA 0x1fe48e0
-FixedPoint Contract::GetPresentValue() const { return m_extraPresentValue.get(); }
 
-// Linux XP2 RVA 0x200dc00
-void Contract::SetPresentValue(FixedPoint value) { m_extraPresentValue = value; }
+
+
+
+
 
 // Linux XP2 RVA 0x2019140
 void Contract::Claim(IDType owner) {
@@ -262,20 +253,11 @@ void Contract::FailContract() { m_status = ContractProgress::CP_FAILED; }
 // Linux XP2 RVA 0x1fe4b80
 void Contract::CancelContract() { m_status = ContractProgress::CP_CANCELLED; }
 
-// Linux XP2 RVA 0x200dc40
-void Contract::SetStatus(GameCore::AI::Control::Contract::ContractProgress status) {
-    m_status = status;
-}
 
-// Linux XP2 RVA 0x200dcc0
-void Contract::SetEstimate(int estimate) {
-    m_timeEstimate = estimate;
-}
 
-// Linux XP2 RVA 0x200df40
-void Contract::CompleteContract() {
-    m_status = ContractProgress::CP_COMPLETED;
-}
+
+
+
 
 // Linux XP2 RVA 0x200e5c0
 bool Contract::Execute(GameCore::AI::CultureAi & controller) {
@@ -387,25 +369,13 @@ bool Contract::RemoveHandle() {
     return --m_numHandles == 0;
 }
 
-// Linux XP2 RVA 0x201cd30
-FAutoArchive & Contract::GetAutoArchive() {
-    return m_syncArchive;
-}
 
-// Linux XP2 RVA 0x2021200
-void Contract::SubmitContract() {
-    m_status = ContractProgress::CP_SUBMITTED;
-}
 
-// Linux XP2 RVA 0x2021310
-void Contract::MarkContractAccepted() {
-    m_status = ContractProgress::CP_ACCEPTED;
-}
 
-// Linux XP2 RVA 0x2702bf0
-void Contract::SetTimeLimit(int limit) {
-    m_timeLimit = limit;
-}
+
+
+
+
 
 template void Contract::LogContract<Religious>(GameCore::Interfaces::ILogFile1*, const Religious&) const;
 
@@ -428,17 +398,13 @@ template DiplomaticActionContract* Handle::As<DiplomaticActionContract>();
 
 } // namespace GameCore::AI::Control
 
-// Linux XP2 RVA 0x1fe5790
-int GameCore::AI::Control::Contract::GetPriority() const { return m_priority.get(); }
 
-// Linux XP2 RVA 0x200dcf0
-int GameCore::AI::Control::Contract::GetTimeLimit() const { return m_timeLimit.get(); }
 
-// Linux XP2 RVA 0x26db260
-int GameCore::AI::Control::Contract::TimeEstimate() const { return m_timeEstimate.get(); }
 
-// Linux XP2 RVA 0x200d8d0
-GameCore::PlayerTypes GameCore::AI::Control::Contract::GetPlayer() const { return m_player.get(); }
+
+
+
+
 
 namespace GameCore::AI::Control {
 

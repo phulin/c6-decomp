@@ -6,6 +6,7 @@
 #include "GameCore/City/RequiredPowerSource.hpp"
 #include "GameCore/City/TemporaryPowerSource.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/City/Power.cpp.h"
 
 namespace Serialization {
 

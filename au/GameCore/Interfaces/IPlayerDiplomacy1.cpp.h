@@ -1,4 +1,7 @@
+#if AU < 2
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -8,3 +11,4 @@
 #include "Types/StaticArray.inl"
 #include "Types/StaticArrayIterators.inl"
 #include "Types/ptr64.inl"
+#endif

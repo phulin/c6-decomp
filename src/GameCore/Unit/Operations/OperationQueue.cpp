@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Unit/Operations/OperationQueue.hpp"
+#include "au/GameCore/Unit/Operations/OperationQueue.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

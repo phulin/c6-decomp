@@ -38,6 +38,7 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.hpp"
+#include "au/GameCore/Map/Resource/Manager.cpp.h"
 
 #include <algorithm>
 #include <vector>

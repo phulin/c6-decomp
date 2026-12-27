@@ -2,6 +2,7 @@
 #include "GameCore/Player/Operations/Request.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Player/Operations/BaseHandler.cpp.h"
 
 // Linux XP2 RVA 0x26a4db0
 bool GameCore::Player::Operations::BaseHandler::CanBeInterrupted() const {
@@ -19,9 +20,7 @@ void GameCore::Player::Operations::BaseHandler::Start() {
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x26a4d70
-// Linux XP2 RVA 0x2b56080
-BaseHandler::~BaseHandler() = default;
+
 
 // Linux XP2 RVA 0x2b55fc0
 BaseHandler::BaseHandler() : m_eOperationType(Types::INVALID), m_ePlayer(PlayerTypes::NO_PLAYER) {}

@@ -66,6 +66,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "HEXVec.inl"
 #include "HEXVec_i.hpp"
+#include "au/GameCore/AI/Operation/OperationTeam.cpp.h"
 
 // Operation.cpp:913,926 and the recruiting calls use the out-of-line copy.
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
@@ -84,33 +85,17 @@ extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
 extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
 }
 
-// Linux XP2 RVA 0x2167510
-bool GameCore::AI::Operation::OperationTeam::MeetsMinimumRequirements() const {
-    return m_isAtMinimums;
-}
 
-// Linux XP2 RVA 0x26f4a60
-bool GameCore::AI::Operation::OperationTeam::HasEnemiesInArea() const {
-    return m_hasEnemiesNear;
-}
+
+
 
 namespace GameCore::AI::Operation {
 
-// Linux XP2 RVA 0x215c8b0
-void OperationTeam::Initialize(GameCore::Player::Instance * player, const GameCore::AI::Operation::TeamDefinition & def) {
-    m_player = player;
-    m_teamDef = &def;
-}
 
-// Linux XP2 RVA 0x215d610
-GameCore::UnitTypes OperationTeam::GetNeededUnit() const {
-    return m_neededUnit;
-}
 
-// Linux XP2 RVA 0x215e410
-bool OperationTeam::IsFullStrengfth(const GameCore::Player::Instance *, bool) const {
-    return m_isFullStrength;
-}
+
+
+
 
 // Linux XP2 RVA 0x2161360
 GameCore::IdList & OperationTeam::GetUnitList(uint list) {
@@ -122,25 +107,13 @@ const GameCore::IdList & OperationTeam::GetUnitList(uint list) const {
     return m_memberStorage[list < m_memberStorage.size() ? list : 0];
 }
 
-// Linux XP2 RVA 0x26d8160
-void OperationTeam::AddEndangeredUnit(GameCore::IDType unitId) {
-    m_endangeredMembers.push_back(unitId);
-}
 
-// Linux XP2 RVA 0x26f4a80
-uint OperationTeam::size() const {
-    return static_cast<unsigned>(m_teamMembers.size());
-}
 
-// Linux XP2 RVA 0x26f4aa0
-const GameCore::IdList & OperationTeam::GetEndangeredMembers() const {
-    return m_endangeredMembers;
-}
 
-// Linux XP2 RVA 0x2702c40
-bool OperationTeam::HasUnitList(uint list) const {
-    return list < m_memberStorage.size();
-}
+
+
+
+
 
 } // namespace GameCore::AI::Operation
 
@@ -792,20 +765,11 @@ namespace GameCore::AI::Operation {
 // Linux XP2 RVA 0x215e2f0
 OperationTeam::~OperationTeam() = default;
 
-// Linux XP2 RVA 0x21674e0
-void OperationTeam::SetRallyPoint(const GameCore::PlotCoord & rally) {
-    m_opPositions[OP_RALLY_POSITION] = rally;
-}
 
-// Linux XP2 RVA 0x21674f0
-void OperationTeam::SetTargetPoint(const GameCore::PlotCoord & target) {
-    m_opPositions[OP_TARGET_POSITION] = target;
-}
 
-// Linux XP2 RVA 0x2702cb0
-bool OperationTeam::HasUnitListLocation(uint list) const {
-    return list < m_memberStorageLocation.size();
-}
+
+
+
 
 // Linux XP2 RVA 0x21613c0
 GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) {
@@ -817,10 +781,7 @@ const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) const 
     return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
 }
 
-// Linux XP2 RVA 0x2160260
-bool OperationTeam::HasUnit(const GameCore::Unit::Instance * unit) const {
-    return std::find(m_teamMembers.begin(), m_teamMembers.end(), unit->GetID()) != m_teamMembers.end();
-}
+
 
 // Linux XP2 RVA 0x21601c0
 void OperationTeam::AssignToTeam(GameCore::Unit::Instance * unit) {
@@ -860,37 +821,16 @@ int OperationTeam::AddUnitList() {
     return int(m_memberStorage.size() - 1);
 }
 
-// Linux XP2 RVA 0x26d7660
-OperationTeam::iterator OperationTeam::begin() {
-    return m_teamMembers.begin();
-}
 
-// Linux XP2 RVA 0x26d7670
-OperationTeam::iterator OperationTeam::end() {
-    return m_teamMembers.end();
-}
+
+
 
 // Linux XP2 RVA 0x21602d0
 void OperationTeam::RemoveUnit(GameCore::IDType unitId) {
     m_teamMembers.erase(std::remove(m_teamMembers.begin(), m_teamMembers.end(), unitId), m_teamMembers.end());
 }
 
-// Linux XP2 RVA 0x215dde0
-bool OperationTeam::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & partner, GameCore::PlotCoord & location) const {
-    for (const FormationPairs & formation : m_formationPairs) {
-        if (formation.FirstUnit == unit) {
-            partner = formation.SecondUnit;
-            location = formation.Location;
-            return true;
-        }
-        if (formation.SecondUnit == unit) {
-            partner = formation.FirstUnit;
-            location = formation.Location;
-            return true;
-        }
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x215cd50
 AutoVariableString OperationTeam::toString() const {

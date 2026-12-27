@@ -39,6 +39,7 @@
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/Deploy.cpp.h"
 
 #include <cstring>
 

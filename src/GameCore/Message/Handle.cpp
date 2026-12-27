@@ -1,5 +1,6 @@
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/Message/ISignal.hpp"
+#include "au/GameCore/Message/Handle.cpp.h"
 
 #include <utility>
 
@@ -43,7 +44,6 @@ std::size_t Handle::clear() {
     return handle;
 }
 
-// Linux XP2 RVA 0x200d9c0
-std::size_t Handle::get() const { return m_handle; }
+
 
 } // namespace GameCore::Message

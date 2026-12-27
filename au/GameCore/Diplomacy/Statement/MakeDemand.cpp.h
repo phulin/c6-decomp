@@ -1,11 +1,17 @@
-#include "auto/Data/ArrayVariant.inl"
+#if AU < 2
 #include "Data/TypedVariant.inl"
 #include "Data/TypedVariantKeyedContainer.inl"
 #include "Data/VariantType.inl"
+#include "GameCore/Diplomacy/Statement/MakeDeal.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
+#include "String/PaletteAllocator.inl"
+#endif
+#if AU < 3
+#include "auto/Data/ArrayVariant.inl"
 #include "auto/Data/VariantType.inl"
 #include "auto/GameCore/Diplomacy/AI/AiStateInformation.inl"
 #include "auto/GameCore/Diplomacy/Statement/Instance.inl"
-#include "GameCore/Diplomacy/Statement/MakeDeal.inl"
 #include "auto/GameCore/Diplomacy/Statement/MakeDeal.inl"
-#include "Platform/StaticHeapAllocator.inl"
-#include "String/PaletteAllocator.inl"
+#endif

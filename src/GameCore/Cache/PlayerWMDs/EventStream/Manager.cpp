@@ -8,6 +8,7 @@
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/Cache/PlayerWMDs/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::PlayerWMDs::EventStream {
 

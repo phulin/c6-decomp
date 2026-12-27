@@ -1,11 +1,10 @@
 #include "GameCore/Player/TourismIntoFavor.hpp"
 #include "AutoVariableString.hpp"
+#include "au/GameCore/Player/TourismIntoFavor.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2a81760
-TourismIntoFavor::TourismIntoFavor()
-    : m_iTourism(0), m_iFavor(0) {}
+
 
 // Linux XP2 RVA 0x2a81c40
 AutoVariableString TourismIntoFavor::toString() const {

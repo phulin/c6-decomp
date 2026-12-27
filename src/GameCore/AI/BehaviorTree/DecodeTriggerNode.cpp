@@ -41,6 +41,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/DecodeTriggerNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

@@ -1,6 +1,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Player/TreeManagement.hpp"
 #include "AutoVariableString.hpp"
+#include "au/GameCore/Player/TreeManagement.cpp.h"
 
 namespace GameCore::Player {
 

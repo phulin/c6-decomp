@@ -13,6 +13,7 @@
 #include "GameEffects/IEmergencyInterface.hpp"
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"
+#include "au/GameEffects/Requirements/PlayerGotLowTierScoreInEmergency.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -14,6 +14,7 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "au/GameCore/Cache/Context/Instance.cpp.h"
 
 namespace GameCore::Cache::Context {
 

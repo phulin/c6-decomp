@@ -1,5 +1,6 @@
 #include "GameCore/UnitAutomateTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/UnitAutomateTypes.cpp.h"
 
 namespace Serialization {
 

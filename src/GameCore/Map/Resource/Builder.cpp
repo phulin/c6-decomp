@@ -25,6 +25,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameCore/Map/Resource/Builder.cpp.h"
 
 #include <cstring>
 
@@ -51,13 +52,13 @@ bool Builder::SetResourceType(GameCore::Map::Plot::Instance * pkPlot,
         kVisManager.GetRevealedResourceType(Context::Globals::GetLocalObserver(),
                                              pkPlot->GetIndex()) !=
             static_cast<GameCore::ResourceTypes>(-1)) {
-        Reporting::Event::Send(Reporting::Event::Type(0x9aea8529),
+        Reporting::Event::Send(0x9aea8529,
                                pkPlot->GetLocation(), 0);
         pkPlot->m_kVariants.m_eResourceType =
             static_cast<GameCore::Map::Plot::PackedResourceType>(eNewType);
         pkPlot->SetResourceCount(iAmount);
         Reporting::Event::Send(
-            Reporting::Event::Type(0x265857f7),
+            0x265857f7,
             Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
             Reporting::Value(0x74c62f28, static_cast<int>(eCurrentResource)));
     }
@@ -88,7 +89,7 @@ bool Builder::SetResourceType(GameCore::Map::Plot::Instance * pkPlot,
 
     if (eNewType != static_cast<GameCore::ResourceTypes>(-1) &&
         !kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-        Reporting::Event::Send(Reporting::Event::Type(0x8c087865),
+        Reporting::Event::Send(0x8c087865,
                                pkPlot->GetLocation());
     }
 
@@ -139,14 +140,14 @@ bool Builder::UpdateRevealedAt(const GameCore::Map::Plot::Instance * pkPlot,
         return false;
 
     if (pkPlot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1)) {
-        Reporting::Event::Send(Reporting::Event::Type(0x195088c7),
+        Reporting::Event::Send(0x195088c7,
                                pkPlot->GetLocation());
         Reporting::Event::Send(
-            Reporting::Event::Type(0x9aea8529), pkPlot->GetLocation(),
+            0x9aea8529, pkPlot->GetLocation(),
             static_cast<int>(eVisState));
     } else {
         Reporting::Event::Send(
-            Reporting::Event::Type(0x265857f7),
+            0x265857f7,
             Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
             Reporting::Value(0x74c62f28, -1));
     }
@@ -166,7 +167,7 @@ bool Builder::SetResourceCount(GameCore::Map::Plot::Instance * pkPlot,
             .AreVisibilityUpdateMessagesDisabled())
         return true;
 
-    Reporting::Event::Send(Reporting::Event::Type(0x8c087865),
+    Reporting::Event::Send(0x8c087865,
                            pkPlot->GetLocation());
     return true;
 }
@@ -261,10 +262,10 @@ bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot) {
         const GameCore::PlayerTypes eLocalObserver = Context::Globals::GetLocalObserver();
         if (kVisManager.GetRevealedResourceType(eLocalObserver, pkPlot->GetIndex()) !=
             static_cast<GameCore::ResourceTypes>(-1)) {
-            Reporting::Event::Send(Reporting::Event::Type(0x195088c7),
+            Reporting::Event::Send(0x195088c7,
                                    pkPlot->GetLocation());
             Reporting::Event::Send(
-                Reporting::Event::Type(0x9aea8529), pkPlot->GetLocation(),
+                0x9aea8529, pkPlot->GetLocation(),
                 static_cast<int>(kVisManager.GetVisibility(
                     Context::Globals::GetLocalObserver())
                                      .GetRevealedState(pkPlot->GetIndex())));
@@ -292,15 +293,15 @@ bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance * pkPlot) {
     const GameCore::PlayerTypes eLocalObserver = Context::Globals::GetLocalObserver();
     if (kVisManager.GetRevealedResourceType(eLocalObserver, pkPlot->GetIndex()) !=
         static_cast<GameCore::ResourceTypes>(-1)) {
-        Reporting::Event::Send(Reporting::Event::Type(0x195088c7),
+        Reporting::Event::Send(0x195088c7,
                                pkPlot->GetLocation());
         Reporting::Event::Send(
-            Reporting::Event::Type(0x9aea8529), pkPlot->GetLocation(),
+            0x9aea8529, pkPlot->GetLocation(),
             static_cast<int>(kVisManager.GetVisibility(
                 Context::Globals::GetLocalObserver())
                                  .GetRevealedState(pkPlot->GetIndex())));
     } else {
-        Reporting::Event::Send(Reporting::Event::Type(0x265857f7),
+        Reporting::Event::Send(0x265857f7,
                                pkPlot->GetLocation());
     }
     return true;
@@ -347,7 +348,7 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
             kPlayerVis.GetRevealedState(iI);
         if (eResource != ePrevResource ||
             ePrevRevealedState != eRevealedState) {
-            Reporting::Event::Send(Reporting::Event::Type(0x9aea8529),
+            Reporting::Event::Send(0x9aea8529,
                                    pkPlot->GetLocation(),
                                    static_cast<int>(eRevealedState));
         }

@@ -2,6 +2,7 @@
 #include "Serialization/OStream.inl"
 #include "uint16.hpp"
 #include "uint32.hpp"
+#include "au/Serialization/Array.cpp.h"
 
 namespace Serialization {
 

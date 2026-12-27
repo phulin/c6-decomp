@@ -3,6 +3,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Religions/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bf2250
 void GameCore::Rules::Religions::Instance::InitializePostLoad() {

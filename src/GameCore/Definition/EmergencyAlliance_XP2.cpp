@@ -6,46 +6,23 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/EmergencyAlliance_XP2.cpp.h"
 
-// Linux XP2 RVA 0x2053d00
-uint32 GameCore::Definition::EmergencyAlliance_XP2::GetTypeHash() const {
-    return m_EmergencyTypeHash;
-}
 
-// Linux XP2 RVA 0x22315e0
-void GameCore::Definition::EmergencyAlliance_XP2::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x22315f0
-void GameCore::Definition::EmergencyAlliance_XP2::SetIsHostile(bool hostile) {
-    this->m_Hostile = hostile;
-}
 
-// Linux XP2 RVA 0x2231600
-void GameCore::Definition::EmergencyAlliance_XP2::SetIsNoCongress(bool noCongress) {
-    this->m_NoCongress = noCongress;
-}
 
-// Linux XP2 RVA 0x2231610
-void GameCore::Definition::EmergencyAlliance_XP2::SetIsNoTarget(bool noTarget) {
-    this->m_NoTarget = noTarget;
-}
 
-// Linux XP2 RVA 0x2290520
-int32 GameCore::Definition::EmergencyAlliance_XP2::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
 
-// Linux XP2 RVA 0x22c5de0
-void GameCore::Definition::EmergencyAlliance_XP2::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
 
-// Linux XP2 RVA 0x2938be0
-bool GameCore::Definition::EmergencyAlliance_XP2::IsNoCongress() const {
-    return m_NoCongress;
-}
+
+
+
+
+
+
+
+
 
 namespace GameCore::Definition {
 
@@ -69,13 +46,9 @@ void EmergencyAlliance_XP2::SetUIType(const char * uIType) {
     m_UITypeHash = uIType ? GameCore::Utilities::MakeHash(uIType) : 0;
 }
 
-// Linux XP2 RVA 0x2290860
-void EmergencyAlliance_XP2::SetEmergencyReference(const GameCore::Definition::EmergencyAlliance * emergencyReference) { m_EmergencyReference = emergencyReference; }
 
-// Linux XP2 RVA 0x231bbc0
-void EmergencyAlliance_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
-    _ResolveProperties(query, GetTypeName());
-}
+
+
 
 // Linux XP2 RVA 0x231bbf0
 const char * EmergencyAlliance_XP2::GetTypeName() const {
@@ -86,19 +59,10 @@ const char * EmergencyAlliance_XP2::GetTypeName() const {
 // Linux XP2 RVA 0x227b4b0
 EmergencyAlliance_XP2::~EmergencyAlliance_XP2() = default;
 
-// Linux XP2 RVA 0x203bb70
-const DiscussionReferenceCollection & EmergencyAlliance_XP2::GetDiscussionCollectionReference() const {
-    return m_DiscussionCollectionReference;
-}
 
-// Linux XP2 RVA 0x22907a0
-void EmergencyAlliance_XP2::SetDiscussionCollectionReference(DiscussionReferenceCollection && discussionCollectionReference) {
-    m_DiscussionCollectionReference = std::move(discussionCollectionReference);
-}
 
-// Linux XP2 RVA 0x2290b50
-void EmergencyAlliance_XP2::SetScoreSources(EmergencyScoreSourceReferenceCollection && scoreSources) {
-    m_ScoreSources = std::move(scoreSources);
-}
+
+
+
 
 } // namespace GameCore::Definition

@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityReligionAnalysis.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/CityReligionAnalysis.cpp.h"
 
 namespace Serialization {
 

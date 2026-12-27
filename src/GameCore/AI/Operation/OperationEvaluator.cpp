@@ -36,6 +36,7 @@
 #include "GameCore/Lua/Args/Handle.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/Operation/OperationEvaluator.cpp.h"
 
 #include <algorithm>
 #include <cmath>
@@ -52,20 +53,11 @@ extern AiTargetType TARGET_SCRIPT_SUPPLIED;
 extern AiTargetType TARGET_DISASTER_CAPABLE;
 }
 
-// Linux XP2 RVA 0x214ebc0
-bool GameCore::AI::Operation::OperationEvaluator::IsValid() const {
-    return m_isValid;
-}
 
-// Linux XP2 RVA 0x214f0e0
-float GameCore::AI::Operation::OperationEvaluator::GetOdds() const {
-    return m_successRate;
-}
 
-// Linux XP2 RVA 0x214f0f0
-GameCore::FixedPoint GameCore::AI::Operation::OperationEvaluator::Value() const {
-    return m_presentValue;
-}
+
+
+
 
 // Linux XP2 RVA 0x216fde0
 void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
@@ -99,13 +91,9 @@ void OperationEvaluator::ShutdownGame() {
     ms_kVariantManager.Clear();
 }
 
-// Linux XP2 RVA 0x214eba0
-GameCore::IDType OperationEvaluator::GetRunningOperation() const {
-    return m_operationBackupId;
-}
 
-// Linux XP2 RVA 0x214ebb0
-const GameCore::AI::Operation::OperationDef * OperationEvaluator::GetOp() const { return m_operation; }
+
+
 
 // Linux XP2 RVA 0x216fec0
 void OperationEvaluator::Reset() {
@@ -435,11 +423,9 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
 
 } // namespace GameCore::AI::Operation
 
-// Linux XP2 RVA 0x214ed30
-const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetTarget() const { return m_target; }
 
-// Linux XP2 RVA 0x214ed40
-const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetRally() const { return m_rally; }
+
+
 
 namespace GameCore::AI::Operation {
 

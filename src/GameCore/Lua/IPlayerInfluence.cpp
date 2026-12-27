@@ -3,11 +3,11 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "au/GameCore/Lua/IPlayerInfluence.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd62c0
-const char * IPlayerInfluence::GetTypeName() { return "PlayerInfluence"; }
+
 
 // Linux XP2 RVA 0x2cda710
 void IPlayerInfluence::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

@@ -1,15 +1,8 @@
+#if AU < 2
 #include "GameCore/City/BuildQueueCity.inl"
 #include "GameCore/City/BuildQueue.inl"
-#include "auto/GameCore/City/BuildQueue.inl"
-#include "auto/GameCore/City/BuildQueueNode.inl"
-#include "auto/GameCore/City/BuildQueueType.inl"
-#include "auto/GameCore/City/Operations/BaseHandler.inl"
 #include "GameCore/City/Operations/Build.inl"
 #include "GameCore/City/Operations/BuildParameters.inl"
-#include "auto/GameCore/City/Operations/Build.inl"
-#include "auto/GameCore/City/Operations/Operation.inl"
-#include "auto/GameCore/City/Operations/Request.inl"
-#include "auto/GameCore/Lua/ICityBuildQueue.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordInvalid.inl"
@@ -19,11 +12,13 @@
 #include "GameCore/TPlotCoord2.inl"
 #include "GameCore/Utilities/Queue.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#include "TFGXInt2.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
 #include "String/TempT.inl"
-#include "TFGXInt2.inl"
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
@@ -35,3 +30,14 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/City/BuildQueue.inl"
+#include "auto/GameCore/City/BuildQueueNode.inl"
+#include "auto/GameCore/City/BuildQueueType.inl"
+#include "auto/GameCore/City/Operations/BaseHandler.inl"
+#include "auto/GameCore/City/Operations/Build.inl"
+#include "auto/GameCore/City/Operations/Operation.inl"
+#include "auto/GameCore/City/Operations/Request.inl"
+#include "auto/GameCore/Lua/ICityBuildQueue.inl"
+#endif

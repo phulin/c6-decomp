@@ -1,6 +1,7 @@
 #include "AutoVariable/ToString.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "au/GameCore/Game/ErasText.cpp.h"
 
 namespace GameCore::Game {
 

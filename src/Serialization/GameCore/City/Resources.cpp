@@ -11,6 +11,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/City/Resources.cpp.h"
 
 namespace Serialization {
 

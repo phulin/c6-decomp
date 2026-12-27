@@ -196,292 +196,122 @@
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "au/GameCore/Definition/Repository/ProjectsToStartBias.cpp.h"
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x2206820
-void ResolveReferences_ProjectPrereqPrereqProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectPrereqCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
-    ProjectPrereqPrereqProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2206830
-void ResolveReferences_ProjectPrereqProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ProjectPrereqCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
-    ProjectPrereqProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2207520
-void ResolveReferences_Project_YieldConversionProjectReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_YieldConversionCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
-    Project_YieldConversionProjectReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2207530
-void ResolveReferences_Project_YieldConversionYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Project_YieldConversionCollection & rows, const GameCore::Definition::YieldCollection & targets) {
-    Project_YieldConversionYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2207e90
-void ResolveReferences_RandomAgendaAgendaReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaCollection & rows, const GameCore::Definition::AgendaCollection & targets) {
-    RandomAgendaAgendaReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2207ea0
-void ResolveReferences_RandomAgendaLeaderCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaCollection & rows, const GameCore::Definition::LeaderCollection & targets) {
-    RandomAgendaLeaderCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208200
-void ResolveReferences_RandomAgendaForCivicAgendaTagCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaForCivicCollection & rows, const GameCore::Definition::AgendaTagCollection & targets) {
-    RandomAgendaForCivicAgendaTagCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208210
-void ResolveReferences_RandomAgendaForCivicCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaForCivicCollection & rows, const GameCore::Definition::CivicCollection & targets) {
-    RandomAgendaForCivicCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208220
-void ResolveReferences_RandomAgendaForCivicVisibilityReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaForCivicCollection & rows, const GameCore::Definition::VisibilityCollection & targets) {
-    RandomAgendaForCivicVisibilityReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208380
-void ResolveReferences_RandomAgendaInEraAgendaTagCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaInEraCollection & rows, const GameCore::Definition::AgendaTagCollection & targets) {
-    RandomAgendaInEraAgendaTagCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208390
-void ResolveReferences_RandomAgendaInEraEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaInEraCollection & rows, const GameCore::Definition::EraCollection & targets) {
-    RandomAgendaInEraEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22083a0
-void ResolveReferences_RandomAgendaInEraVisibilityReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgendaInEraCollection & rows, const GameCore::Definition::VisibilityCollection & targets) {
-    RandomAgendaInEraVisibilityReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208500
-void ResolveReferences_RandomAgenda_XP2AgendaReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgenda_XP2Collection & rows, const GameCore::Definition::AgendaCollection & targets) {
-    RandomAgenda_XP2AgendaReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208510
-void ResolveReferences_RandomAgenda_XP2RandomAgendaCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomAgenda_XP2Collection & rows, const GameCore::Definition::RandomAgendaCollection & targets) {
-    RandomAgenda_XP2RandomAgendaCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208c40
-void ResolveReferences_RandomEventDamageCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_DamageCollection & targets) {
-    RandomEventDamageCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208c50
-void ResolveReferences_RandomEventFrequencyCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_FrequencyCollection & targets) {
-    RandomEventFrequencyCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208c60
-void ResolveReferences_RandomEventNaturalWonderReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::FeatureCollection & targets) {
-    RandomEventNaturalWonderReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208c70
-void ResolveReferences_RandomEventPillagedImprovementCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_PillagedImprovementCollection & targets) {
-    RandomEventPillagedImprovementCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208c80
-void ResolveReferences_RandomEventTerrainCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_TerrainCollection & targets) {
-    RandomEventTerrainCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208c90
-void ResolveReferences_RandomEventYieldCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEventCollection & rows, const GameCore::Definition::RandomEvent_YieldCollection & targets) {
-    RandomEventYieldCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2208fa0
-void ResolveReferences_RandomEvent_DamageRandomEventReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RandomEvent_DamageCollection & rows, const GameCore::Definition::RandomEventCollection & targets) {
-    RandomEvent_DamageRandomEventReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22118d0
-void ResolveReferences_ResolutionAiChangeCollectionReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResolutionCollection & rows, const GameCore::Definition::CongressAiChangeCollection & targets) {
-    ResolutionAiChangeCollectionReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22118e0
-void ResolveReferences_ResolutionEffects(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResolutionCollection & rows, const GameCore::Definition::ResolutionEffectCollection & targets) {
-    ResolutionEffectsPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22118f0
-void ResolveReferences_ResourceHarvests(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::Resource_HarvestCollection & targets) {
-    ResourceHarvestsPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211900
-void ResolveReferences_ResourceImprovementAdjacentResourceCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::Improvement_ValidAdjacentResourceCollection & targets) {
-    ResourceImprovementAdjacentResourceCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211910
-void ResolveReferences_ResourceImprovementCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::Improvement_ValidResourceCollection & targets) {
-    ResourceImprovementCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211920
-void ResolveReferences_ResourcePrereqCivicReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::CivicCollection & targets) {
-    ResourcePrereqCivicReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211930
-void ResolveReferences_ResourcePrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
-    ResourcePrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211940
-void ResolveReferences_ResourceResourceProjectCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::ProjectCollection & targets) {
-    ResourceResourceProjectCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211950
-void ResolveReferences_ResourceStartBiasResourceCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::StartBiasResourceCollection & targets) {
-    ResourceStartBiasResourceCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211960
-void ResolveReferences_ResourceStrategicUnitCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::UnitCollection & targets) {
-    ResourceStrategicUnitCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211970
-void ResolveReferences_ResourceTradeRouteYieldChanges(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::Resource_TradeRouteYieldCollection & targets) {
-    ResourceTradeRouteYieldChangesPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211980
-void ResolveReferences_ResourceValidTerrains(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::TerrainCollection & targets) {
-    ResourceValidTerrainsPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211990
-void ResolveReferences_ResourceYieldChangeCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ResourceCollection & rows, const GameCore::Definition::Resource_YieldChangeCollection & targets) {
-    ResourceYieldChangeCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22119a0
-void ResolveReferences_Resource_ConditionResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_ConditionCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
-    Resource_ConditionResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22119b0
-void ResolveReferences_Resource_ConsumptionResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_ConsumptionCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
-    Resource_ConsumptionResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22119c0
-void ResolveReferences_Resource_ConsumptionTechnologyReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_ConsumptionCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
-    Resource_ConsumptionTechnologyReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22119d0
-void ResolveReferences_Resource_HarvestPrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_HarvestCollection & rows, const GameCore::Definition::TechnologyCollection & targets) {
-    Resource_HarvestPrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22119e0
-void ResolveReferences_Resource_HarvestYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_HarvestCollection & rows, const GameCore::Definition::YieldCollection & targets) {
-    Resource_HarvestYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x22119f0
-void ResolveReferences_Resource_TradeRouteYieldYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_TradeRouteYieldCollection & rows, const GameCore::Definition::YieldCollection & targets) {
-    Resource_TradeRouteYieldYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a00
-void ResolveReferences_Resource_YieldChangeYieldReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Resource_YieldChangeCollection & rows, const GameCore::Definition::YieldCollection & targets) {
-    Resource_YieldChangeYieldReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a10
-void ResolveReferences_RoutePrereqEraReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::RouteCollection & rows, const GameCore::Definition::EraCollection & targets) {
-    RoutePrereqEraReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a20
-void ResolveReferences_RouteValidBuildUnits(::Database::IDatabaseConnection1 * db, GameCore::Definition::RouteCollection & rows, const GameCore::Definition::Route_ValidBuildUnitCollection & targets) {
-    RouteValidBuildUnitsPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a30
-void ResolveReferences_Route_ResourceCostResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ResourceCostCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
-    Route_ResourceCostResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a40
-void ResolveReferences_Route_ResourceCostRouteReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ResourceCostCollection & rows, const GameCore::Definition::RouteCollection & targets) {
-    Route_ResourceCostRouteReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a50
-void ResolveReferences_Route_ValidBuildUnitRouteReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ValidBuildUnitCollection & rows, const GameCore::Definition::RouteCollection & targets) {
-    Route_ValidBuildUnitRouteReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a60
-void ResolveReferences_Route_ValidBuildUnitUnitReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_ValidBuildUnitCollection & rows, const GameCore::Definition::UnitCollection & targets) {
-    Route_ValidBuildUnitUnitReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a70
-void ResolveReferences_Route_XP2PrereqTechReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_XP2Collection & rows, const GameCore::Definition::TechnologyCollection & targets) {
-    Route_XP2PrereqTechReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a80
-void ResolveReferences_Route_XP2RouteReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::Route_XP2Collection & rows, const GameCore::Definition::RouteCollection & targets) {
-    Route_XP2RouteReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211a90
-void ResolveReferences_ScoringCategoryScoringLineItemCollection(::Database::IDatabaseConnection1 * db, GameCore::Definition::ScoringCategoryCollection & rows, const GameCore::Definition::ScoringLineItemCollection & targets) {
-    ScoringCategoryScoringLineItemCollectionPropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211aa0
-void ResolveReferences_ScoringLineItemCategoryReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::ScoringLineItemCollection & rows, const GameCore::Definition::ScoringCategoryCollection & targets) {
-    ScoringLineItemCategoryReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211ab0
-void ResolveReferences_SecretSocietyGovernorReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::SecretSocietyCollection & rows, const GameCore::Definition::GovernorCollection & targets) {
-    SecretSocietyGovernorReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211ac0
-void ResolveReferences_StartBiasFeatureCivilizationReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartBiasFeatureCollection & rows, const GameCore::Definition::CivilizationCollection & targets) {
-    StartBiasFeatureCivilizationReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211ad0
-void ResolveReferences_StartBiasFeatureFeatureReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartBiasFeatureCollection & rows, const GameCore::Definition::FeatureCollection & targets) {
-    StartBiasFeatureFeatureReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211ae0
-void ResolveReferences_StartBiasResourceCivilizationReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartBiasResourceCollection & rows, const GameCore::Definition::CivilizationCollection & targets) {
-    StartBiasResourceCivilizationReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211af0
-void ResolveReferences_StartBiasResourceResourceReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartBiasResourceCollection & rows, const GameCore::Definition::ResourceCollection & targets) {
-    StartBiasResourceResourceReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
 
-// Linux XP2 RVA 0x2211b00
-void ResolveReferences_StartBiasRiverCivilizationReference(::Database::IDatabaseConnection1 * db, GameCore::Definition::StartBiasRiverCollection & rows, const GameCore::Definition::CivilizationCollection & targets) {
-    StartBiasRiverCivilizationReferencePropertyBuilder::ResolveReferences(db, rows, targets);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Definition

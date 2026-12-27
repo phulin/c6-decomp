@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/HandicapTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/HandicapTypes.cpp.h"
 
 namespace Serialization {
 

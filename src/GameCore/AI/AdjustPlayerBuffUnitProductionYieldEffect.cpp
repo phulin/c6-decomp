@@ -12,6 +12,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustPlayerBuffUnitProductionYieldEffect.cpp.h"
 
 namespace GameCore::AI {
 

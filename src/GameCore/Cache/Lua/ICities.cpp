@@ -4,6 +4,7 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Cache/Lua/ICities.cpp.h"
 
 namespace GameCore::Cache::Lua {
 

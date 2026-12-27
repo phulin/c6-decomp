@@ -25,6 +25,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/WorldBuilder/Player/Remapping/Entry.hpp"
+#include "au/GameCore/WorldBuilder/Player/Serializer.cpp.h"
 
 namespace Platform {
 int _stricmp(const char*, const char*);

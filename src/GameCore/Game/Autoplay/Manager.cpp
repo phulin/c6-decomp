@@ -11,6 +11,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Platform/Functions.hpp"
+#include "au/GameCore/Game/Autoplay/Manager.cpp.h"
 
 namespace GameCore::Game::Autoplay {
 
@@ -159,8 +160,7 @@ void Manager::CheckStateChange() {
     }
 }
 
-// Linux XP2 RVA 0x2a26a20
-bool Manager::IsActive() { return m_bActive; }
+
 
 // Linux XP2 RVA 0x2824c20
 void Manager::OnPostGameInitialize(bool) {

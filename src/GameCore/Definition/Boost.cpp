@@ -27,66 +27,35 @@
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Utilities/Queue.hpp"
+#include "au/GameCore/Definition/Boost.cpp.h"
 
-// Linux XP2 RVA 0x1fcd100
-int32 GameCore::Definition::Boost::GetNumItems() const {
-    return m_NumItems;
-}
 
-// Linux XP2 RVA 0x2223760
-void GameCore::Definition::Boost::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x2223770
-void GameCore::Definition::Boost::SetBoost(int32 boost) {
-    this->m_Boost = boost;
-}
 
-// Linux XP2 RVA 0x2223780
-void GameCore::Definition::Boost::SetBoostID(int32 boostID) {
-    this->m_BoostID = boostID;
-}
 
-// Linux XP2 RVA 0x2223790
-void GameCore::Definition::Boost::SetNumItems(int32 numItems) {
-    this->m_NumItems = numItems;
-}
 
-// Linux XP2 RVA 0x22237c0
-void GameCore::Definition::Boost::SetTriggerId(int32 triggerId) {
-    this->m_TriggerId = triggerId;
-}
 
-// Linux XP2 RVA 0x2284260
-int32 GameCore::Definition::Boost::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
 
-// Linux XP2 RVA 0x22afba0
-void GameCore::Definition::Boost::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
 
-// Linux XP2 RVA 0x2849bd0
-int32 GameCore::Definition::Boost::GetBoost() const {
-    return m_Boost;
-}
+
+
+
+
+
+
+
+
+
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231af20
-void Boost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+
 
 // Linux XP2 RVA 0x2278cd0
 // Linux XP2 RVA 0x2278da0
 Boost::~Boost() = default;
 
-// Linux XP2 RVA 0x21eb5a0
-void Boost::SetBoostClass(const char * boostClass) {
-    if (boostClass) m_BoostClass = boostClass;
-    else m_BoostClass.Empty();
-}
+
 
 // Linux XP2 RVA 0x21eb5c0
 void Boost::SetBoostingCivicType(const char * boostingCivicType) {
@@ -106,10 +75,7 @@ void Boost::SetBuildingType(const char * buildingType) {
     else m_BuildingType.Clear();
 }
 
-// Linux XP2 RVA 0x2a81140
-const char * Boost::GetCivicType() const {
-    return m_CivicType.IsValid() ? m_CivicType.Get().c_str() : nullptr;
-}
+
 
 // Linux XP2 RVA 0x21eb6e0
 void Boost::SetCivicType(const char * civicType) {
@@ -123,10 +89,7 @@ void Boost::SetDistrictType(const char * districtType) {
     else m_DistrictType.Clear();
 }
 
-// Linux XP2 RVA 0x2849c60
-const char * Boost::GetGovernmentSlotType() const {
-    return m_GovernmentSlotType.IsValid() ? m_GovernmentSlotType.Get().c_str() : nullptr;
-}
+
 
 // Linux XP2 RVA 0x21eb7a0
 void Boost::SetGovernmentSlotType(const char * governmentSlotType) {
@@ -146,10 +109,7 @@ void Boost::SetImprovementType(const char * improvementType) {
     else m_ImprovementType.Clear();
 }
 
-// Linux XP2 RVA 0x28499a0
-const char * Boost::GetRequirementSetId() const {
-    return m_RequirementSetId.IsValid() ? m_RequirementSetId.Get().c_str() : nullptr;
-}
+
 
 // Linux XP2 RVA 0x21eb8f0
 void Boost::SetRequirementSetId(const char * requirementSetId) {
@@ -157,15 +117,9 @@ void Boost::SetRequirementSetId(const char * requirementSetId) {
     else m_RequirementSetId.Clear();
 }
 
-// Linux XP2 RVA 0x1fcd180
-bool Boost::IsRequiresResource() const {
-    return m_RequiresResource;
-}
 
-// Linux XP2 RVA 0x22237a0
-void Boost::SetIsRequiresResource(bool requiresResource) {
-    m_RequiresResource = requiresResource;
-}
+
+
 
 // Linux XP2 RVA 0x21eb960
 void Boost::SetResourceType(const char * resourceType) {
@@ -173,10 +127,7 @@ void Boost::SetResourceType(const char * resourceType) {
     else m_ResourceType.Clear();
 }
 
-// Linux XP2 RVA 0x2b8e830
-const char * Boost::GetTechnologyType() const {
-    return m_TechnologyType.IsValid() ? m_TechnologyType.Get().c_str() : nullptr;
-}
+
 
 // Linux XP2 RVA 0x21eb9d0
 void Boost::SetTechnologyType(const char * technologyType) {
@@ -184,17 +135,9 @@ void Boost::SetTechnologyType(const char * technologyType) {
     else m_TechnologyType.Clear();
 }
 
-// Linux XP2 RVA 0x21eba40
-void Boost::SetTriggerDescription(const char * triggerDescription) {
-    if (triggerDescription) m_TriggerDescription = triggerDescription;
-    else m_TriggerDescription.Empty();
-}
 
-// Linux XP2 RVA 0x21eba60
-void Boost::SetTriggerLongDescription(const char * triggerLongDescription) {
-    if (triggerLongDescription) m_TriggerLongDescription = triggerLongDescription;
-    else m_TriggerLongDescription.Empty();
-}
+
+
 
 // Linux XP2 RVA 0x21eba80
 void Boost::SetUnit1Type(const char * unit1Type) {
@@ -208,79 +151,34 @@ void Boost::SetUnit2Type(const char * unit2Type) {
     else m_Unit2Type.Clear();
 }
 
-// Linux XP2 RVA 0x2849c50
-const Civic * Boost::GetBoostingCivicReference() const {
-    return m_BoostingCivicReference;
-}
 
-// Linux XP2 RVA 0x2284280
-void Boost::SetBoostingCivicReference(const Civic * boostingCivicReference) {
-    m_BoostingCivicReference = boostingCivicReference;
-}
 
-// Linux XP2 RVA 0x22842b0
-void Boost::SetBoostingTechReference(const Technology * boostingTechReference) {
-    m_BoostingTechReference = boostingTechReference;
-}
 
-// Linux XP2 RVA 0x2284340
-void Boost::SetBoostReference(const BoostName * boostReference) {
-    m_BoostReference = boostReference;
-}
 
-// Linux XP2 RVA 0x2284370
-void Boost::SetBuildingReference(const Building * buildingReference) {
-    m_BuildingReference = buildingReference;
-}
 
-// Linux XP2 RVA 0x22843a0
-void Boost::SetCivicReference(const Civic * civicReference) {
-    m_CivicReference = civicReference;
-}
 
-// Linux XP2 RVA 0x22843d0
-void Boost::SetDistrictReference(const District * districtReference) {
-    m_DistrictReference = districtReference;
-}
 
-// Linux XP2 RVA 0x2849ca0
-const GovernmentTier * Boost::GetGovernmentTierReference() const {
-    return m_GovernmentTierReference;
-}
 
-// Linux XP2 RVA 0x2284460
-void Boost::SetGovernmentTierReference(const GovernmentTier * governmentTierReference) {
-    m_GovernmentTierReference = governmentTierReference;
-}
 
-// Linux XP2 RVA 0x2284490
-void Boost::SetImprovementReference(const Improvement * improvementReference) {
-    m_ImprovementReference = improvementReference;
-}
 
-// Linux XP2 RVA 0x1fcd1b0
-const Resource * Boost::GetResourceReference() const {
-    return m_ResourceReference;
-}
 
-// Linux XP2 RVA 0x22844c0
-void Boost::SetResourceReference(const Resource * resourceReference) {
-    m_ResourceReference = resourceReference;
-}
 
-// Linux XP2 RVA 0x22844f0
-void Boost::SetTechnologyReference(const Technology * technologyReference) {
-    m_TechnologyReference = technologyReference;
-}
 
-// Linux XP2 RVA 0x2284520
-void Boost::SetUnit1Reference(const Unit * unit1Reference) {
-    m_Unit1Reference = unit1Reference;
-}
 
-// Linux XP2 RVA 0x2284550
-void Boost::SetUnit2Reference(const Unit * unit2Reference) {
-    m_Unit2Reference = unit2Reference;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Definition

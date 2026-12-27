@@ -14,6 +14,7 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementState.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Requirements/UnitPromotionClassMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

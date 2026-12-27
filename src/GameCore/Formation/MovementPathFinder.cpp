@@ -13,6 +13,7 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameCore/Formation/MovementPathFinder.cpp.h"
 
 namespace GameCore::Formation {
 

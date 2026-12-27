@@ -1,7 +1,6 @@
+#if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
-#include "auto/GameCore/GameSummary/Instance.inl"
-#include "auto/GameCore/GameSummary/InternedString.inl"
 #include "GameCore/GameSummary/Repository.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/IndexListDestructor.inl"
@@ -14,14 +13,13 @@
 #include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDValue.inl"
-#include "auto/GameCore/Player/ComponentID.inl"
-#include "auto/GameCore/Player/OldPromiseData_Do_Not_Use.inl"
-#include "auto/GameCore/Player/PromiseData.inl"
 #include "GameCore/Shared/GameSummaryRepository.inl"
 #include "GameEffects/Memory/Allocator.inl"
 #include "Platform/StaticHeapAllocator.inl"
-#include "auto/Serialization/IStream.inl"
-#include "auto/Serialization/OStream.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultStatic.inl"
@@ -34,6 +32,14 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/GameSummary/Instance.inl"
+#include "auto/GameCore/GameSummary/InternedString.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "auto/GameCore/Player/OldPromiseData_Do_Not_Use.inl"
+#include "auto/GameCore/Player/PromiseData.inl"
+#include "auto/Serialization/IStream.inl"
+#include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

@@ -18,6 +18,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/IPlotInterface.hpp"
+#include "au/GameEffects/Requirements/PlotRequirement.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -39,10 +40,7 @@ bool PlotRequirement::OnInitialize(const GameEffects::RequirementParameters& par
 // Linux XP2 RVA 0x238f1c0
 bool PlotRequirement::PlotRequirement_OnInitialize(const GameEffects::RequirementParameters &) { return true; }
 
-// Linux XP2 RVA 0x2373e70
-bool PlotRequirement::IsFixedPlot() {
-    return m_bFixedPlot;
-}
+
 
 // Linux XP2 RVA 0x238f1d0
 RequirementState PlotRequirement::Test() {
@@ -57,10 +55,6 @@ RequirementState PlotRequirement::Test() {
     return result;
 }
 
-// Linux XP2 RVA 0x238f0b0
-// Linux XP2 RVA 0x23f8b20
-PlotRequirement::~PlotRequirement() {
-    m_UnitMovedEventHandle.Unsubscribe();
-}
+
 
 } // namespace GameEffects::Requirements

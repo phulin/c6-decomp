@@ -4,6 +4,7 @@
 #include "GameCore/AI/BehaviorTree/DecisionState.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/HasPlayerAbilityDecorator.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

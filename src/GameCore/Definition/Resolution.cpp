@@ -4,6 +4,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
 #include "GameCore/Definition/Resolution.inl"
+#include "au/GameCore/Definition/Resolution.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -11,25 +12,13 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x227fa80
 Resolution::~Resolution() = default;
 
-// Linux XP2 RVA 0x210e420
-int32 Resolution::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
 
-// Linux XP2 RVA 0x226b1e0
-void Resolution::SetDatabaseRowId(int32 rowId) {
-    m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x22fc1a0
-void Resolution::SetCollectionIndex(uint32 index) {
-    m_CollectionIndex = index;
-}
 
-// Linux XP2 RVA 0x231dd20
-const char * Resolution::GetTypeName() const {
-    return m_ResolutionType.c_str();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2214980
 void Resolution::SetAILuaTargetChooser(const char * aILuaTargetChooser) {
@@ -73,10 +62,7 @@ void Resolution::SetEffect2Description(const char * effect2Description) {
     else m_Effect2Description.Clear();
 }
 
-// Linux XP2 RVA 0x226b1f0
-void Resolution::SetIsInjectionOnly(bool injectionOnly) {
-    m_InjectionOnly = injectionOnly;
-}
+
 
 // Linux XP2 RVA 0x2214bb0
 void Resolution::SetLatestEra(const char * latestEra) {
@@ -85,16 +71,9 @@ void Resolution::SetLatestEra(const char * latestEra) {
     m_LatestEraHash = latestEra ? GameCore::Utilities::MakeHash(latestEra) : 0;
 }
 
-// Linux XP2 RVA 0x295e110
-const char * Resolution::GetName() const {
-    return m_Name.c_str();
-}
 
-// Linux XP2 RVA 0x2214c30
-void Resolution::SetName(const char * name) {
-    if (name) m_Name = name;
-    else m_Name.Empty();
-}
+
+
 
 // Linux XP2 RVA 0x2214c50
 void Resolution::SetResolutionType(const char * resolutionType) {
@@ -116,19 +95,10 @@ void Resolution::SetValidationLua(const char * validationLua) {
     else m_ValidationLua.Clear();
 }
 
-// Linux XP2 RVA 0x231f4e0
-void Resolution::SetAiChangeCollectionReference(CongressAiChangeReferenceCollection && aiChangeCollectionReference) {
-    m_AiChangeCollectionReference = std::move(aiChangeCollectionReference);
-}
 
-// Linux XP2 RVA 0x231f7d0
-void Resolution::SetEffects(ResolutionEffectReferenceCollection && effects) {
-    m_Effects = std::move(effects);
-}
 
-// Linux XP2 RVA 0x231dcf0
-void Resolution::ResolveProperties(::Database::IDatabaseQuery1 * query) {
-    _ResolveProperties(query, GetTypeName());
-}
+
+
+
 
 } // namespace GameCore::Definition

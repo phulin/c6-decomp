@@ -29,6 +29,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/TeleportToCity.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -49,10 +50,7 @@ UnitOperationTypes TeleportToCity::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
-// Linux XP2 RVA 0x2db86d0
-TeleportToCity::TeleportToCity() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
 
 // Linux XP2 RVA 0x2db8700
 bool TeleportToCity::CanStart(const GameCore::Unit::Instance * pkUnit,

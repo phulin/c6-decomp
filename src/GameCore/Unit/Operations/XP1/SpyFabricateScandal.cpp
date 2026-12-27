@@ -45,6 +45,7 @@
 #include "FixedPointT.inl"
 #include "fastdelegate/MakeDelegate.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/XP1/SpyFabricateScandal.cpp.h"
 
 namespace GameCore::Unit::Operations::XP1 {
 

@@ -1,5 +1,8 @@
+#if AU < 2
 #include "GameCore/Unit/Movement/PlotEntry.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/LinearAlloc/LinearBlock.inl"
@@ -9,3 +12,4 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif

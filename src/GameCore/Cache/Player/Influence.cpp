@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerInfluence/EventStream/Entry.hpp"
 #include "GameCore/Player/Influence.hpp"
+#include "au/GameCore/Cache/Player/Influence.cpp.h"
 
 // Linux XP2 RVA 0x27de630
 void GameCore::Cache::Player::Influence::Uninitialize() {

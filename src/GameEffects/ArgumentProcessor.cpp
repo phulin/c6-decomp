@@ -8,6 +8,7 @@
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/LexicalConversion/Functions.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "au/GameEffects/ArgumentProcessor.cpp.h"
 
 #include <algorithm>
 #include <cctype>
@@ -38,9 +39,7 @@ ArgumentProcessor::ArgumentProcessor(const RequirementParameters& parameters) {
     m_Owner = parameters.Context;
 }
 
-// Linux XP2 RVA 0x20dd310
-// Linux XP2 RVA 0x20e0c60
-ArgumentProcessor::~ArgumentProcessor() = default;
+
 
 // Linux XP2 RVA 0x2326350
 const ArgumentDefinition* ArgumentProcessor::FindArgument(ArgumentName name) const {

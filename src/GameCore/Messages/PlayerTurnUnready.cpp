@@ -29,6 +29,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
+#include "au/GameCore/Messages/PlayerTurnUnready.cpp.h"
 
 // Linux XP2 RVA 0x2d28520
 bool GameCore::Messages::PlayerTurnUnready::GetUnreadiesTurn() const {
@@ -74,11 +75,11 @@ void PlayerTurnUnready::Execute() const {
 
         if (player.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x1100e2cbu),
+                0x1100e2cbu,
                 static_cast<int>(player.GetID()));
         } else {
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x24e93f28u),
+                0x24e93f28u,
                 static_cast<int>(player.GetID()));
         }
         return;

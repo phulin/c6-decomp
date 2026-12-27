@@ -5,6 +5,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/CivicAnalysis.cpp.h"
 
 namespace Serialization {
 

@@ -16,6 +16,7 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Requirements/CityOccupied.cpp.h"
 
 namespace GameEffects::Requirements {
 

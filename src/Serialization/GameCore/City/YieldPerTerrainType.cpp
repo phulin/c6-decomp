@@ -4,6 +4,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/City/YieldPerTerrainType.cpp.h"
 
 namespace Serialization {
 

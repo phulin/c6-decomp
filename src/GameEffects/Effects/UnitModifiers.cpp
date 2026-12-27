@@ -29,6 +29,7 @@
 #include "GameEffects/Effects/AdjustUnitValidTerrain.hpp"
 #include "GameEffects/Effects/AdjustUnitWMDProtection.hpp"
 #include "GameEffects/Effects/GrantHealAfterAction.hpp"
+#include "au/GameEffects/Effects/UnitModifiers.cpp.h"
 
 namespace GameEffects::Effects {
 

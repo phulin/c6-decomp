@@ -1,7 +1,5 @@
-#include "auto/GameCore/Definition/BonusMinorStartingUnit.inl"
-#include "auto/GameCore/Definition/BonusMinorStartingUnitUnitReferencePropertyBuilder.inl"
+#if AU < 2
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/UnitCombatRange.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
@@ -12,12 +10,20 @@
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitProductionTraits.inl"
 #include "GameCore/Definition/UnitTypeHash.inl"
-#include "auto/GameCore/Definition/Unit.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
 #include "String/TempT.inl"
 #include "Types/Ptr64Support/Storage.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Definition/BonusMinorStartingUnit.inl"
+#include "auto/GameCore/Definition/BonusMinorStartingUnitUnitReferencePropertyBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Unit.inl"
+#endif

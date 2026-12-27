@@ -46,6 +46,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Players/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bf1410
 void GameCore::Rules::Players::Instance::InitializePostLoad() {
@@ -253,7 +254,7 @@ void Instance::OnPlotVisibilityChanged(const GameCore::Map::Plot::Instance* pkPl
             GameCore::Context::Globals::GetGame()->GetSignals().OnUnitDiscoveredVolcano.Dispatch(unit, plotIndex);
         }
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x7d35ca0c), pkPlot->GetLocation(), player);
+            0x7d35ca0c, pkPlot->GetLocation(), player);
     }
 
     const auto* feature = GameCore::Definitions::GetFeatureDefinitions().Find(
@@ -262,7 +263,7 @@ void Instance::OnPlotVisibilityChanged(const GameCore::Map::Plot::Instance* pkPl
         const int featureIndex = feature->GetCollectionIndex();
         if (static_cast<int>(pkPlot->GetFeatureType()) == featureIndex) {
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xee846031), pkPlot->GetLocation(), player);
+                0xee846031, pkPlot->GetLocation(), player);
         }
     }
 
@@ -272,7 +273,7 @@ void Instance::OnPlotVisibilityChanged(const GameCore::Map::Plot::Instance* pkPl
         const int featureIndex = feature->GetCollectionIndex();
         if (static_cast<int>(pkPlot->GetFeatureType()) == featureIndex) {
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xee846031), pkPlot->GetLocation(), player);
+                0xee846031, pkPlot->GetLocation(), player);
         }
     }
 
@@ -282,13 +283,13 @@ void Instance::OnPlotVisibilityChanged(const GameCore::Map::Plot::Instance* pkPl
         const int featureIndex = feature->GetCollectionIndex();
         if (static_cast<int>(pkPlot->GetFeatureType()) == featureIndex) {
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xee846031), pkPlot->GetLocation(), player);
+                0xee846031, pkPlot->GetLocation(), player);
         }
     }
 
     if (pkPlot->GetFeatureType() == static_cast<GameCore::FeatureTypes>(0x52b57726)) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xee846031), pkPlot->GetLocation(), player);
+            0xee846031, pkPlot->GetLocation(), player);
     }
 
     feature = GameCore::Definitions::GetFeatureDefinitions().Find(
@@ -297,7 +298,7 @@ void Instance::OnPlotVisibilityChanged(const GameCore::Map::Plot::Instance* pkPl
         const int featureIndex = feature->GetCollectionIndex();
         if (static_cast<int>(pkPlot->GetFeatureType()) == featureIndex) {
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x8bed8ec4), pkPlot->GetLocation(), player);
+                0x8bed8ec4, pkPlot->GetLocation(), player);
         }
     }
 

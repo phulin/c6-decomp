@@ -59,6 +59,7 @@
 #include "Serialization/IStream.hpp"
 #include "VertexToIndex.inl"
 #include "Types/HashMap.inl"
+#include "au/GameCore/Trade/Graph.cpp.h"
 
 #include <algorithm>
 

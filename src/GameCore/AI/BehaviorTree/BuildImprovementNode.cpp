@@ -24,6 +24,7 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/XP2/BuildImprovementAdjacent.hpp"
 #include "GameCore/Unit/Operations/XP2/BuildRoute.hpp"
+#include "au/GameCore/AI/BehaviorTree/BuildImprovementNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

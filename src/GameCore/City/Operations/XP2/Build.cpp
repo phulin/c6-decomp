@@ -14,6 +14,7 @@
 #include "GameCore/Reporting/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/City/Operations/XP2/Build.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_PRODUCTION; }
 

@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/CityWarWeariness.hpp"
+#include "au/GameCore/Player/CityWarWeariness.cpp.h"
 
 namespace GameCore::Player {
 

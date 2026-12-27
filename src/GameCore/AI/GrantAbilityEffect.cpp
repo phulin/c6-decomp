@@ -20,6 +20,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ModifierSystem.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/GrantAbilityEffect.cpp.h"
 
 namespace GameCore::AI {
 

@@ -4,6 +4,7 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "au/GameCore/WorldBuilder/District/PillagedHandler.cpp.h"
 
 namespace GameCore::WorldBuilder::District {
 

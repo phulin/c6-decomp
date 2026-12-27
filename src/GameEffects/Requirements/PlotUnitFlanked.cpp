@@ -30,6 +30,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IPlotInterface.hpp"
 #include "Types/Vector.inl"
+#include "au/GameEffects/Requirements/PlotUnitFlanked.cpp.h"
 
 namespace GameEffects::Requirements {
 

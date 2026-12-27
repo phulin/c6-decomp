@@ -1,5 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/WMDs.hpp"
+#include "au/GameCore/Player/WMDCounts.cpp.h"
 
 namespace GameCore::Player {
 

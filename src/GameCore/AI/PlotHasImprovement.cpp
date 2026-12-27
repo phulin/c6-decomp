@@ -2,6 +2,7 @@
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameCore/AI/PlotHasImprovement.cpp.h"
 
 #include <algorithm>
 

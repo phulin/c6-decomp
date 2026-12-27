@@ -1,8 +1,10 @@
+#if AU < 2
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/GreatPerson.inl"
-#include "auto/GameCore/Unit/GreatPerson.inl"
 #include "GameCore/Unit/Movement/PlotEntry.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -18,3 +20,7 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Unit/GreatPerson.inl"
+#endif

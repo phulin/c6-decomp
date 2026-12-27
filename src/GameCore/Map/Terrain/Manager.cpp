@@ -56,6 +56,7 @@
 #include "GameCore/Map/IInstance.inl"
 #include "GameCore/Map/Territory/Instance.inl"
 #include "GameCore/Types/Functions.inl"
+#include "au/GameCore/Map/Terrain/Manager.cpp.h"
 
 // Linux XP2 RVA 0x2df0110
 void GameCore::Map::Terrain::Manager::Uninitialize() {
@@ -191,30 +192,15 @@ void Manager::DiscoverTerritory(GameCore::Map::Territory::Instance * pkTerritory
     }
 }
 
-// Linux XP2 RVA 0x21d5420
-const GameCore::Map::Terrain::CoastalLowlandDataModel & Manager::GetCoastalLowlands() const {
-    return m_kCoastalLowlandData;
-}
 
-// Linux XP2 RVA 0x285fb80
-bool Manager::IsFlooded(int plot) const {
-    return GetCoastalLowlands().IsFlooded(plot);
-}
 
-// Linux XP2 RVA 0x285fc60
-GameCore::Map::Terrain::CoastalLowlandDataHandler & Manager::EditCoastalLowlands() {
-    return m_kCoastalLowlandData;
-}
 
-// Linux XP2 RVA 0x2861e60
-GameCore::CoastalLowlandTypes Manager::GetCoastalLowlandType(int plot) const {
-    return GetCoastalLowlands().GetCoastalLowlandType(plot);
-}
 
-// Linux XP2 RVA 0x2861e80
-bool Manager::IsSubmerged(int plot) const {
-    return GetCoastalLowlands().IsSubmerged(plot);
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2dedb50
 GameCore::Map::Terrain::Manager * Manager::CreateComponent(GameCore::Map::IInstance * parent) {
@@ -289,25 +275,13 @@ const XP2::Map::Instance & Manager::GetParent() const {
     return *static_cast<const XP2::Map::Instance*>(m_pkParent);
 }
 
-// Linux XP2 RVA 0x2974540
-void Manager::FloodCoast(CoastalLowlandTypes eLowlandType, RandomEventTypes eEvent) {
-    EditCoastalLowlands().FloodCoast(eLowlandType, eEvent);
-}
 
-// Linux XP2 RVA 0x2974560
-void Manager::SubmergeCoast(CoastalLowlandTypes eLowlandType, RandomEventTypes eEvent) {
-    EditCoastalLowlands().SubmergeCoast(eLowlandType, eEvent);
-}
 
-// Linux XP2 RVA 0x2bd7ac0
-void Manager::ClearCoastalFlooding(const City::Instance * pkCity) {
-    EditCoastalLowlands().ClearCoastalFlooding(pkCity);
-}
 
-// Linux XP2 RVA 0x2ccea80
-void Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
-    EditCoastalLowlands().ClearCoastalFlooding(kCityID);
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2df1220
 bool Manager::IsDesertInGame(NamedDesertTypes eDesert) const {

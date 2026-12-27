@@ -14,6 +14,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "au/GameEffects/Requirements/PlayerEraAtLeast.cpp.h"
 
 namespace GameEffects::Requirements {
 

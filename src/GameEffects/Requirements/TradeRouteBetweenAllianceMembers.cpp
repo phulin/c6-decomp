@@ -9,6 +9,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "au/GameEffects/Requirements/TradeRouteBetweenAllianceMembers.cpp.h"
 
 namespace GameEffects::Requirements {
 

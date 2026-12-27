@@ -11,6 +11,7 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustCityGreatPersonEffect.cpp.h"
 
 namespace GameCore::AI {
 

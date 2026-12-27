@@ -4,6 +4,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/PlotAppealBetween.cpp.h"
 
 namespace GameCore::AI {
 

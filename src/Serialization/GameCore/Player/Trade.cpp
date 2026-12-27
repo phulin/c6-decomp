@@ -13,6 +13,7 @@
 #include "Serialization/Array.inl"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/Trade.cpp.h"
 
 namespace Serialization {
 

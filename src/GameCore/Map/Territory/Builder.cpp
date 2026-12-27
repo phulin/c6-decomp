@@ -41,6 +41,7 @@
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Map/Territory/Builder.cpp.h"
 
 // Use the existing instantiation in Platform/StaticHeapAllocator.cpp for the water region vector.
 extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);

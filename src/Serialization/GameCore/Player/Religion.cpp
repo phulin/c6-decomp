@@ -7,6 +7,7 @@
 #include "GameCore/Player/BeliefYield.hpp"
 #include "GameCore/Player/ReligionBuildingYieldModifier.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Player/Religion.cpp.h"
 
 namespace Serialization {
 

@@ -4,6 +4,7 @@
 #include "GameCore/Definition/EmergencyAlliance_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "au/GameCore/Definition/EmergencyAlliance_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -33,15 +34,8 @@ GameCore::Definition::EmergencyAlliance_XP2 * EmergencyAlliance_XP2CollectionBui
     return row;
 }
 
-// Linux XP2 RVA 0x21f6560
-const char * EmergencyAlliance_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Emergencies_XP2";
-}
 
-// Linux XP2 RVA 0x21f6570
-const char * EmergencyAlliance_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, EmergencyType, Hostile, NoCongress, NoTarget, UIBackgroundPrefix, UIType FROM "
-           "Emergencies_XP2 ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -27,6 +27,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Types/Vector.inl"
+#include "au/GameEffects/Effects/KillEmergencyTargetSpyInCity.cpp.h"
 
 // XP2 reads the unit owner and iterates the component IDs without
 // additional cleanup edges in Apply.

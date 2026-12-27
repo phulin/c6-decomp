@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/District/AppealYieldChange.hpp"
+#include "au/GameCore/District/AppealYieldChange.cpp.h"
 
 namespace GameCore::District {
 

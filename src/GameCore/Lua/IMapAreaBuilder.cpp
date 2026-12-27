@@ -3,6 +3,7 @@
 #include "GameCore/Lua/IMapAreaBuilder.hpp"
 #include "GameCore/Map/Area/Builder.hpp"
 #include "lua_State.hpp"
+#include "au/GameCore/Lua/IMapAreaBuilder.cpp.h"
 
 namespace GameCore::Lua {
 

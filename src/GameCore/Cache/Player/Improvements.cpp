@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerImprovements/EventStream/Entry.hpp"
 #include "GameCore/Player/Improvements.hpp"
+#include "au/GameCore/Cache/Player/Improvements.cpp.h"
 
 // Linux XP2 RVA 0x27dca10
 void GameCore::Cache::Player::Improvements::Uninitialize() {

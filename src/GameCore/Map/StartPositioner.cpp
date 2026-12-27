@@ -34,6 +34,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/StartPosInfo.hpp"
+#include "au/GameCore/Map/StartPositioner.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -182,25 +183,13 @@ StartPositioner::~StartPositioner() = default;
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2ccd700
-int StartPositioner::GetOceanStartTile(int iIndex) const {
-    return m_aOceanStartTiles[iIndex];
-}
 
-// Linux XP2 RVA 0x2ccd690
-GameCore::Map::StartRegion::StartRegionVector & StartPositioner::GetMajorStartRegions() {
-    return m_MajorStartRegions;
-}
 
-// Linux XP2 RVA 0x2ccd6c0
-GameCore::Map::StartRegion::StartRegionVector & StartPositioner::GetMinorStartRegions() {
-    return m_MinorStartRegions;
-}
 
-// Linux XP2 RVA 0x29fb750
-const GameCore::Map::StartPositioner::StartPosMap & StartPositioner::GetStartPositions() const {
-    return m_StartPositions;
-}
+
+
+
+
 
 } // namespace GameCore::Map
 

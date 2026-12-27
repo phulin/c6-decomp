@@ -18,6 +18,7 @@
 #include "GameCore/Map/Area/Container.inl"
 #include "GameCore/Map/Area/Instance.inl"
 #include "GameCore/Map/Instance.hpp"
+#include "au/GameCore/Map/Area/Container.cpp.h"
 
 // Linux XP2 RVA 0x2cec5a0
 void GameCore::Map::Area::Container::Initialize() {

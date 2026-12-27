@@ -8,6 +8,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Era/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2be6180
 void GameCore::Rules::Era::Instance::InitializePostLoad() {

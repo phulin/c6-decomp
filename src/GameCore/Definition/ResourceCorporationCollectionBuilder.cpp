@@ -3,6 +3,7 @@
 #include "GameCore/Definition/ResourceCorporationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ResourceCorporation.hpp"
+#include "au/GameCore/Definition/ResourceCorporationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,15 +26,8 @@ GameCore::Definition::ResourceCorporation * ResourceCorporationCollectionBuilder
     return row;
 }
 
-// Linux XP2 RVA 0x2215740
-const char * ResourceCorporationCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ResourceCorporations";
-}
 
-// Linux XP2 RVA 0x2215750
-const char * ResourceCorporationCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ResourceEffect, ResourceEffectTExt, ResourceType FROM ResourceCorporations ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

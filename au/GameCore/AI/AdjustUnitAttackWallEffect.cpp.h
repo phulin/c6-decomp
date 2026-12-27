@@ -1,3 +1,4 @@
+#if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/AI/CollectionIndexData.inl"
 #include "GameCore/AI/GameEffectAnalysis.inl"
@@ -9,11 +10,11 @@
 #include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDValue.inl"
-#include "auto/GameCore/Player/ComponentID.inl"
-#include "GameEffects/ArgumentProcessor.inl"
-#include "auto/GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/Memory/Allocator.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
+#include "GameEffects/ArgumentProcessor.inl"
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultStatic.inl"
@@ -24,3 +25,8 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "auto/GameEffects/ArgumentProcessor.inl"
+#endif

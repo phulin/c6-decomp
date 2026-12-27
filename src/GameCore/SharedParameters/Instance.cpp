@@ -4,6 +4,7 @@
 #include "Data/TypedVariantMap.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/SharedParameters/Instance.cpp.h"
 
 namespace GameCore::SharedParameters {
 

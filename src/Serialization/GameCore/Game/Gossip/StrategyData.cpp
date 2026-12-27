@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Gossip/StrategyData.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/StrategyData.cpp.h"
 
 namespace Serialization {
 

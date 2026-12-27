@@ -3,6 +3,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/CoastalLowlandTypes.cpp.h"
 
 namespace Serialization {
 

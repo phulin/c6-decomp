@@ -16,6 +16,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Requirements/PlayerHasMostReligionFollowers.cpp.h"
 #include <utility>
 
 namespace GameEffects::Requirements {

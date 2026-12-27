@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/NamedRiverTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/NamedRiverTypes.cpp.h"
 
 namespace Serialization {
 

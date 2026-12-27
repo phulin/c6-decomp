@@ -1,6 +1,7 @@
 #include "GameCore/AI/PlotIsHillsRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameCore/AI/PlotIsHillsRequirement.cpp.h"
 
 namespace GameCore::AI {
 

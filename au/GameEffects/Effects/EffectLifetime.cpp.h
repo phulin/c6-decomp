@@ -1,4 +1,14 @@
+#if AU < 2
 #include "GameCore/Optional.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "TrackedValue.inl"
+#include "TrackedValueLoad.inl"
+#endif
+#if AU < 1
+#include "Types/VectorAt.inl"
+#include "Types/VectorCapacity.inl"
+#endif
+#if AU < 3
 #include "auto/GameEffects/ArgumentDefinition.inl"
 #include "auto/GameEffects/Effects/AdjustAlliancePlayerStrengthModifier.inl"
 #include "auto/GameEffects/Effects/AdjustExtraUnitCopyTag.inl"
@@ -11,8 +21,4 @@
 #include "auto/GameEffects/Effects/GrantStrengthPerAdjacentUnitType.inl"
 #include "auto/GameEffects/Effects/TooltippedTrackedValue.inl"
 #include "auto/GameEffects/Effects/UnitEffect.inl"
-#include "Platform/StaticHeapAllocator.inl"
-#include "TrackedValue.inl"
-#include "TrackedValueLoad.inl"
-#include "Types/VectorAt.inl"
-#include "Types/VectorCapacity.inl"
+#endif

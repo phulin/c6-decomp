@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Feature_AdjacentYieldCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature_AdjacentYield.hpp"
+#include "au/GameCore/Definition/Feature_AdjacentYieldCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::Feature_AdjacentYield * Feature_AdjacentYieldCollectionBui
     return row;
 }
 
-// Linux XP2 RVA 0x21f9320
-const char * Feature_AdjacentYieldCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Feature_AdjacentYields";
-}
 
-// Linux XP2 RVA 0x21f9330
-const char * Feature_AdjacentYieldCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, FeatureType, YieldChange, YieldType FROM Feature_AdjacentYields ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -37,6 +37,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Lua/IGame.cpp.h"
 
 namespace GameCore::Lua {
 
@@ -211,12 +212,7 @@ int32 IGame::lGetFalloutManager(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cb2c50
-int32 IGame::lGetHeroesManager(lua_State* L) {
-    if (!GetInstance(L, 1)) return 0;
-    IGameHeroesManager::Push(L, &Game::HeroesManager::Edit());
-    return 1;
-}
+
 
 // Linux XP2 RVA 0x2cb2d10
 int32 IGame::lGetReligion(lua_State* L) {
@@ -291,7 +287,7 @@ int32 IGame::lSetProperty(lua_State* L) {
     uint key;
     const auto result = Utility::SetProperty(L, top == 2 ? 1 : 2, properties, &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
-        Reporting::Event::Send(Reporting::Event::Type(0x4082a91eu), int(key));
+        Reporting::Event::Send(0x4082a91eu, int(key));
     return 0;
 }
 

@@ -5,6 +5,7 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Logging/Functions.hpp"
+#include "au/GameEffects/Logging/Functions.cpp.h"
 
 #include <cstdio>
 #include <sstream>

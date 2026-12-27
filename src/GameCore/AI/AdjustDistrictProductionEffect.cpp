@@ -11,6 +11,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustDistrictProductionEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;

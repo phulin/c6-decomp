@@ -5,6 +5,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Game/Fallout/EventStream/Manager.hpp"
+#include "au/GameCore/Cache/Game/Fallout/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::Game::Fallout::EventStream {
 

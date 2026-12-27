@@ -24,6 +24,7 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Map/Area/Builder.cpp.h"
 
 namespace GameCore::Map::Area {
 
@@ -39,10 +40,7 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x2cebd40
 Area::Builder::Builder(GameCore::Map::Instance * pkParent) : m_pkParent(pkParent), m_pkAreaFinder(nullptr) {}
 
-// Linux XP2 RVA 0x2ceea90
-GameCore::Pathfinder::Instance * Area::Builder::GetPathfinder() {
-    return m_pkAreaFinder;
-}
+
 
 // Linux XP2 RVA 0x2cebd60
 void Area::Builder::Initialize() {

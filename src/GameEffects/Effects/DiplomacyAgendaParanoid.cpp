@@ -13,6 +13,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Effects/DiplomacyAgendaParanoid.cpp.h"
 
 // Linux XP2 RVA 0x23645c0
 bool GameEffects::Effects::DiplomacyAgendaParanoid::SupportsRemove() const {

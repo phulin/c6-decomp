@@ -18,6 +18,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "lua_State.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/Captive.cpp.h"
 #include <memory>
 
 namespace GameCore::Diplomacy::Deal::Item {
@@ -41,9 +42,7 @@ bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleAmounts() const {
 
 namespace GameCore::Diplomacy::Deal::Item {
 
-// Linux XP2 RVA 0x2c6dc50
-// Linux XP2 RVA 0x2c6dc60
-Captive::~Captive() = default;
+
 
 // Linux XP2 RVA 0x2c6dc90
 void Captive::Enact(uint dealId) {

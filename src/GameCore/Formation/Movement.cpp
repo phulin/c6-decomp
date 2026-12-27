@@ -76,6 +76,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Placement.hpp"
+#include "au/GameCore/Formation/Movement.cpp.h"
 #include <functional>
 
 namespace GameCore::Formation {

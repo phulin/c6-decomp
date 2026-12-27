@@ -1,11 +1,9 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/CityReligiousPressure.hpp"
+#include "au/GameCore/City/CityReligiousPressure.cpp.h"
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x271fbf0
-GameCore::FixedPoint CityReligiousPressure::GetReligiousPressureTotal() const {
-    return xReligiousPressureFromCity + xReligiousPressureFromTrade;
-}
+
 
 } // namespace GameCore::City

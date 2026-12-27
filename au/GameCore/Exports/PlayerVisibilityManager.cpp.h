@@ -1,5 +1,5 @@
+#if AU < 2
 #include "GameCore/Cache/Map/Player/Visibility/Manager.inl"
-#include "auto/GameCore/Map/Player/Visibility/Manager.inl"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordInvalid.inl"
 #include "GameCore/PlotCoordXY.inl"
@@ -7,6 +7,10 @@
 #include "GameCore/TPlotCoord2.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #include "TFGXInt2.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultStatic.inl"
@@ -17,6 +21,8 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Map/Player/Visibility/Manager.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

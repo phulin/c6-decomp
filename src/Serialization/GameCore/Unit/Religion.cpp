@@ -2,6 +2,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/InitiationYieldPopulation.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Unit/Religion.cpp.h"
 
 namespace Serialization {
 

@@ -6,6 +6,7 @@
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Exports/CityCitizens.cpp.h"
 
 namespace GameCore::Exports {
 

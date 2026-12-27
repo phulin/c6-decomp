@@ -19,11 +19,9 @@
 #include "GameCore/Definition/BeliefCollection.hpp"
 #include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
+#include "au/GameCore/AI/BeliefAnalysis.cpp.h"
 
-// Linux XP2 RVA 0x2179f10
-bool GameCore::AI::BeliefAnalysis::IsTaken() const {
-    return m_isTaken;
-}
+
 
 namespace GameCore::AI {
 
@@ -98,25 +96,17 @@ void BeliefAnalysis::Execute(const uint32 threadId) {
         Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::LONG), *m_player, &m_modAnalyzers);
 }
 
-// Linux XP2 RVA 0x2179f00
-GameCore::BeliefTypes BeliefAnalysis::GetBelief() const { return m_belief; }
 
-// Linux XP2 RVA 0x2179f20
-GameCore::FixedPoint BeliefAnalysis::GetBonus() const {
-    return m_expectedBonusValue;
-}
 
-// Linux XP2 RVA 0x217a5b0
-GameCore::BeliefClassTypes BeliefAnalysis::GetBeliefClass() const {
-    return m_beliefClass;
-}
+
+
+
 
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x217a9e0
-GameCore::AI::BeliefAnalysis & BeliefAnalysis::operator=(const GameCore::AI::BeliefAnalysis & rhs) = default;
+
 
 // Linux XP2 RVA 0x2171f70
 AutoVariableString BeliefAnalysis::toString() const {
@@ -135,10 +125,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     return saveTo;
 }
 
-// Linux XP2 RVA 0x21813e0
-void GameCore::AI::BeliefAnalysisJob::ResetTurn() {
-    this->m_isUpdated = false;
-}
+
 
 namespace GameCore::AI {
 
@@ -150,10 +137,8 @@ void BeliefAnalysisJob::Execute(const uint32 threadId) {
     m_isUpdated = true;
 }
 
-// Linux XP2 RVA 0x2172410
-void BeliefAnalysisJob::Initialize(::Types::Vector<GameCore::AI::BeliefAnalysis, ::Types::LinearAlloc::Default<1, 0> > & evaluations) { m_evaluations = &evaluations; }
 
-// Linux XP2 RVA 0x21723e0
-BeliefAnalysisJob::BeliefAnalysisJob() : m_evaluations(nullptr), m_isUpdated(false) {}
+
+
 
 } // namespace GameCore::AI

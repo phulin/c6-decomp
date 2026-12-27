@@ -12,6 +12,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
+#include "au/GameCore/Unit/Sight/PlotEntry.cpp.h"
 
 namespace GameCore::Unit::Sight {
 

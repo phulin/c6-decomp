@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Improvement_InvalidAdjacentFeatureCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_InvalidAdjacentFeature.hpp"
+#include "au/GameCore/Definition/Improvement_InvalidAdjacentFeatureCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::Improvement_InvalidAdjacentFeature * Improvement_InvalidAd
     return row;
 }
 
-// Linux XP2 RVA 0x2200110
-const char * Improvement_InvalidAdjacentFeatureCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Improvement_InvalidAdjacentFeatures";
-}
 
-// Linux XP2 RVA 0x2200120
-const char * Improvement_InvalidAdjacentFeatureCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, FeatureType, ImprovementType FROM Improvement_InvalidAdjacentFeatures ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -2,13 +2,13 @@
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
 #include "Serialization/Sequence.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/BehaviorTree/StringTable.cpp.h"
 
 #include <EASTL/algorithm.h>
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x26c42b0
-StringTable::StringTable() = default;
+
 
 // Linux XP2 RVA 0x26c42c0
 bool StringTable::GetIndex(uint hash, DataTypes type, uint& index) {
@@ -33,8 +33,7 @@ void StringTable::SetIndex(uint hash, DataTypes type, uint index) {
     if (stored == DataEntry::UNINITIALIZED_INDEX) stored = static_cast<int>(index);
 }
 
-// Linux XP2 RVA 0x26c43a0
-void StringTable::Clear() { m_indexTable.clear(); }
+
 
 // Linux XP2 RVA 0x26c3840
 void StringTable::Write(::Serialization::OStream& stream) const {

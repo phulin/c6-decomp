@@ -13,6 +13,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Effects/DiplomacyAgendaBushido.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_CULTURE; }
 

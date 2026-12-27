@@ -17,6 +17,7 @@
 #include "GameCore/Player/OldPromisesMade.hpp"
 #include "GameCore/Player/PlayerDiploInitParameters.hpp"
 #include "GameCore/Player/PromiseData.hpp"
+#include "au/Serialization/GameCore/Player/Diplomacy.cpp.h"
 
 namespace Serialization {
 template<class Key, class Value>

@@ -4,6 +4,7 @@
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/OperationIsReadyNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

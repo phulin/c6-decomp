@@ -10,6 +10,7 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustCityCorpsArmyProductionEffect.cpp.h"
 
 namespace GameCore::AI {
 

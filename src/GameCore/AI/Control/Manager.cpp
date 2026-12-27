@@ -84,6 +84,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "ASL/StdLib/Sort.inl"
+#include "au/GameCore/AI/Control/Manager.cpp.h"
 
 #include <algorithm>
 
@@ -200,11 +201,9 @@ void Manager::InitializePostLoad() {
 
 } // namespace GameCore::AI::Control
 
-// Linux XP2 RVA 0x2018e10
-bool GameCore::AI::Control::Manager::IsInitialized() const { return m_bInitialized.get(); }
 
-// Linux XP2 RVA 0x2a0d560
-bool GameCore::AI::Control::Manager::HasOutOfTurnProcessing() const { return m_hasOutOfTurnProcessing.get(); }
+
+
 
 namespace GameCore::AI::Control {
 
@@ -500,7 +499,7 @@ void Manager::DoTurnActivate(bool isFirstActivation) {
     }
     m_currentPriority = ControlPriority::CP_STRATEGIC_PRIORITY;
 
-    Reporting::Event::Send(Reporting::Event::Type(0xa235ddf7u), static_cast<int>(m_player->GetID()));
+    Reporting::Event::Send(0xa235ddf7u, static_cast<int>(m_player->GetID()));
 }
 
 

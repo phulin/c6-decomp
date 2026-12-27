@@ -12,6 +12,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Effects/DiplomacyAgendaShortLifeGlory.cpp.h"
 
 #include <algorithm>
 

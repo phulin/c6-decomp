@@ -22,6 +22,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/GameEventHandler.hpp"
 #include "GameEffects/IUnitInterface.hpp"
+#include "au/GameEffects/Requirements/PlotAdjacentToOwner.cpp.h"
 
 namespace GameEffects::Requirements {
 

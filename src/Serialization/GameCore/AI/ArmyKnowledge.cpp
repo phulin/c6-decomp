@@ -5,6 +5,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/AI/ArmyKnowledge.cpp.h"
 
 namespace Serialization {
 

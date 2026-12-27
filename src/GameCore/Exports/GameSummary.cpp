@@ -4,6 +4,7 @@
 #include "GameCore/Exports/GameSummary.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/GameSummary.cpp.h"
 
 namespace GameCore::Exports {
 

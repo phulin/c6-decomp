@@ -71,6 +71,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Validation.hpp"
 #include "Localization/Functions.hpp"
+#include "au/GameCore/District/Instance.cpp.h"
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
 
@@ -155,87 +156,52 @@ Instance::~Instance() {
     }
 }
 
-// Linux XP2 RVA 0x28bcfc0
-FAutoArchive & Instance::GetAutoArchive() {
-    return m_syncArchive;
-}
+
 
 } // namespace GameCore::District
 
-// Linux XP2 RVA 0x2886df0
-void GameCore::District::Instance::MarkForDelete() { m_MarkedForDelete = true; }
 
-// Linux XP2 RVA 0x1fe24b0
-bool GameCore::District::Instance::IsComplete() const { return m_bIsComplete.get(); }
+
+
 
 // Linux XP2 RVA 0x291eb20
 bool GameCore::District::Instance::IsPillaged() const { return m_bPillaged.get(); }
 
-// Linux XP2 RVA 0x1fe57d0
-GameCore::DistrictTypes GameCore::District::Instance::GetType() const { return m_eDistrictType.get(); }
 
-// Linux XP2 RVA 0x2b14620
-int GameCore::District::Instance::GetGreatPersonPointMultiplier() const { return m_iGreatPersonPointMultiplier.get(); }
 
-// Linux XP2 RVA 0x2b14610
-int GameCore::District::Instance::GetGreatPersonPointAdjuster() const { return m_iGreatPersonPointAdder.get(); }
 
-// Linux XP2 RVA 0x2883210
-int GameCore::District::Instance::GetTourismChange() const { return m_iTourismChange.get(); }
 
-// Linux XP2 RVA 0x288c750
-int GameCore::District::Instance::GetExtraRegionalRange() const { return m_iExtraRegionalRange.get(); }
 
-// Linux XP2 RVA 0x288c760
-int GameCore::District::Instance::GetExtraRegionalEntertainment() const { return m_iExtraRegionalEntertainment.get(); }
 
-// Linux XP2 RVA 0x288c770
-int GameCore::District::Instance::GetExtraEntertainment() const { return m_iExtraEntertainment.get(); }
 
-// Linux XP2 RVA 0x2bea3d0
-int GameCore::District::Instance::GetWithinOneHexEspionageDefenseBonus() const { return m_iWithinOneHexEspionageDefenseBonus.get(); }
 
-// Linux XP2 RVA 0x2872110
-int GameCore::District::Instance::GetLastTurnDamaged() const { return m_iLastTurnDamaged.get(); }
 
-// Linux XP2 RVA 0x28602a0
-GameCore::District::Combat & GameCore::District::Instance::GetCombat() { return m_kCombat; }
 
-// Linux XP2 RVA 0x285f7b0
-int GameCore::District::Instance::GetCost() const { return m_iCost.get(); }
 
-// Linux XP2 RVA 0x2cac010
-const ::Data::TypedVariantMap & GameCore::District::Instance::GetDynamicProperties() const { return m_kProperties.get(); }
+
+
+
+
+
+
+
+
+
+
+
+
 
 namespace GameCore::District {
 
-// Linux XP2 RVA 0x2420ec0
-void Instance::ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta) {
-    auto& value = m_aYieldChanges.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
-}
 
-// Linux XP2 RVA 0x21d5870
-int Instance::GetYieldChange(GameCore::YieldTypes eYield) const {
-    return m_aYieldChanges.get()[int(eYield)];
-}
 
-// Linux XP2 RVA 0x2420d10
-void Instance::ChangeBaseYieldChange(GameCore::YieldTypes eYield, int iDelta) {
-    auto& value = m_aBaseYieldChanges.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
-}
 
-// Linux XP2 RVA 0x21d5890
-int Instance::GetBaseYieldChange(GameCore::YieldTypes eYield) const {
-    return m_aBaseYieldChanges.get()[int(eYield)];
-}
 
-// Linux XP2 RVA 0x2420f00
-void Instance::ChangeAdjacencyYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
-    auto& value = m_aYieldAdjacencyModifiers.edit()[int(eYield)];
-    value = static_cast<int>(unsigned(value) + iDelta);
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x29218c0
 int Instance::GetAdjacencyYieldModifier(GameCore::YieldTypes eYield) const {
@@ -263,37 +229,17 @@ GameCore::FixedPoint Instance::GetGreatPersonPointChange(GameCore::GreatPersonCl
     return m_aGreatPersonPointChanges.get()[index];
 }
 
-// Linux XP2 RVA 0x2428860
-void Instance::ChangeGreatPersonPointMultiplier(GameCore::FixedPoint xChange) {
-    const int delta = xChange.AsInt();
-    m_iGreatPersonPointMultiplier = static_cast<int>(unsigned(m_iGreatPersonPointMultiplier.get()) + delta);
-}
 
-// Linux XP2 RVA 0x24288a0
-void Instance::ChangeGreatPersonPointAdjuster(GameCore::FixedPoint xChange) {
-    const int delta = xChange.AsInt();
-    m_iGreatPersonPointAdder = static_cast<int>(unsigned(m_iGreatPersonPointAdder.get()) + delta);
-}
 
-// Linux XP2 RVA 0x2420e50
-void Instance::ChangeTourismChange(int iDelta) {
-    m_iTourismChange = static_cast<int>(unsigned(m_iTourismChange.get()) + iDelta);
-}
 
-// Linux XP2 RVA 0x2420db0
-void Instance::ChangeExtraRegionalRange(int iDelta) {
-    m_iExtraRegionalRange = static_cast<int>(unsigned(m_iExtraRegionalRange.get()) + iDelta);
-}
 
-// Linux XP2 RVA 0x2420d80
-void Instance::ChangeExtraRegionalEntertainment(int iDelta) {
-    m_iExtraRegionalEntertainment = static_cast<int>(unsigned(m_iExtraRegionalEntertainment.get()) + iDelta);
-}
 
-// Linux XP2 RVA 0x2420d50
-void Instance::ChangeExtraEntertainment(int iDelta) {
-    m_iExtraEntertainment = static_cast<int>(unsigned(m_iExtraEntertainment.get()) + iDelta);
-}
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x291f3c0
 void Instance::SetExtraRegionalYield(GameCore::YieldTypes eYield, int iValue) {
@@ -327,20 +273,11 @@ int Instance::GetTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield) cons
     return m_aTourismAdjacencyYieldModifier.get()[int(eYield)];
 }
 
-// Linux XP2 RVA 0x2420e80
-void Instance::ChangeWithinOneHexEspionageDefenseBonus(int iDelta) {
-    m_iWithinOneHexEspionageDefenseBonus = static_cast<int>(unsigned(m_iWithinOneHexEspionageDefenseBonus.get()) + iDelta);
-}
 
-// Linux XP2 RVA 0x2420cc0
-void Instance::ChangeAirSlotsModifier(int iDelta) {
-    m_iAirSlotsModifier = static_cast<int>(unsigned(m_iAirSlotsModifier.get()) + iDelta);
-}
 
-// Linux XP2 RVA 0x21a36c0
-uint Instance::GetID() const {
-    return m_id.get();
-}
+
+
+
 
 // Linux XP2 RVA 0x2002ca0
 bool Instance::HasWalls() const {
@@ -352,20 +289,11 @@ bool Instance::CanAttack() const {
     return GetAttackStrength(false) > FixedPoint(0);
 }
 
-// Linux XP2 RVA 0x281e5c0
-bool Instance::HasRemainingAttacks() const {
-    return m_iRemainingAttacks.get() > 0;
-}
 
-// Linux XP2 RVA 0x28606f0
-void Instance::SetCost(int iNewValue) {
-    m_iCost = iNewValue;
-}
 
-// Linux XP2 RVA 0x2886dc0
-void Instance::SetPillaged(bool bPillaged) {
-    m_bPillaged = bPillaged;
-}
+
+
+
 
 // Linux XP2 RVA 0x291d3b0
 GameCore::Player::DistrictID Instance::GetComponentID() const {
@@ -550,26 +478,13 @@ void Instance::SetLastTurnDamaged(int iTurn) {
     m_iLastTurnDamaged = iTurn;
 }
 
-// Linux XP2 RVA 0x2ae3f10
-void Instance::SetLocation(int iX, int iY) {
-    m_kLocation.edit().x = iX;
-    m_kLocation.edit().y = iY;
-}
 
-// Linux XP2 RVA 0x2ae3f40
-void Instance::SetType(GameCore::DistrictTypes eType) {
-    m_eDistrictType = eType;
-}
 
-// Linux XP2 RVA 0x2c9f260
-int Instance::GetX() const {
-    return m_kLocation.get().x;
-}
 
-// Linux XP2 RVA 0x2c9f270
-int Instance::GetY() const {
-    return m_kLocation.get().y;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x291e6f0
 const GameCore::City::Instance * Instance::GetCity() const {
@@ -991,7 +906,7 @@ void Instance::ChangeRemainingAttackCount(int iDelta) {
 void Instance::SetSiegeStatus(bool bIsUnderSiege) {
     if (m_bUnderSiege.get() == bIsUnderSiege) return;
     m_bUnderSiege = bIsUnderSiege;
-    Reporting::Event::Send(Reporting::Event::Type(0xfbada2c8), GetCity()->GetComponentID(), int(m_bUnderSiege.get()));
+    Reporting::Event::Send(0xfbada2c8, GetCity()->GetComponentID(), int(m_bUnderSiege.get()));
 }
 
 // Linux XP2 RVA 0x29205b0
@@ -1008,7 +923,7 @@ int Instance::GetAttackRange() const {
 // Linux XP2 RVA 0x2920990
 bool GameCore::District::Instance::RestoreVisualState() {
     const int percent = IsComplete() ? 100 : GetCity()->GetBuildQueue().GetPercentComplete(GetType());
-    Reporting::Event::Send(Reporting::Event::Type(0xc3183902u), GetComponentID(), GetLocation(), percent, 0);
+    Reporting::Event::Send(0xc3183902u, GetComponentID(), GetLocation(), percent, 0);
     RestoreVisibility();
     return true;
 }
@@ -1017,6 +932,6 @@ bool GameCore::District::Instance::RestoreVisualState() {
 bool GameCore::District::Instance::RestoreVisibility() {
     const int state = static_cast<int>(Context::Globals::GetLocalPlayerVisibility().GetRevealedState(GetLocation()));
     if (state)
-        Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbeu), GetComponentID(), state);
+        Reporting::Event::Send(0x28d6ebbeu, GetComponentID(), state);
     return true;
 }

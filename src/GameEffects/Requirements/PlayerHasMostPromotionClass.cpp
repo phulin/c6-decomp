@@ -22,6 +22,7 @@
 #include "GameEffects/Functions.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Requirements/PlayerHasMostPromotionClass.cpp.h"
 
 namespace Platform {
 int strcmp(const char * left, const char * right);

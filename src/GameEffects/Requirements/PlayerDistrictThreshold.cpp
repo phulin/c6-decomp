@@ -12,6 +12,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "au/GameEffects/Requirements/PlayerDistrictThreshold.cpp.h"
 
 #include <algorithm>
 

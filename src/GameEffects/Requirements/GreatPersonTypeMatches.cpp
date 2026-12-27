@@ -27,6 +27,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "au/GameEffects/Requirements/GreatPersonTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

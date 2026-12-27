@@ -65,6 +65,7 @@
 #include "GameCore/YieldMonitor/Instance.hpp"
 #include "GameEffects/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Instance.cpp.h"
 
 namespace Serialization {
 

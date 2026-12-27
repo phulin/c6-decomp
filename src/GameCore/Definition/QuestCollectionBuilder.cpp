@@ -3,6 +3,7 @@
 #include "GameCore/Definition/QuestCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Quest.hpp"
+#include "au/GameCore/Definition/QuestCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -34,15 +35,8 @@ GameCore::Definition::Quest * QuestCollectionBuilder::BuildDefinition(::Database
     return row;
 }
 
-// Linux XP2 RVA 0x2207d60
-const char * QuestCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Quests";
-}
 
-// Linux XP2 RVA 0x2207d70
-const char * QuestCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, IconString, InstanceDescription, InstanceName, InstanceReward, Name, "
-           "QuestType, Reward FROM Quests ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

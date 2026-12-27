@@ -3,6 +3,7 @@
 #include "GameCore/Definition/GossipCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Gossip.hpp"
+#include "au/GameCore/Definition/GossipCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -30,15 +31,8 @@ GameCore::Definition::Gossip * GossipCollectionBuilder::BuildDefinition(::Databa
     return row;
 }
 
-// Linux XP2 RVA 0x21fa960
-const char * GossipCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Gossips";
-}
 
-// Linux XP2 RVA 0x21fa970
-const char * GossipCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, ErasUntilObsolete, Filter, GossipType, GroupType, LevelRequired, Message,"
-           " VisibilityLevel FROM Gossips ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

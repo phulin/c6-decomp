@@ -3,6 +3,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/City/Citizens.cpp.h"
 
 namespace Serialization {
 

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/GovernmentBonusNameCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernmentBonusName.hpp"
+#include "au/GameCore/Definition/GovernmentBonusNameCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -13,14 +14,8 @@ GameCore::Definition::GovernmentBonusName * GovernmentBonusNameCollectionBuilder
     return row;
 }
 
-// Linux XP2 RVA 0x21faf10
-const char * GovernmentBonusNameCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GovernmentBonusNames";
-}
 
-// Linux XP2 RVA 0x21faf20
-const char * GovernmentBonusNameCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GovernmentBonusType FROM GovernmentBonusNames ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

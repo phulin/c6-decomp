@@ -62,6 +62,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Definition/BuildingTraits.inl"
+#include "au/GameCore/AI/CongressSupport.cpp.h"
 
 #include <algorithm>
 #include <limits>

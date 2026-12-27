@@ -5,6 +5,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
+#include "au/GameCore/Cache/AI/CityBuild.cpp.h"
 
 // Linux XP2 RVA 0x2705db0
 void GameCore::Cache::AI::CityBuild::Uninitialize() {
@@ -31,40 +32,19 @@ void CityBuild::Update(const GameCore::Cache::City::EventStream::Entry & kEventD
     m_kValues = kEventData.m_kCityAi.m_kValues;
 }
 
-// Linux XP2 RVA 0x276d640
-const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & CityBuild::GetBuildUnits() const {
-    return m_kValues.m_kVariants.BuildUnitHashes;
-}
 
-// Linux XP2 RVA 0x276d650
-const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CityBuild::GetBuilderIndices() const {
-    return m_kValues.m_kVariants.BuilderStartingIndices;
-}
 
-// Linux XP2 RVA 0x276d660
-const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CityBuild::GetRecommendedImprovementScores() const {
-    return m_kValues.m_kVariants.BestImprovementScores;
-}
 
-// Linux XP2 RVA 0x276d670
-const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & CityBuild::GetRecommendedImprovements() const {
-    return m_kValues.m_kVariants.BestImprovementHashes;
-}
 
-// Linux XP2 RVA 0x276d680
-const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CityBuild::GetRecommendedImprovementSpots() const {
-    return m_kValues.m_kVariants.BestImprovementSpots;
-}
 
-// Linux XP2 RVA 0x276d6c0
-const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CityBuild::GetBuildRecommendationScores() const {
-    return m_kValues.m_kVariants.BuildRecommendationScores;
-}
 
-// Linux XP2 RVA 0x276d6d0
-const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & CityBuild::GetBuildRecommendations() const {
-    return m_kValues.m_kVariants.BuildRecommendationHashes;
-}
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::AI
 

@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerWMDs/EventStream/Entry.hpp"
 #include "GameCore/Player/WMDs.hpp"
+#include "au/GameCore/Cache/Player/WMDs.cpp.h"
 
 // Linux XP2 RVA 0x27f62a0
 void GameCore::Cache::Player::WMDs::Uninitialize() {

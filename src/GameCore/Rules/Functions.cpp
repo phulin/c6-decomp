@@ -1,6 +1,7 @@
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Rules/Functions.hpp"
+#include "au/GameCore/Rules/Functions.cpp.h"
 
 namespace GameCore::Rules {
 

@@ -14,6 +14,7 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustUnitEnableWallAttackPromotionClass.cpp.h"
 
 namespace GameEffects::Effects {
 

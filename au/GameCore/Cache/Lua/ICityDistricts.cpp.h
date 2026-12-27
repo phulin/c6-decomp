@@ -1,7 +1,4 @@
-#include "auto/GameCore/Cache/City/Districts.inl"
-#include "auto/GameCore/Cache/District/Instance.inl"
-#include "auto/GameCore/Cache/Lua/ICityDistricts.inl"
-#include "auto/GameCore/Cache/Lua/IDistrict.inl"
+#if AU < 2
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -15,8 +12,6 @@
 #include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/DistrictTypeHash.inl"
 #include "GameCore/Definition/DistrictCapture.inl"
-#include "auto/GameCore/Definition/District.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Definition/UnitAiInfoCollection.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/PlotCoordDefault.inl"
@@ -25,10 +20,21 @@
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/TPlotCoord2.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#include "TFGXInt2.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
 #include "String/TempT.inl"
-#include "TFGXInt2.inl"
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Cache/City/Districts.inl"
+#include "auto/GameCore/Cache/District/Instance.inl"
+#include "auto/GameCore/Cache/Lua/ICityDistricts.inl"
+#include "auto/GameCore/Cache/Lua/IDistrict.inl"
+#include "auto/GameCore/Definition/District.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#endif

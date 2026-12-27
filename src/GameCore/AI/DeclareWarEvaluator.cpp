@@ -12,6 +12,7 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/DeclareWarEvaluator.cpp.h"
 
 namespace GameCore::AI {
 
@@ -114,20 +115,9 @@ bool DeclareWarEvaluator::IsReady(
     return true;
 }
 
-// Linux XP2 RVA 0x2086d70
-void DeclareWarEvaluator::TakeAction(
-    GameCore::Player::Instance & owner,
-    const GameCore::Player::Instance & opponent,
-    GameCore::WarTypes warType) {
-    GameCore::Diplomacy::Manager::SendAction(
-        GameCore::Diplomacy::Action::SetWarState::Create(
-            owner.GetID(), opponent.GetID(), warType, false));
-}
 
-// Linux XP2 RVA 0x2092b70
-GameCore::FixedPoint DeclareWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *, GameCore::WarTypes) {
-    return 0;
-}
+
+
 
 // Linux XP2 RVA 0x2086c40
 void DeclareWarEvaluator::PrepareAction(

@@ -6,6 +6,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/AI/PlotResourceClassRequirement.cpp.h"
 
 #include <cstring>
 

@@ -1,6 +1,7 @@
 #include "GameCore/AI/UnitInfo.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/UnitInfo.cpp.h"
 
 namespace Serialization {
 

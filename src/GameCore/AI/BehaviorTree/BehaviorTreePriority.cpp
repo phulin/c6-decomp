@@ -6,6 +6,7 @@
 #include "GameCore/Definitions/GetImprovementDefinitions.hpp"
 #include "GameCore/Definitions/GetTechnologyDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "au/GameCore/AI/BehaviorTree/BehaviorTreePriority.cpp.h"
 
 namespace GameCore::Definitions {
 const Definition::CivicCollection& GetCivicDefinitions();

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/AllowedMoveCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "au/GameCore/Definition/AllowedMoveCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,14 +17,8 @@ GameCore::Definition::AllowedMove * AllowedMoveCollectionBuilder::BuildDefinitio
     return row;
 }
 
-// Linux XP2 RVA 0x21e92b0
-const char * AllowedMoveCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from AllowedMoves";
-}
 
-// Linux XP2 RVA 0x21e92c0
-const char * AllowedMoveCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AllowedMoveType, IsHomeland, IsTactical, Value FROM AllowedMoves ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

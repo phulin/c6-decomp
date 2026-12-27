@@ -14,6 +14,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/AI/BehaviorTree/PurchasePlotNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

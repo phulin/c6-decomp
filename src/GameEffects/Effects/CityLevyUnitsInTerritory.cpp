@@ -23,6 +23,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/CityLevyUnitsInTerritory.cpp.h"
 
 // Linux XP2 RVA 0x235f290
 bool GameEffects::Effects::CityLevyUnitsInTerritory::SupportsRemove() const {
@@ -61,9 +62,9 @@ bool CityLevyUnitsInTerritory::Apply(GameEffects::CityReference object) {
             GameCore::Context::Globals::GetGame()->GetCurrentGameTurn());
         newUnit->EditDynamicProperties().SetVariant(0x22d3a66au, m_iTurnDuration);
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xbba42db5u), newUnit->GetComponentID(), 0);
+            0xbba42db5u, newUnit->GetComponentID(), 0);
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xf2f69b23u), int(object->GetOwner()));
+            0xf2f69b23u, int(object->GetOwner()));
     }
     return true;
 }

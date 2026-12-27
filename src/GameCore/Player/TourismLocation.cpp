@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/TourismLocation.hpp"
+#include "au/GameCore/Player/TourismLocation.cpp.h"
 
 namespace GameCore::Player {
 

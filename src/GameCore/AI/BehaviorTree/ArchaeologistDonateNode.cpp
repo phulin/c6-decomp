@@ -20,6 +20,7 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Archaeology.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/ArchaeologistDonateNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

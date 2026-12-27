@@ -27,6 +27,7 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Requirements/PlotIsOwnerCapitalContinent.cpp.h"
 
 namespace GameEffects::Requirements {
 

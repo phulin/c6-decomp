@@ -42,6 +42,7 @@
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/TriggerGameMechanic.cpp.h"
 
 namespace Platform {
 int strcmp(const char *, const char *);

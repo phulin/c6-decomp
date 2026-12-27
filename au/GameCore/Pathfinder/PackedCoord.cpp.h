@@ -1,6 +1,10 @@
-#include "auto/GameCore/Pathfinder/PackedCoord.inl"
+#if AU < 2
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordInvalid.inl"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/TPlotCoord2.inl"
 #include "TFGXInt2.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Pathfinder/PackedCoord.inl"
+#endif

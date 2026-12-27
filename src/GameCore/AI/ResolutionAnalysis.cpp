@@ -7,15 +7,13 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/ResolutionAnalysis.cpp.h"
 
 #include <algorithm>
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x202b270
-ResolutionAnalysis::ResolutionAnalysis()
-    : m_resolution(static_cast<decltype(m_resolution)>(-1)), m_player(nullptr), m_value(-1), m_bestOption(-1),
-      m_optionOneValue(0), m_optionTwoValue(0) {}
+
 
 // Linux XP2 RVA 0x202b2c0
 void ResolutionAnalysis::Execute() {

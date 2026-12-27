@@ -16,6 +16,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "au/GameEffects/Requirements/CityHasGovernor.cpp.h"
 
 namespace GameEffects::Requirements {
 

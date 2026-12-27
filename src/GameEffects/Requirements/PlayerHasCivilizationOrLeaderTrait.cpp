@@ -13,6 +13,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "au/GameEffects/Requirements/PlayerHasCivilizationOrLeaderTrait.cpp.h"
 
 namespace GameEffects::Requirements {
 

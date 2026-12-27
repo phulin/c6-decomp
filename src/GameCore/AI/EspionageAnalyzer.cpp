@@ -44,6 +44,7 @@
 #include "GameCore/Unit/Operations/XP1/SpyFabricateScandal.hpp"
 #include "GameCore/Unit/Operations/XP1/SpyFomentUnrest.hpp"
 #include "GameCore/Unit/Operations/XP1/SpyNeutralizeGovernor.hpp"
+#include "au/GameCore/AI/EspionageAnalyzer.cpp.h"
 
 #include <algorithm>
 #include <iterator>
@@ -58,20 +59,9 @@ extern PseudoYieldTypes PSEUDOYIELD_GPP_ARTIST;
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x20b0140
-EspionageAnalyzer::EspionageAnalyzer() {
-    m_analyzers = nullptr;
-    m_playerId = static_cast<PlayerTypes>(-1);
-    m_isUpdated = false;
-}
 
-// Linux XP2 RVA 0x20b0170
-void EspionageAnalyzer::Initialize(
-    ::Types::Vector<EspionageCityAnalysis, ::Types::LinearAlloc::Default<1, 0>>& analyzers, PlayerTypes playerId) {
-    m_analyzers = &analyzers;
-    m_playerId = playerId;
-    m_isUpdated = false;
-}
+
+
 
 // Linux XP2 RVA 0x20b0180
 void EspionageAnalyzer::Execute(const uint32 nThreadID) {

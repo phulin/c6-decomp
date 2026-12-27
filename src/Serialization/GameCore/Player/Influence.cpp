@@ -10,6 +10,7 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/Player/Influence.cpp.h"
 
 namespace Serialization {
 

@@ -20,6 +20,7 @@
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/City/BuildingVisualState.cpp.h"
 #include <new>
 
 namespace GameCore::City {

@@ -13,6 +13,7 @@
 #include "GameCore/Trade/Route.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include "au/GameEffects/Objects/PotentialTradeRoute.cpp.h"
 #include <sstream>
 
 namespace GameEffects::Objects {

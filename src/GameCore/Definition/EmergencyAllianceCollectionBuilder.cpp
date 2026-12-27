@@ -4,6 +4,7 @@
 #include "GameCore/Definition/EmergencyAllianceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "au/GameCore/Definition/EmergencyAllianceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -39,16 +40,8 @@ GameCore::Definition::EmergencyAlliance * EmergencyAllianceCollectionBuilder::Bu
     return row;
 }
 
-// Linux XP2 RVA 0x21f6210
-const char * EmergencyAllianceCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from EmergencyAlliances";
-}
 
-// Linux XP2 RVA 0x21f6220
-const char * EmergencyAllianceCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Duration, EmergencyText, EmergencyType, GoalText, GoalTrigger, InformTarget, "
-           "KillFriendship, LockoutTime, MemberRequirementSet, Name, OpenBorders, RemovesWarState, ShareVis, "
-           "TargetRequirementSet, Trigger, WarOnTarget FROM EmergencyAlliances ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

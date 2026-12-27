@@ -3,6 +3,7 @@
 #include "GameCore/Configuration/Game/Functions.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "au/GameCore/WorldBuilder/Configuration/RulesetHandler.cpp.h"
 
 namespace GameCore::WorldBuilder::Configuration {
 

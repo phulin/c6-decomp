@@ -1,18 +1,17 @@
-#include "auto/AutoVariableString.inl"
-#include "FAutoArchivePriority.inl"
-#include "FAutoArchive.inl"
-#include "auto/FAutoArchive.inl"
-#include "FAutoArchiveClassContainer.inl"
-#include "auto/FAutoArchiveHeader.inl"
+#if AU < 2
 #include "FAutoVariableAccess.inl"
-#include "FAutoVariableDestructor.inl"
-#include "FAutoVariableConstructor.inl"
-#include "FAutoVariable.inl"
-#include "auto/GameCore/Lua/IPlayerEras.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Eras.inl"
-#include "auto/GameCore/Player/Eras.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
+#include "FAutoArchivePriority.inl"
+#include "FAutoArchive.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultStatic.inl"
@@ -24,6 +23,12 @@
 #include "Types/VectorCapacity.inl"
 #include "Types/pair.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/AutoVariableString.inl"
+#include "auto/FAutoArchive.inl"
+#include "auto/FAutoArchiveHeader.inl"
+#include "auto/GameCore/Lua/IPlayerEras.inl"
+#include "auto/GameCore/Player/Eras.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

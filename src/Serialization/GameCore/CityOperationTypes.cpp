@@ -1,5 +1,6 @@
 #include "GameCore/CityOperationTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/CityOperationTypes.cpp.h"
 
 namespace Serialization {
 

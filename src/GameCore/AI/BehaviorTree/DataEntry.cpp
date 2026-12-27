@@ -2,20 +2,13 @@
 #include "GameCore/AI/BehaviorTree/DataTypes.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
+#include "au/GameCore/AI/BehaviorTree/DataEntry.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x26c4b00
-DataEntry::DataEntry(uint hash) : LabelHash(hash) {
-    for (int& index : Indices) index = UNINITIALIZED_INDEX;
-}
 
-// Linux XP2 RVA 0x26c6bd0
-DataEntry::DataEntry()
-    : LabelHash(UINT32_MAX),
-      Indices{UNINITIALIZED_INDEX, UNINITIALIZED_INDEX, UNINITIALIZED_INDEX, UNINITIALIZED_INDEX,
-              UNINITIALIZED_INDEX, UNINITIALIZED_INDEX, UNINITIALIZED_INDEX, UNINITIALIZED_INDEX,
-              UNINITIALIZED_INDEX, UNINITIALIZED_INDEX, UNINITIALIZED_INDEX, UNINITIALIZED_INDEX} {}
+
+
 
 // Linux XP2 RVA 0x26c3700
 void DataEntry::Write(::Serialization::OStream& stream) const {

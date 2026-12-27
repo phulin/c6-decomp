@@ -13,6 +13,7 @@
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Player/Improvements.cpp.h"
 
 namespace GameCore::Player {
 
@@ -59,21 +60,14 @@ Improvements::~Improvements() = default;
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x27dcaf0
-uint Improvements::GetImprovementPlotListSize() const {
-    return m_aiImprovements.get().size();
-}
+
 
 // Linux XP2 RVA 0x2b1cff0
 void Improvements::Uninitialize() {
     m_syncArchive.SetID(0xffffffffu);
 }
 
-// Linux XP2 RVA 0x2b1cfb0
-void Improvements::Reset() {
-    m_aiImprovements.edit().clear();
-    m_uiImprovementArraySize = 0u;
-}
+
 
 // Linux XP2 RVA 0x2b1cf40
 void Improvements::Initialize(GameCore::Player::Instance * player) {

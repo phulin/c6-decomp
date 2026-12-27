@@ -16,6 +16,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "RecycledIDContainer.inl"
+#include "au/GameEffects/Effects/DiplomacyAgendaHammurabiDistricts.cpp.h"
 
 #include <algorithm>
 

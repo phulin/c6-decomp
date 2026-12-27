@@ -7,11 +7,11 @@
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/IUnitExperience.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27af6a0
-const char * IUnitExperience::GetTypeName() { return "CacheUnitExperience"; }
+
 
 // Linux XP2 RVA 0x27b0560
 void IUnitExperience::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

@@ -4,21 +4,13 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/EmergencyBuff.cpp.h"
 
-// Linux XP2 RVA 0x2231a00
-void GameCore::Definition::EmergencyBuff::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x228fd70
-int32 GameCore::Definition::EmergencyBuff::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
 
-// Linux XP2 RVA 0x22c65e0
-void GameCore::Definition::EmergencyBuff::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
+
+
+
 
 namespace GameCore::Definition {
 
@@ -50,22 +42,14 @@ void EmergencyBuff::SetModifierID(const char * modifierID) {
     }
 }
 
-// Linux XP2 RVA 0x2290c30
-void EmergencyBuff::SetEmergencyRef(const GameCore::Definition::EmergencyAlliance * emergencyRef) { m_EmergencyRef = emergencyRef; }
 
-// Linux XP2 RVA 0x231bc20
-void EmergencyBuff::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
-// Linux XP2 RVA 0x272e920
-const char * EmergencyBuff::GetDescription() const {
-    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
-}
 
-// Linux XP2 RVA 0x2939100
-const char * EmergencyBuff::GetModifierID() const { return m_ModifierID.c_str(); }
 
-// Linux XP2 RVA 0x227b530
-// Linux XP2 RVA 0x227b570
-EmergencyBuff::~EmergencyBuff() = default;
+
+
+
+
+
 
 } // namespace GameCore::Definition

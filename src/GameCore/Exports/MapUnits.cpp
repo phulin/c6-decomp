@@ -7,6 +7,7 @@
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "au/GameCore/Exports/MapUnits.cpp.h"
 
 namespace GameCore::Exports {
 

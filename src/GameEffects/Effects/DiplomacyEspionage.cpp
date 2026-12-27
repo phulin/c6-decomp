@@ -23,6 +23,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/DiplomacyEspionage.cpp.h"
 
 // Linux XP2 RVA 0x2366e50
 bool GameEffects::Effects::DiplomacyEspionage::SupportsRemove() const {

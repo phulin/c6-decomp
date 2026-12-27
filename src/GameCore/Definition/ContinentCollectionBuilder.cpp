@@ -3,6 +3,7 @@
 #include "GameCore/Definition/ContinentCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Continent.hpp"
+#include "au/GameCore/Definition/ContinentCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -20,14 +21,8 @@ GameCore::Definition::Continent * ContinentCollectionBuilder::BuildDefinition(::
     return row;
 }
 
-// Linux XP2 RVA 0x21f1050
-const char * ContinentCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Continents";
-}
 
-// Linux XP2 RVA 0x21f1060
-const char * ContinentCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ContinentType, Description FROM Continents ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

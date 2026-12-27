@@ -5,6 +5,7 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/AI/Operation/OperationConditionFunctions.cpp.h"
 
 namespace GameCore::AI::Operation {
 

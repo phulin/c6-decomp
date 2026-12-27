@@ -11,6 +11,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlotInterface.hpp"
+#include "au/GameEffects/Requirements/PlotAdjacentTerrainTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

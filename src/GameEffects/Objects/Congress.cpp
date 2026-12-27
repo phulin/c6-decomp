@@ -6,13 +6,13 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include "au/GameEffects/Objects/Congress.cpp.h"
 
 #include <sstream>
 
 namespace GameEffects::Objects {
 
-// Linux XP2 RVA 0x23e99c0
-Congress::Congress() {}
+
 
 // Linux XP2 RVA 0x23e9d40
 GameCore::Game::Instance * Congress::EditGame() { return GameCore::Context::Globals::EditGame(); }

@@ -28,6 +28,7 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Requirements/UnitTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

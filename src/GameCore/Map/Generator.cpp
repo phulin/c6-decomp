@@ -13,6 +13,7 @@
 #include "String/Buffer.inl"
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/Maps/Pangaea.hpp"
+#include "au/GameCore/Map/Generator.cpp.h"
 #endif
 
 namespace GameCore::Map {

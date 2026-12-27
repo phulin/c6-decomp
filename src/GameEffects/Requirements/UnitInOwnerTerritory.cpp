@@ -27,6 +27,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "au/GameEffects/Requirements/UnitInOwnerTerritory.cpp.h"
 
 namespace GameEffects::Requirements {
 

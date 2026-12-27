@@ -1,5 +1,4 @@
-#include "auto/AutoVariableString.inl"
-#include "auto/GameCore/AI/GreatWorkCollectionAnalysis.inl"
+#if AU < 2
 #include "GameCore/Definition/BuildingTraits.inl"
 #include "GameCore/Definition/BuildingPlacement.inl"
 #include "GameCore/Definition/BuildingProduction.inl"
@@ -11,13 +10,9 @@
 #include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameCore/Definition/BuildingTypeHash.inl"
-#include "auto/GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/GreatWorkObjectType.inl"
-#include "auto/GameCore/Definition/GreatWorkObjectType.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Optional.inl"
-#include "auto/GameCore/Player/CityID.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/ComponentIDEquality.inl"
@@ -26,8 +21,9 @@
 #include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDValue.inl"
-#include "auto/GameCore/Player/ComponentID.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -36,3 +32,13 @@
 #include "Types/Vector.inl"
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
+#endif
+#if AU < 3
+#include "auto/AutoVariableString.inl"
+#include "auto/GameCore/AI/GreatWorkCollectionAnalysis.inl"
+#include "auto/GameCore/Definition/Building.inl"
+#include "auto/GameCore/Definition/GreatWorkObjectType.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Player/CityID.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#endif

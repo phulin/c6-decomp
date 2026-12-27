@@ -21,6 +21,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/CInstance.hpp"
 #include "GameCore/Unit/Instance.inl"
+#include "au/GameCore/AI/BehaviorTree/CanAlphaStrikeCityNode.cpp.h"
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;

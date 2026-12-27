@@ -6,6 +6,7 @@
 #include "GameCore/Player/CounterSpyYieldAward.hpp"
 #include "GameCore/Player/TargetCitySpyYieldPercent.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Player/Espionage.cpp.h"
 
 namespace Serialization {
 

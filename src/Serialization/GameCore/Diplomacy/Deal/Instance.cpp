@@ -2,6 +2,7 @@
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Diplomacy/Deal/Instance.cpp.h"
 
 namespace Serialization {
 

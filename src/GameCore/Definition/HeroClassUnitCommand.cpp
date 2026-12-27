@@ -5,26 +5,15 @@
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Definition/UnitCommand.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/HeroClassUnitCommand.cpp.h"
 
-// Linux XP2 RVA 0x2239e80
-void GameCore::Definition::HeroClassUnitCommand::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x2296bb0
-int32 GameCore::Definition::HeroClassUnitCommand::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
 
-// Linux XP2 RVA 0x22dd580
-void GameCore::Definition::HeroClassUnitCommand::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
 
-// Linux XP2 RVA 0x265b330
-uint32 GameCore::Definition::HeroClassUnitCommand::GetUnitCommandTypeHash() const {
-    return m_UnitCommandTypeHash;
-}
+
+
+
+
 
 namespace GameCore::Definition {
 
@@ -50,30 +39,18 @@ void HeroClassUnitCommand::SetUnitCommandType(const char * unitCommandType) {
     }
 }
 
-// Linux XP2 RVA 0x2296bd0
-void HeroClassUnitCommand::SetHeroClassReference(const GameCore::Definition::HeroClass * heroClassReference) { m_HeroClassReference = heroClassReference; }
 
-// Linux XP2 RVA 0x2296c60
-void HeroClassUnitCommand::SetUnitCommandReference(const GameCore::Definition::UnitCommand * unitCommandReference) { m_UnitCommandReference = unitCommandReference; }
 
-// Linux XP2 RVA 0x231ca20
-void HeroClassUnitCommand::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
-// Linux XP2 RVA 0x265b340
-const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassReference() const { return m_HeroClassReference; }
 
-// Linux XP2 RVA 0x227d280
-// Linux XP2 RVA 0x227d2b0
-HeroClassUnitCommand::~HeroClassUnitCommand() = default;
 
-// Linux XP2 RVA 0x265b350
-GameCore::Optional<bool> HeroClassUnitCommand::IsPassive() const {
-    return m_Passive;
-}
 
-// Linux XP2 RVA 0x2239e90
-void HeroClassUnitCommand::SetIsPassive(const GameCore::Optional<bool> & passive) {
-    m_Passive = passive;
-}
+
+
+
+
+
+
+
 
 } // namespace GameCore::Definition

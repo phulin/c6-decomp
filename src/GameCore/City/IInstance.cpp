@@ -13,6 +13,7 @@
 #include "GameCore/City/IInitializationParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "au/GameCore/City/IInstance.cpp.h"
 
 // Linux XP2 RVA 0x288cf10
 void GameCore::City::IInstance::InitializePostLoad() {
@@ -37,25 +38,13 @@ void IInstance::Initialize(const IInitializationParameters&) {
     m_kAttributes.edit().Clear(nullptr);
 }
 
-// Linux XP2 RVA 0x1fe29b0
-const GameCore::PlotCoord & IInstance::GetLocation() const {
-    return m_kLocation.get();
-}
 
-// Linux XP2 RVA 0x285fbf0
-int IInstance::GetX() const {
-    return m_kLocation.get().x;
-}
 
-// Linux XP2 RVA 0x285fc00
-int IInstance::GetY() const {
-    return m_kLocation.get().y;
-}
 
-// Linux XP2 RVA 0x265afd0
-const Data::TypedVariantMap & IInstance::GetDynamicProperties() const {
-    return m_kProperties.get();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x288cdc0
 // Linux XP2 RVA 0x288ce30
@@ -78,5 +67,4 @@ const GameCore::Map::Plot::Instance * IInstance::GetPlot() const {
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x206e2c0
-GameCore::PlayerTypes GameCore::City::IInstance::GetOriginalOwner() const { return m_eOriginalOwner.get(); }
+

@@ -17,33 +17,25 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/InstanceCultureAI.inl"
+#include "au/GameCore/AI/CivicAnalysis.cpp.h"
 #include <algorithm>
 #include <utility>
 
 // (conversion instantiation removed)
 
-// Linux XP2 RVA 0x2037920
-bool GameCore::AI::CivicAnalysis::IsOwned() const {
-    return m_isOwned;
-}
+
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x202a7e0
-CivicAnalysis::CivicAnalysis()
-    : m_player(nullptr), m_civic(static_cast<decltype(m_civic)>(-1)), m_isOwned(false),
-    m_isFavored(false), m_hasBoost(false), m_isRepeatable(false), m_soloValue(0), m_fullValue(0),
-    m_turnsToUnlock(-1), m_nextCivicNeeded(static_cast<decltype(m_nextCivicNeeded)>(-1)) {}
 
-// Linux XP2 RVA 0x2037950
-GameCore::CivicTypes CivicAnalysis::NextCivicNeeded() const { return m_nextCivicNeeded; }
+
+
 
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x202a850
-CivicAnalysis::~CivicAnalysis() = default;
+
 
 } // namespace GameCore::AI
 
@@ -187,20 +179,11 @@ void CivicAnalysis::Execute(const uint32) {
     m_fullValue = m_soloValue;
 }
 
-// Linux XP2 RVA 0x2037970
-GameCore::FixedPoint CivicAnalysis::Value() const {
-    return m_fullValue;
-}
 
-// Linux XP2 RVA 0x20379b0
-void CivicAnalysis::Increase(GameCore::FixedPoint value) {
-    m_fullValue += value;
-}
 
-// Linux XP2 RVA 0x2053150
-GameCore::FixedPoint CivicAnalysis::SoloValue() const {
-    return m_soloValue;
-}
+
+
+
 
 // Linux XP2 RVA 0x202b4d0
 void CivicAnalyzer::Execute(const uint32 nThreadID) {

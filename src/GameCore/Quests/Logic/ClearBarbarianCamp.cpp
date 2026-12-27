@@ -16,6 +16,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Quests/Logic/ClearBarbarianCamp.cpp.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -38,11 +39,7 @@ void ClearBarbarianCamp::WriteParameterData(::Serialization::OStream &, const Ga
 void ClearBarbarianCamp::ReadParameterData(::Serialization::IStream &, GameCore::Quests::QuestData &) {}
 
 
-// Linux XP2 RVA 0x2c95dd0
-// Linux XP2 RVA 0x2c95e30
-ClearBarbarianCamp::~ClearBarbarianCamp() {
-    m_OnImprovementDestroyedByUnit.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x2c96100
 void ClearBarbarianCamp::CompleteQuest_Impl(Quests::QuestData & kQuestData) {

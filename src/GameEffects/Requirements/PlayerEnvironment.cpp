@@ -12,6 +12,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerEnvironment.cpp.h"
 
 namespace GameEffects::Requirements {
 

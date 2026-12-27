@@ -52,6 +52,7 @@
 #include "Platform/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Quests/Manager.cpp.h"
 
 namespace GameCore {
 QuestTypes QUEST_CONVERT_CAPITAL_TO_RELIGION;

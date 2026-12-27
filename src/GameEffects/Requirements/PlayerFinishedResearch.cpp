@@ -23,6 +23,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "au/GameEffects/Requirements/PlayerFinishedResearch.cpp.h"
 
 namespace GameEffects::Requirements {
 

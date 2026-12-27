@@ -18,6 +18,7 @@
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include "au/GameEffects/ImprovementReference.cpp.h"
 
 namespace GameEffects {
 
@@ -71,11 +72,7 @@ GameEffects::ImprovementReference ImprovementReference::Create(GameCore::Map::Pl
     return ImprovementReference(plot, kParams.m_eType);
 }
 
-// Linux XP2 RVA 0x23de050
-bool ImprovementReference::operator==(const GameEffects::ImprovementReference & other) const {
-    return other.PlotIndex == PlotIndex && other.CityId == CityId &&
-           other.eImprovement == eImprovement && other.ePlayerId == ePlayerId;
-}
+
 
 // Linux XP2 RVA 0x23de0a0
 bool ImprovementReference::operator<(const GameEffects::ImprovementReference & other) const {

@@ -14,6 +14,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IModifierObject.hpp"
+#include "au/GameEffects/Requirements/PlayerHasPantheon.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,5 +1,6 @@
 #include "GameCore/DiplomaticYieldSources.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/DiplomaticYieldSources.cpp.h"
 
 namespace Serialization {
 

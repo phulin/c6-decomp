@@ -27,6 +27,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
+#include "au/GameEffects/Requirements/PlotAdjacentToOwnerAtWar.cpp.h"
 
 namespace GameEffects::Requirements {
 

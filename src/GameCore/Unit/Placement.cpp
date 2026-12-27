@@ -63,6 +63,7 @@
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/UnitStateTypes.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Placement.cpp.h"
 
 namespace GameCore::Rules::Improvements { Instance& Get(); }
 namespace GameCore::Rules::Diplomacy { Instance& Get(); }
@@ -452,11 +453,7 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Validate(
     return VALID_LOCATION;
 }
 
-// Linux XP2 RVA 0x2c42d60
-GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::ValidateRange(
-    const GameCore::Unit::Instance*, int, bool) {
-    return VALID_LOCATION;
-}
+
 
 // Linux XP2 RVA 0x2c42d70
 const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLocation(
@@ -695,8 +692,4 @@ void GameCore::Unit::Placement::CompleteMovement(GameCore::Player::ComponentID i
     }
 }
 
-// Linux XP2 RVA 0x2c43290
-bool GameCore::Unit::Placement::CanShareLocation(
-    const GameCore::Unit::Instance* first, const GameCore::Unit::Instance* second) {
-    return false;
-}
+

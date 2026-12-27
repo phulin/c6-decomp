@@ -4,6 +4,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameCore/AI/PlotAdjacentToRiverRequirement.cpp.h"
 
 namespace GameCore::AI {
 

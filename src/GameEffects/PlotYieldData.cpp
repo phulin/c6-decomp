@@ -117,26 +117,20 @@
 #include "GameEffects/Instance.hpp"
 #include "Hex/GridPolicy_Base.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameEffects/PlotYieldData.cpp.h"
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x238e3a0
-GameCore::ImprovementTypes PlotYieldData::GetImprovementOverride() const { return m_eImprovementOverride; }
 
-// Linux XP2 RVA 0x23ee2e0
-const GameCore::Map::Plot::Instance * PlotYieldData::GetPlot() const { return m_pPlot; }
 
-// Linux XP2 RVA 0x23f1c80
-PlotYieldData::PlotYieldData(const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance * city, GameCore::ImprovementTypes improvement)
-    : m_pCity(city), m_pPlot(plot), m_eImprovementOverride(improvement) {}
+
+
+
 
 // Linux XP2 RVA 0x23f1ca0
 const GameCore::City::Instance * PlotYieldData::GetCity() const { return m_pCity; }
 
-// Linux XP2 RVA 0x2342580
-PlotIndex PlotYieldData::GetPlotIndex() const {
-    return m_pPlot ? m_pPlot->GetIndex() : -1;
-}
+
 
 // Linux XP2 RVA 0x23531c0
 void PlotYieldData::ChangePlotYield(GameCore::YieldTypes type, int amount) {
@@ -166,16 +160,12 @@ std::vector<std::tuple<GameCore::YieldTypes, int>> PlotYieldData::GetPlotYields(
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x243d770
-PlotYieldData::~PlotYieldData() = default;
+
 
 } // namespace GameEffects
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x23ee420
-GameCore::PlotCoord PlotYieldData::GetPlotLocation() const {
-    return m_pPlot ? m_pPlot->GetLocation() : GameCore::PlotCoord{};
-}
+
 
 } // namespace GameEffects

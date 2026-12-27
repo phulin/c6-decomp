@@ -26,6 +26,7 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Requirements/CityHasXFeatureType.cpp.h"
 
 namespace GameEffects::Requirements {
 

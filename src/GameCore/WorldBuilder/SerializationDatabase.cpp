@@ -14,6 +14,7 @@
 #include "Platform/TempHeapFallbackAllocator.hpp"
 #include "GameCore/Interfaces/PathList.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/WorldBuilder/SerializationDatabase.cpp.h"
 
 namespace Database {
 IDatabaseConnection1* CreateConnection(const char*, int, IDatabaseLogger*);

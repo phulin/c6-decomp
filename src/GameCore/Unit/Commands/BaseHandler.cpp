@@ -30,11 +30,11 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Unit/Commands/BaseHandler.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d7d0c0
-BaseHandler::BaseHandler() noexcept = default;
+
 
 // Linux XP2 RVA 0x2d7d1f0
 uint BaseHandler::GetHash() const {
@@ -76,9 +76,7 @@ void BaseHandler::Start(GameCore::Unit::Instance* unit, const Command&) {
                            unit->GetComponentID(), 0, 0);
 }
 
-// Linux XP2 RVA 0x2d7d1c0
-// Linux XP2 RVA 0x2d7e940
-BaseHandler::~BaseHandler() = default;
+
 
 // Linux XP2 RVA 0x2d7e880
 Localization::String BaseHandler::GetCommandHelpText(

@@ -1,6 +1,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Player/Manager.inl"
+#include "au/GameCore/Cache/Player/Manager.cpp.h"
 
 namespace GameCore::Cache::Player {
 
@@ -41,20 +42,11 @@ bool Manager::IsInitialized() const {
     return m_bIsInitialized;
 }
 
-// Linux XP2 RVA 0x271c950
-const GameCore::Cache::Player::Instance & Manager::GetPlayer(GameCore::PlayerTypes ePlayer) const {
-    return *m_aIDToPlayer[static_cast<int>(ePlayer)];
-}
 
-// Linux XP2 RVA 0x2715c90
-const GameCore::Cache::Player::Instance * Manager::GetValidPlayer(GameCore::PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) ? m_aIDToPlayer[static_cast<int>(ePlayer)] : nullptr;
-}
 
-// Linux XP2 RVA 0x27f5e50
-const int * Manager::GetPlayerToIndex() const {
-    return m_aIDToIndex.data();
-}
+
+
+
 
 // Linux XP2 RVA 0x27e3ce0
 void Manager::Uninitialize() {

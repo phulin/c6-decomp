@@ -9,6 +9,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustFreeCivicBoostWonderEra.cpp.h"
 
 // Linux XP2 RVA 0x234c7c0
 bool GameEffects::Effects::AdjustFreeCivicBoostWonderEra::SupportsRemove() const {

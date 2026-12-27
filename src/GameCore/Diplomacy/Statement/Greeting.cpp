@@ -4,6 +4,7 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Diplomacy/Statement/Greeting.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

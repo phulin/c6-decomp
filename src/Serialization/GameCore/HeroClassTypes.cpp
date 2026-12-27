@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/HeroClassTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/HeroClassTypes.cpp.h"
 
 namespace Serialization {
 

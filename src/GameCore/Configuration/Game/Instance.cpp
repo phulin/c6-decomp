@@ -50,6 +50,7 @@
 #include "Platform/Memory.hpp"
 #include "Platform/Logging.hpp"
 #include "Platform/String.hpp"
+#include "au/GameCore/Configuration/Game/Instance.cpp.h"
 
 namespace GameCore::Configuration::Game {
 
@@ -72,14 +73,11 @@ Instance::~Instance() {
 
 } // namespace GameCore::Configuration::Game
 
-// Linux XP2 RVA 0x263da90
-const GameCore::Configuration::Game::PlayerInstanceList & GameCore::Configuration::Game::Instance::GetPlayers() const { return m_aPlayerConfigurations; }
 
-// Linux XP2 RVA 0x2792270
-const GameCore::Configuration::Game::PlayerList & GameCore::Configuration::Game::Instance::GetParticipants() const { return m_aParticipants; }
 
-// Linux XP2 RVA 0x28eabf0
-GameCore::Configuration::Map::Instance & GameCore::Configuration::Game::Instance::EditMapConfiguration() { return m_kMapConfiguration; }
+
+
+
 
 namespace GameCore::Configuration::Game {
 
@@ -316,15 +314,9 @@ std::vector<std::pair<const char*, const char*>> Instance::GetEnabledMods() cons
     return mods;
 }
 
-// Linux XP2 RVA 0x29fbd50
-Instance::MapType& Instance::EditGameValues() {
-    return *m_pkGameVariants;
-}
 
-// Linux XP2 RVA 0x263d8a0
-Instance::MapType& Instance::EditRootValues() {
-    return *m_pkRootVariants;
-}
+
+
 
 // Linux XP2 RVA 0x2c7e600
 const Instance::MapType& Instance::GetRootValues() const {

@@ -131,6 +131,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/OStream.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
+#include "au/GameCore/AI/Homeland.cpp.h"
 #include <algorithm>
 #include <utility>
 

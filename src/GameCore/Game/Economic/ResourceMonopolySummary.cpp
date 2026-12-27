@@ -1,11 +1,10 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "au/GameCore/Game/Economic/ResourceMonopolySummary.cpp.h"
 
 namespace GameCore::Game::Economic {
 
-// Linux XP2 RVA 0x264f800
-ResourceMonopolySummary::ResourceMonopolySummary()
-    : m_ePlayer(PlayerTypes::NO_PLAYER), m_iResourceAmount(0) {}
+
 
 // Linux XP2 RVA 0x264d060
 AutoVariableString ResourceMonopolySummary::toString() const {

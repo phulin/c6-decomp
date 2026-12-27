@@ -6,6 +6,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/UnitCombatAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

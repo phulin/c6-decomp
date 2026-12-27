@@ -19,6 +19,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include <climits>
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "au/GameEffects/Requirements/PlayerHasHighestRankInAnyVictory.cpp.h"
 
 namespace GameEffects::Requirements {
 

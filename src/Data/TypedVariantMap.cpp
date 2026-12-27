@@ -7,6 +7,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/Data/TypedVariantMap.cpp.h"
 
 namespace Data {
 
@@ -18,17 +19,13 @@ VariantContainerTypes TypedVariantMap::GetType() const {
 // Linux XP2 RVA 0x27754c0
 unsigned int TypedVariantMap::GetSize() const { return variants.size(); }
 
-// Linux XP2 RVA 0x27248d0
-TypedVariantMap::const_iterator TypedVariantMap::Begin() const { return variants.begin(); }
 
-// Linux XP2 RVA 0x27248f0
-TypedVariantMap::const_iterator TypedVariantMap::End() const { return variants.end(); }
 
-// Linux XP2 RVA 0x28e8db0
-TypedVariantMap::const_iterator TypedVariantMap::begin() const { return variants.begin(); }
 
-// Linux XP2 RVA 0x28e8dc0
-TypedVariantMap::const_iterator TypedVariantMap::end() const { return variants.end(); }
+
+
+
+
 
 // Linux XP2 RVA 0x270bb50
 TypedVariantMap& TypedVariantMap::operator=(const TypedVariantMap& source) {

@@ -1,10 +1,11 @@
+#if AU < 2
 #include "FixedPointT.inl"
-#include "auto/GameCore/Cache/Unit/Experience.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/Experience.inl"
 #include "GameCore/Unit/ExperienceVeteranName.inl"
-#include "auto/GameCore/Unit/Experience.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -19,3 +20,8 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Cache/Unit/Experience.inl"
+#include "auto/GameCore/Unit/Experience.inl"
+#endif

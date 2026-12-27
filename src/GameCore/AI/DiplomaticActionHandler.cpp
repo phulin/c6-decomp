@@ -11,6 +11,7 @@
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/DiplomaticActionHandler.cpp.h"
 
 namespace GameCore::AI {
 
@@ -27,14 +28,9 @@ extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
 
-// Linux XP2 RVA 0x206de30
-GameCore::PlayerTypes DiplomaticActionHandler::GetOpponent() const { return m_opponent; }
 
-// Linux XP2 RVA 0x206f960
-void DiplomaticActionHandler::ClearAction(GameCore::AI::DiplomaticActions action) {
-    m_desirability[unsigned(action)] = 0;
-    m_cost[unsigned(action)] = 0;
-}
+
+
 
 // Linux XP2 RVA 0x20840e0
 void DiplomaticActionHandler::Initialize(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent) {
@@ -208,20 +204,11 @@ DiplomaticActionHandler::DesirabilityEvaluator::DesirabilityEvaluator() {
     m_action = static_cast<DiplomaticActions>(-1);
 }
 
-// Linux XP2 RVA 0x208e8f0
-GameCore::FixedPoint DiplomaticActionHandler::GetWarValue() const {
-    return m_warValue;
-}
 
-// Linux XP2 RVA 0x208e910
-GameCore::FixedPoint DiplomaticActionHandler::GetWarCost() const {
-    return m_warValuePenalties;
-}
 
-// Linux XP2 RVA 0x208eb90
-GameCore::FixedPoint DiplomaticActionHandler::GetAllianceValue() const {
-    return m_allianceValue;
-}
+
+
+
 
 // Linux XP2 RVA 0x2085c00
 void DiplomaticActionHandler::DesirabilityEvaluator::Evaluate() {

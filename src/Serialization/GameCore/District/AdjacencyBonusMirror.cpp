@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/AdjacencyBonusMirror.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/District/AdjacencyBonusMirror.cpp.h"
 
 namespace Serialization {
 

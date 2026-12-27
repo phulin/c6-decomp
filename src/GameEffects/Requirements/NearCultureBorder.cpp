@@ -31,6 +31,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "Hex/EnumerateNeighborhood.inl"
+#include "au/GameEffects/Requirements/NearCultureBorder.cpp.h"
 
 #include <algorithm>
 

@@ -27,6 +27,7 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/ExtractArtifact.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -85,7 +86,7 @@ void ExtractArtifact::Start(GameCore::Unit::Instance * pkUnit,
     GameCore::Map::Instance * map = GameCore::Context::Globals::EditMap();
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+            0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
     }
 
     GameCore::Reporting::Event::Send(
@@ -118,7 +119,7 @@ void ExtractArtifact::Start(GameCore::Unit::Instance * pkUnit,
     }
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x9d4424f5u), pkUnit->GetComponentID());
+        0x9d4424f5u, pkUnit->GetComponentID());
     GameCore::Game::Instance * game = GameCore::Context::Globals::GetGame();
     if (greatWork != static_cast<GameCore::GreatWorkTypes>(-1))
         game->GetSignals().OnArtifactExtracted.Dispatch(pkUnit, plot, greatWork);

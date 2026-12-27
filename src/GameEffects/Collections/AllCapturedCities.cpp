@@ -5,6 +5,7 @@
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/AllCapturedCities.cpp.h"
 #include <functional>
 
 namespace GameEffects::Collections {

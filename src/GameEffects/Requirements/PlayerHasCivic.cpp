@@ -30,6 +30,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameEffects/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Requirements/PlayerHasCivic.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -24,6 +24,7 @@
 #include "Serialization/MemoryOStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
+#include "au/GameCore/Messages/DiplomacyDeal.cpp.h"
 
 // Linux XP2 RVA 0x2d22840
 bool GameCore::Messages::DiplomacyDeal::GetUnreadiesTurn() const {

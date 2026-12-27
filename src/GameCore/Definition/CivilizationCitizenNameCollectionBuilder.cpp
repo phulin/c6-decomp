@@ -1,6 +1,7 @@
 #include "GameCore/Definition/CivilizationCitizenNameCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CivilizationCitizenName.hpp"
+#include "au/GameCore/Definition/CivilizationCitizenNameCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,15 +17,8 @@ GameCore::Definition::CivilizationCitizenName * CivilizationCitizenNameCollectio
     return row;
 }
 
-// Linux XP2 RVA 0x21efdb0
-const char * CivilizationCitizenNameCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CivilizationCitizenNames";
-}
 
-// Linux XP2 RVA 0x21efdc0
-const char * CivilizationCitizenNameCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CitizenName, CivilizationType, Female, Modern FROM CivilizationCitizenNames ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

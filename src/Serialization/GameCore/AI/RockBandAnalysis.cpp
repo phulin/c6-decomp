@@ -4,6 +4,7 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/RockBandAnalysis.cpp.h"
 
 namespace Serialization {
 

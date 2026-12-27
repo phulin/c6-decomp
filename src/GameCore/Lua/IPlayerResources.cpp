@@ -4,11 +4,11 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Lua/IPlayerResources.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd62a0
-const char * IPlayerResources::GetTypeName() { return "PlayerResources"; }
+
 
 // Linux XP2 RVA 0x2cdc350
 void IPlayerResources::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

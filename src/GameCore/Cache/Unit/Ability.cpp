@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitAbility/EventStream/Entry.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Cache/Unit/Ability.cpp.h"
 
 namespace GameCore::Cache::Unit {
 

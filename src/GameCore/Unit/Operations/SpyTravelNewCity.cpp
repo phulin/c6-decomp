@@ -35,6 +35,7 @@
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/SpyTravelNewCity.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

@@ -23,6 +23,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/XP2/RemoveFeature.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;
@@ -58,7 +59,7 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Node &, GameCore::Unit::Operations::StartData & kCallerData) {
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+            0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
     }
 
     GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -73,7 +74,7 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit,
             GameCore::Reporting::Event::Type(0x981a9186u, 0xb208f5a8u), pkUnit->GetComponentID());
     }
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x878cd252u), pkUnit->GetLocation(), 0);
+        0x878cd252u, pkUnit->GetLocation(), 0);
 
     GameCore::Map::Terrain::Builder & terrainBuilder = GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
     terrainBuilder.SetFeatureType(GameCore::Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()),
@@ -118,7 +119,7 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit,
     pkUnit->ChangeBuildCharges(-1);
     if (pkUnit->GetBuildCharges() <= 0 && !pkUnit->IsCombat()) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+            0xc1300ee7u, pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
     } else {
         pkUnit->FinishMoves();

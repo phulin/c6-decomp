@@ -5,6 +5,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Route.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "au/GameCore/Definition/RouteCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -29,16 +30,8 @@ GameCore::Definition::Route * RouteCollectionBuilder::BuildDefinition(::Database
     return row;
 }
 
-// Linux XP2 RVA 0x2216ac0
-const char * RouteCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Routes";
-}
 
-// Linux XP2 RVA 0x2216ad0
-const char * RouteCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, MovementCost, Name, PlacementRequiresOwnedTile, "
-           "PlacementRequiresRoutePresent, PlacementValue, PrereqEra, RouteType, SupportsBridges FROM Routes "
-           "ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

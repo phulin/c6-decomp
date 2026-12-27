@@ -11,6 +11,7 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Unit/Trade.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "au/GameCore/Cache/Unit/InstanceUpdate.cpp.h"
 
 namespace GameCore::Cache::Unit {
 

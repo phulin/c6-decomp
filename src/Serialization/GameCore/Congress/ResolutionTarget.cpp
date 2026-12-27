@@ -1,5 +1,6 @@
 #include "GameCore/Congress/ResolutionTarget.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Congress/ResolutionTarget.cpp.h"
 
 namespace Serialization {
 

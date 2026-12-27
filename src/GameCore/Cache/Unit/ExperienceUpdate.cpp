@@ -1,6 +1,7 @@
 #include <cstring>
 #include "GameCore/Cache/Unit/Experience.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "au/GameCore/Cache/Unit/ExperienceUpdate.cpp.h"
 
 namespace GameCore::Cache::Unit {
 

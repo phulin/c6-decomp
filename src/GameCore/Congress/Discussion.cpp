@@ -38,6 +38,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "au/GameCore/Congress/Discussion.cpp.h"
 
 #include <algorithm>
 

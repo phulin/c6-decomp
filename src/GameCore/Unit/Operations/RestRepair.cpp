@@ -35,6 +35,7 @@
 #include "GameCore/UnitActivityTypes.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/RestRepair.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

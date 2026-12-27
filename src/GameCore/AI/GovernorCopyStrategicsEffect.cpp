@@ -11,6 +11,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Resources.hpp"
+#include "au/GameCore/AI/GovernorCopyStrategicsEffect.cpp.h"
 
 namespace GameCore::AI {
 

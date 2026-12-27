@@ -5,6 +5,7 @@
 #include "GameEffects/Effects/DiplomacyBaseEffect.hpp"
 #include "GameEffects/Effects/DiplomacySimpleEffect.hpp"
 #include "GameEffects/Effects/DiplomacyThirdPartyEffects.hpp"
+#include "au/GameEffects/Effects/DiplomacyModifiers.cpp.h"
 #include <iterator>
 
 namespace GameEffects::Effects {
@@ -22,11 +23,7 @@ GameEffects::Instance & DiplomacyBaseEffect::GetGameEffects() {
     return *m_pGameEffects;
 }
 
-// Linux XP2 RVA 0x235f5b0
-void DiplomacyBaseEffect::SetModifierValue(int value) {
-    m_AccumulationValueSet = true;
-    m_AccumulationValue = value;
-}
+
 
 // Linux XP2 RVA 0x2366500
 void DiplomacyBaseEffect::AccumulateExtraValue(int extraValue, GameCore::PlayerTypes onPlayer) {
@@ -38,10 +35,7 @@ void DiplomacyBaseEffect::AccumulateExtraValue(int extraValue, GameCore::PlayerT
         m_ReductionValue = int(0u - unsigned(m_ReductionValue));
 }
 
-// Linux XP2 RVA 0x2423570
-const GameEffects::PlayerReference DiplomacyBaseEffect::GetOwner() const {
-    return m_playerOwner;
-}
+
 
 // Linux XP2 RVA 0x235f7d0
 int DiplomacyBaseEffect::GetCurrentValue(GameCore::PlayerTypes other) const {
@@ -49,30 +43,15 @@ int DiplomacyBaseEffect::GetCurrentValue(GameCore::PlayerTypes other) const {
         other, GameCore::DiplomaticVisibilityTypes(-1), m_modifierId).AsInt();
 }
 
-// Linux XP2 RVA 0x24239d0
-int DiplomacyBaseEffect::GetMaxValue() const {
-    return m_MaxValue;
-}
 
-// Linux XP2 RVA 0x24236f0
-void DiplomacyBaseEffect::SetMaxValue(int max) {
-    m_MaxValue = max;
-}
 
-// Linux XP2 RVA 0x2423700
-void DiplomacyBaseEffect::SetInitialValue(int val) {
-    m_InitialValue = val;
-}
 
-// Linux XP2 RVA 0x2423720
-void DiplomacyBaseEffect::SetIncrementTurns(int turns) {
-    m_IncrementTurns = turns;
-}
 
-// Linux XP2 RVA 0x2423710
-void DiplomacyBaseEffect::SetIncrementValue(int val) {
-    m_IncrementValue = val;
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2368040
 void DiplomacySimpleEffect::AttachModifier(int modifierId) {}
@@ -85,10 +64,7 @@ const char * DiplomacySimpleEffect::GetEffectNameTextKey(GameCore::PlayerTypes o
     return m_SimpleModifierDescription.c_str();
 }
 
-// Linux XP2 RVA 0x24237f0
-int DiplomacySimpleEffect::GetMessageThrottleTurns() const {
-    return m_MessageThrottleTurns;
-}
+
 
 // Linux XP2 RVA 0x2368240
 const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTypes other) const {

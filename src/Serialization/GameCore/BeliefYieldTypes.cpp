@@ -1,5 +1,6 @@
 #include "GameCore/BeliefYieldTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/BeliefYieldTypes.cpp.h"
 
 namespace Serialization {
 

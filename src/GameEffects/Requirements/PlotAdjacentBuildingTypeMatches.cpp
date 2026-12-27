@@ -32,6 +32,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Definitions/GetBuildingDefinitions.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/Requirements/PlotAdjacentBuildingTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

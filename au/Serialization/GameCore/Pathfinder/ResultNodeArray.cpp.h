@@ -1,18 +1,17 @@
+#if AU < 2
 #include "FAutoVariableAccess.inl"
-#include "FAutoVariableDestructor.inl"
-#include "FAutoVariableConstructor.inl"
-#include "FAutoVariable.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/IndexListDestructor.inl"
-#include "auto/GameCore/Pathfinder/ResultNode.inl"
-#include "auto/GameCore/Player/OldPromiseData_Do_Not_Use.inl"
-#include "auto/GameCore/Player/PromiseData.inl"
 #include "GameEffects/Memory/Allocator.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #include "RecycledIDContainer.inl"
-#include "auto/Serialization/IStream.inl"
-#include "auto/Serialization/OStream.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -22,6 +21,12 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/pair.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Pathfinder/ResultNode.inl"
+#include "auto/GameCore/Player/OldPromiseData_Do_Not_Use.inl"
+#include "auto/GameCore/Player/PromiseData.inl"
+#include "auto/Serialization/IStream.inl"
+#include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

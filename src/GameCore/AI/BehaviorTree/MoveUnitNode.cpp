@@ -18,6 +18,7 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/SwapUnits.hpp"
 #include "GameCore/IdList.hpp"
+#include "au/GameCore/AI/BehaviorTree/MoveUnitNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

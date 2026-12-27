@@ -29,6 +29,7 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroResourceInspire.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_SCIENCE; }
 
@@ -169,9 +170,9 @@ void HeroResourceInspire::Start(GameCore::Unit::Instance* pkUnit, const Command&
                                pkUnit->GetLocation(), floater);
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0x81748a58u, pkUnit->GetComponentID(),
                            pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
-    Reporting::Event::Send(Reporting::Event::Type(0x1f1c4132u), location,
+    Reporting::Event::Send(0x1f1c4132u, location,
                            pkUnit->GetX(), pkUnit->GetY());
 
     if (m_iGrievances > 0) {

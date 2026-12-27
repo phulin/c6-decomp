@@ -4,6 +4,7 @@
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Exports/Calendar.cpp.h"
 
 namespace GameCore::Exports {
 

@@ -7,6 +7,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/History/CityPowerGeneratedFromResource.cpp.h"
 
 namespace GameCore::Game::History {
 

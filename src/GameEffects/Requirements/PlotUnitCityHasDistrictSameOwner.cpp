@@ -18,6 +18,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "au/GameEffects/Requirements/PlotUnitCityHasDistrictSameOwner.cpp.h"
 
 namespace GameEffects::Requirements {
 

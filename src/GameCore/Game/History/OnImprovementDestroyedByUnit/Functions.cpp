@@ -19,6 +19,7 @@
 #include "GameCore/Unit/Instance.hpp"
 
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnImprovementDestroyedByUnit {
 

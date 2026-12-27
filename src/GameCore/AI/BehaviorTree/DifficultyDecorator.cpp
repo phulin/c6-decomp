@@ -7,6 +7,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/AI/BehaviorTree/DifficultyDecorator.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

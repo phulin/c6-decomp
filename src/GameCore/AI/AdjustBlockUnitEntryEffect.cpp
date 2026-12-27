@@ -16,6 +16,7 @@
 #include "GameCore/Player/List.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/AI/AdjustBlockUnitEntryEffect.cpp.h"
 #include <algorithm>
 
 namespace GameCore {

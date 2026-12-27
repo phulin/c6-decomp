@@ -6,6 +6,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/LexicalConversion/Functions.hpp"
+#include "au/GameEffects/Effects/AssignDistrictProperty.cpp.h"
 
 namespace GameEffects::Effects {
 

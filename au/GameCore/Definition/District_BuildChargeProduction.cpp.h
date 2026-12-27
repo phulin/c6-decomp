@@ -1,4 +1,8 @@
-#include "auto/GameCore/Definition/District_BuildChargeProduction.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
+#if AU < 1
 #include "String/Buffer.inl"
 #include "String/TempT.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Definition/District_BuildChargeProduction.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#endif

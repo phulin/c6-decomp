@@ -22,6 +22,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerHasAtLeastNumCities.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -6,6 +6,7 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Reporting/Notification/CommandUnits.cpp.h"
 
 namespace GameCore::Reporting::Notification {
 

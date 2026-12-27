@@ -8,6 +8,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitDeathInterface.hpp"
+#include "au/GameEffects/Requirements/UnitDeathSpecificUnitType.cpp.h"
 
 namespace GameEffects::Requirements {
 

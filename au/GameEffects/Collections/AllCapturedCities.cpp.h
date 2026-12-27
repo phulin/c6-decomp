@@ -1,14 +1,18 @@
+#if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/Game/Signals.inl"
-#include "auto/GameCore/Message/Handle.inl"
 #include "GameCore/Message/SignalBase/CollectorDefault.inl"
+#include "GameEffects/EmergencyReference.inl"
+#include "GameEffects/Memory/Allocator.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Message/Handle.inl"
 #include "auto/GameEffects/CollectionParameters.inl"
 #include "auto/GameEffects/Collections/SimpleCollection.inl"
 #include "auto/GameEffects/DatabaseUtility.inl"
-#include "GameEffects/EmergencyReference.inl"
 #include "auto/GameEffects/Functions.inl"
 #include "auto/GameEffects/Instance.inl"
-#include "GameEffects/Memory/Allocator.inl"
 #include "auto/GameEffects/MetaDataProvider.inl"
 #include "auto/GameEffects/TextProvider.inl"
 #include "auto/GameEffects/TypeInfo.inl"
+#endif

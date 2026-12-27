@@ -9,6 +9,7 @@
 #include "GameEffects/Effects/AllianceEffect.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustPlayerSuzerainBonusDisabled.cpp.h"
 
 // Linux XP2 RVA 0x23d5180
 bool GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::SupportsRemove() const {

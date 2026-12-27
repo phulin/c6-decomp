@@ -6,6 +6,7 @@
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/AdjustGovernorPointsEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_GOVERNOR;

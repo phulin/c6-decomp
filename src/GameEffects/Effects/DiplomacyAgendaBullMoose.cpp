@@ -11,6 +11,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/DiplomacyAgendaBullMoose.cpp.h"
 
 // Linux XP2 RVA 0x235f790
 bool GameEffects::Effects::DiplomacyAgendaBullMoose::SupportsRemove() const {

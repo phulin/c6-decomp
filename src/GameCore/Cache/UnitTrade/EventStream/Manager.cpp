@@ -9,6 +9,7 @@
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Cache/UnitTrade/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::UnitTrade::EventStream {
 

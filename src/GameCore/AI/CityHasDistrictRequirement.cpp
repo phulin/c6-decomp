@@ -12,6 +12,7 @@
 #include "GameCore/Definition/District.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/CityHasDistrictRequirement.cpp.h"
 
 namespace GameCore::AI {
 

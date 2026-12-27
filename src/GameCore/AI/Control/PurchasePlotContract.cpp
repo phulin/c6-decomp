@@ -9,6 +9,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/AI/Control/PurchasePlotContract.cpp.h"
 
 namespace GameCore::AI::Control {
 

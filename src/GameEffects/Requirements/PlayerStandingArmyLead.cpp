@@ -12,6 +12,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameEffects/Requirements/PlayerStandingArmyLead.cpp.h"
 
 #include <cstdlib>
 

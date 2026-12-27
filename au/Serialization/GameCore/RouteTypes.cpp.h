@@ -1,21 +1,19 @@
+#if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Definition/Route.inl"
-#include "auto/GameCore/Definition/Route.inl"
 #include "GameCore/Definition/UnitAiInfoCollection.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/IndexListDestructor.inl"
 #include "GameCore/Optional.inl"
-#include "auto/GameCore/Player/OldPromiseData_Do_Not_Use.inl"
-#include "auto/GameCore/Player/PromiseData.inl"
-#include "auto/GameCore/Utilities/Functions.inl"
 #include "GameEffects/Memory/Allocator.inl"
 #include "Platform/StaticHeapAllocator.inl"
-#include "auto/Serialization/IStream.inl"
-#include "auto/Serialization/OStream.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -32,6 +30,14 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Route.inl"
+#include "auto/GameCore/Player/OldPromiseData_Do_Not_Use.inl"
+#include "auto/GameCore/Player/PromiseData.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "auto/Serialization/IStream.inl"
+#include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

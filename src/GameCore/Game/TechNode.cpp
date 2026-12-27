@@ -25,16 +25,13 @@
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Utilities/Queue.hpp"
+#include "au/GameCore/Game/TechNode.cpp.h"
 
-// Linux XP2 RVA 0x2a2e460
-bool GameCore::Game::TechNode::IsActive() const {
-    return m_bActive;
-}
+
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x276a270
-GameCore::TechTypes TechNode::GetType() const { return m_eType; }
+
 
 // Linux XP2 RVA 0x2a2c520
 TechNode::TechNode() : m_eType(TechTypes::NO_TECH), m_bActive(true), m_xCost(-1) {}
@@ -42,23 +39,11 @@ TechNode::TechNode() : m_eType(TechTypes::NO_TECH), m_bActive(true), m_xCost(-1)
 // Linux XP2 RVA 0x2a2c550
 TechNode::TechNode(GameCore::TechTypes eType, bool bActive, GameCore::FixedPoint xCost) : m_eType(eType), m_bActive(bActive), m_xCost(xCost) {}
 
-// Linux XP2 RVA 0x276a280
-GameCore::FixedPoint TechNode::GetCost() const {
-    return m_xCost;
-}
 
-// Linux XP2 RVA 0x276a2a0
-const GameCore::Game::TechList & TechNode::GetPrereqs() const {
-    return m_vPrereqs;
-}
 
-// Linux XP2 RVA 0x2a2c580
-void TechNode::AddPrereq(GameCore::TechTypes ePrereq) {
-    const auto found = eastl::find_if(m_vPrereqs.begin(), m_vPrereqs.end(),
-        // Linux XP2 RVA 0x2a2d730
-        [ePrereq](GameCore::TechTypes value) { return value == ePrereq; });
-    if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
-}
+
+
+
 
 // Linux XP2 RVA 0x2a2c630
 AutoVariableString TechNode::toString() const {

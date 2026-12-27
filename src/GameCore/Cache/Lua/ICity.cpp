@@ -32,12 +32,12 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Lua/Details/Functions.hpp"
+#include "au/GameCore/Cache/Lua/ICity.cpp.h"
 #include <string>
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2770fc0
-const char * ICity::GetTypeName() { return "CacheCity"; }
+
 
 // Linux XP2 RVA 0x2771040
 void ICity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

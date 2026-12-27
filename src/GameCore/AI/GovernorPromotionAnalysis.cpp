@@ -15,6 +15,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/NameManager.hpp"
+#include "au/GameCore/AI/GovernorPromotionAnalysis.cpp.h"
 
 namespace GameCore::AI {
 
@@ -46,33 +47,15 @@ void GovernorPromotionAnalysis::Evaluate() {
                                            &modifiers[static_cast<int>(m_promotion)]), FixedPoint(10));
 }
 
-// Linux XP2 RVA 0x2118030
-bool GovernorPromotionAnalysis::HasGovernor(GameCore::GovernorTypes eGovernor) const {
-    auto begin = m_forGovernors.begin();
-    const auto end = m_forGovernors.end();
-    if (begin == end) return false;
-    do {
-        if (*begin == eGovernor) return true;
-        ++begin;
-    } while (begin != end);
-    return false;
-}
 
-// Linux XP2 RVA 0x2119370
-GameCore::FixedPoint GovernorPromotionAnalysis::Value() const {
-    return m_value;
-}
+
+
 
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x21168f0
-GovernorPromotionAnalysis::GovernorPromotionAnalysis()
-    : m_player(nullptr),
-      m_promotion(static_cast<GameCore::GovernorPromotionTypes>(-1)),
-      m_forGovernors(),
-      m_value(0) {}
+
 
 // Linux XP2 RVA 0x2116210
 AutoVariableString GovernorPromotionAnalysis::toString() const {

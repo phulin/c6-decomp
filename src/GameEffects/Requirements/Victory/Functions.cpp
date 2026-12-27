@@ -14,6 +14,7 @@
 #include "GameEffects/ITeamInterface.hpp"
 #include "Localization/String.hpp"
 #include "ASL/StdLib/Sort.inl"
+#include "au/GameEffects/Requirements/Victory/Functions.cpp.h"
 #include <algorithm>
 #include <cstdlib>
 

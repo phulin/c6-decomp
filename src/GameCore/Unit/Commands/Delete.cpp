@@ -17,6 +17,7 @@
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "au/GameCore/Unit/Commands/Delete.cpp.h"
 
 namespace GameCore::Unit::Commands {
 

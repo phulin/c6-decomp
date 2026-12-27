@@ -14,6 +14,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/NavalPillageNode.cpp.h"
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;

@@ -3,6 +3,7 @@
 #include "GameCore/Definition/NamedLakeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedLake.hpp"
+#include "au/GameCore/Definition/NamedLakeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,14 +17,8 @@ GameCore::Definition::NamedLake * NamedLakeCollectionBuilder::BuildDefinition(::
     return row;
 }
 
-// Linux XP2 RVA 0x2203aa0
-const char * NamedLakeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from NamedLakes";
-}
 
-// Linux XP2 RVA 0x2203ab0
-const char * NamedLakeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Name, NamedLakeType FROM NamedLakes ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

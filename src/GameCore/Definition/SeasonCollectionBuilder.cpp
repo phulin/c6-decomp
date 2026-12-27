@@ -1,6 +1,7 @@
 #include "GameCore/Definition/SeasonCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Season.hpp"
+#include "au/GameCore/Definition/SeasonCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::Season * SeasonCollectionBuilder::BuildDefinition(::Databa
     return row;
 }
 
-// Linux XP2 RVA 0x2217730
-const char * SeasonCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Seasons";
-}
 
-// Linux XP2 RVA 0x2217740
-const char * SeasonCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, SeasonType FROM Seasons ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

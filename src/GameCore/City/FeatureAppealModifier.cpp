@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/FeatureAppealModifier.hpp"
+#include "au/GameCore/City/FeatureAppealModifier.cpp.h"
 
 namespace GameCore::City {
 

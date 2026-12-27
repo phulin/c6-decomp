@@ -1,6 +1,7 @@
 #include "String/BasicT.inl"
 #include "GameCore/Game/GrievanceLogItem.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/GrievanceLogItem.cpp.h"
 
 namespace Serialization {
 

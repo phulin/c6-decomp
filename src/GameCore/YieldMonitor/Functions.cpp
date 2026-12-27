@@ -1,5 +1,6 @@
 #include "GameCore/YieldMonitor/Functions.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
+#include "au/GameCore/YieldMonitor/Functions.cpp.h"
 
 namespace GameCore::YieldMonitor {
 

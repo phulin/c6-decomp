@@ -9,6 +9,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/LockUnitsNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

@@ -16,6 +16,7 @@
 #include "GameEffects/IUnitInterface.hpp"
 
 #include "Platform/String.hpp"
+#include "au/GameEffects/TypeInfo.cpp.h"
 #include <cstring>
 
 // Linux XP2 RVA 0x233cdc0
@@ -34,10 +35,7 @@ TypeInfoArgument::TypeInfoArgument(const char* name) : m_Required(false) {
     AssignOrClear(m_Name, name);
 }
 
-// Clang emits both the complete and deleting virtual destructors.
-// Linux XP2 RVA 0x2438e00
-// Linux XP2 RVA 0x2438e70
-TypeInfoArgument::~TypeInfoArgument() = default;
+
 
 // Linux XP2 RVA 0x233ce20
 TypeInfoArgument& TypeInfoArgument::Name(const char* value) {
@@ -45,8 +43,7 @@ TypeInfoArgument& TypeInfoArgument::Name(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327b90
-const char* TypeInfoArgument::GetName() const { return m_Name.c_str(); }
+
 
 // Linux XP2 RVA 0x233ce40
 bool TypeInfoArgument::HasName() const { return !m_Name.empty(); }
@@ -57,8 +54,7 @@ TypeInfoArgument& TypeInfoArgument::CommonName(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327bb0
-const char* TypeInfoArgument::GetCommonName() const { return m_CommonName.c_str(); }
+
 
 // Linux XP2 RVA 0x233ce80
 bool TypeInfoArgument::HasCommonName() const { return !m_CommonName.empty(); }
@@ -69,8 +65,7 @@ TypeInfoArgument& TypeInfoArgument::Description(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327cb0
-const char* TypeInfoArgument::GetDescription() const { return m_Description.c_str(); }
+
 
 // Linux XP2 RVA 0x233cec0
 bool TypeInfoArgument::HasDescription() const { return !m_Description.empty(); }
@@ -81,8 +76,7 @@ TypeInfoArgument& TypeInfoArgument::ArgumentType(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327bd0
-const char* TypeInfoArgument::GetArgumentType() const { return m_ArgumentType.c_str(); }
+
 
 // Linux XP2 RVA 0x233cf00
 bool TypeInfoArgument::HasArgumentType() const { return !m_ArgumentType.empty(); }
@@ -93,17 +87,13 @@ TypeInfoArgument& TypeInfoArgument::DefaultValue(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327bf0
-const char* TypeInfoArgument::GetDefaultValue() const { return m_DefaultValue.c_str(); }
 
-// Linux XP2 RVA 0x2328250
-bool TypeInfoArgument::HasDefaultValue() const { return !m_DefaultValue.empty(); }
 
-// Linux XP2 RVA 0x233cf40
-TypeInfoArgument& TypeInfoArgument::IsRequired() { m_Required = true; return *this; }
 
-// Linux XP2 RVA 0x2327c10
-bool TypeInfoArgument::GetIsRequired() const { return m_Required; }
+
+
+
+
 
 // Linux XP2 RVA 0x233cf50
 TypeInfoArgument& TypeInfoArgument::MinValue(const char* value) {
@@ -111,8 +101,7 @@ TypeInfoArgument& TypeInfoArgument::MinValue(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327c20
-const char* TypeInfoArgument::GetMinValue() const { return m_MinValue.c_str(); }
+
 
 // Linux XP2 RVA 0x233cf70
 bool TypeInfoArgument::HasMinValue() const { return !m_MinValue.empty(); }
@@ -123,8 +112,7 @@ TypeInfoArgument& TypeInfoArgument::MaxValue(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327c50
-const char* TypeInfoArgument::GetMaxValue() const { return m_MaxValue.c_str(); }
+
 
 // Linux XP2 RVA 0x233cfb0
 bool TypeInfoArgument::HasMaxValue() const { return !m_MaxValue.empty(); }
@@ -135,8 +123,7 @@ TypeInfoArgument& TypeInfoArgument::DatabaseKind(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327c80
-const char* TypeInfoArgument::GetDatabaseKind() const { return m_DatabaseKind.c_str(); }
+
 
 // Linux XP2 RVA 0x233cff0
 bool TypeInfoArgument::HasDatabaseKind() const { return !m_DatabaseKind.empty(); }
@@ -153,8 +140,7 @@ TypeInfo& TypeInfo::CommonName(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327990
-const char* TypeInfo::GetCommonName() const { return m_CommonName.c_str(); }
+
 
 // Linux XP2 RVA 0x233d010
 bool TypeInfo::HasCommonName() const { return !m_CommonName.empty(); }
@@ -165,8 +151,7 @@ TypeInfo& TypeInfo::Description(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x23279b0
-const char* TypeInfo::GetDescription() const { return m_Description.c_str(); }
+
 
 // Linux XP2 RVA 0x233d030
 bool TypeInfo::HasDescription() const { return !m_Description.empty(); }
@@ -180,23 +165,14 @@ TypeInfo& TypeInfo::Tag(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x23279d0
-const char* TypeInfo::GetTags() const { return m_Tags.c_str(); }
+
 
 // Linux XP2 RVA 0x233d0a0
 bool TypeInfo::HasTags() const { return !m_Tags.empty(); }
 
-// Linux XP2 RVA 0x233d0c0
-TypeInfo& TypeInfo::GameCapability(const char* value) {
-    if (value) {
-        if (!m_GameCapabilities.empty()) m_GameCapabilities.append(",");
-        m_GameCapabilities.append(value);
-    }
-    return *this;
-}
 
-// Linux XP2 RVA 0x23279f0
-const char* TypeInfo::GetGameCapabilities() const { return m_GameCapabilities.c_str(); }
+
+
 
 // Linux XP2 RVA 0x233d110
 bool TypeInfo::HasGameCapabilities() const { return !m_GameCapabilities.empty(); }
@@ -220,8 +196,7 @@ TypeInfo& TypeInfo::ContextInterface(const char* value) {
     return *this;
 }
 
-// Linux XP2 RVA 0x2327a10
-const char* TypeInfo::GetContextInterfaces() const { return m_ContextInterfaces.c_str(); }
+
 
 // Linux XP2 RVA 0x233d220
 bool TypeInfo::HasContextInterfaces() const { return !m_ContextInterfaces.empty(); }
@@ -245,8 +220,7 @@ TypeInfo& TypeInfo::SubjectInterface(const ModifierObjectTypeId& id) {
     return SubjectInterface(text);
 }
 
-// Linux XP2 RVA 0x2327a30
-const char* TypeInfo::GetSubjectInterfaces() const { return m_SubjectInterfaces.c_str(); }
+
 
 // Linux XP2 RVA 0x233d340
 bool TypeInfo::HasSubjectInterfaces() const { return !m_SubjectInterfaces.empty(); }
@@ -259,8 +233,7 @@ TypeInfoArgument& TypeInfo::Argument(const char* value) {
     return m_Arguments.back();
 }
 
-// Linux XP2 RVA 0x2327a50
-const TypeInfo::ArgumentList& TypeInfo::GetArguments() const { return m_Arguments; }
+
 
 template<class Interface>
 TypeInfo& TypeInfo::ContextInterface() {

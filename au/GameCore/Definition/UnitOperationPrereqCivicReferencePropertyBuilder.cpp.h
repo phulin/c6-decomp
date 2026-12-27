@@ -1,20 +1,16 @@
+#if AU < 2
 #include "CoreComponent.inl"
 #include "GameCore/Definition/CivicCosts.inl"
 #include "GameCore/Definition/Civic.inl"
 #include "GameCore/Definition/CivicReferences.inl"
-#include "auto/GameCore/Definition/Civic.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/UnitOperation.inl"
-#include "auto/GameCore/Definition/UnitOperation.inl"
-#include "auto/GameCore/Definition/UnitOperationPrereqCivicReferencePropertyBuilder.inl"
 #include "GameCore/Optional.inl"
-#include "auto/GameCore/Unit/Operations/Node.inl"
-#include "auto/GameCore/Unit/Operations/Operation.inl"
-#include "auto/GameCore/Unit/Operations/PreOperationState.inl"
 #include "GameCore/Utilities/Queue.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -28,3 +24,13 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Definition/Civic.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/UnitOperation.inl"
+#include "auto/GameCore/Definition/UnitOperationPrereqCivicReferencePropertyBuilder.inl"
+#include "auto/GameCore/Unit/Operations/Node.inl"
+#include "auto/GameCore/Unit/Operations/Operation.inl"
+#include "auto/GameCore/Unit/Operations/PreOperationState.inl"
+#endif

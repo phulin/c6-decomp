@@ -26,30 +26,23 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
+#include "au/GameCore/AI/TradeKnowledge.cpp.h"
 
 // XP2 has the archived player ID accessor before it emits GetID.
 template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes,GameCore::Player::Instance>::get() const;
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1fffc90
-TradeKnowledge::TradeKnowledge()
-    : m_owner(static_cast<decltype(m_owner)>(-1)) {}
 
-// Linux XP2 RVA 0x1fffcc0
-void TradeKnowledge::Initialize(GameCore::PlayerTypes player) {
-    m_owner = player;
-}
+
+
 
 // Linux XP2 RVA 0x1fffcd0
 void TradeKnowledge::Uninitialize() {
     m_owner = static_cast<PlayerTypes>(-1);
 }
 
-// Linux XP2 RVA 0x1fffce0
-void TradeKnowledge::IncrementTurn() {
-    CalculateBestTradeRouteValue();
-}
+
 
 // Linux XP2 RVA 0x2000340
 void TradeKnowledge::DoTurnActivate() {
@@ -65,8 +58,7 @@ void TradeKnowledge::Reset() {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1fffcb0
-TradeKnowledge::~TradeKnowledge() = default;
+
 
 // Linux XP2 RVA 0x1fffcf0
 void TradeKnowledge::CalculateBestTradeRouteValue() {

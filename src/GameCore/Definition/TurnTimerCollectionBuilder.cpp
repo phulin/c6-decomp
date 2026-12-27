@@ -1,6 +1,7 @@
 #include "GameCore/Definition/TurnTimerCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/TurnTimer.hpp"
+#include "au/GameCore/Definition/TurnTimerCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::TurnTimer * TurnTimerCollectionBuilder::BuildDefinition(::
     return row;
 }
 
-// Linux XP2 RVA 0x221ade0
-const char * TurnTimerCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from TurnTimers";
-}
 
-// Linux XP2 RVA 0x221adf0
-const char * TurnTimerCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, Name, TurnTimerType FROM TurnTimers ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

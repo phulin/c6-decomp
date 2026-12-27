@@ -1,5 +1,6 @@
 #include "Platform/Allocator.hpp"
 #include "Platform/Memory.hpp"
+#include "au/Platform/Allocator.cpp.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -69,12 +70,8 @@ namespace Platform {
 // Linux XP2 RVA 0x2a46ce0 (default)
 // Linux XP2 RVA 0x2d07540 (copy)
 
-// Linux XP2 RVA 0x2d07660
-void* Allocator::LocalAlloc(std::size_t bytes, std::size_t alignment) {
-    return Allocate(bytes, alignment);
-}
 
-// Linux XP2 RVA 0x2d07650
-void Allocator::LocalFree(void* data) { Free(data); }
+
+
 
 } // namespace Platform

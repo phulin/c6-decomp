@@ -3,6 +3,7 @@
 #include "GameCore/Definition/TriggeredBehaviorTreeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/TriggeredBehaviorTree.hpp"
+#include "au/GameCore/Definition/TriggeredBehaviorTreeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,15 +24,8 @@ GameCore::Definition::TriggeredBehaviorTree * TriggeredBehaviorTreeCollectionBui
     return row;
 }
 
-// Linux XP2 RVA 0x221a6c0
-const char * TriggeredBehaviorTreeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from TriggeredBehaviorTrees";
-}
 
-// Linux XP2 RVA 0x221a6d0
-const char * TriggeredBehaviorTreeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AIEvent, OperationName, Priority, TreeName, TriggerType FROM TriggeredBehaviorTrees "
-           "ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -1,6 +1,7 @@
 #include "GameCore/AI/PlayerHasPantheonRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/PlayerHasPantheonRequirement.cpp.h"
 
 namespace GameCore::AI {
 

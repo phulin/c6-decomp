@@ -44,6 +44,7 @@
 #include "GameCore/DirectionTypes.hpp"
 #include "GameCore/DomainTypes.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/AI/BehaviorTree/OperationSiegeCityNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

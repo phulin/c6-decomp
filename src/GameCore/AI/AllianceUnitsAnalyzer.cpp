@@ -3,6 +3,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameCore/AI/AllianceUnitsAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

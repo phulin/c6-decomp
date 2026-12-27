@@ -3,6 +3,7 @@
 #include "GameCore/City/TerrainClassYieldImprovementModifiers.hpp"
 #include "GameCore/City/TerrainModifiers.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/City.cpp.h"
 
 namespace Serialization {
 

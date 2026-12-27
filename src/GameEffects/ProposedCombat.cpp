@@ -4,6 +4,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameEffects/ProposedCombat.cpp.h"
 
 // Linux XP2 RVA 0x242ab40
 GameEffects::ProposedCombat::PostCombatYield::PostCombatYield(
@@ -131,37 +132,13 @@ bool GameEffects::ProposedCombat::HasPlayer(GameCore::PlayerTypes ePlayer) const
     return DefendingDistrict != nullptr && DefendingDistrict->GetOwner() == ePlayer;
 }
 
-// Linux XP2 RVA 0x2428f00
-void GameEffects::ProposedCombat::SetCaptureCombatUnits(bool CanCapture) {
-    this->bCanCaptureCombatUnits = CanCapture;
-}
 
-// Linux XP2 RVA 0x28e0990
-GameCore::UnitTypes GameEffects::ProposedCombat::GetCaptureUnitType() const { return eCaptureUnitType; }
 
-// Linux XP2 RVA 0x2428f10
-void GameEffects::ProposedCombat::SetCaptureUnitType(GameCore::UnitTypes value) { this->eCaptureUnitType = value; }
 
-// Linux XP2 RVA 0x23b4d70
-GameCore::CombatVersusTypes GameEffects::ProposedCombat::GetVersusType() const {
-    if (AttackingUnit != nullptr) {
-        if (DefendingDistrict != nullptr) {
-            return GameCore::CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT;
-        }
-        return DefendingUnit != nullptr
-                   ? GameCore::CombatVersusTypes::COMBAT_UNIT_VS_UNIT
-                   : GameCore::CombatVersusTypes::COMBAT_UNIT_VS_LOCATION;
-    }
-    if (AttackingDistrict == nullptr) {
-        return GameCore::CombatVersusTypes::COMBAT_VS_UNKNOWN;
-    }
-    if (DefendingDistrict != nullptr) {
-        return GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_DISTRICT;
-    }
-    return DefendingUnit != nullptr
-               ? GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT
-               : GameCore::CombatVersusTypes::COMBAT_DISTRICT_VS_LOCATION;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x23cab00
 const GameEffects::ProposedCombat::PostCombatYieldList &

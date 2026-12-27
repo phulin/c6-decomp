@@ -2,6 +2,7 @@
 #include "Types/VectorLifetime.inl"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Cache/AI/InfluenceMap.hpp"
+#include "au/GameCore/Cache/AI/InfluenceMapUpdate.cpp.h"
 
 namespace GameCore::Cache::AI {
 

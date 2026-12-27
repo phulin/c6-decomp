@@ -10,6 +10,7 @@
 #include "GameCore/Message/Functions.inl"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/FreeCities/Manager.hpp"
+#include "au/GameCore/FreeCities/Manager.cpp.h"
 
 namespace GameCore::FreeCities {
 

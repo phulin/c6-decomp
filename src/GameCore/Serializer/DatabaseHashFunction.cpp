@@ -1,6 +1,7 @@
 #include "GameCore/Serializer/DatabaseHashFunction.hpp"
 #include "Database/IDatabaseFunctionContext1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Serializer/DatabaseHashFunction.cpp.h"
 
 namespace Database {
 

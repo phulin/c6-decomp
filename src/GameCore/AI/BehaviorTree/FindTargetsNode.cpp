@@ -25,6 +25,7 @@
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/FindTargetsNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

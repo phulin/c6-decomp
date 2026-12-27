@@ -29,6 +29,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/IdList.hpp"
+#include "au/GameCore/AI/BehaviorTree/OperationAttackCityNode.cpp.h"
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;

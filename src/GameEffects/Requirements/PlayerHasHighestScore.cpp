@@ -18,6 +18,7 @@
 #include "GameEffects/Instance.hpp"
 #include "FixedPointT.inl"
 #include "ASL/StdLib/Sort.inl"
+#include "au/GameEffects/Requirements/PlayerHasHighestScore.cpp.h"
 #include <algorithm>
 #include <iterator>
 

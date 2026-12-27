@@ -1,6 +1,7 @@
 #include "GameCore/Definition/UnitOperation_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitOperation_XP2.hpp"
+#include "au/GameCore/Definition/UnitOperation_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::UnitOperation_XP2 * UnitOperation_XP2CollectionBuilder::Bu
     return row;
 }
 
-// Linux XP2 RVA 0x221d920
-const char * UnitOperation_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitOperations_XP2";
-}
 
-// Linux XP2 RVA 0x221d930
-const char * UnitOperation_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CO2Production, IsDisabled, OperationType FROM UnitOperations_XP2 ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

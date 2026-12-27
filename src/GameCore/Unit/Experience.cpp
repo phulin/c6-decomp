@@ -56,6 +56,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "String/BasicT.inl"
+#include "au/GameCore/Unit/Experience.cpp.h"
 
 namespace GameCore::Unit {
 
@@ -229,11 +230,7 @@ bool Experience::CanEarnExperience(const GameCore::Unit::Instance*) const {
 // Linux XP2 RVA 0x2c180e0
 Experience::~Experience() = default;
 
-// Linux XP2 RVA 0x2422fe0
-void Experience::ChangePromoteNoFinishMoves(int iModifier) {
-    // XP2 increments once regardless of the supplied modifier.
-    ++m_iPromoteNoFinishMoves;
-}
+
 
 // Linux XP2 RVA 0x2c18100
 void Experience::Initialize(Instance* pUnit) {
@@ -256,10 +253,7 @@ int Experience::GetLevel() const {
     return m_iLevel;
 }
 
-// Linux XP2 RVA 0x2ce4520
-void Experience::SetExperienceLocked(bool bExpLocked) {
-    m_bExperienceLocked = bExpLocked;
-}
+
 
 // Linux XP2 RVA 0x2c17fe0
 Experience::Experience() {
@@ -358,10 +352,7 @@ FixedPoint Experience::GetExperienceModifier(bool bIsUnitAttacking) const {
     return m_xGeneralExperienceModifier + government + attack;
 }
 
-// Linux XP2 RVA 0x2d90160
-bool Experience::GetPromoteNoFinishMoves() const {
-    return m_iPromoteNoFinishMoves > 0;
-}
+
 
 // Linux XP2 RVA 0x2c18dd0
 AutoVariableString Experience::toString() const {
@@ -381,8 +372,7 @@ AutoVariableString Experience::toString() const {
 
 } // namespace GameCore::Unit
 
-// Linux XP2 RVA 0x28bcd50
-void GameCore::Unit::Experience::ChangeStoredPromotions(int value) { this->m_iStoredPromotions += value; }
+
 
 // Linux XP2 RVA 0x2c18f30
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Unit::Experience & readFrom) {

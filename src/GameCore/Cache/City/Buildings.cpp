@@ -17,6 +17,7 @@
 #include "GameCore/Cache/CityBuildings/EventStream/Entry.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/City/Buildings.cpp.h"
 
 namespace GameCore {
 extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;

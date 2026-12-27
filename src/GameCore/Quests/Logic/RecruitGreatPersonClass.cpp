@@ -23,6 +23,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Quests/Logic/RecruitGreatPersonClass.cpp.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -63,11 +64,7 @@ void RecruitGreatPersonClass::GetDescription(const Quests::QuestData & kQuestDat
 }
 
 
-// Linux XP2 RVA 0x2c96940
-// Linux XP2 RVA 0x2c969a0
-RecruitGreatPersonClass::~RecruitGreatPersonClass() {
-    m_OnGreatPersonCreated.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x2c96f70
 void RecruitGreatPersonClass::CompleteQuest_Impl(Quests::QuestData & kQuestData) {

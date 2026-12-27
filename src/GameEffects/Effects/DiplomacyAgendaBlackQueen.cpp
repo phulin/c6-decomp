@@ -14,6 +14,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Effects/DiplomacyAgendaBlackQueen.cpp.h"
 
 // Linux XP2 RVA 0x2360fd0
 bool GameEffects::Effects::DiplomacyAgendaBlackQueen::SupportsRemove() const {

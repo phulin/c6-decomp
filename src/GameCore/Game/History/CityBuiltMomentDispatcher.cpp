@@ -19,6 +19,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/History/CityBuiltMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

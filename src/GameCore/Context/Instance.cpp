@@ -86,6 +86,7 @@
 #include "String/PaletteT.inl"
 #include "Types/guid_t.hpp"
 #include "Types/Functions.hpp"
+#include "au/GameCore/Context/Instance.cpp.h"
 
 namespace Data {
 ::Serialization::OStream& operator<<(::Serialization::OStream&, const TypedVariantMap&);
@@ -194,17 +195,13 @@ GameCore::Tuner::Manager & Instance::GetTuner() {
 
 } // namespace GameCore::Context
 
-// Linux XP2 RVA 0x263d890
-GameCore::Configuration::Game::Instance & GameCore::Context::Instance::EditConfiguration() { return m_kConfiguration; }
 
-// Linux XP2 RVA 0x2906890
-GameCore::Game::Instance * GameCore::Context::Instance::GetGame() { return m_pkGame; }
 
-// Linux XP2 RVA 0x2da4dd0
-GameCore::Tutorial::Instance * GameCore::Context::Instance::GetTutorial() { return m_pkTutorial; }
 
-// Linux XP2 RVA 0x290bbe0
-bool GameCore::Context::Instance::IsLoading() const { return m_bIsLoading; }
+
+
+
+
 
 // Linux XP2 RVA 0x290d7f0
 void GameCore::Context::Instance::SetLoadingState(bool value) { this->m_bIsLoading = value; }
@@ -224,10 +221,7 @@ GameCore::Game::Capabilities::Manager * Instance::EditCapabilities() {
     return m_pkCapabilities.get();
 }
 
-// Linux XP2 RVA 0x27226b0
-const GameCore::Game::Instance* Instance::GetGame() const {
-    return m_pkGame;
-}
+
 
 // Linux XP2 RVA 0x290bbf0
 GameCore::Serializer::Result Instance::Write(::Serialization::OStream& saveTo) const {
@@ -573,10 +567,7 @@ GameCore::Game::Instance* Instance::CreateGame() {
         0x26b, 51, 0) GameCore::Game::Instance(this);
 }
 
-// Linux XP2 RVA 0x2d4d8b0
-GameCore::Scripting::Manager& Instance::GetScripting() {
-    return *m_pkScriptingManager;
-}
+
 
 // Linux XP2 RVA 0x290d6f0
 GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {

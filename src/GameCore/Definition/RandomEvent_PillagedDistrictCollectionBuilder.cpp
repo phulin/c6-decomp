@@ -1,6 +1,7 @@
 #include "GameCore/Definition/RandomEvent_PillagedDistrictCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_PillagedDistrict.hpp"
+#include "au/GameCore/Definition/RandomEvent_PillagedDistrictCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::RandomEvent_PillagedDistrict * RandomEvent_PillagedDistric
     return row;
 }
 
-// Linux XP2 RVA 0x2209a20
-const char * RandomEvent_PillagedDistrictCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomEvent_PillagedDistricts";
-}
 
-// Linux XP2 RVA 0x2209a30
-const char * RandomEvent_PillagedDistrictCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, DistrictType, RandomEventType FROM RandomEvent_PillagedDistricts ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

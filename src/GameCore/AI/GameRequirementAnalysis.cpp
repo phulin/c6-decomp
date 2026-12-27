@@ -1,4 +1,5 @@
 #include "GameCore/AI/GameRequirementAnalysis.hpp"
+#include "au/GameCore/AI/GameRequirementAnalysis.cpp.h"
 
 namespace GameCore::AI {
 

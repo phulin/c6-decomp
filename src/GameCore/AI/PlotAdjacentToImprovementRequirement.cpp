@@ -9,6 +9,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "HEXVec_i.hpp"
+#include "au/GameCore/AI/PlotAdjacentToImprovementRequirement.cpp.h"
 
 #include <algorithm>
 

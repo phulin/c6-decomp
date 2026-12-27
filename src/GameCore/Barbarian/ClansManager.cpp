@@ -126,14 +126,12 @@
 
 #include <algorithm>
 #include "GameCore/Interfaces/ILogFile1.hpp"
+#include "au/GameCore/Barbarian/ClansManager.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; extern YieldTypes YIELD_FAITH; }
 namespace GameCore::Configuration::Player { extern Data::VariantKey Key_SlotStatus; }
 
-// Linux XP2 RVA 0x2708f40
-int GameCore::Barbarian::ClansManager::GetConversionPointThreshold() const {
-    return m_iConversionPointThreshold;
-}
+
 
 namespace GameCore::Barbarian {
 
@@ -156,10 +154,7 @@ void ClansManager::InitializeLogging() {
 ClansManager::ClansManager() = default;
 
 
-// Linux XP2 RVA 0x2637890
-bool ClansManager::IsActive() {
-    return Game::Capabilities::Manager::Get().HasCapability(0x6e293fccu);
-}
+
 
 // Linux XP2 RVA 0x2637020
 void ClansManager::Initialize(Manager * pkParent) {
@@ -206,30 +201,9 @@ void ClansManager::Uninitialize() {
     UnsubscribeFromSignals();
 }
 
-// Linux XP2 RVA 0x26377b0
-void ClansManager::UnsubscribeFromSignals() {
-    m_kOnTribeCreated.Unsubscribe();
-    m_kOnTribeDestroyed.Unsubscribe();
-    m_kOnTribeStoleTech.Unsubscribe();
-    m_kOnTribeClaimedUniqueUnit.Unsubscribe();
-    m_kOnTribeConvertedToCiv.Unsubscribe();
-    m_kOnTribeRaided.Unsubscribe();
-    m_kOnTribeHired.Unsubscribe();
-    m_kOnTribeBribed.Unsubscribe();
-    m_kOnTribeBribeExpired.Unsubscribe();
-    m_kOnTribeRansomed.Unsubscribe();
-    m_kOnTribeIncited.Unsubscribe();
-    m_kOnGameTurnEnded.Unsubscribe();
-    m_kOnCityBuilt.Unsubscribe();
-}
 
-// Linux XP2 RVA 0x2639bb0
-int ClansManager::GetUniqueUnitClaimTribe(UnitTypes eUnitType) const {
-    if (int(eUnitType) != -1)
-        for (const auto& claim : m_aUniqueUnitClaims)
-            if (claim.m_eUnitType == eUnitType) return claim.m_iTribeIndex;
-    return -1;
-}
+
+
 
 // Linux XP2 RVA 0x2639f60
 bool ClansManager::IsClanExcludeUnitType(UnitTypes eUnitType) const {
@@ -405,27 +379,11 @@ GameCore::EraTypes GameCore::Barbarian::ClansManager::GetCurrentEra() const {
     return eCurrentEra;
 }
 
-// Linux XP2 RVA 0x2638980
-void GameCore::Barbarian::ClansManager::OnGameStarted() {
-    if (IsActive()) RebuildUniqueUnitClaimList();
-}
 
-// Linux XP2 RVA 0x2638b80
-void GameCore::Barbarian::ClansManager::InitializePostLoad() {
-    if (IsActive()) RefreshAllTribeConversionValidity();
-}
 
-// Linux XP2 RVA 0x263a460
-int GameCore::Barbarian::ClansManager::CountConversionCandidatesAvailable() const {
-    const auto* pkConfiguration = GameCore::Context::Globals::GetConfiguration();
-    int iNumCandidates = 0;
-    auto itr = pkConfiguration->GetPlayers().begin();
-    while (itr != pkConfiguration->GetPlayers().end()) {
-        if (int(itr->GetSlotStatus()) == 5) ++iNumCandidates;
-        ++itr;
-    }
-    return iNumCandidates;
-}
+
+
+
 
 // Linux XP2 RVA 0x263a4e0
 bool GameCore::Barbarian::ClansManager::IsTribeValidCityLocation(
@@ -692,13 +650,7 @@ int GameCore::Barbarian::ClansManager::GetInciteClanGoldCost(
     return GameCore::Rules::Economic::Get().AdjustForGameSpeed(iCost);
 }
 
-// Linux XP2 RVA 0x263aea0
-void GameCore::Barbarian::ClansManager::OnTribeCreated(GameCore::Barbarian::Instance * pkTribe) {
-    if (!pkTribe) return;
-    RefreshAllTribeConversionValidity();
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, ::String::Basic("CREATED"));
-}
+
 
 // Linux XP2 RVA 0x263b580
 void GameCore::Barbarian::ClansManager::OnTribeHired(
@@ -1016,7 +968,7 @@ void GameCore::Barbarian::ClansManager::ClearCamp(
     const auto* pkImprovementInfo = GameCore::Definitions::GetImprovementDefinitions().At(
         static_cast<uint>(ePlotImprovement));
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xf391d7b3u), kCampLocation, 0);
+        0xf391d7b3u, kCampLocation, 0);
     if (pkUnit)
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xd857b21bu, 0), pkUnit->GetComponentID(),
@@ -1043,7 +995,7 @@ void GameCore::Barbarian::ClansManager::ClearCamp(
         GameCore::Barbarian::Manager::Edit().EditClansManager().GrantBoostsFromStolenTechs(
             pkTribe, kPlayer.GetID());
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xe30b97a5u), kCampLocation, iTribeIndex,
+            0xe30b97a5u, kCampLocation, iTribeIndex,
             int(kPlayer.GetID()));
     }
     const int iFaith = kPlayer.GetReligion().GetFaithFromDispersal();
@@ -1084,7 +1036,7 @@ void GameCore::Barbarian::ClansManager::OnUnitEnterBarbarianCamp(
     if (!pkUnit || !pkPlot) return;
     GameCore::Context::Globals::GetGame()->GetSignals().OnUnitEnterBarbarianCamp.Dispatch(pkUnit);
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xa06c349eu), pkUnit->GetComponentID());
+        0xa06c349eu, pkUnit->GetComponentID());
     const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     if (!kPlayer.IsAI() || kPlayer.IsObserver()) return;
     const auto* pkMap = GameCore::Context::Globals::GetMap();
@@ -1147,14 +1099,7 @@ void GameCore::Barbarian::ClansManager::OnViewForeignUnit(
     }
 }
 
-// Linux XP2 RVA 0x2639b50
-bool GameCore::Barbarian::ClansManager::CanTribeTrainUnit(
-    const GameCore::Barbarian::Instance * pkTribe, GameCore::UnitTypes eUnitType) const {
-    if (!pkTribe || int(eUnitType) == -1) return false;
-    const int iClaimingTribeIdx = GetUniqueUnitClaimTribe(eUnitType);
-    if (iClaimingTribeIdx == pkTribe->GetTribeIndex()) return true;
-    return IsUnitAllowedByTribeData(pkTribe, eUnitType);
-}
+
 
 // Linux XP2 RVA 0x26380f0
 int GameCore::Barbarian::ClansManager::SelectNextTribeToClaimUniqueUnit() {

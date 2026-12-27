@@ -16,6 +16,7 @@
 #include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "String/Basic.hpp"
+#include "au/GameCore/AI/BehaviorTree/NavalPatrolNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

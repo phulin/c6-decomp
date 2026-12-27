@@ -31,6 +31,7 @@
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Unit/Operations/SpyListeningPost.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

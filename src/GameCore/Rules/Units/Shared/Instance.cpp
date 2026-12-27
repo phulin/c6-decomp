@@ -11,6 +11,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Rules/Units/Shared/Instance.hpp"
+#include "au/GameCore/Rules/Units/Shared/Instance.cpp.h"
 
 namespace GameCore::Rules::Units::Shared {
 

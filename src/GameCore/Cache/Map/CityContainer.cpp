@@ -1,5 +1,6 @@
 #include "GameCore/Cache/Map/CityContainer.hpp"
 #include "GameCore/Map/IInstance.hpp"
+#include "au/GameCore/Cache/Map/CityContainer.cpp.h"
 
 namespace GameCore::Cache::Map {
 

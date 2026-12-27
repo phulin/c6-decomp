@@ -19,6 +19,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Localization/Functions.hpp"
+#include "au/GameCore/Rules/Combat/Shared/Instance.cpp.h"
 
 namespace GameCore::Rules::Combat::Shared {
 

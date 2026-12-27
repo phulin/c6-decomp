@@ -11,6 +11,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "lua_State.hpp"
+#include "au/GameCore/Lua/IMapResourceBuilder.cpp.h"
 
 namespace GameCore::Lua {
 

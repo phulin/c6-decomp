@@ -22,6 +22,7 @@
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Diplomacy/Deal/Instance.cpp.h"
 #include <algorithm>
 
 namespace Serialization {
@@ -34,8 +35,7 @@ namespace GameCore::Diplomacy::Deal {
 // Linux XP2 RVA 0x2c682c0
 uint Instance::GetID() const { return m_id; }
 
-// Linux XP2 RVA 0x2ca9930
-ItemArray& Instance::EditItems() { return m_Items; }
+
 
 // Linux XP2 RVA 0x2c69e80
 void Instance::SetID(uint uiID) { m_id = uiID; }
@@ -124,18 +124,9 @@ bool Instance::IsExpired() const {
     return true;
 }
 
-// Linux XP2 RVA 0x2c69710
-void Instance::SetUnacceptableItem(int index) { if (index >= 0 && index < static_cast<int>(m_Items.size())) m_Items[index]->SetUnacceptable(true); }
 
-// Linux XP2 RVA 0x2c69760
-void Instance::SetUnacceptableItemByID(uint uiID) {
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        if ((*it)->GetID() == uiID) {
-            (*it)->SetUnacceptable(true);
-            break;
-        }
-    }
-}
+
+
 
 // Linux XP2 RVA 0x2c697c0
 void Instance::SetUnacceptableItems(const Instance::IndexArray& indices) {

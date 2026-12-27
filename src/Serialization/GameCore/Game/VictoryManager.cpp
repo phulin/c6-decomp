@@ -5,6 +5,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameEffects/IRequirementSet.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/VictoryManager.cpp.h"
 
 namespace Serialization {
 

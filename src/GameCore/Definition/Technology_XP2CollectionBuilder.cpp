@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Technology_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Technology_XP2.hpp"
+#include "au/GameCore/Definition/Technology_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,15 +16,8 @@ GameCore::Definition::Technology_XP2 * Technology_XP2CollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x2219bc0
-const char * Technology_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Technologies_XP2";
-}
 
-// Linux XP2 RVA 0x2219bd0
-const char * Technology_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, HiddenUntilPrereqComplete, RandomPrereqs, TechnologyType FROM Technologies_XP2 ORDER "
-           "BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

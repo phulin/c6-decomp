@@ -22,6 +22,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
+#include "au/GameEffects/Requirements/UnitDomainMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

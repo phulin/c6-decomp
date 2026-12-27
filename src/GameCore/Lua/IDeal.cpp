@@ -13,11 +13,11 @@
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "au/GameCore/Lua/IDeal.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca9440
-void IDeal::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2ca9590
 int32 IDeal::lHasUnacceptableItems(lua_State * L) {
@@ -97,15 +97,9 @@ int32 IDeal::lRemoveItemByID(lua_State* L) {
     return BasicLuaMethod(L, &Diplomacy::Deal::Instance::RemoveItemByID);
 }
 
-// Linux XP2 RVA 0x2ca9570
-int32 IDeal::lSetUnacceptableItem(lua_State* L) {
-    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::SetUnacceptableItem);
-}
 
-// Linux XP2 RVA 0x2ca9580
-int32 IDeal::lSetUnacceptableItemByID(lua_State* L) {
-    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::SetUnacceptableItemByID);
-}
+
+
 
 // Linux XP2 RVA 0x2ca85b0
 int32 IDeal::lGetPlayer1ID(lua_State* L) {

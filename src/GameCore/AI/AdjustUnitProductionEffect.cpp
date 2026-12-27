@@ -15,6 +15,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
+#include "au/GameCore/AI/AdjustUnitProductionEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;

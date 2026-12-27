@@ -1,5 +1,6 @@
 #include "GameCore/Player/HeroClaimData.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/HeroClaimData.cpp.h"
 
 namespace Serialization {
 

@@ -12,6 +12,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustCityIgnoreStrategicsEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;

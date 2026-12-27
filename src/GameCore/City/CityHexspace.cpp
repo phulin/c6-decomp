@@ -8,13 +8,11 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/PlotCoordXY.inl"
+#include "au/GameCore/City/CityHexspace.cpp.h"
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x1fe3bf0
-uint CityHexspace::GetNumPlots() {
-    return ComputePlotsFromRadius(3);
-}
+
 
 // Linux XP2 RVA 0x28c9030
 int CityHexspace::GetCityIndexFromPlot(const GameCore::City::Instance * pCity, GameCore::PlotCoord kPlotLocation) {

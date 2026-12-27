@@ -8,6 +8,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/Unlevy.cpp.h"
 
 namespace GameCore::Unit::Commands {
 

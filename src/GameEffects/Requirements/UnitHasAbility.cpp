@@ -15,6 +15,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
+#include "au/GameEffects/Requirements/UnitHasAbility.cpp.h"
 
 namespace GameEffects::Requirements {
 

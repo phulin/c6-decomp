@@ -13,6 +13,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/AI/Religious.cpp.h"
 
 namespace Serialization {
 

@@ -5,6 +5,7 @@
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/City/Citizens.hpp"
+#include "au/GameCore/City/Citizens.cpp.h"
 
 namespace GameCore::City {
 
@@ -209,7 +210,7 @@ void Citizens::SendPlotIndexWorkerChange(int index, int previousWorkers) const {
     if (iCurrentWorkers == previousWorkers) return;
     const GameCore::Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), index);
     if (!pPlot) return;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x67001fe1),
+    GameCore::Reporting::Event::Send(0x67001fe1,
         m_pCity->GetComponentID(), pPlot->GetLocation(), iCurrentWorkers, 0);
     if (pPlot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT
         && pPlot->GetImprovementOwner() == m_pCity->GetOwner()) {
@@ -309,7 +310,7 @@ void Citizens::SetFavoredYield(GameCore::YieldTypes yield, bool favored) {
     m_favoredYields[static_cast<unsigned long long>(yield)] = favored;
     ReallocateCitizens();
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xe808a01e), GetCity().GetComponentID());
+        0xe808a01e, GetCity().GetComponentID());
 }
 
 // Linux XP2 RVA 0x286fa90
@@ -317,7 +318,7 @@ void Citizens::SetDisfavoredYield(GameCore::YieldTypes yield, bool disfavored) {
     m_disfavoredYields[static_cast<unsigned long long>(yield)] = disfavored;
     ReallocateCitizens();
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xe808a01e), GetCity().GetComponentID());
+        0xe808a01e, GetCity().GetComponentID());
 }
 
 // Linux XP2 RVA 0x286faf0
@@ -335,10 +336,7 @@ void Citizens::AssignCitizens() {
     ReallocateCitizens();
 }
 
-// Linux XP2 RVA 0x289c470
-int Citizens::GetNumUnassignedCitizens() const {
-    return m_iNumUnassignedCitizens;
-}
+
 
 // Linux XP2 RVA 0x286fb30
 void Citizens::ChangeNumCitizens(int change) {
@@ -396,10 +394,7 @@ int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
     return m_aiWorkingPlot[iCityPlotIndex] + m_aiForcedWorkingPlot[iCityPlotIndex];
 }
 
-// Linux XP2 RVA 0x1fe4bd0
-const GameCore::City::Citizens & Instance::GetCitizens() const {
-    return m_kCitizens.get();
-}
+
 
 // Linux XP2 RVA 0x286fb70
 GameCore::City::SimpleScoring SimpleScoring::operator+(

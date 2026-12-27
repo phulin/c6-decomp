@@ -23,6 +23,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/AirAttack.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

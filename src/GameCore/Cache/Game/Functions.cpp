@@ -1,6 +1,7 @@
 #include "GameCore/Cache/Game/Functions.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
+#include "au/GameCore/Cache/Game/Functions.cpp.h"
 
 namespace GameCore::Cache::Game {
 

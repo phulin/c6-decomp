@@ -134,6 +134,7 @@
 #include "RecycledIDContainer.inl"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/AI/CultureAi.cpp.h"
 
 
 #include <algorithm>
@@ -775,20 +776,11 @@ void CultureAi::LogPolicyScores() {
     }
 }
 
-// Linux XP2 RVA 0x203b850
-bool CultureAi::HasAnalyzedCivicTree() const {
-    return m_threadedCivicAnalyzer.IsUpdated();
-}
 
-// Linux XP2 RVA 0x1fe50e0
-bool CultureAi::HasAnalyzedPolicyTree() const {
-    return m_threadedPolicyAnalyzer.IsUpdated() && m_doneOffTurn.get();
-}
 
-// Linux XP2 RVA 0x21d65a0
-bool CultureAi::HasNaturalist() const {
-    return m_numNaturalists.get() > 0;
-}
+
+
+
 
 // Linux XP2 RVA 0x202cf80
 int CultureAi::EstimatedTimeToResearch(GameCore::CivicTypes civic) const {
@@ -837,8 +829,7 @@ GameCore::FixedPoint CultureAi::GetGreatWorkValue(GameCore::GreatWorkListIndex g
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x213d030
-const ::Types::Vector<GameCore::AI::RockBandAnalysis, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::CultureAi::GetRockBandDestinations() const { return m_rockbandAnalyzers.get(); }
+
 
 namespace GameCore::AI {
 
@@ -882,35 +873,23 @@ const GameCore::Player::Culture & CultureAi::GetCulture() const {
     return m_player->GetCulture();
 }
 
-// Linux XP2 RVA 0x2036990
-bool CultureAi::IsResolutionDisfavored(GameCore::ResolutionTypes res) const {
-    return m_favoredResolutions.get().at(static_cast<std::size_t>(res)) < 0;
-}
+
 
 // Linux XP2 RVA 0x2038e30
 bool CultureAi::IsDiscussionDisfavored(GameCore::DiscussionTypes res) const {
     return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) < 0;
 }
 
-// Linux XP2 RVA 0x2036970
-bool CultureAi::IsResolutionFavored(GameCore::ResolutionTypes res) const {
-    return m_favoredResolutions.get().at(static_cast<std::size_t>(res)) > 0;
-}
+
 
 // Linux XP2 RVA 0x2038e10
 bool CultureAi::IsDiscussionFavored(GameCore::DiscussionTypes res) const {
     return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) > 0;
 }
 
-// Linux XP2 RVA 0x21d5580
-GameCore::FixedPoint CultureAi::GetValueOfGovt(GameCore::GovernmentTypes govt) const {
-    return m_govtValues.get()[static_cast<int>(govt)];
-}
 
-// Linux XP2 RVA 0x21d5bc0
-GameCore::FixedPoint CultureAi::BestPolicyValue(GameCore::GovernmentSlotTypes slotType) const {
-    return m_bestSlotPolicyValues.get().at(static_cast<std::size_t>(slotType));
-}
+
+
 
 // Linux XP2 RVA 0x202d110
 GameCore::FixedPoint CultureAi::GetValueOfPolicy(GameCore::PolicyTypes policy) const {

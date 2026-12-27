@@ -1,8 +1,7 @@
+#if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/Governor/Instance.inl"
 #include "GameCore/Governor/InstanceEstablished.inl"
-#include "auto/GameCore/Governor/Instance.inl"
-#include "auto/GameCore/Player/CityID.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/ComponentIDEquality.inl"
@@ -11,9 +10,9 @@
 #include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDValue.inl"
-#include "auto/GameCore/Player/ComponentID.inl"
-#include "auto/GameEffects/Effects/BaseEffect.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -28,3 +27,10 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Governor/Instance.inl"
+#include "auto/GameCore/Player/CityID.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "auto/GameEffects/Effects/BaseEffect.inl"
+#endif

@@ -7,6 +7,7 @@
 #include "Serialization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Localization/ParameterArgument.hpp"
+#include "au/Serialization/Localization/String.cpp.h"
 
 #include <cstdlib>
 

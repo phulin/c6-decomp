@@ -21,6 +21,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AddDiploVisibility.cpp.h"
 
 // Linux XP2 RVA 0x2343d60
 bool GameEffects::Effects::AddDiploVisibility::SupportsRemove() const {

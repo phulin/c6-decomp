@@ -1,5 +1,6 @@
 #include "GameCore/GovernmentSlotTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/GovernmentSlotTypes.cpp.h"
 
 namespace Serialization {
 

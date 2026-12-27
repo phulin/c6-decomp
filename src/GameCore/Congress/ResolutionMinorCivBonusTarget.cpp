@@ -4,6 +4,7 @@
 #include "Types/StaticArray.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/MinorCivBonus.hpp"
+#include "au/GameCore/Congress/ResolutionMinorCivBonusTarget.cpp.h"
 
 namespace GameCore::Congress {
 

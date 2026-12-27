@@ -23,6 +23,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameEffects/Requirements/OpponentIsOtherReligion.cpp.h"
 
 namespace GameEffects::Requirements {
 

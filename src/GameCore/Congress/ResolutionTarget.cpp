@@ -1,5 +1,6 @@
 #include "GameCore/Congress/ResolutionTarget.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "au/GameCore/Congress/ResolutionTarget.cpp.h"
 
 namespace GameCore::Congress {
 

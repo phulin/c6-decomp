@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Item/Favor.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/FavorMethods.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 
@@ -23,9 +24,7 @@ Types Favor::GetValueCategory() const { return Types::FAVOR; }
 // Linux XP2 RVA 0x2c75f10
 uint Favor::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
 
-// Linux XP2 RVA 0x2c6feb0
-Favor::Favor()
-    : m_iAmount(0) {}
+
 
 // Linux XP2 RVA 0x2c6fef0
 void Favor::Enact(uint dealId) {

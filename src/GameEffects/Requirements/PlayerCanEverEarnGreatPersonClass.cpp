@@ -21,6 +21,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IGameInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerCanEverEarnGreatPersonClass.cpp.h"
 
 namespace GameEffects::Requirements {
 

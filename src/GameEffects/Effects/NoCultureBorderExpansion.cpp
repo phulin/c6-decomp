@@ -11,6 +11,7 @@
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/NoCultureBorderExpansion.cpp.h"
 
 namespace GameEffects::Effects {
 

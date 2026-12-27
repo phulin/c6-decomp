@@ -2,6 +2,7 @@
 #include "GameCore/Quests/Logic/BaseQuest.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Quests/Manager.cpp.h"
 
 namespace Serialization {
 

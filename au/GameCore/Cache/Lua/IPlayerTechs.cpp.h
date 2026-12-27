@@ -1,10 +1,12 @@
+#if AU < 2
 #include "GameAttribute.inl"
 #include "GameAttributeModifier.inl"
 #include "GameCore/Optional.inl"
-#include "auto/GameCore/PlayerTechs/Reflection/Variants1.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #include "TrackedValue.inl"
 #include "TrackedValueLoad.inl"
+#endif
+#if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultStatic.inl"
@@ -15,3 +17,7 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/PlayerTechs/Reflection/Variants1.inl"
+#endif

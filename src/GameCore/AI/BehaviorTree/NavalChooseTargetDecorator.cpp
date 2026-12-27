@@ -17,6 +17,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/AI/BehaviorTree/NavalChooseTargetDecorator.cpp.h"
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_CIVILIAN;

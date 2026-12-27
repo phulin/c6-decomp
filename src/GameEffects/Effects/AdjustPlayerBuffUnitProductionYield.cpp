@@ -22,6 +22,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustPlayerBuffUnitProductionYield.cpp.h"
 
 // Linux XP2 RVA 0x23d3000
 bool GameEffects::Effects::AdjustPlayerBuffUnitProductionYield::SupportsRemove() const {

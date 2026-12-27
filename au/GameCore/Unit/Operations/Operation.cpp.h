@@ -1,21 +1,16 @@
-#include "auto/AutoVariableString.inl"
+#if AU < 2
 #include "CoreComponent.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Definition/UnitAiInfoCollection.inl"
 #include "GameCore/Definition/UnitOperation.inl"
-#include "auto/GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/SharedParameters/Instance.inl"
 #include "GameCore/Unit/Operations/BaseHandler.inl"
-#include "auto/GameCore/Unit/Operations/BaseHandler.inl"
-#include "auto/GameCore/Unit/Operations/Node.inl"
-#include "auto/GameCore/Unit/Operations/Operation.inl"
-#include "auto/GameCore/Unit/Operations/PreOperationState.inl"
-#include "auto/GameCore/Utilities/Functions.inl"
 #include "GameCore/Utilities/Queue.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -29,3 +24,14 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/AutoVariableString.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/UnitOperation.inl"
+#include "auto/GameCore/Unit/Operations/BaseHandler.inl"
+#include "auto/GameCore/Unit/Operations/Node.inl"
+#include "auto/GameCore/Unit/Operations/Operation.inl"
+#include "auto/GameCore/Unit/Operations/PreOperationState.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#endif

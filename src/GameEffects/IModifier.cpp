@@ -1,5 +1,4 @@
 #include "GameEffects/IModifier.hpp"
+#include "au/GameEffects/IModifier.cpp.h"
 
-// Linux XP2 RVA 0x2439c60
-// Linux XP2 RVA 0x2439c70
-GameEffects::IModifier::~IModifier() = default;
+

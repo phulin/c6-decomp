@@ -12,6 +12,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "String/BasicT.inl"
+#include "au/GameEffects/Effects/PlayerDiscoverHero.cpp.h"
 
 // Linux XP2 RVA 0x23707e0
 bool GameEffects::Effects::PlayerDiscoverHero::SupportsRemove() const {

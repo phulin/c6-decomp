@@ -1,5 +1,6 @@
 #include "GameCore/Unit/HealthReligionModifiers.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Unit/HealthReligionModifiers.cpp.h"
 
 namespace Serialization {
 

@@ -6,6 +6,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/FreeCities/Manager.cpp.h"
 
 namespace Serialization {
 

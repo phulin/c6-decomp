@@ -1,6 +1,7 @@
 #include "GameCore/Diplomacy/Deal/Item/Resources.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/ResourcesMethods.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 
@@ -19,9 +20,7 @@ void Resources::SetAmount(int iAmount) { m_iAmount = iAmount; }
 // Linux XP2 RVA 0x2c73770
 Types Resources::GetValueCategory() const { return Types::RESOURCES; }
 
-// Linux XP2 RVA 0x2c72b90
-Resources::Resources()
-    : m_iAmount(0) { SetResource(ResourceTypes::NO_RESOURCE); }
+
 
 // Linux XP2 RVA 0x2c72d90
 void Resources::DoTurn(uint dealId) { if (IsExpired()) Revoke(); }

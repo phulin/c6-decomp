@@ -18,6 +18,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/DesignatePark.cpp.h"
 #include <EASTL/algorithm.h>
 
 namespace GameCore::Unit::Operations {
@@ -110,7 +111,7 @@ void DesignatePark::Start(GameCore::Unit::Instance * pkUnit,
     if (pkUnitDefinition && pkUnit->GetParkCharges() <= 0 &&
         formationClass == GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+            0xc1300ee7u, pkUnit->GetComponentID(), 0);
         GameCore::Context::Globals::EditPlayer(owner).EditUnits().DelayedDestroy(pkUnit);
     } else {
         pkUnit->FinishMoves();

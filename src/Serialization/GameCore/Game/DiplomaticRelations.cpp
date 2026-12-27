@@ -9,6 +9,7 @@
 
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/IDList.hpp"
+#include "au/Serialization/GameCore/Game/DiplomaticRelations.cpp.h"
 
 // Linux XP2 RVA 0x2986e10
 // Linux XP2 RVA 0x2986fe0

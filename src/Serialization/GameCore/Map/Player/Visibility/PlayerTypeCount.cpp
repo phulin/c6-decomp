@@ -1,6 +1,7 @@
 #include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Map/Player/Visibility/PlayerTypeCount.cpp.h"
 
 namespace Serialization {
 

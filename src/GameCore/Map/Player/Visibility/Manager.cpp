@@ -55,6 +55,7 @@
 #include "Platform/Memory.hpp"
 #include "String/Buffer.hpp"
 #include "String/Buffer.inl"
+#include "au/GameCore/Map/Player/Visibility/Manager.cpp.h"
 
 
 // Linux XP2 RVA 0x2bc13d0
@@ -110,25 +111,13 @@ bool Player::Visibility::Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
     return IsVisibleToAnyPlayer(iX + iY * m_uiGridWidth);
 }
 
-// Linux XP2 RVA 0x26b0d00
-bool Player::Visibility::Manager::AreVisibilityUpdateMessagesDisabled() const {
-    return m_bDisabledVisibilityUpdateMessages;
-}
 
-// Linux XP2 RVA 0x28e04d0
-uint Player::Visibility::Manager::GetHiddenVisibilityLayerID(GameCore::HiddenVisibilityTypes eType) const {
-    return m_aHiddenTypeToLayerID[static_cast<int>(eType)];
-}
 
-// Linux XP2 RVA 0x27f5e60
-uint Player::Visibility::Manager::GetPlayerCount() const {
-    return m_uiPlayerCount;
-}
 
-// Linux XP2 RVA 0x2bc1170
-GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditVisibilityByIndex(uint uiIndex) {
-    return *m_aAllocatedPlayerVisibility[uiIndex];
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2bc5220
 GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditNoVisibilityInstance() {
@@ -723,7 +712,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
     constexpr uint uiPlotEvent = 0x827289e6;
     GameCore::Reporting::Event::BeginBlock(uiPlotEvent);
     if (eVisibilityMask & VISIBILITY_MASK_PLOT) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(uiPlotEvent),
+        GameCore::Reporting::Event::Send(uiPlotEvent,
             GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
             GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
             GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
@@ -731,7 +720,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
             GameCore::Reporting::Value(0x5b55a347, kOperator),
             GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
         if (GameCore::Game::Fallout::Manager::GetInstance().HasFallout(iPlotIndex)) {
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8cbda9f3),
+            GameCore::Reporting::Event::Send(0x8cbda9f3,
                 GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                 GameCore::Reporting::Value(0xd6fcf3e4,
                     eVisState == GameCore::RevealedState::REVEALED_VISIBLE ? 2 : 0),
@@ -740,7 +729,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
     }
     if (eVisibilityMask & VISIBILITY_MASK_FEATURES) {
         if (pRevealedPlot->GetFeatureType() != GameCore::FeatureTypes(-1)) {
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x878cd252),
+            GameCore::Reporting::Event::Send(0x878cd252,
                 GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0x5b55a347, kOperator),
@@ -752,7 +741,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
                 if (!kOwner.GetRevealedFeature(pRevealedPlot->GetFeatureType())) {
                     GameCore::Unit::Placement::CompleteMovement(kOperator);
                     GameCore::Reporting::Event::Send(
-                        GameCore::Reporting::Event::Type(0x36c9b2b4),
+                        0x36c9b2b4,
                         GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                         GameCore::Reporting::Value(0xd6fcf3e4,
                             static_cast<int>(pRevealedPlot->GetFeatureType())),
@@ -768,7 +757,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
         const auto eResource = GameCore::Context::Globals::GetPlayerVisibility().GetRevealedResourceType(
             ePlayer, iPlotIndex);
         if (eResource != GameCore::ResourceTypes(-1))
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9aea8529),
+            GameCore::Reporting::Event::Send(0x9aea8529,
                 GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
@@ -778,7 +767,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
     }
     if (eVisibilityMask & VISIBILITY_MASK_IMPROVEMENTS) {
         if (pRevealedPlot->GetImprovementType() != GameCore::ImprovementTypes(-1))
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xf391d7b3),
+            GameCore::Reporting::Event::Send(0xf391d7b3,
                 GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
@@ -786,7 +775,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
                 GameCore::Reporting::Value(0x5b55a347, kOperator),
                 GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
         if (pRevealedPlot->GetRouteType() != GameCore::RouteTypes(-1))
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x33d8725a),
+            GameCore::Reporting::Event::Send(0x33d8725a,
                 GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
@@ -796,7 +785,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
         const GameCore::Game::ParkData * pkPark =
             GameCore::Game::NationalParks::Get().GetAtLocation(kPlotLocation);
         if (pkPark)
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xd5243371),
+            GameCore::Reporting::Event::Send(0xd5243371,
                 GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                 GameCore::Reporting::Value(0xf36f4928, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0x1c6a0a9e, pkPark->GetID()),
@@ -810,7 +799,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
             GameCore::DistrictTypes(-1)) {
             const GameCore::Player::ComponentID kDistrict =
                 GameCore::Context::Globals::GetMap()->GetCities().GetDistrict(kPlotLocation);
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x28d6ebbe),
+            GameCore::Reporting::Event::Send(0x28d6ebbe,
                 GameCore::Reporting::Value(0xf343dc5a, kDistrict),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
@@ -857,7 +846,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
         if (pRevealedPlot->IsCity()) {
             const GameCore::Player::ComponentID kCity =
                 GameCore::Context::Globals::GetMap()->GetCities().GetCity(kPlotLocation);
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1d355e83),
+            GameCore::Reporting::Event::Send(0x1d355e83,
                 GameCore::Reporting::Value(0x23739f42, kCity),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0x5b55a347, kOperator),
@@ -878,7 +867,7 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
                     GameCore::Unit::CManager::GetUnit(itr);
                 if (pUnit)
                     GameCore::Reporting::Event::Send(
-                        GameCore::Reporting::Event::Type(0xc1300ee7),
+                        0xc1300ee7,
                         GameCore::Reporting::Value(0xf0548bb7, *itr),
                         GameCore::Reporting::Value(0xd6fcf3e4,
                             static_cast<int>(playerVisibility.GetRevealedState(pUnit))),

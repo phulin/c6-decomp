@@ -2,6 +2,7 @@
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CityReligionAnalysis.hpp"
+#include "au/GameCore/AI/CityReligionAnalysis.cpp.h"
 
 namespace GameCore::AI {
 

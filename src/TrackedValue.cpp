@@ -11,6 +11,7 @@
 #include "Platform/Math.inl"
 
 #include "ASL/StdLib/Lower_bound.inl"
+#include "au/TrackedValue.cpp.h"
 
 #include <utility>
 

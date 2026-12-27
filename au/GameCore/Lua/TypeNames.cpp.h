@@ -1,3 +1,10 @@
+#if AU < 2
+#include "GameCore/Lua/MethodWrapper.inl"
+#include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "GameCore/Lua/StaticVirtualInstance.inl"
+#endif
+#if AU < 3
 #include "auto/GameCore/Lua/IBarbarianTribes.inl"
 #include "auto/GameCore/Lua/ICity.inl"
 #include "auto/GameCore/Lua/ICityBuildQueue.inl"
@@ -36,7 +43,4 @@
 #include "auto/GameCore/Lua/IUnitGreatPerson.inl"
 #include "auto/GameCore/Lua/IUnitReligion.inl"
 #include "auto/GameCore/Lua/IUnitRockBand.inl"
-#include "GameCore/Lua/MethodWrapper.inl"
-#include "GameCore/Lua/ScopedInstance.inl"
-#include "GameCore/Lua/ScopedVirtualInstance.inl"
-#include "GameCore/Lua/StaticVirtualInstance.inl"
+#endif

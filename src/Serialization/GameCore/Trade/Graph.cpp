@@ -2,6 +2,7 @@
 #include "GameCore/Trade/Edge.hpp"
 #include "GameCore/Trade/Graph.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Trade/Graph.cpp.h"
 
 namespace Serialization {
 

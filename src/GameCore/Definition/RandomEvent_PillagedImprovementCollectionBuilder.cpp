@@ -1,6 +1,7 @@
 #include "GameCore/Definition/RandomEvent_PillagedImprovementCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_PillagedImprovement.hpp"
+#include "au/GameCore/Definition/RandomEvent_PillagedImprovementCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::RandomEvent_PillagedImprovement * RandomEvent_PillagedImpr
     return row;
 }
 
-// Linux XP2 RVA 0x2209b20
-const char * RandomEvent_PillagedImprovementCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomEvent_PillagedImprovements";
-}
 
-// Linux XP2 RVA 0x2209b30
-const char * RandomEvent_PillagedImprovementCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ImprovementType, RandomEventType FROM RandomEvent_PillagedImprovements ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

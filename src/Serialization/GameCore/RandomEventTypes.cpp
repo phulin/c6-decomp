@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/RandomEventTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/RandomEventTypes.cpp.h"
 
 namespace Serialization {
 

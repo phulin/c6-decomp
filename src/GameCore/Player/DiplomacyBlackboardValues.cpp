@@ -14,6 +14,7 @@
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Player/DiplomacyBlackboardValues.cpp.h"
 
 namespace GameCore::Player {
 

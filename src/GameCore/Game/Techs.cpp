@@ -56,14 +56,11 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "au/GameCore/Game/Techs.cpp.h"
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2a2c260
-void Techs::ClearTechs() {
-    m_vTechNodes.edit().clear();
-    m_vActiveTechs.edit().clear();
-}
+
 
 // Linux XP2 RVA 0x2a2c4b0
 Techs * Techs::CreateComponent() {
@@ -218,10 +215,7 @@ void Techs::BuildTechs() {
     }
 }
 
-// Linux XP2 RVA 0x2a2d120
-void Techs::InitializePostLoad() {
-    if (m_vActiveTechs.get().empty() || m_vTechNodes.get().empty()) BuildTechs();
-}
+
 
 // Linux XP2 RVA 0x2a2d150
 uint Techs::GetNumTechs() const {
@@ -378,14 +372,8 @@ const TechList& Techs::GetActiveTechs() const {
     return m_vActiveTechs.get();
 }
 
-// Linux XP2 RVA 0x2189530
-TechList::const_iterator Techs::begin() const {
-    return m_vActiveTechs.get().begin();
-}
 
-// Linux XP2 RVA 0x2189540
-TechList::const_iterator Techs::end() const {
-    return m_vActiveTechs.get().end();
-}
+
+
 
 } // namespace GameCore::Game

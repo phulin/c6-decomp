@@ -46,6 +46,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "FAutoVariable.inl"
+#include "au/FAutoVariable.cpp.h"
 
 // Host stream overloads imported by the XP2 DLL.
 namespace Data {

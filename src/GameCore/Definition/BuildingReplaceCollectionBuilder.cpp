@@ -1,6 +1,7 @@
 #include "GameCore/Definition/BuildingReplaceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BuildingReplace.hpp"
+#include "au/GameCore/Definition/BuildingReplaceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::BuildingReplace * BuildingReplaceCollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x21eda20
-const char * BuildingReplaceCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from BuildingReplaces";
-}
 
-// Linux XP2 RVA 0x21eda30
-const char * BuildingReplaceCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivUniqueBuildingType, ReplacesBuildingType FROM BuildingReplaces ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

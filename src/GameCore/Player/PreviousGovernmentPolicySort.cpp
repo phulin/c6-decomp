@@ -5,6 +5,7 @@
 #include "GameCore/Definition/PolicyReference.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "au/GameCore/Player/PreviousGovernmentPolicySort.cpp.h"
 
 namespace GameCore::Player {
 

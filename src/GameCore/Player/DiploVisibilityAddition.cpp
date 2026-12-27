@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/DiploVisibilityAddition.hpp"
+#include "au/GameCore/Player/DiploVisibilityAddition.cpp.h"
 
 namespace GameCore::Player {
 

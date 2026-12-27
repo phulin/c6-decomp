@@ -42,6 +42,7 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/FoundReligion.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -117,7 +118,7 @@ City::Instance * FoundReligion::GetEligibleHolyCity(const Unit::Instance * pkUni
 // Linux XP2 RVA 0x2d9ead0
 void FoundReligion::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner()))
-        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
 
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
@@ -125,7 +126,7 @@ void FoundReligion::Start(Unit::Instance * pkUnit, const Node &, StartData & kCa
     GreatPersonIndividualTypes greatPersonIndividual = static_cast<GreatPersonIndividualTypes>(-1);
     if (pkUnit->IsGreatPerson()) {
         greatPersonIndividual = pkUnit->GetGreatPerson().GetIndividual();
-        Reporting::Event::Send(Reporting::Event::Type(0x0379681du), pkUnit->GetComponentID(),
+        Reporting::Event::Send(0x0379681du, pkUnit->GetComponentID(),
             static_cast<int>(pkUnit->GetGreatPerson().GetClass()),
             static_cast<int>(pkUnit->GetGreatPerson().GetIndividual()));
 
@@ -142,12 +143,12 @@ void FoundReligion::Start(Unit::Instance * pkUnit, const Node &, StartData & kCa
     player.EditReligion().SetHolyCity(holyCity);
     if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation()))
         Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0xa4daffb5u), pkUnit->GetComponentID());
-    Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+    Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
 
     if (auto * game = Context::Globals::GetGame())
         game->GetSignals().OnGreatPersonActivated.Dispatch(pkUnit, greatPersonIndividual);
     player.EditUnits().DelayedDestroy(pkUnit);
-    Reporting::Event::Send(Reporting::Event::Type(0x45b4e4f8u), pkUnit->GetComponentID(), 0);
+    Reporting::Event::Send(0x45b4e4f8u, pkUnit->GetComponentID(), 0);
     player.EditReligion().SetGreatPersonFounder(greatPersonIndividual);
     player.GetSignals().OnReligionCreated.Dispatch();
     player.EditReligion().ChangeNumBeliefsEarned(Context::Globals::GetParameters()->RELIGION_INITIAL_BELIEFS());

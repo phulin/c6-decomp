@@ -24,6 +24,7 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Commands/HeroAreaDamageHeal.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -146,7 +147,7 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
                     GameCore::Unit::Manager::Edit().ChangeDamage(
                         target, -m_iStrength, static_cast<GameCore::PlayerTypes>(-1));
                     GameCore::Reporting::Event::Send(
-                        GameCore::Reporting::Event::Type(0xef523425u), target->GetComponentID(),
+                        0xef523425u, target->GetComponentID(),
                         target->GetLocation(), target->GetX(), target->GetY());
                 } else if (diplomacy.IsAtWarWith(id.GetOwner())) {
                     auto* target = GameCore::Unit::CManager::EditUnit(id);
@@ -155,7 +156,7 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
                     GameCore::Unit::Manager::Edit().ChangeDamage(
                         target, m_iStrength, static_cast<GameCore::PlayerTypes>(-1));
                     GameCore::Reporting::Event::Send(
-                        GameCore::Reporting::Event::Type(0xb085ed8du), target->GetComponentID(),
+                        0xb085ed8du, target->GetComponentID(),
                         target->GetLocation(), target->GetX(), target->GetY());
                 }
             }
@@ -164,7 +165,7 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
     }
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        0x81748a58u, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

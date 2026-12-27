@@ -22,6 +22,7 @@
 #include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
 #include "RecycledIDContainer.inl"
+#include "au/GameCore/Unit/Operations/XP1/SpyTravelNewCity.cpp.h"
 
 namespace GameCore::Unit::Operations::XP1 {
 

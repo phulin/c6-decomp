@@ -42,6 +42,7 @@
 #include "GameCore/Unit/IInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Placement.hpp"
+#include "au/GameCore/Unit/Commands/Airlift.cpp.h"
 #include <cstring>
 
 namespace GameCore::Unit::Commands {
@@ -248,7 +249,7 @@ void Airlift::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()),
                           pkUnit->GetComponentID(), 0);
-    Reporting::Event::Send(Reporting::Event::Type(0xa84839a6u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0xa84839a6u, pkUnit->GetComponentID(),
                           pkUnit->GetLocation(), target.x, target.y);
     Context::Globals::GetGame()->GetSignals().OnUnitAirLifted.Dispatch(pkUnit, target);
     GameCore::Unit::Placement::Set(pkUnit->EditFormation(), target, 1, 0);

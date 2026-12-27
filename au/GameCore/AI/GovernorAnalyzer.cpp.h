@@ -1,21 +1,16 @@
+#if AU < 2
 #include "FixedPointT.inl"
-#include "auto/GameCore/AI/GovernorAnalysis.inl"
-#include "auto/GameCore/AI/GovernorAnalyzer.inl"
-#include "auto/GameCore/AI/GovernorPromotionAnalysis.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/Governor.inl"
-#include "auto/GameCore/Definition/Governor.inl"
 #include "GameCore/Definition/GovernorPromotion.inl"
-#include "auto/GameCore/Definition/GovernorPromotion.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/IndexListDestructor.inl"
 #include "GameCore/Optional.inl"
-#include "auto/Platform/Job.inl"
-#include "auto/Platform/JobID.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -30,3 +25,14 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/AI/GovernorAnalysis.inl"
+#include "auto/GameCore/AI/GovernorAnalyzer.inl"
+#include "auto/GameCore/AI/GovernorPromotionAnalysis.inl"
+#include "auto/GameCore/Definition/Governor.inl"
+#include "auto/GameCore/Definition/GovernorPromotion.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/Platform/Job.inl"
+#include "auto/Platform/JobID.inl"
+#endif

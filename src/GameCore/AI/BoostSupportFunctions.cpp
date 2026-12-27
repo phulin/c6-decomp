@@ -23,6 +23,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/AI/BoostSupportFunctions.cpp.h"
 #include <cstring>
 
 namespace GameCore::AI {

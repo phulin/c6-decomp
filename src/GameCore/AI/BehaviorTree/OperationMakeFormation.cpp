@@ -24,6 +24,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "au/GameCore/AI/BehaviorTree/OperationMakeFormation.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

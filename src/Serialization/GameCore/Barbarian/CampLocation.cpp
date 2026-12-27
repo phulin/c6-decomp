@@ -1,5 +1,6 @@
 #include "GameCore/Barbarian/CampLocation.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Barbarian/CampLocation.cpp.h"
 
 namespace Serialization {
 

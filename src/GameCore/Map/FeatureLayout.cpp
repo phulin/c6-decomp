@@ -13,6 +13,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
+#include "au/GameCore/Map/FeatureLayout.cpp.h"
 
 namespace GameCore::Map {
 
@@ -30,19 +31,14 @@ void FeatureLayout::Add(uint uiPlotIndex) {
     m_kPlots.push_back(static_cast<std::uint16_t>(uiPlotIndex));
 }
 
-// Linux XP2 RVA 0x2a428b0
-void FeatureLayout::Clear() { m_kPlots.clear(); }
 
-// Linux XP2 RVA 0x2a49520
-uint FeatureLayout::GetLowestPlotIndex() const { return m_uiLowestPlot; }
+
+
 
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a43040
-const GameCore::Map::FeaturePlotArray & FeatureLayout::GetPlots() const {
-    return m_kPlots;
-}
+
 
 } // namespace GameCore::Map

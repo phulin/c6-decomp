@@ -23,6 +23,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/City/Commands/Destroy.cpp.h"
 
 namespace GameCore::City::Commands {
 
@@ -108,7 +109,7 @@ void Destroy::Start(GameCore::City::Instance* pkCity, GameCore::District::Instan
         city->SetOccupied(false);
         player.EditDiplomacy().ChangeNumCitiesLiberated(city->GetOriginalOwner(), 1);
         GameCore::Context::Globals::GetGame()->GetSignals().OnCityLiberated.Dispatch(player.GetID(), city);
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x29115d4au), city->GetComponentID());
+        GameCore::Reporting::Event::Send(0x29115d4au, city->GetComponentID());
         return;
     }
     case 1:
@@ -127,7 +128,7 @@ void Destroy::Start(GameCore::City::Instance* pkCity, GameCore::District::Instan
         city->SetOccupied(false);
         player.EditDiplomacy().ChangeNumCitiesLiberated(city->GetOwnerBeforeOccupation(), 1);
         GameCore::Context::Globals::GetGame()->GetSignals().OnCityLiberated.Dispatch(player.GetID(), city);
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x29115d4au), city->GetComponentID());
+        GameCore::Reporting::Event::Send(0x29115d4au, city->GetComponentID());
         return;
     }
     case 2:

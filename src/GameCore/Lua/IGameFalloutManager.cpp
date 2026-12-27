@@ -5,11 +5,11 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "au/GameCore/Lua/IGameFalloutManager.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cb1640
-void IGameFalloutManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cb15d0
 void IGameFalloutManager::Register(lua_State* L) {

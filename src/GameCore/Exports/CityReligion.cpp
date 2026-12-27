@@ -6,6 +6,7 @@
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "au/GameCore/Exports/CityReligion.cpp.h"
 
 namespace GameCore::Exports {
 

@@ -1,6 +1,7 @@
 #include "GameCore/Game/Fallout/Instance.hpp"
 #include "GameCore/Game/Fallout/NuclearReactors.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Game/FalloutManager.cpp.h"
 
 namespace Serialization {
 

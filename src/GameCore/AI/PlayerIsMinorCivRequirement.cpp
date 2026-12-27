@@ -1,6 +1,7 @@
 #include "GameCore/AI/PlayerIsMinorCivRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/PlayerIsMinorCivRequirement.cpp.h"
 
 namespace GameCore::AI {
 

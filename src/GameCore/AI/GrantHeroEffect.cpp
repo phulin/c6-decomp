@@ -7,6 +7,7 @@
 #include "GameCore/Definition/HeroClass.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/GrantHeroEffect.cpp.h"
 
 namespace GameCore::AI {
 

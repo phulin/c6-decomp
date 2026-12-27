@@ -23,6 +23,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "Types/Vector.inl"
+#include "au/GameEffects/Requirements/PlotUnitEmbarked.cpp.h"
 
 namespace GameEffects::Requirements {
 

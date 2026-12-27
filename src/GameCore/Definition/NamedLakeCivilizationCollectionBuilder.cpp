@@ -1,6 +1,7 @@
 #include "GameCore/Definition/NamedLakeCivilizationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedLakeCivilization.hpp"
+#include "au/GameCore/Definition/NamedLakeCivilizationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::NamedLakeCivilization * NamedLakeCivilizationCollectionBui
     return row;
 }
 
-// Linux XP2 RVA 0x2203bb0
-const char * NamedLakeCivilizationCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from NamedLakeCivilizations";
-}
 
-// Linux XP2 RVA 0x2203bc0
-const char * NamedLakeCivilizationCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationType, NamedLakeType FROM NamedLakeCivilizations ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

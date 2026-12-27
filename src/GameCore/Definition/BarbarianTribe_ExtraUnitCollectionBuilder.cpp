@@ -1,6 +1,7 @@
 #include "GameCore/Definition/BarbarianTribe_ExtraUnitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribe_ExtraUnit.hpp"
+#include "au/GameCore/Definition/BarbarianTribe_ExtraUnitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::BarbarianTribe_ExtraUnit * BarbarianTribe_ExtraUnitCollect
     return row;
 }
 
-// Linux XP2 RVA 0x21ea770
-const char * BarbarianTribe_ExtraUnitCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from BarbarianTribe_ExtraUnits";
-}
 
-// Linux XP2 RVA 0x21ea780
-const char * BarbarianTribe_ExtraUnitCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Number, TribeType, UnitType FROM BarbarianTribe_ExtraUnits ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

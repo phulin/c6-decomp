@@ -62,6 +62,7 @@
 #include "GameEffects/PlotYieldData.hpp"
 #include "GameEffects/PlotYields.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Map/Improvement/Yields.cpp.h"
 
 #include <algorithm>
 #include <cstring>

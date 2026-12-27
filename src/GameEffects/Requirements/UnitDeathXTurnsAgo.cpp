@@ -16,6 +16,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
+#include "au/GameEffects/Requirements/UnitDeathXTurnsAgo.cpp.h"
 
 namespace GameEffects::Requirements {
 

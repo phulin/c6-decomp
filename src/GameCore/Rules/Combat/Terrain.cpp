@@ -33,6 +33,7 @@
 #include "GameCore/YieldTypes.hpp"
 #include "Localization/Functions.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Rules/Combat/Terrain.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 

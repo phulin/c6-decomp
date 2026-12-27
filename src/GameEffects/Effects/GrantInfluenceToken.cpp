@@ -14,6 +14,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/GrantInfluenceToken.cpp.h"
 
 // Linux XP2 RVA 0x236bb00
 bool GameEffects::Effects::GrantInfluenceToken::SupportsRemove() const {

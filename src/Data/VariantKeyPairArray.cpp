@@ -2,6 +2,7 @@
 
 #include "Data/VariantManager.hpp"
 #include "Platform/String.hpp"
+#include "au/Data/VariantKeyPairArray.cpp.h"
 
 namespace Data {
 

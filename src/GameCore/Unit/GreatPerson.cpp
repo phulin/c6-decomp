@@ -56,20 +56,15 @@
 #include "GameCore/Unit/Movement/PlotEntry.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/GreatPerson.cpp.h"
 #include <algorithm>
 #include <utility>
 
-// Linux XP2 RVA 0x2803530
-int GameCore::Unit::GreatPerson::GetActionCharges() const {
-    return m_iActionCharges;
-}
+
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x203b890
-bool GreatPerson::IsGreatPerson() const {
-    return m_eIndividual != GreatPersonIndividualTypes(-1) && m_eClass != GreatPersonClassTypes(-1);
-}
+
 
 // Linux XP2 RVA 0x2c19550
 GreatPerson::GreatPerson() : m_pUnit(nullptr) {
@@ -93,7 +88,7 @@ void GreatPerson::Initialize(GameCore::Unit::Instance * unit) {
 void GreatPerson::ChangeActionCharges(int iChange) {
     if (m_iActionCharges + iChange < 0) return;
     m_iActionCharges += iChange;
-    Reporting::Event::Send(Reporting::Event::Type(0x9c3482f5u), m_pUnit->GetComponentID());
+    Reporting::Event::Send(0x9c3482f5u, m_pUnit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2c19790
@@ -101,7 +96,7 @@ void GreatPerson::Set(GreatPersonIndividualTypes eIndividual, GreatPersonClassTy
     m_eIndividual = eIndividual;
     m_eClass = eClass;
     m_iActionCharges = iActionCharges;
-    Reporting::Event::Send(Reporting::Event::Type(0x9c3482f5u), m_pUnit->GetComponentID());
+    Reporting::Event::Send(0x9c3482f5u, m_pUnit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2c19610

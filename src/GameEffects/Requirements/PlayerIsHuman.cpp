@@ -17,6 +17,7 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Requirements/PlayerIsHuman.cpp.h"
 
 // Linux XP2 RVA 0x2386140
 bool GameEffects::Requirements::PlayerIsHuman::IsEphemeral() const {

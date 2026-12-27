@@ -1,5 +1,6 @@
 #include "GameCore/Player/DiplomaticYieldModifier.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/DiplomaticYieldModifier.cpp.h"
 
 namespace Serialization {
 

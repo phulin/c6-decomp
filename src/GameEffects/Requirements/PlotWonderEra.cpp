@@ -21,19 +21,14 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "au/GameEffects/Requirements/PlotWonderEra.cpp.h"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2390840
 void PlotWonderEra::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2390b10
-// Linux XP2 RVA 0x2390bc0
-PlotWonderEra::~PlotWonderEra() {
-    m_OnBuildingConstructedHandle.Unsubscribe();
-    m_OnBuildingDestroyedHandle.Unsubscribe();
-    m_OnBuildingPillagedHandle.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x2390830
 const char* PlotWonderEra::GetTypeName() {

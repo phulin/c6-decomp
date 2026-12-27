@@ -1,6 +1,7 @@
 #include "GameCore/Definition/DeforestationLevelCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DeforestationLevel.hpp"
+#include "au/GameCore/Definition/DeforestationLevelCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,15 +18,8 @@ GameCore::Definition::DeforestationLevel * DeforestationLevelCollectionBuilder::
     return row;
 }
 
-// Linux XP2 RVA 0x21f2260
-const char * DeforestationLevelCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from DeforestationLevels";
-}
 
-// Linux XP2 RVA 0x21f2270
-const char * DeforestationLevelCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, DeforestationPointsPerTurn, DeforestationType, Description, MaxDeforestationPercent, "
-           "Name FROM DeforestationLevels ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

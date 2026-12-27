@@ -3,6 +3,7 @@
 #include "GameCore/Definition/GreatWorkObjectTypeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "au/GameCore/Definition/GreatWorkObjectTypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -19,15 +20,8 @@ GameCore::Definition::GreatWorkObjectType * GreatWorkObjectTypeCollectionBuilder
     return row;
 }
 
-// Linux XP2 RVA 0x21fdc00
-const char * GreatWorkObjectTypeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GreatWorkObjectTypes";
-}
 
-// Linux XP2 RVA 0x21fdc10
-const char * GreatWorkObjectTypeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GreatWorkObjectType, IconString, Name, PseudoYieldType, Value FROM "
-           "GreatWorkObjectTypes ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

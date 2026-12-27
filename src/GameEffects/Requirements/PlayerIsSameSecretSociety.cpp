@@ -9,6 +9,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
+#include "au/GameEffects/Requirements/PlayerIsSameSecretSociety.cpp.h"
 
 namespace GameEffects::Requirements {
 

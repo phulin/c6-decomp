@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Building_YieldDistrictCopyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building_YieldDistrictCopy.hpp"
+#include "au/GameCore/Definition/Building_YieldDistrictCopyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,15 +16,8 @@ GameCore::Definition::Building_YieldDistrictCopy * Building_YieldDistrictCopyCol
     return row;
 }
 
-// Linux XP2 RVA 0x21eea10
-const char * Building_YieldDistrictCopyCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Building_YieldDistrictCopies";
-}
 
-// Linux XP2 RVA 0x21eea20
-const char * Building_YieldDistrictCopyCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BuildingType, NewYieldType, OldYieldType FROM Building_YieldDistrictCopies ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

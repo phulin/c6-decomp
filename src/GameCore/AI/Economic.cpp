@@ -107,6 +107,7 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/AI/Economic.cpp.h"
 
 #include <algorithm>
 
@@ -602,10 +603,7 @@ void Economic::UnlockNewTradeRoute(GameCore::RouteTypes route) {
     m_tradeManager.edit().UnlockNewRoute(route);
 }
 
-// Linux XP2 RVA 0x2127f70
-GameCore::FixedPoint Economic::YieldBonus(GameCore::YieldTypes yield) const {
-    return m_yieldPriorityBoost.get()[static_cast<int>(yield)];
-}
+
 
 // Linux XP2 RVA 0x20a5920
 void Economic::Spend(GameCore::FixedPoint cost, SAVINGS_TYPE savings) {

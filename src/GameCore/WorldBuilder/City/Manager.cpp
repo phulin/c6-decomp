@@ -16,6 +16,7 @@
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/ValueEntry.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/WorldBuilder/City/Manager.cpp.h"
 
 static const char* const source = "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.cpp";
 

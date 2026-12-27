@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
+#include "au/GameCore/Pathfinder/ResultNodeText.cpp.h"
 
 namespace GameCore::Pathfinder {
 

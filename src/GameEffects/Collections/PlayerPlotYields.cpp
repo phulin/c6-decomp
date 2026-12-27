@@ -8,6 +8,7 @@
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/PlotYields.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/PlayerPlotYields.cpp.h"
 
 namespace GameEffects::Collections {
 

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/RandomEvent_DamagedUnitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_DamagedUnit.hpp"
+#include "au/GameCore/Definition/RandomEvent_DamagedUnitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::RandomEvent_DamagedUnit * RandomEvent_DamagedUnitCollectio
     return row;
 }
 
-// Linux XP2 RVA 0x22090d0
-const char * RandomEvent_DamagedUnitCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomEvent_DamagedUnits";
-}
 
-// Linux XP2 RVA 0x22090e0
-const char * RandomEvent_DamagedUnitCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, RandomEventType, UnitType FROM RandomEvent_DamagedUnits ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -3,6 +3,7 @@
 #include "GameEffects/Effects/AdjustGovernorIdentityPressure.hpp"
 #include "GameEffects/Effects/AdjustIgnoreIdentityPressure.hpp"
 #include "GameEffects/Effects/AdjustPreventStructuralDamage.hpp"
+#include "au/GameEffects/Effects/GovernorModifiers.cpp.h"
 
 namespace GameEffects::Effects {
 

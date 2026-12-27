@@ -10,6 +10,7 @@
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/WarTypes.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/ThirdPartyWarEvaluator.cpp.h"
 #include <algorithm>
 
 namespace GameCore::AI {

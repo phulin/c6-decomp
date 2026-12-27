@@ -5,6 +5,7 @@
 #include "GameCore/Cache/Game/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/GameAsynch.cpp.h"
 
 namespace GameCore::Exports {
 

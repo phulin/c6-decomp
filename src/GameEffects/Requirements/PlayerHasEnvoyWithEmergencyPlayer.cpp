@@ -19,6 +19,7 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/IEmergencyInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerHasEnvoyWithEmergencyPlayer.cpp.h"
 
 namespace GameEffects::Requirements {
 

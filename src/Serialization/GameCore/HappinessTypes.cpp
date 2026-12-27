@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/HappinessTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/HappinessTypes.cpp.h"
 
 namespace Serialization {
 

@@ -8,6 +8,7 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/NationalParkID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Exports/GameNationalParks.cpp.h"
 
 namespace GameCore::Exports {
 

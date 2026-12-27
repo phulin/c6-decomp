@@ -6,6 +6,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "String/Functions.hpp"
+#include "au/GameCore/AI/OpponentPromotionClassRequirement.cpp.h"
 
 namespace GameCore::AI {
 

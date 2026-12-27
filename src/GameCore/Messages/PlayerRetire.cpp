@@ -23,6 +23,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
+#include "au/GameCore/Messages/PlayerRetire.cpp.h"
 
 // Linux XP2 RVA 0x2d27110
 bool GameCore::Messages::PlayerRetire::GetUnreadiesTurn() const {

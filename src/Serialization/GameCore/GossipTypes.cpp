@@ -1,5 +1,6 @@
 #include "GameCore/GossipTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/GossipTypes.cpp.h"
 
 namespace Serialization {
 

@@ -10,11 +10,11 @@
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
+#include "au/GameCore/Cache/Lua/ICityTrade.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2773ea0
-const char * ICityTrade::GetTypeName() { return "CacheCityTrade"; }
+
 
 // Linux XP2 RVA 0x277f8a0
 void ICityTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

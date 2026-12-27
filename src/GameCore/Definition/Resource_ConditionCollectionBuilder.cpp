@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Resource_ConditionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource_Condition.hpp"
+#include "au/GameCore/Definition/Resource_ConditionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::Resource_Condition * Resource_ConditionCollectionBuilder::
     return row;
 }
 
-// Linux XP2 RVA 0x2215a60
-const char * Resource_ConditionCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Resource_Conditions";
-}
 
-// Linux XP2 RVA 0x2215a70
-const char * Resource_ConditionCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ResourceType, UnlocksFromEffect FROM Resource_Conditions ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -4,6 +4,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitOperation.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "au/GameCore/Definition/UnitOperationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -71,17 +72,8 @@ GameCore::Definition::UnitOperation * UnitOperationCollectionBuilder::BuildDefin
     return row;
 }
 
-// Linux XP2 RVA 0x221d800
-const char * UnitOperationCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitOperations";
-}
 
-// Linux XP2 RVA 0x221d810
-const char * UnitOperationCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BaseProbability, CategoryInUI, Description, DisabledHelp, EnemyLevelProbChange, "
-           "EnemyProbChange, Help, HoldCycling, HotkeyId, Icon, InterfaceMode, LevelProbChange, Offensive, "
-           "OperationType, PrereqCivic, PrereqTech, Sound, TargetDistrict, Turns, VisibleInUI FROM "
-           "UnitOperations ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

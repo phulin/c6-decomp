@@ -7,6 +7,7 @@
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustGreatPersonPtsPercentEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;

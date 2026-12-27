@@ -1,5 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/DealItemEval.hpp"
+#include "au/GameCore/AI/DealItemEval.cpp.h"
 
 namespace GameCore::AI {
 
@@ -14,32 +15,8 @@ DealItemEval::DealItemEval(int itemIndex, GameCore::FixedPoint val)
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2065540
-GameCore::AI::DealItemEval DealItemEval::operator+(const GameCore::AI::DealItemEval & rhs) const {
-    DealItemEval total;
-    if (DealItemValue + rhs.DealItemValue <= FixedPoint{100}) {
-        total.DealItemValue = DealItemValue + rhs.DealItemValue;
-        total.NumItems = NumItems + rhs.NumItems;
-    } else {
-        if (DealItemValue > rhs.DealItemValue) {
-            total.DealItemValue = DealItemValue;
-            total.NumItems = NumItems;
-        } else {
-            total.DealItemValue = rhs.DealItemValue;
-            total.NumItems = rhs.NumItems;
-        }
-    }
-    return total;
-}
 
-// Linux XP2 RVA 0x2065600
-bool DealItemEval::operator>(const GameCore::AI::DealItemEval & rhs) const {
-    if (NumItems >= 3) {
-        if (rhs.NumItems < 3) return false;
-    } else if (rhs.NumItems >= 3) {
-        return true;
-    }
-    return DealItemValue > rhs.DealItemValue;
-}
+
+
 
 } // namespace GameCore::AI

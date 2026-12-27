@@ -13,6 +13,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Game/SecretSociety.cpp.h"
 
 namespace GameCore::Game {
 

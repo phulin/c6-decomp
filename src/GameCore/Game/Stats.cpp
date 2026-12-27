@@ -23,6 +23,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Game/Stats.cpp.h"
 
 // Linux XP2 RVA 0x2a1c010
 void GameCore::Game::Stats::DoTurn() {
@@ -102,8 +103,7 @@ float GameCore::Game::Stats::GetAverageEmergencyAllianceSize() const {
     return m_AverageEmergencyAllianceSize.get();
 }
 
-// Linux XP2 RVA 0x241f0f0
-int GameCore::Game::Stats::GetNumUnitsKilled() const { return m_NumUnitsKilled.get(); }
+
 
 namespace GameCore::Game {
 
@@ -165,14 +165,8 @@ void Stats::OnCombatOccuredBeforeSignal(const Combat::Results& result) {
     }
 }
 
-// Linux XP2 RVA 0x28bcd80
-int Stats::GetNumBuildingsBuilt(GameCore::BuildingTypes building) const {
-    return m_wondersBuilt.get()[static_cast<int>(building)];
-}
 
-// Linux XP2 RVA 0x29c7510
-int Stats::GetNumUnitsConstructed(GameCore::UnitTypes eUnit) const {
-    return m_aiNumUnitsConstructed.get()[static_cast<uint>(eUnit)];
-}
+
+
 
 } // namespace GameCore::Game

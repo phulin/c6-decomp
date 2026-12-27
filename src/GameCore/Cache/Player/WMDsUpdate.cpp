@@ -1,6 +1,7 @@
 #include "GameCore/Cache/Player/WMDs.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/Player/WMDsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

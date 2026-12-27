@@ -1,6 +1,7 @@
 #include "GameCore/UTF8TextReader.inl"
 #include "Platform/FileData.hpp"
 #include "Platform/IO_RESULT.hpp"
+#include "au/GameCore/UTF8TextReader.cpp.h"
 
 #include <cstring>
 
@@ -45,10 +46,7 @@ bool UTF8TextReader::Open(const Types::IOPath* szFilename) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d327c0
-char* UTF8TextReader::GetText() {
-    return reinterpret_cast<char*>(m_kMemoryBuffer.GetBytes() + m_kMemoryBuffer.GetOffset());
-}
+
 
 // Linux XP2 RVA 0x2d32890
 void UTF8TextReader::Close() {

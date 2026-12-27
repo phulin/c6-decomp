@@ -1,6 +1,7 @@
 #include "GameCore/Definition/FlavorCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Flavor.hpp"
+#include "au/GameCore/Definition/FlavorCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -13,14 +14,8 @@ GameCore::Definition::Flavor * FlavorCollectionBuilder::BuildDefinition(::Databa
     return row;
 }
 
-// Linux XP2 RVA 0x21f9a30
-const char * FlavorCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Flavors";
-}
 
-// Linux XP2 RVA 0x21f9a40
-const char * FlavorCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, FlavorType FROM Flavors ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

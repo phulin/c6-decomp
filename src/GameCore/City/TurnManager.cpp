@@ -7,6 +7,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "au/GameCore/City/TurnManager.cpp.h"
 
 // Linux XP2 RVA 0x28c8f40
 void GameCore::City::TurnManager::DoFoundCity() {

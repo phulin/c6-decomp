@@ -2,6 +2,7 @@
 #include "GameCore/Cache/AI/Diplomatic.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/Cache/AI/DiplomaticUpdate.cpp.h"
 
 namespace GameCore::Cache::AI {
 

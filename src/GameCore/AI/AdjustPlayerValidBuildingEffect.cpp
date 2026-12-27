@@ -10,6 +10,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustPlayerValidBuildingEffect.cpp.h"
 
 namespace GameCore::AI {
 

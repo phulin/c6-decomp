@@ -25,6 +25,7 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/City/Commands/Manager.cpp.h"
 
 // Linux XP2 RVA 0x281afb0
 void GameCore::City::Commands::Manager::Reset() {

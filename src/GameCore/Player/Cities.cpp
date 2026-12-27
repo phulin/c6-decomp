@@ -13,6 +13,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Cities.inl"
 #include "GameCore/Player/CitiesOwner.inl"
+#include "au/GameCore/Player/Cities.cpp.h"
 
 namespace GameCore::Player {
 
@@ -52,56 +53,31 @@ Cities::~Cities() = default;
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x1fe2870
-RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Cities::begin() const {
-    return m_kCities.begin();
-}
 
-// Linux XP2 RVA 0x1fe2880
-RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Cities::end() const {
-    return m_kCities.end();
-}
 
-// Linux XP2 RVA 0x20a8cc0
-RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator Cities::begin() {
-    return m_kCities.begin();
-}
 
-// Linux XP2 RVA 0x20a8cd0
-RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator Cities::end() {
-    return m_kCities.end();
-}
+
+
+
+
 
 } // namespace GameCore::Player
 
-// Linux XP2 RVA 0x241ff20
-void GameCore::Player::Cities::SetCitiesFreshWaterHousingBonus(bool value) { this->m_bCitiesFreshWaterHousingBonus = value; }
 
-// Linux XP2 RVA 0x288c680
-bool GameCore::Player::Cities::HasCitiesFreshWaterHousingBonus() const { return m_bCitiesFreshWaterHousingBonus; }
 
-// Linux XP2 RVA 0x287ecd0
-int GameCore::Player::Cities::GetExtraStartingPopulationOffHomeContinent() const { return m_iExtraStartingPopulationOffHomeContinent.get(); }
 
-// Linux XP2 RVA 0x212a220
-GameCore::ContinentTypes GameCore::Player::Cities::GetHomeContinent() const { return m_eHomeContinent.get(); }
+
+
+
+
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x1fcd080
-uint Cities::GetCount() const {
-    return m_kCities.Size();
-}
 
-// Linux XP2 RVA 0x242a020
-bool Cities::HasEverBuiltACity() const {
-    return m_uiPeakCities != 0;
-}
 
-// Linux XP2 RVA 0x28bcf90
-void Cities::SetHomeContinent(ContinentTypes eNewValue) {
-    m_eHomeContinent = eNewValue;
-}
+
+
+
 
 // Linux XP2 RVA 0x2a5a1d0
 void Cities::ChangeExtraStartingPopulationOffHomeContinent(int iChange) {
@@ -135,25 +111,13 @@ void Cities::DoTurnDeactivate() {
     CheckUnhandledCityDecisions();
 }
 
-// Linux XP2 RVA 0x1fcd090
-RecycledIDContainer<City::Instance, 8, 16>::const_iterator Cities::Begin() const {
-    return m_kCities.Begin();
-}
 
-// Linux XP2 RVA 0x1fcd0b0
-RecycledIDContainer<City::Instance, 8, 16>::const_iterator Cities::End() const {
-    return m_kCities.End();
-}
 
-// Linux XP2 RVA 0x20a8d10
-RecycledIDContainer<City::Instance, 8, 16>::iterator Cities::Begin() {
-    return m_kCities.Begin();
-}
 
-// Linux XP2 RVA 0x20a8d20
-RecycledIDContainer<City::Instance, 8, 16>::iterator Cities::End() {
-    return m_kCities.End();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2a5af10
 bool Cities::HasCityOnContinent(ContinentTypes continent) const {
@@ -999,7 +963,7 @@ void Cities::AddBuildingReplacementOverride(GameCore::BuildingTypes eBuildingToR
             it++;
         }
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa8dbf775),
+    GameCore::Reporting::Event::Send(0xa8dbf775,
                                      static_cast<int>(m_pPlayer->GetID()));
 }
 
@@ -1039,7 +1003,7 @@ void Cities::RemoveBuildingReplacementOverride(GameCore::BuildingTypes eBuilding
             }
         }
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa8dbf775),
+    GameCore::Reporting::Event::Send(0xa8dbf775,
                                      static_cast<int>(m_pPlayer->GetID()));
 }
 
@@ -1087,7 +1051,7 @@ void Cities::CheckUnhandledCityDecisions() {
 // Linux XP2 RVA 0x2a5b460
 void Cities::SetCityUrbanDefenses(int iDefenseValue) {
     m_iCityUrbanDefenses = iDefenseValue;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x93556d2d),
+    GameCore::Reporting::Event::Send(0x93556d2d,
                                      static_cast<int>(m_pPlayer->GetID()), iDefenseValue);
 }
 

@@ -2,6 +2,7 @@
 #include "GameCore/Diplomacy/Action/SetWarState.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Diplomacy/Statement/MakePeace.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

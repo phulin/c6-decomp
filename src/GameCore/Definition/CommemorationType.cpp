@@ -6,31 +6,19 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/CommemorationType.cpp.h"
 
-// Linux XP2 RVA 0x2112860
-int32 GameCore::Definition::CommemorationType::GetDatabaseRowId() const noexcept {
-    return m_DatabaseRowId;
-}
 
-// Linux XP2 RVA 0x222aaa0
-void GameCore::Definition::CommemorationType::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x22b9970
-void GameCore::Definition::CommemorationType::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
 
-// Linux XP2 RVA 0x22b9e90
-uint32 GameCore::Definition::CommemorationType::GetTypeHash() const {
-    return m_CommemorationTypeHash;
-}
+
+
+
+
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x2104300
-const char * CommemorationType::GetCommemorationType() const { return m_CommemorationType.c_str(); }
+
 
 // Linux XP2 RVA 0x21f0590
 void CommemorationType::SetCategoryDescription(const char * categoryDescription) {
@@ -79,34 +67,20 @@ void CommemorationType::SetNormalAgeBonusDescription(const char * normalAgeBonus
     else m_NormalAgeBonusDescription.Clear();
 }
 
-// Linux XP2 RVA 0x228baa0
-void CommemorationType::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }
 
-// Linux XP2 RVA 0x228bad0
-void CommemorationType::SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference) { m_MinimumGameEraReference = minimumGameEraReference; }
 
-// Linux XP2 RVA 0x231b4d0
-void CommemorationType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
-    _ResolveProperties(query, GetTypeName());
-}
 
-// Linux XP2 RVA 0x231b500
-const char * CommemorationType::GetTypeName() const {
-    return m_CommemorationType.c_str();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x227a220
 // Linux XP2 RVA 0x227a2a0
 CommemorationType::~CommemorationType() = default;
 
-// Linux XP2 RVA 0x228b660
-void CommemorationType::SetCommemorationCollection(CommemorationModifiersReferenceCollection && commemorationCollection) {
-    m_CommemorationCollection = std::move(commemorationCollection);
-}
 
-// Linux XP2 RVA 0x228b9e0
-void CommemorationType::SetComplimentCollection(ComplimentModifiersReferenceCollection && complimentCollection) {
-    m_ComplimentCollection = std::move(complimentCollection);
-}
+
+
 
 } // namespace GameCore::Definition

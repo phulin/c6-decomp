@@ -218,6 +218,7 @@
 #include "Serialization/OStream.hpp"
 #include "TrackedValue.hpp"
 #include "lua_State.hpp"
+#include "au/Functions.cpp.h"
 
 // Linux XP2 RVA 0x28ead60
 bool IsNullOrEmpty(const char * text) { return !text || !*text; }

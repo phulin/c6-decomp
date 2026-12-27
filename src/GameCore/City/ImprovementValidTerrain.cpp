@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/ImprovementValidTerrain.hpp"
+#include "au/GameCore/City/ImprovementValidTerrain.cpp.h"
 
 namespace GameCore::City {
 

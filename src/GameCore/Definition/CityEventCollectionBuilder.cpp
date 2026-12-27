@@ -1,6 +1,7 @@
 #include "GameCore/Definition/CityEventCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CityEvent.hpp"
+#include "au/GameCore/Definition/CityEventCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -13,14 +14,8 @@ GameCore::Definition::CityEvent * CityEventCollectionBuilder::BuildDefinition(::
     return row;
 }
 
-// Linux XP2 RVA 0x21eee00
-const char * CityEventCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CityEvents";
-}
 
-// Linux XP2 RVA 0x21eee10
-const char * CityEventCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, EventType FROM CityEvents ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

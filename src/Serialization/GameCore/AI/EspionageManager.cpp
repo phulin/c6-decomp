@@ -2,6 +2,7 @@
 #include "GameCore/AI/EspionageManager.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/EspionageManager.cpp.h"
 
 namespace Serialization {
 

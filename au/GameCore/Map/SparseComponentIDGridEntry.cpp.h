@@ -1,11 +1,6 @@
-#include "auto/AutoVariableString.inl"
+#if AU < 2
 #include "CoreComponentContainer.inl"
-#include "auto/GameCore/Interfaces/ICore.inl"
-#include "auto/GameCore/Map/ComponentIDFixedVector.inl"
 #include "GameCore/Map/IInstance.inl"
-#include "auto/GameCore/Map/IInstance.inl"
-#include "auto/GameCore/Map/SparseComponentIDGrid.inl"
-#include "auto/GameCore/Map/SparseComponentIDGridEntry.inl"
 #include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
@@ -15,13 +10,14 @@
 #include "GameCore/Player/ComponentIDNotEqual.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDValue.inl"
-#include "auto/GameCore/Player/ComponentID.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#include "TFGXInt2.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
 #include "String/TempT.inl"
-#include "TFGXInt2.inl"
 #include "Types/ArrayWrapper.inl"
 #include "Types/BlockAllocator.inl"
 #include "Types/CustomBlockAllocator.inl"
@@ -37,3 +33,13 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/AutoVariableString.inl"
+#include "auto/GameCore/Interfaces/ICore.inl"
+#include "auto/GameCore/Map/ComponentIDFixedVector.inl"
+#include "auto/GameCore/Map/IInstance.inl"
+#include "auto/GameCore/Map/SparseComponentIDGrid.inl"
+#include "auto/GameCore/Map/SparseComponentIDGridEntry.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#endif

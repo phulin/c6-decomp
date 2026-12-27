@@ -3,6 +3,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Civics/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bd8620
 void GameCore::Rules::Civics::Instance::InitializePostLoad() {

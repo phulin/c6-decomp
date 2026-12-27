@@ -106,6 +106,7 @@
 #include "GameCore/Utilities/ShuffleArray.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameCore/Map/Terrain/Builder.cpp.h"
 
 namespace Platform { int strcmp(const char*, const char*); }
 
@@ -192,7 +193,7 @@ void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue, ContinentTy
 void Builder::SetTerrainType(Map::Plot::Instance * pkPlot, TerrainTypes eNewValue) {
     if (!_SetTerrainType(pkPlot, eNewValue)) return;
     if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
-    Reporting::Event::Send(Reporting::Event::Type(0x13ae3a55), pkPlot->GetLocation(), static_cast<int>(eNewValue));
+    Reporting::Event::Send(0x13ae3a55, pkPlot->GetLocation(), static_cast<int>(eNewValue));
     Rules::Appeal::Get().Update(pkPlot->GetLocation());
 }
 
@@ -201,7 +202,7 @@ void Builder::SetTerrainType(Map::Plot::Instance * pkPlot, TerrainTypes eNewValu
     if (!_SetTerrainType(pkPlot, eNewValue)) return;
     SetContinentType(pkPlot, eNewContinentValue);
     if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
-    Reporting::Event::Send(Reporting::Event::Type(0x13ae3a55), pkPlot->GetLocation(), static_cast<int>(eNewValue));
+    Reporting::Event::Send(0x13ae3a55, pkPlot->GetLocation(), static_cast<int>(eNewValue));
     Rules::Appeal::Get().Update(pkPlot->GetLocation());
 }
 
@@ -942,12 +943,12 @@ bool Builder::_SetFeatureType(Map::Plot::Instance* pkPlot, FeatureParam kFeature
         Context::Globals::GetGame()->GetSignals().OnFeatureRemoved.Dispatch(pkPlot, eOldFeature);
         if (!Map::GetInstance().GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled() &&
             kFeature.eFeature != static_cast<FeatureTypes>(-1)) {
-            Reporting::Event::Send(Reporting::Event::Type(0xb39c906a), pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
-            Reporting::Event::Send(Reporting::Event::Type(0xf7807ff9), pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
+            Reporting::Event::Send(0xb39c906a, pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
+            Reporting::Event::Send(0xf7807ff9, pkPlot->GetLocation(), static_cast<int>(kFeature.eFeature));
             const auto& kVisibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
             const auto eState = kVisibility.GetRevealedState(pkPlot->GetIndex());
             if (eState == RevealedState::VISIBLE)
-                Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkPlot->GetLocation(), static_cast<int>(eState));
+                Reporting::Event::Send(0x878cd252, pkPlot->GetLocation(), static_cast<int>(eState));
             Rules::Appeal::Get().Update(pkPlot->GetLocation());
         }
     }
@@ -989,7 +990,7 @@ void Builder::RemoveFeature(Map::Plot::Instance* pkPlot, uint uiMultiTileIndex) 
     }
     OnTerrainOrFeatureChanged(pkPlot);
     if (!Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
-        Reporting::Event::Send(Reporting::Event::Type(0xda20b653), pkPlot->GetLocation(), static_cast<int>(eOldFeature));
+        Reporting::Event::Send(0xda20b653, pkPlot->GetLocation(), static_cast<int>(eOldFeature));
         Rules::Appeal::Get().Update(pkPlot->GetLocation());
     }
 }
@@ -1310,38 +1311,38 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
                 if (pkPlot->IsNEOfRiver() && pkSWPlot) {
                     pkPlot->m_kConstants.m_bNEOfRiver = false;
                     --nEdgeCount;
-                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 3,
+                    Reporting::Event::Send(0x932ee748, kLocation, 3,
                                            pkSWPlot->GetX(), pkSWPlot->GetY());
                 }
                 if (pkPlot->IsNWOfRiver() && pkSEPlot) {
                     pkPlot->m_kConstants.m_bNWOfRiver = false;
                     --nEdgeCount;
-                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 2,
+                    Reporting::Event::Send(0x932ee748, kLocation, 2,
                                            pkSEPlot->GetX(), pkSEPlot->GetY());
                 }
                 if (pkPlot->IsWOfRiver() && pkEPlot) {
                     pkPlot->m_kConstants.m_bWOfRiver = false;
                     --nEdgeCount;
-                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 1,
+                    Reporting::Event::Send(0x932ee748, kLocation, 1,
                                            pkEPlot->GetX(), pkEPlot->GetY());
                 }
                 if (pkNEPlot && pkNEPlot->IsNEOfRiver()) {
                     pkNEPlot->m_kConstants.m_bNEOfRiver = false;
                     --nEdgeCount;
                     // XP2 sends the X coordinate of the northeast plot twice.
-                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 0,
+                    Reporting::Event::Send(0x932ee748, kLocation, 0,
                                            pkNEPlot->GetX(), pkNEPlot->GetX());
                 }
                 if (pkNWPlot && pkNWPlot->IsNWOfRiver()) {
                     pkNWPlot->m_kConstants.m_bNWOfRiver = false;
                     --nEdgeCount;
-                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 5,
+                    Reporting::Event::Send(0x932ee748, kLocation, 5,
                                            pkNWPlot->GetX(), pkNWPlot->GetY());
                 }
                 if (pkWPlot && pkWPlot->IsWOfRiver()) {
                     pkWPlot->m_kConstants.m_bWOfRiver = false;
                     --nEdgeCount;
-                    Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, 4,
+                    Reporting::Event::Send(0x932ee748, kLocation, 4,
                                            pkWPlot->GetX(), pkWPlot->GetY());
                 }
                 pkPlot->UpdateRiverCrossing();
@@ -1356,37 +1357,37 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
             if (pkPlot->IsNEOfCliff() && pkSWPlot) {
                 pkPlot->m_kConstants.m_bNEOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 3,
+                Reporting::Event::Send(0xbad6985f, kLocation, 3,
                                        pkSWPlot->GetX(), pkSWPlot->GetY());
             }
             if (pkPlot->IsNWOfCliff() && pkSEPlot) {
                 pkPlot->m_kConstants.m_bNWOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 2,
+                Reporting::Event::Send(0xbad6985f, kLocation, 2,
                                        pkSEPlot->GetX(), pkSEPlot->GetY());
             }
             if (pkPlot->IsWOfCliff() && pkEPlot) {
                 pkPlot->m_kConstants.m_bWOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 1,
+                Reporting::Event::Send(0xbad6985f, kLocation, 1,
                                        pkEPlot->GetX(), pkEPlot->GetY());
             }
             if (pkNEPlot && pkNEPlot->IsNEOfCliff()) {
                 pkNEPlot->m_kConstants.m_bNEOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 0,
+                Reporting::Event::Send(0xbad6985f, kLocation, 0,
                                        pkNEPlot->GetX(), pkNEPlot->GetY());
             }
             if (pkNWPlot && pkNWPlot->IsNWOfCliff()) {
                 pkNWPlot->m_kConstants.m_bNWOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 5,
+                Reporting::Event::Send(0xbad6985f, kLocation, 5,
                                        pkNWPlot->GetX(), pkNWPlot->GetY());
             }
             if (pkWPlot && pkWPlot->IsWOfCliff()) {
                 pkWPlot->m_kConstants.m_bWOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 4,
+                Reporting::Event::Send(0xbad6985f, kLocation, 4,
                                        pkWPlot->GetX(), pkWPlot->GetY());
             }
             if (bCliffsRemoved) {
@@ -1413,37 +1414,37 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
             if (pkPlot->IsNEOfCliff() && pkSWPlot) {
                 pkPlot->m_kConstants.m_bNEOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 3,
+                Reporting::Event::Send(0xbad6985f, kLocation, 3,
                                        pkSWPlot->GetX(), pkSWPlot->GetY());
             }
             if (pkPlot->IsNWOfCliff() && pkSEPlot) {
                 pkPlot->m_kConstants.m_bNWOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 2,
+                Reporting::Event::Send(0xbad6985f, kLocation, 2,
                                        pkSEPlot->GetX(), pkSEPlot->GetY());
             }
             if (pkPlot->IsWOfCliff() && pkEPlot) {
                 pkPlot->m_kConstants.m_bWOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 1,
+                Reporting::Event::Send(0xbad6985f, kLocation, 1,
                                        pkEPlot->GetX(), pkEPlot->GetY());
             }
             if (pkNEPlot && pkNEPlot->IsNEOfCliff()) {
                 pkNEPlot->m_kConstants.m_bNEOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 0,
+                Reporting::Event::Send(0xbad6985f, kLocation, 0,
                                        pkNEPlot->GetX(), pkNEPlot->GetY());
             }
             if (pkNWPlot && pkNWPlot->IsNWOfCliff()) {
                 pkNWPlot->m_kConstants.m_bNWOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 5,
+                Reporting::Event::Send(0xbad6985f, kLocation, 5,
                                        pkNWPlot->GetX(), pkNWPlot->GetY());
             }
             if (pkWPlot && pkWPlot->IsWOfCliff()) {
                 pkWPlot->m_kConstants.m_bWOfCliff = false;
                 bCliffsRemoved = true;
-                Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, 4,
+                Reporting::Event::Send(0xbad6985f, kLocation, 4,
                                        pkWPlot->GetX(), pkWPlot->GetY());
             }
             if (bCliffsRemoved) {
@@ -1480,7 +1481,7 @@ void Builder::OnTerrainOrFeatureChanged(Map::Plot::Instance* pkPlot) {
     if (bIsImpassable == pkPlot->m_kConstants.m_bIsImpassable) return;
     pkPlot->m_kConstants.m_bIsImpassable = bIsImpassable;
     if (!Map::GetInstance().GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled())
-        Reporting::Event::Send(Reporting::Event::Type(0x73d763a3), pkPlot->GetLocation(), bIsImpassable);
+        Reporting::Event::Send(0x73d763a3, pkPlot->GetLocation(), bIsImpassable);
     if (!bIsImpassable) return;
 
     Game::NationalParks::Edit().RemovePark(pkPlot->GetIndex());

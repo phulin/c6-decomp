@@ -14,6 +14,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "FixedPointT.inl"
 #include "String/BasicT.inl"
+#include "au/GameEffects/Effects/AdjustDistrictYieldBasedOnAppeal.cpp.h"
 
 namespace GameEffects::Effects {
 

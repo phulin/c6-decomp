@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Quests/Manager.hpp"
+#include "au/GameCore/Cache/Quests/Manager.cpp.h"
 
 namespace GameCore::Cache::Quests {
 

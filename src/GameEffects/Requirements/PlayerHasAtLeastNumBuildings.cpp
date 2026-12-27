@@ -16,6 +16,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerHasAtLeastNumBuildings.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,11 +1,9 @@
 #include "GameCore/Player/UnitID.hpp"
+#include "au/GameCore/Player/UnitID.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x21a7450
-UnitID::UnitID() {
-    m_eType = UNIT;
-}
+
 
 // Linux XP2 RVA 0x2d48240
 void UnitID::Set(const GameCore::Player::ComponentID & source) {

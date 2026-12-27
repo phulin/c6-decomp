@@ -1,5 +1,6 @@
 #include "GameCore/OrderTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/OrderTypes.cpp.h"
 
 namespace Serialization {
 

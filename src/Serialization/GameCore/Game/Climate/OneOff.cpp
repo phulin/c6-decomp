@@ -1,6 +1,7 @@
 #include "GameCore/Game/Climate/OneOff.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Climate/OneOff.cpp.h"
 
 namespace Serialization {
 

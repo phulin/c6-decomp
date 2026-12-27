@@ -21,6 +21,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/DiplomacyNoPromise.cpp.h"
 
 // Linux XP2 RVA 0x23676b0
 bool GameEffects::Effects::DiplomacyNoPromise::SupportsRemove() const {

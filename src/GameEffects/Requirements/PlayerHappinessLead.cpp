@@ -21,6 +21,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "FixedPointT.inl"
+#include "au/GameEffects/Requirements/PlayerHappinessLead.cpp.h"
 
 #include <cstdlib>
 

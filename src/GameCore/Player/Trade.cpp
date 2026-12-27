@@ -1,13 +1,11 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Trade.hpp"
+#include "au/GameCore/Player/Trade.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b97f60
-const GameCore::Player::Instance & Trade::GetPlayer() const {
-    return *m_pPlayer;
-}
+
 
 } // namespace GameCore::Player
 
@@ -217,55 +215,25 @@ void Trade::OnPlayerEraChanged(GameCore::Player::Instance * player, GameCore::Er
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2421130
-void Trade::AddForbidLandRouteDomestic() {
-    m_iForbidLandRouteDomestic.edit() += 1;
-}
 
-// Linux XP2 RVA 0x2421150
-void Trade::AddForbidLandRouteInternational() {
-    m_iForbidLandRouteInternational.edit() += 1;
-}
 
-// Linux XP2 RVA 0x2421170
-void Trade::RemoveForbidLandRouteDomestic() {
-    m_iForbidLandRouteDomestic.edit() += -1;
-}
 
-// Linux XP2 RVA 0x2421190
-void Trade::RemoveForbidLandRouteInternational() {
-    m_iForbidLandRouteInternational.edit() += -1;
-}
 
-// Linux XP2 RVA 0x24211c0
-void Trade::ChangeFreeCivicBoostFirstTradingPostEachCiv(int iChange) {
-    m_iFreeCivicBoostFirstTradingPostEachCiv.edit() += iChange;
-}
 
-// Linux XP2 RVA 0x2421220
-void Trade::ChangeFreeTechBoostFirstTradingPostEachCiv(int iChange) {
-    m_iFreeTechBoostFirstTradingPostEachCiv.edit() += iChange;
-}
 
-// Linux XP2 RVA 0x2428c30
-void Trade::SetGainTilesEnRouteRadius(int iNewValue) {
-    m_iGainTilesEnRouteRadius = iNewValue;
-}
 
-// Linux XP2 RVA 0x2428c80
-void Trade::ChangeImmediateTradingPost(int iChange) {
-    m_iImmediateTradingPostCount = m_iImmediateTradingPostCount.get() + iChange;
-}
 
-// Linux XP2 RVA 0x242aff0
-void Trade::ChangeAnyonePlunderFavor(int iDelta) {
-    m_iAnyonePlunderFavor = m_iAnyonePlunderFavor.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x242b020
-void Trade::ChangeAnyoneTradeToFavor(int iDelta) {
-    m_iAnyoneTradeToFavor = m_iAnyoneTradeToFavor.get() + iDelta;
-}
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2b95c40
 void Trade::Uninitialize() {
@@ -312,45 +280,21 @@ int Trade::GetFreeCivicBoostFirstTradingPostEachCiv() const {
     return m_iFreeCivicBoostFirstTradingPostEachCiv.get();
 }
 
-// Linux XP2 RVA 0x2c0d3a0
-int Trade::IsImmediateTradingPost() const {
-    return m_iImmediateTradingPostCount.get() > 0;
-}
 
-// Linux XP2 RVA 0x2c0d680
-bool Trade::IsForbidLandRouteDomestic() const {
-    return m_iForbidLandRouteDomestic.get() > 0;
-}
 
-// Linux XP2 RVA 0x2c0d690
-bool Trade::IsForbidLandRouteInternational() const {
-    return m_iForbidLandRouteInternational.get() > 0;
-}
 
-// Linux XP2 RVA 0x2c10d00
-bool Trade::IsGainTilesEnRoute() const {
-    return m_iGainTilesEnRouteRadius.get() > 0;
-}
 
-// Linux XP2 RVA 0x2c10d10
-int Trade::GetGainTilesEnRouteRadius() const {
-    return m_iGainTilesEnRouteRadius.get();
-}
 
-// Linux XP2 RVA 0x2d940e0
-bool Trade::IsAnyonePlunder() const {
-    return m_iAnyonePlunderFavor.get() > 0;
-}
 
-// Linux XP2 RVA 0x2d940f0
-int Trade::GetAnyonePlunderFavor() const {
-    return m_iAnyonePlunderFavor.get();
-}
 
-// Linux XP2 RVA 0x2dc6c80
-int Trade::GetAnyoneTradeToFavor() const {
-    return m_iAnyoneTradeToFavor.get();
-}
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2b95e80
 int Trade::GetRouteRange() const {
@@ -443,12 +387,7 @@ void Trade::ChangePerSpecialtyDistrictYieldBonusForInternational(YieldTypes eYie
         m_axPerSpecialtyDistrictYieldBonusForInternational.edit()[index] = m_axPerSpecialtyDistrictYieldBonusForInternational.get()[index] + xChange;
 }
 
-// Linux XP2 RVA 0x2b96560
-FixedPoint Trade::GetFlatYieldBonusForCulturalDominance(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusForCulturalDominance.get().size()) return m_axFlatYieldBonusForCulturalDominance.get()[index];
-    return FixedPoint(0);
-}
+
 
 // Linux XP2 RVA 0x2b965b0
 void Trade::ChangeFlatYieldBonusForCulturalDominance(YieldTypes eYield, FixedPoint xChange) {
@@ -480,19 +419,9 @@ void Trade::ChangeFlatYieldBonusForInternational(YieldTypes eYield, bool bInterc
     }
 }
 
-// Linux XP2 RVA 0x2b97ea0
-FixedPoint Trade::GetFlatYieldBonusForCityState(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusForCityState.get().size()) return m_axFlatYieldBonusForCityState.get()[index];
-    return FixedPoint(0);
-}
 
-// Linux XP2 RVA 0x2b97ef0
-void Trade::ChangeFlatYieldBonusForCityState(YieldTypes eYield, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusForCityState.get().size())
-        m_axFlatYieldBonusForCityState.edit()[index] = m_axFlatYieldBonusForCityState.get()[index] + xChange;
-}
+
+
 
 // Linux XP2 RVA 0x2b96730
 FixedPoint Trade::GetCityStateDistrictTradeRouteBonus(YieldTypes eYield) const {
@@ -536,33 +465,13 @@ void Trade::ChangeDestinationYieldForAllyRoute(YieldTypes eYield, FixedPoint xCh
         m_axDestinationYieldForAllyRoute.edit()[index] = m_axDestinationYieldForAllyRoute.get()[index] + xChange;
 }
 
-// Linux XP2 RVA 0x2b96970
-FixedPoint Trade::GetOriginYieldForSuzerainRoute(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axOriginYieldForSuzerainRoute.get().size()) return m_axOriginYieldForSuzerainRoute.get()[index];
-    return FixedPoint(0);
-}
 
-// Linux XP2 RVA 0x2b969c0
-void Trade::ChangeOriginYieldForSuzerainRoute(YieldTypes eYield, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axOriginYieldForSuzerainRoute.get().size())
-        m_axOriginYieldForSuzerainRoute.edit()[index] = m_axOriginYieldForSuzerainRoute.get()[index] + xChange;
-}
 
-// Linux XP2 RVA 0x2b96a30
-FixedPoint Trade::GetDestinationYieldForSuzerainRoute(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axDestinationYieldForSuzerainRoute.get().size()) return m_axDestinationYieldForSuzerainRoute.get()[index];
-    return FixedPoint(0);
-}
 
-// Linux XP2 RVA 0x2b96a80
-void Trade::ChangeDestinationYieldForSuzerainRoute(YieldTypes eYield, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axDestinationYieldForSuzerainRoute.get().size())
-        m_axDestinationYieldForSuzerainRoute.edit()[index] = m_axDestinationYieldForSuzerainRoute.get()[index] + xChange;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2b96af0
 FixedPoint Trade::GetFlatYieldBonusToOthers(YieldTypes eYield) const {
@@ -578,13 +487,7 @@ void Trade::ChangeFlatYieldBonusToOthers(YieldTypes eYield, FixedPoint xChange) 
         m_axFlatYieldBonusToOthers.edit()[index] = m_axFlatYieldBonusToOthers.get()[index] + xChange;
 }
 
-// Linux XP2 RVA 0x2b974a0
-FixedPoint Trade::GetInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement) const {
-    const auto index = static_cast<unsigned>(eYield);
-    const auto row = static_cast<unsigned>(eImprovement);
-    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatInternationalYieldPerImprovementAtOrigin.get()[row][index];
-    return FixedPoint(0);
-}
+
 
 // Linux XP2 RVA 0x2b97520
 void Trade::ChangeInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement, FixedPoint xChange) {
@@ -646,19 +549,9 @@ void Trade::ChangeYieldPerPathTile(YieldTypes eYield, FixedPoint xChange) {
         m_axYieldBonusPerPathTile.edit()[index] += xChange;
 }
 
-// Linux XP2 RVA 0x2b97630
-FixedPoint Trade::GetYieldPerFollower(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axYieldBonusPerFollower.get().size()) return m_axYieldBonusPerFollower.get()[index];
-    return FixedPoint(0);
-}
 
-// Linux XP2 RVA 0x2b976d0
-void Trade::ChangeYieldPerFollower(YieldTypes eYield, FixedPoint xChange) {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axYieldBonusPerFollower.get().size())
-        m_axYieldBonusPerFollower.edit()[index] += xChange;
-}
+
+
 
 // Linux XP2 RVA 0x2b96e70
 FixedPoint Trade::GetInternationalYieldModifier(YieldTypes eYield) const {
@@ -818,28 +711,28 @@ void Trade::ChangeDestinationYieldPerTerrainForInternational(YieldTypes eYield, 
 void Trade::ChangeOutgoingRouteCapacity(int iChange) {
     if (!iChange) return;
     m_iOutgoingRouteCapacity = static_cast<int>(static_cast<unsigned>(m_iOutgoingRouteCapacity.get()) + iChange);
-    Reporting::Event::Send(Reporting::Event::Type(0xa5423bfeu), static_cast<int>(GetPlayer().GetID()));
+    Reporting::Event::Send(0xa5423bfeu, static_cast<int>(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b95ea0
 void Trade::ChangeExtraRouteRange(int iChange) {
     if (!iChange) return;
     m_iExtraRouteRange = static_cast<int>(static_cast<unsigned>(m_iExtraRouteRange.get()) + iChange);
-    Reporting::Event::Send(Reporting::Event::Type(0x39a17bf7u), static_cast<int>(GetPlayer().GetID()));
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b95f60
 void Trade::ChangeExtraLandRangeRefuel(int iChange) {
     if (!iChange) return;
     m_iExtraLandRangeRefuel = static_cast<int>(static_cast<unsigned>(m_iExtraLandRangeRefuel.get()) + iChange);
-    Reporting::Event::Send(Reporting::Event::Type(0x39a17bf7u), static_cast<int>(GetPlayer().GetID()));
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b95fe0
 void Trade::ChangeExtraWaterRangeRefuel(int iChange) {
     if (!iChange) return;
     m_iExtraWaterRangeRefuel = static_cast<int>(static_cast<unsigned>(m_iExtraWaterRangeRefuel.get()) + iChange);
-    Reporting::Event::Send(Reporting::Event::Type(0x39a17bf7u), static_cast<int>(GetPlayer().GetID()));
+    Reporting::Event::Send(0x39a17bf7u, static_cast<int>(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b96050

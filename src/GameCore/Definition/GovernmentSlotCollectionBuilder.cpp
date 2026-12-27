@@ -1,6 +1,7 @@
 #include "GameCore/Definition/GovernmentSlotCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
+#include "au/GameCore/Definition/GovernmentSlotCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::GovernmentSlot * GovernmentSlotCollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x21fb050
-const char * GovernmentSlotCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GovernmentSlots";
-}
 
-// Linux XP2 RVA 0x21fb060
-const char * GovernmentSlotCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AllowsAnyPolicy, GovernmentSlotType, Name FROM GovernmentSlots ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

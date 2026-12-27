@@ -11,6 +11,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/InitializationParameters.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/WorldBuilder/Unit/Serializer.cpp.h"
 
 namespace GameCore::WorldBuilder::Unit {
 

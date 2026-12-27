@@ -16,6 +16,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
+#include "au/GameCore/AI/BehaviorTree/FindAvailableUnitNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

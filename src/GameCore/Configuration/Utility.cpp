@@ -2,6 +2,7 @@
 
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
+#include "au/GameCore/Configuration/Utility.cpp.h"
 
 namespace GameCore::Configuration {
 

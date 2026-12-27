@@ -19,6 +19,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
 #include "Types/Vector.inl"
+#include "au/GameEffects/Requirements/CityConverted.cpp.h"
 
 namespace GameEffects::Requirements {
 

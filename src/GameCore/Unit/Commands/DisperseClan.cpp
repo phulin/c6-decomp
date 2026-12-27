@@ -17,6 +17,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/DisperseClan.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -32,12 +33,7 @@ DisperseClan* DisperseClan::Create() {
         29, 51, 0) DisperseClan();
 }
 
-// Linux XP2 RVA 0x2d800c0
-Request DisperseClan::MakeRequest() {
-    Request request;
-    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::TREAT_WITH_CLAN_DISPERSE);
-    return request;
-}
+
 
 // Linux XP2 RVA 0x2d7fd90
 DisperseClan::DisperseClan() {

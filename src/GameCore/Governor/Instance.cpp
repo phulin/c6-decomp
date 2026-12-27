@@ -28,128 +28,69 @@
 #include "String/Functions.hpp"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Governor/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2b0d770
-void GameCore::Governor::Instance::SetID(int value) { this->m_iGovernorID = value; }
 
-// Linux XP2 RVA 0x2b0d790
-void GameCore::Governor::Instance::SetType(GameCore::GovernorTypes value) { this->m_eGovernorType = value; }
 
-// Linux XP2 RVA 0x2b0d780
-void GameCore::Governor::Instance::SetOwner(GameCore::PlayerTypes value) { this->m_eOwningPlayer = value; }
 
-// Linux XP2 RVA 0x2b0d7b0
-void GameCore::Governor::Instance::SetGovernCityState(bool value) { this->m_bGovernCityState = value; }
 
-// Linux XP2 RVA 0x2b0d830
-void GameCore::Governor::Instance::SetAssignToMajorCiv(bool value) { this->m_bAssignToMajor = value; }
 
-// Linux XP2 RVA 0x242bbe0
-void GameCore::Governor::Instance::ChangeAlliancePoints(int value) { this->m_iAlliancePoints += value; }
 
-// Linux XP2 RVA 0x242bf00
-void GameCore::Governor::Instance::ChangeIgnoreIdentityPressure(int value) { this->m_iIgnoreIdentityPressure += value; }
 
-// Linux XP2 RVA 0x2bd3e30
-int GameCore::Governor::Instance::GetFeatureNoImprovementAppealModifier() const { return m_iFeatureNoImprovementAppealModifier; }
 
-// Linux XP2 RVA 0x242b720
-void GameCore::Governor::Instance::ChangeFeatureNoImprovementAppealModifier(int value) { this->m_iFeatureNoImprovementAppealModifier += value; }
 
-// Linux XP2 RVA 0x242cb10
-void GameCore::Governor::Instance::ChangePreventStructuralDamage(int value) { this->m_iPreventStructuralDamage += value; }
 
-// Linux XP2 RVA 0x2b74f40
-int GameCore::Governor::Instance::GetResourcePowerProvidedChange() const { return m_iResourcePowerProvidedChange; }
 
-// Linux XP2 RVA 0x242b250
-void GameCore::Governor::Instance::ChangeResourcePowerProvidedChange(int value) { this->m_iResourcePowerProvidedChange += value; }
 
-// Linux XP2 RVA 0x242b230
-void GameCore::Governor::Instance::ChangeFaithPurchaseDistricts(int value) { this->m_iFaithPurchaseDistricts += value; }
 
-// Linux XP2 RVA 0x2bf56b0
-int GameCore::Governor::Instance::GetExtraHeal() const { return m_iExtraHeal; }
 
-// Linux XP2 RVA 0x242b700
-void GameCore::Governor::Instance::ChangeExtraHeal(int value) { this->m_iExtraHeal += value; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 namespace GameCore::Governor {
 
-// Linux XP2 RVA 0x276d070
-const int Instance::GetID() const {
-    return m_iGovernorID;
-}
 
-// Linux XP2 RVA 0x242fdd0
-const ::String::Basic Instance::GetName() const {
-    return m_sGovernorName;
-}
 
-// Linux XP2 RVA 0x2b0d7a0
-void Instance::SetName(::String::Basic sName) {
-    m_sGovernorName = sName;
-}
 
-// Linux XP2 RVA 0x21d71f0
-const GameCore::Player::CityID Instance::GetAssignedCityID() const {
-    return m_AssignedCityID;
-}
 
-// Linux XP2 RVA 0x2b0da10
-void Instance::SetAssignedCityID(GameCore::Player::CityID cityID) {
-    m_AssignedCityID = cityID;
-}
 
-// Linux XP2 RVA 0x24294d0
-const GameCore::PlayerTypes Instance::GetOwner() const {
-    return m_eOwningPlayer;
-}
 
-// Linux XP2 RVA 0x242fd90
-const GameCore::Player::GovernorID Instance::GetComponentID() const {
-    return Player::GovernorID(m_eOwningPlayer, m_iGovernorID);
-}
 
-// Linux XP2 RVA 0x276d080
-const bool Instance::IsGovernCityState() const {
-    return m_bGovernCityState;
-}
 
-// Linux XP2 RVA 0x276d090
-const bool Instance::CanAssignToMajorCiv() const {
-    return m_bAssignToMajor;
-}
 
-// Linux XP2 RVA 0x2b0d960
-void Instance::SetPromotion(GameCore::GovernorPromotionTypes ePromotion) {
-    m_abPromotionsEarned[static_cast<int>(ePromotion)] = true;
-}
 
-// Linux XP2 RVA 0x2879490
-const int Instance::GetIdentityPressureDomestic() const {
-    return m_iDomesticIdentityPressure;
-}
 
-// Linux XP2 RVA 0x28794a0
-const int Instance::GetIdentityPressureForeign() const {
-    return m_iForeignIdentityPressure;
-}
 
-// Linux XP2 RVA 0x2879470
-const int Instance::GetIdentityPressureDomesticOncePerCity() const {
-    return m_iDomesticIdentityPressureOncePerCity;
-}
 
-// Linux XP2 RVA 0x2879480
-const int Instance::GetIdentityPressureForeignOncePerCity() const {
-    return m_iForeignIdentityPressureOncePerCity;
-}
 
-// Linux XP2 RVA 0x29887d0
-const int Instance::GetAlliancePoints() const {
-    return m_iAlliancePoints;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2a37ca0
 const int Instance::GetIdentityPerTitle() const {
@@ -157,25 +98,13 @@ const int Instance::GetIdentityPerTitle() const {
 }
 
 
-// Linux XP2 RVA 0x2879160
-bool Instance::GetIgnoreIdentityPressure() const {
-    return m_iIgnoreIdentityPressure > 0;
-}
 
-// Linux XP2 RVA 0x2a137d0
-bool Instance::GetPreventStructuralDamage() const {
-    return m_iPreventStructuralDamage > 0;
-}
 
-// Linux XP2 RVA 0x2705c60
-bool Instance::GetCanFaithPurchaseDistricts() const {
-    return m_iFaithPurchaseDistricts > 0;
-}
 
-// Linux XP2 RVA 0x2b0da20
-void Instance::ClearAssignedCityID() {
-    m_AssignedCityID.Reset();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2a375f0
 void Instance::AddModifiedGrievancePoints(int iDelta, int iTurns) {
@@ -300,7 +229,7 @@ void Instance::SetEstablished(bool established) {
     governorEstablishedEvent.Dispatch(this, pkCity);
     const char* sCityName = pkCity->GetName();
 
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xdb0807b6u),
+    GameCore::Reporting::Event::Send(0xdb0807b6u,
                                      pkCity->GetComponentID(),
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
@@ -394,24 +323,17 @@ const bool Instance::HasPromotion(GameCore::GovernorPromotionTypes promotion) co
 // Linux XP2 RVA 0x2a373f0
 void Instance::ChangeNeutralizedTurns(int delta) {
     m_iNeutralizedTurns += delta;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 }
 
-// Linux XP2 RVA 0x2a37430
-const int Instance::GetNeutralizedTurns() const {
-    auto& player = GameCore::Context::Globals::GetPlayer(m_eOwningPlayer);
-    const auto& governors = GameCore::Player::Governors::Edit(player);
-    if (m_iNeutralizedTurns > 0)
-        return m_iNeutralizedTurns;
-    return governors.GetNeutralizedIndefinitely() ? 99 : 0;
-}
+
 
 // Linux XP2 RVA 0x2a37470
 void Instance::EditIdentityPressure(int delta) {
     m_iCulturalPressure += delta;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 }
@@ -419,7 +341,7 @@ void Instance::EditIdentityPressure(int delta) {
 // Linux XP2 RVA 0x2a374b0
 void Instance::EditIdentityPressureDomestic(int delta) {
     m_iDomesticIdentityPressure += delta;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 }
@@ -427,7 +349,7 @@ void Instance::EditIdentityPressureDomestic(int delta) {
 // Linux XP2 RVA 0x2a374f0
 void Instance::EditIdentityPressureForeign(int delta) {
     m_iForeignIdentityPressure += delta;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 }
@@ -435,7 +357,7 @@ void Instance::EditIdentityPressureForeign(int delta) {
 // Linux XP2 RVA 0x2a37530
 void Instance::EditIdentityPressureDomesticOncePerCity(int delta) {
     m_iDomesticIdentityPressureOncePerCity += delta;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 }
@@ -443,7 +365,7 @@ void Instance::EditIdentityPressureDomesticOncePerCity(int delta) {
 // Linux XP2 RVA 0x2a37570
 void Instance::EditIdentityPressureForeignOncePerCity(int delta) {
     m_iForeignIdentityPressureOncePerCity += delta;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+    GameCore::Reporting::Event::Send(0xcb6c9e05u,
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 }

@@ -35,6 +35,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IGameInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerAlwaysAllowedCommemorationQuest.cpp.h"
 
 namespace GameEffects::Requirements {
 

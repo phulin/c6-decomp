@@ -4,6 +4,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Formation/Instance.cpp.h"
 
 namespace Serialization {
 

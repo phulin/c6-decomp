@@ -11,6 +11,7 @@
 #include "GameCore/City/GreatWorkIdentityPressure.hpp"
 #include "GameCore/City/GovernorIdentityPressure.hpp"
 #include "GameCore/City/InstanceLiberator.inl"
+#include "au/GameCore/Cache/City/CulturalIdentity.cpp.h"
 
 namespace GameCore::Cache::City {
 
@@ -311,10 +312,6 @@ const GameCore::Cache::City::CulturalIdentity::PlayerIdentityPresenceList & Cult
     return m_kValues.m_aPlayerIdentitiesPresent;
 }
 
-// Linux XP2 RVA 0x2712970
-void CulturalIdentity::Check(const GameCore::City::CulturalIdentity * pkCulturalIdentity, const GameCore::Cache::City::CulturalIdentity::Values & kValues) {
-    Values scratch;
-    Fill(pkCulturalIdentity, scratch);
-}
+
 
 } // namespace GameCore::Cache::City

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/DiplomaticTriggeredTransitionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
+#include "au/GameCore/Definition/DiplomaticTriggeredTransitionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,15 +17,8 @@ GameCore::Definition::DiplomaticTriggeredTransition * DiplomaticTriggeredTransit
     return row;
 }
 
-// Linux XP2 RVA 0x21f3e50
-const char * DiplomaticTriggeredTransitionCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from DiplomaticTriggeredTransitions";
-}
 
-// Linux XP2 RVA 0x21f3e60
-const char * DiplomaticTriggeredTransitionCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationLevel, OpponentCivilizationLevel, TransitionState, TriggerType FROM "
-           "DiplomaticTriggeredTransitions ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

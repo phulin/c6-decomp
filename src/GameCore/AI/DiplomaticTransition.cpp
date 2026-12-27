@@ -12,24 +12,16 @@
 #include "GameCore/Definition/DiplomaticStateTransition.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/DiplomaticTransition.cpp.h"
 
 #include <algorithm>
 #include <iterator>
 
-// Linux XP2 RVA 0x2096ee0
-bool GameCore::AI::DiplomaticTransition::MustTransition() const {
-    return m_mustTransition;
-}
 
-// Linux XP2 RVA 0x2096ef0
-int GameCore::AI::DiplomaticTransition::GetStateIndex() const {
-    return m_nextStateIndex;
-}
 
-// Linux XP2 RVA 0x2096f60
-int GameCore::AI::DiplomaticTransition::GetTransitionIndex() const {
-    return m_transitionIndex;
-}
+
+
+
 
 namespace GameCore::AI {
 
@@ -79,12 +71,7 @@ void DiplomaticTransition::Initialize(int transitionIndex, const GameCore::AI::A
                         std::back_inserter(m_actionsLost));
 }
 
-// Linux XP2 RVA 0x2095910
-void DiplomaticTransition::Setup(const GameCore::AI::Diplomatic * ownerDiplomacy, GameCore::PlayerTypes opponent, GameCore::FixedPoint diploScore) {
-    m_playerDiplomacy = ownerDiplomacy;
-    m_opponentPlayer = opponent;
-    m_currentScore = diploScore;
-}
+
 
 // Linux XP2 RVA 0x2095930
 void DiplomaticTransition::EvaluateTransition() {
@@ -137,15 +124,9 @@ bool DiplomaticTransition::RunTransitionScript() {
     return (*m_transition)(owner, opponent);
 }
 
-// Linux XP2 RVA 0x2096f00
-bool DiplomaticTransition::WantsTransition() const {
-    return m_transitionScore > FixedPoint{0};
-}
 
-// Linux XP2 RVA 0x2096f70
-GameCore::FixedPoint DiplomaticTransition::TransitionScore() const {
-    return m_transitionScore;
-}
+
+
 
 } // namespace GameCore::AI
 
@@ -176,7 +157,6 @@ DiplomaticTransition::DiplomaticTransition()
       m_actionsGained(),
       m_actionsLost() {}
 
-// Linux XP2 RVA 0x20954f0
-DiplomaticTransition::~DiplomaticTransition() = default;
+
 
 } // namespace GameCore::AI

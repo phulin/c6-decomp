@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Feature_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature_XP2.hpp"
+#include "au/GameCore/Definition/Feature_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,15 +19,8 @@ GameCore::Definition::Feature_XP2 * Feature_XP2CollectionBuilder::BuildDefinitio
     return row;
 }
 
-// Linux XP2 RVA 0x21f97e0
-const char * Feature_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Features_XP2";
-}
 
-// Linux XP2 RVA 0x21f97f0
-const char * Feature_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Eruptable, FeatureType, ValidDistrictPlacement, ValidForReplacement, "
-           "ValidWonderPlacement, Volcano FROM Features_XP2 ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

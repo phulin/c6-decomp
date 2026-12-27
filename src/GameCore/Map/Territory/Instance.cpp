@@ -10,6 +10,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Map/Territory/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2ccf720
 int GameCore::Map::Territory::Instance::GetRiverEdgeCount() const {
@@ -21,15 +22,9 @@ int GameCore::Map::Territory::Instance::GetTotalNaturalWonders() const {
     return m_iNaturalWonderCount;
 }
 
-// Linux XP2 RVA 0x2ccf740
-bool GameCore::Map::Territory::Instance::IsLake() const {
-    return m_bIsLake;
-}
 
-// Linux XP2 RVA 0x2ccf750
-bool GameCore::Map::Territory::Instance::IsSea() const {
-    return m_bIsSea;
-}
+
+
 
 // Linux XP2 RVA 0x2ccf760
 int GameCore::Map::Territory::Instance::GetTotalFeatures() const {
@@ -96,20 +91,14 @@ void Territory::Instance::ChangeNaturalWonderCount(int iChange) {
     m_iNaturalWonderCount += iChange;
 }
 
-// Linux XP2 RVA 0x2ccf770
-const GameCore::Map::Territory::Boundaries & Territory::Instance::GetBoundaries() const {
-    return m_Boundaries;
-}
+
 
 // Linux XP2 RVA 0x2d04400
 void Territory::Instance::SetBoundaries(const GameCore::Map::Territory::Boundaries & newBoundaries) {
     m_Boundaries = newBoundaries;
 }
 
-// Linux XP2 RVA 0x2bf1f60
-const Localization::String & Territory::Instance::GetName() const {
-    return m_szName;
-}
+
 
 // Linux XP2 RVA 0x2d04530
 void Territory::Instance::SetName(const Localization::String & szName) {

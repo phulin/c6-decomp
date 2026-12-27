@@ -1,4 +1,5 @@
 #include "GameCore/AI/ResolutionChoice.inl"
+#include "au/GameCore/AI/ResolutionChoice.cpp.h"
 
 namespace GameCore::AI {
 

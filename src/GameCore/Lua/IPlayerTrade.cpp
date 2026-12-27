@@ -4,11 +4,11 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Lua/IPlayerTrade.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cdd960
-void IPlayerTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cdd8f0
 void IPlayerTrade::Register(lua_State* L) {

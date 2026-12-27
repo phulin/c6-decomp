@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/QuestTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/QuestTypes.cpp.h"
 
 namespace Serialization {
 

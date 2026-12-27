@@ -14,6 +14,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/TeamDistricts.cpp.h"
 
 #include <cstddef>
 

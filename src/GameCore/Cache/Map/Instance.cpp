@@ -4,18 +4,13 @@
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "au/GameCore/Cache/Map/Instance.cpp.h"
 
 namespace GameCore::Cache::Map {
 
-// Linux XP2 RVA 0x27226f0
-const GameCore::Cache::Map::Player::Visibility::Instance & Instance::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const {
-    return m_kPlayerVisibility.GetVisibility(ePlayer);
-}
 
-// Linux XP2 RVA 0x2722760
-GameCore::Cache::Map::Player::Visibility::Instance & Instance::EditPlayerVisibility(GameCore::PlayerTypes ePlayer) {
-    return m_kPlayerVisibility.EditVisibility(ePlayer);
-}
+
+
 
 // Linux XP2 RVA 0x27c3b20
 const GameCore::Map::Area::Container & Instance::GetAreas() const {
@@ -64,15 +59,9 @@ GameCore::Map::Landmass::Container & Instance::EditLandmasses() {
 
 namespace GameCore::Cache::Map {
 
-// Linux XP2 RVA 0x2722700
-const GameCore::Cache::Map::Player::Visibility::Manager & Instance::GetPlayerVisibility() const {
-    return m_kPlayerVisibility;
-}
 
-// Linux XP2 RVA 0x2722770
-GameCore::Cache::Map::Player::Visibility::Manager & Instance::EditPlayerVisibility() {
-    return m_kPlayerVisibility;
-}
+
+
 
 // Linux XP2 RVA 0x2799360
 const GameCore::Cache::Map::CityPlots & Instance::GetCityPlots() const {
@@ -295,10 +284,7 @@ const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotFromDelta(GameCore
     return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetPlotFromDelta(kLoc, iDX, iDY));
 }
 
-// Linux XP2 RVA 0x2799080
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) const {
-    return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetPlotFromDeltaWithRangeCheck(kLoc, iDX, iDY, iRange));
-}
+
 
 // Linux XP2 RVA 0x27990d0
 const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const {

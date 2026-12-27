@@ -3,6 +3,7 @@
 #include "GameCore/Definition/UnitCommandCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitCommand.hpp"
+#include "au/GameCore/Definition/UnitCommandCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -60,16 +61,8 @@ GameCore::Definition::UnitCommand * UnitCommandCollectionBuilder::BuildDefinitio
     return row;
 }
 
-// Linux XP2 RVA 0x221cfc0
-const char * UnitCommandCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitCommands";
-}
 
-// Linux XP2 RVA 0x221cfd0
-const char * UnitCommandCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CategoryInUI, CommandType, Description, DisabledHelp, Help, HoldCycling, HotkeyId, "
-           "Icon, InterfaceMode, MaxEra, PrereqCivic, PrereqTech, Sound, VisibleInUI FROM UnitCommands ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -8,6 +8,7 @@
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/GreatPersonIndividualCollection.hpp"
+#include "au/GameCore/Lua/IUnitGreatPerson.cpp.h"
 
 namespace GameCore::Lua {
 

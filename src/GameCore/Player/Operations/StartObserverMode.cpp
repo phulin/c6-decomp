@@ -21,6 +21,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Player/Operations/StartObserverMode.cpp.h"
 
 namespace GameCore::Player::Operations {
 

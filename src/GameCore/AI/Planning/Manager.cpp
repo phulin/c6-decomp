@@ -49,6 +49,7 @@
 #include <algorithm>
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "au/GameCore/AI/Planning/Manager.cpp.h"
 
 // XP2 sees these before their callers, which then need no unwind path.
 namespace Types {
@@ -57,15 +58,9 @@ template void Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAl
     GameCore::AI::Planning::Instance::MoveInformation*, unsigned);
 } // namespace Types
 
-// Linux XP2 RVA 0x21a36f0
-bool GameCore::AI::Planning::Instance::HasPotentialKill() const {
-    return m_hasKill;
-}
 
-// Linux XP2 RVA 0x294a970
-bool GameCore::AI::Planning::Instance::GetsCombatInfo() const {
-    return true;
-}
+
+
 
 namespace GameCore::AI::Planning {
 

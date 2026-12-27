@@ -55,6 +55,7 @@
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
+#include "au/GameCore/Game/SecretSocietyManager.cpp.h"
 
 namespace GameCore::Game {
 
@@ -248,9 +249,7 @@ SecretSocietyManager::SecretSocietyManager()
     m_syncArchive.SetID(kComponentID.GetBits());
 }
 
-// Linux XP2 RVA 0x2dcc1b0
-// Linux XP2 RVA 0x2dcc240
-SecretSocietyManager::~SecretSocietyManager() = default;
+
 
 // Linux XP2 RVA 0x2dcc280
 void SecretSocietyManager::Reset() {
@@ -415,42 +414,11 @@ bool SecretSocietyManager::IsMemberOfAnySociety(GameCore::PlayerTypes ePlayer) c
     return GetSocietyMembership(ePlayer) != static_cast<GameCore::SecretSocietyTypes>(-1);
 }
 
-// Linux XP2 RVA 0x2dcc9b0
-bool SecretSocietyManager::IsAware(GameCore::PlayerTypes ePlayer,
-                                   GameCore::SecretSocietyTypes eSociety) const {
-    if (eSociety == GameCore::SecretSocietyTypes(-1)) return false;
-    const GameCore::Game::SecretSociety * pkSociety = GetSociety(eSociety);
-    if (!pkSociety) return false;
-    const auto & vAwarePlayers = pkSociety->m_vAwarePlayers;
-    auto it = vAwarePlayers.begin();
-    const auto itEnd = vAwarePlayers.end();
-    for (; it != itEnd; ++it) {
-        if (*it == ePlayer) return true;
-    }
-    return false;
-}
 
-// Linux XP2 RVA 0x2dcca10
-bool SecretSocietyManager::IsAwareOfAnySociety(GameCore::PlayerTypes ePlayer) const {
-    const auto & vSocieties = m_vSecretSocieties.get();
-    if (!vSocieties.empty()) {
-        for (auto it = vSocieties.begin(), itEnd = vSocieties.end(); it != itEnd; ++it) {
-            if (IsAware(ePlayer, it->m_eType)) return true;
-        }
-    }
-    return false;
-}
 
-// Linux XP2 RVA 0x2dcca80
-GameCore::Game::SecretSociety * SecretSocietyManager::EditSociety(
-    GameCore::SecretSocietyTypes eSociety) {
-    if (eSociety == GameCore::SecretSocietyTypes(-1) || m_vSecretSocieties.get().empty()) return nullptr;
-    auto & vSocieties = m_vSecretSocieties.edit();
-    for (GameCore::Game::SecretSociety & kSociety : vSocieties) {
-        if (kSociety.m_eType == eSociety) return &kSociety;
-    }
-    return nullptr;
-}
+
+
+
 
 // Linux XP2 RVA 0x2dccaf0
 void SecretSocietyManager::CreateSociety(GameCore::SecretSocietyTypes eSociety,
@@ -476,7 +444,7 @@ void SecretSocietyManager::DiscoverSociety(GameCore::PlayerTypes ePlayer,
     if (bFirstDiscoveryForPlayer)
         Player::Governors::Edit(ePlayer).ChangeGovernorPoints(1);
 
-    Reporting::Event::Send(Reporting::Event::Type(0xeace7288u), static_cast<int>(ePlayer),
+    Reporting::Event::Send(0xeace7288u, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
     Reporting::Notification::Send(ePlayer,
         Reporting::Notification::Type(0xc9d2ed78u),
@@ -501,7 +469,7 @@ void SecretSocietyManager::JoinSociety(GameCore::PlayerTypes ePlayer,
         IsMember(ePlayer, eSociety) || IsMemberOfAnySociety(ePlayer)) return;
     pkSociety->m_vMemberPlayers.push_back(ePlayer);
 
-    Reporting::Event::Send(Reporting::Event::Type(0x83d6ba74u), static_cast<int>(ePlayer),
+    Reporting::Event::Send(0x83d6ba74u, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
     Reporting::Notification::Send(ePlayer,
         Reporting::Notification::Type(0x5edb214eu),
@@ -549,7 +517,7 @@ void SecretSocietyManager::LeaveSociety(GameCore::PlayerTypes ePlayer,
     GameCore::Game::SecretSociety * pkSociety = EditSociety(eSociety);
     if (!pkSociety || !IsAware(ePlayer, eSociety) || !IsMember(ePlayer, eSociety)) return;
     eastl::remove(pkSociety->m_vMemberPlayers.begin(), pkSociety->m_vMemberPlayers.end(), ePlayer);
-    Reporting::Event::Send(Reporting::Event::Type(0x6de27f3du), static_cast<int>(ePlayer),
+    Reporting::Event::Send(0x6de27f3du, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
     EditParent()->GetSignals().OnPlayerLeftSecretSociety.Dispatch(ePlayer, eSociety);
     String::Basic sEvent;
@@ -590,12 +558,7 @@ bool SecretSocietyManager::IsKnownMemberOfDifferentSociety(
     return false;
 }
 
-// Linux XP2 RVA 0x2dce430
-int SecretSocietyManager::GetNumPlayersInSociety(GameCore::SecretSocietyTypes society) const {
-    if (society == GameCore::SecretSocietyTypes(-1)) return 0;
-    const GameCore::Game::SecretSociety * pkSociety = GetSociety(society);
-    return pkSociety ? pkSociety->m_vMemberPlayers.size() : 0;
-}
+
 
 // Linux XP2 RVA 0x2dcc720
 void SecretSocietyManager::Uninitialize() {

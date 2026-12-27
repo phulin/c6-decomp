@@ -6,6 +6,7 @@
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/CityGrowth/Reflection/Variants1.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/CityGrowth.cpp.h"
 
 namespace GameCore::Exports {
 

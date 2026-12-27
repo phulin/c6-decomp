@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/CounterSpyYieldAward.hpp"
+#include "au/GameCore/Player/CounterSpyYieldAward.cpp.h"
 
 namespace GameCore::Player {
 

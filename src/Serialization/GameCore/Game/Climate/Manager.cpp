@@ -2,6 +2,7 @@
 #include "FAutoVariableCopy.inl"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Climate/Manager.cpp.h"
 
 namespace Serialization {
 

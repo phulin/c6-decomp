@@ -40,6 +40,7 @@
 #include "Serialization/OStream.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/City/Commands/XP1/Purchase.cpp.h"
 
 namespace Serialization {
 OStream& operator<<(OStream& saveTo, const GameCore::PlotCoord& location);

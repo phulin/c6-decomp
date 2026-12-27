@@ -154,11 +154,9 @@
 #include "GameEffects/Validation.hpp"
 #include "Localization/String.hpp"
 #include "Localization/Functions.hpp"
+#include "au/GameCore/AI/Diplomatic.cpp.h"
 
-// Linux XP2 RVA 0x208ebe0
-bool GameCore::AI::Diplomatic::GetTradeWithHuman() const {
-    return m_tradeWithHuman;
-}
+
 
 namespace GameCore::AI {
 
@@ -369,8 +367,7 @@ void Diplomatic::OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
     if (m_pPlayer->GetID() == b) AdjustTrustValue(a, -10);
 }
 
-// Linux XP2 RVA 0x2062500
-void Diplomatic::OnPlayerIntroduced(const GameCore::Player::Instance *, GameCore::PlayerIntroductionTypes) {}
+
 
 // Linux XP2 RVA 0x20629e0
 void Diplomatic::ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount) {
@@ -418,42 +415,26 @@ bool Diplomatic::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCo
     return canMakeDeal;
 }
 
-// Linux XP2 RVA 0x206e300
-const GameCore::Player::Instance * Diplomatic::GetPlayer() const {
-    return m_pPlayer;
-}
 
-// Linux XP2 RVA 0x208eb70
-GameCore::AI::DiplomaticPreference Diplomatic::GetAllianceDesirability(GameCore::AllianceTypes alliance) const {
-    return alliance == static_cast<AllianceTypes>(-1) ? DiplomaticPreference::NEUTRAL : m_favoredAlliances[int(alliance)];
-}
 
-// Linux XP2 RVA 0x208ec00
-void Diplomatic::ClearRequestedItems() {
-    m_requestedItems.edit().clear();
-}
 
-// Linux XP2 RVA 0x208ec30
-const ::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> > & Diplomatic::GetInfluenceModifiers() const {
-    return m_influenceModifiers;
-}
+
+
+
+
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x2112e60
-GameCore::IndexList<GameCore::AI::DiplomaticPreference, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Alliance>, &GameCore::Definitions::GetAllianceDefinitions, void> & GameCore::AI::Diplomatic::EditAlliancePreferences() { return m_favoredAlliances; }
 
-// Linux XP2 RVA 0x208c540
-int GameCore::AI::Diplomatic::GetNumMajorsMet() const { return m_numMajorsMet.get(); }
+
+
 
 // Linux XP2 RVA 0x206f310
 int GameCore::AI::Diplomatic::GetFavorTradedThisTurn() const { return m_favorTradedThisTurn.get(); }
 
-// Linux XP2 RVA 0x206de90
-const GameCore::AI::ActionEvalVector & GameCore::AI::Diplomatic::GetDiploActionEvaluators() const { return m_diploActionEvaluator.get(); }
 
-// Linux XP2 RVA 0x1fe5120
-bool GameCore::AI::Diplomatic::HasAnalyzedDiplomaticRelations() const { return m_doneOffTurn.get(); }
+
+
 
 namespace GameCore::AI {
 
@@ -979,10 +960,7 @@ bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {
     return m_bestPotentialFriend.get() == player;
 }
 
-// Linux XP2 RVA 0x206f370
-bool Diplomatic::IsMajorThreat(GameCore::PlayerTypes opponent) const {
-    return m_playerMajorThreats.get()[int(opponent)];
-}
+
 
 // Linux XP2 RVA 0x206f9e0
 GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWatch() const {
@@ -1009,35 +987,20 @@ int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes player) const {
     return m_diplomaticScores.get()[int(player)].AsInt();
 }
 
-// Linux XP2 RVA 0x2c70430
-void Diplomatic::TrackTradedFavor(int favorAmt) {
-    m_favorTradedThisTurn = int(unsigned(m_favorTradedThisTurn.get()) + unsigned(favorAmt));
-}
 
-// Linux XP2 RVA 0x206e1c0
-GameCore::FixedPoint Diplomatic::GetTrustValue(GameCore::PlayerTypes opponent) const {
-    return m_playerTrusts.get()[int(opponent)];
-}
 
-// Linux XP2 RVA 0x208c510
-GameCore::FixedPoint Diplomatic::GetThreatValue(GameCore::PlayerTypes opponent) const {
-    return m_playerThreats.get()[int(opponent)];
-}
+
+
+
 
 // Linux XP2 RVA 0x206f9a0
 int Diplomatic::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const {
     return m_visibleScores.get()[int(vis)][int(player)].AsInt();
 }
 
-// Linux XP2 RVA 0x20632e0
-bool Diplomatic::GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
-    return action != static_cast<DiplomaticActions>(-1) && m_closedPartnerAction.get().at(int(opponent))[int(action)];
-}
 
-// Linux XP2 RVA 0x206dcd0
-void Diplomatic::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
-    m_playerTrusts.edit()[int(opponent)] += value;
-}
+
+
 
 // Linux XP2 RVA 0x2060290
 GameCore::AI::DiplomaticPreference Diplomatic::GetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
@@ -1047,15 +1010,7 @@ GameCore::AI::DiplomaticPreference Diplomatic::GetPartnerActionPreference(GameCo
            value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
 }
 
-// Linux XP2 RVA 0x206d9b0
-GameCore::AI::DiplomaticPreference Diplomatic::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
-    if (action == static_cast<DiplomaticActions>(-1)) return DiplomaticPreference::NEUTRAL;
-    if (m_actionPreference.get().at(static_cast<int>(action)) > 0)
-        return DiplomaticPreference::FAVORED;
-    if (m_actionPreference.get().at(static_cast<int>(action)) < 0)
-        return DiplomaticPreference::DISFAVORED;
-    return DiplomaticPreference::NEUTRAL;
-}
+
 
 // Linux XP2 RVA 0x2063290
 GameCore::FixedPoint Diplomatic::GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
@@ -1145,16 +1100,7 @@ void Diplomatic::AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) {
     AdjustDiplomaticScore(FixedPoint{amount}, player, static_cast<DiplomaticVisibilityTypes>(5));
 }
 
-// Linux XP2 RVA 0x2063730
-bool Diplomatic::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const {
-    const auto& items = m_excludedItems.get();
-    const auto excluded = std::find_if(items.begin(), items.end(),
-        // Linux XP2 RVA 0x2069900
-        [otherPlayer, itemType, itemSubtype](const TradeItem& item) {
-            return item.OtherPlayer == otherPlayer && item.ItemType == itemType && item.ItemSubType == itemSubtype;
-        });
-    return excluded != items.end();
-}
+
 
 // Linux XP2 RVA 0x2062c10
 void Diplomatic::AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility) {

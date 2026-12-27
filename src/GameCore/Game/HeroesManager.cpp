@@ -100,6 +100,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "au/GameCore/Game/HeroesManager.cpp.h"
 
 // XP2 looks up HeroClass definitions without an exception cleanup.
 template GameCore::Definition::HeroClass* const& std::vector<GameCore::Definition::HeroClass*>::operator[](size_t) const;
@@ -111,10 +112,7 @@ namespace GameCore { extern GreatWorkSlotTypes GREATWORKSLOT_HERO; }
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2655200
-bool HeroesManager::IsActive() {
-    return Capabilities::Manager::Get().HasCapability(0x82ef2304u);
-}
+
 
 // Linux XP2 RVA 0x2655280
 void HeroesManager::Reset() {
@@ -234,11 +232,7 @@ void HeroesManager::RebuildValidHeroClasses() {
     }
 }
 
-// Linux XP2 RVA 0x2655ed0
-void HeroesManager::InitializePostLoad() {
-    RebuildValidHeroClasses();
-    ValidatePlayerHeroDiscoveryOrders(false);
-}
+
 
 // Linux XP2 RVA 0x2655fc0
 void HeroesManager::ValidatePlayerHeroDiscoveryOrders(const bool bForceRebuild) {
@@ -275,15 +269,7 @@ void HeroesManager::UnsubscribeFromSignals() {
     m_kOnCheckNewFaithPurchases.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x2656770
-PlayerTypes HeroesManager::GetHeroClaimPlayer(const HeroClassTypes eHeroClassType) const {
-    if (static_cast<int>(eHeroClassType) < 0)
-        return PlayerTypes(-1);
-    const auto& claimPlayers = m_abHeroClaimPlayers.get();
-    if (static_cast<int>(claimPlayers.size()) <= static_cast<int>(eHeroClassType))
-        return PlayerTypes(-1);
-    return PlayerTypes(claimPlayers[static_cast<uint>(eHeroClassType)]);
-}
+
 
 // Linux XP2 RVA 0x26560b0
 bool HeroesManager::IsAllowedToUse(const PlayerTypes ePlayer) const {
@@ -532,7 +518,7 @@ void HeroesManager::OnUnitInitialized(Unit::Instance* pkUnit, const City::Instan
     LogEvent(eHeroClass, kPlayer.GetID(), String::Basic(strLogString.c_str()));
     auto& kGameSignals = Context::Globals::GetGame()->GetSignals();
     kGameSignals.OnHeroCreated.Dispatch(pkUnit, eHeroClass);
-    Reporting::Event::Send(Reporting::Event::Type(0x9b294d70u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0x9b294d70u, pkUnit->GetComponentID(),
                            static_cast<int>(eHeroClass));
 }
 
@@ -753,7 +739,7 @@ bool HeroesManager::TryPlaceHeroEpic(const Unit::Hero& kHero,
     if (pkIdealCity) {
         pkIdealCity->EditBuildings().AddGreatWorkToSlot(iGreatWorkIndex, eBuildingType, iFreeSlot);
         Player::UnitID kNoID(eOwner, 0xffffffffu);
-        Reporting::Event::Send(Reporting::Event::Type(0x1a71e9f0u),
+        Reporting::Event::Send(0x1a71e9f0u,
             kNoID, pkIdealCity->GetLocation(),
             static_cast<int>(eBuildingType), static_cast<int>(iGreatWorkIndex));
         return true;
@@ -793,7 +779,7 @@ bool HeroesManager::TryAddHeroArtifactToBuilding(Unit::Instance* pkUnit) {
     if (!pkIdealCity)
         return false;
     pkIdealCity->EditBuildings().AddGreatWorkToSlot(iGreatWorkIndex, eBuildingType, iFreeSlot);
-    Reporting::Event::Send(Reporting::Event::Type(0x1a71e9f0u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0x1a71e9f0u, pkUnit->GetComponentID(),
         pkIdealCity->GetLocation(), static_cast<int>(eBuildingType),
         static_cast<int>(iGreatWorkIndex));
     return true;
@@ -1272,10 +1258,7 @@ FixedPoint HeroesManager::CalculateLoyaltyChangePerTurn(
     return FixedPoint(loyaltyChange);
 }
 
-// Linux XP2 RVA 0x2659980
-bool HeroesManager::IsHeroProject(const ProjectTypes eProject) const {
-    return GetProjectHeroClass(eProject) != HeroClassTypes(-1);
-}
+
 
 // Linux XP2 RVA 0x2654c20
 HeroesManager* HeroesManager::CreateComponent() {
@@ -1336,10 +1319,7 @@ void HeroesManager::Uninitialize() {
 uint HeroesManager::ms_uiComponentIndex = ~0u;
 uint HeroesManager::ms_uiComponentID = 0;
 
-// Linux XP2 RVA 0x26567b0
-void HeroesManager::OnGameStarted() {
-    RebuildValidHeroClasses();
-}
+
 
 // Linux XP2 RVA 0x2655360
 void HeroesManager::SubscribeToSignals() {
@@ -1387,10 +1367,7 @@ void HeroesManager::SubscribeToSignals() {
         Message::Slot(this, &HeroesManager::OnCheckNewFaithPurchases));
 }
 
-// Linux XP2 RVA 0x2658c00
-bool HeroesManager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes) const {
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2654b60
 const GameCore::Game::HeroesManager & HeroesManager::Get() {

@@ -20,6 +20,7 @@
 #include "GameCore/Interfaces/ICore.hpp"
 #include "GameCore/Map/Plot/CityAttributes.inl"
 #include "GameCore/City/CManager.hpp"
+#include "au/GameCore/City/CManager.cpp.h"
 
 namespace GameCore::City {
 

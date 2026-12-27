@@ -1,6 +1,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Congress/Discussion.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Congress/Discussion.cpp.h"
 
 namespace Serialization {
 

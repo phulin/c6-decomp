@@ -1,14 +1,13 @@
 #include "GameCore/Definition/PropertyManagerAccessor.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Definition/PropertyManagerAccessor.cpp.h"
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x2641510
-PropertyManagerAccessor::PropertyManagerAccessor() : m_pkPropertyManager(nullptr) {}
 
-// Linux XP2 RVA 0x2641140
-PropertyManagerAccessor::~PropertyManagerAccessor() { delete m_pkPropertyManager; }
+
+
 
 // Linux XP2 RVA 0x2641150
 PropertyManager * PropertyManagerAccessor::Get() {

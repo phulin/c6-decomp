@@ -25,6 +25,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "Data/TypedVariant.hpp"
+#include "au/GameCore/AI/ProposeAllianceEvaluator.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;

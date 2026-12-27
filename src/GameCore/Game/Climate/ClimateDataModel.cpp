@@ -25,27 +25,20 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "au/GameCore/Game/Climate/ClimateDataModel.cpp.h"
 
 namespace GameCore::Game::Climate {
 
-// Linux XP2 RVA 0x2730910
-const GameCore::Game::Climate::ClimateData & ClimateDataModel::GetValues() const { return *this; }
 
-// Linux XP2 RVA 0x243d5d0
-int ClimateDataModel::GetClimateChangeLevel() const {
-    return ClimateData::GetClimateChangeLevel();
-}
 
-// Linux XP2 RVA 0x2c87e20
-int ClimateDataModel::GetClimateChangeFromTemperature() const {
-    return ClimateData::GetClimateChangeFromTemperature();
-}
+
+
+
 
 } // namespace GameCore::Game::Climate
 
 namespace GameCore::Game::Climate {
 
-// Linux XP2 RVA 0x2730d30
-ClimateDataModel::ClimateDataModel() = default;
+
 
 } // namespace GameCore::Game::Climate

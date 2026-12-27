@@ -14,6 +14,7 @@
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/PlayerUnitsGrantRandomBasePromotion.cpp.h"
 
 namespace GameEffects::Effects {
 

@@ -32,6 +32,7 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
+#include "au/GameCore/Map/Player/Visibility/Instance.cpp.h"
 
 namespace GameCore::Map::Player::Visibility {
 
@@ -50,25 +51,13 @@ Instance::Layer::Layer(GameCore::Map::Player::Visibility::Instance::Layer && sou
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x27f5080
-GameCore::PlayerTypes Player::Visibility::Instance::GetPlayerID() const {
-    return m_ePlayer;
-}
 
-// Linux XP2 RVA 0x28e04c0
-GameCore::Map::Player::Visibility::Manager & Player::Visibility::Instance::GetParent() const {
-    return *m_pkParent;
-}
 
-// Linux XP2 RVA 0x2bc5580
-const GameCore::Map::Player::Visibility::SharedVisibilityPlayerCount & Player::Visibility::Instance::GetOutgoingVisibility() const {
-    return m_aOutgoingVisibility.get();
-}
 
-// Linux XP2 RVA 0x2bc5590
-const GameCore::Map::Player::Visibility::SharedVisibilityPlayerCount & Player::Visibility::Instance::GetOutgoingVisibilityBlockers() const {
-    return m_aOutgoingVisibilityBlockers.get();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x294ad30
 uint Player::Visibility::Instance::GetAdjacentNonRevealedCount(const GameCore::PlotCoord & kCoord) const {
@@ -95,10 +84,7 @@ bool Player::Visibility::Instance::IsLayerVisible(int iX, int iY, uint uiLayerID
     return IsLayerVisible(iX + iY * m_uiGridWidth.get(), uiLayerID);
 }
 
-// Linux XP2 RVA 0x2bc5550
-GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility::Instance::GetGroupVisibilityCount(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiPlotIndex) const {
-    return m_aPlotVisibilityLayers[static_cast<uint>(eGroup)]->GetCount(uiPlotIndex);
-}
+
 
 // Linux XP2 RVA 0x2bba5e0
 GameCore::Map::Player::Visibility::Instance::Layer & Player::Visibility::Instance::AddLayer(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiLayerID) {
@@ -170,34 +156,19 @@ bool Player::Visibility::Instance::IsLayerVisible(const GameCore::PlotCoord & kC
     return IsLayerVisible(kCoord.x + kCoord.y * m_uiGridWidth.get(), uiLayerID);
 }
 
-// Linux XP2 RVA 0x2bc5570
-uint Player::Visibility::Instance::GetLayerCount() const {
-    return m_aExplicitLayers.get().size();
-}
+
 
 } // namespace GameCore::Map
 
 namespace GameCore::Map::Player::Visibility {
 
-// Linux XP2 RVA 0x1fe2370
-bool Instance::IsRevealed(const PlotCoord & kCoord) const {
-    return GetGroupRevealedStateArray(COMBINED)[kCoord.x + kCoord.y * m_uiGridWidth.get()];
-}
 
-// Linux XP2 RVA 0x2849c10
-bool Instance::IsRevealed(int iX, int iY) const {
-    return GetGroupRevealedStateArray(COMBINED)[iX + iY * m_uiGridWidth.get()];
-}
 
-// Linux XP2 RVA 0x2036a70
-bool Instance::IsRevealed(uint uiPlotIndex) const {
-    return GetGroupRevealedStateArray(COMBINED)[uiPlotIndex];
-}
 
-// Linux XP2 RVA 0x2bc5510
-bool Instance::IsRevealedToGroup(VisibilityGroup eGroup, uint uiPlotIndex) const {
-    return GetGroupRevealedStateArray(eGroup)[uiPlotIndex];
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2004030
 bool Instance::IsVisible(const PlotCoord & kCoord) const {
@@ -493,18 +464,7 @@ Instance::Layer * Instance::EditLayerIndex(VisibilityGroup eGroup, uint uiLayerI
     return nullptr;
 }
 
-// Linux XP2 RVA 0x27f50c0
-const Instance::Layer * Instance::GetLayerIndex(VisibilityGroup eGroup, uint uiLayerIndex) const {
-    if (eGroup == EXPLICIT) {
-        const auto& layers = m_aExplicitLayers.get();
-        return uiLayerIndex < layers.size() ? &layers[uiLayerIndex] : nullptr;
-    }
-    if (eGroup == COMBINED) {
-        const auto& layers = m_aCombinedLayers.get();
-        return uiLayerIndex < layers.size() ? &layers[uiLayerIndex] : nullptr;
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2bbb7d0
 bool Instance::IsGroupLayerVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerID) const {
@@ -518,17 +478,9 @@ bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex
     return layer && layer->GetCount(uiPlotIndex) > 0;
 }
 
-// Linux XP2 RVA 0x2bc54c0
-uint Instance::GetLayerIDIndex(uint uiLayerID) const {
-    const auto* layer = FindLayer(EXPLICIT, uiLayerID);
-    return layer ? layer->GetIndex() : ~0u;
-}
 
-// Linux XP2 RVA 0x2bc5930
-uint Instance::GetLayerIndexID(uint uiIndex) const {
-    const auto& layers = m_aExplicitLayers.get();
-    return uiIndex < layers.size() ? layers[uiIndex].m_id : ~0u;
-}
+
+
 
 // Linux XP2 RVA 0x2bbb8c0
 uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
@@ -705,21 +657,10 @@ Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup 
     return layer ? layer->ChangeCount(uiPlotIndex, iDelta) : 0;
 }
 
-// Linux XP2 RVA 0x2bc54a0
-void Instance::SetGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iCount) {
-    if (eGroup == EXPLICIT || eGroup == COMBINED) m_aPlotVisibilityLayers[eGroup]->SetCount(uiPlotIndex, iCount);
-}
 
-// Linux XP2 RVA 0x2bc54f0
-Instance::Layer::EntryType * Instance::EditLayerIndexEntry(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) {
-    auto* layer = EditLayerIndex(eGroup, uiLayerIndex);
-    return layer ? layer->GetEntry(uiPlotIndex) : nullptr;
-}
 
-// Linux XP2 RVA 0x2bc5530
-Instance::Layer::EntryType * Instance::EditLayerEntry(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerID) {
-    auto* layer = FindLayer(eGroup, uiLayerID);
-    return layer ? layer->GetEntry(uiPlotIndex) : nullptr;
-}
+
+
+
 
 } // namespace GameCore::Map::Player::Visibility

@@ -5,6 +5,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "Lua/Table.inl"
 #include "lua_State.hpp"
+#include "au/Lua/Details/Functions.cpp.h"
 
 namespace Lua::Details {
 

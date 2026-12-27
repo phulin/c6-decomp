@@ -14,6 +14,7 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "au/GameCore/AI/BehaviorTree/UpgradeUnitsNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

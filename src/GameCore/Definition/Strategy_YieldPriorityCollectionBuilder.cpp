@@ -3,6 +3,7 @@
 #include "GameCore/Definition/Strategy_YieldPriorityCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Strategy_YieldPriority.hpp"
+#include "au/GameCore/Definition/Strategy_YieldPriorityCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -30,15 +31,8 @@ GameCore::Definition::Strategy_YieldPriority * Strategy_YieldPriorityCollectionB
     return row;
 }
 
-// Linux XP2 RVA 0x22193c0
-const char * Strategy_YieldPriorityCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Strategy_YieldPriorities";
-}
 
-// Linux XP2 RVA 0x22193d0
-const char * Strategy_YieldPriorityCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, PercentageDelta, PseudoYieldType, StrategyType, YieldType FROM "
-           "Strategy_YieldPriorities ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

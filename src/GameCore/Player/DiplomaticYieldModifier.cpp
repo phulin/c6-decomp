@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/DiplomaticYieldModifier.hpp"
+#include "au/GameCore/Player/DiplomaticYieldModifier.cpp.h"
 
 namespace GameCore::Player {
 

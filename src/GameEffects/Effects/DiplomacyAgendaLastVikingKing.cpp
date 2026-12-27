@@ -11,6 +11,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/Effects/DiplomacyAgendaLastVikingKing.cpp.h"
 
 // Linux XP2 RVA 0x23631c0
 bool GameEffects::Effects::DiplomacyAgendaLastVikingKing::SupportsRemove() const {

@@ -3,6 +3,7 @@
 #include "GameCore/Definition/LoyaltyLevelCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/LoyaltyLevel.hpp"
+#include "au/GameCore/Definition/LoyaltyLevelCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,15 +27,8 @@ GameCore::Definition::LoyaltyLevel * LoyaltyLevelCollectionBuilder::BuildDefinit
     return row;
 }
 
-// Linux XP2 RVA 0x2201b70
-const char * LoyaltyLevelCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from LoyaltyLevels";
-}
 
-// Linux XP2 RVA 0x2201b80
-const char * LoyaltyLevelCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, GrowthChange, IdentityChange, LoyaltyLevelType, LoyaltyMax, LoyaltyMin, "
-           "Name, YieldChange FROM LoyaltyLevels ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

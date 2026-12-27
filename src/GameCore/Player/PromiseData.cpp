@@ -1,12 +1,10 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/PromiseData.hpp"
+#include "au/GameCore/Player/PromiseData.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2ab4b70
-PromiseData::PromiseData()
-    : m_TurnMade(0), m_bPromiseSkipped(false), m_bPromiseBroken(false),
-      m_bPromiseBrokenNotificationSent(false), m_bPromiseReportRepeatOffense(false), m_TurnBroken(-1) {}
+
 
 // Linux XP2 RVA 0x2ab8b40
 AutoVariableString PromiseData::toString() const {

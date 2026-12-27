@@ -1,5 +1,6 @@
 #include "GameCore/MomentDataTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/MomentDataTypes.cpp.h"
 
 namespace Serialization {
 

@@ -2,6 +2,7 @@
 #include "GameCore/WorldBuilder/ValueEntry.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "au/GameCore/WorldBuilder/City/PopulationHandler.cpp.h"
 
 namespace GameCore::WorldBuilder::City {
 

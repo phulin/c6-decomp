@@ -3,6 +3,7 @@
 #include "GameCore/Definition/ResourceIndustryCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ResourceIndustry.hpp"
+#include "au/GameCore/Definition/ResourceIndustryCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,15 +26,8 @@ GameCore::Definition::ResourceIndustry * ResourceIndustryCollectionBuilder::Buil
     return row;
 }
 
-// Linux XP2 RVA 0x2215960
-const char * ResourceIndustryCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ResourceIndustries";
-}
 
-// Linux XP2 RVA 0x2215970
-const char * ResourceIndustryCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ResourceEffect, ResourceEffectTExt, ResourceType FROM ResourceIndustries ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

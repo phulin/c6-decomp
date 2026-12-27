@@ -24,14 +24,14 @@
 #include "GameCore/City/IInstance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "au/GameCore/Player/EventManager.cpp.h"
 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b00540
 void EventManager::Initialize(GameCore::Player::Instance * value) { this->m_pPlayer = value; }
 
-// Linux XP2 RVA 0x2b00550
-void EventManager::Reset() {}
+
 
 // Linux XP2 RVA 0x2afff60
 EventManager::EventManager(GameCore::Player::Instance * pPlayer) : m_pPlayer(pPlayer) {}

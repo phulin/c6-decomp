@@ -4,20 +4,13 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribeNameCollectionBuilder.hpp"
 #include "GameCore/Definition/BarbarianTribeName.hpp"
+#include "au/GameCore/Definition/BarbarianTribeNameCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x21ea5f0
-const char * BarbarianTribeNameCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from BarbarianTribeNames";
-}
 
-// Linux XP2 RVA 0x21ea600
-const char * BarbarianTribeNameCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, NumMilitary, NumScouts, PercentRangedUnits, RaidingBehaviorTree, RaidingBoldness, "
-           "ScoutingBehaviorTree, TribeDisplayName, TribeNameType, TribeType, TurnsToWarriorSpawn FROM "
-           "BarbarianTribeNames ORDER BY rowid";
-}
+
+
 
 // Linux XP2 RVA 0x21ea2b0
 BarbarianTribeName * BarbarianTribeNameCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

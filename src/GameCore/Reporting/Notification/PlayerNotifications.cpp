@@ -4,6 +4,7 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Reporting/Notification/PlayerNotifications.cpp.h"
 
 namespace GameCore::Reporting::Notification {
 
@@ -121,7 +122,7 @@ Player::ComponentID PlayerNotifications::Add(Instance* pkEntry) {
     m_lstNotifications.push_back(pkEntry);
     pkEntry->OnAdd();
     const auto id = pkEntry->GetID();
-    Event::Send(Event::Type(0xf26f3acf), id);
+    Event::Send(0xf26f3acf, id);
     ExpireAllSupersededBy(*pkEntry);
     return id;
 }
@@ -152,9 +153,9 @@ void PlayerNotifications::Cleanup() {
 
 // Linux XP2 RVA 0x2d312b0
 void PlayerNotifications::RestoreVisualState() {
-    Reporting::Event::Send(Reporting::Event::Type(0xb93df1b5u));
+    Reporting::Event::Send(0xb93df1b5u);
     for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it)
-        if (!(*it)->IsDismissed()) Reporting::Event::Send(Reporting::Event::Type(0xf26f3acfu), (*it)->GetID());
+        if (!(*it)->IsDismissed()) Reporting::Event::Send(0xf26f3acfu, (*it)->GetID());
 }
 
 } // namespace GameCore::Reporting::Notification

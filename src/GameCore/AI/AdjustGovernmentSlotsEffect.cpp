@@ -11,6 +11,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustGovernmentSlotsEffect.cpp.h"
 
 namespace GameCore::AI {
 

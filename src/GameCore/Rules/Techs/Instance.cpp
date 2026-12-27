@@ -3,6 +3,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Techs/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bf23e0
 void GameCore::Rules::Techs::Instance::InitializePostLoad() {

@@ -34,6 +34,7 @@
 #include "Serialization/OStream.hpp"
 #include "String/BasicT.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/BuildDistrict.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -133,7 +134,7 @@ void BuildDistrict::Start(Unit::Instance * pkUnit, const Node & kNode, StartData
     if (GameCore::Types::GetIndex(districtType) == static_cast<DistrictTypes>(-1)) return;
 
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
     }
 
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -151,25 +152,25 @@ void BuildDistrict::Start(Unit::Instance * pkUnit, const Node & kNode, StartData
     auto * district = City::CManager::EditDistrictAt(pkUnit->GetLocation());
     if (district) {
         City::Manager::SetComplete(district, true, true);
-        Reporting::Event::Send(Reporting::Event::Type(0xc3183902u), district->GetComponentID(),
+        Reporting::Event::Send(0xc3183902u, district->GetComponentID(),
             district->GetLocation(), 100, 0);
         if (visible) {
-            Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbeu), district->GetComponentID(), 2);
+            Reporting::Event::Send(0x28d6ebbeu, district->GetComponentID(), 2);
         }
     }
 
     if (oldImprovement != static_cast<ImprovementTypes>(-1)) {
         if (visible) {
-            Reporting::Event::Send(Reporting::Event::Type(0xf391d7b3u), pkUnit->GetLocation(), 0);
+            Reporting::Event::Send(0xf391d7b3u, pkUnit->GetLocation(), 0);
         }
-        Reporting::Event::Send(Reporting::Event::Type(0xb1a27578u), pkUnit->GetLocation());
+        Reporting::Event::Send(0xb1a27578u, pkUnit->GetLocation());
     }
 
     pkUnit->ChangeBuildCharges(-1);
     if (pkUnit->GetBuildCharges() > 0) {
         pkUnit->FinishMoves();
     } else {
-        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+        Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
     }
     kCallerData.bAction = true;

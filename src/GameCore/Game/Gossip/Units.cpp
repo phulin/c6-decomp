@@ -29,6 +29,7 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Game/Gossip/Units.cpp.h"
 
 // Each kind of gossip listens for one signal and tells the gossip manager.
 namespace GameCore::Game::Gossip {

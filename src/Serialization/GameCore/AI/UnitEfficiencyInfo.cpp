@@ -6,6 +6,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/UnitEfficiencyInfo.cpp.h"
 
 namespace Serialization {
 

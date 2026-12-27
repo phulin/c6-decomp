@@ -1,6 +1,7 @@
 #include "GameCore/Definition/StartBiasRiverCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartBiasRiver.hpp"
+#include "au/GameCore/Definition/StartBiasRiverCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::StartBiasRiver * StartBiasRiverCollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x2217f60
-const char * StartBiasRiverCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from StartBiasRivers";
-}
 
-// Linux XP2 RVA 0x2217f70
-const char * StartBiasRiverCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationType, Tier FROM StartBiasRivers ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

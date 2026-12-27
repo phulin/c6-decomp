@@ -1,5 +1,5 @@
+#if AU < 2
 #include "GameCore/City/Buildings.inl"
-#include "auto/GameCore/City/Buildings.inl"
 #include "GameCore/Definition/BuildingTraits.inl"
 #include "GameCore/Definition/BuildingPlacement.inl"
 #include "GameCore/Definition/BuildingProduction.inl"
@@ -11,16 +11,18 @@
 #include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameCore/Definition/BuildingTypeHash.inl"
-#include "auto/GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Definition/UnitAiInfoCollection.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -28,6 +30,10 @@
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/City/Buildings.inl"
+#include "auto/GameCore/Definition/Building.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

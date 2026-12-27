@@ -2,6 +2,7 @@
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/DiplomaticModifierTracker.cpp.h"
 
 namespace Serialization {
 

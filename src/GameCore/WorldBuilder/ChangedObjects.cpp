@@ -8,6 +8,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Lua/API.hpp"
 #include "MSVC2012.inl"
+#include "au/GameCore/WorldBuilder/ChangedObjects.cpp.h"
 
 #include <utility>
 

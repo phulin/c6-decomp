@@ -10,6 +10,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameCore/Map/Continent/Instance.cpp.h"
 
 namespace GameCore::Map::Continent {
 
@@ -47,15 +48,9 @@ void Continent::Instance::ChangePlotCount(int iChange) {
     if (iChange) m_iNumPlots += iChange;
 }
 
-// Linux XP2 RVA 0x2d12ff0
-void Continent::Instance::ChangeFertility(unsigned int uiDelta) {
-    m_uiFertility += uiDelta;
-}
 
-// Linux XP2 RVA 0x2cc4af0
-const GameCore::Map::Area::Boundaries & Continent::Instance::GetBoundaries() const {
-    return m_Boundaries;
-}
+
+
 
 // Linux XP2 RVA 0x2d01890
 void Continent::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBoundaries) {

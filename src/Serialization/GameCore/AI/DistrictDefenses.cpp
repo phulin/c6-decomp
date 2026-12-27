@@ -3,6 +3,7 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/DistrictDefenses.cpp.h"
 
 namespace Serialization {
 

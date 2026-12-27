@@ -1,8 +1,12 @@
+#if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/City/CultureTourism.inl"
-#include "auto/GameCore/City/Culture.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"
 #include "Types/LinearAlloc/DefaultStatic.inl"
@@ -13,6 +17,8 @@
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
 #include "Types/ptr64.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/City/Culture.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
-#include "fastdelegate/FastDelegate1.inl"
-#include "fastdelegate/detail/ClosurePtr.inl"
+#endif

@@ -1,5 +1,6 @@
 #include "GameCore/Emergency/EmergencySignal.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Emergency/EmergencySignal.cpp.h"
 
 namespace Serialization {
 

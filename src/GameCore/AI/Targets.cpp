@@ -87,6 +87,7 @@
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Unit/Religion.inl"
+#include "au/GameCore/AI/Targets.cpp.h"
 
 // XP2 sees the owner variable accessor when generating IInstance::GetOwner.
 template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;
@@ -423,14 +424,12 @@ void Targets::UnitKilled(const GameCore::Combat::Results & results) {
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x213c9c0
-int GameCore::AI::Targets::GetReleaseTurn() const { return m_releaseTurn.get(); }
+
 
 // Linux XP2 RVA 0x21aa8a0
 const GameCore::AI::CivKnowledge & GameCore::AI::Targets::GetKnowledgeBase() const { return m_knowledgeBase.get(); }
 
-// Linux XP2 RVA 0x2171630
-const ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Targets::GetOperationStartPoints() const { return m_operationStartPoints.get(); }
+
 
 namespace GameCore::AI {
 
@@ -483,10 +482,7 @@ void Targets::InitializeSignals() {
         });
 }
 
-// Linux XP2 RVA 0x21ab6b0
-void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
-    if (pkPlayer) m_knowledgeBase.edit().IntroducePlayer(pkPlayer->GetID());
-}
+
 
 // Linux XP2 RVA 0x21aaeb0
 void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {

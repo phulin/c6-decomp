@@ -3,6 +3,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "GameCore/City/CInstance.hpp"
 #include "AutoVariableString.hpp"
+#include "au/GameCore/City/CInstance.cpp.h"
 
 namespace GameCore::City {
 
@@ -10,10 +11,7 @@ namespace GameCore::City {
 CInstance::CInstance()
     : IInstance(), m_bDelayedDeath(AutoVariableString("m_bDelayedDeath"), m_syncArchive, false, false) {}
 
-// Linux XP2 RVA 0x20bd090
-bool CInstance::IsDelayedDeath() const {
-    return m_bDelayedDeath.get();
-}
+
 
 // Linux XP2 RVA 0x286d140
 // Linux XP2 RVA 0x286d170

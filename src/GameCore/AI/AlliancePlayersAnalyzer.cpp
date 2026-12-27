@@ -1,5 +1,6 @@
 #include "GameCore/AI/AlliancePlayersAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "au/GameCore/AI/AlliancePlayersAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

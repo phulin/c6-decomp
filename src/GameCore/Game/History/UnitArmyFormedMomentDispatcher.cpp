@@ -5,6 +5,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Game/History/UnitArmyFormedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

@@ -3,6 +3,7 @@
 #include "GameCore/Definition/GreatWork_MODECollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatWork_MODE.hpp"
+#include "au/GameCore/Definition/GreatWork_MODECollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -20,14 +21,8 @@ GameCore::Definition::GreatWork_MODE * GreatWork_MODECollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x21fe100
-const char * GreatWork_MODECollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GreatWorks_MODE";
-}
 
-// Linux XP2 RVA 0x21fe110
-const char * GreatWork_MODECollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GreatWorkType, RequiredGovernor FROM GreatWorks_MODE ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

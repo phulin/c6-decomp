@@ -17,6 +17,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustUnitRockBandTourismBomValuePeaceEffect.cpp.h"
 
 #include <algorithm>
 

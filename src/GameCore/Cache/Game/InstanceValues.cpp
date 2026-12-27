@@ -2,6 +2,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Reflection/Constants1.hpp"
 #include "GameCore/Game/Reflection/Variants1.hpp"
+#include "au/GameCore/Cache/Game/InstanceValues.cpp.h"
 
 namespace GameCore::Cache::Game {
 

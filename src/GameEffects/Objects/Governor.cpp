@@ -16,6 +16,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include "au/GameEffects/Objects/Governor.cpp.h"
 #include <sstream>
 
 // Linux XP2 RVA 0x23ec5d0
@@ -42,8 +43,7 @@ const GameCore::Game::Instance * Governor::GetGame() const { return GameCore::Co
 // Linux XP2 RVA 0x23ec250
 bool GameEffects::Objects::Governor::IsTemporary() const { return false; }
 
-// Linux XP2 RVA 0x23ec260
-GameEffects::GovernorSubType GameEffects::Objects::Governor::GetGovernorSubType() const { return m_SubType; }
+
 
 namespace GameEffects::Objects {
 
@@ -188,10 +188,7 @@ std::string Governor::GetName() const {
     return city ? city->GetName() : "Unknown Governor";
 }
 
-// Linux XP2 RVA 0x23ec270
-int32_t Governor::GetGovernorSubValue() const {
-    return m_SubValue;
-}
+
 
 // Linux XP2 RVA 0x23ec500
 const GameCore::PlayerTypes Governor::GetPlayerId() const {

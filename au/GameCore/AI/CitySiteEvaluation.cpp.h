@@ -1,6 +1,5 @@
-#include "auto/AutoVariableString.inl"
+#if AU < 2
 #include "FixedPointT.inl"
-#include "auto/GameCore/AI/CitySiteEvaluation.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -8,18 +7,15 @@
 #include "GameCore/Definition/FeatureRemovalTech.inl"
 #include "GameCore/Definition/FeatureHash.inl"
 #include "GameCore/Definition/Feature.inl"
-#include "auto/GameCore/Definition/Feature.inl"
-#include "auto/GameCore/Definition/IProperties.inl"
 #include "GameCore/Definition/Resource.inl"
 #include "GameCore/Definition/ResourceDistrictValue.inl"
-#include "auto/GameCore/Definition/Resource.inl"
 #include "GameCore/Definition/UnitAiInfoCollection.inl"
 #include "GameCore/Definition/Yield.inl"
-#include "auto/GameCore/Definition/Yield.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Types/Functions.inl"
-#include "auto/GameCore/Utilities/Functions.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#endif
+#if AU < 1
 #include "String/Base.inl"
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
@@ -28,3 +24,13 @@
 #include "Types/Vector.inl"
 #include "Types/VectorAt.inl"
 #include "Types/VectorCapacity.inl"
+#endif
+#if AU < 3
+#include "auto/AutoVariableString.inl"
+#include "auto/GameCore/AI/CitySiteEvaluation.inl"
+#include "auto/GameCore/Definition/Feature.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Resource.inl"
+#include "auto/GameCore/Definition/Yield.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#endif

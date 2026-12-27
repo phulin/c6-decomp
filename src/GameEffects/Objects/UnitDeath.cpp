@@ -13,6 +13,7 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include "au/GameEffects/Objects/UnitDeath.cpp.h"
 
 #include <sstream>
 

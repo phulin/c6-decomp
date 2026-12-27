@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "au/GameCore/ExecuteGameCore.cpp.h"
 
 namespace GameCore::Context {
 

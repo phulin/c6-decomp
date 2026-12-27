@@ -1,5 +1,6 @@
 #include "GameCore/Exports/UnitOperations.hpp"
 #include "GameCore/Cache/Unit/Manager.hpp"
+#include "au/GameCore/Exports/UnitOperations.cpp.h"
 
 namespace GameCore::Exports {
 

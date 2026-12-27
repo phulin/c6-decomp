@@ -5,6 +5,7 @@
 #include "GameCore/Context/Instance.hpp"
 #include "String/Basic.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/AI/Lists/Factory.cpp.h"
 
 namespace GameCore::AI::Lists {
 

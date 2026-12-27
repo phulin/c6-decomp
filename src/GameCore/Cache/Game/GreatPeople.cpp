@@ -5,6 +5,7 @@
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "au/GameCore/Cache/Game/GreatPeople.cpp.h"
 
 namespace GameCore::Cache::Game {
 

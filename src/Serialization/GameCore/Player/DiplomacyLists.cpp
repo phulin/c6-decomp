@@ -6,6 +6,7 @@
 #include "GameCore/Player/IncursionData.hpp"
 #include "GameCore/Player/OldPromiseData_Do_Not_Use.hpp"
 #include "GameCore/Player/PromiseData.hpp"
+#include "au/Serialization/GameCore/Player/DiplomacyLists.cpp.h"
 
 namespace Serialization {
 const int CurrentGossipTypeCountListVersion = 1;

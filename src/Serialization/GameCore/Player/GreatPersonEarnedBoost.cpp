@@ -1,5 +1,6 @@
 #include "GameCore/Player/GreatPersonEarnedBoost.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/GreatPersonEarnedBoost.cpp.h"
 
 namespace Serialization {
 

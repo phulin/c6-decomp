@@ -7,6 +7,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/Map/EventStream/Manager.hpp"
+#include "au/GameCore/Cache/Map/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::Map::EventStream {
 

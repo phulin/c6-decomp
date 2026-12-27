@@ -1,6 +1,7 @@
 #include "GameCore/Definition/TypeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Type.hpp"
+#include "au/GameCore/Definition/TypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::Type * TypeCollectionBuilder::BuildDefinition(::Database::
     return row;
 }
 
-// Linux XP2 RVA 0x221af20
-const char * TypeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Types";
-}
 
-// Linux XP2 RVA 0x221af30
-const char * TypeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Hash, Kind, Type FROM Types ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

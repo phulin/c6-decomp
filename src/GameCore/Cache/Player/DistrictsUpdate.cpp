@@ -5,6 +5,7 @@
 #include "GameCore/Cache/Player/Districts.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/Player/DistrictsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 
