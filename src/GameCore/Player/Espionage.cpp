@@ -630,7 +630,7 @@ const GameCore::Unit::Instance * Espionage::GetNextEscapingSpy() const {
 const GameCore::Unit::Instance * Espionage::GetNextPursuedSpy() const {
     const GameCore::Definition::UnitCollection & units = GameCore::Definitions::GetUnitDefinitions();
     for (GameCore::Player::Instance * const & majorCiv :
-         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+         GameCore::Player::Manager::GetInstance().EditAliveMajors()) {
         GameCore::Player::Units & kPlayerUnits = majorCiv->EditUnits();
         for (auto it = kPlayerUnits.Begin(); it != kPlayerUnits.End(); ++it) {
             if (it->GetOwner() == GetPlayer().GetID()) continue;

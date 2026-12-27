@@ -17,12 +17,32 @@ Resource_SeaLuxury * Resource_SeaLuxuryCollectionBuilder::BuildDefinition(Databa
     auto* row = new Resource_SeaLuxury();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDuel(query->GetInt(1));
-    row->SetHuge(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
-    row->SetLarge(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetHuge(nullptr);
+    } else {
+        row->SetHuge(query->GetInt(2));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetLarge(nullptr);
+    } else {
+        row->SetLarge(query->GetInt(3));
+    }
     row->SetMapArgument(query->GetInt(4));
-    row->SetSmall(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(5)));
-    row->SetStandard(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(6)));
-    row->SetTiny(query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(7)));
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetSmall(nullptr);
+    } else {
+        row->SetSmall(query->GetInt(5));
+    }
+    if (query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetStandard(nullptr);
+    } else {
+        row->SetStandard(query->GetInt(6));
+    }
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTiny(nullptr);
+    } else {
+        row->SetTiny(query->GetInt(7));
+    }
     return row;
 }
 

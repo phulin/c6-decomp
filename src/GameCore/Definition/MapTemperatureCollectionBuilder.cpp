@@ -15,11 +15,19 @@ MapTemperature * MapTemperatureCollectionBuilder::BuildDefinition(Database::IDat
     // Linux XP2 RVA 0x223e8d0
     auto* row = new MapTemperature();
     row->SetDatabaseRowId(query->GetInt(0));
-    row->SetAverageStartingTemperature(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<float>(nullptr) : Optional<float>(query->GetFloat(1)));
+    if (query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetAverageStartingTemperature(nullptr);
+    } else {
+        row->SetAverageStartingTemperature(query->GetFloat(1));
+    }
     row->SetDescription(query->GetText(2));
     row->SetMapTemperatureType(query->GetText(3));
     row->SetName(query->GetText(4));
-    row->SetScale(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? Optional<float>(nullptr) : Optional<float>(query->GetFloat(5)));
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetScale(nullptr);
+    } else {
+        row->SetScale(query->GetFloat(5));
+    }
     return row;
 }
 

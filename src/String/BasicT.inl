@@ -60,7 +60,7 @@ void BasicT<A, E>::Free(const CharType* text) {
 
 // Linux Civ6 VA 0x3c78efe
 template<class A, Encoding E>
-typename BasicT<A, E>::CharType* BasicT<A, E>::Alloc(size_t bytes) {
+__declspec(noinline) typename BasicT<A, E>::CharType* BasicT<A, E>::Alloc(size_t bytes) {
     using Header = Details::BasicStringHeader;
     void* storage = A::StaticAlloc(sizeof(Header) + bytes, STRING_DATA_ALIGNMENT);
     if (!storage) return nullptr;
@@ -110,7 +110,7 @@ void BasicT<A, E>::Empty() {
 
 // Linux Civ6 VA 0x3c78a14
 template<class A, Encoding E>
-const bool BasicT<A, E>::Assign(const CharType* text, size_t length) {
+__declspec(noinline) const bool BasicT<A, E>::Assign(const CharType* text, size_t length) {
     if (!text || !length || !*text) {
         if (this->c_str() == GetEmptyString()) return true;
         length = 0;
@@ -130,7 +130,7 @@ const bool BasicT<A, E>::Assign(const CharType* text, size_t length) {
 
 // Linux Civ6 VA 0x3c78b3c
 template<class A, Encoding E>
-const bool BasicT<A, E>::Assign(const CharType* text) {
+__declspec(noinline) const bool BasicT<A, E>::Assign(const CharType* text) {
     return Assign(text, text ? std::strlen(text) : 0);
 }
 
@@ -143,7 +143,7 @@ const bool BasicT<A, E>::Assign(const BasicT<OtherAlloc, E>& other) {
 
 // Linux Civ6 VA 0x3c78ecc
 template<class A, Encoding E>
-void BasicT<A, E>::Swap(BasicT& other) { std::swap(this->m_sz, other.m_sz); }
+__declspec(noinline) void BasicT<A, E>::Swap(BasicT& other) { std::swap(this->m_sz, other.m_sz); }
 
 // Linux Civ6 VA 0x3c78eda
 template<class A, Encoding E>

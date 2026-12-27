@@ -1313,9 +1313,9 @@ void Diplomacy::MakePeaceWith(PlayerTypes recipient, bool overrideChecks) {
     }
 
     if (!overrideChecks && !CanMakePeaceWith(recipient, false, nullptr)) return;
-    for (auto* const pDeclarePlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+    for (auto* const pDeclarePlayer : Context::Globals::GetPlayerManager().EditAlive()) {
         if (pDeclarePlayer->GetTeam() != eDeclaringTeam) continue;
-        for (auto* const pRecipientPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        for (auto* const pRecipientPlayer : Context::Globals::GetPlayerManager().EditAlive()) {
             if (pDeclarePlayer->GetID() == pRecipientPlayer->GetID()) continue;
             if (pRecipientPlayer->GetTeam() != eRecipientTeam) continue;
             pDeclarePlayer->EditDiplomacy().IndividualMakePeaceWith(pRecipientPlayer->GetID(),
@@ -1517,7 +1517,7 @@ void Diplomacy::SetBlockedEntry(UnitTypes eUnit, bool bNewValue) {
     m_abUnitsBlockedEntry.edit()[static_cast<long long>(eUnit)] = bNewValue;
     if (!bNewValue) return;
 
-    for (auto* pkPlayer : Manager::GetInstance().GetAlive()) {
+    for (auto* pkPlayer : Manager::GetInstance().EditAlive()) {
         if (pkPlayer->GetID() == GetPlayer().GetID()) continue;
         if (!pkPlayer->IsAlive()) continue;
 
@@ -2011,7 +2011,7 @@ void Diplomacy::DoWarWearinessDecay() {
 void Diplomacy::SetCanEnforceBorders(bool value) {
     if (!(m_bCanEnforceBorders != value)) return;
     m_bCanEnforceBorders = value;
-    for (auto* pkPlayer : Manager::GetInstance().GetAlive()) {
+    for (auto* pkPlayer : Manager::GetInstance().EditAlive()) {
         const auto id = pkPlayer->GetID();
         if (id == GetPlayer().GetID() || !pkPlayer->IsAlive()) continue;
         PlotCoord kExpelPlot;

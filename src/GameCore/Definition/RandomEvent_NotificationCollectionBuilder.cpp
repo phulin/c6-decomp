@@ -15,9 +15,21 @@ RandomEvent_Notification * RandomEvent_NotificationCollectionBuilder::BuildDefin
     // Linux XP2 RVA 0x2245ee0
     auto* row = new RandomEvent_Notification();
     row->SetDatabaseRowId(query->GetInt(0));
-    row->SetCompilationRadius(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(1)));
-    row->SetMaxTurn(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
-    row->SetMinTurn(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
+    if (query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetCompilationRadius(nullptr);
+    } else {
+        row->SetCompilationRadius(query->GetInt(1));
+    }
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetMaxTurn(nullptr);
+    } else {
+        row->SetMaxTurn(query->GetInt(2));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetMinTurn(nullptr);
+    } else {
+        row->SetMinTurn(query->GetInt(3));
+    }
     row->SetNotificationType(query->GetText(4));
     row->SetRandomEventType(query->GetText(5));
     row->SetSummary(query->GetText(6));

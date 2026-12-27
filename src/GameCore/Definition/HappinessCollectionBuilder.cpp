@@ -15,12 +15,28 @@ Happiness * HappinessCollectionBuilder::BuildDefinition(Database::IDatabaseQuery
     // Linux XP2 RVA 0x22397c0
     auto* row = new Happiness();
     row->SetDatabaseRowId(query->GetInt(0));
-    row->SetGrowthModifier(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<float>(nullptr) : Optional<float>(query->GetFloat(1)));
+    if (query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetGrowthModifier(nullptr);
+    } else {
+        row->SetGrowthModifier(query->GetFloat(1));
+    }
     row->SetHappinessType(query->GetText(2));
-    row->SetMaximumAmenityScore(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
-    row->SetMinimumAmenityScore(query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(4)));
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetMaximumAmenityScore(nullptr);
+    } else {
+        row->SetMaximumAmenityScore(query->GetInt(3));
+    }
+    if (query->ColumnType(4) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetMinimumAmenityScore(nullptr);
+    } else {
+        row->SetMinimumAmenityScore(query->GetInt(4));
+    }
     row->SetName(query->GetText(5));
-    row->SetNonFoodYieldModifier(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<float>(nullptr) : Optional<float>(query->GetFloat(6)));
+    if (query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetNonFoodYieldModifier(nullptr);
+    } else {
+        row->SetNonFoodYieldModifier(query->GetFloat(6));
+    }
     row->SetRebellionPoints(query->GetInt(7));
     return row;
 }

@@ -20,7 +20,11 @@ RandomEvent_Yield * RandomEvent_YieldCollectionBuilder::BuildDefinition(Database
     row->SetPercentage(query->GetInt(3));
     row->SetRandomEventType(query->GetText(4));
     row->SetIsReplaceFeature(query->GetBool(5));
-    row->SetTurn(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(6)));
+    if (query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTurn(nullptr);
+    } else {
+        row->SetTurn(query->GetInt(6));
+    }
     row->SetYieldType(query->GetText(7));
     return row;
 }

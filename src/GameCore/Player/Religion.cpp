@@ -435,7 +435,7 @@ void Religion::ApplyReligiousCombatImpact(GameCore::ReligionTypes eWinningReligi
 void Religion::SpreadMyReligion() {
     const GameCore::ReligionTypes eReligion = GetReligionTypeCreated();
     if (eReligion == GameCore::ReligionTypes(-1)) return;
-    const auto& players = GameCore::Player::Manager::GetInstance().GetWasEverAlive();
+    const auto& players = GameCore::Player::Manager::GetInstance().EditWasEverAlive();
     for (auto* pkLoopPlayer : players) {
         auto& kPlayerCities = pkLoopPlayer->EditCities();
         auto city = kPlayerCities.Begin();

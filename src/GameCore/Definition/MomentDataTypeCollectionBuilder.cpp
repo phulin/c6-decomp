@@ -16,7 +16,11 @@ MomentDataType * MomentDataTypeCollectionBuilder::BuildDefinition(Database::IDat
     auto* row = new MomentDataType();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetMomentDataType(query->GetText(1));
-    row->SetName(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetName(nullptr);
+    } else {
+        row->SetName(query->GetInt(2));
+    }
     return row;
 }
 

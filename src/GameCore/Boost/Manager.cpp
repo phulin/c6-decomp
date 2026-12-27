@@ -143,7 +143,7 @@ void Manager::Initialize(Game::IInstance* pkParent) {
         case TriggerType::BOOST_TRIGGER_REQUIERMENTSET: {
             auto* gameEffects = EditParent().GetGameEffects();
             auto& requirementSystem = gameEffects->GetRequirementSystem();
-            const auto& players = Context::Globals::GetPlayerManager().GetAliveMajors();
+            const auto& players = Context::Globals::GetPlayerManager().EditAliveMajors();
             for (const auto& player : players) {
                 const char* szRequirementSet = boost->GetRequirementSetId();
                 if (!szRequirementSet || !*szRequirementSet) continue;

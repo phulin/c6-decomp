@@ -140,7 +140,7 @@ void Instance::NotifyBarbarianApproach(GameCore::Unit::Instance* pkInstance, con
     int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     const GameCore::Map::Instance& kMap = GameCore::Map::Get();
     const eastl::fixed_vector<GameCore::Player::Instance*, 64, true, eastl::allocator>& players =
-        GameCore::Player::Manager::GetInstance().GetAlive();
+        GameCore::Player::Manager::GetInstance().EditAlive();
     for (GameCore::Player::Instance* pkPlayer : players) {
         GameCore::Player::Cities& kPlayerCities = pkPlayer->EditCities();
         for (auto pCity = kPlayerCities.Begin(); pCity != kPlayerCities.End(); ++pCity) {

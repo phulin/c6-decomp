@@ -13,7 +13,8 @@ void DefinitionCollectionBuilder::BuildCollection(Collection& collection) {
     Database::QueryPtr rows(m_Connection->Query(Builder::GetBuilderSql(), -1));
     if (!count || !rows) return;
 
-    const uint32_t capacity = count->Step() ? count->GetInt(0) : 0;
+    uint32_t capacity = 0;
+    if (count->Step()) capacity = count->GetInt(0);
     count->Reset();
     collection.reserve(capacity);
     while (rows->Step()) {

@@ -91,3 +91,16 @@ void IProperties::_ResolveProperties(::Database::IDatabaseQuery1* pQuery,
 }
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+IProperties::IProperties() : m_pkProperties(nullptr) {}
+}
+namespace GameCore::Definition {
+IProperties::~IProperties() { delete m_pkProperties; }
+}
+namespace GameCore::Definition {
+const GameCore::Definition::Property* IProperties::FindProperty(uint hID) const {
+    return m_pkProperties ? m_pkProperties->FindVariant(hID) : nullptr;
+}
+}
+

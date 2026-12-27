@@ -16,8 +16,16 @@ Era_XP1 * Era_XP1CollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * 
     auto* row = new Era_XP1();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetEraType(query->GetText(1));
-    row->SetGameEraMaximumTurns(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
-    row->SetGameEraMinimumTurns(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetGameEraMaximumTurns(nullptr);
+    } else {
+        row->SetGameEraMaximumTurns(query->GetInt(2));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetGameEraMinimumTurns(nullptr);
+    } else {
+        row->SetGameEraMinimumTurns(query->GetInt(3));
+    }
     row->SetLiberatedEnvoys(query->GetInt(4));
     return row;
 }

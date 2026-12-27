@@ -17,7 +17,11 @@ Map_GreatPersonClass * Map_GreatPersonClassCollectionBuilder::BuildDefinition(Da
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGreatPersonClassType(query->GetText(1));
     row->SetMapSizeType(query->GetText(2));
-    row->SetMaxWorldInstances(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetMaxWorldInstances(nullptr);
+    } else {
+        row->SetMaxWorldInstances(query->GetInt(3));
+    }
     return row;
 }
 

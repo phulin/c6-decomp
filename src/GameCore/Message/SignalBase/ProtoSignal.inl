@@ -36,7 +36,7 @@ void ProtoSignal<R(Args...), Collector>::SignalLink::Unlink() {
     Function = nullptr;
     if (Next) Next->Prev = Prev;
     if (Prev) Prev->Next = Next;
-    Next = Prev = nullptr;
+    Prev = Next = nullptr;
 }
 
 // Linux XP2 template ProtoSignal.SignalLink.AddBefore
@@ -122,10 +122,10 @@ auto ProtoSignal<R(Args...), Collector>::Dispatch(Args... args) -> CollectorResu
     do {
         if (current->Function && !this->Invoke(collector, current->Function, args...)) break;
         // A callback may have removed its successor or appended a new tail.
-        auto* next = current->Next;
-        next->Inc_Ref();
-        current->Dec_Ref();
-        current = next;
+        auto* previous = current;
+        current = current->Next;
+        current->Inc_Ref();
+        previous->Dec_Ref();
     } while (current != m_callbackRing);
     current->Dec_Ref();
     return collector.Result();

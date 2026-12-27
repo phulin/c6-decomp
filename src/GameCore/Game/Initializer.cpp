@@ -758,7 +758,7 @@ void Initializer::InitializeAISystems(GameCore::Game::Instance* pkInstance) {
 void Initializer::InitializeVictoryConditions(GameCore::Game::Instance* pkInstance) {
     pkInstance->GetVictoryManager().InitializeGlobalDefeats();
     for (const GameCore::Player::Instance* pkPlayer :
-         GameCore::Player::Manager::GetInstance().GetAlive())
+         GameCore::Player::Manager::GetInstance().EditAlive())
         pkInstance->GetVictoryManager().InitializePlayer(pkPlayer);
 }
 

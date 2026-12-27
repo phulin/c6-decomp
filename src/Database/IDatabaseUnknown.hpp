@@ -10,7 +10,9 @@ public:
     virtual void* QueryInterface(GUID id) = 0;
     virtual void Destroy() = 0;
 
-    static void operator delete(void* p) noexcept;
+    static void operator delete(void* p) noexcept {
+        if (p) static_cast<IDatabaseUnknown*>(p)->Destroy();
+    }
 };
 
 } // namespace Database

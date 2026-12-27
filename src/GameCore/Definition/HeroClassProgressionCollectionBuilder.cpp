@@ -15,11 +15,23 @@ HeroClassProgression * HeroClassProgressionCollectionBuilder::BuildDefinition(Da
     // Linux XP2 RVA 0x2239c50
     auto* row = new HeroClassProgression();
     row->SetDatabaseRowId(query->GetInt(0));
-    row->SetAbilityCharges(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(1)));
-    row->SetCombatStrength(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
+    if (query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetAbilityCharges(nullptr);
+    } else {
+        row->SetAbilityCharges(query->GetInt(1));
+    }
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetCombatStrength(nullptr);
+    } else {
+        row->SetCombatStrength(query->GetInt(2));
+    }
     row->SetEraType(query->GetText(3));
     row->SetHeroClassType(query->GetText(4));
-    row->SetRangedCombatStrength(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(5)));
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetRangedCombatStrength(nullptr);
+    } else {
+        row->SetRangedCombatStrength(query->GetInt(5));
+    }
     return row;
 }
 

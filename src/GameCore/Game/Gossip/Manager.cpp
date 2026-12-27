@@ -329,7 +329,7 @@ void Manager::OnTurnStart(const GameCore::Player::Instance *) {
     const auto & kGossipDefinitions = GameCore::Definitions::GetGossipDefinitions();
     if (m_queuedGossips.size() != 0) {
         for (GameCore::Player::Instance * const & majorCiv :
-             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+             GameCore::Player::Manager::GetInstance().EditAliveMajors()) {
             GameCore::Game::Gossip::OccurrenceList aGossips;
             for (GameCore::Game::Gossip::OccurrenceRef pkOccurrence : m_queuedGossips) {
                 const GameCore::PlayerTypes otherPlayer = pkOccurrence->GetOtherPlayer();

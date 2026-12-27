@@ -38,12 +38,19 @@ public:
     virtual bool HasColumn(const char* name) = 0;
     virtual int ColumnPosition(const char* name) = 0;
     virtual const char* GetText(int column) = 0;
+    virtual const char* GetText(const char* column) = 0;
     virtual bool GetBool(int column) = 0;
+    virtual bool GetBool(const char* column) = 0;
     virtual int GetInt(int column) = 0;
+    virtual int GetInt(const char* column) = 0;
     virtual long long GetInt64(int column) = 0;
+    virtual long long GetInt64(const char* column) = 0;
     virtual double GetReal(int column) = 0;
+    virtual double GetReal(const char* column) = 0;
     virtual double GetDouble(int column) = 0;
+    virtual double GetDouble(const char* column) = 0;
     virtual float GetFloat(int column) = 0;
+    virtual float GetFloat(const char* column) = 0;
 };
 
 using QueryPtr = std::unique_ptr<IDatabaseQuery1>;

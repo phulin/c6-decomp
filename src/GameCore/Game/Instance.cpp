@@ -611,7 +611,7 @@ bool Instance::RestoreVisualState() {
     for (uint i = 0; i < GetComponentCount(); ++i)
         EditComponentByIndex(i)->RestoreVisualState(Component::VisualStateSequence::PrePlayer);
     GetSignals().OnRestoreVisualState.Dispatch(Component::VisualStateSequence::PrePlayer, bResult);
-    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive())
+    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().EditAlive())
         bResult &= pkPlayer->RestoreVisualState();
     for (uint i = 0; i < GetComponentCount(); ++i)
         EditComponentByIndex(i)->RestoreVisualState(Component::VisualStateSequence::PostPlayer);
@@ -625,7 +625,7 @@ bool Instance::InitializeVisualState() {
     for (uint i = 0; i < GetComponentCount(); ++i)
         EditComponentByIndex(i)->InitializeVisualState(Component::VisualStateSequence::PrePlayer);
     GetSignals().OnInitializeVisualState.Dispatch(Component::VisualStateSequence::PrePlayer, bResult);
-    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive())
+    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().EditAlive())
         bResult &= pkPlayer->RestoreVisibility();
     for (uint i = 0; i < GetComponentCount(); ++i)
         EditComponentByIndex(i)->InitializeVisualState(Component::VisualStateSequence::PostPlayer);
