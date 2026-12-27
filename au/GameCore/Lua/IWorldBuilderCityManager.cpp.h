@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+#include "value_type.hpp"
+#endif
 #if AU < 2
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"

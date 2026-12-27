@@ -1,6 +1,5 @@
 #if AU < 2
 #include "GameCore/Definition/HeroClass.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

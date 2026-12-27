@@ -2,7 +2,6 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/Discussion.inl"
 #include "GameCore/Definition/DiscussionEmergency.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

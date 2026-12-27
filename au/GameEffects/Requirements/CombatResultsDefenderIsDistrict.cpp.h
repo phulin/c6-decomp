@@ -1,3 +1,9 @@
+#if AU < 3
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameEffects/IRequirementSet.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/Combat/Member.inl"

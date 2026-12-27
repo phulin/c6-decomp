@@ -1,3 +1,21 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/GameRequirementSetAnalyzer.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Game/Capabilities/Instance.hpp"
+#include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameCore/Reflection/ReflectionEntry.hpp"
+#include "GameCore/Reflection/ReflectionFieldEntry.hpp"
+#include "GameCore/Reflection/ReflectionGroup.hpp"
+#include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationLanguageTable.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
+#include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "CoreComponentContainer.inl"

@@ -1,3 +1,9 @@
+#if AU < 3
+#include "GameCore/AI/Control/Instance.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Map/Region/Chokepoint.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "Data/VariantValue.inl"

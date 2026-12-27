@@ -1,3 +1,21 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/TradeItem.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "GameCore/Player/MessageData.hpp"
+#include "GameCore/Reflection/ReflectionEntry.hpp"
+#include "GameCore/Reflection/ReflectionFieldEntry.hpp"
+#include "GameCore/Reflection/ReflectionGroup.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "Data/VariantValue.inl"
 #include "Data/TypedVariantKeyedContainer.inl"

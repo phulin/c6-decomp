@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/AI/Control/Instance.hpp"
+#include "Localization/ParameterArgument.hpp"
+#include "VertexToIndex.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "Data/VariantValue.inl"

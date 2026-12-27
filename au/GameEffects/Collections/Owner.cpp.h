@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/Message/Signal.inl"

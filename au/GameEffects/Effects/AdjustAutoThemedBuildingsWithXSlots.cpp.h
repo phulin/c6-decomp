@@ -1,3 +1,6 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "Data/VariantValue.inl"
 #include "Data/TypedVariant.inl"

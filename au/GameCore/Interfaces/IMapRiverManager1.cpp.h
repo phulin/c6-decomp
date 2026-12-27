@@ -1,3 +1,6 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordInvalid.inl"

@@ -1,3 +1,12 @@
+#if AU < 3
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/MomentDataTypes.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/UnitPromotionTypes.hpp"
+#endif
 #if AU < 2
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordInvalid.inl"

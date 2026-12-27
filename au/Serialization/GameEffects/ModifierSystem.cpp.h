@@ -1,3 +1,11 @@
+#if AU < 3
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "GameEffects/Modifiers/TrackedSubject.hpp"
+#include "Localization/ParameterArgument.hpp"
+#include "Types/guid_t.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

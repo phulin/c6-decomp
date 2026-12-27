@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "GameEffects/Registry.inl"
 #endif

@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "FAutoVariableAccess.inl"

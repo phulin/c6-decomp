@@ -3,7 +3,6 @@
 #include "GameCore/Definition/CivilizationHash.inl"
 #include "GameCore/Definition/CivilizationTraits.inl"
 #include "GameCore/Definition/Civilization.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/NamedDesert.inl"
 #include "GameCore/Optional.inl"

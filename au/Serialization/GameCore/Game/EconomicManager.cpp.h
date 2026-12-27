@@ -1,3 +1,12 @@
+#if AU < 3
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"

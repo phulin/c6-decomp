@@ -1,3 +1,11 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Map/Terrain/LandmassContinentPair.hpp"
+#include "GameCore/Reflection/ReflectionEntry.hpp"
+#include "GameCore/Reflection/ReflectionFieldEntry.hpp"
+#include "GameCore/Reflection/ReflectionGroup.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/Map/Hexspace/Functions.inl"

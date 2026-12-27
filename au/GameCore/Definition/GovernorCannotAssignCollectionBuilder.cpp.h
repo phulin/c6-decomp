@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameAttribute.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "FAutoVariableAccess.inl"

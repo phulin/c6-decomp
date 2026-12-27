@@ -1,3 +1,19 @@
+#if AU < 3
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/Cache/Game/Gossip/VisibleOccurrencEntry.hpp"
+#include "GameCore/Cache/Trade/MovementNode.hpp"
+#include "GameCore/Emergency/EmergencySignal.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Trade/CityRouteInfo.hpp"
+#include "GameCore/Trade/Route.hpp"
+#include "Localization/ParameterArgument.hpp"
+#include "VertexToIndex.hpp"
+#endif
 #if AU < 2
 #include "CoreComponentContainer.inl"
 #include "Data/VariantValue.inl"

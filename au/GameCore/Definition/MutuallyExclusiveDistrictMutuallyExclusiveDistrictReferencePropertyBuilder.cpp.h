@@ -9,7 +9,6 @@
 #include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/DistrictTypeHash.inl"
 #include "GameCore/Definition/DistrictCapture.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

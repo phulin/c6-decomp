@@ -12,7 +12,6 @@
 #include "GameCore/Definition/BuildingTypeHash.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/ProjectBuildingCost.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

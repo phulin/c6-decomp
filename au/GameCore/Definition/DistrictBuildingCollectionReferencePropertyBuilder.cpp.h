@@ -10,7 +10,6 @@
 #include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameCore/Definition/BuildingTypeHash.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/DistrictPlacement.inl"

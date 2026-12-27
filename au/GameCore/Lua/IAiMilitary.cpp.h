@@ -1,3 +1,21 @@
+#if AU < 3
+#include "GameCore/AI/AiTarget.hpp"
+#include "GameCore/AI/BarbarianKnowledge.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/DistrictDefenses.hpp"
+#include "GameCore/AI/MilitaryDefense.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/OperationDef.hpp"
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Operation/TeamDefinition.hpp"
+#include "GameCore/AI/Operation/TeamRequirement.hpp"
+#include "GameCore/AI/PlayerKnowledge.hpp"
+#include "GameCore/AI/UnitInfo.hpp"
+#include "GameCore/AI/WarKnowledge.hpp"
+#include "GameCore/GreatWorkListIndex.hpp"
+#include "GameCore/PlotCoord.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Military.inl"

@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#endif
 #if AU < 2
 #include "Data/VariantValue.inl"
 #include "Data/TypedVariant.inl"

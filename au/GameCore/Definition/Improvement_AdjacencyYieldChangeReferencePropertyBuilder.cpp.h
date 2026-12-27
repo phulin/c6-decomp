@@ -1,6 +1,5 @@
 #if AU < 2
 #include "GameCore/Definition/Improvement_Adjacency.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

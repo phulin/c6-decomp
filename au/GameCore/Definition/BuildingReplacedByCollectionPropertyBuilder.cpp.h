@@ -12,7 +12,6 @@
 #include "GameCore/Definition/BuildingTypeHash.inl"
 #include "GameCore/Definition/BuildingReplaceAccess.inl"
 #include "GameCore/Definition/BuildingReplace.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"

@@ -9,7 +9,6 @@
 #include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/DistrictTypeHash.inl"
 #include "GameCore/Definition/DistrictCapture.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/UnitCombatRange.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
 #include "GameCore/Definition/UnitMeleeStrength.inl"

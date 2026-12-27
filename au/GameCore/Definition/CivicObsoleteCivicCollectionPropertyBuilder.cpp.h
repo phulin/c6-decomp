@@ -1,10 +1,13 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#include "VertexToIndex.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/CivicCosts.inl"
 #include "GameCore/Definition/Civic.inl"
 #include "GameCore/Definition/CivicReferences.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/UnitCombatRange.inl"
 #include "GameCore/Definition/UnitSettlement.inl"

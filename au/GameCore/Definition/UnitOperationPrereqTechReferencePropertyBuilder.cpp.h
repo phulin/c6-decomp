@@ -1,7 +1,18 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/GameRequirementSetAnalyzer.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Game/TempArchaeologicalRecord.hpp"
+#include "GameCore/Game/TempVectorRecord.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/TechnologyCosts.inl"
 #include "GameCore/Definition/TechnologyReferences.inl"
 #include "GameCore/Definition/Technology.inl"

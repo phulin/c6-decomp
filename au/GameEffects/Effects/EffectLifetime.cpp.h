@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"

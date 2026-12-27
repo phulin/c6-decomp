@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#endif
 #if AU < 2
 #include "GameCore/AI/CollectionIndexData.inl"
 #include "GameCore/AI/GameEffectAnalysis.inl"

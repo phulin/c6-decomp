@@ -2,7 +2,6 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/DiplomaticState.inl"
 #include "GameCore/Definition/DiplomaticStateAction.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

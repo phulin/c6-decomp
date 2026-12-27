@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/Player/CityID.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "GameCore/Game/PossibleEvent.inl"

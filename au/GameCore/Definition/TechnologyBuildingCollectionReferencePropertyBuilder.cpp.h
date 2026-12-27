@@ -1,3 +1,6 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
@@ -12,7 +15,6 @@
 #include "GameCore/Definition/BuildingRegionalRange.inl"
 #include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameCore/Definition/BuildingTypeHash.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/TechnologyCosts.inl"
 #include "GameCore/Definition/TechnologyReferences.inl"

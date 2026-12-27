@@ -1,3 +1,6 @@
+#if AU < 3
+#include "value_type.hpp"
+#endif
 #if AU < 2
 #include "MSVC2012.inl"
 #include "Platform/StaticHeapAllocator.inl"

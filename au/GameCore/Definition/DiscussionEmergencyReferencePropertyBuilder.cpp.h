@@ -4,7 +4,6 @@
 #include "GameCore/Definition/DiscussionEmergency.inl"
 #include "GameCore/Definition/EmergencyAlliance.inl"
 #include "GameCore/Definition/EmergencyAllianceText.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

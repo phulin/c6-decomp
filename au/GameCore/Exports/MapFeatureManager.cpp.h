@@ -1,3 +1,9 @@
+#if AU < 3
+#include "GameCore/Game/Climate/NotificationData.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "FAutoVariableAccess.inl"

@@ -1,6 +1,5 @@
 #if AU < 2
 #include "GameCore/Definition/Alliance.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/DiplomaticAction.inl"
 #include "GameCore/Optional.inl"

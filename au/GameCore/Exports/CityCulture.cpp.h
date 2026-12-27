@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/City/CultureTourism.inl"

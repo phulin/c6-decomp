@@ -1,3 +1,10 @@
+#if AU < 3
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "Data/VariantValue.inl"

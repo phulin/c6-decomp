@@ -1,3 +1,6 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/detail/ClosurePtr.inl"

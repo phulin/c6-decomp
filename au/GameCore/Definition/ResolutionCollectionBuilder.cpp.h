@@ -1,3 +1,12 @@
+#if AU < 3
+#include "GameCore/Congress/Discussion.hpp"
+#include "GameCore/Emergency/EmergencySignal.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Game/Capabilities/Instance.hpp"
+#include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
+#include "GameCore/Game/Climate/NotificationData.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "FAutoVariableAccess.inl"

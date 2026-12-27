@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/Player/CityResource.hpp"
+#include "GameCore/Player/ResourceSource.hpp"
+#include "GameCore/Player/ResourceSourceSummary.hpp"
+#endif
 #if AU < 2
 #include "Platform/StaticHeapAllocator.inl"
 #endif

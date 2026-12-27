@@ -2,7 +2,6 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/NamedSea.inl"
 #include "GameCore/Definition/NamedSeaCivilization.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif
 #if AU < 1

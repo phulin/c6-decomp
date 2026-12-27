@@ -1,3 +1,7 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#include "VertexToIndex.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"

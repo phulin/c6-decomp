@@ -1,7 +1,6 @@
 #if AU < 2
 #include "GameCore/Definition/Alliance.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

@@ -1,3 +1,6 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
@@ -6,7 +9,6 @@
 #include "GameCore/Definition/TechGoalPrerequisites.inl"
 #include "GameCore/Definition/Resource.inl"
 #include "GameCore/Definition/ResourceDistrictValue.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Utilities/Queue.inl"

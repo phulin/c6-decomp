@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/AI/BehaviorTree/DecisionState.hpp"
+#include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
+#include "GameCore/AI/Control/Handle.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

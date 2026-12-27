@@ -1,3 +1,13 @@
+#if AU < 3
+#include "GameCore/Map/Terrain/LandmassContinentPair.hpp"
+#include "GameCore/Reflection/ReflectionEntry.hpp"
+#include "GameCore/Reflection/ReflectionFieldEntry.hpp"
+#include "GameCore/Reflection/ReflectionGroup.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/Message/Signal.inl"

@@ -1,3 +1,15 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/TradeItem.hpp"
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "Localization/ParameterArgument.hpp"
+#include "Localization/String.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

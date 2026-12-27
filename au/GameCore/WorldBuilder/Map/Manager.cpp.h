@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationLanguageTable.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "Data/VariantValue.inl"
 #include "Data/TypedVariant.inl"

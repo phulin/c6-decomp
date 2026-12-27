@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/City/CityReligiousPressure.hpp"
+#endif
 #if AU < 2
 #include "GameCore/City/ReligionCombatBonus.inl"
 #include "GameCore/City/Religion.inl"

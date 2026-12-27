@@ -1,3 +1,12 @@
+#if AU < 3
+#include "GameCore/Emergency/EmergencySignal.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Game/Climate/NotificationData.hpp"
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

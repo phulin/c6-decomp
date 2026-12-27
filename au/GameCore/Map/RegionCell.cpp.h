@@ -1,3 +1,10 @@
+#if AU < 3
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameCore/Reflection/ReflectionEntry.hpp"
+#include "GameCore/Reflection/ReflectionFieldEntry.hpp"
+#include "GameCore/Reflection/ReflectionGroup.hpp"
+#endif
 #if AU < 2
 #include "GameCore/Map/Functions.inl"
 #include "GameCore/Map/Region/RegionSplitter.inl"

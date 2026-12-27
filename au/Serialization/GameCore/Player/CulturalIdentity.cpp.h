@@ -1,3 +1,12 @@
+#if AU < 3
+#include "GameCore/City/CityIdentityPressure.hpp"
+#include "GameCore/City/GovernorIdentityPressure.hpp"
+#include "GameCore/City/GreatWorkIdentityPressure.hpp"
+#include "GameCore/City/WonderIdentityPressure.hpp"
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#endif
 #if AU < 2
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
 #include "GameCore/IndexList.inl"

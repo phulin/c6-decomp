@@ -1,9 +1,17 @@
+#if AU < 3
+#include "GameCore/Congress/Discussion.hpp"
+#include "GameCore/Emergency/EmergencySignal.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Game/Capabilities/Instance.hpp"
+#include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
+#include "GameCore/Game/Climate/NotificationData.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Congress/Resolution.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"

@@ -1,3 +1,20 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/GameRequirementSetAnalyzer.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

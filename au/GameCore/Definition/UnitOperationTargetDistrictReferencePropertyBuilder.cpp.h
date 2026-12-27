@@ -1,3 +1,11 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Game/TempArchaeologicalRecord.hpp"
+#include "GameCore/Game/TempVectorRecord.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
@@ -10,7 +18,6 @@
 #include "GameCore/Definition/DistrictHolyCity.inl"
 #include "GameCore/Definition/DistrictTypeHash.inl"
 #include "GameCore/Definition/DistrictCapture.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Queue.inl"

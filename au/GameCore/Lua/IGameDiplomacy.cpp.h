@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "FAutoVariableAccess.inl"

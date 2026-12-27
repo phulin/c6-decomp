@@ -7,7 +7,6 @@
 #include "GameCore/Definition/ImprovementDefense.inl"
 #include "GameCore/Definition/ImprovementTypeHash.inl"
 #include "GameCore/Definition/Improvement_ValidResource.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

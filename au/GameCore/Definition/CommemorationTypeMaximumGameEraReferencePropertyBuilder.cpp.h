@@ -4,7 +4,6 @@
 #include "GameCore/Definition/GrievanceEra.inl"
 #include "GameCore/Definition/EraReferences.inl"
 #include "GameCore/Definition/Era.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/Game/Climate/NotificationData.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

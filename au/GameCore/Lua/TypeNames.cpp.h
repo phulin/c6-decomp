@@ -1,3 +1,10 @@
+#if AU < 3
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#endif
 #if AU < 2
 #include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Lua/ScopedInstance.inl"

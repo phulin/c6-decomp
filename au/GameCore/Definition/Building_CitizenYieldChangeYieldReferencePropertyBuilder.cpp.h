@@ -1,7 +1,6 @@
 #if AU < 2
 #include "GameCore/Definition/Building_CitizenYieldChange.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/Yield.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

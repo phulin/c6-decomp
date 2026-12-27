@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/Reflection/ReflectionEntry.hpp"
+#include "GameCore/Reflection/ReflectionFieldEntry.hpp"
+#include "GameCore/Reflection/ReflectionGroup.hpp"
+#endif
 #if AU < 2
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/detail/ClosurePtr.inl"

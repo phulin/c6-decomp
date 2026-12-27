@@ -1,6 +1,5 @@
 #if AU < 2
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/VictoryRequirements.inl"
 #include "GameCore/Definition/Victory.inl"
 #include "GameCore/Optional.inl"

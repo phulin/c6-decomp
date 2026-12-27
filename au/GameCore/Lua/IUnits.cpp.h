@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#endif
 #if AU < 2
 #include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Lua/StaticInstance.inl"

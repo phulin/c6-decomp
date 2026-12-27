@@ -1,3 +1,22 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/Game/Capabilities/Instance.hpp"
+#include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/Governor/GrievenceScoreModifier.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "GameCore/Player/MessageData.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

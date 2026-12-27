@@ -3,7 +3,6 @@
 #include "GameCore/Definition/GreatPersonClassDistrictValue.inl"
 #include "GameCore/Definition/GreatPersonClassName.inl"
 #include "GameCore/Definition/GreatPersonClass.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

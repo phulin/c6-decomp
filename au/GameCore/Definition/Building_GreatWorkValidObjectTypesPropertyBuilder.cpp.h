@@ -1,6 +1,5 @@
 #if AU < 2
 #include "GameCore/Definition/Building_GreatWork.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "GameCore/Optional.inl"

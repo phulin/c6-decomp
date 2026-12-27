@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/WorldBuilder/Mod/LocalizationLanguageTable.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "Platform/StaticHeapAllocator.inl"
 #endif

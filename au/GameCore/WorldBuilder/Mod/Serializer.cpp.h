@@ -1,3 +1,10 @@
+#if AU < 3
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationLanguageTable.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
+#include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"

@@ -11,7 +11,6 @@
 #include "GameCore/Definition/BuildingPrerequisites.inl"
 #include "GameCore/Definition/BuildingTypeHash.inl"
 #include "GameCore/Definition/Building_CitizenYieldChange.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"

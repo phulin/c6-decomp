@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/AI/SettleScoreInformation.hpp"
+#endif
 #if AU < 2
 #include "Platform/StaticHeapAllocator.inl"
 #endif

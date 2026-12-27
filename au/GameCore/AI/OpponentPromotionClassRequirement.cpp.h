@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/AI/CollectionIndexData.inl"

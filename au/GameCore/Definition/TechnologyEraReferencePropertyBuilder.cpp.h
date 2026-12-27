@@ -1,3 +1,6 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
@@ -5,7 +8,6 @@
 #include "GameCore/Definition/GrievanceEra.inl"
 #include "GameCore/Definition/EraReferences.inl"
 #include "GameCore/Definition/Era.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/TechnologyCosts.inl"
 #include "GameCore/Definition/TechnologyReferences.inl"
 #include "GameCore/Definition/Technology.inl"

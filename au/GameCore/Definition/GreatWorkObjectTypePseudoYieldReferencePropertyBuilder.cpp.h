@@ -2,7 +2,6 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "GameCore/Definition/PseudoYield.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif
 #if AU < 1

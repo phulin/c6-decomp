@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#endif
 #if AU < 2
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/FastDelegate3.inl"

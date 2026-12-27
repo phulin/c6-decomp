@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "Data/VariantValue.inl"
 #include "Data/TypedVariant.inl"

@@ -1,3 +1,19 @@
+#if AU < 3
+#include "Data/KeyedTypedVariant.hpp"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/BoostSupport.hpp"
+#include "GameCore/AI/CitySiteEvaluation.hpp"
+#include "GameCore/AI/CivicAnalysis.hpp"
+#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/AI/PolicyAnalysis.hpp"
+#include "GameCore/AI/RockBandAnalysis.hpp"
+#include "GameCore/AI/SettleScoreInformation.hpp"
+#include "GameCore/AI/UnitEfficiencyInfo.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/AI/ResolutionBestOption.inl"

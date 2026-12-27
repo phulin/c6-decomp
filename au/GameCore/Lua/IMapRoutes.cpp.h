@@ -1,3 +1,10 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "GameCore/Lua/MethodWrapper.inl"

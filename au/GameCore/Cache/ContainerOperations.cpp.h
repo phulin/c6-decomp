@@ -1,3 +1,10 @@
+#if AU < 3
+#include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "GameCore/AI/CityPlotReservationInfo.hpp"
+#include "GameCore/AI/Trade/CityTradeConnection.hpp"
+#include "GameCore/AI/UnitEfficiencyInfo.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "GameCore/DroughtID.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"

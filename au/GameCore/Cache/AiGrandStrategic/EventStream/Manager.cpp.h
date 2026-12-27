@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameCore/AI/SettleScoreInformation.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#endif
 #if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"

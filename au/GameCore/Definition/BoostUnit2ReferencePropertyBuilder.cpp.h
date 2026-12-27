@@ -1,9 +1,11 @@
+#if AU < 3
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/Boost.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/UnitCombatRange.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
 #include "GameCore/Definition/UnitMeleeStrength.inl"

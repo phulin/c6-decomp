@@ -3,7 +3,6 @@
 #include "GameCore/Definition/GreatPersonClassDistrictValue.inl"
 #include "GameCore/Definition/GreatPersonClassName.inl"
 #include "GameCore/Definition/GreatPersonClass.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/UnitCombatRange.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
 #include "GameCore/Definition/UnitMeleeStrength.inl"

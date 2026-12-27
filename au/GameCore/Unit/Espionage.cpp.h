@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/Map/Region/Chokepoint.hpp"
+#include "Localization/ParameterArgument.hpp"
+#include "VertexToIndex.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "Data/VariantValue.inl"

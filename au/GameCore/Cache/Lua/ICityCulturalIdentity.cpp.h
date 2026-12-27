@@ -1,3 +1,9 @@
+#if AU < 3
+#include "GameCore/City/CityIdentityPressure.hpp"
+#include "GameCore/City/GovernorIdentityPressure.hpp"
+#include "GameCore/City/GreatWorkIdentityPressure.hpp"
+#include "GameCore/City/WonderIdentityPressure.hpp"
+#endif
 #if AU < 2
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"

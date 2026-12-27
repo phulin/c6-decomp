@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameCore/Cache/Game/Gossip/VisibleOccurrencEntry.hpp"
+#include "Localization/ParameterArgument.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "Platform/StaticHeapAllocator.inl"

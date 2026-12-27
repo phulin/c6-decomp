@@ -1,3 +1,12 @@
+#if AU < 3
+#include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "GameCore/AI/CityPlotReservationInfo.hpp"
+#include "GameCore/AI/SettleScoreInformation.hpp"
+#include "GameCore/AI/Trade/CityTradeConnection.hpp"
+#include "GameCore/AI/UnitEfficiencyInfo.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Player/CityID.hpp"
+#endif
 #if AU < 1
 #include "Types/ArrayWrapper.inl"
 #include "Types/LinearAlloc/Default.inl"

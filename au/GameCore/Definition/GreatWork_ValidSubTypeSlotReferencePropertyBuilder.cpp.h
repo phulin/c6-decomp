@@ -1,5 +1,4 @@
 #if AU < 2
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif
 #if AU < 1

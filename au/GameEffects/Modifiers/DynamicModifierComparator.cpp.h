@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameEffects/Modifiers/TrackedSubject.hpp"
+#endif
 #if AU < 2
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Message/SignalBase/CollectorDefault.inl"

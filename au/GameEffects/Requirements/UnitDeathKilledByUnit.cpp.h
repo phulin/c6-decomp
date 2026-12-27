@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameEffects/IRequirementSet.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/Message/Signal.inl"

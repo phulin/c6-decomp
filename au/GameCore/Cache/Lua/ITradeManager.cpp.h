@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/Cache/Trade/MovementNode.hpp"
+#endif
 #if AU < 2
 #include "Platform/StaticHeapAllocator.inl"
 #endif

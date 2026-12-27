@@ -1,5 +1,4 @@
 #if AU < 2
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/UnitAiInfoHash.inl"
 #include "GameCore/Definition/UnitAiType.inl"
 #include "GameCore/Optional.inl"

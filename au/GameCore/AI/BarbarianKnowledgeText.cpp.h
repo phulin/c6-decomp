@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#endif
 #if AU < 2
 #include "GameCore/AI/BarbarianKnowledge.inl"
 #include "GameCore/PlotCoordDefault.inl"

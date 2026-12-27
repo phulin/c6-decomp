@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "GameCore/AI/GameRequirementAnalysis.inl"
 #include "GameEffects/Memory/Allocator.inl"

@@ -12,7 +12,6 @@
 #include "GameCore/Definition/GreatPersonIndividualReferences.inl"
 #include "GameCore/Definition/GreatPersonIndividualDistrict.inl"
 #include "GameCore/Definition/GreatPersonIndividual.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

@@ -1,5 +1,4 @@
 #if AU < 2
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/GreatPersonClassDistrictValue.inl"
 #include "GameCore/Definition/GreatPersonClassName.inl"

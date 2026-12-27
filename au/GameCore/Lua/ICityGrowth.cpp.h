@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/City/FeatureAppealModifier.hpp"
+#endif
 #if AU < 2
 #include "GameCore/City/Growth.inl"
 #include "GameCore/City/GrowthCity.inl"

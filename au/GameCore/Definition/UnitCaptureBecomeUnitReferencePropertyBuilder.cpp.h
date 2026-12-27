@@ -1,6 +1,5 @@
 #if AU < 2
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Definition/UnitCombatRange.inl"
 #include "GameCore/Definition/UnitSettlement.inl"
 #include "GameCore/Definition/UnitMeleeStrength.inl"

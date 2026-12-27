@@ -1,5 +1,4 @@
 #if AU < 2
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/EmergencyAlliance_XP2.inl"
 #include "GameCore/Definition/EmergencyAlliance_XP2Scores.inl"

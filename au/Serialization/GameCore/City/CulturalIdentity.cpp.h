@@ -1,3 +1,17 @@
+#if AU < 3
+#include "GameCore/City/CityIdentityPressure.hpp"
+#include "GameCore/City/GovernorIdentityPressure.hpp"
+#include "GameCore/City/GreatWorkIdentityPressure.hpp"
+#include "GameCore/City/WonderIdentityPressure.hpp"
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/SparseComponentIDGridEntry.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#include "GameCore/Player/MessageData.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"

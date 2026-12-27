@@ -1,3 +1,8 @@
+#if AU < 3
+#include "AutoVariableString.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/PlotCoordDefault.inl"

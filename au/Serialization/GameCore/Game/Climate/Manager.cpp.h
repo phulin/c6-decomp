@@ -1,3 +1,11 @@
+#if AU < 3
+#include "GameCore/Game/Climate/NotificationData.hpp"
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/IncursionData.hpp"
+#endif
 #if AU < 2
 #include "CoreComponent.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"

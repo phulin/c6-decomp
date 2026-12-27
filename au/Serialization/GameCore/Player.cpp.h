@@ -1,3 +1,7 @@
+#if AU < 3
+#include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#endif
 #if AU < 2
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"

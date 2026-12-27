@@ -4,7 +4,6 @@
 #include "GameCore/Definition/GreatWorkHash.inl"
 #include "GameCore/Definition/GreatWorkIndex.inl"
 #include "GameCore/Definition/GreatWorkObjectType.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif

@@ -2,7 +2,6 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/GovernorPromotion.inl"
 #include "GameCore/Definition/GovernorPromotionModifier.inl"
-#include "GameCore/Definition/ScalerPropertyBuilder.inl"
 #include "Platform/StaticHeapAllocator.inl"
 #endif
 #if AU < 1

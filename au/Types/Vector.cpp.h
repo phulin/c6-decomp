@@ -1,3 +1,12 @@
+#if AU < 3
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/PlotEvaluation.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/MomentDataTypes.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
 #include "GameCore/AI/EspionageCityAnalysis.inl"
 #include "GameCore/Player/ComponentIDAssignment.inl"

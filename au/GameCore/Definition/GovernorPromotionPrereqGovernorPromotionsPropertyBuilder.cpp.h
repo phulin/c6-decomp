@@ -1,5 +1,4 @@
 #if AU < 2
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/GovernorPromotion.inl"
 #include "Platform/StaticHeapAllocator.inl"

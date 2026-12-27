@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#endif
 #if AU < 2
 #include "Data/VariantValue.inl"
 #include "Data/TypedVariant.inl"

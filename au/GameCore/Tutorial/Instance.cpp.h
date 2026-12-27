@@ -1,3 +1,9 @@
+#if AU < 3
+#include "GameAttribute.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "Localization/ParameterArgument.hpp"
+#include "VertexToIndex.hpp"
+#endif
 #if AU < 2
 #include "Data/VariantValue.inl"
 #include "Data/TypedVariant.inl"

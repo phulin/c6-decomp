@@ -1,6 +1,5 @@
 #if AU < 2
 #include "GameCore/Definition/AgendaAccess.inl"
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"

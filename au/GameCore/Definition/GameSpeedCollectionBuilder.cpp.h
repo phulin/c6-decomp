@@ -1,3 +1,6 @@
+#if AU < 3
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 1
 #include "String/Buffer.inl"
 #include "String/TempT.inl"

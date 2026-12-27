@@ -1,5 +1,7 @@
+#if AU < 3
+#include "GameEffects/ArgumentDefinition.hpp"
+#endif
 #if AU < 2
-#include "GameCore/Definition/CollectionPropertyBuilder.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include "Platform/StaticHeapAllocator.inl"

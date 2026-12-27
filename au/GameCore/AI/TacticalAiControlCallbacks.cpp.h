@@ -1,3 +1,8 @@
+#if AU < 3
+#include "GameCore/AI/CombatOrders.hpp"
+#include "GameCore/AI/Move.hpp"
+#include "GameCore/AI/TacticalUnit.hpp"
+#endif
 #if AU < 2
 #include "FAutoVariableAccess.inl"
 #include "Platform/StaticHeapAllocator.inl"

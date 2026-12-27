@@ -8,6 +8,8 @@
 #include <new>
 
 
+int Platform::GetMemBlockType() { return 1; }
+
 // Linux Civ6 VA 0x3c4264f
 void* Platform::memset(void* dest, int value, std::size_t bytes) {
     return std::memset(dest, value, bytes);
