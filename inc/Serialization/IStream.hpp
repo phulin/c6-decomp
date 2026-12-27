@@ -5,7 +5,7 @@
 namespace Platform { class Allocator; }
 namespace Platform { class MemoryBuffer; }
 
-#include "fastdelegate/FastDelegate1.hpp"
+#include "fastdelegate/FastDelegate1.inl"
 #include "int16.hpp"
 #include "int32.hpp"
 #include "int64.hpp"
@@ -43,7 +43,8 @@ public:
         size_t m_uiAlignment;
         ::Serialization::IStream::ReadRequest::Callback m_Callback;
         // XP2 declaration 0x1fcdb20
-        ReadRequest(size_t uiSize, size_t uiAlignment);
+        ReadRequest(size_t uiSize, size_t uiAlignment)
+            : m_uiStart(static_cast<size_t>(START_AT_CURRENT_OFFSET)), m_uiSize(uiSize), m_uiAlignment(uiAlignment) {}
     };
 public:
     // XP2 declaration 0x2d25360

@@ -1383,7 +1383,7 @@ namespace eastl
         template<class Input, class Output>
         static Output do_move(Input first, Input last, Output dest)
         {
-            while (first != last)
+            while (last != first)
                 *--dest = EASTL_MOVE_INLINE(*--last);
             return dest;
         }

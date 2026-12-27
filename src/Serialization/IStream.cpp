@@ -4,9 +4,6 @@
 
 namespace Serialization {
 
-// Linux XP2 RVA 0x1fcdb20
-IStream::ReadRequest::ReadRequest(size_t size, size_t alignment)
-    : m_uiStart(UINT32_MAX), m_uiSize(size), m_uiAlignment(alignment) {}
 
 // Linux XP2 RVA 0x2d25360
 size_t IStream::GetSizeLeft() const {

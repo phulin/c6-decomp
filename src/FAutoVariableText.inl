@@ -15,7 +15,7 @@ namespace Platform { int memcmp(const void*, const void*, unsigned long long); }
 // XP2 evaluates the format arguments once more for sizing when timestamps are enabled.
 #define LOG_AUTO_VARIABLE(line, ...) do { \
     char szTmp[0x117]; \
-    const size_t uiMaxBufferSize = sizeof(szTmp); \
+    const uint uiMaxBufferSize = sizeof(szTmp); \
     uint uiLen; \
     uint64 globalTimestampEnable = 1; \
     uint64 globalDisplayAssertEnable = 1; \
@@ -29,7 +29,7 @@ namespace Platform { int memcmp(const void*, const void*, unsigned long long); }
         const uint uiTimestampLength = Platform::snprintf( \
             szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", \
             time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second); \
-        uint uiTotalLength = uiLen + uiTimestampLength; \
+        uint uiTotalLength = uiTimestampLength + uiLen; \
         const uint uiFullLength = uiTotalLength + 1; \
         if (uiTotalLength > uiMaxBufferSize) { \
             const char* const file = "../../../CivTech/Libs/AutoVariable/FAutoVariable.h"; \

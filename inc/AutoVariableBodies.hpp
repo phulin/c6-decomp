@@ -1,4 +1,6 @@
 #pragma once
+#include "auto/Serialization/IStream.inl"
+#include "auto/Serialization/OStream.inl"
 #include "GameCore/AI/Control/Contract.hpp"
 namespace Serialization { class IStream; class OStream; }
 namespace Data {

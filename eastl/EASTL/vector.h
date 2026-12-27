@@ -701,7 +701,7 @@ namespace eastl
 		typename vector<T, Allocator>::this_type&
 		vector<T, Allocator>::operator=(this_type&& x)
 		{
-			if(this != &x)
+			if(&x != this)
 			{
 				DoClearCapacity(); // To consider: Are we really required to clear here? x is going away soon and will clear itself in its dtor.
 				swap(x);           // member swap handles the case that x has a different allocator than our allocator by doing a copy.
@@ -890,11 +890,9 @@ namespace eastl
             DoDestroyValues(mpBegin, mpEnd);
             DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
 
-            // XP2 reads both addresses after release. Use the flat x86-64
-            // address representation to compute the byte offset.
-            const uintptr_t bytes = reinterpret_cast<uintptr_t>(mpEnd) - reinterpret_cast<uintptr_t>(mpBegin);
+            const ptrdiff_t nPrevSize = mpEnd - mpBegin;
             mpBegin = data;
-            mpEnd = reinterpret_cast<pointer>(reinterpret_cast<unsigned char*>(data) + bytes);
+            mpEnd = data + nPrevSize;
             mpCapacity = data + n;
         }
 	}
@@ -1384,7 +1382,7 @@ namespace eastl
 	template <typename T, typename Allocator>
 	inline void vector<T, Allocator>::clear() EA_NOEXCEPT
 	{
-		eastl::destruct(mpBegin, mpEnd);
+		DoDestroyValues(mpBegin, mpEnd);
 		mpEnd = mpBegin;
 	}
 
@@ -1787,9 +1785,9 @@ namespace eastl
 	template <typename T, typename Allocator>
 	void vector<T, Allocator>::DoClearCapacity() // This function exists because set_capacity() currently indirectly requires value_type to be default-constructible, 
 	{                                            // and some functions that need to clear our capacity (e.g. operator=) aren't supposed to require default-constructibility. 
-		clear();
-		this_type temp(eastl::move(*this));  // This is the simplest way to accomplish this, 
-		swap(temp);             // and it is as efficient as any other.
+		DoDestroyValues(mpBegin, mpEnd);
+		DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
+		mpBegin = mpEnd = mpCapacity = NULL;
 	}
 
 
