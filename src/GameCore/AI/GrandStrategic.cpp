@@ -1,5 +1,8 @@
+// file-local operators declared elsewhere: leave them as external calls
+#define C6_LENIENT
 #include "GameEffects/Memory/Allocator.inl"
 #include "c6ops.hpp"
+#include "c6prog.hpp"
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "AutoVariable/Functions.hpp"

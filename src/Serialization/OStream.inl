@@ -4,6 +4,7 @@
 #include <type_traits>
 
 namespace Serialization {
+template<class T> void C6WriteOther(OStream&, const T&);
 
 // Linux XP2 RVA 0x1fcc130
 // Linux XP2 RVA 0x1fcc150
@@ -24,7 +25,13 @@ OStream& OStream::operator<<(const T& data) {
         [&](auto id) { WriteObject(+id(data)); },
         [&](auto id) { C6If(C6Bool<std::is_enum<T>::value>(),
             [&](auto id2) { WriteObject(static_cast<std::underlying_type_t<std::decay_t<decltype(id2(data))>>>(data)); },
-            [&](auto id2) { WriteObject(id2(data)); }); });
+            
+#ifdef C6_LENIENT
+            [&](auto id2) { C6If(C6Bool<std::is_arithmetic<T>::value>(), [&](auto id3) { WriteObject(id3(data)); }, [&](auto id3) { C6WriteOther(*this, id3(data)); }); }
+#else
+            [&](auto id2) { WriteObject(id2(data)); }
+#endif
+            ); });
     return *this;
 }
 

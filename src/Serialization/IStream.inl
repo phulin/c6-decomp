@@ -3,6 +3,7 @@
 #include "Serialization/IStream.hpp"
 
 namespace Serialization {
+template<class T> void C6ReadOther(IStream&, T&);
 
 // Linux XP2 RVA 0x1fcc1a0
 // Linux XP2 RVA 0x1fcc1c0
@@ -16,7 +17,11 @@ namespace Serialization {
 // Linux XP2 RVA 0x2d51040
 template<class T>
 IStream& IStream::operator>>(T& data) {
+#ifdef C6_LENIENT
+    C6If(C6Bool<std::is_arithmetic<T>::value>(), [&](auto id) { this->ReadObject(id(data)); }, [&](auto id) { C6ReadOther(*this, id(data)); });
+#else
     ReadObject(data);
+#endif
     return *this;
 }
 
