@@ -1,0 +1,33 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { class IModifierFactory; }
+namespace GameEffects { class Instance; }
+
+#include "GameEffects/FactoryRepository.hpp"
+#include "GameEffects/ModifierFactoryReference.hpp"
+#include "GameEffects/ModifierTypeId.hpp"
+
+namespace GameEffects {
+
+class ModifierLibrary {
+    GameEffects::Instance & m_GameEffects;
+    GameEffects::FactoryRepository<unsigned int, std::shared_ptr<GameEffects::IModifierFactory> > m_ModifierFactories;
+public:
+    // XP2 declaration 0x232ec40
+    ModifierLibrary(GameEffects::Instance & gameEffects);
+    ModifierLibrary(const GameEffects::ModifierLibrary &);
+    ModifierLibrary(GameEffects::ModifierLibrary &&);
+    GameEffects::ModifierLibrary & operator=(const GameEffects::ModifierLibrary &);
+    GameEffects::ModifierLibrary & operator=(GameEffects::ModifierLibrary &&);
+    // XP2 declaration 0x232ec60
+    // XP2 declaration 0x232ec80
+    virtual ~ModifierLibrary();
+    // XP2 declaration 0x232eca0
+    void Initialize();
+    // XP2 declaration 0x241ba10
+    GameEffects::ModifierFactoryReference GetModifierFactoryByType(GameEffects::ModifierTypeId typeId) const;
+};
+
+} // namespace GameEffects

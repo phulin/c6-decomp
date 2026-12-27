@@ -1,0 +1,30 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class TypeInfo; }
+
+#include "GameEffects/Effects/PlayerEffect.hpp"
+#include "GameEffects/PlayerReference.hpp"
+
+namespace GameEffects::Effects {
+
+class NaturalWonderRelic final : public GameEffects::Effects::PlayerEffect {
+    int m_Amount;
+public:
+    // XP2 declaration 0x236fca0
+    static const char * GetTypeName();
+    // XP2 declaration 0x236fcb0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x236fce0
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x236fd60
+    virtual bool Apply(GameEffects::PlayerReference object);
+    // XP2 declaration 0x236fd80
+    virtual bool Remove(GameEffects::PlayerReference object);
+    // XP2 declaration 0x236fda0
+    virtual bool SupportsRemove() const;
+};
+
+} // namespace GameEffects::Effects

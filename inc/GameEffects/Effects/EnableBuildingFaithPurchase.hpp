@@ -1,0 +1,29 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class TypeInfo; }
+
+#include "GameCore/DistrictTypes.hpp"
+#include "GameEffects/CityReference.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
+
+namespace GameEffects::Effects {
+
+class EnableBuildingFaithPurchase final : public GameEffects::Effects::CityEffect {
+    GameCore::DistrictTypes m_eDistrict;
+public:
+    // XP2 declaration 0x23694f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x2369500
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2369510
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x2369590
+    virtual bool Apply(GameEffects::CityReference object);
+    // XP2 declaration 0x23695b0
+    virtual bool Remove(GameEffects::CityReference object);
+};
+
+} // namespace GameEffects::Effects

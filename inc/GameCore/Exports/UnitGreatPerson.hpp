@@ -1,0 +1,51 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Unit { class GreatPerson; }
+namespace GameCore::UnitGreatPerson::Reflection { struct Variants1; }
+
+#include "GameCore/GreatPersonClassTypes.hpp"
+#include "GameCore/GreatPersonIndividualTypes.hpp"
+#include "GameCore/Interfaces/IUnitGreatPerson1.hpp"
+#include "Types/GUID.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Exports {
+
+class UnitGreatPerson : public GameCore::Interfaces::IUnitGreatPerson1 {
+protected:
+    GameCore::Unit::GreatPerson * m_pkGreatPerson;
+private:
+    uint m_uiRefCount;
+public:
+    // XP2 declaration 0x2c94120
+    UnitGreatPerson(GameCore::Unit::GreatPerson * pkGreatPerson);
+    // XP2 declaration 0x2c94150
+    ~UnitGreatPerson();
+    // XP2 declaration 0x2c94160
+    virtual void * QueryInterface(::Types::GUID guidInterface);
+    // XP2 declaration 0x2c941d0
+    virtual GameCore::GreatPersonIndividualTypes GetIndividual() const;
+    // XP2 declaration 0x2c941e0
+    virtual GameCore::GreatPersonClassTypes GetClass() const;
+    // XP2 declaration 0x2c941f0
+    virtual int GetActionCharges() const;
+    // XP2 declaration 0x2c94200
+    virtual void FillCache(GameCore::UnitGreatPerson::Reflection::Variants1 * pkBuffer);
+protected:
+    // XP2 declaration 0x2c941c0
+    virtual void Destroy();
+    // XP2 declaration 0x2c94250
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c94260
+    unsigned int DecrementReference();
+    unsigned int GetReferenceCount() const;
+public:
+    // XP2 declaration 0x2c94100
+    static void operator delete(void * p);
+    // XP2 declaration 0x2c94110
+    static void * operator new(size_t bytes);
+};
+
+} // namespace GameCore::Exports

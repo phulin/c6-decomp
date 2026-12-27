@@ -1,0 +1,28 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class TypeInfo; }
+
+#include "GameEffects/Effects/UnitEffect.hpp"
+#include "GameEffects/UnitReference.hpp"
+
+namespace GameEffects::Effects {
+
+class AdjustNumberAlliesCombatBonus final : public GameEffects::Effects::UnitEffect {
+    int m_Amount;
+public:
+    // XP2 declaration 0x23d2360
+    static const char * GetTypeName();
+    // XP2 declaration 0x23d2370
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23d2380
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x23d2400
+    virtual bool Apply(GameEffects::UnitReference object);
+    // XP2 declaration 0x23d2420
+    virtual bool Remove(GameEffects::UnitReference object);
+};
+
+} // namespace GameEffects::Effects

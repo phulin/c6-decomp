@@ -1,0 +1,95 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+class AutoVariableString;
+namespace GameCore::Cache::Game::History { class Manager; }
+namespace GameCore::Game { class Instance; }
+namespace Localization { class String; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "GameCore/EraTypes.hpp"
+#include "GameCore/LocalizationString.hpp"
+#include "GameCore/MomentDataTypes.hpp"
+#include "GameCore/MomentTypes.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "String/BasicU8.hpp"
+
+namespace GameCore::Game::History { class Moment; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Game::History::Moment &);
+Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Game::History::Moment &);
+}
+
+namespace GameCore::Game::History {
+
+class Moment {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Game::History::Moment &);
+    friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Game::History::Moment &);
+    friend class GameCore::Cache::Game::History::Manager;
+    using MomentDataVector = eastl::vector<eastl::pair<GameCore::MomentDataTypes, int>, eastl::allocator>;
+    GameCore::MomentTypes m_eTypeHash;
+    GameCore::PlayerTypes m_eActingPlayerID;
+    GameCore::PlotCoord m_kActionPlot;
+    int m_iTurn;
+    GameCore::EraTypes m_eGameEra;
+    int m_iID;
+    int m_iEraScore;
+    bool m_bHasEverBeenCommemorated;
+    GameCore::Game::History::Moment::MomentDataVector m_vExtraData;
+    GameCore::LocalizationString m_kCityName;
+    GameCore::LocalizationString m_kOtherCityName;
+    GameCore::Unit::Experience::NameString m_kUnitCitizenName;
+public:
+    // XP2 declaration 0x29dfa60
+    Moment();
+    // XP2 declaration 0x29dfb00
+    Moment(GameCore::MomentTypes eTypeHash, GameCore::PlayerTypes eActingPlayerID, GameCore::PlotCoord kActionPlot);
+    // XP2 declaration 0x29dfba0
+    AutoVariableString toString() const;
+    // XP2 declaration 0x2961170
+    GameCore::MomentTypes GetType() const;
+    // XP2 declaration 0x29613e0
+    GameCore::PlayerTypes GetActingPlayerID() const;
+    // XP2 declaration 0x2961180
+    GameCore::PlotCoord GetActionPlot() const;
+    // XP2 declaration 0x299e4c0
+    int GetTurn() const;
+    // XP2 declaration 0x29dddd0
+    GameCore::EraTypes GetGameEra() const;
+    // XP2 declaration 0x29dfd30
+    void SetGameData(const GameCore::Game::Instance * pkGame);
+    // XP2 declaration 0x29db620
+    int GetID() const;
+    // XP2 declaration 0x29dfd60
+    void SetID(int iID);
+    int GetEraScore() const;
+    // XP2 declaration 0x29dfd70
+    void SetEraScore(int iEraScore);
+    bool HasEverBeenCommemorated() const;
+    // XP2 declaration 0x29dfd80
+    void SetHasEverBeenCommemorated(bool bEverCommemorated);
+    // XP2 declaration 0x29dfd90
+    int GetExtraData(GameCore::MomentDataTypes eDataType) const;
+    // XP2 declaration 0x29dfa10
+    void SetExtraData(GameCore::MomentDataTypes eDataType, int iData);
+    // XP2 declaration 0x29db750
+    GameCore::LocalizationString GetCityName() const;
+    // XP2 declaration 0x29dfe40
+    void SetCityName(const GameCore::LocalizationString & kData);
+    GameCore::LocalizationString GetOtherCityName() const;
+    // XP2 declaration 0x29dfe50
+    void SetOtherCityName(const GameCore::LocalizationString & kData);
+    GameCore::Unit::Experience::NameString GetUnitCitizenName() const;
+    // XP2 declaration 0x29dfe60
+    void SetUnitCitizenName(const GameCore::Unit::Experience::NameString & kData);
+    // XP2 declaration 0x29dfe70
+    Localization::String GenerateInstanceDescription() const;
+};
+
+} // namespace GameCore::Game::History

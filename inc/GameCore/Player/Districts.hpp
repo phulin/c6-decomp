@@ -1,0 +1,211 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+class AutoVariableString;
+namespace GameCore::City { class Instance; }
+namespace GameCore::District { class Instance; }
+namespace GameCore::Map::Plot { class Instance; }
+namespace GameCore::Player { class Instance; }
+namespace GameCore { struct PlotCoord; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "FAutoArchiveClassContainer.hpp"
+#include "FAutoVariable.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/City/Operations/ResultsType.hpp"
+#include "GameCore/CivicTypes.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/DomainTypes.hpp"
+#include "GameCore/FeatureTypes.hpp"
+#include "GameCore/IDType.hpp"
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "GameCore/Player/DistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
+#include "GameCore/Player/DistrictCreateUnit.hpp"
+#include "GameCore/Player/DistrictCreateYield.hpp"
+#include "GameCore/Player/DistrictUnlockCivic.hpp"
+#include "GameCore/Player/DistrictUnlockTech.hpp"
+#include "GameCore/TechTypes.hpp"
+#include "GameCore/UnitAbilityTypes.hpp"
+#include "GameCore/UnitPromotionClassTypes.hpp"
+#include "GameCore/UnitTypes.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "RecycledIDContainer.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Types/Vector.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Player { class Districts; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Player::Districts &);
+Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Player::Districts &);
+}
+
+namespace GameCore::Player {
+
+class Districts {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Player::Districts &);
+    friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Player::Districts &);
+    using DistrictList = RecycledIDContainer<GameCore::District::Instance, 8, 16>;
+protected:
+    FAutoArchiveClassContainer<GameCore::Player::Districts> m_syncArchive;
+    GameCore::ParentPtr<GameCore::Player::Instance> m_pPlayer;
+    GameCore::Player::Districts::DistrictList m_kDistricts;
+    FAutoVariable<int, GameCore::Player::Districts> m_iFreeBuildingWhenSpecialtyDistrictConstructed;
+    FAutoVariable<int, GameCore::Player::Districts> m_iEnvoysNonSpecialty;
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Districts> m_aCurrentDistrictCost;
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Districts> m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept;
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Districts> m_aSpecificDistrictGrantEnvoys;
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Districts> m_aDistrictCannotBeBuiltAdjacentToCity;
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Districts> m_aFeatureRequiredForSpecialtyDistricts;
+    FAutoVariable<::Types::Vector<GameCore::DistrictTypes, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Districts> m_districtBuildMap;
+    FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>, GameCore::Player::Districts> m_aCreationYields;
+    FAutoVariable<eastl::vector<GameCore::Player::DistrictCreateUnit, eastl::allocator>, GameCore::Player::Districts> m_aCreationUnits;
+    FAutoVariable<eastl::vector<GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass, eastl::allocator>, GameCore::Player::Districts> m_aDistrictAndBuildingsCreationUnits;
+    FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockTech, eastl::allocator>, GameCore::Player::Districts> m_aUnlockTechs;
+    FAutoVariable<eastl::vector<GameCore::Player::DistrictUnlockCivic, eastl::allocator>, GameCore::Player::Districts> m_aUnlockCivics;
+public:
+    // XP2 declaration 0x2ae03e0
+    Districts(GameCore::Player::Instance * pPlayer);
+    // XP2 declaration 0x2ae08f0
+    ~Districts();
+    // XP2 declaration 0x2ae0b30
+    void Reset();
+    // XP2 declaration 0x2ae1160
+    void Initialize(GameCore::Player::Instance * pPlayer);
+    // XP2 declaration 0x2ae0a90
+    void Uninitialize();
+    // XP2 declaration 0x2ae4310
+    const GameCore::Player::Instance & GetPlayer() const;
+    // XP2 declaration 0x2ae43e0
+    GameCore::Player::Instance & EditPlayer();
+    // XP2 declaration 0x2ae1280
+    GameCore::District::Instance * Create(GameCore::PlotCoord kLocation, GameCore::DistrictTypes eDistrictType, GameCore::City::Instance * pkOwner);
+    // XP2 declaration 0x2ae11c0
+    GameCore::District::Instance * Create(int iX, int iY, GameCore::DistrictTypes eDistrictType, GameCore::City::Instance * pkOwner);
+    // XP2 declaration 0x2ae12a0
+    GameCore::District::Instance * CreateAt(GameCore::IDType listID);
+    // XP2 declaration 0x2ae12b0
+    void Destroy(GameCore::District::Instance * pkDistrict);
+    // XP2 declaration 0x2ae12e0
+    GameCore::District::Instance * Find(GameCore::IDType id) const;
+    // XP2 declaration 0x2ae12f0
+    int GetCost(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae1310
+    int RecomputeCost(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2ae17a0
+    void RecomputeAllCosts();
+    // XP2 declaration 0x2ae1800
+    void AddDistrictCreateYield(GameCore::YieldTypes eYield, GameCore::DistrictTypes eDistrict, int iAmount, bool bYieldBasedOnAppeal, bool bMustReplaceImprovement, GameCore::ImprovementTypes eImprovement);
+    // XP2 declaration 0x2ae18a0
+    void RemoveDistrictCreateYield(GameCore::YieldTypes eYield, GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2ae1960
+    int GetDistrictCreationYield(GameCore::YieldTypes & eYield, GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * pkPlot) const;
+    // XP2 declaration 0x2ae1a10
+    void AwardDistrictCreateYield(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eOldImprovement, GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x2ae1cd0
+    void AddDistrictCreateUnit(GameCore::DistrictTypes eDistrict, GameCore::UnitTypes eUnit);
+    // XP2 declaration 0x2ae1d60
+    void RemoveDistrictCreateUnit(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2ae1e10
+    GameCore::UnitTypes GetDistrictCreationUnit(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae1eb0
+    void AddDistrictAndBuildingsCreateUnitWithAbilityByClass(GameCore::UnitAbilityTypes eAbility, GameCore::DistrictTypes eDistrict, GameCore::UnitPromotionClassTypes ePromotionClass);
+    // XP2 declaration 0x2ae1f10
+    void RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(GameCore::UnitAbilityTypes eAbility, GameCore::DistrictTypes eDistrict, GameCore::UnitPromotionClassTypes ePromotionClass);
+    // XP2 declaration 0x2ae1f90
+    void CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(GameCore::DistrictTypes eDistrict, GameCore::City::Instance * pCity);
+    // XP2 declaration 0x24244b0
+    void ChangeFreeBuildingWhenSpecialtyDistrictConstructedExcept(GameCore::DistrictTypes eDistrict, int iDelta);
+    // XP2 declaration 0x2ae20b0
+    bool GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2424460
+    void AddFreeBuildingWhenSpecialtyDistrictConstructed();
+    // XP2 declaration 0x2424480
+    void RemoveFreeBuildingWhenSpecialtyDistrictConstructed();
+    // XP2 declaration 0x2ae4830
+    bool GetFreeBuildingWhenSpecialtyDistrictConstructed();
+    // XP2 declaration 0x24243e0
+    void ChangeEnvoysNonSpecialty(int iDelta);
+    // XP2 declaration 0x2ae4840
+    int GetEnvoysNonSpecialty();
+    // XP2 declaration 0x2424540
+    void ChangeSpecificDistrictGrantEnvoys(GameCore::DistrictTypes eDistrict, int iDelta);
+    // XP2 declaration 0x2ae20e0
+    int GetSpecificDistrictGrantEnvoys(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2ae2240
+    bool HasDistrictUnlockModifiedCivic(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae22b0
+    GameCore::CivicTypes FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae2300
+    void SetDistrictUnlockCivic(GameCore::DistrictTypes eDistrict, GameCore::CivicTypes eCivic);
+    // XP2 declaration 0x2ae2350
+    bool HasDistrictUnlockModifiedTech(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae23c0
+    GameCore::TechTypes FindDistrictUnlockModifiedTech(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae2410
+    void SetDistrictUnlockTech(GameCore::DistrictTypes eDistrict, GameCore::TechTypes eTech);
+    // XP2 declaration 0x2ae2460
+    GameCore::IDType FindCityConstructing(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2ae2530
+    int GetNumDistrictsOfType(GameCore::DistrictTypes eDistrict, bool includePillaged, bool includeIncomplete) const;
+    // XP2 declaration 0x2ae2620
+    bool CanEverZone(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae2660
+    GameCore::DistrictTypes GetBuildDistrict(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae27b0
+    bool HaveTechAndCivicToZone(GameCore::DistrictTypes eDistrict, GameCore::City::Operations::ResultsType * pkResults) const;
+    // XP2 declaration 0x2ae2690
+    bool HaveTechToZone(GameCore::DistrictTypes eDistrict, GameCore::TechTypes * pMissingTech) const;
+    // XP2 declaration 0x2ae2720
+    bool HaveCivicToZone(GameCore::DistrictTypes eDistrict, GameCore::CivicTypes * pMissingCivic) const;
+    // XP2 declaration 0x2ae2900
+    int GetReligionHealRate(const GameCore::Map::Plot::Instance * pkPlot) const;
+    // XP2 declaration 0x2ae2a60
+    GameCore::DistrictTypes GetMilitaryDomainDistrict(GameCore::DomainTypes eDomain) const;
+    // XP2 declaration 0x24244f0
+    void AddDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2424510
+    void RemoveDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2ae2100
+    bool GetDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2424410
+    void AddFeatureRequiredForSpecialtyDistricts(GameCore::FeatureTypes eFeature);
+    // XP2 declaration 0x2424430
+    void RemoveFeatureRequiredForSpecialtyDistricts(GameCore::FeatureTypes eFeature);
+    // XP2 declaration 0x2ae2130
+    bool HasAnyRequiredFeatures() const;
+    // XP2 declaration 0x2ae21a0
+    bool HasThisRequiredFeatureForSpecialtyDistrict(GameCore::FeatureTypes eFeature, GameCore::DistrictTypes eDistrict) const;
+    // XP2 declaration 0x2ae2b00
+    void OnBuildingConstructed(GameCore::City::Instance * city, GameCore::BuildingTypes building, int plotIndex, bool originalConstruction);
+    // XP2 declaration 0x2ae2b90
+    void OnDistrictConstructed(GameCore::District::Instance * district, bool originalConstruction);
+    // XP2 declaration 0x21433b0
+    RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Begin() const;
+    // XP2 declaration 0x21433c0
+    RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator End() const;
+    // XP2 declaration 0x2c8f590
+    RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator Begin();
+    // XP2 declaration 0x2c8f5d0
+    RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator End();
+    // XP2 declaration 0x20a11b0
+    RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator begin() const;
+    // XP2 declaration 0x20a11c0
+    RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator end() const;
+    RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator begin();
+    RecycledIDContainer<GameCore::District::Instance, 8, 16>::iterator end();
+    // XP2 declaration 0x20bd0a0
+    const GameCore::Player::Districts::DistrictList & GetList() const;
+    // XP2 declaration 0x2428160
+    uint GetCount() const;
+    // XP2 declaration 0x2ae21f0
+    AutoVariableString toString() const;
+protected:
+    // XP2 declaration 0x2ae0da0
+    void SetCanEverZone();
+};
+
+} // namespace GameCore::Player

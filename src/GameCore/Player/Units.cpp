@@ -890,7 +890,7 @@ int Units::RecomputeResourceCost(UnitTypes eUnit) {
             else resourceCost = adjustedCost > 0 ? adjustedCost : 1;
         }
     }
-    m_aiCurrentUnitResourceCost.edit()[static_cast<unsigned long>(index)] = resourceCost;
+    m_aiCurrentUnitResourceCost.edit()[static_cast<unsigned long long>(index)] = resourceCost;
     return resourceCost;
 }
 
@@ -931,7 +931,7 @@ int Units::RecomputeCost(UnitTypes eUnit) {
     }
 
     iUpdatedCost = Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost);
-    m_aCurrentUnitCost.edit()[static_cast<unsigned long>(eUnit)] = iUpdatedCost;
+    m_aCurrentUnitCost.edit()[static_cast<unsigned long long>(eUnit)] = iUpdatedCost;
     return iUpdatedCost;
 }
 

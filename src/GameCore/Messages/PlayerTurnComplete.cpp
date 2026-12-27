@@ -72,8 +72,8 @@ void PlayerTurnComplete::Execute() const {
             GameCore::Context::Globals::GetPlayer(m_ePlayer);
         GameCore::Game::Instance& game = GameCore::Game::GetInstance();
         if (player.IsHuman() && game.IsPaused()) {
-            unsigned long loggingEnabled = 1;
-            unsigned long loggingOptions = 1;
+            unsigned long long loggingEnabled = 1;
+            unsigned long long loggingOptions = 1;
             Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
             if (loggingEnabled) {
                 Platform::DateTime time;
@@ -88,7 +88,7 @@ void PlayerTurnComplete::Execute() const {
                 eventLength += timeLength;
                 if (eventLength >= 0x118) {
                     const uint allocationSize = eventLength + 1;
-                    const unsigned long bufferSize = allocationSize;
+                    const unsigned long long bufferSize = allocationSize;
                     char* event = static_cast<char*>(Platform::Malloc(
                         bufferSize,
                         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.cpp",
@@ -127,8 +127,8 @@ void PlayerTurnComplete::Execute() const {
                 GameCore::Reporting::Event::Type(0xa7b85261u),
                 static_cast<int>(player.GetID()));
         } else if (GameCore::Player::Processor::IsTurnComplete(player)) {
-            unsigned long loggingEnabled = 1;
-            unsigned long loggingOptions = 1;
+            unsigned long long loggingEnabled = 1;
+            unsigned long long loggingOptions = 1;
             Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
             if (loggingEnabled) {
                 Platform::DateTime time;
@@ -144,7 +144,7 @@ void PlayerTurnComplete::Execute() const {
                 eventLength += timeLength;
                 if (eventLength >= 0x118) {
                     const uint allocationSize = eventLength + 1;
-                    const unsigned long bufferSize = allocationSize;
+                    const unsigned long long bufferSize = allocationSize;
                     char* event = static_cast<char*>(Platform::Malloc(
                         bufferSize,
                         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.cpp",

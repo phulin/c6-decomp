@@ -409,8 +409,8 @@ void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
         m_kDestinationMap[pEdge->m_kToVertex.get()].Set(pEdge->m_kFromVertex.get(), pEdge);
     }
 
-    unsigned long globalTimestampEnable = 1;
-    unsigned long globalDisplayAssertEnable = 1;
+    unsigned long long globalTimestampEnable = 1;
+    unsigned long long globalDisplayAssertEnable = 1;
     char szTmp[0x117];
     const uint uiMaxBufferSize = 0x117;
     Platform::DateTime time;
@@ -425,7 +425,7 @@ void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
         const uint uiFullLength = uiLen + uiTimestampLength;
         if (uiFullLength >= 0x118) {
             const uint uiTotalLength = uiFullLength + 1;
-            const unsigned long bufferSize = uiTotalLength;
+            const unsigned long long bufferSize = uiTotalLength;
             char * szHeapTmp = static_cast<char *>(Platform::Malloc(
                 bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp",
                 0x3e3, 3, 0));

@@ -1,0 +1,66 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::City { class Instance; }
+namespace GameCore::Map { class Instance; }
+namespace GameCore::Map::Plot { class Instance; }
+namespace GameCore::Map::Route { class Connections; }
+namespace GameCore { struct PlotCoord; }
+
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/RouteTypes.hpp"
+#include "GameCore/UnitTypes.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Map::Route {
+
+class Builder {
+    using RouteConnectivity = GameCore::Map::Route::Connections;
+public:
+    // XP2 declaration 0x2bcd420
+    void SetRouteType(int iX, int iY, GameCore::RouteTypes eNewValue, GameCore::PlayerTypes eResponsiblePlayer);
+    // XP2 declaration 0x2bcd5c0
+    void SetRouteType(const GameCore::PlotCoord & kLocation, GameCore::RouteTypes eNewValue, GameCore::PlayerTypes eResponsiblePlayer);
+    // XP2 declaration 0x2bcd460
+    void SetRouteType(GameCore::Map::Plot::Instance * pkPlot, GameCore::RouteTypes eNewValue, GameCore::PlayerTypes eResponsiblePlayer);
+    // XP2 declaration 0x2bcd8d0
+    void SetRoutePillaged(int iX, int iY, bool bPillaged);
+    // XP2 declaration 0x2bcd910
+    void SetRoutePillaged(const GameCore::PlotCoord & kLocation, bool bPillaged);
+    // XP2 declaration 0x2bcd600
+    void SetRoutePillaged(GameCore::Map::Plot::Instance * pkPlot, bool bPillaged);
+    // XP2 declaration 0x2bcdb40
+    bool CanHaveRoute(const GameCore::PlotCoord & kLocation, GameCore::RouteTypes eRoute) const;
+    // XP2 declaration 0x2bcdb70
+    bool CanHaveRoute(const GameCore::Map::Plot::Instance * pkPlot, GameCore::RouteTypes eRoute) const;
+    // XP2 declaration 0x2bcdc10
+    GameCore::RouteTypes GetBestRouteToBuild(const GameCore::PlotCoord & kLocation, GameCore::PlayerTypes ePlayer, GameCore::UnitTypes eBuildUnit) const;
+    // XP2 declaration 0x2bcdc40
+    GameCore::RouteTypes GetBestRouteToBuild(const GameCore::Map::Plot::Instance * pkPlot, GameCore::PlayerTypes ePlayer, GameCore::UnitTypes eBuildUnit) const;
+    // XP2 declaration 0x2bcdf00
+    GameCore::RouteTypes GetBestRoutePossibleInGame() const;
+    // XP2 declaration 0x2bcdf80
+    void PlaceRouteForPlayer(GameCore::City::Instance * pkFromCity, GameCore::City::Instance * pkToCity, GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2bce120
+    void UpgradePlayerRoutes(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x2bcd940
+    GameCore::Map::Route::Builder::RouteConnectivity CalculateRouteConnectivity(const GameCore::Map::Plot::Instance * pkPlot, const uint32 NeighborsToUpdate);
+    // XP2 declaration 0x2bce230
+    bool RestoreVisualState();
+    // XP2 declaration 0x2bcd6c0
+    bool RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot, const bool bFull);
+    // XP2 declaration 0x2bce340
+    bool RestoreVisibility();
+    // XP2 declaration 0x2bce280
+    bool RestoreVisibility(const GameCore::Map::Plot::Instance * pkPlot);
+    // XP2 declaration 0x2bce390
+    bool SwapVisibility(GameCore::PlayerTypes ePrevPlayer);
+    // XP2 declaration 0x2bce500
+    bool HasTwoCitiesConnectedByRoute(const GameCore::PlotCoord kLocation, const GameCore::RouteTypes eNeededRouteType, const GameCore::PlayerTypes eCitiesOwner, eastl::pair<GameCore::PlotCoord, GameCore::PlotCoord> & foundCities) const;
+private:
+    // XP2 declaration 0x2bce5f0
+    bool FindTwoCitiesConnectedByRoute(const GameCore::PlotCoord kLocation, const GameCore::RouteTypes eNeededRouteType, const GameCore::PlayerTypes eCitiesOwner, eastl::pair<GameCore::PlotCoord, GameCore::PlotCoord> & foundCities, eastl::hash_set<int, eastl::hash<int>, eastl::equal_to<int>, eastl::allocator, false> & visited, const GameCore::Map::Instance * pkMap) const;
+};
+
+} // namespace GameCore::Map::Route

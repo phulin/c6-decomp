@@ -1,0 +1,53 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Cache::Game { class Techs; }
+namespace GameCore::Game { class Techs; }
+
+#include "GameCore/Interfaces/IGameTechs1.hpp"
+#include "GameCore/Interfaces/TechList.hpp"
+#include "GameCore/TechTypes.hpp"
+#include "Types/GUID.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Exports {
+
+class GameTechs : public GameCore::Interfaces::IGameTechs1 {
+    uint m_uiRefCount;
+public:
+    const GameCore::Game::Techs * m_pkGameTechs;
+    const GameCore::Cache::Game::Techs * m_pkCacheGameTechs;
+    // XP2 declaration 0x2c89330
+    GameTechs(const GameCore::Game::Techs & kGameTechs);
+    // XP2 declaration 0x2c89370
+    GameTechs(const GameCore::Cache::Game::Techs & kCacheGameTechs);
+    ~GameTechs();
+    // XP2 declaration 0x2c893b0
+    virtual void * QueryInterface(::Types::GUID guidInterface);
+    // XP2 declaration 0x2c89420
+    virtual bool HasTech(GameCore::TechTypes eTech) const;
+    // XP2 declaration 0x2c89450
+    virtual uint GetNumTechs() const;
+    // XP2 declaration 0x2c89480
+    virtual int GetTechCost(GameCore::TechTypes eTech) const;
+    // XP2 declaration 0x2c894b0
+    virtual int GetActiveTechs(GameCore::Interfaces::TechList * pkOuput) const;
+    // XP2 declaration 0x2c89550
+    virtual int GetTechPrerequisites(GameCore::TechTypes eTech, GameCore::Interfaces::TechList * pkOuput) const;
+protected:
+    // XP2 declaration 0x2c89410
+    virtual void Destroy();
+    // XP2 declaration 0x2c89610
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c89620
+    unsigned int DecrementReference();
+    unsigned int GetReferenceCount() const;
+public:
+    // XP2 declaration 0x2c89310
+    static void operator delete(void * p);
+    // XP2 declaration 0x2c89320
+    static void * operator new(size_t bytes);
+};
+
+} // namespace GameCore::Exports

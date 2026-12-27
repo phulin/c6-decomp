@@ -1,0 +1,107 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class Governor; }
+
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Optional.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "int32.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Definition {
+
+class SecretSociety : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_SecretSocietyTypeHash;
+    int32 m_DiscoverAtBarbarianCampBaseChance;
+    int32 m_DiscoverAtCityStateBaseChance;
+    int32 m_DiscoverAtGoodyHutBaseChance;
+    int32 m_DiscoverAtNaturalWonderBaseChance;
+    ::String::Basic m_IconString;
+    ::String::Basic m_SecretSocietyType;
+    ::String::Basic m_SmallIcon;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_GovernorType;
+    ::String::Basic m_Description;
+    ::String::Basic m_DiscoveryText;
+    ::String::Basic m_MembershipText;
+    ::String::Basic m_Name;
+    const GameCore::Definition::Governor * m_GovernorReference;
+public:
+    // XP2 declaration 0x226e250
+    SecretSociety() = default;
+    // XP2 declaration 0x2280370
+    // XP2 declaration 0x22803e0
+    virtual ~SecretSociety();
+    SecretSociety(const GameCore::Definition::SecretSociety &);
+    SecretSociety(GameCore::Definition::SecretSociety &&);
+    GameCore::Definition::SecretSociety & operator=(const GameCore::Definition::SecretSociety &);
+    GameCore::Definition::SecretSociety & operator=(GameCore::Definition::SecretSociety &&);
+    // XP2 declaration 0x2295350
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x226e370
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x2118ee0
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x2304480
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x23049a0
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231e3a0
+    const char * GetTypeName() const;
+    const char * GetDescription() const;
+    // XP2 declaration 0x2217750
+    void SetDescription(const char * description);
+    // XP2 declaration 0x2dcec40
+    int32 GetDiscoverAtBarbarianCampBaseChance() const;
+    // XP2 declaration 0x226e380
+    void SetDiscoverAtBarbarianCampBaseChance(int32 discoverAtBarbarianCampBaseChance);
+    // XP2 declaration 0x2dcec50
+    int32 GetDiscoverAtCityStateBaseChance() const;
+    // XP2 declaration 0x226e390
+    void SetDiscoverAtCityStateBaseChance(int32 discoverAtCityStateBaseChance);
+    // XP2 declaration 0x2dcec60
+    int32 GetDiscoverAtGoodyHutBaseChance() const;
+    // XP2 declaration 0x226e3a0
+    void SetDiscoverAtGoodyHutBaseChance(int32 discoverAtGoodyHutBaseChance);
+    // XP2 declaration 0x2dcec30
+    int32 GetDiscoverAtNaturalWonderBaseChance() const;
+    // XP2 declaration 0x226e3b0
+    void SetDiscoverAtNaturalWonderBaseChance(int32 discoverAtNaturalWonderBaseChance);
+    const char * GetDiscoveryText() const;
+    // XP2 declaration 0x2217770
+    void SetDiscoveryText(const char * discoveryText);
+    const char * GetGovernorType() const;
+    // XP2 declaration 0x2217790
+    void SetGovernorType(const char * governorType);
+    const char * GetIconString() const;
+    // XP2 declaration 0x22177f0
+    void SetIconString(const char * iconString);
+    const char * GetMembershipText() const;
+    // XP2 declaration 0x2217810
+    void SetMembershipText(const char * membershipText);
+    // XP2 declaration 0x295d800
+    const char * GetName() const;
+    // XP2 declaration 0x2217830
+    void SetName(const char * name);
+    const char * GetSecretSocietyType() const;
+    uint32 GetSecretSocietyTypeHash() const;
+    // XP2 declaration 0x2217850
+    void SetSecretSocietyType(const char * secretSocietyType);
+    const char * GetSmallIcon() const;
+    // XP2 declaration 0x2217890
+    void SetSmallIcon(const char * smallIcon);
+    // XP2 declaration 0x2dceba0
+    const GameCore::Definition::Governor * GetGovernorReference() const;
+    // XP2 declaration 0x2320f60
+    void SetGovernorReference(const GameCore::Definition::Governor * governorReference);
+    // XP2 declaration 0x231e370
+    void ResolveProperties(::Database::IDatabaseQuery1 * pQuery);
+};
+
+} // namespace GameCore::Definition

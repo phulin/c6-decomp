@@ -1,0 +1,94 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class Instance; }
+
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameEffects/IModifierEffect.hpp"
+#include "GameEffects/LocalizedString.hpp"
+#include "GameEffects/ModifierObjectReference.hpp"
+#include "GameEffects/PlayerReference.hpp"
+#include "uint.hpp"
+
+namespace GameEffects::Effects {
+
+class DiplomacyBaseEffect : public GameEffects::IModifierEffect {
+protected:
+    int m_ScoreVisibility;
+    int m_ReasonVisibility;
+    int m_ReductionValue;
+    int m_ReductionTurns;
+private:
+    GameEffects::Instance * m_pGameEffects;
+    uint m_modifierId;
+    GameEffects::PlayerReference m_playerOwner;
+    int m_InitialValue;
+    int m_MaxValue;
+    int m_IncrementValue;
+    int m_IncrementTurns;
+    bool m_AccumulationValueSet;
+    int m_AccumulationValue;
+    bool m_accumulates;
+    bool m_updateWhileDead;
+public:
+    // XP2 declaration 0x2365e90
+    DiplomacyBaseEffect();
+    DiplomacyBaseEffect(const GameEffects::Effects::DiplomacyBaseEffect &);
+    DiplomacyBaseEffect(GameEffects::Effects::DiplomacyBaseEffect &&);
+    GameEffects::Effects::DiplomacyBaseEffect & operator=(const GameEffects::Effects::DiplomacyBaseEffect &);
+    GameEffects::Effects::DiplomacyBaseEffect & operator=(GameEffects::Effects::DiplomacyBaseEffect &&);
+    // XP2 declaration 0x2434050
+    // XP2 declaration 0x2434060
+    virtual ~DiplomacyBaseEffect();
+    // XP2 declaration 0x2365ee0
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters) final;
+    // XP2 declaration 0x2366290
+    virtual void BeforeUpdate(int modifierId);
+    // XP2 declaration 0x23662a0
+    virtual void AfterUpdate(int modifierId);
+    // XP2 declaration 0x23662b0
+    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);
+    // XP2 declaration 0x2366390
+    virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
+    // XP2 declaration 0x2366320
+    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);
+    // XP2 declaration 0x2366540
+    virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
+    // XP2 declaration 0x2366580
+    virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
+    // XP2 declaration 0x2366700
+    virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
+    // XP2 declaration 0x23667e0
+    virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
+protected:
+    // XP2 declaration 0x23667f0
+    GameEffects::Instance & GetGameEffects();
+    // XP2 declaration 0x235f5b0
+    void SetModifierValue(int value);
+    // XP2 declaration 0x2366500
+    void AccumulateExtraValue(int extraValue, GameCore::PlayerTypes onPlayer);
+    // XP2 declaration 0x2423570
+    const GameEffects::PlayerReference GetOwner() const;
+    // XP2 declaration 0x235f7d0
+    int GetCurrentValue(GameCore::PlayerTypes other) const;
+    // XP2 declaration 0x24239d0
+    int GetMaxValue() const;
+    uint GetModifierId() const;
+    void SetAccumulates(bool);
+    // XP2 declaration 0x24236f0
+    void SetMaxValue(int max);
+    // XP2 declaration 0x2423700
+    void SetInitialValue(int val);
+    // XP2 declaration 0x2423720
+    void SetIncrementTurns(int turns);
+    // XP2 declaration 0x2423710
+    void SetIncrementValue(int val);
+    // XP2 declaration 0x2366280
+    virtual bool DiplomacyBaseEffect_Initialize(const GameEffects::EffectParameters & parameters);
+    virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes) const = 0;
+};
+
+} // namespace GameEffects::Effects

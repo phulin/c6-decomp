@@ -79,7 +79,7 @@
 #include <tuple>
 
 namespace Telemetry {
-unsigned long GetSessionHash();
+unsigned long long GetSessionHash();
 void PublishEvent(TagData&);
 }
 

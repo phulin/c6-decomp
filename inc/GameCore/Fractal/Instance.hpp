@@ -1,0 +1,51 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore { class Random; }
+
+#include "byte.hpp"
+
+namespace GameCore::Fractal {
+
+class Instance {
+protected:
+    int m_iXs;
+    int m_iYs;
+    int m_iFlags;
+    int m_iFracX;
+    int m_iFracY;
+    int m_iFracXExp;
+    int m_iFracYExp;
+    int m_iXInc;
+    int m_iYInc;
+    int m_aaiFrac[256][256];
+public:
+    // XP2 declaration 0x2d32ad0
+    Instance();
+    // XP2 declaration 0x2d32af0
+    ~Instance();
+    // XP2 declaration 0x2d32b30
+    void Initialize(int iNewXs, int iNewYs, int iGrain, GameCore::Random & random, int iFlags, GameCore::Fractal::Instance * pRifts, int iFracXExp, int iFracYExp);
+    // XP2 declaration 0x2d33430
+    void InitializeHinted(int iNewXs, int iNewYs, int iGrain, GameCore::Random & random, byte * pbyHints, int iHintsLength, int iFlags, GameCore::Fractal::Instance * pRifts, int iFracXExp, int iFracYExp);
+    // XP2 declaration 0x2d335d0
+    int GetHeight(int iX, int iY);
+    // XP2 declaration 0x2d33700
+    int GetHeightFromPercent(int iPercent);
+    // XP2 declaration 0x2d32b10
+    void Reset();
+    // XP2 declaration 0x2d32b00
+    void Destroy();
+    // XP2 declaration 0x2d33830
+    void RidgeBuilder(GameCore::Random & random, int iNumVoronoiSeeds, int iRidgeFlags, int iBlendRidge, int iBlendFract);
+protected:
+    // XP2 declaration 0x2d32b70
+    void InitializeInternal(int iNewXs, int iNewYs, int iGrain, GameCore::Random & random, byte * pbyHints, int iHintsLength, int iFlags, GameCore::Fractal::Instance * pRifts, int iFracXExp, int iFracYExp);
+    // XP2 declaration 0x2d33470
+    void TectonicAction(GameCore::Fractal::Instance * pRifts);
+    // XP2 declaration 0x2d33810
+    int YieldX(int iBadX);
+};
+
+} // namespace GameCore::Fractal

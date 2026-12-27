@@ -1,0 +1,121 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+class AutoVariableString;
+namespace GameCore::Cache::Unit { class Experience; }
+namespace GameCore::Player { class Instance; }
+namespace GameCore::Unit { class Instance; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "FixedPointT.hpp"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "GameCore/UnitPromotionTypes.hpp"
+#include "String/BasicT.hpp"
+#include "String/BasicU8.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Types/Vector.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Unit { class Experience; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Unit::Experience &);
+Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Unit::Experience &);
+}
+
+namespace GameCore::Unit {
+
+class Experience {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Unit::Experience &);
+    friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Unit::Experience &);
+    friend class GameCore::Cache::Unit::Experience;
+public:
+    using NameString = ::String::BasicU8;
+private:
+    GameCore::ParentPtr<GameCore::Unit::Instance> m_pUnit;
+    bool m_bCanPromote;
+    bool m_bCanPromoteNotifyNeeded;
+    bool m_bExperienceLocked;
+    int m_iExperience;
+    int m_iLevel;
+    int m_iStoredPromotions;
+    int m_iPromoteNoFinishMoves;
+    GameCore::Unit::Experience::NameString m_sVeteranName;
+    GameCore::FixedPoint m_xGeneralExperienceModifier;
+    GameCore::FixedPoint m_xAttackingExperienceModifierPercent;
+    ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0> > m_abPromotionsEarned;
+    uint m_uiPromotionArraySize;
+public:
+    // XP2 declaration 0x2c17fe0
+    Experience();
+    // XP2 declaration 0x2c180e0
+    ~Experience();
+    // XP2 declaration 0x2c18100
+    void Initialize(GameCore::Unit::Instance * pUnit);
+    // XP2 declaration 0x2c18060
+    void Reset();
+    // XP2 declaration 0x2c18140
+    const GameCore::Player::Instance & GetPlayer() const;
+    // XP2 declaration 0x2c18180
+    GameCore::Player::Instance & EditPlayer();
+    // XP2 declaration 0x2c181c0
+    bool CanPromote() const;
+    // XP2 declaration 0x2c181d0
+    bool CanEarnPromotion(GameCore::UnitPromotionTypes ePromotion, bool bIgnoreRandomPromotionCheck) const;
+    // XP2 declaration 0x2c18330
+    bool HasPromotion(GameCore::UnitPromotionTypes ePromotion) const;
+    // XP2 declaration 0x2c18350
+    ::Types::Vector<GameCore::UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0> > GetPromotions() const;
+    // XP2 declaration 0x2c184c0
+    void Promote(GameCore::UnitPromotionTypes ePromotion);
+    // XP2 declaration 0x2c183d0
+    void SetPromotion(GameCore::UnitPromotionTypes ePromotion);
+    // XP2 declaration 0x2c18460
+    void GrantPromotion(GameCore::UnitPromotionTypes ePromotion, bool bIgnoreRandomPromotionCheck);
+    // XP2 declaration 0x2c189e0
+    int GetLevel() const;
+    // XP2 declaration 0x2c189f0
+    void SetLevel(int iLevel);
+    int GetStoredPromotions() const;
+    // XP2 declaration 0x28bcd50
+    void ChangeStoredPromotions(int iDelta);
+    // XP2 declaration 0x26b0c40
+    void ResetCanPromote(bool bPromote);
+    // XP2 declaration 0x2c18a40
+    void CheckPromoteNotification();
+    // XP2 declaration 0x2d90160
+    bool GetPromoteNoFinishMoves() const;
+    // XP2 declaration 0x2422fe0
+    void ChangePromoteNoFinishMoves(int iModifier);
+    // XP2 declaration 0x2c18b60
+    bool CanEarnExperience(const GameCore::Unit::Instance * pkOpponent) const;
+    // XP2 declaration 0x2ce4520
+    void SetExperienceLocked(bool bExpLocked);
+    // XP2 declaration 0x2c18730
+    int GetExperiencePoints() const;
+    // XP2 declaration 0x2c186f0
+    int GetExperienceForNextLevel() const;
+    // XP2 declaration 0x2c18d80
+    static int GetExperienceForLevel(int curLevel);
+    // XP2 declaration 0x2c18740
+    void ChangeExperience(int iExperience);
+    // XP2 declaration 0x2c18db0
+    void SetLevelAndExperience(int iLevel, int iExperience);
+    int CalculateNonCombatExperience();
+    // XP2 declaration 0x2c18be0
+    GameCore::FixedPoint GetExperienceModifier(bool bIsUnitAttacking) const;
+    // XP2 declaration 0x2c18cc0
+    void ChangeGeneralExperienceModifier(int iDelta);
+    // XP2 declaration 0x2c18d00
+    void ChangeAttackingExperienceModifier(int iDelta);
+    // XP2 declaration 0x213cfe0
+    const GameCore::Unit::Experience::NameString & GetVeteranName() const;
+    // XP2 declaration 0x2c18d30
+    void SetVeteranName(GameCore::Unit::Experience::NameString sName);
+    // XP2 declaration 0x2c18dd0
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Unit

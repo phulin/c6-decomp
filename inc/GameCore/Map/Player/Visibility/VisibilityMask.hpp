@@ -1,0 +1,9 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Map::Player::Visibility {
+
+enum VisibilityMask { VISIBILITY_MASK_PLOT = 1, VISIBILITY_MASK_FEATURES = 2, VISIBILITY_MASK_RESOURCES = 4, VISIBILITY_MASK_IMPROVEMENTS = 8, VISIBILITY_MASK_DISTRICTS = 16, VISIBILITY_MASK_BUILDINGS = 32, VISIBILITY_MASK_CITIES = 64, VISIBILITY_MASK_UNITS = 128, VISIBILITY_MASK_ALL = 255, };
+
+} // namespace GameCore::Map::Player::Visibility

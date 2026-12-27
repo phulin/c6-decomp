@@ -1,0 +1,256 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::City { class Instance; }
+namespace GameCore::Diplomacy::Deal { class Instance; }
+namespace GameCore::Game { struct GrievanceLogItem; }
+namespace GameCore::Game { class IInstance; }
+namespace GameCore::Player { class Instance; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "FAutoArchiveClassContainer.hpp"
+#include "FAutoVariable.hpp"
+#include "GameCore/AllianceTypes.hpp"
+#include "GameCore/Diplomacy/Deal/ProposalAction.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
+#include "GameCore/Game/CreateComponentFunc.hpp"
+#include "GameCore/Game/DiplomaticRelationship.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/PromiseTypes.hpp"
+#include "GameCore/TeamTypes.hpp"
+#include "GameCore/TechTypes.hpp"
+#include "GameCore/WarTypes.hpp"
+#include "String/Basic.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Types/Vector.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Game { class DiplomaticRelations; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Game::DiplomaticRelations &);
+Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Game::DiplomaticRelations &);
+}
+
+namespace GameCore::Game {
+
+class DiplomaticRelations : public GameCore::Game::Component::IInstance {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Game::DiplomaticRelations &);
+    friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Game::DiplomaticRelations &);
+    using HasMetRelationshipArray = ::Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, ::Types::LinearAlloc::Default<1, 0> >;
+    using DeclaredFriendshipRelationshipArray = ::Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, ::Types::LinearAlloc::Default<1, 0> >;
+    using IsAlliedRelationshipArray = ::Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, ::Types::LinearAlloc::Default<1, 0> >;
+    using AtWarRelationshipArray = ::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, ::Types::LinearAlloc::Default<1, 0> >;
+    using WarInitiatorRelationshipArray = ::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, ::Types::LinearAlloc::Default<1, 0> >;
+protected:
+    static uint ms_uiComponentIndex;
+    static uint ms_uiComponentID;
+private:
+    static const uint DIPLOMATIC_SUMMARY = 3120315950;
+    FAutoArchiveClassContainer<GameCore::Game::DiplomaticRelations> m_syncArchive;
+    FAutoVariable<int, GameCore::Game::DiplomaticRelations> m_maxNumPlayers;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_hasMet;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_hasDeclaredFriendship;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_isPermanentlyAllied;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_isInDefensivePact;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_researchAgreementTech;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_atWar;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_warInitiator;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_jointWarTarget;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_TypeofAlliance;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_SharesSuzerain;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_AmountOfAlliance;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<int>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_numGrievances;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_grievanceHolder;
+    FAutoVariable<::Types::Vector<GameCore::Game::DiplomaticRelationship<int>, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_TensionScore;
+    FAutoVariable<::Types::Vector<GameCore::Game::GrievanceLogItem, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::DiplomaticRelations> m_GrievanceLog;
+    FAutoVariable<bool, GameCore::Game::DiplomaticRelations> m_alliesShareVis;
+    GameCore::Message::Handle m_allianceStartsHandle;
+    GameCore::Message::Handle m_allianceEndsHandle;
+    GameCore::Message::Handle m_gaveInfluenceHandle;
+    GameCore::Message::Handle m_dealOfferedHandle;
+    GameCore::Message::Handle m_denouncedHandle;
+    GameCore::Message::Handle m_cityConqueredHandle;
+    GameCore::Message::Handle m_delegationHandle;
+    GameCore::Message::Handle m_embassyHandle;
+public:
+    // XP2 declaration 0x2980f10
+    static const GameCore::Game::DiplomaticRelations & Get();
+    // XP2 declaration 0x2980f30
+    static GameCore::Game::DiplomaticRelations & Edit();
+    // XP2 declaration 0x2980f50
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2980fd0
+    static GameCore::Game::DiplomaticRelations * CreateComponent();
+    // XP2 declaration 0x2981040
+    DiplomaticRelations();
+    // XP2 declaration 0x2981860
+    // XP2 declaration 0x29819b0
+    virtual ~DiplomaticRelations();
+    // XP2 declaration 0x29819d0
+    virtual void Initialize(GameCore::Game::IInstance * pkParent);
+    // XP2 declaration 0x2982610
+    virtual void Uninitialize();
+    // XP2 declaration 0x2982690
+    virtual void Reset();
+    // XP2 declaration 0x29826a0
+    virtual void DoTurn();
+    // XP2 declaration 0x2983c70
+    void SetHasMet(GameCore::PlayerTypes a, GameCore::PlayerTypes b);
+    // XP2 declaration 0x2983bc0
+    bool HasMet(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2983e70
+    int GetMetTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x29838e0
+    void SetHasDeclaredFriendship(GameCore::PlayerTypes a, GameCore::PlayerTypes b, bool friendship);
+    // XP2 declaration 0x29838a0
+    bool HasDeclaredFriendship(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x29838c0
+    int GetDeclaredFriendshipTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2983e90
+    void SetIsAllied(GameCore::PlayerTypes a, GameCore::PlayerTypes b, GameCore::AllianceTypes allied);
+    // XP2 declaration 0x2984420
+    void ResetAllianceDuration(GameCore::PlayerTypes a, GameCore::PlayerTypes b);
+    // XP2 declaration 0x2984470
+    void SetPermanentAlliance(GameCore::PlayerTypes a, GameCore::PlayerTypes b);
+    // XP2 declaration 0x2983170
+    bool IsAllied(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2983880
+    bool IsPermanentlyAllied(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2983b60
+    int GetDeclaredAllianceTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2983b80
+    GameCore::AllianceTypes GetAllianceType(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2983190
+    int GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b, ::String::Basic * TooltipString) const;
+    // XP2 declaration 0x2985050
+    void SetAllianceModifierAmount(GameCore::PlayerTypes a, GameCore::PlayerTypes b, GameCore::AllianceTypes eAlliance, int Amount);
+    // XP2 declaration 0x29850a0
+    int GetAllianceModifierAmount(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x29850c0
+    GameCore::AllianceTypes GetAllianceModifierType(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2984270
+    void SetIsInDefensivePact(GameCore::PlayerTypes a, GameCore::PlayerTypes b, bool pact);
+    // XP2 declaration 0x2984670
+    bool IsInDefensivePact(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2984690
+    void SetResearchAgreementTech(GameCore::PlayerTypes a, GameCore::PlayerTypes b, GameCore::TechTypes eTech);
+    // XP2 declaration 0x2984840
+    GameCore::TechTypes GetResearchAgreementTech(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2984860
+    void SetAtWar(GameCore::PlayerTypes a, GameCore::PlayerTypes b, GameCore::WarTypes war);
+    // XP2 declaration 0x2983ba0
+    bool IsAtWar(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2984e60
+    bool StartedWarWith(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2980ea0
+    GameCore::WarTypes GetWarType(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2984e80
+    int GetWarChangedTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2984ea0
+    int & EditWarChangedTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b);
+    // XP2 declaration 0x2980ec0
+    void SetJointWarTarget(GameCore::PlayerTypes initiator, GameCore::PlayerTypes partner, GameCore::PlayerTypes target);
+    // XP2 declaration 0x2984ed0
+    GameCore::PlayerTypes GetJointWarTarget(GameCore::PlayerTypes initiator, GameCore::PlayerTypes partner) const;
+    // XP2 declaration 0x24290f0
+    bool GetAlliesShareVisFlag() const;
+    // XP2 declaration 0x2cb7a20
+    void SetAlliesShareVisFlag(bool bFlag);
+    // XP2 declaration 0x2984ee0
+    void SetSharesSuzerain(GameCore::PlayerTypes a, GameCore::PlayerTypes b, bool c);
+    // XP2 declaration 0x2985010
+    bool SharesSuzerain(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2985030
+    int GetSharesSuzerainTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x29820f0
+    void LogAllianceMade(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, uint alliance);
+    // XP2 declaration 0x2982190
+    void LogAllianceEnded(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, uint alliance);
+    // XP2 declaration 0x2985c70
+    void LogGaveInfluence(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2, int iNumTokens);
+    // XP2 declaration 0x2982250
+    void LogDeal(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::Diplomacy::Deal::ProposalAction status, const GameCore::Diplomacy::Deal::Instance & deal);
+    // XP2 declaration 0x2985d10
+    void LogDenouncement(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2);
+    // XP2 declaration 0x2985db0
+    void LogCityConquered(GameCore::PlayerTypes ePrevOwner, const GameCore::City::Instance * pkNewCity);
+    // XP2 declaration 0x2985e40
+    void LogDelegation(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2);
+    // XP2 declaration 0x2985ee0
+    void LogEmbassy(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2);
+    // XP2 declaration 0x2985f80
+    void LogPromiseMade(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise);
+    // XP2 declaration 0x2986070
+    void LogPromiseRefused(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise);
+    // XP2 declaration 0x2986160
+    void LogPromiseKept(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise);
+    // XP2 declaration 0x2986250
+    void LogPromiseBroken(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, GameCore::PromiseTypes promise, bool bPromiseMade);
+    // XP2 declaration 0x29863a0
+    void LogTeamWarDeclaration(const GameCore::Player::Instance * initiator, GameCore::TeamTypes eTargetTeam, GameCore::WarTypes warType, bool start) const;
+    // XP2 declaration 0x29850e0
+    void ChangeGrievanceAndTension(GameCore::PlayerTypes a, GameCore::PlayerTypes b, int iNumGrievances);
+    // XP2 declaration 0x2985120
+    void ChangeGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b, int iNumGrievances);
+    // XP2 declaration 0x2983be0
+    void DecayGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b);
+    // XP2 declaration 0x2985b00
+    int GetGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x29851e0
+    void ChangeTensionScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b, int iChangeinTension);
+    // XP2 declaration 0x2985b70
+    int GetTensionScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2985b90
+    int GetLastTensionIncreaseTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const;
+    // XP2 declaration 0x2986760
+    int GetLastTurnPlayerWasOfferedDeal(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2985bb0
+    void AddGrievanceLogEntry(GameCore::Game::GrievanceLogItem & kItem, bool bAppend);
+    // XP2 declaration 0x2985bd0
+    const GameCore::Game::GrievanceLogItem * GetGrievanceLogEntryByIndex(int iIndex) const;
+    // XP2 declaration 0x2985c00
+    int GetNumGrievanceLogEntries() const;
+    // XP2 declaration 0x2985c10
+    int GetGrievanceChangePerTurn(GameCore::PlayerTypes eTarget, GameCore::PlayerTypes eInitiator);
+    // XP2 declaration 0x2985c20
+    ::String::Basic GetGrievanceChangeTooltip(GameCore::PlayerTypes eTarget, GameCore::PlayerTypes eInitiator);
+    // XP2 declaration 0x2986500
+    void GetAllianceTypeLevelEffectText(::String::Basic & sText, GameCore::AllianceTypes eAllianceType, int iAllianceLevel, bool bIncludePrevious) const;
+private:
+    // XP2 declaration 0x2985240
+    int ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTarget, GameCore::PlayerTypes eInitiator, ::String::Basic * szString);
+    // XP2 declaration 0x2983d30
+    void LogDiplomaticEvent(GameCore::PlayerTypes eInitiator, GameCore::PlayerTypes eRecipient, ::String::Basic szEvent, ::String::Basic szDetails);
+    // XP2 declaration 0x2984c20
+    ::String::Basic GetWarTypeString(GameCore::WarTypes war) const;
+    // XP2 declaration 0x2988140
+    // XP2 declaration 0x2988430
+    // XP2 declaration 0x2988530
+    // XP2 declaration 0x29885d0
+    // XP2 declaration 0x2988610
+    // XP2 declaration 0x2988810
+    template<class MethodT0>
+    const MethodT0 GetSymmetricDealValue(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::Types::Vector<GameCore::Game::DiplomaticRelationship<MethodT0>, ::Types::LinearAlloc::Default<1, 0> > & vector) const;
+    // XP2 declaration 0x2988180
+    // XP2 declaration 0x2988470
+    // XP2 declaration 0x2988650
+    // XP2 declaration 0x2988850
+    template<class MethodT0>
+    int GetSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, const ::Types::Vector<GameCore::Game::DiplomaticRelationship<MethodT0>, ::Types::LinearAlloc::Default<1, 0> > & vector) const;
+    // XP2 declaration 0x29886e0
+    template<class MethodT0>
+    int & EditSymmetricDealGameTurn(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::Types::Vector<GameCore::Game::DiplomaticRelationship<MethodT0>, ::Types::LinearAlloc::Default<1, 0> > & vector);
+    // XP2 declaration 0x2988110
+    // XP2 declaration 0x2988350
+    // XP2 declaration 0x2988500
+    // XP2 declaration 0x2988570
+    // XP2 declaration 0x29885a0
+    // XP2 declaration 0x29887e0
+    template<class MethodT0>
+    GameCore::Game::DiplomaticRelationship<MethodT0> & GetSymmetricDeal(GameCore::PlayerTypes playerA, GameCore::PlayerTypes playerB, ::Types::Vector<GameCore::Game::DiplomaticRelationship<MethodT0>, ::Types::LinearAlloc::Default<1, 0> > & vector);
+};
+
+} // namespace GameCore::Game

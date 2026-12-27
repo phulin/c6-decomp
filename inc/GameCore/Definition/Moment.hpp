@@ -1,0 +1,133 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class CommemorationType; }
+namespace GameCore::Definition { class Era; }
+
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Optional.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "int32.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Definition {
+
+class Moment : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_MomentTypeHash;
+    int32 m_InterestLevel;
+    GameCore::Optional<int> m_EraScore;
+    GameCore::Optional<int> m_RepeatTurnCooldown;
+    ::String::Basic m_MomentType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_BackgroundTexture;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_CommemorationType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_IconTexture;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_MaximumGameEra;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_MinimumGameEra;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_MomentIllustrationType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_ObsoleteEra;
+    ::String::Basic m_Description;
+    ::String::Basic m_Name;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_InstanceDescription;
+    const GameCore::Definition::CommemorationType * m_CommemorationReference;
+    const GameCore::Definition::Era * m_MaximumGameEraReference;
+    const GameCore::Definition::Era * m_MinimumGameEraReference;
+    const GameCore::Definition::Era * m_ObsoleteEraReference;
+public:
+    // XP2 declaration 0x223ed30
+    Moment() = default;
+    // XP2 declaration 0x227df80
+    // XP2 declaration 0x227e010
+    virtual ~Moment();
+    Moment(const GameCore::Definition::Moment &);
+    Moment(GameCore::Definition::Moment &&);
+    GameCore::Definition::Moment & operator=(const GameCore::Definition::Moment &);
+    GameCore::Definition::Moment & operator=(GameCore::Definition::Moment &&);
+    // XP2 declaration 0x2299d30
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x223eee0
+    void SetDatabaseRowId(int32 rowId);
+    // XP2 declaration 0x295be90
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22e6490
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x22e69c0
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231cf70
+    const char * GetTypeName() const;
+    const char * GetBackgroundTexture() const;
+    // XP2 declaration 0x2202860
+    void SetBackgroundTexture(const char * backgroundTexture);
+    // XP2 declaration 0x242fb40
+    const char * GetCommemorationType() const;
+    // XP2 declaration 0x22028c0
+    void SetCommemorationType(const char * commemorationType);
+    // XP2 declaration 0x29e12f0
+    const char * GetDescription() const;
+    // XP2 declaration 0x2202920
+    void SetDescription(const char * description);
+    // XP2 declaration 0x29db630
+    GameCore::Optional<int> GetEraScore() const;
+    // XP2 declaration 0x223eef0
+    void SetEraScore(const GameCore::Optional<int> & eraScore);
+    const char * GetIconTexture() const;
+    // XP2 declaration 0x2202940
+    void SetIconTexture(const char * iconTexture);
+    // XP2 declaration 0x29e12c0
+    const char * GetInstanceDescription() const;
+    // XP2 declaration 0x22029a0
+    void SetInstanceDescription(const char * instanceDescription);
+    // XP2 declaration 0x2792100
+    int32 GetInterestLevel() const;
+    // XP2 declaration 0x223ef00
+    void SetInterestLevel(int32 interestLevel);
+    const char * GetMaximumGameEra() const;
+    // XP2 declaration 0x2202a10
+    void SetMaximumGameEra(const char * maximumGameEra);
+    const char * GetMinimumGameEra() const;
+    // XP2 declaration 0x2202a70
+    void SetMinimumGameEra(const char * minimumGameEra);
+    const char * GetMomentIllustrationType() const;
+    // XP2 declaration 0x2202ad0
+    void SetMomentIllustrationType(const char * momentIllustrationType);
+    // XP2 declaration 0x2792530
+    const char * GetMomentType() const;
+    uint32 GetMomentTypeHash() const;
+    // XP2 declaration 0x2202b40
+    void SetMomentType(const char * momentType);
+    // XP2 declaration 0x295bea0
+    const char * GetName() const;
+    // XP2 declaration 0x2202b80
+    void SetName(const char * name);
+    const char * GetObsoleteEra() const;
+    // XP2 declaration 0x2202ba0
+    void SetObsoleteEra(const char * obsoleteEra);
+    // XP2 declaration 0x29db6a0
+    GameCore::Optional<int> GetRepeatTurnCooldown() const;
+    // XP2 declaration 0x223ef10
+    void SetRepeatTurnCooldown(const GameCore::Optional<int> & repeatTurnCooldown);
+    const GameCore::Definition::CommemorationType * GetCommemorationReference() const;
+    // XP2 declaration 0x2299d50
+    void SetCommemorationReference(const GameCore::Definition::CommemorationType * commemorationReference);
+    // XP2 declaration 0x29db680
+    const GameCore::Definition::Era * GetMaximumGameEraReference() const;
+    // XP2 declaration 0x2299d80
+    void SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference);
+    // XP2 declaration 0x29db670
+    const GameCore::Definition::Era * GetMinimumGameEraReference() const;
+    // XP2 declaration 0x2299db0
+    void SetMinimumGameEraReference(const GameCore::Definition::Era * minimumGameEraReference);
+    // XP2 declaration 0x29db690
+    const GameCore::Definition::Era * GetObsoleteEraReference() const;
+    // XP2 declaration 0x2299de0
+    void SetObsoleteEraReference(const GameCore::Definition::Era * obsoleteEraReference);
+    // XP2 declaration 0x231cf40
+    void ResolveProperties(::Database::IDatabaseQuery1 * pQuery);
+};
+
+} // namespace GameCore::Definition

@@ -751,7 +751,7 @@ uint GlobalAi::GetNumStartingCities() const {
 
 // Linux XP2 RVA 0x1fcc8e0
 int GlobalAi::GetHorizon(ValueHorizon horizon) const {
-    return m_valueHorizons.get()[static_cast<unsigned long>(static_cast<int>(horizon))];
+    return m_valueHorizons.get()[static_cast<unsigned long long>(static_cast<int>(horizon))];
 }
 
 // Linux XP2 RVA 0x2127fd0
@@ -761,12 +761,12 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 
 // Linux XP2 RVA 0x20faff0
 GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) const {
-    return m_yieldError.get()[static_cast<unsigned long>(static_cast<int>(yield))];
+    return m_yieldError.get()[static_cast<unsigned long long>(static_cast<int>(yield))];
 }
 
 // Linux XP2 RVA 0x20fafc0
 GameCore::FixedPoint GlobalAi::GetAverageYield(GameCore::YieldTypes yield) const {
-    return m_yieldAdvantage.get()[static_cast<unsigned long>(static_cast<int>(yield))];
+    return m_yieldAdvantage.get()[static_cast<unsigned long long>(static_cast<int>(yield))];
 }
 
 // Linux XP2 RVA 0x20faa30

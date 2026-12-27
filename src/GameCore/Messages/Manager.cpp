@@ -125,8 +125,8 @@ void Manager::BroadcastMessage(GameCore::Messages::BaseMessage& msg) {
     char szDebugLog[debugLogSize];
     msg.DebugPrint(szDebugLog, debugLogSize);
     {
-        unsigned long globalTimestampEnable = 1;
-        unsigned long globalDisplayAssertEnable = 1;
+        unsigned long long globalTimestampEnable = 1;
+        unsigned long long globalDisplayAssertEnable = 1;
         Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
         char szTmp[0x117];
         if (globalTimestampEnable) {
@@ -140,7 +140,7 @@ void Manager::BroadcastMessage(GameCore::Messages::BaseMessage& msg) {
             uiLen += uiTimestampLength;
             if (uiLen >= 0x118) {
                 const uint uiTotalLength = uiLen + 1;
-                const unsigned long bufferSize = uiTotalLength;
+                const unsigned long long bufferSize = uiTotalLength;
                 char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                     bufferSize,
                     "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
@@ -204,8 +204,8 @@ void Manager::SendMessageToLocal(GameCore::Messages::BaseMessage& msg) {
     char szDebugLog[debugLogSize];
     msg.DebugPrint(szDebugLog, debugLogSize);
     {
-        unsigned long globalTimestampEnable = 1;
-        unsigned long globalDisplayAssertEnable = 1;
+        unsigned long long globalTimestampEnable = 1;
+        unsigned long long globalDisplayAssertEnable = 1;
         Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
         char szTmp[0x117];
         if (globalTimestampEnable) {
@@ -219,7 +219,7 @@ void Manager::SendMessageToLocal(GameCore::Messages::BaseMessage& msg) {
             uiLen += uiTimestampLength;
             if (uiLen >= 0x118) {
                 const uint uiTotalLength = uiLen + 1;
-                const unsigned long bufferSize = uiTotalLength;
+                const unsigned long long bufferSize = uiTotalLength;
                 char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                     bufferSize,
                     "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",
@@ -269,8 +269,8 @@ void Manager::ReceiveMessage(int sender, Serialization::MemoryIStream& inStream)
 
     char szDebugLog[1024];
     msgIter->second->DebugPrint(szDebugLog, 1024);
-    unsigned long globalTimestampEnable = 1;
-    unsigned long globalDisplayAssertEnable = 1;
+    unsigned long long globalTimestampEnable = 1;
+    unsigned long long globalDisplayAssertEnable = 1;
     Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
     char szTmp[0x117];
     if (globalTimestampEnable) {
@@ -285,7 +285,7 @@ void Manager::ReceiveMessage(int sender, Serialization::MemoryIStream& inStream)
         uiLen += uiTimestampLength;
         if (uiLen >= 0x118) {
             const uint uiTotalLength = uiLen + 1;
-            const unsigned long bufferSize = uiTotalLength;
+            const unsigned long long bufferSize = uiTotalLength;
             char* szHeapTmp = static_cast<char*>(Platform::Malloc(
                 bufferSize,
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_Manager.cpp",

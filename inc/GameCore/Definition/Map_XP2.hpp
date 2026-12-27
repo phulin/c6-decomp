@@ -1,0 +1,78 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+
+#include "GameCore/Definition/IProperties.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "int32.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Definition {
+
+class Map_XP2 : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_MapSizeTypeHash;
+    int32 m_CO2For1DegreeTempRise;
+    int32 m_DesertPlotCountToLabel;
+    int32 m_LakePlotCountToLabel;
+    int32 m_MountainPlotCountToLabel;
+    int32 m_OceanPlotCountToLabel;
+    int32 m_SeaPlotCountToLabel;
+    ::String::Basic m_MapSizeType;
+public:
+    // XP2 declaration 0x223ec10
+    Map_XP2() = default;
+    // XP2 declaration 0x227dee0
+    // XP2 declaration 0x227df10
+    virtual ~Map_XP2();
+    Map_XP2(const GameCore::Definition::Map_XP2 &);
+    Map_XP2(GameCore::Definition::Map_XP2 &&);
+    GameCore::Definition::Map_XP2 & operator=(const GameCore::Definition::Map_XP2 &);
+    GameCore::Definition::Map_XP2 & operator=(GameCore::Definition::Map_XP2 &&);
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x223ec50
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22e4c20
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x22e5150
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231ce70
+    const char * GetTypeName() const;
+    // XP2 declaration 0x2973e30
+    int32 GetCO2For1DegreeTempRise() const;
+    // XP2 declaration 0x223ec60
+    void SetCO2For1DegreeTempRise(int32 cO2For1DegreeTempRise);
+    // XP2 declaration 0x2df27e0
+    int32 GetDesertPlotCountToLabel() const;
+    // XP2 declaration 0x223ec70
+    void SetDesertPlotCountToLabel(int32 desertPlotCountToLabel);
+    // XP2 declaration 0x2df2840
+    int32 GetLakePlotCountToLabel() const;
+    // XP2 declaration 0x223ec80
+    void SetLakePlotCountToLabel(int32 lakePlotCountToLabel);
+    const char * GetMapSizeType() const;
+    uint32 GetMapSizeTypeHash() const;
+    // XP2 declaration 0x22025b0
+    void SetMapSizeType(const char * mapSizeType);
+    // XP2 declaration 0x2df2780
+    int32 GetMountainPlotCountToLabel() const;
+    // XP2 declaration 0x223ec90
+    void SetMountainPlotCountToLabel(int32 mountainPlotCountToLabel);
+    // XP2 declaration 0x2df29b0
+    int32 GetOceanPlotCountToLabel() const;
+    // XP2 declaration 0x223eca0
+    void SetOceanPlotCountToLabel(int32 oceanPlotCountToLabel);
+    // XP2 declaration 0x2df2920
+    int32 GetSeaPlotCountToLabel() const;
+    // XP2 declaration 0x223ecb0
+    void SetSeaPlotCountToLabel(int32 seaPlotCountToLabel);
+    // XP2 declaration 0x231ce40
+    void ResolveProperties(::Database::IDatabaseQuery1 * pQuery);
+};
+
+} // namespace GameCore::Definition

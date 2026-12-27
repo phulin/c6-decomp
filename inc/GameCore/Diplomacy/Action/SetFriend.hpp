@@ -1,0 +1,38 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Data { class TypedVariantMap; }
+
+#include "GameCore/Diplomacy/Action/Instance.hpp"
+#include "GameCore/Diplomacy/Action/Types/Type.hpp"
+#include "GameCore/PlayerTypes.hpp"
+
+namespace GameCore::Diplomacy::Action {
+
+class SetFriend : public GameCore::Diplomacy::Action::Instance {
+protected:
+    bool m_bState;
+    bool m_bStopAsking;
+public:
+    // XP2 declaration 0x290fa70
+    virtual bool IsValid() const;
+    // XP2 declaration 0x290f8d0
+    virtual void Process();
+    // XP2 declaration 0x290f820
+    virtual void ToVariants(::Data::TypedVariantMap & kMap) const;
+    // XP2 declaration 0x290f870
+    virtual void FromVariants(const ::Data::TypedVariantMap & kMap);
+    // XP2 declaration 0x290fb30
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // XP2 declaration 0x290fba0
+    static GameCore::Diplomacy::Action::SetFriend * Create(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, bool bState, bool bStopAsking);
+    static GameCore::Diplomacy::Action::SetFriend * Create(::Data::TypedVariantMap &);
+    // XP2 declaration 0x290fc50
+    static void Register();
+protected:
+    // XP2 declaration 0x290f800
+    SetFriend(GameCore::Diplomacy::Action::Types::Type eType);
+};
+
+} // namespace GameCore::Diplomacy::Action

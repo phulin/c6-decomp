@@ -1,0 +1,188 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Definition { class RandomEvent; }
+namespace GameCore::Game { class IInstance; }
+namespace GameCore::Game { struct PlayerRandomDamageArray; }
+namespace GameCore::Player { class CityID; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "FAutoArchiveClassContainer.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/DomainTypes.hpp"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
+#include "GameCore/Game/CreateComponentFunc.hpp"
+#include "GameCore/Game/HistoricalEvent.hpp"
+#include "GameCore/Game/HistoricalEventList.hpp"
+#include "GameCore/Game/PossibleEvent.hpp"
+#include "GameCore/Game/PossibleEventList.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/RandomEventTypes.hpp"
+#include "GameCore/RealismSettingTypes.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Types/Vector.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Game { class RandomEvents; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Game::RandomEvents &);
+Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Game::RandomEvents &);
+}
+
+namespace GameCore::Game {
+
+class RandomEvents : public GameCore::Game::Component::IInstance {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Game::RandomEvents &);
+    friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Game::RandomEvents &);
+protected:
+    static uint ms_uiComponentIndex;
+    static uint ms_uiComponentID;
+public:
+    static const uint GAME_RANDOM_EVENTS = 329037170;
+private:
+    FAutoArchiveClassContainer<GameCore::Game::RandomEvents> m_syncArchive;
+    GameCore::FixedPoint m_xStormPercentChance;
+    GameCore::FixedPoint m_xDroughtPercentChance;
+    GameCore::FixedPoint m_xFirePercentChance;
+    GameCore::FixedPoint m_xFloodPercentChance;
+    GameCore::FixedPoint m_xOneOffPercentChance;
+    GameCore::FixedPoint m_xEruptionPercentChance;
+    GameCore::FixedPoint m_xStormClimateIncreasedChance;
+    GameCore::FixedPoint m_xDroughtClimateIncreasedChance;
+    GameCore::FixedPoint m_xFireClimateIncreasedChance;
+    GameCore::FixedPoint m_xFloodClimateIncreasedChance;
+    GameCore::FixedPoint m_xOneOffClimateIncreasedChance;
+    GameCore::FixedPoint m_xEruptionClimateIncreasedChance;
+    GameCore::RealismSettingTypes m_eRealismOverride;
+    GameCore::Game::HistoricalEventList m_aHistoricalEvents;
+    GameCore::Game::PossibleEventList m_aPossibleTriggerableEvents;
+    GameCore::Game::PossibleEventList m_aPossibleEvents;
+    GameCore::Utilities::WeightedVector<int, 1> m_aWeightedEvents;
+public:
+    // XP2 declaration 0x2a0ef80
+    static const GameCore::Game::RandomEvents & Get();
+    // XP2 declaration 0x2a0efa0
+    static GameCore::Game::RandomEvents & Edit();
+    // XP2 declaration 0x2a0efc0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2a0f040
+    static GameCore::Game::RandomEvents * CreateComponent();
+    // XP2 declaration 0x2a0f0b0
+    RandomEvents();
+    // XP2 declaration 0x2a0f280
+    // XP2 declaration 0x2a0f2e0
+    virtual ~RandomEvents();
+    RandomEvents(const GameCore::Game::RandomEvents &);
+    GameCore::Game::RandomEvents & operator=(const GameCore::Game::RandomEvents &);
+    // XP2 declaration 0x2a0f300
+    virtual void Initialize(GameCore::Game::IInstance * pkParent);
+    // XP2 declaration 0x2a0f450
+    virtual void Uninitialize();
+    // XP2 declaration 0x2a0f460
+    virtual void Reset();
+    // XP2 declaration 0x2a0f470
+    virtual void DoTurn();
+    // XP2 declaration 0x2a0fcb0
+    void DealEventDamage(uint eRandomEvent_Damage_Index, int iPlotIndex, GameCore::Game::PlayerRandomDamageArray & vPlayerDamages);
+    // XP2 declaration 0x2a11fe0
+    float GetFrequency(GameCore::RealismSettingTypes eRealism, GameCore::RandomEventTypes eEvent) const;
+    // XP2 declaration 0x2a11f30
+    int GetExpectedGameTurns() const;
+    // XP2 declaration 0x2a0fa00
+    void ApplyEvent(const GameCore::Game::PossibleEvent & kEventIn);
+    // XP2 declaration 0x2a125c0
+    int PillageImprovement(int iPlotIndex);
+    // XP2 declaration 0x2a125d0
+    int DestroyImprovement(int iPlotIndex);
+    // XP2 declaration 0x2a125e0
+    int PillageDistrict(int iPlotIndex);
+    // XP2 declaration 0x2cb7340
+    GameCore::FixedPoint GetStormPercentChance() const;
+    // XP2 declaration 0x2cb7360
+    GameCore::FixedPoint GetDroughtPercentChance() const;
+    // XP2 declaration 0x2cb73c0
+    GameCore::FixedPoint GetFirePercentChance() const;
+    // XP2 declaration 0x2cb7380
+    GameCore::FixedPoint GetFloodPercentChance() const;
+    // XP2 declaration 0x2cb73a0
+    GameCore::FixedPoint GetEruptionPercentChance() const;
+    // XP2 declaration 0x2cb73e0
+    GameCore::FixedPoint GetStormClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7400
+    GameCore::FixedPoint GetDroughtClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7460
+    GameCore::FixedPoint GetFireClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7420
+    GameCore::FixedPoint GetFloodClimateIncreasedChance() const;
+    // XP2 declaration 0x2cb7440
+    GameCore::FixedPoint GetEruptionClimateIncreasedChance() const;
+    // XP2 declaration 0x2a121a0
+    eastl::vector<GameCore::Game::HistoricalEvent *, eastl::allocator> GetEventsForTurn(int iTurn);
+    // XP2 declaration 0x2a12620
+    bool IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent & kPossibleEvent, int iTileLocation) const;
+    // XP2 declaration 0x2a12ac0
+    bool IsPossibleToTriggerEventForTile(GameCore::PlayerTypes eTriggerPlayer, int iTileLocation) const;
+    // XP2 declaration 0x2a12c00
+    GameCore::Game::PossibleEventList GetPossibleTriggerableEventsForTile(GameCore::PlayerTypes eTriggerPlayer, int iTileLocation) const;
+    // XP2 declaration 0x2a12a00
+    void GetLocationsForPossibleTriggerableEvents(GameCore::PlayerTypes eTriggerPlayer, ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & possibleLocations, GameCore::PlayerTypes eTargetPlayer) const;
+    // XP2 declaration 0x2a12120
+    GameCore::Game::HistoricalEvent * GetCurrentTurnEventAtPlot(int kPlotIndex);
+    // XP2 declaration 0x2a12240
+    GameCore::Game::HistoricalEvent * GetCurrentTurnEvent();
+    // XP2 declaration 0x2a122f0
+    eastl::vector<GameCore::Player::CityID, eastl::allocator> GetCurrentAffectedCities();
+    // XP2 declaration 0x2a12d20
+    void SetRealism(GameCore::RealismSettingTypes newRealism);
+    // XP2 declaration 0x2a0f570
+    GameCore::RealismSettingTypes GetRealism() const;
+private:
+    // XP2 declaration 0x2a12090
+    bool IsEventAllowed(const GameCore::Definition::RandomEvent & kEvent);
+    // XP2 declaration 0x2a0f590
+    bool ChangeVolcanoStatus(GameCore::RealismSettingTypes eRealism);
+    // XP2 declaration 0x2a0e190
+    void CompilePossibleEvents(GameCore::RealismSettingTypes eRealism);
+    // XP2 declaration 0x2a0f720
+    void LogPossibleEvents(GameCore::RealismSettingTypes eRealism);
+    // XP2 declaration 0x2a0f990
+    GameCore::Game::PossibleEvent ChooseEvent();
+    // XP2 declaration 0x2a102b0
+    int PillageImprovement(int iPlotIndex, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a10f70
+    int PillageBuilding(int iPlotIndex, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a103a0
+    int DestroyImprovement(int iPlotIndex, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a10500
+    int PillageSpecifiedImprovement(int iPlotIndex, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a10e40
+    int DestroySpecifiedImprovement(int iPlotIndex, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a107f0
+    int PillageSpecifiedDistrict(int iPlotIndex, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a10620
+    int DestroySpecifiedBuilding(int iPlotIndex, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a10af0
+    int DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer, int iMin, int iMax);
+    // XP2 declaration 0x2a110f0
+    int PillageDistrict(int iPlotIndex, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a11440
+    int LosePopulation(int iPlotIndex, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a11380
+    int DestroyCity(int iPlotIndex, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a114d0
+    int KillCivilian(int iPlotIndex, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a116e0
+    int DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int iMin, int iMax, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a11a50
+    int DamageGarrison(int iPlotIndex, int iMin, int iMax, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a11bb0
+    int DamageOuterDefenses(int iPlotIndex, int iMin, int iMax, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+    // XP2 declaration 0x2a11d30
+    int SpreadEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent, GameCore::PlayerTypes & iAffectedPlayer);
+};
+
+} // namespace GameCore::Game

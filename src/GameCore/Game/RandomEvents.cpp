@@ -601,82 +601,82 @@ void RandomEvents::DealEventDamage(uint eRandomEvent_Damage_Index, int iPlotInde
     GameCore::PlayerTypes eDamagePlayer = GameCore::PlayerTypes(-1);
     if (pDamageDefinition->GetDamageTypeHash() == 0x8400a083u) {
         const int iDamaged = PillageImprovement(iPlotIndex, eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][0] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][0] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x33c793b8u) {
         const int iDamaged = DestroyImprovement(iPlotIndex, eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][1] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][1] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x02593f1fu) {
         const int iDamaged = PillageSpecifiedImprovement(iPlotIndex,
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][2] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][2] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0xb8eaa363u) {
         const int iDamaged = DestroySpecifiedBuilding(iPlotIndex,
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][18] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][18] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x94d0056fu) {
         const int iDamaged = PillageSpecifiedDistrict(iPlotIndex,
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][17] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][17] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0xfdf34e62u) {
         const int iDamaged = DamageSpecifiedUnit(iPlotIndex,
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer,
             pDamageDefinition->GetMinHP(), pDamageDefinition->GetMaxHP());
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][16] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][16] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0xcaf81548u) {
         const int iDamaged = DestroySpecifiedImprovement(iPlotIndex,
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][3] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][3] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x940c14e1u) {
         const int iDamaged = PillageBuilding(iPlotIndex, eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][4] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][4] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x17548057u) {
         const int iDamaged = PillageDistrict(iPlotIndex, eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][5] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][5] += iDamaged;
         vPlayerDamages.m_DistrictsPillaged.emplace_back(iPlotIndex);
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x24424839u) {
         const int iDamaged = DestroyCity(iPlotIndex, eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][14] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][14] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x5c2e7a7du) {
         const int iDamaged = LosePopulation(iPlotIndex, eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][6] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][6] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0xb1e8a5d9u) {
         const int iDamaged = KillCivilian(iPlotIndex,
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][7] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][7] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0xe8571d69u) {
@@ -684,8 +684,8 @@ void RandomEvents::DealEventDamage(uint eRandomEvent_Damage_Index, int iPlotInde
             pDamageDefinition->GetMinHP(), pDamageDefinition->GetMaxHP(),
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventReference()->GetCollectionIndex()),
             eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][8] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][8] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x5e6ed6b7u) {
@@ -693,8 +693,8 @@ void RandomEvents::DealEventDamage(uint eRandomEvent_Damage_Index, int iPlotInde
             pDamageDefinition->GetMinHP(), pDamageDefinition->GetMaxHP(),
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventReference()->GetCollectionIndex()),
             eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][9] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][9] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0xef4e980bu) {
@@ -707,23 +707,23 @@ void RandomEvents::DealEventDamage(uint eRandomEvent_Damage_Index, int iPlotInde
         const int iDamaged = DamageGarrison(iPlotIndex, pDamageDefinition->GetMinHP(),
             pDamageDefinition->GetMaxHP(),
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][11] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][11] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0xff852d6cu) {
         const int iDamaged = DamageOuterDefenses(iPlotIndex, pDamageDefinition->GetMinHP(),
             pDamageDefinition->GetMaxHP(),
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][12] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][12] += iDamaged;
         return;
     }
     if (pDamageDefinition->GetDamageTypeHash() == 0x73b29801u) {
         const int iDamaged = SpreadEvent(iPlotIndex,
             GameCore::RandomEventTypes(pDamageDefinition->GetRandomEventTypeHash()), eDamagePlayer);
-        if (static_cast<unsigned long>(eDamagePlayer) <= 63ul)
-            vPlayerDamages.vValues[static_cast<unsigned long>(eDamagePlayer)][15] += iDamaged;
+        if (static_cast<unsigned long long>(eDamagePlayer) <= 63ul)
+            vPlayerDamages.vValues[static_cast<unsigned long long>(eDamagePlayer)][15] += iDamaged;
     }
 }
 

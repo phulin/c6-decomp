@@ -1,0 +1,69 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Game { class Instance; }
+namespace GameEffects { class IModifierObject; }
+namespace GameEffects { class IModifierObjectInterface; }
+namespace Serialization { class OStream; }
+
+#include "GameCore/PlotCoord.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameEffects/IRandomInterface.hpp"
+#include "GameEffects/ModifierObjectTypeId.hpp"
+#include "GameEffects/Objects/ModifierObject.hpp"
+#include "GameEffects/PlotIndex.hpp"
+#include "GameEffects/PlotReference.hpp"
+
+namespace GameEffects::Objects { class ArtifactExtraction; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const std::shared_ptr<GameEffects::Objects::ArtifactExtraction> &);
+}
+
+namespace GameEffects::Objects {
+
+class ArtifactExtraction : public GameEffects::Objects::ModifierObject, public GameEffects::IGameInterface, public GameEffects::IPlotInterface, public GameEffects::IRandomInterface {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const std::shared_ptr<GameEffects::Objects::ArtifactExtraction> &);
+    enum RandNumber { size = 1, };
+    GameCore::PlotCoord m_PlotID;
+    int m_Turn;
+    int m_RandNumbers[1];
+public:
+    // XP2 declaration 0x23723d0
+    ArtifactExtraction(GameCore::PlotCoord iPlotId, int iTurn);
+    // XP2 declaration 0x23724a0
+    virtual ~ArtifactExtraction();
+    // XP2 declaration 0x23724c0
+    virtual GameEffects::ModifierObjectTypeId GetTypeId() const;
+    // XP2 declaration 0x2372560
+    virtual GameEffects::IModifierObjectInterface * QueryInterface(const GameEffects::ModifierObjectTypeId & type, bool bAssert);
+    // XP2 declaration 0x2372650
+    virtual std::string ToString() const;
+    // XP2 declaration 0x23728e0
+    virtual bool IsTemporary() const;
+    // XP2 declaration 0x23724e0
+    virtual std::string GetTypeName() const;
+    // XP2 declaration 0x2372520
+    virtual std::string GetName() const;
+    // XP2 declaration 0x23727b0
+    virtual bool operator<(const GameEffects::IModifierObject & rhs) const;
+    // XP2 declaration 0x2372860
+    virtual bool operator==(const GameEffects::IModifierObject & rhs) const;
+    // XP2 declaration 0x23728f0
+    virtual GameCore::Game::Instance * EditGame();
+    // XP2 declaration 0x2372910
+    virtual const GameCore::Game::Instance * GetGame() const;
+    // XP2 declaration 0x2372930
+    virtual const GameEffects::PlotReference GetPlot() const;
+    // XP2 declaration 0x2372960
+    virtual const GameEffects::PlotIndex GetPlotIndex() const;
+    // XP2 declaration 0x2372990
+    virtual const GameCore::PlotCoord GetPlotLocation() const;
+    // XP2 declaration 0x23729d0
+    virtual bool IsFixedLocation() const;
+    // XP2 declaration 0x23729f0
+    virtual int GetRandomValue(int iIndex) const;
+};
+
+} // namespace GameEffects::Objects

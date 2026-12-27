@@ -109,8 +109,8 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
 
     ms_abProcessedTurnAutomation[static_cast<long>(kPlayer.GetID())] = false;
 
-    unsigned long loggingEnabled = 1;
-    unsigned long loggingOptions = 1;
+    unsigned long long loggingEnabled = 1;
+    unsigned long long loggingOptions = 1;
     Platform::DateTime time;
     char message[0x117];
     Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
@@ -128,7 +128,7 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
         const uint combinedLength = eventLength + timeLength;
         if (combinedLength >= 0x118) {
             const uint allocationSize = combinedLength + 1;
-            const unsigned long bufferSize = allocationSize;
+            const unsigned long long bufferSize = allocationSize;
             char* event = static_cast<char*>(Platform::Malloc(
                 bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
                 0x144, 3, 0));
@@ -394,8 +394,8 @@ void Processor::DoAutomation(Instance & kPlayer) {
             kUnit.SetNeedsAttention(true);
 
             char message[0x117];
-            unsigned long loggingEnabled = 1;
-            unsigned long loggingOptions = 1;
+            unsigned long long loggingEnabled = 1;
+            unsigned long long loggingOptions = 1;
             Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
             if (loggingEnabled) {
                 char eventBuffer[0x100];
@@ -413,7 +413,7 @@ void Processor::DoAutomation(Instance & kPlayer) {
                 const uint combinedLength = eventLength + timeLength;
                 if (combinedLength >= 0x118) {
                     const uint allocationSize = combinedLength + 1;
-                    const unsigned long bufferSize = allocationSize;
+                    const unsigned long long bufferSize = allocationSize;
                     char* event = static_cast<char*>(Platform::Malloc(
                         bufferSize,
                         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
@@ -629,8 +629,8 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
     constexpr const char* errorFormat =
         "RequestTurnUnready Error, Invalid ePlayer=%i "
         "@summary RequestTurnUnready Error, Invalid ePlayer @assign bolson\r\n";
-    unsigned long loggingEnabled = 1;
-    unsigned long loggingOptions = 1;
+    unsigned long long loggingEnabled = 1;
+    unsigned long long loggingOptions = 1;
     Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
     if (loggingEnabled) {
         Platform::DateTime time;
@@ -645,7 +645,7 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
         const uint combinedLength = eventLength + timeLength;
         if (combinedLength >= 0x118) {
             const uint allocationSize = combinedLength + 1;
-            const unsigned long bufferSize = allocationSize;
+            const unsigned long long bufferSize = allocationSize;
             char * event = static_cast<char *>(Platform::Malloc(
                 bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
                 0x186, 3, 0));

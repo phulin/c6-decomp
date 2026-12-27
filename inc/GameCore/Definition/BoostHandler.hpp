@@ -1,0 +1,85 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class BoostName; }
+
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Optional.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "int32.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Definition {
+
+class BoostHandler : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_OperationNameHash;
+    uint32 m_UniquenessTagHash;
+    uint32 m_WinnowFunctionHash;
+    ::String::Basic m_TechBoostType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_BehaviorTree;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_HandlerId;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_LuaScript;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_OperationName;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_UniquenessTag;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_WinnowFunction;
+    const GameCore::Definition::BoostName * m_BoostTypeReference;
+public:
+    // XP2 declaration 0x22243d0
+    BoostHandler() = default;
+    // XP2 declaration 0x2278dc0
+    // XP2 declaration 0x2278e20
+    virtual ~BoostHandler();
+    BoostHandler(const GameCore::Definition::BoostHandler &);
+    BoostHandler(GameCore::Definition::BoostHandler &&);
+    GameCore::Definition::BoostHandler & operator=(const GameCore::Definition::BoostHandler &);
+    GameCore::Definition::BoostHandler & operator=(GameCore::Definition::BoostHandler &&);
+    // XP2 declaration 0x21136b0
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x22244d0
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22afea0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x2113a00
+    const char * GetBehaviorTree() const;
+    // XP2 declaration 0x21ec070
+    void SetBehaviorTree(const char * behaviorTree);
+    const char * GetHandlerId() const;
+    // XP2 declaration 0x21ec0d0
+    void SetHandlerId(const char * handlerId);
+    const char * GetLuaScript() const;
+    // XP2 declaration 0x21ec130
+    void SetLuaScript(const char * luaScript);
+    const char * GetOperationName() const;
+    // XP2 declaration 0x2113a30
+    uint32 GetOperationNameHash() const;
+    // XP2 declaration 0x21ec190
+    void SetOperationName(const char * operationName);
+    const char * GetTechBoostType() const;
+    // XP2 declaration 0x21ec210
+    void SetTechBoostType(const char * techBoostType);
+    const char * GetUniquenessTag() const;
+    // XP2 declaration 0x2113a40
+    uint32 GetUniquenessTagHash() const;
+    // XP2 declaration 0x21ec230
+    void SetUniquenessTag(const char * uniquenessTag);
+    const char * GetWinnowFunction() const;
+    // XP2 declaration 0x2113a50
+    uint32 GetWinnowFunctionHash() const;
+    // XP2 declaration 0x21ec2b0
+    void SetWinnowFunction(const char * winnowFunction);
+    // XP2 declaration 0x21136a0
+    const GameCore::Definition::BoostName * GetBoostTypeReference() const;
+    // XP2 declaration 0x22845a0
+    void SetBoostTypeReference(const GameCore::Definition::BoostName * boostTypeReference);
+    // XP2 declaration 0x231af30
+    void ResolveProperties(::Database::IDatabaseQuery1 * db) noexcept;
+};
+
+} // namespace GameCore::Definition

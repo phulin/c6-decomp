@@ -1,0 +1,28 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class TypeInfo; }
+
+#include "GameEffects/Effects/PlayerEffect.hpp"
+#include "GameEffects/PlayerReference.hpp"
+
+namespace GameEffects::Effects {
+
+class AdjustFaithPeacefulReligionFounders final : public GameEffects::Effects::PlayerEffect {
+    int m_amount;
+public:
+    // XP2 declaration 0x234bf70
+    static const char * GetTypeName();
+    // XP2 declaration 0x234bf80
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x234bf90
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x234c010
+    virtual bool Apply(GameEffects::PlayerReference object);
+    // XP2 declaration 0x234c030
+    virtual bool Remove(GameEffects::PlayerReference object);
+};
+
+} // namespace GameEffects::Effects

@@ -139,7 +139,7 @@ void Concat(const wchar_t*, const wchar_t*, wchar_t*, std::size_t);
 }
 
 namespace Telemetry {
-unsigned long GetSessionHash();
+unsigned long long GetSessionHash();
 void PublishEvent(Telemetry::TagData&);
 }
 

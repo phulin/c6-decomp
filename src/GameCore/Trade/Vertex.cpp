@@ -57,7 +57,7 @@ bool Vertex::IsValid() const {
 size_t Vertex::GetHash() const {
     auto packed = (static_cast<uint64_t>(m_eType) << 48) |
                   (static_cast<uint64_t>(m_iData1) << 32) | static_cast<uint64_t>(m_iData2);
-    return std::MSVC2012::Detail::_Bitwise_hash<unsigned long>{}(packed);
+    return std::MSVC2012::Detail::_Bitwise_hash<unsigned long long>{}(packed);
 }
 
 // Linux XP2 RVA 0x2bf8680

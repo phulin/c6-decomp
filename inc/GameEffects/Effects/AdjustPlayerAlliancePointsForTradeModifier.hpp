@@ -1,0 +1,28 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class TypeInfo; }
+
+#include "GameEffects/Effects/PlayerEffect.hpp"
+#include "GameEffects/PlayerReference.hpp"
+
+namespace GameEffects::Effects {
+
+class AdjustPlayerAlliancePointsForTradeModifier final : public GameEffects::Effects::PlayerEffect {
+    int m_AlliancePoints;
+public:
+    // XP2 declaration 0x23a58c0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23a58d0
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23a58e0
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x23a5960
+    virtual bool Apply(GameEffects::PlayerReference object);
+    // XP2 declaration 0x23a5980
+    virtual bool Remove(GameEffects::PlayerReference object);
+};
+
+} // namespace GameEffects::Effects

@@ -1,0 +1,9 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore {
+
+enum class DomainTypes : int { NO_DOMAIN = -1, DOMAIN_SEA = 0, DOMAIN_AIR = 1, DOMAIN_LAND = 2, DOMAIN_IMMOBILE = 3, DOMAIN_HOVER = 4, NUM_DOMAIN_TYPES = 5, HASH_DOMAIN_LAND = -1226720596, HASH_DOMAIN_SEA = 1681829283, HASH_DOMAIN_AIR = 1402459247, HASH_DOMAIN_IMMOBILE = -1069826769, HASH_DOMAIN_HOVER = 1153576155, };
+
+} // namespace GameCore

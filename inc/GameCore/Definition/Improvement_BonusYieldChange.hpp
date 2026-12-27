@@ -1,0 +1,89 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class Civic; }
+namespace GameCore::Definition { class Improvement; }
+namespace GameCore::Definition { class Technology; }
+namespace GameCore::Definition { class Yield; }
+
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Optional.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "int32.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Definition {
+
+class Improvement_BonusYieldChange : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    int32 m_BonusYieldChange;
+    int32 m_Id;
+    ::String::Basic m_ImprovementType;
+    ::String::Basic m_YieldType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_PrereqCivic;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_PrereqTech;
+    const GameCore::Definition::Improvement * m_ImprovementReference;
+    const GameCore::Definition::Civic * m_PrereqCivicReference;
+    const GameCore::Definition::Technology * m_PrereqTechReference;
+    const GameCore::Definition::Yield * m_YieldReference;
+public:
+    // XP2 declaration 0x223b920
+    Improvement_BonusYieldChange() = default;
+    // XP2 declaration 0x227d670
+    // XP2 declaration 0x227d6b0
+    virtual ~Improvement_BonusYieldChange();
+    Improvement_BonusYieldChange(const GameCore::Definition::Improvement_BonusYieldChange &);
+    Improvement_BonusYieldChange(GameCore::Definition::Improvement_BonusYieldChange &&);
+    GameCore::Definition::Improvement_BonusYieldChange & operator=(const GameCore::Definition::Improvement_BonusYieldChange &);
+    GameCore::Definition::Improvement_BonusYieldChange & operator=(GameCore::Definition::Improvement_BonusYieldChange &&);
+    // XP2 declaration 0x22970b0
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x223b9b0
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22de390
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x2a41510
+    int32 GetBonusYieldChange() const;
+    // XP2 declaration 0x223b9c0
+    void SetBonusYieldChange(int32 bonusYieldChange);
+    int32 GetId() const;
+    // XP2 declaration 0x223b9d0
+    void SetId(int32 id);
+    const char * GetImprovementType() const;
+    // XP2 declaration 0x21ffd70
+    void SetImprovementType(const char * improvementType);
+    const char * GetPrereqCivic() const;
+    // XP2 declaration 0x21ffd90
+    void SetPrereqCivic(const char * prereqCivic);
+    const char * GetPrereqTech() const;
+    // XP2 declaration 0x21ffdf0
+    void SetPrereqTech(const char * prereqTech);
+    const char * GetYieldType() const;
+    // XP2 declaration 0x21ffe50
+    void SetYieldType(const char * yieldType);
+    const GameCore::Definition::Improvement * GetImprovementReference() const;
+    // XP2 declaration 0x2298a70
+    void SetImprovementReference(const GameCore::Definition::Improvement * improvementReference);
+    // XP2 declaration 0x2a41520
+    const GameCore::Definition::Civic * GetPrereqCivicReference() const;
+    // XP2 declaration 0x2298aa0
+    void SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference);
+    // XP2 declaration 0x2a41500
+    const GameCore::Definition::Technology * GetPrereqTechReference() const;
+    // XP2 declaration 0x2298ad0
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x2a414f0
+    const GameCore::Definition::Yield * GetYieldReference() const;
+    // XP2 declaration 0x2298b00
+    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
+    // XP2 declaration 0x231ca70
+    void ResolveProperties(::Database::IDatabaseQuery1 * db) noexcept;
+};
+
+} // namespace GameCore::Definition

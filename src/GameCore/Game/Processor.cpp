@@ -126,8 +126,8 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
 
 // The logging macro evaluates its arguments once for sizing and again for formatting.
 #define LOG_TURN(line, ...) do { \
-    unsigned long loggingEnabled = 1; \
-    unsigned long loggingOptions = 1; \
+    unsigned long long loggingEnabled = 1; \
+    unsigned long long loggingOptions = 1; \
     char message[0x117]; \
     const uint maxMessageSize = 0x117; \
     uint eventLength; \

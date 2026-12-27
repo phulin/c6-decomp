@@ -1,0 +1,53 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Quests { class QuestData; }
+namespace GameCore::Unit { class Instance; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Quests/Logic/BaseQuest.hpp"
+
+namespace GameCore::Quests::Logic {
+
+class ClearBarbarianCamp : public GameCore::Quests::Logic::BaseQuest {
+    GameCore::Message::Handle m_OnImprovementDestroyedByUnit;
+public:
+    // XP2 declaration 0x2c95dd0
+    // XP2 declaration 0x2c95e30
+    virtual ~ClearBarbarianCamp();
+    // XP2 declaration 0x2c96350
+    virtual const char * GetTypeName() const;
+    // XP2 declaration 0x2c96360
+    virtual void WriteParameterData(::Serialization::OStream & writeTo, const GameCore::Quests::QuestData & data);
+    // XP2 declaration 0x2c96370
+    virtual void ReadParameterData(::Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data);
+private:
+    // XP2 declaration 0x2c95e50
+    virtual void SubscribeToSignals_Impl();
+    // XP2 declaration 0x2c96020
+    virtual bool IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const;
+    // XP2 declaration 0x2c960f0
+    virtual void StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor);
+    // XP2 declaration 0x2c96100
+    virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
+    // XP2 declaration 0x2c96120
+    virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
+    // XP2 declaration 0x2c95ef0
+    void OnImprovementDestroyedByUnit(GameCore::ImprovementTypes eImprovement, const GameCore::Unit::Instance * pUnit);
+    // XP2 declaration 0x2c961a0
+    int GetMaximumCampDistance() const;
+    // XP2 declaration 0x2c961b0
+    GameCore::PlotCoord GetClientLocation(GameCore::PlayerTypes eClient) const;
+    // XP2 declaration 0x2c96130
+    bool IsCampNearClient(GameCore::PlayerTypes eClient, GameCore::PlotCoord kCampLocation) const;
+    // XP2 declaration 0x2c96030
+    bool IsAnyCampNearClient(GameCore::PlayerTypes eClient) const;
+};
+
+} // namespace GameCore::Quests::Logic

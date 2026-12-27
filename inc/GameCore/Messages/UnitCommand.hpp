@@ -1,0 +1,42 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "GameCore/Messages/BaseMessage.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
+
+namespace GameCore::Messages {
+
+class UnitCommand : public GameCore::Messages::BaseMessage {
+    enum  { HashValue = 1228419247, };
+protected:
+    GameCore::Player::ComponentID m_kUnit;
+    GameCore::Unit::Commands::Request m_kRequest;
+    static const char * ms_szIntanceName;
+public:
+    // XP2 declaration 0x2d28800
+    virtual GameCore::Messages::BaseMessage * CreateMessage();
+    // XP2 declaration 0x2d285c0
+    UnitCommand();
+    // XP2 declaration 0x2d28620
+    void Init(const GameCore::Player::ComponentID & kUnit, const GameCore::Unit::Commands::Request & kCommandRequest);
+    // XP2 declaration 0x2d28870
+    virtual bool GetUnreadiesTurn() const;
+    // XP2 declaration 0x2d28650
+    virtual void Execute() const;
+    // XP2 declaration 0x2d287d0
+    static const char * GetInstanceName();
+protected:
+    // XP2 declaration 0x2d28710
+    virtual void PutInBufferBody(::Serialization::OStream & kStream) const;
+    // XP2 declaration 0x2d28740
+    virtual void SetFromBufferBody(::Serialization::IStream & kStream);
+    // XP2 declaration 0x2d28770
+    virtual void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
+};
+
+} // namespace GameCore::Messages

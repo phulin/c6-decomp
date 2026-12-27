@@ -911,7 +911,7 @@ GameCore::FixedPoint ValueManager::Value(
     const auto & resolutionMod = (option == 1
         ? globalAi.GetCongressResolutionOptionOneModifierAnalyzers()
         : globalAi.GetCongressResolutionOptionTwoModifierAnalyzers()).at(
-            static_cast<unsigned long>(static_cast<int>(resolution)));
+            static_cast<unsigned long long>(static_cast<int>(resolution)));
     const auto & resDef = GameCore::Definitions::GetResolutionDefinitions().At(
         static_cast<unsigned>(resolution));
 

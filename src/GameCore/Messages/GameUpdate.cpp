@@ -75,8 +75,8 @@ void GameUpdate::Execute() const {
 
 logIgnoredUpdate:
     {
-        unsigned long loggingEnabled = 1;
-        unsigned long loggingOptions = 1;
+        unsigned long long loggingEnabled = 1;
+        unsigned long long loggingOptions = 1;
         Platform::DateTime time;
         char message[0x117];
         Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
@@ -91,7 +91,7 @@ logIgnoredUpdate:
             messageLength += timeLength;
             if (messageLength >= 0x118) {
                 const uint allocationSize = messageLength + 1;
-                const unsigned long bufferSize = allocationSize;
+                const unsigned long long bufferSize = allocationSize;
                 char* event = static_cast<char*>(Platform::Malloc(
                     bufferSize,
                     "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.cpp",

@@ -1,0 +1,43 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Data { class TypedVariantMap; }
+namespace GameCore::Player { class ComponentID; }
+
+#include "GameCore/Interfaces/IUnitOperations1.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
+#include "Types/GUID.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Exports {
+
+class UnitOperations : public GameCore::Interfaces::IUnitOperations1 {
+    uint m_uiRefCount;
+public:
+    // XP2 declaration 0x2c942a0
+    UnitOperations();
+    // XP2 declaration 0x2c942c0
+    ~UnitOperations();
+    // XP2 declaration 0x2c942d0
+    virtual void * QueryInterface(::Types::GUID guidInterface);
+    // XP2 declaration 0x2c94340
+    virtual bool CanStart(const GameCore::Player::ComponentID & kUnit, GameCore::Unit::Operations::Types::TypeHash eOperation, const ::Data::TypedVariantMap & kParameters, bool bIsExclusionTest, ::Data::TypedVariantMap * pkResults) const;
+    // XP2 declaration 0x2c94350
+    virtual void Request(const GameCore::Player::ComponentID & kUnit, GameCore::Unit::Operations::Types::TypeHash eOperation, const ::Data::TypedVariantMap & kParameters) const;
+protected:
+    // XP2 declaration 0x2c94330
+    virtual void Destroy();
+    // XP2 declaration 0x2c943a0
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c943b0
+    unsigned int DecrementReference();
+    unsigned int GetReferenceCount() const;
+public:
+    // XP2 declaration 0x2c94280
+    static void operator delete(void * p);
+    // XP2 declaration 0x2c94290
+    static void * operator new(size_t bytes);
+};
+
+} // namespace GameCore::Exports

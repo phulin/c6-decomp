@@ -1,0 +1,570 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Data { class TypedVariantMap; }
+namespace Data { class VariantMap; }
+class FAutoArchive;
+class GameAttribute;
+namespace GameCore::AI { class CityBuild; }
+namespace GameCore::Cache::City { class Instance; }
+namespace GameCore::City { struct IInitializationParameters; }
+namespace GameCore::Definition { class Yield; }
+namespace GameCore::District { class Instance; }
+namespace GameCore::Exports { class City; }
+namespace GameCore::Player { class Cities; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+class TrackedValue;
+
+#include "FAutoVariable.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/CachedValue.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CInstance.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Combat.hpp"
+#include "GameCore/City/Commands/ResultsType.hpp"
+#include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/DynamicAdjacencyBonus.hpp"
+#include "GameCore/City/DynamicBonusList.hpp"
+#include "GameCore/City/EventManager.hpp"
+#include "GameCore/City/Gold.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/HappinessModifiers.hpp"
+#include "GameCore/City/ImprovementValidTerrain.hpp"
+#include "GameCore/City/Power.hpp"
+#include "GameCore/City/ProductionKind.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/City/Resources.hpp"
+#include "GameCore/City/TerrainClassYieldImprovementModifiers.hpp"
+#include "GameCore/City/TerrainModifiers.hpp"
+#include "GameCore/City/Trade.hpp"
+#include "GameCore/City/TurnManager.hpp"
+#include "GameCore/City/YieldPerTerrainType.hpp"
+#include "GameCore/CityTransferTypes.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definitions/GetYieldDefinitions.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/DomainTypes.hpp"
+#include "GameCore/FeatureTypes.hpp"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/GreatPersonClassTypes.hpp"
+#include "GameCore/HappinessTypes.hpp"
+#include "GameCore/IDType.hpp"
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/LocalizationString.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/TerrainTypes.hpp"
+#include "GameCore/UnitTypes.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "GameEffects/ModifierObjectReference.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "String/BasicT.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Types/StaticArray.hpp"
+#include "Types/Vector.hpp"
+#include "uint.hpp"
+
+namespace GameCore::City { class Instance; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::City::Instance &);
+Serialization::IStream & operator>>(Serialization::IStream &, GameCore::City::Instance &);
+}
+
+namespace GameCore::City {
+
+class Instance : public GameCore::City::CInstance {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::City::Instance &);
+    friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::City::Instance &);
+    friend class BuildQueue;
+    friend class GameCore::Cache::City::Instance;
+    friend class GameCore::Exports::City;
+    friend class GameCore::Player::Cities;
+public:
+    struct BuildingYields;
+    using CityYieldsArray = std::vector<GameAttribute, std::allocator<GameAttribute> >;
+    using CityBuildingYieldsArray = std::vector<GameCore::City::Instance::BuildingYields, std::allocator<GameCore::City::Instance::BuildingYields> >;
+private:
+    using YieldArray = GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>;
+    using CachedYieldsArray = ::Types::Vector<GameCore::CachedValue<FixedPointT<8> >, ::Types::LinearAlloc::Default<1, 0> >;
+public:
+    struct BuildingYields {
+        GameCore::BuildingTypes m_eBuildingType;
+        GameCore::IndexList<FixedPointT<8>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> m_axYields;
+    };
+protected:
+    FAutoVariable<GameCore::PlayerTypes, GameCore::City::Instance> m_eOwnerBeforeOccupation;
+    FAutoVariable<GameCore::PlayerTypes, GameCore::City::Instance> m_eLiberator;
+    FAutoVariable<unsigned int, GameCore::City::Instance> m_cityAiId;
+    FAutoVariable<int, GameCore::City::Instance> m_iPopulation;
+    FAutoVariable<bool, GameCore::City::Instance> m_bCapital;
+    FAutoVariable<bool, GameCore::City::Instance> m_bOriginalCapital;
+    FAutoVariable<bool, GameCore::City::Instance> m_bTransferring;
+    FAutoVariable<GameCore::CityTransferTypes, GameCore::City::Instance> m_eLastTransferType;
+    FAutoVariable<GameCore::PlayerTypes, GameCore::City::Instance> m_eJustConqueredFrom;
+    FAutoVariable<GameCore::PlayerTypes, GameCore::City::Instance> m_eJustRebelledFrom;
+    FAutoVariable<int, GameCore::City::Instance> m_iLastBarbarianInvasionTurn;
+    FAutoVariable<bool, GameCore::City::Instance> m_bOccupied;
+    FAutoVariable<::Types::StaticArray<int, 64>, GameCore::City::Instance> m_iLastWarmongerPenalty;
+    FAutoVariable<int, GameCore::City::Instance> m_iProductionUnitChanges;
+    FAutoVariable<int, GameCore::City::Instance> m_iProductionBuildingChanges;
+    FAutoVariable<int, GameCore::City::Instance> m_iProductionDistrictChanges;
+    FAutoVariable<int, GameCore::City::Instance> m_iWonderEnvoy;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldModifiers;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aFollowerYieldModifiers;
+    FAutoVariable<GameCore::IndexList<FixedPointT<8>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldModifiersPerGovernorTitle;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldChanges;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldPerDistrict;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldPerUnitComplete;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldPerBuildingComplete;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldPerWonderComplete;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldModifierFromFaithCity;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldPerTerrainClassCities;
+    FAutoVariable<GameCore::IndexList<FixedPointT<8>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aExtraYieldPerPopulation;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aAllowIncomingRegionalStackingCounts;
+    FAutoVariable<GameCore::IndexList<FixedPointT<8>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aProjectYield;
+    FAutoVariable<eastl::vector<GameCore::City::HappinessModifiers, eastl::allocator>, GameCore::City::Instance> m_aCityHappinessModifierList;
+    FAutoVariable<eastl::vector<GameCore::City::TerrainModifiers, eastl::allocator>, GameCore::City::Instance> m_aCityTerrainModifierList;
+    FAutoVariable<eastl::vector<GameCore::City::ImprovementValidTerrain, eastl::allocator>, GameCore::City::Instance> m_aCityImprovementValidTerrainList;
+    FAutoVariable<eastl::vector<GameCore::City::TerrainClassYieldImprovementModifiers, eastl::allocator>, GameCore::City::Instance> m_aCityYieldPerTerrainClassCitiesImprovementList;
+    FAutoVariable<unsigned int, GameCore::City::Instance> m_uiProjectYieldProjectHash;
+    FAutoVariable<int, GameCore::City::Instance> m_iHousingPerDistrict;
+    FAutoVariable<eastl::vector<GameCore::City::DynamicAdjacencyBonus, eastl::allocator>, GameCore::City::Instance> m_aDynamicBonuses;
+    FAutoVariable<eastl::vector<GameCore::City::YieldPerTerrainType, eastl::allocator>, GameCore::City::Instance> m_aYieldPerTerrainType;
+    FAutoVariable<int, GameCore::City::Instance> m_iMaxUnitLevel;
+    FAutoVariable<FixedPointT<8>, GameCore::City::Instance> m_xUnitExperienceModifier;
+    FAutoVariable<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, GameCore::City::Instance> m_szName;
+    FAutoVariable<GameCore::City::Gold, GameCore::City::Instance> m_kGold;
+    FAutoVariable<GameCore::City::Growth, GameCore::City::Instance> m_kGrowth;
+    FAutoVariable<GameCore::City::Combat, GameCore::City::Instance> m_kCombat;
+    FAutoVariable<GameCore::City::Religion, GameCore::City::Instance> m_kReligion;
+    FAutoVariable<GameCore::City::Districts, GameCore::City::Instance> m_kDistricts;
+    FAutoVariable<GameCore::City::Culture, GameCore::City::Instance> m_kCulture;
+    FAutoVariable<GameCore::City::Citizens, GameCore::City::Instance> m_kCitizens;
+    FAutoVariable<GameCore::City::Buildings, GameCore::City::Instance> m_kBuildings;
+    FAutoVariable<GameCore::City::Resources, GameCore::City::Instance> m_kResources;
+    FAutoVariable<GameCore::City::Trade, GameCore::City::Instance> m_kTrade;
+    FAutoVariable<GameCore::City::BuildQueue, GameCore::City::Instance> m_kBuildQueue;
+    FAutoVariable<unsigned int, GameCore::City::Instance> m_aiController;
+    FAutoVariable<int, GameCore::City::Instance> m_iTurnCityFounded;
+    FAutoVariable<int, GameCore::City::Instance> m_iAttacksPerTurn;
+    FAutoVariable<int, GameCore::City::Instance> m_iGreatPersonPointBonusPercent;
+    FAutoVariable<bool, GameCore::City::Instance> m_bSettlerConsumePop;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldPerFlood;
+    FAutoVariable<::Types::Vector<GameCore::ImprovementTypes, ::Types::LinearAlloc::Default<1, 0> >, GameCore::City::Instance> m_aAllowedImprovements;
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >, GameCore::City::Instance> m_aPopulationChangeOnCreation;
+    FAutoVariable<GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::City::Instance> m_aYieldChangeBonusWithPowerModifier;
+    FAutoVariable<int, GameCore::City::Instance> m_iEspionageDefenseBonus;
+    FAutoVariable<bool, GameCore::City::Instance> m_bProjectProduction;
+    FAutoVariable<int, GameCore::City::Instance> m_iPreventBypassOuterDefenses;
+    FAutoVariable<int, GameCore::City::Instance> m_iPreventMeleeAttackOuterDefenses;
+    GameCore::City::CulturalIdentity m_kCulturalIdentity;
+    FAutoVariable<GameCore::City::Power, GameCore::City::Instance> m_kPower;
+    GameCore::City::TurnManager m_kTurnManager;
+    GameCore::City::EventManager m_kEventManager;
+    GameCore::Message::Handle m_kOnPlayerGaveInfluenceTokenHandle;
+    GameCore::Message::Handle m_kOnGreatPersonActivatedHandle;
+    GameCore::Message::Handle m_kOnBuildingConstructedHandle;
+    GameCore::AI::CityBuild * m_pCityBuildAI;
+    GameCore::City::Instance::CachedYieldsArray m_aCachedYields;
+private:
+    GameEffects::ModifierObjectReference m_ModifierObject;
+public:
+    // XP2 declaration 0x2892010
+    Instance();
+    // XP2 declaration 0x2893ac0
+    // XP2 declaration 0x2894350
+    virtual ~Instance();
+    // XP2 declaration 0x2894370
+    virtual bool IsKindOf(uint uiType) const;
+    // XP2 declaration 0x2894380
+    virtual bool IsFinalKindOf(uint uiType) const;
+    // XP2 declaration 0x2894390
+    virtual void Initialize(const GameCore::City::IInitializationParameters & kParams);
+    // XP2 declaration 0x28949a0
+    void SetComponentID(GameCore::PlayerTypes eOwner, GameCore::IDType id);
+    ::Data::VariantMap & EditAttributes();
+    // XP2 declaration 0x2420350
+    ::Data::TypedVariantMap & EditDynamicProperties();
+    // XP2 declaration 0x2894b30
+    virtual const char * GetName() const;
+    // XP2 declaration 0x2894b40
+    const GameCore::LocalizationString & GetLocalizedName() const;
+    // XP2 declaration 0x2894b50
+    void SetName(const char * pszName);
+    // XP2 declaration 0x2894c30
+    void SetLocalizedName(const GameCore::LocalizationString & szName);
+    // XP2 declaration 0x2898500
+    bool RestoreVisualState();
+    // XP2 declaration 0x2898630
+    bool RestoreVisibility();
+    // XP2 declaration 0x2894940
+    bool IsStateLocked() const;
+    // XP2 declaration 0x206e2e0
+    GameCore::PlayerTypes GetOwnerBeforeOccupation() const;
+    // XP2 declaration 0x281a2d0
+    void SetOwnerBeforeOccupation(GameCore::PlayerTypes ePreviousOwner);
+    // XP2 declaration 0x2713030
+    GameCore::PlayerTypes GetLiberator() const;
+    // XP2 declaration 0x2820620
+    void SetLiberator(GameCore::PlayerTypes eLiberator);
+    // XP2 declaration 0x1fe4bc0
+    int GetPopulation() const;
+    // XP2 declaration 0x2894cf0
+    void ChangePopulation(int iChange);
+    // XP2 declaration 0x1fe56d0
+    bool IsCapital() const;
+    // XP2 declaration 0x2894da0
+    void SetAsCapital(bool bNewValue);
+    // XP2 declaration 0x2002a40
+    bool IsOriginalCapital() const;
+    // XP2 declaration 0x2894e30
+    void SetAsOriginalCapital(bool bNewValue);
+    // XP2 declaration 0x2424f70
+    GameCore::CityTransferTypes GetLastTransferType() const;
+    // XP2 declaration 0x289bd60
+    void SetLastTransferType(GameCore::CityTransferTypes eNewValue);
+    // XP2 declaration 0x206e2d0
+    GameCore::PlayerTypes GetJustConqueredFrom() const;
+    // XP2 declaration 0x281a2b0
+    void SetJustConqueredFrom(GameCore::PlayerTypes eNewValue);
+    // XP2 declaration 0x206e2f0
+    GameCore::PlayerTypes GetJustRebelledFrom() const;
+    // XP2 declaration 0x2820600
+    void SetJustRebelledFrom(GameCore::PlayerTypes eNewValue);
+    // XP2 declaration 0x2bf0ec0
+    int GetLastBarbarianInvasionTurn() const;
+    // XP2 declaration 0x2bf0ed0
+    void SetLastBarbarianInvasionTurn(int iNewValue);
+    // XP2 declaration 0x2894a10
+    bool IsOccupied(bool ignoreNoPenalty) const;
+    // XP2 declaration 0x2894a50
+    void SetOccupied(bool bNewValue);
+    // XP2 declaration 0x2ab7860
+    int GetLastWarmongerPenalty(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2ab7820
+    void SetLastWarmongerPenalty(GameCore::PlayerTypes ePlayer, int iNewValue);
+    // XP2 declaration 0x2894ac0
+    bool CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const;
+    // XP2 declaration 0x242a030
+    bool IsTransferring() const;
+    // XP2 declaration 0x2894ea0
+    GameAttribute CalculateYield(GameCore::YieldTypes eYield, bool bIncludeSteps) const;
+    // XP2 declaration 0x2894ee0
+    GameAttribute CalculateYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind, bool bIncludeSteps) const;
+    // XP2 declaration 0x28968f0
+    GameAttribute CalculateProductionSpecificYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind, bool bIncludeSteps) const;
+    // XP2 declaration 0x2895b60
+    TrackedValue CalculateYieldFromBuildings(GameCore::YieldTypes eYield, bool bIncludeSteps) const;
+    // XP2 declaration 0x2896100
+    TrackedValue CalculateYieldFromDistricts(GameCore::YieldTypes eYield, bool bIncludeSteps) const;
+    // XP2 declaration 0x2897020
+    GameCore::FixedPoint CalculateYieldFromOwnedBuilding(GameCore::BuildingTypes eBuildingType, GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2897270
+    GameCore::FixedPoint GetYield(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2897370
+    GameCore::FixedPoint GetYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionType) const;
+    // XP2 declaration 0x2895950
+    GameCore::FixedPoint GetYieldFromTiles(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x28973c0
+    GameCore::FixedPoint GetYieldFromBuildings(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2895f50
+    GameCore::FixedPoint GetYieldFromPopulation(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2897410
+    GameCore::FixedPoint GetYieldFromDistricts(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2896290
+    GameCore::FixedPoint GetYieldFromOutgoingTradeRoutes(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x28962e0
+    GameCore::FixedPoint GetYieldFromIncomingTradeRoutes(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2896330
+    GameCore::FixedPoint GetYieldFromMajorTradePartners(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2897460
+    void SetYieldModifier(GameCore::YieldTypes eYield, int iValue);
+    // XP2 declaration 0x28974c0
+    void ChangeYieldModifier(GameCore::YieldTypes eYield, int iDelta);
+    // XP2 declaration 0x21d5240
+    int GetYieldModifier(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2897520
+    void SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue);
+    // XP2 declaration 0x2897580
+    void ChangeFollowerYieldModifier(GameCore::YieldTypes eYield, int iDelta);
+    int GetFollowerYieldModifier(GameCore::YieldTypes) const;
+    // XP2 declaration 0x28975e0
+    void SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue);
+    // XP2 declaration 0x2897650
+    void ChangeYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta);
+    // XP2 declaration 0x289c200
+    GameCore::FixedPoint GetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x28976c0
+    void SetYieldChange(GameCore::YieldTypes eYield, int iValue);
+    // XP2 declaration 0x2897720
+    void ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta);
+    int GetYieldChange(GameCore::YieldTypes);
+    // XP2 declaration 0x2420320
+    void ChangeUnitProductionBonus(int iValue);
+    // XP2 declaration 0x289c260
+    int GetUnitProductionBonus() const;
+    // XP2 declaration 0x24202c0
+    void ChangeBuildingProductionBonus(int iValue);
+    // XP2 declaration 0x289c2c0
+    int GetBuildingProductionBonus() const;
+    // XP2 declaration 0x24202f0
+    void ChangeDistrictProductionBonus(int iValue);
+    // XP2 declaration 0x289c290
+    int GetDistrictProductionBonus() const;
+    void SetHousingPerDistrict(int);
+    // XP2 declaration 0x2428590
+    void ChangeHousingPerDistrict(int iDelta);
+    // XP2 declaration 0x288c6c0
+    int GetHousingPerDistrict() const;
+    void SetYieldPerDistrict(GameCore::YieldTypes, int);
+    // XP2 declaration 0x2420810
+    void ChangeYieldPerDistrict(GameCore::YieldTypes eYield, int iDelta);
+    int GetYieldPerDistrict(GameCore::YieldTypes);
+    void SetExtraYieldPerPopulation(GameCore::YieldTypes, GameCore::FixedPoint);
+    // XP2 declaration 0x2428740
+    void ChangeExtraYieldPerPopulation(GameCore::YieldTypes eYield, GameCore::FixedPoint iDelta);
+    // XP2 declaration 0x289c490
+    GameCore::FixedPoint GetExtraYieldPerPopulation(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2898800
+    void ChangeAllowIncomingRegionalStackingCount(GameCore::YieldTypes eYield, int iDelta);
+    // XP2 declaration 0x2896ff0
+    bool IsAllowIncomingRegionalStacking(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2898840
+    void AddDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString);
+    // XP2 declaration 0x2898910
+    void RemoveDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield);
+    // XP2 declaration 0x2898a90
+    void AddImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString);
+    // XP2 declaration 0x2898b50
+    void RemoveImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield);
+    // XP2 declaration 0x2898c80
+    GameCore::City::DynamicBonusList GetDynamicAdjacencyBonuses(GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2898d10
+    void AddYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue);
+    // XP2 declaration 0x2898d70
+    void RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue);
+    // XP2 declaration 0x28963f0
+    int CalculateYieldPerTerrainType(GameCore::YieldTypes eYield) const;
+    int GetMaxUnitLevel() const;
+    // XP2 declaration 0x2422c30
+    void ChangeMaxUnitLevel(int iDelta);
+    GameCore::FixedPoint GetUnitExperienceModifier() const;
+    void ChangeUnitExperienceModifier(GameCore::FixedPoint);
+    // XP2 declaration 0x2423b00
+    void ChangeWonderGrantEnvoys(int iDelta);
+    // XP2 declaration 0x2bd7b60
+    int GetWonderGrantEnvoys() const;
+    // XP2 declaration 0x2423bc0
+    void ChangeYieldPerUnitComplete(GameCore::YieldTypes eYield, int iDelta);
+    // XP2 declaration 0x285fe40
+    int GetYieldPerUnitComplete(GameCore::YieldTypes eYield);
+    // XP2 declaration 0x2423b50
+    void ChangeYieldPerBuildingComplete(GameCore::YieldTypes eYield, int iDelta);
+    // XP2 declaration 0x2860280
+    int GetYieldPerBuildingComplete(GameCore::YieldTypes eYield);
+    // XP2 declaration 0x2423b80
+    void ChangeYieldPerWonderComplete(GameCore::YieldTypes eYield, int iDelta);
+    // XP2 declaration 0x2860260
+    int GetYieldPerWonderComplete(GameCore::YieldTypes eYield);
+    // XP2 declaration 0x24207d0
+    void ChangeYieldModifierFromFaithCity(GameCore::YieldTypes eYield, int iDelta);
+    // XP2 declaration 0x26adbc0
+    int GetYieldModifierFromFaithCity(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x24284d0
+    void ChangeAttacksPerTurn(int iDelta);
+    // XP2 declaration 0x291cc00
+    int GetAttacksPerTurn() const;
+    // XP2 declaration 0x2428560
+    void ChangeGreatPersonPointBonusPercent(int iDelta);
+    // XP2 declaration 0x2b146b0
+    int GetGreatPersonPointBonusPercent() const;
+    // XP2 declaration 0x24286e0
+    void SetSettlerConsumePop(bool bConsume);
+    // XP2 declaration 0x28214a0
+    bool GetSettlerConsumePop() const;
+    // XP2 declaration 0x242b550
+    void ChangeYieldPerFlood(GameCore::YieldTypes eYield, int iDelta);
+    // XP2 declaration 0x2bf6b70
+    int GetYieldPerFlood(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2420490
+    void ChangeEspionageDefenseBonus(int iDelta);
+    // XP2 declaration 0x2bea3e0
+    int GetEspionageDefenseBonus() const;
+    // XP2 declaration 0x2898eb0
+    void AddCityAllowedImprovement(GameCore::ImprovementTypes eImprovement);
+    // XP2 declaration 0x2898ed0
+    void RemoveCityAllowedImprovement(GameCore::ImprovementTypes eImprovement);
+    // XP2 declaration 0x2898fb0
+    bool GetCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) const;
+    // XP2 declaration 0x28c9010
+    void SetProjectProduction(bool bChange);
+    // XP2 declaration 0x2d8f8e0
+    bool GetProjectProduction();
+    // XP2 declaration 0x242b3b0
+    void ChangePopulationUnitCreated(int iDelta, GameCore::UnitTypes eUnit);
+    // XP2 declaration 0x2705c90
+    int GetPopulationUnitCreated(GameCore::UnitTypes eUnit) const;
+    // XP2 declaration 0x242b590
+    void ChangeYieldPerTerrainClassCities(GameCore::YieldTypes eYield, int iDelta);
+    int GetYieldPerTerrainClassCities(GameCore::YieldTypes) const;
+    // XP2 declaration 0x2898350
+    void AddYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta);
+    // XP2 declaration 0x2898390
+    void RemoveYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta);
+    // XP2 declaration 0x2898490
+    int GetYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement) const;
+    // XP2 declaration 0x28981d0
+    void AddCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain);
+    // XP2 declaration 0x2898200
+    void RemoveCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain);
+    // XP2 declaration 0x28982f0
+    bool HasCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) const;
+    // XP2 declaration 0x242b510
+    void ChangeYieldChangesBonusWithPowerModifier(GameCore::YieldTypes eYield, int iDelta);
+    // XP2 declaration 0x289c340
+    int GetYieldChangesBonusWithPowerModifier(GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x242b3f0
+    void SetPreventBypassOuterDefenses();
+    // XP2 declaration 0x242b410
+    void RemovePreventBypassOuterDefenses();
+    // XP2 declaration 0x26f92d0
+    bool GetPreventBypassOuterDefenses() const;
+    // XP2 declaration 0x242b440
+    void SetPreventMeleeAttackOuterDefenses();
+    // XP2 declaration 0x242b460
+    void RemovePreventMeleeAttackOuterDefenses();
+    // XP2 declaration 0x26f92e0
+    bool GetPreventMeleeAttackOuterDefenses() const;
+    // XP2 declaration 0x24200c0
+    GameCore::City::Districts & EditDistricts();
+    // XP2 declaration 0x1fe24a0
+    const GameCore::City::Districts & GetDistricts() const;
+    // XP2 declaration 0x2898710
+    const GameCore::District::Instance & GetDistrict() const;
+    // XP2 declaration 0x2898730
+    GameCore::District::Instance & EditDistrict();
+    // XP2 declaration 0x2898760
+    bool HasDistrict() const;
+    // XP2 declaration 0x2819910
+    GameCore::City::Citizens & EditCitizens();
+    // XP2 declaration 0x1fe4bd0
+    const GameCore::City::Citizens & GetCitizens() const;
+    // XP2 declaration 0x241f8b0
+    GameCore::City::Culture & EditCulture();
+    // XP2 declaration 0x20de150
+    const GameCore::City::Culture & GetCulture() const;
+    // XP2 declaration 0x241fea0
+    GameCore::City::Gold & EditGold();
+    // XP2 declaration 0x200de00
+    const GameCore::City::Gold & GetGold() const;
+    // XP2 declaration 0x241f9a0
+    GameCore::City::Growth & EditGrowth();
+    // XP2 declaration 0x1fe4ba0
+    const GameCore::City::Growth & GetGrowth() const;
+    // XP2 declaration 0x1fe4890
+    GameCore::City::BuildQueue & EditBuildQueue();
+    // XP2 declaration 0x1fcd0d0
+    const GameCore::City::BuildQueue & GetBuildQueue() const;
+    // XP2 declaration 0x241ff00
+    GameCore::City::Buildings & EditBuildings();
+    // XP2 declaration 0x1fe26d0
+    const GameCore::City::Buildings & GetBuildings() const;
+    // XP2 declaration 0x241f750
+    GameCore::City::Combat & EditCombat();
+    // XP2 declaration 0x21d52f0
+    const GameCore::City::Combat & GetCombat() const;
+    // XP2 declaration 0x2420430
+    GameCore::City::Religion & EditReligion();
+    // XP2 declaration 0x2002a70
+    const GameCore::City::Religion & GetReligion() const;
+    // XP2 declaration 0x24222e0
+    GameCore::City::Resources & EditResources();
+    // XP2 declaration 0x2002be0
+    const GameCore::City::Resources & GetResources() const;
+    // XP2 declaration 0x2420510
+    GameCore::City::Trade & EditTrade();
+    // XP2 declaration 0x20e0360
+    const GameCore::City::Trade & GetTrade() const;
+    // XP2 declaration 0x1fe5be0
+    const GameCore::City::CulturalIdentity & GetCulturalIdentity() const;
+    // XP2 declaration 0x2428490
+    GameCore::City::CulturalIdentity & EditCulturalIdentity();
+    // XP2 declaration 0x1fe5080
+    const GameCore::City::Power & GetPower() const;
+    // XP2 declaration 0x242b310
+    GameCore::City::Power & EditPower();
+    const GameCore::City::TurnManager & GetTurnManager();
+    // XP2 declaration 0x28bdee0
+    GameCore::City::TurnManager & EditTurnManager();
+    // XP2 declaration 0x2897780
+    void GetCityYields(GameCore::City::Instance::CityYieldsArray & yields) const;
+    // XP2 declaration 0x2897840
+    void GetCityBuildingYields(GameCore::City::Instance::CityBuildingYieldsArray & rOut) const;
+    // XP2 declaration 0x28979d0
+    void GetCityBuildingPotentialYields(GameCore::City::Instance::CityBuildingYieldsArray & rOut, bool bWithCityPower) const;
+    // XP2 declaration 0x2897cf0
+    void AddCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange);
+    // XP2 declaration 0x2897d40
+    void RemoveCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange);
+    // XP2 declaration 0x2897e70
+    GameCore::FixedPoint GetCityHappinessYieldModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2897f00
+    GameCore::FixedPoint GetCityHappinessGreatPersonModifier(GameCore::HappinessTypes eHappiness, GameCore::GreatPersonClassTypes eGreatPerson) const;
+    // XP2 declaration 0x21274c0
+    GameCore::AI::CityBuild & EditCityBuildAI();
+    // XP2 declaration 0x1fcd170
+    const GameCore::AI::CityBuild & GetCityBuildAI() const;
+    // XP2 declaration 0x2717930
+    bool HasCityBuildAI() const;
+    // XP2 declaration 0x1fe4b70
+    void SetCityBuildAI(GameCore::AI::CityBuild * ai);
+    // XP2 declaration 0x20214b0
+    GameCore::IDType GetAiController() const;
+    // XP2 declaration 0x20216e0
+    void SetAiController(GameCore::IDType controller);
+    // XP2 declaration 0x28bcfb0
+    FAutoArchive & GetAutoArchive();
+    // XP2 declaration 0x2898780
+    void PostAutoArchiveCreate();
+    // XP2 declaration 0x2899050
+    bool GetManagedPlots(GameCore::City::Commands::ResultsType * pkResults) const;
+    // XP2 declaration 0x1fe5950
+    int GetTurnCityFounded() const;
+    // XP2 declaration 0x289bd90
+    void SetTurnCityFounded(int iNewTurn);
+    // XP2 declaration 0x28992e0
+    bool IsCityState() const;
+    // XP2 declaration 0x2897f90
+    void AddCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange);
+    // XP2 declaration 0x2897fd0
+    void RemoveCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange);
+    // XP2 declaration 0x28980d0
+    GameCore::FixedPoint GetCityTerrainAdjacentImprovementModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2898170
+    bool HasCityTerrainAdjacentImprovementModifier(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield) const;
+    // XP2 declaration 0x2899300
+    GameEffects::ModifierObjectReference GetModifierObject() const;
+    // XP2 declaration 0x2894300
+    void SetModifierObject(GameEffects::ModifierObjectReference o) const;
+protected:
+    // XP2 declaration 0x28939b0
+    void SubscribeToSignals();
+    // XP2 declaration 0x28942c0
+    void UnsubscribeFromSignals();
+    // XP2 declaration 0x2894950
+    void OnGameStateLocked(bool bState);
+    // XP2 declaration 0x2891fc0
+    void ResetCache();
+    // XP2 declaration 0x28965a0
+    void AddProductionSpecificYield(GameAttribute & attr, GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind) const;
+};
+
+} // namespace GameCore::City

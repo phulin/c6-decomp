@@ -1,0 +1,75 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+class AutoVariableString;
+namespace Data { class TypedVariantMap; }
+namespace GameCore::Map::Plot { class Instance; }
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Unit { class Instance; }
+namespace GameCore::Unit::Operations { struct Node; }
+namespace GameCore::Unit::Operations { struct Operation; }
+namespace GameCore::Unit::Operations { struct ProcessingData; }
+namespace GameCore::Unit::Operations { struct Request; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "GameCore/SharedParameters/Instance.hpp"
+#include "GameCore/SharedParameters/InstanceRef.hpp"
+#include "GameCore/SharedParameters/Location0.hpp"
+#include "GameCore/Unit/Operations/BaseHandler.hpp"
+#include "GameCore/Unit/Operations/ResultsType.hpp"
+#include "GameCore/Unit/Operations/Types/TypeHash.hpp"
+#include "GameCore/UnitOperationTypes.hpp"
+#include "GameCore/WMDTypes.hpp"
+
+namespace GameCore::Unit::Operations {
+
+class WMDStrike : public GameCore::Unit::Operations::BaseHandler {
+    struct ClassParameters;
+    struct ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {
+        GameCore::WMDTypes eWMDType;
+        // XP2 declaration 0x2db94a0
+        virtual bool Read(::Serialization::IStream & loadFrom);
+        // XP2 declaration 0x2db9450
+        virtual bool Write(::Serialization::OStream & saveTo) const;
+        // XP2 declaration 0x2db94f0
+        virtual bool Read(const ::Data::TypedVariantMap & kParameters);
+        // XP2 declaration 0x2db9550
+        virtual AutoVariableString toString() const;
+    };
+public:
+    // XP2 declaration 0x2db93b0
+    static void Register();
+    // XP2 declaration 0x2db93e0
+    static GameCore::Unit::Operations::WMDStrike * Create();
+    // XP2 declaration 0x2db9e00
+    static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
+    // XP2 declaration 0x2db9420
+    static GameCore::UnitOperationTypes GetOperationType();
+    // XP2 declaration 0x2db95c0
+    WMDStrike();
+    // XP2 declaration 0x2db95f0
+    virtual bool Update(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::ProcessingData & kCallerData);
+    // XP2 declaration 0x2db96a0
+    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    // XP2 declaration 0x2db9bc0
+    virtual GameCore::SharedParameters::InstanceRef MakeParameters() const;
+    // XP2 declaration 0x2db9f90
+    virtual GameCore::Unit::Operations::WMDStrike::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
+    // XP2 declaration 0x2db9fa0
+    virtual const GameCore::Unit::Operations::WMDStrike::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
+    // XP2 declaration 0x2db9ad0
+    static bool MakeRequest(GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kTargetLocation, GameCore::Unit::Operations::Request * pkRequest);
+};
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2db9e00
+inline GameCore::Unit::Operations::Types::TypeHash WMDStrike::GetOperationHash() {
+    return Types::TypeHash::WMD_STRIKE;
+}
+
+} // namespace GameCore::Unit::Operations

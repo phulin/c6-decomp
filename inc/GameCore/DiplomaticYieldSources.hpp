@@ -1,0 +1,9 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore {
+
+enum class DiplomaticYieldSources : int { NONE = 0, LIBERATION = 1, WAR_DECLARATION_INITIATED = 2, WAR_DECLARATION_RECEIVED = 3, SURPRISE_WAR_INITIATED = 4, LIBERATION_WAR_INITIATED = 5, TERRITORIAL_EXPANSION_WAR_INITIATED = 6, CITY_CAPTURED = 7, PROTECTORATE_WAR_INITIATED = 8, };
+
+} // namespace GameCore

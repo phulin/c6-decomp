@@ -1,0 +1,33 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class TypeInfo; }
+
+#include "GameCore/GreatWorkObjectTypes.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "GameEffects/CityReference.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
+
+namespace GameEffects::Effects {
+
+class AdjustCityGreatWorkYield final : public GameEffects::Effects::CityEffect {
+    GameCore::GreatWorkObjectTypes m_eGreatWorkObject;
+    GameCore::YieldTypes m_eYieldType;
+    int m_iYieldChange;
+    int m_iScalingFactor;
+public:
+    // XP2 declaration 0x2346980
+    static const char * GetTypeName();
+    // XP2 declaration 0x2346990
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23469a0
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x2346b50
+    virtual bool Apply(GameEffects::CityReference object);
+    // XP2 declaration 0x2346b80
+    virtual bool Remove(GameEffects::CityReference object);
+};
+
+} // namespace GameEffects::Effects

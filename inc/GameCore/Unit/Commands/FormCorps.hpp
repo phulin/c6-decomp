@@ -1,0 +1,47 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Player { class UnitID; }
+namespace GameCore::SharedParameters { struct SingleUnit; }
+namespace GameCore::Unit::Commands { struct Command; }
+namespace GameCore::Unit::Commands { struct Request; }
+namespace GameCore::Unit { class Instance; }
+
+#include "GameCore/IDType.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/SharedParameters/InstanceRef.hpp"
+#include "GameCore/Unit/Commands/BaseHandler.hpp"
+#include "GameCore/Unit/Commands/ResultsType.hpp"
+#include "GameCore/UnitCommandTypes.hpp"
+
+namespace GameCore::Unit::Commands {
+
+class FormCorps : public GameCore::Unit::Commands::BaseHandler {
+    using ClassParameters = GameCore::SharedParameters::SingleUnit;
+public:
+    // XP2 declaration 0x2d81d90
+    static void Register();
+    // XP2 declaration 0x2d81e10
+    static GameCore::Unit::Commands::FormCorps * Create();
+    // XP2 declaration 0x2d81e70
+    FormCorps();
+    // XP2 declaration 0x2d81e90
+    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
+    // XP2 declaration 0x2d822b0
+    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand);
+    // XP2 declaration 0x2d827e0
+    virtual GameCore::SharedParameters::InstanceRef MakeParameters() const;
+    // XP2 declaration 0x2d81e50
+    static GameCore::UnitCommandTypes GetCommandType();
+    // XP2 declaration 0x2d826a0
+    static bool MakeRequests(const GameCore::Player::UnitID & unitId, GameCore::Unit::Commands::Request * request);
+    // XP2 declaration 0x2d82740
+    static bool MakeRequests(const GameCore::PlayerTypes playerId, GameCore::IDType unitId, GameCore::Unit::Commands::Request * request);
+    // XP2 declaration 0x2d82880
+    static GameCore::Unit::Commands::FormCorps::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    // XP2 declaration 0x2d82870
+    static const GameCore::Unit::Commands::FormCorps::ClassParameters * GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters);
+};
+
+} // namespace GameCore::Unit::Commands

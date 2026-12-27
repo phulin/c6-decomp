@@ -1,0 +1,64 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Optional.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "int32.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Definition {
+
+class Era_XP1 : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_EraTypeHash;
+    int32 m_LiberatedEnvoys;
+    GameCore::Optional<int> m_GameEraMaximumTurns;
+    GameCore::Optional<int> m_GameEraMinimumTurns;
+    ::String::Basic m_EraType;
+public:
+    // XP2 declaration 0x2232e80
+    Era_XP1() = default;
+    // XP2 declaration 0x227ba60
+    // XP2 declaration 0x227ba90
+    virtual ~Era_XP1();
+    Era_XP1(const GameCore::Definition::Era_XP1 &);
+    Era_XP1(GameCore::Definition::Era_XP1 &&);
+    GameCore::Definition::Era_XP1 & operator=(const GameCore::Definition::Era_XP1 &);
+    GameCore::Definition::Era_XP1 & operator=(GameCore::Definition::Era_XP1 &&);
+    int32 GetDatabaseRowId() const;
+    // XP2 declaration 0x2232ed0
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22c8ca0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x22c91d0
+    uint32 GetTypeHash() const;
+    // XP2 declaration 0x231be20
+    const char * GetTypeName() const;
+    const char * GetEraType() const;
+    uint32 GetEraTypeHash() const;
+    // XP2 declaration 0x21f7f40
+    void SetEraType(const char * eraType);
+    // XP2 declaration 0x299de10
+    GameCore::Optional<int> GetGameEraMaximumTurns() const;
+    // XP2 declaration 0x2232ee0
+    void SetGameEraMaximumTurns(const GameCore::Optional<int> & gameEraMaximumTurns);
+    // XP2 declaration 0x299ddf0
+    GameCore::Optional<int> GetGameEraMinimumTurns() const;
+    // XP2 declaration 0x2232ef0
+    void SetGameEraMinimumTurns(const GameCore::Optional<int> & gameEraMinimumTurns);
+    // XP2 declaration 0x2b25ae0
+    int32 GetLiberatedEnvoys() const;
+    // XP2 declaration 0x2232f00
+    void SetLiberatedEnvoys(int32 liberatedEnvoys);
+    // XP2 declaration 0x231bdf0
+    void ResolveProperties(::Database::IDatabaseQuery1 * pQuery);
+};
+
+} // namespace GameCore::Definition

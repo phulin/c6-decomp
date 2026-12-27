@@ -1,0 +1,28 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class TypeInfo; }
+
+#include "GameEffects/Effects/PlayerEffect.hpp"
+#include "GameEffects/PlayerReference.hpp"
+
+namespace GameEffects::Effects {
+
+class AdjustAnyonePlunderFavor final : public GameEffects::Effects::PlayerEffect {
+    int m_iAmount;
+public:
+    // XP2 declaration 0x23cdb00
+    static const char * GetTypeName();
+    // XP2 declaration 0x23cdb10
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23cdb20
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x23cdbb0
+    virtual bool Apply(GameEffects::PlayerReference object);
+    // XP2 declaration 0x23cdbd0
+    virtual bool Remove(GameEffects::PlayerReference object);
+};
+
+} // namespace GameEffects::Effects

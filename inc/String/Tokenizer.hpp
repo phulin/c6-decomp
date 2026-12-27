@@ -1,0 +1,61 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "uint.hpp"
+#include "uint32.hpp"
+
+namespace String {
+
+class Tokenizer {
+    class iterator;
+    enum ITERATION_TYPE { ITER_TYPE_DEFAULT = 0, ITER_TYPE_VERBOSE = 1, };
+    class iterator {
+        friend class Tokenizer;
+        char * m_szStart;
+        char * m_szEnd;
+        const ::String::Tokenizer * m_pTokenizer;
+        ::String::Tokenizer::ITERATION_TYPE m_eIterType;
+    public:
+        iterator();
+        // XP2 declaration 0x2d70c10
+        char * operator*() const;
+        const bool operator==(const ::String::Tokenizer::iterator &) const;
+        // XP2 declaration 0x2d70be0
+        const bool operator!=(const ::String::Tokenizer::iterator & kRhs) const;
+        const ::String::Tokenizer::iterator operator++(int);
+        const ::String::Tokenizer::iterator & operator++();
+        const ::String::Tokenizer::iterator operator--(int);
+        const ::String::Tokenizer::iterator & operator--();
+    private:
+        // XP2 declaration 0x2d70c20
+        iterator(char * szStart, char * szEnd, const ::String::Tokenizer * pTokenizer, ::String::Tokenizer::ITERATION_TYPE eIterType);
+    };
+    char * m_acBuffer;
+    const char * m_szSeparators;
+    uint32 m_uiBufferLength;
+    uint32 m_uiBufferSize;
+    ::String::Basic m_sSeparators;
+    bool m_bOwnsStringBuffer;
+public:
+    Tokenizer();
+    ~Tokenizer();
+    void SetString(char *, bool);
+    void SetString(char *, size_t, bool);
+    void SetString(const char *);
+    void SetString(const char *, size_t);
+    void SetSeparatorCharacters(const char *, bool);
+    void SetSeparatorCharacters(const char *);
+    uint GetCount(::String::Tokenizer::ITERATION_TYPE);
+    ::String::Tokenizer::iterator Begin(::String::Tokenizer::ITERATION_TYPE);
+    // XP2 declaration 0x2d70bf0
+    ::String::Tokenizer::iterator End(::String::Tokenizer::ITERATION_TYPE eIterType);
+private:
+    Tokenizer(const ::String::Tokenizer &);
+    const ::String::Tokenizer & operator=(const ::String::Tokenizer &);
+    void Terminate(char *);
+};
+
+} // namespace String

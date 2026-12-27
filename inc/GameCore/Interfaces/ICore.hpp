@@ -1,0 +1,18 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+#include "uint.hpp"
+
+namespace GameCore::Interfaces {
+
+class ICore {
+public:
+    // XP2 declaration 0x288d2e0
+    // XP2 declaration 0x288d2f0
+    virtual ~ICore();
+    virtual bool IsKindOf(uint) const = 0;
+    virtual bool IsFinalKindOf(uint) const = 0;
+};
+
+} // namespace GameCore::Interfaces

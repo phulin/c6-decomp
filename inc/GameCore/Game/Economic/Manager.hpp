@@ -1,0 +1,221 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+class AutoVariableString;
+namespace GameCore::City { class Instance; }
+namespace GameCore::Game::Economic { struct ResourceMonopolySummary; }
+namespace GameCore::Game { class IInstance; }
+namespace GameCore::Game { class Instance; }
+namespace GameCore { struct ImprovementInitializationParameters; }
+namespace GameCore::Map::Plot { class Instance; }
+namespace GameCore::Player { class CityID; }
+namespace GameCore::Player { class Instance; }
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Unit { class Instance; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "FAutoArchiveClassContainer.hpp"
+#include "FAutoVariable.hpp"
+#include "GameCore/City/Operations/ResultsType.hpp"
+#include "GameCore/CityTransferTypes.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
+#include "GameCore/Game/Component/VisualStateSequence.hpp"
+#include "GameCore/Game/CreateComponentFunc.hpp"
+#include "GameCore/Game/Economic/PlayerCorporation.hpp"
+#include "GameCore/Game/Economic/PlayerIndustry.hpp"
+#include "GameCore/Game/Economic/PlayerResourceArray.hpp"
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/ResourceTypes.hpp"
+#include "GameCore/TechTypes.hpp"
+#include "GameCore/Unit/Operations/ResultsType.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicU8.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Types/Vector.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Game::Economic { class Manager; }
+namespace Serialization {
+Serialization::OStream & operator<<(Serialization::OStream &, const GameCore::Game::Economic::Manager &);
+Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Game::Economic::Manager &);
+}
+
+namespace GameCore::Game::Economic {
+
+class Manager : public GameCore::Game::Component::IInstance {
+    friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Game::Economic::Manager &);
+    friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Game::Economic::Manager &);
+    using PlayerIndustryArray = eastl::vector<GameCore::Game::Economic::PlayerIndustry, eastl::allocator>;
+    using PlayerCorporationArray = eastl::vector<GameCore::Game::Economic::PlayerCorporation, eastl::allocator>;
+protected:
+    static uint ms_uiComponentIndex;
+    static uint ms_uiComponentID;
+public:
+    static const uint GAME_ECONOMIC_LOGGING = 979755392;
+private:
+    FAutoArchiveClassContainer<GameCore::Game::Economic::Manager> m_syncArchive;
+    FAutoVariable<::Types::Vector<GameCore::Game::Economic::ResourceMonopolySummary, ::Types::LinearAlloc::Default<1, 0> >, GameCore::Game::Economic::Manager> m_aResourceMonopolies;
+    FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Game::Economic::Manager> m_aMapResources;
+    FAutoVariable<eastl::vector<eastl::vector<int, eastl::allocator>, eastl::allocator>, GameCore::Game::Economic::Manager> m_aPlayerControlledResources;
+    FAutoVariable<eastl::vector<GameCore::Game::Economic::PlayerIndustry, eastl::allocator>, GameCore::Game::Economic::Manager> m_aPlayerIndustries;
+    FAutoVariable<eastl::vector<GameCore::Game::Economic::PlayerCorporation, eastl::allocator>, GameCore::Game::Economic::Manager> m_aPlayerCorporations;
+    int m_iNumResources;
+    GameCore::Message::Handle m_kOnImprovementConstructedHandle;
+    GameCore::Message::Handle m_kOnImprovementPillagedHandle;
+    GameCore::Message::Handle m_kOnImprovementRepairedHandle;
+    GameCore::Message::Handle m_kOnImprovementDestroyedHandle;
+    GameCore::Message::Handle m_kOnImprovementDestroyedByUnitHandle;
+    GameCore::Message::Handle m_kOnTechResearchedHandle;
+    GameCore::Message::Handle m_kOnCityTransferredHandle;
+    GameCore::Message::Handle m_kOnResourceVisibilityChanged;
+public:
+    // XP2 declaration 0x2646460
+    static const GameCore::Game::Economic::Manager & Get();
+    // XP2 declaration 0x2646480
+    static GameCore::Game::Economic::Manager & Edit();
+    // XP2 declaration 0x26464a0
+    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
+    // XP2 declaration 0x2646520
+    static GameCore::Game::Economic::Manager * CreateComponent();
+    const GameCore::Game::Instance & GetParent() const;
+    GameCore::Game::Instance & EditParent();
+    // XP2 declaration 0x2646590
+    Manager();
+    // XP2 declaration 0x26468d0
+    // XP2 declaration 0x2646990
+    virtual ~Manager();
+    Manager(const GameCore::Game::Economic::Manager &);
+    GameCore::Game::Economic::Manager & operator=(const GameCore::Game::Economic::Manager &);
+    // XP2 declaration 0x26469b0
+    virtual void Initialize(GameCore::Game::IInstance * pkParent);
+    // XP2 declaration 0x2646e50
+    virtual void Uninitialize();
+    // XP2 declaration 0x2646f40
+    virtual void Reset();
+    // XP2 declaration 0x26472b0
+    virtual void DoTurn();
+    // XP2 declaration 0x2647070
+    virtual bool InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x2647080
+    virtual bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
+    // XP2 declaration 0x26472c0
+    void RecalculateValues();
+    // XP2 declaration 0x2646a50
+    void SubscribeToSignals();
+    // XP2 declaration 0x2646ed0
+    void UnsubscribeFromSignals();
+    // XP2 declaration 0x2647b60
+    void OnImprovementConstructed(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & params);
+    // XP2 declaration 0x26481c0
+    void OnImprovementPillaged(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes eImprovement);
+    // XP2 declaration 0x2648290
+    void OnImprovementRepaired(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes eImprovement);
+    // XP2 declaration 0x2648360
+    void OnImprovementDestroyed(GameCore::Map::Plot::Instance * plot, GameCore::PlayerTypes ePreviousOwner, GameCore::ImprovementTypes eImprovement, bool bTrue);
+    // XP2 declaration 0x2648440
+    void OnImprovementDestroyedByUnit(GameCore::ImprovementTypes eImprovement, const GameCore::Unit::Instance * pkUnit);
+    // XP2 declaration 0x2648580
+    void OnTechResearched(GameCore::Player::Instance * pkPlayer, GameCore::TechTypes eTech);
+    // XP2 declaration 0x2648a80
+    void OnCityTransferred(const GameCore::City::Instance * pkCity, GameCore::PlayerTypes eNewOwner, GameCore::CityTransferTypes eTransferType);
+    // XP2 declaration 0x2649e50
+    void OnPlotAnnexed(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, GameCore::Map::Plot::Instance * pkPlot, GameCore::Player::CityID cityID);
+    // XP2 declaration 0x2648c00
+    void OnResourceVisibilityChanged(GameCore::Player::Instance * pkPlayer, GameCore::ResourceTypes eResource);
+    int GetNumResources();
+    // XP2 declaration 0x264ccc0
+    int GetNumResourceType(GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x2649f70
+    void GetMapResources(eastl::vector<int, eastl::allocator> & pkBuffer) const;
+    // XP2 declaration 0x2649fe0
+    void GetResourceMonopolies(eastl::vector<GameCore::Game::Economic::ResourceMonopolySummary, eastl::allocator> & pkBuffer) const;
+    // XP2 declaration 0x26472e0
+    void CalculatePlayerControlledResources();
+    // XP2 declaration 0x2647770
+    void CalculateResourceMonopolies();
+    // XP2 declaration 0x2649920
+    int GetNumControlledResources(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x264b790
+    int GetNumIndustries(GameCore::PlayerTypes ePlayer, bool bActiveOnly) const;
+    // XP2 declaration 0x264b7e0
+    int GetNumCorporations(GameCore::PlayerTypes ePlayer, bool bActiveOnly) const;
+    // XP2 declaration 0x26498a0
+    GameCore::PlayerTypes GetCorporationPlayer(GameCore::ResourceTypes eResource);
+    // XP2 declaration 0x264b680
+    void GetPlayerControlledResources(GameCore::Game::Economic::PlayerResourceArray & pkBuffer) const;
+    // XP2 declaration 0x264a030
+    void GetPlayerIndustries(GameCore::Game::Economic::Manager::PlayerIndustryArray & pkBuffer) const;
+    // XP2 declaration 0x264a0c0
+    void GetPlayerCorporations(GameCore::Game::Economic::Manager::PlayerCorporationArray & pkBuffer) const;
+    // XP2 declaration 0x264a1b0
+    bool CityHasResourceCorporation(const GameCore::City::Instance * pkCity, GameCore::ResourceTypes eResource, bool bIncludeDisabled, GameCore::City::Operations::ResultsType * pkResults) const;
+    // XP2 declaration 0x264a470
+    bool HasResourceMonopoly(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x264a5c0
+    bool HasResourceMonopolyOf(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x264b860
+    bool IsResourceMonopoly(GameCore::ResourceTypes eResource);
+    // XP2 declaration 0x264b8a0
+    GameCore::PlayerTypes GetResourceMonopolyPlayer(GameCore::ResourceTypes eResource);
+    // XP2 declaration 0x264b8e0
+    int GetGoldFromMonopolies(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x264ba80
+    int GetTourismFromMonopolies(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2649140
+    bool CanHaveIndustry(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    // XP2 declaration 0x264a730
+    bool CanCreateIndustryAt(GameCore::PlayerTypes ePlayer, GameCore::ImprovementTypes eImprovement, const GameCore::Map::Plot::Instance * pkPlot, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    // XP2 declaration 0x26494f0
+    bool CanHaveCorporation(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    // XP2 declaration 0x264aa30
+    bool CanFoundCorporationAt(GameCore::PlayerTypes ePlayer, GameCore::ImprovementTypes eImprovement, const GameCore::Map::Plot::Instance * pkPlot, GameCore::Unit::Operations::ResultsType * pkResults) const;
+    // XP2 declaration 0x264abb0
+    bool HasIndustry(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2649de0
+    bool HasIndustryOf(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x264ac00
+    bool HasCorporation(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x264ac50
+    bool HasCorporationOf(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x264acc0
+    bool CityHasImprovementType(const GameCore::City::Instance * pkCity, GameCore::ImprovementTypes eImprovement) const;
+    // XP2 declaration 0x264b5d0
+    bool HasAvailableBuildingForProduct(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x264ad20
+    bool CanCreateNewProduct(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x264ae20
+    bool GrantRandomProduct(GameCore::PlayerTypes eActingPlayer, GameCore::City::Instance * pkCity, GameCore::ResourceTypes eResource);
+    // XP2 declaration 0x2648c10
+    void EstablishIndustry(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2649940
+    void DeactivateIndustry(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2649ad0
+    void ReactivateIndustry(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2648ce0
+    void FoundCorporation(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x26499e0
+    void DeactivateCorporation(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2649b70
+    void ReactivateCorporation(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2649c60
+    void RemoveIndustry(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2649d20
+    void RemoveCorporation(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x264bbe0
+    const ::String::BasicU8 GetCorporationName(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const;
+    // XP2 declaration 0x264bcd0
+    void SetCorporationName(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, ::String::BasicU8 sName);
+    // XP2 declaration 0x26471c0
+    bool IsActive() const;
+    // XP2 declaration 0x264a3e0
+    bool IsAllowedToUse(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x26471e0
+    void HandleLogging(::String::Basic sEventType, GameCore::ResourceTypes eResource, int iAmount, GameCore::PlayerTypes ePlayer);
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Game::Economic

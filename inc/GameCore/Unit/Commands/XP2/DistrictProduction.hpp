@@ -1,0 +1,31 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Unit::Commands { struct Command; }
+namespace GameCore::Unit { class Instance; }
+
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/Unit/Commands/DistrictProduction.hpp"
+#include "GameCore/Unit/Commands/ResultsType.hpp"
+
+namespace GameCore::Unit::Commands::XP2 {
+
+class DistrictProduction : public GameCore::Unit::Commands::DistrictProduction {
+public:
+    // XP2 declaration 0x2d93100
+    static void Register();
+    // XP2 declaration 0x2d93180
+    static GameCore::Unit::Commands::XP2::DistrictProduction * Create();
+    // XP2 declaration 0x2d931f0
+    DistrictProduction();
+    // XP2 declaration 0x2d93210
+    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
+    // XP2 declaration 0x2d934a0
+    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand);
+private:
+    // XP2 declaration 0x2d93390
+    bool CanAddProduction(const GameCore::Unit::Instance * pkUnit, GameCore::DistrictTypes eDistrict, int & iPercentAdded);
+};
+
+} // namespace GameCore::Unit::Commands::XP2

@@ -1,0 +1,108 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+
+#include "GameCore/Definition/DefinitionReferenceCollection.hpp"
+#include "GameCore/Definition/GreatWorkObjectTypeReferenceCollection.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Optional.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "int32.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Definition {
+
+class Building_GreatWork : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_GreatWorkSlotTypeHash;
+    int32 m_NonUniquePersonTourism;
+    int32 m_NonUniquePersonYield;
+    int32 m_NumSlots;
+    int32 m_ThemingTourismMultiplier;
+    int32 m_ThemingYieldMultiplier;
+    ::String::Basic m_BuildingType;
+    ::String::Basic m_GreatWorkSlotType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_ThemingBonusDescription;
+    bool m_ThemingSameEras : 1;
+    bool m_ThemingSameObjectType : 1;
+    bool m_ThemingUniqueCivs : 1;
+    bool m_ThemingUniquePerson : 1;
+    GameCore::Definition::GreatWorkObjectTypeReferenceCollection m_ValidObjectTypes;
+public:
+    // XP2 declaration 0x2227330
+    Building_GreatWork() = default;
+    // XP2 declaration 0x22795a0
+    // XP2 declaration 0x22795e0
+    virtual ~Building_GreatWork();
+    Building_GreatWork(const GameCore::Definition::Building_GreatWork &);
+    Building_GreatWork(GameCore::Definition::Building_GreatWork &&);
+    GameCore::Definition::Building_GreatWork & operator=(const GameCore::Definition::Building_GreatWork &);
+    GameCore::Definition::Building_GreatWork & operator=(GameCore::Definition::Building_GreatWork &&);
+    // XP2 declaration 0x2285150
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x22273c0
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22b1ad0
+    void SetCollectionIndex(uint32 index);
+    const char * GetBuildingType() const;
+    // XP2 declaration 0x21ede30
+    void SetBuildingType(const char * buildingType);
+    const char * GetGreatWorkSlotType() const;
+    // XP2 declaration 0x2058ff0
+    uint32 GetGreatWorkSlotTypeHash() const;
+    // XP2 declaration 0x21ede50
+    void SetGreatWorkSlotType(const char * greatWorkSlotType);
+    // XP2 declaration 0x2059030
+    int32 GetNonUniquePersonTourism() const;
+    // XP2 declaration 0x22273d0
+    void SetNonUniquePersonTourism(int32 nonUniquePersonTourism);
+    // XP2 declaration 0x2059020
+    int32 GetNonUniquePersonYield() const;
+    // XP2 declaration 0x22273e0
+    void SetNonUniquePersonYield(int32 nonUniquePersonYield);
+    // XP2 declaration 0x2058fe0
+    int32 GetNumSlots() const;
+    // XP2 declaration 0x22273f0
+    void SetNumSlots(int32 numSlots);
+    const char * GetThemingBonusDescription() const;
+    // XP2 declaration 0x21ede90
+    void SetThemingBonusDescription(const char * themingBonusDescription);
+    // XP2 declaration 0x2059010
+    bool IsThemingSameEras() const;
+    // XP2 declaration 0x2227400
+    void SetIsThemingSameEras(bool themingSameEras);
+    // XP2 declaration 0x2869cd0
+    bool IsThemingSameObjectType() const;
+    // XP2 declaration 0x2227410
+    void SetIsThemingSameObjectType(bool themingSameObjectType);
+    // XP2 declaration 0x2059050
+    int32 GetThemingTourismMultiplier() const;
+    // XP2 declaration 0x2227420
+    void SetThemingTourismMultiplier(int32 themingTourismMultiplier);
+    // XP2 declaration 0x2869cc0
+    bool IsThemingUniqueCivs() const;
+    // XP2 declaration 0x2227430
+    void SetIsThemingUniqueCivs(bool themingUniqueCivs);
+    // XP2 declaration 0x2059000
+    bool IsThemingUniquePerson() const;
+    // XP2 declaration 0x2227440
+    void SetIsThemingUniquePerson(bool themingUniquePerson);
+    // XP2 declaration 0x2059040
+    int32 GetThemingYieldMultiplier() const;
+    // XP2 declaration 0x2227450
+    void SetThemingYieldMultiplier(int32 themingYieldMultiplier);
+    // XP2 declaration 0x21d5300
+    const GameCore::Definition::GreatWorkObjectTypeReferenceCollection & GetValidObjectTypes() const;
+    // XP2 declaration 0x22879b0
+    void SetValidObjectTypes(GameCore::Definition::GreatWorkObjectTypeReferenceCollection && validObjectTypes);
+    // XP2 declaration 0x231b020
+    void ResolveProperties(::Database::IDatabaseQuery1 * db) noexcept;
+};
+
+} // namespace GameCore::Definition

@@ -550,7 +550,7 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28897d0
 int Gold::GetPlotCostTerrainModifier(GameCore::TerrainTypes eTerrain) const {
-    return m_aiPlotCostTerrainModifier[static_cast<unsigned long>(eTerrain)];
+    return m_aiPlotCostTerrainModifier[static_cast<unsigned long long>(eTerrain)];
 }
 
 // Linux XP2 RVA 0x2889060

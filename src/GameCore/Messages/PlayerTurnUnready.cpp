@@ -84,8 +84,8 @@ void PlayerTurnUnready::Execute() const {
         return;
     }
 
-    unsigned long loggingEnabled = 1;
-    unsigned long loggingOptions = 1;
+    unsigned long long loggingEnabled = 1;
+    unsigned long long loggingOptions = 1;
     Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
     if (loggingEnabled) {
         Platform::DateTime time;
@@ -101,7 +101,7 @@ void PlayerTurnUnready::Execute() const {
         eventLength += timeLength;
         if (eventLength >= 0x118) {
             const uint allocationSize = eventLength + 1;
-            const unsigned long bufferSize = allocationSize;
+            const unsigned long long bufferSize = allocationSize;
             char* event = static_cast<char*>(Platform::Malloc(
                 bufferSize,
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnUnready.cpp",

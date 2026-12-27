@@ -83,16 +83,16 @@ void CityPlanner::Initialize(GameCore::Player::Instance * player) {
 
 // Linux XP2 RVA 0x1fe2510
 GameCore::AI::BuildingPreference CityPlanner::GetDistrictPreference(GameCore::DistrictTypes district) const {
-    if (m_districtPreferences[static_cast<unsigned long>(district)] > 0)
+    if (m_districtPreferences[static_cast<unsigned long long>(district)] > 0)
         return BuildingPreference::FAVORED;
-    return static_cast<BuildingPreference>(m_districtPreferences[static_cast<unsigned long>(district)] >> 31);
+    return static_cast<BuildingPreference>(m_districtPreferences[static_cast<unsigned long long>(district)] >> 31);
 }
 
 // Linux XP2 RVA 0x1fe5030
 GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::BuildingTypes wonder) const {
-    if (m_wonderPreferences[static_cast<unsigned long>(wonder)] > 0)
+    if (m_wonderPreferences[static_cast<unsigned long long>(wonder)] > 0)
         return BuildingPreference::FAVORED;
-    return static_cast<BuildingPreference>(m_wonderPreferences[static_cast<unsigned long>(wonder)] >> 31);
+    return static_cast<BuildingPreference>(m_wonderPreferences[static_cast<unsigned long long>(wonder)] >> 31);
 }
 
 // Linux XP2 RVA 0x21127e0
@@ -191,20 +191,20 @@ bool CityPlanner::EvaluateSettleLocation(
 
         const auto feature = cell->GetFeatureType();
         if (distance <= 2 && feature != GameCore::FeatureTypes{-1})
-            ++scratchpad.NumFeatures[static_cast<unsigned long>(feature)];
+            ++scratchpad.NumFeatures[static_cast<unsigned long long>(feature)];
 
         const auto resource = player->GetResources().GetVisibleResource(cell->GetResourceType());
         if (resource == GameCore::ResourceTypes{-1}) return;
 
         const int count = cell->GetResourceCount();
-        scratchpad.NumResources[static_cast<unsigned long>(resource)] += count;
+        scratchpad.NumResources[static_cast<unsigned long long>(resource)] += count;
         if (distance != 1) return;
 
         if (!player->GetResources().GetResourceAmount(
                 resource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) &&
             !Definition::Utility::IsResourceBonus(resource))
             ++scratchpad.NewResourcesInInnerRing;
-        scratchpad.NumResourcesInnerRing[static_cast<unsigned long>(resource)] += cell->GetResourceCount();
+        scratchpad.NumResourcesInnerRing[static_cast<unsigned long long>(resource)] += cell->GetResourceCount();
     };
     map->IterateNeighbors(plot, 5, plotCheck);
 

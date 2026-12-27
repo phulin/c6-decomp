@@ -1,0 +1,11 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+#include "uint.hpp"
+
+namespace GameCore::Exports {
+
+enum class CloudNotificationVariantKeys : uint { MatchID = static_cast<uint>(-1209524872), MatchName = static_cast<uint>(-902163392), };
+
+} // namespace GameCore::Exports

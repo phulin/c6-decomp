@@ -1,0 +1,82 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+class AutoVariableString;
+
+#include "GameCore/IDType.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "int16.hpp"
+#include "uint.hpp"
+#include "uint64.hpp"
+
+namespace GameCore::Player {
+
+class ComponentID {
+public:
+    using IDType = GameCore::IDType;
+    enum Type { UNDEFINED = 0, UNIT = 1, CITY = 2, DISTRICT = 3, GAME = 4, GAME_CULTURE = 5, GAME_DIPLOMACY = 6, GAME_GREATPEOPLE = 7, GAME_QUESTMANAGER = 8, GAME_RELIGION = 9, GAME_STATS = 10, GAME_TRADEMANAGER = 11, GAME_TRADEGRAPH = 12, GAME_TRADEEDGE = 13, GAME_GOSSIP = 14, GAME_HISTORYMANAGER = 15, MAP_INSTANCE = 16, OBJECTPAIRING_MANAGER = 17, PLAYER = 18, PLAYER_BONUSES = 19, PLAYER_ERAS = 20, PLAYER_CITIES = 21, PLAYER_CITYNAMEMANAGER = 22, PLAYER_CULTURE = 23, PLAYER_DIPLOMACY = 24, PLAYER_DISTRICTS = 25, PLAYER_ESPIONAGE = 26, PLAYER_GOODYHUT = 27, PLAYER_GPPOINTS = 28, PLAYER_INFLUENCE = 29, PLAYER_QUESTS = 30, PLAYER_RELIGION = 31, PLAYER_RESOURCES = 32, PLAYER_STATS = 33, PLAYER_TECHS = 34, PLAYER_TRADE = 35, PLAYER_TREASURY = 36, PLAYER_VISIBILITY = 37, PLAYER_NOTIFICATION = 38, PLAYER_NOTIFICATION_LIST = 39, PLAYER_UNITS = 40, PLAYER_WMDS = 41, PLAYER_IMPROVEMENTS = 42, PLAYER_CULTURALIDENTITY = 43, FORMATION = 44, DIPLOMACY = 45, AI_GLOBALAI = 46, AI_CULTURE = 47, AI_DIPLOMACY = 48, AI_ECONOMIC = 49, AI_ESPIONAGE = 50, AI_FLAVORMANAGER = 51, AI_GOVERNORS = 52, AI_GRANDSTRATEGIC = 53, AI_HOMELAND = 54, AI_MILITARY = 55, AI_OPERATION = 56, AI_RELIGION = 57, AI_RESEARCH = 58, AI_TACTICAL = 59, AI_TARGETS = 60, AI_UNIT_PLANNING_MANAGER = 61, AI_BEHAVIORTREE_MANAGER = 62, AI_BEHAVIORTREE = 63, AI_CONTROL_MANAGER = 64, AI_INFLUENCEMAP = 65, AI_CONTRACT = 66, AI_CITYBUILD = 67, BARBARIAN_MANAGER = 68, MODIFIER_DYNAMIC = 69, IMPROVEMENT = 70, GAME_NAMEMANAGER = 71, GAME_NATIONALPARKS = 72, PLAYER_MANAGER = 73, GAME_CONFIGURATION = 74, MAP_CONFIGURATION = 75, PLAYER_CONFIGURATION = 76, GOVERNOR = 77, MAP_PLOT = 78, GAME_CLIMATE = 79, GAME_RANDOM_EVENTS = 80, GAME_TECHS = 81, GAME_STORM = 82, GAME_DROUGHT = 83, PLAYER_CONGRESS = 84, WORLD_CONGRESS = 85, GAME_ECONOMIC = 86, GAME_FIRE = 87, GAME_ONEOFF_EVENT = 88, GAME_SECRETSOCIETIESMANAGER = 89, GAME_HEROESMANAGER = 90, PLAYER_HEROES = 91, BARBARIAN_CLANSMANAGER = 92, };
+protected:
+    union {
+        struct {
+            int16 m_eOwner;
+            int16 m_eType;
+            GameCore::Player::ComponentID::IDType m_nID;
+        };
+        uint64 m_bits;
+    };
+public:
+    static const GameCore::Player::ComponentID::IDType INVALID_ID = 4294967295;
+    // XP2 declaration 0x1fe21f0
+    ComponentID();
+    // XP2 declaration 0x1fe4710
+    ComponentID(GameCore::PlayerTypes playerID, uint objectID, GameCore::Player::ComponentID::Type eType);
+    // XP2 declaration 0x1ff8e80
+    ComponentID(const GameCore::Player::ComponentID & rhs);
+    // XP2 declaration 0x2697520
+    ComponentID(const GameCore::Player::ComponentID * prhs);
+    // XP2 declaration 0x1fd0e20
+    ComponentID(uint64 newBits);
+    // XP2 declaration 0x2006720
+    bool operator==(const GameCore::Player::ComponentID & rhs) const;
+    // XP2 declaration 0x1fe2480
+    bool operator!=(const GameCore::Player::ComponentID & rhs) const;
+    // XP2 declaration 0x242fef0
+    bool operator<(const GameCore::Player::ComponentID & rhs) const;
+    GameCore::Player::ComponentID & operator=(const GameCore::Player::ComponentID *);
+    // XP2 declaration 0x1fcd6d0
+    GameCore::Player::ComponentID & operator=(const GameCore::Player::ComponentID & rhs);
+    // XP2 declaration 0x2724990
+    void Set(GameCore::PlayerTypes ePlayer, uint uiID);
+    // XP2 declaration 0x2c9b100
+    void Set(GameCore::PlayerTypes ePlayer, uint uiID, GameCore::Player::ComponentID::Type eType);
+    void Set(uint64);
+    // XP2 declaration 0x2003840
+    void Reset();
+    // XP2 declaration 0x1fe6b70
+    GameCore::PlayerTypes GetOwner() const;
+    // XP2 declaration 0x1fd0e30
+    GameCore::PlayerTypes GetPlayer() const;
+    // XP2 declaration 0x1fd1080
+    uint GetID() const;
+    // XP2 declaration 0x2724930
+    void SetID(uint nID);
+    // XP2 declaration 0x2724910
+    void SetOwner(GameCore::PlayerTypes eOwner);
+    // XP2 declaration 0x277c7f0
+    void SetPlayer(GameCore::PlayerTypes ePlayer);
+    // XP2 declaration 0x21a37d0
+    bool IsInvalid() const;
+    // XP2 declaration 0x208e9e0
+    bool IsValid() const;
+    // XP2 declaration 0x2166b20
+    GameCore::Player::ComponentID::Type GetType() const;
+    // XP2 declaration 0x2724940
+    void SetType(GameCore::Player::ComponentID::Type eType);
+    // XP2 declaration 0x1fe5c30
+    uint64 GetBits() const;
+    // XP2 declaration 0x2d56260
+    AutoVariableString toString() const;
+};
+
+} // namespace GameCore::Player

@@ -1,0 +1,37 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Configuration::Game { class Instance; }
+namespace GameCore::WorldBuilder::Mod { class LocalizationStringTable; }
+namespace GameCore::WorldBuilder::Mod { class MapSettings; }
+namespace GameCore::WorldBuilder::Mod { class MetaData; }
+namespace GameCore::WorldBuilder::Mod { class WorldBuilderSettings; }
+
+#include "GameCore/WorldBuilder/IDatabasePtr.hpp"
+#include "uint.hpp"
+
+namespace GameCore::WorldBuilder::Mod {
+
+// XP2 declaration 0x2d68620
+const char * IntToString(char * pszBuffer, uint pszBufferSize, int iValue);
+// XP2 declaration 0x2d68ff0
+bool ReadModMetaData(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::WorldBuilder::Mod::MetaData & kMetaData);
+// XP2 declaration 0x2d69250
+bool ReadModSettings(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::WorldBuilder::Mod::MapSettings & kMapSettings);
+// XP2 declaration 0x2d69450
+bool ReadModText(GameCore::WorldBuilder::IDatabasePtr pkDatabase, GameCore::WorldBuilder::Mod::LocalizationStringTable & kLanguageTable);
+// XP2 declaration 0x2d68640
+int StringToInt(const char * pszString);
+// XP2 declaration 0x2d69610
+bool WriteGameConfig(GameCore::WorldBuilder::IDatabasePtr pDatabase, const GameCore::Configuration::Game::Instance & rConfig);
+// XP2 declaration 0x2d68660
+bool WriteModMetaData(GameCore::WorldBuilder::IDatabasePtr pkDatabase, const GameCore::WorldBuilder::Mod::MetaData & kMetaData);
+// XP2 declaration 0x2d68b80
+bool WriteModSettings(GameCore::WorldBuilder::IDatabasePtr pkDatabase, const GameCore::WorldBuilder::Mod::MapSettings & kMapSettings, const GameCore::WorldBuilder::Mod::WorldBuilderSettings & kWBSettings);
+// XP2 declaration 0x2d68e70
+bool WriteModText(GameCore::WorldBuilder::IDatabasePtr pkDatabase, const GameCore::WorldBuilder::Mod::LocalizationStringTable & kStringTable);
+// XP2 declaration 0x2d69520
+bool WriteRequiredMods(GameCore::WorldBuilder::IDatabasePtr pDatabase, const GameCore::Configuration::Game::Instance & rConfig);
+
+} // namespace GameCore::WorldBuilder::Mod

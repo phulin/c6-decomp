@@ -70,7 +70,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::DiplomacyBlackboard& valu
     ReadVersioned(stream, value.m_aiFirstImpressions, version, 13, value.m_aiFirstImpressions);
 
     if (version <= 12) {
-        for (unsigned long i = 0; i < 64; ++i) {
+        for (unsigned long long i = 0; i < 64; ++i) {
             value.m_aiFirstImpressions[i] =
                 GameCore::Context::Globals::GetGame()->GetRandNum(100, "Random Diplomatic Value");
         }

@@ -1,0 +1,73 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Database { class IDatabaseQuery1; }
+namespace GameCore::Definition { class Technology; }
+namespace GameCore::Definition { class Yield; }
+
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Optional.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.hpp"
+#include "int32.hpp"
+#include "uint32.hpp"
+
+namespace GameCore::Definition {
+
+class Resource_Harvest : public GameCore::Definition::IProperties {
+    int32 m_DatabaseRowId;
+    uint32 m_CollectionIndex;
+    uint32 m_YieldTypeHash;
+    int32 m_Amount;
+    ::String::Basic m_ResourceType;
+    ::String::Basic m_YieldType;
+    GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_PrereqTech;
+    const GameCore::Definition::Technology * m_PrereqTechReference;
+    const GameCore::Definition::Yield * m_YieldReference;
+public:
+    // XP2 declaration 0x226c960
+    Resource_Harvest() = default;
+    // XP2 declaration 0x227fe40
+    // XP2 declaration 0x227fe80
+    virtual ~Resource_Harvest();
+    Resource_Harvest(const GameCore::Definition::Resource_Harvest &);
+    Resource_Harvest(GameCore::Definition::Resource_Harvest &&);
+    GameCore::Definition::Resource_Harvest & operator=(const GameCore::Definition::Resource_Harvest &);
+    GameCore::Definition::Resource_Harvest & operator=(GameCore::Definition::Resource_Harvest &&);
+    // XP2 declaration 0x231f910
+    int32 GetDatabaseRowId() const noexcept;
+    // XP2 declaration 0x226c9e0
+    void SetDatabaseRowId(int32 rowId);
+    uint32 GetCollectionIndex() const;
+    // XP2 declaration 0x22fe7f0
+    void SetCollectionIndex(uint32 index);
+    // XP2 declaration 0x21d6800
+    int32 GetAmount() const;
+    // XP2 declaration 0x226c9f0
+    void SetAmount(int32 amount);
+    const char * GetPrereqTech() const;
+    // XP2 declaration 0x2215dc0
+    void SetPrereqTech(const char * prereqTech);
+    const char * GetResourceType() const;
+    // XP2 declaration 0x2215e20
+    void SetResourceType(const char * resourceType);
+    const char * GetYieldType() const;
+    // XP2 declaration 0x2bcd370
+    uint32 GetYieldTypeHash() const;
+    // XP2 declaration 0x2215e40
+    void SetYieldType(const char * yieldType);
+    // XP2 declaration 0x26d1530
+    const GameCore::Definition::Technology * GetPrereqTechReference() const;
+    // XP2 declaration 0x2320540
+    void SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference);
+    // XP2 declaration 0x21d6810
+    const GameCore::Definition::Yield * GetYieldReference() const;
+    // XP2 declaration 0x2320570
+    void SetYieldReference(const GameCore::Definition::Yield * yieldReference);
+    // XP2 declaration 0x231dec0
+    void ResolveProperties(::Database::IDatabaseQuery1 * db) noexcept;
+};
+
+} // namespace GameCore::Definition

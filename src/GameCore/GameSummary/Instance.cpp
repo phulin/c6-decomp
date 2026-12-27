@@ -94,7 +94,7 @@ namespace GameCore::GameSummary {
 // Linux XP2 RVA 0x2a1f6b0
 void Instance::InternalUpdateDataSetReferences(bool bFullCreate) {
     using CollectionType = Shared::GameSummaryRepository::CollectionType;
-    using DataSetMapType = std::map<unsigned long,
+    using DataSetMapType = std::map<unsigned long long,
         std::tuple<DataSetType *, std::string, std::string, std::string, bool,
                    CollectionType>>;
     std::MSVC2012::hash<std::string> hasher;

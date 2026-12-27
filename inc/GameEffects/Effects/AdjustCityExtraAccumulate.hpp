@@ -1,0 +1,28 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameEffects { struct EffectParameters; }
+namespace GameEffects { class TypeInfo; }
+
+#include "GameEffects/CityReference.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
+
+namespace GameEffects::Effects {
+
+class AdjustCityExtraAccumulate final : public GameEffects::Effects::CityEffect {
+    int m_Amount;
+public:
+    // XP2 declaration 0x23ce6f0
+    static const char * GetTypeName();
+    // XP2 declaration 0x23ce700
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x23ce710
+    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
+    // XP2 declaration 0x23ce790
+    virtual bool Apply(GameEffects::CityReference object);
+    // XP2 declaration 0x23ce7b0
+    virtual bool Remove(GameEffects::CityReference object);
+};
+
+} // namespace GameEffects::Effects

@@ -1,0 +1,48 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::Game::History { class Manager; }
+namespace GameCore::Game::History { class Moment; }
+
+#include "GameCore/Interfaces/IGameHistoryManager1.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "Types/GUID.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Exports {
+
+class GameHistoryManager : public GameCore::Interfaces::IGameHistoryManager1 {
+protected:
+    const GameCore::Game::History::Manager & m_GameHistoryManager;
+private:
+    uint m_uiRefCount;
+public:
+    // XP2 declaration 0x2c884e0
+    GameHistoryManager(const GameCore::Game::History::Manager & gameHistoryManager);
+    // XP2 declaration 0x2c88510
+    ~GameHistoryManager();
+    // XP2 declaration 0x2c88520
+    virtual void * QueryInterface(::Types::GUID guidInterface);
+    // XP2 declaration 0x2c88590
+    virtual int GetMajorMomentCountByPlayer(GameCore::PlayerTypes ePlayer) const;
+    // XP2 declaration 0x2c88650
+    virtual int GetMinorMomentCountByPlayer(GameCore::PlayerTypes ePlayer) const;
+protected:
+    // XP2 declaration 0x2c88610
+    bool IsMajor(const GameCore::Game::History::Moment & moment) const;
+    // XP2 declaration 0x2c88580
+    virtual void Destroy();
+    // XP2 declaration 0x2c886f0
+    unsigned int IncrementReference();
+    // XP2 declaration 0x2c88700
+    unsigned int DecrementReference();
+    unsigned int GetReferenceCount() const;
+public:
+    // XP2 declaration 0x2c884c0
+    static void operator delete(void * p);
+    // XP2 declaration 0x2c884d0
+    static void * operator new(size_t bytes);
+};
+
+} // namespace GameCore::Exports

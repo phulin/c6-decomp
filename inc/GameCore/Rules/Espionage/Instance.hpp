@@ -1,0 +1,114 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::City { class Instance; }
+namespace GameCore { struct PlotCoord; }
+namespace GameCore::Unit { class Instance; }
+namespace Localization { class String; }
+namespace Serialization { class IStream; }
+namespace Serialization { class OStream; }
+
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Rules/Espionage/Shared/Instance.hpp"
+#include "GameCore/Rules/EspionageCityDisplacementReasonTypes.hpp"
+#include "GameCore/Rules/EspionageResultTypes.hpp"
+#include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/UnitOperationTypes.hpp"
+#include "uint.hpp"
+
+namespace GameCore::Rules::Espionage {
+
+class Instance : public GameCore::Rules::Espionage::Shared::Instance, public GameCore::Rules::IInstance {
+    using ResultsArray = eastl::vector<int, eastl::allocator>;
+protected:
+    uint m_uiLastReadVersion;
+public:
+    // XP2 declaration 0x2be62b0
+    Instance();
+    // XP2 declaration 0x2be6280
+    virtual bool IsKindOf(uint uiType) const;
+    // XP2 declaration 0x2be62a0
+    virtual bool IsFinalKindOf(uint uiType) const;
+    // XP2 declaration 0x2bea510
+    virtual uint GetID() const;
+    // XP2 declaration 0x2be6300
+    virtual void Initialize();
+    // XP2 declaration 0x2be6310
+    virtual void InitializePostLoad();
+    // XP2 declaration 0x2be6320
+    virtual void Uninitialize();
+    // XP2 declaration 0x2be62e0
+    virtual void Read(::Serialization::IStream & stream);
+    // XP2 declaration 0x2be62f0
+    virtual void Write(::Serialization::OStream & stream);
+    // XP2 declaration 0x2be6350
+    GameCore::Rules::EspionageResultTypes GetEspionageResult(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, GameCore::Unit::Instance * pkCounterSpy);
+    // XP2 declaration 0x2be6620
+    GameCore::FixedPoint GetResultProbability(GameCore::Rules::EspionageResultTypes eResult, GameCore::UnitOperationTypes eOperation, const GameCore::Unit::Instance * pkSpy, const GameCore::Unit::Instance * pkCounterSpy, const GameCore::PlotCoord & kLocation);
+    // XP2 declaration 0x2be6760
+    int GetTimeToComplete(GameCore::UnitOperationTypes eOperation, const GameCore::Unit::Instance * pkSpy);
+    // XP2 declaration 0x2be6850
+    GameCore::Unit::Instance * GetCounterSpy(GameCore::PlotCoord kLocation);
+    // XP2 declaration 0x2be6a80
+    Localization::String BuildOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, Localization::String szRewardText);
+    // XP2 declaration 0x2be73c0
+    GameCore::Rules::EspionageResultTypes GetEscapeResult(GameCore::Unit::Instance * pkSpy, GameCore::Unit::Instance * pkCounterSpy, bool bPoliceInPosition);
+    // XP2 declaration 0x2be75c0
+    void JumpToCityCenter(GameCore::Unit::Instance * pkSpy, GameCore::UnitOperationTypes eOperation);
+    // XP2 declaration 0x2be7b20
+    void JumpToDistrict(GameCore::Unit::Instance * pkSpy, GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2be7bd0
+    bool IsCityCenterContaminated(const GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x2be7c30
+    bool IsRequiredDistrictContaminated(const GameCore::City::Instance * pkCity, GameCore::DistrictTypes eDistrict);
+    // XP2 declaration 0x2be7c90
+    void AbortMission(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy);
+    // XP2 declaration 0x2be8070
+    void ResetFailedSpy(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy);
+    // XP2 declaration 0x2be82d0
+    void CaptureSpy(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, GameCore::Unit::Instance * pkCounterSpy);
+    // XP2 declaration 0x2be7650
+    void KillSpy(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkSpy, GameCore::Unit::Instance * pkCounterSpy);
+    // XP2 declaration 0x2be8800
+    void RewardCounterSpy(GameCore::UnitOperationTypes eOperation, GameCore::Rules::EspionageResultTypes eResult, GameCore::Unit::Instance * pkCounterSpy);
+    // XP2 declaration 0x2be8ba0
+    void ResolveEscape(GameCore::Unit::Instance * pkSpy);
+    // XP2 declaration 0x2be92d0
+    void AwardLoot(GameCore::Unit::Instance * pkSpy);
+    // XP2 declaration 0x2be7f20
+    void ResetSpyData(GameCore::Unit::Instance * pkSpy);
+    // XP2 declaration 0x2be8b40
+    void LevelUpSpy(GameCore::Unit::Instance * pkSpy);
+    // XP2 declaration 0x2be99f0
+    int GetTravelTime(const GameCore::Unit::Instance * pkUnit, const GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x2be9ab0
+    int GetEstablishInCityTime(const GameCore::Unit::Instance * pkUnit, const GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x2be9b90
+    void DisplaceSpiesOnAlliance(const GameCore::City::Instance * pkCity, GameCore::PlayerTypes eCityOwnerAlly);
+    // XP2 declaration 0x2be9f80
+    void DisplaceSpiesOnCityCapture(const GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x2be9fe0
+    void DisplaceSpiesOnCityDestroy(const GameCore::City::Instance * pkCity);
+    // XP2 declaration 0x2be9bb0
+    void DisplacePlayerSpiesFromCity(const GameCore::City::Instance * pkCity, GameCore::PlayerTypes ePlayer, GameCore::Rules::EspionageCityDisplacementReasonTypes eReason);
+    // XP2 declaration 0x2be90e0
+    bool ArePoliceInPosition(GameCore::Unit::Instance * pkSpy);
+    // XP2 declaration 0x2be9ff0
+    bool DoesPlayerHaveMissionUnderwayAt(GameCore::PlayerTypes ePlayer, GameCore::UnitOperationTypes eOperation, GameCore::PlotCoord kLocation);
+protected:
+    // XP2 declaration 0x2be6470
+    GameCore::Rules::Espionage::Instance::ResultsArray GetResultsArray(GameCore::UnitOperationTypes eOperation, const GameCore::Unit::Instance * pkSpy, const GameCore::Unit::Instance * pkCounterSpy, const GameCore::PlotCoord & kLocation);
+    // XP2 declaration 0x2be9530
+    int ComputeNeededDieRoll(GameCore::UnitOperationTypes eOperation, const GameCore::Unit::Instance * pkSpy, const GameCore::Unit::Instance * pkCounterSpy, const GameCore::PlotCoord & kLocation);
+    // XP2 declaration 0x2be98f0
+    int GetNumRollsForResult(int iLowRoll, int iHighRoll);
+    // XP2 declaration 0x2be74c0
+    GameCore::Rules::Espionage::Instance::ResultsArray GetEscapeResultsArray(GameCore::Unit::Instance * pkSpy, GameCore::Unit::Instance * pkCounterSpy, bool bPoliceInPosition);
+    // XP2 declaration 0x2be9920
+    int ComputeEscapeNeededDieRoll(GameCore::Unit::Instance * pkSpy, GameCore::Unit::Instance * pkCounterSpy, bool bPoliceInPosition);
+};
+
+} // namespace GameCore::Rules::Espionage

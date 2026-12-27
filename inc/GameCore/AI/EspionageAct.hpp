@@ -1,0 +1,9 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace GameCore::AI {
+
+enum class EspionageAct : int { NO_ESPIONAGE = -1, LISTENING_POST = 0, GAIN_SOURCES = 1, STEAL_TECH_BOOST = 2, STEAL_GREAT_WORK = 3, SABOTAGE_PRODUCTION = 4, STEAL_FUNDS = 5, RECRUIT_PARTISANS = 6, DISRUPT_ROCKETRY = 7, FABRICATE_SCANDAL = 8, FOMENT_UNREST = 9, NEUTRALIZE_GOVERNOR = 10, NUM_ESPIONAGE_ACTIONS = 11, };
+
+} // namespace GameCore::AI

@@ -1,0 +1,42 @@
+#pragma once
+
+#include "Libraries.hpp"
+
+namespace Data { class TypedVariantMap; }
+
+#include "GameCore/Diplomacy/Action/Instance.hpp"
+#include "GameCore/Diplomacy/Action/Types/Type.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/PromiseTypes.hpp"
+
+namespace GameCore::Diplomacy::Action {
+
+class SetPromise : public GameCore::Diplomacy::Action::Instance {
+protected:
+    GameCore::PromiseTypes m_ePromiseType;
+    int m_iTurnPromiseMade;
+    bool m_bPromiseTurnedDown;
+public:
+    // XP2 declaration 0x29103a0
+    virtual bool IsValid() const;
+    // XP2 declaration 0x2910260
+    virtual void Process();
+    // XP2 declaration 0x29103b0
+    virtual bool TestProcess(::Data::TypedVariantMap * pkResults) const;
+    // XP2 declaration 0x2910180
+    virtual void ToVariants(::Data::TypedVariantMap & kMap) const;
+    // XP2 declaration 0x29101e0
+    virtual void FromVariants(const ::Data::TypedVariantMap & kMap);
+    // XP2 declaration 0x29103c0
+    static GameCore::Diplomacy::Action::Instance * Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID);
+    // XP2 declaration 0x2910430
+    static GameCore::Diplomacy::Action::SetPromise * Create(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::PromiseTypes ePromiseType, int iTurnMade, bool bTurnedDown);
+    static GameCore::Diplomacy::Action::SetPromise * Create(::Data::TypedVariantMap &);
+    // XP2 declaration 0x29104f0
+    static void Register();
+protected:
+    // XP2 declaration 0x2910150
+    SetPromise(GameCore::Diplomacy::Action::Types::Type eType);
+};
+
+} // namespace GameCore::Diplomacy::Action
