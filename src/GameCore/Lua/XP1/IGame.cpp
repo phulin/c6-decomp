@@ -29,9 +29,11 @@ void IGame::Register(lua_State* L) {
 // Linux XP2 RVA 0x2cea490
 int32 IGame::lGetEras(lua_State* L) {
     auto* game = GetInstance(L, 0);
-    if (!game) return 0;
-    IGameEras::Push(L, &Game::Eras::Edit());
-    return 1;
+    if (game) {
+        IGameEras::Push(L, &Game::Eras::Edit());
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua::XP1

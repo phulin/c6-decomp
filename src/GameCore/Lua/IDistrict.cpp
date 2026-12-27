@@ -127,9 +127,11 @@ int32 IDistrict::lSetProperty(lua_State* L) {
 // Linux XP2 RVA 0x2cabe00
 int32 IDistrict::lGetCity(lua_State* L) {
     auto* district = GetInstance(L, 1, true);
-    if (!district) return 0;
-    ICity::Push(L, const_cast<City::Instance*>(district->GetCity()));
-    return 1;
+    if (district) {
+        ICity::Push(L, const_cast<City::Instance*>(district->GetCity()));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

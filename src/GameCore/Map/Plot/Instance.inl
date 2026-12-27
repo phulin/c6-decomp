@@ -31,8 +31,9 @@ inline bool Instance::IsImpassable() const {
 
 // Linux XP2 RVA 0x20e3580
 inline bool Instance::IsMountain() const {
-    const uint16 index = static_cast<uint16>(m_kConstants.m_eTerrainType - 2);
-    return index <= 12u && ((0x1249u >> index) & 1u) != 0;
+    return m_kConstants.m_eTerrainType == 2 || m_kConstants.m_eTerrainType == 5 ||
+           m_kConstants.m_eTerrainType == 8 || m_kConstants.m_eTerrainType == 11 ||
+           m_kConstants.m_eTerrainType == 14;
 }
 
 // Linux XP2 RVA 0x1fcd1a0

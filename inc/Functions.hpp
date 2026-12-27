@@ -456,7 +456,7 @@ inline int lua_setmetatable(lua_State * s, int index);
 // XP2 declaration 0x276dc90
 inline void lua_settop(lua_State * s, int index);
 // XP2 declaration 0x2773840
-inline bool lua_toboolean(lua_State * s, int index);
+inline int lua_toboolean(lua_State * s, int index);
 // XP2 declaration 0x276e580
 inline HksInteger lua_tointeger(lua_State * s, int index);
 // XP2 declaration 0x27a19c0

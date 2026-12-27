@@ -111,12 +111,14 @@ int IPlayer::pRegister(lua_State* L) {
 // Linux XP2 RVA 0x2cd2900
 int32 IPlayer::lGetStartingPlot(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    const auto* map = GameCore::Context::Globals::GetMap();
-    const auto* plot = map->GetPlot(player->GetStartingValues().GetLocation());
-    ScopedInstance<IMapPlot, GameCore::Map::Plot::Instance>::Push(
-        L, const_cast<GameCore::Map::Plot::Instance*>(plot));
-    return 1;
+    if (player) {
+        const auto* map = GameCore::Context::Globals::GetMap();
+        const auto* plot = map->GetPlot(player->GetStartingValues().GetLocation());
+        ScopedInstance<IMapPlot, GameCore::Map::Plot::Instance>::Push(
+            L, const_cast<GameCore::Map::Plot::Instance*>(plot));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2960
@@ -295,110 +297,138 @@ int32 IPlayer::lGetComponentID(lua_State* L) {
 // Linux XP2 RVA 0x2cd2600
 int32 IPlayer::lGetDistricts(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerDistricts::Push(L, &player->EditDistricts());
-    return 1;
+    if (player) {
+        IPlayerDistricts::Push(L, &player->EditDistricts());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2660
 int32 IPlayer::lGetTechs(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerTechs::Push(L, &player->EditTechs());
-    return 1;
+    if (player) {
+        IPlayerTechs::Push(L, &player->EditTechs());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2690
 int32 IPlayer::lGetTrade(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerTrade::Push(L, &player->EditTrade());
-    return 1;
+    if (player) {
+        IPlayerTrade::Push(L, &player->EditTrade());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd26f0
 int32 IPlayer::lGetTreasury(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerTreasury::Push(L, &player->EditTreasury());
-    return 1;
+    if (player) {
+        IPlayerTreasury::Push(L, &player->EditTreasury());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2750
 int32 IPlayer::lGetDiplomacy(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerDiplomacy::Push(L, &player->EditDiplomacy());
-    return 1;
+    if (player) {
+        IPlayerDiplomacy::Push(L, &player->EditDiplomacy());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2720
 int32 IPlayer::lGetCulture(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerCulture::Push(L, &player->EditCulture());
-    return 1;
+    if (player) {
+        IPlayerCulture::Push(L, &player->EditCulture());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2780
 int32 IPlayer::lGetReligion(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerReligion::Push(L, &player->EditReligion());
-    return 1;
+    if (player) {
+        IPlayerReligion::Push(L, &player->EditReligion());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd27b0
 int32 IPlayer::lGetResources(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerResources::Push(L, &player->EditResources());
-    return 1;
+    if (player) {
+        IPlayerResources::Push(L, &player->EditResources());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd26c0
 int32 IPlayer::lGetStats(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerStats::Push(L, &player->EditStats());
-    return 1;
+    if (player) {
+        IPlayerStats::Push(L, &player->EditStats());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd27e0
 int32 IPlayer::lGetGreatPeoplePoints(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerGreatPeoplePoints::Push(L, &player->EditGreatPeoplePoints());
-    return 1;
+    if (player) {
+        IPlayerGreatPeoplePoints::Push(L, &player->EditGreatPeoplePoints());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2810
 int32 IPlayer::lGetInfluence(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerInfluence::Push(L, &player->EditInfluence());
-    return 1;
+    if (player) {
+        IPlayerInfluence::Push(L, &player->EditInfluence());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2840
 int32 IPlayer::lGetEras(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerEras::Push(L, &player->EditEras());
-    return 1;
+    if (player) {
+        IPlayerEras::Push(L, &player->EditEras());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2530
 int32 IPlayer::lGetID(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushinteger(L, player ? int(player->GetID()) : -1);
+    int value = -1;
+    if (player) value = int(player->GetID());
+    lua_pushinteger(L, value);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd25a0
 int32 IPlayer::lGetTeam(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushinteger(L, player ? int(player->GetTeam()) : -1);
+    int value = -1;
+    if (player) value = int(player->GetTeam());
+    lua_pushinteger(L, value);
     return 1;
 }
 
@@ -454,7 +484,9 @@ int32 IPlayer::lGetScore(lua_State* L) {
 // Linux XP2 RVA 0x2cd2b80
 int32 IPlayer::lGetEra(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushinteger(L, player ? int(player->GetEra()) : -1);
+    int value = -1;
+    if (player) value = int(player->GetEra());
+    lua_pushinteger(L, value);
     return 1;
 }
 
@@ -554,17 +586,21 @@ int32 IPlayer::lGetProperty(lua_State* L) {
 // Linux XP2 RVA 0x2cd25d0
 int32 IPlayer::lGetCities(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerCities::Push(L, &player->EditCities());
-    return 1;
+    if (player) {
+        IPlayerCities::Push(L, &player->EditCities());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2630
 int32 IPlayer::lGetUnits(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    if (!player) return 0;
-    IPlayerUnits::Push(L, &player->EditUnits());
-    return 1;
+    if (player) {
+        IPlayerUnits::Push(L, &player->EditUnits());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd2bb0

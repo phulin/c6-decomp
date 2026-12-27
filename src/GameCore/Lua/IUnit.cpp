@@ -454,58 +454,66 @@ int32 IUnit::lGetFormationID(lua_State* L) {
 // Linux XP2 RVA 0x2ce27f0
 int32 IUnit::lGetFormationUnits(lua_State* L) {
     auto* formation = GetInstance(L, 1, true)->GetFormation();
-    if (!formation) return 0;
+    if (formation) {
 
-    lua_createtable(L, formation->GetUnits().size(), 0);
-    const auto& units = formation->GetUnits();
-    int index = 1;
-    for (const auto unitID : units) {
-        const Player::UnitID id(formation->GetOwner(), unitID);
-        if (auto* unit = Unit::CManager::EditUnit(id)) {
-            Push(L, unit);
-            lua_rawseti(L, -2, index++);
+        lua_createtable(L, formation->GetUnits().size(), 0);
+        const auto& units = formation->GetUnits();
+        int index = 1;
+        for (const auto unitID : units) {
+            const Player::UnitID id(formation->GetOwner(), unitID);
+            if (auto* unit = Unit::CManager::EditUnit(id)) {
+                Push(L, unit);
+                lua_rawseti(L, -2, index++);
+            }
         }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ce2910
 int32 IUnit::lGetFormationUnitIDs(lua_State* L) {
     auto* formation = GetInstance(L, 1, true)->GetFormation();
-    if (!formation) return 0;
+    if (formation) {
 
-    lua_createtable(L, formation->GetUnits().size(), 0);
-    const auto& units = formation->GetUnits();
-    int index = 1;
-    for (const auto unitID : units) {
-        const Player::UnitID id(formation->GetOwner(), unitID);
-        ::Lua::Details::Push(L, id);
-        lua_rawseti(L, -2, index++);
+        lua_createtable(L, formation->GetUnits().size(), 0);
+        const auto& units = formation->GetUnits();
+        int index = 1;
+        for (const auto unitID : units) {
+            const Player::UnitID id(formation->GetOwner(), unitID);
+            ::Lua::Details::Push(L, id);
+            lua_rawseti(L, -2, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ce1e50
 int32 IUnit::lChangeDamage(lua_State* L) {
-    GetInstance(L, 1, true)->ChangeDamage(lua_tointeger(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    instance->ChangeDamage(lua_tointeger(L, 2));
     return 0;
 }
 
 // Linux XP2 RVA 0x2ce1e90
 int32 IUnit::lSetDamage(lua_State* L) {
-    GetInstance(L, 1, true)->SetDamage(lua_tointeger(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    instance->SetDamage(lua_tointeger(L, 2));
     return 0;
 }
 
 // Linux XP2 RVA 0x2ce20e0
 int32 IUnit::lSetFortifyTurns(lua_State* L) {
-    GetInstance(L, 1, true)->SetFortifyTurns(lua_tointeger(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    instance->SetFortifyTurns(lua_tointeger(L, 2));
     return 0;
 }
 
 // Linux XP2 RVA 0x2ce2720
 int32 IUnit::lSetMilitaryFormation(lua_State* L) {
-    GetInstance(L, 1, true)->SetMilitaryFormation(MilitaryFormationTypes(lua_tointeger(L, 2)));
+    auto* instance = GetInstance(L, 1, true);
+    instance->SetMilitaryFormation(MilitaryFormationTypes(lua_tointeger(L, 2)));
     return 0;
 }
 

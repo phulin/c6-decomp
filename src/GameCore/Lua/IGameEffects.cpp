@@ -144,48 +144,50 @@ int32_t IGameEffects::lGetModifierDefinition(lua_State* L) {
             if (modifier) definition = modifier->GetDefinition();
         }
     });
-    if (!definition) return 0;
-    lua_createtable(L, 0, 7);
-    const int top = lua_gettop(L);
-    PushLiteralKey(L, "Id", 2, 0xbd6852ec);
-    lua_pushstring(L, definition->GetId().c_str());
-    lua_rawset(L, top);
-    PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
-    lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
-    lua_rawset(L, top);
-    PushLiteralKey(L, "OwnerRequirementSetId", 21, 0x4e6b76e7);
-    const auto ownerRequirementSetId = definition->GetOwnerRequirementSetId();
-    if (!ownerRequirementSetId.empty()) {
-        lua_pushstring(L, ownerRequirementSetId.c_str());
-    } else {
-        lua_pushnil(L);
+    if (definition) {
+        lua_createtable(L, 0, 7);
+        const int top = lua_gettop(L);
+        PushLiteralKey(L, "Id", 2, 0xbd6852ec);
+        lua_pushstring(L, definition->GetId().c_str());
+        lua_rawset(L, top);
+        PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
+        lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
+        lua_rawset(L, top);
+        PushLiteralKey(L, "OwnerRequirementSetId", 21, 0x4e6b76e7);
+        const auto ownerRequirementSetId = definition->GetOwnerRequirementSetId();
+        if (!ownerRequirementSetId.empty()) {
+            lua_pushstring(L, ownerRequirementSetId.c_str());
+        } else {
+            lua_pushnil(L);
+        }
+        lua_rawset(L, top);
+        PushLiteralKey(L, "SubjectRequirementSetId", 23, 0x3567c54a);
+        const auto subjectRequirementSetId = definition->GetSubjectRequirementSetId();
+        if (!subjectRequirementSetId.empty()) {
+            lua_pushstring(L, subjectRequirementSetId.c_str());
+        } else {
+            lua_pushnil(L);
+        }
+        lua_rawset(L, top);
+        PushLiteralKey(L, "IsPermanent", 11, 0xc0016d0e);
+        lua_pushboolean(L, definition->IsPermanent());
+        lua_rawset(L, top);
+        PushLiteralKey(L, "IsRunOnce", 9, 0xd9e7ca50);
+        lua_pushboolean(L, definition->IsRunOnce());
+        lua_rawset(L, top);
+        const auto& args = definition->GetArguments();
+        PushLiteralKey(L, "Arguments", 9, 0x55753017);
+        lua_createtable(L, 0, static_cast<int>(args.size()));
+        const int argsTop = lua_gettop(L);
+        for (const auto& arg : args) {
+            lua_pushstring(L, arg.Name.c_str());
+            lua_pushstring(L, arg.Value.c_str());
+            lua_rawset(L, argsTop);
+        }
+        lua_rawset(L, top);
+        return 1;
     }
-    lua_rawset(L, top);
-    PushLiteralKey(L, "SubjectRequirementSetId", 23, 0x3567c54a);
-    const auto subjectRequirementSetId = definition->GetSubjectRequirementSetId();
-    if (!subjectRequirementSetId.empty()) {
-        lua_pushstring(L, subjectRequirementSetId.c_str());
-    } else {
-        lua_pushnil(L);
-    }
-    lua_rawset(L, top);
-    PushLiteralKey(L, "IsPermanent", 11, 0xc0016d0e);
-    lua_pushboolean(L, definition->IsPermanent());
-    lua_rawset(L, top);
-    PushLiteralKey(L, "IsRunOnce", 9, 0xd9e7ca50);
-    lua_pushboolean(L, definition->IsRunOnce());
-    lua_rawset(L, top);
-    const auto& args = definition->GetArguments();
-    PushLiteralKey(L, "Arguments", 9, 0x55753017);
-    lua_createtable(L, 0, static_cast<int>(args.size()));
-    const int argsTop = lua_gettop(L);
-    for (const auto& arg : args) {
-        lua_pushstring(L, arg.Name.c_str());
-        lua_pushstring(L, arg.Value.c_str());
-        lua_rawset(L, argsTop);
-    }
-    lua_rawset(L, top);
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb8420
@@ -243,9 +245,11 @@ int32_t IGameEffects::lGetModifierOwner(lua_State* L) {
             }
         }
     });
-    if (!ownerId) return 0;
-    lua_pushinteger(L, ownerId);
-    return 1;
+    if (ownerId) {
+        lua_pushinteger(L, ownerId);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb85f0
@@ -264,9 +268,11 @@ int32_t IGameEffects::lGetModifierOwnerRequirementSet(lua_State* L) {
             }
         }
     });
-    if (!requirementSetId) return 0;
-    lua_pushinteger(L, requirementSetId);
-    return 1;
+    if (requirementSetId) {
+        lua_pushinteger(L, requirementSetId);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb8660
@@ -402,9 +408,11 @@ int32_t IGameEffects::lGetModifierTrackedOjectRequirementSet(lua_State* L) {
             }
         }
     });
-    if (!requirementSetId) return 0;
-    lua_pushinteger(L, requirementSetId);
-    return 1;
+    if (requirementSetId) {
+        lua_pushinteger(L, requirementSetId);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb8a60
@@ -627,35 +635,37 @@ int32_t IGameEffects::lGetRequirementDefinition(lua_State* L) {
             if (requirement) definition = requirement->GetDefinition();
         }
     });
-    if (!definition) return 0;
-    lua_createtable(L, 0, 5);
-    const int top = lua_gettop(L);
-    PushLiteralKey(L, "Id", 2, 0xbd6852ec);
-    lua_pushstring(L, definition->GetId().c_str());
-    lua_rawset(L, top);
-    PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
-    lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
-    lua_rawset(L, top);
-    PushLiteralKey(L, "IsInverse", 9, 0x9476e1cd);
-    lua_pushboolean(L, definition->IsInverse());
-    lua_rawset(L, top);
-    PushLiteralKey(L, "Triggered", 9, 0xf380df5b);
-    lua_pushinteger(L, definition->IsTriggered());
-    lua_rawset(L, top);
-    PushLiteralKey(L, "Likeliness", 10, 0xee4ab304);
-    lua_pushinteger(L, definition->GetLikeliness());
-    lua_rawset(L, top);
-    PushLiteralKey(L, "Arguments", 9, 0x55753017);
-    const auto& args = definition->GetArguments();
-    lua_createtable(L, 0, static_cast<int>(args.size()));
-    const int argsTop = lua_gettop(L);
-    for (const auto& arg : args) {
-        lua_pushstring(L, arg.Name.c_str());
-        lua_pushstring(L, arg.Value.c_str());
-        lua_rawset(L, argsTop);
+    if (definition) {
+        lua_createtable(L, 0, 5);
+        const int top = lua_gettop(L);
+        PushLiteralKey(L, "Id", 2, 0xbd6852ec);
+        lua_pushstring(L, definition->GetId().c_str());
+        lua_rawset(L, top);
+        PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
+        lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
+        lua_rawset(L, top);
+        PushLiteralKey(L, "IsInverse", 9, 0x9476e1cd);
+        lua_pushboolean(L, definition->IsInverse());
+        lua_rawset(L, top);
+        PushLiteralKey(L, "Triggered", 9, 0xf380df5b);
+        lua_pushinteger(L, definition->IsTriggered());
+        lua_rawset(L, top);
+        PushLiteralKey(L, "Likeliness", 10, 0xee4ab304);
+        lua_pushinteger(L, definition->GetLikeliness());
+        lua_rawset(L, top);
+        PushLiteralKey(L, "Arguments", 9, 0x55753017);
+        const auto& args = definition->GetArguments();
+        lua_createtable(L, 0, static_cast<int>(args.size()));
+        const int argsTop = lua_gettop(L);
+        for (const auto& arg : args) {
+            lua_pushstring(L, arg.Name.c_str());
+            lua_pushstring(L, arg.Value.c_str());
+            lua_rawset(L, argsTop);
+        }
+        lua_rawset(L, top);
+        return 1;
     }
-    lua_rawset(L, top);
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9480
@@ -927,26 +937,28 @@ int32_t IGameEffects::lGetRequirementSetDefinition(lua_State* L) {
             if (requirementSet) definition = requirementSet->GetDefinition();
         }
     });
-    if (!definition) return 0;
-    lua_createtable(L, 0, 3);
-    const int top = lua_gettop(L);
-    PushLiteralKey(L, "Id", 2, 0xbd6852ec);
-    lua_pushstring(L, definition->GetId().c_str());
-    lua_rawset(L, top);
-    PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
-    lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
-    lua_rawset(L, top);
-    const auto& members = definition->GetRequirements();
-    PushLiteralKey(L, "Requirements", 12, 0xd862f97f);
-    lua_createtable(L, static_cast<int>(members.size()), 0);
-    const int requirementsTop = lua_gettop(L);
-    int index = 1;
-    for (const auto& member : members) {
-        lua_pushstring(L, member.c_str());
-        lua_rawseti(L, requirementsTop, index++);
+    if (definition) {
+        lua_createtable(L, 0, 3);
+        const int top = lua_gettop(L);
+        PushLiteralKey(L, "Id", 2, 0xbd6852ec);
+        lua_pushstring(L, definition->GetId().c_str());
+        lua_rawset(L, top);
+        PushLiteralKey(L, "Type", 4, 0xb8e79bb7);
+        lua_pushinteger(L, static_cast<int32_t>(definition->GetTypeId()));
+        lua_rawset(L, top);
+        const auto& members = definition->GetRequirements();
+        PushLiteralKey(L, "Requirements", 12, 0xd862f97f);
+        lua_createtable(L, static_cast<int>(members.size()), 0);
+        const int requirementsTop = lua_gettop(L);
+        int index = 1;
+        for (const auto& member : members) {
+            lua_pushstring(L, member.c_str());
+            lua_rawseti(L, requirementsTop, index++);
+        }
+        lua_rawset(L, top);
+        return 1;
     }
-    lua_rawset(L, top);
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9e60

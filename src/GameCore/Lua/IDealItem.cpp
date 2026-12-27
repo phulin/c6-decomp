@@ -218,13 +218,15 @@ int32 IDealItem::lHasPossibleDurations(lua_State* L) {
 
 // Linux XP2 RVA 0x2caa950
 int32 IDealItem::lSetFromPlayerID(lua_State* L) {
-    GetInstance(L, 1, true)->SetFromPlayer(PlayerTypes(lua_tointeger(L, 2)));
+    auto* instance = GetInstance(L, 1, true);
+    instance->SetFromPlayer(PlayerTypes(lua_tointeger(L, 2)));
     return 0;
 }
 
 // Linux XP2 RVA 0x2caa9c0
 int32 IDealItem::lSetToPlayerID(lua_State* L) {
-    GetInstance(L, 1, true)->SetToPlayer(PlayerTypes(lua_tointeger(L, 2)));
+    auto* instance = GetInstance(L, 1, true);
+    instance->SetToPlayer(PlayerTypes(lua_tointeger(L, 2)));
     return 0;
 }
 

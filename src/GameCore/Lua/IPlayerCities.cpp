@@ -73,7 +73,8 @@ int32 IPlayerCities::lGetCount(lua_State* L) {
 
 // Linux XP2 RVA 0x2cd65a0
 int32 IPlayerCities::lFindID(lua_State* L) {
-    ICity::Push(L, GetInstance(L, 1, true)->Find(uint(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    ICity::Push(L, instance->Find(uint(lua_tointeger(L, 2))));
     return 1;
 }
 
@@ -105,9 +106,11 @@ int32 IPlayerCities::lFindClosest(lua_State* L) {
     const int y = lua_tointeger(L, 3);
     const auto owner = PlayerTypes(luaL_optinteger(L, 4, -1));
     const auto* plot = Context::Globals::GetMap()->GetPlot(x, y);
-    if (!plot) return 0;
-    ICity::Push(L, cities->FindClosest(plot, owner != PlayerTypes::NO_PLAYER, owner));
-    return 1;
+    if (plot) {
+        ICity::Push(L, cities->FindClosest(plot, owner != PlayerTypes::NO_PLAYER, owner));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd6700

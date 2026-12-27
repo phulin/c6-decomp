@@ -332,9 +332,11 @@ int32 IMapPlot::lIsRiverCrossingFlowClockwise(lua_State* L) {
 // Linux XP2 RVA 0x2cc7e90
 int32 IMapPlot::lGetFeature(lua_State* L) {
     auto* view = GetInstance(L, 1, true);
-    if (!view) return 0;
-    IMapFeature::Push(L, view);
-    return 1;
+    if (view) {
+        IMapFeature::Push(L, view);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cc9800
@@ -529,43 +531,55 @@ int32 IMapPlot::lGetAppeal(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc7db0
 int32 IMapPlot::lGetResourceType(lua_State* L) {
+    int value = -1;
     auto* plot = GetInstance(L, 1, true);
-    lua_pushinteger(L, plot ? int(plot->GetResourceType()) : -1);
+    if (plot) value = int(plot->GetResourceType());
+    lua_pushinteger(L, value);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc7e50
 int32 IMapPlot::lGetFeatureType(lua_State* L) {
+    int value = -1;
     auto* plot = GetInstance(L, 1, true);
-    lua_pushinteger(L, plot ? int(plot->GetFeatureType()) : -1);
+    if (plot) value = int(plot->GetFeatureType());
+    lua_pushinteger(L, value);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc7ed0
 int32 IMapPlot::lGetTerrainType(lua_State* L) {
+    int value = -1;
     auto* plot = GetInstance(L, 1, true);
-    lua_pushinteger(L, plot ? int(plot->GetTerrainType()) : -1);
+    if (plot) value = int(plot->GetTerrainType());
+    lua_pushinteger(L, value);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc7f10
 int32 IMapPlot::lGetTerrainClassType(lua_State* L) {
+    int value = -1;
     auto* plot = GetInstance(L, 1, true);
-    lua_pushinteger(L, plot ? int(plot->GetTerrainClassType()) : -1);
+    if (plot) value = int(plot->GetTerrainClassType());
+    lua_pushinteger(L, value);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc7f50
 int32 IMapPlot::lGetDistrictType(lua_State* L) {
+    int value = -1;
     auto* plot = GetInstance(L, 1, true);
-    lua_pushinteger(L, plot ? int(plot->GetCityAttributes().GetDistrictType()) : -1);
+    if (plot) value = int(plot->GetCityAttributes().GetDistrictType());
+    lua_pushinteger(L, value);
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc8080
 int32 IMapPlot::lGetWonderType(lua_State* L) {
+    int value = -1;
     auto* plot = GetInstance(L, 1, true);
-    lua_pushinteger(L, plot ? int(plot->GetCityAttributes().GetWonderType()) : -1);
+    if (plot) value = int(plot->GetCityAttributes().GetWonderType());
+    lua_pushinteger(L, value);
     return 1;
 }
 

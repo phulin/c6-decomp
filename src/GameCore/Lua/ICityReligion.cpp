@@ -60,13 +60,15 @@ int32 ICityReligion::lGetMajorityReligion(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca6120
 int32 ICityReligion::lAddOneFollower(lua_State* L) {
-    GetInstance(L, 1, true)->AddOneFollower(ReligionTypes(lua_tointeger(L, 2)));
+    auto* instance = GetInstance(L, 1, true);
+    instance->AddOneFollower(ReligionTypes(lua_tointeger(L, 2)));
     return 0;
 }
 
 // Linux XP2 RVA 0x2ca6160
 int32 ICityReligion::lSetAllCityToReligion(lua_State* L) {
-    GetInstance(L, 1, true)->SetAllCityToReligion(ReligionTypes(lua_tointeger(L, 2)));
+    auto* instance = GetInstance(L, 1, true);
+    instance->SetAllCityToReligion(ReligionTypes(lua_tointeger(L, 2)));
     return 0;
 }
 

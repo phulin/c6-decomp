@@ -126,7 +126,8 @@ int32 IDeal::lValidate(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca8610
 int32 IDeal::lGetOtherPlayerID(lua_State* L) {
-    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetOtherPlayer(PlayerTypes(lua_tointeger(L, 2)))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, int(instance->GetOtherPlayer(PlayerTypes(lua_tointeger(L, 2)))));
     return 1;
 }
 
@@ -204,9 +205,11 @@ int32 IDeal::lFindItemByID(lua_State* L) {
     (void)deal->GetPlayer1();
     (void)deal->GetPlayer2();
     auto* item = deal->EditItemByID(lua_tointeger(L, 2));
-    if (!item) return 0;
-    IDealItem::Push(L, item);
-    return 1;
+    if (item) {
+        IDealItem::Push(L, item);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca8790
@@ -252,20 +255,22 @@ int32 IDeal::lAddItemOfType(lua_State* L) {
         else eToPlayer = pkInstance->GetOtherPlayer(eFromPlayer);
     }
     Diplomacy::Deal::ItemRef rItem = Diplomacy::Deal::Manager::CreateDealItem(eType);
-    if (!rItem) return 0;
-    if (lua_gettop(L) >= 5) {
-        const int subtype = lua_tointeger(L, 5);
-        rItem->SetSubType(subtype);
+    if (rItem) {
+        if (lua_gettop(L) >= 5) {
+            const int subtype = lua_tointeger(L, 5);
+            rItem->SetSubType(subtype);
+        }
+        if (lua_gettop(L) >= 6) {
+            const int valueType = lua_tointeger(L, 6);
+            rItem->SetValueType(Data::TypedVariant(valueType));
+        }
+        rItem->SetFromPlayer(eFromPlayer);
+        rItem->SetToPlayer(eToPlayer);
+        pkInstance->AddItem(rItem.get());
+        IDealItem::Push(L, rItem.release());
+        return 1;
     }
-    if (lua_gettop(L) >= 6) {
-        const int valueType = lua_tointeger(L, 6);
-        rItem->SetValueType(Data::TypedVariant(valueType));
-    }
-    rItem->SetFromPlayer(eFromPlayer);
-    rItem->SetToPlayer(eToPlayer);
-    pkInstance->AddItem(rItem.get());
-    IDealItem::Push(L, rItem.release());
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca8c60
@@ -330,9 +335,11 @@ int32 IDeal::lFindItemByValueType(lua_State* L) {
         else to = deal->GetOtherPlayer(from);
     }
     auto* item = deal->EditItemByValue(from, to, type, subtype, value);
-    if (!item) return 0;
-    IDealItem::Push(L, item);
-    return 1;
+    if (item) {
+        IDealItem::Push(L, item);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca9000
@@ -386,9 +393,11 @@ int32 IDeal::lFindItemByType(lua_State* L) {
         else to = deal->GetOtherPlayer(from);
     }
     auto* item = deal->EditItemByType(from, to, type, subtype);
-    if (!item) return 0;
-    IDealItem::Push(L, item);
-    return 1;
+    if (item) {
+        IDealItem::Push(L, item);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca9360

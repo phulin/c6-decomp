@@ -248,30 +248,36 @@ int32 ICity::lGetYield(lua_State* L) {
 // Linux XP2 RVA 0x2771a60
 int32 ICity::lGetYieldToolTip(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
-    if (!city) return 0;
-    lua_pushstring(L, city->GetYieldToolTip(Utility::GetTypeHash(L, 2)).c_str());
-    return 1;
+    if (city) {
+        lua_pushstring(L, city->GetYieldToolTip(Utility::GetTypeHash(L, 2)).c_str());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2771ae0
 int32 ICity::lGetBuildingYield(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
-    if (!city) return 0;
-    const uint building = Utility::GetTypeHash(L, 2);
-    const uint yield = Utility::GetTypeHash(L, 3);
-    lua_pushnumber(L, city->GetBuildingYield(building, yield).AsFloat());
-    return 1;
+    if (city) {
+        const uint building = Utility::GetTypeHash(L, 2);
+        const uint yield = Utility::GetTypeHash(L, 3);
+        lua_pushnumber(L, city->GetBuildingYield(building, yield).AsFloat());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2771b70
 int32 ICity::lGetBuildingPotentialYield(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
-    if (!city) return 0;
-    const uint building = Utility::GetTypeHash(L, 2);
-    const uint yield = Utility::GetTypeHash(L, 3);
-    const bool withPower = lua_toboolean(L, 4) != 0;
-    lua_pushnumber(L, city->GetBuildingPotentialYield(building, yield, withPower).AsFloat());
-    return 1;
+    if (city) {
+        const uint building = Utility::GetTypeHash(L, 2);
+        const uint yield = Utility::GetTypeHash(L, 3);
+        const bool withPower = lua_toboolean(L, 4) != 0;
+        lua_pushnumber(L, city->GetBuildingPotentialYield(building, yield, withPower).AsFloat());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2771c10

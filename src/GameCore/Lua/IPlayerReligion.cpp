@@ -87,7 +87,8 @@ int32 IPlayerReligion::lGetReligionTypeCreated(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdbed0
 int32 IPlayerReligion::lChangeNumBeliefsEarned(lua_State* L) {
-    GetInstance(L, 1, true)->ChangeNumBeliefsEarned(lua_tointeger(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    instance->ChangeNumBeliefsEarned(lua_tointeger(L, 2));
     return 0;
 }
 

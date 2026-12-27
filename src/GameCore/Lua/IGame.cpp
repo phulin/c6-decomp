@@ -231,9 +231,11 @@ int32 IGame::lGetGameDiplomacy(lua_State* L) {
 // Linux XP2 RVA 0x2cb2ce0
 int32 IGame::lGetPhaseName(lua_State* L) {
     const auto* name = GetInstance(L, 1)->GetCurrentTurnPhaseName();
-    if (!name) return 0;
-    lua_pushstring(L, name);
-    return 1;
+    if (name) {
+        lua_pushstring(L, name);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb2b20
@@ -328,7 +330,9 @@ int32 IGame::lGetDefeatRequirements(lua_State* L) {
     }
     const auto type = DefeatTypes(typeValue);
     const auto set = GetInstance(L, 1)->GetVictoryManager().GetDefeatRequirements(type, owner);
-    lua_pushinteger(L, set ? set->GetInstanceId() : -1);
+    int value = -1;
+    if (set) value = set->GetInstanceId();
+    lua_pushinteger(L, value);
     return 1;
 }
 
@@ -343,7 +347,9 @@ int32 IGame::lGetVictoryRequirements(lua_State* L) {
     }
     const auto type = VictoryTypes(typeValue);
     const auto set = GetInstance(L, 1)->GetVictoryManager().GetVictoryRequirements(type, owner);
-    lua_pushinteger(L, set ? set->GetInstanceId() : -1);
+    int value = -1;
+    if (set) value = set->GetInstanceId();
+    lua_pushinteger(L, value);
     return 1;
 }
 
@@ -376,10 +382,12 @@ int32 IGame::lGetVictoryProgressForTeam(lua_State* L) {
     int total = 0;
     const bool bResult = GetInstance(L, 1)->GetVictoryManager().GetVictoryProgress(
         iTeamType, eVictoryType, current, total);
-    if (!bResult) return 0;
+    if (bResult) {
 
-    lua_pushnumber(L, total ? static_cast<float>(current) / static_cast<float>(total) : 0.0f);
-    return 1;
+        lua_pushnumber(L, total ? static_cast<float>(current) / static_cast<float>(total) : 0.0f);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb3270

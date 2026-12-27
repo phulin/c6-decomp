@@ -165,33 +165,41 @@ int32 ICity::lChangePopulation(lua_State* L) {
 // Linux XP2 RVA 0x2ca1930
 int32 ICity::lGetID(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
-    if (!city) return 0;
-    lua_pushinteger(L, city->GetID());
-    return 1;
+    if (city) {
+        lua_pushinteger(L, city->GetID());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca1970
 int32 ICity::lGetX(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
-    if (!city) return 0;
-    lua_pushinteger(L, city->GetX());
-    return 1;
+    if (city) {
+        lua_pushinteger(L, city->GetX());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca19b0
 int32 ICity::lGetY(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
-    if (!city) return 0;
-    lua_pushinteger(L, city->GetY());
-    return 1;
+    if (city) {
+        lua_pushinteger(L, city->GetY());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca1a60
 int32 ICity::lGetOwner(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
-    if (!city) return 0;
-    lua_pushinteger(L, int(city->GetOwner()));
-    return 1;
+    if (city) {
+        lua_pushinteger(L, int(city->GetOwner()));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca1ef0

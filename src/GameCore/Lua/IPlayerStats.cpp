@@ -103,7 +103,8 @@ int32 IPlayerStats::lGetNumCitiesFollowingReligionWithWonder(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdc920
 int32 IPlayerStats::lGetNumDistrictsFollowingReligion(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetNumDistrictsFollowingReligion(DistrictTypes(lua_tointeger(L, 2)), true));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetNumDistrictsFollowingReligion(DistrictTypes(lua_tointeger(L, 2)), true));
     return 1;
 }
 

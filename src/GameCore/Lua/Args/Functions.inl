@@ -9,29 +9,42 @@
 namespace GameCore::Lua::Args {
 
 // Linux XP2 template Args.toValue
-template<class T> struct C6Tag {};
-__forceinline bool toValueImpl(C6Tag<bool>, lua_State* L, int idx) { return lua_toboolean(L, idx) != 0; }
-__forceinline const char* toValueImpl(C6Tag<const char*>, lua_State* L, int idx) { return lua_tostring(L, idx); }
-__forceinline FixedPointT<8> toValueImpl(C6Tag<FixedPointT<8>>, lua_State* L, int idx) { return FixedPointT<8>{static_cast<float>(lua_tonumber(L, idx))}; }
 template<class T>
-__forceinline T toValueImpl(C6Tag<T>, lua_State* L, int idx) { return static_cast<T>(lua_tointeger(L, idx)); }
+inline T toValue(lua_State* L, int idx) { return static_cast<T>(lua_tointeger(L, idx)); }
+template<>
+inline bool toValue<bool>(lua_State* L, int idx) { return lua_toboolean(L, idx) != 0; }
+template<>
+inline const char* toValue<const char*>(lua_State* L, int idx) { return lua_tostring(L, idx); }
+template<>
+inline FixedPointT<8> toValue<FixedPointT<8>>(lua_State* L, int idx) { return FixedPointT<8>{static_cast<float>(lua_tonumber(L, idx))}; }
 
+// What Lua holds for an argument, before it becomes the parameter's own type.
+template<class T> struct Raw { typedef int type; };
+template<> struct Raw<const char*> { typedef const char* type; };
+template<> struct Raw<FixedPointT<8>> { typedef FixedPointT<8> type; };
 template<class T>
-T toValue(lua_State* L, int idx) {
-    return toValueImpl(C6Tag<T>(), L, idx);
-}
+inline typename Raw<T>::type read(lua_State* L, int idx) { return lua_tointeger(L, idx); }
+template<>
+inline int read<bool>(lua_State* L, int idx) { return lua_toboolean(L, idx); }
+template<>
+inline const char* read<const char*>(lua_State* L, int idx) { return lua_tostring(L, idx); }
+template<>
+inline FixedPointT<8> read<FixedPointT<8>>(lua_State* L, int idx) { return toValue<FixedPointT<8>>(L, idx); }
+template<class T>
+inline T convert(typename Raw<T>::type value) { return static_cast<T>(value); }
+template<>
+inline bool convert<bool>(int value) { return value != 0; }
 
 // Linux XP2 template Args.pushValue
-__forceinline void pushValueImpl(C6Tag<bool>, lua_State* L, bool value) { lua_pushboolean(L, value); }
-__forceinline void pushValueImpl(C6Tag<const char*>, lua_State* L, const char* value) { lua_pushstring(L, value); }
-__forceinline void pushValueImpl(C6Tag<std::string>, lua_State* L, const std::string& value) { lua_pushstring(L, value.c_str()); }
-__forceinline void pushValueImpl(C6Tag<FixedPointT<8>>, lua_State* L, const FixedPointT<8>& value) { lua_pushnumber(L, value.AsFloat()); }
 template<class T>
-__forceinline void pushValueImpl(C6Tag<T>, lua_State* L, const T& value) { lua_pushinteger(L, static_cast<int>(value)); }
-
-template<class T>
-void pushValue(lua_State* L, T value) {
-    pushValueImpl(C6Tag<std::remove_cv_t<T>>(), L, value);
-}
+inline void pushValue(lua_State* L, T value) { lua_pushinteger(L, static_cast<int>(value)); }
+template<>
+inline void pushValue<bool>(lua_State* L, bool value) { lua_pushboolean(L, value); }
+template<>
+inline void pushValue<const char*>(lua_State* L, const char* value) { lua_pushstring(L, value); }
+template<>
+inline void pushValue<std::string>(lua_State* L, std::string value) { lua_pushstring(L, value.c_str()); }
+template<>
+inline void pushValue<FixedPointT<8>>(lua_State* L, FixedPointT<8> value) { lua_pushnumber(L, value.AsFloat()); }
 
 } // namespace GameCore::Lua::Args

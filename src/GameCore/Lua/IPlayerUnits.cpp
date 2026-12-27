@@ -82,7 +82,8 @@ int32 IPlayerUnits::lGetCount(lua_State* L) {
 
 // Linux XP2 RVA 0x2cde310
 int32 IPlayerUnits::lFindID(lua_State* L) {
-    IUnit::Push(L, GetInstance(L, 1, true)->Find(uint(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    IUnit::Push(L, instance->Find(uint(lua_tointeger(L, 2))));
     return 1;
 }
 

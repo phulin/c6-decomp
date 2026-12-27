@@ -26,9 +26,11 @@ const char * IMapAreas::GetInstanceName() { return "Areas"; }
 int32 IMapAreas::lFindBiggestArea(lua_State* L) {
     const bool water = lua_toboolean(L, 1);
     const auto* area = Context::Globals::GetMap()->GetAreas().FindBiggestArea(water);
-    if (!area) return 0;
-    IMapArea::Push(L, const_cast<Map::Area::Instance*>(area));
-    return 1;
+    if (area) {
+        IMapArea::Push(L, const_cast<Map::Area::Instance*>(area));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

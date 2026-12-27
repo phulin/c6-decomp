@@ -110,13 +110,15 @@ int32 IMapArea::lGetTotalNaturalWonders(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc5160
 int32 IMapArea::lGetResourceCount(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetResourceCount(ResourceTypes(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetResourceCount(ResourceTypes(lua_tointeger(L, 2))));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cc51e0
 int32 IMapArea::lGetImprovementCount(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetImprovementCount(ImprovementTypes(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetImprovementCount(ImprovementTypes(lua_tointeger(L, 2))));
     return 1;
 }
 

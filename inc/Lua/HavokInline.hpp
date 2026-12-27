@@ -84,7 +84,7 @@ inline int hksi_lua_isnumber(lua_State* L, int index);
 inline int lua_isstring(lua_State* L, int index);
 inline const char*lua_tostring(lua_State* L, int index);
 inline void lua_pushnumber(lua_State* L, lua_Number value);
-inline bool lua_toboolean(lua_State* L, int index);
+inline int lua_toboolean(lua_State* L, int index);
 inline int hksi_lua_isstring(lua_State* L, int index);
 inline int hks_obj_isstring(const HksObject*);
 inline const char*hksi_lua_tostring(lua_State* L, int index);
@@ -196,9 +196,8 @@ __forceinline void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const unsi
 __forceinline hksUint32 HashString(const char* text, std::size_t length) {
     hksUint32 a, b, c;
     a = b = c = 0x6b6f7265 + static_cast<hksUint32>(length);
-    std::size_t remaining = length;
+    std::size_t remaining = length < 31 ? length : 31;
     const unsigned char* bytes = reinterpret_cast<const unsigned char*>(text);
-    if (remaining > 31) remaining = 31;
     // At most 31 characters count, so two rounds always suffice.
     if (remaining > 12) {
         MixWords(a, b, c, bytes);
@@ -731,8 +730,8 @@ inline void lua_pushnumber(lua_State* L, lua_Number value) {
 }
 
 // Linux XP2 RVA 0x2773840
-inline bool lua_toboolean(lua_State* L, int index) {
-    return hksi_lua_toboolean(L, index) != 0;
+inline int lua_toboolean(lua_State* L, int index) {
+    return hksi_lua_toboolean(L, index);
 }
 
 // Linux XP2 RVA 0x27754a0

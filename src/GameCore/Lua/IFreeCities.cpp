@@ -62,9 +62,11 @@ int32 IFreeCities::lGetLocation(lua_State* L) {
 int32 IFreeCities::lGetPlot(lua_State* L) {
     auto* city = GetInstance(L, 1, true);
     const auto* plot = Context::Globals::GetMap()->GetPlot(city->GetLocation());
-    if (!plot) return 0;
-    IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
-    return 1;
+    if (plot) {
+        IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua
