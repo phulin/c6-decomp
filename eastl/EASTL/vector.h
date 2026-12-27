@@ -168,6 +168,13 @@ namespace eastl
 
 	protected:
 		T*        DoAllocate(size_type n);
+		T*        DoAllocateMemory(size_type n)
+		{
+			if(n)
+				return (T*)allocate_memory(mAllocator, n * sizeof(T), EASTL_ALIGN_OF(T), 0);
+			else
+				return nullptr;
+		}
 		void      DoFree(T* p, size_type n);
 		size_type GetNewCapacity(size_type currentCapacity);
 
@@ -369,10 +376,10 @@ namespace eastl
 
 		void DoAssignValues(size_type n, const value_type& value);
 
-		template <typename InputIterator, bool bMove>
+		template <typename InputIterator>
 		void DoAssignFromIterator(InputIterator first, InputIterator last, EASTL_ITC_NS::input_iterator_tag);
 
-		template <typename RandomAccessIterator, bool bMove>
+		template <typename RandomAccessIterator>
 		void DoAssignFromIterator(RandomAccessIterator first, RandomAccessIterator last, EASTL_ITC_NS::random_access_iterator_tag);
 
 		template <typename Integer>
@@ -427,6 +434,14 @@ namespace eastl
         {
             pointer data = DoAllocate(n);
             eastl::uninitialized_move_ptr(first, last, data);
+            return data;
+        }
+
+        template <typename ForwardIterator>
+        pointer DoReallocCopy(size_type n, ForwardIterator first, ForwardIterator last)
+        {
+            pointer data = DoAllocate(n);
+            eastl::uninitialized_copy_ptr(first, last, data);
             return data;
         }
 
@@ -514,16 +529,7 @@ namespace eastl
 
 		// If n is zero, then we allocate no memory and just return nullptr. 
 		// This is fine, as our default ctor initializes with NULL pointers. 
-		if(EASTL_LIKELY(n))
-		{
-			auto* p = (T*)allocate_memory(mAllocator, n * sizeof(T), EASTL_ALIGN_OF(T), 0);
-			EASTL_ASSERT_MSG(p != nullptr, "the behaviour of eastl::allocators that return nullptr is not defined.");
-			return p;
-		}
-		else
-		{
-			return nullptr;
-		}
+		return n ? DoAllocateMemory(n) : nullptr;
 	}
 
 
@@ -655,30 +661,29 @@ namespace eastl
 	typename vector<T, Allocator>::this_type&
 	vector<T, Allocator>::operator=(const this_type& x)
 	{
-		if(this != &x) // If not assigning to self...
+		if(&x != this)
 		{
-			// If (EASTL_ALLOCATOR_COPY_ENABLED == 1) and the current contents are allocated by an 
-			// allocator that's unequal to x's allocator, we need to reallocate our elements with 
-			// our current allocator and reallocate it with x's allocator. If the allocators are 
-			// equal then we can use a more optimal algorithm that doesn't reallocate our elements
-			// but instead can copy them in place.
+			const size_type n = (size_type)(x.mpEnd - x.mpBegin);
 
-			#if EASTL_ALLOCATOR_COPY_ENABLED
-				bool bSlowerPathwayRequired = (mAllocator != x.mAllocator);
-			#else
-				bool bSlowerPathwayRequired = false;
-			#endif
-
-			if(bSlowerPathwayRequired)
+			if(n > (size_type)(mpCapacity - mpBegin))
 			{
-				DoClearCapacity(); // Must clear the capacity instead of clear because set_capacity frees our memory, unlike clear.
-
-				#if EASTL_ALLOCATOR_COPY_ENABLED
-					mAllocator = x.mAllocator;
-				#endif
+				pointer const pNewData = DoReallocCopy(n, x.mpBegin, x.mpEnd);
+				DoDestroyValues(mpBegin, mpEnd);
+				DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
+				mpBegin    = pNewData;
+				mpCapacity = mpBegin + n;
 			}
-
-			DoAssign<const_iterator, false>(x.begin(), x.end(), eastl::false_type());
+			else if(n > (size_type)(mpEnd - mpBegin))
+			{
+				eastl::copy(x.mpBegin, x.mpBegin + (mpEnd - mpBegin), mpBegin);
+				eastl::uninitialized_copy_ptr(x.mpBegin + (mpEnd - mpBegin), x.mpEnd, mpEnd);
+			}
+			else
+			{
+				iterator const position = eastl::copy(x.mpBegin, x.mpEnd, mpBegin);
+				DoDestroyValues(position, mpEnd);
+			}
+			mpEnd = mpBegin + n;
 		}
 
 		return *this;
@@ -691,7 +696,7 @@ namespace eastl
 	{
 		typedef typename std::initializer_list<value_type>::iterator InputIterator;
 		typedef typename eastl::iterator_traits<InputIterator>::iterator_category IC;
-		DoAssignFromIterator<InputIterator, false>(ilist.begin(), ilist.end(), IC()); // initializer_list has const elements and so we can't move from them.
+		DoAssignFromIterator<InputIterator>(ilist.begin(), ilist.end(), IC()); // initializer_list has const elements and so we can't move from them.
 		return *this;
 	}
 
@@ -734,7 +739,7 @@ namespace eastl
 	{
 		typedef typename std::initializer_list<value_type>::iterator InputIterator;
 		typedef typename eastl::iterator_traits<InputIterator>::iterator_category IC;
-		DoAssignFromIterator<InputIterator, false>(ilist.begin(), ilist.end(), IC()); // initializer_list has const elements and so we can't move from them.
+		DoAssignFromIterator<InputIterator>(ilist.begin(), ilist.end(), IC()); // initializer_list has const elements and so we can't move from them.
 	}
 
 
@@ -1531,7 +1536,7 @@ namespace eastl
 	inline void vector<T, Allocator>::DoAssign(InputIterator first, InputIterator last, false_type)
 	{
 		typedef typename eastl::iterator_traits<InputIterator>::iterator_category IC;
-		DoAssignFromIterator<InputIterator, bMove>(first, last, IC());
+		DoAssignFromIterator<InputIterator>(first, last, IC());
 	}
 
 
@@ -1558,7 +1563,7 @@ namespace eastl
 
 
 	template <typename T, typename Allocator>
-	template <typename InputIterator, bool bMove>
+	template <typename InputIterator>
 	void vector<T, Allocator>::DoAssignFromIterator(InputIterator first, InputIterator last, EASTL_ITC_NS::input_iterator_tag)
 	{
 		iterator position(mpBegin);
@@ -1577,15 +1582,15 @@ namespace eastl
 
 
 	template <typename T, typename Allocator>
-	template <typename RandomAccessIterator, bool bMove>
+	template <typename RandomAccessIterator>
 	void vector<T, Allocator>::DoAssignFromIterator(RandomAccessIterator first, RandomAccessIterator last, EASTL_ITC_NS::random_access_iterator_tag)
 	{
 		const size_type n = (size_type)eastl::distance(first, last);
 
 		if(n > size_type(mpCapacity - mpBegin)) // If n > capacity ...
 		{
-			pointer const pNewData = DoRealloc(n, first, last, bMove ? should_move_tag() : should_copy_tag());
-			eastl::destruct(mpBegin, mpEnd);
+			pointer const pNewData = DoReallocCopy(n, first, last);
+			DoDestroyValues(mpBegin, mpEnd);
 			DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
 
 			mpBegin    = pNewData;
@@ -1783,7 +1788,7 @@ namespace eastl
 
 
 	template <typename T, typename Allocator>
-	void vector<T, Allocator>::DoClearCapacity() // This function exists because set_capacity() currently indirectly requires value_type to be default-constructible, 
+	__forceinline void vector<T, Allocator>::DoClearCapacity() // This function exists because set_capacity() currently indirectly requires value_type to be default-constructible, 
 	{                                            // and some functions that need to clear our capacity (e.g. operator=) aren't supposed to require default-constructibility. 
 		DoDestroyValues(mpBegin, mpEnd);
 		DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
