@@ -47,7 +47,7 @@ bool AdjustScienceVictoryPointsEffect::Analyze(
     const int baseValue = numPlayersAheadOfMe * numPlayersAheadOfMe + numPlayersInSpaceRace;
     analysis.ExpectedBonusValue += ValueManager::NormalizePseudoYields(
         GameCore::FixedPoint{baseValue}, GameCore::PSEUDOYIELD_SPACE_RACE,
-        analysis.Player, GameCore::PlayerTypes{-1}).AsInt();
+        analysis.Player, static_cast<GameCore::PlayerTypes>(-1)).AsInt();
     return true;
 }
 

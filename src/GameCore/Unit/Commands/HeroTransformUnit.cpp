@@ -164,7 +164,7 @@ bool HeroTransformUnit::PlotHasValidTarget(
         if (!target) continue;
         if (target->GetDefinition()->GetTypeHash() == m_uiTargetUnitTypeHash) continue;
         if (!target->IsCombat()) continue;
-        if (target->GetDomain() != GameCore::DomainTypes{2}) continue;
+        if (target->GetDomain() != static_cast<GameCore::DomainTypes>(2)) continue;
         const auto* formation = target->GetFormation();
         if (!formation) continue;
         if (formation->GetUnitCount() > 1) continue;

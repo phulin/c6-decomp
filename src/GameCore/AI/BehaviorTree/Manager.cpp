@@ -263,8 +263,7 @@ void Manager::OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifie
         if (!tree) return;
         tree->AddToAiControl(
             *m_player,
-            GameCore::AI::Control::ControlPriority{
-                m_triggeredTrees[static_cast<int>(aiEvent)].Priority});
+            static_cast<GameCore::AI::Control::ControlPriority>(m_triggeredTrees[static_cast<int>(aiEvent)].Priority));
         if (!trigger) return;
 
         const unsigned int controlId = tree->GetControlId();

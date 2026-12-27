@@ -228,7 +228,7 @@ bool Manager::IsVisibleToAnyHuman(int iPlotIndex) const {
 // Linux XP2 RVA 0x2bc1880
 ImprovementTypes Manager::GetRevealedImprovementType(PlayerTypes ePlayer, int iPlotIndex) const {
     const auto* layer = GetVisibility(ePlayer).GetLayerIndex(EXPLICIT, m_iRevealedImprovementTypeLayerIndex);
-    return ImprovementTypes{layer ? layer->GetCount(iPlotIndex) : -1};
+    return static_cast<ImprovementTypes>(layer ? layer->GetCount(iPlotIndex) : -1);
 }
 
 // Linux XP2 RVA 0x2bc1910
@@ -242,7 +242,7 @@ bool Manager::SetRevealedImprovementType(PlayerTypes ePlayer, int iPlotIndex, Im
 // Linux XP2 RVA 0x2bc1990
 ResourceTypes Manager::GetRevealedResourceType(PlayerTypes ePlayer, int iPlotIndex) const {
     const auto* layer = GetVisibility(ePlayer).GetLayerIndex(EXPLICIT, m_iRevealedResourceTypeLayerIndex);
-    return ResourceTypes{layer ? layer->GetCount(iPlotIndex) : -1};
+    return static_cast<ResourceTypes>(layer ? layer->GetCount(iPlotIndex) : -1);
 }
 
 // Linux XP2 RVA 0x2bc19d0
@@ -256,7 +256,7 @@ bool Manager::SetRevealedResourceType(PlayerTypes ePlayer, int iPlotIndex, Resou
 // Linux XP2 RVA 0x2bc1a20
 RouteTypes Manager::GetRevealedRouteType(PlayerTypes ePlayer, int iPlotIndex) const {
     const auto* layer = GetVisibility(ePlayer).GetLayerIndex(EXPLICIT, m_iRevealedRouteTypeLayerIndex);
-    return RouteTypes{layer ? layer->GetCount(iPlotIndex) : -1};
+    return static_cast<RouteTypes>(layer ? layer->GetCount(iPlotIndex) : -1);
 }
 
 // Linux XP2 RVA 0x2bc1a60

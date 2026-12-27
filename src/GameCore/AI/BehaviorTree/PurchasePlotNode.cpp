@@ -39,7 +39,7 @@ ACTION_STATE PurchasePlotNode::Update(
     result = ACTION_STATE::BT_SUCCESS;
     if (plotOwner == ownerId) return result;
     result = ACTION_STATE::BT_FAILURE;
-    if (plotOwner != GameCore::PlayerTypes{-1}) return result;
+    if (plotOwner != static_cast<GameCore::PlayerTypes>(-1)) return result;
 
     myData.MakeContract = true;
     result = ACTION_STATE::BT_RUNNING;

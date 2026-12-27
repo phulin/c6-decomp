@@ -161,7 +161,7 @@ void HashTable_Base<Value>::CopyFrom(const HashTable_Base& kSrc) {
 // Linux XP2 RVA 0x2bfeb20
 // Linux XP2 RVA 0x2bfee00
 template<class Value>
-template<class Selector, auto Replace, auto Unused>
+template<class Selector, bool Replace, bool Unused>
 Value* HashTable_Base<Value>::Set_Base(uint nHash, Value kVal, Selector kSelector) {
     if (nHash == ~0u || m_nCapacity - m_nElements < 2) return nullptr;
     uint nSlot = HashTable_Internal::MapToRange32(nHash, m_nCapacity);

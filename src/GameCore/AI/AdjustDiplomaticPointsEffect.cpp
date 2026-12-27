@@ -37,12 +37,12 @@ bool AdjustDiplomaticPointsEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const DiploPointsData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return true;
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
 
     const int required = Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
     const FixedPointT<8> baseValue = ValueManager::NormalizePseudoYields(
         FixedPoint{1}, GameCore::PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT,
-        analysis.Player, PlayerTypes{-1});
+        analysis.Player, static_cast<PlayerTypes>(-1));
 
     if (analysis.Player->GetID() == analysis.Opponent) {
         if (data->m_amount > 0) {

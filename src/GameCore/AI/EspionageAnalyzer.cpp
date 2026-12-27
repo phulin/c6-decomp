@@ -61,7 +61,7 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20b0140
 EspionageAnalyzer::EspionageAnalyzer() {
     m_analyzers = nullptr;
-    m_playerId = PlayerTypes{-1};
+    m_playerId = static_cast<PlayerTypes>(-1);
     m_isUpdated = false;
 }
 

@@ -23,8 +23,8 @@ static PlacementResult GetCustomPlacementPlots_Horizontal2(
     using Builder = Map::Terrain::Builder;
     using CheckMultiTiled = Builder::FeatureCheckOptions::CheckMultiTiled;
     const Builder& kBuilder = pkMap->GetTerrainBuilder();
-    const Map::Plot::Instance* pkEast = pkMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{1});
-    if (pkEast && kBuilder.CanHaveFeature(pkEast, Builder::FeatureParam(eFeatureType, DirectionTypes{-1}),
+    const Map::Plot::Instance* pkEast = pkMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), static_cast<DirectionTypes>(1));
+    if (pkEast && kBuilder.CanHaveFeature(pkEast, Builder::FeatureParam(eFeatureType, static_cast<DirectionTypes>(-1)),
                                           CheckMultiTiled(decltype(CheckMultiTiled::bValue)::False))) {
         if (pOutputPlotList) {
             const int iIndex = pkEast->GetIndex();

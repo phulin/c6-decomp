@@ -55,7 +55,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::RandomEvents& value) {
         ReadVersioned(stream, value.m_xOneOffClimateIncreasedChance, iVersion, 7, 0);
         int eRealismOverride;
         ReadVersioned(stream, eRealismOverride, iVersion, 8,
-                      GameCore::RealismSettingTypes{-1});
+                      static_cast<GameCore::RealismSettingTypes>(-1));
         value.m_eRealismOverride =
             static_cast<GameCore::RealismSettingTypes>(eRealismOverride);
         value.CompilePossibleEvents(

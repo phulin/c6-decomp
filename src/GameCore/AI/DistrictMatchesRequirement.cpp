@@ -26,7 +26,7 @@ GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::InitializeData(
             return districtIt->second == district->GetDistrictType();
         });
     if (districtType != districtDefinitions.end()) {
-        data->m_district = DistrictTypes{static_cast<int>((*districtType)->GetCollectionIndex())};
+        data->m_district = static_cast<DistrictTypes>(static_cast<int>((*districtType)->GetCollectionIndex()));
     }
     return data;
 }

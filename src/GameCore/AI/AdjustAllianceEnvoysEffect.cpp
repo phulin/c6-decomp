@@ -31,12 +31,12 @@ bool AdjustAllianceEnvoysEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const AllianceEnvoysData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return true;
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
     const int numTributaries =
         Player::Manager::GetInstance().GetPlayer(analysis.Opponent).GetInfluence().CountTributaries();
     const auto value = ValueManager::NormalizePseudoYields(
         FixedPoint{numTributaries * data->m_Amount}, PSEUDOYIELD_INFLUENCE,
-        analysis.Player, PlayerTypes{-1});
+        analysis.Player, static_cast<PlayerTypes>(-1));
     const auto discounted = ValueManager::DiscountTimedIncomeStream(
         value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     return discounted.AsInt() != 0;

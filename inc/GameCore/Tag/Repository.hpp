@@ -66,9 +66,9 @@ private:
     // XP2 declaration 0x2d531d0
     bool GetTypeIndex(GameCore::Tag::Repository::TypeHash typeHash, GameCore::Tag::Repository::ContainerIndex & index) const;
     // XP2 declaration 0x2d53230
-    std::tuple<std::__wrap_iter<const std::tuple<unsigned int, unsigned int> *>, std::__wrap_iter<const std::tuple<unsigned int, unsigned int> *> > GetTypeTagRange(GameCore::Tag::Repository::ContainerIndex type_index) const;
+    std::tuple<std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator, std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator > GetTypeTagRange(GameCore::Tag::Repository::ContainerIndex type_index) const;
     // XP2 declaration 0x2d52ec0
-    std::tuple<std::__wrap_iter<const std::tuple<unsigned int, unsigned int> *>, std::__wrap_iter<const std::tuple<unsigned int, unsigned int> *> > GetTagTypeRange(GameCore::Tag::Repository::ContainerIndex tag_index) const;
+    std::tuple<std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator, std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator > GetTagTypeRange(GameCore::Tag::Repository::ContainerIndex tag_index) const;
 };
 
 } // namespace GameCore::Tag

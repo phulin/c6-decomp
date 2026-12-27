@@ -33,7 +33,7 @@ bool AdjustGrievanceGenerationEffect::Analyze(
     AiMapChanges&) const {
     if (!baseData) return false;
     const auto* data = static_cast<const GrievanceData*>(baseData);
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) return true;
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
 
     if (analysis.Player->GetID() == analysis.Opponent) {
         const auto& diplo = analysis.Player->GetDiplomacy();

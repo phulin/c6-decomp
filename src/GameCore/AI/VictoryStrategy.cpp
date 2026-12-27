@@ -160,7 +160,7 @@ void VictoryStrategy::InitializeLists(const GameCore::Player::Instance * player)
         const GameCore::LeaderTypes leaderType = GlobalAi::GetLeaderType(player);
         auto& strategyListReader =
             Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
-        if (leaderType != GameCore::LeaderTypes{-1}) {
+        if (leaderType != static_cast<GameCore::LeaderTypes>(-1)) {
             const auto* leader = Definitions::GetLeaderDefinitions().At(unsigned(leaderType));
             const char* leaderName = leader->GetLeaderType();
             strategyListReader.ExecuteLeaderQuery(m_extraStrategyConditions, leaderName,

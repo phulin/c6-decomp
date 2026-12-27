@@ -54,7 +54,7 @@ bool AdjustDuplicateFirstInfluenceTokenEffect::Analyze(
     analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
         ValueManager::NormalizePseudoYields(FixedPoint{estimatedTokenValueAsGold},
                                             PSEUDOYIELD_INFLUENCE, analysis.Player,
-                                            PlayerTypes{-1}),
+                                            static_cast<PlayerTypes>(-1)),
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }

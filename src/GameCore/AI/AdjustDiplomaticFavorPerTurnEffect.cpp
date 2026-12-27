@@ -32,7 +32,7 @@ bool AdjustDiplomaticFavorPerTurnEffect::Analyze(
     const auto& data = *static_cast<const FavorPerTurnData*>(baseData);
     const auto income = ValueManager::NormalizePseudoYields(
         FixedPoint{data.m_amount}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR,
-        analysis.Player, PlayerTypes{-1});
+        analysis.Player, static_cast<PlayerTypes>(-1));
     const auto value = ValueManager::DiscountIncomeStream(
                            income, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
                        ValueManager::DiscountIncomeStream(

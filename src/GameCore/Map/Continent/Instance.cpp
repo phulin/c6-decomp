@@ -27,7 +27,7 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x2d01840
 void Continent::Instance::Initialize(int iID, bool bWater) {
     m_iID = iID;
-    m_eContinentType = ContinentTypes{-1};
+    m_eContinentType = static_cast<ContinentTypes>(-1);
     m_iNumPlots = 0;
     m_uiFertility = 0;
 }

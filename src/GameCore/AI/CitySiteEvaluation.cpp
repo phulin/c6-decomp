@@ -28,7 +28,7 @@ CitySiteEvaluation::CitySiteEvaluation() : ThresholdValue(0), Value(0) {
 
 // Linux XP2 RVA 0x21131d0
 void CitySiteEvaluation::Initialize(int i) {
-    Condition = CitySiteConditions{i};
+    Condition = static_cast<CitySiteConditions>(i);
 }
 
 } // namespace GameCore::AI

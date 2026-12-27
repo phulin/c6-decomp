@@ -142,7 +142,7 @@ bool BuildImprovementAdjacent::ClassParameters::Read(const Data::TypedVariantMap
         eImprovementType = GameCore::Types::GetIndex(
             static_cast<GameCore::ImprovementTypes>(pkVariant->GetValue().m_iValue));
     } else {
-        eImprovementType = GameCore::ImprovementTypes{-1};
+        eImprovementType = static_cast<GameCore::ImprovementTypes>(-1);
     }
     SharedParameters::SingleLocation::Read(kParameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
     return true;
@@ -166,9 +166,9 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
     const auto * const parameters =
         static_cast<const ClassParameters *>(kRequest.pkParameters.get());
     GameCore::ImprovementTypes eImprovement =
-        parameters ? parameters->eImprovementType : GameCore::ImprovementTypes{-1};
+        parameters ? parameters->eImprovementType : static_cast<GameCore::ImprovementTypes>(-1);
     const GameCore::Definition::ImprovementReference pkSpecifiedImprovement =
-        eImprovement == GameCore::ImprovementTypes{-1}
+        eImprovement == static_cast<GameCore::ImprovementTypes>(-1)
             ? nullptr : GetImprovementReference(eImprovement);
     GameCore::PlotCoord kSpecifiedLocation =
         kRequest.pkParameters ? static_cast<const ClassParameters *>(kRequest.pkParameters.get())->AsLocation()
@@ -213,7 +213,7 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
                     pkSpecifiedImprovement->GetYieldFromAppealReference();
                 GameCore::YieldTypes eYieldFromAppeal =
                     static_cast<GameCore::YieldTypes>(appealYield->GetCollectionIndex());
-                if (eYieldFromAppeal != GameCore::YieldTypes{-1}) {
+                if (eYieldFromAppeal != static_cast<GameCore::YieldTypes>(-1)) {
                     const int iAppeal = pkImprovementPlot->GetAppeal();
                     int iYieldFromAppeal = (GameCore::FixedPoint(iAppeal) *
                         GameCore::FixedPoint(pkSpecifiedImprovement->GetYieldFromAppealPercent()) /
@@ -440,7 +440,7 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
             GameCore::UnitTypes eUnit = pkUnit->GetType();
             GameCore::RouteTypes eRouteToPlace =
                 kRouteBuilder.GetBestRouteToBuild(kLocation, ePlayer, eUnit);
-            kRouteBuilder.SetRouteType(kLocation, eRouteToPlace, GameCore::PlayerTypes{-1});
+            kRouteBuilder.SetRouteType(kLocation, eRouteToPlace, static_cast<GameCore::PlayerTypes>(-1));
         }
 
         bool bOwnedTiles;

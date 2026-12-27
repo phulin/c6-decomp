@@ -84,7 +84,7 @@ struct HashTable_Base {
     // XP2 declaration 0x2bfee00
     // XP2 declaration 0x2c2cf40
     // XP2 declaration 0x2c2d110
-    template<class MethodT0, auto MethodT1, auto MethodT2>
+    template<class MethodT0, bool MethodT1, bool MethodT2>
     VALUE_T* Set_Base(uint nHash, VALUE_T kVal, MethodT0 kSelector);
     // XP2 declaration 0x28e93c0
     // XP2 declaration 0x2c046f0

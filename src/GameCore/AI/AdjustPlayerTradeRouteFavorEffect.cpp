@@ -34,7 +34,7 @@ bool AdjustPlayerTradeRouteFavorEffect::Analyze(
     const auto* data = static_cast<const TradeData*>(baseData);
     if (!data) return false;
 
-    if (analysis.Player && analysis.Opponent != PlayerTypes{-1} &&
+    if (analysis.Player && analysis.Opponent != static_cast<PlayerTypes>(-1) &&
         analysis.Player->GetID() != analysis.Opponent) {
         const auto& tradeManager = GameCore::Trade::Manager::Get();
         const int routesToOpponent = tradeManager.CountOutgoingRoutesTo(
@@ -42,7 +42,7 @@ bool AdjustPlayerTradeRouteFavorEffect::Analyze(
         const FixedPoint discounted = ValueManager::DiscountTimedIncomeStream(
             ValueManager::NormalizePseudoYields(
                 FixedPoint{routesToOpponent}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR,
-                analysis.Player, PlayerTypes{-1}) * FixedPoint{data->m_amount},
+                analysis.Player, static_cast<PlayerTypes>(-1)) * FixedPoint{data->m_amount},
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         analysis.ExpectedBonusValue += discounted.AsInt();
     }

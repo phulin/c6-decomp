@@ -97,18 +97,18 @@ void HarvestResource::Start(Unit::Instance * pkUnit, const Node &, StartData & k
     Player::Instance & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     const Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
     const ResourceTypes eResource = pkPlot->GetResourceType();
-    if (eResource == ResourceTypes{-1}) return;
+    if (eResource == static_cast<ResourceTypes>(-1)) return;
 
     Map::Resource::Builder & resourceBuilder = Context::Globals::EditMap()->GetResourceBuilder();
     resourceBuilder.SetResourceType(Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()),
-        ResourceTypes{-1}, 0);
+        static_cast<ResourceTypes>(-1), 0);
 
     const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
-    if (eImprovement != ImprovementTypes{-1}) {
+    if (eImprovement != static_cast<ImprovementTypes>(-1)) {
         Map::Improvement::Builder & improvementBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
         if (!improvementBuilder.CanHaveImprovement(pkPlot, eImprovement, pkUnit->GetOwner(), false)) {
             improvementBuilder.SetImprovementType(Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()),
-                ImprovementTypes{-1}, PlayerTypes{-1}, DirectionTypes{-1}, false);
+                static_cast<ImprovementTypes>(-1), static_cast<PlayerTypes>(-1), static_cast<DirectionTypes>(-1), false);
         }
     }
 

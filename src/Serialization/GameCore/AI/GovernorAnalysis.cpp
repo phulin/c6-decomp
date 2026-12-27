@@ -16,7 +16,7 @@ namespace Serialization {
 OStream& operator<<(OStream& stream, const GameCore::AI::GovernorAnalysis& value) {
     const int version = 4;
     stream << version;
-    stream << (value.m_player ? value.m_player->GetID() : GameCore::PlayerTypes{-1});
+    stream << (value.m_player ? value.m_player->GetID() : static_cast<GameCore::PlayerTypes>(-1));
     WriteIndexToHash(stream, static_cast<unsigned int>(value.m_governor),
                      GameCore::Definitions::GetGovernorDefinitions());
     stream << value.m_cityIds;

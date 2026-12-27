@@ -25,8 +25,8 @@ bool PlotHasDistrict::MeetsRequirement(
         [plotIndex](const AiMapChange& change) {
             return change.PlotIndex == plotIndex;
         });
-    if (change != changes.end() && change->AddedDistrict != DistrictTypes{-1}) return true;
-    return analysis.Plot->GetCityAttributes().GetDistrictType() != DistrictTypes{-1};
+    if (change != changes.end() && change->AddedDistrict != static_cast<DistrictTypes>(-1)) return true;
+    return analysis.Plot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1);
 }
 
 } // namespace GameCore::AI

@@ -15,7 +15,7 @@ void AllianceCitiesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis
 
 // Linux XP2 RVA 0x20bbe60
 bool AllianceCitiesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) {
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) {
         return false;
     }
 

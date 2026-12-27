@@ -169,9 +169,9 @@ GameCore::AI::Homeland::Homeland()
                   GameCore::INVALID_ID, false),
       m_callbacks(this),
       m_priority(AutoVariableString("m_priority"), m_syncArchive,
-                 Control::ControlPriority{0}, false),
+                 static_cast<Control::ControlPriority>(0), false),
       m_additionalPriority(AutoVariableString("m_additionalPriority"), m_syncArchive,
-                           Control::ControlPriority{-1}, false),
+                           static_cast<Control::ControlPriority>(-1), false),
       m_prioritizedMoves(AutoVariableString("m_prioritizedMoves"), m_syncArchive) {}
 
 // Linux XP2 RVA 0x21354c0
@@ -274,7 +274,7 @@ void Homeland::RecruitUnits() {
     m_CurrentTurnUnits.clear();
     HomelandAiRecruiter recruiter;
     m_pPlayer->GetAiControlManager().RecruitUnits(
-        GameCore::AI::Control::ControlPriority{3}, m_controlId.get(), &recruiter, 0, false);
+        static_cast<GameCore::AI::Control::ControlPriority>(3), m_controlId.get(), &recruiter, 0, false);
     m_pPlayer->GetAiControlManager().GetMyUnits(m_controlId.get(), m_CurrentTurnUnits);
 }
 
@@ -296,9 +296,9 @@ void Homeland::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
         std::find_if(moves.begin(), moves.end(), [](const Move& move) {
             return move.GetType() == MOVE_FIRST_TURN_SETTLER;
         }) != moves.end() && m_pPlayer->GetCities().GetList().Size() == 0) {
-        m_additionalPriority = GameCore::AI::Control::ControlPriority{3};
+        m_additionalPriority = static_cast<GameCore::AI::Control::ControlPriority>(3);
     } else {
-        m_additionalPriority = GameCore::AI::Control::ControlPriority{-1};
+        m_additionalPriority = static_cast<GameCore::AI::Control::ControlPriority>(-1);
     }
     EstablishPriorities();
 }
@@ -392,7 +392,7 @@ void Homeland::PlotFirstTurnSettlerMoves() {
                     const GameCore::Map::Plot::Instance* const plot = map->GetPlot(location.ReachablePosition);
                     const int distance = map->GetPlotDistance(location.ReachablePosition, unit->GetLocation());
                     randomMoves.push_back(location.ReachablePosition,
-                        plot->GetOwner() == GameCore::PlayerTypes{-1} ? distance * 5 : distance);
+                        plot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) ? distance * 5 : distance);
                 } else if (GameCore::City::Placement::IsValidFoundLocation(unit->GetOwner(), location.ReachablePosition)) {
                     if (!knowsValidLocation) {
                         knowsValidLocation = true;
@@ -425,7 +425,7 @@ void Homeland::PlotFirstTurnSettlerMoves() {
         const GameCore::Map::Instance* const map = GameCore::Context::Globals::GetMap();
         for (auto it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
             GameCore::Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
-            if (!unit || unit->IsHuman() || unit->GetAIType() != GameCore::UnitAITypes{0}) continue;
+            if (!unit || unit->IsHuman() || unit->GetAIType() != static_cast<GameCore::UnitAITypes>(0)) continue;
             GameCore::PlotCoord nearestLocation;
             int bestDistance = 0;
             bool shouldMove = true;
@@ -519,7 +519,7 @@ void Homeland::PlotPromotionMoves() {
         const char * const modifierQuery =
             GameEffects::DatabaseUtility::GetUnitPromotionModifiersSql();
         const GameCore::Unit::Experience & experience = unit->GetExperience();
-        GameCore::UnitPromotionTypes bestPromotion{-1};
+        GameCore::UnitPromotionTypes bestPromotion = static_cast<GameCore::UnitPromotionTypes>(-1);
         GameCore::FixedPoint bestValue(0);
         const GameCore::FixedPoint discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
         for (auto * const & promotion : GameCore::Definitions::GetUnitPromotionDefinitions()) {
@@ -695,7 +695,7 @@ void Homeland::PlotExplorerMoves(bool hasBeenReleased) {
             if (hasProcessedExploreMoves &&
                 GameCore::Formation::Movement::IsInZOC(unit->GetFormation())) continue;
             if (unit->GetMovesRemaining() == 0 ||
-                unit->GetAIType() != GameCore::UnitAITypes{2} ||
+                unit->GetAIType() != static_cast<GameCore::UnitAITypes>(2) ||
                 unit->GetDamage() > (unit->GetMaxDamage() >> 1)) continue;
 
             GameCore::PlotCoord exploreLocation = FindExplorationPoint(
@@ -1387,12 +1387,12 @@ void Homeland::PlotFoundNationalPark() {
         const GameCore::Map::Plot::Instance * parkPlot = map->GetPlot(bestSpot);
         if (parkPlot->IsImpassable()) {
             const GameCore::Map::Plot::Instance * neighborPlot =
-                map->GetAdjacentPlot(parkPlot->GetLocation(), GameCore::DirectionTypes{0});
+                map->GetAdjacentPlot(parkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(0));
             if (neighborPlot && !neighborPlot->IsImpassable()) {
                 parkPlot = neighborPlot;
             } else {
                 neighborPlot = map->GetAdjacentPlot(
-                    parkPlot->GetLocation(), GameCore::DirectionTypes{5});
+                    parkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(5));
                 if (neighborPlot && !neighborPlot->IsImpassable()) parkPlot = neighborPlot;
             }
         }
@@ -1757,7 +1757,7 @@ void Homeland::PlotSupportFormationMoves() {
     for (unsigned int & unitId : m_CurrentTurnUnits) {
         const GameCore::Unit::Instance * unit = m_pPlayer->GetUnits().Find(unitId);
         if (!unit || unit->IsDelayedDeath()) continue;
-        if (unit->GetFormationClass() != GameCore::FormationClassTypes{2} &&
+        if (unit->GetFormationClass() != static_cast<GameCore::FormationClassTypes>(2) &&
             !unit->GetDefinition()->IsFoundCity()) continue;
         if (unit->GetFormation()->GetUnits().size() != 1) continue;
         const GameCore::AI::Planning::Instance * const & aiPlanner = unit->GetAiPlanner();

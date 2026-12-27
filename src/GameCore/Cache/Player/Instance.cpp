@@ -109,7 +109,7 @@ Instance::Instance(GameCore::PlayerTypes id)
     m_kVariant.m_bIsAlive = false;
     m_kVariant.m_bIsHuman = false;
     m_kConstant.m_bWasEverAlive = false;
-    m_kConstant.m_team = GameCore::TeamTypes{-1};
+    m_kConstant.m_team = static_cast<GameCore::TeamTypes>(-1);
     m_kConstant.m_id = id;
 }
 

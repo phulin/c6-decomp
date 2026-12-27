@@ -48,7 +48,7 @@ bool AdjustNumberStolenTechsEffect::Analyze(
             analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
                 ValueManager::NormalizePseudoYields(
                     GameCore::FixedPoint{data->m_Amount}, GameCore::PSEUDOYIELD_UNIT_SPY,
-                    analysis.Player, GameCore::PlayerTypes{-1}),
+                    analysis.Player, static_cast<GameCore::PlayerTypes>(-1)),
                 GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
         }
     }

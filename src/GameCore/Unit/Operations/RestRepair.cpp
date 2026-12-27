@@ -105,7 +105,7 @@ bool RestRepair::CanStart(const Unit::Instance * pkUnit, const Operation &,
         const int districtHealRate = player.GetDistricts().GetReligionHealRate(pkPlot);
         int improvementHealRate = 0;
         if (pkPlot->GetOwner() == pkUnit->GetOwner() &&
-            pkPlot->GetImprovementType() != ImprovementTypes{-1} && !pkPlot->IsImprovementPillaged()) {
+            pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1) && !pkPlot->IsImprovementPillaged()) {
             const auto * improvement = Definitions::GetImprovementDefinitions().At(
                 static_cast<uint>(pkPlot->GetImprovementType()));
             if (improvement && improvement->GetReligiousUnitHealRate() > 0) {

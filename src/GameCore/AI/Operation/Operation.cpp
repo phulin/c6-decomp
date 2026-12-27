@@ -373,7 +373,7 @@ static T** RemoveRecruitedUnits(T** possible, T** possibleEnd,
 bool Operation::ChooseForRecruiting(
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > & possibleUnits,
     bool ongoingRecruitment, int range) {
-    const auto * enemy = m_target.get().Enemy == GameCore::PlayerTypes{-1}
+    const auto * enemy = m_target.get().Enemy == static_cast<GameCore::PlayerTypes>(-1)
         ? nullptr : &GameCore::Player::Manager::GetInstance().GetPlayer(m_target.get().Enemy);
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > desiredUnits(possibleUnits);
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > allDesiredUnits;
@@ -451,7 +451,7 @@ bool Operation::Initialize(GameCore::Player::Instance * player, GameCore::IDType
 bool Operation::MatchUnitsForFormation(int teamIndex, uint combatTag, uint civilianTag,
                                        uint supportTag, uint navalTag) {
     const auto & aiTypes = GameCore::Definitions::GetUnitAiTypeDefinitions();
-    GameCore::UnitAITypes combatType{-1};
+    GameCore::UnitAITypes combatType = static_cast<GameCore::UnitAITypes>(-1);
     if (combatTag != UINT32_MAX) {
         const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [&combatTag](
             const GameCore::Definition::UnitAiType * const & type) {
@@ -459,7 +459,7 @@ bool Operation::MatchUnitsForFormation(int teamIndex, uint combatTag, uint civil
         });
         if (aiTypeRef != aiTypes.end()) combatType = GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex());
     }
-    GameCore::UnitAITypes civilianType{-1};
+    GameCore::UnitAITypes civilianType = static_cast<GameCore::UnitAITypes>(-1);
     if (civilianTag != UINT32_MAX) {
         const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [&civilianTag](
             const GameCore::Definition::UnitAiType * const & type) {
@@ -467,7 +467,7 @@ bool Operation::MatchUnitsForFormation(int teamIndex, uint combatTag, uint civil
         });
         if (aiTypeRef != aiTypes.end()) civilianType = GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex());
     }
-    GameCore::UnitAITypes supportType{-1};
+    GameCore::UnitAITypes supportType = static_cast<GameCore::UnitAITypes>(-1);
     if (supportTag != UINT32_MAX) {
         const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [&supportTag](
             const GameCore::Definition::UnitAiType * const & type) {
@@ -475,7 +475,7 @@ bool Operation::MatchUnitsForFormation(int teamIndex, uint combatTag, uint civil
         });
         if (aiTypeRef != aiTypes.end()) supportType = GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex());
     }
-    GameCore::UnitAITypes navalType{-1};
+    GameCore::UnitAITypes navalType = static_cast<GameCore::UnitAITypes>(-1);
     if (navalTag != UINT32_MAX) {
         const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [&navalTag](
             const GameCore::Definition::UnitAiType * const & type) {
@@ -514,7 +514,7 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
             const auto owner = district->GetOwner();
             [[maybe_unused]] const auto & enemyCities = Context::Globals::GetPlayer(owner).GetCities();
             bool hasUrbanDefenses = false;
-            if (owner != GameCore::PlayerTypes{-1}) {
+            if (owner != static_cast<GameCore::PlayerTypes>(-1)) {
                 const auto & enemyPlayer = Context::Globals::GetPlayer(owner);
                 if (enemyPlayer.IsFreeCities()) {
                     if (district->IsDefensible()) {
@@ -633,9 +633,9 @@ void Operation::InitArchive() {
 GameCore::UnitTypes Operation::GetNeededUnit() const {
     for (const auto & team : m_teams.get()) {
         const GameCore::UnitTypes neededUnit = team.GetNeededUnit();
-        if (neededUnit != GameCore::UnitTypes{-1}) return neededUnit;
+        if (neededUnit != static_cast<GameCore::UnitTypes>(-1)) return neededUnit;
     }
-    return GameCore::UnitTypes{-1};
+    return static_cast<GameCore::UnitTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2702c80
@@ -645,10 +645,10 @@ bool Operation::HasBackupTarget() const {
 
 // Linux XP2 RVA 0x2163c80
 void Operation::ClearBackupTarget() {
-    m_backupTarget.edit().Enemy = PlayerTypes{-1};
+    m_backupTarget.edit().Enemy = static_cast<PlayerTypes>(-1);
     m_backupTarget.edit().Location = PlotCoord{};
     m_backupTarget.edit().Rally = PlotCoord{};
-    m_backupTarget.edit().TargetType = AiTargetType{-1};
+    m_backupTarget.edit().TargetType = static_cast<AiTargetType>(-1);
 }
 
 // Linux XP2 RVA 0x2162610
@@ -743,7 +743,7 @@ void Operation::UpdateEnemyInfo() {
     GameCore::AI::CivKnowledge::ArmyInfo tempEnemies;
     for (const auto & playerId : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
         if (playerId == m_target.get().Enemy ||
-            (m_target.get().Enemy == GameCore::PlayerTypes{-1} && m_player->IsAtWarWith(playerId))) {
+            (m_target.get().Enemy == static_cast<GameCore::PlayerTypes>(-1) && m_player->IsAtWarWith(playerId))) {
             if (playerId == m_target.get().Enemy) {
                 enemyTargetStrength = knowledge.GetArmyAt(
                     playerId, m_target.get().Location, rangeOfConcern, tempEnemies, 0, 2, false);
@@ -774,7 +774,7 @@ void Operation::UpdateEnemyInfo() {
         }
     }
 
-    bool isAttackingCity = m_target.get().Enemy != GameCore::PlayerTypes{-1} &&
+    bool isAttackingCity = m_target.get().Enemy != static_cast<GameCore::PlayerTypes>(-1) &&
         !GameCore::Player::Manager::GetInstance().IsMajor(m_target.get().Enemy);
 
     for (auto & cityInfo : m_knownEnemyDistricts) {
@@ -799,7 +799,7 @@ void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
         if (auto * tree =
                 m_player->GetBehaviorTreeManager().FindById(m_treeManagerId.get())) {
             const GameCore::EraTypes gameEra = m_player->GetEra();
-            if (gameEra != GameCore::EraTypes{-1}) {
+            if (gameEra != static_cast<GameCore::EraTypes>(-1)) {
                 tree->SetPresentValue(FixedPointT<8>(
                     GameCore::Definitions::GetEraDefinitions()
                         .At(static_cast<uint>(gameEra))->GetChronologyIndex() * 100));
@@ -826,7 +826,7 @@ void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
     }
 
     for (auto & team : m_teams.edit()) {
-        auto * const enemy = m_target.get().Enemy == GameCore::PlayerTypes{-1}
+        auto * const enemy = m_target.get().Enemy == static_cast<GameCore::PlayerTypes>(-1)
             ? nullptr
             : &GameCore::Player::Manager::GetInstance().GetPlayer(m_target.get().Enemy);
         m_opStrength += team.UpdateUnits(

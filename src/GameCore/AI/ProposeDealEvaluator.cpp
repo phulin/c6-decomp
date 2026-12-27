@@ -123,7 +123,7 @@ bool ProposeDealEvaluator::IsReady(
 
     ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>> requestedItems;
     const bool canMakeDeal = owner.GetDiplomaticAI().CanBuildDeal(
-        *deal, allowedDelta, requestedItems, worth, false, GameCore::PlayerTypes{-1}, false);
+        *deal, allowedDelta, requestedItems, worth, false, static_cast<GameCore::PlayerTypes>(-1), false);
     deal->ClearItems();
     return canMakeDeal;
 }
@@ -147,7 +147,7 @@ void ProposeDealEvaluator::TakeAction(
     }
 
     if (!owner.GetDiplomaticAI().TryBuildDeal(
-            *deal, allowedDelta, worth, false, GameCore::PlayerTypes{-1}, worth > FixedPoint(0)))
+            *deal, allowedDelta, worth, false, static_cast<GameCore::PlayerTypes>(-1), worth > FixedPoint(0)))
         return;
 
     deal->Validate();
@@ -162,7 +162,7 @@ void ProposeDealEvaluator::TakeAction(
         if (dealType == Deal::ProposalAction::DEMANDED) {
             bool recheckDeal = true;
             if (owner.GetTargets().GetKnowledgeBase()
-                    .GetWarKnowledge(GameCore::PlayerTypes{opponent.GetID()}).CurrentWarScore() <=
+                    .GetWarKnowledge(static_cast<GameCore::PlayerTypes>(opponent.GetID())).CurrentWarScore() <=
                 FixedPoint(-50)) {
                 recheckDeal = false;
                 deal->ClearItems();

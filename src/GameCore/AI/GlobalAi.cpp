@@ -888,7 +888,7 @@ GameCore::AI::EspionageManager & GlobalAi::GetEspionageManager() {
 
 // Linux XP2 RVA 0x20f99d0
 void GlobalAi::InitArchive() {
-    m_syncArchive.SetID(Player::ComponentID{PlayerTypes{-1}, 0, Player::ComponentID::AI_GLOBALAI}.GetBits());
+    m_syncArchive.SetID(Player::ComponentID{static_cast<PlayerTypes>(-1), 0, Player::ComponentID::AI_GLOBALAI}.GetBits());
 }
 
 // Linux XP2 RVA 0x20f9a10

@@ -40,13 +40,13 @@ void BuildProductionNode::Execute(
 
     const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
     const GameCore::Map::Plot::Instance * const plot = map->GetPlot(location);
-    if (plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes{-1}) {
+    if (plot->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1)) {
         GameCore::Unit::Commands::Request req = GameCore::Unit::Commands::WonderProduction::MakeRequest();
         if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
             GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
         }
     }
-    if (plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes{-1}) {
+    if (plot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
         GameCore::Unit::Commands::Request req = GameCore::Unit::Commands::DistrictProduction::MakeRequest();
         if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, req, false, nullptr)) {
             GameCore::Unit::Commands::Manager::Edit().Start(unit, req);
@@ -66,11 +66,11 @@ ACTION_STATE BuildProductionNode::Update(
     const GameCore::PlotCoord & location = *myData.Location.Get();
     const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
     const GameCore::Map::Plot::Instance * const plot = map->GetPlot(location);
-    if (plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes{-1}) {
+    if (plot->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1)) {
         if (owner.GetUnitModifiedWonderPercent() <= 0) {
             return ACTION_STATE::BT_FAILURE;
         }
-    } else if (plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes{-1}) {
+    } else if (plot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
         if (owner.GetUnitModifiedDistrictPercent() <= 0) {
             return ACTION_STATE::BT_FAILURE;
         }

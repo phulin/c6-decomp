@@ -19,9 +19,9 @@ IStream& operator>>(IStream&, RecycledIDContainer<T, N, Bits>&);
 template<class T, unsigned int InstancesPerBlock, unsigned int IndexBitsTotal>
 class RecycledIDContainer {
     friend ::Serialization::OStream& ::Serialization::operator<< <>(
-        ::Serialization::OStream&, const RecycledIDContainer&);
+        ::Serialization::OStream&, const RecycledIDContainer<T, InstancesPerBlock, IndexBitsTotal>&);
     friend ::Serialization::IStream& ::Serialization::operator>> <>(
-        ::Serialization::IStream&, RecycledIDContainer&);
+        ::Serialization::IStream&, RecycledIDContainer<T, InstancesPerBlock, IndexBitsTotal>&);
 public:
     class const_iterator;
 private:
@@ -118,7 +118,7 @@ private:
             BlockEntry * m_pNext;
         };
         union {
-            BlockEntry::Link m_kLink;
+            Link m_kLink;
             uint m_uiPrev;
         };
     };

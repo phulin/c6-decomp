@@ -233,7 +233,7 @@ void Governors::InitializeLists() {
 
 // Linux XP2 RVA 0x2117120
 void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool) {
-    if (priority != GameCore::AI::Control::ControlPriority{2}) return;
+    if (priority != static_cast<GameCore::AI::Control::ControlPriority>(2)) return;
     LogGovernorAnalysis();
     if (m_player->IsHuman()) return;
 
@@ -244,8 +244,8 @@ void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
         const auto & kGovernors = GameCore::Definitions::GetGovernorDefinitions();
         const auto & governorPromotions = GameCore::Definitions::GetGovernorPromotionDefinitions();
         (void)governorPromotions;
-        GameCore::GovernorTypes bestGovernor{-1};
-        GameCore::GovernorPromotionTypes bestPromotion{-1};
+        GameCore::GovernorTypes bestGovernor = static_cast<GameCore::GovernorTypes>(-1);
+        GameCore::GovernorPromotionTypes bestPromotion = static_cast<GameCore::GovernorPromotionTypes>(-1);
         for (auto it = kGovernors.begin(); it != kGovernors.end(); ++it) {
             const auto & governorDefinition = *it;
             const GameCore::GovernorTypes governor =
@@ -253,7 +253,7 @@ void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
             if (!playerGovernors.HasGovernor(governor)) {
                 if (m_governorAnalyzers.get()[static_cast<int>(governor)].Value() > bestScore) {
                     bestScore = m_governorAnalyzers.get()[static_cast<int>(governor)].Value();
-                    bestPromotion = GameCore::GovernorPromotionTypes{-1};
+                    bestPromotion = static_cast<GameCore::GovernorPromotionTypes>(-1);
                     bestGovernor = governor;
                 }
             } else {
@@ -286,8 +286,8 @@ void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
             }
         }
 
-        if (bestGovernor != GameCore::GovernorTypes{-1}) {
-            if (bestPromotion != GameCore::GovernorPromotionTypes{-1}) {
+        if (bestGovernor != static_cast<GameCore::GovernorTypes>(-1)) {
+            if (bestPromotion != static_cast<GameCore::GovernorPromotionTypes>(-1)) {
                 GameCore::Player::Operations::Request promoteGovernorRequest;
                 GameCore::Player::Operations::ParameterMap promoteGovernorData;
                 promoteGovernorData.SetVariant(0xaf5e1625u, static_cast<int>(bestGovernor));
@@ -328,7 +328,7 @@ void Governors::DoKnapsackAssignments() {
     const int numMinors = GameCore::Player::Manager::GetInstance().GetAliveMinorsCount();
     const uint numTotal = numPlayerCities + static_cast<uint>(numMinors) + 1;
     cityIds.assign(numTotal,
-                   GameCore::Player::CityID(GameCore::PlayerTypes{-1}, UINT32_MAX));
+                   GameCore::Player::CityID(static_cast<GameCore::PlayerTypes>(-1), UINT32_MAX));
 
     int cityCount = 1;
     for (const auto & playerCity : playerCities) {

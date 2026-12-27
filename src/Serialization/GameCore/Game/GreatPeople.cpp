@@ -66,7 +66,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::GuaranteeEntry
     stream >> version;
     stream >> value.m_eClass;
     stream >> value.m_ePlayer;
-    ReadVersioned(stream, value.m_eEra, version, 5, GameCore::EraTypes{-1});
+    ReadVersioned(stream, value.m_eEra, version, 5, static_cast<GameCore::EraTypes>(-1));
     return stream;
 }
 

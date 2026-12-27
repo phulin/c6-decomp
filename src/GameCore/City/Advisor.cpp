@@ -166,7 +166,7 @@ std::string Advisor::GetHelpfulImprovements(const GameCore::City::Instance* pkCi
     const auto& improvements = Definitions::GetImprovementDefinitions();
     for (auto it = improvements.begin(); it != improvements.end(); ++it) {
         if (Map::Improvement::Builder::CanBuildImprovement(
-                static_cast<ImprovementTypes>((*it)->GetCollectionIndex()), pkCity->GetOwner(), UnitTypes{-1},
+                static_cast<ImprovementTypes>((*it)->GetCollectionIndex()), pkCity->GetOwner(), static_cast<UnitTypes>(-1),
                 false) &&
             (*it)->GetHousing() > 0) {
             if (iCount > 0) {
@@ -184,7 +184,7 @@ std::string Advisor::GetHelpfulImprovements(const GameCore::City::Instance* pkCi
 std::string Advisor::GetLoyaltyAdvice(const GameCore::City::Instance* pkCity) {
     std::string advice(Localization::Lookup("LOC_ADVISOR_CITYPANEL_LOYALTY_INTRO").toUTF8());
     const auto* pGame = Context::Globals::GetGame();
-    if (!pkCity || !pGame || pkCity->GetOwner() == PlayerTypes{-1}) {
+    if (!pkCity || !pGame || pkCity->GetOwner() == static_cast<PlayerTypes>(-1)) {
         return advice;
     }
     const auto& player = Context::Globals::GetPlayer(pkCity->GetOwner());
@@ -213,7 +213,7 @@ std::string Advisor::GetLoyaltyAdvice(const GameCore::City::Instance* pkCity) {
     advice.append(Localization::Lookup("LOC_ADVISOR_CITYPANEL_RELIGIOUS_FOLLOWERS").toUTF8());
     const AllianceTypes eCultural = GameCore::Types::GetIndex(static_cast<AllianceTypes>(0x40c39831u));
     const auto& diplomacy = player.GetDiplomacy();
-    if (diplomacy.GetPlayerWithAllianceType(eCultural) == PlayerTypes{-1}) {
+    if (diplomacy.GetPlayerWithAllianceType(eCultural) == static_cast<PlayerTypes>(-1)) {
         advice.append(Localization::Lookup("LOC_ADVISOR_CITYPANEL_CULTURAL_ALLIANCE").toUTF8());
     }
     return advice;
@@ -223,7 +223,7 @@ std::string Advisor::GetLoyaltyAdvice(const GameCore::City::Instance* pkCity) {
 std::string Advisor::GetPowerAdvice(const GameCore::City::Instance* pkCity) {
     std::string advice(Localization::Lookup("LOC_ADVISOR_CITYPANEL_POWER_INTRO").toUTF8());
     const auto* pGame = Context::Globals::GetGame();
-    if (!pkCity || !pGame || pkCity->GetOwner() == PlayerTypes{-1}) {
+    if (!pkCity || !pGame || pkCity->GetOwner() == static_cast<PlayerTypes>(-1)) {
         return advice;
     }
     const auto& player = Context::Globals::GetPlayer(pkCity->GetOwner());

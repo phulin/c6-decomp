@@ -23,14 +23,14 @@ OStream& operator<<(OStream& stream, const GameCore::Congress::Discussion& value
 IStream& operator>>(IStream& stream, GameCore::Congress::Discussion& value) {
     int version;
     stream >> version;
-    ReadVersioned(stream, value.eTargetItem, version, 1, GameCore::PlayerTypes{-1});
+    ReadVersioned(stream, value.eTargetItem, version, 1, static_cast<GameCore::PlayerTypes>(-1));
     if (version <= 2) {
         ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> oldDiscussions;
         stream >> oldDiscussions;
     }
     ReadVersioned(stream, value.iPlayerVotes, version, 3, value.iPlayerVotes);
-    ReadVersioned(stream, value.eProposingPlayer, version, 1, GameCore::PlayerTypes{-1});
-    ReadVersioned(stream, value.eDiscussionPoint, version, 1, GameCore::DiscussionTypes{-1});
+    ReadVersioned(stream, value.eProposingPlayer, version, 1, static_cast<GameCore::PlayerTypes>(-1));
+    ReadVersioned(stream, value.eDiscussionPoint, version, 1, static_cast<GameCore::DiscussionTypes>(-1));
     value.vPossibleDiscussions.clear();
     ReadVersioned(stream, value.vPossibleDiscussions, version, 1, value.vPossibleDiscussions);
     if ((version | 1) == 5) {

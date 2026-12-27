@@ -264,7 +264,7 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x1ffdeb0
 CityKnowledge::CityKnowledge()
     : m_turnsSinceObservation(0), m_population(0), m_currentLoyalty(0),
-      m_loyaltyChangePerTurn(0), m_nextCivIdentity(PlayerTypes{-1}) {
+      m_loyaltyChangePerTurn(0), m_nextCivIdentity(static_cast<PlayerTypes>(-1)) {
     const auto buildingCount = Definitions::GetBuildingDefinitions().GetCount();
     const auto districtCount = Definitions::GetDistrictDefinitions().GetCount();
     const auto yieldCount = Definitions::GetYieldDefinitions().GetCount();

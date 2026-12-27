@@ -127,12 +127,12 @@ void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
     } while (removedItem);
 
     for (GameCore::Unit::Instance & unit : m_player->EditUnits()) {
-        if (unit.GetType() == GameCore::UnitTypes{-1} || unit.IsDelayedDeath()) continue;
+        if (unit.GetType() == static_cast<GameCore::UnitTypes>(-1) || unit.IsDelayedDeath()) continue;
         if (unit.GetAiController() != 0xffffffffu || !unit.GetDefinition()->IsSpy() ||
             !unit.GetPlot()) continue;
         if (unit.GetExperience().CanPromote()) {
             const GameCore::Unit::Experience & experience = unit.GetExperience();
-            GameCore::UnitPromotionTypes bestPromotion{-1};
+            GameCore::UnitPromotionTypes bestPromotion = static_cast<GameCore::UnitPromotionTypes>(-1);
             GameCore::FixedPoint bestValue(0);
             const GameCore::FixedPoint promotionDiscount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
             for (GameCore::Definition::UnitPromotion * const & promotion :
@@ -161,7 +161,7 @@ void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
                     bestPromotion = promotionType;
                 }
             }
-            if (bestPromotion != GameCore::UnitPromotionTypes{-1}) {
+            if (bestPromotion != static_cast<GameCore::UnitPromotionTypes>(-1)) {
                 GameCore::Unit::Commands::Request request;
                 GameCore::Unit::Commands::Promote::MakeRequests(bestPromotion, &request);
                 if (GameCore::Unit::Commands::Manager::Edit().CanStart(&unit, request, false, nullptr))
@@ -313,7 +313,7 @@ GameCore::UnitOperationTypes Espionage::GetUnitOperationOperationType(
     case 10:
         return GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor::GetOperationType();
     default:
-        return GameCore::UnitOperationTypes{-1};
+        return static_cast<GameCore::UnitOperationTypes>(-1);
     }
 }
 
@@ -323,7 +323,7 @@ Espionage::Espionage()
                     AutoVariable::GetSyncManager()),
       m_Initialized(false),
       m_player(nullptr),
-      m_priority("m_priority", m_syncArchive, Control::ControlPriority{2}, false),
+      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(2), false),
       m_analyses("m_analyses", m_syncArchive),
       m_analyzer(),
       m_citySpyMemoryCityId("m_citySpyMemoryCityId", m_syncArchive),
@@ -381,12 +381,12 @@ GameCore::UnitOperationTypes Espionage::GetUnitOperationType(
         "UNITOPERATION_SPY_NEUTRALIZE_GOVERNOR"
     };
     const int index = static_cast<int>(act);
-    if (static_cast<unsigned>(index) > 10) return GameCore::UnitOperationTypes{-1};
+    if (static_cast<unsigned>(index) > 10) return static_cast<GameCore::UnitOperationTypes>(-1);
     const char * operationName = operationNames[index];
     const GameCore::Definition::UnitOperation * operationDef =
         GameCore::Definitions::GetUnitOperationDefinitions().Find(
             GameCore::Utilities::MakeHash(operationName));
-    if (!operationDef) return GameCore::UnitOperationTypes{-1};
+    if (!operationDef) return static_cast<GameCore::UnitOperationTypes>(-1);
     return static_cast<GameCore::UnitOperationTypes>(operationDef->GetCollectionIndex());
 }
 
@@ -496,7 +496,7 @@ GameCore::UnitOperationTypes Espionage::GetMostUsedSpyMission() const {
     const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & counts =
         m_spyMissionsAgainstMe.get();
     const int * biggestElement = std::max_element(counts.begin(), counts.end());
-    if (biggestElement == counts.end()) return GameCore::UnitOperationTypes{-1};
+    if (biggestElement == counts.end()) return static_cast<GameCore::UnitOperationTypes>(-1);
     const int bestAction = static_cast<int>(biggestElement - counts.begin());
     return GetUnitOperationType(static_cast<GameCore::AI::EspionageAct>(bestAction));
 }

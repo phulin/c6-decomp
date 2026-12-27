@@ -254,7 +254,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
 
         queue.CreateBuilding(eBuilding, location, 100, false, false);
         auto eCurrentProductionBuilding = queue.GetCurrentProductionBuilding();
-        if (eCurrentProductionBuilding != BuildingTypes{-1}) {
+        if (eCurrentProductionBuilding != static_cast<BuildingTypes>(-1)) {
             Requirements::Results kResults;
             if (!queue.CanConstruct(eCurrentProductionBuilding, kResults, false, false, false, false, false)) {
                 queue.PopFront();

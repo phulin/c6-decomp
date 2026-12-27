@@ -32,7 +32,7 @@ bool AdjustInfluencePointsPerTurnEffect::Analyze(
 
     const auto income = ValueManager::NormalizePseudoYields(
         GameCore::FixedPoint{data->m_amount}, GameCore::PSEUDOYIELD_INFLUENCE,
-        analysis.Player, GameCore::PlayerTypes{-1});
+        analysis.Player, static_cast<GameCore::PlayerTypes>(-1));
     const auto value =
         ValueManager::DiscountIncomeStream(
             income, GameCore::FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -

@@ -220,14 +220,14 @@ int ms_iStrategicResourceAdditional = -1;
 int ms_iStrategicResourceRange = -1;
 int ms_iAllOceanRadius = 3;
 int ms_iTundraFertilityModifier = -1;
-FeatureTypes ms_eIce = FeatureTypes{-1};
+FeatureTypes ms_eIce = static_cast<FeatureTypes>(-1);
 int ms_numYields = 0;
-TerrainTypes ms_eTERRAIN_SNOW = TerrainTypes{-1};
-TerrainTypes ms_eTERRAIN_SNOW_HILLS = TerrainTypes{-1};
-TerrainTypes ms_eTERRAIN_SNOW_MOUNTAIN = TerrainTypes{-1};
-TerrainTypes ms_eTERRAIN_TUNDRA = TerrainTypes{-1};
-TerrainTypes ms_eTERRAIN_TUNDRA_HILLS = TerrainTypes{-1};
-TerrainTypes ms_eTERRAIN_TUNDRA_MOUNTAIN = TerrainTypes{-1};
+TerrainTypes ms_eTERRAIN_SNOW = static_cast<TerrainTypes>(-1);
+TerrainTypes ms_eTERRAIN_SNOW_HILLS = static_cast<TerrainTypes>(-1);
+TerrainTypes ms_eTERRAIN_SNOW_MOUNTAIN = static_cast<TerrainTypes>(-1);
+TerrainTypes ms_eTERRAIN_TUNDRA = static_cast<TerrainTypes>(-1);
+TerrainTypes ms_eTERRAIN_TUNDRA_HILLS = static_cast<TerrainTypes>(-1);
+TerrainTypes ms_eTERRAIN_TUNDRA_MOUNTAIN = static_cast<TerrainTypes>(-1);
 
 // Linux XP2 RVA 0x2d0cf40
 void StartPositioner::Initialize() {
@@ -253,14 +253,14 @@ void StartPositioner::Initialize() {
     ms_iStrategicResourceAdditional = GameCore::Context::Globals::GetParameters()->STRATEGIC_RESOURCE_FERTILITY_STARTING_ERA_ADDITIONAL();
     ms_iStrategicResourceRange = GameCore::Context::Globals::GetParameters()->STRATEGIC_RESOURCE_FERTILITY_STARTING_ERA_RANGE();
 
-    ms_eIce = GameCore::Types::GetIndex(FeatureTypes{0x5bec0394});
+    ms_eIce = GameCore::Types::GetIndex(static_cast<FeatureTypes>(0x5bec0394));
     ms_numYields = GameCore::Definitions::GetYieldDefinitions().GetCount();
-    ms_eTERRAIN_SNOW = GameCore::Types::GetIndex(TerrainTypes{0x67ea840f});
-    ms_eTERRAIN_SNOW_HILLS = GameCore::Types::GetIndex(TerrainTypes{static_cast<int>(0xe5031280u)});
-    ms_eTERRAIN_SNOW_MOUNTAIN = GameCore::Types::GetIndex(TerrainTypes{0x29b146f4});
-    ms_eTERRAIN_TUNDRA = GameCore::Types::GetIndex(TerrainTypes{0x48f29eab});
-    ms_eTERRAIN_TUNDRA_HILLS = GameCore::Types::GetIndex(TerrainTypes{static_cast<int>(0xeb62b0f6u)});
-    ms_eTERRAIN_TUNDRA_MOUNTAIN = GameCore::Types::GetIndex(TerrainTypes{static_cast<int>(0xdf49ddbdu)});
+    ms_eTERRAIN_SNOW = GameCore::Types::GetIndex(static_cast<TerrainTypes>(0x67ea840f));
+    ms_eTERRAIN_SNOW_HILLS = GameCore::Types::GetIndex(static_cast<TerrainTypes>(static_cast<int>(0xe5031280u)));
+    ms_eTERRAIN_SNOW_MOUNTAIN = GameCore::Types::GetIndex(static_cast<TerrainTypes>(0x29b146f4));
+    ms_eTERRAIN_TUNDRA = GameCore::Types::GetIndex(static_cast<TerrainTypes>(0x48f29eab));
+    ms_eTERRAIN_TUNDRA_HILLS = GameCore::Types::GetIndex(static_cast<TerrainTypes>(static_cast<int>(0xeb62b0f6u)));
+    ms_eTERRAIN_TUNDRA_MOUNTAIN = GameCore::Types::GetIndex(static_cast<TerrainTypes>(static_cast<int>(0xdf49ddbdu)));
 }
 
 // Linux XP2 RVA 0x2d0cd10
@@ -295,11 +295,11 @@ void StartPositioner::Uninitialize() {
     ms_iStrategicResourceFertility = -1;
     ms_iStrategicResourceAdditional = -1;
     ms_iStrategicResourceRange = -1;
-    ms_eIce = FeatureTypes{-1};
+    ms_eIce = static_cast<FeatureTypes>(-1);
     ms_numYields = 0;
-    ms_eTERRAIN_SNOW = TerrainTypes{-1};
-    ms_eTERRAIN_SNOW_HILLS = TerrainTypes{-1};
-    ms_eTERRAIN_SNOW_MOUNTAIN = TerrainTypes{-1};
+    ms_eTERRAIN_SNOW = static_cast<TerrainTypes>(-1);
+    ms_eTERRAIN_SNOW_HILLS = static_cast<TerrainTypes>(-1);
+    ms_eTERRAIN_SNOW_MOUNTAIN = static_cast<TerrainTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2d0da20
@@ -326,7 +326,7 @@ int StartPositioner::GetTotalOceanStartCandidates(bool bWaterMap) const {
     eastl::vector<int> aCandidateIndices;
     for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
         Plot::Instance* pkPlot = kMap.EditPlotUnchecked(iI);
-        if (pkPlot->GetTerrainType() == TerrainTypes{16} && pkPlot->GetFeatureType() == FeatureTypes{-1}) {
+        if (pkPlot->GetTerrainType() == static_cast<TerrainTypes>(16) && pkPlot->GetFeatureType() == static_cast<FeatureTypes>(-1)) {
             ++iConsecutiveCandidates;
             if (iConsecutiveCandidates > 2 * iRange)
                 ++iReturnValue;
@@ -364,7 +364,7 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
     eastl::vector<int> candidates;
     for (int i = 0; i < map.GetPlotCount(); ++i) {
         auto* plot = map.EditPlotUnchecked(i);
-        if (plot->GetTerrainType() == TerrainTypes{16} && plot->GetFeatureType() == FeatureTypes{-1}) {
+        if (plot->GetTerrainType() == static_cast<TerrainTypes>(16) && plot->GetFeatureType() == static_cast<FeatureTypes>(-1)) {
             ++run;
             if (run > radius * 2) candidates.push_back(plot->GetIndex() - radius);
         } else {
@@ -380,8 +380,8 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
                 for (int y = -radius; y <= radius && clear; ++y) {
                     const auto* neighbor = map.GetPlotFromDeltaWithRangeCheck(
                         map.GetPlot(candidate)->GetLocation(), x, y, radius);
-                    if (neighbor && (neighbor->GetTerrainType() != TerrainTypes{16} ||
-                                     neighbor->GetFeatureType() != FeatureTypes{-1})) {
+                    if (neighbor && (neighbor->GetTerrainType() != static_cast<TerrainTypes>(16) ||
+                                     neighbor->GetFeatureType() != static_cast<FeatureTypes>(-1))) {
                         clear = false;
                     }
                 }
@@ -592,7 +592,7 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
                 bAdjacentIce = true;
                 break;
             }
-            if (feature != FeatureTypes{-1} &&
+            if (feature != static_cast<FeatureTypes>(-1) &&
                 kFeatureDefs.At(
                     static_cast<uint32_t>(adjacent->GetFeatureType()))->IsNaturalWonder()) {
                 naturalWonder = true;
@@ -608,7 +608,7 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
         return std::max(0, ms_iSnowIceFertility);
     }
     for (uint i = 0; i < static_cast<uint>(ms_numYields); ++i) {
-        const int value = pkPlot->GetYield(static_cast<YieldTypes>(i), PlayerTypes{-1}, true);
+        const int value = pkPlot->GetYield(static_cast<YieldTypes>(i), static_cast<PlayerTypes>(-1), true);
         const int rate = i == uint(GameCore::YIELD_GOLD) ? 1 : ms_iGoldExchangeRate;
         total += value * rate;
     }
@@ -622,7 +622,7 @@ void StartPositioner::ComputeTileFertilityValues() {
     for (int i = 0; i < map.GetPlotCount(); ++i) {
         const auto* plot = map.EditPlotUnchecked(i);
         const auto continent = plot->GetContinentType();
-        if (continent == ContinentTypes{-1}) continue;
+        if (continent == static_cast<ContinentTypes>(-1)) continue;
         const auto fertility = GetPlotFertility(plot, -1, false);
         // XP2 changes a copy before recording the persistent area data.
         auto continents = map.GetContinents();
@@ -774,7 +774,7 @@ namespace GameCore {
 
 // Linux XP2 RVA 0x2d130f0
 ContinentStartInfo::ContinentStartInfo()
-    : m_eContinent(ContinentTypes{-1}), m_iLandmassID(~0u), m_uiFertility(0), m_iPlotCount(0) {}
+    : m_eContinent(static_cast<ContinentTypes>(-1)), m_iLandmassID(~0u), m_uiFertility(0), m_iPlotCount(0) {}
 
 } // namespace GameCore
 

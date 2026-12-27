@@ -112,7 +112,7 @@ bool RestRepair::CanStart(const GameCore::Unit::Instance * pkUnit,
         const int districtHealRate = player.GetDistricts().GetReligionHealRate(pkPlot);
         int improvementHealRate = 0;
         if (pkPlot->GetOwner() == pkUnit->GetOwner() &&
-            pkPlot->GetImprovementType() != GameCore::ImprovementTypes{-1} &&
+            pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
             !pkPlot->IsImprovementPillaged()) {
             const auto * improvement = GameCore::Definitions::GetImprovementDefinitions().At(
                 static_cast<uint>(pkPlot->GetImprovementType()));

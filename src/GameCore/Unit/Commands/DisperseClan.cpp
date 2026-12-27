@@ -69,7 +69,7 @@ bool DisperseClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Comman
     if (!plot || !pkUnit->IsCombat()) return false;
 
     const auto improvement = plot->GetImprovementType();
-    if (improvement == GameCore::ImprovementTypes{-1} || improvement != m_eBarbCampImprovement) {
+    if (improvement == static_cast<GameCore::ImprovementTypes>(-1) || improvement != m_eBarbCampImprovement) {
         if (pkResults) {
             Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_NOT_ON_CAMP");
             Reporting::AddString(*pkResults, 0x87150719u, text);

@@ -38,7 +38,7 @@ bool AdjustUnitGrantExperienceEffect::Analyze(
 
     const GameCore::UnitTypes unitType = analysis.Unit ? analysis.Unit->GetType() : analysis.Unit1;
 
-    if (unitType != GameCore::UnitTypes{-1} && analysis.Player) {
+    if (unitType != static_cast<GameCore::UnitTypes>(-1) && analysis.Player) {
         int xpNeededForLevel = analysis.Unit
             ? analysis.Unit->GetExperience().GetExperienceForNextLevel()
             : GameCore::Unit::Experience::GetExperienceForLevel(1);

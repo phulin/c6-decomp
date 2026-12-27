@@ -40,7 +40,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2028af0
 void ResolutionAnalysis::Initialize(GameCore::ResolutionTypes resolution, const GameCore::Player::Instance * player) {
-    if (resolution != ResolutionTypes{-1})
+    if (resolution != static_cast<ResolutionTypes>(-1))
         (void)Definitions::GetResolutionDefinitions().At(unsigned(resolution));
     m_resolution = resolution;
     m_player = player;

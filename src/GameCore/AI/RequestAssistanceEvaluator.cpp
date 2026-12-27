@@ -24,8 +24,8 @@ GameCore::FixedPoint RequestAssistanceEvaluator::Desirability(
         GameCore::FixedPoint{std::max(
             1, GameCore::Player::Manager::GetInstance().GetAliveMajorsCount())};
 
-    const int ownerThreat = diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()});
-    const int otherThreat = diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()});
+    const int ownerThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID()));
+    const int otherThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID()));
     const int bestThreat = std::min(ownerThreat, otherThreat);
     worth += GameCore::FixedPoint{bestThreat * 10 - 10};
     return worth;
@@ -58,8 +58,8 @@ GameCore::FixedPoint RequestAssistanceEvaluator::Cost(
     GameCore::FixedPoint warCount{numWars};
     cost *= warCount;
 
-    const int ownerThreat = diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()});
-    const int otherThreat = diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()});
+    const int ownerThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID()));
+    const int otherThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID()));
     const int bestThreat = std::min(ownerThreat, otherThreat);
     cost -= GameCore::FixedPoint{bestThreat * 10 - 10};
     return cost;

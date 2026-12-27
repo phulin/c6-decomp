@@ -33,7 +33,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::Climate::Storm& value) {
     stream >> value.m_iStartTurn;
     ReadVersioned(stream, value.m_iStartPlot, version, 26, -1);
     ReadVersioned(stream, value.m_iCurrentPlot, version, 7, -1);
-    ReadVersioned(stream, value.m_eCurrentDirection, version, 14, GameCore::DirectionTypes{-1});
+    ReadVersioned(stream, value.m_eCurrentDirection, version, 14, static_cast<GameCore::DirectionTypes>(-1));
     stream >> value.m_aTurnEndPlots;
     ReadVersioned(stream, value.m_aPlotsAffected, version, 6, value.m_aPlotsAffected);
     ReadVersioned(stream, value.m_szName, version, 10, "");

@@ -100,7 +100,7 @@ void ClimateData::Initialize() {
     m_iTurnFirstResourceConsumed = -1;
     m_iCumulativeDeforestationPoints = 0;
     m_iCO2FootprintModifier = 0;
-    m_eDeforestationType = GameCore::DeforestationTypes{-1};
+    m_eDeforestationType = static_cast<GameCore::DeforestationTypes>(-1);
     m_iNextIceLossTurns = -1;
     m_iNextSeaLevelRiseTurns = -1;
     m_bHaltFloodFertility = false;

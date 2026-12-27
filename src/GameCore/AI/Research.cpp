@@ -66,8 +66,8 @@ bool Research::HasAnalyzedTechTree() const {
 // Linux XP2 RVA 0x2186dd0
 TechTypes Research::GetBestResearchAgreementTech(PlayerTypes partner) const {
     FixedPoint bestValue = 0;
-    TechTypes bestTech{-1};
-    if (partner != PlayerTypes{-1}) {
+    TechTypes bestTech = static_cast<TechTypes>(-1);
+    if (partner != static_cast<PlayerTypes>(-1)) {
         const auto& partnerTechs = GameCore::Player::Manager::GetInstance().GetPlayer(partner).GetTechs();
         for (const TechTreeAnalysis& analysis : m_treeAnalysis.get()) {
             if (!analysis.HasBoost() && !analysis.HasTech() && analysis.Value() > bestValue &&
@@ -141,7 +141,7 @@ void Research::IncreasePriority(GameCore::TechTypes tech, GameCore::FixedPoint a
 
 // Linux XP2 RVA 0x2186f60
 int Research::EstimatedTurnsToResearch(GameCore::TechTypes tech) const {
-    if (tech == GameCore::TechTypes{-1}) return 0;
+    if (tech == static_cast<GameCore::TechTypes>(-1)) return 0;
     const auto& kTechAnalysis = m_treeAnalysis.get()[static_cast<int>(tech)];
     if (kTechAnalysis.HasTech()) return 0;
     int numTurns = kTechAnalysis.GetNumTurns();
@@ -185,7 +185,7 @@ void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
             static_cast<GameCore::RouteTypes>(roadDef->GetCollectionIndex());
         const GameCore::TechTypes roadUnlock = static_cast<GameCore::TechTypes>(
             roadDef->GetPrereqTechReference()->GetCollectionIndex());
-        if (roadUnlock != GameCore::TechTypes{-1} && road != GameCore::RouteTypes{-1} &&
+        if (roadUnlock != static_cast<GameCore::TechTypes>(-1) && road != static_cast<GameCore::RouteTypes>(-1) &&
             roadUnlock == completedTech) {
             m_pPlayer->GetEconomicAI().UnlockNewTradeRoute(road);
         }
@@ -222,10 +222,10 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         m_managedContracts.edit().end());
 
     GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
-    if (currentResearch != GameCore::TechTypes{-1}) {
+    if (currentResearch != static_cast<GameCore::TechTypes>(-1)) {
         const int progressBias = static_cast<int>(
             static_cast<unsigned>(Context::Globals::GetParameters()->AI_CURRENT_TASK_BIAS()) * 10u);
-        GameCore::FixedPoint currentScore = m_researchTarget != GameCore::TechTypes{-1}
+        GameCore::FixedPoint currentScore = m_researchTarget != static_cast<GameCore::TechTypes>(-1)
             ? m_treeAnalysis.get()[static_cast<int>(m_researchTarget.get())].Value()
             : m_treeAnalysis.get()[static_cast<int>(currentResearch)].Value();
         auto bestScoringTech = std::max_element(
@@ -241,11 +241,11 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
             m_pPlayer->GetTechs().CanResearch(bestScoringTech->NextTech()) &&
             bestScoringTech->NextTech() == bestScoringTech->GoalTech()) {
             for (auto& contract : m_managedContracts.edit()) contract->Update(*this);
-            currentResearch = GameCore::TechTypes{-1};
+            currentResearch = static_cast<GameCore::TechTypes>(-1);
         }
     }
-    if (currentResearch == GameCore::TechTypes{-1} && !m_pPlayer->IsHuman())
-        QueueNextTech(GameCore::TechTypes{-1});
+    if (currentResearch == static_cast<GameCore::TechTypes>(-1) && !m_pPlayer->IsHuman())
+        QueueNextTech(static_cast<GameCore::TechTypes>(-1));
 
     Reporting::Event::Send(Reporting::Event::Type{0x48062f97u},
                            static_cast<int>(m_pPlayer->GetID()), -1);
@@ -325,7 +325,7 @@ void Research::QueueNextTech(GameCore::TechTypes completedTech) {
     size_t iTechCount = Definitions::GetTechnologyDefinitions().GetCount();
     GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
         Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-    if (m_researchTarget == GameCore::TechTypes{-1} ||
+    if (m_researchTarget == static_cast<GameCore::TechTypes>(-1) ||
         m_pPlayer->GetTechs().HasTech(m_researchTarget.get())) {
         GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10> possibleTechs;
         possibleTechs.clear();
@@ -340,7 +340,7 @@ void Research::QueueNextTech(GameCore::TechTypes completedTech) {
             m_pPlayer->EditTechs().SetResearchingTech(
                 m_researchTarget.get(), GameCore::Player::Techs::EXCLUSIVE);
             m_turnsRemainingOnCurrentResearch = m_pPlayer->GetTechs().GetTurnsLeft();
-            m_researchTarget = GameCore::TechTypes{-1};
+            m_researchTarget = static_cast<GameCore::TechTypes>(-1);
         }
     }
 }
@@ -351,7 +351,7 @@ bool Research::Initialize(GameCore::Player::Instance * pPlayer) {
         m_pPlayer = pPlayer;
         InitArchive();
         InitializeLists(m_pPlayer);
-        m_researchTarget = TechTypes{-1};
+        m_researchTarget = static_cast<TechTypes>(-1);
         m_turnsRemainingOnCurrentResearch = 0;
         m_Initialized = true;
     }
@@ -376,7 +376,7 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
         const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(player);
         GameCore::AI::Lists::Handler<bool>& techHandler =
             Context::Globals::GetGame()->GetGlobalAi().GetTechsHandler();
-        if (type != GameCore::LeaderTypes{-1}) {
+        if (type != static_cast<GameCore::LeaderTypes>(-1)) {
             const GameCore::Definition::Leader* leader =
                 Definitions::GetLeaderDefinitions().At(static_cast<uint>(type));
             const char* leaderName = leader->GetLeaderType();
@@ -450,13 +450,13 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
 Research::Research()
     : m_syncArchive(*this, AutoVariableString("AI::Research"), AutoVariable::GetSyncManager()),
       m_Initialized(false),
-      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}, false),
+      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(3), false),
       m_doneOffTurn("m_doneOffTurn", m_syncArchive, false, false),
       m_managedContracts("m_managedContracts", m_syncArchive),
       m_boostManager("m_boostManager", m_syncArchive),
       m_treeAnalysis("m_treeAnalysis", m_syncArchive),
       m_turnsToResearchUnit("m_turnsToResearchUnit", m_syncArchive),
-      m_researchTarget("m_researchTarget", m_syncArchive, GameCore::TechTypes{-1}, false),
+      m_researchTarget("m_researchTarget", m_syncArchive, static_cast<GameCore::TechTypes>(-1), false),
       m_favoredTechs("m_favoredTechs", m_syncArchive),
       m_turnsRemainingOnCurrentResearch("m_turnsRemainingOnCurrentResearch", m_syncArchive) {
     m_pPlayer = nullptr;
@@ -464,16 +464,16 @@ Research::Research()
 
 // Linux XP2 RVA 0x2187000
 GameCore::FixedPoint Research::TechValue(GameCore::TechTypes tech) const {
-    if (tech == GameCore::TechTypes{-1}) return ValueManager::INVALID_PV;
+    if (tech == static_cast<GameCore::TechTypes>(-1)) return ValueManager::INVALID_PV;
     return m_treeAnalysis.get()[static_cast<int>(tech)].Value();
 }
 
 // Linux XP2 RVA 0x2186670
 void Research::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority) {
     UpdateTreeSearchInfo();
-    if (m_pPlayer->GetTechs().GetResearchingTech() == GameCore::TechTypes{-1} &&
+    if (m_pPlayer->GetTechs().GetResearchingTech() == static_cast<GameCore::TechTypes>(-1) &&
         !m_pPlayer->IsHuman()) {
-        QueueNextTech(GameCore::TechTypes{-1});
+        QueueNextTech(static_cast<GameCore::TechTypes>(-1));
     }
 }
 
@@ -534,7 +534,7 @@ void Research::Read(Serialization::IStream& stream) {
     stream >> version;
     int owner;
     stream >> owner;
-    m_pPlayer = &Context::Globals::GetPlayer(GameCore::PlayerTypes{owner});
+    m_pPlayer = &Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(owner));
     InitializeLists(m_pPlayer);
     m_researchTarget = static_cast<GameCore::TechTypes>(
         Serialization::ReadHashToIndex(stream, Definitions::GetTechnologyDefinitions()));

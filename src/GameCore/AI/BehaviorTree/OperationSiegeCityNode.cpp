@@ -51,7 +51,7 @@ namespace GameCore::AI::BehaviorTree {
 ACTION_STATE OperationSiegeCityNode::Update(NodeData &, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
     const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
     if (op->IsFinished()) return ACTION_STATE::BT_SUCCESS;
-    if (op->GetEnemyPlayer() == GameCore::PlayerTypes{-1}) return ACTION_STATE::BT_ERROR;
+    if (op->GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) return ACTION_STATE::BT_ERROR;
     GameCore::IdList myUnits;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     return myUnits.size() == 0 ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
@@ -73,7 +73,7 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
     bool bHasUrbanDefenses = false;
     bool bPreventBypassOuterDefenses = false;
     bool bMeleeAttackOuterDefenseses = false;
-    if (enemyPlayer != GameCore::PlayerTypes{-1}) {
+    if (enemyPlayer != static_cast<GameCore::PlayerTypes>(-1)) {
         const GameCore::Player::Instance & kEnemyPlayer = GameCore::Context::Globals::GetPlayer(enemyPlayer);
         if (kEnemyPlayer.IsFreeCities()) {
             const GameCore::District::Instance * pkDistrict = GameCore::City::CManager::GetDistrictAt(target);

@@ -48,7 +48,7 @@ namespace GameCore::Cache::PlayerTreasury::EventStream {
 // Linux XP2 RVA 0x27f1980
 void Manager::OnTreasuryChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (Reporting::Event::IsInBlock(0xe05ec908) || Reporting::Event::IsInBlock(0xd559f80d)) return;
-    if (pkEventData->kCity1.IsValid()) PublishUpdate(hEvent, PlayerTypes{pkEventData->kCity1.GetPlayer()});
+    if (pkEventData->kCity1.IsValid()) PublishUpdate(hEvent, static_cast<PlayerTypes>(pkEventData->kCity1.GetPlayer()));
 }
 
 // Linux XP2 RVA 0x27f1130

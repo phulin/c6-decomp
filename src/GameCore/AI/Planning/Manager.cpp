@@ -138,7 +138,7 @@ bool Instance::TurnsTo(const GameCore::PlotCoord & location, uint & numTurns,
 const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const {
     // Linux XP2 RVA 0x21b9690
     const auto matches = [&id, targetType](const TargetInformation & target) {
-        return target.TargetId == id && (targetType == AiTargetType{-1} || target.TargetType == targetType);
+        return target.TargetId == id && (targetType == static_cast<AiTargetType>(-1) || target.TargetType == targetType);
     };
     const auto target = std::find_if(m_availableTargets.begin(), m_availableTargets.end(), matches);
     return target == m_availableTargets.end() ? nullptr : &*target;
@@ -191,7 +191,7 @@ Manager::Manager()
                     AutoVariable::GetSyncManager()),
       m_Initialized(false),
       m_player(nullptr),
-      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}, false),
+      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(3), false),
       m_unitPlanners("m_unitPlanners", m_syncArchive) {}
 
 // Linux XP2 RVA 0x21b8ce0

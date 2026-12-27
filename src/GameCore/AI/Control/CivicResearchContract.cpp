@@ -18,8 +18,8 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200c9d0
 CivicResearchContract::CivicResearchContract()
-    : m_goalCivic("m_goalCivic", m_syncArchive, CivicTypes{-1}, false),
-      m_nextCivic("m_nextCivic", m_syncArchive, CivicTypes{-1}, false) {}
+    : m_goalCivic("m_goalCivic", m_syncArchive, static_cast<CivicTypes>(-1), false),
+      m_nextCivic("m_nextCivic", m_syncArchive, static_cast<CivicTypes>(-1), false) {}
 
 } // namespace GameCore::AI::Control
 
@@ -30,7 +30,7 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200cac0
 Handle CivicResearchContract::Initialize(CivicTypes goalCivic, int priority, int presentValue, PlayerTypes owner) {
-    if (goalCivic == CivicTypes{-1}) SetStatus(decltype(GetProgress())::CP_INVALID);
+    if (goalCivic == static_cast<CivicTypes>(-1)) SetStatus(decltype(GetProgress())::CP_INVALID);
     m_goalCivic = goalCivic;
     SetPresentValue(FixedPoint{presentValue});
     return InitializeBase(owner, UINT32_MAX, priority);
@@ -45,7 +45,7 @@ bool CivicResearchContract::Execute(CultureAi& controller) {
 // Linux XP2 RVA 0x200cb90
 bool CivicResearchContract::Update(const CultureAi& controller) {
     const auto& culture = controller.GetCulture();
-    if (m_goalCivic == CivicTypes{-1}) return false;
+    if (m_goalCivic == static_cast<CivicTypes>(-1)) return false;
     if (culture.HasCivic(m_goalCivic.get())) {
         SetStatus(decltype(GetProgress())::CP_COMPLETED);
     } else if (culture.IsProgressingCivic(m_goalCivic.get())) {
@@ -57,7 +57,7 @@ bool CivicResearchContract::Update(const CultureAi& controller) {
 
 // Linux XP2 RVA 0x200cc30
 bool CivicResearchContract::Validate(const CultureAi& controller) const {
-    return m_goalCivic != CivicTypes{-1} && !controller.GetCulture().HasCivic(m_goalCivic.get()) &&
+    return m_goalCivic != static_cast<CivicTypes>(-1) && !controller.GetCulture().HasCivic(m_goalCivic.get()) &&
            GetProgress() != decltype(GetProgress())::CP_COMPLETED;
 }
 

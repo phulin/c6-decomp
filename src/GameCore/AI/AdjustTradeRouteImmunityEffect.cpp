@@ -16,7 +16,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustTradeRouteImmunityEffect:
 // Linux XP2 RVA 0x20cc700
 bool AdjustTradeRouteImmunityEffect::Analyze(
     GameModifierAnalysis & analysis, const GameEffectAnalysis::AnalysisData *, AiMapChanges &) const {
-    if (analysis.Player && analysis.Unit1 != GameCore::UnitTypes{-1} &&
+    if (analysis.Player && analysis.Unit1 != static_cast<GameCore::UnitTypes>(-1) &&
         analysis.Player->GetTrade().GetOutgoingRouteCapacity() >
             analysis.Player->GetUnits().GetNumUnitsOfType(analysis.Unit1)) {
         analysis.ExpectedBonusValue += unsigned((ValueManager::TradeRouteValue(

@@ -99,7 +99,7 @@ GameCore::IDType Region::Instance::GetLink(uint link) const {
 namespace GameCore::Map::Region {
 
 // Linux XP2 RVA 0x2d02980
-Instance::Instance() : m_plotCount(0), m_chokepoint(false), m_area(~0u), m_eContinentType(ContinentTypes{-1}) {
+Instance::Instance() : m_plotCount(0), m_chokepoint(false), m_area(~0u), m_eContinentType(static_cast<ContinentTypes>(-1)) {
     m_joinedRegions.reserve(4);
 }
 

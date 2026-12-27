@@ -50,7 +50,7 @@ bool Repair::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (pkUnit->GetBuildCharges() <= 0 || !pkUnit->CanMove()) return false;
 
     const auto improvementType = pkPlot->GetImprovementType();
-    if (improvementType == GameCore::ImprovementTypes{-1} || !pkPlot->IsImprovementPillaged() ||
+    if (improvementType == static_cast<GameCore::ImprovementTypes>(-1) || !pkPlot->IsImprovementPillaged() ||
         GameCore::Map::Terrain::Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
 
     const auto * improvement = GameCore::Definitions::GetImprovementDefinitions().Find(
@@ -80,7 +80,7 @@ bool Repair::CanStart(const GameCore::Unit::Instance * pkUnit,
     }
 
     const auto owner = pkPlot->GetOwner();
-    if (owner != GameCore::PlayerTypes{-1}) {
+    if (owner != static_cast<GameCore::PlayerTypes>(-1)) {
         bool friendlyTerritory = false;
         if (owner == pkUnit->GetOwner()) {
             friendlyTerritory = true;
@@ -94,7 +94,7 @@ bool Repair::CanStart(const GameCore::Unit::Instance * pkUnit,
 
     auto & climate = GameCore::Game::Climate::Manager::Get();
     const auto event = climate.GetDroughtModel().GetActiveDroughtTypeAtPlot(pkPlot->GetIndex());
-    if (event != GameCore::RandomEventTypes{-1} &&
+    if (event != static_cast<GameCore::RandomEventTypes>(-1) &&
         climate.GetDroughtModel().IsDroughtRelatedImprovement(event, improvementType)) {
         if (pkResults) {
             auto text = Localization::Lookup("LOC_UNITOPERATION_REPAIR_BLOCKED_BY_DROUGHT");

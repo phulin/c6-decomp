@@ -73,7 +73,7 @@ bool RaidClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
     const auto* plot = map->GetPlot(location);
     if (!plot) return false;
     const auto improvement = plot->GetImprovementType();
-    if (improvement == ImprovementTypes{-1} || improvement != m_eBarbCampImprovement) return false;
+    if (improvement == static_cast<ImprovementTypes>(-1) || improvement != m_eBarbCampImprovement) return false;
 
     eastl::vector<Localization::String, eastl::allocator> failureTexts;
     bool canStart = true;

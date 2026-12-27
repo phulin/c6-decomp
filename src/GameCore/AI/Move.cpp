@@ -17,7 +17,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x215b5f0
 bool Move::operator<(const GameCore::AI::Move & other) const {
-    return m_move != MoveType{-1} && (other.m_move == MoveType{-1} || m_priority < other.m_priority);
+    return m_move != static_cast<MoveType>(-1) && (other.m_move == static_cast<MoveType>(-1) || m_priority < other.m_priority);
 }
 
 } // namespace GameCore::AI

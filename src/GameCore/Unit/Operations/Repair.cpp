@@ -81,7 +81,7 @@ bool Repair::ClassParameters::Read(const Data::TypedVariantMap & kParameters) {
     const auto * improvement = kParameters.FindVariant(0xcbcb6fb5u);
     eImprovementType = improvement
         ? GameCore::Types::GetIndex(static_cast<ImprovementTypes>(improvement->GetValue().m_iValue))
-        : ImprovementTypes{-1};
+        : static_cast<ImprovementTypes>(-1);
     return true;
 }
 
@@ -152,12 +152,12 @@ void Repair::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDat
     }
 
     const auto improvement = pkUnit->GetPlot()->GetImprovementType();
-    if (improvement != ImprovementTypes{-1}) {
+    if (improvement != static_cast<ImprovementTypes>(-1)) {
         Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(),
             static_cast<int>(improvement));
         auto * plot = Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation());
         Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
-            plot, false, PlayerTypes{-1});
+            plot, false, static_cast<PlayerTypes>(-1));
         if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
             Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x81e30c58u),
                 pkUnit->GetComponentID());

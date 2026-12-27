@@ -30,7 +30,7 @@ bool PlayerUnitStrengthEffect::Analyze(
     if (!baseData) return false;
 
     const auto* data = static_cast<const UnitCombatStrengthData*>(baseData);
-    if (!analysis.Unit || analysis.Unit1 == UnitTypes{-1} || analysis.Count <= 0) return true;
+    if (!analysis.Unit || analysis.Unit1 == static_cast<UnitTypes>(-1) || analysis.Count <= 0) return true;
 
     const auto& opposingUnit =
         Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));

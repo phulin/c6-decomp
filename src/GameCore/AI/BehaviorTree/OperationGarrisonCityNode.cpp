@@ -94,8 +94,8 @@ void OperationGarrisonCityNode::Execute(NodeData &, BehaviorTree & currentTree, 
         const GameCore::Map::ComponentIDFixedVector & plotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(target, 0u);
         for (const GameCore::Player::ComponentID & unitId : plotUnits) {
             GameCore::Unit::Instance * unit = GameCore::Unit::CManager::EditUnit(unitId);
-            if (unit && (unit->GetFormationClass() == GameCore::FormationClassTypes{0} ||
-                unit->GetFormationClass() == GameCore::FormationClassTypes{3})) {
+            if (unit && (unit->GetFormationClass() == static_cast<GameCore::FormationClassTypes>(0) ||
+                unit->GetFormationClass() == static_cast<GameCore::FormationClassTypes>(3))) {
                 garrisonedUnit = unit;
                 break;
             }
@@ -115,7 +115,7 @@ void OperationGarrisonCityNode::Execute(NodeData &, BehaviorTree & currentTree, 
                     GameCore::Unit::Operations::USE_REQUEST);
                 garrisonedUnit->FinishMoves();
             }
-            garrisonedUnit->SetAIType(GameCore::UnitAITypes{4});
+            garrisonedUnit->SetAIType(static_cast<GameCore::UnitAITypes>(4));
         } else {
             unitToMove->SetProcessedTurn(true);
             GameCore::PlotCoord approach;
@@ -129,7 +129,7 @@ void OperationGarrisonCityNode::Execute(NodeData &, BehaviorTree & currentTree, 
                 unitToMove, GameCore::Unit::Operations::SwapUnits::MakeRequest(target.x, target.y, 0),
                 GameCore::Unit::Operations::USE_REQUEST);
             if (unitToMove->GetLocation() == target) unitToMove->FinishMoves();
-            unitToMove->SetAIType(GameCore::UnitAITypes{4});
+            unitToMove->SetAIType(static_cast<GameCore::UnitAITypes>(4));
             garrisonedUnit->SetAIType(GameCore::AI::UnitProduction::DefaultUnitAi(garrisonedUnit->GetType()));
         }
     } else if (unitToMove) {

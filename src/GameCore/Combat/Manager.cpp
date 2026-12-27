@@ -5515,7 +5515,7 @@ bool Manager::IsUnitVisible(PlayerTypes eAttackingPlayer, const Unit::Instance* 
                 if (pkUnit->GetOwner() == eAttackingPlayer || (uiOptions & CAN_SEE_PLOT) ||
                     !pkUnit->HasHiddenVisibility() ||
                     kAttackingPlayerVis.IsLayerVisible(kLocation, kAttackingPlayerVis.GetParent()
-                        .GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0}))) {
+                        .GetHiddenVisibilityLayerID(static_cast<HiddenVisibilityTypes>(0)))) {
                     const auto* pUnitDef = pkUnit->GetDefinition();
                     if (pUnitDef) {
                         if (pkUnit->GetDefinition()->IsTeamVisibility()) {

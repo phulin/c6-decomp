@@ -75,7 +75,7 @@ const CoastalLowland * CoastalLowlandDataModel::GetCoastalLowLand(int iPlotIndex
 // Linux XP2 RVA 0x2deddc0
 CoastalLowlandTypes CoastalLowlandDataModel::GetCoastalLowlandType(int iPlotIndex) const {
     const auto* plot = GetCoastalLowLand(iPlotIndex);
-    return plot ? plot->m_eLowland : CoastalLowlandTypes{-1};
+    return plot ? plot->m_eLowland : static_cast<CoastalLowlandTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2dedde0

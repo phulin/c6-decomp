@@ -21,7 +21,7 @@ void AllianceUnitsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis)
 bool AllianceUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
     auto& cursor = analysis.CollectionIndex;
     if (analysis.Player == nullptr) return false;
-    if (analysis.Opponent == GameCore::PlayerTypes{-1}) return false;
+    if (analysis.Opponent == static_cast<GameCore::PlayerTypes>(-1)) return false;
     if (cursor.FoundItem) return false;
 
     while (cursor.IteratorIndex <= analysis.Player->GetUnits().GetList().GetLastIndex()) {

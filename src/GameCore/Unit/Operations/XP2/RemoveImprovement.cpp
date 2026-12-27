@@ -42,7 +42,7 @@ bool RemoveImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
     bool canStart = false;
     if (pkUnit && pkPlot && pkUnit->GetBuildCharges() > 0 && !pkUnit->IsGreatPerson() &&
         pkUnit->CanMove() && !pkUnit->IsGreatPerson() &&
-        pkPlot->GetImprovementType() != GameCore::ImprovementTypes{-1} &&
+        pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
         GameCore::Definitions::GetImprovementDefinitions().Find(
             static_cast<unsigned>(pkPlot->GetImprovementType()))->IsRemovable() &&
         !GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex()) &&
@@ -50,7 +50,7 @@ bool RemoveImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,
         canStart = true;
         if (pkPlot->GetOwner() != pkUnit->GetOwner()) {
             if (pkPlot->GetImprovementOwner() != pkUnit->GetOwner()) {
-                if (pkPlot->GetOwner() == GameCore::PlayerTypes{-1}) canStart = false;
+                if (pkPlot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1)) canStart = false;
                 else canStart = GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetInfluence().GetSuzerain() == pkUnit->GetOwner();
             }
         }

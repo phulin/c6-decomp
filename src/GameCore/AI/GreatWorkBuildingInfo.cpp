@@ -29,10 +29,10 @@ GreatWorkBuildingInfo::GreatWorkBuildingInfo(GameCore::BuildingTypes building, G
     ThemedByCreator = slotDef->IsThemingUniquePerson();
     ThemedByEra = slotDef->IsThemingSameEras();
     NonUniqueYieldScore = ValueManager::NormalizeYields(
-        GameCore::FixedPoint{slotDef->GetNonUniquePersonYield()}, GameCore::YieldTypes{4}, player);
+        GameCore::FixedPoint{slotDef->GetNonUniquePersonYield()}, static_cast<GameCore::YieldTypes>(4), player);
     NonUniqueTourismScore = ValueManager::NormalizePseudoYields(
         GameCore::FixedPoint{slotDef->GetNonUniquePersonTourism()}, GameCore::PSEUDOYIELD_TOURISM, player,
-        GameCore::PlayerTypes{-1});
+        static_cast<GameCore::PlayerTypes>(-1));
     ThemedYieldBonus = slotDef->GetThemingYieldMultiplier();
     ThemedTourismBonus = slotDef->GetThemingTourismMultiplier();
 }

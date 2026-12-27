@@ -62,7 +62,7 @@ bool HeroForceLevyMilitary::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (!plot) return false;
 
     bool bValidTarget = false;
-    if (plot->GetOwner() == GameCore::PlayerTypes{-1}) {
+    if (plot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1)) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_IN_SUZERAIN_TERRITORY");
         errors.push_back(error);
     } else {
@@ -90,7 +90,7 @@ bool HeroForceLevyMilitary::CanStart(const GameCore::Unit::Instance* pkUnit,
 bool HeroForceLevyMilitary::CanLevyPlayerMilitary(GameCore::PlayerTypes eMyPlayer,
                                                   GameCore::PlayerTypes eSubjectPlayer,
                                                   ResultsType* pkResults) const {
-    if (eMyPlayer == GameCore::PlayerTypes{-1} || eSubjectPlayer == GameCore::PlayerTypes{-1})
+    if (eMyPlayer == static_cast<GameCore::PlayerTypes>(-1) || eSubjectPlayer == static_cast<GameCore::PlayerTypes>(-1))
         return false;
 
     GameCore::Context::Globals::GetPlayer(eMyPlayer);

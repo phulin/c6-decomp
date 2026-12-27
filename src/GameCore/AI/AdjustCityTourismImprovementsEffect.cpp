@@ -34,7 +34,7 @@ bool AdjustCityTourismImprovementsEffect::Analyze(
         FixedPoint tourism{0};
         tourism += FixedPoint{analysis.City->GetCulture().GetTourismFromImprovements() + data->m_amount};
         const auto income = ValueManager::NormalizePseudoYields(
-            tourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
+            tourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, static_cast<PlayerTypes>(-1));
         const auto value = ValueManager::DiscountTimedIncomeStream(
             income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         analysis.ExpectedBonusValue += value.AsInt();

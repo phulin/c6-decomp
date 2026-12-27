@@ -119,7 +119,7 @@ void CityPlotEvaluation::FindNeighbors(
 // Linux XP2 RVA 0x1fd5b30
 FixedPoint CityPlotEvaluation::BestNetPresentValue(
     int, ImprovementTypes & bestImprovement, bool & needsClearing) const {
-    bestImprovement = ImprovementTypes{-1};
+    bestImprovement = static_cast<ImprovementTypes>(-1);
     needsClearing = false;
     FixedPoint presentValue = ValueManager::INVALID_PV;
     const auto * plot = Context::Globals::GetMap()->GetPlot(m_plot);
@@ -128,7 +128,7 @@ FixedPoint CityPlotEvaluation::BestNetPresentValue(
         for (int improvement = 0; improvement < numImprovements; ++improvement) {
             const FixedPoint netValue = m_evaluation.ImprovementPresentValue[improvement];
             if (netValue >= FixedPoint(0) && netValue > presentValue) {
-                bestImprovement = ImprovementTypes{improvement};
+                bestImprovement = static_cast<ImprovementTypes>(improvement);
                 presentValue = netValue;
             }
         }
@@ -176,7 +176,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     auto curProductionUnit = city->GetBuildQueue().GetCurrentProductionUnit();
     auto curProductionBuilding = city->GetBuildQueue().GetCurrentProductionBuilding();
     [[maybe_unused]] auto curProductionDistrict = city->GetBuildQueue().GetCurrentProductionDistrict();
-    info.HasImprovement = plot->GetImprovementType() != ImprovementTypes{-1};
+    info.HasImprovement = plot->GetImprovementType() != static_cast<ImprovementTypes>(-1);
     if (info.HasImprovement) info.HasPillagedImprovement = plot->IsImprovementPillaged();
 
     if (info.Owned) {
@@ -191,7 +191,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         }
     }
 
-    if (plot->GetOwner() != PlayerTypes{-1} &&
+    if (plot->GetOwner() != static_cast<PlayerTypes>(-1) &&
         plot->GetCityAttributes().GetOwningCity() != city->GetComponentID()) {
         info.CanPurchase = false;
         info.CanBuildDistrict = false;
@@ -205,7 +205,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         return;
     }
 
-    info.HasDistrict = plot->GetCityAttributes().GetDistrictType() != DistrictTypes{-1} &&
+    info.HasDistrict = plot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1) &&
         city->GetDistricts().GetDistrictAt(plot->GetIndex())->IsComplete() &&
         !city->GetDistricts().GetDistrictAt(plot->GetIndex())->IsPillaged();
 
@@ -218,35 +218,35 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         (void)map.GetImprovementYields();
         for (const auto& districtDef : districts) {
             const int index = static_cast<int>(districtDef->GetCollectionIndex());
-            const auto district = DistrictTypes{index};
+            const auto district = static_cast<DistrictTypes>(index);
             bool canBuildDistrict = !districtDef->IsOnePerCity() ||
                 !city->GetDistricts().HasDistrict(district, false, false) ||
                 city->GetDistricts().GetDistrict(district, false)->GetPlot() == plot;
             bool modifiedValidFeature = city->GetBuildQueue().GetValidFeatureForDistrict(
                 district, plot->GetFeatureType());
             if (canBuildDistrict && !districtDef->IsInternalOnly() &&
-                cityPlanner->GetDistrictPreference(district) != BuildingPreference{-1} &&
+                cityPlanner->GetDistrictPreference(district) != static_cast<BuildingPreference>(-1) &&
                 player.GetDistricts().CanEverZone(district) &&
                 (plot->GetCityAttributes().GetDistrictType() == district || builder.CanHaveDistrict(
                     plot, district, m_cityId.GetPlayer(), true, true, true, modifiedValidFeature, city))) {
                 info.CanBuildDistrict = true;
                 int timeToTech = districtDef->GetPrereqTechReference()
                     ? player.GetResearchAI().EstimatedTurnsToResearch(
-                        TechTypes{static_cast<int>(districtDef->GetPrereqTechReference()->GetCollectionIndex())})
+                        static_cast<TechTypes>(static_cast<int>(districtDef->GetPrereqTechReference()->GetCollectionIndex())))
                     : 0;
                 int timeToCivic = districtDef->GetPrereqCivicReference()
                     ? player.GetCultureAI().EstimatedTimeToResearch(
-                        CivicTypes{static_cast<int>(districtDef->GetPrereqCivicReference()->GetCollectionIndex())})
+                        static_cast<CivicTypes>(static_cast<int>(districtDef->GetPrereqCivicReference()->GetCollectionIndex())))
                     : 0;
                 int timeToPrereq = timeToTech > timeToCivic ? timeToTech : timeToCivic;
                 timeToPrereq += city->GetBuildQueue().GetTurnsLeft(
-                    district, FeatureTypes{-1}, ResourceTypes{-1}, FixedPoint(0), plot);
+                    district, static_cast<FeatureTypes>(-1), static_cast<ResourceTypes>(-1), FixedPoint(0), plot);
                 if (timeToPrereq < 0) {
                     info.DistrictPresentValue[index] = ValueManager::INVALID_PV;
                 } else {
                     info.DistrictPresentValue[index] = ValueManager::NetValue(
                         district, discount, timeToPrereq, standardHorizon, plot, *city);
-                    if (cityPlanner->GetDistrictPreference(district) == BuildingPreference{1})
+                    if (cityPlanner->GetDistrictPreference(district) == static_cast<BuildingPreference>(1))
                         info.DistrictPresentValue[index] *= FixedPoint(1.5f);
                 }
             } else {
@@ -259,16 +259,16 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             const auto* neighbor = map.GetAdjacentPlot(m_plot, static_cast<DirectionTypes>(i));
             if (!neighbor || info.NeighborCanHaveDistrict) continue;
             const auto neighborDistrict = neighbor->GetCityAttributes().GetDistrictType();
-            if (neighborDistrict != DistrictTypes{-1} || neighbor->IsCity() ||
+            if (neighborDistrict != static_cast<DistrictTypes>(-1) || neighbor->IsCity() ||
                 neighbor->IsImpassable() || neighbor->IsCanyon()) continue;
-            if (neighbor->GetFeatureType() == FeatureTypes{-1} || Definitions::GetFeatureDefinitions().At(
+            if (neighbor->GetFeatureType() == static_cast<FeatureTypes>(-1) || Definitions::GetFeatureDefinitions().At(
                     static_cast<uint32_t>(neighbor->GetFeatureType()))->IsRemovable())
                 info.NeighborCanHaveDistrict = true;
         }
     }
 
-    if (plot->IsCity() || plot->GetCityAttributes().GetDistrictType() != DistrictTypes{-1} ||
-        plot->GetCityAttributes().GetWonderType() != BuildingTypes{-1} || plot->IsCanyon()) {
+    if (plot->IsCity() || plot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1) ||
+        plot->GetCityAttributes().GetWonderType() != static_cast<BuildingTypes>(-1) || plot->IsCanyon()) {
         info.CanBuildImprovement = false;
     } else {
         const auto& mapBuilder = map.GetImprovementBuilder();
@@ -279,17 +279,17 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         info.CanBuildImprovement = false;
         for (const auto& improvementDef : improvements) {
             const int index = static_cast<int>(improvementDef->GetCollectionIndex());
-            auto improvement = ImprovementTypes{index};
-            if (mapBuilder.CanBuildImprovement(improvement, owner, UnitTypes{-1}, true) &&
+            auto improvement = static_cast<ImprovementTypes>(index);
+            if (mapBuilder.CanBuildImprovement(improvement, owner, static_cast<UnitTypes>(-1), true) &&
                 mapBuilder.CanHaveImprovement(plot, improvement, owner, true)) {
                 info.CanBuildImprovement = true;
                 int timeToTech = improvementDef->GetPrereqTechReference()
                     ? player.GetResearchAI().EstimatedTurnsToResearch(
-                        TechTypes{static_cast<int>(improvementDef->GetPrereqTechReference()->GetCollectionIndex())})
+                        static_cast<TechTypes>(static_cast<int>(improvementDef->GetPrereqTechReference()->GetCollectionIndex())))
                     : 0;
                 int timeToCivic = improvementDef->GetPrereqCivicReference()
                     ? player.GetCultureAI().EstimatedTimeToResearch(
-                        CivicTypes{static_cast<int>(improvementDef->GetPrereqCivicReference()->GetCollectionIndex())})
+                        static_cast<CivicTypes>(static_cast<int>(improvementDef->GetPrereqCivicReference()->GetCollectionIndex())))
                     : 0;
                 const int timeToPrereq = (timeToTech > timeToCivic ? timeToTech : timeToCivic);
                 if (timeToPrereq < 0) {
@@ -308,39 +308,39 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         const auto& units = Definitions::GetUnitDefinitions();
         bool canTrainUnits = player.GetMilitaryAI().CanConstructUnits();
         for (const auto& unitDef : units) {
-            const auto unit = UnitTypes{static_cast<int>(unitDef->GetCollectionIndex())};
+            const auto unit = static_cast<UnitTypes>(static_cast<int>(unitDef->GetCollectionIndex()));
             const auto unitIndex = static_cast<int>(unit);
             if (canTrainUnits && city->GetBuildQueue().CanTrain(
-                    unit, true, nullptr, MilitaryFormationTypes{0}, true, false)) {
+                    unit, true, nullptr, static_cast<MilitaryFormationTypes>(0), true, false)) {
                 int timeToTech = unitDef->GetPrereqTechReference()
                     ? 5 + player.GetResearchAI().EstimatedTurnsToResearch(
-                        TechTypes{static_cast<int>(unitDef->GetPrereqTechReference()->GetCollectionIndex())})
+                        static_cast<TechTypes>(static_cast<int>(unitDef->GetPrereqTechReference()->GetCollectionIndex())))
                     : 0;
                 int timeToCivic = unitDef->GetPrereqCivicReference()
                     ? 5 + player.GetCultureAI().EstimatedTimeToResearch(
-                        CivicTypes{static_cast<int>(unitDef->GetPrereqCivicReference()->GetCollectionIndex())})
+                        static_cast<CivicTypes>(static_cast<int>(unitDef->GetPrereqCivicReference()->GetCollectionIndex())))
                     : 0;
                 int timeToPrereq = (timeToTech > timeToCivic ? timeToTech : timeToCivic);
                 int prereqBuildingTime = 0;
                 for (const auto* const& prereqBldgRef : unitDef->GetPrereqBuildingCollection()) {
                     if (!prereqBldgRef) continue;
-                    const auto prereqBuilding = BuildingTypes{static_cast<int>(prereqBldgRef->GetCollectionIndex())};
+                    const auto prereqBuilding = static_cast<BuildingTypes>(static_cast<int>(prereqBldgRef->GetCollectionIndex()));
                     int buildingDelay = 0;
                     if (!city->GetBuildings().HasBuilding(prereqBuilding)) {
                         int techTurns = prereqBldgRef->GetPrereqTechReference()
                             ? 5 + player.GetResearchAI().EstimatedTurnsToResearch(
-                                TechTypes{static_cast<int>(prereqBldgRef->GetPrereqTechReference()->GetCollectionIndex())})
+                                static_cast<TechTypes>(static_cast<int>(prereqBldgRef->GetPrereqTechReference()->GetCollectionIndex())))
                             : 0;
                         int civicTurns = prereqBldgRef->GetPrereqCivicReference()
                             ? 5 + player.GetCultureAI().EstimatedTimeToResearch(
-                                CivicTypes{static_cast<int>(prereqBldgRef->GetPrereqCivicReference()->GetCollectionIndex())})
+                                static_cast<CivicTypes>(static_cast<int>(prereqBldgRef->GetPrereqCivicReference()->GetCollectionIndex())))
                             : 0;
                         const int prerequisite = (techTurns > civicTurns ? techTurns : civicTurns);
                         const int build = city->GetBuildQueue().GetTurnsLeft(
-                            BuildingTypes{static_cast<int>(prereqBldgRef->GetCollectionIndex())},
-                            FixedPoint(0), FeatureTypes{-1}, ResourceTypes{-1});
+                            static_cast<BuildingTypes>(static_cast<int>(prereqBldgRef->GetCollectionIndex())),
+                            FixedPoint(0), static_cast<FeatureTypes>(-1), static_cast<ResourceTypes>(-1));
                         buildingDelay = prerequisite + build;
-                        if (curProductionBuilding != BuildingTypes{static_cast<int>(prereqBldgRef->GetCollectionIndex())})
+                        if (curProductionBuilding != static_cast<BuildingTypes>(static_cast<int>(prereqBldgRef->GetCollectionIndex())))
                             buildingDelay += SWITCH_DELAY;
                     } else {
                         if (city->GetBuildings().GetNumUnitsSupported(prereqBuilding) < 0) {
@@ -358,7 +358,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                 int timeToBuild = timeToPrereq + prereqBuildingTime;
                 if (timeToBuild >= 0 && !unitDef->IsMustPurchase()) {
                     const int production = city->GetBuildQueue().GetTurnsLeft(
-                        unit, MilitaryFormationTypes{0}, FixedPoint(0));
+                        unit, static_cast<MilitaryFormationTypes>(0), FixedPoint(0));
                     timeToBuild += production;
                     if (cityIsProducingSomething && curProductionUnit != unit) timeToBuild += SWITCH_DELAY;
                 }
@@ -379,7 +379,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         const auto& projects = Definitions::GetProjectDefinitions();
         for (const auto& projectDef : projects) {
             const int index = static_cast<int>(projectDef->GetCollectionIndex());
-            const auto project = ProjectTypes{index};
+            const auto project = static_cast<ProjectTypes>(index);
             bool hasAllPrereqs = false;
             if (!projectDef->GetMaxPlayerInstances().IsValid() ||
                 player.GetStats().GetNumProjectsAdvanced(project) < projectDef->GetMaxPlayerInstances().Get()) {
@@ -396,19 +396,16 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                     if (numInstances >= projectDef->GetMaxPlayerInstances().Get()) mayContinue = false;
                 }
                 if (mayContinue &&
-                    (!projectDef->GetPrereqCivicReference() || player.GetCulture().HasCivic(CivicTypes{
-                        static_cast<int>(projectDef->GetPrereqCivicReference()->GetCollectionIndex())})) &&
-                    (!projectDef->GetPrereqTechReference() || player.GetTechs().HasTech(TechTypes{
-                        static_cast<int>(projectDef->GetPrereqTechReference()->GetCollectionIndex())})) &&
+                    (!projectDef->GetPrereqCivicReference() || player.GetCulture().HasCivic(static_cast<CivicTypes>(static_cast<int>(projectDef->GetPrereqCivicReference()->GetCollectionIndex())))) &&
+                    (!projectDef->GetPrereqTechReference() || player.GetTechs().HasTech(static_cast<TechTypes>(static_cast<int>(projectDef->GetPrereqTechReference()->GetCollectionIndex())))) &&
                     (!projectDef->GetPrereqDistrictReference() || city->GetDistricts().GetNumDistrictsOfType(
-                        DistrictTypes{static_cast<int>(projectDef->GetPrereqDistrictReference()->GetCollectionIndex())},
+                        static_cast<DistrictTypes>(static_cast<int>(projectDef->GetPrereqDistrictReference()->GetCollectionIndex())),
                         true, true) > 0) &&
-                    (!projectDef->GetRequiredBuildingReference() || city->GetBuildings().HasBuilding(BuildingTypes{
-                        static_cast<int>(projectDef->GetRequiredBuildingReference()->GetCollectionIndex())}))) {
+                    (!projectDef->GetRequiredBuildingReference() || city->GetBuildings().HasBuilding(static_cast<BuildingTypes>(static_cast<int>(projectDef->GetRequiredBuildingReference()->GetCollectionIndex()))))) {
                     bool hasAllProjectPrereqs = true;
                     for (const auto* const& projectPrereq : projectDef->GetPrereqProjectCollectionReference()) {
-                        if (projectPrereq && player.GetStats().GetNumProjectsAdvanced(ProjectTypes{static_cast<int>(
-                                projectPrereq->GetPrereqProjectReference()->GetCollectionIndex())}) == 0) {
+                        if (projectPrereq && player.GetStats().GetNumProjectsAdvanced(static_cast<ProjectTypes>(static_cast<int>(
+                                projectPrereq->GetPrereqProjectReference()->GetCollectionIndex()))) == 0) {
                             hasAllProjectPrereqs = false;
                             break;
                         }
@@ -429,8 +426,8 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         }
     }
 
-    if ((!plot->IsCity() && plot->GetCityAttributes().GetDistrictType() != DistrictTypes{-1}) ||
-        plot->GetCityAttributes().GetWonderType() != BuildingTypes{-1} || plot->IsCanyon()) {
+    if ((!plot->IsCity() && plot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1)) ||
+        plot->GetCityAttributes().GetWonderType() != static_cast<BuildingTypes>(-1) || plot->IsCanyon()) {
         info.CanPlaceBuilding = false;
         return;
     }
@@ -439,7 +436,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     info.CanPlaceBuilding = false;
     for (const auto& building : buildings) {
         const int index = static_cast<int>(building->GetCollectionIndex());
-        const auto buildingType = BuildingTypes{index};
+        const auto buildingType = static_cast<BuildingTypes>(index);
         if (building->IsIsWonder() && !m_evaluateWonders) {
             info.BuildingAdjacencyBonuses[index] = ValueManager::INVALID_PV;
             continue;
@@ -453,43 +450,43 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             if (canBuild.FullFailure) continue;
             int tech = building->GetPrereqTechReference()
                 ? player.GetResearchAI().EstimatedTurnsToResearch(
-                    TechTypes{static_cast<int>(building->GetPrereqTechReference()->GetCollectionIndex())})
+                    static_cast<TechTypes>(static_cast<int>(building->GetPrereqTechReference()->GetCollectionIndex())))
                 : 0;
             int civic = building->GetPrereqCivicReference()
                 ? player.GetCultureAI().EstimatedTimeToResearch(
-                    CivicTypes{static_cast<int>(building->GetPrereqCivicReference()->GetCollectionIndex())})
+                    static_cast<CivicTypes>(static_cast<int>(building->GetPrereqCivicReference()->GetCollectionIndex())))
                 : 0;
             int timeToPrereq = (tech > civic ? tech : civic);
             if (building->GetPrereqDistrictReference() &&
-                city->GetDistricts().GetNumDistrictsOfType(DistrictTypes{static_cast<int>(
-                    building->GetPrereqDistrictReference()->GetCollectionIndex())}, true, true) == 0) {
+                city->GetDistricts().GetNumDistrictsOfType(static_cast<DistrictTypes>(static_cast<int>(
+                    building->GetPrereqDistrictReference()->GetCollectionIndex())), true, true) == 0) {
                 timeToPrereq += city->GetBuildQueue().GetTurnsLeft(
-                    DistrictTypes{static_cast<int>(building->GetPrereqDistrictReference()->GetCollectionIndex())},
-                    FeatureTypes{-1}, ResourceTypes{-1}, FixedPoint(0), nullptr);
-                if (city->GetBuildQueue().GetCurrentProductionDistrict() != DistrictTypes{static_cast<int>(
-                        building->GetPrereqDistrictReference()->GetCollectionIndex())})
+                    static_cast<DistrictTypes>(static_cast<int>(building->GetPrereqDistrictReference()->GetCollectionIndex())),
+                    static_cast<FeatureTypes>(-1), static_cast<ResourceTypes>(-1), FixedPoint(0), nullptr);
+                if (city->GetBuildQueue().GetCurrentProductionDistrict() != static_cast<DistrictTypes>(static_cast<int>(
+                        building->GetPrereqDistrictReference()->GetCollectionIndex())))
                     timeToPrereq += SWITCH_DELAY;
             }
             const int buildingTurns = city->GetBuildQueue().GetTurnsLeft(
-                buildingType, FixedPoint(0), FeatureTypes{-1}, ResourceTypes{-1});
+                buildingType, FixedPoint(0), static_cast<FeatureTypes>(-1), static_cast<ResourceTypes>(-1));
             int timeToBuild = timeToPrereq + buildingTurns;
             if (cityIsProducingSomething &&
                 city->GetBuildQueue().GetCurrentProductionBuilding() != buildingType) timeToBuild += SWITCH_DELAY;
             for (const auto* const& prereqBldgRef : building->GetPrereqBuildingCollection()) {
                 if (!prereqBldgRef || city->GetBuildings().HasBuilding(
-                        BuildingTypes{static_cast<int>(prereqBldgRef->GetCollectionIndex())})) continue;
+                        static_cast<BuildingTypes>(static_cast<int>(prereqBldgRef->GetCollectionIndex())))) continue;
                 int prereqTech = prereqBldgRef->GetPrereqTechReference()
                     ? player.GetResearchAI().EstimatedTurnsToResearch(
-                        TechTypes{static_cast<int>(prereqBldgRef->GetPrereqTechReference()->GetCollectionIndex())})
+                        static_cast<TechTypes>(static_cast<int>(prereqBldgRef->GetPrereqTechReference()->GetCollectionIndex())))
                     : 0;
                 int prereqCivic = prereqBldgRef->GetPrereqCivicReference()
                     ? player.GetCultureAI().EstimatedTimeToResearch(
-                        CivicTypes{static_cast<int>(prereqBldgRef->GetPrereqCivicReference()->GetCollectionIndex())})
+                        static_cast<CivicTypes>(static_cast<int>(prereqBldgRef->GetPrereqCivicReference()->GetCollectionIndex())))
                     : 0;
                 timeToBuild += (prereqTech > prereqCivic ? prereqTech : prereqCivic);
                 timeToBuild += city->GetBuildQueue().GetTurnsLeft(
-                    BuildingTypes{static_cast<int>(prereqBldgRef->GetCollectionIndex())},
-                    FixedPoint(0), FeatureTypes{-1}, ResourceTypes{-1});
+                    static_cast<BuildingTypes>(static_cast<int>(prereqBldgRef->GetCollectionIndex())),
+                    FixedPoint(0), static_cast<FeatureTypes>(-1), static_cast<ResourceTypes>(-1));
             }
             if (timeToBuild < 0) {
                 info.BuildingAdjacencyBonuses[index] = ValueManager::INVALID_PV;
@@ -512,8 +509,8 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             int timeToDistrict = 0;
             if (building->GetAdjacentDistrictReference()) {
                 enforceAdjacentDistrict = false;
-                const auto district = DistrictTypes{static_cast<int>(
-                    building->GetAdjacentDistrictReference()->GetCollectionIndex())};
+                const auto district = static_cast<DistrictTypes>(static_cast<int>(
+                    building->GetAdjacentDistrictReference()->GetCollectionIndex()));
                 if (city->GetDistricts().GetNumDistrictsOfType(district, false, true) <= 0) {
                     if (building->GetAdjacentDistrictReference()->IsRequiresPopulation() &&
                         city->GetDistricts().GetNumAllowedDistricts() >=
@@ -522,15 +519,15 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                         continue;
                     }
                     timeToDistrict = city->GetBuildQueue().GetTurnsLeft(
-                        district, FeatureTypes{-1}, ResourceTypes{-1}, FixedPoint(0), nullptr);
+                        district, static_cast<FeatureTypes>(-1), static_cast<ResourceTypes>(-1), FixedPoint(0), nullptr);
                     const auto* const& districtDef = districts.At(static_cast<uint32_t>(district));
                     int tech = districtDef->GetPrereqTechReference()
-                        ? player.GetResearchAI().EstimatedTurnsToResearch(TechTypes{static_cast<int>(
-                            districtDef->GetPrereqTechReference()->GetCollectionIndex())})
+                        ? player.GetResearchAI().EstimatedTurnsToResearch(static_cast<TechTypes>(static_cast<int>(
+                            districtDef->GetPrereqTechReference()->GetCollectionIndex())))
                         : 0;
                     int civic = districtDef->GetPrereqCivicReference()
-                        ? player.GetCultureAI().EstimatedTimeToResearch(CivicTypes{static_cast<int>(
-                            districtDef->GetPrereqCivicReference()->GetCollectionIndex())})
+                        ? player.GetCultureAI().EstimatedTimeToResearch(static_cast<CivicTypes>(static_cast<int>(
+                            districtDef->GetPrereqCivicReference()->GetCollectionIndex())))
                         : 0;
                     timeToDistrict += (tech > civic ? tech : civic);
                 }
@@ -539,15 +536,15 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                     enforceAdjacentDistrict, false, city)) {
                 int tech = building->GetPrereqTechReference()
                     ? player.GetResearchAI().EstimatedTurnsToResearch(
-                        TechTypes{static_cast<int>(building->GetPrereqTechReference()->GetCollectionIndex())})
+                        static_cast<TechTypes>(static_cast<int>(building->GetPrereqTechReference()->GetCollectionIndex())))
                     : 0;
                 int civic = building->GetPrereqCivicReference()
                     ? player.GetCultureAI().EstimatedTimeToResearch(
-                        CivicTypes{static_cast<int>(building->GetPrereqCivicReference()->GetCollectionIndex())})
+                        static_cast<CivicTypes>(static_cast<int>(building->GetPrereqCivicReference()->GetCollectionIndex())))
                     : 0;
                 const int timeToPrereq = timeToDistrict + (tech > civic ? tech : civic);
                 const int turns = city->GetBuildQueue().GetTurnsLeft(
-                    buildingType, FixedPoint(0), FeatureTypes{-1}, ResourceTypes{-1});
+                    buildingType, FixedPoint(0), static_cast<FeatureTypes>(-1), static_cast<ResourceTypes>(-1));
                 const int timeToBuild = timeToPrereq + turns;
                 if (timeToBuild < 0)
                     info.BuildingAdjacencyBonuses[index] = ValueManager::INVALID_PV;

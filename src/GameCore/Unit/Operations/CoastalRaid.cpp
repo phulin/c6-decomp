@@ -109,7 +109,7 @@ void CoastalRaid::Start(GameCore::Unit::Instance * pkUnit,
 
         if (pCaptureUnit) {
             if (GameCore::Combat::Manager::TryCaptureUnit(
-                    pCaptureUnit, pkUnit, pCaptureUnit->GetLocation(), GameCore::UnitTypes{-1}, false,
+                    pCaptureUnit, pkUnit, pCaptureUnit->GetLocation(), static_cast<GameCore::UnitTypes>(-1), false,
                     GameCore::Player::CityID()) ==
                 GameCore::Combat::CaptureResultTypes::CAPTURE_RESULT_CAPTURED) {
                 if (GameCore::Unit::Placement::IsValidLocation(
@@ -119,7 +119,7 @@ void CoastalRaid::Start(GameCore::Unit::Instance * pkUnit,
                 }
                 GameCore::Context::Globals::GetGame()->GetSignals().OnCapturedUnitCoastalRaid.Dispatch(
                     pkUnit, pCaptureUnit);
-            } else if (pCaptureUnit->GetFormationClass() == GameCore::FormationClassTypes{1}) {
+            } else if (pCaptureUnit->GetFormationClass() == static_cast<GameCore::FormationClassTypes>(1)) {
                 const int iDamageToDefender = pCaptureUnit->GetMaxDamage();
                 GameCore::Unit::Manager::Edit().ChangeDamage(
                     pCaptureUnit, iDamageToDefender, pkUnit->GetOwner());
@@ -135,10 +135,10 @@ void CoastalRaid::Start(GameCore::Unit::Instance * pkUnit,
     {
         const bool isGoodyHut = pTargetPlot->IsGoodyHut();
         const GameCore::ImprovementTypes eImprovement = pTargetPlot->GetImprovementType();
-        GameCore::BuildingTypes eBuildingToPillage{-1};
-        GameCore::DistrictTypes eDistrictToPillage{-1};
+        GameCore::BuildingTypes eBuildingToPillage = static_cast<GameCore::BuildingTypes>(-1);
+        GameCore::DistrictTypes eDistrictToPillage = static_cast<GameCore::DistrictTypes>(-1);
 
-        if (eImprovement != GameCore::ImprovementTypes{-1}) {
+        if (eImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
             if (pTargetPlot->IsImprovementPillaged()) goto finish;
 
             if (GameCore::Barbarian::Manager::Get().GetClansManager().IsActive() &&
@@ -160,7 +160,7 @@ void CoastalRaid::Start(GameCore::Unit::Instance * pkUnit,
             auto * pkDistrictEdit = GameCore::City::CManager::EditDistrictAt(pTargetPlot->GetLocation());
             if (!pkDistrictEdit) goto finish;
             eBuildingToPillage = pkDistrictEdit->GetFirstPillagableBuilding();
-            if (eBuildingToPillage != GameCore::BuildingTypes{-1}) {
+            if (eBuildingToPillage != static_cast<GameCore::BuildingTypes>(-1)) {
                 pkDistrictEdit->EditCity()->EditBuildings().SetPillaged(
                     eBuildingToPillage, true, false, pkUnit->GetOwner());
             } else {
@@ -309,13 +309,13 @@ bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
     if (bPlotHasCapturableUnit) return true;
 
     const auto eImprovement = pkPlot->GetImprovementType();
-    if (eImprovement != GameCore::ImprovementTypes{-1}) {
+    if (eImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
         if (!pkPlot->IsImprovementPillaged() && pkPlot->GetImprovementOwner() != pkUnit->GetOwner()) {
-            if (pkPlot->GetOwner() == GameCore::PlayerTypes{-1} || attackingPlayer.IsAtWarWith(pkPlot->GetOwner()))
+            if (pkPlot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) || attackingPlayer.IsAtWarWith(pkPlot->GetOwner()))
                 return true;
         }
     } else if (pkDistrict) {
-        if (pkDistrict->GetOwner() == GameCore::PlayerTypes{-1} || attackingPlayer.IsAtWarWith(pkDistrict->GetOwner())) {
+        if (pkDistrict->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) || attackingPlayer.IsAtWarWith(pkDistrict->GetOwner())) {
             if (!pkDistrict->IsDefensible()) {
                 if (!pkDistrict->IsPillaged() && pkDistrict->IsComplete()) {
                     const auto& kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();

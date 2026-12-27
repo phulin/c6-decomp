@@ -101,7 +101,7 @@ void HeroCompleteDistrict::Start(GameCore::Unit::Instance* pkUnit, const Command
     const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
     if (!district) return;
 
-    if (district->GetType() == GameCore::DistrictTypes{-1}) return;
+    if (district->GetType() == static_cast<GameCore::DistrictTypes>(-1)) return;
 
     city->EditBuildQueue().CreateDistrict(district->GetType(), location, 100);
 

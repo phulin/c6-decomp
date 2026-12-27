@@ -47,7 +47,7 @@ bool AdjustCityTourismPerFeatureEffect::Analyze(
     FixedPoint extraTourism{0};
     extraTourism += FixedPoint{iNumFeatures + data->m_Amount};
     const FixedPoint tourismBonus = ValueManager::NormalizePseudoYields(
-        extraTourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
+        extraTourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, static_cast<PlayerTypes>(-1));
     const FixedPoint discounted = ValueManager::DiscountTimedIncomeStream(
         tourismBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += discounted.AsInt();

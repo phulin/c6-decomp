@@ -34,14 +34,14 @@ bool AdjustPlayerTradeRoutePlunderFavorEffect::Analyze(
     const auto* data = static_cast<const TradeData*>(baseData);
     if (!data) return false;
     if (!analysis.Player) return true;
-    if (analysis.Opponent == PlayerTypes{-1}) return true;
+    if (analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
     if (analysis.Player->GetID() == analysis.Opponent) return true;
 
     const auto value = ValueManager::DiscountFixedAmount(
         ValueManager::NormalizePseudoYields(
             FixedPoint{Player::Manager::GetInstance()
                 .GetPlayer(analysis.Opponent).GetTrade().CountOutgoingRoutes()},
-            GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, analysis.Player, PlayerTypes{-1}) *
+            GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, analysis.Player, static_cast<PlayerTypes>(-1)) *
             FixedPoint{data->m_amount} / FixedPoint{2},
         FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += value.AsInt();

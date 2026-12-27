@@ -65,7 +65,7 @@ bool AdjustGreatPersonBonusEffect::Analyze(
             totalProduction = std::max(totalProduction, city.GetYield(YIELD_PRODUCTION));
         }
         const FixedPoint modifierBonus = ValueManager::NormalizePseudoYields(
-            data->m_percentageBonus, PSEUDOYIELD_WONDER, analysis.Player, PlayerTypes{-1});
+            data->m_percentageBonus, PSEUDOYIELD_WONDER, analysis.Player, static_cast<PlayerTypes>(-1));
         expectedValue += ValueManager::DiscountTimedIncomeStream(
             totalProduction * modifierBonus,
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
@@ -74,7 +74,7 @@ bool AdjustGreatPersonBonusEffect::Analyze(
     case GovernmentBonusTypes::GOVERNMENTBONUS_COMBAT_EXPERIENCE: { // 0xc819e0a3, Combat experience
         const auto numUnits = analysis.Player->GetUnits().GetCount();
         const FixedPoint modifierBonus = ValueManager::NormalizePseudoYields(
-            data->m_percentageBonus, PSEUDOYIELD_UNIT_COMBAT, analysis.Player, PlayerTypes{-1});
+            data->m_percentageBonus, PSEUDOYIELD_UNIT_COMBAT, analysis.Player, static_cast<PlayerTypes>(-1));
         expectedValue += ValueManager::DiscountTimedIncomeStream(
             modifierBonus * FixedPoint{int(numUnits)} / FixedPoint{10},
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
@@ -88,7 +88,7 @@ bool AdjustGreatPersonBonusEffect::Analyze(
             const auto pseudoYield = PseudoYieldTypes(int(gpClass->GetPseudoYieldReference()->GetCollectionIndex()));
             expectedValue += ValueManager::DiscountTimedIncomeStream(
                 ValueManager::NormalizePseudoYields(
-                    bonusPoints, pseudoYield, analysis.Player, PlayerTypes{-1}),
+                    bonusPoints, pseudoYield, analysis.Player, static_cast<PlayerTypes>(-1)),
                 FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         }
         break;
@@ -99,7 +99,7 @@ bool AdjustGreatPersonBonusEffect::Analyze(
         expectedValue += ValueManager::DiscountTimedIncomeStream(
             ValueManager::NormalizePseudoYields(
                 bonusPoints, PSEUDOYIELD_INFLUENCE,
-                analysis.Player, PlayerTypes{-1}),
+                analysis.Player, static_cast<PlayerTypes>(-1)),
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         break;
     }
@@ -134,11 +134,11 @@ bool AdjustGreatPersonBonusEffect::Analyze(
     case GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION: { // 0x3d5ff1a2, Unit production
         FixedPoint totalProduction{0};
         for (const auto& city : analysis.Player->GetCities()) {
-            if (city.GetBuildQueue().GetCurrentProductionUnit() != UnitTypes{-1})
+            if (city.GetBuildQueue().GetCurrentProductionUnit() != static_cast<UnitTypes>(-1))
                 totalProduction += city.GetYield(YIELD_PRODUCTION);
         }
         const FixedPoint combatDesire = std::min(ValueManager::NormalizePseudoYields(
-            FixedPoint{1}, PSEUDOYIELD_UNIT_COMBAT, analysis.Player, PlayerTypes{-1}), FixedPoint{2});
+            FixedPoint{1}, PSEUDOYIELD_UNIT_COMBAT, analysis.Player, static_cast<PlayerTypes>(-1)), FixedPoint{2});
         const FixedPoint modifierBonus = ValueManager::NormalizeYields(
             std::min(data->m_percentageBonus * totalProduction * combatDesire, FixedPoint{75}),
             YIELD_PRODUCTION, analysis.Player);

@@ -46,7 +46,7 @@ bool AdjustTradeRouteTourismEffect::Analyze(
         analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
             ValueManager::NormalizePseudoYields(
                 tourismAmount * FixedPoint{data->m_amount} * FixedPoint{0.01f},
-                GameCore::PSEUDOYIELD_TOURISM, analysis.Player, GameCore::PlayerTypes{-1}),
+                GameCore::PSEUDOYIELD_TOURISM, analysis.Player, static_cast<GameCore::PlayerTypes>(-1)),
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     }
     return true;

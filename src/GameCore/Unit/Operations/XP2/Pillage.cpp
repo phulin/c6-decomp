@@ -59,7 +59,7 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (!GameCore::Rules::Combat::Get().CanPillage(pkUnit)) return false;
     if (pkPlot->IsImpassable()) return false;
 
-    if (pkPlot->GetOwner() != GameCore::PlayerTypes{-1}) {
+    if (pkPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
         const auto & player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
         if (!player.IsAtWarWith(pkPlot->GetOwner())) return false;
 
@@ -75,7 +75,7 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (!pkUnit->CanMove()) return false;
 
     const auto improvement = pkPlot->GetImprovementType();
-    if (improvement == GameCore::ImprovementTypes{-1}) {
+    if (improvement == static_cast<GameCore::ImprovementTypes>(-1)) {
         const auto * district = GameCore::City::CManager::GetDistrictAt(pkPlot->GetLocation());
         if (!district) return false;
 

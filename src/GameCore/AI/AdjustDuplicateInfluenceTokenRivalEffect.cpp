@@ -43,7 +43,7 @@ bool AdjustDuplicateInfluenceTokenRivalEffect::Analyze(
 
     for (GameCore::Player::Instance* MinorCiv :
          GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
-        if (MinorCiv->GetInfluence().GetSuzerain() == GameCore::PlayerTypes{-1}) continue;
+        if (MinorCiv->GetInfluence().GetSuzerain() == static_cast<GameCore::PlayerTypes>(-1)) continue;
 
         const GameCore::Player::Instance& suz = GameCore::Context::Globals::GetPlayer(
             MinorCiv->GetInfluence().GetSuzerain());
@@ -54,7 +54,7 @@ bool AdjustDuplicateInfluenceTokenRivalEffect::Analyze(
         analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
             ValueManager::NormalizePseudoYields(
                 GameCore::FixedPoint{estimatedTokenValueAsGold}, GameCore::PSEUDOYIELD_INFLUENCE,
-                analysis.Player, GameCore::PlayerTypes{-1}),
+                analysis.Player, static_cast<GameCore::PlayerTypes>(-1)),
             GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     }
     return true;

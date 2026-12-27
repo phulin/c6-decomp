@@ -41,8 +41,8 @@ bool AdjustProjectProductionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
     const auto* data = static_cast<const ProjectProductionData*>(baseData);
-    auto project = data->m_project != ProjectTypes{-1} ? data->m_project : analysis.Project;
-    if (project == ProjectTypes{-1}) return true;
+    auto project = data->m_project != static_cast<ProjectTypes>(-1) ? data->m_project : analysis.Project;
+    if (project == static_cast<ProjectTypes>(-1)) return true;
 
     if (data->m_amount > FixedPoint{0}) {
         FixedPoint bestCityProduction{0};

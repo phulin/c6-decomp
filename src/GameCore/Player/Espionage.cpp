@@ -253,7 +253,7 @@ void Espionage::OnCityCaptured(GameCore::PlayerTypes, const GameCore::City::Inst
             unit.GetPlot()->GetCityAttributes().GetOwningCity() == city->GetComponentID() &&
             unit.GetDefinition()->IsSpy()) {
             const GameCore::UnitOperationTypes operation = unit.GetEspionage().GetOperation();
-            if (operation != GameCore::UnitOperationTypes{-1}) {
+            if (operation != static_cast<GameCore::UnitOperationTypes>(-1)) {
                 GameCore::Unit::Operations::Manager::Edit().Clear(&unit);
                 GameCore::Rules::Espionage::Get().AbortMission(operation, &unit);
             }
@@ -274,7 +274,7 @@ void Espionage::OnPlayerDestroyed(GameCore::Player::Instance * destroyedPlayer) 
 
 // Linux XP2 RVA 0x2af18f0
 void Espionage::OnSpySuccessful(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, bool) {
-    if (ePlayer == GameCore::PlayerTypes{-1} || ePlayer != GetPlayer().GetID() || !pkCity) return;
+    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1) || ePlayer != GetPlayer().GetID() || !pkCity) return;
     const auto & yields = m_aTargetCitySpyYieldPercent.get();
     for (const GameCore::Player::TargetCitySpyYieldPercent & entry : yields) {
         const GameCore::FixedPoint base = pkCity->GetYield(entry.m_eYieldType);
@@ -313,7 +313,7 @@ void Espionage::TurnStartReturnSpies() {
         const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCityAt(kSpy.m_kReturnLocation);
         if (kSpy.m_iReturnTurn != -1 &&
             (!pkCity ||
-             (kSpy.m_eReturnCityOwner != GameCore::PlayerTypes{-1} &&
+             (kSpy.m_eReturnCityOwner != static_cast<GameCore::PlayerTypes>(-1) &&
               (pkCity->GetOwner() != kSpy.m_eReturnCityOwner ||
                GameCore::Context::Globals::GetPlayer(kSpy.m_eReturnCityOwner)
                    .GetDiplomacy().HasAllied(pkCity->GetOwner()))))) {
@@ -361,7 +361,7 @@ int Espionage::GetSpyingOnLevel(GameCore::PlayerTypes eOpponent) const {
     const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
     for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
         if (it->IsDelayedDeath()) continue;
-        if (it->GetType() == GameCore::UnitTypes{-1}) continue;
+        if (it->GetType() == static_cast<GameCore::UnitTypes>(-1)) continue;
         if (!definitions.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
         const GameCore::PlotCoord kLocation = it->GetLocation();
         if (!kLocation.IsValid()) continue;
@@ -436,7 +436,7 @@ void Espionage::MoveSpyOffMap(GameCore::Unit::Instance * pkSpy, int iReturnTurn,
     spyRecord.m_aiController = pkSpy->GetAiController();
     spyRecord.m_iOldUnitID = pkSpy->GetID();
     m_OffMapSpies.edit().push_back(spyRecord);
-    GameCore::Unit::Manager::Edit().Kill(pkSpy, true, GameCore::PlayerTypes{-1});
+    GameCore::Unit::Manager::Edit().Kill(pkSpy, true, static_cast<GameCore::PlayerTypes>(-1));
 }
 
 // Linux XP2 RVA 0x2af27b0
@@ -606,7 +606,7 @@ GameCore::FixedPoint Espionage::GetCounterSpyYieldAwardPerLevel(GameCore::YieldT
 
 // Linux XP2 RVA 0x2af3260
 void Espionage::ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes eYield, int iPercent) {
-    if (eYield == GameCore::YieldTypes{-1}) return;
+    if (eYield == static_cast<GameCore::YieldTypes>(-1)) return;
     const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
     GameCore::Player::TargetCitySpyYieldPercent * found = eastl::find_if(
         m_aTargetCitySpyYieldPercent.edit().begin(), m_aTargetCitySpyYieldPercent.edit().end(),
@@ -627,7 +627,7 @@ void Espionage::ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes eYield, int
 
 // Linux XP2 RVA 0x2af3360
 int Espionage::GetTargetCitySpyYieldPercent(GameCore::YieldTypes eYield) const {
-    if (eYield == GameCore::YieldTypes{-1}) return 0;
+    if (eYield == static_cast<GameCore::YieldTypes>(-1)) return 0;
     const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
     const auto & entries = m_aTargetCitySpyYieldPercent.get();
     auto it = eastl::find_if(
@@ -714,8 +714,8 @@ void Espionage::AddSpyMission(int iNameIndex, GameCore::UnitOperationTypes eOper
     kRec.m_iLootInfo = iLootInfo;
     kRec.m_iCompletionTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     m_MissionHistories.edit().push_back(kRec);
-    if (eInitialResult != GameCore::Rules::EspionageResultTypes{2} &&
-        eInitialResult != GameCore::Rules::EspionageResultTypes{4}) {
+    if (eInitialResult != static_cast<GameCore::Rules::EspionageResultTypes>(2) &&
+        eInitialResult != static_cast<GameCore::Rules::EspionageResultTypes>(4)) {
         GameCore::Reporting::Event::Type type(0x19087a58, 0x81c5bd7e);
         const int playerID = static_cast<int>(GetPlayer().GetID());
         const int index = static_cast<int>(m_MissionHistories.edit().size()) - 1;

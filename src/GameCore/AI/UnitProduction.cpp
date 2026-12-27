@@ -268,7 +268,7 @@ void UnitProduction::CalculateBestUnits() {
             unitInfo.EfficiencyAgainstEveryone *= FixedPoint(1.25f);
             unitInfo.EfficiencyAgainstAllEnemies *= FixedPoint(1.25f);
         }
-        if (unitInfo.MaintenainceResource != ResourceTypes{-1}) {
+        if (unitInfo.MaintenainceResource != static_cast<ResourceTypes>(-1)) {
             const auto& playerResources = m_player->GetResources();
             FixedPoint netResource = playerResources.GetResourceAccumulationPerTurn(unitInfo.MaintenainceResource) -
                 playerResources.GetUnitResourceDemandPerTurn(unitInfo.MaintenainceResource);
@@ -299,7 +299,7 @@ void UnitProduction::CalculateBestUnits() {
 
 // Linux XP2 RVA 0x21bf4a0
 bool UnitProduction::HasUnitAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) {
-    if (unit == UnitTypes{-1} || aiType == UnitAITypes{-1}) return false;
+    if (unit == static_cast<UnitTypes>(-1) || aiType == static_cast<UnitAITypes>(-1)) return false;
     if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return false;
     return Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager().HasAiType(unit, aiType);
 }
@@ -373,7 +373,7 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash,
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash,
     GameCore::PlayerTypes enemy) const {
-    GameCore::UnitTypes bestType{-1};
+    GameCore::UnitTypes bestType = static_cast<GameCore::UnitTypes>(-1);
     GameCore::Utilities::WeightedVector<GameCore::UnitTypes, 1> bestTypes;
     bestTypes.reserve(static_cast<unsigned int>(m_offenseUnits.size()));
     ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > desiredTypes;
@@ -432,7 +432,7 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(
                 }
             }
             if (!hasDesiredType || hasForbiddenType || (bestUnitIsPreferred && !hasPreferredType)) continue;
-            if (unitInfo.MaintenainceResource != GameCore::ResourceTypes{-1}) {
+            if (unitInfo.MaintenainceResource != static_cast<GameCore::ResourceTypes>(-1)) {
                 const auto & playerResources = m_player->GetResources();
                 if (playerResources.GetResourceAccumulationPerTurn(unitInfo.MaintenainceResource) <=
                     playerResources.GetUnitResourceDemandPerTurn(unitInfo.MaintenainceResource) +
@@ -452,7 +452,7 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(
     }
     if (bestTypes.size() == 1) return bestType;
     if (bestTypes.size() > 1) return bestType;
-    return GameCore::UnitTypes{-1};
+    return static_cast<GameCore::UnitTypes>(-1);
 }
 
 // Linux XP2 RVA 0x21bf7b0
@@ -486,7 +486,7 @@ void UnitProduction::CalculateBestUnitsInCity(const GameCore::City::Instance * c
     efficiencies = m_offenseUnits;
     const auto& buildQueue = city->GetBuildQueue();
     for (auto& unitInfo : efficiencies) {
-        if (unitInfo.UnitType == UnitTypes{-1}) continue;
+        if (unitInfo.UnitType == static_cast<UnitTypes>(-1)) continue;
         unitInfo.EfficiencyAgainstEveryone *= FixedPoint(buildQueue.GetExtraUnitCopy(unitInfo.UnitType) + 1);
         unitInfo.EfficiencyAgainstAllEnemies *= FixedPoint(buildQueue.GetExtraUnitCopy(unitInfo.UnitType) + 1);
     }
@@ -495,11 +495,11 @@ void UnitProduction::CalculateBestUnitsInCity(const GameCore::City::Instance * c
 
 // Linux XP2 RVA 0x21bfc80
 GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
-    if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return UnitAITypes{-1};
+    if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return static_cast<UnitAITypes>(-1);
     const auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager();
     for (int role = 3; role >= 0; --role)
         if (manager.HasAiType(unit, UnitAITypes(role))) return UnitAITypes(role);
-    return UnitAITypes{-1};
+    return static_cast<UnitAITypes>(-1);
 }
 
 // Linux XP2 RVA 0x21c0040
@@ -528,7 +528,7 @@ UnitProduction::~UnitProduction() = default;
 
 // Linux XP2 RVA 0x21bf5b0
 GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes aiType) const {
-    GameCore::UnitTypes bestType{-1};
+    GameCore::UnitTypes bestType = static_cast<GameCore::UnitTypes>(-1);
     GameCore::Utilities::WeightedVector<GameCore::UnitTypes, 1> bestTypes;
     bestTypes.reserve(static_cast<unsigned int>(m_offenseUnits.size()));
     FixedPoint bestOverallEfficiency(-1);

@@ -100,7 +100,7 @@ void Handler<T>::ExecuteLeaderQuery(LIST& list, const char* leaderName, Civiliza
 
 template<class T>
 void Handler<T>::ExecuteAgendaQuery(LIST& list, AgendaTypes agenda, HandicapTypes handicap) {
-    if (!m_agendaQuery || agenda == AgendaTypes{-1}) return;
+    if (!m_agendaQuery || agenda == static_cast<AgendaTypes>(-1)) return;
     const char* name = Definitions::GetAgendaDefinitions().At(static_cast<unsigned>(agenda))->GetAgendaType();
     m_agendaQuery->Reset();
     m_agendaQuery->BindText(1, name, -1);

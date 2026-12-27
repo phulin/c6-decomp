@@ -44,9 +44,9 @@ GameCore::FixedPoint JointWarEvaluator::Desirability(
     const int hasDenouncedByTurn =
         GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - 5;
 
-    GameCore::PlayerTypes highestThreatPlayer{-1};
+    GameCore::PlayerTypes highestThreatPlayer = static_cast<GameCore::PlayerTypes>(-1);
     for (int threat = 1;
-         highestThreatPlayer == GameCore::PlayerTypes{-1} &&
+         highestThreatPlayer == static_cast<GameCore::PlayerTypes>(-1) &&
          threat <= GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
          ++threat) {
         for (const GameCore::PlayerTypes & playerId :
@@ -62,7 +62,7 @@ GameCore::FixedPoint JointWarEvaluator::Desirability(
 
     const GameCore::Game::DiplomaticRelations & gameDiplomacy =
         GameCore::Game::DiplomaticRelations::Get();
-    if (highestThreatPlayer != GameCore::PlayerTypes{-1} &&
+    if (highestThreatPlayer != static_cast<GameCore::PlayerTypes>(-1) &&
         highestThreatPlayer != other.GetID()) {
         GameCore::FixedPoint warValue =
             diplo->GetDiploActionEvaluators()[static_cast<int>(highestThreatPlayer)].GetWarValue();
@@ -92,14 +92,14 @@ GameCore::FixedPoint JointWarEvaluator::EvaluateDeal(
     const GameCore::Player::Instance & a, const GameCore::Player::Instance & b,
     int & dealData, uint & secondData, GameCore::AI::DealDirection direction) {
     GameCore::PlayerTypes target = static_cast<GameCore::PlayerTypes>(dealData);
-    if (target == GameCore::PlayerTypes{-1}) {
+    if (target == static_cast<GameCore::PlayerTypes>(-1)) {
         if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) return GameCore::AI::ValueManager::INVALID_PV;
 
         // Pick the most threatening player that the evaluating player is already hostile to.
         const auto & diplomacy = a.GetDiplomacy();
         const auto & diplomaticAI = a.GetDiplomaticAI();
         const int oldestDenouncement = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - 5;
-        for (int rank = 1; target == GameCore::PlayerTypes{-1} &&
+        for (int rank = 1; target == static_cast<GameCore::PlayerTypes>(-1) &&
                            rank <= GameCore::Player::Manager::GetInstance().GetAliveMajorsCount(); ++rank) {
             for (const auto & player : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
                 if (diplomaticAI.GetThreatRanking(player) == rank &&
@@ -111,7 +111,7 @@ GameCore::FixedPoint JointWarEvaluator::EvaluateDeal(
             }
         }
 
-        if (target == GameCore::PlayerTypes{-1} ||
+        if (target == static_cast<GameCore::PlayerTypes>(-1) ||
             GameCore::Game::DiplomaticRelations::Get().IsAtWar(target, a.GetID()) ||
             GameCore::Game::DiplomaticRelations::Get().IsAtWar(target, b.GetID()))
             return GameCore::AI::ValueManager::INVALID_PV;

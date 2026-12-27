@@ -533,7 +533,7 @@ uint Instance::GetLayerIndexID(uint uiIndex) const {
 uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
     uint count = 0;
     for (int i = 0; i < 6; ++i) {
-        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, DirectionTypes{i}, m_uiGridWidth.get(),
+        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, static_cast<DirectionTypes>(i), m_uiGridWidth.get(),
                                                      m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
         if (coord.IsValid() && IsRevealed(coord)) ++count;
     }
@@ -544,7 +544,7 @@ uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
 uint Instance::GetAdjacentNonRevealedCount(int iX, int iY) const {
     uint count = 0;
     for (int i = 0; i < 6; ++i) {
-        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, DirectionTypes{i}, m_uiGridWidth.get(),
+        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, static_cast<DirectionTypes>(i), m_uiGridWidth.get(),
                                                      m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
         if (coord.IsValid() && !IsRevealed(coord)) ++count;
     }
@@ -557,7 +557,7 @@ bool Instance::IsVisible(const Unit::Instance * pkUnit) const {
         PlotCoord kLocation = pkUnit->GetLocation();
         if (kLocation.IsValid() && IsVisible(kLocation)) {
             if (pkUnit->GetOwner() == m_ePlayer || !pkUnit->HasHiddenVisibility() ||
-                IsLayerVisible(kLocation, m_pkParent->GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0}))) {
+                IsLayerVisible(kLocation, m_pkParent->GetHiddenVisibilityLayerID(static_cast<HiddenVisibilityTypes>(0)))) {
                 const auto* pUnitDef = pkUnit->GetDefinition();
                 if (pUnitDef) {
                     if (pkUnit->GetDefinition()->IsTeamVisibility()) {

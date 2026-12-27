@@ -56,13 +56,13 @@ Request PlantForest::MakeRequest() {
 bool PlantForest::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance * pkPlot,
     bool bIsExclusionTest, ResultsType * pkResults) const {
     if (pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() || !pkUnit->CanMove()) return false;
-    if (pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes{-1}) return false;
+    if (pkPlot->GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1)) return false;
 
     const PlayerTypes owner = pkUnit->GetOwner();
-    if (owner != PlayerTypes{-1} && Context::Globals::GetPlayer(pkUnit->GetOwner()).GetResources().GetVisibleResource(
-            pkPlot->GetResourceType()) != ResourceTypes{-1}) return false;
-    if (pkPlot->GetImprovementType() != ImprovementTypes{-1}) return false;
-    if (pkPlot->GetFeatureType() != FeatureTypes{-1}) return false;
+    if (owner != static_cast<PlayerTypes>(-1) && Context::Globals::GetPlayer(pkUnit->GetOwner()).GetResources().GetVisibleResource(
+            pkPlot->GetResourceType()) != static_cast<ResourceTypes>(-1)) return false;
+    if (pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1)) return false;
+    if (pkPlot->GetFeatureType() != static_cast<FeatureTypes>(-1)) return false;
     if (pkUnit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_CIVILIAN) return false;
 
     const auto * feature = Definitions::GetFeatureDefinitions().Find(Utilities::MakeHash("FEATURE_FOREST"));
@@ -91,7 +91,7 @@ void PlantForest::Start(Unit::Instance * pkUnit, const Node &, StartData & kCall
     const auto * feature = Definitions::GetFeatureDefinitions().Find(Utilities::MakeHash("FEATURE_FOREST"));
     const auto featureType = static_cast<FeatureTypes>(feature->GetCollectionIndex());
     terrainBuilder.SetFeatureType(Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), featureType,
-        DirectionTypes{-1});
+        static_cast<DirectionTypes>(-1));
 
     pkUnit->ChangeBuildCharges(-1);
     if (pkUnit->GetBuildCharges() > 0) {

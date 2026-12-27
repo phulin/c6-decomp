@@ -15,7 +15,7 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20635a0
 DiplomaticThreat Diplomatic::GetOpponentThreatRatingOfMe(PlayerTypes eOpponent) const {
     const int iNeeded = Context::Globals::GetParameters()->DIPLOMACY_VISIBILITY_TO_SEE_THREAT();
-    if (static_cast<int>(m_pPlayer->GetDiplomacy().GetVisibilityOn(eOpponent)) < iNeeded) return DiplomaticThreat{-1};
+    if (static_cast<int>(m_pPlayer->GetDiplomacy().GetVisibilityOn(eOpponent)) < iNeeded) return static_cast<DiplomaticThreat>(-1);
     auto& kOpponentAI = Player::Manager::GetInstance().GetPlayer(eOpponent).GetDiplomaticAI();
     const float fRank = static_cast<float>(kOpponentAI.GetThreatRanking(m_pPlayer->GetID()));
     const int iRating = static_cast<int>(
@@ -26,7 +26,7 @@ DiplomaticThreat Diplomatic::GetOpponentThreatRatingOfMe(PlayerTypes eOpponent) 
 // Linux XP2 RVA 0x2063660
 DiplomaticTrust Diplomatic::GetOpponentTrustRatingOfMe(PlayerTypes eOpponent) const {
     const int iNeeded = Context::Globals::GetParameters()->DIPLOMACY_VISIBILITY_TO_SEE_TRUST();
-    if (static_cast<int>(m_pPlayer->GetDiplomacy().GetVisibilityOn(eOpponent)) < iNeeded) return DiplomaticTrust{-1};
+    if (static_cast<int>(m_pPlayer->GetDiplomacy().GetVisibilityOn(eOpponent)) < iNeeded) return static_cast<DiplomaticTrust>(-1);
     auto& kOpponentAI = Player::Manager::GetInstance().GetPlayer(eOpponent).GetDiplomaticAI();
     const auto xDiscount = kOpponentAI.GetTradeDiscountValue(m_pPlayer->GetID());
     const auto xPlayerDiscount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();

@@ -33,7 +33,7 @@ bool GrantSpyEffect::Analyze(
         analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
             ValueManager::NormalizePseudoYields(
                 FixedPoint{data->m_amount}, PSEUDOYIELD_UNIT_SPY,
-                analysis.Player, PlayerTypes{-1}),
+                analysis.Player, static_cast<PlayerTypes>(-1)),
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
             analysis.TimeHorizon).AsInt();
     }

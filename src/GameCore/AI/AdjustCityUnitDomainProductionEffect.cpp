@@ -27,7 +27,7 @@ GameEffectAnalysis::AnalysisData* AdjustCityUnitDomainProductionEffect::Initiali
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         932, 0x33, 0) CityUnitsDomainData;
     data->m_amount = amount;
-    data->m_domain = DomainTypes{Definition::Utility::NameToDomainType(Utilities::MakeHash(domain.c_str()))};
+    data->m_domain = static_cast<DomainTypes>(Definition::Utility::NameToDomainType(Utilities::MakeHash(domain.c_str())));
     return data;
 }
 

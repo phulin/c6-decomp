@@ -72,7 +72,7 @@ void ReligiousManager::RemoveReligiousAi(PlayerTypes player) {
 
 // Linux XP2 RVA 0x2182fa0
 void ReligiousManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
-    if (ePlayer != PlayerTypes{-1}) AddReligiousAi(ePlayer);
+    if (ePlayer != static_cast<PlayerTypes>(-1)) AddReligiousAi(ePlayer);
 }
 
 } // namespace GameCore::AI

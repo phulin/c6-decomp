@@ -36,7 +36,7 @@ bool PlayerSuzerainFavorMultiplierEffect::Analyze(
     const int numTributaries = analysis.Player->GetInfluence().CountTributaries();
     const auto value = ValueManager::NormalizePseudoYields(
         FixedPoint{numTributaries * data->m_amount}, PSEUDOYIELD_DIPLOMATIC_FAVOR,
-        analysis.Player, PlayerTypes{-1});
+        analysis.Player, static_cast<PlayerTypes>(-1));
     const auto discounted = ValueManager::DiscountTimedIncomeStream(
         value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     return discounted.AsInt() != 0;

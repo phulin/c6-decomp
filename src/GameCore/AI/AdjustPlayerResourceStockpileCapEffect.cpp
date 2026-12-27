@@ -39,7 +39,7 @@ bool AdjustPlayerResourceStockpileCapEffect::Analyze(
     FixedPoint bestValue(0);
     const ResourceTypes resourceType = data->m_resource;
     const auto& resources = Definitions::GetResourceDefinitions();
-    if (resourceType != ResourceTypes{-1}) {
+    if (resourceType != static_cast<ResourceTypes>(-1)) {
         const auto* resource = resources.At(static_cast<uint32>(data->m_resource));
         for (const Definition::Unit* const& unitDef : resource->GetStrategicUnitCollection()) {
             const auto value = cityAi.PresentValueOf(static_cast<UnitTypes>(unitDef->GetCollectionIndex()));

@@ -37,7 +37,7 @@ bool PlayerTokenForTradeRouteEffect::Analyze(
         analysis.Player->GetInfluence().GetPointsThreshold() * data->m_amount;
     const auto value = ValueManager::NormalizePseudoYields(
         FixedPoint{estimatedTokenValueAsGold}, PSEUDOYIELD_INFLUENCE,
-        analysis.Player, PlayerTypes{-1});
+        analysis.Player, static_cast<PlayerTypes>(-1));
     analysis.ExpectedBonusValue += value.AsInt();
     return true;
 }

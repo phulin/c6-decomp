@@ -89,7 +89,7 @@ void DiplomaticTransition::Setup(const GameCore::AI::Diplomatic * ownerDiplomacy
 // Linux XP2 RVA 0x2095930
 void DiplomaticTransition::EvaluateTransition() {
     m_transitionScore = 0;
-    if (m_opponentPlayer == GameCore::PlayerTypes{-1}) return;
+    if (m_opponentPlayer == static_cast<GameCore::PlayerTypes>(-1)) return;
 
     bool hasRequireTransitionCondition = m_hasRequiredMax || m_hasRequiredMin || m_condition != nullptr;
     m_mustTransition = hasRequireTransitionCondition;

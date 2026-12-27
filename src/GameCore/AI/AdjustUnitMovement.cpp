@@ -40,12 +40,12 @@ bool AdjustUnitMovement::Analyze(
         FixedPoint cost = data->m_amount * 0.33f * analysis.Player->GetUnits().GetCost(analysis.Unit->GetType());
         analysis.ExpectedBonusValue = std::max(analysis.ExpectedBonusValue,
             ValueManager::NormalizePseudoYields(
-                cost, GameCore::PSEUDOYIELD_UNIT_COMBAT, nullptr, PlayerTypes{-1}).AsInt());
+                cost, GameCore::PSEUDOYIELD_UNIT_COMBAT, nullptr, static_cast<PlayerTypes>(-1)).AsInt());
     } else if (analysis.City) {
         analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
             ValueManager::NormalizePseudoYields(
                 analysis.City->GetYield(GameCore::YIELD_PRODUCTION) * FixedPoint{data->m_amount},
-                GameCore::PSEUDOYIELD_UNIT_COMBAT, nullptr, PlayerTypes{-1}),
+                GameCore::PSEUDOYIELD_UNIT_COMBAT, nullptr, static_cast<PlayerTypes>(-1)),
             FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
     }
     return true;

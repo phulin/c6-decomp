@@ -46,7 +46,7 @@ bool AdjustTradeRouteYieldEffect::Analyze(GameModifierAnalysis& analysis, const 
         const auto discounted = ValueManager::DiscountTimedIncomeStream(
             income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
         analysis.ExpectedBonusValue += discounted.AsInt();
-    } else if (data->m_onDestination && analysis.Opponent != PlayerTypes{-1}) {
+    } else if (data->m_onDestination && analysis.Opponent != static_cast<PlayerTypes>(-1)) {
         analysis.ExpectedBonusValue +=
             (ValueManager::DiscountTimedIncomeStream(
                  income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon) *
@@ -54,7 +54,7 @@ bool AdjustTradeRouteYieldEffect::Analyze(GameModifierAnalysis& analysis, const 
                 .AsInt();
     }
 
-    if (analysis.Opponent != PlayerTypes{-1}) {
+    if (analysis.Opponent != static_cast<PlayerTypes>(-1)) {
         const int iAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
         if (iAliveMajors > 0) {
             analysis.ExpectedBonusValue /= iAliveMajors;

@@ -74,7 +74,7 @@ bool CauseDisaster::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (pkResults && player.IsValid() &&
         !player.GetDiplomacy().IsAtWarWith(pkPlot->GetOwner()) &&
         player.GetID() != pkPlot->GetOwner() &&
-        pkPlot->GetOwner() != GameCore::PlayerTypes{-1}) {
+        pkPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
         const auto text = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NOT_VALID_TERRITORY_TILE");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
     }

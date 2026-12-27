@@ -15,7 +15,7 @@ OStream& operator<<(OStream& stream, const GameCore::Congress::Resolution& value
     stream << CongressResolutionCurrentVersion;
     stream << value.iPlayerVotes;
     stream << value.eResolution;
-    const unsigned hash = value.eResolution == GameCore::ResolutionTypes{-1}
+    const unsigned hash = value.eResolution == static_cast<GameCore::ResolutionTypes>(-1)
         ? ~0u
         : GameCore::Definitions::GetResolutionDefinitions()
               .At(static_cast<unsigned>(value.eResolution))->GetTargetKindHash();
@@ -48,7 +48,7 @@ IStream& operator>>(IStream& stream, GameCore::Congress::Resolution& value) {
         stream >> dummy;
     }
     ReadVersioned(stream, value.eWinningPlayer, iVersion, 1,
-                  GameCore::PlayerTypes{-1});
+                  static_cast<GameCore::PlayerTypes>(-1));
     if (iVersion <= 5) {
         int dummy;
         ReadVersioned(stream, dummy, iVersion, 1, 0);

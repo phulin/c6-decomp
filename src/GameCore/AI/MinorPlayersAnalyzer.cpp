@@ -28,7 +28,7 @@ bool MinorPlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis
 
 // Linux XP2 RVA 0x20bc760
 void MinorPlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
-    analysis.Opponent = GameCore::PlayerTypes{-1};
+    analysis.Opponent = static_cast<GameCore::PlayerTypes>(-1);
 }
 
 } // namespace GameCore::AI

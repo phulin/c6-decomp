@@ -52,8 +52,7 @@ void TechTreeAnalysis::Initialize(GameCore::TechTypes tech,
         if (unit->GetPrereqTechReference() != nullptr) {
             if (unit->GetPrereqTechReference()->GetCollectionIndex() ==
                 static_cast<unsigned>(m_tech)) {
-                m_units.push_back(GameCore::UnitTypes{
-                    static_cast<int>(unit->GetCollectionIndex())});
+                m_units.push_back(static_cast<GameCore::UnitTypes>(static_cast<int>(unit->GetCollectionIndex())));
             }
         }
     }
@@ -63,9 +62,8 @@ void TechTreeAnalysis::Initialize(GameCore::TechTypes tech,
         if (building->GetPrereqTechReference() != nullptr) {
             if (building->GetPrereqTechReference()->GetCollectionIndex() ==
                 static_cast<unsigned>(m_tech)) {
-                m_buildings.push_back(GameCore::BuildingTypes{
-                    static_cast<int>(building->GetPrereqTechReference()
-                                         ->GetCollectionIndex())});
+                m_buildings.push_back(static_cast<GameCore::BuildingTypes>(static_cast<int>(building->GetPrereqTechReference()
+                                         ->GetCollectionIndex())));
             }
         }
     }
@@ -147,7 +145,7 @@ void TechTreeAnalysis::Evaluate() {
     const GameCore::TechTypes* currentResearch =
         playerTechs.GetResearchQueue().Front();
     const GameCore::TechTypes researchType =
-        currentResearch ? *currentResearch : GameCore::TechTypes{-1};
+        currentResearch ? *currentResearch : static_cast<GameCore::TechTypes>(-1);
 
     if (!m_hasBoost)
         m_hasBoost = playerTechs.HasBoostBeenTriggered(m_tech);

@@ -49,14 +49,14 @@ ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool,
         nearestCities.reserve(ownedUnits.size());
         for (unsigned int unitId : ownedUnits) {
             NearestCityJob& job = nearestCities.emplace_back();
-            job.Initialize(owner, unitId, GameCore::DistrictTypes{-1});
+            job.Initialize(owner, unitId, static_cast<GameCore::DistrictTypes>(-1));
             globalAi.SubmitJob(job, "Nearest City Search");
         }
         globalAi.RunJobs();
         globalAi.WaitForJobs();
 
         bool setGoal = false;
-        GameCore::BuildingTypes neededBuilding{-1};
+        GameCore::BuildingTypes neededBuilding = static_cast<GameCore::BuildingTypes>(-1);
         FixedPointT<8> bestBuildingValue(0);
         for (NearestCityJob job : nearestCities) {
             GameCore::Unit::Instance* unit = owner.GetUnits().Find(job.GetUnit());
@@ -68,7 +68,7 @@ ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool,
                 continue;
             }
 
-            if (job.GetNeededDistrict() != GameCore::DistrictTypes{-1}) {
+            if (job.GetNeededDistrict() != static_cast<GameCore::DistrictTypes>(-1)) {
                 unit->SetProcessedTurn(true);
                 if (neededDistricts) {
                     neededDistricts->push_back(BehaviorTreePriority<GameCore::DistrictTypes>(
@@ -106,7 +106,7 @@ ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool,
         }
 
         if (needsGreatWorkBuilding && neededBuildings &&
-            neededBuilding != GameCore::BuildingTypes{-1}) {
+            neededBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
             neededBuildings->push_back(BehaviorTreePriority<GameCore::BuildingTypes>(
                 neededBuilding, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
         }

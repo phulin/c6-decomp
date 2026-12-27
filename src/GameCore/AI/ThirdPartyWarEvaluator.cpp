@@ -32,7 +32,7 @@ GameCore::FixedPoint ThirdPartyWarEvaluator::EvaluateDeal(
     int & dealData, uint & secondData, GameCore::AI::DealDirection direction) {
     const GameCore::PlayerTypes target = static_cast<GameCore::PlayerTypes>(dealData);
     const GameCore::WarTypes warType = static_cast<GameCore::WarTypes>(secondData);
-    if (target == GameCore::PlayerTypes{-1} || warType == GameCore::WarTypes::NO_WAR) {
+    if (target == static_cast<GameCore::PlayerTypes>(-1) || warType == GameCore::WarTypes::NO_WAR) {
         if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) return GameCore::AI::ValueManager::INVALID_PV;
         return GameCore::AI::ValueManager::INVALID_PV * GameCore::FixedPoint(-1);
     }

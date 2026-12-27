@@ -60,12 +60,12 @@ GameCore::FixedPoint GetActionCost(const GameCore::Player::Instance & a,
                                   const GameCore::AI::Diplomatic * diplo,
                                   GameCore::AI::DiplomaticActions action) {
     FixedPoint cost{0};
-    const int stateIndex = diplo->GetDiplomaticStateIndex(PlayerTypes{b.GetID()});
+    const int stateIndex = diplo->GetDiplomaticStateIndex(static_cast<PlayerTypes>(b.GetID()));
     if (stateIndex < 0) return FixedPoint{10000};
 
     auto actionFavorability = diplo->GetActionDesirability(action);
     if (actionFavorability == DiplomaticPreference::NEUTRAL)
-        actionFavorability = diplo->GetPartnerActionPreference(PlayerTypes{b.GetID()}, action);
+        actionFavorability = diplo->GetPartnerActionPreference(static_cast<PlayerTypes>(b.GetID()), action);
     const auto & stateDef = Definitions::GetDiplomaticStateDefinitions().At(
         static_cast<unsigned>(stateIndex));
     for (const auto * const & stateAction : stateDef->GetValidActions()) {
@@ -104,12 +104,12 @@ GameCore::FixedPoint GetActionWorth(const GameCore::Player::Instance & a,
                                    const GameCore::AI::Diplomatic * diplo,
                                    GameCore::AI::DiplomaticActions action) {
     FixedPoint worth{0};
-    const int stateIndex = diplo->GetDiplomaticStateIndex(PlayerTypes{b.GetID()});
+    const int stateIndex = diplo->GetDiplomaticStateIndex(static_cast<PlayerTypes>(b.GetID()));
     if (stateIndex < 0) return FixedPoint{10000};
 
     auto actionFavorability = diplo->GetActionDesirability(action);
     if (actionFavorability == DiplomaticPreference::NEUTRAL)
-        actionFavorability = diplo->GetPartnerActionPreference(PlayerTypes{b.GetID()}, action);
+        actionFavorability = diplo->GetPartnerActionPreference(static_cast<PlayerTypes>(b.GetID()), action);
     const auto & stateDef = Definitions::GetDiplomaticStateDefinitions().At(
         static_cast<unsigned>(stateIndex));
     for (const auto * const & stateAction : stateDef->GetValidActions()) {
@@ -139,7 +139,7 @@ GameCore::FixedPoint GetActionWorth(const GameCore::Player::Instance & a,
         }
         worth -= payment;
     }
-    worth += diplo->GetPartnerActionWorth(PlayerTypes{b.GetID()}, action);
+    worth += diplo->GetPartnerActionWorth(static_cast<PlayerTypes>(b.GetID()), action);
     return worth;
 }
 
@@ -152,15 +152,15 @@ GameCore::FixedPoint GetThreatValue(const GameCore::Player::Instance &,
                                    bool isPositive) {
     auto actionFavorability = diplo->GetActionDesirability(action);
     if (actionFavorability == DiplomaticPreference::NEUTRAL)
-        actionFavorability = diplo->GetPartnerActionPreference(PlayerTypes{b.GetID()}, action);
+        actionFavorability = diplo->GetPartnerActionPreference(static_cast<PlayerTypes>(b.GetID()), action);
     if ((actionFavorability == DiplomaticPreference::FAVORED && !isPositive) ||
         (actionFavorability == DiplomaticPreference::DISFAVORED && isPositive))
         return FixedPoint{0};
 
-    FixedPoint threat = diplo->GetThreatValue(PlayerTypes{b.GetID()});
+    FixedPoint threat = diplo->GetThreatValue(static_cast<PlayerTypes>(b.GetID()));
     if (threat == FixedPoint{0}) return FixedPoint{0};
 
-    const int ranking = diplo->GetThreatRanking(PlayerTypes{b.GetID()});
+    const int ranking = diplo->GetThreatRanking(static_cast<PlayerTypes>(b.GetID()));
     const int numMajorsTotal = diplo->GetNumMajorsMet();
     int cutoff = 1;
     FixedPoint maxThreatValue{0};
@@ -192,10 +192,10 @@ GameCore::FixedPoint GetTrustValue(const GameCore::Player::Instance &,
                                   GameCore::AI::DiplomaticActions action,
                                   GameCore::AI::DiploActions::ActionScaling scaling,
                                   bool isPositive) {
-    FixedPoint baseTrust = diplo->GetTrustValue(PlayerTypes{b.GetID()});
+    FixedPoint baseTrust = diplo->GetTrustValue(static_cast<PlayerTypes>(b.GetID()));
     auto actionFavorability = diplo->GetActionDesirability(action);
     if (actionFavorability == DiplomaticPreference::NEUTRAL)
-        actionFavorability = diplo->GetPartnerActionPreference(PlayerTypes{b.GetID()}, action);
+        actionFavorability = diplo->GetPartnerActionPreference(static_cast<PlayerTypes>(b.GetID()), action);
     if ((baseTrust > FixedPoint{0}) == isPositive) {
         if (actionFavorability == DiplomaticPreference::DISFAVORED) return FixedPoint{0};
     } else if (actionFavorability == DiplomaticPreference::FAVORED) {
@@ -236,7 +236,7 @@ GameCore::FixedPoint DeclareFriendEvaluator::Cost(
     const GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & other,
     const GameCore::AI::Diplomatic * diplo) {
-    if (diplo->IsMajorThreat(GameCore::PlayerTypes{other.GetID()}))
+    if (diplo->IsMajorThreat(static_cast<GameCore::PlayerTypes>(other.GetID())))
         return -ValueManager::INVALID_PV;
 
     const auto & action = INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
@@ -246,10 +246,10 @@ GameCore::FixedPoint DeclareFriendEvaluator::Cost(
     cost -= DiploActions::GetTrustValue(
         owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
     cost -= GameCore::FixedPoint(
-        diplo->WantsToBefriend(GameCore::PlayerTypes{other.GetID()}) ? 20 : 0);
+        diplo->WantsToBefriend(static_cast<GameCore::PlayerTypes>(other.GetID())) ? 20 : 0);
 
     if (owner.GetMilitaryAI().HasOperationAgainst(
-            GameCore::PlayerTypes{other.GetID()}, false, 0,
+            static_cast<GameCore::PlayerTypes>(other.GetID()), false, 0,
             GameCore::AI::Operation::OP_NO_POSITION))
         cost += GameCore::FixedPoint(30);
 
@@ -266,7 +266,7 @@ GameCore::FixedPoint DeclareFriendEvaluator::Desirability(
     const GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & other,
     const GameCore::AI::Diplomatic * diplo) {
-    if (diplo->IsMajorThreat(GameCore::PlayerTypes{other.GetID()}))
+    if (diplo->IsMajorThreat(static_cast<GameCore::PlayerTypes>(other.GetID())))
         return GameCore::FixedPoint(0);
 
     const auto & action = INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
@@ -276,7 +276,7 @@ GameCore::FixedPoint DeclareFriendEvaluator::Desirability(
     worth += DiploActions::GetTrustValue(
         owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
     worth += GameCore::FixedPoint(
-        diplo->WantsToBefriend(GameCore::PlayerTypes{other.GetID()}) ? 20 : 0);
+        diplo->WantsToBefriend(static_cast<GameCore::PlayerTypes>(other.GetID())) ? 20 : 0);
 
     for (const GameCore::PlayerTypes & majorCivId :
          GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
@@ -309,7 +309,7 @@ GameCore::FixedPoint DemandTributeEvaluator::Desirability(
     GameCore::FixedPoint worth = DiploActions::GetActionWorth(
         owner, other, diplo, action);
     worth += GameCore::FixedPoint{
-        diplo->WantsToBefriend(GameCore::PlayerTypes{other.GetID()}) ? -10 : 0};
+        diplo->WantsToBefriend(static_cast<GameCore::PlayerTypes>(other.GetID())) ? -10 : 0};
 
     const int ownerStrength = owner.GetStats().GetMilitaryStrength(
         static_cast<GameCore::DomainTypes>(-1), true);
@@ -402,7 +402,7 @@ GameCore::FixedPoint MakeAllianceEvaluator::Cost(
     const GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & other,
     const GameCore::AI::Diplomatic * diplo) {
-    if (diplo->IsMajorThreat(GameCore::PlayerTypes{other.GetID()}))
+    if (diplo->IsMajorThreat(static_cast<GameCore::PlayerTypes>(other.GetID())))
         return -ValueManager::INVALID_PV;
 
     const auto & action = INDEX_DIPLOACTION_ALLIANCE;
@@ -410,9 +410,9 @@ GameCore::FixedPoint MakeAllianceEvaluator::Cost(
     cost -= DiploActions::GetTrustValue(
         owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
 
-    const int ownRank = diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()});
+    const int ownRank = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID()));
     const int bestThreat = std::min(
-        ownRank, diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()}));
+        ownRank, diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID())));
     cost -= GameCore::FixedPoint{5 * (diplo->GetNumMajorsMet() + 1 - bestThreat)};
     return cost;
 }
@@ -422,7 +422,7 @@ GameCore::FixedPoint MakeAllianceEvaluator::Desirability(
     const GameCore::Player::Instance & owner,
     const GameCore::Player::Instance & other,
     const GameCore::AI::Diplomatic * diplo) {
-    if (diplo->IsMajorThreat(GameCore::PlayerTypes{other.GetID()}))
+    if (diplo->IsMajorThreat(static_cast<GameCore::PlayerTypes>(other.GetID())))
         return GameCore::FixedPoint{0};
 
     GameCore::FixedPoint worth = DiploActions::GetActionWorth(owner, other, diplo, INDEX_DIPLOACTION_ALLIANCE);
@@ -430,8 +430,8 @@ GameCore::FixedPoint MakeAllianceEvaluator::Desirability(
         owner, other, diplo, INDEX_DIPLOACTION_ALLIANCE, DiploActions::ActionScaling::MODERATE, true);
 
     int bestThreat = std::min(
-        diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()}),
-        diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()}));
+        diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID())),
+        diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID())));
     worth += GameCore::FixedPoint{5 * (diplo->GetNumMajorsMet() + 1 - bestThreat)};
     return worth;
 }
@@ -471,7 +471,7 @@ GameCore::FixedPoint OpenBordersEvaluator::Desirability(
     const auto * map = Context::Globals::GetMap();
     int minDistanceToBorders = -1;
     for (const auto & knownCity : owner.GetTargets().GetKnowledgeBase().GetKnownCities()) {
-        if (knownCity.GetOwner() != GameCore::PlayerTypes{other.GetID()}) continue;
+        if (knownCity.GetOwner() != static_cast<GameCore::PlayerTypes>(other.GetID())) continue;
 
         const GameCore::PlotCoord & loc = knownCity.GetLocation();
         for (const GameCore::City::Instance & myCity : owner.GetCities()) {
@@ -484,7 +484,7 @@ GameCore::FixedPoint OpenBordersEvaluator::Desirability(
 
     if (minDistanceToBorders > 0 && minDistanceToBorders < 40)
         worth += GameCore::FixedPoint{(40 - minDistanceToBorders) >> 1};
-    if (diplo->WantsToBefriend(GameCore::PlayerTypes{other.GetID()}))
+    if (diplo->WantsToBefriend(static_cast<GameCore::PlayerTypes>(other.GetID())))
         worth += GameCore::FixedPoint{10};
     return worth;
 }
@@ -497,10 +497,10 @@ GameCore::FixedPoint ResearchAgreementEvaluator::EvaluateDeal(
         GameCore::Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(dealData))
             ? static_cast<GameCore::TechTypes>(
                   GameCore::Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(dealData))->GetCollectionIndex())
-            : GameCore::TechTypes{-1};
+            : static_cast<GameCore::TechTypes>(-1);
     if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) {
         GameCore::FixedPoint cost = Cost(a, b, &a.GetDiplomaticAI());
-        if (tech != GameCore::TechTypes{-1}) {
+        if (tech != static_cast<GameCore::TechTypes>(-1)) {
             if (!a.GetTechs().CanResearch(tech)) cost += GameCore::FixedPoint(50);
         } else {
             cost = -GameCore::AI::ValueManager::INVALID_PV;
@@ -508,11 +508,11 @@ GameCore::FixedPoint ResearchAgreementEvaluator::EvaluateDeal(
         return cost;
     }
     GameCore::FixedPoint desirability = Desirability(a, b, &a.GetDiplomaticAI());
-    if (tech != GameCore::TechTypes{-1}) {
+    if (tech != static_cast<GameCore::TechTypes>(-1)) {
         if (!a.GetTechs().CanResearch(tech)) desirability += GameCore::FixedPoint(50);
     } else {
         const GameCore::TechTypes best = a.GetResearchAI().GetBestResearchAgreementTech(b.GetID());
-        if (best != GameCore::TechTypes{-1}) {
+        if (best != static_cast<GameCore::TechTypes>(-1)) {
             dealData = static_cast<int>(best);
             return desirability + GameCore::FixedPoint(a.GetTechs().CanResearch(best) ? 50 : 0);
         }

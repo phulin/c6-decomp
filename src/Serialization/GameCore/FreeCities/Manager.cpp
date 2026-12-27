@@ -26,8 +26,8 @@ OStream& operator<<(OStream& stream, const GameCore::FreeCities::Manager& value)
 IStream& operator>>(IStream& stream, GameCore::FreeCities::Manager& value) {
     int version;
     stream >> version;
-    GameCore::PlayerTypes player{-1};
-    ReadVersioned(stream, player, version, 2, GameCore::PlayerTypes{62});
+    GameCore::PlayerTypes player = static_cast<GameCore::PlayerTypes>(-1);
+    ReadVersioned(stream, player, version, 2, static_cast<GameCore::PlayerTypes>(62));
     if (GameCore::Player::Manager::GetInstance().IsValid(player)) {
         value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
     } else {

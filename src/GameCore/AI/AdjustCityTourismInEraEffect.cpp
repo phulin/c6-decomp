@@ -37,20 +37,20 @@ bool AdjustCityTourismInEraEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const CityTourismData*>(baseData);
     if (!data) return false;
-    if (!analysis.City || (!analysis.Player && data->m_era != EraTypes{-1})) return true;
+    if (!analysis.City || (!analysis.Player && data->m_era != static_cast<EraTypes>(-1))) return true;
 
     const int currentTourism = analysis.City->GetCulture().GetReligiousTourism() +
         analysis.City->GetCulture().GetNonreligiousTourism();
     FixedPoint bonus{float(data->m_multiplier) * 0.01f * float(currentTourism)};
 
     float eraMultiplier = 1.0f;
-    if (data->m_era != EraTypes{-1}) {
+    if (data->m_era != static_cast<EraTypes>(-1)) {
         const int eraDifference = int(data->m_era) - int(analysis.Player->GetEra());
         eraMultiplier = std::max(1.0f, 1.0f - 0.1f * float(eraDifference));
     }
     bonus *= FixedPoint{eraMultiplier};
     bonus = ValueManager::NormalizePseudoYields(
-        bonus, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
+        bonus, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, static_cast<PlayerTypes>(-1));
     analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
         bonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
     return true;

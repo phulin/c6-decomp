@@ -142,7 +142,7 @@ bool SacrificeUnit::IsValidTile(GameCore::PlotCoord kTile,
     for (; it != end; ++it) {
         const GameCore::Unit::Instance * pkTarget = GameCore::Unit::CManager::GetUnit(*it);
         if (pkTarget->GetOwner() == pkUnit->GetOwner() && pkTarget->GetCombat(true) != 0 &&
-            pkTarget->GetFormationClass() == GameCore::FormationClassTypes{0}) return true;
+            pkTarget->GetFormationClass() == static_cast<GameCore::FormationClassTypes>(0)) return true;
     }
     return false;
 }
@@ -170,7 +170,7 @@ void SacrificeUnit::Start(GameCore::Unit::Instance * pkUnit,
         GameCore::Unit::Instance * pkTarget = GameCore::Unit::CManager::EditUnit(*it);
         if (pkTarget->GetOwner() != pkUnit->GetOwner()) continue;
         if (pkTarget->GetCombat(true) == 0) continue;
-        if (pkTarget->GetFormationClass() != GameCore::FormationClassTypes{0}) continue;
+        if (pkTarget->GetFormationClass() != static_cast<GameCore::FormationClassTypes>(0)) continue;
 
         GameCore::Context::Globals::GetGame()->GetSignals().OnUnitSacrificed.Dispatch(pkTarget, pkUnit);
         GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xee3a2c37u),

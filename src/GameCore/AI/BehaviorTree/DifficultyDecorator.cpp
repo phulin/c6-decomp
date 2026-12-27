@@ -18,7 +18,7 @@ unsigned int DifficultyDecorator::Next(unsigned int current, const GameCore::AI:
 // Linux XP2 RVA 0x26da330
 ACTION_STATE DifficultyDecorator::Update(DecisionState & decision, NodeData & data, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
     auto & myData = data.InDifficulty;
-    if (myData.LowDifficulty == HandicapTypes{} && myData.HighDifficulty == HandicapTypes{}) {
+    if (myData.LowDifficulty == static_cast<HandicapTypes>(0) && myData.HighDifficulty == static_cast<HandicapTypes>(0)) {
         if (myData.LowEndDifficulty.Get() == nullptr) {
             myData.LowDifficulty = HandicapTypes::NO_HANDICAP;
         } else {

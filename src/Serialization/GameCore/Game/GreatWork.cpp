@@ -30,11 +30,11 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatWork& value) {
             value.m_eType = static_cast<GameCore::GreatWorkTypes>(static_cast<int>(value.m_eType) - 14);
         if (static_cast<int>(value.m_eType) >=
             static_cast<int>(GameCore::Definitions::GetGreatWorkDefinitions().GetCount()))
-            value.m_eType = GameCore::GreatWorkTypes{0};
+            value.m_eType = static_cast<GameCore::GreatWorkTypes>(0);
     }
     if (version == 3) {
         GameCore::GreatWorkTypes discarded;
-        ReadVersioned(stream, discarded, version, 3, GameCore::GreatWorkTypes{-1});
+        ReadVersioned(stream, discarded, version, 3, static_cast<GameCore::GreatWorkTypes>(-1));
     }
     stream >> value.m_ePlayer;
     stream >> value.m_iTurnCreated;

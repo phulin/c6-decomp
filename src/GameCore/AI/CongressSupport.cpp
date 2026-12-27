@@ -241,7 +241,7 @@ bool CongressSupport::MostCommonLuxury(const GameCore::Player::Instance& owner, 
         for (const auto& pResource : Definitions::GetResourceDefinitions()) {
             if (pResource->GetResourceClassTypeHash() == Utilities::MakeHash("RESOURCECLASS_LUXURY")) {
                 const int iAmount = owner.GetResources().GetResourceAmount(
-                    static_cast<ResourceTypes>(pResource->GetCollectionIndex()), ResourceOwnershipTypes{0}, true);
+                    static_cast<ResourceTypes>(pResource->GetCollectionIndex()), static_cast<ResourceOwnershipTypes>(0), true);
                 if (iAmount > iThreshold) {
                     output.Resource = static_cast<ResourceTypes>(pResource->GetCollectionIndex());
                     iThreshold = iAmount;
@@ -255,12 +255,12 @@ bool CongressSupport::MostCommonLuxury(const GameCore::Player::Instance& owner, 
         for (const auto& pResource : Definitions::GetResourceDefinitions()) {
             if (pResource->GetResourceClassTypeHash() == Utilities::MakeHash("RESOURCECLASS_LUXURY") &&
                 owner.GetResources().GetResourceAmount(static_cast<ResourceTypes>(pResource->GetCollectionIndex()),
-                                                       ResourceOwnershipTypes{0}, true) == 0) {
+                                                       static_cast<ResourceOwnershipTypes>(0), true) == 0) {
                 int iAmount = 0;
                 for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
                     if (ePlayer != owner.GetID() && !owner.GetDiplomacy().HasAllied(ePlayer)) {
                         iAmount += Player::Manager::GetInstance().GetPlayer(ePlayer).GetResources().GetResourceAmount(
-                            static_cast<ResourceTypes>(pResource->GetCollectionIndex()), ResourceOwnershipTypes{0}, true);
+                            static_cast<ResourceTypes>(pResource->GetCollectionIndex()), static_cast<ResourceOwnershipTypes>(0), true);
                     }
                 }
                 if (iAmount > iThreshold) {
@@ -276,7 +276,7 @@ bool CongressSupport::MostCommonLuxury(const GameCore::Player::Instance& owner, 
 
 // Linux XP2 RVA 0x209f6d0
 bool CongressSupport::ReligiousTarget(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    output.Religion = ReligionTypes{-1};
+    output.Religion = static_cast<ReligionTypes>(-1);
     int iThreshold = 0;
     for (const auto& religion : Game::Religion::Get().GetReligions()) {
         if (religion.m_eFounder == owner.GetID() && option == 1) {
@@ -290,12 +290,12 @@ bool CongressSupport::ReligiousTarget(const GameCore::Player::Instance& owner, i
             }
         }
     }
-    return output.Religion != ReligionTypes{-1};
+    return output.Religion != static_cast<ReligionTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209dfc0
 bool CongressSupport::GreatWorkObjectType(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    output.GreatWorkObject = GreatWorkObjectTypes{-1};
+    output.GreatWorkObject = static_cast<GreatWorkObjectTypes>(-1);
     std::map<GreatWorkObjectTypes, int> gwObjectTypesCount;
     for (const auto& city : owner.GetCities()) {
         for (auto* greatWorkObject : Definitions::GetGreatWorkObjectTypeDefinitions()) {
@@ -322,18 +322,18 @@ bool CongressSupport::GreatWorkObjectType(const GameCore::Player::Instance& owne
             }
         }
     }
-    return output.GreatWorkObject != GreatWorkObjectTypes{-1};
+    return output.GreatWorkObject != static_cast<GreatWorkObjectTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209ec30
 bool CongressSupport::Policy(const GameCore::Player::Instance& owner, int, GameCore::AI::GameModifierAnalysis& output) {
-    output.Policy = PolicyTypes{-1};
+    output.Policy = static_cast<PolicyTypes>(-1);
     if (owner.GetCulture().GetNumPolicySlots() > 0) {
         int slot = 0;
         int iThreshold = -1;
         do {
             const PolicyTypes ePolicy = owner.GetCulture().GetSlotPolicy(slot);
-            if (ePolicy != PolicyTypes{-1}) {
+            if (ePolicy != static_cast<PolicyTypes>(-1)) {
                 const auto* pPrereqCivic =
                     Definitions::GetPolicyDefinitions().At(static_cast<uint>(ePolicy))->GetPrereqCivicReference();
                 if (pPrereqCivic && pPrereqCivic->GetCost() > iThreshold) {
@@ -344,7 +344,7 @@ bool CongressSupport::Policy(const GameCore::Player::Instance& owner, int, GameC
             ++slot;
         } while (slot < owner.GetCulture().GetNumPolicySlots());
     }
-    return output.Policy != PolicyTypes{-1};
+    return output.Policy != static_cast<PolicyTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209d700
@@ -360,7 +360,7 @@ bool CongressSupport::Government(const GameCore::Player::Instance& owner, int op
             if (pPlayer != &owner && !owner.GetDiplomacy().HasAllied(pPlayer->GetID()) &&
                 pPlayer->GetCulture().GetCurrentGovernment() != eOurGovernment) {
                 const int iScore = owner.GetDiplomacy().IsAtWarWith(pPlayer->GetID()) ? 2 : 1;
-                if (pPlayer->GetCulture().GetCurrentGovernment() != GovernmentTypes{-1}) {
+                if (pPlayer->GetCulture().GetCurrentGovernment() != static_cast<GovernmentTypes>(-1)) {
                     governmentScores[static_cast<int>(pPlayer->GetCulture().GetCurrentGovernment())] += iScore;
                 }
             }
@@ -370,7 +370,7 @@ bool CongressSupport::Government(const GameCore::Player::Instance& owner, int op
             output.Government = static_cast<GovernmentTypes>(std::distance(governmentScores.begin(), best));
         }
     }
-    return output.Government != GovernmentTypes{-1};
+    return output.Government != static_cast<GovernmentTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209f000
@@ -391,7 +391,7 @@ bool CongressSupport::Project(const GameCore::Player::Instance& owner, int optio
         iScienceStrategy != -1 && owner.GetGrandStrategicAI().IsPursuingStrategy(iScienceStrategy);
     const bool bPursuingConquest =
         iConquestStrategy != -1 && owner.GetGrandStrategicAI().IsPursuingStrategy(iConquestStrategy);
-    output.Project = ProjectTypes{-1};
+    output.Project = static_cast<ProjectTypes>(-1);
     int iThreshold = 0;
     if (option == 1) {
         if (bPursuingScience) {
@@ -454,12 +454,12 @@ bool CongressSupport::Project(const GameCore::Player::Instance& owner, int optio
             }
         }
     }
-    return output.Project != ProjectTypes{-1};
+    return output.Project != static_cast<ProjectTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209d160
 bool CongressSupport::District(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    output.District = DistrictTypes{-1};
+    output.District = static_cast<DistrictTypes>(-1);
     const int iNumDistricts = static_cast<int>(Definitions::GetDistrictDefinitions().GetCount());
     IndexList<int, Definition::DistrictCollection, &Definitions::GetDistrictDefinitions, void> districtScores(0);
     for (const auto* pDistrict : Definitions::GetDistrictDefinitions()) {
@@ -499,12 +499,12 @@ bool CongressSupport::District(const GameCore::Player::Instance& owner, int opti
             }
         }
     }
-    return output.District != DistrictTypes{-1};
+    return output.District != static_cast<DistrictTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209d920
 bool CongressSupport::GreatPersonClass(const GameCore::Player::Instance& owner, int, GameCore::AI::GameModifierAnalysis& output) {
-    output.GreatPersonClass = GreatPersonClassTypes{-1};
+    output.GreatPersonClass = static_cast<GreatPersonClassTypes>(-1);
     GameCore::FixedPoint xThreshold(0);
     for (auto* kGreatPersonClassDef : Definitions::GetGreatPersonClassDefinitions()) {
         const GreatPersonClassTypes eGreatPersonClass =
@@ -516,14 +516,14 @@ bool CongressSupport::GreatPersonClass(const GameCore::Player::Instance& owner, 
             output.GreatPersonClass = eGreatPersonClass;
         }
     }
-    return output.GreatPersonClass != GreatPersonClassTypes{-1};
+    return output.GreatPersonClass != static_cast<GreatPersonClassTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209d9f0
 bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    output.GreatPersonClass = GreatPersonClassTypes{-1};
+    output.GreatPersonClass = static_cast<GreatPersonClassTypes>(-1);
     const auto& greatPeople = Game::GreatPeople::Get();
-    GreatPersonClassTypes eBestClass = GreatPersonClassTypes{-1};
+    GreatPersonClassTypes eBestClass = static_cast<GreatPersonClassTypes>(-1);
     if (option == 1) {
         GameCore::FixedPoint xThreshold(0);
         bool bBestIsLast = false;
@@ -553,14 +553,14 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
     } else if (option == 2) {
         GameCore::FixedPoint xNeutralThreshold(0);
         GameCore::FixedPoint xEnemyThreshold(0);
-        GreatPersonClassTypes eNeutralClass = GreatPersonClassTypes{-1};
-        GreatPersonClassTypes eEnemyClass = GreatPersonClassTypes{-1};
+        GreatPersonClassTypes eNeutralClass = static_cast<GreatPersonClassTypes>(-1);
+        GreatPersonClassTypes eEnemyClass = static_cast<GreatPersonClassTypes>(-1);
         const auto& available = Game::GreatPeople::Get();
         for (const auto& pClass : Definitions::GetGreatPersonClassDefinitions()) {
             const GreatPersonClassTypes eClass = static_cast<GreatPersonClassTypes>(pClass->GetCollectionIndex());
             if (greatPeople.IsClassAvailable(eClass)) {
                 const GreatPersonIndividualTypes eIndividual = available.GetAvailablePersonByClass(eClass);
-                if (eIndividual != GreatPersonIndividualTypes{-1}) {
+                if (eIndividual != static_cast<GreatPersonIndividualTypes>(-1)) {
                     const GameCore::FixedPoint xOurTotal = owner.GetGreatPeoplePoints().GetPointsTotal(eClass);
                     const GameCore::FixedPoint xOurPerTurn =
                         owner.GetGreatPeoplePoints().GetPointsEarnedThisTurn(eClass);
@@ -587,12 +587,12 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
                                     GameCore::FixedPoint(available.GetRecruitCost(pPlayer->GetID(), eIndividual)) -
                                     pPlayer->GetGreatPeoplePoints().GetPointsTotal(eClass);
                                 if (owner.GetDiplomacy().IsAtWarWith(pPlayer->GetID())) {
-                                    if (xRemaining < xEnemyThreshold || eEnemyClass == GreatPersonClassTypes{-1}) {
+                                    if (xRemaining < xEnemyThreshold || eEnemyClass == static_cast<GreatPersonClassTypes>(-1)) {
                                         xEnemyThreshold = xRemaining;
                                         eEnemyClass = eClass;
                                     }
                                 } else if (xRemaining < xNeutralThreshold ||
-                                           eNeutralClass == GreatPersonClassTypes{-1}) {
+                                           eNeutralClass == static_cast<GreatPersonClassTypes>(-1)) {
                                     xNeutralThreshold = xRemaining;
                                     eNeutralClass = eClass;
                                 }
@@ -602,10 +602,10 @@ bool CongressSupport::GreatPersonPatronage(const GameCore::Player::Instance& own
                 }
             }
         }
-        eBestClass = eEnemyClass != GreatPersonClassTypes{-1} ? eEnemyClass : eNeutralClass;
+        eBestClass = eEnemyClass != static_cast<GreatPersonClassTypes>(-1) ? eEnemyClass : eNeutralClass;
     }
     output.GreatPersonClass = eBestClass;
-    return output.GreatPersonClass != GreatPersonClassTypes{-1};
+    return output.GreatPersonClass != static_cast<GreatPersonClassTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209fb50
@@ -647,7 +647,7 @@ bool CongressSupport::FeatureType(const GameCore::Player::Instance& owner, int, 
             if (pPlot && pPlot->GetCityAttributes().GetOwningCity().GetOwner() == city.GetOwner() &&
                 pPlot->GetCityAttributes().GetOwningCity().GetID() == city.GetID()) {
                 const FeatureTypes eFeature = pPlot->GetFeatureType();
-                if (eFeature != FeatureTypes{-1}) {
+                if (eFeature != static_cast<FeatureTypes>(-1)) {
                     switch (static_cast<FeatureTypes>(
                         features.At(static_cast<uint>(eFeature))->GetFeatureTypeHash())) {
                     case FeatureTypes::FEATURE_FOREST:
@@ -671,7 +671,7 @@ bool CongressSupport::FeatureType(const GameCore::Player::Instance& owner, int, 
     } else {
         output.Feature = FeatureTypes::FEATURE_MARSH;
     }
-    return output.Feature != FeatureTypes{-1};
+    return output.Feature != static_cast<FeatureTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209ed00
@@ -716,7 +716,7 @@ bool CongressSupport::PowerBuilding(const GameCore::Player::Instance& owner, int
             }
         }
     }
-    return output.Building != BuildingTypes{-1};
+    return output.Building != static_cast<BuildingTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209d040
@@ -757,7 +757,7 @@ bool CongressSupport::GrievancesType(const GameCore::Player::Instance& owner, in
     } else if (option == 2) {
         output.Opponent = owner.GetID();
     }
-    return output.Opponent != PlayerTypes{-1};
+    return output.Opponent != static_cast<PlayerTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209e310
@@ -826,18 +826,18 @@ bool CongressSupport::PlayerOrDiploLeader(const GameCore::Player::Instance& owne
 // Linux XP2 RVA 0x209f7d0
 bool CongressSupport::SpyOperation(const GameCore::Player::Instance & owner, int, GameCore::AI::GameModifierAnalysis & output) {
     output.UnitOperation = owner.GetEspionageAI().GetMostUsedSpyMission();
-    return output.UnitOperation != UnitOperationTypes{-1};
+    return output.UnitOperation != static_cast<UnitOperationTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209f7f0
 bool CongressSupport::TradingPartners(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
-    output.Opponent = PlayerTypes{-1};
+    output.Opponent = static_cast<PlayerTypes>(-1);
     GameCore::FixedPoint xThreshold(0);
     for (const PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
         if (ePlayer == owner.GetID() || !owner.GetDiplomacy().HasMet(ePlayer)) {
             continue;
         }
-        const GameCore::FixedPoint xModifier = owner.GetDiplomacy().GetBlackboard().GetDiplomaticModifier(ePlayer, DiplomaticVisibilityTypes{-1});
+        const GameCore::FixedPoint xModifier = owner.GetDiplomacy().GetBlackboard().GetDiplomaticModifier(ePlayer, static_cast<DiplomaticVisibilityTypes>(-1));
         if (option == 1 && (owner.GetDiplomacy().IsAtWarWith(ePlayer) || xModifier < xThreshold)) {
             continue;
         }
@@ -847,7 +847,7 @@ bool CongressSupport::TradingPartners(const GameCore::Player::Instance& owner, i
         xThreshold = xModifier;
         output.Opponent = ePlayer;
     }
-    return output.Opponent != PlayerTypes{-1};
+    return output.Opponent != static_cast<PlayerTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209f950
@@ -859,11 +859,11 @@ bool CongressSupport::UnitBuildYield(const GameCore::Player::Instance& owner, in
         GameCore::FixedPoint m_xAmount;
     };
 
-    output.Yield = YieldTypes{-1};
+    output.Yield = static_cast<YieldTypes>(-1);
     ::Types::Vector<YieldPerTurn, ::Types::LinearAlloc::Default<1, 0>> yields;
-    yields.push_back(YieldPerTurn(YieldTypes{1}, owner.GetStats().GetYield(YieldTypes{1}, true)));
-    yields.push_back(YieldPerTurn(YieldTypes{2}, owner.GetYieldRate(YieldTypes{2})));
-    yields.push_back(YieldPerTurn(YieldTypes{5}, owner.GetYieldRate(YieldTypes{5})));
+    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(1), owner.GetStats().GetYield(static_cast<YieldTypes>(1), true)));
+    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(2), owner.GetYieldRate(static_cast<YieldTypes>(2))));
+    yields.push_back(YieldPerTurn(static_cast<YieldTypes>(5), owner.GetYieldRate(static_cast<YieldTypes>(5))));
     YieldPerTurn* pBest = nullptr;
     if (option == 1) {
         pBest = std::max_element(yields.begin(), yields.end(), [](const YieldPerTurn& lhs, const YieldPerTurn& rhs) {
@@ -877,7 +877,7 @@ bool CongressSupport::UnitBuildYield(const GameCore::Player::Instance& owner, in
     if (pBest && pBest != yields.end()) {
         output.Yield = pBest->m_eYield;
     }
-    return output.Yield != YieldTypes{-1};
+    return output.Yield != static_cast<YieldTypes>(-1);
 }
 
 // Linux XP2 RVA 0x209fea0

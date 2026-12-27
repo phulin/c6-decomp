@@ -24,8 +24,8 @@ bool PlotHasImprovement::MeetsRequirement(
         [plotIndex](const AiMapChange& change) {
             return change.PlotIndex == plotIndex;
         });
-    if (change != changes.end() && change->AddedImprovement != ImprovementTypes{-1}) return true;
-    return analysis.Plot->GetImprovementType() != ImprovementTypes{-1};
+    if (change != changes.end() && change->AddedImprovement != static_cast<ImprovementTypes>(-1)) return true;
+    return analysis.Plot->GetImprovementType() != static_cast<ImprovementTypes>(-1);
 }
 
 } // namespace GameCore::AI

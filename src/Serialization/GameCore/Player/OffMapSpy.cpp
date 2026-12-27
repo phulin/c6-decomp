@@ -36,7 +36,7 @@ IStream& operator>>(IStream& stream, GameCore::Player::OffMapSpy& value) {
     }
     stream >> value.m_iReturnTurn;
     stream >> value.m_kReturnLocation;
-    ReadVersioned(stream, value.m_eReturnCityOwner, version, 13, GameCore::PlayerTypes{-1});
+    ReadVersioned(stream, value.m_eReturnCityOwner, version, 13, static_cast<GameCore::PlayerTypes>(-1));
     ReadVersioned(stream, value.m_aiController, version, 5, GameCore::INVALID_ID);
     ReadVersioned(stream, value.m_ePromotions, version, 8, value.m_ePromotions);
     ReadVersioned(stream, value.m_iOldUnitID, version, 14, GameCore::INVALID_ID);

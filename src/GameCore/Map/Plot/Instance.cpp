@@ -116,21 +116,21 @@ Instance::~Instance() {
 // Linux XP2 RVA 0x2bc8db0
 void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::ComponentID::IDType city) {
     GameCore::PlayerTypes newOwner = owner;
-    if (newOwner != GameCore::PlayerTypes{-1} && !GameCore::Player::Manager::Get().IsValid(newOwner))
-        newOwner = GameCore::PlayerTypes{-1};
+    if (newOwner != static_cast<GameCore::PlayerTypes>(-1) && !GameCore::Player::Manager::Get().IsValid(newOwner))
+        newOwner = static_cast<GameCore::PlayerTypes>(-1);
 
     if (GetOwner() != newOwner) {
         GameCore::Map::Instance* pkMap = Context::Globals::EditMap();
         GameCore::Map::Player::Visibility::Manager& kPlayerVisibility = pkMap->GetPlayerVisibility();
         const GameCore::PlayerTypes currentOwner = GetOwner();
         GameCore::Player::CityID kOldCityOwner;
-        if (currentOwner != GameCore::PlayerTypes{-1}) {
+        if (currentOwner != static_cast<GameCore::PlayerTypes>(-1)) {
             kOldCityOwner = GetCityAttributes().GetOwningCity();
             kPlayerVisibility.ChangeVisibilityCount(currentOwner, GetIndex(), -1,
                 static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
                 GameCore::Player::ComponentID());
             for (int iI = 0; iI < 6; ++iI) {
-                const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), DirectionTypes{iI});
+                const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), static_cast<DirectionTypes>(iI));
                 if (pkAdjacentPlot)
                     kPlayerVisibility.ChangeVisibilityCount(currentOwner, pkAdjacentPlot->GetIndex(), -1,
                         static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
@@ -140,7 +140,7 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
 
         const GameCore::PlotCoord kLocation = GetLocation();
         GameCore::Player::CityID kNewCityOwner;
-        if (newOwner != GameCore::PlayerTypes{-1}) {
+        if (newOwner != static_cast<GameCore::PlayerTypes>(-1)) {
             static_cast<GameCore::Player::ComponentID&>(kNewCityOwner).Set(newOwner, city);
             EditCityAttributes().SetOwningCity(kNewCityOwner);
             GameCore::Reporting::Event::Send(
@@ -152,7 +152,7 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
                 static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
                 GameCore::Player::ComponentID());
             for (int iI = 0; iI < 6; ++iI) {
-                const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), DirectionTypes{iI});
+                const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), static_cast<DirectionTypes>(iI));
                 if (pkAdjacentPlot)
                     kPlayerVisibility.ChangeVisibilityCount(newOwner, pkAdjacentPlot->GetIndex(), 1,
                         static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
@@ -166,7 +166,7 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
                 kLocation, kNewCityOwner, kOldCityOwner);
         }
     } else {
-        if (newOwner == GameCore::PlayerTypes{-1}) return;
+        if (newOwner == static_cast<GameCore::PlayerTypes>(-1)) return;
         if (GetCityAttributes().GetOwningCity().GetID() == city) return;
         GameCore::Player::CityID kOldCityOwner = GetCityAttributes().GetOwningCity();
         GameCore::Player::CityID kNewCityOwner(newOwner, city);
@@ -184,13 +184,13 @@ void Instance::SetImprovementOwner(GameCore::PlayerTypes eOwner) {
     GameCore::Map::Instance* pkMap = Context::Globals::EditMap();
     GameCore::Map::Player::Visibility::Manager& kPlayerVisibility = pkMap->GetPlayerVisibility();
     const GameCore::PlayerTypes currentOwner = GetImprovementOwner();
-    if (currentOwner != GameCore::PlayerTypes{-1}) {
+    if (currentOwner != static_cast<GameCore::PlayerTypes>(-1)) {
         const int iIndex = GetIndex();
         kPlayerVisibility.ChangeVisibilityCount(currentOwner, iIndex, -1,
             static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
             GameCore::Player::ComponentID());
         for (int iI = 0; iI < 6; ++iI) {
-            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), DirectionTypes{iI});
+            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), static_cast<DirectionTypes>(iI));
             if (pkAdjacentPlot)
                 kPlayerVisibility.ChangeVisibilityCount(currentOwner, pkAdjacentPlot->GetIndex(), -1,
                     static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
@@ -203,13 +203,13 @@ void Instance::SetImprovementOwner(GameCore::PlayerTypes eOwner) {
             GetLocation(), static_cast<int>(currentOwner));
     }
 
-    if (eOwner != GameCore::PlayerTypes{-1} && GameCore::Player::Manager::Get().IsValid(eOwner)) {
+    if (eOwner != static_cast<GameCore::PlayerTypes>(-1) && GameCore::Player::Manager::Get().IsValid(eOwner)) {
         m_kVariants.m_eImprovementOwner = static_cast<GameCore::Map::Plot::PackedPlayerType>(eOwner);
         kPlayerVisibility.ChangeVisibilityCount(eOwner, GetIndex(), 1,
             static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
             GameCore::Player::ComponentID());
         for (int iI = 0; iI < 6; ++iI) {
-            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), DirectionTypes{iI});
+            const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), static_cast<DirectionTypes>(iI));
             if (pkAdjacentPlot)
                 kPlayerVisibility.ChangeVisibilityCount(eOwner, pkAdjacentPlot->GetIndex(), 1,
                     static_cast<GameCore::HiddenVisibilityTypes>(-1), true, false, -1, 1,
@@ -220,7 +220,7 @@ void Instance::SetImprovementOwner(GameCore::PlayerTypes eOwner) {
         kPlayerImprovements.AddImprovement(GetIndex());
     } else {
         m_kVariants.m_eImprovementOwner = static_cast<GameCore::Map::Plot::PackedPlayerType>(-1);
-        eOwner = GameCore::PlayerTypes{-1};
+        eOwner = static_cast<GameCore::PlayerTypes>(-1);
     }
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa625c726u),
         GetLocation(), static_cast<int>(eOwner));
@@ -527,7 +527,7 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2cc9890
 GameCore::Map::Plot::PlotID Plot::Instance::GetComponentID() const {
-    return PlotID(PlayerTypes{-1}, GetIndex(), GameCore::Player::ComponentID::MAP_PLOT);
+    return PlotID(static_cast<PlayerTypes>(-1), GetIndex(), GameCore::Player::ComponentID::MAP_PLOT);
 }
 
 // Linux XP2 RVA 0x1fe2230
@@ -557,13 +557,13 @@ int Plot::Instance::GetYield(GameCore::YieldTypes eYield) const {
 
 // Linux XP2 RVA 0x2bc96c0
 int Plot::Instance::GetAppeal() const {
-    if (GetOwner() != PlayerTypes{-1}) return m_kVariants.m_iPlotAppeal;
+    if (GetOwner() != static_cast<PlayerTypes>(-1)) return m_kVariants.m_iPlotAppeal;
     return Rules::Appeal::Get().GetAppeal(this);
 }
 
 // Linux XP2 RVA 0x28bdf20
 bool Plot::Instance::IsDistrict() const {
-    return GetCityAttributes().GetDistrictType() != DistrictTypes{-1};
+    return GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2bca1c0
@@ -574,12 +574,12 @@ const GameCore::Map::Area::Instance * Plot::Instance::GetNearestLandArea() const
 
 // Linux XP2 RVA 0x2bc9d40
 void Plot::Instance::UpdateRiverCrossing() {
-    for (int i = 0; i < 6; ++i) UpdateRiverCrossing(DirectionTypes{i});
+    for (int i = 0; i < 6; ++i) UpdateRiverCrossing(static_cast<DirectionTypes>(i));
 }
 
 // Linux XP2 RVA 0x2bca190
 void Plot::Instance::UpdateCliffCrossing() {
-    for (int i = 0; i < 6; ++i) UpdateCliffCrossing(DirectionTypes{i});
+    for (int i = 0; i < 6; ++i) UpdateCliffCrossing(static_cast<DirectionTypes>(i));
 }
 
 } // namespace GameCore::Map
@@ -613,7 +613,7 @@ void Plot::Instance::Initialize(int iX, int iY) {
     m_kVariants.m_uiFeatureLayoutIndex = 0;
     m_kVariants.m_eResourceType = -1;
     m_kVariants.m_iResourceNum = 0;
-    m_kConstants.m_eContinentType = ContinentTypes{-1};
+    m_kConstants.m_eContinentType = static_cast<ContinentTypes>(-1);
     m_kConstants.m_eRiverEFlowDirection = -1;
     m_kConstants.m_eRiverSEFlowDirection = -1;
     m_kConstants.m_eRiverSWFlowDirection = -1;
@@ -652,7 +652,7 @@ GameCore::PlayerTypes Plot::Instance::GetOwner() const {
 
 // Linux XP2 RVA 0x213d1f0
 bool Plot::Instance::IsOwned() const {
-    return GetCityAttributes().GetOwningCity().GetOwner() != PlayerTypes{-1};
+    return GetCityAttributes().GetOwningCity().GetOwner() != static_cast<PlayerTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2bc96f0
@@ -795,7 +795,7 @@ bool Instance::IsAdjacentToArea(int iAreaID) const {
     const auto* map = Context::Globals::GetMap();
     for (int d = 0; d < 6; ++d) {
         const auto* plot = map->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{d});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(d));
         if (plot && plot->GetArea()->GetID() == iAreaID) return true;
     }
     return false;
@@ -806,8 +806,8 @@ bool Instance::IsAdjacentOwned() const {
     const auto* map = Context::Globals::GetMap();
     for (int d = 0; d < 6; ++d) {
         const auto* plot = map->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{d});
-        if (plot && plot->GetOwner() != PlayerTypes{-1}) return true;
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(d));
+        if (plot && plot->GetOwner() != static_cast<PlayerTypes>(-1)) return true;
     }
     return false;
 }
@@ -887,7 +887,7 @@ bool Instance::IsCoastalLand(int iMinWaterSize) const {
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (!pAdjacentPlot || !pAdjacentPlot->IsWater() || pAdjacentPlot->IsImpassable())
             continue;
         if (iMinWaterSize <= 0) return true;
@@ -929,7 +929,7 @@ bool Instance::SharesAdjacentArea(const GameCore::Map::Plot::Instance* pPlot) co
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (!pAdjacentPlot) continue;
         const int iCurrArea = pAdjacentPlot->GetArea()->GetID();
         if (iCurrArea == iLastArea) continue;
@@ -945,7 +945,7 @@ bool Instance::IsAdjacent(const GameCore::Map::Plot::Instance* pPlot) const {
         const auto* pkMap = Context::Globals::GetMap();
         for (int iI = 0; iI < 6; ++iI) {
             const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-                m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+                m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
             if (pAdjacentPlot == pPlot) return true;
         }
     }
@@ -957,7 +957,7 @@ bool Instance::IsAdjacentToLand() const {
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot && !pAdjacentPlot->IsWater()) return true;
     }
     return false;
@@ -968,7 +968,7 @@ bool Instance::IsAdjacentToShallowWater() const {
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot && pAdjacentPlot->IsShallowWater()) return true;
     }
     return false;
@@ -977,23 +977,23 @@ bool Instance::IsAdjacentToShallowWater() const {
 // Linux XP2 RVA 0x2bc9d70
 bool Instance::IsRiverCrossingFlowClockwise(GameCore::DirectionTypes eDirection) const {
     switch (eDirection) {
-    case DirectionTypes{0}: {
+    case static_cast<DirectionTypes>(0): {
         const auto* pAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{0});
-        return pAdjacentPlot && pAdjacentPlot->GetRiverSWFlowDirection() == FlowDirectionTypes{2};
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(0));
+        return pAdjacentPlot && pAdjacentPlot->GetRiverSWFlowDirection() == static_cast<FlowDirectionTypes>(2);
     }
-    case DirectionTypes{1}: return GetRiverEFlowDirection() == FlowDirectionTypes{3};
-    case DirectionTypes{2}: return GetRiverSEFlowDirection() == FlowDirectionTypes{4};
-    case DirectionTypes{3}: return GetRiverSWFlowDirection() == FlowDirectionTypes{5};
-    case DirectionTypes{4}: {
+    case static_cast<DirectionTypes>(1): return GetRiverEFlowDirection() == static_cast<FlowDirectionTypes>(3);
+    case static_cast<DirectionTypes>(2): return GetRiverSEFlowDirection() == static_cast<FlowDirectionTypes>(4);
+    case static_cast<DirectionTypes>(3): return GetRiverSWFlowDirection() == static_cast<FlowDirectionTypes>(5);
+    case static_cast<DirectionTypes>(4): {
         const auto* pAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{4});
-        return pAdjacentPlot && pAdjacentPlot->GetRiverEFlowDirection() == FlowDirectionTypes{0};
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(4));
+        return pAdjacentPlot && pAdjacentPlot->GetRiverEFlowDirection() == static_cast<FlowDirectionTypes>(0);
     }
-    case DirectionTypes{5}: {
+    case static_cast<DirectionTypes>(5): {
         const auto* pAdjacentPlot = Context::Globals::GetMap()->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{5});
-        return pAdjacentPlot && pAdjacentPlot->GetRiverSEFlowDirection() == FlowDirectionTypes{1};
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(5));
+        return pAdjacentPlot && pAdjacentPlot->GetRiverSEFlowDirection() == static_cast<FlowDirectionTypes>(1);
     }
     default: return false;
     }
@@ -1031,7 +1031,7 @@ bool Instance::IsRiverSide() const {
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot && IsRiverCrossing(
                 pkMap->GetDirectionToPlot(kSourceCoord, pAdjacentPlot->GetLocation()))) return true;
     }
@@ -1044,7 +1044,7 @@ bool Instance::IsRiverAdjacent() const {
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot && pAdjacentPlot->IsRiver()) return true;
     }
     return false;
@@ -1057,16 +1057,16 @@ void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
     bool bValid = false;
     if (!pPlot || (!pPlot->IsWater() && !IsWater())) {
         switch (eIndex) {
-        case DirectionTypes{0}:
+        case static_cast<DirectionTypes>(0):
             if (pPlot) bValid = pPlot->IsNEOfRiver();
             break;
-        case DirectionTypes{1}: bValid = IsWOfRiver(); break;
-        case DirectionTypes{2}: bValid = IsNWOfRiver(); break;
-        case DirectionTypes{3}: bValid = IsNEOfRiver(); break;
-        case DirectionTypes{4}:
+        case static_cast<DirectionTypes>(1): bValid = IsWOfRiver(); break;
+        case static_cast<DirectionTypes>(2): bValid = IsNWOfRiver(); break;
+        case static_cast<DirectionTypes>(3): bValid = IsNEOfRiver(); break;
+        case static_cast<DirectionTypes>(4):
             if (pPlot) bValid = pPlot->IsWOfRiver();
             break;
-        case DirectionTypes{5}:
+        case static_cast<DirectionTypes>(5):
             if (pPlot) bValid = pPlot->IsNWOfRiver();
             break;
         default: break;
@@ -1092,12 +1092,12 @@ void Instance::UpdateCliffCrossing(GameCore::DirectionTypes eIndex) {
     if (!pPlot) return;
     if (pPlot->IsWater() != IsWater()) {
         switch (eIndex) {
-        case DirectionTypes{0}: bValid = pPlot->IsNEOfCliff(); break;
-        case DirectionTypes{1}: bValid = IsWOfCliff(); break;
-        case DirectionTypes{2}: bValid = IsNWOfCliff(); break;
-        case DirectionTypes{3}: bValid = IsNEOfCliff(); break;
-        case DirectionTypes{4}: bValid = pPlot->IsWOfCliff(); break;
-        case DirectionTypes{5}: bValid = pPlot->IsNWOfCliff(); break;
+        case static_cast<DirectionTypes>(0): bValid = pPlot->IsNEOfCliff(); break;
+        case static_cast<DirectionTypes>(1): bValid = IsWOfCliff(); break;
+        case static_cast<DirectionTypes>(2): bValid = IsNWOfCliff(); break;
+        case static_cast<DirectionTypes>(3): bValid = IsNEOfCliff(); break;
+        case static_cast<DirectionTypes>(4): bValid = pPlot->IsWOfCliff(); break;
+        case static_cast<DirectionTypes>(5): bValid = pPlot->IsNWOfCliff(); break;
         default: break;
         }
     }
@@ -1129,7 +1129,7 @@ bool Instance::IsAdjacentPlayer(GameCore::PlayerTypes ePlayer, bool bLandOnly) c
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot && pAdjacentPlot->GetOwner() == ePlayer &&
             (!bLandOnly || !pAdjacentPlot->IsWater())) return true;
     }
@@ -1141,8 +1141,8 @@ bool Instance::IsAdjacentOwnedByOtherPlayer(GameCore::PlayerTypes ePlayer) const
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
-        if (pAdjacentPlot && pAdjacentPlot->GetOwner() != PlayerTypes{-1} &&
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
+        if (pAdjacentPlot && pAdjacentPlot->GetOwner() != static_cast<PlayerTypes>(-1) &&
             pAdjacentPlot->GetOwner() != ePlayer) return true;
     }
     return false;
@@ -1153,7 +1153,7 @@ bool Instance::IsAdjacentNotOwnedByPlayer(GameCore::PlayerTypes ePlayer) const {
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot && pAdjacentPlot->GetOwner() != ePlayer) return true;
     }
     return false;
@@ -1185,7 +1185,7 @@ int Instance::GetCountImprovementsAdjacent(GameCore::ImprovementTypes eImproveme
     const auto* pkMap = Context::Globals::GetMap();
     for (int iI = 0; iI < 6; ++iI) {
         const auto* pAdjacentPlot = pkMap->GetAdjacentPlot(
-            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{iI});
+            m_kConstants.m_iX, m_kConstants.m_iY, static_cast<DirectionTypes>(iI));
         if (pAdjacentPlot && pAdjacentPlot->GetImprovementType() == eImprovement) ++iReturnValue;
     }
     return iReturnValue;

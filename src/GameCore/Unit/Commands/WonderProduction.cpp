@@ -55,15 +55,15 @@ bool WonderProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
 
     const auto* plot = pkUnit->GetPlot();
     if (plot == nullptr) return false;
-    if (plot->GetOwner() != GameCore::PlayerTypes{-1} && plot->GetOwner() != pkUnit->GetOwner())
+    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner())
         return false;
 
-    if (plot->GetCityAttributes().GetWonderType() == GameCore::BuildingTypes{-1} ||
+    if (plot->GetCityAttributes().GetWonderType() == static_cast<GameCore::BuildingTypes>(-1) ||
         plot->GetCityAttributes().IsWonderComplete())
         return false;
     auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
     const auto& queue = city->GetBuildQueue();
-    if (queue.GetCurrentProductionBuilding() == GameCore::BuildingTypes{-1}) return false;
+    if (queue.GetCurrentProductionBuilding() == static_cast<GameCore::BuildingTypes>(-1)) return false;
     if (queue.GetCurrentProductionBuilding() != plot->GetCityAttributes().GetWonderType()) return false;
 
     const auto* command = GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash());
@@ -91,7 +91,7 @@ void WonderProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& kC
     auto& queue = city->EditBuildQueue();
     const GameCore::FixedPoint percent(player.GetUnitModifiedWonderPercent());
     const GameCore::FixedPoint cost(queue.GetBuildingProductionCost(
-        wonder, GameCore::FeatureTypes{-1}, GameCore::ResourceTypes{-1}));
+        wonder, static_cast<GameCore::FeatureTypes>(-1), static_cast<GameCore::ResourceTypes>(-1)));
     queue.AddProgress(cost * percent / GameCore::FixedPoint(100), GameCore::FixedPoint(0), true);
 
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {

@@ -72,7 +72,7 @@ void Manager::SetPlotValue(int iPlotIndex, GameCore::Map::Properties::Types ePro
 
 // Linux XP2 RVA 0x2d60da0
 void Manager::SetPlotValue(int iPlotIndex, GameCore::Map::Properties::Types ePropertyType, ValueEntry&& kValue) {
-    const GameCore::Player::ComponentID id(GameCore::PlayerTypes{-1}, iPlotIndex, static_cast<GameCore::Player::ComponentID::Type>(78));
+    const GameCore::Player::ComponentID id(static_cast<GameCore::PlayerTypes>(-1), iPlotIndex, static_cast<GameCore::Player::ComponentID::Type>(78));
     if (PlotValueHandler* handler = FindValueHandler(static_cast<uint>(ePropertyType)))
         handler->Set(id, static_cast<uint>(ePropertyType), std::move(kValue));
 }

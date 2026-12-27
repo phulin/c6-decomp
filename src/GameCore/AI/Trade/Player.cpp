@@ -76,7 +76,7 @@ Player::Player() {
     m_player = nullptr;
     m_controlId = UINT32_MAX;
     m_turnsSinceRailroadTree = -1;
-    m_bestTechDrivenRoad = RouteTypes{-1};
+    m_bestTechDrivenRoad = static_cast<RouteTypes>(-1);
 }
 
 // Linux XP2 RVA 0x21b50e0

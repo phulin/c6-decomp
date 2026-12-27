@@ -62,7 +62,7 @@ void CityPlanner::Initialize(GameCore::Player::Instance * player) {
         auto & districtHandler = Context::Globals::GetGame()->GetGlobalAi().GetDistrictsHandler();
         auto & specializationHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySpecializationHandler();
         auto & settlePreferenceHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySiteHandler();
-        if (leaderType != LeaderTypes{-1}) {
+        if (leaderType != static_cast<LeaderTypes>(-1)) {
             const auto * leader = Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(leaderType));
             const char * leaderName = leader->GetLeaderType();
             wonderHandler.ExecuteLeaderQuery(m_wonderPreferences, leaderName,
@@ -156,7 +156,7 @@ bool CityPlanner::EvaluateSettleLocation(
     const int incursionDistance = Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION();
     for (const auto & knownCity : m_player->GetTargets().GetKnowledgeBase().GetKnownCities()) {
         if (playerDiplomacy.IsPromiseMade(
-                knownCity.GetOwner(), GameCore::PromiseTypes{0xfadf5055u}, nullptr, nullptr, nullptr) &&
+                knownCity.GetOwner(), static_cast<GameCore::PromiseTypes>(0xfadf5055u), nullptr, nullptr, nullptr) &&
             map->GetPlotDistance(plot->GetLocation(), knownCity.GetLocation()) < incursionDistance)
             return false;
     }
@@ -172,7 +172,7 @@ bool CityPlanner::EvaluateSettleLocation(
         if (!visibility.IsRevealed(cell->GetLocation())) return;
 
         const int distance = map->GetPlotDistance(cell->GetLocation(), plot->GetLocation());
-        if (cell->GetOwner() != GameCore::PlayerTypes{-1}) {
+        if (cell->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
             if (cell->GetOwner() != playerId) {
                 if (cell->IsCity())
                     scratchpad.NearestEnemyCity = std::min(distance, scratchpad.NearestEnemyCity);
@@ -190,11 +190,11 @@ bool CityPlanner::EvaluateSettleLocation(
         }
 
         const auto feature = cell->GetFeatureType();
-        if (distance <= 2 && feature != GameCore::FeatureTypes{-1})
+        if (distance <= 2 && feature != static_cast<GameCore::FeatureTypes>(-1))
             ++scratchpad.NumFeatures[static_cast<unsigned long long>(feature)];
 
         const auto resource = player->GetResources().GetVisibleResource(cell->GetResourceType());
-        if (resource == GameCore::ResourceTypes{-1}) return;
+        if (resource == static_cast<GameCore::ResourceTypes>(-1)) return;
 
         const int count = cell->GetResourceCount();
         scratchpad.NumResources[static_cast<unsigned long long>(resource)] += count;
@@ -312,11 +312,11 @@ std::array<EvalFunc, 12> evalFunctions{{
     // Linux XP2 RVA 0x2125190
     [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance & player) {
         int total = 0;
-        if (eval.ThresholdValue > 0 && plot.Continent != ContinentTypes{-1} &&
+        if (eval.ThresholdValue > 0 && plot.Continent != static_cast<ContinentTypes>(-1) &&
             !player.GetCities().HasCityOnContinent(plot.Continent))
             total = eval.ThresholdValue;
-        if (plot.Continent != ContinentTypes{-1} &&
-            player.GetCities().GetHomeContinent() != ContinentTypes{-1} &&
+        if (plot.Continent != static_cast<ContinentTypes>(-1) &&
+            player.GetCities().GetHomeContinent() != static_cast<ContinentTypes>(-1) &&
             player.GetCities().GetHomeContinent() != plot.Continent)
             total += eval.Value;
         return total;

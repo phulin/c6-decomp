@@ -35,13 +35,13 @@ bool AdjustAllianceTourismEffect::Analyze(
     const auto* data = static_cast<const AllianceTourismData*>(baseData);
     if (!data) return false;
     if (!analysis.Player) return true;
-    if (analysis.Opponent == PlayerTypes{-1}) return true;
+    if (analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
 
     const FixedPoint partnerTourism = Player::Manager::GetInstance()
         .GetPlayer(analysis.Opponent).GetStats().GetTourism();
     const auto income = ValueManager::NormalizePseudoYields(
         partnerTourism * data->m_Amount, GameCore::PSEUDOYIELD_TOURISM,
-        analysis.Player, PlayerTypes{-1});
+        analysis.Player, static_cast<PlayerTypes>(-1));
     const auto bonusValue = ValueManager::DiscountTimedIncomeStream(
         income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += bonusValue.AsInt();

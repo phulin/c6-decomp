@@ -24,7 +24,7 @@ bool PillagedHandler::SetTarget(const Player::ComponentID& kID, const ValueEntry
     if (!district) return false;
     const bool pillaged = static_cast<bool>(kEntry.GetValue());
     if (auto* city = district->EditCity())
-        city->EditDistricts().SetPillaged(district, pillaged, PlayerTypes{-1}, static_cast<CityTransferTypes>(-1));
+        city->EditDistricts().SetPillaged(district, pillaged, static_cast<PlayerTypes>(-1), static_cast<CityTransferTypes>(-1));
     return true;
 }
 

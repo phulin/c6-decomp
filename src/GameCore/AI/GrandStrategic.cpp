@@ -126,7 +126,7 @@ namespace GameCore::AI {
 GrandStrategic::GrandStrategic()
     : m_syncArchive(*this, AutoVariableString("AI::GrandStrategic"), AutoVariable::GetSyncManager()),
       m_pPlayer(nullptr),
-      m_priority("m_priority", m_syncArchive, Control::ControlPriority{4}, false),
+      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(4), false),
       m_settleCities("m_settleCities", m_syncArchive),
       m_cityPlanner("m_cityPlanner", m_syncArchive),
       m_primaryRegions("m_primaryRegions", m_syncArchive),
@@ -315,7 +315,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
             if (!area || region.GetPlotCount() <= 0) continue;
             m_settleCities.edit().push_back();
             m_settleCities.edit().back().Initialize(
-                GameCore::PlayerTypes{m_pPlayer->GetID()}, region.GetID(),
+                static_cast<GameCore::PlayerTypes>(m_pPlayer->GetID()), region.GetID(),
                 [this](const GameCore::Map::Plot::Instance* plot,
                        GameCore::AI::CitySettleSiteEvaluation& site,
                        GameCore::AI::PlotEvaluation& scratch) {
@@ -349,14 +349,14 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
 
     if (settleScore >= m_cityPlanner.get().GetExpansionScore() && !m_pPlayer->IsHuman()) {
         GameModifierAnalysis treeTrigger;
-        GameCore::UnitTypes settler{-1};
+        GameCore::UnitTypes settler = static_cast<GameCore::UnitTypes>(-1);
         for (const auto& unitDef : Definitions::GetUnitDefinitions()) {
             if (!unitDef->IsFoundCity()) continue;
-            settler = GameCore::UnitTypes{static_cast<int>(unitDef->GetCollectionIndex())};
+            settler = static_cast<GameCore::UnitTypes>(static_cast<int>(unitDef->GetCollectionIndex()));
             break;
         }
 
-        if (settler == GameCore::UnitTypes{-1}) {
+        if (settler == static_cast<GameCore::UnitTypes>(-1)) {
             treeTrigger.Count = (eraMultiplier *
                 FixedPoint(std::max(cityMultiplier * settleScore, baseScore.AsInt()))).AsInt();
         } else {
@@ -368,7 +368,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
 
         treeTrigger.Count -= 50 * ValueManager::NormalizePseudoYields(
             FixedPoint(Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY()),
-            PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, GameCore::PlayerTypes{-1}).Abs().AsInt();
+            PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, static_cast<GameCore::PlayerTypes>(-1)).Abs().AsInt();
         m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_DESIRE_SETTLE, &treeTrigger);
 
         baseScore = eraMultiplier * std::max(baseScore, FixedPoint(1));
@@ -384,7 +384,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
             GameModifierAnalysis treeTrigger;
             treeTrigger.UnitList.push_back(unit.GetID());
             if (unit.GetGreatPerson().HasPassiveEffect() &&
-                unit.GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes{-1} &&
+                unit.GetGreatPerson().GetGreatPersonEra() != static_cast<GameCore::EraTypes>(-1) &&
                 unit.GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
                     static_cast<int>(m_pPlayer->GetEra()))
                 continue;
@@ -399,7 +399,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
 
     m_yieldSensitivityBoost.edit().Reset(FixedPoint(0));
     for (const auto& yield : Definitions::GetYieldDefinitions()) {
-        const auto yieldType = GameCore::YieldTypes{static_cast<int>(yield->GetCollectionIndex())};
+        const auto yieldType = static_cast<GameCore::YieldTypes>(static_cast<int>(yield->GetCollectionIndex()));
         const int yieldIndex = static_cast<int>(yieldType);
         const FixedPoint& weight = m_yieldSensitivity[yieldIndex];
         if (!(weight > FixedPoint(0))) continue;
@@ -457,17 +457,16 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     const auto& timeline = GameCore::Game::GreatPeople::Get();
     for (const auto& gpClass : Definitions::GetGreatPersonClassDefinitions()) {
         if (!gpClass->GetPseudoYieldReference()) continue;
-        const GameCore::PseudoYieldTypes pseudoYieldType{static_cast<int>(
-            gpClass->GetPseudoYieldReference()->GetCollectionIndex())};
-        const GameCore::GreatPersonClassTypes greatPersonClass{
-            static_cast<int>(gpClass->GetCollectionIndex())};
+        const GameCore::PseudoYieldTypes pseudoYieldType = static_cast<GameCore::PseudoYieldTypes>(static_cast<int>(
+            gpClass->GetPseudoYieldReference()->GetCollectionIndex()));
+        const GameCore::GreatPersonClassTypes greatPersonClass = static_cast<GameCore::GreatPersonClassTypes>(static_cast<int>(gpClass->GetCollectionIndex()));
         const int pseudoYieldIndex = static_cast<int>(pseudoYieldType);
         m_pseudoYieldAdjustments[pseudoYieldIndex] = 0;
 
         if (!timeline.IsClassAvailable(greatPersonClass) ||
             (gpClass->GetMaxPlayerInstances().IsValid() &&
              timeline.CountPeopleReceivedByPlayer(greatPersonClass,
-                                                  GameCore::PlayerTypes{m_pPlayer->GetID()}) >=
+                                                  static_cast<GameCore::PlayerTypes>(m_pPlayer->GetID())) >=
                  gpClass->GetMaxPlayerInstances().Get())) {
             m_pseudoYieldAdjustments[pseudoYieldIndex] =
                 FixedPoint(-1) - m_pseudoYieldPriorityBoost[pseudoYieldIndex];
@@ -475,7 +474,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
         }
 
         if (!(m_pseudoYieldPriorityBoost[pseudoYieldIndex] > FixedPoint(0)) &&
-            !(m_victoryManager.get().PseudoYieldBonus(GameCore::PseudoYieldTypes{pseudoYieldIndex}) >
+            !(m_victoryManager.get().PseudoYieldBonus(static_cast<GameCore::PseudoYieldTypes>(pseudoYieldIndex)) >
               FixedPoint(0)))
             continue;
 
@@ -490,7 +489,7 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
             const float MIN_GPP_BOOST = 0.1f;
             m_pseudoYieldAdjustments[pseudoYieldIndex] = std::max(
                 m_pseudoYieldPriorityBoost[pseudoYieldIndex] +
-                    m_victoryManager.get().PseudoYieldBonus(GameCore::PseudoYieldTypes{pseudoYieldIndex}),
+                    m_victoryManager.get().PseudoYieldBonus(static_cast<GameCore::PseudoYieldTypes>(pseudoYieldIndex)),
                 FixedPoint(MIN_GPP_BOOST));
         }
     }
@@ -735,7 +734,7 @@ void GrandStrategic::OnCityConverted(GameCore::City::Instance* city, GameCore::R
     if (config && config->IsWorldBuilderEditor()) return;
 
     if (GameCore::Player::Manager::GetInstance().GetPlayer(city->GetOwner()).IsMajor() &&
-        m_pPlayer->GetReligiousAI().GetFavoredReligion() != GameCore::ReligionTypes{-1}) {
+        m_pPlayer->GetReligiousAI().GetFavoredReligion() != static_cast<GameCore::ReligionTypes>(-1)) {
         if (from == m_pPlayer->GetReligiousAI().GetFavoredReligion() && from != to) {
             GameModifierAnalysis treeTrigger;
             treeTrigger.CityId = city->GetComponentID();

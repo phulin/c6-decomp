@@ -64,7 +64,7 @@ bool HeroDestroyDevelopment::CanStart(const GameCore::Unit::Instance* pkUnit,
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
         errors.push_back(error);
         canStart = false;
-    } else if (plot->GetDistrictType() == GameCore::DistrictTypes{-1}) {
+    } else if (plot->GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_DISTRICT");
         errors.push_back(error);
         canStart = false;
@@ -82,7 +82,7 @@ bool HeroDestroyDevelopment::CanStart(const GameCore::Unit::Instance* pkUnit,
             errors.push_back(error);
             canStart = false;
         }
-        if (plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes{-1}) {
+        if (plot->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1)) {
             Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_WONDER");
             errors.push_back(error);
             canStart = false;

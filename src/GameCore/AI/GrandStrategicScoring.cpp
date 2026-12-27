@@ -71,7 +71,7 @@ GameCore::FixedPoint GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes
     if (yield >= PSEUDOYIELD_GPP_GENERAL && yield <= PSEUDOYIELD_GPP_MUSICIAN) {
         const int points = GameCore::Game::Eras::Get().GetPlayerEraScorePerGreatPersonEarned(m_pPlayer->GetID());
         value += ValueManager::NormalizePseudoYields(
-            FixedPointT<8>(points), PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, GameCore::PlayerTypes{-1});
+            FixedPointT<8>(points), PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, static_cast<GameCore::PlayerTypes>(-1));
     }
     if (yield == PSEUDOYIELD_DISTRICT) {
         const auto* era = Definitions::GetEraDefinitions().At(

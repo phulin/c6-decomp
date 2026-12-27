@@ -108,7 +108,7 @@ void OperationPillageCityNode::Execute(
             if (target.TargetType == GameCore::AI::TARGET_ENEMY_PASSIVE_DISTRICT &&
                 (!plot->GetCityAttributes().IsDistrictComplete() ||
                  plot->GetCityAttributes().IsDistrictPillaged() ||
-                 plot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes{-1}))
+                 plot->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1)))
                 continue;
 
             for (const GameCore::AI::Operation::OperationTeam& team : *op) {

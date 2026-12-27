@@ -32,10 +32,10 @@ bool PlotAdjacentToWonderRequirement::MeetsRequirement(
                     [plot](const AiMapChange& change) {
                         return change.PlotIndex == plot->GetIndex();
                     });
-                if (change != changes.end() && change->AddedWonder != BuildingTypes{-1}) {
+                if (change != changes.end() && change->AddedWonder != static_cast<BuildingTypes>(-1)) {
                     hasNeighborWonder = true;
                 }
-                if (plot->GetCityAttributes().GetWonderType() != BuildingTypes{-1}) {
+                if (plot->GetCityAttributes().GetWonderType() != static_cast<BuildingTypes>(-1)) {
                     hasNeighborWonder = true;
                 }
             };

@@ -630,7 +630,7 @@ const char* AddGoalTechNode::Log(const NodeData& data, ACTION_STATE, const Behav
         currentTree.GetContract(myData.TechContract).As<Control::TechResearchContract>();
     output = "";
     if (tech) {
-        if (tech->GetTech() != TechTypes{-1} && Definitions::GetTechnologyDefinitions().At(uint(tech->GetTech())))
+        if (tech->GetTech() != static_cast<TechTypes>(-1) && Definitions::GetTechnologyDefinitions().At(uint(tech->GetTech())))
             output = Definitions::GetTechnologyDefinitions().At(uint(tech->GetTech()))->GetTechnologyType();
         else
             output = "ERROR IN CONTRACT";
@@ -648,7 +648,7 @@ const char* AddGoalTechNode::Log(const NodeData& data, ACTION_STATE, const Behav
         currentTree.GetContract(myData.CivicContract).As<Control::CivicResearchContract>();
     output += "/";
     if (civic) {
-        if (civic->GetCivic() != CivicTypes{-1})
+        if (civic->GetCivic() != static_cast<CivicTypes>(-1))
             output = Definitions::GetCivicDefinitions().At(uint(civic->GetCivic()))->GetCivicType();
         else
             output = "ERROR IN CONTRACT";

@@ -169,7 +169,7 @@ bool Deploy::CanDeployInPlot(const Unit::Instance * pkUnit,
 
     const auto & kDiplomacy = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy();
     if (pkPlot->GetOwner() != pkUnit->GetOwner() &&
-        pkPlot->GetOwner() != PlayerTypes{-1} &&
+        pkPlot->GetOwner() != static_cast<PlayerTypes>(-1) &&
         !kDiplomacy.HasAllied(pkPlot->GetOwner())) return false;
 
     const auto eFeature = pkPlot->GetFeature().GetType();

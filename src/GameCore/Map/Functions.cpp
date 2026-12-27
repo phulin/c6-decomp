@@ -164,7 +164,7 @@ void InitializeUtilities() {
 // Linux XP2 RVA 0x2bbc630
 GameCore::PlotCoord GetAdjacentPlotCoord(int iX, int iY, GameCore::DirectionTypes eDirection,
                                          int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    if (eDirection == GameCore::DirectionTypes{-1}) {
+    if (eDirection == static_cast<GameCore::DirectionTypes>(-1)) {
         const int iMapX = CoordRange(iX, iMapWidth, bWrapX);
         const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
         return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
@@ -185,7 +185,7 @@ GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoord,
                                          GameCore::DirectionTypes eDirection,
                                          int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
     const int iYCoord = kCoord.y;
-    if (eDirection == GameCore::DirectionTypes{-1}) {
+    if (eDirection == static_cast<GameCore::DirectionTypes>(-1)) {
         const int iMapX = CoordRange(kCoord.x, iMapWidth, bWrapX);
         const int iMapY = CoordRange(iYCoord, iMapHeight, bWrapY);
         return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight

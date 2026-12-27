@@ -56,17 +56,17 @@ bool BuildingProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
 
     const auto* plot = pkUnit->GetPlot();
     if (plot == nullptr) return false;
-    if (plot->GetOwner() != GameCore::PlayerTypes{-1} && plot->GetOwner() != pkUnit->GetOwner())
+    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner())
         return false;
 
-    if (plot->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes{-1} ||
+    if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1) ||
         !plot->GetCityAttributes().IsDistrictComplete()) return false;
     if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
             plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
 
     const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
     const auto& queue = city->GetBuildQueue();
-    if (queue.GetCurrentProductionBuilding() == GameCore::BuildingTypes{-1}) return false;
+    if (queue.GetCurrentProductionBuilding() == static_cast<GameCore::BuildingTypes>(-1)) return false;
     if (queue.GetConstructionPlot(queue.GetCurrentProductionBuilding()) != pkUnit->GetPlot()->GetIndex())
         return false;
 
@@ -108,8 +108,8 @@ void BuildingProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& 
 
     const GameCore::FixedPoint percent(percentAdded);
     const GameCore::FixedPoint cost(queue.GetBuildingProductionCost(
-        queue.GetCurrentProductionBuilding(), GameCore::FeatureTypes{-1},
-        GameCore::ResourceTypes{-1}));
+        queue.GetCurrentProductionBuilding(), static_cast<GameCore::FeatureTypes>(-1),
+        static_cast<GameCore::ResourceTypes>(-1)));
     queue.AddProgress(cost * percent / GameCore::FixedPoint(100), GameCore::FixedPoint(0), true);
 
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {

@@ -6,6 +6,6 @@ namespace GameCore {
 
 // Linux XP2 RVA 0x2973d80
 inline OneOffID::OneOffID(uint objectID)
-    : ComponentID(PlayerTypes{-1}, objectID, GAME_ONEOFF_EVENT) {}
+    : ComponentID(static_cast<PlayerTypes>(-1), objectID, GAME_ONEOFF_EVENT) {}
 
 } // namespace GameCore

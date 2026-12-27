@@ -32,7 +32,7 @@ bool AdjustDiplomaticFavorEffect::Analyze(
 
     const FixedPoint value = ValueManager::NormalizePseudoYields(
         FixedPoint{data->m_amount}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR,
-        analysis.Player, PlayerTypes{-1});
+        analysis.Player, static_cast<PlayerTypes>(-1));
     const auto discounted = ValueManager::DiscountTimedIncomeStream(
         value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += discounted.AsInt();

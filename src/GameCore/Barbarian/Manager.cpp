@@ -523,7 +523,7 @@ bool Manager::EvaluateCampLocation(const Map::Plot::Instance* plot, CampLocation
                 lowestHumanHandicap = std::min(lowestHumanHandicap, player->GetHandicap());
         }
     }
-    constexpr HandicapTypes PRINCE_DIFFICULTY{3};
+    constexpr HandicapTypes PRINCE_DIFFICULTY = static_cast<HandicapTypes>(3);
     const int humanCityMinDistance = cityMinDistance +
         (lowestHumanHandicap != HandicapTypes::NO_HANDICAP && lowestHumanHandicap < PRINCE_DIFFICULTY
             ? Context::Globals::GetParameters()->BARBARIAN_CAMP_EXTRA_DISTANCE_PER_LOW_DIFFICULTY() *

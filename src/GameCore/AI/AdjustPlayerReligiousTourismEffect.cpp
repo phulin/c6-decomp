@@ -41,7 +41,7 @@ bool AdjustPlayerReligiousTourismEffect::Analyze(
 
     const FixedPoint income = ValueManager::NormalizePseudoYields(
         FixedPoint{float(religiousTourism) * 0.5f}, GameCore::PSEUDOYIELD_TOURISM,
-        analysis.Player, PlayerTypes{-1});
+        analysis.Player, static_cast<PlayerTypes>(-1));
     const FixedPoint discounted = ValueManager::DiscountTimedIncomeStream(
         income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += discounted.AsInt();

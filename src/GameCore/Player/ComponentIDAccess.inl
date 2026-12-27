@@ -6,7 +6,7 @@
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x1fe6b70
-inline GameCore::PlayerTypes ComponentID::GetOwner() const { return PlayerTypes{m_eOwner}; }
+inline GameCore::PlayerTypes ComponentID::GetOwner() const { return static_cast<PlayerTypes>(m_eOwner); }
 
 // Linux XP2 RVA 0x208e9e0
 inline bool ComponentID::IsValid() const {
@@ -19,7 +19,7 @@ inline GameCore::Player::ComponentID::Type ComponentID::GetType() const {
 }
 
 // Linux XP2 RVA 0x1fd0e30
-inline GameCore::PlayerTypes ComponentID::GetPlayer() const { return PlayerTypes{m_eOwner}; }
+inline GameCore::PlayerTypes ComponentID::GetPlayer() const { return static_cast<PlayerTypes>(m_eOwner); }
 
 // Linux XP2 RVA 0x2724930
 inline void ComponentID::SetID(uint value) { m_nID = value; }

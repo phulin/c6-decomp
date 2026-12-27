@@ -151,17 +151,17 @@ DiplomaticState::~DiplomaticState() {
 
 // Linux XP2 RVA 0x2095de0
 DiplomaticState::DiplomaticState(GameCore::AI::DiplomaticState && rhs)
-    : m_opponent(PlayerTypes{-1}), m_stateName(), m_stateIndex(-1), m_diplomaticBonus(0),
+    : m_opponent(static_cast<PlayerTypes>(-1)), m_stateName(), m_stateIndex(-1), m_diplomaticBonus(0),
       m_isActive(false), m_isUpdating(false), m_hasChangedState(false), m_allowedActions(),
-      m_responseActions(), m_desiredActions(), m_transitions(), m_triggers(), m_owner(PlayerTypes{-1}) {
+      m_responseActions(), m_desiredActions(), m_transitions(), m_triggers(), m_owner(static_cast<PlayerTypes>(-1)) {
     *this = std::move(rhs);
 }
 
 // Linux XP2 RVA 0x2096140
 void DiplomaticState::Uninitialize(GameCore::AI::Diplomatic * ownerDiplomacy) {
-    m_opponent = PlayerTypes{-1};
+    m_opponent = static_cast<PlayerTypes>(-1);
     (void)Context::Globals::GetPlayer(ownerDiplomacy->GetPlayerId());
-    m_owner = PlayerTypes{-1};
+    m_owner = static_cast<PlayerTypes>(-1);
     // XP2 leaves m_isActive intact.
     m_isUpdating = m_hasChangedState = false;
     m_diplomaticBonus = 0;
@@ -179,7 +179,7 @@ void DiplomaticState::InitializeSignals(GameCore::AI::Diplomatic *) {}
 
 // Linux XP2 RVA 0x20961d0
 void DiplomaticState::UpdateState(GameCore::AI::Diplomatic * ownerDiplomacy) {
-    if (!m_isActive || m_isUpdating || m_opponent == PlayerTypes{-1}) return;
+    if (!m_isActive || m_isUpdating || m_opponent == static_cast<PlayerTypes>(-1)) return;
     m_isUpdating = true;
     m_hasChangedState = false;
     m_desiredActions.clear();
@@ -232,7 +232,7 @@ void DiplomaticState::UpdateState(GameCore::AI::Diplomatic * ownerDiplomacy) {
 
 // Linux XP2 RVA 0x20964f0
 void DiplomaticState::UpdateScore(const GameCore::AI::Diplomatic * ownerDiplomacy) {
-    if (!m_isActive || m_opponent == PlayerTypes{-1}) return;
+    if (!m_isActive || m_opponent == static_cast<PlayerTypes>(-1)) return;
     const FixedPoint score{ownerDiplomacy->GetDiplomaticScore(m_opponent)};
     for (auto& transition : m_transitions) transition.Setup(ownerDiplomacy, m_opponent, score);
 }
@@ -255,9 +255,9 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2095c90
 DiplomaticState::DiplomaticState()
-    : m_opponent(PlayerTypes{-1}), m_stateName(), m_stateIndex(-1), m_diplomaticBonus(0),
+    : m_opponent(static_cast<PlayerTypes>(-1)), m_stateName(), m_stateIndex(-1), m_diplomaticBonus(0),
       m_isActive(false), m_isUpdating(false), m_hasChangedState(false), m_allowedActions(),
-      m_responseActions(), m_desiredActions(), m_transitions(), m_triggers(), m_owner(PlayerTypes{-1}) {}
+      m_responseActions(), m_desiredActions(), m_transitions(), m_triggers(), m_owner(static_cast<PlayerTypes>(-1)) {}
 
 // Linux XP2 RVA 0x2095ef0
 GameCore::AI::DiplomaticState & DiplomaticState::operator=(GameCore::AI::DiplomaticState && rhs) {

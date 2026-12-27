@@ -27,7 +27,7 @@ namespace GameCore::Game {
 void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, String::Basic& sText,
                                      bool bIncludePastGreatWorks) const {
     sText = "";
-    if (eIndividual == GreatPersonIndividualTypes{-1}) return;
+    if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
 
     const auto* pkGame = Context::Globals::GetGame();
     const auto* pkIndividual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
@@ -106,11 +106,11 @@ void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, Str
         if (pkIndividual->GetActionRequiresMilitaryUnitDomain()) {
             if (sText != "") sText += " ";
             const auto eDomain = Definition::Utility::NameToDomainType(pkIndividual->GetActionRequiresMilitaryUnitDomainHash());
-            if (eDomain == DomainTypes{2}) {
+            if (eDomain == static_cast<DomainTypes>(2)) {
                 sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_MILITARY_LAND_UNIT").toUTF8();
-            } else if (eDomain == DomainTypes{1}) {
+            } else if (eDomain == static_cast<DomainTypes>(1)) {
                 sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_MILITARY_AIR_UNIT").toUTF8();
-            } else if (eDomain == DomainTypes{0}) {
+            } else if (eDomain == static_cast<DomainTypes>(0)) {
                 sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_MILITARY_SEA_UNIT").toUTF8();
             }
         }
@@ -132,27 +132,27 @@ void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, Str
             if (sText != "") sText += " ";
             const auto eFormation = Definition::Utility::NameToMilitaryFormationType(pkIndividual->GetActionRequiresUnitMilitaryFormationHash());
             const auto eDomain = Definition::Utility::NameToDomainType(pkIndividual->GetActionRequiresMilitaryUnitDomainHash());
-            if (eDomain != DomainTypes{0}) {
+            if (eDomain != static_cast<DomainTypes>(0)) {
                 switch (eFormation) {
-                case MilitaryFormationTypes{0}:
+                case static_cast<MilitaryFormationTypes>(0):
                     sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_STANDARD_MILITARY_FORMATION").toUTF8();
                     break;
-                case MilitaryFormationTypes{1}:
+                case static_cast<MilitaryFormationTypes>(1):
                     sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_CORPS_MILITARY_FORMATION").toUTF8();
                     break;
-                case MilitaryFormationTypes{2}:
+                case static_cast<MilitaryFormationTypes>(2):
                     sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_ARMY_MILITARY_FORMATION").toUTF8();
                     break;
                 }
             } else {
                 switch (eFormation) {
-                case MilitaryFormationTypes{0}:
+                case static_cast<MilitaryFormationTypes>(0):
                     sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_STANDARD_MILITARY_FORMATION_SEA").toUTF8();
                     break;
-                case MilitaryFormationTypes{1}:
+                case static_cast<MilitaryFormationTypes>(1):
                     sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_CORPS_MILITARY_FORMATION_SEA").toUTF8();
                     break;
-                case MilitaryFormationTypes{2}:
+                case static_cast<MilitaryFormationTypes>(2):
                     sText += Localization::Lookup("LOC_GREATPERSON_ACTION_USAGE_ON_UNIT_ARMY_MILITARY_FORMATION_SEA").toUTF8();
                     break;
                 }
@@ -193,7 +193,7 @@ void GreatPeople::GetActionUsageText(GreatPersonIndividualTypes eIndividual, Str
 // Linux XP2 RVA 0x29d20e0
 void GreatPeople::GetPassiveNameText(GreatPersonIndividualTypes eIndividual, String::Basic& sText) const {
     sText = "";
-    if (eIndividual == GreatPersonIndividualTypes{-1}) return;
+    if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
 
     auto* pkGame = Context::Globals::GetGame();
     const auto* pkIndividual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));

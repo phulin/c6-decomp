@@ -42,13 +42,13 @@ bool AdjustUnitSpyOperationTimeEffect::Analyze(
     const auto* data = static_cast<const OperationData*>(baseData);
     if (!data) return false;
 
-    if (analysis.Unit && data->opType != GameCore::UnitOperationTypes{-1}) {
+    if (analysis.Unit && data->opType != static_cast<GameCore::UnitOperationTypes>(-1)) {
         const bool isOperation = analysis.Unit->GetEspionage().GetOperation() == data->opType;
         const FixedPoint expectedValue = ValueManager::NormalizePseudoYields(
             FixedPoint{float(data->m_Amount) * (isOperation ? 1.0f : 0.5f) * 0.01f},
             GameCore::PSEUDOYIELD_UNIT_SPY,
             &GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Unit->GetOwner()),
-            GameCore::PlayerTypes{-1});
+            static_cast<GameCore::PlayerTypes>(-1));
         analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
             expectedValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     }

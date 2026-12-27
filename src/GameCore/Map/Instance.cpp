@@ -358,7 +358,7 @@ GameCore::Map::StartPositioner & Instance::GetStartPositioner() { return m_pkVal
 
 // Linux XP2 RVA 0x2a48370
 GameCore::Map::Continent::Instance * Instance::GetContinentInUse(GameCore::ContinentTypes type) {
-    if (type == GameCore::ContinentTypes{-1}) return nullptr;
+    if (type == static_cast<GameCore::ContinentTypes>(-1)) return nullptr;
     auto it = EditContinents().begin();
     while (it != EditContinents().end()) {
         if (it->GetContinentType() == type) return &*it;
@@ -369,7 +369,7 @@ GameCore::Map::Continent::Instance * Instance::GetContinentInUse(GameCore::Conti
 
 // Linux XP2 RVA 0x2a483e0
 GameCore::Map::Continent::Instance * Instance::AddContinentInUse(GameCore::ContinentTypes type) {
-    if (type == GameCore::ContinentTypes{-1}) return nullptr;
+    if (type == static_cast<GameCore::ContinentTypes>(-1)) return nullptr;
     if (auto* existing = GetContinentInUse(type)) return existing;
     Continent::Instance entry;
     entry.SetContinentType(type);

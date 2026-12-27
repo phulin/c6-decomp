@@ -10,7 +10,7 @@ void AllianceTradeRoutesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & ana
 
 // Linux XP2 RVA 0x20bc150
 bool AllianceTradeRoutesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
-    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1} || analysis.CollectionIndex.FoundItem)
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1) || analysis.CollectionIndex.FoundItem)
         return false;
     analysis.CollectionIndex.FoundItem = true;
     return true;

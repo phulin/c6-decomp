@@ -43,7 +43,7 @@ bool AdjustParadropEffect::Analyze(
         const FixedPoint cost =
             static_cast<float>(analysis.Player->GetUnits().GetCost(analysis.Unit->GetType())) * movementFactor;
         analysis.ExpectedBonusValue += ValueManager::NormalizePseudoYields(
-            cost, GameCore::PSEUDOYIELD_UNIT_COMBAT, nullptr, PlayerTypes{-1}).AsInt();
+            cost, GameCore::PSEUDOYIELD_UNIT_COMBAT, nullptr, static_cast<PlayerTypes>(-1)).AsInt();
     }
 
     return true;

@@ -14,7 +14,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bc070
 void AllianceCombatsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
-    analysis.Unit1 = UnitTypes{-1};
+    analysis.Unit1 = static_cast<UnitTypes>(-1);
     analysis.Count = 0;
 }
 

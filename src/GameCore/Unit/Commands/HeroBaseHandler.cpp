@@ -135,8 +135,8 @@ void HeroBaseHandler::Start(GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d844e0
 int HeroBaseHandler::GetCurrentScaledValue(GameCore::PlayerTypes ePlayer, int iBaseValue,
                                             bool bScaleBySpeed) const {
-    if (ePlayer == GameCore::PlayerTypes{-1} || iBaseValue == 0 ||
-        m_eProgressionModel == GameCore::CostProgressionModels{-1}) {
+    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1) || iBaseValue == 0 ||
+        m_eProgressionModel == static_cast<GameCore::CostProgressionModels>(-1)) {
         return iBaseValue;
     }
 

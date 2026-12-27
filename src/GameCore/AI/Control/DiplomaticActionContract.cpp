@@ -28,8 +28,8 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200cf40
 DiplomaticActionContract::DiplomaticActionContract()
-    : m_enemy("m_enemy", m_syncArchive, PlayerTypes{-1}, false),
-      m_action("m_action", m_syncArchive, DiplomaticActions{-1}, false) {}
+    : m_enemy("m_enemy", m_syncArchive, static_cast<PlayerTypes>(-1), false),
+      m_action("m_action", m_syncArchive, static_cast<DiplomaticActions>(-1), false) {}
 
 // Linux XP2 RVA 0x200d030
 GameCore::AI::Control::Handle DiplomaticActionContract::Initialize(GameCore::PlayerTypes player, GameCore::PlayerTypes enemy, GameCore::AI::DiplomaticActions action, GameCore::IDType owner, int priority) {
@@ -46,7 +46,7 @@ bool DiplomaticActionContract::Execute(GameCore::AI::Diplomatic& controller) {
 
 // Linux XP2 RVA 0x200d0f0
 bool DiplomaticActionContract::Update(const GameCore::AI::Diplomatic& controller) {
-    if (m_enemy == GameCore::PlayerTypes{-1}) return false;
+    if (m_enemy == static_cast<GameCore::PlayerTypes>(-1)) return false;
 
     const auto& player = GameCore::Context::Globals::GetPlayer(controller.GetPlayerId());
     if (m_action == GameCore::AI::INDEX_DIPLOACTION_DENOUNCE) {
@@ -75,7 +75,7 @@ bool DiplomaticActionContract::Update(const GameCore::AI::Diplomatic& controller
 
 // Linux XP2 RVA 0x200d250
 bool DiplomaticActionContract::Validate(const GameCore::AI::Diplomatic&) const {
-    if (m_enemy == GetPlayer() || m_enemy == GameCore::PlayerTypes{-1}) return false;
+    if (m_enemy == GetPlayer() || m_enemy == static_cast<GameCore::PlayerTypes>(-1)) return false;
     return true;
 }
 

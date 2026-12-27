@@ -110,9 +110,9 @@ namespace GameCore::Game {
 String::Basic GreatPeople::TimelineEntry::toLogString() const {
     String::Basic text("");
     text.Format("%s, %s, %s, %d, %d, %d",
-        m_eIndividual == GreatPersonIndividualTypes{-1} ? "No one" :
+        m_eIndividual == static_cast<GreatPersonIndividualTypes>(-1) ? "No one" :
             Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(m_eIndividual))->GetGreatPersonIndividualType(),
-        m_eClass == GreatPersonClassTypes{-1} ? "No class" :
+        m_eClass == static_cast<GreatPersonClassTypes>(-1) ? "No class" :
             Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(m_eClass))->GetGreatPersonClassType(),
         m_eEra == EraTypes::NO_ERA ? "Unknown era" :
             Definitions::GetEraDefinitions().At(static_cast<uint>(m_eEra))->GetEraType(),
@@ -124,7 +124,7 @@ String::Basic GreatPeople::TimelineEntry::toLogString() const {
 void GreatPeople::GetActionNameText(GreatPersonIndividualTypes eIndividual, String::Basic& sText,
                                     bool bIncludePastGreatWorks) const {
     sText = "";
-    if (eIndividual == GreatPersonIndividualTypes{-1}) return;
+    if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
 
     auto* game = Context::Globals::GetGame();
     const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
@@ -153,7 +153,7 @@ void GreatPeople::GetActionNameText(GreatPersonIndividualTypes eIndividual, Stri
 void GreatPeople::GetActionEffectText(GreatPersonIndividualTypes eIndividual, String::Basic& sText,
                                       bool bIncludePastGreatWorks) const {
     sText = "";
-    if (eIndividual == GreatPersonIndividualTypes{-1}) return;
+    if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
 
     auto* game = Context::Globals::GetGame();
     const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
@@ -207,7 +207,7 @@ void GreatPeople::GetActionEffectText(GreatPersonIndividualTypes eIndividual, St
 // Linux XP2 RVA 0x29d2240
 void GreatPeople::GetPassiveEffectText(GreatPersonIndividualTypes eIndividual, String::Basic& sText) const {
     sText = "";
-    if (eIndividual == GreatPersonIndividualTypes{-1}) return;
+    if (eIndividual == static_cast<GreatPersonIndividualTypes>(-1)) return;
 
     auto* game = Context::Globals::GetGame();
     const auto* individual = Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));

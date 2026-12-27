@@ -76,9 +76,9 @@ static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
     GameCore::Cache::CityBuildQueue::EventStream::Manager::PublishUpdate(0x2842ce14, id);
     GameCore::Cache::CityCitizens::EventStream::Manager::PublishUpdate(0xe808a01e, id);
     GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(
-        0xe5999d60, PlayerTypes{id.GetPlayer()});
+        0xe5999d60, static_cast<PlayerTypes>(id.GetPlayer()));
     GameCore::Cache::PlayerTreasury::EventStream::Manager::PublishUpdate(
-        0x20f2116e, PlayerTypes{id.GetPlayer()});
+        0x20f2116e, static_cast<PlayerTypes>(id.GetPlayer()));
 }
 
 // Linux XP2 RVA 0x2717690
@@ -247,7 +247,7 @@ void Manager::OnDistrictChanged(unsigned event, const Events::EventData1* data, 
 
 // Linux XP2 RVA 0x2717580
 void Manager::OnPlayerTurnEnd(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x2717090
@@ -268,35 +268,35 @@ void Manager::OnTradeRouteActivityChanged(unsigned event, const Events::EventDat
 
 // Linux XP2 RVA 0x2717140
 void Manager::OnWarDeclared(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData2});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData2));
 }
 
 // Linux XP2 RVA 0x2717160
 void Manager::OnPeaceMade(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData2});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData2));
 }
 
 // Linux XP2 RVA 0x2717180
 void Manager::OnResearchCompleted(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x2717190
 void Manager::OnPolicyChanged(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
     if (!Reporting::Event::IsInBlock(0xe05ec908) && !Reporting::Event::IsInBlock(0xd559f80d))
-        PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+        PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x27171d0
 void Manager::OnGreatPersonActivated(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->kUnit1.GetOwner()});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->kUnit1.GetOwner()));
 }
 
 // Linux XP2 RVA 0x27171f0
 void Manager::OnAiAdvisorUpdated(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x2717200
@@ -312,7 +312,7 @@ void Manager::OnCityOccupationChanged(unsigned event, const Events::EventData1* 
 // Linux XP2 RVA 0x2717280
 void Manager::OnPlayerResourceChanged(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
     if (!Reporting::Event::IsInBlock(0xe05ec908) && !Reporting::Event::IsInBlock(0x1153df52))
-        PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+        PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x27172c0
@@ -324,23 +324,23 @@ void Manager::OnCityTransfered(unsigned event, const Events::EventData1* data, c
 // Linux XP2 RVA 0x2717320
 void Manager::OnGovernorAssigned(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
     if (data->kCity1.IsValid() && data->iData1 != -1)
-        PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+        PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x27173a0
 void Manager::OnGovernorChanged(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x27173b0
 void Manager::OnGovernorPromoted(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x2717360
 void Manager::OnGovernorEstablished(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
     if (data->kCity1.IsValid() && data->iData1 != -1)
-        PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+        PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x27173c0
@@ -360,17 +360,17 @@ void Manager::OnCulturalIdentityPerturnFromModifiersChanged(unsigned event, cons
 
 // Linux XP2 RVA 0x2717480
 void Manager::OnPlayerAgeChanged(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x2717490
 void Manager::OnPlayerDarkAgeChanged(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x27174a0
 void Manager::OnEmergencyUpdate(unsigned event, const Events::EventData1* data, const ::Data::TypedVariantMap*) {
-    PublishPlayerCityCacheUpdate(event, PlayerTypes{data->iData1});
+    PublishPlayerCityCacheUpdate(event, static_cast<PlayerTypes>(data->iData1));
 }
 
 // Linux XP2 RVA 0x27174b0

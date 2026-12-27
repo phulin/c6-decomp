@@ -26,8 +26,8 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200c310
 TechResearchContract::TechResearchContract()
-    : m_goalTech("m_goalTech", m_syncArchive, TechTypes{-1}, false),
-      m_nextTech("m_nextTech", m_syncArchive, TechTypes{-1}, false),
+    : m_goalTech("m_goalTech", m_syncArchive, static_cast<TechTypes>(-1), false),
+      m_nextTech("m_nextTech", m_syncArchive, static_cast<TechTypes>(-1), false),
       m_bestController("m_bestController", m_syncArchive, GameCore::INVALID_ID, false) {}
 
 // Linux XP2 RVA 0x200c460
@@ -51,7 +51,7 @@ bool TechResearchContract::Update(const Research& controller) {
     const auto& gameTechs = Game::Techs::Get();
     (void)Definitions::GetTechnologyDefinitions();
 
-    if (m_goalTech == TechTypes{-1}) {
+    if (m_goalTech == static_cast<TechTypes>(-1)) {
         CancelContract();
         return false;
     }
@@ -69,7 +69,7 @@ bool TechResearchContract::Update(const Research& controller) {
         SetStatus(ContractProgress::CP_IN_PROGRESS);
     } else if (playerTechs.CanResearch(m_goalTech.get())) {
         m_nextTech = m_goalTech.get();
-    } else if (m_nextTech == TechTypes{-1} || !playerTechs.CanResearch(m_nextTech.get())) {
+    } else if (m_nextTech == static_cast<TechTypes>(-1) || !playerTechs.CanResearch(m_nextTech.get())) {
         ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> neededTechs;
         neededTechs.push_back(m_goalTech.get());
 
@@ -107,7 +107,7 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200c740
 bool TechResearchContract::Validate(const Research& controller) const {
-    return m_goalTech != TechTypes{-1} && !controller.HasTech(m_goalTech.get()) &&
+    return m_goalTech != static_cast<TechTypes>(-1) && !controller.HasTech(m_goalTech.get()) &&
            GetProgress() != decltype(GetProgress())::CP_COMPLETED;
 }
 

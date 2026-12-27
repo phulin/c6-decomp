@@ -116,7 +116,7 @@ bool Economic::Initialize(GameCore::Player::Instance * player) {
         if (GlobalAi::HasAiPersonality(player) && !player->IsBarbarian()) {
             const GameCore::LeaderTypes leader = GlobalAi::GetLeaderType(player);
             auto& savingListReader = Context::Globals::GetGame()->GetGlobalAi().GetSavingsHandler();
-            if (leader != GameCore::LeaderTypes{-1}) {
+            if (leader != static_cast<GameCore::LeaderTypes>(-1)) {
                 const auto* leaderDefinition = Definitions::GetLeaderDefinitions().At(
                     static_cast<unsigned>(leader));
                 const char* leaderName = leaderDefinition->GetLeaderType();
@@ -653,7 +653,7 @@ Economic::Economic()
     : m_syncArchive(*this, "AI::Economic", AutoVariable::GetSyncManager()),
       m_Initialized(false),
       m_player(nullptr),
-      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}, false),
+      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(3), false),
       m_doneOffTurn(false),
       m_currentBalance("m_currentBalance", m_syncArchive, FixedPoint{0}, false),
       m_cityIncome("m_cityIncome", m_syncArchive, FixedPoint{0}, false),
@@ -672,7 +672,7 @@ Economic::Economic()
 // Linux XP2 RVA 0x20a5050
 bool Economic::TryPurchaseBuilding(GameCore::City::Instance * city,
                                    GameCore::BuildingTypes building) {
-    if (city == nullptr || building == GameCore::BuildingTypes{-1}) return false;
+    if (city == nullptr || building == static_cast<GameCore::BuildingTypes>(-1)) return false;
 
     const GameCore::Definition::Building * buildingDefinition =
         GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
@@ -782,7 +782,7 @@ void Economic::PurchaseGreatPeople() {
             GameCore::Definitions::GetGreatPersonClassDefinitions();
     const GameCore::Game::GreatPeople & timeline = GameCore::Game::GreatPeople::Get();
     FixedPoint bestCostPerson{-1};
-    GameCore::GreatPersonIndividualTypes bestGreatPerson{-1};
+    GameCore::GreatPersonIndividualTypes bestGreatPerson = static_cast<GameCore::GreatPersonIndividualTypes>(-1);
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > possibleUseSpots;
 
     for (const auto& greatPersonClass : greatPeople) {
@@ -790,7 +790,7 @@ void Economic::PurchaseGreatPeople() {
             static_cast<GameCore::GreatPersonClassTypes>(greatPersonClass->GetCollectionIndex());
         const GameCore::GreatPersonIndividualTypes gpIndividual =
             timeline.GetAvailablePersonByClass(gpClass);
-        if (gpIndividual == GameCore::GreatPersonIndividualTypes{-1}) continue;
+        if (gpIndividual == static_cast<GameCore::GreatPersonIndividualTypes>(-1)) continue;
 
         if (timeline.CanRecruitPerson(m_player->GetID(), gpIndividual)) {
             GameCore::Player::Operations::Request recruitRequest;
@@ -825,7 +825,7 @@ void Economic::PurchaseGreatPeople() {
         bestGreatPerson = gpIndividual;
     }
 
-    if (bestGreatPerson == GameCore::GreatPersonIndividualTypes{-1}) return;
+    if (bestGreatPerson == static_cast<GameCore::GreatPersonIndividualTypes>(-1)) return;
 
     GameCore::Player::Operations::Request patronizeRequest;
     GameCore::Player::Operations::ParameterMap greatPersonData;

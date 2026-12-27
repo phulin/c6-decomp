@@ -89,7 +89,7 @@ uint CivKnowledge::NumKnownCities() const {
 
 // Linux XP2 RVA 0x2000370
 CivKnowledge::CivKnowledge()
-    : m_owner(PlayerTypes{-1}) {}
+    : m_owner(static_cast<PlayerTypes>(-1)) {}
 
 // Linux XP2 RVA 0x20004f0
 CivKnowledge::~CivKnowledge() {
@@ -98,7 +98,7 @@ CivKnowledge::~CivKnowledge() {
 
 // Linux XP2 RVA 0x2000600
 void CivKnowledge::Uninitialize() {
-    m_owner = PlayerTypes{-1};
+    m_owner = static_cast<PlayerTypes>(-1);
     m_knownCities.deallocate();
     m_yieldAverage.deallocate();
     m_yieldError.deallocate();
@@ -114,7 +114,7 @@ void CivKnowledge::Uninitialize() {
 
 // Linux XP2 RVA 0x20006c0
 void CivKnowledge::Initialize(GameCore::Player::Instance * player) {
-    m_owner = PlayerTypes{player->GetID()};
+    m_owner = static_cast<PlayerTypes>(player->GetID());
     if (!player->IsAlive()) return;
 
     m_knownCities.reserve(20);
@@ -182,7 +182,7 @@ void CivKnowledge::Read(Serialization::IStream & stream) {
     stream >> version;
     int owner;
     stream >> owner;
-    m_owner = GameCore::PlayerTypes{owner};
+    m_owner = static_cast<GameCore::PlayerTypes>(owner);
     stream >> m_knownCities;
     stream >> m_barbarians;
 
@@ -247,7 +247,7 @@ void CivKnowledge::IncrementTurn() {
 
     const auto & gameDiplomacy = GameCore::Game::DiplomaticRelations::Get();
     for (auto & war : m_warKnowledge) {
-        if (war.Opponent() != GameCore::PlayerTypes{-1} &&
+        if (war.Opponent() != static_cast<GameCore::PlayerTypes>(-1) &&
             !gameDiplomacy.IsAtWar(m_owner, war.Opponent()))
             war.DecayScore();
     }
@@ -371,7 +371,7 @@ void CivKnowledge::UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plo
 
 // Linux XP2 RVA 0x2001370
 void CivKnowledge::IntroducePlayer(GameCore::PlayerTypes player) {
-    if (player == GameCore::PlayerTypes{-1}) return;
+    if (player == static_cast<GameCore::PlayerTypes>(-1)) return;
     auto & army = m_playerArmies[int(player)];
     army.Initialize();
     army.Reset();
@@ -543,7 +543,7 @@ void CivKnowledge::StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes w
 
 // Linux XP2 RVA 0x2001f20
 void CivKnowledge::UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore::PlayerTypes player) {
-    if (!unit || player == GameCore::PlayerTypes{-1}) return;
+    if (!unit || player == static_cast<GameCore::PlayerTypes>(-1)) return;
     if (unit->GetOwner() == m_owner)
         m_warKnowledge[int(player)].EnemyKilledMyUnit(unit);
     else

@@ -345,28 +345,28 @@ const char* DecodeTriggerNode::Log(const NodeData& data, ACTION_STATE, const Beh
     ::String::Basic text;
     if (units) {
         for (auto item = units->begin(); item != units->end(); ++item) {
-            if (item->Item == UnitTypes{-1}) continue;
+            if (item->Item == static_cast<UnitTypes>(-1)) continue;
             text.Format("Unit: %s; ", Definitions::GetUnitDefinitions().At(uint(item->Item))->GetUnitType());
             output += text;
         }
     }
     if (buildings) {
         for (auto item = buildings->begin(); item != buildings->end(); ++item) {
-            if (item->Item == BuildingTypes{-1}) continue;
+            if (item->Item == static_cast<BuildingTypes>(-1)) continue;
             text.Format("Building: %s; ", Definitions::GetBuildingDefinitions().At(uint(item->Item))->GetBuildingType());
             output += text;
         }
     }
     if (improvements) {
         for (auto item = improvements->begin(); item != improvements->end(); ++item) {
-            if (item->Item == ImprovementTypes{-1}) continue;
+            if (item->Item == static_cast<ImprovementTypes>(-1)) continue;
             text.Format("Improve: %s; ", Definitions::GetImprovementDefinitions().At(uint(item->Item))->GetImprovementType());
             output += text;
         }
     }
     if (districts) {
         for (auto item = districts->begin(); item != districts->end(); ++item) {
-            if (item->Item == DistrictTypes{-1}) continue;
+            if (item->Item == static_cast<DistrictTypes>(-1)) continue;
             text.Format("District: %s; ", Definitions::GetDistrictDefinitions().At(uint(item->Item))->GetDistrictType());
             output += text;
         }

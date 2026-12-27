@@ -509,9 +509,9 @@ void CityBuild::QueueNextBuild() {
     GameCore::FixedPoint bestBuildingValue(0);
     GameCore::FixedPoint bestProjectValue(0);
     GameCore::FixedPoint bestUnitValue(0);
-    GameCore::BuildingTypes bestBuilding{-1};
-    GameCore::ProjectTypes bestProject{-1};
-    GameCore::UnitTypes bestUnit{-1};
+    GameCore::BuildingTypes bestBuilding = static_cast<GameCore::BuildingTypes>(-1);
+    GameCore::ProjectTypes bestProject = static_cast<GameCore::ProjectTypes>(-1);
+    GameCore::UnitTypes bestUnit = static_cast<GameCore::UnitTypes>(-1);
     if (!(owner.GetMilitaryAI().IsOnWarFooting() ||
           (IsUnderThreat() && (m_pCity->GetDistrict().GetDamage(
               GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) != 0 || m_underAttack.get())))) {
@@ -827,8 +827,8 @@ void CityBuild::AnalyzeCityPlots() {
 GameCore::ImprovementTypes CityBuild::GetBestImprovementFor(
     const GameCore::PlotCoord& plot, const GameCore::Unit::Instance* builder,
     bool canBuildNow) const {
-    GameCore::ImprovementTypes bestImprovement{-1};
-    GameCore::UnitTypes builderType{-1};
+    GameCore::ImprovementTypes bestImprovement = static_cast<GameCore::ImprovementTypes>(-1);
+    GameCore::UnitTypes builderType = static_cast<GameCore::UnitTypes>(-1);
     if (builder) builderType = builder->GetType();
 
     for (const GameCore::AI::CityPlotEvaluation& eval : m_plotEvaluations) {
@@ -882,7 +882,7 @@ void CityBuild::AnalyzeTerrain() {
     GameCore::FixedPoint bestPresentValue = ValueManager::INVALID_PV;
     for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
         if (!evaluation.GetEvaluation().Owned) continue;
-        GameCore::ImprovementTypes curImprovement{-1};
+        GameCore::ImprovementTypes curImprovement = static_cast<GameCore::ImprovementTypes>(-1);
         bool plotIsCleared = false;
         GameCore::FixedPoint curValue =
             evaluation.BestNetPresentValue(0, curImprovement, plotIsCleared);
@@ -1513,7 +1513,7 @@ GameCore::ProjectTypes CityBuild::GetBestProject(GameCore::FixedPoint& presentVa
     const GameCore::AI::CityPlotInfo& evaluation = m_plotEvaluations[0].GetEvaluation();
     if (!evaluation.ProjectPresentValue) return GameCore::ProjectTypes(-1);
     const uint numProjects = Definitions::GetProjectDefinitions().GetCount();
-    GameCore::ProjectTypes best{-1};
+    GameCore::ProjectTypes best = static_cast<GameCore::ProjectTypes>(-1);
     presentValue = ValueManager::INVALID_PV;
     for (uint i = 0; i < numProjects; ++i) {
         if (static_cast<uint>(m_pCity->GetBuildQueue().GetCurrentProductionProject()) == i) continue;
@@ -1673,7 +1673,7 @@ GameCore::UnitTypes CityBuild::GetBestUnit(GameCore::FixedPoint& presentValue,
     const auto& unitDefinitions = Definitions::GetUnitDefinitions();
     const GameCore::Tag::Repository* tags = Context::Globals::GetTags();
     presentValue = ValueManager::INVALID_PV;
-    GameCore::UnitTypes best{-1};
+    GameCore::UnitTypes best = static_cast<GameCore::UnitTypes>(-1);
     for (GameCore::Definition::Unit* const& definition : unitDefinitions) {
         const GameCore::UnitTypes unit =
             GameCore::UnitTypes(definition->GetCollectionIndex());
@@ -1879,11 +1879,11 @@ void CityBuild::CheckForDistrict() {
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
     const auto& districtDefinition =
         Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(bestDistrict));
-    GameCore::TechTypes techNeeded{-1};
+    GameCore::TechTypes techNeeded = static_cast<GameCore::TechTypes>(-1);
     if (!player.GetTechs().HasTechFor(bestDistrict))
         techNeeded = GameCore::TechTypes(
             districtDefinition->GetPrereqTechReference()->GetCollectionIndex());
-    GameCore::CivicTypes civicNeeded{-1};
+    GameCore::CivicTypes civicNeeded = static_cast<GameCore::CivicTypes>(-1);
     if (!player.GetCulture().HasCivicsFor(bestDistrict))
         civicNeeded = GameCore::CivicTypes(
             districtDefinition->GetPrereqCivicReference()->GetCollectionIndex());
@@ -1946,7 +1946,7 @@ GameCore::BuildingTypes CityBuild::GetBestBuilding(GameCore::FixedPoint& present
 
     const auto& buildings = Definitions::GetBuildingDefinitions();
     presentValue = ValueManager::INVALID_PV;
-    GameCore::BuildingTypes best{-1};
+    GameCore::BuildingTypes best = static_cast<GameCore::BuildingTypes>(-1);
     for (GameCore::Definition::Building* const& building : buildings) {
         GameCore::BuildingTypes buildingType =
             static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
@@ -1996,8 +1996,8 @@ void CityBuild::CheckForUnitOrBuilding() {
     GameCore::BuildingTypes bestBuilding = GetBestBuilding(bestBuildingValue, false, false);
     GameCore::UnitTypes bestUnit = GetBestUnit(bestUnitValue, false, true);
 
-    GameCore::TechTypes technology{-1};
-    GameCore::CivicTypes civic{-1};
+    GameCore::TechTypes technology = static_cast<GameCore::TechTypes>(-1);
+    GameCore::CivicTypes civic = static_cast<GameCore::CivicTypes>(-1);
     if (bestBuilding != GameCore::BuildingTypes(-1) && bestBuildingValue >= bestUnitValue) {
         bestUnit = GameCore::UnitTypes(-1);
         bestUnitValue = ValueManager::INVALID_PV;
@@ -2039,7 +2039,7 @@ void CityBuild::CheckForWonder() {
     if (m_eventTrees.get().at(4) != GameCore::INVALID_ID || m_eventHandles.get().at(4).IsEmpty()) return;
 
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
-    GameCore::BuildingTypes bestWonder{-1};
+    GameCore::BuildingTypes bestWonder = static_cast<GameCore::BuildingTypes>(-1);
     GameCore::PlotCoord wonderLocation;
     GameCore::FixedPoint curBestWonderValue(0);
     const auto& buildings = Definitions::GetBuildingDefinitions();
@@ -2145,7 +2145,7 @@ void CityBuild::GetBestImprovements(int numBestImprovements, GameCore::FixedPoin
             if (!info.Owned || !info.CanBuildImprovement) continue;
 
             GameCore::FixedPoint bestCurrentScore(0);
-            GameCore::ImprovementTypes bestImprovement{-1};
+            GameCore::ImprovementTypes bestImprovement = static_cast<GameCore::ImprovementTypes>(-1);
             const GameCore::Map::Plot::Instance* const mapPlot =
                 Context::Globals::GetMap()->GetPlot(info.Location);
             for (uint i = 0; i < numImprovements; ++i) {

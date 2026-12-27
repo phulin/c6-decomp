@@ -130,7 +130,7 @@ void ProposePeaceEvaluator::TakeAction(GameCore::Player::Instance & owner, const
                     owner, opponent, &owner.GetDiplomaticAI(), INDEX_DIPLOACTION_MAKE_PEACE);
                 if (owner.GetDiplomaticAI().TryBuildDeal(
                         *deal, Desirability(owner, opponent, nullptr) / FixedPoint{2}, worth,
-                        isEmergency, PlayerTypes{-1}, false)) {
+                        isEmergency, static_cast<PlayerTypes>(-1), false)) {
                     deal->Validate();
                     Context::Globals::GetGame()->GetSignals().OnDealOffered.Dispatch(
                         &owner, &opponent, ProposalAction::PROPOSED, *deal);

@@ -39,14 +39,14 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x2028880
 void PolicyAnalysis::Initialize(GameCore::PolicyTypes policy, const GameCore::Player::Instance * player) {
     const Definition::Policy_XP1* extension = nullptr;
-    if (policy != PolicyTypes{-1}) {
+    if (policy != static_cast<PolicyTypes>(-1)) {
         const auto* row = Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(policy));
         m_policy = policy;
-        m_slotType = GovernmentSlotTypes{static_cast<int>(row->GetSlotReference()->GetCollectionIndex())};
+        m_slotType = static_cast<GovernmentSlotTypes>(static_cast<int>(row->GetSlotReference()->GetCollectionIndex()));
         if (row) extension = Definitions::GetPolicy_XP1Definitions().Find(row->GetTypeHash());
     } else {
         m_policy = policy;
-        m_slotType = GovernmentSlotTypes{-1};
+        m_slotType = static_cast<GovernmentSlotTypes>(-1);
     }
     m_darkAgePolicy = extension && extension->IsRequiresDarkAge();
     m_goldenAgePolicy = extension && extension->IsRequiresGoldenAge();
@@ -62,19 +62,19 @@ GameCore::FixedPoint PolicyAnalysis::Value() const {
 
 // Linux XP2 RVA 0x202b010
 void PolicyAnalysis::Execute(const uint32) {
-    if (!m_player || m_policy == GameCore::PolicyTypes{-1}) return;
+    if (!m_player || m_policy == static_cast<GameCore::PolicyTypes>(-1)) return;
 
     m_value = -1;
     const auto * const & policyForPrereq =
         GameCore::Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(m_policy));
     const GameCore::CivicTypes prereqCivic = policyForPrereq->GetPrereqCivicReference()
-        ? GameCore::CivicTypes{static_cast<int>(
+        ? static_cast<GameCore::CivicTypes>(static_cast<int>(
               GameCore::Definitions::GetPolicyDefinitions().At(static_cast<unsigned>(m_policy))
-                  ->GetPrereqCivicReference()->GetCollectionIndex())}
-        : GameCore::CivicTypes{-1};
+                  ->GetPrereqCivicReference()->GetCollectionIndex()))
+        : static_cast<GameCore::CivicTypes>(-1);
 
     if (!m_darkAgePolicy) {
-        if (prereqCivic == GameCore::CivicTypes{-1}) return;
+        if (prereqCivic == static_cast<GameCore::CivicTypes>(-1)) return;
         if (!m_player->GetCulture().HasCivic(prereqCivic)
             && m_player->GetCultureAI().CivicValue(prereqCivic) <= GameCore::FixedPoint{0}) {
             return;

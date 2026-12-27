@@ -36,7 +36,7 @@ bool AdjustGovernorPointsEffect::Analyze(
         const Governors& playerGovernors = Governors::Get(analysis.Player->GetID());
         FixedPoint value = ValueManager::NormalizePseudoYields(
             playerGovernors.BestGovernorValue() * FixedPoint{data->m_amount},
-            GameCore::PSEUDOYIELD_GOVERNOR, analysis.Player, PlayerTypes{-1});
+            GameCore::PSEUDOYIELD_GOVERNOR, analysis.Player, static_cast<PlayerTypes>(-1));
         value = ValueManager::DiscountFixedAmount(
             value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
         analysis.ExpectedBonusValue += value.AsInt();

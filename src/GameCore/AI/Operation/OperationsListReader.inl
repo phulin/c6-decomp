@@ -53,7 +53,7 @@ inline void OperationsListReader::Apply(Database::IDatabaseQuery1 * query, Opera
     const auto & targetDef = targets.Find(Utilities::MakeHash(query->GetText(2)));
     const AiTargetType targetType = targetDef
         ? static_cast<AiTargetType>(targetDef->GetCollectionIndex())
-        : AiTargetType{-1};
+        : static_cast<AiTargetType>(-1);
     const char * name = query->GetText(0);
     curList.push_back(OperationDef(name, nameHash, targetType, query->GetText(3)));
     curList.back().Priority = static_cast<Control::ControlPriority>(query->GetInt(4));

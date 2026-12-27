@@ -43,7 +43,7 @@ bool AdjustCityTourismEffect::Analyze(
     if (!analysis.City) return true;
 
     FixedPoint extraTourism{0};
-    if (data->m_greatWorkType != GreatWorkObjectTypes{-1}) {
+    if (data->m_greatWorkType != static_cast<GreatWorkObjectTypes>(-1)) {
         const auto& gwDefs = Definitions::GetGreatWorkObjectTypeDefinitions();
         (void)gwDefs;
         const int numGreatWorks = analysis.City->GetBuildings().GetNumGreatWorks(data->m_greatWorkType);
@@ -54,7 +54,7 @@ bool AdjustCityTourismEffect::Analyze(
     }
 
     const FixedPoint tourismBonus = ValueManager::NormalizePseudoYields(
-        extraTourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
+        extraTourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, static_cast<PlayerTypes>(-1));
     const auto value = ValueManager::DiscountTimedIncomeStream(
         tourismBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += value.AsInt();

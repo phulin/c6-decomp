@@ -28,7 +28,7 @@ void PlotEvaluation::Initialize() {
 // Linux XP2 RVA 0x2192400
 void PlotEvaluation::Reset() {
     Location.SetInvalid();
-    Continent = ContinentTypes{-1};
+    Continent = static_cast<ContinentTypes>(-1);
     InnerRingYield.Reset(0);
     FullCityYield.Reset(0);
     NumTerrains.Reset(0);

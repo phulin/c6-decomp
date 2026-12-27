@@ -72,7 +72,7 @@ bool Pillage::ClassParameters::Read(Serialization::IStream & loadFrom) {
         loadFrom >> eImprovementType;
     } else {
         uiModifiers = 0;
-        eImprovementType = ImprovementTypes{-1};
+        eImprovementType = static_cast<ImprovementTypes>(-1);
     }
     return true;
 }
@@ -82,7 +82,7 @@ bool Pillage::ClassParameters::Read(const Data::TypedVariantMap & kParameters) {
     const auto * improvement = kParameters.FindVariant(0xcbcb6fb5u);
     eImprovementType = improvement
         ? GameCore::Types::GetIndex(static_cast<ImprovementTypes>(improvement->GetValue().m_iValue))
-        : ImprovementTypes{-1};
+        : static_cast<ImprovementTypes>(-1);
     return true;
 }
 
@@ -123,7 +123,7 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
     if (!pkUnit || !pkPlot) return false;
     if (!Rules::Combat::Get().CanPillage(pkUnit)) return false;
 
-    if (pkPlot->GetOwner() != PlayerTypes{-1}) {
+    if (pkPlot->GetOwner() != static_cast<PlayerTypes>(-1)) {
         const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
         if (!player.IsAtWarWith(pkPlot->GetOwner())) return false;
 
@@ -138,7 +138,7 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
     if (!pkUnit->CanMove()) return false;
 
     const auto improvement = pkPlot->GetImprovementType();
-    if (improvement == ImprovementTypes{-1}) {
+    if (improvement == static_cast<ImprovementTypes>(-1)) {
         const auto * district = City::CManager::GetDistrictAt(pkPlot->GetLocation());
         if (!district) return false;
 
@@ -158,7 +158,7 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
 
     if (pkResults) {
         const auto plunderType = Combat::Manager::GetPlunderType(pkUnit, pkPlot->GetLocation());
-        if (plunderType != PlunderTypes{-1}) {
+        if (plunderType != static_cast<PlunderTypes>(-1)) {
             int amount;
             if (plunderType == PlunderTypes::PLUNDER_HEAL)
                 amount = Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), false);
@@ -221,9 +221,9 @@ void Pillage::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
             static_cast<int>(improvement));
         player.EditStats().ChangeNumPillagedTiles(1);
 
-        BuildingTypes building = BuildingTypes{-1};
-        DistrictTypes districtType = DistrictTypes{-1};
-        if (improvement != ImprovementTypes{-1}) {
+        BuildingTypes building = static_cast<BuildingTypes>(-1);
+        DistrictTypes districtType = static_cast<DistrictTypes>(-1);
+        if (improvement != static_cast<ImprovementTypes>(-1)) {
             Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
                 plot, true, pkUnit->GetOwner());
         } else {
@@ -232,7 +232,7 @@ void Pillage::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
 
             auto * city = district->EditCity();
             building = district->GetFirstPillagableBuilding();
-            if (building != BuildingTypes{-1}) {
+            if (building != static_cast<BuildingTypes>(-1)) {
                 district->EditCity()->EditBuildings().SetPillaged(building, true, false, pkUnit->GetOwner());
             } else {
                 if (!district->IsComplete() || district->IsPillaged() || district->GetDefinition()->IsInternalOnly())

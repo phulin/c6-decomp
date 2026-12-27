@@ -136,7 +136,7 @@ void EspionageManager::Initialize() {
 
 // Linux XP2 RVA 0x20b9bd0
 void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
-    if (ePlayer != PlayerTypes{-1}) AddEspionageAi(ePlayer);
+    if (ePlayer != static_cast<PlayerTypes>(-1)) AddEspionageAi(ePlayer);
 }
 
 } // namespace GameCore::AI

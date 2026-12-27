@@ -97,10 +97,10 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &, cons
 
     const auto & routeBuilder = map->GetRouteBuilder();
     const auto * unitPlot = pkUnit->GetPlot();
-    const auto type = routeBuilder.GetBestRouteToBuild(unitPlot, pkUnit->GetOwner(), UnitTypes{-1});
+    const auto type = routeBuilder.GetBestRouteToBuild(unitPlot, pkUnit->GetOwner(), static_cast<UnitTypes>(-1));
 
     if (!bIsExclusionTest) {
-        if (type == RouteTypes{-1}) return false;
+        if (type == static_cast<RouteTypes>(-1)) return false;
         if (type == pkPlot->GetRouteType()) return false;
         if (!routeBuilder.CanHaveRoute(pkPlot, type)) return false;
     }
@@ -128,10 +128,10 @@ void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCalle
 
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     auto & routes = Context::Globals::GetMap()->GetRouteBuilder();
-    const auto type = routes.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), UnitTypes{-1});
-    if (type != RouteTypes{-1}) {
+    const auto type = routes.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), static_cast<UnitTypes>(-1));
+    if (type != static_cast<RouteTypes>(-1)) {
         Context::Globals::EditMap()->GetRouteBuilder().SetRouteType(
-            Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), type, PlayerTypes{-1});
+            Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), type, static_cast<PlayerTypes>(-1));
         Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u,
             GetHash()),
             pkUnit->GetComponentID(), static_cast<int>(type));

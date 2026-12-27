@@ -90,7 +90,7 @@ Contract::~Contract() {
 // Linux XP2 RVA 0x20182e0
 Handle::Handle() {
     m_contract = nullptr;
-    m_player = PlayerTypes{-1};
+    m_player = static_cast<PlayerTypes>(-1);
     m_id = UINT32_MAX;
 }
 

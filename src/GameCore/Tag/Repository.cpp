@@ -235,8 +235,8 @@ bool Repository::GetTypeIndex(TypeHash typeHash, ContainerIndex& index) const {
 }
 
 // Linux XP2 RVA 0x2d53230
-std::tuple<std::__wrap_iter<const std::tuple<unsigned int, unsigned int>*>,
-           std::__wrap_iter<const std::tuple<unsigned int, unsigned int>*> >
+std::tuple<std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator,
+           std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator >
 Repository::GetTypeTagRange(ContainerIndex typeIndex) const {
     const auto typeLower = ASL::StdLib::Lower_bound::lower_bound(
         m_TypeTags.cbegin(), m_TypeTags.cend(), typeIndex,
@@ -254,8 +254,8 @@ Repository::GetTypeTagRange(ContainerIndex typeIndex) const {
 }
 
 // Linux XP2 RVA 0x2d52ec0
-std::tuple<std::__wrap_iter<const std::tuple<unsigned int, unsigned int>*>,
-           std::__wrap_iter<const std::tuple<unsigned int, unsigned int>*> >
+std::tuple<std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator,
+           std::vector<std::tuple<unsigned int, unsigned int> >::const_iterator >
 Repository::GetTagTypeRange(ContainerIndex tagIndex) const {
     const auto tagLower = ASL::StdLib::Lower_bound::lower_bound(
         m_TaggedTypes.cbegin(), m_TaggedTypes.cend(), tagIndex,

@@ -132,8 +132,8 @@ bool WMDStrike::CanStart(const Unit::Instance * pkUnit, const Operation & kReque
     if (!Rules::Combat::Get().CanUseWMD(pkUnit, nullptr)) return false;
     if (!bIsExclusionTest) {
         const WMDTypes eWMD = kRequest.pkParameters
-            ? GetParameters(kRequest.pkParameters.get())->eWMDType : WMDTypes{-1};
-        if (eWMD == WMDTypes{-1}) return false;
+            ? GetParameters(kRequest.pkParameters.get())->eWMDType : static_cast<WMDTypes>(-1);
+        if (eWMD == static_cast<WMDTypes>(-1)) return false;
 
         const PlayerTypes eOwner = pkUnit->GetOwner();
         if (eOwner == static_cast<PlayerTypes>(-1)) return false;

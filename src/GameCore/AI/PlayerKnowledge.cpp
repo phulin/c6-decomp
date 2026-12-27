@@ -16,7 +16,7 @@ PlayerKnowledge::PlayerKnowledge()
 
 // Linux XP2 RVA 0x1fffad0
 void PlayerKnowledge::Update() {
-    if (m_playerId == GameCore::PlayerTypes{-1}) {
+    if (m_playerId == static_cast<GameCore::PlayerTypes>(-1)) {
         return;
     }
 

@@ -121,7 +121,7 @@ bool BuildImprovement::ClassParameters::Read(const Data::TypedVariantMap & kPara
         eImprovementType = GameCore::Types::GetIndex(
             static_cast<GameCore::ImprovementTypes>(improvement->GetValue().m_iValue));
     } else {
-        eImprovementType = GameCore::ImprovementTypes{-1};
+        eImprovementType = static_cast<GameCore::ImprovementTypes>(-1);
     }
     return true;
 }
@@ -220,9 +220,9 @@ bool BuildImprovement::CanStart(const Unit::Instance * pkUnit, const Operation &
 
     GameCore::ImprovementTypes eImprovement = kRequest.pkParameters
         ? static_cast<const ClassParameters *>(kRequest.pkParameters.get())->eImprovementType
-        : GameCore::ImprovementTypes{-1};
+        : static_cast<GameCore::ImprovementTypes>(-1);
     const GameCore::Definition::ImprovementReference pkImprovement =
-        eImprovement != GameCore::ImprovementTypes{-1} ? GetImprovementReference(eImprovement) : nullptr;
+        eImprovement != static_cast<GameCore::ImprovementTypes>(-1) ? GetImprovementReference(eImprovement) : nullptr;
     if (pkImprovement) {
         if (pkResults) {
             const GameCore::Map::Improvement::Yields & mapYields = GameCore::Context::Globals::GetMap()->GetImprovementYields();
@@ -243,8 +243,8 @@ bool BuildImprovement::CanStart(const Unit::Instance * pkUnit, const Operation &
 
             const GameCore::YieldTypes eYieldFromAppeal = pkImprovement->GetYieldFromAppealReference()
                 ? static_cast<GameCore::YieldTypes>(pkImprovement->GetYieldFromAppealReference()->GetCollectionIndex())
-                : GameCore::YieldTypes{-1};
-            if (eYieldFromAppeal != GameCore::YieldTypes{-1}) {
+                : static_cast<GameCore::YieldTypes>(-1);
+            if (eYieldFromAppeal != static_cast<GameCore::YieldTypes>(-1)) {
                 const int iAppeal = pkPlot->GetAppeal();
                 int iYieldFromAppeal = (GameCore::FixedPoint(iAppeal) *
                     GameCore::FixedPoint(pkImprovement->GetYieldFromAppealPercent()) /
@@ -382,7 +382,7 @@ bool BuildImprovement::CanStart(const Unit::Instance * pkUnit, const Operation &
                     ePlayer, eImprovement, pkPlot, pkResults)) {
                     GameCore::ImprovementTypes ePlotImprovement = pkPlot->GetImprovementType();
                     bool bPlotHasIndustry = false;
-                    if (ePlotImprovement != GameCore::ImprovementTypes{-1}) {
+                    if (ePlotImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
                         const GameCore::Definition::Improvement * const plotImprovementInfo =
                             GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(ePlotImprovement));
                         (void)plotImprovementInfo;
@@ -469,16 +469,16 @@ bool BuildImprovement::CanStart(const Unit::Instance * pkUnit, const Operation &
 // Linux XP2 RVA 0x2d97f80
 GameCore::ImprovementTypes BuildImprovement::GetBestValidImprovement(const Map::Plot::Instance * pkPlot,
     const Unit::Instance * pkUnit, GameCore::PlayerTypes ePlayer) {
-    if (pkPlot && pkPlot->GetImprovementType() == GameCore::ImprovementTypes{-1}) {
-        if (pkPlot->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes{-1}) {
+    if (pkPlot && pkPlot->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1)) {
+        if (pkPlot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
             const GameCore::City::Instance * const & city = GameCore::City::CManager::GetCity(
                 pkPlot->GetCityAttributes().GetOwningCity());
-            if (!city) return GameCore::ImprovementTypes{-1};
+            if (!city) return static_cast<GameCore::ImprovementTypes>(-1);
             if (city->HasCityBuildAI()) {
                 const GameCore::AI::CityBuild & cityAi = city->GetCityBuildAI();
                 const GameCore::ImprovementTypes bestImprovement =
                     cityAi.GetBestImprovementFor(pkPlot->GetLocation(), pkUnit, true);
-                if (bestImprovement != GameCore::ImprovementTypes{-1}) return bestImprovement;
+                if (bestImprovement != static_cast<GameCore::ImprovementTypes>(-1)) return bestImprovement;
             }
 
             const GameCore::Map::Improvement::Builder & kBuilder =
@@ -495,7 +495,7 @@ GameCore::ImprovementTypes BuildImprovement::GetBestValidImprovement(const Map::
             }
         }
     }
-    return GameCore::ImprovementTypes{-1};
+    return static_cast<GameCore::ImprovementTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2d980d0
@@ -514,7 +514,7 @@ void BuildImprovement::Start(Unit::Instance * pkUnit, const Node & kNode, StartD
             static_cast<GameCore::ImprovementTypes>(pkImprovement->GetCollectionIndex());
         GameCore::Map::Improvement::Builder & kBuilder = GameCore::Context::Globals::EditMap()->GetImprovementBuilder();
         kBuilder.SetImprovementType(GameCore::Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), eImprovement,
-            pkUnit->GetOwner(), GameCore::DirectionTypes{-1}, false);
+            pkUnit->GetOwner(), static_cast<GameCore::DirectionTypes>(-1), false);
 
         bool bCaptureOwned;
         if (kPlayer.GetCulture().IsCultureBombTrigger(eImprovement, &bCaptureOwned)) {

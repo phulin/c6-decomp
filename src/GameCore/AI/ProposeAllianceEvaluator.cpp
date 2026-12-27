@@ -43,14 +43,14 @@ GameCore::FixedPoint ProposeAllianceEvaluator::Cost(
     if (actionFavorability == DiplomaticPreference::FAVORED)
         return GameCore::FixedPoint{0};
 
-    if (allianceType != GameCore::AllianceTypes{-1}) {
+    if (allianceType != static_cast<GameCore::AllianceTypes>(-1)) {
         const auto * const & allianceDef = GameCore::Definitions::GetAllianceDefinitions().At(
             static_cast<unsigned int>(allianceType));
         if (allianceDef) {
             for (const auto * const & actionDef : allianceDef->GetActionCollection()) {
                 const auto allianceAction = static_cast<GameCore::AI::DiplomaticActions>(
                     actionDef->GetCollectionIndex());
-                if (allianceAction == GameCore::AI::DiplomaticActions{-1}) return cost;
+                if (allianceAction == static_cast<GameCore::AI::DiplomaticActions>(-1)) return cost;
 
                 cost = GameCore::AI::DiploActions::GetActionCost(
                     owner, other, diplo, allianceAction);
@@ -58,7 +58,7 @@ GameCore::FixedPoint ProposeAllianceEvaluator::Cost(
                     .GetAllianceValue();
 
                 const int currentAllianceLevel = owner.GetDiplomacy().GetAllianceLevelWithPlayer(
-                    GameCore::PlayerTypes{static_cast<int>(other.GetID()) - 1});
+                    static_cast<GameCore::PlayerTypes>(static_cast<int>(other.GetID()) - 1));
                 if (currentAllianceLevel < 0) return -GameCore::AI::ValueManager::INVALID_PV;
 
                 const auto & modifierLists = GameCore::Context::Globals::GetGame()
@@ -69,7 +69,7 @@ GameCore::FixedPoint ProposeAllianceEvaluator::Cost(
                     &modifierLists.at(static_cast<std::size_t>(static_cast<int>(allianceType))));
 
                 if (GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(
-                        owner.GetID(), other.GetID()) != GameCore::SecretSocietyTypes{-1})
+                        owner.GetID(), other.GetID()) != static_cast<GameCore::SecretSocietyTypes>(-1))
                     cost *= GameCore::FixedPoint{0.5f};
                 break;
             }
@@ -89,14 +89,14 @@ GameCore::FixedPoint ProposeAllianceEvaluator::Desirability(
     if (actionFavorability == DiplomaticPreference::DISFAVORED)
         return GameCore::AI::ValueManager::INVALID_PV;
 
-    if (allianceType != GameCore::AllianceTypes{-1}) {
+    if (allianceType != static_cast<GameCore::AllianceTypes>(-1)) {
         const auto * const & allianceDef = GameCore::Definitions::GetAllianceDefinitions().At(
             static_cast<unsigned int>(allianceType));
         if (allianceDef) {
             for (const auto * const & actionDef : allianceDef->GetActionCollection()) {
                 const auto allianceAction = static_cast<GameCore::AI::DiplomaticActions>(
                     actionDef->GetCollectionIndex());
-                if (allianceAction == GameCore::AI::DiplomaticActions{-1}) return worth;
+                if (allianceAction == static_cast<GameCore::AI::DiplomaticActions>(-1)) return worth;
 
                 worth = GameCore::AI::DiploActions::GetActionWorth(
                     owner, other, diplo, allianceAction);
@@ -104,7 +104,7 @@ GameCore::FixedPoint ProposeAllianceEvaluator::Desirability(
                     .GetAllianceValue();
 
                 const int currentAllianceLevel = owner.GetDiplomacy().GetAllianceLevelWithPlayer(
-                    GameCore::PlayerTypes{static_cast<int>(other.GetID()) - 1});
+                    static_cast<GameCore::PlayerTypes>(static_cast<int>(other.GetID()) - 1));
                 if (currentAllianceLevel < 0) return GameCore::FixedPoint{0};
 
                 const auto & modifierLists = GameCore::Context::Globals::GetGame()
@@ -115,7 +115,7 @@ GameCore::FixedPoint ProposeAllianceEvaluator::Desirability(
                     &modifierLists.at(static_cast<std::size_t>(static_cast<int>(allianceType))));
 
                 if (GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(
-                        owner.GetID(), other.GetID()) != GameCore::SecretSocietyTypes{-1})
+                        owner.GetID(), other.GetID()) != static_cast<GameCore::SecretSocietyTypes>(-1))
                     worth *= GameCore::FixedPoint{2};
                 break;
             }

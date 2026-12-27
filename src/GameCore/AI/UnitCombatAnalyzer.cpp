@@ -36,7 +36,7 @@ bool UnitCombatAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) 
 
 // Linux XP2 RVA 0x20bcec0
 void UnitCombatAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
-    analysis.Unit1 = UnitTypes{-1};
+    analysis.Unit1 = static_cast<UnitTypes>(-1);
     analysis.Count = 0;
 }
 

@@ -114,8 +114,8 @@ Religious::Religious()
     : m_syncArchive(*this, AutoVariableString("AI::Religious"), AutoVariable::GetSyncManager()),
       m_player(nullptr),
       m_isInitialized("m_isInitialized", m_syncArchive, false, false),
-      m_priority("m_priority", m_syncArchive, Control::ControlPriority{2}, false),
-      m_favoredReligion("m_favoredReligion", m_syncArchive, GameCore::ReligionTypes{-1}, false),
+      m_priority("m_priority", m_syncArchive, static_cast<Control::ControlPriority>(2), false),
+      m_favoredReligion("m_favoredReligion", m_syncArchive, static_cast<GameCore::ReligionTypes>(-1), false),
       m_mustFoundPantheon("m_mustFoundPantheon", m_syncArchive, false, false),
       m_isReligionComplete("m_isReligionComplete", m_syncArchive, false, false),
       m_onlyConvertOwnCities("m_onlyConvertOwnCities", m_syncArchive, false, false),
@@ -159,7 +159,7 @@ bool Religious::Initialize(GameCore::Player::Instance* player) {
     InitializeArchive();
     InitializeSignals();
     InitializeBeliefAnalyzers();
-    m_favoredReligion = GameCore::ReligionTypes{-1};
+    m_favoredReligion = static_cast<GameCore::ReligionTypes>(-1);
     m_mustFoundPantheon = false;
     m_isReligionComplete = false;
     m_onlyConvertOwnCities = false;
@@ -236,7 +236,7 @@ void Religious::Uninitialize() {
 
 // Linux XP2 RVA 0x21733a0
 GameCore::BeliefTypes Religious::ChoosePantheonBelief() const {
-    GameCore::BeliefTypes bestBelief{-1};
+    GameCore::BeliefTypes bestBelief = static_cast<GameCore::BeliefTypes>(-1);
     GameCore::FixedPoint bestValue{0};
     const auto& definitions = Definitions::GetBeliefDefinitions();
     for (const auto& analysis : m_beliefAnalyzers.get()) {
@@ -244,7 +244,7 @@ GameCore::BeliefTypes Religious::ChoosePantheonBelief() const {
         const auto* beliefClass = belief->GetBeliefClassTypeReference();
         if (beliefClass->GetCollectionIndex() != 0 || analysis.IsTaken()) continue;
         const GameCore::FixedPoint bonus = analysis.GetBonus();
-        if (bonus > bestValue || bestBelief == GameCore::BeliefTypes{-1}) {
+        if (bonus > bestValue || bestBelief == static_cast<GameCore::BeliefTypes>(-1)) {
             bestBelief = analysis.GetBelief();
             bestValue = analysis.GetBonus();
         }
@@ -265,13 +265,13 @@ bool Religious::TryPurchaseUnit(GameCore::City::Instance* city, GameCore::UnitTy
         }
         if (Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unit))->GetReligiousStrength() != 0 &&
             !it->GetGold().IsUnitFaithPurchaseEnabled(unit) &&
-            (m_favoredReligion == GameCore::ReligionTypes{-1} ||
+            (m_favoredReligion == static_cast<GameCore::ReligionTypes>(-1) ||
              it->GetReligion().GetMajorityReligion() != m_favoredReligion.get())) {
             continue;
         }
         GameCore::City::Commands::Request purchaseRequest;
         if (GameCore::City::Commands::Purchase::MakeRequest(
-                unit, GameCore::MilitaryFormationTypes{0}, it->GetLocation(),
+                unit, static_cast<GameCore::MilitaryFormationTypes>(0), it->GetLocation(),
                 GameCore::YIELD_FAITH, &purchaseRequest) &&
             GameCore::City::Commands::Manager::Edit().CanStart(
                     &*it, nullptr, purchaseRequest, false, nullptr)) {
@@ -289,7 +289,7 @@ bool Religious::TryPurchaseBuilding(GameCore::City::Instance* city,
     auto& playerCities = m_player->EditCities();
     for (auto it = playerCities.Begin(); it != playerCities.End(); ++it) {
         if (city && &*it != city) continue;
-        if (it->GetReligion().GetMajorityReligion() == GameCore::ReligionTypes{-1}) continue;
+        if (it->GetReligion().GetMajorityReligion() == static_cast<GameCore::ReligionTypes>(-1)) continue;
         GameCore::City::Commands::Request purchaseRequest;
         if (GameCore::City::Commands::Purchase::MakeRequest(
                 building, it->GetLocation(), GameCore::YIELD_FAITH, &purchaseRequest)) {
@@ -353,11 +353,11 @@ void Religious::DoTurnActivate(Control::ControlPriority priority, bool firstActi
     } else if (m_player->GetReligion().GainsFounderBeliefOfMajorityReligion()) {
         m_onlyConvertOwnCities = true;
         const GameCore::ReligionTypes majority = m_player->GetReligion().GetReligionInMajorityOfCities();
-        if (majority != GameCore::ReligionTypes{-1}) {
+        if (majority != static_cast<GameCore::ReligionTypes>(-1)) {
             m_favoredReligion = majority;
         } else {
             const Game::Religion& religionManager = Game::Religion::Get();
-            GameCore::ReligionTypes bestReligion{-1};
+            GameCore::ReligionTypes bestReligion = static_cast<GameCore::ReligionTypes>(-1);
             const int threshold = static_cast<int>(std::ceil(
                 static_cast<float>(Player::Manager::GetInstance().GetWasEverAliveMajorsCount()) *
                 2.0f / 3.0f));
@@ -370,7 +370,7 @@ void Religious::DoTurnActivate(Control::ControlPriority priority, bool firstActi
                     bestReligion = religion.m_eReligion;
                 }
             }
-            if (bestReligion != GameCore::ReligionTypes{-1}) m_favoredReligion = bestReligion;
+            if (bestReligion != static_cast<GameCore::ReligionTypes>(-1)) m_favoredReligion = bestReligion;
         }
     }
 
@@ -406,7 +406,7 @@ bool Religious::DoTurn(Control::ControlPriority priority) {
         m_religiousUnitContract.edit().Release();
     }
 
-    GameCore::UnitTypes bestReligiousUnit{-1};
+    GameCore::UnitTypes bestReligiousUnit = static_cast<GameCore::UnitTypes>(-1);
     GameCore::FixedPoint bestPresentValue{0};
     bool bestUnitIsHero = false;
     const Game::HeroesManager& heroes = Game::HeroesManager::Get();
@@ -417,7 +417,7 @@ bool Religious::DoTurn(Control::ControlPriority priority) {
         if (unitDefinition->GetPseudoYieldReference() &&
             unitDefinition->GetPseudoYieldReference()->GetCollectionIndex() ==
                 static_cast<unsigned>(GameCore::PSEUDOYIELD_UNIT_RELIGIOUS) &&
-            m_favoredReligion != GameCore::ReligionTypes{-1}) {
+            m_favoredReligion != static_cast<GameCore::ReligionTypes>(-1)) {
             const int unitCost = m_player->GetUnits().GetCost(unitType);
             const GameCore::FixedPoint unitFaithValue = ValueManager::NormalizeYields(
                 GameCore::FixedPoint{unitCost}, GameCore::YIELD_FAITH, nullptr);
@@ -426,10 +426,10 @@ bool Religious::DoTurn(Control::ControlPriority priority) {
                 const GameCore::FixedPoint presentValue = city.GetCityBuildAI().PresentValueOf(
                     static_cast<GameCore::UnitTypes>(unitDefinition->GetCollectionIndex()));
                 if (city.GetBuildQueue().CanTrain(unitType, true, nullptr,
-                                                  GameCore::MilitaryFormationTypes{0}, false, false) &&
+                                                  static_cast<GameCore::MilitaryFormationTypes>(0), false, false) &&
                     (presentValue > unitFaithValue ||
                      faithAvailable >= GameCore::FixedPoint{unitCost * 2}) &&
-                    (presentValue > bestPresentValue || bestReligiousUnit == GameCore::UnitTypes{-1}) &&
+                    (presentValue > bestPresentValue || bestReligiousUnit == static_cast<GameCore::UnitTypes>(-1)) &&
                     !bestUnitIsHero) {
                     bestReligiousUnit = static_cast<GameCore::UnitTypes>(unitDefinition->GetCollectionIndex());
                     bestPresentValue = presentValue;
@@ -445,7 +445,7 @@ bool Religious::DoTurn(Control::ControlPriority priority) {
                     GameCore::FixedPoint{unitCost}, GameCore::YIELD_FAITH, nullptr);
                 const GameCore::FixedPoint faithAvailable = m_player->GetReligion().GetFaithBalance();
                 if (faithAvailable >= GameCore::FixedPoint{unitCost} &&
-                    (unitFaithCost > bestPresentValue || bestReligiousUnit == GameCore::UnitTypes{-1} ||
+                    (unitFaithCost > bestPresentValue || bestReligiousUnit == static_cast<GameCore::UnitTypes>(-1) ||
                      !bestUnitIsHero)) {
                     bestReligiousUnit = static_cast<GameCore::UnitTypes>(unitDefinition->GetCollectionIndex());
                     bestPresentValue = unitFaithCost;
@@ -455,7 +455,7 @@ bool Religious::DoTurn(Control::ControlPriority priority) {
         }
     }
 
-    if (bestReligiousUnit != GameCore::UnitTypes{-1}) {
+    if (bestReligiousUnit != static_cast<GameCore::UnitTypes>(-1)) {
         m_religiousUnitContract =
             Context::Globals::GetGame()->GetGlobalAi().GetControlFactory().CreateContract(
                 Control::ContractType::CreateUnit);
@@ -488,10 +488,10 @@ void Religious::OnReligionCreated() {
         return;
     }
     auto& gameReligion = Game::Religion::Edit();
-    m_favoredReligion = ReligionTypes{-1};
+    m_favoredReligion = static_cast<ReligionTypes>(-1);
     Context::Globals::GetGame()->GetGlobalAi();
     const LeaderTypes eLeader = GlobalAi::GetLeaderType(m_player);
-    if (eLeader != LeaderTypes{-1}) {
+    if (eLeader != static_cast<LeaderTypes>(-1)) {
         for (const auto& pReligion :
              Definitions::GetLeaderDefinitions().At(static_cast<uint>(eLeader))->GetReligionCollection()) {
             if (pReligion &&
@@ -501,7 +501,7 @@ void Religious::OnReligionCreated() {
             }
         }
     }
-    if (m_favoredReligion == ReligionTypes{-1}) {
+    if (m_favoredReligion == static_cast<ReligionTypes>(-1)) {
         const auto* pCivilization =
             Definitions::GetCivilizationDefinitions().Find(static_cast<uint>(m_player->GetCivilizationType()));
         if (pCivilization) {
@@ -514,7 +514,7 @@ void Religious::OnReligionCreated() {
             }
         }
     }
-    if (m_favoredReligion == ReligionTypes{-1}) {
+    if (m_favoredReligion == static_cast<ReligionTypes>(-1)) {
         const auto& religions = Definitions::GetReligionDefinitions();
         Utilities::WeightedVector<ReligionTypes, 1> choices;
         for (const auto& pReligion : religions) {
@@ -544,16 +544,16 @@ void Religious::OnReligiousBeliefAdded() {
     auto& gameReligion = Game::Religion::Edit();
     const ReligionTypes eReligion = m_player->GetReligion().GetReligionTypeCreated();
     Definitions::GetBeliefDefinitions();
-    BeliefTypes eBestBelief{-1};
+    BeliefTypes eBestBelief = static_cast<BeliefTypes>(-1);
     GameCore::FixedPoint xBestBonus(0);
     bool bFoundFollowerBelief = false;
     for (const auto& analysis : m_beliefAnalyzers.get()) {
-        const bool bFollowerBelief = analysis.GetBeliefClass() == BeliefClassTypes{1};
-        if (analysis.IsTaken() || analysis.GetBeliefClass() == BeliefClassTypes{0}) {
+        const bool bFollowerBelief = analysis.GetBeliefClass() == static_cast<BeliefClassTypes>(1);
+        if (analysis.IsTaken() || analysis.GetBeliefClass() == static_cast<BeliefClassTypes>(0)) {
             continue;
         }
         const bool bBetter = analysis.GetBonus() > xBestBonus;
-        if ((eBestBelief == BeliefTypes{-1} || bBetter || (!bFoundFollowerBelief && bFollowerBelief)) &&
+        if ((eBestBelief == static_cast<BeliefTypes>(-1) || bBetter || (!bFoundFollowerBelief && bFollowerBelief)) &&
             gameReligion.IsNewTypeForReligion(analysis.GetBelief(), eReligion) &&
             (!bFoundFollowerBelief || bFollowerBelief)) {
             eBestBelief = analysis.GetBelief();
@@ -561,7 +561,7 @@ void Religious::OnReligiousBeliefAdded() {
             bFoundFollowerBelief = bFollowerBelief;
         }
     }
-    if (eBestBelief != BeliefTypes{-1}) {
+    if (eBestBelief != static_cast<BeliefTypes>(-1)) {
         gameReligion.AddBelief(m_player->GetID(), eBestBelief);
     }
 }
@@ -579,7 +579,7 @@ bool Religious::ClaimedHeroes(GameCore::UnitTypes unit) {
     const Game::HeroesManager& heroes = Game::HeroesManager::Get();
     const GameCore::HeroClassTypes heroType =
         static_cast<GameCore::HeroClassTypes>(Game::HeroesManager::GetUnitHeroClassType(unit));
-    if (heroType != GameCore::HeroClassTypes{-1}) {
+    if (heroType != static_cast<GameCore::HeroClassTypes>(-1)) {
         if (heroes.GetHeroClaimPlayer(heroType) == m_player->GetID()) return true;
     }
     return false;
@@ -605,7 +605,7 @@ GameCore::AI::OffTurnProcessingStatus Religious::DoOffTurn(GameCore::AI::ShouldC
     globalAi.RunJobs();
 
     m_conversionInfo.edit().clear();
-    if (m_favoredReligion != ReligionTypes{-1}) {
+    if (m_favoredReligion != static_cast<ReligionTypes>(-1)) {
         const auto& gameReligion = Game::Religion::Get();
         const PlotCoord holyCity = m_player->GetReligion().GetHolyCity()
                                        ? m_player->GetReligion().GetHolyCity()->GetLocation()
@@ -649,7 +649,7 @@ GameCore::AI::OffTurnProcessingStatus Religious::DoOffTurn(GameCore::AI::ShouldC
             analysis.AlreadyConverted = cityReligion.GetMajorityReligion() == m_favoredReligion.get();
             const ReligionTypes eMajority = cityReligion.GetMajorityReligion();
             bool bIsHolyCity = false;
-            if (bHasHolyCityBonus && eMajority != ReligionTypes{-1}) {
+            if (bHasHolyCityBonus && eMajority != static_cast<ReligionTypes>(-1)) {
                 for (const auto& religion : Game::Religion::Get().GetReligions()) {
                     if (religion.m_kHolyCityCoord == analysis.Location) {
                         bIsHolyCity = true;
@@ -663,7 +663,7 @@ GameCore::AI::OffTurnProcessingStatus Religious::DoOffTurn(GameCore::AI::ShouldC
             if (analysis.AlreadyConverted) {
                 if (pCity->GetOwner() == m_player->GetID() &&
                     pCity->GetPopulation() - cityReligion.GetNumFollowers(m_favoredReligion.get()) >
-                        cityReligion.GetNumFollowers(ReligionTypes{-1})) {
+                        cityReligion.GetNumFollowers(static_cast<ReligionTypes>(-1))) {
                     xScore = 20;
                     if (pCity->GetLocation() == holyCity) {
                         xScore *= 10;
@@ -681,7 +681,7 @@ GameCore::AI::OffTurnProcessingStatus Religious::DoOffTurn(GameCore::AI::ShouldC
             } else if (!gameReligion.GetReligionCreatedByPlayer(pCity->GetOwner())) {
                 xScore *= 3;
             }
-            if (cityReligion.GetMajorityReligion() == ReligionTypes{-1}) {
+            if (cityReligion.GetMajorityReligion() == static_cast<ReligionTypes>(-1)) {
                 xScore *= 2;
             }
             if (pCity->GetLocation() == holyCity) {
@@ -694,7 +694,7 @@ GameCore::AI::OffTurnProcessingStatus Religious::DoOffTurn(GameCore::AI::ShouldC
                 Player::Manager::GetInstance().GetPlayer(pCity->GetOwner()).GetReligion().GetReligionInMajorityOfCities() !=
                     m_favoredReligion.get()) {
                 xScore = ValueManager::NormalizePseudoYields(xScore, PSEUDOYIELD_RELIGIOUS_CONVERT_EMPIRE, m_player,
-                                                             PlayerTypes{-1});
+                                                             static_cast<PlayerTypes>(-1));
             }
             if (m_player->GetInfluence().GetDuplicateTokensWhenSameReligion() > 0 &&
                 Player::Manager::GetInstance().GetPlayer(pCity->GetOwner()).IsMinor()) {
@@ -873,13 +873,13 @@ void Religious::PurchaseGreatPeople() {
     const Game::GreatPeople& timeline = Game::GreatPeople::Get();
     GameCore::FixedPoint bestCost{-1};
     const GameCore::FixedPoint faithAvailable = m_player->GetReligion().GetFaithBalance();
-    GameCore::GreatPersonIndividualTypes bestGreatPerson{-1};
+    GameCore::GreatPersonIndividualTypes bestGreatPerson = static_cast<GameCore::GreatPersonIndividualTypes>(-1);
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> possibleUseSpots;
     for (auto* const& greatPersonClass : greatPeople) {
         const auto classType = static_cast<GameCore::GreatPersonClassTypes>(
             greatPersonClass->GetCollectionIndex());
         const auto individual = timeline.GetAvailablePersonByClass(classType);
-        if (individual != GameCore::GreatPersonIndividualTypes{-1} &&
+        if (individual != static_cast<GameCore::GreatPersonIndividualTypes>(-1) &&
             timeline.CanPatronizePerson(m_player->GetID(), individual, GameCore::YIELD_FAITH)) {
             const GameCore::FixedPoint patronCost{
                 timeline.GetPatronizeCost(m_player->GetID(), individual, GameCore::YIELD_FAITH)};
@@ -894,7 +894,7 @@ void Religious::PurchaseGreatPeople() {
             }
         }
     }
-    if (bestGreatPerson == GameCore::GreatPersonIndividualTypes{-1}) return;
+    if (bestGreatPerson == static_cast<GameCore::GreatPersonIndividualTypes>(-1)) return;
 
     Player::Operations::Request patronRequest;
     Player::Operations::ParameterMap gpData;

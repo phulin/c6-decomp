@@ -37,7 +37,7 @@ bool AdjustDistrictGreatPersonEffect::Analyze(GameModifierAnalysis& analysis, co
     if (data->m_gppType == static_cast<GreatPersonClassTypes>(-1)) return true;
     const auto value = ValueManager::DiscountTimedIncomeStream(
         ValueManager::NormalizePseudoYields(FixedPoint{data->m_amount}, data->m_gppYieldType,
-            analysis.Player, PlayerTypes{-1}),
+            analysis.Player, static_cast<PlayerTypes>(-1)),
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
@@ -49,7 +49,7 @@ bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameCore::AI::GameModifierA
     if (!data) return false;
     const auto value = ValueManager::DiscountTimedIncomeStream(
         ValueManager::NormalizePseudoYields(FixedPoint{float(data->m_amount) * 0.5f},
-            data->m_gppYieldType, analysis.Player, PlayerTypes{-1}),
+            data->m_gppYieldType, analysis.Player, static_cast<PlayerTypes>(-1)),
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;

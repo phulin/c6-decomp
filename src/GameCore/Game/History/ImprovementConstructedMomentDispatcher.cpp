@@ -48,7 +48,7 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                    if (!improvement) return;
 
                    const PlayerTypes owner = plot->GetImprovementOwner();
-                   if (owner == PlayerTypes{-1} || params.m_bFromCityTransfer) return;
+                   if (owner == static_cast<PlayerTypes>(-1) || params.m_bFromCityTransfer) return;
 
                    if (improvement->GetTraitReference()) {
                        const auto& player = Context::Globals::GetPlayer(owner);
@@ -61,10 +61,10 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        if (civilization && leader &&
                            (civilization->GetTraitCollection().Contains(improvement->GetTraitReference()) ||
                             leader->GetTraitCollection().Contains(improvement->GetTraitReference())) &&
-                           !HasMomentWithData(MomentTypes{0x72f5bd20}, MomentDataTypes{0x52ab403e},
+                           !HasMomentWithData(static_cast<MomentTypes>(0x72f5bd20), static_cast<MomentDataTypes>(0x52ab403e),
                                               type, owner)) {
-                           Moment moment(MomentTypes{0x72f5bd20}, owner, plot->GetLocation());
-                           moment.SetExtraData(MomentDataTypes{0x52ab403e}, type);
+                           Moment moment(static_cast<MomentTypes>(0x72f5bd20), owner, plot->GetLocation());
+                           moment.SetExtraData(static_cast<MomentDataTypes>(0x52ab403e), type);
                            HandleMoment(moment);
                        }
                    }
@@ -78,12 +78,12 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        if (yield_definition) {
                            const auto yield_type = yield_definition->GetCollectionIndex();
                            const auto plot_index = plot->GetIndex();
-                           if (features.GetPlotYield(plot_index, YieldTypes{static_cast<int>(yield_type)}) > 0) {
-                               if (!HasMoment(MomentTypes{0xd2b63f0d}, owner)) {
+                           if (features.GetPlotYield(plot_index, static_cast<YieldTypes>(static_cast<int>(yield_type))) > 0) {
+                               if (!HasMoment(static_cast<MomentTypes>(0xd2b63f0d), owner)) {
                                    const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
                                    if (const auto* city = City::CManager::GetCity(owning_city)) {
-                                       Moment moment(MomentTypes{0xd2b63f0d}, owner, plot->GetLocation());
-                                       moment.SetExtraData(MomentDataTypes{0x52ab403e}, type);
+                                       Moment moment(static_cast<MomentTypes>(0xd2b63f0d), owner, plot->GetLocation());
+                                       moment.SetExtraData(static_cast<MomentDataTypes>(0x52ab403e), type);
                                        moment.SetCityName(city->GetName());
                                        HandleMoment(moment);
                                    }
@@ -95,14 +95,14 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                    }
 
                    if (type == beach_resort) {
-                       MomentTypes moment_type{0xd9ebdae2};
-                       if (HasMoment(moment_type, PlayerTypes{-1})) {
+                       MomentTypes moment_type = static_cast<MomentTypes>(0xd9ebdae2);
+                       if (HasMoment(moment_type, static_cast<PlayerTypes>(-1))) {
                            if (HasMoment(moment_type, owner) ||
-                               HasMoment(MomentTypes{0x8e32c7f4}, owner)) return;
-                           moment_type = MomentTypes{0x8e32c7f4};
+                               HasMoment(static_cast<MomentTypes>(0x8e32c7f4), owner)) return;
+                           moment_type = static_cast<MomentTypes>(0x8e32c7f4);
                        }
                        Moment moment(moment_type, owner, plot->GetLocation());
-                       moment.SetExtraData(MomentDataTypes{0x52ab403e}, type);
+                       moment.SetExtraData(static_cast<MomentDataTypes>(0x52ab403e), type);
                        const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
                        const auto* city = City::CManager::GetCity(owning_city);
                        if (city)
@@ -110,26 +110,26 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        HandleMoment(moment);
                        return;
                    } else if (type == mountain_tunnel) {
-                       MomentTypes moment_type{0xe43edfed};
-                       if (HasMoment(moment_type, PlayerTypes{-1})) {
+                       MomentTypes moment_type = static_cast<MomentTypes>(0xe43edfed);
+                       if (HasMoment(moment_type, static_cast<PlayerTypes>(-1))) {
                            if (HasMoment(moment_type, owner) ||
-                               HasMoment(MomentTypes{0xeb9d972e}, owner)) return;
-                           moment_type = MomentTypes{0xeb9d972e};
+                               HasMoment(static_cast<MomentTypes>(0xeb9d972e), owner)) return;
+                           moment_type = static_cast<MomentTypes>(0xeb9d972e);
                        }
                        Moment moment(moment_type, owner, plot->GetLocation());
-                       moment.SetExtraData(MomentDataTypes{0x52ab403e}, type);
+                       moment.SetExtraData(static_cast<MomentDataTypes>(0x52ab403e), type);
                        HandleMoment(moment);
                        return;
                    } else if (type == geothermal_plant || type == solar_farm ||
                               type == wind_farm || type == offshore_wind_farm) {
-                       MomentTypes moment_type{0xa23b6cb2};
-                       if (HasMoment(moment_type, PlayerTypes{-1})) {
+                       MomentTypes moment_type = static_cast<MomentTypes>(0xa23b6cb2);
+                       if (HasMoment(moment_type, static_cast<PlayerTypes>(-1))) {
                            if (HasMoment(moment_type, owner) ||
-                               HasMoment(MomentTypes{0x5a4512e7}, owner)) return;
-                           moment_type = MomentTypes{0x5a4512e7};
+                               HasMoment(static_cast<MomentTypes>(0x5a4512e7), owner)) return;
+                           moment_type = static_cast<MomentTypes>(0x5a4512e7);
                        }
                        Moment moment(moment_type, owner, plot->GetLocation());
-                       moment.SetExtraData(MomentDataTypes{0x52ab403e}, type);
+                       moment.SetExtraData(static_cast<MomentDataTypes>(0x52ab403e), type);
                        const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
                        const auto* city = City::CManager::GetCity(owning_city);
                        if (city)
@@ -137,16 +137,16 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        HandleMoment(moment);
                        return;
                    } else if (type == industry) {
-                       MomentTypes moment_type{0xc0690881};
-                       if (HasMoment(moment_type, PlayerTypes{-1})) {
+                       MomentTypes moment_type = static_cast<MomentTypes>(0xc0690881);
+                       if (HasMoment(moment_type, static_cast<PlayerTypes>(-1))) {
                            if (HasMoment(moment_type, owner) ||
-                               HasMoment(MomentTypes{0x9463a5fd}, owner)) return;
-                           moment_type = MomentTypes{0x9463a5fd};
+                               HasMoment(static_cast<MomentTypes>(0x9463a5fd), owner)) return;
+                           moment_type = static_cast<MomentTypes>(0x9463a5fd);
                        }
                        Moment moment(moment_type, owner, plot->GetLocation());
                        const ResourceTypes resource_type = plot->GetResourceType();
-                       if (resource_type != ResourceTypes{-1})
-                           moment.SetExtraData(MomentDataTypes{0x3bda8bb9}, static_cast<int>(resource_type));
+                       if (resource_type != static_cast<ResourceTypes>(-1))
+                           moment.SetExtraData(static_cast<MomentDataTypes>(0x3bda8bb9), static_cast<int>(resource_type));
                        const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
                        const auto* city = City::CManager::GetCity(owning_city);
                        if (city)
@@ -154,16 +154,16 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        HandleMoment(moment);
                        return;
                    } else if (type == corporation) {
-                       MomentTypes moment_type{0x8cfaa979};
-                       if (HasMoment(moment_type, PlayerTypes{-1})) {
+                       MomentTypes moment_type = static_cast<MomentTypes>(0x8cfaa979);
+                       if (HasMoment(moment_type, static_cast<PlayerTypes>(-1))) {
                            if (HasMoment(moment_type, owner) ||
-                               HasMoment(MomentTypes{0x1a433746}, owner)) return;
-                           moment_type = MomentTypes{0x1a433746};
+                               HasMoment(static_cast<MomentTypes>(0x1a433746), owner)) return;
+                           moment_type = static_cast<MomentTypes>(0x1a433746);
                        }
                        Moment moment(moment_type, owner, plot->GetLocation());
                        const ResourceTypes resource_type = plot->GetResourceType();
-                       if (resource_type != ResourceTypes{-1})
-                           moment.SetExtraData(MomentDataTypes{0x3bda8bb9}, static_cast<int>(resource_type));
+                       if (resource_type != static_cast<ResourceTypes>(-1))
+                           moment.SetExtraData(static_cast<MomentDataTypes>(0x3bda8bb9), static_cast<int>(resource_type));
                        const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
                        if (const auto* city = City::CManager::GetCity(owning_city))
                            moment.SetCityName(city->GetName());

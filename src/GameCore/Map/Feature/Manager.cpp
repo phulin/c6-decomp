@@ -178,7 +178,7 @@ bool Manager::Read(Serialization::IStream & loadFrom, uint) {
     RebuildVolcanoMap();
     if (iVersion <= 6) {
         for (const auto & kPlot : m_aIcePlots.get()) {
-            if (kPlot.m_eIceLossEvent == RandomEventTypes{-1}) continue;
+            if (kPlot.m_eIceLossEvent == static_cast<RandomEventTypes>(-1)) continue;
             if (auto * pkPlot = GameCore::Map::EditInstance().EditPlot(kPlot.m_iPlotIndex))
                 pkPlot->SetFeatureAsVolatile(true);
         }
@@ -364,7 +364,7 @@ void Manager::AddVolcano(int iPlotIndex) {
     newItem.m_iPlotIndex = iPlotIndex;
     newItem.m_uiDiscoveringCivHash = 0;
     newItem.m_iTurnActive = -1;
-    newItem.m_eVolcano = NamedVolcanoTypes{-1};
+    newItem.m_eVolcano = static_cast<NamedVolcanoTypes>(-1);
     newItem.m_szCustomName = "";
     m_aVolcanoes.edit().push_back(newItem);
     m_mVolcanoes[iPlotIndex] = static_cast<uint>(m_aVolcanoes.get().size() - 1);
@@ -374,7 +374,7 @@ void Manager::AddVolcano(int iPlotIndex) {
 // Linux XP2 RVA 0x2dd3f30
 GameCore::NamedVolcanoTypes Manager::ChooseVolcanoName(
     GameCore::CivilizationTypes eDiscoveringCiv) {
-    GameCore::NamedVolcanoTypes eReturnValue{-1};
+    GameCore::NamedVolcanoTypes eReturnValue = static_cast<GameCore::NamedVolcanoTypes>(-1);
     GameCore::Utilities::WeightedVector<GameCore::NamedVolcanoTypes, 1> aVolcanoCandidates;
     const auto & kVolcanoes = GameCore::Definitions::GetNamedVolcanoDefinitions();
     const auto & kVolcanoCivs = GameCore::Definitions::GetNamedVolcanoCivilizationDefinitions();
@@ -384,8 +384,7 @@ GameCore::NamedVolcanoTypes Manager::ChooseVolcanoName(
         if (!civilization || civilization->GetCivilizationTypeHash() !=
                 static_cast<uint>(eDiscoveringCiv)) continue;
         if (!kRecord->GetNamedVolcanoReference()) continue;
-        const GameCore::NamedVolcanoTypes eCandidate{
-            static_cast<int>(kRecord->GetNamedVolcanoReference()->GetCollectionIndex())};
+        const GameCore::NamedVolcanoTypes eCandidate = static_cast<GameCore::NamedVolcanoTypes>(static_cast<int>(kRecord->GetNamedVolcanoReference()->GetCollectionIndex()));
         if (IsVolcanoInGame(eCandidate)) continue;
         aVolcanoCandidates.push_back(eCandidate, 1);
     }
@@ -393,8 +392,7 @@ GameCore::NamedVolcanoTypes Manager::ChooseVolcanoName(
         auto & playerManager = GameCore::Game::GetInstance().GetPlayerManager();
         const auto & wasEverAliveCivilizations = playerManager.GetWasEverAliveMajors();
         for (const auto& kRecord : kVolcanoes) {
-            const GameCore::NamedVolcanoTypes eCandidate{
-                static_cast<int>(kRecord->GetCollectionIndex())};
+            const GameCore::NamedVolcanoTypes eCandidate = static_cast<GameCore::NamedVolcanoTypes>(static_cast<int>(kRecord->GetCollectionIndex()));
             if (IsVolcanoInGame(eCandidate)) continue;
             bool bUsable = true;
             const auto & kCivs = kRecord->GetVolcanoCivilizations();
@@ -437,7 +435,7 @@ void Manager::SetVolcanoActive(bool bMustBeNamed) {
     for (auto it = m_aVolcanoes.edit().begin();
          it != m_aVolcanoes.edit().end(); ++it) {
         if (it->IsActive()) continue;
-        if (bMustBeNamed && it->m_eVolcano == NamedVolcanoTypes{-1}) continue;
+        if (bMustBeNamed && it->m_eVolcano == static_cast<NamedVolcanoTypes>(-1)) continue;
         if (iCount++ < iDieRoll) continue;
         it->m_iTurnActive = iGameTurn;
         const GameCore::PlotCoord kLocation =
@@ -480,7 +478,7 @@ void Manager::SetVolcanoInactive(bool bMustBeNamed) {
     int iCount = 0;
     for (auto it = m_aVolcanoes.edit().begin();
          it != m_aVolcanoes.edit().end(); ++it) {
-        if (bMustBeNamed && it->m_eVolcano == NamedVolcanoTypes{-1}) continue;
+        if (bMustBeNamed && it->m_eVolcano == static_cast<NamedVolcanoTypes>(-1)) continue;
         if (!it->IsActive()) continue;
         if (iCount++ < iDieRoll) continue;
         it->m_iTurnActive = -1;
@@ -537,7 +535,7 @@ void Manager::EruptVolcano(GameCore::NamedVolcanoTypes eVolcano,
                 kLocation, static_cast<GameCore::DirectionTypes>(iI));
             if (!pAdjacentPlot || pAdjacentPlot->IsImpassable()) continue;
             const GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
-            if (eFeature != GameCore::FeatureTypes{-1}) {
+            if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
                 const auto & pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
                 const auto & pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
                 const auto * pFeature = pkFeatures.Find(static_cast<uint>(eFeature));
@@ -623,7 +621,7 @@ void Manager::EruptVolcanoNaturalWonders(GameCore::FeatureTypes eFeature,
                             kLocation, static_cast<GameCore::DirectionTypes>(iI));
                         if (!pAdjacentPlot || pAdjacentPlot->IsImpassable()) continue;
                         const GameCore::FeatureTypes eFeature = pAdjacentPlot->GetFeatureType();
-                        if (eFeature != GameCore::FeatureTypes{-1}) {
+                        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
                             const auto & pkFeatures = GameCore::Definitions::GetFeatureDefinitions();
                             const auto & pkFeaturesXP2 = GameCore::Definitions::GetFeature_XP2Definitions();
                             const auto * pFeature = pkFeatures.Find(static_cast<uint>(eFeature));
@@ -680,16 +678,16 @@ int Manager::PopulatePossibleEvents(
         const int iSeverity = pkEvent->GetSeverity();
         const auto & volcanoes = m_aVolcanoes.get();
         for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
-            if (it->IsActive() && it->m_eVolcano != NamedVolcanoTypes{-1}) {
+            if (it->IsActive() && it->m_eVolcano != static_cast<NamedVolcanoTypes>(-1)) {
                 const int iPreviousOccurrences = it->GetEruptions(
                     static_cast<GameCore::RandomEventSeverityTypes>(iSeverity));
                 const int iFirstTimeOccurrenceBoost =
                     GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
                 GameCore::Game::PossibleEvent kNewEvent;
                 kNewEvent.m_eRandomEvent = eEvent;
-                kNewEvent.m_eRiver = GameCore::NamedRiverTypes{-1};
+                kNewEvent.m_eRiver = static_cast<GameCore::NamedRiverTypes>(-1);
                 kNewEvent.m_eVolcano = it->m_eVolcano;
-                kNewEvent.m_eNaturalWonderVolcano = GameCore::FeatureTypes{-1};
+                kNewEvent.m_eNaturalWonderVolcano = static_cast<GameCore::FeatureTypes>(-1);
                 kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
                 pkEventList->push_back(kNewEvent);
                 int iWeight = (iPreviousOccurrences > 0 ? 100 : iFirstTimeOccurrenceBoost + 100) *
@@ -726,7 +724,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
     const int iPlotIndex = GameCore::Context::Globals::GetMap()->GetPlot(kLocation)->GetIndex();
     kThisTurnEvent.m_iStartPlot = iPlotIndex;
     kThisTurnEvent.m_iCurrentPlot = iPlotIndex;
-    kThisTurnEvent.m_eCurrentDirection = GameCore::DirectionTypes{-1};
+    kThisTurnEvent.m_eCurrentDirection = static_cast<GameCore::DirectionTypes>(-1);
     kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
     kThisTurnEvent.m_iPopLost += iPopLost;
     kThisTurnEvent.m_iUnitsLost += iUnitsLost;
@@ -762,7 +760,7 @@ void Manager::SpreadYields(GameCore::NamedVolcanoTypes eVolcano,
                 kLocation, static_cast<GameCore::DirectionTypes>(iI));
             if (!pkPlot || pkPlot->IsImpassable() || pkPlot->IsWater()) continue;
             const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
-            if (eFeature != GameCore::FeatureTypes{-1}) {
+            if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
                 const auto * pFeature = GameCore::Definitions::GetFeatureDefinitions().Find(
                     static_cast<uint>(eFeature));
                 if (!pFeature->IsRemovable() && eFeature != eResultingFeature) continue;
@@ -775,7 +773,7 @@ void Manager::SpreadYields(GameCore::NamedVolcanoTypes eVolcano,
                 auto * editPlot =
                     GameCore::Context::Globals::EditMap()->EditPlot(pkPlot->GetLocation());
                 terrainBuilder.SetFeatureType(editPlot, eResultingFeature,
-                                               GameCore::DirectionTypes{-1});
+                                               static_cast<GameCore::DirectionTypes>(-1));
             }
             AddPlotYield(pkPlot->GetIndex(), eYield, 1);
             ++iFertilityAdded;
@@ -884,8 +882,8 @@ int Manager::PopulatePossibleEventsNaturalWonders(
                 GameCore::Context::Globals::GetParameters()->RANDOM_EVENT_FIRST_TIME_OCCURRENCE_BOOST();
             GameCore::Game::PossibleEvent kNewEvent;
             kNewEvent.m_eRandomEvent = eEvent;
-            kNewEvent.m_eRiver = GameCore::NamedRiverTypes{-1};
-            kNewEvent.m_eVolcano = GameCore::NamedVolcanoTypes{-1};
+            kNewEvent.m_eRiver = static_cast<GameCore::NamedRiverTypes>(-1);
+            kNewEvent.m_eVolcano = static_cast<GameCore::NamedVolcanoTypes>(-1);
             kNewEvent.m_eNaturalWonderVolcano = it->m_eNaturalWonderVolcano;
             kNewEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
             pkEventList->push_back(kNewEvent);
@@ -925,7 +923,7 @@ void Manager::TriggerNaturalWonderEvent(GameCore::Game::PossibleEvent & kEvent,
     const int iPlotIndex = plots[0];
     kThisTurnEvent.m_iStartPlot = iPlotIndex;
     kThisTurnEvent.m_iCurrentPlot = iPlotIndex;
-    kThisTurnEvent.m_eCurrentDirection = GameCore::DirectionTypes{-1};
+    kThisTurnEvent.m_eCurrentDirection = static_cast<GameCore::DirectionTypes>(-1);
     kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
     kThisTurnEvent.m_iPopLost += iPopLost;
     kThisTurnEvent.m_iUnitsLost += iUnitsLost;
@@ -965,7 +963,7 @@ void Manager::SpreadNaturalWondersYields(GameCore::FeatureTypes eFeature,
                     kLocation, static_cast<GameCore::DirectionTypes>(iJ));
                 if (!pkPlot || pkPlot->IsImpassable() || pkPlot->IsWater()) continue;
                 const GameCore::FeatureTypes ePlotFeature = pkPlot->GetFeatureType();
-                if (ePlotFeature != GameCore::FeatureTypes{-1}) {
+                if (ePlotFeature != static_cast<GameCore::FeatureTypes>(-1)) {
                     const auto * pFeature = GameCore::Definitions::GetFeatureDefinitions().Find(
                         static_cast<uint>(ePlotFeature));
                     if (!pFeature->IsRemovable() && ePlotFeature != eResultingFeature) continue;
@@ -978,7 +976,7 @@ void Manager::SpreadNaturalWondersYields(GameCore::FeatureTypes eFeature,
                         GameCore::Map::EditInstance().GetTerrainBuilder();
                     auto * editPlot = GameCore::Map::EditInstance().EditPlot(pkPlot->GetLocation());
                     kBuilder.SetFeatureType(editPlot, eResultingFeature,
-                                            GameCore::DirectionTypes{-1});
+                                            static_cast<GameCore::DirectionTypes>(-1));
                 }
                 AddPlotYield(pkPlot->GetIndex(), eYield, 1);
                 ++iFertilityAdded;
@@ -1108,7 +1106,7 @@ Localization::String Manager::GetVolcanoName(int iPlotIndex) const {
             if (feature) name = Localization::Lookup(feature->GetName());
         } else {
             const auto* volcano = static_cast<const Volcano*>(site);
-            if (volcano->m_eVolcano != NamedVolcanoTypes{-1}) {
+            if (volcano->m_eVolcano != static_cast<NamedVolcanoTypes>(-1)) {
                 if (volcano->m_szCustomName.GetLength()) {
                     name = volcano->m_szCustomName.c_str();
                 } else {
@@ -1125,7 +1123,7 @@ Localization::String Manager::GetVolcanoName(int iPlotIndex) const {
 // Linux XP2 RVA 0x2dd61b0
 Localization::String Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
     Localization::String name;
-    if (eVolcano != NamedVolcanoTypes{-1}) {
+    if (eVolcano != static_cast<NamedVolcanoTypes>(-1)) {
         const auto& volcanoes = m_aVolcanoes.get();
         for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
             if (it->m_eVolcano != eVolcano) continue;
@@ -1262,7 +1260,7 @@ GameCore::Map::Feature::PlotIndexVector Manager::GetAffectedNaturalWonderPlots(
             const GameCore::Map::Plot::Instance * pAdjacentPlot =
                 kMap.GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iI));
             if (pAdjacentPlot && !pAdjacentPlot->IsImpassable() &&
-                pAdjacentPlot->GetFeatureType() != GameCore::FeatureTypes{-1})
+                pAdjacentPlot->GetFeatureType() != static_cast<GameCore::FeatureTypes>(-1))
                 aReturnValue.push_back(pAdjacentPlot->GetIndex());
         }
     }
@@ -1329,11 +1327,11 @@ void Manager::RemoveBonusResource(int iPlotIndex) {
     GameCore::Map::Instance & kMap = GameCore::Map::EditInstance();
     GameCore::Map::Plot::Instance * pkPlot = kMap.EditPlot(iPlotIndex);
     const GameCore::ResourceTypes eResource = pkPlot->GetResourceType();
-    if (eResource == GameCore::ResourceTypes{-1}) return;
+    if (eResource == static_cast<GameCore::ResourceTypes>(-1)) return;
     const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
     const auto * resource = kResources.At(static_cast<uint>(eResource));
     if (resource->GetResourceClassTypeHash() == 0xa3fcd07bu)
-        kMap.GetResourceBuilder().SetResourceType(pkPlot, GameCore::ResourceTypes{-1}, 0);
+        kMap.GetResourceBuilder().SetResourceType(pkPlot, static_cast<GameCore::ResourceTypes>(-1), 0);
 }
 
 // Linux XP2 RVA 0x2dd81f0
@@ -1345,8 +1343,8 @@ void Manager::MeltIce(GameCore::RandomEventTypes eIceLossEvent) {
     for (const auto & kIcePlot : icePlots) {
         if (kIcePlot.m_eIceLossEvent != eIceLossEvent) continue;
         GameCore::Map::Plot::Instance * pkPlot = kMap.EditPlot(kIcePlot.m_iPlotIndex);
-        kBuilder.SetFeatureType(pkPlot, GameCore::FeatureTypes{-1},
-                                GameCore::DirectionTypes{-1});
+        kBuilder.SetFeatureType(pkPlot, static_cast<GameCore::FeatureTypes>(-1),
+                                static_cast<GameCore::DirectionTypes>(-1));
         GameCore::Reporting::Event::Type eventType(0xda20b653u);
         const GameCore::PlotCoord location = pkPlot->GetLocation();
         GameCore::Reporting::Event::Send(eventType, location, -1);
@@ -1356,7 +1354,7 @@ void Manager::MeltIce(GameCore::RandomEventTypes eIceLossEvent) {
 // Linux XP2 RVA 0x2dd8310
 void Manager::OnFeatureChanged(int iPlotIndex, GameCore::FeatureTypes eNewFeature,
                                GameCore::FeatureTypes) {
-    if (eNewFeature == GameCore::FeatureTypes{-1}) return;
+    if (eNewFeature == static_cast<GameCore::FeatureTypes>(-1)) return;
     const auto & features = GameCore::Definitions::GetFeatureDefinitions();
     const auto * pkFeatureDef = features.Find(static_cast<uint>(eNewFeature));
     if (!pkFeatureDef) return;
@@ -1376,7 +1374,7 @@ void Manager::OnFeatureChanged(int iPlotIndex, GameCore::FeatureTypes eNewFeatur
 void Manager::OnFeatureChanged(const eastl::vector<int, eastl::allocator> & aPlots,
                                GameCore::FeatureTypes eNewFeature,
                                GameCore::FeatureTypes) {
-    if (eNewFeature == GameCore::FeatureTypes{-1}) return;
+    if (eNewFeature == static_cast<GameCore::FeatureTypes>(-1)) return;
     const auto & features = GameCore::Definitions::GetFeatureDefinitions();
     const auto * pkFeatureDef = features.Find(static_cast<uint>(eNewFeature));
     if (!pkFeatureDef) return;
@@ -1449,8 +1447,8 @@ uint Feature::Manager::GetNumNaturalWonderVolcanoes() const {
 
 // Linux XP2 RVA 0x2dd6c90
 int Feature::Manager::GetDefaultEruptionDuration(GameCore::RandomEventSeverityTypes eSeverity) {
-    if (eSeverity == RandomEventSeverityTypes{2}) return 3;
-    return eSeverity == RandomEventSeverityTypes{1} ? 2 : 1;
+    if (eSeverity == static_cast<RandomEventSeverityTypes>(2)) return 3;
+    return eSeverity == static_cast<RandomEventSeverityTypes>(1) ? 2 : 1;
 }
 
 } // namespace GameCore::Map
@@ -1474,13 +1472,13 @@ const Volcano * Manager::GetVolcano(NamedVolcanoTypes volcano) const {
 // Linux XP2 RVA 0x2dd5e00
 NamedVolcanoTypes Manager::GetVolcanoTypeAtIndex(uint uiIndex) const {
     const auto& sites = m_aVolcanoes.get();
-    return uiIndex < sites.size() ? sites[uiIndex].m_eVolcano : NamedVolcanoTypes{-1};
+    return uiIndex < sites.size() ? sites[uiIndex].m_eVolcano : static_cast<NamedVolcanoTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2dd5e50
 NamedVolcanoTypes Manager::GetVolcanoType(int iPlotIndex) const {
     auto* site = GetVolcanoAt(iPlotIndex);
-    if (!site || site->IsNaturalWonder()) return NamedVolcanoTypes{-1};
+    if (!site || site->IsNaturalWonder()) return static_cast<NamedVolcanoTypes>(-1);
     return static_cast<const Volcano*>(site)->m_eVolcano;
 }
 
@@ -1537,7 +1535,7 @@ int Manager::GetNumNormalVolcanoes(bool bMustBeNamed) const {
     int count = 0;
     const auto& volcanoes = m_aVolcanoes.get();
     for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it)
-        if (!bMustBeNamed || it->m_eVolcano != NamedVolcanoTypes{-1}) ++count;
+        if (!bMustBeNamed || it->m_eVolcano != static_cast<NamedVolcanoTypes>(-1)) ++count;
     return count;
 }
 
@@ -1585,7 +1583,7 @@ bool Manager::IsVolcanoInGame(NamedVolcanoTypes eVolcano) const {
 RandomEventTypes Manager::GetIceLossEvent(int iPlotIndex) const {
     for (const auto& ice : m_aIcePlots.get())
         if (ice.m_iPlotIndex == iPlotIndex) return ice.m_eIceLossEvent;
-    return RandomEventTypes{-1};
+    return static_cast<RandomEventTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2dd3630
@@ -1611,7 +1609,7 @@ void Manager::AddIce(int iPlotIndex, RandomEventTypes eIceLossEvent) {
     ice.m_iPlotIndex = iPlotIndex;
     ice.m_eIceLossEvent = eIceLossEvent;
     m_aIcePlots.edit().push_back(ice);
-    if (ice.m_eIceLossEvent != RandomEventTypes{-1})
+    if (ice.m_eIceLossEvent != static_cast<RandomEventTypes>(-1))
         if (auto* plot = Map::EditInstance().EditPlot(iPlotIndex)) plot->SetFeatureAsVolatile(true);
 }
 

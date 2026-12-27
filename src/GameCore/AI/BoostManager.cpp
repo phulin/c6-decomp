@@ -73,7 +73,7 @@ void BoostManager::Initialize(GameCore::Player::Instance * player, uint allowedA
     if (!GlobalAi::HasAiPersonality(m_player)) return;
 
     const GameCore::LeaderTypes leader = GlobalAi::GetLeaderType(m_player);
-    if (leader != GameCore::LeaderTypes{-1}) {
+    if (leader != static_cast<GameCore::LeaderTypes>(-1)) {
         const GameCore::Definition::Leader * leaderDef =
             Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
         const char * leaderName = leaderDef->GetLeaderType();
@@ -112,7 +112,7 @@ void BoostManager::ManageBoosts(
     const GameCore::Game::Eras & gameEras = GameCore::Game::Eras::Get();
     GameCore::FixedPoint timeValue = ValueManager::NormalizePseudoYields(
         GameCore::FixedPoint{gameEras.GetPlayerEraScorePerCivicBoost(m_player->GetID())},
-        GameCore::PSEUDOYIELD_GOLDENAGE_POINT, m_player, GameCore::PlayerTypes{-1});
+        GameCore::PSEUDOYIELD_GOLDENAGE_POINT, m_player, static_cast<GameCore::PlayerTypes>(-1));
     GameCore::FixedPoint discountedValue = ValueManager::DiscountTimedIncomeStream(
         timeValue, m_player->GetGrandStrategicAI().GetPlayerDiscount(), 0,
         Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::STANDARD));
@@ -124,7 +124,7 @@ void BoostManager::ManageBoosts(
         // Linux XP2 RVA 0x1fcb340
         [this, discountedValue](int id) {
             return discountedValue +
-                   (m_player->GetCultureAI().CivicValue(GameCore::CivicTypes{id}) *
+                   (m_player->GetCultureAI().CivicValue(static_cast<GameCore::CivicTypes>(id)) *
                     GameCore::FixedPoint{0.25f});
         },
                  // Linux XP2 RVA 0x1fcb4a0
@@ -152,7 +152,7 @@ void BoostManager::ManageBoosts(
     const GameCore::Game::Eras & gameEras = GameCore::Game::Eras::Get();
     GameCore::FixedPoint timeValue = ValueManager::NormalizePseudoYields(
         GameCore::FixedPoint{gameEras.GetPlayerEraScorePerTechBoost(m_player->GetID())},
-        GameCore::PSEUDOYIELD_GOLDENAGE_POINT, m_player, GameCore::PlayerTypes{-1});
+        GameCore::PSEUDOYIELD_GOLDENAGE_POINT, m_player, static_cast<GameCore::PlayerTypes>(-1));
     GameCore::FixedPoint discountedValue = ValueManager::DiscountTimedIncomeStream(
         timeValue, m_player->GetGrandStrategicAI().GetPlayerDiscount(), 0,
         Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::STANDARD));
@@ -164,7 +164,7 @@ void BoostManager::ManageBoosts(
         // Linux XP2 RVA 0x1fcb650
         [this, discountedValue](int id) {
             return discountedValue +
-                   (m_player->GetResearchAI().TechValue(GameCore::TechTypes{id}) *
+                   (m_player->GetResearchAI().TechValue(static_cast<GameCore::TechTypes>(id)) *
                     GameCore::FixedPoint{0.25f});
         },
                  // Linux XP2 RVA 0x1fcb7b0
@@ -218,30 +218,30 @@ void BoostManager::ManageBoosts(
         analysis.TimeHorizon = 50;
         analysis.Building = m_player->GetCities().GetBuildBuilding(
             desiredBoost->GetBuildingReference()
-                ? GameCore::BuildingTypes{static_cast<int>(
-                      desiredBoost->GetBuildingReference()->GetCollectionIndex())}
-                : GameCore::BuildingTypes{-1});
+                ? static_cast<GameCore::BuildingTypes>(static_cast<int>(
+                      desiredBoost->GetBuildingReference()->GetCollectionIndex()))
+                : static_cast<GameCore::BuildingTypes>(-1));
         analysis.Unit1 = m_player->GetUnits().GetBuildUnit(
             desiredBoost->GetUnit1Reference()
-                ? GameCore::UnitTypes{static_cast<int>(desiredBoost->GetUnit1Reference()->GetCollectionIndex())}
-                : GameCore::UnitTypes{-1});
+                ? static_cast<GameCore::UnitTypes>(static_cast<int>(desiredBoost->GetUnit1Reference()->GetCollectionIndex()))
+                : static_cast<GameCore::UnitTypes>(-1));
         analysis.Unit2 = m_player->GetUnits().GetBuildUnit(
             desiredBoost->GetUnit2Reference()
-                ? GameCore::UnitTypes{static_cast<int>(desiredBoost->GetUnit2Reference()->GetCollectionIndex())}
-                : GameCore::UnitTypes{-1});
+                ? static_cast<GameCore::UnitTypes>(static_cast<int>(desiredBoost->GetUnit2Reference()->GetCollectionIndex()))
+                : static_cast<GameCore::UnitTypes>(-1));
         analysis.District = m_player->GetDistricts().GetBuildDistrict(
             desiredBoost->GetDistrictReference()
-                ? GameCore::DistrictTypes{static_cast<int>(
-                      desiredBoost->GetDistrictReference()->GetCollectionIndex())}
-                : GameCore::DistrictTypes{-1});
+                ? static_cast<GameCore::DistrictTypes>(static_cast<int>(
+                      desiredBoost->GetDistrictReference()->GetCollectionIndex()))
+                : static_cast<GameCore::DistrictTypes>(-1));
         analysis.Improvement = desiredBoost->GetImprovementReference()
-                                   ? GameCore::ImprovementTypes{static_cast<int>(
-                                         desiredBoost->GetImprovementReference()->GetCollectionIndex())}
-                                   : GameCore::ImprovementTypes{-1};
+                                   ? static_cast<GameCore::ImprovementTypes>(static_cast<int>(
+                                         desiredBoost->GetImprovementReference()->GetCollectionIndex()))
+                                   : static_cast<GameCore::ImprovementTypes>(-1);
         analysis.Technology = desiredBoost->GetBoostingTechReference()
-                                  ? GameCore::TechTypes{static_cast<int>(
-                                        desiredBoost->GetBoostingTechReference()->GetCollectionIndex())}
-                                  : GameCore::TechTypes{-1};
+                                  ? static_cast<GameCore::TechTypes>(static_cast<int>(
+                                        desiredBoost->GetBoostingTechReference()->GetCollectionIndex()))
+                                  : static_cast<GameCore::TechTypes>(-1);
 
         int desiredIndex;
         if (desiredBoost->GetTechnologyReference()) {
@@ -259,7 +259,7 @@ void BoostManager::ManageBoosts(
             GameCore::AI::BehaviorTree::BehaviorTree * tree = manager.CreateOneUseBehaviorTree(
                 supportInfo.BehaviorTreeName.c_str(), desiredIndex >= 0 ? nameFcn(desiredIndex).c_str() : "UNKNOWN");
             if (tree) {
-                tree->AddToAiControl(*m_player, GameCore::AI::Control::ControlPriority{2});
+                tree->AddToAiControl(*m_player, static_cast<GameCore::AI::Control::ControlPriority>(2));
                 if (desiredBoost->GetBoostReference()->GetBoostValue() == 12)
                     analysis.BestImprovement = true;
                 tree->AssignTrigger(analysis);

@@ -146,7 +146,7 @@ bool BoostSupportFunctions::NoResourceToImprove(const GameCore::Definition::Boos
 bool BoostSupportFunctions::HasScout(const GameCore::Definition::Boost &, const GameCore::Player::Instance & player) {
     if (!player.GetCities().GetCount()) return true;
     const uint scoutTypeHash = 0x6f961899;
-    const GameCore::UnitTypes scoutType = GameCore::Types::GetIndex(GameCore::UnitTypes{scoutTypeHash});
+    const GameCore::UnitTypes scoutType = GameCore::Types::GetIndex(static_cast<GameCore::UnitTypes>(scoutTypeHash));
     if (scoutType == GameCore::UnitTypes(-1)) return false;
     if (player.GetUnits().GetNumUnitsOfType(scoutType) > 0) return true;
     for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city) {

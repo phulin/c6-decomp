@@ -44,7 +44,7 @@ bool PlayerTourismEffect::Analyze(
     const FixedPoint discounted = ValueManager::DiscountTimedIncomeStream(
         ValueManager::NormalizePseudoYields(
             data->m_amount * FixedPoint{currentCultureGeneration},
-            PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1}),
+            PSEUDOYIELD_TOURISM, analysis.Player, static_cast<PlayerTypes>(-1)),
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
     analysis.ExpectedBonusValue += discounted.AsInt();
     return true;

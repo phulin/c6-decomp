@@ -10,7 +10,7 @@ void PlayerDistrictsAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysi
     analysis.DistrictInstance = nullptr;
     if (analysis.Player) {
         analysis.CollectionIndex.IteratorIndex = 0;
-    } else if (analysis.District != DistrictTypes{-1}) {
+    } else if (analysis.District != static_cast<DistrictTypes>(-1)) {
         analysis.CollectionIndex.IteratorIndex = 0;
         analysis.CollectionIndex.FoundItem = false;
     }
@@ -30,7 +30,7 @@ bool PlayerDistrictsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analy
         return false;
     }
 
-    if (analysis.District != DistrictTypes{-1} && !analysis.CollectionIndex.FoundItem) {
+    if (analysis.District != static_cast<DistrictTypes>(-1) && !analysis.CollectionIndex.FoundItem) {
         analysis.CollectionIndex.FoundItem = true;
         return true;
     }

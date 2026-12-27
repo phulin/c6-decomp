@@ -5,7 +5,7 @@
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2d14250
-StartPosInfo::StartPosInfo() : m_eType(StartPosType::NONE), m_ePlayer(PlayerTypes{-1}) {}
+StartPosInfo::StartPosInfo() : m_eType(StartPosType::NONE), m_ePlayer(static_cast<PlayerTypes>(-1)) {}
 
 // Linux XP2 RVA 0x2b35b50
 StartPosInfo::StartPosInfo(GameCore::PlayerTypes ePlayer) : m_eType(StartPosType::PLAYER), m_ePlayer(ePlayer) {}
@@ -37,6 +37,6 @@ bool StartPosInfo::operator==(const GameCore::Map::StartPosInfo & rhs) const {
 }
 
 // Linux XP2 RVA 0x29fbe20
-StartPosInfo::StartPosInfo(GameCore::Map::StartPosType eType) : m_eType(eType), m_ePlayer(PlayerTypes{-1}) {}
+StartPosInfo::StartPosInfo(GameCore::Map::StartPosType eType) : m_eType(eType), m_ePlayer(static_cast<PlayerTypes>(-1)) {}
 
 } // namespace GameCore::Map

@@ -335,7 +335,7 @@ void Manager::DiscoverRiver(int iPlotIndex, CivilizationTypes eDiscoveringCiv) {
     for (auto id : GetRiverModel().m_aRiverPlots.get()[iPlotIndex]) {
         auto* river = EditRiverByID(id);
         if (!river) continue;
-        if (river->GetDiscoveringCiv() != CivilizationTypes{0} && river->GetType() != NamedRiverTypes{-1}) continue;
+        if (river->GetDiscoveringCiv() != static_cast<CivilizationTypes>(0) && river->GetType() != static_cast<NamedRiverTypes>(-1)) continue;
         river->m_uiDiscoveringCivHash = static_cast<uint>(eDiscoveringCiv);
         river->m_eRiver = ChooseRiverName(eDiscoveringCiv);
     }
@@ -426,7 +426,7 @@ GameCore::DistrictTypes Manager::GetFloodPreventionDistrict() const {
         const auto * pkDistrictInfo = districts.Find(kXP2District->GetDistrictTypeHash());
         if (pkDistrictInfo) return static_cast<GameCore::DistrictTypes>(pkDistrictInfo->GetCollectionIndex());
     }
-    return GameCore::DistrictTypes{-1};
+    return static_cast<GameCore::DistrictTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2de9220
@@ -438,7 +438,7 @@ GameCore::BuildingTypes Manager::GetFloodPreventionBuilding() const {
         const auto * pkBuildingInfo = buildings.Find(kXP2Building->GetBuildingTypeHash());
         if (pkBuildingInfo) return static_cast<GameCore::BuildingTypes>(pkBuildingInfo->GetCollectionIndex());
     }
-    return GameCore::BuildingTypes{-1};
+    return static_cast<GameCore::BuildingTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2de92a0
@@ -466,9 +466,9 @@ void Manager::DamageAllStructures(GameCore::NamedRiverTypes eRiver) {
     while (itr != end) {
         const int iPlotIndex = *itr;
         auto * pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
-        if (pkPlot->GetDistrictType() != GameCore::DistrictTypes{-1})
+        if (pkPlot->GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1))
             kRandEvts.PillageDistrict(iPlotIndex);
-        if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes{-1})
+        if (pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1))
             kRandEvts.PillageImprovement(iPlotIndex);
         ++itr;
     }
@@ -715,7 +715,7 @@ GameCore::Map::River::PlotIndexVector Manager::GenerateOneFloodplain(
     GameCore::Map::River::PlotIndexVector aCurrentFloodplainHexes;
     for (int iPotentialFloodplain : aIndicesStartingAtMouth) {
         GameCore::FeatureTypes eFeature = GetValidFloodplain(iPotentialFloodplain);
-        if (eFeature != GameCore::FeatureTypes{-1}) {
+        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
             aCurrentFloodplainHexes.push_back(iPotentialFloodplain);
             if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMaxSize) {
                 bHaveValidFloodplain = true;
@@ -754,7 +754,7 @@ GameCore::FeatureTypes Manager::GetValidFloodplain(int iPlotIndex) const {
                        kTerrainBuilder.CanHaveFeature(pkPlot, eFeature)))
             return eFeature;
     }
-    return GameCore::FeatureTypes{-1};
+    return static_cast<GameCore::FeatureTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2de7b70
@@ -767,7 +767,7 @@ bool Manager::FindFloodplain(const GameCore::Map::River::Instance & river,
     while (itr != river.m_aPlotIndices.rend()) {
         const int iPlotIndex = *itr;
         GameCore::FeatureTypes eFeature = HasFloodplainFeature(iPlotIndex);
-        if (eFeature != GameCore::FeatureTypes{-1}) {
+        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
             aReturnPlotIndices.push_back(*itr);
             iBreakCount = 0;
         } else {
@@ -788,14 +788,14 @@ GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) const {
     const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
     if (pkPlot) {
         GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
-        if (eFeature != GameCore::FeatureTypes{-1}) {
+        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
             const uint uiFeatureHash = GameCore::Types::GetHash(eFeature);
             const auto * pkFloodplainInfo =
                 GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(uiFeatureHash);
             if (pkFloodplainInfo) return eFeature;
         }
     }
-    return GameCore::FeatureTypes{-1};
+    return static_cast<GameCore::FeatureTypes>(-1);
 }
 
 } // namespace GameCore::Map::River
@@ -860,7 +860,7 @@ int Manager::PopulatePossibleEvents(
 // Linux XP2 RVA 0x2de7e60
 void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
                            GameCore::Game::HistoricalEvent & kThisTurnEvent) {
-    GameCore::PlayerTypes eMitigatingPlayer = GameCore::PlayerTypes{-1};
+    GameCore::PlayerTypes eMitigatingPlayer = static_cast<GameCore::PlayerTypes>(-1);
     int iTilesDamaged = 0;
     int iPopLost = 0;
     int iFertilityAdded = 0;
@@ -872,7 +872,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
     if (!kClimateManager.GetClimateModel().HaltFloodFertility())
         SpreadYields(kEvent.m_eRiver, kEvent.m_eRandomEvent, bMitigated, iFertilityAdded);
     SendNotification(kEvent.m_eRiver, kEvent.m_eRandomEvent, eMitigatingPlayer !=
-                     GameCore::PlayerTypes{-1}, iTilesDamaged, iPopLost,
+                     static_cast<GameCore::PlayerTypes>(-1), iTilesDamaged, iPopLost,
                      iUnitsLost, iFertilityAdded);
     const auto * kRiver = GetRiver(kEvent.m_eRiver);
     const int iPlotIndex = kRiver->GetFloodplains()[0];
@@ -887,7 +887,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         Localization::String szRiverName = GetRiverName(kEvent.m_eRiver);
         kThisTurnEvent.m_szName = szRiverName.toUTF8();
     }
-    if (eMitigatingPlayer != GameCore::PlayerTypes{-1}) {
+    if (eMitigatingPlayer != static_cast<GameCore::PlayerTypes>(-1)) {
         GameCore::Game::Instance * pkGame = GameCore::Context::Globals::EditGame();
         if (pkGame) {
             pkGame->GetSignals().OnRiverFloodMitigated.Dispatch(
@@ -911,13 +911,13 @@ bool Manager::FloodRiver(GameCore::NamedRiverTypes eRiver,
     if (pEvent && pkRiver) {
         GameCore::DistrictTypes eFloodPreventionDistrict = GetFloodPreventionDistrict();
         GameCore::BuildingTypes eFloodPreventionBuilding = GetFloodPreventionBuilding();
-        if (eFloodPreventionDistrict != GameCore::DistrictTypes{-1} &&
+        if (eFloodPreventionDistrict != static_cast<GameCore::DistrictTypes>(-1) &&
             HasDistrictOnFloodplain(eFloodPreventionDistrict, eRiver, true,
-                                    GameCore::PlayerTypes{-1}, eMitigatingPlayer)) {
+                                    static_cast<GameCore::PlayerTypes>(-1), eMitigatingPlayer)) {
             bMitigated = true;
-        } else if (eFloodPreventionBuilding != GameCore::BuildingTypes{-1} &&
+        } else if (eFloodPreventionBuilding != static_cast<GameCore::BuildingTypes>(-1) &&
                    HasWonderOnFloodplain(eFloodPreventionBuilding, eRiver, true,
-                                         GameCore::PlayerTypes{-1}, eMitigatingPlayer)) {
+                                         static_cast<GameCore::PlayerTypes>(-1), eMitigatingPlayer)) {
             bMitigated = true;
         }
         MarkFlooded(eRiver, pEvent->GetSeverity(), gameTurn, bMitigated);
@@ -1049,10 +1049,10 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
     if (bMitigated) {
         GameCore::DistrictTypes eFloodPreventionDistrict = GetFloodPreventionDistrict();
         GameCore::BuildingTypes eFloodPreventionBuilding = GetFloodPreventionBuilding();
-        GameCore::PlayerTypes eOwningPlayer = GameCore::PlayerTypes{-1};
-        if (eFloodPreventionDistrict != GameCore::DistrictTypes{-1} &&
+        GameCore::PlayerTypes eOwningPlayer = static_cast<GameCore::PlayerTypes>(-1);
+        if (eFloodPreventionDistrict != static_cast<GameCore::DistrictTypes>(-1) &&
             HasDistrictOnFloodplain(eFloodPreventionDistrict, eRiver, true,
-                                    GameCore::PlayerTypes{-1}, eOwningPlayer)) {
+                                    static_cast<GameCore::PlayerTypes>(-1), eOwningPlayer)) {
             const GameCore::Definition::District * pDistrictInfo =
                 GameCore::Definitions::GetDistrictDefinitions().Find(
                 static_cast<unsigned>(eFloodPreventionDistrict));
@@ -1070,9 +1070,9 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
                         kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x2dbbe750u),
                         kLocation, szMessage, szSummary);
             }
-        } else if (eFloodPreventionBuilding != GameCore::BuildingTypes{-1} &&
+        } else if (eFloodPreventionBuilding != static_cast<GameCore::BuildingTypes>(-1) &&
                    HasWonderOnFloodplain(eFloodPreventionBuilding, eRiver, true,
-                                         GameCore::PlayerTypes{-1}, eOwningPlayer)) {
+                                         static_cast<GameCore::PlayerTypes>(-1), eOwningPlayer)) {
             const GameCore::Definition::Building * pBuildingInfo =
                 GameCore::Definitions::GetBuildingDefinitions().Find(
                 static_cast<unsigned>(eFloodPreventionBuilding));

@@ -155,7 +155,7 @@ void Military::AllowUnitConstruction(bool allow) {
 
 // Linux XP2 RVA 0x214c940
 void Military::SetRival(GameCore::PlayerTypes rival) {
-    if (rival == GameCore::PlayerTypes{-1}) return;
+    if (rival == static_cast<GameCore::PlayerTypes>(-1)) return;
     m_playerRivals.edit()[static_cast<unsigned long long>(rival)] = true;
 }
 
@@ -217,7 +217,7 @@ void Military::EndOperationsAgainst(GameCore::PlayerTypes player) {
 void Military::EndNonwarOperations() {
     for (auto& operation : m_activeOperations) {
         if (!operation.IsActive()) continue;
-        if (operation.GetEnemyPlayer() == GameCore::PlayerTypes{-1}) continue;
+        if (operation.GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) continue;
         if (operation.IsReady()) continue;
         if (m_player->GetDiplomacy().IsAtWarWith(operation.GetEnemyPlayer())) continue;
         if (static_cast<int>(operation.GetOpDef().Priority) > 3) continue;
@@ -348,7 +348,7 @@ GameCore::AI::Operation::Operation* Military::StartMilitaryOperation(
     const GameCore::Map::Plot::Instance* targetPlot = Context::Globals::GetMap()->GetPlot(target);
     const GameCore::PlayerTypes presumedEnemy = targetPlot
         ? targetPlot->GetOwner()
-        : GameCore::PlayerTypes{-1};
+        : static_cast<GameCore::PlayerTypes>(-1);
 
     for (auto& opEval : m_opEvaluators) {
         GameCore::AI::Operation::Operation* runningOperation =
@@ -356,7 +356,7 @@ GameCore::AI::Operation::Operation* Military::StartMilitaryOperation(
         if (!runningOperation && opEval.GetRunningOperation() != UINT32_MAX) continue;
         if (!opEval.GetOp()) continue;
         if (static_cast<unsigned int>(opEval.GetOp()->NameHash) != opHash) continue;
-        if (opEval.GetEnemy() == GameCore::PlayerTypes{-1}) {
+        if (opEval.GetEnemy() == static_cast<GameCore::PlayerTypes>(-1)) {
             if (runningOperation) continue;
         } else {
             if (opEval.GetEnemy() != presumedEnemy) continue;
@@ -372,7 +372,7 @@ GameCore::AI::Operation::Operation* Military::StartMilitaryOperation(
         GameCore::AI::Operation::Operation* newOp = nullptr;
         const unsigned int id = m_activeOperations.Add(&newOp);
         if (!newOp || !newOp->Initialize(m_player, id, *opEval.GetOp(),
-                GameCore::PlayerTypes{-1}, target.IsValid() ? target : opEval.GetTarget(),
+                static_cast<GameCore::PlayerTypes>(-1), target.IsValid() ? target : opEval.GetTarget(),
                 opEval.GetRally())) {
             m_activeOperations.Remove(id);
             return nullptr;
@@ -545,7 +545,7 @@ void Military::Initialize(GameCore::Player::Instance* player) {
     m_currentExplorers = 0;
     m_currentNavalExplorers = 0;
     m_allowUnitConstruction = true;
-    m_mostDesiredTech = GameCore::TechTypes{-1};
+    m_mostDesiredTech = static_cast<GameCore::TechTypes>(-1);
 }
 
 // Linux XP2 RVA 0x214bcd0
@@ -696,7 +696,7 @@ void Military::InitializeLists(const GameCore::Player::Instance* player) {
         const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(player);
         auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
         const char* operationsList = "Default_List";
-        if (type != GameCore::LeaderTypes{-1}) {
+        if (type != static_cast<GameCore::LeaderTypes>(-1)) {
             const GameCore::Definition::Leader* leader =
                 Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(type));
             const char* leaderName = leader->GetLeaderType();
@@ -780,7 +780,7 @@ void Military::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     ai.GetPerWarOperationsHandler().ExecuteAgendaQuery(m_perWarOperationTypes.edit(), agenda, m_player->GetHandicap());
     ai.GetUnitPreferenceHandler().ExecuteAgendaQuery(m_defaultUnitPreferences.edit(), agenda, m_player->GetHandicap());
     ai.GetScoutUseHandler().ExecuteAgendaQuery(m_scoutUsePreferences.edit().edit(), agenda, m_player->GetHandicap());
-    if (agenda == AgendaTypes{-1}) return;
+    if (agenda == static_cast<AgendaTypes>(-1)) return;
     const auto* row = Definitions::GetAgendaDefinitions().At(static_cast<unsigned>(agenda));
     (void)row->GetAgendaType();
     if (const char* list = row->GetOperationList())
@@ -821,7 +821,7 @@ Military::Military()
                     AutoVariable::GetSyncManager()),
       m_player(nullptr),
       m_priority(AutoVariableString("m_priority"), m_syncArchive,
-                 Control::ControlPriority{2}, false),
+                 static_cast<Control::ControlPriority>(2), false),
       m_doneOffTurn(false),
       m_allowedOperationTypes(AutoVariableString("m_allowedOperationTypes"), m_syncArchive),
       m_perWarOperationTypes(AutoVariableString("m_perWarOperationTypes"), m_syncArchive),
@@ -855,7 +855,7 @@ Military::Military()
       m_prepareForWarWith(AutoVariableString("m_prepareForWarWith"), m_syncArchive),
       m_playerRivals(AutoVariableString("m_playerRivals"), m_syncArchive),
       m_mostDesiredTech(AutoVariableString("m_mostDesiredTech"), m_syncArchive,
-                        GameCore::TechTypes{-1}, false) {}
+                        static_cast<GameCore::TechTypes>(-1), false) {}
 
 // Linux XP2 RVA 0x2147880
 void Military::Uninitialize() {
@@ -887,7 +887,7 @@ void Military::UpgradeUnits() {
         if (unit.IsDelayedDeath() || !unit.GetLocation().IsValid()) continue;
         const GameCore::UnitTypes eUpgradeUnitType =
             Unit::Upgrade::Manager::Get().GetUpgradeUnitType(&unit);
-        if (eUpgradeUnitType == GameCore::UnitTypes{-1}) continue;
+        if (eUpgradeUnitType == static_cast<GameCore::UnitTypes>(-1)) continue;
         const FixedPoint efficiencyGain = efficiencies.GetUnitEfficiency(eUpgradeUnitType) -
             efficiencies.GetUnitEfficiency(unit.GetType());
         if (!(efficiencyGain > bestGain)) continue;
@@ -925,7 +925,7 @@ GameCore::AI::OffTurnProcessingStatus Military::UpdateOffTurn(
         m_levyMilitaryCost.edit()[static_cast<unsigned long long>(minorCivId)] =
             ValueManager::NormalizeYields(
                 FixedPoint(m_player->GetInfluence().GetLevyMilitaryCost(minorCivId)),
-                GameCore::YieldTypes{2}, m_player);
+                static_cast<GameCore::YieldTypes>(2), m_player);
         m_levyMilitaryValue.edit()[static_cast<unsigned long long>(minorCivId)] = ValueManager::LevyValue(
             *m_player, minorCivId, discountRate, 0, levyTurns);
     }
@@ -1053,7 +1053,7 @@ void Military::EvaluateNewOps() {
         }
         if (applicable)
             m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(
-                m_allowedOperations[j], GameCore::PlayerTypes{-1});
+                m_allowedOperations[j], static_cast<GameCore::PlayerTypes>(-1));
     }
 
     for (unsigned int i = 0; i < m_opEvaluators.size(); ++i)
@@ -1084,7 +1084,7 @@ void Military::UpdateOps() {
                    (!bestEval || evaluator.GetOp()->Priority > bestEval->GetOp()->Priority ||
                     (evaluator.GetOp()->Priority == bestEval->GetOp()->Priority &&
                      evaluator.GetOdds() > bestEval->GetOdds())) &&
-                   (numCurrentWars == 0 || evaluator.GetEnemy() == GameCore::PlayerTypes{-1} ||
+                   (numCurrentWars == 0 || evaluator.GetEnemy() == static_cast<GameCore::PlayerTypes>(-1) ||
                     m_player->GetDiplomacy().IsAtWarWith(evaluator.GetEnemy()) ||
                     m_playerRivals.get()[static_cast<unsigned long long>(evaluator.GetEnemy())] ||
                     !GameCore::Player::Manager::GetInstance().GetPlayer(evaluator.GetEnemy()).IsMajor()) &&
@@ -1242,7 +1242,7 @@ void Military::AnalyzeForces() {
 
     int numUnitTypes = GetUnitDefinitions().GetCount();
     ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0>> unitEfficiencies;
-    m_mostDesiredTech = GameCore::TechTypes{-1};
+    m_mostDesiredTech = static_cast<GameCore::TechTypes>(-1);
     FixedPoint bestEfficiency(0);
     const GameCore::AI::UnitProduction& efficiencies =
         m_player->GetGrandStrategicAI().GetUnitProduction();
@@ -1289,7 +1289,7 @@ void Military::AnalyzeForces() {
             m_regionalCombatStrength = m_regionalMilitaryStrength.get()[static_cast<size_t>(player)];
             for (const GameCore::City::Instance& city : m_player->GetCities().GetList()) {
                 GameCore::UnitTypes buildingUnit = city.GetBuildQueue().GetCurrentProductionUnit();
-                if (buildingUnit != GameCore::UnitTypes{-1}) {
+                if (buildingUnit != static_cast<GameCore::UnitTypes>(-1)) {
                     int unitCombatStrength =
                         GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetCombat() >
                         GetUnitDefinitions().At(static_cast<unsigned>(buildingUnit))->GetRangedCombat()
@@ -1389,13 +1389,13 @@ void Military::AnalyzeForces() {
         cityDefendersNeeded += city.GetCityBuildAI().DefendersNeeded();
     const FixedPointT<8> standingArmyValue = ValueManager::NormalizePseudoYields(
         FixedPoint(1), GameCore::PSEUDOYIELD_STANDING_ARMY_VALUE, m_player,
-        GameCore::PlayerTypes{-1});
+        static_cast<GameCore::PlayerTypes>(-1));
     m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_UNIT_COMBAT)] +=
         standingArmyValue * FixedPoint(cityDefendersNeeded);
     m_pseudoYieldPreferences.edit()[static_cast<size_t>(PSEUDOYIELD_NUCLEAR_WEAPON)] =
         0.5f * m_player->GetDiplomacy().NumMajorCivWars();
 
-    m_mostDesiredTech = GameCore::TechTypes{-1};
+    m_mostDesiredTech = static_cast<GameCore::TechTypes>(-1);
     for (const GameCore::AI::UnitEfficiencyInfo& unitEfficiency : efficiencies) {
         if (!unitEfficiency.CanBuild) {
             FixedPoint eff = unitEfficiency.EfficiencyAgainstAllEnemies;
@@ -1421,7 +1421,7 @@ void Military::AnalyzeForces() {
                      m_regionalOtherStrength.get(), m_currentExplorers.get(),
                      m_currentNavalExplorers.get(), m_desiredNumExplorers.get(),
                      m_desiredNumNavalExplorers.get(),
-                     m_mostDesiredTech != GameCore::TechTypes{-1}
+                     m_mostDesiredTech != static_cast<GameCore::TechTypes>(-1)
                          ? Definitions::GetTechnologyDefinitions().At(
                                static_cast<unsigned>(m_mostDesiredTech.get()))->GetTechnologyType()
                          : "NO_TECH",

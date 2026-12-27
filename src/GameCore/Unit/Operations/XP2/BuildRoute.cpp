@@ -73,7 +73,7 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
     const auto routeType = routeBuilder.GetBestRouteToBuild(unitPlot, pkUnit->GetOwner(), pkUnit->GetType());
 
     if (!bIsExclusionTest) {
-        if (routeType == RouteTypes{-1}) return false;
+        if (routeType == static_cast<RouteTypes>(-1)) return false;
         if (routeType == pkPlot->GetRouteType()) return false;
         if (!routeBuilder.CanHaveRoute(pkPlot, routeType)) return false;
     }
@@ -165,7 +165,7 @@ void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCalle
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     auto & routes = Context::Globals::GetMap()->GetRouteBuilder();
     const auto routeType = routes.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), pkUnit->GetType());
-    if (routeType != RouteTypes{-1}) {
+    if (routeType != static_cast<RouteTypes>(-1)) {
         auto & editRouteBuilder = Context::Globals::EditMap()->GetRouteBuilder();
         auto * editPlot = Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation());
         editRouteBuilder.SetRouteType(editPlot, routeType, pkUnit->GetOwner());

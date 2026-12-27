@@ -43,7 +43,7 @@ void TradeKnowledge::Initialize(GameCore::PlayerTypes player) {
 
 // Linux XP2 RVA 0x1fffcd0
 void TradeKnowledge::Uninitialize() {
-    m_owner = PlayerTypes{-1};
+    m_owner = static_cast<PlayerTypes>(-1);
 }
 
 // Linux XP2 RVA 0x1fffce0

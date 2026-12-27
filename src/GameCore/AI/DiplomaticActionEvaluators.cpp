@@ -142,7 +142,7 @@ void DiplomaticActionEvaluators::AssociateWithAllianceType(
     const int index = static_cast<int>(action);
     const int size = static_cast<int>(m_desirabilities.size());
     if (size < index) return;
-    if (index < 0 || allianceType == AllianceTypes{-1}) return;
+    if (index < 0 || allianceType == static_cast<AllianceTypes>(-1)) return;
     m_costs[index] = [allianceType](const Player::Instance & owner,
                                     const Player::Instance & other,
                                     const Diplomatic * diplomatic) {
@@ -183,7 +183,7 @@ void DiplomaticActionEvaluators::Initialize() {
         return;
 
     const auto getAllianceType = [](DiplomaticActions action) {
-        if (action != DiplomaticActions{-1}) {
+        if (action != static_cast<DiplomaticActions>(-1)) {
             const auto * row = Definitions::GetDiplomaticActionDefinitions().At(
                 static_cast<unsigned int>(action));
             if (row) {
@@ -197,7 +197,7 @@ void DiplomaticActionEvaluators::Initialize() {
                 }
             }
         }
-        return AllianceTypes{-1};
+        return static_cast<AllianceTypes>(-1);
     };
 
     Associate<DiplomaticEmbassyEvaluator>(INDEX_DIPLOACTION_RESIDENT_EMBASSY, false);
@@ -349,21 +349,21 @@ bool DiplomaticActionEvaluators::MustReevaluate(GameCore::AI::DiplomaticActions 
 
 // Linux XP2 RVA 0x208e670
 bool DiplomaticActionEvaluators::IsReady(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, bool isPrep) const {
-    if (action == DiplomaticActions{-1}) return false;
+    if (action == static_cast<DiplomaticActions>(-1)) return false;
     const auto ready = m_isReadies[static_cast<unsigned>(action)];
     return ready ? ready(a, b, isPrep) : false;
 }
 
 // Linux XP2 RVA 0x208e6f0
 void DiplomaticActionEvaluators::PrepareForAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b) {
-    if (action == DiplomaticActions{-1}) return;
+    if (action == static_cast<DiplomaticActions>(-1)) return;
     const auto prepare = m_prepareActions[static_cast<unsigned>(action)];
     if (prepare) prepare(a, b);
 }
 
 // Linux XP2 RVA 0x208e750
 void DiplomaticActionEvaluators::TakeAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b) {
-    if (action == DiplomaticActions{-1}) return;
+    if (action == static_cast<DiplomaticActions>(-1)) return;
     const auto take = m_takeActions[static_cast<unsigned>(action)];
     if (take) take(a, b);
 }

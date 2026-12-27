@@ -51,7 +51,7 @@ bool AdjustSpyBonusEffect::Analyze(
         ValueManager::NormalizePseudoYields(
             FixedPoint{float(numSpies * data->m_Amount) * 0.05f},
             GameCore::PSEUDOYIELD_UNIT_SPY, analysis.Player,
-            GameCore::PlayerTypes{-1}),
+            static_cast<GameCore::PlayerTypes>(-1)),
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }

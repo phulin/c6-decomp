@@ -42,7 +42,7 @@ bool GrantGreatPersonEffect::Analyze(
         const Game::GreatPeople& timeline = Game::GreatPeople::Get();
         const GreatPersonIndividualTypes gpAvailable =
             timeline.GetAvailablePersonByClass(data->m_gpClass);
-        if (gpAvailable != GreatPersonIndividualTypes{-1} &&
+        if (gpAvailable != static_cast<GreatPersonIndividualTypes>(-1) &&
             timeline.CanEverEarnIndividual(analysis.Player->GetID(), gpAvailable, nullptr)) {
             pointCost = timeline.GetRecruitCost(analysis.Player->GetID(), gpAvailable);
         }
@@ -50,7 +50,7 @@ bool GrantGreatPersonEffect::Analyze(
 
     analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
         ValueManager::NormalizePseudoYields(
-            pointCost, gpPointsUsed, analysis.Player, PlayerTypes{-1}),
+            pointCost, gpPointsUsed, analysis.Player, static_cast<PlayerTypes>(-1)),
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
     return true;
 }

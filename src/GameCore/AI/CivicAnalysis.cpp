@@ -95,7 +95,7 @@ void CivicAnalysis::CalculateFullValue(
     while (currentDepth < ALLOWED_DEPTH && neededCivics.size() > 0) {
         ++currentDepth;
         for (GameCore::CivicTypes civic : neededCivics) {
-            if (civic != GameCore::CivicTypes{-1}
+            if (civic != static_cast<GameCore::CivicTypes>(-1)
                 && static_cast<int>(civic) < static_cast<int>(civicAnalysis.size())) {
                 m_fullValue += std::max(
                     civicAnalysis[static_cast<int>(civic)].m_soloValue, FixedPoint{0});
@@ -120,7 +120,7 @@ void CivicAnalysis::CalculateFullValue(
 
 // Linux XP2 RVA 0x202a870
 void CivicAnalysis::Execute(const uint32) {
-    if (m_civic == GameCore::CivicTypes{-1} || !m_player)
+    if (m_civic == static_cast<GameCore::CivicTypes>(-1) || !m_player)
         return;
 
     m_turnsToUnlock = -1;
@@ -133,7 +133,7 @@ void CivicAnalysis::Execute(const uint32) {
     const GameCore::CivicTypes * currentResearch =
         playerCivics.GetCivicQueue().Front();
     GameCore::CivicTypes researchType = currentResearch
-        ? *currentResearch : GameCore::CivicTypes{-1};
+        ? *currentResearch : static_cast<GameCore::CivicTypes>(-1);
 
     if (m_isRepeatable || (!m_isOwned && !playerCivics.HasCivic(m_civic))) {
         int estimatedTurns = 0;

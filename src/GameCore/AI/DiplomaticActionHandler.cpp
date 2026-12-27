@@ -55,8 +55,8 @@ void DiplomaticActionHandler::Initialize(GameCore::PlayerTypes owner, GameCore::
 DiplomaticActionHandler::DiplomaticActionHandler()
     : m_isInitialized(false),
       m_evaluators(nullptr),
-      m_owner(PlayerTypes{-1}),
-      m_opponent(PlayerTypes{-1}),
+      m_owner(static_cast<PlayerTypes>(-1)),
+      m_opponent(static_cast<PlayerTypes>(-1)),
       m_allianceValue(0),
       m_warValue(0),
       m_warValuePenalties(0) {}
@@ -65,8 +65,8 @@ DiplomaticActionHandler::DiplomaticActionHandler()
 DiplomaticActionHandler::DiplomaticActionHandler(GameCore::AI::DiplomaticActionHandler && rhs)
     : m_isInitialized(false),
       m_evaluators(nullptr),
-      m_owner(PlayerTypes{-1}),
-      m_opponent(PlayerTypes{-1}),
+      m_owner(static_cast<PlayerTypes>(-1)),
+      m_opponent(static_cast<PlayerTypes>(-1)),
       m_allianceValue(0),
       m_warValue(0),
       m_warValuePenalties(0) {
@@ -83,7 +83,7 @@ void DiplomaticActionHandler::DesirabilityEvaluator::Initialize(GameCore::AI::Di
 void DiplomaticActionHandler::Uninitialize() {
     m_isInitialized = false;
     m_evaluators = nullptr;
-    m_owner = m_opponent = PlayerTypes{-1};
+    m_owner = m_opponent = static_cast<PlayerTypes>(-1);
     m_desirabilityEvaluators.clear();
 }
 
@@ -131,7 +131,7 @@ void DiplomaticActionHandler::ChangeCost(DiplomaticActions action, FixedPoint va
 
 // Linux XP2 RVA 0x2085ad0
 void DiplomaticActionHandler::Execute(const uint32 nThreadID) {
-    if (m_owner == PlayerTypes{-1} || m_opponent == PlayerTypes{-1}) return;
+    if (m_owner == static_cast<PlayerTypes>(-1) || m_opponent == static_cast<PlayerTypes>(-1)) return;
 
     const auto& owner = Context::Globals::GetPlayer(m_owner);
     m_allianceValue = ValueManager::AllianceValue(
@@ -148,7 +148,7 @@ GameCore::FixedPoint DiplomaticActionHandler::Desirability(
     GameCore::AI::DiplomaticActions action, int * dealInfo, uint * secondParam,
     GameCore::AI::DealDirection direction) const {
     if (!IsInitialized()) return GameCore::FixedPoint{0};
-    if (!m_evaluators->MustReevaluate(action) && action != DiplomaticActions{-1})
+    if (!m_evaluators->MustReevaluate(action) && action != static_cast<DiplomaticActions>(-1))
         return m_desirability[unsigned(action)];
 
     const auto& owner = Context::Globals::GetPlayer(m_owner);
@@ -165,7 +165,7 @@ GameCore::FixedPoint DiplomaticActionHandler::Cost(
     GameCore::AI::DiplomaticActions action, int * dealInfo, uint * secondParam,
     GameCore::AI::DealDirection direction) const {
     if (!IsInitialized()) return GameCore::FixedPoint{0};
-    if (!m_evaluators->MustReevaluate(action) && action != DiplomaticActions{-1})
+    if (!m_evaluators->MustReevaluate(action) && action != static_cast<DiplomaticActions>(-1))
         return m_cost[unsigned(action)];
 
     const auto& owner = Context::Globals::GetPlayer(m_owner);
@@ -205,7 +205,7 @@ void DiplomaticActionHandler::TakeAction(GameCore::AI::DiplomaticActions action)
 // Linux XP2 RVA 0x2086370
 DiplomaticActionHandler::DesirabilityEvaluator::DesirabilityEvaluator() {
     m_parent = nullptr;
-    m_action = DiplomaticActions{-1};
+    m_action = static_cast<DiplomaticActions>(-1);
 }
 
 // Linux XP2 RVA 0x208e8f0

@@ -130,7 +130,7 @@ bool BuildDistrict::CanStart(const Unit::Instance * pkUnit, const Operation & kR
 // Linux XP2 RVA 0x2d96bd0
 void BuildDistrict::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
     const auto districtType = GetParameters(kNode.pkParameters.get())->eDistrictType;
-    if (GameCore::Types::GetIndex(districtType) == DistrictTypes{-1}) return;
+    if (GameCore::Types::GetIndex(districtType) == static_cast<DistrictTypes>(-1)) return;
 
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
@@ -158,7 +158,7 @@ void BuildDistrict::Start(Unit::Instance * pkUnit, const Node & kNode, StartData
         }
     }
 
-    if (oldImprovement != ImprovementTypes{-1}) {
+    if (oldImprovement != static_cast<ImprovementTypes>(-1)) {
         if (visible) {
             Reporting::Event::Send(Reporting::Event::Type(0xf391d7b3u), pkUnit->GetLocation(), 0);
         }

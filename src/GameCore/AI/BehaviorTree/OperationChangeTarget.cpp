@@ -70,7 +70,7 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationChangeTarget::Update(
         } else {
             leaderHash = UINT32_MAX;
         }
-        GameCore::UnitAITypes requiredType{-1};
+        GameCore::UnitAITypes requiredType = static_cast<GameCore::UnitAITypes>(-1);
         const auto & aiTypes = GameCore::Definitions::GetUnitAiTypeDefinitions();
         const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(),
             [&leaderHash](const GameCore::Definition::UnitAiType * const & type) {

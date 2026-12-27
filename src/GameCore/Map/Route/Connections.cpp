@@ -14,7 +14,7 @@ void Route::Connections::SetConnection(GameCore::DirectionTypes eFromEdge, GameC
     const auto to = static_cast<int>(eToEdge);
     const auto base = 10 * from;
     const auto slot = to - (from < to);
-    m_kBits |= Bits{3} << (base + 2 * slot);
+    m_kBits |= static_cast<Bits>(3) << (base + 2 * slot);
 }
 
 // Linux XP2 RVA 0x2bceb20

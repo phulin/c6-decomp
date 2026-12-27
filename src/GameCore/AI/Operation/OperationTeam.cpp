@@ -158,28 +158,28 @@ bool OperationTeam::MatchUnitsForFormation(GameCore::UnitAITypes combatTag, Game
     m_formationPairs.clear();
     bool ready = true;
     RecruitChoices possibleUnits[4];
-    if (combatTag != GameCore::UnitAITypes{-1}) {
+    if (combatTag != static_cast<GameCore::UnitAITypes>(-1)) {
         for (auto & id : m_teamMembers) {
             auto * unit = m_player->GetUnits().Find(id);
-            if (!unit || unit->IsDelayedDeath() || unit->GetFormationClass() != GameCore::FormationClassTypes{0} ||
+            if (!unit || unit->IsDelayedDeath() || unit->GetFormationClass() != static_cast<GameCore::FormationClassTypes>(0) ||
                 !GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), combatTag) ||
-                (civilianTag == GameCore::UnitAITypes{-1} && supportTag == GameCore::UnitAITypes{-1}))
+                (civilianTag == static_cast<GameCore::UnitAITypes>(-1) && supportTag == static_cast<GameCore::UnitAITypes>(-1)))
                 continue;
-            if (!unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes{2}) &&
-                !unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes{1}))
+            if (!unit->GetFormation()->IncludesUnitOfClass(static_cast<GameCore::FormationClassTypes>(2)) &&
+                !unit->GetFormation()->IncludesUnitOfClass(static_cast<GameCore::FormationClassTypes>(1)))
                 possibleUnits[0].push_back(unit);
         }
     }
-    if (civilianTag != GameCore::UnitAITypes{-1} || supportTag != GameCore::UnitAITypes{-1}) {
+    if (civilianTag != static_cast<GameCore::UnitAITypes>(-1) || supportTag != static_cast<GameCore::UnitAITypes>(-1)) {
         for (auto & id : m_teamMembers) {
             auto * unit = m_player->GetUnits().Find(id);
             if (unit && !unit->IsDelayedDeath()) {
                 const bool eligible = GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), civilianTag) ||
                                       GameCore::AI::UnitProduction::HasUnitAiType(unit->GetType(), supportTag);
-                const bool noncombat = unit->GetFormationClass() == GameCore::FormationClassTypes{2} ||
-                                       unit->GetFormationClass() == GameCore::FormationClassTypes{1};
-                if (!unit->IsDelayedDeath() && noncombat && eligible && combatTag != GameCore::UnitAITypes{-1}) {
-                    if (unit->GetFormation()->IncludesUnitOfClass(GameCore::FormationClassTypes{0})) continue;
+                const bool noncombat = unit->GetFormationClass() == static_cast<GameCore::FormationClassTypes>(2) ||
+                                       unit->GetFormationClass() == static_cast<GameCore::FormationClassTypes>(1);
+                if (!unit->IsDelayedDeath() && noncombat && eligible && combatTag != static_cast<GameCore::UnitAITypes>(-1)) {
+                    if (unit->GetFormation()->IncludesUnitOfClass(static_cast<GameCore::FormationClassTypes>(0))) continue;
 
                     unsigned int bestTurns = 4;
                     GameCore::FixedPoint bestMoves(0);
@@ -249,7 +249,7 @@ void OperationTeam::UpdateMovePoints() {
     for (auto id : m_teamMembers) {
         const auto * unit = m_player->GetUnits().Find(id);
         if (!unit || unit->IsDelayedDeath()) continue;
-        naval |= unit->GetDomain() == GameCore::DomainTypes{0};
+        naval |= unit->GetDomain() == static_cast<GameCore::DomainTypes>(0);
         const auto fromRally = GameCore::Map::GetPlotDelta(rally, unit->GetLocation(), width, height, wrapX, wrapY);
         const double along = GameCore::Map::HexDotProduct(fromRally, axis);
         if (along > 0.0) continue;
@@ -265,7 +265,7 @@ void OperationTeam::UpdateMovePoints() {
     candidate = GameCore::PlotCoord(GameCore::Map::Hexspace::XToPlotX(candidate.x, candidate.y), candidate.y);
     const auto * plot = map->GetPlot(candidate);
     if (candidate.IsValid() && plot && !plot->IsImpassable() &&
-        (plot->GetOwner() == GameCore::PlayerTypes{-1} || plot->GetOwner() == m_player->GetID()) &&
+        (plot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) || plot->GetOwner() == m_player->GetID()) &&
         (!m_teamDef->SafeRallyPoint || plot->GetOwner() == m_player->GetID()))
         rally = candidate;
     if (naval && plot && !plot->IsWater()) {
@@ -474,7 +474,7 @@ bool OperationTeam::RecruitToStrength(RecruitVector & recruitFrom, RecruitVector
         bool hasHero = false;
         auto best = choices.begin();
         for (auto it = choices.begin(); it != choices.end(); ++it) {
-            const bool isHero = heroManager.GetUnitHeroClassType((*it)->GetType()) != GameCore::HeroClassTypes{-1};
+            const bool isHero = heroManager.GetUnitHeroClassType((*it)->GetType()) != static_cast<GameCore::HeroClassTypes>(-1);
             const int distance = map->GetPlotDistance((*it)->GetLocation(), m_opPositions[0]);
             if (isHero || (!hasHero && (bestDistance < 0 || distance < bestDistance))) {
                 bestDistance = distance;
@@ -750,7 +750,7 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
         const auto * plot = map->GetPlot(GameCore::Map::Hexspace::XToPlotX(rounded.i, rounded.j), rounded.j);
         m_opPositions[5] = m_opPositions[0];
         while (cur != rally && plot) {
-            if (plot->GetOwner() == m_player->GetID() || plot->GetOwner() == GameCore::PlayerTypes{-1} ||
+            if (plot->GetOwner() == m_player->GetID() || plot->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) ||
                 m_player->GetDiplomacy().HasOpenBordersFrom(plot->GetOwner()) ||
                 !GameCore::Context::Globals::GetPlayer(plot->GetOwner()).GetDiplomacy().CanEnforceBorders()) {
                 m_opPositions[5] = plot->GetLocation();

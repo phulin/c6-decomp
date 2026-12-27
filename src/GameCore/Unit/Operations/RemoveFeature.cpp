@@ -104,7 +104,7 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit, const Node &, Start
 
     GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const GameCore::FeatureTypes eFeature = pkUnit->GetPlot()->GetFeatureType();
-    if (eFeature == GameCore::FeatureTypes{-1}) return;
+    if (eFeature == static_cast<GameCore::FeatureTypes>(-1)) return;
 
     const bool bVisible = GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation());
     GameCore::Reporting::Event::Send(
@@ -118,7 +118,7 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit, const Node &, Start
 
     GameCore::Map::Terrain::Builder & kBuilder = GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
     kBuilder.SetFeatureType(GameCore::Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()),
-        GameCore::FeatureTypes{-1}, GameCore::DirectionTypes{-1});
+        static_cast<GameCore::FeatureTypes>(-1), static_cast<GameCore::DirectionTypes>(-1));
     GameCore::Context::Globals::GetGame()->GetSignals().OnFeatureRemoved.Dispatch(
         GameCore::Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), eFeature);
 

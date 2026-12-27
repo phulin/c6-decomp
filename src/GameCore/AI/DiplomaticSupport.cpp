@@ -388,13 +388,13 @@ bool DiplomaticSupport::CanOfferAlliance(const Player::Instance& owner, const Pl
             Context::Globals::GetGame()->GetCurrentGameTurn())
             return false;
     }
-    DiplomaticActions action{-1};
+    DiplomaticActions action = static_cast<DiplomaticActions>(-1);
     for (const auto& alliance : Definitions::GetAllianceDefinitions()) {
         alliance->GetCollectionIndex();
         const auto& actions = alliance->GetActionCollection();
         const auto first = actions.begin();
         if (first != actions.end()) action = static_cast<DiplomaticActions>((*first)->GetCollectionIndex());
-        if (action == DiplomaticActions{-1}) continue;
+        if (action == static_cast<DiplomaticActions>(-1)) continue;
         if (!owner.GetDiplomacy().IsDiplomaticActionValid(action, opponent.GetID(), false, false, false, nullptr,
                                                           true))
             continue;

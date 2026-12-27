@@ -33,7 +33,7 @@ bool MajorPlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis
 
 // Linux XP2 RVA 0x20bc6a0
 void MajorPlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {
-    analysis.Opponent = PlayerTypes{-1};
+    analysis.Opponent = static_cast<PlayerTypes>(-1);
 }
 
 } // namespace GameCore::AI
