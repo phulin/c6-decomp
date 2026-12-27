@@ -23,5 +23,4 @@ template<bool B> using C6Bool = std::integral_constant<bool, B>;
 #endif
 #ifdef __cplusplus
 namespace c6v { template<class T> constexpr bool is_trivially_copyable_v = std::is_trivially_copyable<T>::value; }
-namespace std { template<class T> constexpr const T& clamp(const T& v, const T& lo, const T& hi) { return v < lo ? lo : hi < v ? hi : v; } }
 #endif
