@@ -86,3 +86,11 @@ void CityOwnerAllyIsAtWar::OnWar(const PlayerReference& a, const PlayerReference
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/CityOwnerAllyIsAtWar.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityOwnerAllyIsAtWar>> autoregCityOwnerAllyIsAtWar;
+}

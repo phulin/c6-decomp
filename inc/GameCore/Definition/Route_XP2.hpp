@@ -16,7 +16,7 @@ namespace GameCore::Definition { class Technology; }
 
 namespace GameCore::Definition {
 
-class Route_XP2 : public GameCore::Definition::IProperties {
+class Route_XP2 final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_RouteTypeHash;

@@ -14,7 +14,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class BarbarianTribeForce : public GameCore::Definition::IProperties {
+class BarbarianTribeForce final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_AttackForceType;

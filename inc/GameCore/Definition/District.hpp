@@ -33,7 +33,7 @@ namespace GameCore::Definition { class Trait; }
 
 namespace GameCore::Definition {
 
-class District : public GameCore::Definition::IProperties {
+class District final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_CostProgressionModelHash;

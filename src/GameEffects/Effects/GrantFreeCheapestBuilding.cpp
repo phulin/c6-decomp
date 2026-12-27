@@ -136,3 +136,11 @@ bool GrantFreeCheapestBuilding::Apply(GameEffects::CityReference city) {
 bool GrantFreeCheapestBuilding::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantFreeCheapestBuilding.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantFreeCheapestBuilding>> autoregGrantFreeCheapestBuilding;
+}

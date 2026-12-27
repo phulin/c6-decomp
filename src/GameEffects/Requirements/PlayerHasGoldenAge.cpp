@@ -69,3 +69,11 @@ void PlayerHasGoldenAge::OnPlayerGoldenAgeChanged(GameCore::PlayerTypes player, 
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerHasGoldenAge.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasGoldenAge>> autoregPlayerHasGoldenAge;
+}

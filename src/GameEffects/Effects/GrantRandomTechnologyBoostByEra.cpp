@@ -51,3 +51,11 @@ bool GrantRandomTechnologyBoostByEra::Initialize(const GameEffects::EffectParame
 bool GrantRandomTechnologyBoostByEra::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantRandomTechnologyBoostByEra.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantRandomTechnologyBoostByEra>> autoregGrantRandomTechnologyBoostByEra;
+}

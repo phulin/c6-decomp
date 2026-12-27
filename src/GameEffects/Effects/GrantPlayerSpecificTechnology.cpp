@@ -39,3 +39,11 @@ bool GrantPlayerSpecificTechnology::Initialize(const GameEffects::EffectParamete
 bool GrantPlayerSpecificTechnology::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantPlayerSpecificTechnology.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantPlayerSpecificTechnology>> autoregGrantPlayerSpecificTechnology;
+}

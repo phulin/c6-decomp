@@ -80,3 +80,11 @@ void TouristsExceedStaycationers::OnPlayerTurnStarted(const GameEffects::PlayerR
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/TouristsExceedStaycationers.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::TouristsExceedStaycationers>> autoregTouristsExceedStaycationers;
+}

@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Building; }
 
 namespace GameCore::Definition {
 
-class Building_TourismBomb_XP2 : public GameCore::Definition::IProperties {
+class Building_TourismBomb_XP2 final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_BuildingTypeHash;

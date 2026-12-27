@@ -14,7 +14,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class GovernmentTier : public GameCore::Definition::IProperties {
+class GovernmentTier final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_TierTypeHash;

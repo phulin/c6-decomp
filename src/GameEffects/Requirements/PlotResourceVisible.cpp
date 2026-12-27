@@ -85,3 +85,11 @@ void PlotResourceVisible::OnTileResourceVisiblityChanged(
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotResourceVisible.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotResourceVisible>> autoregPlotResourceVisible;
+}

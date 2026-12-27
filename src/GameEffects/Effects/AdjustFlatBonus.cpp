@@ -29,3 +29,11 @@ bool AdjustFlatBonus::Initialize(const GameEffects::EffectParameters & parameter
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustFlatBonus.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustFlatBonus>> autoregAdjustFlatBonus;
+}

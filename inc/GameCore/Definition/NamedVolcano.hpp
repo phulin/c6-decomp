@@ -14,7 +14,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class NamedVolcano : public GameCore::Definition::IProperties {
+class NamedVolcano final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_NamedVolcanoTypeHash;

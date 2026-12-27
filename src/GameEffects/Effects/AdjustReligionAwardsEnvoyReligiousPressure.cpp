@@ -51,3 +51,11 @@ bool AdjustReligionAwardsEnvoyReligiousPressure::Apply(GameEffects::BeliefRefere
 bool AdjustReligionAwardsEnvoyReligiousPressure::Remove(GameEffects::BeliefReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustReligionAwardsEnvoyReligiousPressure.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure>> autoregAdjustReligionAwardsEnvoyReligiousPressure;
+}

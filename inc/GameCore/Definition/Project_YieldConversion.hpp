@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Yield; }
 
 namespace GameCore::Definition {
 
-class Project_YieldConversion : public GameCore::Definition::IProperties {
+class Project_YieldConversion final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_PercentOfProductionRate;

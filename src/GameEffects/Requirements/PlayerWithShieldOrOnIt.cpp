@@ -91,3 +91,11 @@ void PlayerWithShieldOrOnIt::OnDealEnacted(
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerWithShieldOrOnIt.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerWithShieldOrOnIt>> autoregPlayerWithShieldOrOnIt;
+}

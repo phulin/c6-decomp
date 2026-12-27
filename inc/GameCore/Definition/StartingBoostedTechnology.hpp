@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Technology; }
 
 namespace GameCore::Definition {
 
-class StartingBoostedTechnology : public GameCore::Definition::IProperties {
+class StartingBoostedTechnology final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_Era;

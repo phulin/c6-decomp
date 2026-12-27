@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Unit; }
 
 namespace GameCore::Definition {
 
-class UnitCapture : public GameCore::Definition::IProperties {
+class UnitCapture final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_BecomesUnitType;

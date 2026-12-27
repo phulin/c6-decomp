@@ -97,3 +97,11 @@ void CityHasCounterspy::OnUnitMoved(const GameCore::Unit::Instance* unit,
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/CityHasCounterspy.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasCounterspy>> autoregCityHasCounterspy;
+}

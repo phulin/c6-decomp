@@ -46,3 +46,11 @@ bool AdjustCityAmenitiesFromGreatPeople::Remove(GameEffects::CityReference objec
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityAmenitiesFromGreatPeople.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople>> autoregAdjustCityAmenitiesFromGreatPeople;
+}

@@ -40,3 +40,11 @@ bool AdjustUnitJumpAbility::Remove(GameEffects::UnitReference object) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitJumpAbility.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitJumpAbility>> autoregAdjustUnitJumpAbility;
+}

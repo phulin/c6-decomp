@@ -84,3 +84,11 @@ bool AdjustUnitTagEraProduction::Remove(GameEffects::CityReference object) {
     return true;
 }
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitTagEraProduction.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitTagEraProduction>> autoregAdjustUnitTagEraProduction;
+}

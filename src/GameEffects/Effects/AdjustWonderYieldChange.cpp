@@ -46,3 +46,11 @@ bool AdjustWonderYieldChange::Remove(GameEffects::CityReference object) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustWonderYieldChange.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustWonderYieldChange>> autoregAdjustWonderYieldChange;
+}

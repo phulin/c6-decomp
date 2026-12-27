@@ -45,3 +45,11 @@ bool AdjustCityExtraAccumulateSpecificResource::Remove(GameEffects::CityReferenc
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityExtraAccumulateSpecificResource.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityExtraAccumulateSpecificResource>> autoregAdjustCityExtraAccumulateSpecificResource;
+}

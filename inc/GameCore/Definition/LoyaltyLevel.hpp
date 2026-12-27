@@ -14,7 +14,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class LoyaltyLevel : public GameCore::Definition::IProperties {
+class LoyaltyLevel final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_LoyaltyLevelTypeHash;

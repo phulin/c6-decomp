@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Resource; }
 
 namespace GameCore::Definition {
 
-class Building_ResourceCost : public GameCore::Definition::IProperties {
+class Building_ResourceCost final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_PerTurnMaintenanceCost;

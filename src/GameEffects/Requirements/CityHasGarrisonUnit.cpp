@@ -114,3 +114,11 @@ void CityHasGarrisonUnit::OnUnitMoved(
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/CityHasGarrisonUnit.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasGarrisonUnit>> autoregCityHasGarrisonUnit;
+}

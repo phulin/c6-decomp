@@ -103,3 +103,11 @@ bool OpponentEraAgeMatches::OnInitialize(const GameEffects::RequirementParameter
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/OpponentEraAgeMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::OpponentEraAgeMatches>> autoregOpponentEraAgeMatches;
+}

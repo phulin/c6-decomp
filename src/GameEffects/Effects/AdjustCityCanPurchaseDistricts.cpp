@@ -47,3 +47,11 @@ bool AdjustCityCanPurchaseDistricts::Remove(GameEffects::CityReference object) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityCanPurchaseDistricts.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityCanPurchaseDistricts>> autoregAdjustCityCanPurchaseDistricts;
+}

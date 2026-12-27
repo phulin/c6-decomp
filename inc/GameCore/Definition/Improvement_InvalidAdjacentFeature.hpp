@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Improvement; }
 
 namespace GameCore::Definition {
 
-class Improvement_InvalidAdjacentFeature : public GameCore::Definition::IProperties {
+class Improvement_InvalidAdjacentFeature final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_FeatureType;

@@ -15,7 +15,7 @@ namespace GameCore::Definition { class Improvement; }
 
 namespace GameCore::Definition {
 
-class GoodyHut : public GameCore::Definition::IProperties {
+class GoodyHut final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_GoodyHutTypeHash;

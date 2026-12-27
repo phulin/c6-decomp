@@ -13,7 +13,7 @@ namespace GameCore::Definition { class NamedLake; }
 
 namespace GameCore::Definition {
 
-class NamedLakeCivilization : public GameCore::Definition::IProperties {
+class NamedLakeCivilization final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_CivilizationType;

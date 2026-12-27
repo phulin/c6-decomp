@@ -15,7 +15,7 @@ namespace GameCore::Definition { class Difficulty; }
 
 namespace GameCore::Definition {
 
-class AiList : public GameCore::Definition::IProperties {
+class AiList final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_ListType;

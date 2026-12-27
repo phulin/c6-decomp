@@ -60,3 +60,11 @@ bool AdjustGovernorIdentityPressure::Initialize(const GameEffects::EffectParamet
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustGovernorIdentityPressure.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGovernorIdentityPressure>> autoregAdjustGovernorIdentityPressure;
+}

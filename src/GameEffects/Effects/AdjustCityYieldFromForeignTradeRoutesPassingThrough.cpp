@@ -48,3 +48,11 @@ bool AdjustCityYieldFromForeignTradeRoutesPassingThrough::Remove(GameEffects::Ci
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityYieldFromForeignTradeRoutesPassingThrough.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough>> autoregAdjustCityYieldFromForeignTradeRoutesPassingThrough;
+}

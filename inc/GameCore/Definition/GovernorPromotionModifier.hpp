@@ -13,7 +13,7 @@ namespace GameCore::Definition { class GovernorPromotion; }
 
 namespace GameCore::Definition {
 
-class GovernorPromotionModifier : public GameCore::Definition::IProperties {
+class GovernorPromotionModifier final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_GovernorPromotionType;

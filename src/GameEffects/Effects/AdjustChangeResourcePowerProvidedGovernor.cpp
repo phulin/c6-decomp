@@ -49,3 +49,11 @@ bool AdjustChangeResourcePowerProvidedGovernor::Remove(GameEffects::GovernorRefe
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustChangeResourcePowerProvidedGovernor.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor>> autoregAdjustChangeResourcePowerProvidedGovernor;
+}

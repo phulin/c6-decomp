@@ -15,7 +15,7 @@ namespace GameCore::Definition { class Map; }
 
 namespace GameCore::Definition {
 
-class Map_GreatPersonClass : public GameCore::Definition::IProperties {
+class Map_GreatPersonClass final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     GameCore::Optional<int> m_MaxWorldInstances;

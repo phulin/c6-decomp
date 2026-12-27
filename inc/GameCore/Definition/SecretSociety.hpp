@@ -15,7 +15,7 @@ namespace GameCore::Definition { class Governor; }
 
 namespace GameCore::Definition {
 
-class SecretSociety : public GameCore::Definition::IProperties {
+class SecretSociety final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_SecretSocietyTypeHash;

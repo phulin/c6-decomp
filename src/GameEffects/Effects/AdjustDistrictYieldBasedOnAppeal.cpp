@@ -59,3 +59,11 @@ bool AdjustDistrictYieldBasedOnAppeal::Remove(GameCore::City::Instance * city) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustDistrictYieldBasedOnAppeal.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal>> autoregAdjustDistrictYieldBasedOnAppeal;
+}

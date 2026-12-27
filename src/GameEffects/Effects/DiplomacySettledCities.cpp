@@ -103,3 +103,11 @@ void DiplomacySettledCities::PushTextArguments(LocalizedString& str, int modifie
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacySettledCities.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacySettledCities>> autoregDiplomacySettledCities;
+}

@@ -30,3 +30,11 @@ bool AdjustGoldDispersal::Initialize(const GameEffects::EffectParameters & param
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustGoldDispersal.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGoldDispersal>> autoregAdjustGoldDispersal;
+}

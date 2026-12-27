@@ -58,3 +58,11 @@ bool AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Remove(GameEf
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic>> autoregAdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic;
+}

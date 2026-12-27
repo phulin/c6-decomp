@@ -22,7 +22,7 @@ namespace GameCore::Definition { class GreatWorkObjectType; }
 
 namespace GameCore::Definition {
 
-class GreatPersonIndividual : public GameCore::Definition::IProperties {
+class GreatPersonIndividual final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_GenderHash;

@@ -61,3 +61,11 @@ bool AdjustCityStrategicResourceRequirementModifier::Remove(GameEffects::CityRef
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityStrategicResourceRequirementModifier.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier>> autoregAdjustCityStrategicResourceRequirementModifier;
+}

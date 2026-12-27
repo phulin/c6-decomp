@@ -13,7 +13,7 @@ namespace GameCore::Definition { class BeliefClass; }
 
 namespace GameCore::Definition {
 
-class Belief : public GameCore::Definition::IProperties {
+class Belief final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_BeliefClassTypeHash;

@@ -70,3 +70,11 @@ void PlayerIsNotWarmonger::OnPlayerTurnStart(const GameEffects::PlayerReference&
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerIsNotWarmonger.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsNotWarmonger>> autoregPlayerIsNotWarmonger;
+}

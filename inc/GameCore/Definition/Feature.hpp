@@ -24,7 +24,7 @@ namespace GameCore::Definition { class Technology; }
 
 namespace GameCore::Definition {
 
-class Feature : public GameCore::Definition::IProperties {
+class Feature final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_FeatureTypeHash;

@@ -14,7 +14,7 @@ namespace GameCore::Definition { class RandomEvent; }
 
 namespace GameCore::Definition {
 
-class RandomEvent_Damage : public GameCore::Definition::IProperties {
+class RandomEvent_Damage final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_DamageTypeHash;

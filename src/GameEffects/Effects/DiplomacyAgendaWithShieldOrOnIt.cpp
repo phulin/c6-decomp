@@ -186,3 +186,11 @@ void DiplomacyAgendaWithShieldOrOnIt::PushTextArguments(LocalizedString& str, in
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt>> autoregDiplomacyAgendaWithShieldOrOnIt;
+}

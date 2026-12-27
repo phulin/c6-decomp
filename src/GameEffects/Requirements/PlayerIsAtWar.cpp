@@ -69,3 +69,11 @@ void PlayerIsAtWar::OnWar(const PlayerReference& a, const PlayerReference& b) {
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerIsAtWar.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsAtWar>> autoregPlayerIsAtWar;
+}

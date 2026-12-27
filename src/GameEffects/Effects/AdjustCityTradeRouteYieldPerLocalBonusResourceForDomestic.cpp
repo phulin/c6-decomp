@@ -48,3 +48,11 @@ bool AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Remove(GameEffec
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic>> autoregAdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic;
+}

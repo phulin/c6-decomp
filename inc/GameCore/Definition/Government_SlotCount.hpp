@@ -14,7 +14,7 @@ namespace GameCore::Definition { class GovernmentSlot; }
 
 namespace GameCore::Definition {
 
-class Government_SlotCount : public GameCore::Definition::IProperties {
+class Government_SlotCount final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_GovernmentTypeHash;

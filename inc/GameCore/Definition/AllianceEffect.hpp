@@ -13,7 +13,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class AllianceEffect : public GameCore::Definition::IProperties {
+class AllianceEffect final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_LevelRequirement;

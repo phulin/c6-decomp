@@ -80,3 +80,11 @@ void AllianceDistricts::OnDistrictBuiltOrDestroyed(GameCore::District::Instance*
 }
 
 } // namespace GameEffects::Collections
+
+#include "GameEffects/IModifierCollectionFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/CollectionFactory.inl"
+#include "GameEffects/Collections/AllianceDistricts.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::AllianceDistricts>> autoregAllianceDistricts;
+}

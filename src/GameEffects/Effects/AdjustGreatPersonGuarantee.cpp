@@ -44,3 +44,11 @@ bool AdjustGreatPersonGuarantee::Initialize(const GameEffects::EffectParameters 
 bool AdjustGreatPersonGuarantee::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustGreatPersonGuarantee.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGreatPersonGuarantee>> autoregAdjustGreatPersonGuarantee;
+}

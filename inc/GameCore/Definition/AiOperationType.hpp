@@ -12,7 +12,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class AiOperationType : public GameCore::Definition::IProperties {
+class AiOperationType final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_OperationTypeHash;

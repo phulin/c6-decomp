@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Yield; }
 
 namespace GameCore::Definition {
 
-class Feature_AdjacentYield : public GameCore::Definition::IProperties {
+class Feature_AdjacentYield final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_YieldChange;

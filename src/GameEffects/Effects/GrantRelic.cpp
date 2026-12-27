@@ -64,3 +64,11 @@ bool GrantRelic::Apply(GameEffects::PlayerReference object) {
 bool GrantRelic::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantRelic.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantRelic>> autoregGrantRelic;
+}

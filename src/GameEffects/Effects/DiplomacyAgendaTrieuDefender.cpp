@@ -72,3 +72,11 @@ void DiplomacyAgendaTrieuDefender::PushTextArguments(LocalizedString& str, int m
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyAgendaTrieuDefender.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaTrieuDefender>> autoregDiplomacyAgendaTrieuDefender;
+}

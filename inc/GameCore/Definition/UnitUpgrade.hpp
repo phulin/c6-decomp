@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Unit; }
 
 namespace GameCore::Definition {
 
-class UnitUpgrade : public GameCore::Definition::IProperties {
+class UnitUpgrade final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_UnitHash;

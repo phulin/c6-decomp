@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Civic; }
 
 namespace GameCore::Definition {
 
-class CivicRandomCost : public GameCore::Definition::IProperties {
+class CivicRandomCost final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_Cost;

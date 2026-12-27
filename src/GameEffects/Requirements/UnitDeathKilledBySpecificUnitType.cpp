@@ -40,3 +40,11 @@ bool UnitDeathKilledBySpecificUnitType::OnInitialize(const GameEffects::Requirem
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/UnitDeathKilledBySpecificUnitType.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::UnitDeathKilledBySpecificUnitType>> autoregUnitDeathKilledBySpecificUnitType;
+}

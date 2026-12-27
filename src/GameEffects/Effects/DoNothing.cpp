@@ -41,3 +41,11 @@ bool DoNothing::Initialize(const GameEffects::EffectParameters &) { return true;
 bool DoNothing::Apply(const GameEffects::ModifierObjectReference & object, int modifierId) { return true; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DoNothing.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DoNothing>> autoregDoNothing;
+}

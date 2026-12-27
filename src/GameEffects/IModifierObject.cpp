@@ -24,15 +24,7 @@ namespace GameEffects {
 
 
 
-template<class Interface>
-Interface* IModifierObject::QueryInterface() {
-    return static_cast<Interface*>(QueryInterface(Interface::GetInterfaceTypeId(), true));
-}
 
-template<class Interface>
-Interface* IModifierObject::TryQueryInterface() {
-    return static_cast<Interface*>(QueryInterface(Interface::GetInterfaceTypeId(), false));
-}
 
 // Linux XP2 RVA 0x241f180
 template ICityInterface* IModifierObject::QueryInterface<ICityInterface>();

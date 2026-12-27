@@ -12,7 +12,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class CommemorationModifiers : public GameCore::Definition::IProperties {
+class CommemorationModifiers final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_CommemorationType;

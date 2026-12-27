@@ -113,3 +113,11 @@ bool GrantUnitByClassAndApplyAbility::Apply(const GameEffects::ModifierObjectRef
 bool GrantUnitByClassAndApplyAbility::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantUnitByClassAndApplyAbility.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantUnitByClassAndApplyAbility>> autoregGrantUnitByClassAndApplyAbility;
+}

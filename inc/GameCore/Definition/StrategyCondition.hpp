@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Strategy; }
 
 namespace GameCore::Definition {
 
-class StrategyCondition : public GameCore::Definition::IProperties {
+class StrategyCondition final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_ConditionFunctionHash;

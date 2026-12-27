@@ -49,3 +49,11 @@ bool PlayerUnitBuildDisabled::Initialize(const GameEffects::EffectParameters & p
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/PlayerUnitBuildDisabled.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::PlayerUnitBuildDisabled>> autoregPlayerUnitBuildDisabled;
+}

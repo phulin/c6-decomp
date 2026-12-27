@@ -29,3 +29,11 @@ bool AlliancePlayerFaithIncomeFromAllyReligion::Initialize(const GameEffects::Ef
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AlliancePlayerFaithIncomeFromAllyReligion.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion>> autoregAlliancePlayerFaithIncomeFromAllyReligion;
+}

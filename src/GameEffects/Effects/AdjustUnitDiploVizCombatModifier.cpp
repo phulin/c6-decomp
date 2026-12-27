@@ -24,3 +24,11 @@ bool AdjustUnitDiploVizCombatModifier::Initialize(const GameEffects::EffectParam
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitDiploVizCombatModifier.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitDiploVizCombatModifier>> autoregAdjustUnitDiploVizCombatModifier;
+}

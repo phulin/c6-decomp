@@ -44,3 +44,11 @@ bool AdjustPlayerBanChop::Initialize(const GameEffects::EffectParameters & param
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerBanChop.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerBanChop>> autoregAdjustPlayerBanChop;
+}

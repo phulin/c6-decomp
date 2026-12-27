@@ -14,7 +14,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class PlotEvalCondition : public GameCore::Definition::IProperties {
+class PlotEvalCondition final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_ConditionTypeHash;

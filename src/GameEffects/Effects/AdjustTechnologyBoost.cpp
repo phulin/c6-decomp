@@ -79,3 +79,11 @@ bool AdjustTechnologyBoost::GetMetaDataValue(const std::string & fieldName, Game
 void AdjustTechnologyBoost::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustTechnologyBoost.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustTechnologyBoost>> autoregAdjustTechnologyBoost;
+}

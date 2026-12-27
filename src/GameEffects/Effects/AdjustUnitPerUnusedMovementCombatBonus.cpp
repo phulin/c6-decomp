@@ -37,3 +37,11 @@ bool AdjustUnitPerUnusedMovementCombatBonus::Remove(GameEffects::UnitReference o
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitPerUnusedMovementCombatBonus.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus>> autoregAdjustUnitPerUnusedMovementCombatBonus;
+}

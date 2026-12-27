@@ -94,3 +94,11 @@ bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string & fieldName, 
 void AdjustUnitPostCombatYield::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitPostCombatYield.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitPostCombatYield>> autoregAdjustUnitPostCombatYield;
+}

@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Government; }
 
 namespace GameCore::Definition {
 
-class StartingGovernment : public GameCore::Definition::IProperties {
+class StartingGovernment final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_Era;

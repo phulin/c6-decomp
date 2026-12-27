@@ -82,3 +82,17 @@ public:
 };
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+template<class Interface>
+Interface* IModifierObject::QueryInterface() {
+    return static_cast<Interface*>(QueryInterface(Interface::GetInterfaceTypeId(), true));
+}
+
+template<class Interface>
+Interface* IModifierObject::TryQueryInterface() {
+    return static_cast<Interface*>(QueryInterface(Interface::GetInterfaceTypeId(), false));
+}
+
+} // namespace GameEffects

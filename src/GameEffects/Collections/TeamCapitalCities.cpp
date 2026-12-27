@@ -74,3 +74,11 @@ bool TeamCapitalCities::OnInitialize(const CollectionParameters& parameters) {
 }
 
 } // namespace GameEffects::Collections
+
+#include "GameEffects/IModifierCollectionFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/CollectionFactory.inl"
+#include "GameEffects/Collections/TeamCapitalCities.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::TeamCapitalCities>> autoregTeamCapitalCities;
+}

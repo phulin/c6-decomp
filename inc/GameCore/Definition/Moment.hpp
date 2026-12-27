@@ -16,7 +16,7 @@ namespace GameCore::Definition { class Era; }
 
 namespace GameCore::Definition {
 
-class Moment : public GameCore::Definition::IProperties {
+class Moment final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_MomentTypeHash;

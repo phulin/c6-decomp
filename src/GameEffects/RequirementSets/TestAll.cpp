@@ -92,3 +92,11 @@ RequirementState TestAll::Test() {
 namespace GameEffects::RequirementSets {
 
 } // namespace GameEffects::RequirementSets
+
+#include "GameEffects/IRequirementSetFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementSetFactory.inl"
+#include "GameEffects/RequirementSets/TestAll.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementSetFactory, GameEffects::Factories::RequirementSetFactory<GameEffects::RequirementSets::TestAll>> autoregTestAll;
+}

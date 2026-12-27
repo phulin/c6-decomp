@@ -142,3 +142,11 @@ bool MapRemoveCliffsInDirection::Apply(const GameEffects::ModifierObjectReferenc
 bool MapRemoveCliffsInDirection::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/MapRemoveCliffsInDirection.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::MapRemoveCliffsInDirection>> autoregMapRemoveCliffsInDirection;
+}

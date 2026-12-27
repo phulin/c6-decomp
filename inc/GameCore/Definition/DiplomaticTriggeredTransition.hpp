@@ -15,7 +15,7 @@ namespace GameCore::Definition { class DiplomaticTrigger; }
 
 namespace GameCore::Definition {
 
-class DiplomaticTriggeredTransition : public GameCore::Definition::IProperties {
+class DiplomaticTriggeredTransition final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_CivilizationLevel;

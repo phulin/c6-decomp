@@ -43,3 +43,11 @@ RequirementState PlotIsCoast::TestPlot(const GameCore::Map::Plot::Instance* plot
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotIsCoast.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotIsCoast>> autoregPlotIsCoast;
+}

@@ -91,3 +91,11 @@ RequirementState PlotFeatureTypeMatches::TestPlot(const GameCore::Map::Plot::Ins
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotFeatureTypeMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotFeatureTypeMatches>> autoregPlotFeatureTypeMatches;
+}

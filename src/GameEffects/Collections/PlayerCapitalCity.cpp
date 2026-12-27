@@ -73,3 +73,11 @@ void PlayerCapitalCity::OnCityDestroyed(const GameCore::City::Instance* city) {
 }
 
 } // namespace GameEffects::Collections
+
+#include "GameEffects/IModifierCollectionFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/CollectionFactory.inl"
+#include "GameEffects/Collections/PlayerCapitalCity.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::PlayerCapitalCity>> autoregPlayerCapitalCity;
+}

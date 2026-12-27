@@ -25,3 +25,11 @@ bool AdjustPlayerEraScorePerArmyKilled::Initialize(const GameEffects::EffectPara
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerEraScorePerArmyKilled.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerEraScorePerArmyKilled>> autoregAdjustPlayerEraScorePerArmyKilled;
+}

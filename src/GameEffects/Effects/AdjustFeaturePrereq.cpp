@@ -52,3 +52,11 @@ bool AdjustFeaturePrereq::Initialize(const GameEffects::EffectParameters & param
 bool AdjustFeaturePrereq::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustFeaturePrereq.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustFeaturePrereq>> autoregAdjustFeaturePrereq;
+}

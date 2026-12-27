@@ -14,7 +14,7 @@ namespace GameCore::Definition { class GreatWorkSlotType; }
 
 namespace GameCore::Definition {
 
-class GreatWork_ValidSubType : public GameCore::Definition::IProperties {
+class GreatWork_ValidSubType final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_GreatWorkObjectTypeHash;

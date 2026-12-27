@@ -13,7 +13,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class Policy_GovernmentExclusive_XP2 : public GameCore::Definition::IProperties {
+class Policy_GovernmentExclusive_XP2 final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     GameCore::Optional<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > m_GovernmentType;

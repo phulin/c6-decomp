@@ -40,3 +40,11 @@ bool AdjustPlayerLevyDiscount::Remove(GameEffects::PlayerReference object) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerLevyDiscount.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerLevyDiscount>> autoregAdjustPlayerLevyDiscount;
+}

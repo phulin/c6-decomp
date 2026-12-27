@@ -37,3 +37,11 @@ bool AdjustPlayerImmediateTradingPost::Initialize(const EffectParameters& parame
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerImmediateTradingPost.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerImmediateTradingPost>> autoregAdjustPlayerImmediateTradingPost;
+}

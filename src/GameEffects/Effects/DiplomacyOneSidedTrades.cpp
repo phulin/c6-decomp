@@ -78,3 +78,11 @@ void DiplomacyOneSidedTrades::PushTextArguments(LocalizedString& str, int modifi
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyOneSidedTrades.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyOneSidedTrades>> autoregDiplomacyOneSidedTrades;
+}

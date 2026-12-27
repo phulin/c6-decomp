@@ -45,3 +45,11 @@ bool AdjustExtraAccumaltionTerrainModifier::Remove(GameEffects::CityReference ob
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustExtraAccumaltionTerrainModifier.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustExtraAccumaltionTerrainModifier>> autoregAdjustExtraAccumaltionTerrainModifier;
+}

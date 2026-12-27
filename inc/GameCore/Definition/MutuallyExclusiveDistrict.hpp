@@ -13,7 +13,7 @@ namespace GameCore::Definition { class District; }
 
 namespace GameCore::Definition {
 
-class MutuallyExclusiveDistrict : public GameCore::Definition::IProperties {
+class MutuallyExclusiveDistrict final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_District;

@@ -14,7 +14,7 @@ namespace GameCore::Definition { class RandomAgenda; }
 
 namespace GameCore::Definition {
 
-class AgendaPreferredLeader : public GameCore::Definition::IProperties {
+class AgendaPreferredLeader final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_PercentageChance;

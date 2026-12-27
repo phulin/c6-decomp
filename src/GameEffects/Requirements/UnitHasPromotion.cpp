@@ -38,3 +38,11 @@ bool UnitHasPromotion::OnInitialize(const GameEffects::RequirementParameters & p
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/UnitHasPromotion.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::UnitHasPromotion>> autoregUnitHasPromotion;
+}

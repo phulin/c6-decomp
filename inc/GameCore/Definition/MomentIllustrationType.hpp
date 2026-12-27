@@ -12,7 +12,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class MomentIllustrationType : public GameCore::Definition::IProperties {
+class MomentIllustrationType final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_MomentIllustrationTypeHash;

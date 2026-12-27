@@ -48,3 +48,11 @@ bool EnableSpecificBuildingFaithPurchase::Remove(GameEffects::CityReference obje
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/EnableSpecificBuildingFaithPurchase.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::EnableSpecificBuildingFaithPurchase>> autoregEnableSpecificBuildingFaithPurchase;
+}

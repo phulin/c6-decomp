@@ -42,3 +42,11 @@ bool AdjustCityExtraAmenityForLuxuryDiversity::Remove(GameEffects::CityReference
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityExtraAmenityForLuxuryDiversity.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity>> autoregAdjustCityExtraAmenityForLuxuryDiversity;
+}

@@ -38,3 +38,11 @@ bool AdjustPlayerTradeRouteReligiousPressure::Initialize(const GameEffects::Effe
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerTradeRouteReligiousPressure.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure>> autoregAdjustPlayerTradeRouteReligiousPressure;
+}

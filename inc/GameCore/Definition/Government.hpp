@@ -19,7 +19,7 @@ namespace GameCore::Definition { class Policy; }
 
 namespace GameCore::Definition {
 
-class Government : public GameCore::Definition::IProperties {
+class Government final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_GovernmentTypeHash;

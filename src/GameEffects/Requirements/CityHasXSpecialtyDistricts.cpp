@@ -112,3 +112,11 @@ void CityHasXSpecialtyDistricts::OnDistrictUpdated(const GameCore::District::Ins
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/CityHasXSpecialtyDistricts.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasXSpecialtyDistricts>> autoregCityHasXSpecialtyDistricts;
+}

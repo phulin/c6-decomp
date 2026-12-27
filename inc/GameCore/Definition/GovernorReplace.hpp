@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Governor; }
 
 namespace GameCore::Definition {
 
-class GovernorReplace : public GameCore::Definition::IProperties {
+class GovernorReplace final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_ReplacesGovernorType;

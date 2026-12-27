@@ -18,7 +18,7 @@ namespace GameCore::Definition { class Technology; }
 
 namespace GameCore::Definition {
 
-class DiplomaticAction : public GameCore::Definition::IProperties {
+class DiplomaticAction final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_DiplomaticActionTypeHash;

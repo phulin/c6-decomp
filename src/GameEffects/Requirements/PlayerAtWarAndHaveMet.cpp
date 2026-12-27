@@ -116,3 +116,11 @@ void PlayerAtWarAndHaveMet::OnPlayerMet(
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerAtWarAndHaveMet.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerAtWarAndHaveMet>> autoregPlayerAtWarAndHaveMet;
+}

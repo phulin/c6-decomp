@@ -94,3 +94,11 @@ void PlotResourceTypeMatches::OnResourceChangedConst(const GameCore::Map::Plot::
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotResourceTypeMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotResourceTypeMatches>> autoregPlotResourceTypeMatches;
+}

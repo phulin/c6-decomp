@@ -61,3 +61,11 @@ bool CollectionAllMet::CollectionRequirement_OnInitialize(const RequirementParam
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/CollectionAllMet.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CollectionAllMet>> autoregCollectionAllMet;
+}

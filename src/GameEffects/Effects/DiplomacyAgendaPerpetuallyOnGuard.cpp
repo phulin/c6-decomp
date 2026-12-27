@@ -74,3 +74,11 @@ void DiplomacyAgendaPerpetuallyOnGuard::PushTextArguments(LocalizedString& str, 
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyAgendaPerpetuallyOnGuard.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaPerpetuallyOnGuard>> autoregDiplomacyAgendaPerpetuallyOnGuard;
+}

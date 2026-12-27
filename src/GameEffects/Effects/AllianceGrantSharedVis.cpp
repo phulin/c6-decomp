@@ -42,3 +42,11 @@ bool AllianceGrantSharedVis::Remove(GameEffects::PlayerReference playera, GameEf
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AllianceGrantSharedVis.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AllianceGrantSharedVis>> autoregAllianceGrantSharedVis;
+}

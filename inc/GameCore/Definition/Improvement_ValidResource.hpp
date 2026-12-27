@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Resource; }
 
 namespace GameCore::Definition {
 
-class Improvement_ValidResource : public GameCore::Definition::IProperties {
+class Improvement_ValidResource final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_ImprovementType;

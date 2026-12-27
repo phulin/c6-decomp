@@ -42,3 +42,11 @@ bool AdjustProjectProduction::Initialize(const GameEffects::EffectParameters & p
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustProjectProduction.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustProjectProduction>> autoregAdjustProjectProduction;
+}

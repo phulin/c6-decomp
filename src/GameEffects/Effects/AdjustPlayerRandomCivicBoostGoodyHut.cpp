@@ -51,3 +51,11 @@ bool AdjustPlayerRandomCivicBoostGoodyHut::Apply(GameEffects::PlayerReference ob
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerRandomCivicBoostGoodyHut.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerRandomCivicBoostGoodyHut>> autoregAdjustPlayerRandomCivicBoostGoodyHut;
+}

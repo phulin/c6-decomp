@@ -52,3 +52,11 @@ bool AdjustAdjacentCityRiverBuildingProduction::Remove(GameEffects::CityReferenc
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustAdjacentCityRiverBuildingProduction.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>> autoregAdjustAdjacentCityRiverBuildingProduction;
+}

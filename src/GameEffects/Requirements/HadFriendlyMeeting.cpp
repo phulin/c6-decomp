@@ -64,3 +64,11 @@ void HadFriendlyMeeting::OnPlayersMet(const PlayerReference& playerA, const Play
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/HadFriendlyMeeting.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::HadFriendlyMeeting>> autoregHadFriendlyMeeting;
+}

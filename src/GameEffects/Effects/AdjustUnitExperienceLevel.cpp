@@ -38,3 +38,11 @@ bool AdjustUnitExperienceLevel::Initialize(const GameEffects::EffectParameters &
 bool AdjustUnitExperienceLevel::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitExperienceLevel.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitExperienceLevel>> autoregAdjustUnitExperienceLevel;
+}

@@ -188,3 +188,11 @@ bool PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit(
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotAdjacentFriendlyUnitTypeMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches>> autoregPlotAdjacentFriendlyUnitTypeMatches;
+}

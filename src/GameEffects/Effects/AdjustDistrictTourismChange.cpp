@@ -47,3 +47,11 @@ bool AdjustDistrictTourismChange::Remove(GameEffects::DistrictReference object) 
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustDistrictTourismChange.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictTourismChange>> autoregAdjustDistrictTourismChange;
+}

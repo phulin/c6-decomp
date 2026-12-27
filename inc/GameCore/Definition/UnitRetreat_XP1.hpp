@@ -14,7 +14,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class UnitRetreat_XP1 : public GameCore::Definition::IProperties {
+class UnitRetreat_XP1 final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_UnitRetreatTypeHash;

@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Adjacency_YieldChange; }
 
 namespace GameCore::Definition {
 
-class Improvement_Adjacency : public GameCore::Definition::IProperties {
+class Improvement_Adjacency final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_ImprovementType;

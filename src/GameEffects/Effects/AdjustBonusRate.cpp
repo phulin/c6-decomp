@@ -31,3 +31,11 @@ bool AdjustBonusRate::Apply(GameEffects::PlayerReference object) { return true; 
 bool AdjustBonusRate::Remove(GameEffects::PlayerReference object) { return true; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustBonusRate.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustBonusRate>> autoregAdjustBonusRate;
+}

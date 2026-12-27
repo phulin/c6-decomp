@@ -40,3 +40,11 @@ bool AdjustPlayerPolicyFavor::Initialize(const GameEffects::EffectParameters & p
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerPolicyFavor.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerPolicyFavor>> autoregAdjustPlayerPolicyFavor;
+}

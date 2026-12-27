@@ -143,3 +143,11 @@ void TeamDominationVictory::OnPlayerRemoved(GameCore::Player::Instance* player) 
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/TeamDominationVictory.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::TeamDominationVictory>> autoregTeamDominationVictory;
+}

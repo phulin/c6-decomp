@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Project; }
 
 namespace GameCore::Definition {
 
-class ProjectPrereq : public GameCore::Definition::IProperties {
+class ProjectPrereq final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_MinimumPlayerInstances;

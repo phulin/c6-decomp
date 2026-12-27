@@ -34,3 +34,8 @@ void NationalParkCreatedDispatcher::OnSignal(PlayerTypes ePlayer,
 }
 
 } // namespace GameCore::Game::History
+
+#include "GameCore/AutoRegister.inl"
+namespace {
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::NationalParkCreatedDispatcher> autoregNationalParkCreatedDispatcher;
+}

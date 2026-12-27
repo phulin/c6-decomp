@@ -14,7 +14,7 @@ namespace GameCore::Definition { class DiplomaticState; }
 
 namespace GameCore::Definition {
 
-class DiplomaticStartState : public GameCore::Definition::IProperties {
+class DiplomaticStartState final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_DiplomaticStateType;

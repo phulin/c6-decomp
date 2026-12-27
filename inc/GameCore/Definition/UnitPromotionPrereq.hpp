@@ -13,7 +13,7 @@ namespace GameCore::Definition { class UnitPromotion; }
 
 namespace GameCore::Definition {
 
-class UnitPromotionPrereq : public GameCore::Definition::IProperties {
+class UnitPromotionPrereq final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_PrereqUnitPromotion;

@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Agenda; }
 
 namespace GameCore::Definition {
 
-class ExclusiveAgenda : public GameCore::Definition::IProperties {
+class ExclusiveAgenda final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_AgendaOne;

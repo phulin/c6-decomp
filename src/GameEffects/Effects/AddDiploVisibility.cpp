@@ -52,3 +52,11 @@ bool AddDiploVisibility::Initialize(const GameEffects::EffectParameters & parame
 bool AddDiploVisibility::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AddDiploVisibility.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AddDiploVisibility>> autoregAddDiploVisibility;
+}

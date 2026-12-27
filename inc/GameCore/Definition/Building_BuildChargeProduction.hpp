@@ -12,7 +12,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class Building_BuildChargeProduction : public GameCore::Definition::IProperties {
+class Building_BuildChargeProduction final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_PercentProductionPerCharge;

@@ -37,3 +37,11 @@ bool AdjustLoyaltyFromGreatWorksCitizenModifier::Remove(GameEffects::CityReferen
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustLoyaltyFromGreatWorksCitizenModifier.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier>> autoregAdjustLoyaltyFromGreatWorksCitizenModifier;
+}

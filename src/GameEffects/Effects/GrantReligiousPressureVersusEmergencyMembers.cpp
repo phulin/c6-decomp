@@ -103,3 +103,11 @@ bool GrantReligiousPressureVersusEmergencyMembers::Apply(GameEffects::CityRefere
 bool GrantReligiousPressureVersusEmergencyMembers::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantReligiousPressureVersusEmergencyMembers.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers>> autoregGrantReligiousPressureVersusEmergencyMembers;
+}

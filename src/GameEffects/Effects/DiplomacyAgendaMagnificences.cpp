@@ -90,3 +90,11 @@ void DiplomacyAgendaMagnificences::PushTextArguments(LocalizedString& str, int m
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyAgendaMagnificences.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaMagnificences>> autoregDiplomacyAgendaMagnificences;
+}

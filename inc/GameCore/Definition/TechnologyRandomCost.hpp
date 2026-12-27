@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Technology; }
 
 namespace GameCore::Definition {
 
-class TechnologyRandomCost : public GameCore::Definition::IProperties {
+class TechnologyRandomCost final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_Cost;

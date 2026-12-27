@@ -68,3 +68,11 @@ RequirementState PlayerPeacefulOnContinent::Test() {
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerPeacefulOnContinent.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerPeacefulOnContinent>> autoregPlayerPeacefulOnContinent;
+}

@@ -13,7 +13,7 @@ namespace GameCore::Definition { class NamedMountain; }
 
 namespace GameCore::Definition {
 
-class NamedMountainCivilization : public GameCore::Definition::IProperties {
+class NamedMountainCivilization final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_CivilizationType;

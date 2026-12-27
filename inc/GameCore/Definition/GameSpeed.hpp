@@ -17,7 +17,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class GameSpeed : public GameCore::Definition::IProperties {
+class GameSpeed final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_GameSpeedTypeHash;

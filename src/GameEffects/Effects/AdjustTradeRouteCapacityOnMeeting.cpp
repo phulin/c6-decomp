@@ -50,3 +50,11 @@ bool AdjustTradeRouteCapacityOnMeeting::Remove(GameEffects::PlayerReference obje
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustTradeRouteCapacityOnMeeting.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting>> autoregAdjustTradeRouteCapacityOnMeeting;
+}

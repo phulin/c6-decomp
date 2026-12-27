@@ -45,3 +45,11 @@ RequirementState PlotAdjacentToNaturalWonder::TestAdjacentPlot(
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotAdjacentToNaturalWonder.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotAdjacentToNaturalWonder>> autoregPlotAdjacentToNaturalWonder;
+}

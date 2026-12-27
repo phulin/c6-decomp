@@ -103,3 +103,11 @@ void DiplomacyAgendaArchipelagicState::PushTextArguments(LocalizedString& str, i
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyAgendaArchipelagicState.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaArchipelagicState>> autoregDiplomacyAgendaArchipelagicState;
+}

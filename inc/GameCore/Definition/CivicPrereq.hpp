@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Civic; }
 
 namespace GameCore::Definition {
 
-class CivicPrereq : public GameCore::Definition::IProperties {
+class CivicPrereq final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_Civic;

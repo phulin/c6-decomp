@@ -111,3 +111,11 @@ void PlotHasAnyResource::OnResourceChangedConst(const GameCore::Map::Plot::Insta
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotHasAnyResource.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotHasAnyResource>> autoregPlotHasAnyResource;
+}

@@ -18,7 +18,7 @@ namespace GameCore::Definition { class Terrain; }
 
 namespace GameCore::Definition {
 
-class Improvement_ValidTerrain : public GameCore::Definition::IProperties {
+class Improvement_ValidTerrain final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_ImprovementType;

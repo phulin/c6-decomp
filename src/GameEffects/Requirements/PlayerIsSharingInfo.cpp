@@ -101,3 +101,11 @@ void PlayerIsSharingInfo::OnUpdate(const GameEffects::PlayerReference& first,
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerIsSharingInfo.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsSharingInfo>> autoregPlayerIsSharingInfo;
+}

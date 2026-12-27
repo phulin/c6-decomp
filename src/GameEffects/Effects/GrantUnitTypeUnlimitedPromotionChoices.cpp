@@ -54,3 +54,11 @@ bool GrantUnitTypeUnlimitedPromotionChoices::Remove(GameEffects::PlayerReference
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantUnitTypeUnlimitedPromotionChoices.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices>> autoregGrantUnitTypeUnlimitedPromotionChoices;
+}

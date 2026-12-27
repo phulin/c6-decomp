@@ -105,3 +105,11 @@ bool AttachModifierIfPromotionClassMatches::Remove(GameEffects::UnitReference ob
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AttachModifierIfPromotionClassMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AttachModifierIfPromotionClassMatches>> autoregAttachModifierIfPromotionClassMatches;
+}

@@ -53,3 +53,11 @@ bool AdjustPlayerRandomTechnologyBoostGoodyHut::Apply(GameEffects::PlayerReferen
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerRandomTechnologyBoostGoodyHut.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerRandomTechnologyBoostGoodyHut>> autoregAdjustPlayerRandomTechnologyBoostGoodyHut;
+}

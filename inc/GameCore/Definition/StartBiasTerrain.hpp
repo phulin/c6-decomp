@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Terrain; }
 
 namespace GameCore::Definition {
 
-class StartBiasTerrain : public GameCore::Definition::IProperties {
+class StartBiasTerrain final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_CivilizationTypeHash;

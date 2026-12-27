@@ -38,3 +38,11 @@ bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove(GameEffects:
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin>> autoregAdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin;
+}

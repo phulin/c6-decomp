@@ -64,3 +64,11 @@ bool GovernorAdjustCityTokensGranted::Remove(GameEffects::GovernorReference obje
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GovernorAdjustCityTokensGranted.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GovernorAdjustCityTokensGranted>> autoregGovernorAdjustCityTokensGranted;
+}

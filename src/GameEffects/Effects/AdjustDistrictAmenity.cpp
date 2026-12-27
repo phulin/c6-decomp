@@ -33,3 +33,11 @@ bool AdjustDistrictAmenity::Initialize(const GameEffects::EffectParameters & par
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustDistrictAmenity.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictAmenity>> autoregAdjustDistrictAmenity;
+}

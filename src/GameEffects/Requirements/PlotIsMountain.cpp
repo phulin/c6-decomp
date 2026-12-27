@@ -43,3 +43,11 @@ RequirementState PlotIsMountain::TestPlot(const GameCore::Map::Plot::Instance* p
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotIsMountain.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotIsMountain>> autoregPlotIsMountain;
+}

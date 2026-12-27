@@ -28,3 +28,11 @@ bool AdjustPlayerPreventHarvestResource::Initialize(const GameEffects::EffectPar
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerPreventHarvestResource.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerPreventHarvestResource>> autoregAdjustPlayerPreventHarvestResource;
+}

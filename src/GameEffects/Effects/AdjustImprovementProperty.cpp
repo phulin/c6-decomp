@@ -75,3 +75,11 @@ bool AdjustImprovementProperty::Remove(const GameEffects::ModifierObjectReferenc
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustImprovementProperty.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustImprovementProperty>> autoregAdjustImprovementProperty;
+}

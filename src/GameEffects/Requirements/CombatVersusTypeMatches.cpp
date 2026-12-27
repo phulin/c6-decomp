@@ -51,3 +51,11 @@ bool CombatVersusTypeMatches::OnInitialize(const GameEffects::RequirementParamet
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/CombatVersusTypeMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CombatVersusTypeMatches>> autoregCombatVersusTypeMatches;
+}

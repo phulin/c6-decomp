@@ -65,3 +65,11 @@ bool GrantUnitTerrainYield::Apply(GameEffects::UnitReference object) {
 bool GrantUnitTerrainYield::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantUnitTerrainYield.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantUnitTerrainYield>> autoregGrantUnitTerrainYield;
+}

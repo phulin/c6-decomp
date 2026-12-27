@@ -13,7 +13,7 @@ namespace GameCore::Definition { class DiplomaticState; }
 
 namespace GameCore::Definition {
 
-class DiplomaticTriggers_RequiredState : public GameCore::Definition::IProperties {
+class DiplomaticTriggers_RequiredState final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_RequiredState;

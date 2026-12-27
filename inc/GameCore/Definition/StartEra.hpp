@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Era; }
 
 namespace GameCore::Definition {
 
-class StartEra : public GameCore::Definition::IProperties {
+class StartEra final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_EraTypeHash;

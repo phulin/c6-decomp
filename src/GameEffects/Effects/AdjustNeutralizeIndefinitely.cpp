@@ -42,3 +42,11 @@ bool AdjustNeutralizeIndefinitely::Remove(GameEffects::PlayerReference player) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustNeutralizeIndefinitely.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustNeutralizeIndefinitely>> autoregAdjustNeutralizeIndefinitely;
+}

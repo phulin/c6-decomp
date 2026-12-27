@@ -29,3 +29,11 @@ bool AlliancePlayerReligiousPressure::Initialize(const GameEffects::EffectParame
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AlliancePlayerReligiousPressure.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AlliancePlayerReligiousPressure>> autoregAlliancePlayerReligiousPressure;
+}

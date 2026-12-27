@@ -44,3 +44,11 @@ bool GrantInfluenceToken::Initialize(const GameEffects::EffectParameters & param
 bool GrantInfluenceToken::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantInfluenceToken.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantInfluenceToken>> autoregGrantInfluenceToken;
+}

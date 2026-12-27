@@ -47,3 +47,11 @@ bool AdjustPlayerWMDCount::Apply(GameCore::Player::Instance * player) {
 bool AdjustPlayerWMDCount::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerWMDCount.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerWMDCount>> autoregAdjustPlayerWMDCount;
+}

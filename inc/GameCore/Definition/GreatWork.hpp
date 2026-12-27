@@ -20,7 +20,7 @@ namespace GameCore::Definition { class GreatWorkObjectType; }
 
 namespace GameCore::Definition {
 
-class GreatWork : public GameCore::Definition::IProperties {
+class GreatWork final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_GreatWorkObjectTypeHash;

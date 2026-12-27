@@ -63,3 +63,11 @@ void PlayerIsCloseToVictory::OnTurnStart(const GameEffects::PlayerReference play
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerIsCloseToVictory.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsCloseToVictory>> autoregPlayerIsCloseToVictory;
+}

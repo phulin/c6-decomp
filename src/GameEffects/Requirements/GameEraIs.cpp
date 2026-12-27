@@ -77,3 +77,11 @@ void GameEraIs::OnGameEraChanged(GameCore::EraTypes, GameCore::EraTypes eEra) {
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/GameEraIs.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::GameEraIs>> autoregGameEraIs;
+}

@@ -111,3 +111,11 @@ GameEffects::RequirementState PlotWonderEra::TestPlot(const GameCore::Map::Plot:
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotWonderEra.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotWonderEra>> autoregPlotWonderEra;
+}

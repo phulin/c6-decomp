@@ -72,3 +72,11 @@ void PlayerAllianceLevelWithPlayer::OnAllianceLevelIncreased(
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerAllianceLevelWithPlayer.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerAllianceLevelWithPlayer>> autoregPlayerAllianceLevelWithPlayer;
+}

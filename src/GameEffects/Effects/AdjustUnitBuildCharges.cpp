@@ -57,3 +57,11 @@ bool AdjustUnitBuildCharges::Initialize(const GameEffects::EffectParameters & pa
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitBuildCharges.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitBuildCharges>> autoregAdjustUnitBuildCharges;
+}

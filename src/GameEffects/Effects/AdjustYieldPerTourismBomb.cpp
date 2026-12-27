@@ -41,3 +41,11 @@ bool AdjustYieldPerTourismBomb::Remove(GameEffects::UnitReference object) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustYieldPerTourismBomb.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustYieldPerTourismBomb>> autoregAdjustYieldPerTourismBomb;
+}

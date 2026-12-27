@@ -15,7 +15,7 @@ namespace GameCore::Definition { class Agenda; }
 
 namespace GameCore::Definition {
 
-class RandomAgenda_XP2 : public GameCore::Definition::IProperties {
+class RandomAgenda_XP2 final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_AgendaTypeHash;

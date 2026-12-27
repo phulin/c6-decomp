@@ -106,3 +106,11 @@ bool AdjustMostAdvancedStrategicResourceCount::Apply(GameEffects::PlayerReferenc
 bool AdjustMostAdvancedStrategicResourceCount::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustMostAdvancedStrategicResourceCount.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount>> autoregAdjustMostAdvancedStrategicResourceCount;
+}

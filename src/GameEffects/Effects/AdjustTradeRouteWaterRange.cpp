@@ -47,3 +47,11 @@ bool AdjustTradeRouteWaterRange::Apply(GameEffects::PlayerReference object) {
 bool AdjustTradeRouteWaterRange::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustTradeRouteWaterRange.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustTradeRouteWaterRange>> autoregAdjustTradeRouteWaterRange;
+}

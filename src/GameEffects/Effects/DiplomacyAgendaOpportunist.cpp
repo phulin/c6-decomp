@@ -87,3 +87,11 @@ bool DiplomacyAgendaOpportunist::DiplomacySimpleEffect_Initialize(const GameEffe
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyAgendaOpportunist.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaOpportunist>> autoregDiplomacyAgendaOpportunist;
+}

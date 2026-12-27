@@ -66,3 +66,11 @@ void PlayerIsNeighbor::OnCityChanged(const GameEffects::CityReference& city) {
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerIsNeighbor.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsNeighbor>> autoregPlayerIsNeighbor;
+}

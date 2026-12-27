@@ -15,7 +15,7 @@ namespace GameCore::Definition { class Era; }
 
 namespace GameCore::Definition {
 
-class Policy_XP1 : public GameCore::Definition::IProperties {
+class Policy_XP1 final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_PolicyTypeHash;

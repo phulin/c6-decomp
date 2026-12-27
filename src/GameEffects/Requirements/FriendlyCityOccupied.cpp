@@ -66,3 +66,11 @@ bool FriendlyCityOccupied::OnInitialize(const RequirementParameters& parameters)
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/FriendlyCityOccupied.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::FriendlyCityOccupied>> autoregFriendlyCityOccupied;
+}

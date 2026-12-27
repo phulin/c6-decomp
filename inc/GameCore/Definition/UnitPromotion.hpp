@@ -17,7 +17,7 @@ namespace GameCore::Definition { class UnitPromotionClass; }
 
 namespace GameCore::Definition {
 
-class UnitPromotion : public GameCore::Definition::IProperties {
+class UnitPromotion final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_UnitPromotionTypeHash;

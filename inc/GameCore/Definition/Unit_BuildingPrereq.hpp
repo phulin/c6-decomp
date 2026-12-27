@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Unit; }
 
 namespace GameCore::Definition {
 
-class Unit_BuildingPrereq : public GameCore::Definition::IProperties {
+class Unit_BuildingPrereq final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_NumSupported;

@@ -21,7 +21,7 @@ namespace GameCore::Definition { class Feature; }
 
 namespace GameCore::Definition {
 
-class RandomEvent : public GameCore::Definition::IProperties {
+class RandomEvent final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_RandomEventTypeHash;

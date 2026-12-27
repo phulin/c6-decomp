@@ -40,3 +40,11 @@ bool NoCultureBorderExpansion::Remove(GameEffects::CityReference object) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/NoCultureBorderExpansion.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::NoCultureBorderExpansion>> autoregNoCultureBorderExpansion;
+}

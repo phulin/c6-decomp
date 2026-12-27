@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Project; }
 
 namespace GameCore::Definition {
 
-class Project_BuildingCost : public GameCore::Definition::IProperties {
+class Project_BuildingCost final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_ConsumedBuildingTypeHash;

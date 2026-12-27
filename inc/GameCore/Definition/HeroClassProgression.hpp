@@ -14,7 +14,7 @@ namespace GameCore::Definition { class HeroClass; }
 
 namespace GameCore::Definition {
 
-class HeroClassProgression : public GameCore::Definition::IProperties {
+class HeroClassProgression final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_EraTypeHash;

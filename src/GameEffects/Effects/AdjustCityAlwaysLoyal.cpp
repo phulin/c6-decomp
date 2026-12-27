@@ -23,3 +23,11 @@ bool AdjustCityAlwaysLoyal::Initialize(const GameEffects::EffectParameters & par
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityAlwaysLoyal.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityAlwaysLoyal>> autoregAdjustCityAlwaysLoyal;
+}

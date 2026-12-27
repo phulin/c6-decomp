@@ -57,3 +57,11 @@ bool AddCultureBombTrigger::Initialize(const GameEffects::EffectParameters & par
 bool AddCultureBombTrigger::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AddCultureBombTrigger.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AddCultureBombTrigger>> autoregAddCultureBombTrigger;
+}

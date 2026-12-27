@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Trait; }
 
 namespace GameCore::Definition {
 
-class ExcludedDistrict : public GameCore::Definition::IProperties {
+class ExcludedDistrict final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_DistrictType;

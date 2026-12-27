@@ -66,3 +66,11 @@ void CityHasXPopulation::OnCityPopulationChanged(const GameCore::City::Instance*
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/CityHasXPopulation.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasXPopulation>> autoregCityHasXPopulation;
+}

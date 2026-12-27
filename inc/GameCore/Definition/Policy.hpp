@@ -19,7 +19,7 @@ namespace GameCore::Definition { class Technology; }
 
 namespace GameCore::Definition {
 
-class Policy : public GameCore::Definition::IProperties {
+class Policy final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_PolicyTypeHash;

@@ -61,3 +61,11 @@ bool AddPlayerBeliefYield::Apply(GameEffects::PlayerReference object) {
 bool AddPlayerBeliefYield::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AddPlayerBeliefYield.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AddPlayerBeliefYield>> autoregAddPlayerBeliefYield;
+}

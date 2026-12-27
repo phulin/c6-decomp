@@ -25,3 +25,11 @@ bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Initialize(const GameEffect
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerEraScorePerNaturalWonderDiscovered.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerEraScorePerNaturalWonderDiscovered>> autoregAdjustPlayerEraScorePerNaturalWonderDiscovered;
+}

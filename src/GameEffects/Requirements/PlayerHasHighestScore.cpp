@@ -146,3 +146,11 @@ bool PlayerHasHighestScore::ContainsPlayer(std::vector<PlayerScore>& scores, Gam
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerHasHighestScore.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasHighestScore>> autoregPlayerHasHighestScore;
+}

@@ -17,7 +17,7 @@ namespace GameCore::Definition { class EmergencyAlliance; }
 
 namespace GameCore::Definition {
 
-class Discussion : public GameCore::Definition::IProperties {
+class Discussion final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_DiscussionTypeHash;

@@ -12,7 +12,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class RandomAgendaCivicTag : public GameCore::Definition::IProperties {
+class RandomAgendaCivicTag final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_AgendaTag;

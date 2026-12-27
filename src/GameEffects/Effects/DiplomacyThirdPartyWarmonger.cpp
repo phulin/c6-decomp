@@ -80,3 +80,11 @@ void DiplomacyThirdPartyWarmonger::PushTextArguments(LocalizedString& str, int m
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyThirdPartyWarmonger.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyThirdPartyWarmonger>> autoregDiplomacyThirdPartyWarmonger;
+}

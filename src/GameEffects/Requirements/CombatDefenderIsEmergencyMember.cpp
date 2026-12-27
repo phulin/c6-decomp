@@ -50,3 +50,11 @@ bool CombatDefenderIsEmergencyMember::OnInitialize(const RequirementParameters &
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/CombatDefenderIsEmergencyMember.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CombatDefenderIsEmergencyMember>> autoregCombatDefenderIsEmergencyMember;
+}

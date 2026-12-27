@@ -42,3 +42,11 @@ bool AdjustPlayerOpenBordersFromInfluence::Remove(GameEffects::PlayerReference o
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerOpenBordersFromInfluence.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence>> autoregAdjustPlayerOpenBordersFromInfluence;
+}

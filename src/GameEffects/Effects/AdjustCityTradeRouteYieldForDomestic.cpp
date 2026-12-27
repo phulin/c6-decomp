@@ -48,3 +48,11 @@ bool AdjustCityTradeRouteYieldForDomestic::Remove(GameEffects::CityReference obj
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityTradeRouteYieldForDomestic.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityTradeRouteYieldForDomestic>> autoregAdjustCityTradeRouteYieldForDomestic;
+}

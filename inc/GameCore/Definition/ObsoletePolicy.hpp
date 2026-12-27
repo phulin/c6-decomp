@@ -16,7 +16,7 @@ namespace GameCore::Definition { class Policy; }
 
 namespace GameCore::Definition {
 
-class ObsoletePolicy : public GameCore::Definition::IProperties {
+class ObsoletePolicy final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_PolicyType;

@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Civilization; }
 
 namespace GameCore::Definition {
 
-class StartBiasRiver : public GameCore::Definition::IProperties {
+class StartBiasRiver final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_CivilizationTypeHash;

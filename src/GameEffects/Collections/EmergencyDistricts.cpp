@@ -103,3 +103,11 @@ void EmergencyDistricts::OnDistrictDestroyed(GameCore::District::Instance* city)
 }
 
 } // namespace GameEffects::Collections
+
+#include "GameEffects/IModifierCollectionFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/CollectionFactory.inl"
+#include "GameEffects/Collections/EmergencyDistricts.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::EmergencyDistricts>> autoregEmergencyDistricts;
+}

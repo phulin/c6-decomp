@@ -15,7 +15,7 @@ namespace GameCore::Definition { class TurnSegment; }
 
 namespace GameCore::Definition {
 
-class TurnPhase : public GameCore::Definition::IProperties {
+class TurnPhase final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_ActiveSegmentTypeHash;

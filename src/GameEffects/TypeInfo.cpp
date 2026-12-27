@@ -235,15 +235,7 @@ TypeInfoArgument& TypeInfo::Argument(const char* value) {
 
 
 
-template<class Interface>
-TypeInfo& TypeInfo::ContextInterface() {
-    return ContextInterface(Interface::GetInterfaceTypeId());
-}
 
-template<class Interface>
-TypeInfo& TypeInfo::SubjectInterface() {
-    return SubjectInterface(Interface::GetInterfaceTypeId());
-}
 
 // Linux XP2 RVA 0x2426070
 template TypeInfo& TypeInfo::ContextInterface<IBeliefInterface>();

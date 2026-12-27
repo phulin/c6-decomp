@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Route; }
 
 namespace GameCore::Definition {
 
-class Route_ResourceCost : public GameCore::Definition::IProperties {
+class Route_ResourceCost final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_BuildWithUnitCost;

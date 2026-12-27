@@ -60,3 +60,11 @@ void DiplomacyConvertCity::PushTextArguments(LocalizedString& str, int modifierI
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyConvertCity.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyConvertCity>> autoregDiplomacyConvertCity;
+}

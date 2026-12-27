@@ -66,3 +66,11 @@ bool GrantYieldPerFeatureTypeInCity::Apply(GameEffects::CityReference object) {
 bool GrantYieldPerFeatureTypeInCity::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantYieldPerFeatureTypeInCity.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantYieldPerFeatureTypeInCity>> autoregGrantYieldPerFeatureTypeInCity;
+}

@@ -110,3 +110,11 @@ bool UnitTeleport::Apply(GameEffects::UnitReference object) {
 bool UnitTeleport::Remove(GameEffects::UnitReference object) { return true; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/UnitTeleport.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::UnitTeleport>> autoregUnitTeleport;
+}

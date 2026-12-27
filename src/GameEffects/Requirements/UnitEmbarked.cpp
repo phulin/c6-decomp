@@ -70,3 +70,11 @@ void UnitEmbarked::OnUnitMoved(GameCore::Unit::Instance* pUnit, const GameCore::
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/UnitEmbarked.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::UnitEmbarked>> autoregUnitEmbarked;
+}

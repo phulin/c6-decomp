@@ -63,3 +63,11 @@ bool GovernorAdjustCityCopyLuxuriesForImport::Remove(GameEffects::GovernorRefere
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GovernorAdjustCityCopyLuxuriesForImport.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport>> autoregGovernorAdjustCityCopyLuxuriesForImport;
+}

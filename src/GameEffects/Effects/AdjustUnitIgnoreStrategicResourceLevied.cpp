@@ -26,3 +26,11 @@ bool AdjustUnitIgnoreStrategicResourceLevied::Initialize(const GameEffects::Effe
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitIgnoreStrategicResourceLevied.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied>> autoregAdjustUnitIgnoreStrategicResourceLevied;
+}

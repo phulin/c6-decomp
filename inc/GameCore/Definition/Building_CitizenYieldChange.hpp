@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Yield; }
 
 namespace GameCore::Definition {
 
-class Building_CitizenYieldChange : public GameCore::Definition::IProperties {
+class Building_CitizenYieldChange final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_BuildingTypeHash;

@@ -179,3 +179,11 @@ void AdjustPlayerStrengthModifier::PushTextArguments(LocalizedString& str, int, 
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerStrengthModifier.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerStrengthModifier>> autoregAdjustPlayerStrengthModifier;
+}

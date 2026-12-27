@@ -15,7 +15,7 @@ namespace GameCore::Definition { class BarbarianTribe_MapConditionSet; }
 
 namespace GameCore::Definition {
 
-class BarbarianTribe_MapCondition : public GameCore::Definition::IProperties {
+class BarbarianTribe_MapCondition final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_MapConditionSetTypeHash;

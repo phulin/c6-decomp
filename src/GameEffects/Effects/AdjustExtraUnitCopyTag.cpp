@@ -137,3 +137,11 @@ bool AdjustExtraUnitCopyTag::GetMetaDataValue(const std::string & fieldName, Gam
 void AdjustExtraUnitCopyTag::PushTextArguments(LocalizedString&, int, ModifierObjectReference) const {}
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustExtraUnitCopyTag.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustExtraUnitCopyTag>> autoregAdjustExtraUnitCopyTag;
+}

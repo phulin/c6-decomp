@@ -21,3 +21,11 @@ const char * GrantHealAfterAction::GetTypeName() { return "EFFECT_GRANT_HEAL_AFT
 void GrantHealAfterAction::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantHealAfterAction.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantHealAfterAction>> autoregGrantHealAfterAction;
+}

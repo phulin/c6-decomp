@@ -13,7 +13,7 @@ namespace GameCore::Definition { class GameSpeed; }
 
 namespace GameCore::Definition {
 
-class GameSpeed_Turn : public GameCore::Definition::IProperties {
+class GameSpeed_Turn final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_MonthIncrement;

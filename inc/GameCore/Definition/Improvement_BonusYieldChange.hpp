@@ -18,7 +18,7 @@ namespace GameCore::Definition { class Yield; }
 
 namespace GameCore::Definition {
 
-class Improvement_BonusYieldChange : public GameCore::Definition::IProperties {
+class Improvement_BonusYieldChange final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_BonusYieldChange;

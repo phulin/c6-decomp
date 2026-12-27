@@ -17,7 +17,7 @@ namespace GameCore::Definition { class Era; }
 
 namespace GameCore::Definition {
 
-class Route : public GameCore::Definition::IProperties {
+class Route final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_RouteTypeHash;

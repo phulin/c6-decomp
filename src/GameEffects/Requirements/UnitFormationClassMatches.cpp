@@ -45,3 +45,11 @@ bool UnitFormationClassMatches::OnInitialize(const GameEffects::RequirementParam
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/UnitFormationClassMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::UnitFormationClassMatches>> autoregUnitFormationClassMatches;
+}

@@ -12,7 +12,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class RandomEvent_PillagedDistrict : public GameCore::Definition::IProperties {
+class RandomEvent_PillagedDistrict final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_DistrictTypeHash;

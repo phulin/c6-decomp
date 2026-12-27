@@ -95,3 +95,11 @@ bool AttachModifierEffect::Remove(const GameEffects::ModifierObjectReference & o
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AttachModifierEffect.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AttachModifierEffect>> autoregAttachModifierEffect;
+}

@@ -19,7 +19,7 @@ namespace GameCore::Definition { class Victory; }
 
 namespace GameCore::Definition {
 
-class Strategy : public GameCore::Definition::IProperties {
+class Strategy final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_StrategyTypeHash;

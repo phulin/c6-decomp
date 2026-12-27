@@ -12,7 +12,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class BarbarianTribe_ExtraUnit : public GameCore::Definition::IProperties {
+class BarbarianTribe_ExtraUnit final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_TribeTypeHash;

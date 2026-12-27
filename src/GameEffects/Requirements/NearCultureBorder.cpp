@@ -134,3 +134,11 @@ void NearCultureBorder::OnPlayerTurnStart(const GameEffects::PlayerReference & p
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/NearCultureBorder.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::NearCultureBorder>> autoregNearCultureBorder;
+}

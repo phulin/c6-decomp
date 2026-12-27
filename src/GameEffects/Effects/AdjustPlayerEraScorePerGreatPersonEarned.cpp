@@ -25,3 +25,11 @@ bool AdjustPlayerEraScorePerGreatPersonEarned::Initialize(const GameEffects::Eff
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerEraScorePerGreatPersonEarned.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerEraScorePerGreatPersonEarned>> autoregAdjustPlayerEraScorePerGreatPersonEarned;
+}

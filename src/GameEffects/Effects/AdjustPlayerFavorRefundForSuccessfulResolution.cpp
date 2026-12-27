@@ -50,3 +50,11 @@ bool AdjustPlayerFavorRefundForSuccessfulResolution::Initialize(const GameEffect
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerFavorRefundForSuccessfulResolution.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution>> autoregAdjustPlayerFavorRefundForSuccessfulResolution;
+}

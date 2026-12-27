@@ -99,3 +99,11 @@ bool AdjustPlayerResourceAccumulationModifier::Remove(GameEffects::PlayerReferen
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerResourceAccumulationModifier.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerResourceAccumulationModifier>> autoregAdjustPlayerResourceAccumulationModifier;
+}

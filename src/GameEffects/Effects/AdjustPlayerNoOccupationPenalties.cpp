@@ -35,3 +35,11 @@ bool AdjustPlayerNoOccupationPenalties::Remove(GameEffects::PlayerReference obje
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerNoOccupationPenalties.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerNoOccupationPenalties>> autoregAdjustPlayerNoOccupationPenalties;
+}

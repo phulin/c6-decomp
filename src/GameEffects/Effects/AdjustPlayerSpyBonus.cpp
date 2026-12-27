@@ -31,3 +31,11 @@ bool AdjustPlayerSpyBonus::Initialize(const GameEffects::EffectParameters & para
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerSpyBonus.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerSpyBonus>> autoregAdjustPlayerSpyBonus;
+}

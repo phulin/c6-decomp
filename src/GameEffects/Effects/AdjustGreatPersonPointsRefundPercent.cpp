@@ -44,3 +44,11 @@ bool AdjustGreatPersonPointsRefundPercent::Remove(GameEffects::PlayerReference o
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustGreatPersonPointsRefundPercent.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGreatPersonPointsRefundPercent>> autoregAdjustGreatPersonPointsRefundPercent;
+}

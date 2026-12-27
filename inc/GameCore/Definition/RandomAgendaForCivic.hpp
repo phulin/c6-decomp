@@ -16,7 +16,7 @@ namespace GameCore::Definition { class Visibility; }
 
 namespace GameCore::Definition {
 
-class RandomAgendaForCivic : public GameCore::Definition::IProperties {
+class RandomAgendaForCivic final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_CivicTypeHash;

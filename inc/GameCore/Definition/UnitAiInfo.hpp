@@ -13,7 +13,7 @@ namespace GameCore::Definition { class UnitAiType; }
 
 namespace GameCore::Definition {
 
-class UnitAiInfo : public GameCore::Definition::IProperties {
+class UnitAiInfo final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_AiTypeHash;

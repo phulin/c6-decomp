@@ -31,3 +31,11 @@ void GrantCityTradingPost::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool GrantCityTradingPost::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantCityTradingPost.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantCityTradingPost>> autoregGrantCityTradingPost;
+}

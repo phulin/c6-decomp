@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Unit; }
 
 namespace GameCore::Definition {
 
-class Route_ValidBuildUnit : public GameCore::Definition::IProperties {
+class Route_ValidBuildUnit final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_RouteType;

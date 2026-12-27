@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <functional>
 #include <iterator>
 
@@ -30,7 +31,7 @@ Iterator _Lower_bound_unchecked(Iterator first, Iterator last,
 template<class Iterator, class Value, class Compare>
 Iterator lower_bound(Iterator first, Iterator last,
                      const Value& value, Compare compare) {
-    return ASL::StdLib::Lower_bound::_Lower_bound_unchecked(first, last, value, compare);
+    return std::lower_bound(first, last, value, compare);
 }
 
 // Linux XP2 RVA 0x2c67080

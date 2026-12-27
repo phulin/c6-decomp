@@ -40,3 +40,11 @@ bool AdjustInfluencePointsPerTurn::Remove(GameEffects::PlayerReference object) {
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustInfluencePointsPerTurn.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustInfluencePointsPerTurn>> autoregAdjustInfluencePointsPerTurn;
+}

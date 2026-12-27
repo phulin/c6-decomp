@@ -87,3 +87,17 @@ public:
 };
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+template<class Interface>
+TypeInfo& TypeInfo::ContextInterface() {
+    return ContextInterface(Interface::GetInterfaceTypeId());
+}
+
+template<class Interface>
+TypeInfo& TypeInfo::SubjectInterface() {
+    return SubjectInterface(Interface::GetInterfaceTypeId());
+}
+
+} // namespace GameEffects

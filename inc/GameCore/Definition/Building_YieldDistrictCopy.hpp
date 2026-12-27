@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Yield; }
 
 namespace GameCore::Definition {
 
-class Building_YieldDistrictCopy : public GameCore::Definition::IProperties {
+class Building_YieldDistrictCopy final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_BuildingType;

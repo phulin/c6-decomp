@@ -69,3 +69,11 @@ void PlayerHasDarkAge::OnPlayerDarkAgeChanged(GameCore::PlayerTypes player, bool
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerHasDarkAge.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasDarkAge>> autoregPlayerHasDarkAge;
+}

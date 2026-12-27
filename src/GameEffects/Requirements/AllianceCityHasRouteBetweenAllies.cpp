@@ -97,3 +97,11 @@ void AllianceCityHasRouteBetweenAllies::OnRouteChanged(GameCore::Player::CityID 
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/AllianceCityHasRouteBetweenAllies.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::AllianceCityHasRouteBetweenAllies>> autoregAllianceCityHasRouteBetweenAllies;
+}

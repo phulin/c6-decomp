@@ -48,3 +48,11 @@ bool AdjustCityYieldPerMajorTradePartner::Remove(GameEffects::CityReference obje
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityYieldPerMajorTradePartner.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityYieldPerMajorTradePartner>> autoregAdjustCityYieldPerMajorTradePartner;
+}

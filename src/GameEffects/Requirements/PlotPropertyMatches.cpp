@@ -86,3 +86,11 @@ void PlotPropertyMatches::OnPlotPropertyChanged(GameCore::PlotCoord location, ui
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotPropertyMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotPropertyMatches>> autoregPlotPropertyMatches;
+}

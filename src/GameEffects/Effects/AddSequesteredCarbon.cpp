@@ -64,3 +64,11 @@ bool AddSequesteredCarbon::Initialize(const GameEffects::EffectParameters & para
 bool AddSequesteredCarbon::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AddSequesteredCarbon.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AddSequesteredCarbon>> autoregAddSequesteredCarbon;
+}

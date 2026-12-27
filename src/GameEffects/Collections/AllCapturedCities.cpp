@@ -46,3 +46,11 @@ void AllCapturedCities::OnCityConquered(GameCore::PlayerTypes ePlayer, const Gam
 }
 
 } // namespace GameEffects::Collections
+
+#include "GameEffects/IModifierCollectionFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/CollectionFactory.inl"
+#include "GameEffects/Collections/AllCapturedCities.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::AllCapturedCities>> autoregAllCapturedCities;
+}

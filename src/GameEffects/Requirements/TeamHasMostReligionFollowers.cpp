@@ -81,3 +81,11 @@ void TeamHasMostReligionFollowers::PushTextArguments(LocalizedString& str) const
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/TeamHasMostReligionFollowers.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::TeamHasMostReligionFollowers>> autoregTeamHasMostReligionFollowers;
+}

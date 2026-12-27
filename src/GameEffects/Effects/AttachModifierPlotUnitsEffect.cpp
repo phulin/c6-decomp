@@ -85,3 +85,11 @@ bool AttachModifierPlotUnitsEffect::Apply(const GameEffects::ModifierObjectRefer
 bool AttachModifierPlotUnitsEffect::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AttachModifierPlotUnitsEffect.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AttachModifierPlotUnitsEffect>> autoregAttachModifierPlotUnitsEffect;
+}

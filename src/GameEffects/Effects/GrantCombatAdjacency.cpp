@@ -40,3 +40,11 @@ bool GrantCombatAdjacency::Apply(GameEffects::PlayerReference object) {
 bool GrantCombatAdjacency::Remove(GameEffects::PlayerReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantCombatAdjacency.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantCombatAdjacency>> autoregGrantCombatAdjacency;
+}

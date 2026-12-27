@@ -73,3 +73,11 @@ void DiplomacyBrokenPledge::PushTextArguments(LocalizedString& str, int modifier
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyBrokenPledge.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyBrokenPledge>> autoregDiplomacyBrokenPledge;
+}

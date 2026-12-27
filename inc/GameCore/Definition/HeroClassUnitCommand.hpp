@@ -15,7 +15,7 @@ namespace GameCore::Definition { class UnitCommand; }
 
 namespace GameCore::Definition {
 
-class HeroClassUnitCommand : public GameCore::Definition::IProperties {
+class HeroClassUnitCommand final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_HeroClassTypeHash;

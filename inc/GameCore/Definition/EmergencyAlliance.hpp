@@ -19,7 +19,7 @@ namespace GameCore::Definition { class EmergencyText; }
 
 namespace GameCore::Definition {
 
-class EmergencyAlliance : public GameCore::Definition::IProperties {
+class EmergencyAlliance final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_EmergencyTextHash;

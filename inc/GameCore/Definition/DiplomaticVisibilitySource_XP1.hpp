@@ -15,7 +15,7 @@ namespace GameCore::Definition { class Trait; }
 
 namespace GameCore::Definition {
 
-class DiplomaticVisibilitySource_XP1 : public GameCore::Definition::IProperties {
+class DiplomaticVisibilitySource_XP1 final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_VisibilitySourceTypeHash;

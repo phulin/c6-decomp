@@ -35,3 +35,11 @@ bool AdjustPreventStructuralDamage::Initialize(const GameEffects::EffectParamete
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPreventStructuralDamage.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPreventStructuralDamage>> autoregAdjustPreventStructuralDamage;
+}

@@ -46,3 +46,11 @@ bool AdjustDistrictExtraRegionalRange::Remove(GameEffects::DistrictReference obj
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustDistrictExtraRegionalRange.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictExtraRegionalRange>> autoregAdjustDistrictExtraRegionalRange;
+}

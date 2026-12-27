@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Trait; }
 
 namespace GameCore::Definition {
 
-class ExcludedAdjacency : public GameCore::Definition::IProperties {
+class ExcludedAdjacency final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_TraitType;

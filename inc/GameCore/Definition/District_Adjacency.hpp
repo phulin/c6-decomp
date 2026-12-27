@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Adjacency_YieldChange; }
 
 namespace GameCore::Definition {
 
-class District_Adjacency : public GameCore::Definition::IProperties {
+class District_Adjacency final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_DistrictType;

@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Building; }
 
 namespace GameCore::Definition {
 
-class BuildingCondition : public GameCore::Definition::IProperties {
+class BuildingCondition final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_BuildingTypeHash;

@@ -18,7 +18,7 @@ namespace GameCore::Definition { class Resource; }
 
 namespace GameCore::Definition {
 
-class BarbarianTribe : public GameCore::Definition::IProperties {
+class BarbarianTribe final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_TribeTypeHash;

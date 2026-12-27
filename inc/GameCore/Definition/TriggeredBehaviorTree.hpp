@@ -16,7 +16,7 @@ namespace GameCore::Definition { class BehaviorTree; }
 
 namespace GameCore::Definition {
 
-class TriggeredBehaviorTree : public GameCore::Definition::IProperties {
+class TriggeredBehaviorTree final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_AIEventHash;

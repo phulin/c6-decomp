@@ -48,3 +48,11 @@ bool AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational::R
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational>> autoregAdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational;
+}

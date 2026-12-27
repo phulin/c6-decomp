@@ -14,7 +14,7 @@ namespace GameCore::Definition { class GreatPersonClass; }
 
 namespace GameCore::Definition {
 
-class District_CitizenGreatPersonPoint : public GameCore::Definition::IProperties {
+class District_CitizenGreatPersonPoint final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_PointsPerTurn;

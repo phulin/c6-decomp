@@ -42,3 +42,8 @@ void CityPowerGeneratedFromResource::OnSignal(const GameCore::City::Instance* pk
 }
 
 } // namespace GameCore::Game::History
+
+#include "GameCore/AutoRegister.inl"
+namespace {
+GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::CityPowerGeneratedFromResource> autoregCityPowerGeneratedFromResource;
+}

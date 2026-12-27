@@ -59,3 +59,11 @@ bool GrantFreeUnitInCity::Apply(GameEffects::CityReference object) {
 bool GrantFreeUnitInCity::Remove(GameEffects::CityReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantFreeUnitInCity.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantFreeUnitInCity>> autoregGrantFreeUnitInCity;
+}

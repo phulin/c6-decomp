@@ -15,7 +15,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class DiplomaticState : public GameCore::Definition::IProperties {
+class DiplomaticState final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_StateTypeHash;

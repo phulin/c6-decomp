@@ -13,7 +13,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class SettlementPreference : public GameCore::Definition::IProperties {
+class SettlementPreference final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_PreferenceTypeHash;

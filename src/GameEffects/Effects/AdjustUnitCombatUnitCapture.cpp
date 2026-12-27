@@ -70,3 +70,11 @@ bool AdjustUnitCombatUnitCapture::Remove(const GameEffects::ModifierObjectRefere
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustUnitCombatUnitCapture.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitCombatUnitCapture>> autoregAdjustUnitCombatUnitCapture;
+}

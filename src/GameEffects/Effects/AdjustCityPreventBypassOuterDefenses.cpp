@@ -34,3 +34,11 @@ bool AdjustCityPreventBypassOuterDefenses::Remove(GameEffects::CityReference obj
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityPreventBypassOuterDefenses.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityPreventBypassOuterDefenses>> autoregAdjustCityPreventBypassOuterDefenses;
+}

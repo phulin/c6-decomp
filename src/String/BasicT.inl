@@ -111,11 +111,10 @@ void BasicT<A, E>::Empty() {
 // Linux Civ6 VA 0x3c78a14
 template<class A, Encoding E>
 __declspec(noinline) const bool BasicT<A, E>::Assign(const CharType* text, size_t length) {
-    if (!text || !length || !*text) {
+    if (!text || !*text || !length) {
         if (this->c_str() == GetEmptyString()) return true;
         length = 0;
     }
-    if (length >= std::numeric_limits<uint32>::max()) throw std::bad_array_new_length();
     if (length + 1 > GetAllocSize()) {
         Empty();
         auto* data = Alloc(length + 1);

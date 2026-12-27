@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Yield; }
 
 namespace GameCore::Definition {
 
-class Resource_TradeRouteYield : public GameCore::Definition::IProperties {
+class Resource_TradeRouteYield final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     int32 m_YieldChange;

@@ -58,3 +58,11 @@ bool AdjustDistrictGreatPersonPoints::Remove(GameEffects::DistrictReference obje
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustDistrictGreatPersonPoints.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictGreatPersonPoints>> autoregAdjustDistrictGreatPersonPoints;
+}

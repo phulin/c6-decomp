@@ -66,3 +66,11 @@ bool AdjustDiplomaticActionPreference::Remove(GameEffects::PlayerReference playe
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustDiplomaticActionPreference.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDiplomaticActionPreference>> autoregAdjustDiplomaticActionPreference;
+}

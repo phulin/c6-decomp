@@ -39,3 +39,11 @@ bool PlayerGotHighTierScoreInEmergency::OnInitialize(const RequirementParameters
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerGotHighTierScoreInEmergency.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerGotHighTierScoreInEmergency>> autoregPlayerGotHighTierScoreInEmergency;
+}

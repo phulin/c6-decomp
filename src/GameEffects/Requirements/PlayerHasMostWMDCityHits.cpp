@@ -157,3 +157,11 @@ void PlayerHasMostWMDCityHits::PushTextArguments(LocalizedString& str) const {
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlayerHasMostWMDCityHits.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasMostWMDCityHits>> autoregPlayerHasMostWMDCityHits;
+}

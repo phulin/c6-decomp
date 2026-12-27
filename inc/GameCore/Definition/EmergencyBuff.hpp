@@ -15,7 +15,7 @@ namespace GameCore::Definition { class EmergencyAlliance; }
 
 namespace GameCore::Definition {
 
-class EmergencyBuff : public GameCore::Definition::IProperties {
+class EmergencyBuff final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_EmergencyTypeHash;

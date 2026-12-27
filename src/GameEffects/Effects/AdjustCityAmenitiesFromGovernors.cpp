@@ -49,3 +49,11 @@ bool AdjustCityAmenitiesFromGovernors::Remove(GameEffects::CityReference object)
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustCityAmenitiesFromGovernors.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>> autoregAdjustCityAmenitiesFromGovernors;
+}

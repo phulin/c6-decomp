@@ -70,3 +70,11 @@ bool GrantFreeUnitByDomain::Apply(GameEffects::UnitReference object) {
 bool GrantFreeUnitByDomain::Remove(GameEffects::UnitReference object) { return false; }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantFreeUnitByDomain>> autoregGrantFreeUnitByDomain;
+}

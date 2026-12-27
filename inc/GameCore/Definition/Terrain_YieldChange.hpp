@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Yield; }
 
 namespace GameCore::Definition {
 
-class Terrain_YieldChange : public GameCore::Definition::IProperties {
+class Terrain_YieldChange final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_TerrainTypeHash;

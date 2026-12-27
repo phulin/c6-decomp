@@ -84,3 +84,11 @@ GameEffects::RequirementState PlotFeatureTagMatches::TestPlot(const GameCore::Ma
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/PlotFeatureTagMatches.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlotFeatureTagMatches>> autoregPlotFeatureTagMatches;
+}

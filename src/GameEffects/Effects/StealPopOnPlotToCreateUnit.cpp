@@ -119,3 +119,11 @@ bool StealPopOnPlotToCreateUnit::Apply(const GameEffects::ModifierObjectReferenc
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/StealPopOnPlotToCreateUnit.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::StealPopOnPlotToCreateUnit>> autoregStealPopOnPlotToCreateUnit;
+}

@@ -12,7 +12,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class RandomEvent_ImprovementPlacement : public GameCore::Definition::IProperties {
+class RandomEvent_ImprovementPlacement final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_ImprovementTypeHash;

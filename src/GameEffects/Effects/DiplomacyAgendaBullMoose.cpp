@@ -86,3 +86,11 @@ void DiplomacyAgendaBullMoose::PushTextArguments(LocalizedString& str, int modif
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/DiplomacyAgendaBullMoose.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::DiplomacyAgendaBullMoose>> autoregDiplomacyAgendaBullMoose;
+}

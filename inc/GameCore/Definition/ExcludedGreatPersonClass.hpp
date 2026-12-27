@@ -13,7 +13,7 @@ namespace GameCore::Definition { class Trait; }
 
 namespace GameCore::Definition {
 
-class ExcludedGreatPersonClass : public GameCore::Definition::IProperties {
+class ExcludedGreatPersonClass final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_GreatPersonClassType;

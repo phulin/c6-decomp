@@ -15,7 +15,7 @@ namespace GameCore::Definition { class BoostName; }
 
 namespace GameCore::Definition {
 
-class BoostHandler : public GameCore::Definition::IProperties {
+class BoostHandler final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_OperationNameHash;

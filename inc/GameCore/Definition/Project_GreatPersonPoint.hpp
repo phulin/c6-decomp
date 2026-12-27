@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Project; }
 
 namespace GameCore::Definition {
 
-class Project_GreatPersonPoint : public GameCore::Definition::IProperties {
+class Project_GreatPersonPoint final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_PointProgressionModelHash;

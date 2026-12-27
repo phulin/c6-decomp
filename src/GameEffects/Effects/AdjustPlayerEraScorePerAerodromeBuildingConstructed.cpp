@@ -25,3 +25,11 @@ bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Initialize(const GameE
 }
 
 } // namespace GameEffects::Effects
+
+#include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/EffectFactory.inl"
+#include "GameEffects/Effects/AdjustPlayerEraScorePerAerodromeBuildingConstructed.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerEraScorePerAerodromeBuildingConstructed>> autoregAdjustPlayerEraScorePerAerodromeBuildingConstructed;
+}

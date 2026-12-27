@@ -17,7 +17,7 @@ namespace GameCore::Definition { class Technology; }
 
 namespace GameCore::Definition {
 
-class Improvement_ValidFeature : public GameCore::Definition::IProperties {
+class Improvement_ValidFeature final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_FeatureType;

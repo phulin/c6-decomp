@@ -15,7 +15,7 @@ namespace Database { class IDatabaseQuery1; }
 
 namespace GameCore::Definition {
 
-class UnitPromotionClass : public GameCore::Definition::IProperties {
+class UnitPromotionClass final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     uint32 m_PromotionClassTypeHash;

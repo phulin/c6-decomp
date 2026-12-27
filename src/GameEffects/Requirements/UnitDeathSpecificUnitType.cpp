@@ -37,3 +37,11 @@ bool UnitDeathSpecificUnitType::OnInitialize(const RequirementParameters & param
 }
 
 } // namespace GameEffects::Requirements
+
+#include "GameEffects/IRequirementFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/RequirementFactory.inl"
+#include "GameEffects/Requirements/UnitDeathSpecificUnitType.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::UnitDeathSpecificUnitType>> autoregUnitDeathSpecificUnitType;
+}

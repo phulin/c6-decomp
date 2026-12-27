@@ -144,3 +144,11 @@ void AllianceTradeRoutes::OnPotentialTradeRouteRemoved(const GameCore::Player::C
 }
 
 } // namespace GameEffects::Collections
+
+#include "GameEffects/IModifierCollectionFactory.hpp"
+#include "GameEffects/AutoRegister.inl"
+#include "GameEffects/Factories/CollectionFactory.inl"
+#include "GameEffects/Collections/AllianceTradeRoutes.hpp"
+namespace {
+GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::AllianceTradeRoutes>> autoregAllianceTradeRoutes;
+}

@@ -14,7 +14,7 @@ namespace GameCore::Definition { class Era; }
 
 namespace GameCore::Definition {
 
-class StartingCivic : public GameCore::Definition::IProperties {
+class StartingCivic final : public GameCore::Definition::IProperties {
     int32 m_DatabaseRowId;
     uint32 m_CollectionIndex;
     ::String::Basic m_Civic;
