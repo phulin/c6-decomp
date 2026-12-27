@@ -980,7 +980,7 @@ void Manager::AvoidsRandomEventNotification(int iPlotIndex,
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (pkPlayer->GetVisibility().IsRevealed(kLocation))
                 GameCore::Reporting::Notification::Send(
-                    pkPlayer->GetID(), GameCore::Reporting::Notification::Type(0x2dbbe750u),
+                    pkPlayer->GetID(), 0x2dbbe750u,
                     kLocation, szMessage, szSummary);
         }
     }
@@ -1021,7 +1021,7 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
                  GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                 if (IsFloodplainRevealed(eRiver, kPlayer->GetID()))
                     GameCore::Reporting::Notification::Send(
-                        kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x2dbbe750u),
+                        kPlayer->GetID(), 0x2dbbe750u,
                         kLocation, szMessage, szSummary);
             }
         } else if (eFloodPreventionBuilding != static_cast<GameCore::BuildingTypes>(-1) &&
@@ -1041,7 +1041,7 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
                  GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                 if (IsFloodplainRevealed(eRiver, kPlayer->GetID()))
                     GameCore::Reporting::Notification::Send(
-                        kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x2dbbe750u),
+                        kPlayer->GetID(), 0x2dbbe750u,
                         kLocation, szMessage, szSummary);
             }
         }
@@ -1059,7 +1059,7 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (IsFloodplainRevealed(eRiver, kPlayer->GetID()))
                 GameCore::Reporting::Notification::Send(
-                    kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x25508c39u),
+                    kPlayer->GetID(), 0x25508c39u,
                     kLocation, szMessage, szSummary);
         }
     } else if (pEvent->GetSeverity() == 1) {
@@ -1076,7 +1076,7 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (IsFloodplainRevealed(eRiver, kPlayer->GetID()))
                 GameCore::Reporting::Notification::Send(
-                    kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x5257bcafu),
+                    kPlayer->GetID(), 0x5257bcafu,
                     kLocation, szMessage, szSummary);
         }
     } else if (pEvent->GetSeverity() == 2) {
@@ -1093,7 +1093,7 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (IsFloodplainRevealed(eRiver, kPlayer->GetID()))
                 GameCore::Reporting::Notification::Send(
-                    kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xcb5eed15u),
+                    kPlayer->GetID(), 0xcb5eed15u,
                     kLocation, szMessage, szSummary);
         }
     }

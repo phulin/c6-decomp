@@ -297,7 +297,7 @@ void GreatPeople::ClaimPerson(GameCore::PlayerTypes ePlayer,
     if (!pEntry || !pEntry->IsValid()) return;
     pEntry->m_eClaimant = ePlayer;
     GameCore::Reporting::Notification::Send(ePlayer,
-        GameCore::Reporting::Notification::Type(0xeb9cfe56));
+        0xeb9cfe56);
     if (!GameCore::Context::Globals::GetPlayer(ePlayer).IsHuman())
         RecruitPerson(ePlayer, eIndividual);
     GameCore::Reporting::Event::Send(0x49ebbfc5);

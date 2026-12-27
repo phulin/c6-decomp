@@ -336,7 +336,7 @@ void Manager::HandleMoment(GameCore::Game::History::Moment & kMoment) {
     kVariantMap.SetVariant(0xa63970dd, static_cast<uint32_t>(kMoment.GetType()));
     kVariantMap.SetVariant(0x68081e66, kMoment.GetID());
     GameCore::Reporting::Notification::Send(kMoment.GetActingPlayerID(),
-        GameCore::Reporting::Notification::Type(0xc19b649), szMessage, szSummary, kVariantMap);
+        0xc19b649, szMessage, szSummary, kVariantMap);
 }
 
 } // namespace GameCore::Game::History

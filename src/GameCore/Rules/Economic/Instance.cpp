@@ -671,7 +671,7 @@ void Instance::DoCultureBombAt(GameCore::PlotCoord location, bool captureOwnedTe
         szSummary = Localization::Lookup("LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB_SUMMARY");
         szSummary << Context::Globals::GetPlayer(eBombingPlayer).GetCivilizationDescription();
         GameCore::Reporting::Notification::Send(kTileRecord.previousOwner,
-            GameCore::Reporting::Notification::Type(0x67fc6cfc), kTileRecord.location, szMessage, szSummary);
+            0x67fc6cfc, kTileRecord.location, szMessage, szSummary);
     }
 }
 

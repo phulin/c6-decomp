@@ -26,7 +26,7 @@ void SendUnitDeathNotification(const Unit::Instance* pkUnit,
     }
     szDeathReportString << Unit::CManager::GetTypeName(pkUnit);
     Reporting::Notification::Send(pkUnit->GetOwner(),
-        Reporting::Notification::Type(0x3f11d594), kLocation,
+        0x3f11d594, kLocation,
         szSummary, szDeathReportString);
     Context::Globals::GetGame()->GetSignals().OnUnitKilledInCombat.Dispatch(pkUnit, pkKillerUnit);
 }

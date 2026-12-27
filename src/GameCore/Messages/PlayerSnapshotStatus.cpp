@@ -85,7 +85,7 @@ void PlayerSnapshotStatus::Execute() const {
 
             GameCore::Reporting::Notification::Send(
                 GameCore::Context::Globals::GetLocalPlayer(),
-                GameCore::Reporting::Notification::Type(0x15d8627au),
+                0x15d8627au,
                 GameCore::Player::ComponentID(
                     m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
                 message, summary);
@@ -106,7 +106,7 @@ void PlayerSnapshotStatus::Execute() const {
 
             GameCore::Reporting::Notification::Send(
                 GameCore::Context::Globals::GetLocalPlayer(),
-                GameCore::Reporting::Notification::Type(0x8578b1f0u),
+                0x8578b1f0u,
                 GameCore::Player::ComponentID(
                     m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
                 message, summary);
@@ -127,7 +127,7 @@ void PlayerSnapshotStatus::Execute() const {
 
         GameCore::Reporting::Notification::Send(
             GameCore::Context::Globals::GetLocalPlayer(),
-            GameCore::Reporting::Notification::Type(0x32adab1eu),
+            0x32adab1eu,
             GameCore::Player::ComponentID(
                 m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
             message, summary);

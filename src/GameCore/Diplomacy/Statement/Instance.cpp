@@ -162,10 +162,10 @@ void Instance::SendNotification(const GameCore::Diplomacy::Session::Instance* pk
     Localization::String kMessage;
     Localization::String kSummary;
     if (GetNotificationText(kMessage, kSummary)) {
-        GameCore::Reporting::Notification::Send(GetToPlayer(), GameCore::Reporting::Notification::Type(0xe661da67u),
+        GameCore::Reporting::Notification::Send(GetToPlayer(), 0xe661da67u,
                                                 kMessage, kSummary, kParameters);
     } else {
-        GameCore::Reporting::Notification::Send(GetToPlayer(), GameCore::Reporting::Notification::Type(0xe661da67u),
+        GameCore::Reporting::Notification::Send(GetToPlayer(), 0xe661da67u,
                                                 kParameters);
     }
     GameCore::Reporting::Notification::Manager::Edit().Update(GetToPlayer());

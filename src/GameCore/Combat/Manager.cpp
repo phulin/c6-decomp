@@ -339,7 +339,7 @@ static void ResolveNonFatalAttackerInterception(Unit::Instance* pkAttacker,
         szSummary << Unit::CManager::GetTypeName(pkInterceptor)
             << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
         Reporting::Notification::Send(pkInterceptor->GetOwner(),
-            Reporting::Notification::Type(0x1ed7d191u), pkInterceptor->GetLocation(),
+            0x1ed7d191u, pkInterceptor->GetLocation(),
             szMessage, szSummary);
     }
 }
@@ -383,7 +383,7 @@ static void ResolveAttackerKilledByAntiAir(Unit::Instance* pkAttacker,
         szSummary << Unit::CManager::GetTypeName(pkAntiAir)
             << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
         Reporting::Notification::Send(pkAntiAir->GetOwner(),
-            Reporting::Notification::Type(0x1ed7d191u), pkAntiAir->GetLocation(),
+            0x1ed7d191u, pkAntiAir->GetLocation(),
             szMessage, szSummary);
     }
 }
@@ -423,7 +423,7 @@ static void ResolveNonFatalAttackerAntiAir(Unit::Instance* pkAttacker,
         szSummary << Unit::CManager::GetTypeName(pkAntiAir)
             << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
         Reporting::Notification::Send(pkAntiAir->GetOwner(),
-            Reporting::Notification::Type(0x1ed7d191u), pkAntiAir->GetLocation(),
+            0x1ed7d191u, pkAntiAir->GetLocation(),
             szMessage, szSummary);
     }
 }
@@ -510,7 +510,7 @@ bool Manager::TryForcedRetreat(Unit::Instance* pkAttacker, Unit::Instance* pkDef
                             szSummary << Unit::CManager::GetOwnerCivilizationAdjective(capturingUnit)
                                 << Unit::CManager::GetTypeName(capturingUnit) << 0;
                             Reporting::Notification::Send(plotUnit->GetOwner(),
-                                Reporting::Notification::Type(0x3f11d594u), kOriginalDefenderLoc,
+                                0x3f11d594u, kOriginalDefenderLoc,
                                 szMessage, szSummary);
                             if (plotUnit->GetReligion().GetReligiousStrength() > 0) {
                                 auto& kPlayer = Context::Globals::EditPlayer(
@@ -1592,7 +1592,7 @@ void Manager::ResolveRangedDistrictVsUnitCombat(const Results& kResults, uint ui
                 szSummary << Unit::CManager::GetTypeName(pkDefender)
                           << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
                 Reporting::Notification::Send(pkDefender->GetOwner(),
-                    Reporting::Notification::Type(0x1ed7d191u), pkDefender->GetLocation(),
+                    0x1ed7d191u, pkDefender->GetLocation(),
                     szMessage, szSummary);
             }
         }
@@ -1695,7 +1695,7 @@ void Manager::ResolveRangedUnitVsUnitCombat(const Results& kResults, uint uiPare
             szSummary << Unit::CManager::GetTypeName(pkDefender)
                 << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
             Reporting::Notification::Send(pkDefender->GetOwner(),
-                Reporting::Notification::Type(0x1ed7d191u), pkDefender->GetLocation(),
+                0x1ed7d191u, pkDefender->GetLocation(),
                 szMessage, szSummary);
         }
     }
@@ -1794,7 +1794,7 @@ District::Instance* Manager::Capture(District::Instance* pkDistrict,
                 if (iNumOptions >= 2) {
                     pkCity->SetJustConqueredFrom(eOwnerBeforeCapture);
                     Reporting::Notification::Send(pkCity->GetOwner(),
-                        Reporting::Notification::Type(0xdac0133bu), pkCity->GetLocation());
+                        0xdac0133bu, pkCity->GetLocation());
                 } else if (Context::Globals::GetParameters()->COMBAT_KEEP_ALL_CITIES_ON_CAPTURE()) {
                     Context::Globals::EditPlayer(pkCity->GetOwner()).EditDiplomacy().SetOccupyingOriginalCity(
                         pkCity->GetOwnerBeforeOccupation(), true);
@@ -2163,7 +2163,7 @@ void Manager::ResolveAirUnitVsUnitCombat(const Results& kResults, uint uiParentE
                 szSummary << Unit::CManager::GetTypeName(pkDefender)
                     << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
                 Reporting::Notification::Send(pkDefender->GetOwner(),
-                    Reporting::Notification::Type(0x1ed7d191u), pkDefender->GetLocation(),
+                    0x1ed7d191u, pkDefender->GetLocation(),
                     szMessage, szSummary);
             }
         }
@@ -2295,7 +2295,7 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
                 szSummary << Unit::CManager::GetTypeName(pkDefender)
                     << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
                 Reporting::Notification::Send(pkDefender->GetOwner(),
-                    Reporting::Notification::Type(0x1ed7d191u), pkDefender->GetLocation(),
+                    0x1ed7d191u, pkDefender->GetLocation(),
                     szMessage, szSummary);
             }
         }
@@ -2700,7 +2700,7 @@ void Manager::ResolveReligiousUnitVsUnitCombat(const Results& kResults, uint uiP
                 szSummary << Unit::CManager::GetTypeName(pkDefender)
                     << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
                 Reporting::Notification::Send(pkDefender->GetOwner(),
-                    Reporting::Notification::Type(0x1ed7d191u), pkDefender->GetLocation(),
+                    0x1ed7d191u, pkDefender->GetLocation(),
                     szMessage, szSummary);
             }
         }
@@ -4992,7 +4992,7 @@ CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
                 << Unit::CManager::GetTypeName(pkCapturingUnit)
                 << Context::Globals::GetPlayer(capturingPlayer).GetCivilizationDescription();
             Reporting::Notification::Send(ePreCaptureOwner,
-                Reporting::Notification::Type(0x3c00afddu), kTargetLocation, szMessage, szSummary);
+                0x3c00afddu, kTargetLocation, szMessage, szSummary);
         } else {
             Unit::Manager::Edit().Kill(capturedUnit, true, PlayerTypes::NO_PLAYER);
         }

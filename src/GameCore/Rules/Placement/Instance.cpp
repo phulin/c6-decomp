@@ -152,7 +152,7 @@ void Instance::NotifyBarbarianApproach(GameCore::Unit::Instance* pkInstance, con
                 Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_BARBARIANS_SIGHTED_SUMMARY");
                 szSummary.PushArgument(pCity->GetName());
                 GameCore::Reporting::Notification::Send(pCity->GetOwner(),
-                    GameCore::Reporting::Notification::Type(0x2a43004b), kWhere, szMessage, szSummary);
+                    0x2a43004b, kWhere, szMessage, szSummary);
             }
         }
     }
@@ -177,7 +177,7 @@ void Instance::ExecuteForcedUnitRebase(const GameCore::ObjectPairing::IDArray& k
                 Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
                 szSummary << pkUnit->GetName();
                 GameCore::Reporting::Notification::Send(pkUnit->GetOwner(),
-                    GameCore::Reporting::Notification::Type(0xf9daff70), kParentLocation, szMessage, szSummary);
+                    0xf9daff70, kParentLocation, szMessage, szSummary);
                 GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
             }
         }
@@ -308,7 +308,7 @@ ExpelOptions::ExpelFailedHandlerFunc Instance::GetExpelFailedFunction(Player::Di
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
             szSummary << pkUnit->GetName();
             GameCore::Reporting::Notification::Send(pkUnit->GetOwner(),
-                GameCore::Reporting::Notification::Type(0xf9daff70), kLocation, szMessage, szSummary);
+                0xf9daff70, kLocation, szMessage, szSummary);
         }
         return pkOptions ? pkOptions->eOnFailureAction : ExpelOptions::KILL_ON_FAILURE;
     };

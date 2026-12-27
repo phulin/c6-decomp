@@ -228,7 +228,7 @@ void SpyDisruptRocketry::ResolveOperation(Unit::Instance * pkUnit) {
         message = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_DISRUPTED_ROCKETRY_MESSAGE"));
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xf133db78u), pkUnit->GetComponentID(), message, summary);
+            0xf133db78u, pkUnit->GetComponentID(), message, summary);
 
         summary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_DISRUPTED_ROCKETRY_SUMMARY"));
@@ -236,7 +236,7 @@ void SpyDisruptRocketry::ResolveOperation(Unit::Instance * pkUnit) {
         message = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_DISRUPTED_ROCKETRY_MESSAGE"));
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0xe61a977fu), pkUnit->GetLocation(), message, summary);
+            0xe61a977fu, pkUnit->GetLocation(), message, summary);
         break;
     }
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
@@ -262,7 +262,7 @@ void SpyDisruptRocketry::ResolveOperation(Unit::Instance * pkUnit) {
         message = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_DISRUPTED_ROCKETRY_MESSAGE"));
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xf133db78u), pkUnit->GetComponentID(), message, summary);
+            0xf133db78u, pkUnit->GetComponentID(), message, summary);
 
         summary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_DISRUPTED_ROCKETRY_SUMMARY"));
@@ -270,7 +270,7 @@ void SpyDisruptRocketry::ResolveOperation(Unit::Instance * pkUnit) {
         message = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_DISRUPTED_ROCKETRY_MESSAGE"));
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0xe61a977fu), pkUnit->GetLocation(), message, summary);
+            0xe61a977fu, pkUnit->GetLocation(), message, summary);
 
         pkUnit->EditEspionage().SetIsEscaping(true);
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);

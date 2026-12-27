@@ -167,7 +167,7 @@ void CondemnHeretic::Start(GameCore::Unit::Instance* pkUnit,
             summary << GameCore::Unit::CManager::GetOwnerCivilizationAdjective(pkUnit)
                     << GameCore::Unit::CManager::GetTypeName(pkUnit) << 0;
             GameCore::Reporting::Notification::Send(
-                otherUnit->GetOwner(), GameCore::Reporting::Notification::Type(0x3f11d594u),
+                otherUnit->GetOwner(), 0x3f11d594u,
                 pkUnit->GetLocation(), message, summary);
 
             player.EditReligion().ApplyReligiousCombatImpact(

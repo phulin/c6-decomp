@@ -164,14 +164,14 @@ void SpyNeutralizeGovernor::ResolveOperation(Unit::Instance *pkUnit) {
         summary << duration;
         Localization::String message;
         message = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_MESSAGE");
-        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x7f306589u), pkUnit->GetComponentID(), message, summary);
+        Reporting::Notification::Send(pkUnit->GetOwner(), 0x7f306589u, pkUnit->GetComponentID(), message, summary);
 
         summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_SUMMARY");
         summary << governor->GetName().c_str();
         summary << city->GetName();
         summary << duration;
         message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_MESSAGE");
-        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xe143d966u), pkUnit->GetLocation(), message, summary);
+        Reporting::Notification::Send(city->GetOwner(), 0xe143d966u, pkUnit->GetLocation(), message, summary);
         break;
     }
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
@@ -186,14 +186,14 @@ void SpyNeutralizeGovernor::ResolveOperation(Unit::Instance *pkUnit) {
         summary << duration;
         Localization::String message;
         message = Localization::Lookup("LOC_NOTIFICATION_SPY_NEUTRALIZE_GOVERNOR_MESSAGE");
-        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x7f306589u), pkUnit->GetComponentID(), message, summary);
+        Reporting::Notification::Send(pkUnit->GetOwner(), 0x7f306589u, pkUnit->GetComponentID(), message, summary);
 
         summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_SUMMARY");
         summary << governor->GetName().c_str();
         summary << city->GetName();
         summary << duration;
         message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_NEUTRALIZE_GOVERNOR_MESSAGE");
-        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xe143d966u), pkUnit->GetLocation(), message, summary);
+        Reporting::Notification::Send(city->GetOwner(), 0xe143d966u, pkUnit->GetLocation(), message, summary);
 
         pkUnit->EditEspionage().SetIsEscaping(true);
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);

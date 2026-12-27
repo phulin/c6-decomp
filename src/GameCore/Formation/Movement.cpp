@@ -350,7 +350,7 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
                     summary << Unit::CManager::GetOwnerCivilizationAdjective(capturingUnit)
                             << Unit::CManager::GetTypeName(capturingUnit) << 0;
                     Reporting::Notification::Send(
-                        unit->GetOwner(), Reporting::Notification::Type(0x3f11d594), destination,
+                        unit->GetOwner(), 0x3f11d594, destination,
                         message, summary);
                     if (unit->GetReligion().GetReligiousStrength() > 0) {
                         auto & player = Context::Globals::EditPlayer(formation->GetOwner());

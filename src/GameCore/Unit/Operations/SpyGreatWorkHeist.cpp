@@ -223,7 +223,7 @@ void SpyGreatWorkHeist::ResolveOperation(Unit::Instance * pkUnit) {
             Localization::String message;
             message = Localization::Lookup("LOC_NOTIFICATION_SPY_HEIST_GREAT_WORK_MESSAGE");
             Reporting::Notification::Send(pkUnit->GetOwner(),
-                Reporting::Notification::Type(0x1bbd151du), pkUnit->GetComponentID(), message, summary);
+                0x1bbd151du, pkUnit->GetComponentID(), message, summary);
 
             summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_HEIST_GREAT_WORK_SUMMARY");
             summary << pkCity->GetName();
@@ -231,7 +231,7 @@ void SpyGreatWorkHeist::ResolveOperation(Unit::Instance * pkUnit) {
                 static_cast<uint>(Game::Culture::Get().GetGreatWorks()[static_cast<uint>(iIndex)].m_eType))->GetName();
             message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_HEIST_GREAT_WORK_MESSAGE");
             Reporting::Notification::Send(pkCity->GetOwner(),
-                Reporting::Notification::Type(0x8d6c281au), pkUnit->GetLocation(), message, summary);
+                0x8d6c281au, pkUnit->GetLocation(), message, summary);
         }
         break;
     }

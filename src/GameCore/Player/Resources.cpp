@@ -473,7 +473,7 @@ void Resources::RevealResourceOnVisibleTiles(ResourceTypes resource) {
                         Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_RESOURCE_SUMMARY");
                         szSummary.PushArgument(resourceInfo->GetName());
                         GameCore::Reporting::Notification::Send(m_pPlayer->GetID(),
-                            GameCore::Reporting::Notification::Type(0x36460f2d), pkPlot->GetLocation(), szMessage, szSummary);
+                            0x36460f2d, pkPlot->GetLocation(), szMessage, szSummary);
                     }
                 }
             }

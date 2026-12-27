@@ -113,7 +113,7 @@ void SecretSocietyManager::OnGameEraChanged(GameCore::EraTypes eOldEra,
                     "LOC_NOTIFICATION_SECRETSOCIETY_LEVEL_UP_SUMMARY");
                 szSummary << pkSocietyInfo->GetName();
                 GameCore::Reporting::Notification::Send(
-                    eMember, GameCore::Reporting::Notification::Type(0x04000066u),
+                    eMember, 0x04000066u,
                     GameCore::PlotCoord(), szMessage, szSummary);
             }
         }
@@ -394,7 +394,7 @@ void SecretSocietyManager::DiscoverSociety(GameCore::PlayerTypes ePlayer,
     Reporting::Event::Send(0xeace7288u, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
     Reporting::Notification::Send(ePlayer,
-        Reporting::Notification::Type(0xc9d2ed78u),
+        0xc9d2ed78u,
         Reporting::Value(0xd6fcf3e4u, static_cast<int>(ePlayer)),
         Reporting::Value(0xa1fbc372u, static_cast<int>(eSociety)),
         Reporting::Value(0x38f292c8u, bFirstDiscoveryForPlayer));
@@ -419,7 +419,7 @@ void SecretSocietyManager::JoinSociety(GameCore::PlayerTypes ePlayer,
     Reporting::Event::Send(0x83d6ba74u, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
     Reporting::Notification::Send(ePlayer,
-        Reporting::Notification::Type(0x5edb214eu),
+        0x5edb214eu,
         Reporting::Value(0xd6fcf3e4u, static_cast<int>(ePlayer)),
         Reporting::Value(0xa1fbc372u, static_cast<int>(eSociety)));
     EditParent()->GetSignals().OnPlayerJoinedSecretSociety.Dispatch(ePlayer, eSociety);
@@ -440,7 +440,7 @@ void SecretSocietyManager::JoinSociety(GameCore::PlayerTypes ePlayer,
         szSummary << kPlayer.GetConfiguration().GetPlayerName();
         szSummary << pkSocietyInfo->GetName();
         Reporting::Notification::Send(eMember,
-            Reporting::Notification::Type(0x918e668au), GameCore::PlotCoord(),
+            0x918e668au, GameCore::PlotCoord(),
             szMessage, szSummary);
     }
 

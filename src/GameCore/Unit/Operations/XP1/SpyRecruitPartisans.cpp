@@ -194,7 +194,7 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
             message = text;
         }
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xfb13594au), pkUnit->GetComponentID(),
+            0xfb13594au, pkUnit->GetComponentID(),
             message, summary);
 
         {
@@ -209,7 +209,7 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
             message = text;
         }
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0x65e11dd4u), pkUnit->GetLocation(),
+            0x65e11dd4u, pkUnit->GetLocation(),
             message, summary);
         break;
     }
@@ -248,7 +248,7 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
             message = text;
         }
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xfb13594au), pkUnit->GetComponentID(),
+            0xfb13594au, pkUnit->GetComponentID(),
             message, summary);
 
         {
@@ -263,7 +263,7 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
             message = text;
         }
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0x65e11dd4u), pkUnit->GetLocation(),
+            0x65e11dd4u, pkUnit->GetLocation(),
             message, summary);
 
         pkUnit->EditEspionage().SetIsEscaping(true);

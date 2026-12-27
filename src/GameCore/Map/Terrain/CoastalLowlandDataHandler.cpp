@@ -266,7 +266,7 @@ void CoastalLowlandDataHandler::SubmergeCoast(GameCore::CoastalLowlandTypes eLow
     for (GameCore::Player::Instance* const & pkPlayer : kPlayerManager.GetAliveMajors()) {
         const GameCore::Map::Player::Visibility::Instance& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(pkPlayer->GetID());
         if (!playerVisibility.IsVisible(kLocation)) kLocation.SetInvalid();
-        GameCore::Reporting::Notification::Send(pkPlayer->GetID(), GameCore::Reporting::Notification::Type(0x44e27fc),
+        GameCore::Reporting::Notification::Send(pkPlayer->GetID(), 0x44e27fc,
                                                 kLocation, szMessage, szSummary);
     }
     int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();

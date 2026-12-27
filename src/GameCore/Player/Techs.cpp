@@ -415,7 +415,7 @@ void Techs::SetResearchingTech(const Techs::ResearchQueue& kTechs, Techs::Insert
 // Linux XP2 RVA 0x2b8abe0
 void Techs::NotifyIfTechChange() const {
     GameCore::Reporting::Notification::Send(
-        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x592df4c8u));
+        GetPlayer().GetID(), 0x592df4c8u);
 }
 
 // Linux XP2 RVA 0x2b8ac20
@@ -594,7 +594,7 @@ bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint 
             message << technologyDefinitions.At(static_cast<uint>(eTech))->GetName();
             summary << technologyDefinitions.At(static_cast<uint>(eTech))->GetName();
             GameCore::Reporting::Notification::Send(
-                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x715a6581u),
+                GetPlayer().GetID(), 0x715a6581u,
                 message, summary, variables);
         }
 
@@ -729,7 +729,7 @@ void Techs::TriggerBoost(GameCore::TechTypes eTech, GameCore::BoostSource eSourc
             summary << technologies.At(static_cast<uint>(eTech))->GetName();
             summary << (*it)->GetBoost();
             GameCore::Reporting::Notification::Send(
-                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x223fbe46u),
+                GetPlayer().GetID(), 0x223fbe46u,
                 message, summary, variables);
         }
 

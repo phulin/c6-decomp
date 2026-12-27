@@ -369,7 +369,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
                iPreviousPhase == static_cast<int>(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
         Reporting::Event::Send(0x6ed99ee8);
         for (auto ePlayer : Player::Manager::GetInstance().GetAliveMajorIDs())
-            Reporting::Notification::Send(ePlayer, Reporting::Notification::Type(0x5c859e1));
+            Reporting::Notification::Send(ePlayer, 0x5c859e1);
     }
 }
 
@@ -1086,11 +1086,11 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
         bool didpropose = false;
         if (bAnythingToPropose) {
             Reporting::Event::Send(0xfdc05d8b, static_cast<int>(pP));
-            Reporting::Notification::Send(pP, Reporting::Notification::Type(0x35600c64));
+            Reporting::Notification::Send(pP, 0x35600c64);
             didpropose = true;
         }
         if (!didpropose) {
-            Reporting::Notification::Send(pP, Reporting::Notification::Type(0x7179594d));
+            Reporting::Notification::Send(pP, 0x7179594d);
         }
     } else {
         const int currentTurn = Game::GetInstance().GetCurrentGameTurn();
@@ -1103,7 +1103,7 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
             bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
             if (bAnythingToPropose) {
                 Reporting::Event::Send(0x54e4377b, static_cast<int>(pP));
-                Reporting::Notification::Send(pP, Reporting::Notification::Type(0xe3fdab07));
+                Reporting::Notification::Send(pP, 0xe3fdab07);
             }
         } else {
             TargetVector<DiscussionTypes> outputVec;
@@ -1117,7 +1117,7 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
                     if (pEmergency->GetStartingTurn() + 1 == Game::GetInstance().GetCurrentGameTurn() ||
                         pEmergency->GetStartingTurn() == Game::GetInstance().GetCurrentGameTurn()) {
                         Reporting::Event::Send(0x54e4377b, static_cast<int>(pP));
-                        Reporting::Notification::Send(pP, Reporting::Notification::Type(0x363b8805));
+                        Reporting::Notification::Send(pP, 0x363b8805);
                     }
                 }
             }
@@ -1126,10 +1126,10 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
 
     if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
         Reporting::Event::Send(0xdabc2341, static_cast<int>(pP));
-        Reporting::Notification::Send(pP, Reporting::Notification::Type(0x3b627e38));
+        Reporting::Notification::Send(pP, 0x3b627e38);
     } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
         Reporting::Event::Send(0x43b572fb, static_cast<int>(pP));
-        Reporting::Notification::Send(pP, Reporting::Notification::Type(0x3b627e38));
+        Reporting::Notification::Send(pP, 0x3b627e38);
     } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION)) {
         Reporting::Event::Send(0x34b2426d, static_cast<int>(pP));
     }

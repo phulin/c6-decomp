@@ -1534,7 +1534,7 @@ void Diplomacy::SetBlockedEntry(UnitTypes eUnit, bool bNewValue) {
                 "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_MESSAGE");
             szMessage << GetPlayer().GetName();
             Reporting::Notification::Send(
-                pkPlayer->GetID(), Reporting::Notification::Type(0x90fa1800u), kExpelPlot,
+                pkPlayer->GetID(), 0x90fa1800u, kExpelPlot,
                 szMessage, szSummary);
         }
     }
@@ -2024,7 +2024,7 @@ void Diplomacy::SetCanEnforceBorders(bool value) {
             szSummary << GetPlayer().GetName();
             szMessage = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_MESSAGE"));
             szMessage << GetPlayer().GetName();
-            Reporting::Notification::Send(pkPlayer->GetID(), Reporting::Notification::Type(0x84ad28f0u), kExpelPlot, szMessage, szSummary);
+            Reporting::Notification::Send(pkPlayer->GetID(), 0x84ad28f0u, kExpelPlot, szMessage, szSummary);
         }
     }
     Reporting::Event::Send(0x52e2805cu, static_cast<int>(GetPlayer().GetID()), !value);
@@ -3758,7 +3758,7 @@ void Diplomacy::OnPromiseBroken(PlayerTypes eOtherPlayer, PromiseTypes ePromiseT
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_TO_BROKEN_SUMMARY");
         szToSummary << owningPlayer.GetCivilizationDescription();
         szToSummary << szPromiseType;
-        Reporting::Notification::Send(otherPlayer.GetID(), Reporting::Notification::Type(0xea548becu),
+        Reporting::Notification::Send(otherPlayer.GetID(), 0xea548becu,
             ComponentID(otherPlayer.GetID(), 0, ComponentID::PLAYER), szToMessage, szToSummary);
 
         Localization::String szFromMessage =
@@ -3767,7 +3767,7 @@ void Diplomacy::OnPromiseBroken(PlayerTypes eOtherPlayer, PromiseTypes ePromiseT
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_FROM_BROKEN_SUMMARY");
         szFromSummary << otherPlayer.GetCivilizationDescription();
         szFromSummary << szPromiseType;
-        Reporting::Notification::Send(owningPlayer.GetID(), Reporting::Notification::Type(0x1c2e5926u),
+        Reporting::Notification::Send(owningPlayer.GetID(), 0x1c2e5926u,
             ComponentID(owningPlayer.GetID(), 0, ComponentID::PLAYER), szFromMessage, szFromSummary);
     } else {
         blackboard.ChangeBrokenPromisesOn(eOtherPlayer, 1);
@@ -3777,7 +3777,7 @@ void Diplomacy::OnPromiseBroken(PlayerTypes eOtherPlayer, PromiseTypes ePromiseT
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_TO_BROKEN_SUMMARY");
         szToSummary << owningPlayer.GetCivilizationDescription();
         szToSummary << szPromiseType;
-        Reporting::Notification::Send(otherPlayer.GetID(), Reporting::Notification::Type(0x333ddd8fu),
+        Reporting::Notification::Send(otherPlayer.GetID(), 0x333ddd8fu,
             ComponentID(otherPlayer.GetID(), 0, ComponentID::PLAYER), szToMessage, szToSummary);
 
         Localization::String szFromMessage =
@@ -3786,7 +3786,7 @@ void Diplomacy::OnPromiseBroken(PlayerTypes eOtherPlayer, PromiseTypes ePromiseT
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_FROM_BROKEN_SUMMARY");
         szFromSummary << otherPlayer.GetCivilizationDescription();
         szFromSummary << szPromiseType;
-        Reporting::Notification::Send(owningPlayer.GetID(), Reporting::Notification::Type(0xd0f64ceau),
+        Reporting::Notification::Send(owningPlayer.GetID(), 0xd0f64ceau,
             ComponentID(owningPlayer.GetID(), 0, ComponentID::PLAYER), szFromMessage, szFromSummary);
 
         Context::Globals::GetGame()->GetSignals().OnPromiseBroken.Dispatch(
@@ -3828,7 +3828,7 @@ void Diplomacy::OnPromiseBehaviorRepeated(PlayerTypes eOtherPlayer,
         Localization::Lookup("LOC_NOTIFICATION_DIPLO_NO_PROMISE_TO_BUT_REPEATED_SUMMARY");
     szToSummary << owningPlayer.GetCivilizationDescription();
     szToSummary << szPromiseType;
-    Reporting::Notification::Send(otherPlayer.GetID(), Reporting::Notification::Type(0x333ddd8fu),
+    Reporting::Notification::Send(otherPlayer.GetID(), 0x333ddd8fu,
         ComponentID(otherPlayer.GetID(), 0, ComponentID::PLAYER), szToMessage, szToSummary);
 
     Localization::String szFromMessage =
@@ -3837,7 +3837,7 @@ void Diplomacy::OnPromiseBehaviorRepeated(PlayerTypes eOtherPlayer,
         Localization::Lookup("LOC_NOTIFICATION_DIPLO_NO_PROMISE_FROM_BUT_REPEATED_SUMMARY");
     szFromSummary << otherPlayer.GetCivilizationDescription();
     szFromSummary << szPromiseType;
-    Reporting::Notification::Send(owningPlayer.GetID(), Reporting::Notification::Type(0xd0f64ceau),
+    Reporting::Notification::Send(owningPlayer.GetID(), 0xd0f64ceau,
         ComponentID(owningPlayer.GetID(), 0, ComponentID::PLAYER), szFromMessage, szFromSummary);
 
     Context::Globals::GetGame()->GetSignals().OnPromiseBroken.Dispatch(
@@ -3882,7 +3882,7 @@ void Diplomacy::OnPromiseKept(PlayerTypes eOtherPlayer, PromiseTypes ePromiseTyp
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_TO_KEPT_SUMMARY");
         szToSummary << owningPlayer.GetCivilizationDescription();
         szToSummary << szPromiseType;
-        Reporting::Notification::Send(otherPlayer.GetID(), Reporting::Notification::Type(0x56f0fe85u),
+        Reporting::Notification::Send(otherPlayer.GetID(), 0x56f0fe85u,
             ComponentID(otherPlayer.GetID(), 0, ComponentID::PLAYER), szToMessage, szToSummary);
 
         Localization::String szFromMessage =
@@ -3891,7 +3891,7 @@ void Diplomacy::OnPromiseKept(PlayerTypes eOtherPlayer, PromiseTypes ePromiseTyp
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_FROM_KEPT_SUMMARY");
         szFromSummary << otherPlayer.GetCivilizationDescription();
         szFromSummary << szPromiseType;
-        Reporting::Notification::Send(owningPlayer.GetID(), Reporting::Notification::Type(0xaeef8a78u),
+        Reporting::Notification::Send(owningPlayer.GetID(), 0xaeef8a78u,
             ComponentID(owningPlayer.GetID(), 0, ComponentID::PLAYER), szFromMessage, szFromSummary);
         blackboard.ChangeKeptPledgesOn(otherPlayer.GetID(), 1);
     } else {
@@ -3901,7 +3901,7 @@ void Diplomacy::OnPromiseKept(PlayerTypes eOtherPlayer, PromiseTypes ePromiseTyp
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_TO_KEPT_SUMMARY");
         szToSummary << owningPlayer.GetCivilizationDescription();
         szToSummary << szPromiseType;
-        Reporting::Notification::Send(otherPlayer.GetID(), Reporting::Notification::Type(0x8a2e01b6u),
+        Reporting::Notification::Send(otherPlayer.GetID(), 0x8a2e01b6u,
             ComponentID(otherPlayer.GetID(), 0, ComponentID::PLAYER), szToMessage, szToSummary);
 
         Localization::String szFromMessage =
@@ -3910,7 +3910,7 @@ void Diplomacy::OnPromiseKept(PlayerTypes eOtherPlayer, PromiseTypes ePromiseTyp
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PROMISE_FROM_KEPT_SUMMARY");
         szFromSummary << otherPlayer.GetCivilizationDescription();
         szFromSummary << szPromiseType;
-        Reporting::Notification::Send(owningPlayer.GetID(), Reporting::Notification::Type(0x7786dc1bu),
+        Reporting::Notification::Send(owningPlayer.GetID(), 0x7786dc1bu,
             ComponentID(owningPlayer.GetID(), 0, ComponentID::PLAYER), szFromMessage, szFromSummary);
         blackboard.ChangeKeptPromisesOn(otherPlayer.GetID(), 1);
         Context::Globals::GetGame()->GetSignals().OnPromiseKept.Dispatch(
@@ -4047,7 +4047,7 @@ void Diplomacy::OnWarDeclared(const Instance* declarer, const Instance* receiver
             szSummary << receiver->GetCivilizationDescription();
             szSummary << warmongerPoints;
             Reporting::Value value(0xf06a2af2u, static_cast<int32>(declarer->GetID()));
-            Reporting::Notification::Send(GetPlayer().GetID(), Reporting::Notification::Type(0x83c34d2au),
+            Reporting::Notification::Send(GetPlayer().GetID(), 0x83c34d2au,
                                            szMessage, szSummary, value);
         }
     }
@@ -4135,7 +4135,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_COLONIAL");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bColonialWar = bValid;
@@ -4147,7 +4147,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_HOLY");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bHolyWar = bValid;
@@ -4159,7 +4159,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_LIBERATION");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bLiberationWar = bValid;
@@ -4171,7 +4171,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_PROTECTORATE");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bProtectorateWar = bValid;
@@ -4183,7 +4183,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_RECONQUEST");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bReconquestWar = bValid;
@@ -4195,7 +4195,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_TERRITORIAL_EXPANSION");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bTerritorialWar = bValid;
@@ -4207,7 +4207,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_GOLDEN_AGE");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bGoldenAgeWar = bValid;
@@ -4219,7 +4219,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_RETRIBUTION");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bRetributionWar = bValid;
@@ -4231,7 +4231,7 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_IDEOLOGICAL");
             szSummary << leader->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa31e220bu,
                                           PlotCoord(), szMessage, szSummary);
         }
         m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bIdeologicalWar = bValid;

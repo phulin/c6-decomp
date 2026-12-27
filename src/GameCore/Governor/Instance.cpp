@@ -244,7 +244,7 @@ void Instance::SetEstablished(bool established) {
     szSummary << Localization::Lookup(sCityName);
 
     GameCore::Reporting::Notification::Send(
-        GetOwner(), GameCore::Reporting::Notification::Type(0x348a9494u),
+        GetOwner(), 0x348a9494u,
         GetAssignedCity()->GetLocation(), szMessage, szSummary);
 
     auto& kPlayer = GameCore::Context::Globals::GetPlayer(m_eOwningPlayer);

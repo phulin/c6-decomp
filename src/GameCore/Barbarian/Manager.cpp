@@ -959,7 +959,7 @@ void Manager::CreateCamps() {
                 for (auto* const& player : Player::Manager::GetInstance().GetAliveMajors()) {
                     if (player->GetVisibility().IsRevealed(chosenLocation))
                         Reporting::Notification::Send(player->GetID(),
-                            Reporting::Notification::Type(0xe8dc0076), chosenLocation,
+                            0xe8dc0076, chosenLocation,
                             message, summary);
                 }
                 ++iAddedThisTurn;

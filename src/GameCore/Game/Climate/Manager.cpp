@@ -578,7 +578,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (kStorms.IsStormRevealed(kStorm, kPlayer->GetID())) {
                 GameCore::Reporting::Notification::Send(kPlayer->GetID(),
-                    GameCore::Reporting::Notification::Type(0xe90d955a), kLocation, szMessage, szSummary);
+                    0xe90d955a, kLocation, szMessage, szSummary);
             }
         }
     } else if (iElapsedTurns < iDuration) {
@@ -606,7 +606,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (kStorms.IsStormRevealed(kStorm, kPlayer->GetID())) {
                 GameCore::Reporting::Notification::Send(kPlayer->GetID(),
-                    GameCore::Reporting::Notification::Type(0x64ef5109), kLocation, szMessage, szSummary);
+                    0x64ef5109, kLocation, szMessage, szSummary);
             }
         }
     } else {
@@ -632,7 +632,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (kStorms.IsStormRevealed(kStorm, kPlayer->GetID())) {
                 GameCore::Reporting::Notification::Send(kPlayer->GetID(),
-                    GameCore::Reporting::Notification::Type(0x2e409db0), kLocation, szMessage, szSummary);
+                    0x2e409db0, kLocation, szMessage, szSummary);
             }
         }
     }
@@ -784,7 +784,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::Drought & kDrought
 
     for (GameCore::Player::Instance * const & kPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
         if (kDroughts.IsDroughtRevealed(kDrought, kPlayer->GetID())) {
-            GameCore::Reporting::Notification::Send(kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xaaebfd2a),
+            GameCore::Reporting::Notification::Send(kPlayer->GetID(), 0xaaebfd2a,
                                                     kLocation, szMessage, szSummary);
         }
     }
@@ -1439,7 +1439,7 @@ void Manager::CheckForEndingDroughts() {
                      GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                     if (GetDroughtModel().IsDroughtRevealed(*pkDrought, pkPlayer->GetID())) {
                         GameCore::Reporting::Notification::Send(pkPlayer->GetID(),
-                            GameCore::Reporting::Notification::Type(0x14d54449), kLocation, szMessage, szSummary);
+                            0x14d54449, kLocation, szMessage, szSummary);
                     }
                 }
 

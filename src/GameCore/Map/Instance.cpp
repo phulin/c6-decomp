@@ -209,10 +209,8 @@ void Instance::Reset(const InitializationParameters & kParams) {
     m_iNaturalWonderCount = 0;
     m_kConstants.m_iTopLatitude = kParams.m_iTopLatitude;
     m_kConstants.m_iBottomLatitude = kParams.m_iBottomLatitude;
-    const int topLatitude = m_kConstants.m_iTopLatitude;
-    const int bottomLatitude = m_kConstants.m_iBottomLatitude;
-    m_kConstants.m_iTopLatitude = std::max(-90, std::min(90, topLatitude));
-    m_kConstants.m_iBottomLatitude = std::max(-90, std::min(90, bottomLatitude));
+    m_kConstants.m_iTopLatitude = std::max(-90, std::min(90, m_kConstants.m_iTopLatitude));
+    m_kConstants.m_iBottomLatitude = std::max(-90, std::min(90, m_kConstants.m_iBottomLatitude));
     m_kConstants.m_eMapSizeType = kParams.m_eMapSize;
     m_kConstants.m_bWrapX = kParams.m_bWrapX;
     m_kConstants.m_bWrapY = kParams.m_bWrapY;
@@ -246,46 +244,46 @@ void Instance::DoTurn() {
 // Linux XP2 RVA 0x2a48130
 int Instance::GetResourceCount(GameCore::ResourceTypes eResource) const {
     const auto * resource = Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
-    if (!resource) return 0;
-    return m_aiResourceCount.get()[resource->GetCollectionIndex()];
+    if (resource) return m_aiResourceCount.get()[resource->GetCollectionIndex()];
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a48180
 void Instance::ChangeResourceCount(GameCore::ResourceTypes eIndex, int iChange) {
     const uint index = static_cast<uint>(eIndex);
-    const int count = m_aiResourceCount.get()[index] + iChange;
-    m_aiResourceCount.edit()[index] = count;
+    m_aiResourceCount.edit()[index] = (m_aiResourceCount.get()[index] + iChange);
 }
 
 // Linux XP2 RVA 0x2a481c0
 int Instance::GetLandResourceCount(GameCore::ResourceTypes eResource) const {
     const auto * resource = Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
-    if (!resource) return 0;
-    return m_aiLandResourceCount.get()[resource->GetCollectionIndex()];
+    if (resource) return m_aiLandResourceCount.get()[resource->GetCollectionIndex()];
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a48210
 void Instance::ChangeLandResourceCount(GameCore::ResourceTypes eIndex, int iChange) {
     const uint index = static_cast<uint>(eIndex);
-    const int count = m_aiLandResourceCount.get()[index] + iChange;
-    m_aiLandResourceCount.edit()[index] = count;
+    m_aiLandResourceCount.edit()[index] = (m_aiLandResourceCount.get()[index] + iChange);
 }
 
 // Linux XP2 RVA 0x2a482b0
 int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
     const auto featureType = Types::GetIndex(eFeature);
     int count = 0;
-    if (featureType == GameCore::FeatureTypes(-1)) return count;
-    const int plotCount = GetPlotCount();
-    if (!plotCount) return count;
-    for (int plotIndex = 0; plotIndex != plotCount; ++plotIndex) {
-        const Feature::Instance feature = GetPlotUnchecked(plotIndex)->GetFeature();
-        if (feature.GetType() != featureType) continue;
-        if (!feature.GetLayout()) {
-            ++count;
-            continue;
+    if (featureType != GameCore::FeatureTypes(-1)) {
+        const int plotCount = GetPlotCount();
+        if (!plotCount) return count;
+        for (int plotIndex = 0; plotIndex != plotCount; ++plotIndex) {
+            const Feature::Instance feature = GetPlotUnchecked(plotIndex)->GetFeature();
+            if (feature.GetType() != featureType) continue;
+            if (!feature.GetLayout()) {
+                ++count;
+                continue;
+            }
+            count += plotIndex == feature.GetLayout()->GetLowestPlotIndex();
         }
-        count += plotIndex == feature.GetLayout()->GetLowestPlotIndex();
+        return count;
     }
     return count;
 }
@@ -317,20 +315,22 @@ bool Instance::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
         return RestoreVisibility(Player::Visibility::VISIBILITY_MASK_ALL);
     auto & visibility = GetPlayerVisibility();
     const auto observer = Context::Globals::GetLocalObserver();
-    if (observer == ePrevPlayer) return true;
-    const auto & observerVisibility = Context::Globals::GetPlayerVisibility(observer);
-    const auto & previousVisibility = Context::Globals::GetPlayerVisibility(ePrevPlayer);
-    const int plotCount = GetPlotCount();
-    for (int plotIndex = 0; plotIndex < plotCount; ++plotIndex) {
-        const auto revealedState = observerVisibility.GetRevealedState(plotIndex);
-        if (revealedState != previousVisibility.GetRevealedState(plotIndex))
-            visibility.RefreshVisibility(observer, plotIndex, revealedState,
-                Player::Visibility::VISIBILITY_MASK_ALL);
+    if (observer != ePrevPlayer) {
+        const auto & observerVisibility = Context::Globals::GetPlayerVisibility(observer);
+        const auto & previousVisibility = Context::Globals::GetPlayerVisibility(ePrevPlayer);
+        const int plotCount = GetPlotCount();
+        for (int plotIndex = 0; plotIndex < plotCount; ++plotIndex) {
+            const auto revealedState = observerVisibility.GetRevealedState(plotIndex);
+            if (revealedState != previousVisibility.GetRevealedState(plotIndex))
+                visibility.RefreshVisibility(observer, plotIndex, revealedState,
+                    Player::Visibility::VISIBILITY_MASK_ALL);
+        }
+        bool swapped = GetResourceBuilder().SwapVisibility(ePrevPlayer);
+        swapped &= GetImprovementBuilder().SwapVisibility(ePrevPlayer);
+        swapped &= GetRouteBuilder().SwapVisibility(ePrevPlayer);
+        return swapped;
     }
-    bool swapped = GetResourceBuilder().SwapVisibility(ePrevPlayer);
-    swapped &= GetImprovementBuilder().SwapVisibility(ePrevPlayer);
-    swapped &= GetRouteBuilder().SwapVisibility(ePrevPlayer);
-    return swapped;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a488e0
@@ -591,8 +591,8 @@ GameCore::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
     if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
     const int x = CoordRange(iX, GetGridWidth(), IsWrapX());
     const int y = CoordRange(iY, GetGridHeight(), IsWrapY());
-    if (!IsPlot(x, y)) return nullptr;
-    return &m_aPlots.edit()[GetPlotIndex(x, y)];
+    if (IsPlot(x, y)) return &m_aPlots.edit()[GetPlotIndex(x, y)];
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a48a30

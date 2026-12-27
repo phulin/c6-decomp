@@ -369,7 +369,7 @@ void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::
 
     Localization::String message;
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_MESSAGE");
-    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0x97fde83au),
+    Reporting::Notification::Send(spy->GetOwner(), 0x97fde83au,
                                   spyLocation, message, summary);
 
     summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_SUMMARY");
@@ -384,7 +384,7 @@ void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::
     }
     summary << counterSpyAddendum;
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_MESSAGE");
-    Reporting::Notification::Send(cityOwner, Reporting::Notification::Type(0x303db0e1u),
+    Reporting::Notification::Send(cityOwner, 0x303db0e1u,
                                   spyLocation, message, summary);
 
     if (city && Player::Manager::Get().IsValid(city->GetOwner()))
@@ -446,7 +446,7 @@ void Instance::AbortMission(UnitOperationTypes operation, Unit::Instance* spy) {
     Rules::Espionage::AddCityName(summary, city);
     Localization::String message;
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE");
-    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xc50ce99bu),
+    Reporting::Notification::Send(spy->GetOwner(), 0xc50ce99bu,
                                   spy->GetComponentID(), message, summary);
 }
 
@@ -494,7 +494,7 @@ void Instance::ResetFailedSpy(UnitOperationTypes operation, Unit::Instance* spy)
     Rules::Espionage::AddCityName(summary, city);
     Localization::String message;
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_MESSAGE");
-    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xfb7aadb4u),
+    Reporting::Notification::Send(spy->GetOwner(), 0xfb7aadb4u,
                                   spy->GetComponentID(), message, summary);
 }
 
@@ -522,7 +522,7 @@ void Instance::CaptureSpy(UnitOperationTypes operation, Unit::Instance* spy, Uni
     summary << city->GetName();
     Localization::String message;
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_MESSAGE");
-    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xfbfbde2bu),
+    Reporting::Notification::Send(spy->GetOwner(), 0xfbfbde2bu,
                                   spyLocation, message, summary);
 
     summary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_SUMMARY");
@@ -537,7 +537,7 @@ void Instance::CaptureSpy(UnitOperationTypes operation, Unit::Instance* spy, Uni
     }
     summary << counterSpyAddendum;
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_MESSAGE");
-    Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xfc87bcf9u),
+    Reporting::Notification::Send(city->GetOwner(), 0xfc87bcf9u,
                                   spyLocation, message, summary);
     Context::Globals::GetGame()->GetSignals().OnSpyCaptured.Dispatch(spy->GetOwner(), city, true);
     Context::Globals::EditPlayer(city->GetOwner()).EditDiplomacy().AddEspionageIncursion(spy->GetOwner());
@@ -573,7 +573,7 @@ void Instance::RewardCounterSpy(UnitOperationTypes operation, Rules::EspionageRe
     Rules::Espionage::AddCityName(summary, city);
     summary << counter->GetName();
     message = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_MESSAGE");
-    Reporting::Notification::Send(counter->GetOwner(), Reporting::Notification::Type(0xdd8850e6u),
+    Reporting::Notification::Send(counter->GetOwner(), 0xdd8850e6u,
                                   counter->GetLocation(), message, summary);
 }
 
@@ -608,12 +608,12 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
         summary << spy->GetName();
         summary << travelTime;
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ESCAPED_CAPTURE_MESSAGE"));
-        Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0x18051474u),
+        Reporting::Notification::Send(spy->GetOwner(), 0x18051474u,
                                       spy->GetLocation(), message, summary);
         summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_ESCAPED_CAPTURE_SUMMARY"));
         summary << city->GetName();
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_ESCAPED_CAPTURE_MESSAGE"));
-        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0x18051474u),
+        Reporting::Notification::Send(city->GetOwner(), 0x18051474u,
                                       city->GetLocation(), message, summary);
         const int returnTurn = Context::Globals::GetGame()->GetCurrentGameTurn() + travelTime;
         if (City::Instance * const capitalCity = spyPlayer.GetCities().GetCapitalCity()) {
@@ -854,7 +854,7 @@ void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTyp
             }
             summary << spy->GetName();
             summary << city->GetName();
-            Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xb89fc9ccu),
+            Reporting::Notification::Send(spy->GetOwner(), 0xb89fc9ccu,
                                           spy->GetLocation(), message, summary);
         } else {
             Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);

@@ -137,7 +137,7 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
                 GameCore::PlotCoord kLocation = kMap.GetPlotXY(kEntry.iIndex);
                 const GameCore::Map::Player::Visibility::Instance& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(ePlayer);
                 if (!playerVisibility.IsVisible(kLocation)) kLocation.SetInvalid();
-                GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x604d1396),
+                GameCore::Reporting::Notification::Send(ePlayer, 0x604d1396,
                                                         kLocation, szMessage, szSummary);
                 GameCore::Reporting::Event::Send(0xb67b6b53, static_cast<int>(ePlayer));
             }

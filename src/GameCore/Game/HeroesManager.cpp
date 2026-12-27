@@ -440,7 +440,7 @@ void HeroesManager::OnUnitPropertyChanged(Unit::Instance* pkUnit, const uint uiK
         szSummary << kHero.GetClassDefinition()->GetName();
         szSummary << m_iLowLifespanThreshold;
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xf5ed3caau), pkUnit->GetLocation(), szMessage, szSummary);
+            0xf5ed3caau, pkUnit->GetLocation(), szMessage, szSummary);
         return;
     }
     HeroClassTypes eHeroClass = kHero.GetClass();
@@ -539,7 +539,7 @@ bool HeroesManager::CreateHero(const PlayerTypes eRecipient, const HeroClassType
                         szSummary << xProductionSalvage.AsInt();
                         szSummary << pkEditCity->GetName();
                         Reporting::Notification::Send(pkPlayer->GetID(),
-                            Reporting::Notification::Type(0x78f4c1d1u), pkEditCity->GetLocation(),
+                            0x78f4c1d1u, pkEditCity->GetLocation(),
                             szMessage, szSummary);
                     }
                 }
@@ -766,11 +766,11 @@ void HeroesManager::SendHeroClaimedByPlayerNotifications(
 
         if (pkOtherPlayer->GetVisibility().IsVisible(kLocation)) {
             Reporting::Notification::Send(pkOtherPlayer->GetID(),
-                Reporting::Notification::Type(0x7ac5d0d8u), kLocation, szMessage, szSummary);
+                0x7ac5d0d8u, kLocation, szMessage, szSummary);
         } else {
             Data::TypedVariantVectorMap kDummyValues;
             Reporting::Notification::Send(pkOtherPlayer->GetID(),
-                Reporting::Notification::Type(0x7ac5d0d8u), szMessage, szSummary, kDummyValues);
+                0x7ac5d0d8u, szMessage, szSummary, kDummyValues);
         }
     }
 }
@@ -948,7 +948,7 @@ void HeroesManager::SendCanFaithPurchaseHeroNotification(const City::Instance& k
         Localization::Lookup("LOC_NOTIFICATION_HERO_CAN_PURCHASE_WITH_FAITH_SUMMARY");
     szSummary << kHeroInfo.GetName();
     szSummary << kCity.GetName();
-    Reporting::Notification::Send(kCity.GetOwner(), Reporting::Notification::Type(0xd705417au),
+    Reporting::Notification::Send(kCity.GetOwner(), 0xd705417au,
                                   kCity.GetLocation(), szMessage, szSummary);
 }
 

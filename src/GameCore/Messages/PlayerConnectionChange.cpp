@@ -107,7 +107,7 @@ void PlayerConnectionChange::Execute() const {
 
         GameCore::Reporting::Notification::Send(
             GameCore::Context::Globals::GetLocalPlayer(),
-            GameCore::Reporting::Notification::Type(0xab88859du),
+            0xab88859du,
             GameCore::Player::ComponentID(
                 m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
             message, summary);
@@ -139,7 +139,7 @@ void PlayerConnectionChange::Execute() const {
 
             GameCore::Reporting::Notification::Send(
                 GameCore::Context::Globals::GetLocalPlayer(),
-                GameCore::Reporting::Notification::Type(0xabd3c7bau),
+                0xabd3c7bau,
                 GameCore::Player::ComponentID(
                     m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
                 message, summary);
@@ -155,7 +155,7 @@ void PlayerConnectionChange::Execute() const {
 
             GameCore::Reporting::Notification::Send(
                 GameCore::Context::Globals::GetLocalPlayer(),
-                GameCore::Reporting::Notification::Type(0xe282348fu),
+                0xe282348fu,
                 GameCore::Player::ComponentID(
                     m_ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
                 message, summary);

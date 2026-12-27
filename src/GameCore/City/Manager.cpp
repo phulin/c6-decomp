@@ -165,7 +165,7 @@ void Manager::Heal(GameCore::City::Instance * pkCity) {
                     }
                     szSummary << pkCity->GetName();
                     GameCore::Reporting::Notification::Send(kPlayer.GetID(),
-                        GameCore::Reporting::Notification::Type(0x17ca2d2f),
+                        0x17ca2d2f,
                         pkCity->GetLocation(), szMessage, szSummary);
                 }
             } else if (!kDistricts.IsContaminated(pkDistrict->GetType()) && !pkDistrict->IsPillaged()) {
@@ -521,9 +521,9 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
             szSummary << GameCore::Context::Globals::GetConfiguration()->
                 GetPlayerConfiguration(static_cast<uint>(eNewOwner)).GetCivilizationShortDescription();
             GameCore::Reporting::Notification::Send(eNewOwner,
-                GameCore::Reporting::Notification::Type(0xfb03a583), kLocation, szMessage, szSummary);
+                0xfb03a583, kLocation, szMessage, szSummary);
             GameCore::Reporting::Notification::Send(eOriginalOwner,
-                GameCore::Reporting::Notification::Type(0xf62e7eab), kLocation, szMessage, szSummary);
+                0xf62e7eab, kLocation, szMessage, szSummary);
         }
         FindandMovetoNewCapital(ePrevOwner, kGreatWorks, aMovedGreatWorks);
     }

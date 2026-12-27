@@ -215,7 +215,7 @@ void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
         message = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_SIPHONED_FUNDS_MESSAGE"));
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0x9bb6e2cdu), pkUnit->GetComponentID(), message, summary);
+            0x9bb6e2cdu, pkUnit->GetComponentID(), message, summary);
 
         summary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SIPHONED_FUNDS_SUMMARY"));
@@ -224,7 +224,7 @@ void SpySiphonFunds::ResolveOperation(Unit::Instance * pkUnit) {
         message = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_SIPHONED_FUNDS_MESSAGE"));
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0x03147265u), pkUnit->GetLocation(), message, summary);
+            0x03147265u, pkUnit->GetLocation(), message, summary);
         break;
     }
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE:

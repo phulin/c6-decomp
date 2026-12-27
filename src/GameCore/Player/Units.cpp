@@ -1338,7 +1338,7 @@ void Units::DoEndTurn() {
                         Localization::String szSummary =
                             Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_TO_RADIATION_POISONING");
                         szSummary << Unit::CManager::GetTypeName(pUnit);
-                        Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0x3f11d594),
+                        Reporting::Notification::Send(eOwner, 0x3f11d594,
                                                       kLocation, szMessage, szSummary);
                     }
                     pUnit->SetEligibleToHeal(false);
@@ -1361,7 +1361,7 @@ void Units::DoEndTurn() {
                     Localization::String szSummary =
                         Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_TO_WATER_DAMAGE");
                     szSummary << Unit::CManager::GetTypeName(pUnit);
-                    Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0x3f11d594),
+                    Reporting::Notification::Send(eOwner, 0x3f11d594,
                                                   kLocation, szMessage, szSummary);
                 }
                 pUnit->SetEligibleToHeal(false);
@@ -1391,13 +1391,13 @@ void Units::DoEndTurn() {
                     kVarMap.SetVariant(0x53777b05u, kLocation.x);
                     kVarMap.SetVariant(0x4a6c4a44u, kLocation.y);
                     kVarMap.SetVariant(0x79677747u, static_cast<int>(pUnit->GetHero().GetClass()));
-                    Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0xd1b78a2b),
+                    Reporting::Notification::Send(eOwner, 0xd1b78a2b,
                                                   szMessage, szSummary, kVarMap);
                 } else {
                     szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_MESSAGE");
                     szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_SUMMARY");
                     szSummary << Unit::CManager::GetTypeName(pUnit);
-                    Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0x3f11d594),
+                    Reporting::Notification::Send(eOwner, 0x3f11d594,
                                                   kLocation, szMessage, szSummary);
                 }
                 pUnit->SetEligibleToHeal(false);

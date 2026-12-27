@@ -234,7 +234,7 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
             message = text;
         }
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0x85bb9ff0u), pkUnit->GetComponentID(), message, summary);
+            0x85bb9ff0u, pkUnit->GetComponentID(), message, summary);
 
         {
             const Localization::String text = Localization::Lookup(
@@ -248,7 +248,7 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
             message = text;
         }
         Reporting::Notification::Send(city->GetOwner(),
-            Reporting::Notification::Type(0xb59013a5u), pkUnit->GetLocation(), message, summary);
+            0xb59013a5u, pkUnit->GetLocation(), message, summary);
         break;
     }
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
@@ -272,7 +272,7 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
             message = text;
         }
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0x85bb9ff0u), pkUnit->GetComponentID(), message, summary);
+            0x85bb9ff0u, pkUnit->GetComponentID(), message, summary);
 
         {
             const Localization::String text = Localization::Lookup(
@@ -286,7 +286,7 @@ void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
             message = text;
         }
         Reporting::Notification::Send(city->GetOwner(),
-            Reporting::Notification::Type(0xb59013a5u), pkUnit->GetLocation(), message, summary);
+            0xb59013a5u, pkUnit->GetLocation(), message, summary);
 
         pkUnit->EditEspionage().SetIsEscaping(true);
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);

@@ -142,7 +142,7 @@ void Treasury::ApplyBankruptcyPenalties() {
             }
         }
     }
-    Reporting::Notification::Send(GetPlayer().GetID(), Reporting::Notification::Type(0x6de806ec));
+    Reporting::Notification::Send(GetPlayer().GetID(), 0x6de806ec);
 }
 
 // Linux XP2 RVA 0x2b9a450
@@ -440,7 +440,7 @@ void Treasury::DisbandUnit() {
             szSummary << GameCore::Unit::CManager::GetTypeName(pkUnit);
             Localization::String szMessage;
             szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_MESSAGE");
-            Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x4d7a243b),
+            Reporting::Notification::Send(pkUnit->GetOwner(), 0x4d7a243b,
                 kCoord, szMessage, szSummary);
         }
     }

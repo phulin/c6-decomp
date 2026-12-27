@@ -464,7 +464,7 @@ void Manager::SetVolcanoActive(bool bMustBeNamed) {
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
             GameCore::Reporting::Notification::Send(
-                kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x83a55269u),
+                kPlayer->GetID(), 0x83a55269u,
                 kLocation, szMessage, szSummary);
         }
         break;
@@ -508,7 +508,7 @@ void Manager::SetVolcanoInactive(bool bMustBeNamed) {
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
             GameCore::Reporting::Notification::Send(
-                kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xd387ec4du),
+                kPlayer->GetID(), 0xd387ec4du,
                 kLocation, szMessage, szSummary);
         }
         break;
@@ -813,7 +813,7 @@ void Manager::SendNotification(GameCore::NamedVolcanoTypes eVolcano,
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
             GameCore::Reporting::Notification::Send(
-                kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xab83acadu),
+                kPlayer->GetID(), 0xab83acadu,
                 kLocation, szMessage, szSummary);
         }
     } else if (pEvent->GetSeverity() == 1) {
@@ -830,7 +830,7 @@ void Manager::SendNotification(GameCore::NamedVolcanoTypes eVolcano,
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
             GameCore::Reporting::Notification::Send(
-                kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xdc849c3bu),
+                kPlayer->GetID(), 0xdc849c3bu,
                 kLocation, szMessage, szSummary);
         }
     } else if (pEvent->GetSeverity() == 2) {
@@ -847,7 +847,7 @@ void Manager::SendNotification(GameCore::NamedVolcanoTypes eVolcano,
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
             GameCore::Reporting::Notification::Send(
-                kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x458dcd81u),
+                kPlayer->GetID(), 0x458dcd81u,
                 kLocation, szMessage, szSummary);
         }
     }
@@ -1024,7 +1024,7 @@ void Manager::SendNaturalWonderNotification(GameCore::FeatureTypes eFeature,
                      GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                     if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
                     GameCore::Reporting::Notification::Send(
-                        kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xab83acadu),
+                        kPlayer->GetID(), 0xab83acadu,
                         kLocation, szMessage, szSummary);
                     bNotification = true;
                 }
@@ -1044,7 +1044,7 @@ void Manager::SendNaturalWonderNotification(GameCore::FeatureTypes eFeature,
                      GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                     if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
                     GameCore::Reporting::Notification::Send(
-                        kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xdc849c3bu),
+                        kPlayer->GetID(), 0xdc849c3bu,
                         kLocation, szMessage, szSummary);
                     bNotification = true;
                 }
@@ -1064,7 +1064,7 @@ void Manager::SendNaturalWonderNotification(GameCore::FeatureTypes eFeature,
                      GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                     if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
                     GameCore::Reporting::Notification::Send(
-                        kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x458dcd81u),
+                        kPlayer->GetID(), 0x458dcd81u,
                         kLocation, szMessage, szSummary);
                     bNotification = true;
                 }

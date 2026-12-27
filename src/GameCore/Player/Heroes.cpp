@@ -169,7 +169,7 @@ void Heroes::SetHeroDiscovered(GameCore::HeroClassTypes eHeroClass, bool bDiscov
     variables.SetVariant(0x81b8f1aeu, static_cast<int>(eHeroClassType));
     variables.SetVariant(0xa1e5a149u, static_cast<int>(eSourceData.eSource));
     variables.SetVariant(0x79677747u, eSourceData.iSourceID);
-    Reporting::Notification::Send(m_pkParent->GetID(), Reporting::Notification::Type(0x6dc4c5fau),
+    Reporting::Notification::Send(m_pkParent->GetID(), 0x6dc4c5fau,
                                   message, summary, variables);
 }
 

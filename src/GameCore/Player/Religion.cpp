@@ -453,12 +453,12 @@ void Religion::CheckNotifications() {
     const auto* kCapabilities = GameCore::Context::Globals::GetContext()->GetCapabilities();
     if (kCapabilities->HasCapability(0xb9fc347cu))
         GameCore::Reporting::Notification::Send(GetPlayer().GetID(),
-            GameCore::Reporting::Notification::Type(0x9456ed4au));
+            0x9456ed4au);
     if (kCapabilities->HasCapability(0xf3113a05u)) {
         GameCore::Reporting::Notification::Send(GetPlayer().GetID(),
-            GameCore::Reporting::Notification::Type(0xa6fdd52eu));
+            0xa6fdd52eu);
         GameCore::Reporting::Notification::Send(GetPlayer().GetID(),
-            GameCore::Reporting::Notification::Type(0x276cf66cu));
+            0x276cf66cu);
     }
 }
 
@@ -511,7 +511,7 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
                 Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_SUMMARY"));
             szSummary << GameCore::Types::GetDisplayName(eUnit);
             GameCore::Reporting::Notification::Send(
-                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x0c0377c5u),
+                GetPlayer().GetID(), 0x0c0377c5u,
                 GameCore::PlotCoord(), szMessage, szSummary);
         }
     }
@@ -541,7 +541,7 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
                 Localization::Lookup("LOC_NOTIFICATION_CAN_PURCHASE_WITH_FAITH_SUMMARY"));
             szSummary << GameCore::Types::GetDisplayName(eBuilding);
             GameCore::Reporting::Notification::Send(
-                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x0c0377c5u),
+                GetPlayer().GetID(), 0x0c0377c5u,
                 GameCore::PlotCoord(), szMessage, szSummary);
         }
     }

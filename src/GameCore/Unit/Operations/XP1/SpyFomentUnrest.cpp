@@ -171,7 +171,7 @@ void SpyFomentUnrest::ResolveOperation(Unit::Instance *pkUnit) {
             const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_FOMENT_UNREST_MESSAGE");
             message = text;
         }
-        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x898b452au), pkUnit->GetComponentID(), message, summary);
+        Reporting::Notification::Send(pkUnit->GetOwner(), 0x898b452au, pkUnit->GetComponentID(), message, summary);
 
         {
             const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FOMENT_UNREST_SUMMARY");
@@ -182,7 +182,7 @@ void SpyFomentUnrest::ResolveOperation(Unit::Instance *pkUnit) {
             const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FOMENT_UNREST_MESSAGE");
             message = text;
         }
-        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xf93b5168u), pkUnit->GetLocation(), message, summary);
+        Reporting::Notification::Send(city->GetOwner(), 0xf93b5168u, pkUnit->GetLocation(), message, summary);
         break;
     }
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
@@ -202,7 +202,7 @@ void SpyFomentUnrest::ResolveOperation(Unit::Instance *pkUnit) {
             const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_FOMENT_UNREST_MESSAGE");
             message = text;
         }
-        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x898b452au), pkUnit->GetComponentID(), message, summary);
+        Reporting::Notification::Send(pkUnit->GetOwner(), 0x898b452au, pkUnit->GetComponentID(), message, summary);
 
         {
             const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FOMENT_UNREST_SUMMARY");
@@ -213,7 +213,7 @@ void SpyFomentUnrest::ResolveOperation(Unit::Instance *pkUnit) {
             const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FOMENT_UNREST_MESSAGE");
             message = text;
         }
-        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xf93b5168u), pkUnit->GetLocation(), message, summary);
+        Reporting::Notification::Send(city->GetOwner(), 0xf93b5168u, pkUnit->GetLocation(), message, summary);
 
         pkUnit->EditEspionage().SetIsEscaping(true);
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);

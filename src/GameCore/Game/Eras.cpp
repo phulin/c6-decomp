@@ -1028,7 +1028,7 @@ void Eras::SendQuestRecordedNotification(PlayerTypes player, Localization::Strin
     auto message = Localization::Lookup("LOC_NOTIFICATION_QUEST_RECORDED_MESSAGE");
     auto summary = Localization::Lookup("LOC_NOTIFICATION_QUEST_RECORDED_SUMMARY");
     summary << era;
-    Reporting::Notification::Send(player, Reporting::Notification::Type(0xb620cc6au), message, summary,
+    Reporting::Notification::Send(player, 0xb620cc6au, message, summary,
         Reporting::Value(0xf06a2af2u, static_cast<int>(player)), Reporting::Value(0x876d1a64u, static_cast<int>(score)));
 }
 
@@ -1094,8 +1094,8 @@ void Eras::DoTurn() {
         m_vCurrentChoices.edit()[index] = choices;
         const Player::Instance& kPlayer = Context::Globals::GetPlayer(player);
         if (kPlayer.IsHuman()) {
-            Reporting::Notification::Send(player, Reporting::Notification::Type(0x403ba153u));
-            Reporting::Notification::Send(player, Reporting::Notification::Type(0x23ec7effu));
+            Reporting::Notification::Send(player, 0x403ba153u);
+            Reporting::Notification::Send(player, 0x23ec7effu);
         }
     }
     if (Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xfbe05539u)) {

@@ -234,7 +234,7 @@ void SpyBreachDam::ResolveOperation(Unit::Instance *pkUnit) {
             szMessage = text;
         }
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0x4d5dfadau), pkUnit->GetComponentID(),
+            0x4d5dfadau, pkUnit->GetComponentID(),
             szMessage, szSummary);
 
         {
@@ -249,7 +249,7 @@ void SpyBreachDam::ResolveOperation(Unit::Instance *pkUnit) {
             szMessage = text;
         }
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0x5def5a4fu), pkUnit->GetLocation(),
+            0x5def5a4fu, pkUnit->GetLocation(),
             szMessage, szSummary);
         break;
     }
@@ -274,7 +274,7 @@ void SpyBreachDam::ResolveOperation(Unit::Instance *pkUnit) {
             szMessage = text;
         }
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0x4d5dfadau), pkUnit->GetComponentID(),
+            0x4d5dfadau, pkUnit->GetComponentID(),
             szMessage, szSummary);
 
         {
@@ -289,7 +289,7 @@ void SpyBreachDam::ResolveOperation(Unit::Instance *pkUnit) {
             szMessage = text;
         }
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0x5def5a4fu), pkUnit->GetLocation(),
+            0x5def5a4fu, pkUnit->GetLocation(),
             szMessage, szSummary);
 
         pkUnit->EditEspionage().SetIsEscaping(true);

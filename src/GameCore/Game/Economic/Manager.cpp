@@ -611,7 +611,7 @@ void Manager::OnImprovementConstructed(
         summary << icon.c_str();
         summary << resourceInfo->GetName();
         Reporting::Notification::Send(plot->GetOwner(),
-            Reporting::Notification::Type(0xa31cad92u), plot->GetLocation(), message, summary);
+            0xa31cad92u, plot->GetLocation(), message, summary);
     }
     if (!CanHaveCorporation(parameters.m_eBuilder, resource, nullptr)) return;
     const GameCore::PlayerTypes current = GetCorporationPlayer(resource);
@@ -630,7 +630,7 @@ void Manager::OnImprovementConstructed(
             summary << icon.c_str();
             summary << takeoverResource->GetName();
             Reporting::Notification::Send(parameters.m_eBuilder,
-                Reporting::Notification::Type(0x013eb5b8u), message, summary, Data::TypedVariantVectorMap(nullptr));
+                0x013eb5b8u, message, summary, Data::TypedVariantVectorMap(nullptr));
         }
     } else {
         Localization::String message;
@@ -644,7 +644,7 @@ void Manager::OnImprovementConstructed(
         summary << icon.c_str();
         summary << resourceInfo->GetName();
         Reporting::Notification::Send(plot->GetOwner(),
-            Reporting::Notification::Type(0x9f2162f6u), plot->GetLocation(), message, summary);
+            0x9f2162f6u, plot->GetLocation(), message, summary);
     }
 }
 
@@ -703,7 +703,7 @@ void Manager::OnTechResearched(GameCore::Player::Instance * player, GameCore::Te
             summary << icon.c_str();
             summary << resource->GetName();
             Reporting::Notification::Send(
-                player->GetID(), GameCore::Reporting::Notification::Type(0xa31cad92u),
+                player->GetID(), 0xa31cad92u,
                 message, summary, Data::TypedVariantVectorMap(nullptr));
         }
     }
@@ -723,7 +723,7 @@ void Manager::OnTechResearched(GameCore::Player::Instance * player, GameCore::Te
             summary << icon.c_str();
             summary << resource->GetName();
             Reporting::Notification::Send(
-                player->GetID(), GameCore::Reporting::Notification::Type(0x9f2162f6u),
+                player->GetID(), 0x9f2162f6u,
                 message, summary, Data::TypedVariantVectorMap(nullptr));
         }
     }
@@ -789,7 +789,7 @@ void Manager::FoundCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord
                             summary << resourceInfo->GetName();
                             summary << corporationName.c_str();
                             Reporting::Notification::Send(
-                                previousOwner, GameCore::Reporting::Notification::Type(0x4e8a93d6u),
+                                previousOwner, 0x4e8a93d6u,
                                 previousLocation, message, summary);
                         }
                     }
@@ -1284,7 +1284,7 @@ bool Manager::GrantRandomProduct(
                         Localization::String message;
                         message = Localization::Lookup("LOC_NOTIFICATION_PRODUCT_CREATED_MESSAGE");
                         Reporting::Notification::Send(
-                            origin->GetOwner(), GameCore::Reporting::Notification::Type(0x3fa86954u),
+                            origin->GetOwner(), 0x3fa86954u,
                             message, summary, Data::TypedVariantVectorMap(nullptr));
                         return true;
                     }
@@ -1316,7 +1316,7 @@ bool Manager::GrantRandomProduct(
                             Localization::String message;
                             message = Localization::Lookup("LOC_NOTIFICATION_PRODUCT_CREATED_MESSAGE");
                             Reporting::Notification::Send(
-                                origin->GetOwner(), GameCore::Reporting::Notification::Type(0x3fa86954u),
+                                origin->GetOwner(), 0x3fa86954u,
                                 message, summary, Data::TypedVariantVectorMap(nullptr));
                             return true;
                         }

@@ -277,7 +277,7 @@ void Growth::DoCityGrowth() {
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_CITY_STARVING_SUMMARY");
             szSummary << GetCity().GetName();
             GameCore::Reporting::Notification::Send(
-                GetCity().GetOwner(), GameCore::Reporting::Notification::Type(0xba4af0fbu),
+                GetCity().GetOwner(), 0xba4af0fbu,
                 GetCity().GetComponentID(), szMessage, szSummary);
         }
     } else if (xTurnRate == GameCore::FixedPoint(0) && !m_pCity->GetCitizens().IsYieldFavored(GameCore::YIELD_FOOD)) {
@@ -287,7 +287,7 @@ void Growth::DoCityGrowth() {
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_CITY_FOOD_FOCUS_SUMMARY");
             szSummary << GetCity().GetName();
             GameCore::Reporting::Notification::Send(
-                GetCity().GetOwner(), GameCore::Reporting::Notification::Type(0x9b27fd19u),
+                GetCity().GetOwner(), 0x9b27fd19u,
                 GetCity().GetComponentID(), szMessage, szSummary);
         }
     }
@@ -299,7 +299,7 @@ void Growth::DoCityGrowth() {
         Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_HOUSING_PREVENTING_GROWTH_SUMMARY");
         szSummary << GetCity().GetName();
         GameCore::Reporting::Notification::Send(
-            GetCity().GetOwner(), GameCore::Reporting::Notification::Type(0x9efbc217u),
+            GetCity().GetOwner(), 0x9efbc217u,
             GetCity().GetComponentID(), szMessage, szSummary);
     }
 
@@ -310,7 +310,7 @@ void Growth::DoCityGrowth() {
         Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_CITY_LOW_AMENITIES_SUMMARY");
         szSummary << GetCity().GetName();
         GameCore::Reporting::Notification::Send(
-            GetCity().GetOwner(), GameCore::Reporting::Notification::Type(0xffad0d16u),
+            GetCity().GetOwner(), 0xffad0d16u,
             GetCity().GetComponentID(), szMessage, szSummary);
     }
 }

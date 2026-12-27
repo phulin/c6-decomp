@@ -563,7 +563,7 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
         const auto playerEnd = players.end();
         for (; player != playerEnd; ++player) {
             if ((*player)->GetVisibility().IsRevealed(location))
-                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x68aaa411u), location, message, summary);
+                Reporting::Notification::Send((*player)->GetID(), 0x68aaa411u, location, message, summary);
         }
     } else if (definition->GetSeverity() == 1) {
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV1_MESSAGE"));
@@ -577,7 +577,7 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
         const auto playerEnd = players.end();
         for (; player != playerEnd; ++player) {
             if ((*player)->GetVisibility().IsRevealed(location))
-                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x1fad9487u), location, message, summary);
+                Reporting::Notification::Send((*player)->GetID(), 0x1fad9487u, location, message, summary);
         }
     } else if (definition->GetSeverity() == 2) {
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV2_MESSAGE"));
@@ -591,7 +591,7 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
         const auto playerEnd = players.end();
         for (; player != playerEnd; ++player) {
             if ((*player)->GetVisibility().IsRevealed(location))
-                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x86a4c53du), location, message, summary);
+                Reporting::Notification::Send((*player)->GetID(), 0x86a4c53du, location, message, summary);
         }
     }
     if (auto* log = Context::Globals::GetLogging()->GetLogFile(0x139cb572u)) {

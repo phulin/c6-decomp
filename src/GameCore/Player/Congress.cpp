@@ -242,7 +242,7 @@ void Congress::DoTurn() {
         summary << change;
         const GameCore::Reporting::Value value(0xd6fcf3e4, change);
         GameCore::Reporting::Notification::Send(m_pPlayer->GetID(),
-            GameCore::Reporting::Notification::Type(0xbafc3368), message, summary, value);
+            0xbafc3368, message, summary, value);
         m_iDiploVPLastTurn += change;
     }
 }

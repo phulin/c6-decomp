@@ -166,7 +166,7 @@ void SpyGainSources::ResolveOperation(Unit::Instance * pkUnit) {
         message = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_CITY_SOURCES_GAINED_MESSAGE"));
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xb0314391u), pkUnit->GetLocation(), message, summary);
+            0xb0314391u, pkUnit->GetLocation(), message, summary);
 
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
         pkUnit->EditEspionage().SetOperationEndTurn(0);

@@ -207,7 +207,7 @@ void Trade::OnPlayerEraChanged(GameCore::Player::Instance * player, GameCore::Er
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_SUMMARY");
             szSummary << pkRouteInfo->GetName() << pkRouteInfo->GetMovementCost();
             Reporting::Notification::Send(
-                GetPlayer().GetID(), Reporting::Notification::Type(0x5c608b27u),
+                GetPlayer().GetID(), 0x5c608b27u,
                 ComponentID(player->GetID(), 0, ComponentID::PLAYER), szMessage, szSummary);
         }
         return;
@@ -804,7 +804,7 @@ void Trade::CheckCapacityNotification() {
     const int previous = m_iNotifiedOutgoingRouteCapacity.get();
     if (capacity == previous) return;
     if (capacity > 0 && capacity > previous && capacity > CountOutgoingRoutes())
-        Reporting::Notification::Send(GetPlayer().GetID(), Reporting::Notification::Type(0xcce487d2u));
+        Reporting::Notification::Send(GetPlayer().GetID(), 0xcce487d2u);
     m_iNotifiedOutgoingRouteCapacity = GetOutgoingRouteCapacity();
 }
 

@@ -630,7 +630,7 @@ void Manager::ViewPlotContents(GameCore::PlayerTypes eOwner, int iPlotIndex,
         szSummary.PushArgument(GameCore::Definitions::GetContinentDefinitions()
             .At(static_cast<uint>(eContinent))->GetDescription());
         GameCore::Reporting::Notification::Send(eOwner,
-            GameCore::Reporting::Notification::Type(0x342afde6),
+            0x342afde6,
             pkPlot->GetLocation(), szMessage, szSummary);
     }
 
@@ -641,7 +641,7 @@ void Manager::ViewPlotContents(GameCore::PlayerTypes eOwner, int iPlotIndex,
         Localization::String szSummary = Localization::Lookup(
             "LOC_NOTIFICATION_DISCOVER_GOODY_HUT_SUMMARY");
         GameCore::Reporting::Notification::Send(eOwner,
-            GameCore::Reporting::Notification::Type(0xe5cc5a74),
+            0xe5cc5a74,
             pkPlot->GetLocation(), szMessage, szSummary);
     }
     if (pkPlot->IsNaturalWonder() && bFirstRevealForOwner &&
@@ -661,7 +661,7 @@ void Manager::ViewPlotContents(GameCore::PlayerTypes eOwner, int iPlotIndex,
             Localization::String szMessage;
             szMessage = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_NATURAL_WONDER_MESSAGE");
             GameCore::Reporting::Notification::Send(eOwner,
-                GameCore::Reporting::Notification::Type(0xb1c06f51),
+                0xb1c06f51,
                 pkPlot->GetLocation(), szMessage, szSummary);
             if (kPlayer.GetReligion().GetNaturalWonderRelic() > 0) {
                 auto * pkCapital = kPlayer.GetCities().GetCapitalCity();

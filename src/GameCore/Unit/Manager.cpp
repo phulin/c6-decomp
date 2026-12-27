@@ -565,7 +565,7 @@ bool Manager::ReBaseUnit(Instance* unit, const PlotCoord& currentLocation,
         auto message = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_FORCED_REBASE_MESSAGE");
         auto summary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_FORCED_REBASE_SUMMARY");
         summary << unit->GetName();
-        Reporting::Notification::Send(unit->GetOwner(), Reporting::Notification::Type(0xf9daff70),
+        Reporting::Notification::Send(unit->GetOwner(), 0xf9daff70,
                                       currentLocation, message, summary);
     }
     return true;

@@ -280,7 +280,7 @@ void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
                 Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
                 Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_IMMEDIATELY_CREATED_SUMMARY");
                 szSummary << pDestinationCity->GetName();
-                Reporting::Notification::Send(originCity.GetOwner(), Reporting::Notification::Type(0xb2a63b95u),
+                Reporting::Notification::Send(originCity.GetOwner(), 0xb2a63b95u,
                                               pDestinationCity->GetLocation(), szMessage, szSummary);
             }
         }
@@ -353,7 +353,7 @@ void Manager::ExpireRoute(Player::CityID originCity, Player::CityID destinationC
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_SUMMARY");
             szSummary << pOriginCity->GetName();
-            Reporting::Notification::Send(originCity.GetOwner(), Reporting::Notification::Type(0xb2a63b95u),
+            Reporting::Notification::Send(originCity.GetOwner(), 0xb2a63b95u,
                                               pOriginCity->GetLocation(), szMessage, szSummary);
         }
         if (!pDestinationCity->GetTrade().HasActiveTradingPost(originCity.GetOwner()) &&
@@ -364,7 +364,7 @@ void Manager::ExpireRoute(Player::CityID originCity, Player::CityID destinationC
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_SUMMARY");
             szSummary << pDestinationCity->GetName();
-            Reporting::Notification::Send(originCity.GetOwner(), Reporting::Notification::Type(0xb2a63b95u),
+            Reporting::Notification::Send(originCity.GetOwner(), 0xb2a63b95u,
                                               pDestinationCity->GetLocation(), szMessage, szSummary);
         }
         CleanupRemovedRoute(expiredRoute, true, RouteEndedReason::EXPIRED);
@@ -1497,7 +1497,7 @@ void Manager::PlunderTrader(Unit::Instance & plunderingUnit, Unit::Instance & tr
             szSummary << pOriginCity->GetName();
             szSummary << pDestinationCity->GetName();
         }
-        Reporting::Notification::Send(traderUnit.GetOwner(), Reporting::Notification::Type(0x6aaeb91fu),
+        Reporting::Notification::Send(traderUnit.GetOwner(), 0x6aaeb91fu,
                                       traderUnit.GetComponentID(),
                                       traderLocation, szMessage, szSummary);
         Context::Globals::GetGame()->GetSignals().TradeRoutePlundered.Dispatch(

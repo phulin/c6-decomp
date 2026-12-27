@@ -104,7 +104,7 @@ void ExtractArtifact::Start(GameCore::Unit::Instance * pkUnit,
     pkUnit->EditArchaeology().SetChoosingArtifact(true);
 
     GameCore::Reporting::Notification::Send(
-        pkUnit->GetOwner(), GameCore::Reporting::Notification::Type(0x6819cf98u));
+        pkUnit->GetOwner(), 0x6819cf98u);
     const GameCore::GreatWorkTypes greatWork =
         GameCore::Game::Archaeology::Get().AssignArtifactType(plot);
     GameCore::Game::Culture::Edit().AddArtifactToArchaeologist(pkUnit, true, greatWork);

@@ -457,7 +457,7 @@ void GameCore::Rules::Improvements::Instance::ExecuteImprovementCaptures(
                         Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
                     szSummary << unit->GetName();
                     GameCore::Reporting::Notification::Send(
-                        unit->GetOwner(), GameCore::Reporting::Notification::Type(0xf9daff70),
+                        unit->GetOwner(), 0xf9daff70,
                         pkPlot->GetLocation(), szMessage, szSummary);
                     GameCore::Unit::Manager::Edit().Kill(unit, true, GameCore::PlayerTypes(-1));
                 }

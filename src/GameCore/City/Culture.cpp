@@ -760,7 +760,7 @@ void Culture::AnnexPlot(PlotCoord kLocation) {
                 auto message = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_MESSAGE");
                 auto summary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
                 summary << unit->GetName();
-                Reporting::Notification::Send(unit->GetOwner(), Reporting::Notification::Type(0xf9daff70),
+                Reporting::Notification::Send(unit->GetOwner(), 0xf9daff70,
                                               location, message, summary);
                 return Rules::Placement::ExpelOptions::KILL_ON_FAILURE;
             }

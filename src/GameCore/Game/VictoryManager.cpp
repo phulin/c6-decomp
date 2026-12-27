@@ -419,7 +419,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                     bPlayerWasAtWar = false;
                 }
                 GameCore::Reporting::Notification::Send(pkOtherPlayer->GetID(),
-                    GameCore::Reporting::Notification::Type(0x85ace716), szMessage, szSummary,
+                    0x85ace716, szMessage, szSummary,
                     GameCore::Reporting::Value(0x8c468e3c, kDefeatLocation),
                     GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(defeatedPlayer)),
                     GameCore::Reporting::Value(0xa4e45887, true),
@@ -435,7 +435,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                         "LOC_NOTIFICATION_UNMET_PLAYER_DEFEATED_SUMMARY"));
                 }
                 GameCore::Reporting::Notification::Send(pkOtherPlayer->GetID(),
-                    GameCore::Reporting::Notification::Type(0x85ace716),
+                    0x85ace716,
                     GameCore::PlotCoord(), szMessage, szSummary);
             }
         }

@@ -107,7 +107,7 @@ const GameCore::Player::MissionHistoryList & Espionage::GetMissionHistories() co
 // Linux XP2 RVA 0x2af1f30
 void Espionage::ChangeSpyCapacity(int iDelta) {
     if (m_pPlayer->IsMajor()) {
-        m_iSpyCapacity = m_iSpyCapacity.get() + iDelta;
+        m_iSpyCapacity += iDelta;
     } else {
         m_iSpyCapacity = 0;
     }
@@ -299,7 +299,7 @@ void Espionage::TurnStartReturnSpies() {
                 szMessage = message;
             }
             GameCore::Reporting::Notification::Send(
-                GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xc50ce99b),
+                GetPlayer().GetID(), 0xc50ce99b,
                 pkCapital->GetLocation(), szMessage, szSummary);
             continue;
         }
@@ -315,9 +315,9 @@ void Espionage::TurnStartReturnSpies() {
 // Linux XP2 RVA 0x2af1ec0
 void Espionage::CheckNotifications() {
     GameCore::Reporting::Notification::Send(
-        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x23d49db5));
+        GetPlayer().GetID(), 0x23d49db5);
     GameCore::Reporting::Notification::Send(
-        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x652183a2));
+        GetPlayer().GetID(), 0x652183a2);
 }
 
 // Linux XP2 RVA 0x2af1f90
@@ -410,21 +410,23 @@ GameCore::Unit::Instance * Espionage::AddReturningSpy(GameCore::Player::OffMapSp
     kParams.m_eUnitTypeHash = pkSpy->m_eUnitTypeHash;
     GameCore::Unit::Instance * pkReturningUnit = GameCore::Unit::Manager::Edit().InitUnit(
         &EditPlayer(), pkSpy->m_kReturnLocation, kParams);
-    if (!pkReturningUnit) return pkReturningUnit;
-    pkReturningUnit->EditExperience().SetVeteranName(
-        EditPlayer().GetNameManager().GetCitizenNameFromIndex(pkSpy->m_iNameIndex));
-    const GameCore::IDType iOldUnitID = pkSpy->m_iOldUnitID;
-    if (iOldUnitID != static_cast<GameCore::IDType>(-1))
-        m_pPlayer->EditUnits().SwapProposedPromotionUnitID(iOldUnitID, pkReturningUnit->GetID());
-    pkReturningUnit->EditExperience().SetLevelAndExperience(pkSpy->m_iLevel, pkSpy->m_iExperiencePoints);
-    for (auto itr = pkSpy->m_ePromotions.begin(); itr != pkSpy->m_ePromotions.end(); ++itr)
-        pkReturningUnit->EditExperience().GrantPromotion(*itr, true);
-    GameCore::AI::Control::Manager & controls = m_pPlayer->GetAiControlManager();
-    if (controls.Find(pkSpy->m_aiController)) pkReturningUnit->SetAiController(pkSpy->m_aiController);
-    GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkReturningUnit, nullptr);
-    GameCore::Reporting::Event::Type type(0xb653d624, 0x79f8c073);
-    const GameCore::Player::ComponentID & componentID = pkReturningUnit->GetComponentID();
-    GameCore::Reporting::Event::Send(type, componentID);
+    if (pkReturningUnit) {
+        pkReturningUnit->EditExperience().SetVeteranName(
+            EditPlayer().GetNameManager().GetCitizenNameFromIndex(pkSpy->m_iNameIndex));
+        const GameCore::IDType iOldUnitID = pkSpy->m_iOldUnitID;
+        if (iOldUnitID != static_cast<GameCore::IDType>(-1))
+            m_pPlayer->EditUnits().SwapProposedPromotionUnitID(iOldUnitID, pkReturningUnit->GetID());
+        pkReturningUnit->EditExperience().SetLevelAndExperience(pkSpy->m_iLevel, pkSpy->m_iExperiencePoints);
+        for (auto itr = pkSpy->m_ePromotions.begin(); itr != pkSpy->m_ePromotions.end(); ++itr)
+            pkReturningUnit->EditExperience().GrantPromotion(*itr, true);
+        GameCore::AI::Control::Manager & controls = m_pPlayer->GetAiControlManager();
+        if (controls.Find(pkSpy->m_aiController)) pkReturningUnit->SetAiController(pkSpy->m_aiController);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkReturningUnit, nullptr);
+        GameCore::Reporting::Event::Type type(0xb653d624, 0x79f8c073);
+        const GameCore::Player::ComponentID & componentID = pkReturningUnit->GetComponentID();
+        GameCore::Reporting::Event::Send(type, componentID);
+        return pkReturningUnit;
+    }
     return pkReturningUnit;
 }
 
@@ -505,8 +507,7 @@ void Espionage::AddCityWithSources(GameCore::Player::CityID kID) {
     GameCore::Player::CityWithSources source;
     source.m_ePlayer = kID.GetPlayer();
     source.m_uiID = kID.GetID();
-    const uint hash = GameCore::Utilities::MakeHash("UNITOPERATION_SPY_GAIN_SOURCES");
-    const int turns = definitions.Find(hash)->GetTurns();
+    const int turns = definitions.Find(GameCore::Utilities::MakeHash("UNITOPERATION_SPY_GAIN_SOURCES"))->GetTurns();
     const int multiplier = GameCore::Context::Globals::GetParameters()->ESPIONAGE_GAIN_SOURCES_DURATION_MULTIPLIER();
     const int duration = turns * multiplier;
     const int adjusted = GameCore::Rules::Economic::Get().AdjustForGameSpeed(duration);
@@ -523,10 +524,12 @@ bool Espionage::IsCityWithSources(GameCore::Player::CityID kID) const {
 
 // Linux XP2 RVA 0x2af2fd0
 int Espionage::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) const {
-    if (!pkCity) return 0;
-    for (const GameCore::Player::CityWithSources & source : m_CitiesWithSources.get()) {
-        if (source.m_ePlayer != pkCity->GetOwner() || source.m_uiID != pkCity->GetID()) continue;
-        return source.m_iExpireTurn - GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (pkCity) {
+        for (const GameCore::Player::CityWithSources & source : m_CitiesWithSources.get()) {
+            if (source.m_ePlayer != pkCity->GetOwner() || source.m_uiID != pkCity->GetID()) continue;
+            return source.m_iExpireTurn - GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        }
+        return 0;
     }
     return 0;
 }
@@ -664,9 +667,8 @@ void Espionage::AddSpyMission(int iNameIndex, GameCore::UnitOperationTypes eOper
     if (eInitialResult != static_cast<GameCore::Rules::EspionageResultTypes>(2) &&
         eInitialResult != static_cast<GameCore::Rules::EspionageResultTypes>(4)) {
         GameCore::Reporting::Event::Type type(0x19087a58, 0x81c5bd7e);
-        const int playerID = static_cast<int>(GetPlayer().GetID());
         const int index = static_cast<int>(m_MissionHistories.edit().size()) - 1;
-        GameCore::Reporting::Event::Send(type, playerID, index);
+        GameCore::Reporting::Event::Send(type, static_cast<int>(GetPlayer().GetID()), index);
     }
 }
 
@@ -681,7 +683,7 @@ void Espionage::UpdateWithEscapeResult(int iNameIndex, GameCore::UnitOperationTy
         if (itr->m_iNameIndex != iNameIndex || itr->m_eOperation != eOperation ||
             itr->m_eTargetPlayer != eTarget || itr->m_uiTargetCityID != cityID) continue;
         itr->m_eEscapeResult = eEscapeResult;
-        if (itr->m_iLevelAfterMission < iNewLevel) itr->m_iLevelAfterMission = iNewLevel;
+        if (iNewLevel > itr->m_iLevelAfterMission) itr->m_iLevelAfterMission = iNewLevel;
         GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x19087a58, 0x81c5bd7e),
                                          static_cast<int>(GetPlayer().GetID()), iIndex);
         return;

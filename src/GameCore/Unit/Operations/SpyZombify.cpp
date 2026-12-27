@@ -199,7 +199,7 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
             szMessage = text;
         }
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xeeb7c6d5u), pkUnit->GetComponentID(),
+            0xeeb7c6d5u, pkUnit->GetComponentID(),
             szMessage, szSummary);
 
         {
@@ -214,7 +214,7 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
             szMessage = text;
         }
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0xff110dd1u), pkUnit->GetLocation(),
+            0xff110dd1u, pkUnit->GetLocation(),
             szMessage, szSummary);
         break;
     }
@@ -239,7 +239,7 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
             szMessage = text;
         }
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xeeb7c6d5u), pkUnit->GetComponentID(),
+            0xeeb7c6d5u, pkUnit->GetComponentID(),
             szMessage, szSummary);
 
         {
@@ -254,7 +254,7 @@ void SpyZombify::ResolveOperation(Unit::Instance * pkUnit) {
             szMessage = text;
         }
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0xff110dd1u), pkUnit->GetLocation(),
+            0xff110dd1u, pkUnit->GetLocation(),
             szMessage, szSummary);
 
         pkUnit->EditEspionage().SetIsEscaping(true);

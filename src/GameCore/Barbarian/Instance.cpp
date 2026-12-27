@@ -843,7 +843,7 @@ void Instance::ExpelForeignUnitsFromCamp() {
                     summary << pkUnit->GetName();
                     summary << pkTribeNameInfo->GetTribeDisplayName();
                     Reporting::Notification::Send(pkUnit->GetOwner(),
-                        Reporting::Notification::Type(0x1ed7d191u), kNewCoord, message, summary);
+                        0x1ed7d191u, kNewCoord, message, summary);
                 }
             } else {
                 if (kUnitPlayer.IsHuman()) {
@@ -855,7 +855,7 @@ void Instance::ExpelForeignUnitsFromCamp() {
                     summary << pkUnit->GetName();
                     summary << pkTribeNameInfo->GetTribeDisplayName();
                     Reporting::Notification::Send(pkUnit->GetOwner(),
-                        Reporting::Notification::Type(0x3f11d594u), m_campLocation, message, summary);
+                        0x3f11d594u, m_campLocation, message, summary);
                 }
                 Unit::Manager::Edit().Kill(pkUnit, false, PlayerTypes(-1));
             }

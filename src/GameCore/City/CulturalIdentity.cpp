@@ -816,7 +816,7 @@ void CulturalIdentity::DoTurnActivate() {
         "LOC_NOTIFICATION_CITY_LOSING_CULTURAL_IDENTITY_SUMMARY");
     szSummary << m_pCity->GetName();
     GameCore::Reporting::Notification::Send(
-        m_pCity->GetOwner(), GameCore::Reporting::Notification::Type(0x8d5c2ec4),
+        m_pCity->GetOwner(), 0x8d5c2ec4,
         m_pCity->GetComponentID(), szMessage, szSummary);
 }
 

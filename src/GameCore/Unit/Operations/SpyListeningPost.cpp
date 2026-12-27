@@ -129,7 +129,7 @@ void SpyListeningPost::ResolveOperation(Unit::Instance * pkUnit) {
         message = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SPY_LISTENING_POST_MESSAGE"));
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0xb391ca56u), pkUnit->GetComponentID(), message, summary);
+            0xb391ca56u, pkUnit->GetComponentID(), message, summary);
 
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
         pkUnit->EditEspionage().SetOperationEndTurn(0);

@@ -162,7 +162,7 @@ void Builder::SetImprovementPillaged(GameCore::Map::Plot::Instance* pkPlot, bool
                 summary << city->GetName();
                 summary << player.GetCivilizationDescription();
                 Reporting::Notification::Send(pkPlot->GetOwner(),
-                    Reporting::Notification::Type(0x0cfc1e1c), pkPlot->GetLocation(), message, summary);
+                    0x0cfc1e1c, pkPlot->GetLocation(), message, summary);
             }
         }
     } else {

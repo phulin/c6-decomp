@@ -1123,7 +1123,7 @@ void DiplomaticRelations::DoTurn() {
                 szMessage = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_MESSAGE");
 
                 GameCore::Reporting::Notification::Send(
-                    b, GameCore::Reporting::Notification::Type(0x26f5feec),
+                    b, 0x26f5feec,
                     GameCore::City::CManager::GetLocation(
                         kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
                     szMessage, szSummary);
@@ -1131,7 +1131,7 @@ void DiplomaticRelations::DoTurn() {
                 szSummary = Localization::Lookup("LOC_NOTIFICATION_ALLIANCE_LEVELED_SUMMARY");
                 szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
                 GameCore::Reporting::Notification::Send(
-                    a, GameCore::Reporting::Notification::Type(0x26f5feec),
+                    a, 0x26f5feec,
                     GameCore::City::CManager::GetLocation(
                         kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity()),
                     szMessage, szSummary);
@@ -1160,14 +1160,14 @@ void DiplomaticRelations::DoTurn() {
                     Localization::String szMessage;
                     szMessage = Localization::Lookup("LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_MESSAGE");
                     GameCore::Reporting::Notification::Send(
-                        b, GameCore::Reporting::Notification::Type(0x8090125a),
+                        b, 0x8090125a,
                         GameCore::City::CManager::GetLocation(
                             kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
                         szMessage, szSummary);
                     szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED_SUMMARY");
                     szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
                     GameCore::Reporting::Notification::Send(
-                        a, GameCore::Reporting::Notification::Type(0x8090125a),
+                        a, 0x8090125a,
                         GameCore::City::CManager::GetLocation(
                             kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity()),
                         szMessage, szSummary);
@@ -1185,14 +1185,14 @@ void DiplomaticRelations::DoTurn() {
                     Localization::String szMessage;
                     szMessage = Localization::Lookup("LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_MESSAGE");
                     GameCore::Reporting::Notification::Send(
-                        b, GameCore::Reporting::Notification::Type(0xff0932c7),
+                        b, 0xff0932c7,
                         GameCore::City::CManager::GetLocation(
                             kPlayerManager.GetPlayer(a).GetCities().GetCapitalCity()),
                         szMessage, szSummary);
                     szSummary = Localization::Lookup("LOC_NOTIFICATION_DIPLO_ALLIANCE_EXPIRED_SUMMARY");
                     szSummary << GameCore::Player::Manager::GetInstance().GetPlayer(b).GetName();
                     GameCore::Reporting::Notification::Send(
-                        a, GameCore::Reporting::Notification::Type(0xff0932c7),
+                        a, 0xff0932c7,
                         GameCore::City::CManager::GetLocation(
                             kPlayerManager.GetPlayer(b).GetCities().GetCapitalCity()),
                         szMessage, szSummary);

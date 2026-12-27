@@ -409,7 +409,7 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
             : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8());
         summary << name.c_str();
         summary << player2.GetCivilizationDescription();
-        Reporting::Notification::Send(ePlayer1, Reporting::Notification::Type(0x8953b839),
+        Reporting::Notification::Send(ePlayer1, 0x8953b839,
                                       pkPlot->GetLocation(), message, summary);
 
         message = static_cast<const Localization::String &>(Localization::Lookup(
@@ -422,7 +422,7 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
             : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8();
         summary << name.c_str();
         summary << player1.GetCivilizationDescription();
-        Reporting::Notification::Send(ePlayer2, Reporting::Notification::Type(0x8953b839),
+        Reporting::Notification::Send(ePlayer2, 0x8953b839,
                                       pkPlot->GetLocation(), message, summary);
     }
 

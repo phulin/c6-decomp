@@ -327,7 +327,7 @@ void Buildings::SetPillaged(GameCore::BuildingTypes eBuilding, bool bNewValue,
                     szSummary << kPillagingPlayer.GetCivilizationDescription();
                     Reporting::Notification::Send(
                         GetCity().GetOwner(),
-                        Reporting::Notification::Type(0x0cfc1e1c), pkPlot->GetLocation(), szMessage, szSummary);
+                        0x0cfc1e1c, pkPlot->GetLocation(), szMessage, szSummary);
                 }
             } else {
                 EditCity().EditBuildQueue().SetBuildingPercentComplete(eBuilding, 100);

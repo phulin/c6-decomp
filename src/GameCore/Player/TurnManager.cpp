@@ -218,7 +218,7 @@ void TurnManager::TransferCityByCulturalIdentity(GameCore::City::Instance * pCit
     GameCore::Context::Globals::GetGame()->GetSignals().OnCityLoyaltyChangedPreTransfer.Dispatch(
         m_pPlayer->GetID(), pCity);
     GameCore::Reporting::Notification::Send(
-        ePreviousOwner, GameCore::Reporting::Notification::Type(0xf44f1408), pCity->GetLocation(),
+        ePreviousOwner, 0xf44f1408, pCity->GetLocation(),
         szMessage, szSummary);
     pCity = GameCore::City::Manager::Transfer(pCity, eNewOwner,
                                                GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY);
@@ -232,7 +232,7 @@ void TurnManager::TransferCityByCulturalIdentity(GameCore::City::Instance * pCit
     GameCore::Player::Instance& kToPlayer = GameCore::Context::Globals::EditPlayer(eNewOwner);
     if (kToPlayer.IsHuman()) {
         GameCore::Reporting::Notification::Send(
-            eNewOwner, GameCore::Reporting::Notification::Type(0x291bf084), pCity->GetLocation());
+            eNewOwner, 0x291bf084, pCity->GetLocation());
     } else {
         GameCore::City::Commands::Request aiCityDispositionCommand;
         GameCore::AI::CityDisposition aiDispositionChoice =
@@ -273,7 +273,7 @@ void TurnManager::TransferCityByCulturalIdentity(GameCore::City::Instance * pCit
                              static_cast<unsigned int>(ePreviousOwner)).GetCivilizationShortDescription();
             szSummary << pCity->GetName();
             GameCore::Reporting::Notification::Send(
-                majorCiv->GetID(), GameCore::Reporting::Notification::Type(0x01084acd),
+                majorCiv->GetID(), 0x01084acd,
                 pCity->GetComponentID(), pCity->GetLocation(), szMessage, szSummary);
         } else if (kFromPlayer.IsFreeCities()) {
             GameCore::Reporting::Notification::Manager::Edit().Update(majorCiv->GetID());
@@ -285,7 +285,7 @@ void TurnManager::TransferCityByCulturalIdentity(GameCore::City::Instance * pCit
                              static_cast<unsigned int>(eNewOwner)).GetCivilizationShortDescription();
             szSummary << pCity->GetName();
             GameCore::Reporting::Notification::Send(
-                majorCiv->GetID(), GameCore::Reporting::Notification::Type(0x01084acd),
+                majorCiv->GetID(), 0x01084acd,
                 pCity->GetComponentID(), pCity->GetLocation(), szMessage, szSummary);
         }
     }

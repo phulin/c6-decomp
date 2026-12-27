@@ -329,13 +329,13 @@ void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
         szSummary << pkCity->GetName();
         Localization::String szMessage;
         szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
-        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0xb8d11e4bu), pkUnit->GetComponentID(), szMessage, szSummary);
+        Reporting::Notification::Send(pkUnit->GetOwner(), 0xb8d11e4bu, pkUnit->GetComponentID(), szMessage, szSummary);
 
         for (auto ePlayer : envoyList) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
             szSummary << pkCity->GetName();
             szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
-            Reporting::Notification::Send(ePlayer, Reporting::Notification::Type(0x26235ad5u), pkUnit->GetLocation(), szMessage, szSummary);
+            Reporting::Notification::Send(ePlayer, 0x26235ad5u, pkUnit->GetLocation(), szMessage, szSummary);
         }
         break;
     }
@@ -351,13 +351,13 @@ void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
         szSummary << pkCity->GetName();
         Localization::String szMessage;
         szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
-        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0xb8d11e4bu), pkUnit->GetComponentID(), szMessage, szSummary);
+        Reporting::Notification::Send(pkUnit->GetOwner(), 0xb8d11e4bu, pkUnit->GetComponentID(), szMessage, szSummary);
 
         for (auto ePlayer : envoyList) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
             szSummary << pkCity->GetName();
             szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
-            Reporting::Notification::Send(ePlayer, Reporting::Notification::Type(0x26235ad5u), pkUnit->GetLocation(), szMessage, szSummary);
+            Reporting::Notification::Send(ePlayer, 0x26235ad5u, pkUnit->GetLocation(), szMessage, szSummary);
         }
 
         pkUnit->EditEspionage().SetIsEscaping(true);

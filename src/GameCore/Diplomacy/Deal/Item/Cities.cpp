@@ -102,7 +102,7 @@ void Cities::Enact(uint dealId) {
         pkCity = City::Manager::Transfer(pkCity, m_eToPlayer,
                                          static_cast<GameCore::CityTransferTypes>(0x9368ee51));
         pkCity->SetJustConqueredFrom(m_eFromPlayer);
-        Reporting::Notification::Send(m_eToPlayer, Reporting::Notification::Type(0xdac0133b),
+        Reporting::Notification::Send(m_eToPlayer, 0xdac0133b,
                                       pkCity->GetLocation());
     }
 

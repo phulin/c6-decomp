@@ -65,7 +65,7 @@ void Vector<T, A>::clear() {
 // Linux XP2 RVA 0x26c8110
 template<class T, class A>
 void Vector<T, A>::reserve(size_t count) {
-    if (count > m_kBlock.nElements) RequestLinearBlock(static_cast<unsigned>(count), true);
+    if (m_kBlock.nElements < count) RequestLinearBlock(static_cast<unsigned>(count), true);
 }
 
 // Linux XP2 RVA 0x26c8130

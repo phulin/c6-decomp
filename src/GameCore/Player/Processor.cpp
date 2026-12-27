@@ -719,7 +719,7 @@ void Processor::SetSimultaneousTurns(PlayerTypes ePlayer, bool bState) {
         Localization::String szSummary;
         szSummary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SIMULTANEOUS_TURNS_TT"));
-        GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x2f25b411u),
+        GameCore::Reporting::Notification::Send(ePlayer, 0x2f25b411u,
             GameCore::Player::ComponentID(ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
             szMessage, szSummary);
     } else {
@@ -729,7 +729,7 @@ void Processor::SetSimultaneousTurns(PlayerTypes ePlayer, bool bState) {
         Localization::String szSummary;
         szSummary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SEQUENTIAL_TURNS_TT"));
-        GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x798f27ffu),
+        GameCore::Reporting::Notification::Send(ePlayer, 0x798f27ffu,
             GameCore::Player::ComponentID(ePlayer, 0, GameCore::Player::ComponentID::PLAYER),
             szMessage, szSummary);
     }

@@ -48,7 +48,7 @@ void SendWonderCompletedByMetPlayerNotification(
     if (kToPlayer.GetVisibility().IsVisible(kWonderLocation)) {
         GameCore::Reporting::Notification::Send(
             kToPlayer.GetID(),
-            GameCore::Reporting::Notification::Type(0x7cacc6ff),
+            0x7cacc6ff,
             kWonderLocation, szMessage, szSummary);
         return;
     }
@@ -56,7 +56,7 @@ void SendWonderCompletedByMetPlayerNotification(
     Data::TypedVariantVectorMap kDummyValues;
     GameCore::Reporting::Notification::Send(
         kToPlayer.GetID(),
-        GameCore::Reporting::Notification::Type(0x7cacc6ff),
+        0x7cacc6ff,
         szMessage, szSummary, kDummyValues);
 }
 
@@ -81,7 +81,7 @@ void SendWonderCompletedByUnmetPlayerNotification(
 
     GameCore::Reporting::Notification::Send(
         kToPlayer.GetID(),
-        GameCore::Reporting::Notification::Type(0x7cacc6ff),
+        0x7cacc6ff,
         szMessage, szSummary, kDummyValues);
 }
 

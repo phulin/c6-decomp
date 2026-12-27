@@ -509,7 +509,7 @@ GreatWorkTypes Culture::AddRelic(City::Instance * pkCity, BuildingTypes eBuildin
     Localization::String szMessage;
     szMessage = static_cast<const Localization::String &>(
         Localization::Lookup("LOC_NOTIFICATION_RELIC_CREATED_MESSAGE"));
-    Reporting::Notification::Send(pkCity->GetOwner(), Reporting::Notification::Type(0xae278cfa),
+    Reporting::Notification::Send(pkCity->GetOwner(), 0xae278cfa,
                                   szMessage, szSummary, kVarMap);
     return eGreatWork;
 }

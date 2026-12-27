@@ -656,7 +656,7 @@ void Influence::SetGivingTokensConsidered(bool considered) {
 // Linux XP2 RVA 0x2b20be0
 void Influence::CheckSendTokenNotification() {
     const auto id = GetPlayer().GetID();
-    Reporting::Notification::Send(id, Reporting::Notification::Type(0x579b28d1u));
+    Reporting::Notification::Send(id, 0x579b28d1u);
 }
 
 // Linux XP2 RVA 0x2b20ae0
@@ -1263,7 +1263,7 @@ void Influence::OnPlayersMet(GameCore::Player::Instance * firstPlayer,
                     if (subordinatePlayer->GetCities().GetCapitalCity())
                         location = subordinatePlayer->GetCities().GetCapitalCity()->GetLocation();
                     Reporting::Notification::Send(dominantPlayer->GetID(),
-                        Reporting::Notification::Type(0x651da64au),
+                        0x651da64au,
                         GameCore::Player::ComponentID(subordinatePlayer->GetID(), 0, GameCore::Player::ComponentID::PLAYER),
                         location, message, summary);
                 }
@@ -1321,7 +1321,7 @@ void Influence::UpdateSuzerain() {
         GameCore::PlotCoord location;
         if (GetPlayer().GetCities().GetCapitalCity() != nullptr)
             location = GetPlayer().GetCities().GetCapitalCity()->GetLocation();
-        Reporting::Notification::Send(oldSuzerain, Reporting::Notification::Type(0x167aade4u),
+        Reporting::Notification::Send(oldSuzerain, 0x167aade4u,
             GameCore::Player::ComponentID(GetPlayer().GetID(), 0, GameCore::Player::ComponentID::PLAYER),
             location, message, summary);
     }

@@ -4826,7 +4826,7 @@ void BuildQueue::CopyFromOperationNode(GameCore::City::BuildQueueNode & kDestNod
 void BuildQueue::CheckProduction() {
     if (GetCity().IsDelayedDeath() || Front()) return;
     const auto owner = GetCity().GetOwner();
-    Reporting::Notification::Send(owner, Reporting::Notification::Type(0x40fb81ed), GetCity().GetComponentID());
+    Reporting::Notification::Send(owner, 0x40fb81ed, GetCity().GetComponentID());
 }
 
 // Linux XP2 RVA 0x2850f40

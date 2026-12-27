@@ -705,7 +705,7 @@ void Instance::WonderConstructionComplete(GameCore::BuildingTypes eBuilding,
                     "LOC_NOTIFICATION_WONDER_COMPLETED_HOTSEAT_CURRENT_PLAYER_SUMMARY");
                 szSummary << buildingDefinition->GetName();
                 GameCore::Reporting::Notification::Send(pkPlayer->GetID(),
-                    GameCore::Reporting::Notification::Type(0x7cacc6ff), kLocation, szMessage, szSummary);
+                    0x7cacc6ff, kLocation, szMessage, szSummary);
             } else if (pkPlayer->GetDiplomacy().HasMet(kCityPlayer.GetID())) {
                 SendWonderCompletedByMetPlayerNotification(
                     *pkPlayer, kCityPlayer, *buildingDefinition, kLocation);
@@ -784,7 +784,7 @@ void Instance::RemoveWonderFromCities(
                     szSummary << xProductionSalvage.AsInt();
                     szSummary << itrCity->GetName();
                     GameCore::Reporting::Notification::Send(
-                        pkPlayer->GetID(), GameCore::Reporting::Notification::Type(0x068a4372),
+                        pkPlayer->GetID(), 0x068a4372,
                         itrCity->GetLocation(), szMessage, szSummary);
                 }
             } else {

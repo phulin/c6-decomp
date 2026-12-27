@@ -249,7 +249,7 @@ void Districts::SetPillaged(GameCore::District::Instance * pkDistrict, bool bPil
                 summary << GetCity().GetName();
                 summary << player.GetCivilizationDescription();
                 Reporting::Notification::Send(GetCity().GetOwner(),
-                    Reporting::Notification::Type(0xcfc1e1c), pkDistrict->GetLocation(), message, summary);
+                    0xcfc1e1c, pkDistrict->GetLocation(), message, summary);
             }
         }
     } else {

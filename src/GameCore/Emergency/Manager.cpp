@@ -324,7 +324,7 @@ void Manager::DoTurn() {
                 for (const PlayerTypes playerId : kEmergency.m_Members) {
                     const auto * pkPlayer = Player::Manager::GetInstance().GetValidPlayer(playerId);
                     if (!pkPlayer || !pkPlayer->IsHuman()) continue;
-                    Reporting::Notification::Send(playerId, Reporting::Notification::Type(0x8c168dfc),
+                    Reporting::Notification::Send(playerId, 0x8c168dfc,
                         kMessage, kSummary,
                         Reporting::Value(0xf06a2af2, static_cast<int>(kEmergency.eTarget)),
                         Reporting::Value(0x876d1a64, static_cast<int>(kEmergency.eEmergencyType)));
@@ -436,7 +436,7 @@ void Manager::ApplyEmergency(Instance * pEmergency) {
                 kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_DECLARED_MESSAGE");
                 kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_DECLARED_SUMMARY");
                 kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
-                Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0xb5dc4ce3),
+                Reporting::Notification::Send(pPlayer->GetID(), 0xb5dc4ce3,
                     kMessage, kSummary,
                     Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                     Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -446,7 +446,7 @@ void Manager::ApplyEmergency(Instance * pEmergency) {
                 Localization::String kSummary;
                 kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_DECLARED_MESSAGE");
                 kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_DECLARED_UNKNOWN_TARGET_SUMMARY");
-                Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0xb5dc4ce3),
+                Reporting::Notification::Send(pPlayer->GetID(), 0xb5dc4ce3,
                     kMessage, kSummary,
                     Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                     Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -457,7 +457,7 @@ void Manager::ApplyEmergency(Instance * pEmergency) {
             kMessage = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_BEGUN_MESSAGE");
             kSummary = Localization::Lookup("LOC_NOTIFICATION_REQUEST_FOR_AID_BEGUN_SUMMARY");
             kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
-            Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0xf230ce09),
+            Reporting::Notification::Send(pPlayer->GetID(), 0xf230ce09,
                 kMessage, kSummary,
                 Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                 Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -467,7 +467,7 @@ void Manager::ApplyEmergency(Instance * pEmergency) {
             kMessage = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_BEGUN_MESSAGE");
             kSummary = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_BEGUN_SUMMARY");
             kSummary << pDefinition->GetName();
-            Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0x486ae980),
+            Reporting::Notification::Send(pPlayer->GetID(), 0x486ae980,
                 kMessage, kSummary,
                 Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                 Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -516,7 +516,7 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
             kMessage = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_OVER_MESSAGE");
             kSummary = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_OVER_SUMMARY");
             kSummary << pDefinition->GetName();
-            Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0x61a7540c),
+            Reporting::Notification::Send(pPlayer->GetID(), 0x61a7540c,
                 kMessage, kSummary,
                 Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                 Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -531,7 +531,7 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                         kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
                         kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_SUMMARY");
                         kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
-                        Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0x2ddcd4d1),
+                        Reporting::Notification::Send(pPlayer->GetID(), 0x2ddcd4d1,
                             kMessage, kSummary,
                             Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                             Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -541,7 +541,7 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                         Localization::String kSummary;
                         kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
                         kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_UNKNOWN_TARGET_SUMMARY");
-                        Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0x2ddcd4d1),
+                        Reporting::Notification::Send(pPlayer->GetID(), 0x2ddcd4d1,
                             kMessage, kSummary,
                             Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                             Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -553,7 +553,7 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                     kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
                     kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_SUMMARY");
                     kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
-                    Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0x72845674),
+                    Reporting::Notification::Send(pPlayer->GetID(), 0x72845674,
                         kMessage, kSummary,
                         Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                         Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -563,7 +563,7 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                     Localization::String kSummary;
                     kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
                     kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_UNKNOWN_TARGET_SUMMARY");
-                    Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0x72845674),
+                    Reporting::Notification::Send(pPlayer->GetID(), 0x72845674,
                         kMessage, kSummary,
                         Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                         Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -575,7 +575,7 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                     Localization::String kSummary;
                     kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
                     kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_TARGET_SUMMARY");
-                    Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0x9568b110),
+                    Reporting::Notification::Send(pPlayer->GetID(), 0x9568b110,
                         kMessage, kSummary,
                         Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                         Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));
@@ -585,7 +585,7 @@ void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
                     Localization::String kSummary;
                     kMessage = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
                     kSummary = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_TARGET_SUMMARY");
-                    Reporting::Notification::Send(pPlayer->GetID(), Reporting::Notification::Type(0x488e63f4),
+                    Reporting::Notification::Send(pPlayer->GetID(), 0x488e63f4,
                         kMessage, kSummary,
                         Reporting::Value(0xf06a2af2, static_cast<int>(pEmergency->GetTarget())),
                         Reporting::Value(0x876d1a64, static_cast<int>(pEmergency->GetType())));

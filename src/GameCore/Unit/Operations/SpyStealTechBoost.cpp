@@ -325,7 +325,7 @@ TechTypes SpyStealTechBoost::StealBoosts(Unit::Instance * pkUnit) {
         szMessage = static_cast<const Localization::String &>(Localization::Lookup(
             "LOC_NOTIFICATION_SPY_STOLE_TECH_BOOST_MESSAGE"));
         Reporting::Notification::Send(pkUnit->GetOwner(),
-            Reporting::Notification::Type(0x02166460u), pkUnit->GetComponentID(),
+            0x02166460u, pkUnit->GetComponentID(),
             szMessage, szSummary);
 
         szSummary = static_cast<const Localization::String &>(Localization::Lookup(
@@ -335,7 +335,7 @@ TechTypes SpyStealTechBoost::StealBoosts(Unit::Instance * pkUnit) {
         szMessage = static_cast<const Localization::String &>(Localization::Lookup(
             "LOC_NOTIFICATION_SPY_ENEMY_STOLE_TECH_BOOST_MESSAGE"));
         Reporting::Notification::Send(pkCity->GetOwner(),
-            Reporting::Notification::Type(0x94c75967u), pkUnit->GetLocation(),
+            0x94c75967u, pkUnit->GetLocation(),
             szMessage, szSummary);
     }
     return eReturnValue;

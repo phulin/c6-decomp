@@ -465,7 +465,7 @@ void GameCore::Barbarian::ClansManager::ConvertTribeToMinorCiv(
                 pkOtherPlayer->GetID(), eNewPlayer, pkCampPlot, GameCore::Player::ComponentID());
             if (pkOtherPlayer->IsHuman()) {
                 GameCore::Reporting::Notification::Send(
-                    pkOtherPlayer->GetID(), GameCore::Reporting::Notification::Type(0xada8bc3fu),
+                    pkOtherPlayer->GetID(), 0xada8bc3fu,
                     kTribeLocation, szMessage, szSummary);
             }
         }
@@ -560,7 +560,7 @@ void GameCore::Barbarian::ClansManager::OnTribeHired(
         if (!pkOtherPlayer->GetDiplomacy().HasMet(eByPlayer)) continue;
         if (!pkOtherPlayer->GetVisibility().IsVisible(kLocation)) continue;
         GameCore::Reporting::Notification::Send(
-            pkOtherPlayer->GetID(), GameCore::Reporting::Notification::Type(0x10117226u),
+            pkOtherPlayer->GetID(), 0x10117226u,
             kLocation, szMessage, szSummary);
     }
     ::String::Basic sLogString("");
@@ -588,7 +588,7 @@ void GameCore::Barbarian::ClansManager::OnTribeBribed(
     szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
     szSummary << pkTribe->GetPlayerBribeTurnsRemaining(eByPlayer);
     GameCore::Reporting::Notification::Send(
-        eByPlayer, GameCore::Reporting::Notification::Type(0x8e4b63a9u),
+        eByPlayer, 0x8e4b63a9u,
         pkTribe->GetCampLocation(), szMessage, szSummary);
     const auto& kPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(eByPlayer);
     const char* strPlayer = kPlayer.GetConfiguration().GetCivilizationShortDescription();
@@ -618,7 +618,7 @@ void GameCore::Barbarian::ClansManager::OnTribeBribeExpired(
     }
     szSummary << pkTribe->GetTribeNameReference()->GetTribeDisplayName();
     GameCore::Reporting::Notification::Send(
-        eByPlayer, GameCore::Reporting::Notification::Type(0xe441a24bu),
+        eByPlayer, 0xe441a24bu,
         pkTribe->GetCampLocation(), szMessage, szSummary);
 }
 
@@ -652,7 +652,7 @@ void GameCore::Barbarian::ClansManager::OnTribeRansomed(
         if (!pkOtherPlayer->GetDiplomacy().HasMet(eByPlayer)) continue;
         if (!pkOtherPlayer->GetVisibility().IsVisible(kLocation)) continue;
         GameCore::Reporting::Notification::Send(
-            pkOtherPlayer->GetID(), GameCore::Reporting::Notification::Type(0xe8171fbeu),
+            pkOtherPlayer->GetID(), 0xe8171fbeu,
             kLocation, szMessage, szSummary);
     }
     ::String::Basic sLogString("");
@@ -693,7 +693,7 @@ void GameCore::Barbarian::ClansManager::OnTribeIncited(
     szSummary << strTribeName;
     szSummary << strAgainstPlayer;
     GameCore::Reporting::Notification::Send(
-        eByPlayer, GameCore::Reporting::Notification::Type(0x3168241au),
+        eByPlayer, 0x3168241au,
         kLocation, szMessage, szSummary);
     if (pkAgainstPlayer->IsHuman()) {
         if (pkAgainstPlayer->GetVisibility().IsVisible(kLocation)) {
@@ -713,7 +713,7 @@ void GameCore::Barbarian::ClansManager::OnTribeIncited(
             szSummary << strTribeName;
         }
         GameCore::Reporting::Notification::Send(
-            eAgainstPlayer, GameCore::Reporting::Notification::Type(0x3168241au),
+            eAgainstPlayer, 0x3168241au,
             kLocation, szMessage, szSummary);
     }
     ::String::Basic sLogString("");
@@ -1269,7 +1269,7 @@ void GameCore::Barbarian::ClansManager::OnTribeDestroyed(GameCore::Barbarian::In
         if (!pkPlayer->IsHuman()) continue;
         if (!pkPlayer->GetVisibility().IsRevealed(pkTribe->GetCampLocation())) continue;
         GameCore::Reporting::Notification::Send(
-            pkPlayer->GetID(), GameCore::Reporting::Notification::Type(0x413b5499u),
+            pkPlayer->GetID(), 0x413b5499u,
             pkTribe->GetCampLocation(), szMessage, szSummary);
     }
     LogEvent(pkTribe->GetTribeIndex(), "DESTROYED");

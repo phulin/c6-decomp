@@ -183,17 +183,17 @@ void Governors::HandleGovernorTitleMessaging() {
     if (appoint) {
         if (promote) {
             const auto id = m_pPlayer->GetID();
-            Reporting::Notification::Send(id, Reporting::Notification::Type(0x66b458a0u));
+            Reporting::Notification::Send(id, 0x66b458a0u);
         } else {
             const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
             if (GetNumGovernors() >= cities) return;
             const auto id = m_pPlayer->GetID();
-            Reporting::Notification::Send(id, Reporting::Notification::Type(0x77af5297u));
+            Reporting::Notification::Send(id, 0x77af5297u);
         }
         Processor::UpdateEndTurnBlockingState(*m_pPlayer);
     } else if (promote) {
         const auto id = m_pPlayer->GetID();
-        Reporting::Notification::Send(id, Reporting::Notification::Type(0xe713cfb6u));
+        Reporting::Notification::Send(id, 0xe713cfb6u);
     }
 }
 
@@ -310,7 +310,7 @@ void Governors::DoTurn() {
                 Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_RETURNING_TO_SERVICE_SUMMARY");
                 szSummary << Localization::Lookup(itr->GetName().c_str());
                 szSummary << Localization::Lookup(itr->GetDefinition()->GetTitle());
-                Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xfd35b59bu),
+                Reporting::Notification::Send(m_pPlayer->GetID(), 0xfd35b59bu,
                     szMessage, szSummary, Data::TypedVariantVectorMap(nullptr));
             }
         }
@@ -531,7 +531,7 @@ bool Governors::AppointGovernor(GameCore::GovernorTypes eGovernor) {
     Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_IDLE_MESSAGE");
     Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_IDLE_SUMMARY");
     szSummary << Localization::Lookup(pkGovernor->GetName().c_str());
-    Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0x22508f03u),
+    Reporting::Notification::Send(m_pPlayer->GetID(), 0x22508f03u,
         szMessage, szSummary, kVarMap);
     SetTitleConsidered(false);
     return true;
@@ -735,7 +735,7 @@ void Governors::AssignGovernor(GameCore::Governor::Instance * pkGovernor, GameCo
             szSummary << pkGovernor->GetName().c_str();
             szSummary << pkCurrentCity->GetName();
             szSummary << pkCity->GetName();
-            Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa29292b2u),
+            Reporting::Notification::Send(m_pPlayer->GetID(), 0xa29292b2u,
                 pkCity->GetLocation(), szMessage, szSummary);
         }
         UnassignGovernor(pkGovernor, true, false);
@@ -776,10 +776,10 @@ void Governors::UnassignGovernor(GameCore::Governor::Instance * pkGovernor, bool
             if (bIsForced) {
                 Reporting::Event::Send(0xfcfe6900u, pFormerCity->GetComponentID(),
                     static_cast<int>(m_pPlayer->GetID()), static_cast<int>(pkGovernor->GetType()));
-                Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0x8713648fu),
+                Reporting::Notification::Send(m_pPlayer->GetID(), 0x8713648fu,
                     pFormerCity->GetLocation(), szMessage, szSummary);
             } else {
-                Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xef16ea65u),
+                Reporting::Notification::Send(m_pPlayer->GetID(), 0xef16ea65u,
                     pFormerCity->GetLocation(), szMessage, szSummary);
             }
         }
@@ -789,7 +789,7 @@ void Governors::UnassignGovernor(GameCore::Governor::Instance * pkGovernor, bool
     Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_IDLE_MESSAGE");
     Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_GOVERNOR_IDLE_SUMMARY");
     szSummary << Localization::Lookup(pkGovernor->GetName().c_str());
-    Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0x22508f03u),
+    Reporting::Notification::Send(m_pPlayer->GetID(), 0x22508f03u,
         szMessage, szSummary, kVarMap);
     SetTitleConsidered(false);
     Reporting::Event::Send(0xcb6c9e05u,
