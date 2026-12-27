@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/BuildingYieldModifier.hpp"
-#include "au/GameCore/City/BuildingYieldModifier.cpp.h"
 
 namespace GameCore::City {
 

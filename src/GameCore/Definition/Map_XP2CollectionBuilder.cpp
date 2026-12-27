@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Map_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Map_XP2.hpp"
-#include "au/GameCore/Definition/Map_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -20,8 +19,15 @@ GameCore::Definition::Map_XP2 * Map_XP2CollectionBuilder::BuildDefinition(::Data
     return row;
 }
 
+// Linux XP2 RVA 0x2202720
+const char * Map_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Maps_XP2";
+}
 
-
-
+// Linux XP2 RVA 0x2202730
+const char * Map_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CO2For1DegreeTempRise, DesertPlotCountToLabel, LakePlotCountToLabel, MapSizeType, "
+           "MountainPlotCountToLabel, OceanPlotCountToLabel, SeaPlotCountToLabel FROM Maps_XP2 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

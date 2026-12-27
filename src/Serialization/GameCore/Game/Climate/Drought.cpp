@@ -1,7 +1,6 @@
 #include "GameCore/Game/Climate/Drought.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Climate/Drought.cpp.h"
 
 namespace Serialization {
 

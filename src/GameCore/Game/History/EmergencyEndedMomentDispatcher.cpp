@@ -12,7 +12,6 @@
 #include "GameCore/MomentTypes.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Game/History/EmergencyEndedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

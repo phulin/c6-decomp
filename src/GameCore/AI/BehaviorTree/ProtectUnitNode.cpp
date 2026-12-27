@@ -17,7 +17,6 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/IdList.hpp"
-#include "au/GameCore/AI/BehaviorTree/ProtectUnitNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

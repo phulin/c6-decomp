@@ -3,7 +3,6 @@
 #include "GameCore/AI/Operation/OperationDef.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
-#include "au/GameCore/AI/Operation/OperationDef.cpp.h"
 
 namespace GameCore::AI::Operation {
 

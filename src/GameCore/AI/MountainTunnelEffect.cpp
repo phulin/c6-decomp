@@ -9,7 +9,6 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
-#include "au/GameCore/AI/MountainTunnelEffect.cpp.h"
 
 namespace GameCore::AI {
 

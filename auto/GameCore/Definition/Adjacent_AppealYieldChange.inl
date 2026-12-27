@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Adjacent_AppealYieldChange.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Adjacent_AppealYieldChange::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -37,6 +39,17 @@ inline int32 GameCore::Definition::Adjacent_AppealYieldChange::GetMaximumValue()
 }
 inline int32 GameCore::Definition::Adjacent_AppealYieldChange::GetYieldChange() const {
     return m_YieldChange;
+}
+namespace GameCore::Definition {
+inline void Adjacent_AppealYieldChange::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Adjacent_AppealYieldChange::SetDescription(const char * description) {

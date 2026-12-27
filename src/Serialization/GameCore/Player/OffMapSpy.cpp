@@ -1,7 +1,6 @@
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/Player/OffMapSpy.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/OffMapSpy.cpp.h"
 
 namespace Serialization {
 

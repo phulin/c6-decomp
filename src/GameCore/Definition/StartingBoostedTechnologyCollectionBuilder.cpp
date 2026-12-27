@@ -1,7 +1,6 @@
 #include "GameCore/Definition/StartingBoostedTechnologyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartingBoostedTechnology.hpp"
-#include "au/GameCore/Definition/StartingBoostedTechnologyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::StartingBoostedTechnology * StartingBoostedTechnologyColle
     return row;
 }
 
+// Linux XP2 RVA 0x2218720
+const char * StartingBoostedTechnologyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBoostedTechnologies";
+}
 
-
-
+// Linux XP2 RVA 0x2218730
+const char * StartingBoostedTechnologyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Era, Technology FROM StartingBoostedTechnologies ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

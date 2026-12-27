@@ -7,7 +7,6 @@
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/TradeManager/Reflection/Constants1.hpp"
 #include "GameCore/TradeManager/Reflection/Variants1.hpp"
-#include "au/GameCore/Exports/TradeManager.cpp.h"
 
 namespace GameCore::Exports {
 

@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Improvement_BonusYieldChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_BonusYieldChange.hpp"
-#include "au/GameCore/Definition/Improvement_BonusYieldChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -29,8 +28,15 @@ GameCore::Definition::Improvement_BonusYieldChange * Improvement_BonusYieldChang
     return row;
 }
 
+// Linux XP2 RVA 0x21fffd0
+const char * Improvement_BonusYieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_BonusYieldChanges";
+}
 
-
-
+// Linux XP2 RVA 0x21fffe0
+const char * Improvement_BonusYieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BonusYieldChange, Id, ImprovementType, PrereqCivic, PrereqTech, YieldType FROM "
+           "Improvement_BonusYieldChanges ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

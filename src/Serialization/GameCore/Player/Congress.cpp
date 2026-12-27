@@ -7,7 +7,6 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Player/ResolutionEffectRefund.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player/Congress.cpp.h"
 
 namespace Serialization {
 

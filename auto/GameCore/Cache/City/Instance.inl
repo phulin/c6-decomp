@@ -6,6 +6,24 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Cache/City/Manager.hpp"
+#include "GameCore/City/Advisor.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingCollection.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/City/Reflection/Constants1.hpp"
+#include "GameCore/IndexList.inl"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
+#include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
+#include "GameCore/Cache/CityBuildings/EventStream/Entry.hpp"
+#include "GameCore/Cache/CityCitizens/EventStream/Entry.hpp"
+#include "GameAttribute.hpp"
 namespace GameCore::Cache::City {
 inline GameCore::Player::CityID Instance::GetComponentID() const {
     return {m_kValues.m_kVariants.m_eOwner, m_kValues.m_kConstants.m_id};
@@ -169,5 +187,17 @@ inline GameCore::PlotCoord Instance::GetLocation() const {
 namespace GameCore::Cache::City {
 inline char * Instance::GetName() const {
     return const_cast<char*>(m_kValues.m_kVariants.m_szName.c_str());
+}
+}
+namespace GameCore::Cache::City {
+inline const GameCore::City::Instance::BuildingYields * Instance::GetBuildingYields(uint uiBuildingType) const {
+    if (const GameCore::Definition::Building * pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(uiBuildingType)) {
+        const auto eBuilding = static_cast<GameCore::BuildingTypes>(pkBuilding->GetCollectionIndex());
+        for (const auto& yields : m_kValues.m_aCityBuildingYields) {
+            if (yields.m_eBuildingType == eBuilding) return &yields;
+            if (yields.m_eBuildingType > eBuilding) return nullptr;
+        }
+    }
+    return nullptr;
 }
 }

@@ -9,7 +9,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "au/GameCore/Game/History/OnPantheonFounded/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnPantheonFounded {
 

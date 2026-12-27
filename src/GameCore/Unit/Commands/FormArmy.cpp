@@ -32,7 +32,6 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Commands/FormArmy.cpp.h"
 
 #include <EASTL/fixed_vector.h>
 #include <algorithm>

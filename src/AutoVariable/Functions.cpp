@@ -1,7 +1,6 @@
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
-#include "au/AutoVariable/Functions.cpp.h"
 
 namespace AutoVariable {
 

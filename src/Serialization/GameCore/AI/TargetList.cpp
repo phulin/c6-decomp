@@ -1,6 +1,5 @@
 #include "GameCore/AI/TargetList.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/TargetList.cpp.h"
 
 namespace Serialization {
 

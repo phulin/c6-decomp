@@ -3,15 +3,26 @@
 #include "GameCore/Definition/EmergencyText.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/EmergencyText.cpp.h"
 
+// Linux XP2 RVA 0x22320b0
+void GameCore::Definition::EmergencyText::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x22900c0
+int32 GameCore::Definition::EmergencyText::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
 
+// Linux XP2 RVA 0x22c7c60
+void GameCore::Definition::EmergencyText::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x22c8190
+uint32 GameCore::Definition::EmergencyText::GetTypeHash() const {
+    return m_TypeHash;
+}
 
 namespace GameCore::Definition {
 
@@ -62,23 +73,43 @@ void EmergencyText::SetType(const char * type) {
     }
 }
 
-
+// Linux XP2 RVA 0x231bd60
+void EmergencyText::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
 
 // Linux XP2 RVA 0x231bd90
 const char * EmergencyText::GetTypeName() const {
     return m_Type.c_str();
 }
 
+// Linux XP2 RVA 0x272ea40
+const char * EmergencyText::GetDescription() const {
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
+}
 
+// Linux XP2 RVA 0x272ea70
+const char * EmergencyText::GetDescriptionShorter() const {
+    return m_DescriptionShorter.IsValid() ? m_DescriptionShorter.Get().c_str() : nullptr;
+}
 
+// Linux XP2 RVA 0x272ebd0
+const char * EmergencyText::GetFlavor() const {
+    return m_Flavor.IsValid() ? m_Flavor.Get().c_str() : nullptr;
+}
 
+// Linux XP2 RVA 0x272ec00
+const char * EmergencyText::GetExtraEffects() const {
+    return m_ExtraEffects.IsValid() ? m_ExtraEffects.Get().c_str() : nullptr;
+}
 
+// Linux XP2 RVA 0x272ec30
+const char * EmergencyText::GetExtraRewards() const {
+    return m_ExtraRewards.IsValid() ? m_ExtraRewards.Get().c_str() : nullptr;
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x227b6f0
+// Linux XP2 RVA 0x227b750
+EmergencyText::~EmergencyText() = default;
 
 } // namespace GameCore::Definition

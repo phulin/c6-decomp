@@ -1,6 +1,89 @@
 #pragma once
 #include "GameCore/Player/Governors.hpp"
 #include "FAutoVariableAccess.inl"
+#include "c6elems.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/MessageData.hpp"
+#include "GameCore/Governor/Instance.inl"
+#include "GameCore/Context/Logging.inl"
+#include "Types/Vector.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/SecretSociety.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/IInstance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Objects/Governor.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
+#include "RecycledIDContainer.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/ParentPtr.inl"
+#include "RecycledIDContainer.inl"
+#include "AutoVariable/Functions.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definition/GovernorPromotionReference.hpp"
+#include "GameCore/Definition/GovernorReference.hpp"
+#include "GameCore/Definition/GovernorCannotAssign.hpp"
+#include "GameCore/Definition/GovernorPromotionCondition.hpp"
+#include "GameCore/Definition/GovernorReplace.hpp"
+#include "GameCore/Definition/Governor_XP2.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Congress.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Rules/Era/Shared/Instance.hpp"
+#include "Localization/Functions.hpp"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 namespace GameCore::Player {
 inline GameCore::Player::Governors::const_iterator Governors::begin() const {
     return m_aPlayerGovernors.begin();
@@ -44,5 +127,15 @@ inline const int Governors::GetNumGovernors() const {
 namespace GameCore::Player {
 inline bool Governors::GetNeutralizedIndefinitely() const {
     return m_iNeutralizedIndefinitely.get() > 0;
+}
+}
+namespace GameCore::Player {
+inline void Governors::ChangeNeutralizedIndefinitely(int delta) {
+    auto& count = m_iNeutralizedIndefinitely.edit();
+    count = static_cast<int>(static_cast<unsigned>(count) + delta);
+    for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr) {
+        Reporting::Event::Send(Reporting::Event::Type(0xcb6c9e05u),
+            static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()));
+    }
 }
 }

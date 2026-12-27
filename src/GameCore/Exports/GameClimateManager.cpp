@@ -7,7 +7,6 @@
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Interfaces/StormData1.hpp"
 #include "GameCore/StormID.hpp"
-#include "au/GameCore/Exports/GameClimateManager.cpp.h"
 
 namespace GameCore::Exports {
 

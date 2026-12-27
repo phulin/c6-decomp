@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/BeliefClass.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::BeliefClass::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -24,6 +26,17 @@ inline uint32 GameCore::Definition::BeliefClass::GetTypeHash() const {
 }
 inline int32 GameCore::Definition::BeliefClass::GetMaxInReligion() const {
     return m_MaxInReligion;
+}
+namespace GameCore::Definition {
+inline void BeliefClass::SetBeliefClassType(const char * beliefClassType) {
+    if (beliefClassType) {
+        m_BeliefClassType = beliefClassType;
+        m_BeliefClassTypeHash = GameCore::Utilities::MakeHash(beliefClassType);
+    } else {
+        m_BeliefClassType.Empty();
+        m_BeliefClassTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void BeliefClass::SetName(const char * name) {

@@ -24,12 +24,12 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
-#include "au/GameEffects/Objects/Team.cpp.h"
 #include <sstream>
 
 namespace GameEffects::Objects {
 
-
+// Linux XP2 RVA 0x23ef780
+Team::Team(GameCore::TeamTypes team) : m_Team(team) {}
 
 // Linux XP2 RVA 0x23ef840
 std::string Team::GetTypeName() const {

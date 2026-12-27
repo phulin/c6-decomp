@@ -3,7 +3,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameEffects/ArgumentDefinition.cpp.h"
 
 namespace Serialization {
 

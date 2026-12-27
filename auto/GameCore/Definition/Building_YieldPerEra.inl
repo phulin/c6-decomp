@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/Building_YieldPerEra.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Building_YieldPerEra::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -21,6 +23,28 @@ inline uint32 GameCore::Definition::Building_YieldPerEra::GetYieldTypeHash() con
 }
 inline int32 GameCore::Definition::Building_YieldPerEra::GetYieldChange() const {
     return m_YieldChange;
+}
+namespace GameCore::Definition {
+inline void Building_YieldPerEra::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Building_YieldPerEra::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Building_YieldPerEra::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}

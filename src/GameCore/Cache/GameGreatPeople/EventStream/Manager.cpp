@@ -8,7 +8,6 @@
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "au/GameCore/Cache/GameGreatPeople/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::GameGreatPeople::EventStream {
 

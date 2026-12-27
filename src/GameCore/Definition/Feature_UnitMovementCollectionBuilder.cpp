@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Feature_UnitMovementCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature_UnitMovement.hpp"
-#include "au/GameCore/Definition/Feature_UnitMovementCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,15 @@ GameCore::Definition::Feature_UnitMovement * Feature_UnitMovementCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x21f9670
+const char * Feature_UnitMovementCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_UnitMovements";
+}
 
-
-
+// Linux XP2 RVA 0x21f9680
+const char * Feature_UnitMovementCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowDestination, AllowPassthrough, FeatureType FROM Feature_UnitMovements ORDER BY "
+           "rowid";
+}
 
 } // namespace GameCore::Definition

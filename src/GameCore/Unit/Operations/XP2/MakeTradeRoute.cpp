@@ -15,7 +15,6 @@
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/XP2/MakeTradeRoute.cpp.h"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -71,7 +70,7 @@ void MakeTradeRoute::Start(GameCore::Unit::Instance * pkUnit,
 
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         GameCore::Reporting::Event::Send(
-            0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+            GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     }
     GameCore::Reporting::Event::Send(
         GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()),

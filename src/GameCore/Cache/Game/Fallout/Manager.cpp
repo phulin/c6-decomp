@@ -7,7 +7,6 @@
 #include "GameCore/Game/Fallout/Instance.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/Fallout/NuclearReactors.hpp"
-#include "au/GameCore/Cache/Game/Fallout/Manager.cpp.h"
 
 namespace GameCore::Cache::Game::Fallout {
 

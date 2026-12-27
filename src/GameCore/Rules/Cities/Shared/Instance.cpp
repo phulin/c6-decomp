@@ -27,7 +27,6 @@
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Rules/Cities/Shared/Instance.cpp.h"
 
 namespace GameCore {
 extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
@@ -71,9 +70,21 @@ const bool Instance::IsGreatWorkReligious(GameCore::GreatWorkTypes type) {
            static_cast<uint>(GameCore::GREATWORKOBJECT_RELIC);
 }
 
+// Linux XP2 RVA 0x26ac370
+void Instance::TransferCityProperties(const ::Data::TypedVariantMap properties,
+                                      GameCore::City::Instance * city) const {
+    constexpr uint key = 0x64a77ab9;
+    if (const auto * value = properties.FindVariant(key))
+        city->EditDynamicProperties().SetVariant(key, *value);
+}
 
-
-
+// Linux XP2 RVA 0x26ac3c0
+void Instance::OnCityBuildingOverrideAdded(GameCore::City::Instance & city,
+                                           GameCore::BuildingTypes oldBuilding,
+                                           GameCore::BuildingTypes newBuilding) const {
+    const auto & manager = GameCore::Game::HeroesManager::Get();
+    if (manager.IsActive()) manager.OnCityBuildingOverrideAdded(city, oldBuilding, newBuilding);
+}
 
 // Linux XP2 RVA 0x26ac420
 void Instance::RelocateBuildingGreatWorks(
@@ -123,4 +134,5 @@ const GameCore::City::Instance * Instance::GetNearestPlayerCity(
 
 } // namespace GameCore::Rules::Cities::Shared
 
-
+// Linux XP2 RVA 0x26ac410
+void GameCore::Rules::Cities::Shared::Instance::OnCityBuildingOverrideRemoved(GameCore::City::Instance &, GameCore::BuildingTypes, GameCore::BuildingTypes) const {}

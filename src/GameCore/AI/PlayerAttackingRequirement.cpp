@@ -1,5 +1,4 @@
 #include "GameCore/AI/PlayerAttackingRequirement.hpp"
-#include "au/GameCore/AI/PlayerAttackingRequirement.cpp.h"
 
 namespace GameCore::AI {
 

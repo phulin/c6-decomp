@@ -2,9 +2,12 @@
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Definition/Civic.hpp"
-#include "GameCore/Definition/Technology.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Policy::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -45,6 +48,17 @@ namespace GameCore::Definition {
 inline void Policy::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void Policy::SetPolicyType(const char * policyType) {
+    if (policyType) {
+        m_PolicyType = policyType;
+        m_PolicyTypeHash = GameCore::Utilities::MakeHash(policyType);
+    } else {
+        m_PolicyType.Empty();
+        m_PolicyTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

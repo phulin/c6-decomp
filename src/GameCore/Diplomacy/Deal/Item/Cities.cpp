@@ -44,7 +44,6 @@
 #include "Types/StaticArray.inl"
 #include "Types/Vector.inl"
 #include "lua_State.hpp"
-#include "au/GameCore/Diplomacy/Deal/Item/Cities.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 const int CurrentVersion = 1;
@@ -67,7 +66,9 @@ bool GameCore::Diplomacy::Deal::Item::Cities::HasPossibleAmounts() const {
 
 namespace GameCore::Diplomacy::Deal::Item {
 
-
+// Linux XP2 RVA 0x2c6e5c0
+// Linux XP2 RVA 0x2c6e5d0
+Cities::~Cities() = default;
 
 // Linux XP2 RVA 0x2c6e560
 void Cities::SetCityID(uint uiCityID) {

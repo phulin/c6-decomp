@@ -12,11 +12,11 @@
 #include "GameCore/Cache/District/Instance.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Lua/MethodWrapper.inl"
-#include "au/GameCore/Cache/Lua/ICityDistricts.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-
+// Linux XP2 RVA 0x2773e50
+const char * ICityDistricts::GetTypeName() { return "CacheCityDistricts"; }
 
 // Linux XP2 RVA 0x277a0e0
 void ICityDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

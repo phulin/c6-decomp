@@ -1,6 +1,5 @@
 #include "GameCore/Governor/GrievenceScoreModifier.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Governor.cpp.h"
 
 namespace Serialization {
 

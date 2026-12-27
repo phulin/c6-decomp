@@ -8,7 +8,6 @@
 #include "GameEffects/Registry.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/DatabaseWriter.cpp.h"
 
 namespace GameEffects {
 

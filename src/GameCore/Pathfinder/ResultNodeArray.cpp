@@ -2,7 +2,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Pathfinder/ResultNodeArray.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
-#include "au/GameCore/Pathfinder/ResultNodeArray.cpp.h"
 
 namespace GameCore::Pathfinder {
 

@@ -2,7 +2,6 @@
 #include "GameCore/City/Power.hpp"
 #include "GameCore/City/Power.inl"
 #include "GameCore/ParentPtr.inl"
-#include "au/GameCore/City/Power.cpp.h"
 
 namespace GameCore::City {
 
@@ -71,18 +70,37 @@ void Power::DoTurnActivate() {
     RecalculatePower();
 }
 
-
+// Linux XP2 RVA 0x28bec90
+GameCore::FixedPoint Power::GetFreePower() const {
+    const int iModifier = GetModifiedFreePower();
+    const GameCore::FixedPoint & xFreePower = m_xFreePower;
+    if (iModifier > 0) {
+        GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
+        return xFreePower.ScaleByPercentage(xPercentage, nullptr);
+    }
+    return xFreePower;
+}
 
 // Linux XP2 RVA 0x28bec20
 bool Power::IsFullyPowered() const {
     return GetMissingPower() <= GameCore::FixedPoint(0) || IsFullyPoweredByActiveProject();
 }
 
+// Linux XP2 RVA 0x21d5390
+GameCore::FixedPoint Power::GetMissingPower() const {
+    return GetRequiredPower() - GetFreePower() - GetTemporaryPower();
+}
 
+// Linux XP2 RVA 0x271d3a0
+const GameCore::City::FreePowerSourceList & Power::GetFreePowerSources() const {
+    return m_vFreePowerSources;
+}
 
-
-
-
+// Linux XP2 RVA 0x28bf090
+void Power::ChangeModifiedFreePower(int iChange) {
+    m_iModifiedFreePower += iChange;
+    RecalculatePower();
+}
 
 // Linux XP2 RVA 0x28bed00
 GameCore::FixedPoint Power::GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const {
@@ -146,7 +164,10 @@ void Power::ChangeFreePower(GameCore::FixedPoint xFreePower,
     return;
 }
 
-
+// Linux XP2 RVA 0x21d6920
+GameCore::FixedPoint Power::GetTemporaryPower() const {
+    return m_xTemporaryPower;
+}
 
 // Linux XP2 RVA 0x28bf0a0
 void Power::ChangeTemporaryPower(GameCore::FixedPoint xTemporaryPower,
@@ -196,11 +217,20 @@ void Power::ChangeTemporaryPower(GameCore::FixedPoint xTemporaryPower,
     }
 }
 
+// Linux XP2 RVA 0x271d440
+const GameCore::City::TemporaryPowerSourceList & Power::GetTemporaryPowerSources() const {
+    return m_vTemporaryPowerSources;
+}
 
+// Linux XP2 RVA 0x271d4e0
+const GameCore::City::RequiredPowerSourceList & Power::GetRequiredPowerSources() const {
+    return m_vRequiredPowerSources;
+}
 
-
-
-
+// Linux XP2 RVA 0x271d570
+const GameCore::City::GeneratedPowerSourceList & Power::GetGeneratedPowerSources() const {
+    return m_vGeneratedPowerSources;
+}
 
 // Linux XP2 RVA 0x28bf570
 void Power::ResetTemporaryPower() {
@@ -263,7 +293,14 @@ void Power::Initialize(GameCore::City::Instance * pCity) {
     InitializeLists();
 }
 
-
+// Linux XP2 RVA 0x28be540
+void Power::InitializeLists() {
+    m_vFreePowerSources.clear();
+    m_vFreePowerSources.reserve(5);
+    m_vTemporaryPowerSources.clear();
+    m_vRequiredPowerSources.clear();
+    m_vGeneratedPowerSources.clear();
+}
 
 // Linux XP2 RVA 0x28bec70
 GameCore::FixedPoint Power::GetRequiredPower() const {
@@ -347,7 +384,7 @@ void Power::RecalculatePower() {
     const bool bMissingPower = GetMissingPower() > GameCore::FixedPoint(0);
     if (bWasMissingPower != bMissingPower) {
         GameCore::Reporting::Event::Send(
-            0xd210fbfb, m_pCity->GetComponentID());
+            GameCore::Reporting::Event::Type(0xd210fbfb), m_pCity->GetComponentID());
     }
 }
 

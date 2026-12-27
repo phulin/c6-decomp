@@ -8,7 +8,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/PlayerBuiltCities.cpp.h"
 #include <functional>
 
 namespace GameEffects::Collections {

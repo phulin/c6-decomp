@@ -40,7 +40,6 @@
 #include "String/BasicT.inl"
 #include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/XP1/SpyNeutralizeGovernor.cpp.h"
 
 // The ASCII pointer conversion is visible before the governor name is read.
 // (conversion instantiation removed)

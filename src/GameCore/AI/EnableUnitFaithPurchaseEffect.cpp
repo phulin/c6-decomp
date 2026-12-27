@@ -2,7 +2,6 @@
 #include "GameCore/AI/EnableUnitFaithPurchaseEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/EnableUnitFaithPurchaseEffect.cpp.h"
 
 namespace GameCore::AI {
 

@@ -5,7 +5,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/UnitOperation.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "au/GameCore/Congress/ResolutionUnitOperationTarget.cpp.h"
 
 namespace GameCore::Congress {
 

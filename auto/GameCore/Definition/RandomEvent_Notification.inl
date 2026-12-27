@@ -1,8 +1,10 @@
 #pragma once
 #include "GameCore/Definition/RandomEvent_Notification.hpp"
 #include "GameCore/Definition/RandomEvent_Notification.inl"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RandomEvent_Notification::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -11,6 +13,28 @@ inline void GameCore::Definition::RandomEvent_Notification::SetCollectionIndex(u
 }
 inline uint32 GameCore::Definition::RandomEvent_Notification::GetCollectionIndex() const {
     return m_CollectionIndex;
+}
+namespace GameCore::Definition {
+inline void RandomEvent_Notification::SetNotificationType(const char * notificationType) {
+    if (notificationType) {
+        m_NotificationType = notificationType;
+        m_NotificationTypeHash = GameCore::Utilities::MakeHash(notificationType);
+    } else {
+        m_NotificationType.Empty();
+        m_NotificationTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void RandomEvent_Notification::SetRandomEventType(const char * randomEventType) {
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void RandomEvent_Notification::SetSummary(const char * summary) {

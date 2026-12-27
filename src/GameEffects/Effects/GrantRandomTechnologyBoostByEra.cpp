@@ -9,7 +9,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantRandomTechnologyBoostByEra.cpp.h"
 
 // Linux XP2 RVA 0x236ce00
 bool GameEffects::Effects::GrantRandomTechnologyBoostByEra::SupportsRemove() const {

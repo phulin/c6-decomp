@@ -36,7 +36,6 @@
 #include "Serialization/OStream.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/Promote.cpp.h"
 
 #include <EASTL/fixed_vector.h>
 

@@ -15,7 +15,6 @@
 #include "Types/Vector.inl"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "au/GameCore/Cache/Unit/GreatPerson.cpp.h"
 
 namespace GameCore::Cache::Unit {
 

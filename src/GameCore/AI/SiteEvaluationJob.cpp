@@ -38,7 +38,6 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "String/Basic.hpp"
 #include "Types/VectorLifetime.inl"
-#include "au/GameCore/AI/SiteEvaluationJob.cpp.h"
 
 #include <algorithm>
 

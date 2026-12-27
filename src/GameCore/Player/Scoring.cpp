@@ -16,7 +16,6 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "FixedPointT.inl"
-#include "au/GameCore/Player/Scoring.cpp.h"
 
 namespace GameCore::Player {
 

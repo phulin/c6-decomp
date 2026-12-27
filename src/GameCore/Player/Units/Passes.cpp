@@ -1,7 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/Units.hpp"
-#include "au/GameCore/Player/Units/Passes.cpp.h"
 
 namespace GameCore::Player {
 
@@ -22,7 +21,14 @@ void Units::RemoveEmbarkUnitPass(UnitTypes eUnit) {
     m_aUnitEmbarkationPass.edit() = kept;
 }
 
-
+// Linux XP2 RVA 0x2ba5830
+bool Units::FindFreePass(UnitTypes eUnit) const {
+    const auto& entries = m_aUnitFreePass.get();
+    for (auto it = entries.begin(); it != entries.end(); ++it) {
+        if (*it == eUnit) return true;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x2ba5890
 void Units::RemoveFreePass(UnitTypes eUnit) {
@@ -37,6 +43,12 @@ void Units::RemoveFreePass(UnitTypes eUnit) {
     SetCanEverTrain();
 }
 
-
+// Linux XP2 RVA 0x2ba5e40
+bool Units::HasEmbarkUnitPass(UnitTypes eUnit) const {
+    for (auto type : m_aUnitEmbarkationPass.get()) {
+        if (type == eUnit) return true;
+    }
+    return false;
+}
 
 } // namespace GameCore::Player

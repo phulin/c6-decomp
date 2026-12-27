@@ -17,7 +17,6 @@
 #include "GameCore/Player/Religion.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "AutoVariableString.hpp"
-#include "au/GameCore/Player/Religion.cpp.h"
 
 namespace GameCore::Player {
 
@@ -102,9 +101,15 @@ extern YieldTypes YIELD_FAITH;
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x20deaa0
+GameCore::FixedPoint Religion::GetFaithBalance() const {
+    return m_xFaithBalance.get();
+}
 
-
-
+// Linux XP2 RVA 0x2b35630
+void Religion::ChangeFaithRateChange(GameCore::FixedPoint xDelta) {
+    SetFaithRateChange(GetFaithRateChange() + xDelta);
+}
 
 // Linux XP2 RVA 0x2b60d20
 void Religion::SetFaithRateChange(GameCore::FixedPoint xNewValue) {
@@ -689,7 +694,7 @@ void Religion::SetHolyCity(GameCore::City::Instance* pkCity) {
     if (!pkCity) return;
     m_kHolyCityCoord = pkCity->GetLocation();
     GameCore::Reporting::Event::Send(
-        0x305c2e09u, pkCity->GetComponentID());
+        GameCore::Reporting::Event::Type(0x305c2e09u), pkCity->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2b612c0
@@ -704,7 +709,7 @@ void Religion::CreateRelic(GameCore::PlotCoord kLocation, GameCore::RelicSource 
     GameCore::Player::UnitID kPlayerID(m_pPlayer->GetID(), uint(-1));
     const GameCore::GreatWorkListIndex iWork = pkCity->GetBuildings().GetGreatWorkInSlot(eBuilding, iSlot);
     GameCore::Reporting::Event::Send(
-        0x1a71e9f0u, kPlayerID, pkCity->GetLocation(), static_cast<int>(eBuilding),
+        GameCore::Reporting::Event::Type(0x1a71e9f0u), kPlayerID, pkCity->GetLocation(), static_cast<int>(eBuilding),
         static_cast<int>(iWork));
 }
 
@@ -757,51 +762,120 @@ GameCore::City::Instance* Religion::GetNearestRelicSlot(
     return pkBestRelicCity;
 }
 
+// Linux XP2 RVA 0x217a440
+bool Religion::GainsFounderBeliefOfMajorityReligion() const {
+    return m_bFounderBeliefOfMajorityReligion.get();
+}
 
+// Linux XP2 RVA 0x217a5a0
+int Religion::GetNumBeliefsEarned() const {
+    return m_iNumBeliefsEarned.get();
+}
 
+// Linux XP2 RVA 0x24210c0
+void Religion::ChangeFaithPerPeacefulReligionFounder(int iValue) {
+    m_iFaithPerPeacefulReligionFounder = m_iFaithPerPeacefulReligionFounder.get() + iValue;
+}
 
+// Linux XP2 RVA 0x2421290
+void Religion::SetFounderBeliefOfMajorityReligion(bool bNewValue) {
+    m_bFounderBeliefOfMajorityReligion = bNewValue;
+}
 
+// Linux XP2 RVA 0x2421610
+void Religion::ChangeFaithFromDispersal(int iChange) {
+    m_iFaithFromDispersal = m_iFaithFromDispersal.get() + iChange;
+}
 
+// Linux XP2 RVA 0x2422220
+void Religion::ChangeReligionBuildingDiscount(int iDelta) {
+    m_iReligionBuildingDiscount = m_iReligionBuildingDiscount.get() + iDelta;
+}
 
+// Linux XP2 RVA 0x2422270
+void Religion::ChangeCombatLoss(int iChange) {
+    m_iCombatLoss = m_iCombatLoss.get() + iChange;
+}
 
+// Linux XP2 RVA 0x24222a0
+void Religion::ChangeSpreadDistance(int iChange) {
+    m_iSpreadDistance = m_iSpreadDistance.get() + iChange;
+}
 
+// Linux XP2 RVA 0x2422760
+void Religion::ChangeEnableWallAttackWholeGameSameReligion(int iDelta) {
+    m_aiEnableWallAttackWholeGameSameReligion.edit() += iDelta;
+}
 
+// Linux XP2 RVA 0x2423ed0
+void Religion::ChangeFaithHarvestModifier(int iChange) {
+    m_iAddFaithHarvestModifier = m_iAddFaithHarvestModifier.get() + iChange;
+}
 
+// Linux XP2 RVA 0x2423f00
+void Religion::ChangeFaithChopModifier(int iChange) {
+    m_iAddFaithChopModifier = m_iAddFaithChopModifier.get() + iChange;
+}
 
+// Linux XP2 RVA 0x2423f50
+void Religion::ChangeReligiousPressurePerGreatPersonActivated(int iDelta) {
+    m_iReligiousPressurePerGreatPersonActivated.edit() += iDelta;
+}
 
+// Linux XP2 RVA 0x24243a0
+void Religion::SetNaturalWonderRelic(int iChange) {
+    m_iNaturalWonderRelic = m_iNaturalWonderRelic.get() + iChange;
+}
 
+// Linux XP2 RVA 0x24289b0
+void Religion::SetStartInquisitionCharges(int iNewValue) {
+    m_iStartInquisitionCharges = iNewValue;
+}
 
+// Linux XP2 RVA 0x242c9f0
+void Religion::ChangeSpreadTradeRoutePressureDestinationModifier(int iDelta) {
+    m_iSpreadTradeRoutePressureDestinationModifier = m_iSpreadTradeRoutePressureDestinationModifier.get() + iDelta;
+}
 
+// Linux XP2 RVA 0x242ca10
+void Religion::ChangeSpreadTradeRoutePressureOriginModifier(int iDelta) {
+    m_iSpreadTradeRoutePressureOriginModifier = m_iSpreadTradeRoutePressureOriginModifier.get() + iDelta;
+}
 
+// Linux XP2 RVA 0x242cfe0
+void Religion::ChangeUnitsReligionStrengthByReligion(GameCore::ReligionTypes eReligion, int iDelta) {
+    m_aUnitsReligionStrengthByReligion.edit()[static_cast<size_t>(eReligion)] += iDelta;
+}
 
+// Linux XP2 RVA 0x263d2e0
+int Religion::GetFaithFromDispersal() const {
+    return m_iFaithFromDispersal.get();
+}
 
+// Linux XP2 RVA 0x2889760
+int Religion::GetReligionBuildingDiscount() const {
+    return m_iReligionBuildingDiscount.get();
+}
 
+// Linux XP2 RVA 0x28c52b0
+bool Religion::AdoptsAllyFoundedReligions() const {
+    return m_bAdoptsAllyFoundedReligions.get() != 0;
+}
 
+// Linux XP2 RVA 0x28c5330
+bool Religion::TreatAllyCapitalAsHolyCity() const {
+    return m_bTreatAllyCapitalAsHolyCity.get() != 0;
+}
 
+// Linux XP2 RVA 0x28c5340
+bool Religion::TreatHolySitesAsHolyCities() const {
+    return m_bTreatHolySitesAsHolyCity.get() != 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x29ecc30
+GameCore::GreatPersonIndividualTypes Religion::GetGreatPersonFounder() const {
+    return m_eGreatPersonFounder.get();
+}
 
 // Linux XP2 RVA 0x2b3d450
 GameCore::FixedPoint Religion::GetFaithRateChange() const {
@@ -853,17 +927,35 @@ int Religion::GetCombatLoss() const {
     return m_iCombatLoss.get();
 }
 
+// Linux XP2 RVA 0x2bc5850
+int Religion::GetNaturalWonderRelic() const {
+    return m_iNaturalWonderRelic.get();
+}
 
+// Linux XP2 RVA 0x2be2180
+bool Religion::GetEnableWallAttackWholeGameSameReligion() const {
+    return m_aiEnableWallAttackWholeGameSameReligion.get() > 0;
+}
 
+// Linux XP2 RVA 0x2c0d7c0
+int Religion::GetSpreadTradeRoutePressureOriginModifier() const {
+    return m_iSpreadTradeRoutePressureOriginModifier.get();
+}
 
+// Linux XP2 RVA 0x2c0d7e0
+int Religion::GetSpreadTradeRoutePressureDestinationModifier() const {
+    return m_iSpreadTradeRoutePressureDestinationModifier.get();
+}
 
+// Linux XP2 RVA 0x2d9fb70
+int Religion::GetFaithHarvestModifier() const {
+    return m_iAddFaithHarvestModifier.get();
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x2da03f0
+int Religion::GetStartInquisitionCharges() const {
+    return m_iStartInquisitionCharges.get();
+}
 
 // Linux XP2 RVA 0x2b60be0
 GameCore::Game::ReligionData * Religion::GetReligionCreated() const {
@@ -902,7 +994,10 @@ GameCore::BeliefTypes GameCore::Player::Religion::GetPantheon() const { return m
 
 namespace GameCore::Player {
 
-
+// Linux XP2 RVA 0x2422790
+void Religion::ChangeEnableWallAttackWholeGameSameReligionPromotionClass(int iDelta, GameCore::UnitPromotionClassTypes ePromotionClass) {
+    m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit()[uint(ePromotionClass)] += iDelta;
+}
 
 // Linux XP2 RVA 0x2b61690
 int Religion::GetSpreadModifier() const {

@@ -3,7 +3,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustUnitPropertyEffect.cpp.h"
 
 namespace GameCore::AI {
 

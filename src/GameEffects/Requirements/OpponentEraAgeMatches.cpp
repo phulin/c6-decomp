@@ -29,7 +29,6 @@
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
-#include "au/GameEffects/Requirements/OpponentEraAgeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

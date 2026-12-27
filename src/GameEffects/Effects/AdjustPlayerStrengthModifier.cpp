@@ -30,7 +30,6 @@
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Effects/AdjustPlayerStrengthModifier.cpp.h"
 
 #include <algorithm>
 #include <cmath>

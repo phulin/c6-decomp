@@ -17,7 +17,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Emergency/Instance.hpp"
-#include "au/GameEffects/Requirements/PlayerAtWarWithNeighbor.cpp.h"
 
 namespace GameEffects::Requirements {
 

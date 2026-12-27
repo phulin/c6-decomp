@@ -4,7 +4,6 @@
 #include "GameCore/Definition/ResourceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource.hpp"
-#include "au/GameCore/Definition/ResourceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -39,8 +38,16 @@ GameCore::Definition::Resource * ResourceCollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
+// Linux XP2 RVA 0x2215520
+const char * ResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resources";
+}
 
-
-
+// Linux XP2 RVA 0x2215530
+const char * ResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentToLand, Clumped, Frequency, Happiness, LakeEligible, Name, NoRiver, PeakEra, "
+           "PrereqCivic, PrereqTech, RequiresRiver, ResourceClassType, ResourceType, RevealedEra, SeaFrequency "
+           "FROM Resources ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

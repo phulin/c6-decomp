@@ -3,7 +3,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/Trade/Player.cpp.h"
 
 namespace Serialization {
 

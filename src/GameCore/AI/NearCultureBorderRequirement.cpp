@@ -10,7 +10,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Hex/EnumerateNeighborhood.inl"
-#include "au/GameCore/AI/NearCultureBorderRequirement.cpp.h"
 
 namespace Platform {
 long strtol(const char*, char**, int);

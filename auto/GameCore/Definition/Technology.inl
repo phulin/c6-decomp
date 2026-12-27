@@ -2,9 +2,35 @@
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Technology.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/TechnologyCosts.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Definition/TechnologyReferences.inl"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Boost/Manager.hpp"
+#include "GameCore/Definition/BoostName.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GovernmentTier.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Improvement_Tourism.hpp"
+#include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Utilities/Queue.hpp"
 inline int32 GameCore::Definition::Technology::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -127,6 +153,13 @@ inline void Technology::SetIsRepeatable(bool repeatable) {
 namespace GameCore::Definition {
 inline const char * Technology::GetTechnologyType() const {
     return m_TechnologyType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline void Technology::SetTechnologyType(const char * technologyType) {
+    if (technologyType) m_TechnologyType = technologyType;
+    else m_TechnologyType.Empty();
+    m_TechnologyTypeHash = technologyType ? GameCore::Utilities::MakeHash(technologyType) : 0;
 }
 }
 namespace GameCore::Definition {

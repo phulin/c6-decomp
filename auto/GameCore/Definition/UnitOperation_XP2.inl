@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/UnitOperation_XP2.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::UnitOperation_XP2::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -21,6 +23,17 @@ inline uint32 GameCore::Definition::UnitOperation_XP2::GetOperationTypeHash() co
 }
 inline bool GameCore::Definition::UnitOperation_XP2::IsIsDisabled() const {
     return m_IsDisabled;
+}
+namespace GameCore::Definition {
+inline void UnitOperation_XP2::SetOperationType(const char * operationType) {
+    if (operationType) {
+        m_OperationType = operationType;
+        m_OperationTypeHash = GameCore::Utilities::MakeHash(operationType);
+    } else {
+        m_OperationType.Empty();
+        m_OperationTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void UnitOperation_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {

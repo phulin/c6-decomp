@@ -6,7 +6,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/PlayerInfluence/Reflection/Variants1.hpp"
-#include "au/GameCore/Exports/PlayerInfluence.cpp.h"
 
 namespace GameCore::Exports {
 

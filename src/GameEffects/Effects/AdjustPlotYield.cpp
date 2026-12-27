@@ -17,7 +17,6 @@
 
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
-#include "au/GameEffects/Effects/AdjustPlotYield.cpp.h"
 
 #include <algorithm>
 #include <iterator>

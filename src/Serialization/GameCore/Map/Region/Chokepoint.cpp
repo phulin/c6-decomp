@@ -1,6 +1,5 @@
 #include "GameCore/Map/Region/Chokepoint.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Map/Region/Chokepoint.cpp.h"
 
 namespace Serialization {
 

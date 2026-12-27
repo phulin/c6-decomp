@@ -1,6 +1,5 @@
 #include "GameCore/AI/StateVector.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/StateVector.cpp.h"
 
 namespace Serialization {
 

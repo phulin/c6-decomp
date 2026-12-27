@@ -21,7 +21,6 @@
 #include "GameCore/Player/TourismIntoFavor.hpp"
 #include "Serialization/ElementArray.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/Culture.cpp.h"
 
 namespace Serialization {
 

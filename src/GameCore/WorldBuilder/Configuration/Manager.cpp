@@ -9,7 +9,6 @@
 #include "GameCore/WorldBuilder/Configuration/MapScriptHandler.inl"
 #include "GameCore/WorldBuilder/Configuration/RulesetHandler.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/WorldBuilder/Configuration/Manager.cpp.h"
 
 static const char* const configurationManagerSource = "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_Configuration_Manager.cpp";
 

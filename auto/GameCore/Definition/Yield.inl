@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/Yield.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Yield::GetTypeHash() const {
     return m_YieldTypeHash;
 }
@@ -47,6 +50,17 @@ inline void Yield::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Yield::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
     }
 }
 }

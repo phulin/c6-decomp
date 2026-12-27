@@ -4,7 +4,6 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/Functions.hpp"
-#include "au/Serialization/GameCore/Player/ComponentID.cpp.h"
 
 namespace Serialization {
 

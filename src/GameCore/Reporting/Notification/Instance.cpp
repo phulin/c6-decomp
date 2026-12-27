@@ -24,7 +24,6 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Reporting/Notification/Instance.cpp.h"
 
 namespace Serialization {
 IStream& operator>>(IStream&, GameCore::Player::NotificationID&);
@@ -45,23 +44,33 @@ namespace Data {
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantVectorMap&);
 }
 
+// Linux XP2 RVA 0x2d2e650
+void GameCore::Reporting::Notification::Instance::RegisterDefault() {
+}
 
+// Linux XP2 RVA 0x2cd05c0
+GameCore::Notifications::Severity::Types GameCore::Reporting::Notification::Instance::GetSeverity() const { return m_eSeverity; }
 
+// Linux XP2 RVA 0x2cd0420
+int GameCore::Reporting::Notification::Instance::GetCount() const { return m_iCount; }
 
+// Linux XP2 RVA 0x2d313c0
+bool GameCore::Reporting::Notification::Instance::HasBeenActivated() const { return m_bHasBeenActivated; }
 
+// Linux XP2 RVA 0x2cd0330
+const GameCore::Reporting::Notification::ParameterMap & GameCore::Reporting::Notification::Instance::GetParameters() const { return m_kParameters; }
 
+// Linux XP2 RVA 0x2cd02f0
+const GameCore::PlotCoord & GameCore::Reporting::Notification::Instance::GetLocation() const { return m_kLocation; }
 
+// Linux XP2 RVA 0x2cd0300
+const GameCore::Player::ComponentID & GameCore::Reporting::Notification::Instance::GetTarget() const { return m_kTarget; }
 
+// Linux XP2 RVA 0x2722dd0
+bool GameCore::Reporting::Notification::Instance::IsDismissed() const { return m_bDismissed; }
 
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2cd0410
+int GameCore::Reporting::Notification::Instance::GetAddedTurn() const { return m_iAddedOnTurn; }
 
 // Linux XP2 RVA 0x2d29200
 bool GameCore::Reporting::Notification::Instance::IsValidForPhase() const { return true; }
@@ -99,9 +108,15 @@ const Player::Instance& Instance::GetPlayer() const {
     return Context::Globals::GetPlayer(GetPlayerID());
 }
 
+// Linux XP2 RVA 0x2cd0560
+PlayerTypes Instance::GetPlayerID() const {
+    return m_ID.GetPlayer();
+}
 
-
-
+// Linux XP2 RVA 0x2722e10
+Player::NotificationID Instance::GetID() const {
+    return m_ID;
+}
 
 // Linux XP2 RVA 0x2d2e1f0
 bool Instance::IsAutoActivate() const {
@@ -113,11 +128,20 @@ bool Instance::IsAutoActivate() const {
     return m_bIsAutoActivate;
 }
 
+// Linux XP2 RVA 0x2cd1450
+void Instance::SetMessage(const Localization::String& szMessage) {
+    m_szMessage = szMessage;
+}
 
+// Linux XP2 RVA 0x2cd1460
+void Instance::SetSummary(const Localization::String& szSummary) {
+    m_szSummary = szSummary;
+}
 
-
-
-
+// Linux XP2 RVA 0x2ab70e0
+bool Instance::IsLocked() const {
+    return m_iLockCount > 0;
+}
 
 // Linux XP2 RVA 0x2d2e4d0
 int Instance::GetLock() const {
@@ -136,7 +160,10 @@ void Instance::SetLocation(const PlotCoord& kLocation) {
     m_kLocation = kLocation;
 }
 
-
+// Linux XP2 RVA 0x2cd0660
+bool Instance::IsTargetValid() const {
+    return m_kTarget.IsValid();
+}
 
 // Linux XP2 RVA 0x2d28ff0
 void Instance::SetTarget(const Player::ComponentID& kTarget) {
@@ -224,7 +251,7 @@ void Instance::InitializeText() {
 // Linux XP2 RVA 0x2d2dd80
 void Instance::Activate(bool bByUser) {
     m_bHasBeenActivated = true;
-    Event::Send(0x25f6cfd, Value(0xeab69e5a, GetID()), Value(0x78a2f946, bByUser));
+    Event::Send(Event::Type(0x25f6cfd), Value(0xeab69e5a, GetID()), Value(0x78a2f946, bByUser));
 }
 
 // Linux XP2 RVA 0x2d2e660
@@ -261,7 +288,7 @@ Instance* Instance::Create(Instance *(* fnCreator)(Notifications::Types), PoolTy
 // Linux XP2 RVA 0x2d2e450
 void Instance::Dismiss() {
     m_bDismissed = true;
-    Event::Send(0x9ad1c020, GetID());
+    Event::Send(Event::Type(0x9ad1c020), GetID());
 }
 
 // Linux XP2 RVA 0x2d2dd00

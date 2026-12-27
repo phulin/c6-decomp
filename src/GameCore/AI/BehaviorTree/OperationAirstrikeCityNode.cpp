@@ -36,7 +36,6 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "RecycledIDContainer.inl"
-#include "au/GameCore/AI/BehaviorTree/OperationAirstrikeCityNode.cpp.h"
 #include <EASTL/vector.h>
 #include <algorithm>
 

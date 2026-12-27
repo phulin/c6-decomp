@@ -22,7 +22,6 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustGreatPersonBonusEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;

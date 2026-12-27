@@ -3,7 +3,6 @@
 #include "GameCore/Map/UnitContainer.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/Serialization/GameCore/Map/UnitContainer.cpp.h"
 
 namespace Serialization {
 

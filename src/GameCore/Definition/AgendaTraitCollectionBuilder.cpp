@@ -1,7 +1,6 @@
 #include "GameCore/Definition/AgendaTraitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AgendaTrait.hpp"
-#include "au/GameCore/Definition/AgendaTraitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::AgendaTrait * AgendaTraitCollectionBuilder::BuildDefinitio
     return row;
 }
 
+// Linux XP2 RVA 0x21e84f0
+const char * AgendaTraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AgendaTraits";
+}
 
-
-
+// Linux XP2 RVA 0x21e8500
+const char * AgendaTraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaType, TraitType FROM AgendaTraits ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

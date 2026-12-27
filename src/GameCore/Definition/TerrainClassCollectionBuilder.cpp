@@ -3,7 +3,6 @@
 #include "GameCore/Definition/TerrainClassCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
-#include "au/GameCore/Definition/TerrainClassCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,8 +16,14 @@ GameCore::Definition::TerrainClass * TerrainClassCollectionBuilder::BuildDefinit
     return row;
 }
 
+// Linux XP2 RVA 0x2219fc0
+const char * TerrainClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TerrainClasses";
+}
 
-
-
+// Linux XP2 RVA 0x2219fd0
+const char * TerrainClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, TerrainClassType FROM TerrainClasses ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

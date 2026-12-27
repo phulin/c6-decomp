@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/GreatPersonEarnedBoost.hpp"
-#include "au/GameCore/Player/GreatPersonEarnedBoost.cpp.h"
 
 namespace GameCore::Player {
 

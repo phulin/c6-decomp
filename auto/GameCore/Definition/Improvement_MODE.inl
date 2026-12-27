@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Improvement_MODE.hpp"
 #include "GameCore/Definition/Improvement_MODE.inl"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Improvement_MODE::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -16,6 +18,17 @@ inline void GameCore::Definition::Improvement_MODE::SetCollectionIndex(uint32 in
 }
 inline uint32 GameCore::Definition::Improvement_MODE::GetTypeHash() const {
     return m_ImprovementTypeHash;
+}
+namespace GameCore::Definition {
+inline void Improvement_MODE::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Improvement_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {

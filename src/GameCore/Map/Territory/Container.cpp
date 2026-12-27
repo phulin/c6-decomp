@@ -20,7 +20,6 @@
 #include "RecycledIDContainer.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Map/Territory/Container.cpp.h"
 
 namespace GameCore::Map::Territory {
 
@@ -49,7 +48,10 @@ Container::~Container() = default;
 
 namespace GameCore::Map {
 
-
+// Linux XP2 RVA 0x2ccef60
+int Territory::Container::GetCount() const {
+    return m_kTerritories.Size();
+}
 
 // Linux XP2 RVA 0x2d1e5c0
 const GameCore::Map::Territory::Instance * Territory::Container::Get(GameCore::Map::Territory::IDType iID) const {

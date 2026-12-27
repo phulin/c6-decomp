@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/CoastalLowland.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::CoastalLowland::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -20,15 +22,36 @@ inline uint32 GameCore::Definition::CoastalLowland::GetSubmergedEventHash() cons
     return m_SubmergedEventHash;
 }
 namespace GameCore::Definition {
+inline void CoastalLowland::SetCoastalLowlandType(const char * coastalLowlandType) {
+    if (coastalLowlandType) m_CoastalLowlandType = coastalLowlandType;
+    else m_CoastalLowlandType.Empty();
+    m_CoastalLowlandTypeHash = coastalLowlandType ? GameCore::Utilities::MakeHash(coastalLowlandType) : 0;
+}
+}
+namespace GameCore::Definition {
 inline void CoastalLowland::SetDescription(const char * description) {
     if (description) m_Description = description;
     else m_Description.Empty();
 }
 }
 namespace GameCore::Definition {
+inline void CoastalLowland::SetFloodedEvent(const char * floodedEvent) {
+    if (floodedEvent) m_FloodedEvent = floodedEvent;
+    else m_FloodedEvent.Empty();
+    m_FloodedEventHash = floodedEvent ? GameCore::Utilities::MakeHash(floodedEvent) : 0;
+}
+}
+namespace GameCore::Definition {
 inline void CoastalLowland::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void CoastalLowland::SetSubmergedEvent(const char * submergedEvent) {
+    if (submergedEvent) m_SubmergedEvent = submergedEvent;
+    else m_SubmergedEvent.Empty();
+    m_SubmergedEventHash = submergedEvent ? GameCore::Utilities::MakeHash(submergedEvent) : 0;
 }
 }
 namespace GameCore::Definition {

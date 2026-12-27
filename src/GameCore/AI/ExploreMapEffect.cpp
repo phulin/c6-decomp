@@ -4,7 +4,6 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/ExploreMapEffect.cpp.h"
 
 namespace GameCore::AI {
 

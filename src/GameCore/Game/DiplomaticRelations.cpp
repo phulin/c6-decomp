@@ -65,7 +65,6 @@
 #include "GameCore/Reporting/Value.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.hpp"
-#include "au/GameCore/Game/DiplomaticRelations.cpp.h"
 #include <cstdio>
 #include <cstdlib>
 
@@ -465,7 +464,7 @@ void DiplomaticRelations::SetIsAllied(GameCore::PlayerTypes a, GameCore::PlayerT
         signals.OnAllianceEnded.Dispatch(
             &GameCore::Player::Manager::GetInstance().GetPlayer(a),
             &GameCore::Player::Manager::GetInstance().GetPlayer(b), oldValue);
-        GameCore::Reporting::Event::Send(0x068c17ef,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x068c17ef),
                                          static_cast<int>(a), static_cast<int>(b),
                                          static_cast<int>(oldValue));
         SetIsInDefensivePact(a, b, false);
@@ -1230,7 +1229,10 @@ void DiplomaticRelations::DoTurn() {
     }
 }
 
-
+// Linux XP2 RVA 0x2cb7a20
+void DiplomaticRelations::SetAlliesShareVisFlag(bool flag) {
+    m_alliesShareVis = flag;
+}
 
 // Linux XP2 RVA 0x2980f10
 const GameCore::Game::DiplomaticRelations & DiplomaticRelations::Get() {
@@ -1323,7 +1325,10 @@ GameCore::PlayerTypes DiplomaticRelations::GetJointWarTarget(GameCore::PlayerTyp
     return GetSymmetricDealValue(initiator, partner, m_jointWarTarget.get());
 }
 
-
+// Linux XP2 RVA 0x24290f0
+bool DiplomaticRelations::GetAlliesShareVisFlag() const {
+    return m_alliesShareVis.get();
+}
 
 // Linux XP2 RVA 0x2985010
 bool DiplomaticRelations::SharesSuzerain(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {

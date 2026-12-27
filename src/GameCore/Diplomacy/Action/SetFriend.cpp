@@ -13,7 +13,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Action/SetFriend.cpp.h"
 
 namespace GameCore::Diplomacy::Action {
 

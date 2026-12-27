@@ -27,7 +27,6 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "String/BasicT.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/Upgrade.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -121,7 +120,7 @@ void Upgrade::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
         upgraded->SetProcessedTurn(true);
         Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(upgraded, nullptr);
         player->EditStats().UnitUpgraded(upgraded);
-        Reporting::Event::Send(0x4b7440e9u,
+        Reporting::Event::Send(Reporting::Event::Type(0x4b7440e9u),
                                upgraded->GetComponentID(), static_cast<int>(upgraded->GetType()));
     }
 

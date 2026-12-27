@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/GrievanceLogItem.hpp"
-#include "au/GameCore/Game/GrievanceLogItem.cpp.h"
 
 namespace GameCore::Game {
 

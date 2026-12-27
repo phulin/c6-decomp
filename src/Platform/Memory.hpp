@@ -4,7 +4,7 @@
 
 namespace Platform {
 
-int GetMemBlockType();
+inline int GetMemBlockType() { return 1; }
 unsigned int memhash(const void* data, std::size_t bytes);
 void* memset(void* dest, int value, std::size_t bytes);
 void* Malloc(std::size_t bytes, const char* file, int line, int pool, int tag);

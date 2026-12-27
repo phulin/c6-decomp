@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IUnits.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/IUnits.cpp.h"
 
 namespace GameCore::Lua {
 

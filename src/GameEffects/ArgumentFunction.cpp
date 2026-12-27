@@ -1,14 +1,20 @@
 #include "GameEffects/ArgumentFunction.hpp"
 #include "GameEffects/Memory/Allocator.inl"
-#include "au/GameEffects/ArgumentFunction.cpp.h"
 
 #include <algorithm>
 
 namespace GameEffects {
 
+// Linux XP2 RVA 0x2325c10
+ArgumentFunction::ArgumentFunction() {
+    Add(this);
+}
 
-
-
+// Linux XP2 RVA 0x2325cd0
+// Linux XP2 RVA 0x233df80
+ArgumentFunction::~ArgumentFunction() {
+    Remove(this);
+}
 
 // Linux XP2 RVA 0x2325c30
 void ArgumentFunction::Add(ArgumentFunction* fn) {

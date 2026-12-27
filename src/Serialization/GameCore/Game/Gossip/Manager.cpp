@@ -3,7 +3,6 @@
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Game/Gossip/Occurrence.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Gossip/Manager.cpp.h"
 #include <algorithm>
 
 namespace Serialization {

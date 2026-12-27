@@ -6,7 +6,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/Game/History/ArtifactExtracted.cpp.h"
 
 namespace GameCore::Game::History {
 

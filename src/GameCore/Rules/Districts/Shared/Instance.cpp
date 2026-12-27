@@ -8,7 +8,6 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Rules/Districts/Shared/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
-#include "au/GameCore/Rules/Districts/Shared/Instance.cpp.h"
 
 namespace GameCore::Rules::Districts::Shared {
 

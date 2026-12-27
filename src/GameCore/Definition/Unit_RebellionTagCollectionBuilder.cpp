@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Unit_RebellionTagCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit_RebellionTag.hpp"
-#include "au/GameCore/Definition/Unit_RebellionTagCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,8 +22,14 @@ GameCore::Definition::Unit_RebellionTag * Unit_RebellionTagCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x221e710
+const char * Unit_RebellionTagCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_RebellionTags";
+}
 
-
-
+// Linux XP2 RVA 0x221e720
+const char * Unit_RebellionTagCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ForbiddenTag, NumCreated, RebellionLevel, Tag FROM Unit_RebellionTags ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -5,7 +5,6 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/AI/RequestAssistanceEvaluator.cpp.h"
 #include <algorithm>
 
 namespace GameCore::AI {

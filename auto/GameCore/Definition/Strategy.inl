@@ -1,7 +1,11 @@
 #pragma once
 #include "GameCore/Definition/Strategy.hpp"
 #include "GameCore/Definition/Victory.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Strategy::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -32,12 +36,26 @@ inline const char * Strategy::GetStrategyType() const {
 }
 }
 namespace GameCore::Definition {
+inline void Strategy::SetStrategyType(const char * strategyType) {
+    if (strategyType) {
+        m_StrategyType = strategyType;
+        m_StrategyTypeHash = GameCore::Utilities::MakeHash(strategyType);
+    } else {
+        m_StrategyType.Empty();
+        m_StrategyTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void Strategy::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 }
 namespace GameCore::Definition {
 inline void Strategy::SetVictoryReference(const GameCore::Definition::Victory * victoryReference) { m_VictoryReference = victoryReference; }
+}
+namespace GameCore::Definition {
+inline Strategy::~Strategy() = default;
 }
 namespace GameCore::Definition {
 inline const StrategyConditionReferenceCollection & Strategy::GetConditionCollection() const {

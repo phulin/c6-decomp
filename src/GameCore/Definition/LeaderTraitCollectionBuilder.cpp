@@ -1,7 +1,6 @@
 #include "GameCore/Definition/LeaderTraitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/LeaderTrait.hpp"
-#include "au/GameCore/Definition/LeaderTraitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::LeaderTrait * LeaderTraitCollectionBuilder::BuildDefinitio
     return row;
 }
 
+// Linux XP2 RVA 0x2201790
+const char * LeaderTraitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from LeaderTraits";
+}
 
-
-
+// Linux XP2 RVA 0x22017a0
+const char * LeaderTraitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, LeaderType, TraitType FROM LeaderTraits ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

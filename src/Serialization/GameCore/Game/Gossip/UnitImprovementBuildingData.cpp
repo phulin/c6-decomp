@@ -5,7 +5,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Gossip/UnitImprovementBuildingData.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Gossip/UnitImprovementBuildingData.cpp.h"
 
 namespace Serialization {
 

@@ -7,7 +7,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "au/GameCore/AI/AdjustAllianceTourismEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_TOURISM;

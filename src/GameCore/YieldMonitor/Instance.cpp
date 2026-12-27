@@ -19,7 +19,6 @@
 #include "Types/Vector.inl"
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/FastDelegate3.inl"
-#include "au/GameCore/YieldMonitor/Instance.cpp.h"
 
 #include <algorithm>
 #include <functional>
@@ -28,9 +27,11 @@ namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::YieldMonitor {
 
+// Linux XP2 RVA 0x2c66bc0
+Instance::Instance() = default;
 
-
-
+// Linux XP2 RVA 0x2c66bd0
+Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2c67050
 Instance::TradeYieldsKey::TradeYieldsKey(
@@ -94,7 +95,11 @@ void Instance::RegisterEvents() {
         GameCore::Cache::Dispatcher::CacheEventHandler(ignoreCacheEvent));
 }
 
-
+// Linux XP2 RVA 0x2c663d0
+void Instance::Uninitialize() {
+    m_PlotYields.clear();
+    m_PlotYields.shrink_to_fit();
+}
 
 // Linux XP2 RVA 0x2c66430
 void Instance::OnMessagesProcessed(
@@ -154,13 +159,13 @@ void Instance::CheckForPlotYieldChanges() {
         }
         if (plotChanged) {
             GameCore::Reporting::Event::Send(
-                0x1f943311, plot->GetLocation());
+                GameCore::Reporting::Event::Type(0x1f943311), plot->GetLocation());
             anyPlotChanged = true;
         }
     }
     if (anyPlotChanged) {
         GameCore::Reporting::Event::Send(
-            0x8fef0d8e);
+            GameCore::Reporting::Event::Type(0x8fef0d8e));
     }
 }
 
@@ -210,7 +215,7 @@ void Instance::CheckForTradeYieldChanges() {
         }
         if (bYieldChanged) {
             GameCore::Reporting::Event::Send(
-                0x14deda5a,
+                GameCore::Reporting::Event::Type(0x14deda5a),
                 rRoute.GetOriginCity(), rRoute.GetDestinationCity());
         }
     };

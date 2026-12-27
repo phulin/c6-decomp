@@ -1,7 +1,6 @@
 #include "GameCore/Definition/AgendaPreferredLeaderCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AgendaPreferredLeader.hpp"
-#include "au/GameCore/Definition/AgendaPreferredLeaderCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::AgendaPreferredLeader * AgendaPreferredLeaderCollectionBui
     return row;
 }
 
+// Linux XP2 RVA 0x21e82e0
+const char * AgendaPreferredLeaderCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AgendaPreferredLeaders";
+}
 
-
-
+// Linux XP2 RVA 0x21e82f0
+const char * AgendaPreferredLeaderCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaType, LeaderType, PercentageChance FROM AgendaPreferredLeaders ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

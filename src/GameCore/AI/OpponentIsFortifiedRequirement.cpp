@@ -1,7 +1,6 @@
 #include "GameCore/AI/OpponentIsFortifiedRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/AI/OpponentIsFortifiedRequirement.cpp.h"
 
 namespace GameCore::AI {
 

@@ -39,7 +39,6 @@
 #include "FixedPointT.inl"
 #include "String/Basic.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/AI/Lists/Handler.cpp.h"
 #include <type_traits>
 
 namespace GameCore::AI::Lists {

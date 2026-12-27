@@ -1,6 +1,5 @@
 #include "GameCore/DirectionTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/DirectionTypes.cpp.h"
 
 namespace Serialization {
 

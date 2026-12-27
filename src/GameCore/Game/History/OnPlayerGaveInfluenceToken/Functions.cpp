@@ -8,7 +8,6 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/Game/History/OnPlayerGaveInfluenceToken/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnPlayerGaveInfluenceToken {
 

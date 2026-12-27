@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Unit_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
-#include "au/GameCore/Definition/Unit_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -30,8 +29,16 @@ GameCore::Definition::Unit_XP2 * Unit_XP2CollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
+// Linux XP2 RVA 0x221ebf0
+const char * Unit_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Units_XP2";
+}
 
-
-
+// Linux XP2 RVA 0x221ec00
+const char * Unit_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CanCauseDisasters, CanEarnExperience, CanFormMilitaryFormation, CanSacrificeUnits, "
+           "MajorCivOnly, ResourceCost, ResourceMaintenanceAmount, ResourceMaintenanceType, TourismBomb, "
+           "TourismBombPossible, UnitType FROM Units_XP2 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

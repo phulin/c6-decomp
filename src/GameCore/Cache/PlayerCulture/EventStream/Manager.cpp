@@ -14,7 +14,6 @@
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/Cache/PlayerCulture/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::PlayerCulture::EventStream {
 

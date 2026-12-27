@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Adjacency_YieldChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
-#include "au/GameCore/Definition/Adjacency_YieldChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -68,8 +67,17 @@ GameCore::Definition::Adjacency_YieldChange * Adjacency_YieldChangeCollectionBui
     return row;
 }
 
+// Linux XP2 RVA 0x21e7ca0
+const char * Adjacency_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Adjacency_YieldChanges";
+}
 
-
-
+// Linux XP2 RVA 0x21e7cb0
+const char * Adjacency_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdjacentDistrict, AdjacentFeature, AdjacentImprovement, AdjacentNaturalWonder, "
+           "AdjacentResource, AdjacentResourceClass, AdjacentRiver, AdjacentSeaResource, AdjacentTerrain, "
+           "AdjacentWonder, Description, ID, ObsoleteCivic, ObsoleteTech, OtherDistrictAdjacent, PrereqCivic, "
+           "PrereqTech, Self, TilesRequired, YieldChange, YieldType FROM Adjacency_YieldChanges ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

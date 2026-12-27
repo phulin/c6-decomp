@@ -17,7 +17,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "au/GameEffects/Requirements/PlayerHasDesiredLuxury.cpp.h"
 
 namespace GameEffects::Requirements {
 

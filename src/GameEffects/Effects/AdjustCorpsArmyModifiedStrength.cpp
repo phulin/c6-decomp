@@ -14,7 +14,6 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameEffects/Effects/AdjustCorpsArmyModifiedStrength.cpp.h"
 
 namespace GameEffects::Effects {
 

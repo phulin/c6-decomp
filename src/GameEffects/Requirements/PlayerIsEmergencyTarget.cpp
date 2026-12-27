@@ -25,7 +25,6 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameEffects/ModifierObjectReferenceList.hpp"
 #include "GameEffects/Memory/Allocator.inl"
-#include "au/GameEffects/Requirements/PlayerIsEmergencyTarget.cpp.h"
 
 namespace GameEffects::Requirements {
 

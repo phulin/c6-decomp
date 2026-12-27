@@ -15,7 +15,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Influence.hpp"
-#include "au/GameEffects/Requirements/PlayerIsSuzerainBonusEnabled.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -3,7 +3,6 @@
 #include "GameCore/Definition/RandomAgenda_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomAgenda_XP2.hpp"
-#include "au/GameCore/Definition/RandomAgenda_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,8 +17,14 @@ GameCore::Definition::RandomAgenda_XP2 * RandomAgenda_XP2CollectionBuilder::Buil
     return row;
 }
 
+// Linux XP2 RVA 0x22084e0
+const char * RandomAgenda_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendas_XP2";
+}
 
-
-
+// Linux XP2 RVA 0x22084f0
+const char * RandomAgenda_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaTag, AgendaType, RequiresReligion FROM RandomAgendas_XP2 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

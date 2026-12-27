@@ -7,7 +7,6 @@
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
-#include "au/GameCore/Fractal/Instance.cpp.h"
 
 #include <algorithm>
 #include <cstdlib>

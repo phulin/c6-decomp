@@ -4,7 +4,6 @@
 #include "GameCore/Definition/HeroClass.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Localization/Functions.hpp"
-#include "au/GameCore/Player/HeroesLogging.cpp.h"
 
 namespace GameCore::Player {
 

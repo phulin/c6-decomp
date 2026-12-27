@@ -4,7 +4,6 @@
 #include "GameCore/Exports/YieldManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Messages/Manager.hpp"
-#include "au/GameCore/Exports/YieldManager.cpp.h"
 
 namespace GameCore::Exports {
 

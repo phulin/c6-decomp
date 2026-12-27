@@ -15,3 +15,18 @@ inline void Manager::Update(const GameCore::Game::Economic::Manager* pkEconomicM
 namespace GameCore::Cache::Game::Economic {
 inline void Manager::Uninitialize() {}
 }
+namespace GameCore::Cache::Game::Economic {
+inline void Manager::Fill(const GameCore::Game::Economic::Manager* pkEconomicManager, Values& kValues) {
+    if (!pkEconomicManager || !pkEconomicManager->IsActive()) return;
+    kValues.m_aMapResources.clear();
+    pkEconomicManager->GetMapResources(kValues.m_aMapResources);
+    kValues.m_aResourceMonopolies.clear();
+    pkEconomicManager->GetResourceMonopolies(kValues.m_aResourceMonopolies);
+    kValues.m_aPlayerControlledResources.clear();
+    pkEconomicManager->GetPlayerControlledResources(kValues.m_aPlayerControlledResources);
+    kValues.m_aPlayerIndustries.clear();
+    pkEconomicManager->GetPlayerIndustries(kValues.m_aPlayerIndustries);
+    kValues.m_aPlayerCorporations.clear();
+    pkEconomicManager->GetPlayerCorporations(kValues.m_aPlayerCorporations);
+}
+}

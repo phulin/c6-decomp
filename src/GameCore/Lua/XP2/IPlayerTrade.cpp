@@ -3,7 +3,6 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
-#include "au/GameCore/Lua/XP2/IPlayerTrade.cpp.h"
 
 namespace GameCore::Lua::XP2 {
 

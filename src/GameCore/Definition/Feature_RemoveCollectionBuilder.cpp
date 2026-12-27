@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Feature_RemoveCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature_Remove.hpp"
-#include "au/GameCore/Definition/Feature_RemoveCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::Feature_Remove * Feature_RemoveCollectionBuilder::BuildDef
     return row;
 }
 
+// Linux XP2 RVA 0x21f9530
+const char * Feature_RemoveCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_Removes";
+}
 
-
-
+// Linux XP2 RVA 0x21f9540
+const char * Feature_RemoveCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, Yield, YieldType FROM Feature_Removes ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

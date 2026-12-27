@@ -1,6 +1,5 @@
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "Data/TypedVariantVectorMap.hpp"
-#include "au/GameCore/Cache/Map/Plot/InstanceProperties.cpp.h"
 
 namespace GameCore::Cache::Map::Plot {
 

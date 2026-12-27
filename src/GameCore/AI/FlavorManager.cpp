@@ -12,7 +12,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/AI/FlavorManager.cpp.h"
 
 namespace GameCore::AI {
 

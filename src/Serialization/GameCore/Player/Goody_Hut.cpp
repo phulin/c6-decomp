@@ -5,7 +5,6 @@
 #include "Types/Vector.inl"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player/Goody_Hut.cpp.h"
 
 namespace Serialization {
 

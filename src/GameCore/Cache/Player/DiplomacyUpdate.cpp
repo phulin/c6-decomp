@@ -13,7 +13,6 @@
 #include "GameCore/Cache/Player/Diplomacy.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/DiplomacyUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

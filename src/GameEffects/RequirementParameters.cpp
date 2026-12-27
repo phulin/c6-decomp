@@ -1,6 +1,5 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Instance.hpp"
-#include "au/GameEffects/RequirementParameters.cpp.h"
 
 namespace GameEffects {
 

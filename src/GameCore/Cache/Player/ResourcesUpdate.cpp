@@ -3,7 +3,6 @@
 #include "GameCore/Cache/Player/Resources.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/ResourcesUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

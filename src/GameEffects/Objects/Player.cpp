@@ -23,7 +23,6 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
-#include "au/GameEffects/Objects/Player.cpp.h"
 #include <sstream>
 
 namespace GameEffects::Objects {
@@ -61,11 +60,15 @@ const GameCore::Game::Instance * Player::GetGame() const { return GameCore::Cont
 // Linux XP2 RVA 0x23eda10
 bool GameEffects::Objects::Player::IsTemporary() const { return false; }
 
-
+// Linux XP2 RVA 0x23eda20
+GameEffects::PlayerSubType GameEffects::Objects::Player::GetPlayerSubType() const { return m_SubType; }
 
 namespace GameEffects::Objects {
 
-
+// Linux XP2 RVA 0x23eda30
+int32_t Player::GetPlayerSubValue() const {
+    return m_SubValue;
+}
 
 // Linux XP2 RVA 0x23edaa0
 const GameCore::PlayerTypes Player::GetPlayerId() const {

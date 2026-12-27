@@ -1,7 +1,6 @@
 #include "GameCore/Definition/StartingBoostedCivicCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartingBoostedCivic.hpp"
-#include "au/GameCore/Definition/StartingBoostedCivicCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::StartingBoostedCivic * StartingBoostedCivicCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x2218620
+const char * StartingBoostedCivicCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBoostedCivics";
+}
 
-
-
+// Linux XP2 RVA 0x2218630
+const char * StartingBoostedCivicCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Civic, Era FROM StartingBoostedCivics ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

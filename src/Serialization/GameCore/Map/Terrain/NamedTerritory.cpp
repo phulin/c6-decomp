@@ -1,6 +1,5 @@
 #include "GameCore/Map/Terrain/NamedTerritory.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Map/Terrain/NamedTerritory.cpp.h"
 
 namespace Serialization {
 

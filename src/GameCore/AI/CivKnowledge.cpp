@@ -7,18 +7,23 @@
 #include "GameCore/Player/Instance.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CivKnowledge.hpp"
-#include "au/GameCore/AI/CivKnowledge.cpp.h"
 
 namespace GameCore::AI {
 
-
+// Linux XP2 RVA 0x206dfa0
+const GameCore::AI::WarKnowledge & CivKnowledge::GetWarKnowledge(GameCore::PlayerTypes opponent) const {
+    return m_warKnowledge[int(opponent)];
+}
 
 // Linux XP2 RVA 0x2167550
 const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
     return m_knownCities[i];
 }
 
-
+// Linux XP2 RVA 0x21aca50
+GameCore::AI::WarKnowledge & CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes opponent) {
+    return m_warKnowledge[int(opponent)];
+}
 
 } // namespace GameCore::AI
 
@@ -72,9 +77,15 @@ Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1, 0>>::b
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x1fcd160
+uint CivKnowledge::NumKnownCamps() const {
+    return m_barbarians.size();
+}
 
-
-
+// Linux XP2 RVA 0x1fe5710
+uint CivKnowledge::NumKnownCities() const {
+    return unsigned(m_knownCities.size());
+}
 
 // Linux XP2 RVA 0x2000370
 CivKnowledge::CivKnowledge()
@@ -137,9 +148,15 @@ void CivKnowledge::InitLogging() {
 CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, uint num)
     : UnitType(unit), Num(num) {}
 
+// Linux XP2 RVA 0x1fe5730
+GameCore::FixedPoint CivKnowledge::GetAverageYield(GameCore::YieldTypes yield) const {
+    return m_yieldAverage[int(yield)];
+}
 
-
-
+// Linux XP2 RVA 0x1fe5760
+GameCore::FixedPoint CivKnowledge::GetYieldError(GameCore::YieldTypes yield) const {
+    return m_yieldError[int(yield)];
+}
 
 // Linux XP2 RVA 0x1ffd320
 void CivKnowledge::Write(Serialization::OStream & stream) const {
@@ -352,7 +369,13 @@ void CivKnowledge::UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plo
     camp->UpdateCamp(plot);
 }
 
-
+// Linux XP2 RVA 0x2001370
+void CivKnowledge::IntroducePlayer(GameCore::PlayerTypes player) {
+    if (player == static_cast<GameCore::PlayerTypes>(-1)) return;
+    auto & army = m_playerArmies[int(player)];
+    army.Initialize();
+    army.Reset();
+}
 
 // Linux XP2 RVA 0x20013a0
 void CivKnowledge::RemovePlayer(GameCore::PlayerTypes player) {
@@ -540,11 +563,20 @@ const GameCore::AI::PlayerKnowledge & CivKnowledge::GetPlayerKnowledge(GameCore:
     return m_playerKnowledge[GameCore::Player::Manager::GetInstance().GetPlayerToIndex()[int(player)]];
 }
 
+// Linux XP2 RVA 0x20bd100
+int CivKnowledge::GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) const {
+    return m_totalHostileArmiesOfType[int(eUnitType)];
+}
 
+// Linux XP2 RVA 0x2167530
+const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & CivKnowledge::GetKnownBarbCamps() const {
+    return m_barbarians;
+}
 
-
-
-
+// Linux XP2 RVA 0x21d6870
+const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() const {
+    return m_tradeKnowledge;
+}
 
 // Linux XP2 RVA 0x20045e0
 CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, const GameCore::PlotCoord & location)

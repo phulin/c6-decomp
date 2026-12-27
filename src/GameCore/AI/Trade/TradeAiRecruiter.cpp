@@ -4,7 +4,6 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/AI/Trade/TradeAiRecruiter.cpp.h"
 
 namespace GameCore::AI::Trade {
 

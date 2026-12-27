@@ -20,7 +20,6 @@
 #include "GameEffects/Instance.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Game/GreatPeopleText.cpp.h"
 
 namespace GameCore::Game {
 

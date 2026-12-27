@@ -27,7 +27,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Diplomacy/Deal/Item/Resources.cpp.h"
 
 namespace Serialization {
 IStream & operator>>(IStream &, GameCore::ResourceTypes &);
@@ -58,7 +57,11 @@ namespace GameCore::Diplomacy::Deal::Item {
 const int CurrentVersion = 2;
 const int CurrentParameterVersion = 1;
 
-
+// Linux XP2 RVA 0x2c72d70
+// Linux XP2 RVA 0x2c72c40
+Resources::~Resources() {
+    Revoke();
+}
 
 // Linux XP2 RVA 0x2c72be0
 void Resources::SetResource(ResourceTypes eResource) {

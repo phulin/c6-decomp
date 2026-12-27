@@ -1,6 +1,5 @@
 #include "GameCore/Game/TechNode.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/TechNode.cpp.h"
 
 namespace Serialization {
 

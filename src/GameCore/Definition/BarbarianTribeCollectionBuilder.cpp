@@ -4,7 +4,6 @@
 #include "GameCore/Definition/BarbarianTribeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
-#include "au/GameCore/Definition/BarbarianTribeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -46,8 +45,17 @@ GameCore::Definition::BarbarianTribe * BarbarianTribeCollectionBuilder::BuildDef
     return row;
 }
 
+// Linux XP2 RVA 0x21e9f20
+const char * BarbarianTribeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribes";
+}
 
-
-
+// Linux XP2 RVA 0x21e9f30
+const char * BarbarianTribeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CityAttackBoldness, CityAttackOperation, DefenderTag, IsCoastal, MeleeTag, Name, "
+           "PercentRangedUnits, RaidingBehaviorTree, RaidingBoldness, RangedTag, RequiredResource, "
+           "ResourceRange, ScoutingBehaviorTree, ScoutTag, SiegeTag, SupportTag, TribeType, TurnsToWarriorSpawn "
+           "FROM BarbarianTribes ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

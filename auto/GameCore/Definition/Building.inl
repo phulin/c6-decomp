@@ -3,14 +3,21 @@
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/BuildingTypeHash.inl"
+#include "GameCore/Definition/BuildingPrerequisites.inl"
+#include "GameCore/Definition/BuildingDefense.inl"
+#include "GameCore/Definition/BuildingRegionalRange.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Definition/Terrain.hpp"
-#include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Trait.hpp"
-#include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::Building::GetOuterDefenseStrength() const {
     return m_OuterDefenseStrength;
 }
@@ -139,6 +146,17 @@ inline const char * Building::GetTypeName() const { return m_BuildingType.c_str(
 }
 namespace GameCore::Definition {
 inline const char * Building::GetName() const { return m_Name.c_str(); }
+}
+namespace GameCore::Definition {
+inline void Building::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Building::SetName(const char * name) {

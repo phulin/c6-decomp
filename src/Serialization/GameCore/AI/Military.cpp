@@ -19,7 +19,6 @@
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/RecycledIDStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/AI/Military.cpp.h"
 
 namespace Serialization {
 

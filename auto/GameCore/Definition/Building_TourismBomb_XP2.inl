@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Building_TourismBomb_XP2.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Building_TourismBomb_XP2::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -19,6 +21,17 @@ inline uint32 GameCore::Definition::Building_TourismBomb_XP2::GetTypeHash() cons
 }
 inline int32 GameCore::Definition::Building_TourismBomb_XP2::GetTourismBombValue() const {
     return m_TourismBombValue;
+}
+namespace GameCore::Definition {
+inline void Building_TourismBomb_XP2::SetBuildingType(const char * buildingType) {
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Building_TourismBomb_XP2::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }

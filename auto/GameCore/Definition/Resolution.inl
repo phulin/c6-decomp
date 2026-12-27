@@ -1,6 +1,13 @@
 #pragma once
 #include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/Resolution.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
+namespace GameCore::Definition {
+inline Resolution::~Resolution() = default;
+}
 namespace GameCore::Definition {
 inline int32 Resolution::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
@@ -35,6 +42,20 @@ namespace GameCore::Definition {
 inline void Resolution::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void Resolution::SetResolutionType(const char * resolutionType) {
+    if (resolutionType) m_ResolutionType = resolutionType;
+    else m_ResolutionType.Empty();
+    m_ResolutionTypeHash = resolutionType ? GameCore::Utilities::MakeHash(resolutionType) : 0;
+}
+}
+namespace GameCore::Definition {
+inline void Resolution::SetTargetKind(const char * targetKind) {
+    if (targetKind) m_TargetKind = targetKind;
+    else m_TargetKind.Empty();
+    m_TargetKindHash = targetKind ? GameCore::Utilities::MakeHash(targetKind) : 0;
 }
 }
 namespace GameCore::Definition {

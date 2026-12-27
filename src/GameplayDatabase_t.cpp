@@ -1,4 +1,4 @@
 #include "GameplayDatabase_t.hpp"
-#include "au/GameplayDatabase_t.cpp.h"
 
-
+// Linux XP2 RVA 0x290d940
+GameplayDatabase_t::GameplayDatabase_t(Database::IDatabaseConnection1* db) : Connection(db) {}

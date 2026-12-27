@@ -2,7 +2,6 @@
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
 #include "GameCore/Unit/RockBand.hpp"
-#include "au/GameCore/Cache/Unit/RockBand.cpp.h"
 #include <cstring>
 
 namespace GameCore::Cache::Unit {

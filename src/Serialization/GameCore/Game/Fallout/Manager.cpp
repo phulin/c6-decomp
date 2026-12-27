@@ -2,7 +2,6 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Fallout/Manager.cpp.h"
 
 namespace Serialization {
 

@@ -15,7 +15,6 @@
 #include "GameCore/StormID.hpp"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
-#include "au/GameCore/Cache/ContainerOperations.cpp.h"
 
 // XP2 emits the cache records' implicit constructors and assignments
 // through these container operations.

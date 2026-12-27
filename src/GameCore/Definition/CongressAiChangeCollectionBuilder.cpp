@@ -3,7 +3,6 @@
 #include "GameCore/Definition/CongressAiChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CongressAiChange.hpp"
-#include "au/GameCore/Definition/CongressAiChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -36,8 +35,15 @@ GameCore::Definition::CongressAiChange * CongressAiChangeCollectionBuilder::Buil
     return row;
 }
 
+// Linux XP2 RVA 0x21f0e90
+const char * CongressAiChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CongressAiChanges";
+}
 
-
-
+// Linux XP2 RVA 0x21f0ea0
+const char * CongressAiChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiscussionType, PseudoYieldType, ResolutionType, Value, YieldType FROM "
+           "CongressAiChanges ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

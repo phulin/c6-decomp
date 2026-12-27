@@ -1,7 +1,6 @@
 #include "GameCore/Definition/StartingGovernmentCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartingGovernment.hpp"
-#include "au/GameCore/Definition/StartingGovernmentCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::StartingGovernment * StartingGovernmentCollectionBuilder::
     return row;
 }
 
+// Linux XP2 RVA 0x2218ba0
+const char * StartingGovernmentCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingGovernments";
+}
 
-
-
+// Linux XP2 RVA 0x2218bb0
+const char * StartingGovernmentCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Change, Era, Government FROM StartingGovernments ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

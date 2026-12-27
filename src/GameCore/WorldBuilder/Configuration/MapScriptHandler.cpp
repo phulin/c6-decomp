@@ -4,7 +4,6 @@
 #include "GameCore/Configuration/Map/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "String/Buffer.inl"
-#include "au/GameCore/WorldBuilder/Configuration/MapScriptHandler.cpp.h"
 
 namespace GameCore::WorldBuilder::Configuration {
 

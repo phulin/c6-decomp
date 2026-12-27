@@ -5,7 +5,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/OwnerPlayer.cpp.h"
 
 namespace GameEffects::Collections {
 

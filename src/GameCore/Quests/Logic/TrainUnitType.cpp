@@ -28,7 +28,6 @@
 #include "Localization/Functions.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Quests/Logic/TrainUnitType.cpp.h"
 
 namespace GameCore::Quests::Logic {
 

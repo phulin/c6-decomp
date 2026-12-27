@@ -1,7 +1,6 @@
 #include "GameCore/Definition/CorporationNameCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CorporationName.hpp"
-#include "au/GameCore/Definition/CorporationNameCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::CorporationName * CorporationNameCollectionBuilder::BuildD
     return row;
 }
 
+// Linux XP2 RVA 0x21f1b30
+const char * CorporationNameCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CorporationNames";
+}
 
-
-
+// Linux XP2 RVA 0x21f1b40
+const char * CorporationNameCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ID, NameType, TextKey FROM CorporationNames ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

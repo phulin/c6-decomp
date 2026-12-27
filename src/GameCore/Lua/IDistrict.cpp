@@ -12,7 +12,6 @@
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
-#include "au/GameCore/Lua/IDistrict.cpp.h"
 
 namespace GameCore::Lua {
 
@@ -120,7 +119,7 @@ int32 IDistrict::lSetProperty(lua_State* L) {
     uint key;
     const auto result = Utility::SetProperty(L, 2, instance->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
-        Reporting::Event::Send(0x9ef8f3e7u, instance->GetComponentID(), int(key));
+        Reporting::Event::Send(Reporting::Event::Type(0x9ef8f3e7u), instance->GetComponentID(), int(key));
     return 0;
 }
 

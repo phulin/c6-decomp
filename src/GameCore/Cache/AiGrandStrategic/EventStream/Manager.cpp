@@ -2,7 +2,6 @@
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "GameCore/Cache/AiGrandStrategic/EventStream/Manager.hpp"
-#include "au/GameCore/Cache/AiGrandStrategic/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::AiGrandStrategic::EventStream {
 

@@ -16,7 +16,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustPlayerRandomTechnologyBoostGoodyHut.cpp.h"
 
 // Linux XP2 RVA 0x234ff60
 bool GameEffects::Effects::AdjustPlayerRandomTechnologyBoostGoodyHut::SupportsRemove() const {

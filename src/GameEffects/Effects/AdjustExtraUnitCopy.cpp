@@ -28,7 +28,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustExtraUnitCopy.cpp.h"
 
 // Linux XP2 RVA 0x234b970
 void GameEffects::Effects::AdjustExtraUnitCopy::AttachModifier(int modifierId) {

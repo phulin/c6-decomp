@@ -33,7 +33,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/IdList.hpp"
 #include "RecycledIDContainer.inl"
-#include "au/GameCore/AI/BehaviorTree/RecruitUnitsNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

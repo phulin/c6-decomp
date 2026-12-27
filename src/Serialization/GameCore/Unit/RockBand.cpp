@@ -6,7 +6,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexSerializer/Functions.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Unit/RockBand.cpp.h"
 
 namespace Serialization {
 

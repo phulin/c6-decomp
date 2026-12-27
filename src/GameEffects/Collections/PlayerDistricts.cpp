@@ -11,7 +11,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/PlayerDistricts.cpp.h"
 
 namespace GameEffects::Collections {
 

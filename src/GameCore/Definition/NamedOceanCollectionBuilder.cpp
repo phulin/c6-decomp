@@ -3,7 +3,6 @@
 #include "GameCore/Definition/NamedOceanCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedOcean.hpp"
-#include "au/GameCore/Definition/NamedOceanCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,8 +16,14 @@ GameCore::Definition::NamedOcean * NamedOceanCollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x2203f40
+const char * NamedOceanCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedOceans";
+}
 
-
-
+// Linux XP2 RVA 0x2203f50
+const char * NamedOceanCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedOceanType FROM NamedOceans ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

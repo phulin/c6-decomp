@@ -17,7 +17,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AddFavor.cpp.h"
 
 // Linux XP2 RVA 0x23cc980
 bool GameEffects::Effects::AddFavor::SupportsRemove() const {

@@ -12,7 +12,6 @@
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/BehaviorTree/HasGreatPersonNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

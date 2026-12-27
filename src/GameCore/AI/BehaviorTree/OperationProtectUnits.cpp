@@ -57,7 +57,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ModifierDefinitionReference.hpp"
 #include "GameCore/AI/ValueHorizon.hpp"
-#include "au/GameCore/AI/BehaviorTree/OperationProtectUnits.cpp.h"
 
 // OperationAttack.cpp reads the archived target before copying the
 // destination at 0x26f3bdb. GetTargetPoint has no cleanup edge there.

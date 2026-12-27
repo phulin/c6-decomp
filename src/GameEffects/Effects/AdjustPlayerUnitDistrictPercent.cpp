@@ -44,7 +44,6 @@
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustPlayerUnitDistrictPercent.cpp.h"
 
 namespace GameEffects::Effects {
 

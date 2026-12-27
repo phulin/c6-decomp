@@ -8,7 +8,6 @@
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/CombatResults.cpp.h"
 
 namespace GameEffects::Collections {
 

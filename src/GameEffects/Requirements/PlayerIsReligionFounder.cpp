@@ -11,7 +11,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IReligionInterface.hpp"
-#include "au/GameEffects/Requirements/PlayerIsReligionFounder.cpp.h"
 
 namespace GameEffects::Requirements {
 

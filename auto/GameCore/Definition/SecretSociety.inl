@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/SecretSociety.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::SecretSociety::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -75,6 +78,17 @@ namespace GameCore::Definition {
 inline void SecretSociety::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void SecretSociety::SetSecretSocietyType(const char * secretSocietyType) {
+    if (secretSocietyType) {
+        m_SecretSocietyType = secretSocietyType;
+        m_SecretSocietyTypeHash = GameCore::Utilities::MakeHash(secretSocietyType);
+    } else {
+        m_SecretSocietyType.Empty();
+        m_SecretSocietyTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

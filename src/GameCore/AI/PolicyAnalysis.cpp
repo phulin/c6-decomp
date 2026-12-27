@@ -18,15 +18,19 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Eras.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/PolicyAnalysis.cpp.h"
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x202afb0
+PolicyAnalysis::PolicyAnalysis()
+    : m_policy(static_cast<decltype(m_policy)>(-1)), m_darkAgePolicy(false), m_goldenAgePolicy(false),
+      m_minEraChronology(-1), m_maxEraChronology(-1), m_player(nullptr), m_value(-1) {}
 
+// Linux XP2 RVA 0x203bbf0
+GameCore::PolicyTypes PolicyAnalysis::Policy() const { return m_policy; }
 
-
-
-
+// Linux XP2 RVA 0x203bd40
+GameCore::GovernmentSlotTypes PolicyAnalysis::SlotType() const { return m_slotType; }
 
 } // namespace GameCore::AI
 
@@ -51,7 +55,10 @@ void PolicyAnalysis::Initialize(GameCore::PolicyTypes policy, const GameCore::Pl
     m_player = player;
 }
 
-
+// Linux XP2 RVA 0x20379e0
+GameCore::FixedPoint PolicyAnalysis::Value() const {
+    return m_value;
+}
 
 // Linux XP2 RVA 0x202b010
 void PolicyAnalysis::Execute(const uint32) {

@@ -20,13 +20,17 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/AI/MayhemTracker.cpp.h"
 
-
+// Linux XP2 RVA 0x2988a20
+float GameCore::AI::MayhemTracker::GetMayhem() const {
+    return m_currentMayhem;
+}
 
 namespace GameCore::AI {
 
-
+// Linux XP2 RVA 0x20f46c0
+MayhemTracker::MayhemTracker()
+    : m_currentMayhem(0.0f) {}
 
 // Linux XP2 RVA 0x20f5870
 void MayhemTracker::LogCapture(const GameCore::Unit::Instance * attacker,
@@ -52,7 +56,8 @@ void MayhemTracker::LogCapture(const GameCore::Unit::Instance * attacker,
 
 namespace GameCore::AI {
 
-
+// Linux XP2 RVA 0x20f46d0
+MayhemTracker::~MayhemTracker() = default;
 
 // Linux XP2 RVA 0x20f4d90
 void MayhemTracker::LogDeath(const Unit::Instance* attacker, const District::Instance* deadDistrict,

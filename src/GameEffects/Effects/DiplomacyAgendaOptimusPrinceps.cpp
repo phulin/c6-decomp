@@ -12,7 +12,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Effects/DiplomacyAgendaOptimusPrinceps.cpp.h"
 
 // Linux XP2 RVA 0x2364080
 bool GameEffects::Effects::DiplomacyAgendaOptimusPrinceps::SupportsRemove() const {

@@ -13,7 +13,6 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/Context/Globals.cpp.h"
 
 // Linux XP2 RVA 0x290b920
 GameCore::Player::Manager & GameCore::Context::Globals::GetPlayerManager() {
@@ -34,9 +33,15 @@ GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
     return loggingManager->GetLogFile(0x2a318542);
 }
 
+// Linux XP2 RVA 0x263d820
+GameCore::Configuration::Game::Instance * Globals::EditConfiguration() {
+    return ms_pkConfiguration;
+}
 
-
-
+// Linux XP2 RVA 0x263d880
+GameCore::Context::Instance * Globals::EditContext() {
+    return ms_pkCurrentContext;
+}
 
 // Linux XP2 RVA 0x290b8e0
 ::Database::IDatabaseConnection1 * Globals::GetConfigurationDatabase() {
@@ -91,7 +96,10 @@ GameCore::Player::Instance& Globals::EditPlayer(PlayerTypes ePlayer) {
     return ms_pkCurrentGame->GetPlayer(ePlayer);
 }
 
-
+// Linux XP2 RVA 0x290b990
+bool Globals::IsPlayerAlive(PlayerTypes ePlayer) {
+    return ms_pkCurrentGame->GetPlayer(ePlayer).IsAlive();
+}
 
 // Linux XP2 RVA 0x290b9b0
 const GameCore::Map::Player::Visibility::Instance& Globals::GetPlayerVisibility(PlayerTypes ePlayer) {

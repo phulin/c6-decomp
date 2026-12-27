@@ -14,11 +14,11 @@
 #include "GameEffects/LexicalConversion/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/TextProvider.cpp.h"
 
 namespace GameEffects {
 
-
+// Linux XP2 RVA 0x233b940
+TextProvider::TextProvider(Instance& gameEffects) : m_GameEffects(gameEffects) {}
 
 // Linux XP2 RVA 0x233ba90
 std::string TextProvider::GetTextKeyByContext(

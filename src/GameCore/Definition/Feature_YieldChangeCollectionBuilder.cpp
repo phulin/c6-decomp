@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Feature_YieldChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature_YieldChange.hpp"
-#include "au/GameCore/Definition/Feature_YieldChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::Feature_YieldChange * Feature_YieldChangeCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x21f9940
+const char * Feature_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Feature_YieldChanges";
+}
 
-
-
+// Linux XP2 RVA 0x21f9950
+const char * Feature_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, YieldChange, YieldType FROM Feature_YieldChanges ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -17,7 +17,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Effects/DiplomacyAgendaAyyubidDynasty.cpp.h"
 
 // Linux XP2 RVA 0x2360ac0
 bool GameEffects::Effects::DiplomacyAgendaAyyubidDynasty::SupportsRemove() const {

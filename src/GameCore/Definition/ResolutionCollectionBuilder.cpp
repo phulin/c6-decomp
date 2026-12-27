@@ -5,7 +5,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Resolution.hpp"
-#include "au/GameCore/Definition/ResolutionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -56,8 +55,16 @@ GameCore::Definition::Resolution * ResolutionCollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x2215000
+const char * ResolutionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resolutions";
+}
 
-
-
+// Linux XP2 RVA 0x2215010
+const char * ResolutionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AILuaTargetChooser, AITargetChooser, EarliestEra, Effect1Description, "
+           "Effect2Description, InjectionOnly, LatestEra, Name, ResolutionType, TargetKind, ValidationLua FROM "
+           "Resolutions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

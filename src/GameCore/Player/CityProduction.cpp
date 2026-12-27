@@ -1,12 +1,19 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Cities.hpp"
-#include "au/GameCore/Player/CityProduction.cpp.h"
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x1fccc30
+BuildingTypes Cities::GetBuildBuilding(BuildingTypes eBuilding) const {
+    const int index = static_cast<int>(eBuilding);
+    return index < 0 ? BuildingTypes(-1) : m_buildingBuildMap.get()[index];
+}
 
-
-
+// Linux XP2 RVA 0x1fe29e0
+bool Cities::CanEverConstruct(BuildingTypes eBuilding) const {
+    const int index = static_cast<int>(eBuilding);
+    return index >= 0 && m_buildingBuildMap.get()[index] == eBuilding;
+}
 
 // Linux XP2 RVA 0x2a5a650
 bool Cities::IsCityProductionBanned(BuildingTypes eBuilding) const {

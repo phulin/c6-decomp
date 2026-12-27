@@ -9,7 +9,6 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
-#include "au/GameCore/Lua/IPlayerDiplomacy.cpp.h"
 
 namespace GameCore::Lua {
 

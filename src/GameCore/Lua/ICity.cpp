@@ -22,7 +22,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/IModifier.hpp"
 #include "GameEffects/ModifierSystem.hpp"
-#include "au/GameCore/Lua/ICity.cpp.h"
 #include <string>
 
 namespace GameCore::Lua {
@@ -205,7 +204,7 @@ int32 ICity::lSetProperty(lua_State* L) {
     uint key;
     const auto result = Utility::SetProperty(L, 2, instance->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
-        Reporting::Event::Send(0x30fbf8d2u, instance->GetComponentID(), int(key));
+        Reporting::Event::Send(Reporting::Event::Type(0x30fbf8d2u), instance->GetComponentID(), int(key));
     return 0;
 }
 

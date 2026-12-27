@@ -8,7 +8,6 @@
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameEffects/Requirements/SimpleRequirement.cpp.h"
 
 #include <sstream>
 

@@ -3,7 +3,6 @@
 #include "GameCore/Definition/GameSpeed_ScalingCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GameSpeed_Scaling.hpp"
-#include "au/GameCore/Definition/GameSpeed_ScalingCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -19,8 +18,15 @@ GameCore::Definition::GameSpeed_Scaling * GameSpeed_ScalingCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x21f9fa0
+const char * GameSpeed_ScalingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GameSpeed_Scalings";
+}
 
-
-
+// Linux XP2 RVA 0x21f9fb0
+const char * GameSpeed_ScalingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DefaultCostMultiplier, GameSpeedScalingType, GameSpeedType, ScalingType FROM "
+           "GameSpeed_Scalings ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

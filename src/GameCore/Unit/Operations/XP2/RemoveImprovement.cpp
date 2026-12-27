@@ -10,7 +10,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/XP2/RemoveImprovement.cpp.h"
 
 namespace GameCore::Unit::Operations::XP2 {
 

@@ -5,7 +5,6 @@
 #include "FixedPointT.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/City/Growth.cpp.h"
 
 #include <climits>
 #include <cstddef>

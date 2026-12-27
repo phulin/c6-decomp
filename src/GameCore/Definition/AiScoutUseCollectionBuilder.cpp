@@ -1,7 +1,6 @@
 #include "GameCore/Definition/AiScoutUseCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AiScoutUse.hpp"
-#include "au/GameCore/Definition/AiScoutUseCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,8 +13,14 @@ GameCore::Definition::AiScoutUse * AiScoutUseCollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x21e8db0
+const char * AiScoutUseCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiScoutUses";
+}
 
-
-
+// Linux XP2 RVA 0x21e8dc0
+const char * AiScoutUseCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ScoutUseType FROM AiScoutUses ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

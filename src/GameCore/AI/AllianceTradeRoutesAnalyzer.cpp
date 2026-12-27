@@ -1,6 +1,5 @@
 #include "GameCore/AI/AllianceTradeRoutesAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "au/GameCore/AI/AllianceTradeRoutesAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

@@ -2,7 +2,6 @@
 #include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/CultureUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

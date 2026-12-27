@@ -13,7 +13,6 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/Requirements/PlayerFoundedNoReligion.cpp.h"
 
 namespace GameEffects::Requirements {
 

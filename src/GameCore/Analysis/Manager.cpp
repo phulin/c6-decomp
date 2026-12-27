@@ -17,7 +17,6 @@
 #include "Platform/Functions.hpp"
 #include "String/Basic.hpp"
 #include "Telemetry/TagData.inl"
-#include "au/GameCore/Analysis/Manager.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

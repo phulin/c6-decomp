@@ -10,7 +10,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
-#include "au/GameCore/Game/History/OnPlayersMet/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnPlayersMet {
 

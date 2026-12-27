@@ -19,7 +19,6 @@
 #include "GameEffects/Requirements/Victory/Functions.hpp"
 #include "GameEffects/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Requirements/TeamHasMostTerritory.cpp.h"
 
 namespace GameEffects::Requirements {
 

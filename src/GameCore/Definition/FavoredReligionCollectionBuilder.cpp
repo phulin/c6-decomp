@@ -3,7 +3,6 @@
 #include "GameCore/Definition/FavoredReligionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/FavoredReligion.hpp"
-#include "au/GameCore/Definition/FavoredReligionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,8 +25,14 @@ GameCore::Definition::FavoredReligion * FavoredReligionCollectionBuilder::BuildD
     return row;
 }
 
+// Linux XP2 RVA 0x21f8920
+const char * FavoredReligionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from FavoredReligions";
+}
 
-
-
+// Linux XP2 RVA 0x21f8930
+const char * FavoredReligionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, LeaderType, ReligionType FROM FavoredReligions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

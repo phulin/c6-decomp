@@ -53,7 +53,6 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "ASL/StdLib/Sort.inl"
-#include "au/GameCore/AI/UnitProduction.cpp.h"
 #include <algorithm>
 #include <functional>
 
@@ -108,9 +107,15 @@ bool UnitProduction::IsReady() const {
     return m_hasTargets && m_offenseUnits.size() != 0;
 }
 
+// Linux XP2 RVA 0x20dfff0
+UnitProduction::const_iterator UnitProduction::begin() const {
+    return m_offenseUnits.begin();
+}
 
-
-
+// Linux XP2 RVA 0x20e0000
+UnitProduction::const_iterator UnitProduction::end() const {
+    return m_offenseUnits.end();
+}
 
 // Linux XP2 RVA 0x21bedf0
 bool UnitProduction::OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a,

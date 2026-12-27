@@ -10,7 +10,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/AllDistrictsAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

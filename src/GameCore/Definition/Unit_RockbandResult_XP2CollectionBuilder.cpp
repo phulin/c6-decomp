@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Unit_RockbandResult_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit_RockbandResult_XP2.hpp"
-#include "au/GameCore/Definition/Unit_RockbandResult_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,8 +22,15 @@ GameCore::Definition::Unit_RockbandResult_XP2 * Unit_RockbandResult_XP2Collectio
     return row;
 }
 
+// Linux XP2 RVA 0x221e940
+const char * Unit_RockbandResult_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_RockbandResults_XP2";
+}
 
-
-
+// Linux XP2 RVA 0x221e950
+const char * Unit_RockbandResult_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AlbumSales, BaseProbability, Description, Dies, ExtraPromotion, GainsLevel, Name, "
+           "PerformanceStars, ResultType, TourismBomb FROM Unit_RockbandResults_XP2 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

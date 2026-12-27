@@ -9,7 +9,6 @@
 #include "GameCore/Cache/PlayerCulture/EventStream/Manager.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/EventEntryVector.hpp"
-#include "au/GameCore/Cache/PlayerCulture/EventStream/Entries.cpp.h"
 
 namespace GameCore::Cache::PlayerCulture::EventStream {
 

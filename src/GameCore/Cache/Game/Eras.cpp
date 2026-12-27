@@ -5,7 +5,6 @@
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Rules/Era/Shared/Instance.hpp"
-#include "au/GameCore/Cache/Game/Eras.cpp.h"
 
 // Linux XP2 RVA 0x274aad0
 void GameCore::Cache::Game::Eras::Uninitialize() {

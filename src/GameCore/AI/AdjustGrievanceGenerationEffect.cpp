@@ -8,7 +8,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustGrievanceGenerationEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_GRIEVANCE;

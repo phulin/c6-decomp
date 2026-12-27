@@ -7,7 +7,6 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/Religion.cpp.h"
 
 // Linux XP2 RVA 0x27e5780
 void GameCore::Cache::Player::Religion::Uninitialize() {

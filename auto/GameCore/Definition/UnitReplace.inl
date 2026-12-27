@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/UnitReplace.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::UnitReplace::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -13,6 +15,17 @@ inline uint32 GameCore::Definition::UnitReplace::GetTypeHash() const {
 }
 inline int32 GameCore::Definition::UnitReplace::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
+}
+namespace GameCore::Definition {
+inline void UnitReplace::SetCivUniqueUnitType(const char * civUniqueUnitType) {
+    if (civUniqueUnitType) {
+        m_CivUniqueUnitType = civUniqueUnitType;
+        m_CivUniqueUnitTypeHash = GameCore::Utilities::MakeHash(civUniqueUnitType);
+    } else {
+        m_CivUniqueUnitType.Empty();
+        m_CivUniqueUnitTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void UnitReplace::SetReplacesUnitType(const char * replacesUnitType) {

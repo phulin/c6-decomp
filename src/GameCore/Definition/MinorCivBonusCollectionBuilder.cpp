@@ -1,7 +1,6 @@
 #include "GameCore/Definition/MinorCivBonusCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/MinorCivBonus.hpp"
-#include "au/GameCore/Definition/MinorCivBonusCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::MinorCivBonus * MinorCivBonusCollectionBuilder::BuildDefin
     return row;
 }
 
+// Linux XP2 RVA 0x2202840
+const char * MinorCivBonusCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MinorCivBonuses";
+}
 
-
-
+// Linux XP2 RVA 0x2202850
+const char * MinorCivBonusCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MinorCivBonusType, Name FROM MinorCivBonuses ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

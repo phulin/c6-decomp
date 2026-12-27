@@ -58,7 +58,6 @@
 #include <EASTL/sort.h>
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Heroes.hpp"
-#include "au/GameCore/Player/Heroes.cpp.h"
 
 namespace GameCore::Player {
 
@@ -191,7 +190,19 @@ void Heroes::SetHeroDiscovered(GameCore::HeroClassTypes eHeroClass, bool bDiscov
                                   message, summary, variables);
 }
 
-
+// Linux XP2 RVA 0x269c350
+GameCore::HeroClassTypes Heroes::GetNextHeroClassDiscovery() const {
+    if (!IsAllowedToUse()) return static_cast<GameCore::HeroClassTypes>(-1);
+    const auto& order = m_aeHeroDiscoveryOrder.get();
+    if (order.size() == 0) return static_cast<GameCore::HeroClassTypes>(-1);
+    GameCore::HeroClassTypes eNextHero = static_cast<GameCore::HeroClassTypes>(-1);
+    for (const auto& entry : order) {
+        eNextHero = entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)
+            ? entry.m_eHeroClass : eNextHero;
+        if (entry.m_eHeroClass != static_cast<GameCore::HeroClassTypes>(-1)) break;
+    }
+    return eNextHero;
+}
 
 // Linux XP2 RVA 0x269c620
 int Heroes::GetHeroTotalLifespanMod(GameCore::HeroClassTypes eHeroClass) const {
@@ -558,9 +569,26 @@ bool Heroes::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     return false;
 }
 
+// Linux XP2 RVA 0x269d8e0
+void Heroes::SetHeroLastAppearanceEra(GameCore::HeroClassTypes eHeroClassType,
+                                     GameCore::EraTypes eEraType) {
+    auto& claims = m_aeHeroClaims.edit();
+    for (auto& claim : claims) {
+        if (claim.m_eHeroClass == eHeroClassType) {
+            claim.m_eLastAppearanceEra = eEraType;
+            break;
+        }
+    }
+}
 
-
-
+// Linux XP2 RVA 0x269d940
+GameCore::EraTypes Heroes::GetHeroLastAppearanceEra(GameCore::HeroClassTypes eHeroClassType) const {
+    const auto& claims = m_aeHeroClaims.get();
+    for (const auto& claim : claims) {
+        if (claim.m_eHeroClass == eHeroClassType) return claim.m_eLastAppearanceEra;
+    }
+    return static_cast<GameCore::EraTypes>(-1);
+}
 
 // Linux XP2 RVA 0x269d990
 bool Heroes::IsHeroUnitAlive(GameCore::HeroClassTypes eHeroClassType) const {
@@ -590,7 +618,7 @@ void Heroes::OnPlayerPropertyChanged(const GameCore::Player::Instance* pkPlayer,
         const int iNewLifespan = iCurLifespan + xLifespanDelta.AsInt();
         pkEditUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iNewLifespan);
         Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pkEditUnit, 0xb16c65f9u);
-        Reporting::Event::Send(0xbba42db5u, pkEditUnit->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0xbba42db5u), pkEditUnit->GetComponentID(),
                               static_cast<int>(uiKey));
     }
 }
@@ -620,7 +648,7 @@ void Heroes::OnCityPropertyChanged(const GameCore::City::Instance* pkCity,
         const int iNewLifespan = iCurLifespan + xLifespanDelta.AsInt();
         pkEditUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iNewLifespan);
         Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pkEditUnit, 0xb16c65f9u);
-        Reporting::Event::Send(0xbba42db5u, pkEditUnit->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0xbba42db5u), pkEditUnit->GetComponentID(),
                               static_cast<int>(uiKey));
     }
 }
@@ -641,7 +669,10 @@ void Heroes::OnBuildingConstructed(GameCore::City::Instance* pkCity,
     RefreshHeroDiscoveryProject();
 }
 
-
+// Linux XP2 RVA 0x265b010
+GameCore::Player::HeroDiscoveryWeightArray Heroes::GetDiscoveryOrder() const {
+    return m_aeHeroDiscoveryOrder.get();
+}
 
 // Linux XP2 RVA 0x269be30
 void Heroes::UnsubscribeFromSignals() {
@@ -653,7 +684,8 @@ void Heroes::UnsubscribeFromSignals() {
 
 } // namespace GameCore::Player
 
-
+// Linux XP2 RVA 0x269be70
+void GameCore::Player::Heroes::DoTurn() {}
 
 namespace GameCore::Player {
 
@@ -662,11 +694,27 @@ bool Heroes::IsAllowedToUse() const {
     return Game::HeroesManager::Get().IsAllowedToUse(m_pkParent->GetID());
 }
 
+// Linux XP2 RVA 0x269c320
+bool Heroes::CanDiscoverHeroes() const {
+    return IsAllowedToUse() && m_aeHeroDiscoveryOrder.get().size() != 0;
+}
 
+// Linux XP2 RVA 0x269da30
+void Heroes::OnPlayerInitialized(GameCore::Player::Instance * pkPlayer) {
+    if (pkPlayer && pkPlayer == m_pkParent && IsAllowedToUse() &&
+        m_aeHeroDiscoveryOrder.get().size() == 0)
+        RebuildHeroDiscoveryOrder();
+}
 
-
-
-
+// Linux XP2 RVA 0x269c290
+void Heroes::RefreshHeroDiscoveryProject() {
+    if (m_eDiscoverHeroProject == ProjectTypes::NO_PROJECT) return;
+    if (!CanDiscoverHeroes()) {
+        Context::Globals::EditPlayer(m_pkParent->GetID()).RemoveSpecialAllowedProject(m_eDiscoverHeroProject);
+    } else if (!Context::Globals::GetPlayer(m_pkParent->GetID()).GetSpecialAllowedProject(m_eDiscoverHeroProject)) {
+        Context::Globals::EditPlayer(m_pkParent->GetID()).AddSpecialAllowedProject(m_eDiscoverHeroProject);
+    }
+}
 
 // Linux XP2 RVA 0x269bdb0
 void Heroes::Uninitialize() {

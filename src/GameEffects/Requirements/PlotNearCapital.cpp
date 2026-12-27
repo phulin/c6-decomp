@@ -16,7 +16,6 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Requirements/PlotNearCapital.cpp.h"
 
 namespace GameEffects::Requirements {
 

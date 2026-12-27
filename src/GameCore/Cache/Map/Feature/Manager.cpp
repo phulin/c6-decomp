@@ -6,7 +6,6 @@
 #include "GameCore/PlotCoord.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Cache/Map/Feature/Manager.cpp.h"
 
 namespace GameCore::Cache::Map::Feature {
 

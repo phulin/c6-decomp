@@ -3,7 +3,6 @@
 #include "GameCore/Definition/GovernorPromotionConditionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernorPromotionCondition.hpp"
-#include "au/GameCore/Definition/GovernorPromotionConditionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -22,8 +21,15 @@ GameCore::Definition::GovernorPromotionCondition * GovernorPromotionConditionCol
     return row;
 }
 
+// Linux XP2 RVA 0x21fbca0
+const char * GovernorPromotionConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotionConditions";
+}
 
-
-
+// Linux XP2 RVA 0x21fbcb0
+const char * GovernorPromotionConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, EarliestGameEra, GovernorPromotionType, HiddenWithoutPrereqs FROM "
+           "GovernorPromotionConditions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

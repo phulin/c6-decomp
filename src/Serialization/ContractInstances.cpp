@@ -4,7 +4,6 @@
 #include "GameCore/AI/Control/TechResearchContract.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "Serialization/AutoVariable.inl"
-#include "au/Serialization/ContractInstances.cpp.h"
 
 // Linux XP2 RVA 0x20192e0
 template Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract> const&);

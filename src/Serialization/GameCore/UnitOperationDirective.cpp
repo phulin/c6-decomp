@@ -1,6 +1,5 @@
 #include "GameCore/UnitOperationDirective.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/UnitOperationDirective.cpp.h"
 
 namespace Serialization {
 

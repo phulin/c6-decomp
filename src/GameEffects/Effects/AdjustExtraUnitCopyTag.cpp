@@ -27,7 +27,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustExtraUnitCopyTag.cpp.h"
 
 namespace GameEffects::Effects {
 

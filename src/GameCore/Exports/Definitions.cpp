@@ -43,7 +43,6 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "Types/guid_t.hpp"
 #include "Types/Functions.hpp"
-#include "au/GameCore/Exports/Definitions.cpp.h"
 
 namespace GameCore::Exports {
 

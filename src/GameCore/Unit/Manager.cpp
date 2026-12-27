@@ -44,7 +44,6 @@
 #include "GameCore/Unit/MovementObstacles.hpp"
 #include "Serialization/IStream.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Manager.cpp.h"
 
 // Linux XP2 RVA 0x26aee70
 void GameCore::Unit::Manager::Uninitialize() {
@@ -308,7 +307,7 @@ void Manager::RestoreMovement(Instance* unit) {
     FixedPoint xMovesRemaining(unit->GetMovesRemaining());
     if (xMaxMoves != xMovesRemaining) {
         unit->ChangeMovesRemaining(xMaxMoves - unit->GetMovesRemaining());
-        Reporting::Event::Send(0x6e8a2f93, unit->GetComponentID(), xMaxMoves);
+        Reporting::Event::Send(Reporting::Event::Type(0x6e8a2f93), unit->GetComponentID(), xMaxMoves);
     }
     bool bCanHeal = !unit->IsBarbarian();
     if (unit->GetActivityType() == static_cast<UnitActivityTypes>(0x5ff1bbdf)) {
@@ -395,7 +394,7 @@ void Manager::SetHiddenVisibility(Instance* unit, bool hidden) {
         }
         if (bNewLocalVisibility != bPrevLocalVisibility) {
             if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
-                Reporting::Event::Send(0xc1300ee7,
+                Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7),
                     Reporting::Value(0xf0548bb7, unit->GetComponentID()),
                     Reporting::Value(0xd6fcf3e4, static_cast<int>(eNewLocalRevealedState)),
                     Reporting::Value(0x6e05ff7, false));

@@ -3,7 +3,6 @@
 #include "GameCore/Definition/StartEra_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartEra_XP2.hpp"
-#include "au/GameCore/Definition/StartEra_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -21,8 +20,14 @@ GameCore::Definition::StartEra_XP2 * StartEra_XP2CollectionBuilder::BuildDefinit
     return row;
 }
 
+// Linux XP2 RVA 0x2218520
+const char * StartEra_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartEras_XP2";
+}
 
-
-
+// Linux XP2 RVA 0x2218530
+const char * StartEra_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiploVP, EraType FROM StartEras_XP2 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

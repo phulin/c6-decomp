@@ -14,15 +14,23 @@
 #include "GameCore/AI/Planning/PlotsOnly.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/AI/Planning/PlotsOnly.cpp.h"
 
-
+// Linux XP2 RVA 0x294a9d0
+bool GameCore::AI::Planning::PlotsOnly::GetsCombatInfo() const {
+    return false;
+}
 
 namespace GameCore::AI::Planning {
 
+// Linux XP2 RVA 0x213cd30
+PlotsOnly::iterator PlotsOnly::begin() {
+    return m_plots.begin();
+}
 
-
-
+// Linux XP2 RVA 0x213cd40
+PlotsOnly::iterator PlotsOnly::end() {
+    return m_plots.end();
+}
 
 // Linux XP2 RVA 0x21b78b0
 PlotsOnly::PlotsOnly() = default;

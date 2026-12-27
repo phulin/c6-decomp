@@ -9,7 +9,6 @@
 #include "GameEffects/Effects/AllianceEffect.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustDisableInfluence.cpp.h"
 
 // Linux XP2 RVA 0x23a4800
 bool GameEffects::Effects::AdjustDisableInfluence::SupportsRemove() const {

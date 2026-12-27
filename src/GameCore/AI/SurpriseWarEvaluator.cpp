@@ -10,7 +10,6 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/SurpriseWarEvaluator.cpp.h"
 #include <algorithm>
 
 namespace GameCore::AI {
@@ -66,7 +65,16 @@ bool SurpriseWarEvaluator::IsReady(
     return false;
 }
 
-
+// Linux XP2 RVA 0x208bb80
+void SurpriseWarEvaluator::TakeAction(
+    GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & opponent,
+    GameCore::WarTypes) {
+    GameCore::Diplomacy::Manager::SendAction(
+        GameCore::Diplomacy::Action::SetWarState::Create(
+            owner.GetID(), opponent.GetID(),
+            GameCore::WarTypes::SURPRISE_WAR, false));
+}
 
 // Linux XP2 RVA 0x208ba50
 void SurpriseWarEvaluator::PrepareAction(

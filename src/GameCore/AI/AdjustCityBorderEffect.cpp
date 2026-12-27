@@ -5,7 +5,6 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityBorderEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_CULTURE;

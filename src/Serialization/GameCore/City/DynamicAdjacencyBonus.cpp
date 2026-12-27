@@ -7,7 +7,6 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/City/DynamicAdjacencyBonus.cpp.h"
 
 namespace Serialization {
 

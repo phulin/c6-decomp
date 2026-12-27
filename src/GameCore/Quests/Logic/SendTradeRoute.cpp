@@ -11,7 +11,6 @@
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Quests/Logic/SendTradeRoute.cpp.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -34,7 +33,11 @@ void SendTradeRoute::WriteParameterData(::Serialization::OStream &, const GameCo
 void SendTradeRoute::ReadParameterData(::Serialization::IStream &, GameCore::Quests::QuestData &) {}
 
 
-
+// Linux XP2 RVA 0x2c97820
+// Linux XP2 RVA 0x2c97880
+SendTradeRoute::~SendTradeRoute() {
+    m_OnTradeRouteStartedHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x2c97a70
 void SendTradeRoute::CompleteQuest_Impl(Quests::QuestData & kQuestData) {

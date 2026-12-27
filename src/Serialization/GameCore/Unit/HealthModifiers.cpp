@@ -1,6 +1,5 @@
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Unit/HealthModifiers.cpp.h"
 
 namespace Serialization {
 

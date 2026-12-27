@@ -20,7 +20,6 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Game/ReligionData.hpp"
-#include "au/GameEffects/Requirements/PlayerReligionNotReceived.cpp.h"
 
 namespace GameEffects::Requirements {
 

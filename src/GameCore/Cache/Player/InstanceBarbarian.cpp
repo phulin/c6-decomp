@@ -1,7 +1,6 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/Cache/Player/InstanceBarbarian.cpp.h"
 
 namespace GameCore::Cache::Player {
 

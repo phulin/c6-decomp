@@ -27,14 +27,15 @@
 #include "GameEffects/Effects/UnitTeleport.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/Memory/Allocator.inl"
-#include "au/GameEffects/Effects/EffectLifetime.cpp.h"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2574c30
 AdjustAlliancePlayerStrengthModifier::AdjustAlliancePlayerStrengthModifier() = default;
 
-
+// Linux XP2 RVA 0x2435870
+// Linux XP2 RVA 0x24358a0
+AdjustAlliancePlayerStrengthModifier::~AdjustAlliancePlayerStrengthModifier() = default;
 
 // Linux XP2 RVA 0x25751a0
 AdjustAttackerStrengthModifier::AdjustAttackerStrengthModifier() = default;
@@ -57,12 +58,16 @@ AdjustDefenderStrengthModifier::AdjustDefenderStrengthModifier() = default;
 // Linux XP2 RVA 0x2435d40
 AdjustDefenderStrengthModifier::~AdjustDefenderStrengthModifier() = default;
 
-
+// Linux XP2 RVA 0x2431bb0
+// Linux XP2 RVA 0x2431bd0
+AdjustExtraUnitCopyTag::~AdjustExtraUnitCopyTag() = default;
 
 // Linux XP2 RVA 0x249cfe0
 AdjustPlayerStrengthModifier::AdjustPlayerStrengthModifier() = default;
 
-
+// Linux XP2 RVA 0x24323a0
+// Linux XP2 RVA 0x24323d0
+AdjustPlayerStrengthModifier::~AdjustPlayerStrengthModifier() = default;
 
 // Linux XP2 RVA 0x24a7110
 AdjustPlotYield::AdjustPlotYield() = default;
@@ -81,7 +86,9 @@ AdjustTechnologyBoost::~AdjustTechnologyBoost() = default;
 // Linux XP2 RVA 0x2593db0
 AdjustUnitCombatUnitCapture::AdjustUnitCombatUnitCapture() = default;
 
-
+// Linux XP2 RVA 0x24364b0
+// Linux XP2 RVA 0x24364e0
+AdjustUnitCombatUnitCapture::~AdjustUnitCombatUnitCapture() = default;
 
 // Linux XP2 RVA 0x2614e40
 AdjustUnitPostCombatYield::AdjustUnitPostCombatYield() = default;
@@ -100,12 +107,16 @@ AdjustUnitProduction::~AdjustUnitProduction() = default;
 // Linux XP2 RVA 0x25968e0
 AdjustUnitStrengthFromCulturalIdentity::AdjustUnitStrengthFromCulturalIdentity() = default;
 
-
+// Linux XP2 RVA 0x2436610
+// Linux XP2 RVA 0x2436640
+AdjustUnitStrengthFromCulturalIdentity::~AdjustUnitStrengthFromCulturalIdentity() = default;
 
 // Linux XP2 RVA 0x2597930
 AllianceEffect::AllianceEffect() = default;
 
-
+// Linux XP2 RVA 0x2436930
+// Linux XP2 RVA 0x2436960
+AlliancePlayersShareSuzerain::~AlliancePlayersShareSuzerain() = default;
 
 // Linux XP2 RVA 0x24d0d00
 AttachModifierEffect::AttachModifierEffect() = default;
@@ -145,7 +156,9 @@ AttachModifierToPlayerType::~AttachModifierToPlayerType() = default;
 // Linux XP2 RVA 0x259b510
 AttachUnitModifier::AttachUnitModifier() = default;
 
-
+// Linux XP2 RVA 0x2436a20
+// Linux XP2 RVA 0x2436a50
+AttachUnitModifier::~AttachUnitModifier() = default;
 
 // Linux XP2 RVA 0x261fa80
 GrantRouteInRadius::GrantRouteInRadius() = default;
@@ -153,7 +166,9 @@ GrantRouteInRadius::GrantRouteInRadius() = default;
 // Linux XP2 RVA 0x24ef4c0
 GrantStrengthPerAdjacentUnitType::GrantStrengthPerAdjacentUnitType() = default;
 
-
+// Linux XP2 RVA 0x24348b0
+// Linux XP2 RVA 0x24348e0
+GrantStrengthPerAdjacentUnitType::~GrantStrengthPerAdjacentUnitType() = default;
 
 // Linux XP2 RVA 0x25fdfd0
 TooltippedTrackedValue::TooltippedTrackedValue()

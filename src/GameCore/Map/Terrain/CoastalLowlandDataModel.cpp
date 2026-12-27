@@ -16,11 +16,13 @@
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Map/Terrain/CoastalLowlandDataModel.cpp.h"
 
 namespace GameCore::Map {
 
-
+// Linux XP2 RVA 0x2df2700
+const GameCore::Map::Terrain::CoastalLowlandList & Terrain::CoastalLowlandDataModel::GetList() const {
+    return m_aCoastalLowlands.get();
+}
 
 } // namespace GameCore::Map
 

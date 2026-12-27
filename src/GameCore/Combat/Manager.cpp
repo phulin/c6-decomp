@@ -159,7 +159,6 @@
 #include "GameCore/UnitActivityTypes.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "Data/TypedVariantMap.hpp"
-#include "au/GameCore/Combat/Manager.cpp.h"
 
 // XP2 keeps the unwind path through FreeLinearBlock in the local
 // cityPopulation vector destructor (0x28df910).
@@ -242,7 +241,7 @@ static void ResolveInterceptorKilledByAttacker(Unit::Instance* pkAttacker,
         Unit::Instance* pkInterceptor, const Results& kResults, uint uiParentEventID) {
     const int iAttackerDamage = kResults.GetDamageFrom(MEMBER_INTERCEPTOR);
     const int iInterceptorDamage = kResults.GetDamageTo(MEMBER_INTERCEPTOR);
-    Reporting::Event::Send(0x754cbd1bu,
+    Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
         pkInterceptor->GetComponentID(), pkAttacker->GetComponentID());
 
     RelicSource eRelicSource = pkInterceptor->GetReligion().IsRelicUponDeath();
@@ -281,7 +280,7 @@ static void ResolveAttackerKilledByInterceptor(Unit::Instance* pkAttacker,
         Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion().CreateRelic(
             pkAttacker->GetLocation(), eRelicSource);
 
-    Reporting::Event::Send(0x754cbd1bu,
+    Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
         pkAttacker->GetComponentID(), pkInterceptor->GetComponentID());
     Localization::String szString;
     {
@@ -352,7 +351,7 @@ static void ResolveAttackerKilledByAntiAir(Unit::Instance* pkAttacker,
         Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion().CreateRelic(
             pkAttacker->GetLocation(), eRelicSource);
 
-    Reporting::Event::Send(0x754cbd1bu,
+    Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
         pkAttacker->GetComponentID(), pkAntiAir->GetComponentID());
     Localization::String szStringAttacker;
     Localization::String szStringAntiAir;
@@ -584,7 +583,7 @@ bool Manager::AttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation,
                             pkDefender->GetLocation(), eRelicSource);
                     Unit::Manager::Edit().ChangeDamage(pkDefender,
                         Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS(), pkAttacker->GetOwner());
-                    const uint uiEventID = Reporting::Event::Send(0x754cbd1bu,
+                    const uint uiEventID = Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                         pkDefender->GetComponentID(), pkAttacker->GetComponentID());
                     Localization::String szMessage;
                     szMessage = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
@@ -767,7 +766,7 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                         Localization::String szString =
                             Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
                         szString << iAmount << szGreatPerson;
-                        Reporting::Event::Send(0x45b517d6u,
+                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                             pkVictor->GetComponentID(), kVictorLocation, szString);
                     }
                 }
@@ -788,7 +787,7 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                             Localization::String szString =
                                 Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
                             szString << iPoints << szGreatPerson;
-                            Reporting::Event::Send(0x45b517d6u,
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                                 pkVictor->GetComponentID(), kVictorLocation, szString);
                         }
                     }
@@ -830,7 +829,7 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                                 szString = Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
                                 szString << iLoyaltyChange;
                             }
-                            Reporting::Event::Send(0x45b517d6u,
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                                 pkVictor->GetComponentID(), pkCity->GetLocation(), szString);
                         }
                     }
@@ -869,7 +868,7 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                             Localization::String szString =
                                 Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
                             szString << iAmount << szGreatPerson;
-                            Reporting::Event::Send(0x45b517d6u,
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                                 pkVictor->GetComponentID(), kVictorLocation, szString);
                         }
                     }
@@ -892,7 +891,7 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                                 Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
                             szString << iPoints << szGreatPerson;
                             // XP2 attributes this strength award to the defeated defender.
-                            Reporting::Event::Send(0x45b517d6u,
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                                 pkDefender->GetComponentID(), kVictorLocation, szString);
                         }
                     }
@@ -933,7 +932,7 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                             szString = Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
                             szString << iLoyaltyChange;
                         }
-                        Reporting::Event::Send(0x45b517d6u,
+                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                             pkVictor->GetComponentID(), pkCity->GetLocation(), szString);
                     }
                 }
@@ -1042,15 +1041,15 @@ void Manager::ResolveCombat(Results& kResults) {
     const auto& visibility = Context::Globals::GetLocalPlayerVisibility();
     auto* pkAttacker = kResults.GetUnit(MEMBER_ATTACKER);
     if (pkAttacker)
-        Reporting::Event::Send(0xc1300ee7u, pkAttacker->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkAttacker->GetComponentID(),
             static_cast<int>(visibility.GetRevealedState(pkAttacker)));
     auto* pkDefender = kResults.GetUnit(MEMBER_DEFENDER);
     if (pkDefender)
-        Reporting::Event::Send(0xc1300ee7u, pkDefender->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkDefender->GetComponentID(),
             static_cast<int>(visibility.GetRevealedState(pkDefender)));
     auto* pkInterceptor = kResults.GetUnit(MEMBER_INTERCEPTOR);
     if (pkInterceptor)
-        Reporting::Event::Send(0xc1300ee7u, pkInterceptor->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkInterceptor->GetComponentID(),
             static_cast<int>(visibility.GetRevealedState(pkInterceptor)));
 
     auto* pkAttackingDistrict = kResults.GetDistrict(MEMBER_ATTACKER);
@@ -1560,7 +1559,7 @@ void Manager::ResolveRangedDistrictVsUnitCombat(const Results& kResults, uint ui
             if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
                 Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
                     pkDefender->GetLocation(), eRelicSource);
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkDefender->GetComponentID(), pkAttacker->GetComponentID());
             Localization::String szString;
             szString = Localization::Lookup("LOC_COMBAT_YOUR_DISTRICT_DESTROYED_ENEMY");
@@ -1657,7 +1656,7 @@ void Manager::ResolveRangedUnitVsUnitCombat(const Results& kResults, uint uiPare
             if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
                 Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
                     pkDefender->GetLocation(), eRelicSource);
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkDefender->GetComponentID(), pkAttacker->GetComponentID());
             Localization::String szString;
             szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
@@ -2072,7 +2071,7 @@ void Manager::ResolveAirUnitVsUnitCombat(const Results& kResults, uint uiParentE
             if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
                 Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion().CreateRelic(
                     pkAttacker->GetLocation(), eRelicSource);
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkAttacker->GetComponentID(), pkDefender->GetComponentID());
             Localization::String szString;
             szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING");
@@ -2092,7 +2091,7 @@ void Manager::ResolveAirUnitVsUnitCombat(const Results& kResults, uint uiParentE
             if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
                 Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
                     pkDefender->GetLocation(), eRelicSource);
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkDefender->GetComponentID(), pkAttacker->GetComponentID());
             Localization::String szString;
             szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
@@ -2213,7 +2212,7 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
                 Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion().CreateRelic(
                     pkAttacker->GetLocation(), eRelicSource);
 
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkAttacker->GetComponentID(), pkDefender->GetComponentID());
             Localization::String szString;
             szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING");
@@ -2234,7 +2233,7 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
                 Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
                     pkDefender->GetLocation(), eRelicSource);
 
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkDefender->GetComponentID(), pkAttacker->GetComponentID());
             Game::Instance* pInstance = Context::Globals::GetGame();
             GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
@@ -2444,7 +2443,7 @@ void Manager::ResolveMeleeUnitVsDistrictCombat(const Results& kResults, uint uiP
                 Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion().CreateRelic(
                     pkAttacker->GetLocation(), eRelicSource);
 
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkAttacker->GetComponentID(), pkDefender->GetComponentID());
             Localization::String szDeathString;
             szDeathString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING");
@@ -2642,7 +2641,7 @@ void Manager::ResolveReligiousUnitVsUnitCombat(const Results& kResults, uint uiP
                 Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion().CreateRelic(
                     kAttackerPosition, eRelicSource);
 
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkAttacker->GetComponentID(), pkDefender->GetComponentID());
             Localization::String szString;
             szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING");
@@ -2664,7 +2663,7 @@ void Manager::ResolveReligiousUnitVsUnitCombat(const Results& kResults, uint uiP
                 Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
                     kDefenderPosition, eRelicSource);
 
-            Reporting::Event::Send(0x754cbd1bu,
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkDefender->GetComponentID(), pkAttacker->GetComponentID());
             Localization::String szString;
             szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
@@ -2769,7 +2768,7 @@ void Manager::ResolveDistrictICBMCombat(const Results& kResults, uint uiParentEv
     if (status != WMD_OK) {
         Context::Globals::GetPlayer(eDefendingPlayer).EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
         auto message = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
-        Reporting::Event::Send(0x45b517d6u, district->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), district->GetComponentID(),
                               plot->GetLocation(), message);
     } else {
         DetonateWMD(eDefendingPlayer, kResults.GetWMDType(), kResults.GetLocation());
@@ -2990,7 +2989,7 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
             }
             kUnitManager.ChangeDamage(pkLoopUnit, iDamageToUnit, eAttackingPlayer);
             if (pkLoopUnit->IsDead()) {
-                Reporting::Event::Send(0x754cbd1bu,
+                Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                     pkLoopUnit->GetComponentID());
             }
             if (pkLoopUnit->GetOwner() != PlayerTypes::NO_PLAYER && pkLoopUnit->IsCombat()) {
@@ -3015,7 +3014,7 @@ bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
 
     Context::Globals::GetGame()->GetSignals().OnNuclearWeaponDetonated.Dispatch(
         &pkPlayer, kLocation, eWMD);
-    Reporting::Event::Send(0x9cc603a8u, kLocation,
+    Reporting::Event::Send(Reporting::Event::Type(0x9cc603a8u), kLocation,
         static_cast<int>(eAttackingPlayer), static_cast<int>(eWMD));
 
     for (AffectedCivsMap::const_iterator itr = aAffectedCivIDs.begin();
@@ -3044,7 +3043,7 @@ void Manager::ResolveUnitICBMCombat(const Results& kResults, uint uiParentEventI
     } else if (kResults.GetWMDStatus() == WMD_FAIL_ATTACKER_LOW_HEALTH) {
         Context::Globals::GetPlayer(unit->GetOwner()).EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
         auto message = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
-        Reporting::Event::Send(0x45b517d6u, unit->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), unit->GetComponentID(),
                               plot->GetLocation(), message);
     }
     unit->EditExperience().ChangeExperience(kResults.GetExperience(MEMBER_ATTACKER));
@@ -4986,7 +4985,7 @@ CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
                 treeTrigger.UnitList.push_back(pkCapturingUnit->GetID());
             Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(capturedUnit, nullptr);
             player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_UNIT_CAPTURED, &treeTrigger);
-            Reporting::Event::Send(0x664a37b6u, originalUnitId,
+            Reporting::Event::Send(Reporting::Event::Type(0x664a37b6u), originalUnitId,
                 static_cast<int>(ePreCaptureOwner), static_cast<int>(capturingPlayer));
 
             Localization::String szMessage;
@@ -5114,7 +5113,7 @@ void Manager::ExecutePostPillageEffects(Unit::Instance* pkPillagingUnit,
                 }
                 szString << iLoyaltyChange;
             }
-            Reporting::Event::Send(0x45b517d6u,
+            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                 pkPillagingUnit->GetComponentID(), pkCity->GetLocation(), szString);
         }
     }
@@ -5233,7 +5232,7 @@ void Manager::AwardPlunder(Unit::Instance* pkUnit, const PlotCoord& kLocation) {
             Reporting::Status::Send(static_cast<uint>(eEventType), pkUnit->GetOwner(), szString);
             if (!szFloaterString.IsEmpty() &&
                     Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
-                Reporting::Event::Send(0x45b517d6u,
+                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
                     pkUnit->GetComponentID(), pkUnit->GetLocation(), szFloaterString);
             }
 
@@ -5251,7 +5250,7 @@ void Manager::AwardPlunder(Unit::Instance* pkUnit, const PlotCoord& kLocation) {
                 Reporting::Status::Send(static_cast<uint>(eEventType), pkUnit->GetOwner(), szString);
                 if (!szFloaterString.IsEmpty() &&
                     Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
-                    Reporting::Event::Send(0x45b517d6u, pkUnit->GetComponentID(),
+                    Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), pkUnit->GetComponentID(),
                         pkUnit->GetLocation(), szFloaterString);
                 }
             } else if (pkUnit->GetReligion().GetImprovementFaithOnPlunder() != 0 &&
@@ -5268,7 +5267,7 @@ void Manager::AwardPlunder(Unit::Instance* pkUnit, const PlotCoord& kLocation) {
                 Reporting::Status::Send(static_cast<uint>(eEventType), pkUnit->GetOwner(), szString);
                 if (!szFloaterString.IsEmpty() &&
                     Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
-                    Reporting::Event::Send(0x45b517d6u, pkUnit->GetComponentID(),
+                    Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), pkUnit->GetComponentID(),
                         pkUnit->GetLocation(), szFloaterString);
                 }
             }

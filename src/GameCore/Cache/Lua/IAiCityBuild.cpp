@@ -9,14 +9,14 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IAiCityBuild.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x276d120
 void IAiCityBuild::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-
+// Linux XP2 RVA 0x276dc50
+const char * IAiCityBuild::GetTypeName() { return "CacheAiCityBuild"; }
 
 // Linux XP2 RVA 0x276d0b0
 void IAiCityBuild::Register(lua_State* L) {

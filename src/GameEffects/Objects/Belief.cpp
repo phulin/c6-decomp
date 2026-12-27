@@ -21,7 +21,6 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
-#include "au/GameEffects/Objects/Belief.cpp.h"
 #include <sstream>
 
 namespace GameEffects::Objects {

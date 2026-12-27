@@ -15,7 +15,6 @@
 #include "String/BasicU8.hpp"
 #include "String/BasicT.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/ExecuteScript.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -86,7 +85,7 @@ bool ExecuteScript::TryScriptCallback(Unit::Instance * pkUnit, const Node & kNod
     bool result = false;
     if (scriptSystem->CallHook(callbackName.c_str(), arguments, result) &&
         Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(0xb6b48d9c, pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9c), pkUnit->GetX(), pkUnit->GetY());
     }
     scriptSystem->DestroyArgs(arguments);
     return result;

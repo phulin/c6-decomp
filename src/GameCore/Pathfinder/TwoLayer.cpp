@@ -33,7 +33,6 @@
 #include "Platform/Memory.hpp"
 #include "RecycledIDContainer.hpp"
 #include "String/Buffer.inl"
-#include "au/GameCore/Pathfinder/TwoLayer.cpp.h"
 
 namespace GameCore::Pathfinder {
 
@@ -154,6 +153,12 @@ bool TwoLayer::GeneratePath(const GameCore::Formation::Instance* pkFormation,
     return result;
 }
 
-
+// Linux XP2 RVA 0x294a150
+bool TwoLayer::GeneratePathTo(const GameCore::Formation::Instance* pkFormation,
+                              int iXdest, int iYdest, int iInfo, bool bReuse) {
+    const int iXstart = pkFormation->GetLocation().x;
+    const int iYstart = pkFormation->GetLocation().y;
+    return GeneratePath(pkFormation, iXstart, iYstart, iXdest, iYdest, iInfo, bReuse);
+}
 
 } // namespace GameCore::Pathfinder

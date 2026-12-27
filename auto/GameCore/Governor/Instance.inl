@@ -11,6 +11,25 @@
 #include "GameCore/Player/GovernorID.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "GameCore/Governor/GrievanceScores.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/Governor/InstanceEstablished.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "Localization/Functions.hpp"
+#include "String/Functions.hpp"
+#include "String/BasicT.inl"
+#include "Types/Vector.inl"
 inline void GameCore::Governor::Instance::SetID(int value) { this->m_iGovernorID = value; }
 inline void GameCore::Governor::Instance::SetType(GameCore::GovernorTypes value) { this->m_eGovernorType = value; }
 inline void GameCore::Governor::Instance::SetOwner(GameCore::PlayerTypes value) { this->m_eOwningPlayer = value; }
@@ -128,5 +147,21 @@ inline const int Instance::GetNeutralizedTurns() const {
     if (m_iNeutralizedTurns > 0)
         return m_iNeutralizedTurns;
     return governors.GetNeutralizedIndefinitely() ? 99 : 0;
+}
+}
+namespace GameCore::Governor {
+inline void Instance::EditIdentityPressureDomesticOncePerCity(int delta) {
+    m_iDomesticIdentityPressureOncePerCity += delta;
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+                                     static_cast<int>(GetOwner()),
+                                     static_cast<int>(GetType()));
+}
+}
+namespace GameCore::Governor {
+inline void Instance::EditIdentityPressureForeignOncePerCity(int delta) {
+    m_iForeignIdentityPressureOncePerCity += delta;
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),
+                                     static_cast<int>(GetOwner()),
+                                     static_cast<int>(GetType()));
 }
 }

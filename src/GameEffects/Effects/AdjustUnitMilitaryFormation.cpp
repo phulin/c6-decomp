@@ -13,7 +13,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustUnitMilitaryFormation.cpp.h"
 
 // Linux XP2 RVA 0x23597e0
 bool GameEffects::Effects::AdjustUnitMilitaryFormation::SupportsRemove() const {

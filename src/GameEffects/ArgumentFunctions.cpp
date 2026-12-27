@@ -11,7 +11,6 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/ArgumentFunctions.cpp.h"
 
 // The functions a modifier argument can name. Each registers itself on startup.
 namespace {

@@ -4,7 +4,6 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "au/GameCore/AI/PlotAdjacentToCoastRequirement.cpp.h"
 
 #include <functional>
 

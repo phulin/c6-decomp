@@ -24,6 +24,16 @@ inline GameCore::StormID StormModel::GetFirstActiveStorm() const {
 }
 }
 namespace GameCore::Game::Climate {
+inline int StormModel::GetNumStorms() const {
+    return ClimateData::GetNumStorms();
+}
+}
+namespace GameCore::Game::Climate {
+inline int StormModel::GetNumActiveStorms() const {
+    return ClimateData::GetNumActiveStorms();
+}
+}
+namespace GameCore::Game::Climate {
 inline const GameCore::Game::Climate::Storm * StormModel::GetStormByIndex(int iStormIndex) const {
     return ClimateData::GetStormByIndex(iStormIndex);
 }

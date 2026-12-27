@@ -16,7 +16,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustPlayerBanChop.cpp.h"
 
 // Linux XP2 RVA 0x23d27f0
 bool GameEffects::Effects::AdjustPlayerBanChop::SupportsRemove() const {

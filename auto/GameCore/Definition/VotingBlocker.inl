@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/VotingBlocker.hpp"
 #include "GameCore/Definition/VotingBlocker.inl"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::VotingBlocker::GetTypeHash() const {
     return m_VotingBlockerTypeHash;
 }
@@ -23,6 +25,17 @@ inline void VotingBlocker::SetDescription(const char * description) {
         m_Description = description;
     } else {
         m_Description.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void VotingBlocker::SetVotingBlockerType(const char * votingBlockerType) {
+    if (votingBlockerType) {
+        m_VotingBlockerType = votingBlockerType;
+        m_VotingBlockerTypeHash = GameCore::Utilities::MakeHash(votingBlockerType);
+    } else {
+        m_VotingBlockerType.Empty();
+        m_VotingBlockerTypeHash = 0;
     }
 }
 }

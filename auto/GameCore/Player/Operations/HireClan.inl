@@ -1,0 +1,46 @@
+#pragma once
+#include "GameCore/Player/Operations/HireClan.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/BarbarianTribe.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
+namespace GameCore::Player::Operations {
+inline BaseHandler * HireClan::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.cpp",
+        305, 51, 0) HireClan();
+}
+}

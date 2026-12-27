@@ -22,15 +22,23 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "au/GameCore/Game/Climate/ResourceModel.cpp.h"
 
 namespace GameCore::Game::Climate {
 
+// Linux XP2 RVA 0x2c87c30
+int ResourceModel::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    return ClimateData::GetPlayerResourceConsumption(ePlayer, eResource, bLastTurn);
+}
 
+// Linux XP2 RVA 0x2cb7330
+int ResourceModel::GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    return ClimateData::GetPlayerRawResourceConsumption(ePlayer, eResource, bLastTurn);
+}
 
-
-
-
+// Linux XP2 RVA 0x2c87c50
+int ResourceModel::GetPlayerResourceCO2Footprint(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
+    return ClimateData::GetPlayerResourceCO2Footprint(ePlayer, eResource, bLastTurn);
+}
 
 // Linux XP2 RVA 0x2c87c60
 int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {

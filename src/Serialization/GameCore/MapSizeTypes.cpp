@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/MapSizeTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/MapSizeTypes.cpp.h"
 
 namespace Serialization {
 

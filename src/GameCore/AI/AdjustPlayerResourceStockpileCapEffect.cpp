@@ -11,7 +11,6 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPlayerResourceStockpileCapEffect.cpp.h"
 
 namespace GameCore::AI {
 

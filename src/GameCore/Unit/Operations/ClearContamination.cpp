@@ -19,7 +19,6 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/ClearContamination.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -58,7 +57,7 @@ bool ClearContamination::CanStart(const Unit::Instance * pkUnit, const Operation
 // Linux XP2 RVA 0x2d99d20
 void ClearContamination::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     }
 
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
@@ -74,7 +73,7 @@ void ClearContamination::Start(Unit::Instance * pkUnit, const Node &, StartData 
         pkUnit->ChangeBuildCharges(-1);
         if (pkUnit->GetBuildCharges() > 0) pkUnit->FinishMoves();
         else if (!pkUnit->IsCombat()) {
-            Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
+            Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
             player.EditUnits().DelayedDestroy(pkUnit);
         }
         kCallerData.bAction = true;

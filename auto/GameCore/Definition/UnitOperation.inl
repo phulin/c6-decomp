@@ -2,13 +2,45 @@
 #include "GameCore/Definition/UnitOperation.hpp"
 #include "GameCore/Definition/UnitOperation.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/Civic.hpp"
-#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
+#include "GameCore/Unit/Operations/Deploy.hpp"
+#include "GameCore/Unit/Operations/FoundCity.hpp"
+#include "GameCore/Unit/Operations/FoundReligion.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameCore/Unit/Operations/RestRepair.hpp"
+#include "GameCore/Unit/Operations/SpyZombify.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Unit/Operations/WMDStrike.hpp"
+#include "GameCore/Unit/Operations/XP2/Pillage.hpp"
+#include "GameCore/Unit/Operations/XP2/Repair.hpp"
+#include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
+#include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/Utilities/Queue.hpp"
 namespace GameCore::Definition {
 inline void UnitOperation::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
+}
+namespace GameCore::Definition {
+inline UnitOperation::~UnitOperation() = default;
 }
 namespace GameCore::Definition {
 inline int32 UnitOperation::GetDatabaseRowId() const noexcept {
@@ -120,6 +152,13 @@ inline const char * UnitOperation::GetOperationType() const {
 namespace GameCore::Definition {
 inline uint32 UnitOperation::GetOperationTypeHash() const {
     return m_OperationTypeHash;
+}
+}
+namespace GameCore::Definition {
+inline void UnitOperation::SetOperationType(const char * operationType) {
+    if (operationType) m_OperationType = operationType;
+    else m_OperationType.Empty();
+    m_OperationTypeHash = operationType ? GameCore::Utilities::MakeHash(operationType) : 0;
 }
 }
 namespace GameCore::Definition {

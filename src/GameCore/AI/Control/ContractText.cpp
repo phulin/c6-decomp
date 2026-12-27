@@ -2,7 +2,6 @@
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/Control/ControlPriority.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
-#include "au/GameCore/AI/Control/ContractText.cpp.h"
 
 namespace GameCore::AI::Control {
 

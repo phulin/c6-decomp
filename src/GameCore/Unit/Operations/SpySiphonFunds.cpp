@@ -39,7 +39,6 @@
 #include "Platform/Memory.hpp"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Operations/SpySiphonFunds.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 

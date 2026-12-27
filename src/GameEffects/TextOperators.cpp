@@ -5,7 +5,6 @@
 #include "GameEffects/ModifierId.hpp"
 #include "GameEffects/RequirementSetId.hpp"
 #include "Types/guid_t.hpp"
-#include "au/GameEffects/TextOperators.cpp.h"
 
 #include <memory>
 #include <string>

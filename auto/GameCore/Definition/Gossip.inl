@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Gossip.hpp"
 #include "GameCore/Definition/Gossip.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Gossip::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -37,6 +40,17 @@ inline int32 GameCore::Definition::Gossip::GetErasUntilObsolete() const {
 }
 inline int32 GameCore::Definition::Gossip::GetLevelRequired() const {
     return m_LevelRequired;
+}
+namespace GameCore::Definition {
+inline void Gossip::SetGossipType(const char * gossipType) {
+    if (gossipType) {
+        m_GossipType = gossipType;
+        m_GossipTypeHash = GameCore::Utilities::MakeHash(gossipType);
+    } else {
+        m_GossipType.Empty();
+        m_GossipTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Gossip::SetMessage(const char * message) {

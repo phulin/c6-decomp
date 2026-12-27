@@ -2,7 +2,6 @@
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Emergency/Instance.cpp.h"
 
 namespace Serialization {
 

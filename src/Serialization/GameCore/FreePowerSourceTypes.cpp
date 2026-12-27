@@ -1,6 +1,5 @@
 #include "GameCore/FreePowerSourceTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/FreePowerSourceTypes.cpp.h"
 
 namespace Serialization {
 

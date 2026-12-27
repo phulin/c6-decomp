@@ -11,7 +11,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/String.hpp"
 #include "GameAttribute.hpp"
-#include "au/GameEffects/Effects/DiplomacyAgendaKublaiPax.cpp.h"
 
 // Linux XP2 RVA 0x2362d70
 bool GameEffects::Effects::DiplomacyAgendaKublaiPax::SupportsRemove() const {

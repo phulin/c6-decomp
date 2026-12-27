@@ -109,13 +109,15 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/Barbarian/Manager.cpp.h"
 
 extern template FixedPointT<8>::FixedPointT(int);
 
 namespace GameCore::Barbarian {
 
-
+// Linux XP2 RVA 0x263cf10
+GameCore::Barbarian::Instance * Manager::GetTribe(int index) {
+    return EditTribe(index);
+}
 
 uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
@@ -249,9 +251,16 @@ void Manager::RegisterComponent(const char * pszComponentID, Game::CreateCompone
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
+// Linux XP2 RVA 0x263d3e0
+const TribeInstanceVector & Manager::GetTribes() const {
+    return m_tribes.get();
+}
 
-
-
+// Linux XP2 RVA 0x2830fe0
+const Instance * Manager::GetTribe(int iTribeIndex) const {
+    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return nullptr;
+    return &m_tribes.get()[iTribeIndex];
+}
 
 // Linux XP2 RVA 0x2831070
 const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) const {
@@ -275,11 +284,24 @@ Instance * Manager::EditTribeByCampLocation(PlotCoord kLocation) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x263d2a0
+Instance* Manager::GetTribeByCampLocation(PlotCoord location) {
+    return EditTribeByCampLocation(location);
+}
 
+// Linux XP2 RVA 0x282ee00
+const Instance * Manager::GetRaidingTribe(PlayerTypes player) const {
+    for (const auto& tribe : m_tribes.get())
+        if (tribe.GetRaidingTarget() == player) return &tribe;
+    return nullptr;
+}
 
-
-
-
+// Linux XP2 RVA 0x282ee60
+const Instance * Manager::GetAttackingTribe(PlayerTypes player) const {
+    for (const auto& tribe : m_tribes.get())
+        if (tribe.GetAttackTarget() == player) return &tribe;
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x282e950
 BarbarianNameTypes Manager::GetTribeType(int tribe) const {
@@ -301,11 +323,21 @@ bool Manager::IsDefender(UnitTypes unitType) const {
            m_defenderTypes.get().end();
 }
 
+// Linux XP2 RVA 0x282eec0
+const bool Manager::IsPlotBarbarianCamp(const Map::Plot::Instance * pkPlot) const {
+    return pkPlot && pkPlot->GetImprovementType() == m_campImprovement.get();
+}
 
+// Linux XP2 RVA 0x282f160
+void Manager::OnGameStarted() {
+    InitializeCampEvaluators();
+    if (GetClansManager().IsActive()) EditClansManager().OnGameStarted();
+}
 
-
-
-
+// Linux XP2 RVA 0x282e920
+void Manager::InitializePostLoad() {
+    if (GetClansManager().IsActive()) EditClansManager().InitializePostLoad();
+}
 
 // Linux XP2 RVA 0x282e8e0
 void Manager::Uninitialize() {
@@ -354,7 +386,11 @@ void Manager::DoTurnActivate(AI::Control::ControlPriority priority, bool firstAc
     EditClansManager().DoTurnActivate(firstActivation);
 }
 
-
+// Linux XP2 RVA 0x282f910
+void Manager::OnPillage(const Unit::Instance * unit, ImprovementTypes improvement, BuildingTypes bulding, DistrictTypes district, int plotIndex) {
+    if (unit && unit->GetOwner() == m_player->GetID() && unit->GetBarbarianTribeIndex() >= 0)
+        m_tribes.edit()[unit->GetBarbarianTribeIndex()].m_raidingScore += 5;
+}
 
 // Linux XP2 RVA 0x282eaa0
 int Manager::GetRaidScoreForTribe(int tribe) const {

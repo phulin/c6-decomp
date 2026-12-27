@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GreatWorkTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/GreatWorkTypes.cpp.h"
 
 namespace Serialization {
 

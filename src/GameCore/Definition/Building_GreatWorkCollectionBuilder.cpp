@@ -4,7 +4,6 @@
 #include "GameCore/Definition/Building_GreatWorkCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building_GreatWork.hpp"
-#include "au/GameCore/Definition/Building_GreatWorkCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -32,8 +31,17 @@ GameCore::Definition::Building_GreatWork * Building_GreatWorkCollectionBuilder::
     return row;
 }
 
+// Linux XP2 RVA 0x21ee0d0
+const char * Building_GreatWorkCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_GreatWorks";
+}
 
-
-
+// Linux XP2 RVA 0x21ee0e0
+const char * Building_GreatWorkCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, GreatWorkSlotType, NonUniquePersonTourism, NonUniquePersonYield, "
+           "NumSlots, ThemingBonusDescription, ThemingSameEras, ThemingSameObjectType, ThemingTourismMultiplier,"
+           " ThemingUniqueCivs, ThemingUniquePerson, ThemingYieldMultiplier FROM Building_GreatWorks ORDER BY "
+           "rowid";
+}
 
 } // namespace GameCore::Definition

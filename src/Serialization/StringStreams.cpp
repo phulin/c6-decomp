@@ -2,7 +2,6 @@
 #include "String/BasicT.inl"
 #include "Platform/StaticHeapAllocator.hpp"
 #include "Serialization/StringStreams.inl"
-#include "au/Serialization/StringStreams.cpp.h"
 
 namespace Serialization {
 

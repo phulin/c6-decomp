@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Belief::GetTypeHash() const {
     return m_BeliefTypeHash;
 }
@@ -25,6 +27,28 @@ inline const GameCore::Definition::BeliefClass * Belief::GetBeliefClassTypeRefer
 }
 namespace GameCore::Definition {
 inline const char * Belief::GetBeliefType() const { return m_BeliefType.c_str(); }
+}
+namespace GameCore::Definition {
+inline void Belief::SetBeliefClassType(const char * beliefClassType) {
+    if (beliefClassType) {
+        m_BeliefClassType = beliefClassType;
+        m_BeliefClassTypeHash = GameCore::Utilities::MakeHash(beliefClassType);
+    } else {
+        m_BeliefClassType.Empty();
+        m_BeliefClassTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Belief::SetBeliefType(const char * beliefType) {
+    if (beliefType) {
+        m_BeliefType = beliefType;
+        m_BeliefTypeHash = GameCore::Utilities::MakeHash(beliefType);
+    } else {
+        m_BeliefType.Empty();
+        m_BeliefTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Belief::SetDescription(const char * description) {

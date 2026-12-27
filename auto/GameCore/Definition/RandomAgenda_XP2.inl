@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/RandomAgenda_XP2.hpp"
-#include "GameCore/Definition/Agenda.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RandomAgenda_XP2::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -23,6 +26,17 @@ inline void RandomAgenda_XP2::SetAgendaTag(const char * agendaTag) {
         m_AgendaTag = agendaTag;
     } else {
         m_AgendaTag.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void RandomAgenda_XP2::SetAgendaType(const char * agendaType) {
+    if (agendaType) {
+        m_AgendaType = agendaType;
+        m_AgendaTypeHash = GameCore::Utilities::MakeHash(agendaType);
+    } else {
+        m_AgendaType.Empty();
+        m_AgendaTypeHash = 0;
     }
 }
 }

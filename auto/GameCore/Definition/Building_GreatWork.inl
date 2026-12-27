@@ -1,7 +1,11 @@
 #pragma once
 #include "GameCore/Definition/Building_GreatWork.hpp"
 #include "GameCore/Definition/Building_GreatWork.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Building_GreatWork::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -44,6 +48,17 @@ inline void Building_GreatWork::SetBuildingType(const char * buildingType) {
         m_BuildingType = buildingType;
     } else {
         m_BuildingType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Building_GreatWork::SetGreatWorkSlotType(const char * greatWorkSlotType) {
+    if (greatWorkSlotType) {
+        m_GreatWorkSlotType = greatWorkSlotType;
+        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
+    } else {
+        m_GreatWorkSlotType.Empty();
+        m_GreatWorkSlotTypeHash = 0;
     }
 }
 }

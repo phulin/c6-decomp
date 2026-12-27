@@ -6,11 +6,11 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Map/Area/Boundaries.hpp"
-#include "au/GameCore/Lua/IMapArea.cpp.h"
 
 namespace GameCore::Lua {
 
-
+// Linux XP2 RVA 0x2cc5360
+void IMapArea::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2cc4d60
 void IMapArea::PushMethods(lua_State* L, int t) {

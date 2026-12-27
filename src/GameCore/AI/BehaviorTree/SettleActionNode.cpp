@@ -30,7 +30,6 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
 #include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
-#include "au/GameCore/AI/BehaviorTree/SettleActionNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

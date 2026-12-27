@@ -3,7 +3,6 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Rules/Civilizations/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bd87b0
 void GameCore::Rules::Civilizations::Instance::InitializePostLoad() {

@@ -1,7 +1,6 @@
 #include "GameCore/Definition/ExcludedGreatPersonClassCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ExcludedGreatPersonClass.hpp"
-#include "au/GameCore/Definition/ExcludedGreatPersonClassCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::ExcludedGreatPersonClass * ExcludedGreatPersonClassCollect
     return row;
 }
 
+// Linux XP2 RVA 0x21f85f0
+const char * ExcludedGreatPersonClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExcludedGreatPersonClasses";
+}
 
-
-
+// Linux XP2 RVA 0x21f8600
+const char * ExcludedGreatPersonClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatPersonClassType, TraitType FROM ExcludedGreatPersonClasses ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

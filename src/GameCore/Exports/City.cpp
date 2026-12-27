@@ -32,7 +32,6 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Exports/City.cpp.h"
 
 namespace GameCore::Exports {
 

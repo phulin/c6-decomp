@@ -2,7 +2,6 @@
 #include "GameCore/Events/EventTypes.hpp"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
-#include "au/GameCore/Events/Functions.cpp.h"
 
 namespace GameCore::Events {
 

@@ -21,7 +21,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantYieldPerGreatWorkInCity.cpp.h"
 
 // Linux XP2 RVA 0x236f4b0
 bool GameEffects::Effects::GrantYieldPerGreatWorkInCity::SupportsRemove() const {

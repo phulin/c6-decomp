@@ -1,5 +1,11 @@
 #pragma once
 #include "GameEffects/Effects/DiplomacyBaseEffect.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/DiplomacyBlackboard.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/Effects/DiplomacySimpleEffect.hpp"
+#include "GameEffects/Effects/DiplomacyThirdPartyEffects.hpp"
 namespace GameEffects::Effects {
 inline DiplomacyBaseEffect::DiplomacyBaseEffect()
     : m_ScoreVisibility(0), m_ReasonVisibility(1), m_ReductionValue(0), m_ReductionTurns(0),
@@ -19,6 +25,12 @@ inline void DiplomacyBaseEffect::SetModifierValue(int value) {
 namespace GameEffects::Effects {
 inline const GameEffects::PlayerReference DiplomacyBaseEffect::GetOwner() const {
     return m_playerOwner;
+}
+}
+namespace GameEffects::Effects {
+inline int DiplomacyBaseEffect::GetCurrentValue(GameCore::PlayerTypes other) const {
+    return m_playerOwner->GetDiplomacy().GetBlackboard().GetDiplomaticModifierFrom(
+        other, GameCore::DiplomaticVisibilityTypes(-1), m_modifierId).AsInt();
 }
 }
 namespace GameEffects::Effects {

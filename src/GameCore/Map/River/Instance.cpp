@@ -17,24 +17,38 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
 #include "GameCore/PlotCoordXY.inl"
-#include "au/GameCore/Map/River/Instance.cpp.h"
 
 namespace GameCore::Map {
 
+// Linux XP2 RVA 0x2de9d20
+uint River::Instance::GetNumFloods() const {
+    return m_aFloods.size();
+}
 
+// Linux XP2 RVA 0x2de9d90
+const GameCore::Map::River::FloodPeriodVector & River::Instance::GetFloodPeriods() const {
+    return m_floodPeriodsBySeverity;
+}
 
-
-
-
+// Linux XP2 RVA 0x2d724f0
+const GameCore::Map::River::PlotIndexVector & River::Instance::GetPlots() const {
+    return m_aPlotIndices;
+}
 
 // Linux XP2 RVA 0x2d72510
 GameCore::Map::River::PlotIndexVector & River::Instance::EditPlots() {
     return m_aPlotIndices;
 }
 
+// Linux XP2 RVA 0x2a13660
+const GameCore::Map::River::PlotIndexVector & River::Instance::GetFloodplains() const {
+    return m_aFloodplainIndices;
+}
 
-
-
+// Linux XP2 RVA 0x2de9cf0
+const GameCore::Map::River::PlotIndexPairVector & River::Instance::GetEdges() const {
+    return m_aRiverEdgeList;
+}
 
 // Linux XP2 RVA 0x2d61460
 int River::Instance::GetEdgeCount() const {
@@ -88,9 +102,23 @@ bool Instance::IsFlooded(FloodInfo * pkFloodInfo) const {
     return true;
 }
 
+// Linux XP2 RVA 0x2de48d0
+int Instance::ValidatePlotInRiver(int iPlotIndex) const {
+    auto it = m_aPlotIndices.begin();
+    const auto end = m_aPlotIndices.end();
+    for (; it != end; ++it)
+        if (*it == iPlotIndex) return 1;
+    return 0;
+}
 
-
-
+// Linux XP2 RVA 0x2de9d30
+bool Instance::IsPlotFloodable(int plotIndex) const {
+    if (!IsFloodable()) return false;
+    auto it = m_aFloodplainIndices.begin();
+    const auto end = m_aFloodplainIndices.end();
+    for (; it != end && *it != plotIndex; ++it) {}
+    return it != m_aFloodplainIndices.end();
+}
 
 // Linux XP2 RVA 0x2de4730
 bool Instance::IsEdgeInRiver(int iPlotIndex, DirectionTypes eDirection) const {

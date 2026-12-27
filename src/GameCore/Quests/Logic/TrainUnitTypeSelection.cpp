@@ -4,7 +4,6 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "fastdelegate/MakeDelegate.inl"
-#include "au/GameCore/Quests/Logic/TrainUnitTypeSelection.cpp.h"
 
 namespace GameCore::Quests::Logic {
 

@@ -8,7 +8,6 @@
 #include "GameCore/Map/Terrain/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "au/GameCore/Exports/MapTerrainManager.cpp.h"
 
 namespace GameCore::Exports {
 

@@ -23,7 +23,6 @@
 #include "Localization/Functions.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Quests/Logic/BaseQuest.cpp.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -108,7 +107,7 @@ void BaseQuest::StartQuest(QuestData& questData, PlayerTypes client, PlayerTypes
     questData.m_iID = id;
     questData.m_iTurnStarted = Context::Globals::GetGame()->GetCurrentGameTurn();
     StartQuest_Impl(questData, client, actor);
-    Reporting::Event::Send(0xd7111ffdu,
+    Reporting::Event::Send(Reporting::Event::Type(0xd7111ffdu),
                            int(questData.m_eClient), int(questData.m_eActor));
 
     auto message = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_QUEST_GIVEN_MESSAGE");
@@ -131,7 +130,7 @@ bool BaseQuest::CompleteQuest(QuestData& questData) {
     if (questData.m_eState != QuestStates::ACTIVE) return false;
     questData.m_eState = QuestStates::COMPLETED;
     questData.m_iTurnCompleted = Context::Globals::GetGame()->GetCurrentGameTurn();
-    Reporting::Event::Send(0xd7111ffdu,
+    Reporting::Event::Send(Reporting::Event::Type(0xd7111ffdu),
                            int(questData.m_eClient), int(questData.m_eActor));
 
     auto message = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_QUEST_COMPLETED_MESSAGE");
@@ -156,7 +155,7 @@ void BaseQuest::CancelQuest(Quests::QuestData & kQuestData) {
     if (kQuestData.m_eState != QuestStates::ACTIVE) return;
     kQuestData.m_eState = QuestStates::CANCELLED;
     CancelQuest_Impl(kQuestData);
-    Reporting::Event::Send(0xd7111ffdu, int(kQuestData.m_eClient), int(kQuestData.m_eActor));
+    Reporting::Event::Send(Reporting::Event::Type(0xd7111ffdu), int(kQuestData.m_eClient), int(kQuestData.m_eActor));
 }
 
 // Linux XP2 RVA 0x2c950f0

@@ -5,7 +5,6 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "FixedPointT.inl"
-#include "au/GameEffects/Effects/AdjustAccumulatingBonus.cpp.h"
 
 namespace GameEffects::Effects {
 

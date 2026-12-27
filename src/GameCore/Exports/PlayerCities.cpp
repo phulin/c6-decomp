@@ -6,7 +6,6 @@
 #include "GameCore/Interfaces/ICity1.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "au/GameCore/Exports/PlayerCities.cpp.h"
 
 namespace GameCore::Exports {
 

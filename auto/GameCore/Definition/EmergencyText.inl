@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/EmergencyText.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::EmergencyText::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -12,6 +15,17 @@ inline void GameCore::Definition::EmergencyText::SetCollectionIndex(uint32 index
 }
 inline uint32 GameCore::Definition::EmergencyText::GetTypeHash() const {
     return m_TypeHash;
+}
+namespace GameCore::Definition {
+inline void EmergencyText::SetType(const char * type) {
+    if (type) {
+        m_Type = type;
+        m_TypeHash = GameCore::Utilities::MakeHash(type);
+    } else {
+        m_Type.Empty();
+        m_TypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void EmergencyText::ResolveProperties(::Database::IDatabaseQuery1 * query) {

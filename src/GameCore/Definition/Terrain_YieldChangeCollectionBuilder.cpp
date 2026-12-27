@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Terrain_YieldChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Terrain_YieldChange.hpp"
-#include "au/GameCore/Definition/Terrain_YieldChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::Terrain_YieldChange * Terrain_YieldChangeCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x221a120
+const char * Terrain_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Terrain_YieldChanges";
+}
 
-
-
+// Linux XP2 RVA 0x221a130
+const char * Terrain_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TerrainType, YieldChange, YieldType FROM Terrain_YieldChanges ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

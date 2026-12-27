@@ -4,7 +4,6 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/LexicalConversion/Functions.hpp"
-#include "au/GameCore/AI/CityHasDistrictsRequirement.cpp.h"
 
 namespace GameCore::AI {
 

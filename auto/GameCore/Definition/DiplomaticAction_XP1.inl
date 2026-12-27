@@ -1,8 +1,11 @@
 #pragma once
 #include "GameCore/Definition/DiplomaticAction_XP1.hpp"
 #include "GameCore/Definition/Alliance.hpp"
-#include "GameCore/Definition/CommemorationType.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/CommemorationType.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::DiplomaticAction_XP1::GetTypeHash() const {
     return m_DiplomaticActionTypeHash;
 }
@@ -29,6 +32,17 @@ inline bool GameCore::Definition::DiplomaticAction_XP1::IsRequiresAllianceSoonTo
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Alliance * DiplomaticAction_XP1::GetAllianceReference() const { return m_AllianceReference; }
+}
+namespace GameCore::Definition {
+inline void DiplomaticAction_XP1::SetDiplomaticActionType(const char * diplomaticActionType) {
+    if (diplomaticActionType) {
+        m_DiplomaticActionType = diplomaticActionType;
+        m_DiplomaticActionTypeHash = GameCore::Utilities::MakeHash(diplomaticActionType);
+    } else {
+        m_DiplomaticActionType.Empty();
+        m_DiplomaticActionTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void DiplomaticAction_XP1::SetAllianceReference(const GameCore::Definition::Alliance * allianceReference) { m_AllianceReference = allianceReference; }

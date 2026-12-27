@@ -7,7 +7,6 @@
 #include "GameCore/Player/HeroClaimData.hpp"
 #include "GameCore/Player/HeroDiscoveryWeightData.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player/Heroes.cpp.h"
 
 namespace Serialization {
 

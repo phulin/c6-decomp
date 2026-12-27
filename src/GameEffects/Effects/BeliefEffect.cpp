@@ -1,7 +1,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IBeliefInterface.hpp"
 #include "GameEffects/Effects/BeliefEffect.hpp"
-#include "au/GameEffects/Effects/BeliefEffect.cpp.h"
 
 namespace GameEffects::Effects {
 

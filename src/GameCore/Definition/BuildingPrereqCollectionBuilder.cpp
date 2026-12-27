@@ -1,7 +1,6 @@
 #include "GameCore/Definition/BuildingPrereqCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BuildingPrereq.hpp"
-#include "au/GameCore/Definition/BuildingPrereqCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::BuildingPrereq * BuildingPrereqCollectionBuilder::BuildDef
     return row;
 }
 
+// Linux XP2 RVA 0x21ed8e0
+const char * BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BuildingPrereqs";
+}
 
-
-
+// Linux XP2 RVA 0x21ed8f0
+const char * BuildingPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, PrereqBuilding FROM BuildingPrereqs ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

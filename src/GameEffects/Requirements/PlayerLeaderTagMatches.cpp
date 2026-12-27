@@ -12,7 +12,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/Requirements/PlayerLeaderTagMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

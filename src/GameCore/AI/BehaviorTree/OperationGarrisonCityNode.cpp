@@ -24,7 +24,6 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/SwapUnits.hpp"
 #include "GameCore/UnitAITypes.hpp"
-#include "au/GameCore/AI/BehaviorTree/OperationGarrisonCityNode.cpp.h"
 #include <algorithm>
 
 namespace GameCore::AI::BehaviorTree {

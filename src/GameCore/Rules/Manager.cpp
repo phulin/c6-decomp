@@ -6,7 +6,6 @@
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
 #include "String/BasicT.inl"
-#include "au/GameCore/Rules/Manager.cpp.h"
 
 namespace GameCore::Rules {
 

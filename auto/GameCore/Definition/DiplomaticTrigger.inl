@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/DiplomaticTrigger.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::DiplomaticTrigger::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -15,6 +18,17 @@ inline void GameCore::Definition::DiplomaticTrigger::SetCollectionIndex(uint32 i
 }
 inline uint32 GameCore::Definition::DiplomaticTrigger::GetTypeHash() const {
     return m_TriggerTypeHash;
+}
+namespace GameCore::Definition {
+inline void DiplomaticTrigger::SetTriggerType(const char * triggerType) {
+    if (triggerType) {
+        m_TriggerType = triggerType;
+        m_TriggerTypeHash = GameCore::Utilities::MakeHash(triggerType);
+    } else {
+        m_TriggerType.Empty();
+        m_TriggerTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void DiplomaticTrigger::ResolveProperties(::Database::IDatabaseQuery1 * query) {

@@ -12,7 +12,6 @@
 #include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
 #include "GameCore/Cache/UnitTrade/EventStream/Entry.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "au/GameCore/Cache/Player/Units.cpp.h"
 
 namespace GameCore::Cache::Player {
 

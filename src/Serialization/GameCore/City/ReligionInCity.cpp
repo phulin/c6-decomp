@@ -1,6 +1,5 @@
 #include "GameCore/City/ReligionInCity.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/City/ReligionInCity.cpp.h"
 
 namespace Serialization {
 

@@ -6,7 +6,6 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/AI/DiplomaticState.cpp.h"
 
 namespace Serialization {
 

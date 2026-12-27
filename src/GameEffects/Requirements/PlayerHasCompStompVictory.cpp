@@ -18,7 +18,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/City/Manager.hpp"
-#include "au/GameEffects/Requirements/PlayerHasCompStompVictory.cpp.h"
 #include <algorithm>
 
 namespace GameEffects::Requirements {

@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/GoodyHutSubType.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::GoodyHutSubType::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -85,6 +88,17 @@ inline void GoodyHutSubType::SetModifierID(const char * modifierID) {
         m_ModifierID = modifierID;
     } else {
         m_ModifierID.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void GoodyHutSubType::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
+    if (subTypeGoodyHut) {
+        m_SubTypeGoodyHut = subTypeGoodyHut;
+        m_SubTypeGoodyHutHash = GameCore::Utilities::MakeHash(subTypeGoodyHut);
+    } else {
+        m_SubTypeGoodyHut.Empty();
+        m_SubTypeGoodyHutHash = 0;
     }
 }
 }

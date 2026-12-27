@@ -14,7 +14,6 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
-#include "au/GameCore/Lua/IPlayerManager.cpp.h"
 
 namespace GameCore::Lua {
 
@@ -347,7 +346,7 @@ int32 IPlayerManager::lSetProperty(lua_State* L) {
     uint key;
     const auto result = Utility::SetProperty(L, 2, player->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
-        Reporting::Event::Send(0x153e72c2u,
+        Reporting::Event::Send(Reporting::Event::Type(0x153e72c2u),
             Reporting::Value(0xf06a2af2u, int(player->GetID())),
             Reporting::Value(0xd6fcf3e4u, key));
     }

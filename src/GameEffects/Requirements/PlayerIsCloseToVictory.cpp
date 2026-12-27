@@ -13,7 +13,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
-#include "au/GameEffects/Requirements/PlayerIsCloseToVictory.cpp.h"
 
 namespace GameEffects::Requirements {
 

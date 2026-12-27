@@ -1,7 +1,6 @@
 #include "GameCore/Definition/UnitAiInfoCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
-#include "au/GameCore/Definition/UnitAiInfoCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::UnitAiInfo * UnitAiInfoCollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x221c620
+const char * UnitAiInfoCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitAiInfos";
+}
 
-
-
+// Linux XP2 RVA 0x221c630
+const char * UnitAiInfoCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiType, UnitType FROM UnitAiInfos ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

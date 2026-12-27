@@ -59,7 +59,6 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/CoastalRaid.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -125,7 +124,7 @@ void CoastalRaid::Start(GameCore::Unit::Instance * pkUnit,
                 GameCore::Unit::Manager::Edit().ChangeDamage(
                     pCaptureUnit, iDamageToDefender, pkUnit->GetOwner());
                 GameCore::Reporting::Event::Send(
-                    0x754cbd1bu,
+                    GameCore::Reporting::Event::Type(0x754cbd1bu),
                     pCaptureUnit->GetComponentID(), pkUnit->GetComponentID());
             }
             goto finish;

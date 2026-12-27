@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IPlayerVisibilityManager.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/IPlayerVisibilityManager.cpp.h"
 
 namespace GameCore::Lua {
 

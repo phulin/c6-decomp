@@ -3,7 +3,6 @@
 #include "GameCore/Definition/PlotEvalConditionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
-#include "au/GameCore/Definition/PlotEvalConditionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -29,8 +28,15 @@ GameCore::Definition::PlotEvalCondition * PlotEvalConditionCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x2205300
+const char * PlotEvalConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PlotEvalConditions";
+}
 
-
-
+// Linux XP2 RVA 0x2205310
+const char * PlotEvalConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConditionType, GoodTooltipString, GoodValue, PoorTooltipString, PoorValue, Value FROM "
+           "PlotEvalConditions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

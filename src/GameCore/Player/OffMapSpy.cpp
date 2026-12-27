@@ -1,7 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/OffMapSpy.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Player/OffMapSpy.cpp.h"
 
 namespace GameCore::Player {
 

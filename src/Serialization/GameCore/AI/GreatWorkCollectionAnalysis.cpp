@@ -6,7 +6,6 @@
 #include "GameCore/Player/CityID.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/AI/GreatWorkCollectionAnalysis.cpp.h"
 
 namespace Serialization {
 

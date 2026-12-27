@@ -35,7 +35,6 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "Localization/Functions.hpp"
-#include "au/GameCore/Rules/Espionage/Shared/Instance.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE;

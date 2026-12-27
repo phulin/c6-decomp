@@ -10,7 +10,6 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Rules/Economic/Shared/Instance.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 

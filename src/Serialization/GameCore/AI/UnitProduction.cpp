@@ -3,7 +3,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/UnitProduction.cpp.h"
 
 namespace Serialization {
 

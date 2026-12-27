@@ -6,7 +6,6 @@
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
-#include "au/GameCore/Exports/MapCities.cpp.h"
 
 namespace GameCore::Exports {
 

@@ -27,7 +27,6 @@
 #include "Platform/Allocator.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Messages/GameUpdate.cpp.h"
 
 namespace Serialization {
 OStream& operator<<(OStream& stream, const GameCore::PlayerTypes& player);

@@ -2,7 +2,6 @@
 #include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Statement/Response.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

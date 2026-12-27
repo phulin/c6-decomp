@@ -14,7 +14,6 @@
 #include "TrackedValue.inl"
 #include "Types/Vector.inl"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustDiplomaticPointsEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT;

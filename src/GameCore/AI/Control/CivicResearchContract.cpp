@@ -13,7 +13,6 @@
 #include "GameCore/Player/Culture.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/AI/Control/CivicResearchContract.cpp.h"
 
 namespace GameCore::AI::Control {
 
@@ -24,7 +23,8 @@ CivicResearchContract::CivicResearchContract()
 
 } // namespace GameCore::AI::Control
 
-
+// Linux XP2 RVA 0x26d16a0
+GameCore::CivicTypes GameCore::AI::Control::CivicResearchContract::GetCivic() const { return m_goalCivic.get(); }
 
 namespace GameCore::AI::Control {
 

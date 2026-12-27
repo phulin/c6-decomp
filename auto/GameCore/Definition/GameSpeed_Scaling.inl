@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/GameSpeed_Scaling.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::GameSpeed_Scaling::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -23,11 +26,33 @@ inline int32 GameCore::Definition::GameSpeed_Scaling::GetDefaultCostMultiplier()
     return m_DefaultCostMultiplier;
 }
 namespace GameCore::Definition {
+inline void GameSpeed_Scaling::SetGameSpeedScalingType(const char * gameSpeedScalingType) {
+    if (gameSpeedScalingType) {
+        m_GameSpeedScalingType = gameSpeedScalingType;
+        m_GameSpeedScalingTypeHash = GameCore::Utilities::MakeHash(gameSpeedScalingType);
+    } else {
+        m_GameSpeedScalingType.Empty();
+        m_GameSpeedScalingTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void GameSpeed_Scaling::SetGameSpeedType(const char * gameSpeedType) {
     if (gameSpeedType) {
         m_GameSpeedType = gameSpeedType;
     } else {
         m_GameSpeedType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void GameSpeed_Scaling::SetScalingType(const char * scalingType) {
+    if (scalingType) {
+        m_ScalingType = scalingType;
+        m_ScalingTypeHash = GameCore::Utilities::MakeHash(scalingType);
+    } else {
+        m_ScalingType.Empty();
+        m_ScalingTypeHash = 0;
     }
 }
 }

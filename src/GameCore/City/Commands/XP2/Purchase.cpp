@@ -47,7 +47,6 @@
 #include "String/Basic.hpp"
 #include "String/Functions.hpp"
 #include "FixedPointT.inl"
-#include "au/GameCore/City/Commands/XP2/Purchase.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;

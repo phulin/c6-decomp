@@ -6,7 +6,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustUnitPurchaseCostEffect.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 

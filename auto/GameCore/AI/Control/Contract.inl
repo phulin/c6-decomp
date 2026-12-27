@@ -16,6 +16,12 @@ namespace GameCore::AI::Control {
 inline void Contract::SetPresentValue(FixedPoint value) { m_extraPresentValue = value; }
 }
 namespace GameCore::AI::Control {
+inline void Contract::Claim(IDType owner) {
+    m_status = ContractProgress::CP_CLAIMED;
+    m_owner = owner;
+}
+}
+namespace GameCore::AI::Control {
 inline void Contract::SetStatus(GameCore::AI::Control::Contract::ContractProgress status) {
     m_status = status;
 }

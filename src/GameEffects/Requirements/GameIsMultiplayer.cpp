@@ -7,7 +7,6 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "au/GameEffects/Requirements/GameIsMultiplayer.cpp.h"
 
 namespace GameEffects::Requirements {
 

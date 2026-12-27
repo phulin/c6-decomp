@@ -1,6 +1,5 @@
 #include "GameCore/YieldTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/YieldTypes.cpp.h"
 
 namespace Serialization {
 

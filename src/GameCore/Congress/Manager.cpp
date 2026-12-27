@@ -86,7 +86,6 @@
 #include "GameCore/Utilities/WeightedVector.inl"
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/WorldCongress.hpp"
-#include "au/GameCore/Congress/Manager.cpp.h"
 #endif
 
 // The argument allocator is instantiated with ArgumentDefinition in GameEffects (0x2440250).
@@ -161,9 +160,11 @@ void Manager::Reset() {
 // Linux XP2 RVA 0x2c4a5f0
 const Game::Instance* Manager::GetParent() const { return static_cast<const Game::Instance*>(m_pkParent); }
 
+// Linux XP2 RVA 0x280cf60
+const int Manager::GetLastCongressTurn() const { return m_iLastNormalSession.get(); }
 
-
-
+// Linux XP2 RVA 0x280d0c0
+const int Manager::GetLastSpecialCongressTurn() const { return m_iLastSpecialSession.get(); }
 
 // Linux XP2 RVA 0x2c4b460
 void Manager::OnNewPhaseStarted(int iPreviousPhase) {
@@ -325,7 +326,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
     } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
         m_iLastSpecialSession.edit() = GetParent()->GetCurrentGameTurn();
         EditParent()->GetSignals().OnWorldCongressSpecialStageThisPhase.Dispatch(*this);
-        Reporting::Event::Send(0x3b75bad7);
+        Reporting::Event::Send(Reporting::Event::Type(0x3b75bad7));
         {
             TargetVector<Discussion> vDiscussionCopy;
             vDiscussionCopy = m_Discussions.get();
@@ -353,7 +354,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
         EditParent()->GetSignals().OnWorldCongressReadyForStage2.Dispatch(*this);
     } else if (iPreviousPhase == static_cast<int>(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2) ||
                iPreviousPhase == static_cast<int>(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
-        Reporting::Event::Send(0x6ed99ee8);
+        Reporting::Event::Send(Reporting::Event::Type(0x6ed99ee8));
         for (auto ePlayer : Player::Manager::GetInstance().GetAliveMajorIDs())
             Reporting::Notification::Send(ePlayer, Reporting::Notification::Type(0x5c859e1));
     }
@@ -1071,7 +1072,7 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
         bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
         bool didpropose = false;
         if (bAnythingToPropose) {
-            Reporting::Event::Send(0xfdc05d8b, static_cast<int>(pP));
+            Reporting::Event::Send(Reporting::Event::Type(0xfdc05d8b), static_cast<int>(pP));
             Reporting::Notification::Send(pP, Reporting::Notification::Type(0x35600c64));
             didpropose = true;
         }
@@ -1088,7 +1089,7 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
             TargetVector<ProposalRestrictionReasons> alreadySuggested;
             bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
             if (bAnythingToPropose) {
-                Reporting::Event::Send(0x54e4377b, static_cast<int>(pP));
+                Reporting::Event::Send(Reporting::Event::Type(0x54e4377b), static_cast<int>(pP));
                 Reporting::Notification::Send(pP, Reporting::Notification::Type(0xe3fdab07));
             }
         } else {
@@ -1102,7 +1103,7 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
                     const auto* pEmergency = DiscussionToEmergency(outputVec[i], targetsVec[i]);
                     if (pEmergency->GetStartingTurn() + 1 == Game::GetInstance().GetCurrentGameTurn() ||
                         pEmergency->GetStartingTurn() == Game::GetInstance().GetCurrentGameTurn()) {
-                        Reporting::Event::Send(0x54e4377b, static_cast<int>(pP));
+                        Reporting::Event::Send(Reporting::Event::Type(0x54e4377b), static_cast<int>(pP));
                         Reporting::Notification::Send(pP, Reporting::Notification::Type(0x363b8805));
                     }
                 }
@@ -1111,13 +1112,13 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
     }
 
     if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
-        Reporting::Event::Send(0xdabc2341, static_cast<int>(pP));
+        Reporting::Event::Send(Reporting::Event::Type(0xdabc2341), static_cast<int>(pP));
         Reporting::Notification::Send(pP, Reporting::Notification::Type(0x3b627e38));
     } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
-        Reporting::Event::Send(0x43b572fb, static_cast<int>(pP));
+        Reporting::Event::Send(Reporting::Event::Type(0x43b572fb), static_cast<int>(pP));
         Reporting::Notification::Send(pP, Reporting::Notification::Type(0x3b627e38));
     } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION)) {
-        Reporting::Event::Send(0x34b2426d, static_cast<int>(pP));
+        Reporting::Event::Send(Reporting::Event::Type(0x34b2426d), static_cast<int>(pP));
     }
 }
 

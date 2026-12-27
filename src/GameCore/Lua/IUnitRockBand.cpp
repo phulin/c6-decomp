@@ -3,16 +3,21 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
-#include "au/GameCore/Lua/IUnitRockBand.cpp.h"
 
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ce6660
 void IUnitRockBand::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
+// Linux XP2 RVA 0x2ce6690
+int32 IUnitRockBand::lIsMaxLevel(lua_State * L) {
+    return BasicLuaMethod(L, &Unit::RockBand::IsMaxLevel);
+}
 
-
-
+// Linux XP2 RVA 0x2ce66a0
+int32 IUnitRockBand::lIsMaxPromotions(lua_State * L) {
+    return BasicLuaMethod(L, &Unit::RockBand::IsMaxPromotions);
+}
 
 // Linux XP2 RVA 0x2ce65a0
 void IUnitRockBand::PushMethods(lua_State* L, int t) {
@@ -26,8 +31,14 @@ void IUnitRockBand::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "IsMaxPromotions");
 }
 
+// Linux XP2 RVA 0x2ce6670
+int32 IUnitRockBand::lGetLevel(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::RockBand::GetLevel);
+}
 
-
-
+// Linux XP2 RVA 0x2ce6680
+int32 IUnitRockBand::lGetAlbumSales(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::RockBand::GetAlbumSales);
+}
 
 } // namespace GameCore::Lua

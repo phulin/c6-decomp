@@ -12,7 +12,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustResourceAccumulationEffect.cpp.h"
 
 namespace GameCore::AI {
 

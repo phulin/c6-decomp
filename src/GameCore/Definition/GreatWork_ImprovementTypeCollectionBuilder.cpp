@@ -3,7 +3,6 @@
 #include "GameCore/Definition/GreatWork_ImprovementTypeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatWork_ImprovementType.hpp"
-#include "au/GameCore/Definition/GreatWork_ImprovementTypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,8 +25,15 @@ GameCore::Definition::GreatWork_ImprovementType * GreatWork_ImprovementTypeColle
     return row;
 }
 
+// Linux XP2 RVA 0x21fdf60
+const char * GreatWork_ImprovementTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorks_ImprovementType";
+}
 
-
-
+// Linux XP2 RVA 0x21fdf70
+const char * GreatWork_ImprovementTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, ImprovementType, ResourceType FROM GreatWorks_ImprovementType ORDER BY "
+           "rowid";
+}
 
 } // namespace GameCore::Definition

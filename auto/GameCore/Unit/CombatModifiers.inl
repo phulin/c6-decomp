@@ -1,5 +1,12 @@
 #pragma once
 #include "GameCore/Unit/CombatModifiers.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/Unit/WMDBlastResistance.inl"
+#include "GameCore/Unit/DamageReduction.inl"
+#include "GameCore/Unit/ForceRetreat.inl"
+#include "GameCore/Unit/EnvironmentalResistance.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 namespace GameCore::Unit {
 inline void CombatModifiers::Reset() {
     m_iPerLuxuryAttackModifier = 0;
@@ -114,6 +121,12 @@ inline void GameCore::Unit::CombatModifiers::ChangeNumberNeighborCombatModifier(
 inline bool GameCore::Unit::CombatModifiers::CanFightWhileEmbarked() const { return m_bFightWhileEmbarked; }
 inline void GameCore::Unit::CombatModifiers::SetFightWhileEmbarked(bool value) { this->m_bFightWhileEmbarked = value; }
 inline int GameCore::Unit::CombatModifiers::GetDirectLoyaltyDamage() const { return m_iDirectLoyaltyDamage; }
+inline void GameCore::Unit::CombatModifiers::ChangeDirectLoyaltyDamage(int iDelta) {
+    m_iDirectLoyaltyDamage = static_cast<int>(static_cast<std::uint32_t>(m_iDirectLoyaltyDamage) + static_cast<std::uint32_t>(iDelta));
+    const int maximum = GameCore::Context::Globals::GetParameters()->UNIT_MAX_DIRECT_LOYALTY_DAMAGE();
+    m_iDirectLoyaltyDamage = m_iDirectLoyaltyDamage < 0 ? 0 :
+        (m_iDirectLoyaltyDamage <= maximum ? m_iDirectLoyaltyDamage : maximum);
+}
 inline int GameCore::Unit::CombatModifiers::GetCombatStrengthModifier() const { return m_iCombatStrengthModifier; }
 inline void GameCore::Unit::CombatModifiers::ChangeCombatStrengthModifier(int value) { this->m_iCombatStrengthModifier += value; }
 inline int GameCore::Unit::CombatModifiers::GetRangedStrengthModifier() const { return m_iRangedStrengthModifier; }

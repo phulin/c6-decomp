@@ -16,7 +16,6 @@
 #include "Serialization/FieldStreams.inl"
 #include "String/BasicT.inl"
 #include "Types/VectorSize.inl"
-#include "au/Serialization/GameCore/AI/Diplomatic.cpp.h"
 
 namespace Serialization {
 

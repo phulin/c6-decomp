@@ -4,7 +4,6 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/AI/UnitNearestCityAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

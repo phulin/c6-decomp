@@ -6,7 +6,6 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
-#include "au/GameCore/Lua/XP1/IGame.cpp.h"
 
 namespace GameCore::Lua::XP1 {
 

@@ -9,6 +9,37 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/IndexList.inl"
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Functions.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definitions/GetResourceDefinitions.hpp"
+#include "GameCore/Definitions/GetTerrainDefinitions.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/FoundCity.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/Validation.hpp"
 inline const GameCore::City::Instance & GameCore::City::Resources::GetCity() const {
     return *m_pCity;
 }
@@ -35,6 +66,23 @@ inline void Resources::ChangeExtraAmenityModifier(int iBonusDelta) {
 namespace GameCore::City {
 inline void Resources::ChangeResourceYieldByCount(GameCore::YieldTypes eYield, int iAmount) {
     m_aResourceYieldByCount[int(eYield)] += iAmount;
+}
+}
+namespace GameCore::City {
+inline int Resources::GetCalculatedYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
+    if (eYield == GameCore::YieldTypes::NO_YIELD) return 0;
+    if (GetYieldByNumberOfResources(eYield) <= 0) return 0;
+
+    const int yield = GetYieldByNumberOfResources(eYield);
+    int count = 0;
+    const auto & resourceDefinitions = GameCore::Definitions::GetResourceDefinitions();
+    for (auto it = resourceDefinitions.begin(); it != resourceDefinitions.end(); ++it) {
+        if (CountLocalResourceTypes(
+                static_cast<GameCore::ResourceTypes>((*it)->GetCollectionIndex()), true) > 0) {
+            ++count;
+        }
+    }
+    return count * yield;
 }
 }
 namespace GameCore::City {

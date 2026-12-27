@@ -7,7 +7,6 @@
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/Data/ArrayVariant.cpp.h"
 
 namespace Platform { void* memcpy(void*, const void*, std::size_t); }
 
@@ -22,9 +21,14 @@ static std::size_t SafeLength(const char* value) {
 
 namespace Data {
 
+// Linux XP2 RVA 0x206fd50
+ArrayVariant::ArrayVariant()
+    : m_pBuffer(nullptr), m_uiElementSize(0), m_uiElementCount(0) {}
 
-
-
+// Linux XP2 RVA 0x206fd30
+bool ArrayVariant::HasFlag(ElementFlags flags) const {
+    return (m_uiElementCount & static_cast<uint>(flags)) != 0;
+}
 
 // Linux XP2 RVA 0x2d40380
 void ArrayVariant::Set(bool value) {
@@ -47,9 +51,13 @@ void ArrayVariant::Set(uint32 value) {
     m_uiValue = value;
 }
 
+// Linux XP2 RVA 0x2b59b70
+uint ArrayVariant::GetElementSize() const { return m_uiElementSize; }
 
-
-
+// Linux XP2 RVA 0x2702f20
+uint ArrayVariant::GetElementCount() const {
+    return m_uiElementCount & static_cast<uint>(ElementFlags::ElementMask);
+}
 
 // Linux XP2 RVA 0x2d4d020
 void ArrayVariant::SetFlags(ElementFlags flags) {
@@ -105,7 +113,12 @@ ArrayVariant::operator unsigned int() const { return m_uiValue; }
 // Linux XP2 RVA 0x27249d0
 ArrayVariant::operator const char*() const { return m_pchBuffer; }
 
-
+// Linux XP2 RVA 0x243c600
+void ArrayVariant::Clear() {
+    m_pBuffer = nullptr;
+    m_uiElementSize = 0;
+    m_uiElementCount = 0;
+}
 
 } // namespace Data
 

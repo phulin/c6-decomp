@@ -1,6 +1,5 @@
 #include "GameCore/AI/CityTrainedUnitsAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "au/GameCore/AI/CityTrainedUnitsAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

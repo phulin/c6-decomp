@@ -9,7 +9,6 @@
 #include "GameCore/Player/Stats.hpp"
 #include "Types/Vector.inl"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustScienceVictoryPointsEffect.cpp.h"
 
 namespace GameCore {
 extern GameCore::PseudoYieldTypes PSEUDOYIELD_SPACE_RACE;

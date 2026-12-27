@@ -18,6 +18,11 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Rules/Improvements/Instance.hpp"
 namespace GameCore::Player {
+inline void Units::AddEmbarkUnitPass(UnitTypes eUnit) {
+    if (eUnit != UnitTypes(-1)) m_aUnitEmbarkationPass.edit().push_back(eUnit);
+}
+}
+namespace GameCore::Player {
 inline bool Units::FindFreePass(UnitTypes eUnit) const {
     const auto& entries = m_aUnitFreePass.get();
     for (auto it = entries.begin(); it != entries.end(); ++it) {

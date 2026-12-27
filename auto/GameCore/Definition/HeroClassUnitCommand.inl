@@ -1,9 +1,11 @@
 #pragma once
 #include "GameCore/Definition/HeroClassUnitCommand.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Definition/UnitCommand.hpp"
-#include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::HeroClassUnitCommand::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -15,6 +17,28 @@ inline void GameCore::Definition::HeroClassUnitCommand::SetCollectionIndex(uint3
 }
 inline uint32 GameCore::Definition::HeroClassUnitCommand::GetUnitCommandTypeHash() const {
     return m_UnitCommandTypeHash;
+}
+namespace GameCore::Definition {
+inline void HeroClassUnitCommand::SetHeroClassType(const char * heroClassType) {
+    if (heroClassType) {
+        m_HeroClassType = heroClassType;
+        m_HeroClassTypeHash = GameCore::Utilities::MakeHash(heroClassType);
+    } else {
+        m_HeroClassType.Empty();
+        m_HeroClassTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void HeroClassUnitCommand::SetUnitCommandType(const char * unitCommandType) {
+    if (unitCommandType) {
+        m_UnitCommandType = unitCommandType;
+        m_UnitCommandTypeHash = GameCore::Utilities::MakeHash(unitCommandType);
+    } else {
+        m_UnitCommandType.Empty();
+        m_UnitCommandTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void HeroClassUnitCommand::SetHeroClassReference(const GameCore::Definition::HeroClass * heroClassReference) { m_HeroClassReference = heroClassReference; }

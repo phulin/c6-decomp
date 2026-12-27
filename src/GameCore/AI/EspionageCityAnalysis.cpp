@@ -5,19 +5,27 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "au/GameCore/AI/EspionageCityAnalysis.cpp.h"
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x20b00e0
+void EspionageCityAnalysis::Initialize(GameCore::Player::CityID cityId, int numCaptures) {
+    m_cityId = cityId;
+    for (auto& value : m_actionValues) value = ValueManager::INVALID_PV;
+    m_numCaptures = numCaptures;
+}
 
-
-
+// Linux XP2 RVA 0x20b42a0
+GameCore::FixedPoint EspionageCityAnalysis::GetBaseScoreFor(GameCore::AI::EspionageAct action) const {
+    return m_actionValues[static_cast<int>(action)];
+}
 
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
 
-
+// Linux XP2 RVA 0x20b00a0
+EspionageCityAnalysis::EspionageCityAnalysis() = default;
 
 // Linux XP2 RVA 0x20afff0
 AutoVariableString EspionageCityAnalysis::toString() const {

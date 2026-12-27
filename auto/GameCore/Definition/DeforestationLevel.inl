@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/DeforestationLevel.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::DeforestationLevel::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -24,6 +26,17 @@ inline int32 GameCore::Definition::DeforestationLevel::GetMaxDeforestationPercen
 }
 inline int32 GameCore::Definition::DeforestationLevel::GetDeforestationPointsPerTurn() const {
     return m_DeforestationPointsPerTurn;
+}
+namespace GameCore::Definition {
+inline void DeforestationLevel::SetDeforestationType(const char * deforestationType) {
+    if (deforestationType) {
+        m_DeforestationType = deforestationType;
+        m_DeforestationTypeHash = GameCore::Utilities::MakeHash(deforestationType);
+    } else {
+        m_DeforestationType.Empty();
+        m_DeforestationTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void DeforestationLevel::SetDescription(const char * description) {

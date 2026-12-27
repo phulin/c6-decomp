@@ -37,7 +37,6 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/String.hpp"
-#include "au/GameCore/Game/VictoryManager.cpp.h"
 
 #include <algorithm>
 #include <memory>
@@ -46,7 +45,11 @@
 #include <utility>
 #include <vector>
 
-
+// Linux XP2 RVA 0x2003830
+const GameCore::Game::VictoryManager::VictoryRequirementVector &
+GameCore::Game::VictoryManager::GetVictoryRequirements() const {
+    return m_VictoryRequirements;
+}
 
 namespace GameCore::Game {
 
@@ -511,7 +514,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
     GameCore::Context::Globals::GetGame()->GetSignals().PlayerDefeated.Dispatch(
         defeatedPlayer, defeatType);
     GameCore::Reporting::Event::Send(
-        0x81a4085d,
+        GameCore::Reporting::Event::Type(0x81a4085d),
         static_cast<int>(defeatedPlayer), static_cast<int>(defeatType));
     if (bShowDefeatDiplo) {
         const GameCore::PlayerTypes localPlayer = GameCore::Context::Globals::GetLocalPlayer();
@@ -583,7 +586,7 @@ void VictoryManager::HandleTeamVictory(GameCore::TeamTypes team,
     GameCore::Context::Globals::GetGame()->GetSignals().TeamVictorious.Dispatch(
         GetWinningTeam(), victory_index);
     GameCore::Reporting::Event::Send(
-        0x1c79a5d4,
+        GameCore::Reporting::Event::Type(0x1c79a5d4),
         static_cast<int>(GetWinningTeam()), static_cast<int>(victory_index));
 }
 

@@ -17,7 +17,6 @@
 #include "Data/TypedVariantVectorMap.hpp"
 #include "Data/VariantValueType.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Statement/FirstMeeting.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -159,7 +158,8 @@ Instance* FirstMeeting::MakeResponse(ResponseTypes::Type eResponseType, SubTypes
 // Linux XP2 RVA 0x291a350
 PlotCoord FirstMeeting::GetHospitalityCityLocation() const { return m_HospitalityCityCoord; }
 
-
+// Linux XP2 RVA 0x291a340
+void FirstMeeting::SetHospitalityCityLocation(PlotCoord coord) { m_HospitalityCityCoord = coord; }
 
 // Linux XP2 RVA 0x291a180
 bool FirstMeeting::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {

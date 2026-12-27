@@ -1,10 +1,12 @@
 #include "GameCore/GameEras/Reflection/PlayerScores1.hpp"
 #include "uint.hpp"
-#include "au/GameCore/GameEras/Reflection/PlayerScores1.cpp.h"
 
 namespace GameCore::GameEras::Reflection {
 
-
+// Linux XP2 RVA 0x274c600
+bool PlayerScores1::operator!=(const GameCore::GameEras::Reflection::PlayerScores1 & rhs) const {
+    return !(*this == rhs);
+}
 
 // Linux XP2 RVA 0x274c630
 bool PlayerScores1::operator==(const GameCore::GameEras::Reflection::PlayerScores1 & rhs) const {

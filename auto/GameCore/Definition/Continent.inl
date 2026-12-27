@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Continent.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Continent::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -9,6 +12,17 @@ inline void GameCore::Definition::Continent::SetCollectionIndex(uint32 index) {
 }
 inline uint32 GameCore::Definition::Continent::GetTypeHash() const {
     return m_ContinentTypeHash;
+}
+namespace GameCore::Definition {
+inline void Continent::SetContinentType(const char * continentType) {
+    if (continentType) {
+        m_ContinentType = continentType;
+        m_ContinentTypeHash = GameCore::Utilities::MakeHash(continentType);
+    } else {
+        m_ContinentType.Empty();
+        m_ContinentTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Continent::ResolveProperties(::Database::IDatabaseQuery1 * query) {

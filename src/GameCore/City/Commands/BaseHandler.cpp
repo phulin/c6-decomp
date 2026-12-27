@@ -11,13 +11,16 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/SharedParameters/Instance.hpp"
-#include "au/GameCore/City/Commands/BaseHandler.cpp.h"
 
 namespace GameCore::City::Commands {
 
+// Linux XP2 RVA 0x28198c0
+BaseHandler::BaseHandler() noexcept = default;
 
-
-
+// Linux XP2 RVA 0x2819460
+GameCore::CityCommandTypes BaseHandler::GetType() const {
+    return m_eCommandType;
+}
 
 // Linux XP2 RVA 0x2705d30
 uint BaseHandler::GetHash() const {
@@ -52,14 +55,16 @@ void BaseHandler::Register(GameCore::CityCommandTypes eRegistration) {
 void BaseHandler::Start(GameCore::City::Instance* city, District::Instance* district, const Command&) {
     if (!city || city->GetOwner() != Context::Globals::GetLocalPlayer()) return;
     if (district) {
-        Reporting::Event::Send(0x1d103404u, city->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0x1d103404u), city->GetComponentID(),
             district->GetComponentID(), static_cast<int>(GetHash()), 0);
     } else {
-        Reporting::Event::Send(0x1d103404u, city->GetComponentID(),
+        Reporting::Event::Send(Reporting::Event::Type(0x1d103404u), city->GetComponentID(),
             city->GetDistrict().GetComponentID(), static_cast<int>(GetHash()), 0);
     }
 }
 
-
+// Linux XP2 RVA 0x2705d00
+// Linux XP2 RVA 0x2819470
+BaseHandler::~BaseHandler() = default;
 
 } // namespace GameCore::City::Commands

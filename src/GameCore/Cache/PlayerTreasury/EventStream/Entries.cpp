@@ -11,7 +11,6 @@
 #include "GameCore/Cache/PlayerTreasury/EventStream/Manager.hpp"
 #include "GameCore/Cache/PlayerTreasury/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerTreasury/EventStream/EventEntryVector.hpp"
-#include "au/GameCore/Cache/PlayerTreasury/EventStream/Entries.cpp.h"
 
 namespace GameCore::Cache::PlayerTreasury::EventStream {
 

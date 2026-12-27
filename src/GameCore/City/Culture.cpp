@@ -1,7 +1,6 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/CultureTourism.inl"
 #include "GameCore/ParentPtr.inl"
-#include "au/GameCore/City/Culture.cpp.h"
 
 namespace GameCore::City {
 
@@ -89,9 +88,15 @@ const GameCore::City::Instance & Culture::GetCity() const {
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE; extern int NUM_YIELD_TYPES; }
 
+// Linux XP2 RVA 0x242d6c0
+void GameCore::City::Culture::SetNoCultureBorderExpansion(bool bValue) {
+    this->m_bNoCultureBorderExpansion = bValue;
+}
 
-
-
+// Linux XP2 RVA 0x27155b0
+int GameCore::City::Culture::GetNextPlot() const {
+    return m_iNextBuyablePlot;
+}
 
 // Linux XP2 RVA 0x2882d30
 bool GameCore::City::Culture::GetNoCultureBorderExpansion() const {
@@ -103,30 +108,61 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x287fe50
 Culture::~Culture() = default;
 
+// Linux XP2 RVA 0x2a81460
+int Culture::GetEnhancedTourismModifier() const {
+    return m_iEnhancedTourismModifier;
+}
 
+// Linux XP2 RVA 0x24204f0
+void Culture::SetMinEraEnhancedTourismModifier(GameCore::EraTypes eMinEra, int iModifier) {
+    m_eMinEraEnhancedTourism = eMinEra;
+    m_iEnhancedTourismModifier = iModifier;
+}
 
+// Linux XP2 RVA 0x242b370
+void Culture::ChangeImprovementTourismModifier(int iDelta) {
+    m_iImprovementTourismModifier += iDelta;
+}
 
+// Linux XP2 RVA 0x242b390
+void Culture::ChangeNationalParkTourismModifier(int iDelta) {
+    m_iNationalParkTourismModifier += iDelta;
+}
 
+// Linux XP2 RVA 0x242b4f0
+void Culture::ChangeTourismPerFeature(int iDelta) {
+    m_iTourismPerFeature += iDelta;
+}
 
+// Linux XP2 RVA 0x2715590
+GameCore::FixedPoint Culture::GetCurrentCityCulture() const {
+    return m_xCulture;
+}
 
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x241faf0
+void Culture::ChangeBorderExpansionModifier(int iDelta) {
+    m_iBorderExpansionModifier += iDelta;
+}
 
 // Linux XP2 RVA 0x2882d50
 int Culture::GetBorderExpansionModifier() {
     return m_iBorderExpansionModifier;
 }
 
+// Linux XP2 RVA 0x2879190
+int Culture::GetLoyaltyFromGreatWorksCitizen() const {
+    return m_iLoyaltyFromGreatWorksCitizenModifier;
+}
 
+// Linux XP2 RVA 0x242bf30
+void Culture::ChangeLoyaltyFromGreatWorksCitizen(int iValue) {
+    m_iLoyaltyFromGreatWorksCitizenModifier += iValue;
+}
 
-
-
-
+// Linux XP2 RVA 0x242b350
+void Culture::ChangeTourismFromGreenEnergyModifier(int iValue) {
+    m_iTourismFromGreenEnergyModifier += iValue;
+}
 
 // Linux XP2 RVA 0x287fe70
 void Culture::Initialize(GameCore::City::Instance * pCity) {
@@ -164,7 +200,8 @@ int GameCore::City::Culture::GetExpendedGreatPersonTiles() const {
     return m_iExpendedGreatPersonTiles;
 }
 
-
+// Linux XP2 RVA 0x241f8c0
+void GameCore::City::Culture::ChangeExpendedGreatPersonTiles(int value) { this->m_iExpendedGreatPersonTiles += value; }
 
 namespace GameCore::City {
 
@@ -773,7 +810,7 @@ void Culture::AnnexPlot(PlotCoord kLocation) {
     ++m_iPlotsAcquired;
     EditCity().EditCitizens().ReallocateCitizens();
 
-    Reporting::Event::Send(0xfb5f1edbu, GetCity().GetComponentID(), kLocation);
+    Reporting::Event::Send(Reporting::Event::Type(0xfb5f1edbu), GetCity().GetComponentID(), kLocation);
     auto* pGame = Context::Globals::GetGame();
     pGame->GetSignals().OnPlotAnnexed.Dispatch(
         ePlayer, &EditCity(), pkAnnexPlot, kOldCityID);
@@ -782,7 +819,7 @@ void Culture::AnnexPlot(PlotCoord kLocation) {
     if (pkOldCity == nullptr) return;
     --pkOldCity->EditCulture().m_iPlotsAcquired;
     pkOldCity->EditCitizens().ReallocateCitizens();
-    Reporting::Event::Send(0xfb5f1edbu, kOldCityID, kLocation);
+    Reporting::Event::Send(Reporting::Event::Type(0xfb5f1edbu), kOldCityID, kLocation);
 }
 
 // Linux XP2 RVA 0x2881e20

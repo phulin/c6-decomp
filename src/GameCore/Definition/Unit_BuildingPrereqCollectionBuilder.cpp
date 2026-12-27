@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Unit_BuildingPrereqCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit_BuildingPrereq.hpp"
-#include "au/GameCore/Definition/Unit_BuildingPrereqCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::Unit_BuildingPrereq * Unit_BuildingPrereqCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x221e470
+const char * Unit_BuildingPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Unit_BuildingPrereqs";
+}
 
-
-
+// Linux XP2 RVA 0x221e480
+const char * Unit_BuildingPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, NumSupported, PrereqBuilding, Unit FROM Unit_BuildingPrereqs ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

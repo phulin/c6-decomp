@@ -1,6 +1,5 @@
 #include "GameCore/Map/Landmass/Container.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Map/Landmass/Container.cpp.h"
 
 namespace Serialization {
 

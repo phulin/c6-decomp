@@ -5,7 +5,6 @@
 #include "GameCore/Cache/Player/Governors.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/GovernorsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

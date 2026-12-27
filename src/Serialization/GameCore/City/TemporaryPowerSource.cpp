@@ -1,6 +1,5 @@
 #include "GameCore/City/TemporaryPowerSource.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/City/TemporaryPowerSource.cpp.h"
 
 namespace Serialization {
 

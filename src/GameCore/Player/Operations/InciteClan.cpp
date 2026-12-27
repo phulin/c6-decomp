@@ -30,7 +30,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Player/Operations/InciteClan.cpp.h"
 
 namespace GameCore::Player::Operations {
 
@@ -178,7 +177,7 @@ void InciteClan::Start() {
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeIncited.Dispatch(
         pkTribe, m_ePlayer, eAgainstPlayer);
-    Reporting::Event::Send(0xeb93226eu, kLocation,
+    Reporting::Event::Send(Reporting::Event::Type(0xeb93226eu), kLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eAgainstPlayer));
 }
 

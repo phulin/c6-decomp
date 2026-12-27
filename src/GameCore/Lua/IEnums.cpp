@@ -4,7 +4,6 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/YieldTypes.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/IEnums.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

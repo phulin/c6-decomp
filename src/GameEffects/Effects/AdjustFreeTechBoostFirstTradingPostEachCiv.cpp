@@ -15,7 +15,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustFreeTechBoostFirstTradingPostEachCiv.cpp.h"
 
 // Linux XP2 RVA 0x234c8b0
 bool GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv::SupportsRemove() const {

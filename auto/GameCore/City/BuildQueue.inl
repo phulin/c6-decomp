@@ -2,6 +2,157 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/BuildQueue.inl"
 #include "GameCore/City/BuildQueueNode.hpp"
+#include "AutoVariable/ToString.inl"
+#include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/City/Operations/Build.inl"
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/City/BuildQueueCity.inl"
+#include "Types/Vector.inl"
+#include "Types/VectorAt.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Initializer.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/UnitUpgrade.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/Religion.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/City/FeatureOverride.hpp"
+#include "GameCore/City/DistrictBuildingProductionModifier.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "AutoVariableString.hpp"
+#include "GameAttribute.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Combat.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/IInstance.inl"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/City/Placement.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/Operations/Operation.hpp"
+#include "GameCore/City/Operations/XP2/Build.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Building_ResourceCost.inl"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Project_XP1.hpp"
+#include "GameCore/Definition/ProjectReference.hpp"
+#include "GameCore/Definition/Project_MODE.hpp"
+#include "GameCore/Definition/Project_XP2.hpp"
+#include "GameCore/Definition/ProjectPrereq.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
+#include "GameCore/Definition/Project_YieldConversion.hpp"
+#include "GameCore/Definition/Project_ResourceCost.inl"
+#include "GameCore/Definition/Project_BuildingCost.hpp"
+#include "GameCore/Definition/Government.hpp"
+#include "GameCore/Definition/GovernmentTier.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definition/UnitReference.hpp"
+#include "GameCore/Definition/BuildingReference.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/Stats.hpp"
+#include "GameCore/Game/DistrictPopulationParameters.inl"
+#include "GameCore/Game/OuterDefenseCooldown.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Map/Resource/Manager.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Requirements/Results.hpp"
+#include "GameCore/Rules/Economic/Shared/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/Rules/Cities/Shared/Instance.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.inl"
+#include "GameCore/Definition/BuildingExclusions.inl"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
 namespace GameCore::City {
 inline const bool BuildQueue::IsEmpty() const {
     return GetQueue().IsEmpty();
@@ -122,7 +273,59 @@ inline void BuildQueue::SetModifierValidFeatureWonders(GameCore::FeatureTypes eF
     m_abFeaturesValidWonders[int(eFeature)] = valid;
 }
 }
+namespace GameCore::City {
+inline bool BuildQueue::PreCreateCanalConnection(const GameCore::Definition::District & districtDefinition,
+    const GameCore::PlotCoord & kLocation, const GameCore::PlotCoord & kCanalLocation) {
+    auto* map = GameCore::Context::Globals::EditMap();
+    auto* pkPlot = map->EditPlot(kLocation);
+    auto* pkCanalPlot = map->EditPlot(kCanalLocation);
+    if (GameCore::Rules::Cities::Get().CanHaveCanal(pkPlot, pkCanalPlot, true) &&
+        GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false)) {
+        auto* resourceMap = GameCore::Context::Globals::EditMap();
+        auto& resourceBuilder = resourceMap->GetResourceBuilder();
+        auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(kLocation);
+        resourceBuilder.SetResourceType(plot,
+            GameCore::ResourceTypes::NO_RESOURCE, 0);
+    }
+    return PreCreateDistrict(districtDefinition, kLocation);
+}
+}
 inline void GameCore::City::BuildQueue::DoTurnDeactivate() {}
+namespace GameCore::City {
+inline GameCore::FixedPoint BuildQueue::GetCurrentBuildProgress() const {
+    FixedPoint progress(0);
+    const auto* node = Front();
+    if (!node) return progress;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN: progress = m_axUnitProgress[int(node->GetUnitType())]; break;
+    case OrderTypes::ORDER_CONSTRUCT: progress = m_axBuildingProgress[int(node->GetBuildingType())]; break;
+    case OrderTypes::ORDER_ZONE: progress = m_axDistrictProgress[int(node->GetDistrictType())]; break;
+    case OrderTypes::ORDER_ADVANCE: progress = m_axProjectProgress[int(node->GetProjectType())]; break;
+    default: break;
+    }
+    return progress;
+}
+}
+namespace GameCore::City {
+inline int BuildQueue::GetCurrentBuildProgressRequired() const {
+    Context::Globals::GetPlayer(GetCity().GetOwner());
+    const auto* node = Front();
+    if (!node) return 0;
+    switch (node->eDirective) {
+    case OrderTypes::ORDER_TRAIN: {
+        const auto formation = node->GetMilitaryFormationType();
+        return GetUnitProductionCost(node->GetUnitType(), formation);
+    }
+    case OrderTypes::ORDER_CONSTRUCT:
+        return GetBuildingProductionCost(node->GetBuildingType(), FeatureTypes(-1), ResourceTypes(-1));
+    case OrderTypes::ORDER_ZONE:
+        return GetDistrictProductionCost(node->GetDistrictType(), FeatureTypes(-1), ResourceTypes(-1));
+    case OrderTypes::ORDER_ADVANCE:
+        return GetProjectProductionCost(node->GetProjectType());
+    default: return 0;
+    }
+}
+}
 namespace GameCore::City {
 inline bool BuildQueue::IsBuildingQueued(GameCore::BuildingTypes eBuilding) const {
     for (auto it = Begin(); it != End(); ++it)

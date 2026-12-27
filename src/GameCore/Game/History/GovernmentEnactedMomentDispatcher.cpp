@@ -10,7 +10,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Game/History/GovernmentEnactedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

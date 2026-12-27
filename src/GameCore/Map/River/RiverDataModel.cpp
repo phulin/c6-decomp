@@ -34,7 +34,6 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Map/River/RiverDataModel.cpp.h"
 
 namespace GameCore::Map::River {
 
@@ -206,7 +205,10 @@ bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTy
     return false;
 }
 
-
+// Linux XP2 RVA 0x2dea1e0
+bool Manager::AvoidsRandomEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent) const {
+    return GetRiverModel().RiverDataModel::AvoidsRandomEvent(iPlotIndex, eEvent);
+}
 
 // Linux XP2 RVA 0x2de5ee0
 bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) const {

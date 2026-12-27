@@ -16,7 +16,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/Requirements/PlayerIsSameReligion.cpp.h"
 
 namespace GameEffects::Requirements {
 

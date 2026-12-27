@@ -34,7 +34,6 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Religion.hpp"
-#include "au/GameEffects/Requirements/UnitNearReligiousCity.cpp.h"
 
 namespace GameEffects::Requirements {
 

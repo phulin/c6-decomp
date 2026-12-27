@@ -33,7 +33,6 @@
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/HeroTransformUnit.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -220,7 +219,7 @@ void HeroTransformUnit::Start(GameCore::Unit::Instance* pkUnit,
         break;
     }
 
-    Reporting::Event::Send(0x81748a58u, pkUnit->GetComponentID(),
+    Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
                            pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

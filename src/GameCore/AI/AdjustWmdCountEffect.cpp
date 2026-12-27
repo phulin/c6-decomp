@@ -10,7 +10,6 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustWmdCountEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON;

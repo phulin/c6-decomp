@@ -14,7 +14,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Trade/Route.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityTradeYieldPerDestLuxuryInternational.cpp.h"
 
 namespace GameCore::AI {
 

@@ -2,13 +2,16 @@
 #include "FixedPointT.inl"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
-#include "au/GameCore/AI/CitySettleSiteEvaluation.cpp.h"
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x21281e0
+CitySettleSiteEvaluation::CitySettleSiteEvaluation() : Score(-1) {}
 
-
-
+// Linux XP2 RVA 0x212d7f0
+bool CitySettleSiteEvaluation::operator<(const CitySettleSiteEvaluation& other) const {
+    return Score > other.Score;
+}
 
 // Linux XP2 RVA 0x211edb0
 AutoVariableString CitySettleSiteEvaluation::toString() const {

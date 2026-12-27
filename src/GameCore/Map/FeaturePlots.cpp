@@ -22,7 +22,6 @@
 #include "GameEffects/PlotYieldData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Map/FeaturePlots.cpp.h"
 
 namespace GameCore::Map {
 

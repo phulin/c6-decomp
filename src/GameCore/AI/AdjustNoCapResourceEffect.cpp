@@ -7,7 +7,6 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
-#include "au/GameCore/AI/AdjustNoCapResourceEffect.cpp.h"
 
 namespace GameCore::AI {
 

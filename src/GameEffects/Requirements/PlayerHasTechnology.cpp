@@ -30,7 +30,6 @@
 #include "TechTypesSet.hpp"
 #include "GameEffects/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Requirements/PlayerHasTechnology.cpp.h"
 
 namespace GameEffects::Requirements {
 

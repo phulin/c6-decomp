@@ -2,7 +2,6 @@
 #include "GameCore/Diplomacy/Action/SetFriend.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Statement/DeclareFriend.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

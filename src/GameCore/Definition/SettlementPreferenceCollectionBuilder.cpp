@@ -3,7 +3,6 @@
 #include "GameCore/Definition/SettlementPreferenceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
-#include "au/GameCore/Definition/SettlementPreferenceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -20,8 +19,14 @@ GameCore::Definition::SettlementPreference * SettlementPreferenceCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x2217be0
+const char * SettlementPreferenceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from SettlementPreferences";
+}
 
-
-
+// Linux XP2 RVA 0x2217bf0
+const char * SettlementPreferenceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PreferenceType FROM SettlementPreferences ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

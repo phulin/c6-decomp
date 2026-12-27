@@ -10,7 +10,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/AI/BehaviorTree/IsCityThreatenedNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

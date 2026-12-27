@@ -67,7 +67,6 @@
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 #include "Serialization/OStream.inl"
-#include "au/GameCore/Map/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2a47f30
 void GameCore::Map::Instance::Setup() {

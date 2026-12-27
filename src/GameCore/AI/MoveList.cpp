@@ -6,7 +6,6 @@
 #include "GameCore/AI/Move.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "au/GameCore/AI/MoveList.cpp.h"
 
 #include <algorithm>
 
@@ -22,12 +21,14 @@ MoveList::~MoveList() { m_moves.clear(); }
 // Linux XP2 RVA 0x215aab0
 MoveList::iterator MoveList::begin() { return m_moves.begin(); }
 
-
+// Linux XP2 RVA 0x213c980
+MoveList::const_iterator MoveList::begin() const { return m_moves.begin(); }
 
 // Linux XP2 RVA 0x215aac0
 MoveList::iterator MoveList::end() { return m_moves.end(); }
 
-
+// Linux XP2 RVA 0x213c990
+MoveList::const_iterator MoveList::end() const { return m_moves.end(); }
 
 // Linux XP2 RVA 0x215a750
 void MoveList::Update() {

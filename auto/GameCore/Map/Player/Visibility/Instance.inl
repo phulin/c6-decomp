@@ -59,6 +59,19 @@ inline bool Instance::IsRevealedToGroup(VisibilityGroup eGroup, uint uiPlotIndex
 }
 }
 namespace GameCore::Map::Player::Visibility {
+inline Instance::Layer * Instance::EditLayerIndex(VisibilityGroup eGroup, uint uiLayerIndex) {
+    if (eGroup == EXPLICIT) {
+        auto& layers = m_aExplicitLayers;
+        return uiLayerIndex < layers.get().size() ? &layers.edit()[uiLayerIndex] : nullptr;
+    }
+    if (eGroup == COMBINED) {
+        auto& layers = m_aCombinedLayers;
+        return uiLayerIndex < layers.get().size() ? &layers.edit()[uiLayerIndex] : nullptr;
+    }
+    return nullptr;
+}
+}
+namespace GameCore::Map::Player::Visibility {
 inline const Instance::Layer * Instance::GetLayerIndex(VisibilityGroup eGroup, uint uiLayerIndex) const {
     if (eGroup == EXPLICIT) {
         const auto& layers = m_aExplicitLayers.get();

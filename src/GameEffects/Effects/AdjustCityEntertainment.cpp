@@ -16,7 +16,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustCityEntertainment.cpp.h"
 
 // Linux XP2 RVA 0x23ce6e0
 bool GameEffects::Effects::AdjustCityEntertainment::SupportsRemove() const {

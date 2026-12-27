@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Project_YieldConversionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Project_YieldConversion.hpp"
-#include "au/GameCore/Definition/Project_YieldConversionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,15 @@ GameCore::Definition::Project_YieldConversion * Project_YieldConversionCollectio
     return row;
 }
 
+// Linux XP2 RVA 0x2207500
+const char * Project_YieldConversionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_YieldConversions";
+}
 
-
-
+// Linux XP2 RVA 0x2207510
+const char * Project_YieldConversionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PercentOfProductionRate, ProjectType, YieldType FROM Project_YieldConversions ORDER BY"
+           " rowid";
+}
 
 } // namespace GameCore::Definition

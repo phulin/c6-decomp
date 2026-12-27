@@ -3,21 +3,41 @@
 #include "GameCore/Definition/EmergencyReward.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/EmergencyReward.cpp.h"
 
+// Linux XP2 RVA 0x2231ca0
+void GameCore::Definition::EmergencyReward::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x2231cb0
+void GameCore::Definition::EmergencyReward::SetIsBottomTier(bool bottomTier) {
+    this->m_BottomTier = bottomTier;
+}
 
+// Linux XP2 RVA 0x2231cc0
+void GameCore::Definition::EmergencyReward::SetIsFirstPlace(bool firstPlace) {
+    this->m_FirstPlace = firstPlace;
+}
 
+// Linux XP2 RVA 0x2231cd0
+void GameCore::Definition::EmergencyReward::SetIsOnSuccess(bool onSuccess) {
+    this->m_OnSuccess = onSuccess;
+}
 
+// Linux XP2 RVA 0x2231ce0
+void GameCore::Definition::EmergencyReward::SetIsTopTier(bool topTier) {
+    this->m_TopTier = topTier;
+}
 
+// Linux XP2 RVA 0x2290210
+int32 GameCore::Definition::EmergencyReward::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
 
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x22c7110
+void GameCore::Definition::EmergencyReward::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
 namespace GameCore::Definition {
 
@@ -49,12 +69,19 @@ void EmergencyReward::SetModifierID(const char * modifierID) {
     }
 }
 
+// Linux XP2 RVA 0x231bcb0
+void EmergencyReward::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
+// Linux XP2 RVA 0x272e980
+const char * EmergencyReward::GetDescription() const {
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
+}
 
+// Linux XP2 RVA 0x2939120
+const char * EmergencyReward::GetModifierID() const { return m_ModifierID.c_str(); }
 
-
-
-
-
+// Linux XP2 RVA 0x227b610
+// Linux XP2 RVA 0x227b650
+EmergencyReward::~EmergencyReward() = default;
 
 } // namespace GameCore::Definition

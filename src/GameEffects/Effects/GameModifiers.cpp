@@ -3,7 +3,6 @@
 #include "GameCore/Trade/Route.hpp"
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
 #include "GameEffects/Effects/AdjustTradeRouteYieldChange.hpp"
-#include "au/GameEffects/Effects/GameModifiers.cpp.h"
 
 namespace GameEffects::Effects {
 

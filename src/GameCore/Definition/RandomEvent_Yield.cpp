@@ -3,19 +3,36 @@
 #include "GameCore/Definition/RandomEvent_Yield.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/RandomEvent_Yield.cpp.h"
 
+// Linux XP2 RVA 0x2246220
+void GameCore::Definition::RandomEvent_Yield::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x2246230
+void GameCore::Definition::RandomEvent_Yield::SetAmount(int32 amount) {
+    this->m_Amount = amount;
+}
 
+// Linux XP2 RVA 0x2246240
+void GameCore::Definition::RandomEvent_Yield::SetPercentage(int32 percentage) {
+    this->m_Percentage = percentage;
+}
 
+// Linux XP2 RVA 0x2246250
+void GameCore::Definition::RandomEvent_Yield::SetIsReplaceFeature(bool replaceFeature) {
+    this->m_ReplaceFeature = replaceFeature;
+}
 
+// Linux XP2 RVA 0x229d6c0
+int32 GameCore::Definition::RandomEvent_Yield::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x22fae40
+void GameCore::Definition::RandomEvent_Yield::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
 namespace GameCore::Definition {
 
@@ -52,10 +69,16 @@ void RandomEvent_Yield::SetYieldType(const char * yieldType) {
     }
 }
 
+// Linux XP2 RVA 0x231dc00
+void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
+// Linux XP2 RVA 0x227f8c0
+// Linux XP2 RVA 0x227f900
+RandomEvent_Yield::~RandomEvent_Yield() = default;
 
-
-
-
+// Linux XP2 RVA 0x2246260
+void RandomEvent_Yield::SetTurn(const GameCore::Optional<int> & turn) {
+    m_Turn = turn;
+}
 
 } // namespace GameCore::Definition

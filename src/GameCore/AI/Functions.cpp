@@ -26,7 +26,6 @@
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/Functions.cpp.h"
 
 namespace GameCore {
 

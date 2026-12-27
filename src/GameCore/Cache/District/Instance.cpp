@@ -13,17 +13,28 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Cache/District/Instance.cpp.h"
 
 namespace GameCore::Cache::District {
 
+// Linux XP2 RVA 0x2715cc0
+GameCore::DistrictTypes Instance::GetType() const {
+    return m_kConstants.m_eDistrictType;
+}
 
+// Linux XP2 RVA 0x2715cd0
+bool Instance::IsComplete() const {
+    return m_kVariants.m_bIsComplete;
+}
 
+// Linux XP2 RVA 0x2715ce0
+bool Instance::IsPillaged() const {
+    return m_kVariants.m_bIsPillaged;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x271b360
+uint Instance::GetID() const {
+    return m_kConstants.m_id;
+}
 
 // Linux XP2 RVA 0x2728250
 void Instance::Uninitialize() {
@@ -65,13 +76,25 @@ bool Instance::IsCityCenter() const {
     return m_kConstants.m_bIsCityCenter;
 }
 
+// Linux XP2 RVA 0x2770c50
+GameCore::Player::CityID Instance::GetCityID() const {
+    return {m_kVariants.m_eOwner, m_kVariants.m_iCityID};
+}
 
+// Linux XP2 RVA 0x277ebe0
+int Instance::GetExtraRegionalRange() const {
+    return m_kVariants.m_iExtraRegionalRange;
+}
 
+// Linux XP2 RVA 0x27822d0
+int Instance::GetExtraRegionalEntertainment() const {
+    return m_kVariants.m_iExtraRegionalEntertainment;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x27822e0
+bool Instance::IsUnderSiege() const {
+    return m_kVariants.m_bUnderSiege;
+}
 
 } // namespace GameCore::Cache::District
 
@@ -84,11 +107,20 @@ Instance::Instance() = default;
 
 namespace GameCore::Cache::District {
 
+// Linux XP2 RVA 0x2781ff0
+int Instance::GetX() const {
+    return m_kConstants.m_kLocation.x;
+}
 
+// Linux XP2 RVA 0x2782000
+int Instance::GetY() const {
+    return m_kConstants.m_kLocation.y;
+}
 
-
-
-
+// Linux XP2 RVA 0x2715cf0
+GameCore::PlotCoord Instance::GetLocation() const {
+    return m_kConstants.m_kLocation;
+}
 
 // Linux XP2 RVA 0x2728340
 int Instance::GetMaxDamage(GameCore::DefenseTypes eDefenseType) const {
@@ -148,6 +180,9 @@ bool Instance::GetAirUnits(ComponentIDArray& kUnitList) {
     return kUnitList.size() != 0;
 }
 
-
+// Linux XP2 RVA 0x2728750
+GameCore::Player::DistrictID Instance::GetComponentID() const {
+    return GameCore::Player::DistrictID(m_kVariants.m_eOwner, m_kConstants.m_id);
+}
 
 } // namespace GameCore::Cache::District

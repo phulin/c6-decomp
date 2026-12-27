@@ -18,7 +18,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
-#include "au/GameEffects/Effects/AdjustPlayerResourceStockpileCap.cpp.h"
 
 namespace GameEffects::Effects {
 
@@ -51,7 +50,7 @@ bool AdjustPlayerResourceStockpileCap::Apply(GameEffects::PlayerReference object
             if (consumption && consumption->GetStockpileCap() > 0) {
                 object->EditResources().ChangeResourceStockpileCapModifier(m_eResource, m_iAmount);
                 GameCore::Reporting::Event::Send(
-                    0x1153df52, static_cast<int>(object->GetID()),
+                    GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(object->GetID()),
                     static_cast<int>(m_eResource));
             }
         }
@@ -74,7 +73,7 @@ bool AdjustPlayerResourceStockpileCap::Apply(GameEffects::PlayerReference object
     }
 
     GameCore::Reporting::Event::Send(
-        0x1153df52, static_cast<int>(object->GetID()),
+        GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(object->GetID()),
         static_cast<int>(m_eResource));
     return true;
 }
@@ -94,7 +93,7 @@ bool AdjustPlayerResourceStockpileCap::Remove(GameEffects::PlayerReference objec
                 object->EditResources().ChangeResourceStockpileCapModifier(
                     m_eResource, static_cast<int>(0u - static_cast<unsigned>(m_iAmount)));
                 GameCore::Reporting::Event::Send(
-                    0x1153df52, static_cast<int>(object->GetID()),
+                    GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(object->GetID()),
                     static_cast<int>(m_eResource));
             }
         }
@@ -118,7 +117,7 @@ bool AdjustPlayerResourceStockpileCap::Remove(GameEffects::PlayerReference objec
     }
 
     GameCore::Reporting::Event::Send(
-        0x1153df52, static_cast<int>(object->GetID()),
+        GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(object->GetID()),
         static_cast<int>(m_eResource));
     return true;
 }

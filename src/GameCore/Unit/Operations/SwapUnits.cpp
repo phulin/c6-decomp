@@ -21,7 +21,6 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Operations/SwapUnits.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

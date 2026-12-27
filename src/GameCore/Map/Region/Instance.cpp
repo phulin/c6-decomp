@@ -11,7 +11,6 @@
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Map/Region/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2d02890
 void GameCore::Map::Region::Instance::Reset() {
@@ -40,7 +39,10 @@ void Region::Instance::ChangePlotCount(int delta) {
     m_plotCount += delta;
 }
 
-
+// Linux XP2 RVA 0x2127a70
+GameCore::IDType Region::Instance::GetArea() const {
+    return m_area;
+}
 
 // Linux XP2 RVA 0x2d02a20
 void Region::Instance::SetArea(GameCore::IDType area) {
@@ -73,9 +75,15 @@ void Region::Instance::BreakLinkTo(GameCore::IDType region) {
     m_joinedRegions.resize(newSize);
 }
 
+// Linux XP2 RVA 0x2127e90
+GameCore::Map::Region::Instance::const_iterator Region::Instance::begin() const {
+    return m_joinedRegions.begin();
+}
 
-
-
+// Linux XP2 RVA 0x2127ea0
+GameCore::Map::Region::Instance::const_iterator Region::Instance::end() const {
+    return m_joinedRegions.end();
+}
 
 } // namespace GameCore::Map
 

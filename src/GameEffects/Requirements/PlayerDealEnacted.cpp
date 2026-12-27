@@ -16,7 +16,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameEffects/Requirements/PlayerDealEnacted.cpp.h"
 
 namespace GameEffects::Requirements {
 

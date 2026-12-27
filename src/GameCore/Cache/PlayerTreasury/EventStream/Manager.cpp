@@ -19,7 +19,6 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/Cache/PlayerTreasury/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::PlayerTreasury::EventStream {
 

@@ -1,4 +1,5 @@
 #include "GameCore/Map/Plot/IInstance.hpp"
-#include "au/GameCore/Map/Plot/IInstance.cpp.h"
 
-
+// Linux XP2 RVA 0x2a49e80
+// Linux XP2 RVA 0x2a49e90
+GameCore::Map::Plot::IInstance::~IInstance() = default;

@@ -1,6 +1,5 @@
 #include "GameCore/Player/Improvements.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/Improvements.cpp.h"
 
 namespace Serialization {
 

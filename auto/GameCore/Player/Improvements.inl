@@ -12,3 +12,8 @@ inline void Improvements::Reset() {
     m_uiImprovementArraySize = 0u;
 }
 }
+namespace GameCore::Player {
+inline const ImprovementPlotVec& Improvements::GetImprovementPlots() const {
+    return m_aiImprovements.get();
+}
+}

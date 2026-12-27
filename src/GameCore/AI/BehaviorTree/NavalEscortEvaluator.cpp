@@ -7,13 +7,14 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "au/GameCore/AI/BehaviorTree/NavalEscortEvaluator.cpp.h"
 
 #include <algorithm>
 
 namespace GameCore::AI::BehaviorTree {
 
-
+// Linux XP2 RVA 0x2702db0
+NavalEscortEvaluator::NavalEscortEvaluator(uint numNeeded, const GameCore::PlotCoord & center, int range)
+    : m_escortsNeeded(numNeeded), m_opCenter(center), m_range(range) {}
 
 // Linux XP2 RVA 0x2702f30
 bool NavalEscortEvaluator::ChooseUnitsFrom(

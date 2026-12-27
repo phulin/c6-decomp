@@ -1,7 +1,6 @@
 #include "GameEffects/Modifiers/TrackedSubject.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
-#include "au/GameEffects/Modifiers/TrackedSubject.cpp.h"
 
 #include <utility>
 

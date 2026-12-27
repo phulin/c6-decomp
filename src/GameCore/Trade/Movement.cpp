@@ -51,7 +51,6 @@
 #include "Platform/Functions.hpp"
 #include "Data/TypedVariant.hpp"
 #include "fastdelegate/MakeDelegate.inl"
-#include "au/GameCore/Trade/Movement.cpp.h"
 
 // Linux XP2 RVA 0x2c10230
 uint GameCore::Trade::Movement::GetMaxPathFinders() const {
@@ -427,9 +426,15 @@ void GameCore::Trade::Movement::PathUninitialize(const void *, GameCore::Pathfin
 
 namespace GameCore::Trade {
 
+// Linux XP2 RVA 0x26677e0
+Movement & Movement::GetInstance() {
+    return ms_kInstance;
+}
 
-
-
+// Linux XP2 RVA 0x2bfd3a0
+Movement & Movement::Edit() {
+    return ms_kInstance;
+}
 
 // Linux XP2 RVA 0x2c101d0
 void Movement::SetMaxPathFinders(uint uiMaxPathFinders) {

@@ -2,7 +2,6 @@
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
 #include "GameCore/Map/SparseComponentIDGridEntry.hpp"
-#include "au/GameCore/Cache/Map/UnitContainer.cpp.h"
 
 namespace GameCore::Cache::Map {
 

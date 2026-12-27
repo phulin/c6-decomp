@@ -12,7 +12,6 @@
 #include "GameCore/Lua/TradeArguments.inl"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "FixedPointT.inl"
-#include "au/GameCore/Lua/ITradeManager.cpp.h"
 
 namespace GameCore::Lua {
 

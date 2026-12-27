@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/GovernorPromotionCondition.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::GovernorPromotionCondition::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -24,6 +27,17 @@ namespace GameCore::Definition {
 inline void GovernorPromotionCondition::SetEarliestGameEra(const char * earliestGameEra) {
     if (earliestGameEra) m_EarliestGameEra = earliestGameEra;
     else m_EarliestGameEra.Clear();
+}
+}
+namespace GameCore::Definition {
+inline void GovernorPromotionCondition::SetGovernorPromotionType(const char * governorPromotionType) {
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+        m_GovernorPromotionTypeHash = GameCore::Utilities::MakeHash(governorPromotionType);
+    } else {
+        m_GovernorPromotionType.Empty();
+        m_GovernorPromotionTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

@@ -4,7 +4,6 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Entry.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
-#include "au/GameCore/Cache/Player/GreatPeoplePoints.cpp.h"
 
 // Linux XP2 RVA 0x27dae50
 void GameCore::Cache::Player::GreatPeoplePoints::Uninitialize() {

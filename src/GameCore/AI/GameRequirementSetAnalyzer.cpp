@@ -10,7 +10,6 @@
 #include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "MSVC2012.inl"
-#include "au/GameCore/AI/GameRequirementSetAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

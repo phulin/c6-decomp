@@ -1,7 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Eras.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Eras.cpp.h"
 
 namespace Serialization {
 

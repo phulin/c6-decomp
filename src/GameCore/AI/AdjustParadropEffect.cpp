@@ -13,7 +13,6 @@
 #include "GameCore/Unit/IInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-#include "au/GameCore/AI/AdjustParadropEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;

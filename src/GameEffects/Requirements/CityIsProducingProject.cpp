@@ -16,7 +16,6 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
-#include "au/GameEffects/Requirements/CityIsProducingProject.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Improvement_YieldsOutsideTerritoryCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_YieldsOutsideTerritory.hpp"
-#include "au/GameCore/Definition/Improvement_YieldsOutsideTerritoryCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,8 +13,14 @@ GameCore::Definition::Improvement_YieldsOutsideTerritory * Improvement_YieldsOut
     return row;
 }
 
+// Linux XP2 RVA 0x2201250
+const char * Improvement_YieldsOutsideTerritoryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_YieldsOutsideTerritories";
+}
 
-
-
+// Linux XP2 RVA 0x2201260
+const char * Improvement_YieldsOutsideTerritoryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType FROM Improvement_YieldsOutsideTerritories ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

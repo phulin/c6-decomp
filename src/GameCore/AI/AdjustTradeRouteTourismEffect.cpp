@@ -11,7 +11,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustTradeRouteTourismEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_TOURISM;

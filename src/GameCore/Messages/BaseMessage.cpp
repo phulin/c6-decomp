@@ -1,7 +1,6 @@
 #include "GameCore/Messages/BaseMessage.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
-#include "au/GameCore/Messages/BaseMessage.cpp.h"
 
 namespace Platform {
 int snprintf(char * buffer, size_t size, const char * format, ...);
@@ -30,6 +29,9 @@ void BaseMessage::DebugPrint(char * szAddendum, size_t lenAddendum) const {
     }
 }
 
-
+// Linux XP2 RVA 0x2d25040
+uint BaseMessage::GetHash() {
+    return m_msgHash;
+}
 
 } // namespace GameCore::Messages

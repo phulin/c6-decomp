@@ -26,7 +26,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/BehaviorTree/CityAttackUnitsNode.cpp.h"
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_LOW_PRIORITY_UNIT;

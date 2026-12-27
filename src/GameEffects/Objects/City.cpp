@@ -27,7 +27,6 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
-#include "au/GameEffects/Objects/City.cpp.h"
 #include <sstream>
 
 // Linux XP2 RVA 0x23e9690
@@ -60,7 +59,10 @@ std::string City::GetName() const {
     return city ? city->GetName() : "Unknown City";
 }
 
-
+// Linux XP2 RVA 0x23e9480
+int32_t City::GetCitySubValue() const {
+    return m_SubValue;
+}
 
 // Linux XP2 RVA 0x23e95c0
 const GameCore::PlayerTypes City::GetPlayerId() const {
@@ -102,7 +104,8 @@ const GameCore::Game::Instance * City::GetGame() const { return GameCore::Contex
 // Linux XP2 RVA 0x23e9460
 bool GameEffects::Objects::City::IsTemporary() const { return false; }
 
-
+// Linux XP2 RVA 0x23e9470
+GameEffects::CitySubType GameEffects::Objects::City::GetCitySubType() const { return m_SubType; }
 
 namespace GameEffects::Objects {
 

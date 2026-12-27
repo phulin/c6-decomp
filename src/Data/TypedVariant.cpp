@@ -3,7 +3,6 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/TechTypes.hpp"
-#include "au/Data/TypedVariant.cpp.h"
 
 #include <cstring>
 

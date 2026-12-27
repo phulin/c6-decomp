@@ -11,7 +11,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/GrantUnitEffect.cpp.h"
 
 namespace GameCore::AI {
 

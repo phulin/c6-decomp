@@ -32,7 +32,6 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/BehaviorTree/BuildMilitaryImprovementNode.cpp.h"
 
 #include <algorithm>
 

@@ -8,7 +8,6 @@
 #include "ASL/StdLib/Lower_bound.inl"
 #include "GameCore/Message/Signal.inl"
 #include "MSVC2012.inl"
-#include "au/GameEffects/Objects/ModifierObject.cpp.h"
 
 #include <algorithm>
 #include <cstdint>

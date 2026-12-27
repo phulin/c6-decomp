@@ -48,7 +48,6 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/Manager.cpp.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -227,7 +226,7 @@ void Manager::SetActivityType(GameCore::Unit::Instance* pkUnit,
         return;
     }
     CopyAssignment(pkUnit->m_eActivity, eNewValue);
-    Reporting::Event::Send(0xe23b112du,
+    Reporting::Event::Send(Reporting::Event::Type(0xe23b112du),
                            pkUnit->GetComponentID(), static_cast<int>(eNewValue));
 }
 
@@ -311,7 +310,7 @@ void Manager::Add(GameCore::Unit::Instance* pkUnit,
     InsertAtEnd(pkUnit, node, clear);
     if (request.bFromUser &&
         pkUnit->GetOwner() == GameCore::Context::Globals::GetGame()->GetLocalPlayer()) {
-        Reporting::Event::Send(0x7b4264e9u, pkUnit->GetComponentID());
+        Reporting::Event::Send(Reporting::Event::Type(0x7b4264e9u), pkUnit->GetComponentID());
     }
 }
 
@@ -330,7 +329,7 @@ void Manager::PopFront(GameCore::Unit::Instance* pkUnit) {
         DeleteNode(pkUnit, node);
     }
     if (queue.GetSize() == 0) {
-        Reporting::Event::Send(0x383669f1u, pkUnit->GetComponentID());
+        Reporting::Event::Send(Reporting::Event::Type(0x383669f1u), pkUnit->GetComponentID());
     }
 }
 
@@ -395,7 +394,7 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
                     pkUnit->GetOwner() != GameCore::Context::Globals::GetLocalObserver() &&
                     GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(
                         pkUnit->GetLocation())) {
-                    Reporting::Event::Send(0xb6b48d9cu,
+                    Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu),
                                            pkUnit->GetX(), pkUnit->GetY());
                 }
             }
@@ -412,7 +411,7 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
             bContinueMissionRestart = true;
         } else {
             GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
-            Reporting::Event::Send(0xcb0345f1u, pkUnit->GetComponentID(),
+            Reporting::Event::Send(Reporting::Event::Type(0xcb0345f1u), pkUnit->GetComponentID(),
                                    GetHandler(queue.Front()->eOperation)->GetHash(), 0);
         }
     } while (bContinueMissionRestart);
@@ -543,7 +542,7 @@ const Node* Manager::GetNodeData(GameCore::Unit::Instance* pkUnit, int iNodeInde
 void Manager::InsertAtEnd(GameCore::Unit::Instance* pkUnit, const Node& kOperation, bool bStart) {
     auto& queue = pkUnit->m_kOperations.edit();
     queue.PushBack(kOperation);
-    Reporting::Event::Send(0x15c35863u,
+    Reporting::Event::Send(Reporting::Event::Type(0x15c35863u),
                            pkUnit->GetComponentID(), static_cast<int>(kOperation.eOperation));
     if (queue.GetSize() == 1 && bStart) {
         Activate(pkUnit);

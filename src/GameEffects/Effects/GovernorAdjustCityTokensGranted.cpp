@@ -22,7 +22,6 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "RecycledIDContainer.hpp"
-#include "au/GameEffects/Effects/GovernorAdjustCityTokensGranted.cpp.h"
 
 namespace GameEffects::Effects {
 

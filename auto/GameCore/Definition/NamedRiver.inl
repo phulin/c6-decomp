@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/NamedRiver.hpp"
 #include "GameCore/Definition/NamedRiver.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::NamedRiver::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -20,6 +23,17 @@ inline void NamedRiver::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void NamedRiver::SetNamedRiverType(const char * namedRiverType) {
+    if (namedRiverType) {
+        m_NamedRiverType = namedRiverType;
+        m_NamedRiverTypeHash = GameCore::Utilities::MakeHash(namedRiverType);
+    } else {
+        m_NamedRiverType.Empty();
+        m_NamedRiverTypeHash = 0;
     }
 }
 }

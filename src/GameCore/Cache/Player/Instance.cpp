@@ -27,21 +27,38 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Cache/Player/Instance.cpp.h"
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x2706370
+bool Instance::WasEverAlive() const {
+    return m_kConstant.m_bWasEverAlive;
+}
 
+// Linux XP2 RVA 0x27063a0
+GameCore::PlayerTypes Instance::GetID() const {
+    return m_kConstant.m_id;
+}
 
+// Linux XP2 RVA 0x271c960
+bool Instance::IsTurnActive() const {
+    return m_kVariant.m_bIsTurnActive;
+}
 
+// Linux XP2 RVA 0x27796d0
+bool Instance::IsAlive() const {
+    return m_kVariant.m_bIsAlive;
+}
 
+// Linux XP2 RVA 0x278a400
+bool Instance::IsMajor() const {
+    return m_kVariant.m_bIsMajor;
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x278a410
+bool Instance::IsHuman() const {
+    return m_kVariant.m_bIsHuman;
+}
 
 // Linux XP2 RVA 0x279b5a0
 GameCore::TeamTypes Instance::GetTeam() const {
@@ -219,7 +236,10 @@ void Instance::Uninitialize() {
     EditGovernors().Uninitialize();
 }
 
-
+// Linux XP2 RVA 0x27e2b40
+bool Instance::IsInitialized() const {
+    return static_cast<int>(m_kConstant.m_id) >= 0;
+}
 
 // Linux XP2 RVA 0x27e32a0
 const GameCore::Cache::Player::Cities & Instance::GetCities() const {

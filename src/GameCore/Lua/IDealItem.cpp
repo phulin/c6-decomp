@@ -13,7 +13,6 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
-#include "au/GameCore/Lua/IDealItem.cpp.h"
 
 namespace GameCore::Lua {
 

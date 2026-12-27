@@ -119,7 +119,6 @@
 #include "GameCore/AI/GrandStrategic.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/Technology.inl"
-#include "au/GameCore/AI/Military.cpp.h"
 
 // Military.cpp copies the fixed-point member through the external constructor (0x215975c).
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
@@ -146,13 +145,22 @@ extern AiScoutUseType DEFAULT_NAVAL_SCOUTS;
 extern AiScoutUseType NAVAL_SCOUTS_FOR_WORLD_EXPLORATION;
 }
 
-
+// Linux XP2 RVA 0x206da10
+bool GameCore::AI::Military::HasAnalyzedForces() const {
+    return m_doneOffTurn;
+}
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x1fe2650
+bool Military::CanConstructUnits() const {
+    return m_allowUnitConstruction.get();
+}
 
-
-
+// Linux XP2 RVA 0x208e930
+bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
+    return m_prepareForWarWith.get()[static_cast<unsigned long long>(player)];
+}
 
 // Linux XP2 RVA 0x2c9ff00
 void Military::AllowUnitConstruction(bool allow) {
@@ -239,7 +247,10 @@ void Military::OnPlayerConnectionChanged(GameCore::PlayerTypes player) {
     m_activeOperations.Clear();
 }
 
-
+// Linux XP2 RVA 0x1fe4a80
+bool Military::IsOnWarFooting() const {
+    return m_onWarFooting.get();
+}
 
 // Linux XP2 RVA 0x2148990
 bool Military::NeedsMoreMilitary() const {
@@ -265,13 +276,25 @@ GameCore::AI::Operation::Operation * Military::GetOperationForTree(GameCore::IDT
     return nullptr;
 }
 
+// Linux XP2 RVA 0x21d6320
+GameCore::TechTypes Military::GetDesiredTech() const {
+    return m_mostDesiredTech.get();
+}
 
+// Linux XP2 RVA 0x208e970
+const Military::OperationContainer& Military::GetAllOperations() const {
+    return m_activeOperations;
+}
 
+// Linux XP2 RVA 0x206df40
+int Military::GetRegionalStrengthOf(GameCore::PlayerTypes player) const {
+    return m_regionalMilitaryStrength.get()[static_cast<size_t>(player)];
+}
 
-
-
-
-
+// Linux XP2 RVA 0x2127f10
+GameCore::FixedPoint Military::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    return m_pseudoYieldPreferences.get()[static_cast<size_t>(yield)];
+}
 
 // Linux XP2 RVA 0x2148450
 GameCore::AI::Operation::Operation* Military::EditOperation(GameCore::IDType id) {
@@ -756,9 +779,11 @@ void Military::InitializeLists(const GameCore::Player::Instance* player) {
 
 } // namespace GameCore::AI
 
+// Linux XP2 RVA 0x2702c10
+const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyCosts() const { return m_levyMilitaryCost.get(); }
 
-
-
+// Linux XP2 RVA 0x2702c20
+const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyValues() const { return m_levyMilitaryValue.get(); }
 
 namespace GameCore::AI {
 

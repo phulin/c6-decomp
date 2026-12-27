@@ -4,7 +4,6 @@
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/City/Power.hpp"
-#include "au/GameCore/Cache/City/Power.cpp.h"
 
 namespace GameCore::Cache::City {
 
@@ -80,7 +79,10 @@ GameCore::Cache::City::Instance * Power::GetCity() const {
     return m_pkParent;
 }
 
-
+// Linux XP2 RVA 0x277ed50
+bool Power::IsFullyPowered() const {
+    return m_kValues.m_kVariants.m_bFullyPowered;
+}
 
 } // namespace GameCore::Cache::City
 
@@ -97,23 +99,35 @@ void Power::Update(const GameCore::City::Power * pkPower, bool bUpdateChildObjec
     Fill(pkPower, m_kValues);
 }
 
+// Linux XP2 RVA 0x277ec50
+GameCore::FixedPoint Power::GetFreePower() const {
+    return m_kValues.m_kVariants.m_xFreePower;
+}
 
-
-
+// Linux XP2 RVA 0x277ec70
+GameCore::FixedPoint Power::GetTemporaryPower() const {
+    return m_kValues.m_kVariants.m_xTemporaryPower;
+}
 
 // Linux XP2 RVA 0x277e9a0
 const GameCore::Cache::City::Power::TemporaryPowerSourceList & Power::GetTemporaryPowerSources() const {
     return m_kValues.m_vTemporaryPowerSources;
 }
 
-
+// Linux XP2 RVA 0x277e980
+GameCore::FixedPoint Power::GetRequiredPower() const {
+    return m_kValues.m_kVariants.m_xRequiredPower;
+}
 
 // Linux XP2 RVA 0x277e9f0
 const GameCore::Cache::City::Power::RequiredPowerSourceList & Power::GetRequiredPowerSources() const {
     return m_kValues.m_vRequiredPowerSources;
 }
 
-
+// Linux XP2 RVA 0x277ec90
+GameCore::FixedPoint Power::GetMissingPower() const {
+    return GetRequiredPower() - GetFreePower() - GetTemporaryPower();
+}
 
 // Linux XP2 RVA 0x277ea30
 const GameCore::Cache::City::Power::GeneratedPowerSourceList & Power::GetGeneratedPowerSources() const {

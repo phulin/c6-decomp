@@ -23,7 +23,6 @@
 #include "GameCore/Definition/Era.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameEffects/Requirements/GameEraAtLeastExpansion.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -2,7 +2,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
-#include "au/GameCore/AI/CityHasReligionRequirement.cpp.h"
 
 namespace GameCore::AI {
 

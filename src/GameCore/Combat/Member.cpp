@@ -5,7 +5,6 @@
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "Localization/String.hpp"
-#include "au/GameCore/Combat/Member.cpp.h"
 
 namespace GameCore::Combat {
 
@@ -24,25 +23,50 @@ void GameCore::Combat::Member::SetCombatSubType(GameCore::CombatSubTypes value) 
 // Linux XP2 RVA 0x28e3ce0
 GameCore::EraTypes GameCore::Combat::Member::GetEra() const { return m_eEra; }
 
+// Linux XP2 RVA 0x28e1590
+void GameCore::Combat::Member::SetEra(GameCore::EraTypes value) { this->m_eEra = value; }
 
-
-
+// Linux XP2 RVA 0x28e3cc0
+const GameCore::PlotCoord & GameCore::Combat::Member::GetLocation() const { return m_kLocation; }
 
 namespace GameCore::Combat {
 
+// XP2 leaves the two strength fields untouched until Clear or a strength write.
+// Linux XP2 RVA 0x28e3d60
+Member::Member()
+    : m_bfFlags(0), m_iDamageFrom(0), m_iDamageTo(0), m_iFinalDamageTo(0),
+      m_iDefenseDamageTo(0), m_iFinalDefenseDamageTo(0), m_iMaxHitPoints(0),
+      m_iMaxDefenseHitPoints(0), m_iExperienceChange(0),
+      m_eCombatSubType(CombatSubTypes::NO_COMBAT_SUB_TYPE), m_eEra(EraTypes::NO_ERA) {}
 
+// Linux XP2 RVA 0x28e27b0
+void Member::Clear() {
+    m_ID.Reset();
+    m_iCombatStrength = m_iStrengthModifier = 0;
+    m_bfFlags = 0;
+    m_iDamageFrom = m_iDamageTo = m_iFinalDamageTo = 0;
+    m_iDefenseDamageTo = m_iFinalDefenseDamageTo = 0;
+    m_iMaxHitPoints = m_iMaxDefenseHitPoints = 0;
+    m_eCombatSubType = CombatSubTypes::NO_COMBAT_SUB_TYPE;
+    m_eEra = EraTypes::NO_ERA;
+    m_kLocation.SetInvalid();
+    m_iExperienceChange = 0;
+}
 
+// Linux XP2 RVA 0x243c650
+bool Member::IsValid() const { return m_ID.IsValid(); }
 
+// Linux XP2 RVA 0x2429c40
+bool Member::IsUnit() const { return IsValid() && m_ID.GetType() == Player::ComponentID::UNIT; }
 
+// Linux XP2 RVA 0x28e0540
+Player::ComponentID Member::GetUnitID() const { return IsUnit() ? m_ID : Player::ComponentID(); }
 
+// Linux XP2 RVA 0x28e3e80
+bool Member::IsDistrict() const { return IsValid() && m_ID.GetType() == Player::ComponentID::DISTRICT; }
 
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x28e3eb0
+Player::ComponentID Member::GetDistrictID() const { return IsDistrict() ? m_ID : Player::ComponentID(); }
 
 // Linux XP2 RVA 0x28e3e60
 void Member::SetID(const Player::ComponentID& id) { m_ID = id; }
@@ -56,7 +80,12 @@ void Member::SetLocation(const PlotCoord& kLocation) { m_kLocation = kLocation; 
 // Linux XP2 RVA 0x28e3d20
 void Member::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kLocation = *pkLocation; }
 
-
+// Linux XP2 RVA 0x28e05b0
+void Member::SetFlag(Member::MemberFlags eFlag, bool bValue) {
+    if (static_cast<unsigned>(eFlag) >= static_cast<unsigned>(MAX_FLAGS)) return;
+    m_bfFlags &= ~(1 << eFlag);
+    m_bfFlags |= bValue << eFlag;
+}
 
 // Linux XP2 RVA 0x26acdf0
 Member::PreviewText* Member::FindPreviewText(Member::PreviewTextType eType) {
@@ -65,31 +94,45 @@ Member::PreviewText* Member::FindPreviewText(Member::PreviewTextType eType) {
     return nullptr;
 }
 
+// Linux XP2 RVA 0x28e15b0
+int Member::GetDamageFrom() const { return m_iDamageFrom; }
 
+// Linux XP2 RVA 0x2168340
+int Member::GetDefenseDamageTo() const { return m_iDefenseDamageTo; }
 
-
-
-
+// Linux XP2 RVA 0x28e1560
+void Member::SetDefenseDamageTo(int iDamage) { m_iDefenseDamageTo = static_cast<int16>(iDamage); }
 
 // Linux XP2 RVA 0x28e3c70
 int Member::GetFinalDefenseDamageTo() const { return m_iFinalDefenseDamageTo; }
 
+// Linux XP2 RVA 0x28e1570
+void Member::SetFinalDefenseDamageTo(int iFinalDamage) { m_iFinalDefenseDamageTo = static_cast<int16>(iFinalDamage); }
 
+// Linux XP2 RVA 0x28e1520
+void Member::SetCombatStrength(int iCombatStrength) { m_iCombatStrength = static_cast<int16>(iCombatStrength); }
 
+// Linux XP2 RVA 0x28e1530
+void Member::SetStrengthModifier(int iStrengthModifier) {
+    m_iStrengthModifier = static_cast<int16>(iStrengthModifier);
+}
 
-
-
-
-
+// Linux XP2 RVA 0x28e1540
+void Member::SetMaxHitPoints(int iMaxHitPoints) { m_iMaxHitPoints = static_cast<int16>(iMaxHitPoints); }
 
 // Linux XP2 RVA 0x28e3c80
 int Member::GetMaxDefenseHitPoints() const { return m_iMaxDefenseHitPoints; }
 
+// Linux XP2 RVA 0x28e1580
+void Member::SetMaxDefenseHitPoints(int iMaxDefenseHitPoints) {
+    m_iMaxDefenseHitPoints = static_cast<int16>(iMaxDefenseHitPoints);
+}
 
+// Linux XP2 RVA 0x28e15a0
+int Member::GetExperience() const { return m_iExperienceChange; }
 
-
-
-
+// Linux XP2 RVA 0x28e1550
+void Member::SetExperience(int iExperience) { m_iExperienceChange = static_cast<int16>(iExperience); }
 
 // Linux XP2 RVA 0x26acd50
 void Member::AddPreviewText(PreviewTextType type, const Localization::String& str) {

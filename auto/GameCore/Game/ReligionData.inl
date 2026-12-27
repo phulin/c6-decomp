@@ -1,9 +1,24 @@
 #pragma once
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Game/ReligionData.inl"
+#include "Types/Vector.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Religion.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Types/Functions.hpp"
 namespace GameCore::Game {
 inline int ReligionData::GetNumBeliefs() const {
     return static_cast<int>(m_Beliefs.size());
+}
+}
+namespace GameCore::Game {
+inline int ReligionData::HasBelief(GameCore::BeliefTypes eBelief) const {
+    const auto index = Types::GetIndex(eBelief);
+    for (auto belief : m_Beliefs)
+        if (belief == index) return 1;
+    return 0;
 }
 }
 namespace GameCore::Game {

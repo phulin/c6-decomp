@@ -25,7 +25,6 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Formation/Instance.hpp"
-#include "au/GameEffects/Requirements/UnitInFormation.cpp.h"
 
 namespace GameEffects::Requirements {
 

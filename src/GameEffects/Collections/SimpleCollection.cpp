@@ -4,7 +4,6 @@
 #include "GameEffects/CollectionParameters.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Memory/Allocator.inl"
-#include "au/GameEffects/Collections/SimpleCollection.cpp.h"
 
 namespace GameEffects::Collections {
 
@@ -68,7 +67,10 @@ auto SimpleCollection::GetOnItemsAddedOrRemoved() -> decltype(m_OnItemsAddedOrRe
     return m_OnItemsAddedOrRemovedEvent;
 }
 
-
+// Linux XP2 RVA 0x2327020
+const ModifierObjectReference& SimpleCollection::GetOwner() const {
+    return m_Owner;
+}
 
 // Linux XP2 RVA 0x23272a0
 void SimpleCollection::AddItem(ModifierObjectReference item) {

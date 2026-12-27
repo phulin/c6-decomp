@@ -19,7 +19,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AddDiploActionOverride.cpp.h"
 
 // Linux XP2 RVA 0x23a0b30
 bool GameEffects::Effects::AddDiploActionOverride::SupportsRemove() const {

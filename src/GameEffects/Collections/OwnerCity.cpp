@@ -5,7 +5,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/OwnerCity.cpp.h"
 
 namespace GameEffects::Collections {
 

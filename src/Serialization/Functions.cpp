@@ -424,7 +424,6 @@
 #include "Serialization/OStream.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
-#include "au/Serialization/Functions.cpp.h"
 
 namespace Serialization {
 

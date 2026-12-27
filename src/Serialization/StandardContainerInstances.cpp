@@ -2,7 +2,6 @@
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "Serialization/StandardContainers.inl"
-#include "au/Serialization/StandardContainerInstances.cpp.h"
 
 namespace Serialization {
 OStream& operator<<(OStream&, const GameEffects::ArgumentDefinition&);

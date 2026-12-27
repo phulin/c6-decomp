@@ -13,7 +13,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
-#include "au/GameCore/Map/MergeRegion.cpp.h"
 
 namespace GameCore::Map {
 extern CircumCircleFuncPtr CircumCircleFunc;

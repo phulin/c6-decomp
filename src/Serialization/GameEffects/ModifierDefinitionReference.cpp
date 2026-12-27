@@ -6,7 +6,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameEffects/ModifierDefinitionReference.cpp.h"
 
 #include <utility>
 #include <vector>

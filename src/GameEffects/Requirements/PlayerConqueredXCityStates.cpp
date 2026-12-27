@@ -20,7 +20,6 @@
 #include "Localization/String.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
-#include "au/GameEffects/Requirements/PlayerConqueredXCityStates.cpp.h"
 
 namespace GameEffects::Requirements {
 

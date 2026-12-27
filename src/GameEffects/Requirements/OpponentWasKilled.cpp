@@ -24,7 +24,6 @@
 #include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
-#include "au/GameEffects/Requirements/OpponentWasKilled.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,8 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Government_SlotCount.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
-#include "GameCore/Definition/Government.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Government.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::Government_SlotCount::GetNumSlots() const {
     return m_NumSlots;
 }
@@ -27,6 +29,17 @@ inline void Government_SlotCount::SetGovernmentSlotType(const char * governmentS
         m_GovernmentSlotType = governmentSlotType;
     } else {
         m_GovernmentSlotType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Government_SlotCount::SetGovernmentType(const char * governmentType) {
+    if (governmentType) {
+        m_GovernmentType = governmentType;
+        m_GovernmentTypeHash = GameCore::Utilities::MakeHash(governmentType);
+    } else {
+        m_GovernmentType.Empty();
+        m_GovernmentTypeHash = 0;
     }
 }
 }

@@ -16,7 +16,6 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
-#include "au/GameCore/AI/BehaviorTree/ChooseCityForBuildingNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

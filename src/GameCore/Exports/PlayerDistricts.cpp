@@ -6,7 +6,6 @@
 #include "GameCore/Interfaces/IDistrict1.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "au/GameCore/Exports/PlayerDistricts.cpp.h"
 
 namespace GameCore::Exports {
 

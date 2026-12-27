@@ -12,7 +12,6 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/Functions.hpp"
-#include "au/GameCore/Reporting/Notification/PromoteUnit.cpp.h"
 
 namespace GameCore::Reporting::Notification {
 

@@ -22,7 +22,6 @@
 #include "Serialization/Functions.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
-#include "au/GameCore/Messages/UnitOperation.cpp.h"
 
 // Linux XP2 RVA 0x2d28e00
 bool GameCore::Messages::UnitOperation::GetUnreadiesTurn() const {

@@ -9,7 +9,6 @@
 #include "Serialization/ContainerStreams.hpp"
 #include "Serialization/OStream.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Random.cpp.h"
 
 // Linux XP2 RVA 0x2d48a20
 void GameCore::Random::Write(Serialization::OStream& kStream) const {
@@ -114,9 +113,17 @@ void GameCore::Random::Reseed(SeedType ulNewValue) {
     m_ulRandomSeed = ulNewValue;
 }
 
+// Linux XP2 RVA 0x2d48ea0
+void GameCore::Random::Lock() {
+    ++m_uiLockCount;
+}
 
-
-
+// Linux XP2 RVA 0x2d48eb0
+void GameCore::Random::Unlock() {
+    if (m_uiLockCount != 0) {
+        --m_uiLockCount;
+    }
+}
 
 // Linux XP2 RVA 0x2d48ec0
 const GameCore::Random::SeedHistory& GameCore::Random::GetSeedHistory() const {

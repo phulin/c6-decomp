@@ -59,11 +59,11 @@
 #include "Localization/Functions.hpp"
 #include "String/Functions.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameCore/Map/Terrain/CoastalLowlandDataHandler.cpp.h"
 
 namespace GameCore::Map {
 
-
+// Linux XP2 RVA 0x2df22f0
+Terrain::CoastalLowlandDataHandler::CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive) : CoastalLowlandDataModel(pkParent, kParentArchive) {}
 
 } // namespace GameCore::Map
 
@@ -351,7 +351,12 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
     GameCore::Game::GetInstance().GetSignals().OnPlotSubmergedStateChanged.Dispatch(kPlotLocation, true);
 }
 
-
+// Linux XP2 RVA 0x2dee610
+CoastalLowland * CoastalLowlandDataHandler::EditCoastalLowLand(int iPlotIndex) {
+    for (auto& plot : m_aCoastalLowlands.edit())
+        if (plot.m_iPlotIndex == iPlotIndex) return &plot;
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x2defd80
 void CoastalLowlandDataHandler::ClearCoastalFlooding(const GameCore::City::Instance * pkCity) {

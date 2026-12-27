@@ -11,7 +11,6 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Game/History/HeroCreated.cpp.h"
 
 namespace GameCore::Game::History {
 

@@ -9,7 +9,6 @@
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/Player/Resources.cpp.h"
 
 namespace Serialization {
 

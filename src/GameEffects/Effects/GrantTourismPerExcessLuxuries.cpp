@@ -13,7 +13,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantTourismPerExcessLuxuries.cpp.h"
 
 // Linux XP2 RVA 0x236d8d0
 bool GameEffects::Effects::GrantTourismPerExcessLuxuries::SupportsRemove() const {

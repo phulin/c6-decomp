@@ -4,7 +4,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustHappinessEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

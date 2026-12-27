@@ -9,7 +9,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/AI/VictoryStrategy.cpp.h"
 
 namespace Serialization {
 

@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/RealismSetting.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RealismSetting::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -37,6 +39,17 @@ inline void RealismSetting::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void RealismSetting::SetRealismSettingType(const char * realismSettingType) {
+    if (realismSettingType) {
+        m_RealismSettingType = realismSettingType;
+        m_RealismSettingTypeHash = GameCore::Utilities::MakeHash(realismSettingType);
+    } else {
+        m_RealismSettingType.Empty();
+        m_RealismSettingTypeHash = 0;
     }
 }
 }

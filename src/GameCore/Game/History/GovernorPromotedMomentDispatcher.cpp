@@ -10,7 +10,6 @@
 #include "GameCore/Governor/Instance.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Game/History/GovernorPromotedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

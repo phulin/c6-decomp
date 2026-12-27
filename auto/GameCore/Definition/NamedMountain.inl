@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/NamedMountain.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::NamedMountain::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -19,6 +22,17 @@ inline void NamedMountain::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void NamedMountain::SetNamedMountainType(const char * namedMountainType) {
+    if (namedMountainType) {
+        m_NamedMountainType = namedMountainType;
+        m_NamedMountainTypeHash = GameCore::Utilities::MakeHash(namedMountainType);
+    } else {
+        m_NamedMountainType.Empty();
+        m_NamedMountainTypeHash = 0;
     }
 }
 }

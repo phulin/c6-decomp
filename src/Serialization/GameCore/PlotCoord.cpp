@@ -1,6 +1,5 @@
 #include "GameCore/PlotCoord.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/PlotCoord.cpp.h"
 
 namespace Serialization {
 

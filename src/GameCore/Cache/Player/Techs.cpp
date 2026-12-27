@@ -6,7 +6,6 @@
 #include "GameCore/Player/Techs.hpp"
 #include "Localization/String.hpp"
 #include "FixedPointT.inl"
-#include "au/GameCore/Cache/Player/Techs.cpp.h"
 
 namespace GameCore::Cache::Player {
 

@@ -1,9 +1,12 @@
 #pragma once
 #include "GameCore/Definition/MajorStartingUnit.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::MajorStartingUnit::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -45,6 +48,17 @@ inline uint32 GameCore::Definition::MajorStartingUnit::GetDistrictHash() const {
 }
 inline bool GameCore::Definition::MajorStartingUnit::IsNotStartTile() const {
     return m_NotStartTile;
+}
+namespace GameCore::Definition {
+inline void MajorStartingUnit::SetDistrict(const char * district) {
+    if (district) {
+        m_District = district;
+        m_DistrictHash = GameCore::Utilities::MakeHash(district);
+    } else {
+        m_District.Empty();
+        m_DistrictHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void MajorStartingUnit::SetEra(const char * era) {

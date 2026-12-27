@@ -15,7 +15,6 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Combat/Results.cpp.h"
 
 namespace GameCore::Combat {
 
@@ -34,35 +33,47 @@ Results::Results()
 
 } // namespace GameCore::Combat
 
+// Linux XP2 RVA 0x28e07d0
+const GameCore::PlotCoord & GameCore::Combat::Results::GetAltSourceLocation() const { return m_kAltSourceLocation; }
 
-
-
+// Linux XP2 RVA 0x28e09b0
+bool GameCore::Combat::Results::GetAttackerAdvances() const { return m_bAttackerAdvances; }
 
 // Linux XP2 RVA 0x28e3e10
 void GameCore::Combat::Results::SetDefenderCaptured(bool value) { this->m_bDefenderCaptured = value; }
 
+// Linux XP2 RVA 0x28e0a40
+bool GameCore::Combat::Results::GetLocationIsPillaged() const { return m_bLocationPillaged; }
 
+// Linux XP2 RVA 0x28e07c0
+void GameCore::Combat::Results::SetLocationIsPillaged(bool value) { this->m_bLocationPillaged = value; }
 
-
-
-
+// Linux XP2 RVA 0x28e0510
+GameCore::WMDTypes GameCore::Combat::Results::GetWMDType() const { return m_eWMDType; }
 
 // Linux XP2 RVA 0x28e3e20
 void GameCore::Combat::Results::SetWMDStrikeRange(int value) { this->m_iWMDStrikeRange = value; }
 
+// Linux XP2 RVA 0x28e0a30
+GameCore::WMDStatus GameCore::Combat::Results::GetWMDStatus() const { return m_eWMDStatus; }
 
+// Linux XP2 RVA 0x28e3e30
+void GameCore::Combat::Results::SetWMDStatus(GameCore::WMDStatus value) { this->m_eWMDStatus = value; }
 
+// Linux XP2 RVA 0x28e07e0
+void GameCore::Combat::Results::SetVisualizeCombat(bool value) { this->m_bVisualize = value; }
 
+// Linux XP2 RVA 0x28e09c0
+bool GameCore::Combat::Results::GetAttackerAdvancedVisualization() const { return m_bAttackedAdvancedVis; }
 
+// Linux XP2 RVA 0x28e07f0
+void GameCore::Combat::Results::SetAttackerAdvancedVisualization(bool value) { this->m_bAttackedAdvancedVis = value; }
 
+// Linux XP2 RVA 0x28e09d0
+GameCore::DefenseTypes GameCore::Combat::Results::GetDefenseType() const { return m_eDefenseType; }
 
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x28e0750
+void GameCore::Combat::Results::SetDefenseType(GameCore::DefenseTypes value) { this->m_eDefenseType = value; }
 
 namespace GameCore::Combat {
 
@@ -118,7 +129,10 @@ void Results::SetDamageMemberCount(int iDamageMemberCount) {
         ? MAX_DAMAGE_MEMBER_COUNT : iDamageMemberCount;
 }
 
-
+// Linux XP2 RVA 0x28e0520
+Member* Results::EditCombatMember(CombatMemberTypes memberType) {
+    return static_cast<unsigned>(memberType) < MEMBER_COUNT ? &m_kCombatMembers[memberType] : nullptr;
+}
 
 // Linux XP2 RVA 0x28e31d0
 void Results::SetUnit(CombatMemberTypes memberType, Unit::Instance* pkUnit) {
@@ -188,9 +202,33 @@ const char* Results::GetMemberTypeName(CombatMemberTypes eMemberType) const {
     return "Unknown";
 }
 
+// Linux XP2 RVA 0x28e3ac0
+const char* Results::GetCombatName(CombatTypes eType) {
+    switch (eType) {
+    case CombatTypes::NO_COMBAT: return "NO_COMBAT";
+    case CombatTypes::COMBAT_MELEE: return "COMBAT_MELEE";
+    case CombatTypes::COMBAT_RANGED: return "COMBAT_RANGED";
+    case CombatTypes::COMBAT_BOMBARD: return "COMBAT_BOMBARD";
+    case CombatTypes::COMBAT_AIR: return "COMBAT_AIR";
+    case CombatTypes::COMBAT_ICBM: return "COMBAT_ICBM";
+    case CombatTypes::COMBAT_RELIGIOUS: return "COMBAT_RELIGIOUS";
+    default: return "Unknown";
+    }
+}
 
-
-
+// Linux XP2 RVA 0x28e3bb0
+const char* Results::GetCombatVsName(CombatVersusTypes eType) {
+    switch (eType) {
+    case CombatVersusTypes::COMBAT_VS_UNKNOWN: return "COMBAT_VS_UNKNOWN";
+    case CombatVersusTypes::COMBAT_UNIT_VS_UNIT: return "COMBAT_UNIT_VS_UNIT";
+    case CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT: return "COMBAT_UNIT_VS_DISTRICT";
+    case CombatVersusTypes::COMBAT_DISTRICT_VS_UNIT: return "COMBAT_DISTRICT_VS_UNIT";
+    case CombatVersusTypes::COMBAT_DISTRICT_VS_DISTRICT: return "COMBAT_DISTRICT_VS_DISTRICT";
+    case CombatVersusTypes::COMBAT_UNIT_VS_LOCATION: return "COMBAT_UNIT_VS_LOCATION";
+    case CombatVersusTypes::COMBAT_DISTRICT_VS_LOCATION: return "COMBAT_DISTRICT_VS_LOCATION";
+    default: return "Unknown";
+    }
+}
 
 // Linux XP2 RVA 0x28e3b60
 const char* Results::GetDefenseName(DefenseTypes eType) {
@@ -211,33 +249,74 @@ const char* Results::GetDefenseName() const { return GetDefenseName(m_eDefenseTy
 // Linux XP2 RVA 0x28e3ba0
 const char* Results::GetCombatVsName() const { return GetCombatVsName(GetVersusType()); }
 
+// Linux XP2 RVA 0x26acd10
+void Results::AddPreviewText(CombatMemberTypes memberType, Member::PreviewTextType eType,
+        const Localization::String& str) {
+    m_kCombatMembers[memberType].AddPreviewText(eType, str);
+}
 
+// Linux XP2 RVA 0x28e09e0
+int Results::GetDamageFrom(CombatMemberTypes memberType) const {
+    return m_kCombatMembers[memberType].GetDamageFrom();
+}
 
+// Linux XP2 RVA 0x21678c0
+int Results::GetDefenseDamageTo(CombatMemberTypes memberType) const {
+    return m_kCombatMembers[memberType].GetDefenseDamageTo();
+}
 
+// Linux XP2 RVA 0x28e0710
+void Results::SetDefenseDamageTo(CombatMemberTypes memberType, int iDamage) {
+    m_kCombatMembers[memberType].SetDefenseDamageTo(iDamage);
+}
 
+// Linux XP2 RVA 0x28e0730
+void Results::SetFinalDefenseDamageTo(CombatMemberTypes memberType, int iFinalDamage) {
+    m_kCombatMembers[memberType].SetFinalDefenseDamageTo(iFinalDamage);
+}
 
+// Linux XP2 RVA 0x28e06b0
+void Results::SetMaxHitPoints(CombatMemberTypes memberType, int iMaxHitPoints) {
+    m_kCombatMembers[memberType].SetMaxHitPoints(iMaxHitPoints);
+}
 
+// Linux XP2 RVA 0x28e0760
+void Results::SetMaxDefenseHitPoints(CombatMemberTypes memberType, int iMaxDefenseHitPoints) {
+    m_kCombatMembers[memberType].SetMaxDefenseHitPoints(iMaxDefenseHitPoints);
+}
 
+// Linux XP2 RVA 0x28e1320
+int Results::GetCombatStrength(CombatMemberTypes memberType) const {
+    return m_kCombatMembers[memberType].GetCombatStrength();
+}
 
+// Linux XP2 RVA 0x28e0670
+void Results::SetCombatStrength(CombatMemberTypes memberType, int iCombatStrength) {
+    m_kCombatMembers[memberType].SetCombatStrength(iCombatStrength);
+}
 
+// Linux XP2 RVA 0x28e1340
+int Results::GetStrengthModifier(CombatMemberTypes memberType) const {
+    return m_kCombatMembers[memberType].GetStrengthModifier();
+}
 
+// Linux XP2 RVA 0x28e0690
+void Results::SetStrengthModifier(CombatMemberTypes memberType, int iStrengthModifier) {
+    m_kCombatMembers[memberType].SetStrengthModifier(iStrengthModifier);
+}
 
+// Linux XP2 RVA 0x28e0970
+int Results::GetExperience(CombatMemberTypes memberType) const {
+    return m_kCombatMembers[memberType].GetExperience();
+}
 
+// Linux XP2 RVA 0x28e06d0
+void Results::SetExperience(CombatMemberTypes memberType, int iExperience) {
+    m_kCombatMembers[memberType].SetExperience(iExperience);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x28e0780
+void Results::SetEra(CombatMemberTypes memberType, EraTypes kEra) { m_kCombatMembers[memberType].SetEra(kEra); }
 
 // Linux XP2 RVA 0x28e3350
 void Results::Write(::Data::TypedVariantMap& kTo) {

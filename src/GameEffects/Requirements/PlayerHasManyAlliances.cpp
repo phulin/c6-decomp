@@ -16,7 +16,6 @@
 
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameEffects/Requirements/PlayerHasManyAlliances.cpp.h"
 
 #include <cstdlib>
 

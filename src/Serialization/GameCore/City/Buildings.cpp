@@ -15,7 +15,6 @@
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
 #include "uint.hpp"
-#include "au/Serialization/GameCore/City/Buildings.cpp.h"
 
 namespace Serialization {
 

@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/DiplomaticVisibilitySources.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/DiplomaticVisibilitySources.cpp.h"
 
 namespace Serialization {
 

@@ -10,7 +10,6 @@
 #include "GameEffects/PlotYieldData.hpp"
 #include "GameEffects/PlotYields.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/SinglePlotYields.cpp.h"
 
 namespace GameEffects::Collections {
 

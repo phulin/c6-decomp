@@ -20,7 +20,6 @@
 #include "GameCore/Player/Manager.inl"
 #include "GameEffects/Instance.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Requirements/PlayerHasGoldenHordeVictory.cpp.h"
 #include <algorithm>
 
 namespace GameEffects::Requirements {

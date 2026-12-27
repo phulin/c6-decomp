@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/Season.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Season::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -16,6 +18,17 @@ inline void Season::SetDescription(const char * description) {
         m_Description = description;
     } else {
         m_Description.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Season::SetSeasonType(const char * seasonType) {
+    if (seasonType) {
+        m_SeasonType = seasonType;
+        m_SeasonTypeHash = GameCore::Utilities::MakeHash(seasonType);
+    } else {
+        m_SeasonType.Empty();
+        m_SeasonTypeHash = 0;
     }
 }
 }

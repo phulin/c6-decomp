@@ -5,7 +5,6 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "AutoVariableString.hpp"
-#include "au/GameCore/Unit/CInstance.cpp.h"
 
 namespace GameCore::Unit {
 
@@ -93,16 +92,23 @@ CInstance::~CInstance() = default;
 
 } // namespace GameCore::Unit
 
+// Linux XP2 RVA 0x1fe4f10
+GameCore::DomainTypes GameCore::Unit::CInstance::GetDomain() const { return m_eDomain.get(); }
 
+// Linux XP2 RVA 0x265b300
+GameCore::UnitActivityTypes GameCore::Unit::CInstance::GetActivityType() const { return m_eActivity.get(); }
 
+// Linux XP2 RVA 0x2c2c4b0
+GameCore::UnitAutomateTypes GameCore::Unit::CInstance::GetAutomateType() const { return m_eAutomation.get(); }
 
-
-
-
-
+// Linux XP2 RVA 0x2004610
+bool GameCore::Unit::CInstance::IsDelayedDeath() const { return m_bDelayedDeath.get(); }
 
 namespace GameCore::Unit {
 
-
+// Linux XP2 RVA 0x294aee0
+bool CInstance::IsAutomated() const {
+    return m_eAutomation != UnitAutomateTypes::NO_AUTOMATE;
+}
 
 } // namespace GameCore::Unit

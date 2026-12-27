@@ -54,7 +54,6 @@
 #include "GameCore/Game/Instance.hpp"
 #include "Localization/String.hpp"
 #include "EASTL/algorithm.h"
-#include "au/GameCore/Game/History/Moment.cpp.h"
 
 // Linux XP2 RVA 0x29dfd80
 void GameCore::Game::History::Moment::SetHasEverBeenCommemorated(bool bEverCommemorated) {
@@ -77,11 +76,20 @@ Moment::Moment(MomentTypes eTypeHash, PlayerTypes eActingPlayerID, PlotCoord kAc
       m_iTurn(-1), m_eGameEra(EraTypes::NO_ERA), m_iID(-1), m_iEraScore(0),
       m_bHasEverBeenCommemorated(false) {}
 
+// Linux XP2 RVA 0x2961180
+GameCore::PlotCoord Moment::GetActionPlot() const {
+    return m_kActionPlot;
+}
 
+// Linux XP2 RVA 0x299e4c0
+int Moment::GetTurn() const {
+    return m_iTurn;
+}
 
-
-
-
+// Linux XP2 RVA 0x29dddd0
+GameCore::EraTypes Moment::GetGameEra() const {
+    return m_eGameEra;
+}
 
 // Linux XP2 RVA 0x29dfd30
 void Moment::SetGameData(const GameCore::Game::Instance * pkGame) {
@@ -90,7 +98,10 @@ void Moment::SetGameData(const GameCore::Game::Instance * pkGame) {
     m_eGameEra = Eras::Get().GetCurrentEra();
 }
 
-
+// Linux XP2 RVA 0x29db620
+int Moment::GetID() const {
+    return m_iID;
+}
 
 // Linux XP2 RVA 0x29dfd60
 void Moment::SetID(int iID) {
@@ -118,7 +129,10 @@ void Moment::SetExtraData(GameCore::MomentDataTypes eDataType, int iData) {
         m_vExtraData.push_back(eastl::make_pair(eDataType, iData));
 }
 
-
+// Linux XP2 RVA 0x29db750
+GameCore::LocalizationString Moment::GetCityName() const {
+    return m_kCityName;
+}
 
 // Linux XP2 RVA 0x29dfe40
 void Moment::SetCityName(const GameCore::LocalizationString & kData) {

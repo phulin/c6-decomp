@@ -1,7 +1,13 @@
 #pragma once
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Civilization.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/CivilizationHash.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Definition/CivilizationAccess.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Civilization::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -26,6 +32,17 @@ inline void Civilization::SetAdjective(const char * adjective) {
         m_Adjective = adjective;
     } else {
         m_Adjective.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Civilization::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
     }
 }
 }

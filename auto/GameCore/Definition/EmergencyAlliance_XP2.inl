@@ -35,6 +35,9 @@ inline void EmergencyAlliance_XP2::ResolveProperties(::Database::IDatabaseQuery1
 }
 }
 namespace GameCore::Definition {
+inline EmergencyAlliance_XP2::~EmergencyAlliance_XP2() = default;
+}
+namespace GameCore::Definition {
 inline const DiscussionReferenceCollection & EmergencyAlliance_XP2::GetDiscussionCollectionReference() const {
     return m_DiscussionCollectionReference;
 }

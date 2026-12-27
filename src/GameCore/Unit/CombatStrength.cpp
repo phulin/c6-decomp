@@ -9,7 +9,6 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameCore/Unit/Hero.hpp"
-#include "au/GameCore/Unit/CombatStrength.cpp.h"
 
 namespace GameCore::Unit {
 

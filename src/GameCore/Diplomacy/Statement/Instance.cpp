@@ -15,7 +15,6 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/Diplomacy/Statement/Instance.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -23,21 +22,29 @@ namespace GameCore::Diplomacy::Statement {
 // Linux XP2 RVA 0x2918120
 Instance::~Instance() = default;
 
+// Linux XP2 RVA 0x291b2a0
+void Instance::SetSubType(SubTypes::Type eSubType) { m_eSubType = eSubType; }
 
+// Linux XP2 RVA 0x29199b0
+const AI::AiStateInformation& Instance::GetAiInformation() const { return m_xAiStateInformation; }
 
+// Linux XP2 RVA 0x2915490
+void Instance::SetAiInformation(const AI::AiStateInformation& info) { m_xAiStateInformation = info; }
 
+// Linux XP2 RVA 0x29151a0
+SessionID Instance::GetSessionID() const { return m_idSession; }
 
+// Linux XP2 RVA 0x2917d00
+void Instance::SetSessionID(SessionID id) { m_idSession = id; }
 
+// Linux XP2 RVA 0x29156c0
+PlayerTypes Instance::GetInitiator() const { return m_eInitiator; }
 
+// Linux XP2 RVA 0x2915180
+ResponseTypes::Type Instance::GetResponseType() const { return m_eResponseType; }
 
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2915190
+void Instance::SetResponseType(ResponseTypes::Type eResponseType) { m_eResponseType = eResponseType; }
 
 // Linux XP2 RVA 0x2918620
 void Instance::ProcessResultAction() {}

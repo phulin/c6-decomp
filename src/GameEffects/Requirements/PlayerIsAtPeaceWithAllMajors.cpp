@@ -16,7 +16,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/Requirements/PlayerIsAtPeaceWithAllMajors.cpp.h"
 
 namespace GameEffects::Requirements {
 

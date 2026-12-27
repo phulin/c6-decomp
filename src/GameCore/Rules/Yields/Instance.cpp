@@ -124,7 +124,6 @@
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Rules/Yields/Instance.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

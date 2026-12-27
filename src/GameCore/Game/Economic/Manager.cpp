@@ -102,7 +102,6 @@
 #include "GameCore/Context/Logging.inl"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
-#include "au/GameCore/Game/Economic/Manager.cpp.h"
 #include <algorithm>
 
 extern template const char* const String::Base<String::UTF8>::EmptyString;
@@ -147,7 +146,10 @@ void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
 
 namespace GameCore::Game::Economic {
 
-
+// Linux XP2 RVA 0x26471c0
+bool Manager::IsActive() const {
+    return Capabilities::Manager::Get().HasCapability(0x10c40410u);
+}
 
 // Linux XP2 RVA 0x2646e50
 void Manager::Uninitialize() {
@@ -219,7 +221,17 @@ void Manager::SubscribeToSignals() {
         GameCore::Message::Slot(this, &Manager::OnResourceVisibilityChanged));
 }
 
-
+// Linux XP2 RVA 0x2646ed0
+void Manager::UnsubscribeFromSignals() {
+    m_kOnImprovementConstructedHandle.Unsubscribe();
+    m_kOnImprovementPillagedHandle.Unsubscribe();
+    m_kOnImprovementRepairedHandle.Unsubscribe();
+    m_kOnImprovementDestroyedHandle.Unsubscribe();
+    m_kOnImprovementDestroyedByUnitHandle.Unsubscribe();
+    m_kOnTechResearchedHandle.Unsubscribe();
+    m_kOnCityTransferredHandle.Unsubscribe();
+    m_kOnResourceVisibilityChanged.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x2646f40
 void Manager::Reset() {
@@ -374,11 +386,23 @@ void Manager::CalculateResourceMonopolies() {
     }
 }
 
+// Linux XP2 RVA 0x2648c00
+void Manager::OnResourceVisibilityChanged(GameCore::Player::Instance * player,
+                                          GameCore::ResourceTypes resource) {
+    if (player && resource != GameCore::ResourceTypes::NO_RESOURCE) RecalculateValues();
+}
 
+// Linux XP2 RVA 0x2649920
+int Manager::GetNumControlledResources(GameCore::PlayerTypes player,
+                                       GameCore::ResourceTypes resource) const {
+    return m_aPlayerControlledResources.get()[static_cast<unsigned int>(player)]
+        [static_cast<unsigned int>(resource)];
+}
 
-
-
-
+// Linux XP2 RVA 0x264ccc0
+int Manager::GetNumResourceType(GameCore::ResourceTypes resource) const {
+    return m_aMapResources.get()[static_cast<unsigned int>(resource)];
+}
 
 // Linux XP2 RVA 0x264a470
 bool Manager::HasResourceMonopoly(GameCore::PlayerTypes player) const {
@@ -448,9 +472,20 @@ GameCore::PlayerTypes Manager::GetResourceMonopolyPlayer(GameCore::ResourceTypes
         ? m_aResourceMonopolies.get()[index].m_ePlayer : GameCore::PlayerTypes::NO_PLAYER;
 }
 
+// Linux XP2 RVA 0x2649f70
+void Manager::GetMapResources(eastl::vector<int, eastl::allocator> & buffer) const {
+    for (int i = 0; i < m_iNumResources; ++i) {
+        int resource = m_aMapResources.get()[static_cast<unsigned int>(i)];
+        buffer.push_back(std::move(resource));
+    }
+}
 
-
-
+// Linux XP2 RVA 0x2649fe0
+void Manager::GetResourceMonopolies(
+    eastl::vector<ResourceMonopolySummary, eastl::allocator> & buffer) const {
+    for (unsigned int i = 0; i < m_aResourceMonopolies.get().size(); ++i)
+        buffer.push_back(m_aResourceMonopolies.get()[i]);
+}
 
 // Linux XP2 RVA 0x264b680
 void Manager::GetPlayerControlledResources(PlayerResourceArray & buffer) const {
@@ -495,9 +530,21 @@ void Manager::GetPlayerCorporations(PlayerCorporationArray & buffer) const {
     }
 }
 
+// Linux XP2 RVA 0x264b790
+int Manager::GetNumIndustries(GameCore::PlayerTypes player, bool activeOnly) const {
+    int count = 0;
+    for (const PlayerIndustry & industry : m_aPlayerIndustries.get())
+        if (industry.m_ePlayer == player) ++count;
+    return count;
+}
 
-
-
+// Linux XP2 RVA 0x264b7e0
+int Manager::GetNumCorporations(GameCore::PlayerTypes player, bool activeOnly) const {
+    int count = 0;
+    for (PlayerCorporation corporation : m_aPlayerCorporations.get())
+        if (corporation.m_ePlayer == player) ++count;
+    return count;
+}
 
 // Linux XP2 RVA 0x26498a0
 GameCore::PlayerTypes Manager::GetCorporationPlayer(GameCore::ResourceTypes resource) {
@@ -515,7 +562,13 @@ bool Manager::HasIndustry(GameCore::PlayerTypes player) const {
     return false;
 }
 
-
+// Linux XP2 RVA 0x2649de0
+bool Manager::HasIndustryOf(GameCore::PlayerTypes player, GameCore::ResourceTypes resource) const {
+    if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
+    for (const PlayerIndustry & industry : m_aPlayerIndustries.get())
+        if (industry.m_ePlayer == player && industry.m_eResource == resource) return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x264ac00
 bool Manager::HasCorporation(GameCore::PlayerTypes player) const {
@@ -602,7 +655,7 @@ void Manager::SetCorporationName(GameCore::PlayerTypes player,
     for (PlayerCorporation & corporation : m_aPlayerCorporations.edit()) {
         if (corporation.m_ePlayer != player || corporation.m_eResource != resource) continue;
         corporation.m_sName = name;
-        Reporting::Event::Send(0xd924d25eu, corporation.m_kLocation,
+        Reporting::Event::Send(Reporting::Event::Type(0xd924d25eu), corporation.m_kLocation,
                                static_cast<int>(player), static_cast<int>(resource));
         return;
     }
@@ -870,7 +923,7 @@ void Manager::FoundCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord
                                                    GameCore::ImprovementTypes::NO_IMPROVEMENT, previousOwner,
                                                    GameCore::DirectionTypes::NO_DIRECTION, false);
                         const int controlled = GetNumControlledResources(previousOwner, resource);
-                        Reporting::Event::Send(0x92fe2b1fu,
+                        Reporting::Event::Send(GameCore::Reporting::Event::Type(0x92fe2b1fu),
                                                previousLocation, static_cast<int>(previousOwner),
                                                static_cast<int>(resource), controlled);
                         const GameCore::Definition::Resource * resourceInfo =
@@ -906,7 +959,7 @@ void Manager::FoundCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord
             corporation.m_kLocation = location;
             m_aPlayerCorporations.edit().push_back(corporation);
             const int controlled = GetNumControlledResources(player, resource);
-            Reporting::Event::Send(0xe5612b81u, location,
+            Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe5612b81u), location,
                                    static_cast<int>(player), static_cast<int>(resource), controlled);
         }
     }
@@ -1443,7 +1496,7 @@ bool Manager::GrantRandomProduct(
                             origin, static_cast<GameCore::GreatWorkTypes>(selected));
                         const GameCore::Player::CityID cityID(actingPlayer, origin->GetID());
                         Reporting::Event::Send(
-                            0x1a71e9f0u, cityID,
+                            GameCore::Reporting::Event::Type(0x1a71e9f0u), cityID,
                             origin->GetLocation(), static_cast<int>(building), index);
                         const auto& works = Definitions::GetGreatWorkDefinitions();
                         const auto& buildings = Definitions::GetBuildingDefinitions();
@@ -1474,7 +1527,7 @@ bool Manager::GrantRandomProduct(
                                 &cityInstance, static_cast<GameCore::GreatWorkTypes>(selected));
                             const GameCore::Player::CityID cityID(actingPlayer, cityInstance.GetID());
                             Reporting::Event::Send(
-                                0x1a71e9f0u, cityID,
+                                GameCore::Reporting::Event::Type(0x1a71e9f0u), cityID,
                                 cityInstance.GetLocation(), static_cast<int>(building), greatWorkIndex);
                             const auto& works = Definitions::GetGreatWorkDefinitions();
                             const auto& buildings = Definitions::GetBuildingDefinitions();

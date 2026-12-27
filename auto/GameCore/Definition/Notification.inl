@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Notification.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Notification::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -48,6 +51,17 @@ inline bool GameCore::Definition::Notification::IsShowIconSinglePlayer() const {
 }
 inline bool GameCore::Definition::Notification::IsAutoNotify() const {
     return m_AutoNotify;
+}
+namespace GameCore::Definition {
+inline void Notification::SetNotificationType(const char * notificationType) {
+    if (notificationType) {
+        m_NotificationType = notificationType;
+        m_NotificationTypeHash = GameCore::Utilities::MakeHash(notificationType);
+    } else {
+        m_NotificationType.Empty();
+        m_NotificationTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Notification::ResolveProperties(::Database::IDatabaseQuery1 * query) {

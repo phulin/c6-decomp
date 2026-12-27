@@ -9,7 +9,6 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/Game/History/CityChangesReligionMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

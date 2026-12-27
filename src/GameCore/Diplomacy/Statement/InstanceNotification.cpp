@@ -4,7 +4,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "Localization/Functions.hpp"
 #include "String/Buffer.inl"
-#include "au/GameCore/Diplomacy/Statement/InstanceNotification.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

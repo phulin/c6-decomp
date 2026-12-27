@@ -1,6 +1,5 @@
 #include "GameCore/GreatWorkSlotTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/GreatWorkSlotTypes.cpp.h"
 
 namespace Serialization {
 

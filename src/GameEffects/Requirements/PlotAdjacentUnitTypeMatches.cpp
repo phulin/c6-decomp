@@ -32,7 +32,6 @@
 #include "Types/Vector.inl"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "au/GameEffects/Requirements/PlotAdjacentUnitTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

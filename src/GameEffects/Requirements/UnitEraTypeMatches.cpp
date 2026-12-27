@@ -24,7 +24,6 @@
 #include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
-#include "au/GameEffects/Requirements/UnitEraTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

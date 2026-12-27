@@ -1,7 +1,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
-#include "au/GameCore/Unit/GreatPersonText.cpp.h"
 
 namespace GameCore::Unit {
 

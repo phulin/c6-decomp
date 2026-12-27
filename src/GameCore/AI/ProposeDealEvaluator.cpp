@@ -29,7 +29,6 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "Data/TypedVariant.hpp"
-#include "au/GameCore/AI/ProposeDealEvaluator.cpp.h"
 
 #include <algorithm>
 

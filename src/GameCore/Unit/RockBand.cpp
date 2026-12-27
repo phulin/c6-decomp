@@ -32,78 +32,176 @@
 #include "GameCore/Unit/Movement/PlotEntry.inl"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
-#include "au/GameCore/Unit/RockBand.cpp.h"
 
 namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c44fe0
 RockBand::RockBand() : m_pUnit(nullptr) { Reset(); }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x203efd0
+int RockBand::GetModifiedTourismBombValueDistrict(DistrictTypes eDistrict) const {
+    return m_aiModifiedTourismBombValueDistrict[static_cast<int>(eDistrict)];
+}
+
+// Linux XP2 RVA 0x203f000
+int RockBand::GetModifiedRockbandLevelImprovement(ImprovementTypes eImprovement) const {
+    return m_aiModifiedRockbandLevelImprovement[static_cast<int>(eImprovement)];
+}
+
+// Linux XP2 RVA 0x203f030
+int RockBand::GetModifiedRockbandLevelNationaPark() const {
+    return m_iModifiedRockbandLevelNationalPark;
+}
+
+// Linux XP2 RVA 0x203f040
+int RockBand::GetModifiedRockbandLevelNaturalWonder() const {
+    return m_iModifiedRockbandLevelNaturalWonder;
+}
+
+// Linux XP2 RVA 0x242cb90
+void RockBand::ChangeModifiedRockbandLevelDistrict(DistrictTypes eDistrict, int iAmount) {
+    m_aiModifiedRockbandLevelDistrict[static_cast<int>(eDistrict)] += iAmount;
+}
+
+// Linux XP2 RVA 0x242cbc0
+void RockBand::ChangeModifiedRockbandLevelImprovement(ImprovementTypes eImprovement, int iAmount) {
+    m_aiModifiedRockbandLevelImprovement[static_cast<int>(eImprovement)] += iAmount;
+}
+
+// Linux XP2 RVA 0x242cbf0
+void RockBand::ChangeModifiedRockbandLevelNationalPark(int iAmount) {
+    m_iModifiedRockbandLevelNationalPark += iAmount;
+}
+
+// Linux XP2 RVA 0x242cc10
+void RockBand::ChangeModifiedRockbandLevelNaturalWonder(int iAmount) {
+    m_iModifiedRockbandLevelNaturalWonder += iAmount;
+}
+
+// Linux XP2 RVA 0x242cc30
+void RockBand::ChangeModifiedTourismBombValueTargetPeace(int iAmount) {
+    m_iModifiedTourismBombValueTargetPeace += iAmount;
+}
+
+// Linux XP2 RVA 0x242ccd0
+void RockBand::AddTourismBombCityConvertCity() {
+    ++m_iModifiedTourismBombConvertCity;
+}
+
+// Linux XP2 RVA 0x242cce0
+void RockBand::RemoveTourismBombCityConvertCity() {
+    --m_iModifiedTourismBombConvertCity;
+}
+
+// Linux XP2 RVA 0x242cd00
+void RockBand::ChangeModifiedTourismBombValueDistrict(DistrictTypes eDistrict, int iAmount) {
+    m_aiModifiedTourismBombValueDistrict[static_cast<int>(eDistrict)] += iAmount;
+}
+
+// Linux XP2 RVA 0x242cd30
+void RockBand::ChangeModifiedTourismBombValueNationalPark(int iAmount) {
+    m_iModifiedTourismBombValueNationalPark += iAmount;
+}
+
+// Linux XP2 RVA 0x242cd50
+void RockBand::ChangeModifiedTourismBombValueNaturalWonder(int iAmount) {
+    m_iModifiedTourismBombValueNaturalWonder += iAmount;
+}
+
+// Linux XP2 RVA 0x242cd70
+void RockBand::ChangeModifiedTourismBombPlayerRange(int iAmount) {
+    m_iModifiedTourismBombPlayerRange += iAmount;
+}
+
+// Linux XP2 RVA 0x242cd80
+void RockBand::ChangeModifiedTourismBombValueAtRange(int iAmount) {
+    m_iModifiedTourismBombValueAtRange += iAmount;
+}
+
+// Linux XP2 RVA 0x242cda0
+void RockBand::ChangeModifiedTourismBombValueImprovement(ImprovementTypes eImprovement, int iAmount) {
+    m_aiModifiedTourismBombValueImprovement[static_cast<int>(eImprovement)] += iAmount;
+}
+
+// Linux XP2 RVA 0x242cfc0
+void RockBand::ChangePostTourismBombForeignLoyalty(int iDelta) {
+    m_iPostTourismBombForeignLoyalty += iDelta;
+}
+
+// Linux XP2 RVA 0x2808190
+int RockBand::GetLevel() const {
+    return m_iLevel;
+}
+
+// Linux XP2 RVA 0x28081a0
+bool RockBand::IsMaxLevel() const {
+    return m_bMaxLevel;
+}
+
+// Linux XP2 RVA 0x28081b0
+bool RockBand::IsMaxPromotions() const {
+    return m_bMaxPromotions;
+}
+
+// Linux XP2 RVA 0x2bf3ba0
+int RockBand::GetModifiedTourismBombValueImprovement(ImprovementTypes eImprovement) const {
+    return m_aiModifiedTourismBombValueImprovement[static_cast<int>(eImprovement)];
+}
+
+// Linux XP2 RVA 0x2bf3bc0
+int RockBand::GetModifiedTourismBombValueNationalPark() const {
+    return m_iModifiedTourismBombValueNationalPark;
+}
+
+// Linux XP2 RVA 0x2bf3bd0
+int RockBand::GetModifiedTourismBombValueNaturalWonder() const {
+    return m_iModifiedTourismBombValueNaturalWonder;
+}
+
+// Linux XP2 RVA 0x2bf3c80
+void RockBand::ChangeAlbumSales(int iChange) {
+    m_iAlbumSales += iChange;
+}
+
+// Linux XP2 RVA 0x2bf3cc0
+void RockBand::ChangeLevel(int iChange) {
+    m_iLevel += iChange;
+}
+
+// Linux XP2 RVA 0x2bf3cd0
+void RockBand::ChangeMaxLevel(bool bNewValue) {
+    m_bMaxLevel = bNewValue;
+}
+
+// Linux XP2 RVA 0x2bf3ce0
+int RockBand::GetPostTourismBombForeignLoyalty() const {
+    return m_iPostTourismBombForeignLoyalty;
+}
+
+// Linux XP2 RVA 0x2bf3cf0
+int RockBand::GetModifiedTourismBombPlayerRange() const {
+    return m_iModifiedTourismBombPlayerRange;
+}
+
+// Linux XP2 RVA 0x2bf3d00
+int RockBand::GetModifiedTourismBombValueAtRange() const {
+    return m_iModifiedTourismBombValueAtRange;
+}
+
+// Linux XP2 RVA 0x2bf3d10
+bool RockBand::IsTourismBombConvertCity() const {
+    return m_iModifiedTourismBombConvertCity > 0;
+}
+
+// Linux XP2 RVA 0x2bf3d80
+int RockBand::GetModifiedRockbandLevelDistrict(DistrictTypes eDistrict) const {
+    return m_aiModifiedRockbandLevelDistrict[static_cast<int>(eDistrict)];
+}
+
+// Linux XP2 RVA 0x2bf3db0
+void RockBand::ChangeMaxPromotions(bool bNewValue) {
+    m_bMaxPromotions = bNewValue;
+}
 
 // Linux XP2 RVA 0x2c451f0
 void RockBand::Initialize(Instance* pUnit) {
@@ -111,11 +209,20 @@ void RockBand::Initialize(Instance* pUnit) {
     Reset();
 }
 
+// Linux XP2 RVA 0x2dca8f0
+int RockBand::GetModifiedTourismBombValueTargetPeace() const {
+    return m_iModifiedTourismBombValueTargetPeace;
+}
 
+// Linux XP2 RVA 0x242d080
+void RockBand::ChangeModifiedYieldPerTourismBomb(YieldTypes eYield, int iDelta) {
+    m_aModifiedYieldPerTourismBomb.edit()[static_cast<int>(eYield)] += iDelta;
+}
 
-
-
-
+// Linux XP2 RVA 0x2bf3d20
+int RockBand::GetModifiedYieldPerTourismBomb(YieldTypes eYield) const {
+    return m_aModifiedYieldPerTourismBomb.get()[static_cast<int>(eYield)];
+}
 
 // Linux XP2 RVA 0x2c45280
 void RockBand::AddConcertPlot(int iPlotIndex) {

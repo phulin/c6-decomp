@@ -1,8 +1,11 @@
 #pragma once
 #include "GameCore/Definition/RandomAgendaForCivic.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Visibility.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RandomAgendaForCivic::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -20,6 +23,17 @@ inline uint32 GameCore::Definition::RandomAgendaForCivic::GetTypeHash() const {
 }
 inline int32 GameCore::Definition::RandomAgendaForCivic::GetNumAgendas() const {
     return m_NumAgendas;
+}
+namespace GameCore::Definition {
+inline void RandomAgendaForCivic::SetCivicType(const char * civicType) {
+    if (civicType) {
+        m_CivicType = civicType;
+        m_CivicTypeHash = GameCore::Utilities::MakeHash(civicType);
+    } else {
+        m_CivicType.Empty();
+        m_CivicTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void RandomAgendaForCivic::SetVisibilityType(const char * visibilityType) {

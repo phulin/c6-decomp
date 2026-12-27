@@ -22,7 +22,6 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/City/Commands/SetFocus.cpp.h"
 
 namespace GameCore::City::Commands {
 

@@ -6,7 +6,6 @@
 #include "GameCore/Cache/Player/Techs.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/TechsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

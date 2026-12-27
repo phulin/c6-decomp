@@ -3,7 +3,6 @@
 #include "GameCore/Cache/Player/Religion.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/ReligionUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

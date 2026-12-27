@@ -47,7 +47,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Diplomacy/Deal/Item/Agreements.cpp.h"
 
 namespace Data {
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
@@ -70,7 +69,9 @@ bool GameCore::Diplomacy::Deal::Item::Agreements::HasPossibleAmounts() const {
 
 namespace GameCore::Diplomacy::Deal::Item {
 
-
+// Linux XP2 RVA 0x2c6b260
+// Linux XP2 RVA 0x2c6b0c0
+Agreements::~Agreements() { Revoke(); }
 
 // Linux XP2 RVA 0x2c6d3f0
 bool Agreements::HasPossibleValues() const {

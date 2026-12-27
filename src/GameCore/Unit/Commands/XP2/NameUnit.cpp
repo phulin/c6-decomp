@@ -10,7 +10,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/XP2/NameUnit.cpp.h"
 
 #include <cstring>
 

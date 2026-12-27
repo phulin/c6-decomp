@@ -27,7 +27,6 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
-#include "au/GameEffects/Effects/GrantStrengthPerAdjacentUnitType.cpp.h"
 
 // Linux XP2 RVA 0x236d3e0
 void GameEffects::Effects::GrantStrengthPerAdjacentUnitType::AttachModifier(int modifierId) {

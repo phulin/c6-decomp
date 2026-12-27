@@ -17,7 +17,6 @@
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/RouteTo.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -87,7 +86,7 @@ void RouteTo::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCa
         return;
     }
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
-    Reporting::Event::Send(0x4b28bc37u, pkUnit->GetComponentID());
+    Reporting::Event::Send(Reporting::Event::Type(0x4b28bc37u), pkUnit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2dab620

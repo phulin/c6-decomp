@@ -1,6 +1,5 @@
 #include "GameCore/AI/OpponentIsDistrictRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "au/GameCore/AI/OpponentIsDistrictRequirement.cpp.h"
 
 namespace GameCore::AI {
 

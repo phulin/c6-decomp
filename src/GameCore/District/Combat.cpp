@@ -3,7 +3,6 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
-#include "au/GameCore/District/Combat.cpp.h"
 
 namespace GameCore::District {
 

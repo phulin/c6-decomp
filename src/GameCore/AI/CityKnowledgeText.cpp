@@ -42,7 +42,6 @@
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
-#include "au/GameCore/AI/CityKnowledgeText.cpp.h"
 
 namespace GameCore::AI {
 

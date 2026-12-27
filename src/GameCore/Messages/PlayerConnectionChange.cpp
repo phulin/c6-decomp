@@ -41,7 +41,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
-#include "au/GameCore/Messages/PlayerConnectionChange.cpp.h"
 
 namespace GameCore::Configuration::Player {
 extern Data::VariantKey Key_SlotStatus;
@@ -113,7 +112,7 @@ void PlayerConnectionChange::Execute() const {
             message, summary);
 
         GameCore::Reporting::Event::Send(
-            0x7ecbee7du,
+            GameCore::Reporting::Event::Type(0x7ecbee7du),
             static_cast<int>(m_ePlayer));
         GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Dispatch(m_ePlayer);
         TriggerAIUpdate();
@@ -171,7 +170,7 @@ void PlayerConnectionChange::Execute() const {
             GameCore::Context::Globals::EditContext()
                 ->EditConfiguration().EditRootValues());
         GameCore::Reporting::Event::Send(
-            0x77d72c0du,
+            GameCore::Reporting::Event::Type(0x77d72c0du),
             static_cast<int>(m_ePlayer));
         GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Dispatch(m_ePlayer);
         TriggerAIUpdate();

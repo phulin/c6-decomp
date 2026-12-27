@@ -15,7 +15,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustPlayerBuildingFavor.cpp.h"
 
 // Linux XP2 RVA 0x23d3170
 bool GameEffects::Effects::AdjustPlayerBuildingFavor::SupportsRemove() const {

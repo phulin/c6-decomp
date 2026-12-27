@@ -1,7 +1,6 @@
 #include "GameCore/Definition/VotingBlockerCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/VotingBlocker.hpp"
-#include "au/GameCore/Definition/VotingBlockerCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,8 +16,15 @@ GameCore::Definition::VotingBlocker * VotingBlockerCollectionBuilder::BuildDefin
     return row;
 }
 
+// Linux XP2 RVA 0x221f350
+const char * VotingBlockerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from VotingBlockers";
+}
 
-
-
+// Linux XP2 RVA 0x221f360
+const char * VotingBlockerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, NoDownvote, NoUpvote, VotingBlockerType FROM VotingBlockers ORDER BY "
+           "rowid";
+}
 
 } // namespace GameCore::Definition

@@ -1,0 +1,10 @@
+#pragma once
+#include "GameCore/Interfaces/IPlayerTrade1.hpp"
+#include "GameCore/PlayerTrade/Reflection/Variants1.hpp"
+#include "Types/guid_t.hpp"
+namespace GameCore::Interfaces {
+inline ::Types::GUID IPlayerTrade1::GetInterfaceId() {
+    return {0x38523815, 0x4607, 0x4cc7,
+            {0xb1, 0x28, 0xb8, 0xe7, 0xd6, 0xd3, 0x78, 0x48}};
+}
+}

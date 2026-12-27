@@ -14,7 +14,6 @@
 #include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
-#include "au/GameCore/Player/Espionage.cpp.h"
 
 namespace GameCore::Player {
 
@@ -80,28 +79,55 @@ GameCore::Player::Instance & Espionage::EditPlayer() {
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x21d63a0
+int Espionage::GetNumSpiesOffMap() const {
+    return m_OffMapSpies.get().size();
+}
 
+// Linux XP2 RVA 0x2421980
+void Espionage::ChangeGlobalOffenseBonus(int iDelta) {
+    m_iGlobalOffenseBonus = m_iGlobalOffenseBonus.get() + iDelta;
+}
 
+// Linux XP2 RVA 0x24219a0
+void Espionage::ChangeGlobalDefenseBonus(int iDelta) {
+    m_iGlobalDefenseBonus = m_iGlobalDefenseBonus.get() + iDelta;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x24219d0
+void Espionage::ChangeExtraStealTechBoosts(int iDelta) {
+    m_iExtraStealTechBoosts = m_iExtraStealTechBoosts.get() + iDelta;
+}
 
 // Linux XP2 RVA 0x27cf250
 const GameCore::Player::MissionHistoryList & Espionage::GetMissionHistories() const {
     return m_MissionHistories.get();
 }
 
+// Linux XP2 RVA 0x2bea380
+int Espionage::GetGlobalOffenseBonus() const {
+    return m_iGlobalOffenseBonus.get();
+}
 
+// Linux XP2 RVA 0x2bea3c0
+int Espionage::GetGlobalDefenseBonus() const {
+    return m_iGlobalDefenseBonus.get();
+}
 
+// Linux XP2 RVA 0x2db58c0
+int Espionage::GetExtraStealTechBoosts() const {
+    return m_iExtraStealTechBoosts.get();
+}
 
+// Linux XP2 RVA 0x2704950
+const GameCore::Player::OffMapSpy * Espionage::GetNthOffMapSpy(int iIndex) const {
+    return &m_OffMapSpies.get()[iIndex];
+}
 
-
-
-
-
-
+// Linux XP2 RVA 0x21d6390
+int Espionage::GetSpyCapacity() const {
+    return m_iSpyCapacity.get();
+}
 
 // Linux XP2 RVA 0x2af1f30
 void Espionage::ChangeSpyCapacity(int iDelta) {
@@ -476,14 +502,21 @@ void Espionage::RemoveCapturedSpy(GameCore::PlayerTypes eOwner, int iNameIndex) 
     }
 }
 
-
+// Linux XP2 RVA 0x2c6e4a0
+const GameCore::Player::CapturedSpyList & Espionage::GetCapturedSpies() const {
+    return m_CapturedSpies.get();
+}
 
 // Linux XP2 RVA 0x27cf200
 int Espionage::GetNumSpiesCaptured() const {
     return m_CapturedSpies.get().size();
 }
 
-
+// Linux XP2 RVA 0x27cf210
+const GameCore::Player::CapturedSpy * Espionage::GetNthCapturedSpy(int iIndex) const {
+    if (iIndex < 0 || iIndex >= GetNumSpiesCaptured()) return nullptr;
+    return &m_CapturedSpies.get()[iIndex];
+}
 
 // Linux XP2 RVA 0x2af2cc0
 const GameCore::Player::CapturedSpy * Espionage::GetCapturedSpy(GameCore::PlayerTypes eOwner,

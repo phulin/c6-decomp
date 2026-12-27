@@ -1,7 +1,6 @@
 #include "GameCore/Definition/DiplomaticStartStateCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticStartState.hpp"
-#include "au/GameCore/Definition/DiplomaticStartStateCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,15 @@ GameCore::Definition::DiplomaticStartState * DiplomaticStartStateCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x21f33d0
+const char * DiplomaticStartStateCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStartStates";
+}
 
-
-
+// Linux XP2 RVA 0x21f33e0
+const char * DiplomaticStartStateCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DiplomaticStateType, OpponentCivLevel, PlayerCivLevel FROM DiplomaticStartStates ORDER"
+           " BY rowid";
+}
 
 } // namespace GameCore::Definition

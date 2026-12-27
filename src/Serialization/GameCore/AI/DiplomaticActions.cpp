@@ -3,7 +3,6 @@
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/DiplomaticActions.cpp.h"
 
 namespace Serialization {
 

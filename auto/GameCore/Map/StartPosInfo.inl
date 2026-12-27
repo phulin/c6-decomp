@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Map/StartPosInfo.hpp"
 namespace GameCore::Map {
+inline StartPosInfo::StartPosInfo() : m_eType(StartPosType::NONE), m_ePlayer(static_cast<PlayerTypes>(-1)) {}
+}
+namespace GameCore::Map {
 inline GameCore::Map::StartPosInfo StartPosInfo::RandomMajor() {
     return StartPosInfo(StartPosType::RANDOM_MAJOR);
 }

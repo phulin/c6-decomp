@@ -16,13 +16,16 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Factories/DynamicModifierFactory.cpp.h"
 
 #include <algorithm>
 
 namespace GameEffects::Factories {
 
-
+// Linux XP2 RVA 0x2327dc0
+DynamicModifierFactory::DynamicModifierFactory(GameEffects::Instance& gameEffects,
+        GameEffects::IModifierCollectionFactory* collectionFactory,
+        GameEffects::IModifierEffectFactory* effectFactory)
+    : m_GameEffects(gameEffects), m_CollectionFactory(collectionFactory), m_EffectFactory(effectFactory) {}
 
 // Linux XP2 RVA 0x2327e00
 GameEffects::ModifierReference DynamicModifierFactory::Create(

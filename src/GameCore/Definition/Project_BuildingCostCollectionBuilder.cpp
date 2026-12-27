@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Project_BuildingCostCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
-#include "au/GameCore/Definition/Project_BuildingCostCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::Project_BuildingCost * Project_BuildingCostCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x2206960
+const char * Project_BuildingCostCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_BuildingCosts";
+}
 
-
-
+// Linux XP2 RVA 0x2206970
+const char * Project_BuildingCostCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConsumedBuildingType, ProjectType FROM Project_BuildingCosts ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

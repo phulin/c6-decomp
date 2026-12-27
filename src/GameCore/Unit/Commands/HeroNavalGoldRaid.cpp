@@ -43,7 +43,6 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Commands/HeroNavalGoldRaid.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -197,7 +196,7 @@ void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& k
 
             auto* editTarget = GameCore::Unit::CManager::EditUnit(*unit);
             GameCore::Reporting::Event::Send(
-                0x202a89ddu, pkUnit->GetComponentID(),
+                GameCore::Reporting::Event::Type(0x202a89ddu), pkUnit->GetComponentID(),
                 editTarget->GetLocation(), editTarget->GetX(), editTarget->GetY());
             GameCore::Unit::Manager::Edit().ChangeDamage(editTarget, 50, player.GetID());
             hasLandUnit = true;
@@ -214,7 +213,7 @@ void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& k
             GameCore::Rules::Improvements::Get().UnitActivateImprovement(pkUnit, plot);
         }
         GameCore::Reporting::Event::Send(
-            0x202a89ddu, pkUnit->GetComponentID(), location,
+            GameCore::Reporting::Event::Type(0x202a89ddu), pkUnit->GetComponentID(), location,
             location.x, location.y);
     }
     const int gold = GetCurrentScaledValue(player.GetID(), m_iBaseRaidGold, true);

@@ -12,7 +12,6 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/RequestStreams.cpp.h"
 
 namespace Serialization {
 OStream& operator<<(OStream&, const GameCore::CityOperationTypes&);

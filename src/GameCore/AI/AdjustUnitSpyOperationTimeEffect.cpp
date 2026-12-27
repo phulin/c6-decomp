@@ -11,7 +11,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustUnitSpyOperationTimeEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;

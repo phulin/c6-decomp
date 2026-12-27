@@ -124,7 +124,6 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Rules/Units/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bf4040
 void GameCore::Rules::Units::Instance::InitializePostLoad() {

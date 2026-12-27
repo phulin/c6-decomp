@@ -108,7 +108,6 @@
 #include "GameEffects/Effects/PlayerDistrictCreateYield.hpp"
 #include "GameEffects/Effects/PlayerUnitBuildDisabled.hpp"
 #include "GameEffects/Effects/ReplaceGovernmentSlotType.hpp"
-#include "au/GameEffects/Effects/PlayerModifiers.cpp.h"
 
 namespace GameEffects::Effects {
 

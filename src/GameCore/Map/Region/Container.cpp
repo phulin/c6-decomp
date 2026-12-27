@@ -8,7 +8,6 @@
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"
-#include "au/GameCore/Map/Region/Container.cpp.h"
 
 namespace GameCore::Map::Region {
 
@@ -19,7 +18,10 @@ Container::~Container() = default;
 
 namespace GameCore::Map {
 
-
+// Linux XP2 RVA 0x2127a20
+int Region::Container::GetCount() const {
+    return m_regions.Size();
+}
 
 // Linux XP2 RVA 0x2d09b10
 const GameCore::Map::Region::Instance * Region::Container::Get(int id) const {
@@ -51,17 +53,35 @@ void Region::Container::RemoveChokepoint(int id) {
     m_chokepoints.Remove(id);
 }
 
+// Linux XP2 RVA 0x2d06470
+GameCore::Map::Region::Container::iterator Region::Container::begin() {
+    return m_regions.Begin();
+}
 
+// Linux XP2 RVA 0x2127a30
+GameCore::Map::Region::Container::const_iterator Region::Container::begin() const {
+    return m_regions.Begin();
+}
 
+// Linux XP2 RVA 0x2d06480
+GameCore::Map::Region::Container::iterator Region::Container::end() {
+    return m_regions.End();
+}
 
+// Linux XP2 RVA 0x2127a40
+GameCore::Map::Region::Container::const_iterator Region::Container::end() const {
+    return m_regions.End();
+}
 
+// Linux XP2 RVA 0x2d06410
+const GameCore::Map::Region::ChokepointArray & Region::Container::GetChokepoints() const {
+    return m_chokepoints;
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x2d07180
+GameCore::Map::Region::ChokepointArray & Region::Container::EditChokepoints() {
+    return m_chokepoints;
+}
 
 // Linux XP2 RVA 0x2d09910
 void Region::Container::Initialize() {

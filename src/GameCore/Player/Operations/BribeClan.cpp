@@ -37,7 +37,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Player/Operations/BribeClan.cpp.h"
 
 namespace GameCore::Player::Operations {
 
@@ -129,7 +128,7 @@ void BribeClan::Start() {
     ++pkTribe->EditStats(m_ePlayer).m_iBribeCount;
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeBribed.Dispatch(pkTribe, m_ePlayer);
-    Reporting::Event::Send(0x15f5c7c2u, kLocation,
+    Reporting::Event::Send(Reporting::Event::Type(0x15f5c7c2u), kLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer));
 }
 

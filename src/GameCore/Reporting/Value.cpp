@@ -2,7 +2,6 @@
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Reporting/Value.cpp.h"
 
 namespace GameCore::Reporting {
 

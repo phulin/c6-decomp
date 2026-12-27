@@ -6,7 +6,6 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/GrantInfluenceWonderEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;

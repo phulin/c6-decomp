@@ -2,7 +2,6 @@
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/TPlotCoord2.inl"
-#include "au/GameCore/PlotCoord.cpp.h"
 
 namespace GameCore {
 

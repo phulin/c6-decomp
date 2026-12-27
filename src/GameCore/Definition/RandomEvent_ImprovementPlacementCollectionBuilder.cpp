@@ -1,7 +1,6 @@
 #include "GameCore/Definition/RandomEvent_ImprovementPlacementCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_ImprovementPlacement.hpp"
-#include "au/GameCore/Definition/RandomEvent_ImprovementPlacementCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,15 @@ GameCore::Definition::RandomEvent_ImprovementPlacement * RandomEvent_Improvement
     return row;
 }
 
+// Linux XP2 RVA 0x22094b0
+const char * RandomEvent_ImprovementPlacementCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Improvement_Placements";
+}
 
-
-
+// Linux XP2 RVA 0x22094c0
+const char * RandomEvent_ImprovementPlacementCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, RandomEventType FROM RandomEvent_Improvement_Placements ORDER BY "
+           "rowid";
+}
 
 } // namespace GameCore::Definition

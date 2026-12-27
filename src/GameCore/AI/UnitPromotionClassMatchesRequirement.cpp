@@ -8,7 +8,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "String/Functions.hpp"
-#include "au/GameCore/AI/UnitPromotionClassMatchesRequirement.cpp.h"
 
 namespace GameCore::AI {
 

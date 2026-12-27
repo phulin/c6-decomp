@@ -1,7 +1,6 @@
 #include "GameCore/Map/Improvement/Manager.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "au/GameCore/Map/Improvement/Manager.cpp.h"
 
 namespace GameCore::Map::Improvement {
 

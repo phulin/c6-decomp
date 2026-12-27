@@ -8,7 +8,6 @@
 #include "GameCore/Game/Gossip/Occurrence.hpp"
 #include "GameCore/Game/Gossip/TurnVisibility.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Cache/Game/Gossip/Manager.cpp.h"
 
 namespace GameCore::Cache::Game::Gossip {
 

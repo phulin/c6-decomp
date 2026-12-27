@@ -13,7 +13,6 @@
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Game/Capabilities/Manager.cpp.h"
 
 namespace GameCore::Game::Capabilities {
 

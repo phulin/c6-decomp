@@ -22,7 +22,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
-#include "au/GameCore/Quests/Logic/TriggerCivicBoost.cpp.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -70,7 +69,12 @@ void TriggerCivicBoost::SubscribeToSignals_Impl() {
 }
 
 
-
+// Linux XP2 RVA 0x2c98cc0
+// Linux XP2 RVA 0x2c98d30
+TriggerCivicBoost::~TriggerCivicBoost() {
+    m_OnCivicCulturevated.Unsubscribe();
+    m_OnCivicBoosted.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x2c99380
 void TriggerCivicBoost::CompleteQuest_Impl(Quests::QuestData & kQuestData) {

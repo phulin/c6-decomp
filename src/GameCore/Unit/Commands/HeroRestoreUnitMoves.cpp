@@ -22,7 +22,6 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/HeroRestoreUnitMoves.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -164,11 +163,11 @@ void HeroRestoreUnitMoves::Start(GameCore::Unit::Instance* pkUnit, const Command
 
         GameCore::Unit::Manager::Edit().RestoreAttacksRemaining(unit);
         GameCore::Unit::Manager::Edit().RestoreMovement(unit->EditFormation());
-        Reporting::Event::Send(0x1a542b65u, unit->GetLocation(),
+        Reporting::Event::Send(Reporting::Event::Type(0x1a542b65u), unit->GetLocation(),
                                unit->GetX(), unit->GetY());
     }
 
-    Reporting::Event::Send(0x81748a58u, pkUnit->GetComponentID(),
+    Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
                            pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

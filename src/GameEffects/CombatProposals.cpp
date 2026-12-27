@@ -11,7 +11,6 @@
 #include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/Objects/ProposedCombat.hpp"
 #include "GameEffects/ProposedCombat.hpp"
-#include "au/GameEffects/CombatProposals.cpp.h"
 
 #include <algorithm>
 #include <utility>
@@ -185,6 +184,8 @@ const GameEffects::ProposedCombat * GameEffects::CombatProposals::GetCombatInfo(
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2341480
+const GameEffects::ModifierObjectReferenceList & GameEffects::CombatProposals::GetCollection() const { return m_Objects; }
 
-
-
+// Linux XP2 RVA 0x2399890
+GameEffects::CombatProposals::CombatProposedEvent & GameEffects::CombatProposals::GetCombatProposedEvent() { return m_CombatProposedEvent; }

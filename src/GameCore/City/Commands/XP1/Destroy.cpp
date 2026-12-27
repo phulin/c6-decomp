@@ -18,7 +18,6 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/City/Commands/XP1/Destroy.cpp.h"
 
 namespace GameCore::City::Commands::XP1 {
 
@@ -86,7 +85,7 @@ void Destroy::Start(GameCore::City::Instance* pkCity,
         player.EditDiplomacy().ChangeNumCitiesLiberated(city->GetOriginalOwner(), 1);
         GameCore::Context::Globals::GetGame()->GetSignals().OnCityLiberated.Dispatch(player.GetID(), city);
         GameCore::Reporting::Event::Send(
-            0x29115d4au, city->GetComponentID());
+            GameCore::Reporting::Event::Type(0x29115d4au), city->GetComponentID());
         return;
     }
     case 1:
@@ -107,7 +106,7 @@ void Destroy::Start(GameCore::City::Instance* pkCity,
         player.EditDiplomacy().ChangeNumCitiesLiberated(city->GetOwnerBeforeOccupation(), 1);
         GameCore::Context::Globals::GetGame()->GetSignals().OnCityLiberated.Dispatch(player.GetID(), city);
         GameCore::Reporting::Event::Send(
-            0x29115d4au, city->GetComponentID());
+            GameCore::Reporting::Event::Type(0x29115d4au), city->GetComponentID());
         return;
     }
     case 2:

@@ -55,7 +55,6 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.inl"
-#include "au/GameCore/Game/Religion.cpp.h"
 
 #include <algorithm>
 
@@ -148,7 +147,7 @@ void Religion::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief) {
         city++;
     }
 
-    Reporting::Event::Send(0x565abe26u, static_cast<int>(ePlayer), static_cast<int>(belief));
+    Reporting::Event::Send(Reporting::Event::Type(0x565abe26u), static_cast<int>(ePlayer), static_cast<int>(belief));
     game->GetSignals().OnPantheonFounded.Dispatch(ePlayer, belief);
     if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
         if (log->IsEnabled()) {
@@ -178,7 +177,7 @@ void Religion::UpdatePlayerCities(PlayerTypes ePlayer) {
     auto & player = Context::Globals::GetPlayer(ePlayer);
     auto city = player.GetCities().Begin();
     while (city != player.GetCities().End()) {
-        Reporting::Event::Send(0x51c84cbau,
+        Reporting::Event::Send(Reporting::Event::Type(0x51c84cbau),
             city.operator->()->GetComponentID(), 0);
         if (log && log->IsEnabled()) {
             log->Message("%d, %d, Adopt Pantheon, N/A, %s",
@@ -216,7 +215,7 @@ void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const
             city->EditReligion().DoReligionFounded(eReligion);
     }
 
-    Reporting::Event::Send(0x314df199u, static_cast<int>(ePlayer),
+    Reporting::Event::Send(Reporting::Event::Type(0x314df199u), static_cast<int>(ePlayer),
         static_cast<int>(eReligion));
     game->GetSignals().OnReligionFounded.Dispatch(ePlayer, eReligion);
     player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_FOUNDED_RELIGION, nullptr);
@@ -239,7 +238,7 @@ void Religion::AddBelief(PlayerTypes ePlayer, BeliefTypes eBelief) {
     religion->m_Beliefs.push_back(beliefIndex);
     auto * game = Context::Globals::GetGame();
     game->GetSignals().OnBeliefAddedToReligion.Dispatch(ePlayer, religion->m_eReligion, beliefIndex);
-    Reporting::Event::Send(0x486d648eu, static_cast<int>(ePlayer),
+    Reporting::Event::Send(Reporting::Event::Type(0x486d648eu), static_cast<int>(ePlayer),
         static_cast<int>(beliefIndex));
     if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
         if (log->IsEnabled()) {
@@ -268,7 +267,7 @@ void Religion::UpdateCitiesInReligion(ReligionTypes eReligion) {
     for (auto * currentPlayer : players) {
         auto city = currentPlayer->GetCities().Begin();
         while (city != currentPlayer->GetCities().End()) {
-            Reporting::Event::Send(0x51c84cbau,
+            Reporting::Event::Send(Reporting::Event::Type(0x51c84cbau),
                 city.operator->()->GetComponentID(), static_cast<int>(eReligion));
             if (log && log->IsEnabled()) {
                 log->Message("%d, %d, Adopt Religion, N/A, %s",
@@ -373,7 +372,10 @@ void Religion::MarkNearbyCitiesDirty(PlotCoord kLocation) {
     }
 }
 
-
+// Linux XP2 RVA 0x2b627b0
+bool Religion::CanFoundPantheonThisTurn(PlayerTypes player) const {
+    return m_nextPantheonFounder == static_cast<int>(player);
+}
 
 // Linux XP2 RVA 0x2a170a0
 bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const {
@@ -428,11 +430,15 @@ const GameCore::Game::ReligionData * Religion::GetReligion(GameCore::ReligionTyp
     return nullptr;
 }
 
-
+// Linux XP2 RVA 0x20a0df0
+const GameCore::Game::ReligionList & Religion::GetReligions() const {
+    return m_kReligions.get();
+}
 
 } // namespace GameCore::Game
 
-
+// Linux XP2 RVA 0x2767400
+int GameCore::Game::Religion::GetMinimumFaithNextPantheon() const { return m_iMinimumFaithForNextPantheon.get(); }
 
 namespace GameCore::Game {
 

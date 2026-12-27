@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/BasePromotion.hpp"
-#include "au/GameCore/Player/BasePromotion.cpp.h"
 
 namespace GameCore::Player {
 

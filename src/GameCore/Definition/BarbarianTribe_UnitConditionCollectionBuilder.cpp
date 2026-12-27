@@ -3,7 +3,6 @@
 #include "GameCore/Definition/BarbarianTribe_UnitConditionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribe_UnitCondition.hpp"
-#include "au/GameCore/Definition/BarbarianTribe_UnitConditionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,8 +22,15 @@ GameCore::Definition::BarbarianTribe_UnitCondition * BarbarianTribe_UnitConditio
     return row;
 }
 
+// Linux XP2 RVA 0x21eaed0
+const char * BarbarianTribe_UnitConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribe_UnitConditions";
+}
 
-
-
+// Linux XP2 RVA 0x21eaee0
+const char * BarbarianTribe_UnitConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MaxPerTribe, ReplacesUnitType, TribeType, UnitType FROM BarbarianTribe_UnitConditions "
+           "ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -8,7 +8,6 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/Game/History/HeroExpired.cpp.h"
 
 namespace GameCore::Game::History {
 

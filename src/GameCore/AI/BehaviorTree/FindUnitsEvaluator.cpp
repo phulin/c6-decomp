@@ -6,7 +6,6 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
-#include "au/GameCore/AI/BehaviorTree/FindUnitsEvaluator.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

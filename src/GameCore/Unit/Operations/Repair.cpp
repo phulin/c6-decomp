@@ -32,7 +32,6 @@
 #include "Serialization/OStream.hpp"
 #include "String/BasicT.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/Repair.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -149,7 +148,7 @@ bool Repair::CanStart(const Unit::Instance * pkUnit, const Operation &, const Ma
 // Linux XP2 RVA 0x2daa430
 void Repair::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     }
 
     const auto improvement = pkUnit->GetPlot()->GetImprovementType();

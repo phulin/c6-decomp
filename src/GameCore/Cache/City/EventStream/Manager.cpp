@@ -37,7 +37,6 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "au/GameCore/Cache/City/EventStream/Manager.cpp.h"
 
 // Linux XP2 RVA 0x2715d30
 void GameCore::Cache::City::EventStream::Manager::Initialize() {

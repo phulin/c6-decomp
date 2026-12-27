@@ -3,7 +3,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "au/GameCore/AI/OpponentUnitTypeRequirement.cpp.h"
 
 #include <algorithm>
 

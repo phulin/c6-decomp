@@ -28,7 +28,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/ICityInterface.hpp"
-#include "au/GameEffects/Requirements/CityHasFeature.cpp.h"
 
 namespace GameEffects::Requirements {
 

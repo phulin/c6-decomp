@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/ResourceCorporation.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::ResourceCorporation::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -20,6 +23,17 @@ namespace GameCore::Definition {
 inline void ResourceCorporation::SetResourceEffectTExt(const char * resourceEffectTExt) {
     if (resourceEffectTExt) m_ResourceEffectTExt = resourceEffectTExt;
     else m_ResourceEffectTExt.Clear();
+}
+}
+namespace GameCore::Definition {
+inline void ResourceCorporation::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

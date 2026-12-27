@@ -2,7 +2,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernorCannotAssign.hpp"
 #include "GameCore/Player/Governors.hpp"
-#include "au/GameCore/Definition/GovernorCannotAssignCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::GovernorCannotAssign * GovernorCannotAssignCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x21fb820
+const char * GovernorCannotAssignCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorsCannotAssign";
+}
 
-
-
+// Linux XP2 RVA 0x21fb830
+const char * GovernorCannotAssignCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CannotAssign, GovernorType FROM GovernorsCannotAssign ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

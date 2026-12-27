@@ -2,8 +2,35 @@
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Civic.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/CivicCosts.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Definition/CivicReferences.inl"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Boost/Manager.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/Improvement_Tourism.hpp"
+#include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Definition/StartingCivic.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Utilities/Queue.hpp"
 inline int32 GameCore::Definition::Civic::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -64,6 +91,13 @@ inline void Civic::SetIsBarbarianFree(bool barbarianFree) {
 namespace GameCore::Definition {
 inline const char * Civic::GetCivicType() const {
     return m_CivicType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline void Civic::SetCivicType(const char * civicType) {
+    if (civicType) m_CivicType = civicType;
+    else m_CivicType.Empty();
+    m_CivicTypeHash = civicType ? GameCore::Utilities::MakeHash(civicType) : 0;
 }
 }
 namespace GameCore::Definition {

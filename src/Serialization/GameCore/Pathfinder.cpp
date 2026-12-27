@@ -1,6 +1,5 @@
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Pathfinder.cpp.h"
 
 namespace Serialization {
 

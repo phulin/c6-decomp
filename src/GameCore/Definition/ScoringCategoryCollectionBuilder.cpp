@@ -3,7 +3,6 @@
 #include "GameCore/Definition/ScoringCategoryCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ScoringCategory.hpp"
-#include "au/GameCore/Definition/ScoringCategoryCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,8 +17,14 @@ GameCore::Definition::ScoringCategory * ScoringCategoryCollectionBuilder::BuildD
     return row;
 }
 
+// Linux XP2 RVA 0x2217280
+const char * ScoringCategoryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ScoringCategories";
+}
 
-
-
+// Linux XP2 RVA 0x2217290
+const char * ScoringCategoryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CategoryType, Multiplier, Name FROM ScoringCategories ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

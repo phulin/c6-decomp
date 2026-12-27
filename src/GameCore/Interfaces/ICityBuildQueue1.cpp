@@ -4,7 +4,6 @@
 #include "GameCore/HashID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Types/guid_t.hpp"
-#include "au/GameCore/Interfaces/ICityBuildQueue1.cpp.h"
 
 namespace GameCore::Interfaces {
 

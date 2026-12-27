@@ -8,7 +8,6 @@
 #include "GameCore/Stopwatch.hpp"
 
 #include "Platform/SimpleTimer.hpp"
-#include "au/GameCore/Stopwatch.cpp.h"
 
 namespace GameCore {
 
@@ -92,7 +91,8 @@ void Stopwatch::End() {
     Log(m_szMessage, m_dtseconds);
 }
 
-
+// Linux XP2 RVA 0x2b5cb20
+void Stopwatch::SetMessage(const char * value) { m_szMessage = value; }
 
 // Linux XP2 RVA 0x2d525a0
 double Stopwatch::GetDeltaInSeconds() const { return m_dtseconds; }
@@ -144,7 +144,7 @@ void Stopwatch::Log(const char* szMessage, double dtSeconds) {
         }
     }
     if (m_bSendEvent)
-        Reporting::Event::Send(0x431bb9e4u, Reporting::Value(0x7607319au, szMessage),
+        Reporting::Event::Send(Reporting::Event::Type(0x431bb9e4u), Reporting::Value(0x7607319au, szMessage),
                                Reporting::Value(0x627be355u, static_cast<float>(dtSeconds)),
                                Reporting::Value(0xebe79863u, m_nesting), Reporting::Value(0xee2c9cc5u, m_nID),
                                Reporting::Value(0x130801b7u, m_iData0), Reporting::Value(0x640f3121u, m_iData1));

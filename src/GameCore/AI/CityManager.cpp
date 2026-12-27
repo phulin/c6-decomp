@@ -55,7 +55,6 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/AI/CityManager.cpp.h"
 
 #include <algorithm>
 

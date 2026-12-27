@@ -1,5 +1,4 @@
 #include "Serialization/MemoryOStream.hpp"
-#include "au/Serialization/MemoryOStream.cpp.h"
 
 namespace Serialization {
 

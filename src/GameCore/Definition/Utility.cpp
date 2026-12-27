@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Utility.cpp.h"
 
 namespace GameCore {
 

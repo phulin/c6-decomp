@@ -74,3 +74,11 @@ inline void Achievements::OnCityLostToDarkAge(const City::Instance* pkCity) {
     }
 }
 }
+namespace GameCore::Context {
+inline void Achievements::ClansMode_PlayerAllActionsAchievement(Barbarian::Instance* pkTribe, PlayerTypes ePlayer) {
+    const auto stats = pkTribe->GetStats(ePlayer);
+    if (stats.m_iRaidCount > 0 && stats.m_iHireCount > 0 && stats.m_iBribeCount > 0 && stats.m_iInciteCount > 0) {
+        UnlockAchievement(ePlayer, "STK5_ACHIEVEMENT_08");
+    }
+}
+}

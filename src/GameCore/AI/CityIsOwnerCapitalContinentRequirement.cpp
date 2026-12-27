@@ -6,7 +6,6 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/AI/CityIsOwnerCapitalContinentRequirement.cpp.h"
 
 namespace GameCore::AI {
 

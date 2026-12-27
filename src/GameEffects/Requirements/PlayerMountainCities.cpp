@@ -20,7 +20,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "RecycledIDContainer.inl"
-#include "au/GameEffects/Requirements/PlayerMountainCities.cpp.h"
 
 namespace GameEffects::Requirements {
 

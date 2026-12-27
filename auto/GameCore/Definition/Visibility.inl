@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/Visibility.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Visibility::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -25,6 +27,17 @@ inline void Visibility::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Visibility::SetVisibilityType(const char * visibilityType) {
+    if (visibilityType) {
+        m_VisibilityType = visibilityType;
+        m_VisibilityTypeHash = GameCore::Utilities::MakeHash(visibilityType);
+    } else {
+        m_VisibilityType.Empty();
+        m_VisibilityTypeHash = 0;
     }
 }
 }

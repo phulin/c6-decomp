@@ -5,7 +5,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/Trade/City.cpp.h"
 
 namespace Serialization {
 

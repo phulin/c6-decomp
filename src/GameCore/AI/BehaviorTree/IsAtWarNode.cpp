@@ -6,7 +6,6 @@
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/AI/BehaviorTree/IsAtWarNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

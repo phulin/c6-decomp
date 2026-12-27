@@ -28,7 +28,6 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/Validation.hpp"
-#include "au/GameCore/City/EventManager.cpp.h"
 
 namespace GameCore::City {
 

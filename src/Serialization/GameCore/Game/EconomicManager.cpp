@@ -1,7 +1,6 @@
 #include "GameCore/Game/Economic/PlayerIndustry.hpp"
 #include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Game/EconomicManager.cpp.h"
 
 namespace Serialization {
 

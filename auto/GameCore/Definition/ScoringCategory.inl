@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/ScoringCategory.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::ScoringCategory::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -21,6 +24,17 @@ inline uint32 GameCore::Definition::ScoringCategory::GetCollectionIndex() const 
 }
 inline float GameCore::Definition::ScoringCategory::GetMultiplier() const {
     return m_Multiplier;
+}
+namespace GameCore::Definition {
+inline void ScoringCategory::SetCategoryType(const char * categoryType) {
+    if (categoryType) {
+        m_CategoryType = categoryType;
+        m_CategoryTypeHash = GameCore::Utilities::MakeHash(categoryType);
+    } else {
+        m_CategoryType.Empty();
+        m_CategoryTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void ScoringCategory::SetName(const char * name) {

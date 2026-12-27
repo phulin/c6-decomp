@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Definition/WMD.inl"
+#include "GameCore/Definition/WMDEffects.inl"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::WMD::GetBlastRadius() const {
     return m_BlastRadius;
 }
@@ -58,6 +61,17 @@ inline void WMD::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void WMD::SetWeaponType(const char * weaponType) {
+    if (weaponType) {
+        m_WeaponType = weaponType;
+        m_WeaponTypeHash = GameCore::Utilities::MakeHash(weaponType);
+    } else {
+        m_WeaponType.Empty();
+        m_WeaponTypeHash = 0;
     }
 }
 }

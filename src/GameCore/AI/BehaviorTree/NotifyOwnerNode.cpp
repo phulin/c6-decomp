@@ -4,7 +4,6 @@
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Signals.hpp"
-#include "au/GameCore/AI/BehaviorTree/NotifyOwnerNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

@@ -2,7 +2,6 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "au/GameCore/Reporting/Event/UnitMoved.cpp.h"
 
 namespace GameCore::Reporting::Event {
 

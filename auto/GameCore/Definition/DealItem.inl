@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/DealItem.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::DealItem::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -15,6 +17,17 @@ inline uint32 GameCore::Definition::DealItem::GetTypeHash() const {
 }
 inline bool GameCore::Definition::DealItem::IsAllowDurationTrade() const {
     return m_AllowDurationTrade;
+}
+namespace GameCore::Definition {
+inline void DealItem::SetDealItemType(const char * dealItemType) {
+    if (dealItemType) {
+        m_DealItemType = dealItemType;
+        m_DealItemTypeHash = GameCore::Utilities::MakeHash(dealItemType);
+    } else {
+        m_DealItemType.Empty();
+        m_DealItemTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void DealItem::SetDescription(const char * description) {

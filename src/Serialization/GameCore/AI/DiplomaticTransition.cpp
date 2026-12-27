@@ -7,7 +7,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/DiplomaticTransition.cpp.h"
 
 namespace Serialization {
 

@@ -1,6 +1,5 @@
 #include "GameCore/Unit/Trade.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Unit/Trade.cpp.h"
 
 namespace Serialization {
 

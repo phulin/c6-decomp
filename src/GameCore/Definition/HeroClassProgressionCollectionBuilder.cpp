@@ -2,13 +2,19 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/HeroClassProgressionCollectionBuilder.hpp"
 #include "GameCore/Definition/HeroClassProgression.hpp"
-#include "au/GameCore/Definition/HeroClassProgressionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x21fee60
+const char * HeroClassProgressionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from HeroClassProgressions";
+}
 
-
-
+// Linux XP2 RVA 0x21fee70
+const char * HeroClassProgressionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AbilityCharges, CombatStrength, EraType, HeroClassType, RangedCombatStrength FROM "
+           "HeroClassProgressions ORDER BY rowid";
+}
 
 // Linux XP2 RVA 0x21fec90
 HeroClassProgression * HeroClassProgressionCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

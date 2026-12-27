@@ -12,7 +12,6 @@
 #include "GameCore/Player/Religion.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
-#include "au/GameCore/AI/ReligiousManager.cpp.h"
 
 namespace GameCore::AI {
 
@@ -71,7 +70,10 @@ void ReligiousManager::RemoveReligiousAi(PlayerTypes player) {
     }
 }
 
-
+// Linux XP2 RVA 0x2182fa0
+void ReligiousManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
+    if (ePlayer != static_cast<PlayerTypes>(-1)) AddReligiousAi(ePlayer);
+}
 
 } // namespace GameCore::AI
 

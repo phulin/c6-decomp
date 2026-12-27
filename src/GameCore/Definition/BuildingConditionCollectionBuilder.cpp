@@ -1,7 +1,6 @@
 #include "GameCore/Definition/BuildingConditionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BuildingCondition.hpp"
-#include "au/GameCore/Definition/BuildingConditionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::BuildingCondition * BuildingConditionCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x21ed7d0
+const char * BuildingConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BuildingConditions";
+}
 
-
-
+// Linux XP2 RVA 0x21ed7e0
+const char * BuildingConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, UnlocksFromEffect FROM BuildingConditions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

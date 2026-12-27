@@ -6,7 +6,6 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityAmenetiesGovEffect.cpp.h"
 
 namespace GameCore::AI {
 

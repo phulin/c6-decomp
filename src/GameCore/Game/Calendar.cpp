@@ -9,7 +9,6 @@
 #include "GameCore/Game/Calendar.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Game/Calendar.cpp.h"
 
 #include <algorithm>
 

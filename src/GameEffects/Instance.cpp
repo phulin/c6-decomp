@@ -9,7 +9,6 @@
 #include "GameEffects/Validation.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "au/GameEffects/Instance.cpp.h"
 
 // Linux XP2 RVA 0x23282d0
 GameEffects::Instance::Instance()
@@ -53,23 +52,33 @@ GameEffects::ModifierSystem & GameEffects::Instance::GetModifierSystem() {
     return *m_ModifierSystem;
 }
 
-
+// Linux XP2 RVA 0x23291d0
+const GameEffects::ModifierSystem & GameEffects::Instance::GetModifierSystem() const {
+    return *m_ModifierSystem;
+}
 
 // Linux XP2 RVA 0x23291e0
 GameEffects::RequirementSystem & GameEffects::Instance::GetRequirementSystem() noexcept {
     return *m_RequirementSystem;
 }
 
+// Linux XP2 RVA 0x23291f0
+const GameEffects::RequirementSystem & GameEffects::Instance::GetRequirementSystem() const {
+    return *m_RequirementSystem;
+}
 
-
-
+// Linux XP2 RVA 0x2329200
+GameCore::Game::Signals& GameEffects::Instance::GetSignals() {
+    return GameCore::Context::Globals::GetGame()->GetSignals();
+}
 
 // Linux XP2 RVA 0x2329210
 const GameCore::Game::Signals& GameEffects::Instance::GetSignals() const {
     return GameCore::Context::Globals::GetGame()->GetSignals();
 }
 
-
+// Linux XP2 RVA 0x2329220
+GameEffects::GameEventHandler & GameEffects::Instance::GetGameEventHandler() { return m_GameEventHandler; }
 
 // Linux XP2 RVA 0x2329230
 const GameEffects::GameEventHandler & GameEffects::Instance::GetGameEventHandler() const { return m_GameEventHandler; }

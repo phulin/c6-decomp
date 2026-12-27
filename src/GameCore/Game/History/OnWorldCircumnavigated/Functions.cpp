@@ -8,7 +8,6 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/Game/History/OnWorldCircumnavigated/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnWorldCircumnavigated {
 

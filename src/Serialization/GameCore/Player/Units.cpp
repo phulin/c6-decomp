@@ -21,7 +21,6 @@
 #include "Serialization/ElementArray.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/Player/Units.cpp.h"
 
 namespace Serialization {
 

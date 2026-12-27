@@ -15,7 +15,6 @@
 #include "GameCore/Trade/Movement.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
-#include "au/GameCore/Trade/MovementPathFinder.cpp.h"
 
 namespace GameCore::Trade {
 

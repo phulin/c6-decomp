@@ -1,7 +1,6 @@
 #include "GameEffects/UnitGoodyHutReference.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/GameEventHandler.hpp"
-#include "au/GameEffects/UnitGoodyHutReference.cpp.h"
 
 namespace GameEffects {
 

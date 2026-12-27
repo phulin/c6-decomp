@@ -8,7 +8,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPlayerTradeRouteFavorEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;

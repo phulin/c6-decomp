@@ -38,15 +38,23 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "Localization/Functions.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameCore/City/Religion.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
+// Linux XP2 RVA 0x2428620
+void GameCore::City::Religion::SetReligionIgnoreCombat(bool bNewValue) {
+    this->m_bReligionIgnoreCombat = bNewValue;
+}
 
+// Linux XP2 RVA 0x2428640
+void GameCore::City::Religion::SetReligionIgnorePressure(bool bNewValue) {
+    this->m_bReligionIgnorePressure = bNewValue;
+}
 
-
-
-
+// Linux XP2 RVA 0x271fad0
+int GameCore::City::Religion::GetTurnsToNextReligion() const {
+    return m_iTurnsToNextReligion;
+}
 
 // Linux XP2 RVA 0x28c2cb0
 void GameCore::City::Religion::Uninitialize() {
@@ -56,9 +64,15 @@ void GameCore::City::Religion::Uninitialize() {
 void GameCore::City::Religion::DoFoundCity() {
 }
 
+// Linux XP2 RVA 0x2b625c0
+bool GameCore::City::Religion::IsReligionIgnorePressure() const {
+    return m_bReligionIgnorePressure;
+}
 
-
-
+// Linux XP2 RVA 0x2b62620
+bool GameCore::City::Religion::IsReligionIgnoreCombat() const {
+    return m_bReligionIgnoreCombat;
+}
 
 namespace GameCore::City {
 
@@ -68,17 +82,35 @@ void Religion::SetNextReligionDirty() {
     m_iTurnsToNextReligion = -1;
 }
 
+// Linux XP2 RVA 0x2428660
+void Religion::ChangePressureModifier(int iDelta) {
+    m_iPressureModifier += iDelta;
+}
 
+// Linux XP2 RVA 0x2428680
+void Religion::ChangeReligiousCombatBonus(int iDelta) {
+    m_iReligiousCombatBonus += iDelta;
+}
 
+// Linux XP2 RVA 0x2bf5670
+int Religion::GetExtraReligiousHeal() const {
+    return m_iExtraReligiousHeal;
+}
 
+// Linux XP2 RVA 0x24286a0
+void Religion::ChangeExtraReligiousHeal(int iDelta) {
+    m_iExtraReligiousHeal += iDelta;
+}
 
+// Linux XP2 RVA 0x28bcd40
+int Religion::GetNumExtraPromotions() const {
+    return m_iNumExtraPromotions;
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x2420440
+void Religion::ChangeNumExtraPromotions(int iDelta) {
+    m_iNumExtraPromotions += iDelta;
+}
 
 // Linux XP2 RVA 0x28c2bc0
 ReligionInCity::ReligionInCity(GameCore::ReligionTypes eReligion, int iFollowers, GameCore::FixedPoint xPressure, bool bInitiationBonusPaid)
@@ -251,7 +283,7 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
         Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Dispatch(m_pCity.edit(), eOldMajorityReligion, eMajority);
     }
 
-    GameCore::Reporting::Event::Send(0x51c84cba, GetCity().GetComponentID(),
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x51c84cba), GetCity().GetComponentID(),
                                      static_cast<int>(eMajority));
     GameCore::Player::Instance & pPlayer2 = Context::Globals::GetPlayer(GetCity().GetOwner());
     Context::Globals::GetGame()->GetSignals().OnCityReligionChanged.Dispatch(eResponsibleParty, pPlayer2, eMajority);
@@ -259,7 +291,7 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
         kCityOwner.GetReligion().HasCreatedReligion() && kCityOwner.GetReligion().GetReligionTypeCreated() != eMajority)
         kCityOwner.EditDiplomacy().SetHasCityConvertedBy(eResponsibleParty, true, *m_pCity.get());
     GameCore::Game::Religion::Edit().MarkNearbyCitiesDirty(GetCity().GetLocation());
-    GameCore::Reporting::Event::Send(0x99e85ec6, GetCity().GetComponentID());
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x99e85ec6), GetCity().GetComponentID());
 }
 
 // Linux XP2 RVA 0x28c32f0

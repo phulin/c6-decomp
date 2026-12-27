@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/UnitAiType.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::UnitAiType::GetTypeHash() const {
     return m_AiTypeHash;
 }
@@ -13,6 +15,17 @@ inline void GameCore::Definition::UnitAiType::SetCollectionIndex(uint32 index) {
 }
 inline int32 GameCore::Definition::UnitAiType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
+}
+namespace GameCore::Definition {
+inline void UnitAiType::SetAiType(const char * aiType) {
+    if (aiType) {
+        m_AiType = aiType;
+        m_AiTypeHash = GameCore::Utilities::MakeHash(aiType);
+    } else {
+        m_AiType.Empty();
+        m_AiTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void UnitAiType::ResolveProperties(::Database::IDatabaseQuery1 * query) {

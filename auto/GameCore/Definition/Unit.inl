@@ -2,15 +2,23 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/UnitMeleeStrength.inl"
+#include "GameCore/Definition/UnitPromotionClassReference.inl"
+#include "GameCore/Definition/UnitPseudoYield.inl"
+#include "GameCore/Definition/UnitTypeHash.inl"
+#include "GameCore/Definition/UnitMaintenance.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
-#include "GameCore/Definition/Technology.hpp"
-#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::Unit::GetCost() const {
     return m_Cost;
 }
@@ -244,6 +252,17 @@ inline const GameCore::Definition::District * Unit::GetPrereqDistrictReference()
 }
 namespace GameCore::Definition {
 inline const char * Unit::GetName() const { return m_Name.c_str(); }
+}
+namespace GameCore::Definition {
+inline void Unit::SetCostProgressionModel(const char * costProgressionModel) {
+    if (costProgressionModel) {
+        m_CostProgressionModel = costProgressionModel;
+        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
+    } else {
+        m_CostProgressionModel.Empty();
+        m_CostProgressionModelHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Unit::SetName(const char * name) {

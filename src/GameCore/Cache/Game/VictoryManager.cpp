@@ -1,6 +1,5 @@
 #include "GameCore/Cache/Game/VictoryManager.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
-#include "au/GameCore/Cache/Game/VictoryManager.cpp.h"
 
 namespace GameCore::Cache::Game {
 

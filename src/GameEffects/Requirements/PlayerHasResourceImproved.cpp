@@ -17,7 +17,6 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "RecycledIDContainer.inl"
-#include "au/GameEffects/Requirements/PlayerHasResourceImproved.cpp.h"
 
 namespace GameEffects::Requirements {
 

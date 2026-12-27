@@ -1,7 +1,6 @@
 #include "GameCore/Definition/CoastalLowlandCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CoastalLowland.hpp"
-#include "au/GameCore/Definition/CoastalLowlandCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,8 +17,15 @@ GameCore::Definition::CoastalLowland * CoastalLowlandCollectionBuilder::BuildDef
     return row;
 }
 
+// Linux XP2 RVA 0x21f0470
+const char * CoastalLowlandCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from CoastalLowlands";
+}
 
-
-
+// Linux XP2 RVA 0x21f0480
+const char * CoastalLowlandCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CoastalLowlandType, Description, FloodedEvent, Name, SubmergedEvent FROM "
+           "CoastalLowlands ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

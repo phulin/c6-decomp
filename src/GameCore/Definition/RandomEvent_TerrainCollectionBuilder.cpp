@@ -1,7 +1,6 @@
 #include "GameCore/Definition/RandomEvent_TerrainCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_Terrain.hpp"
-#include "au/GameCore/Definition/RandomEvent_TerrainCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::RandomEvent_Terrain * RandomEvent_TerrainCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x2209c60
+const char * RandomEvent_TerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Terrains";
+}
 
-
-
+// Linux XP2 RVA 0x2209c70
+const char * RandomEvent_TerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, RandomEventType, TerrainType FROM RandomEvent_Terrains ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

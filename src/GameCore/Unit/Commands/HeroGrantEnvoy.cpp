@@ -25,7 +25,6 @@
 #include "FixedPointT.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/HeroGrantEnvoy.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
@@ -139,14 +138,14 @@ void HeroGrantEnvoy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
                 pkUnit->GetLocation(), floater);
         }
 
-        GameCore::Reporting::Event::Send(0x956ea850u,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x956ea850u),
                                          plot->GetLocation(), plot->GetX(), plot->GetY());
         ownerPlayer.EditInfluence().GiveFreeTokenToPlayer(minorPlayer.GetID());
         break;
     }
 
     GameCore::Reporting::Event::Send(
-        0x81748a58u, pkUnit->GetComponentID(),
+        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

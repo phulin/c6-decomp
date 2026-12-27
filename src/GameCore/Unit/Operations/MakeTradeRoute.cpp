@@ -36,7 +36,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Functions.hpp"
-#include "au/GameCore/Unit/Operations/MakeTradeRoute.cpp.h"
 
 // Linux XP2 RVA 0x2da0920
 bool GameCore::Unit::Operations::MakeTradeRoute::CanBeInterrupted() const {
@@ -205,7 +204,7 @@ void MakeTradeRoute::Start(Unit::Instance * pkUnit, const Node & kNode, StartDat
         destinationCity->GetComponentID(), resource);
 
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner()))
-        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
 
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
     if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation()))

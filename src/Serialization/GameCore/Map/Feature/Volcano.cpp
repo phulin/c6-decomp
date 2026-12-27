@@ -1,7 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Map/Feature/Volcano.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Map/Feature/Volcano.cpp.h"
 
 namespace Serialization {
 

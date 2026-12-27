@@ -17,7 +17,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantFreeUnitInCity.cpp.h"
 
 // Linux XP2 RVA 0x236b520
 bool GameEffects::Effects::GrantFreeUnitInCity::SupportsRemove() const {

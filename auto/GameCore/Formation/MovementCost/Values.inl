@@ -1,6 +1,28 @@
 #pragma once
 #include "GameCore/Formation/MovementCost/Values.hpp"
 namespace GameCore::Formation::MovementCost {
+inline Values::Values(const GameCore::Formation::Instance * pFormationIn,
+               const GameCore::Map::Plot::Instance * pkFromPlotIn,
+               const GameCore::Map::Plot::Instance * pkToPlotIn,
+               int iBaseMovesIn,
+               GameCore::FixedPoint xMaxMovesIn,
+               GameCore::FixedPoint xMovesRemainingIn,
+               GameCore::FixedPoint xExitMovesIn,
+               GameCore::Formation::MovementCost::Values::ZOCValue eInZOCIn)
+    : pFormation(pFormationIn),
+      pkFromPlot(pkFromPlotIn),
+      pkToPlot(pkToPlotIn),
+      xBaseMoves(iBaseMovesIn),
+      xMaxMoves(xMaxMovesIn),
+      xMovesRemaining(xMovesRemainingIn),
+      xExitMoves(xExitMovesIn),
+      eInZOC(eInZOCIn),
+      xHardMinimumCost(0),
+      xSoftMaximumCost(8388607),
+      xRegularCost(0),
+      xToPlotExitMoves(0) {}
+}
+namespace GameCore::Formation::MovementCost {
 inline GameCore::FixedPoint Values::GetFinalCost() const {
     GameCore::FixedPoint xCost(xRegularCost);
     if (xCost > xSoftMaximumCost) xCost = xSoftMaximumCost;

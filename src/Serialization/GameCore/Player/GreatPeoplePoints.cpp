@@ -13,7 +13,6 @@
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/Functions.hpp"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/Player/GreatPeoplePoints.cpp.h"
 
 namespace Serialization {
 

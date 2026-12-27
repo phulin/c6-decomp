@@ -2,13 +2,19 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource_SeaLuxuryCollectionBuilder.hpp"
 #include "GameCore/Definition/Resource_SeaLuxury.hpp"
-#include "au/GameCore/Definition/Resource_SeaLuxuryCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x2216230
+const char * Resource_SeaLuxuryCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_SeaLuxuries";
+}
 
-
-
+// Linux XP2 RVA 0x2216240
+const char * Resource_SeaLuxuryCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Duel, Huge, Large, MapArgument, Small, Standard, Tiny FROM Resource_SeaLuxuries ORDER "
+           "BY rowid";
+}
 
 // Linux XP2 RVA 0x2215fa0
 Resource_SeaLuxury * Resource_SeaLuxuryCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

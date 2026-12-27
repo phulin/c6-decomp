@@ -6,7 +6,6 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityTourismImprovementsEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_TOURISM;

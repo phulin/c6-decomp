@@ -21,7 +21,6 @@
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
 #include "Localization/Functions.hpp"
-#include "au/GameCore/Quests/Logic/TriggerTechBoost.cpp.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -68,7 +67,12 @@ void TriggerTechBoost::SubscribeToSignals_Impl() {
 void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 
-
+// Linux XP2 RVA 0x2c995f0
+// Linux XP2 RVA 0x2c99660
+TriggerTechBoost::~TriggerTechBoost() {
+    m_OnTechnologyResearched.Unsubscribe();
+    m_OnTechnologyBoosted.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x2c99ce0
 void TriggerTechBoost::CompleteQuest_Impl(Quests::QuestData & kQuestData) {

@@ -4,7 +4,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/List.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/AI/MajorMinorPlayersAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

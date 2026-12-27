@@ -1,9 +1,12 @@
 #pragma once
 #include "GameCore/Definition/BarbarianTribeName.hpp"
 #include "GameCore/Definition/BarbarianTribeName.inl"
-#include "GameCore/Definition/BarbarianTribe.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/BarbarianTribe.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::BarbarianTribeName::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -20,6 +23,17 @@ namespace GameCore::Definition {
 inline void BarbarianTribeName::SetTribeDisplayName(const char * tribeDisplayName) {
     if (tribeDisplayName) m_TribeDisplayName = tribeDisplayName;
     else m_TribeDisplayName.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void BarbarianTribeName::SetTribeNameType(const char * tribeNameType) {
+    if (tribeNameType) {
+        m_TribeNameType = tribeNameType;
+        m_TribeNameTypeHash = GameCore::Utilities::MakeHash(tribeNameType);
+    } else {
+        m_TribeNameType.Empty();
+        m_TribeNameTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

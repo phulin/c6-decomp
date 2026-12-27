@@ -15,7 +15,6 @@
 #include "GameEffects/Logging/Functions.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSetParameters.hpp"
-#include "au/GameEffects/RequirementSystem.cpp.h"
 
 namespace GameEffects {
 
@@ -54,9 +53,15 @@ void RequirementSystem::AddRequirementSetDefinition(GameEffects::RequirementSetD
     m_RequirementSetDefinitions.emplace(id, std::move(definition));
 }
 
+// Linux XP2 RVA 0x23289d0
+void RequirementSystem::ClearAllRequirementDefinitions() {
+    m_RequirementDefinitions.clear();
+}
 
-
-
+// Linux XP2 RVA 0x23289c0
+void RequirementSystem::ClearAllRequirementSetDefinitions() {
+    m_RequirementSetDefinitions.clear();
+}
 
 // Linux XP2 RVA 0x2337f30
 GameEffects::RequirementDefinitionReference RequirementSystem::GetRequirementDefinition(
@@ -292,10 +297,19 @@ GameEffects::RequirementSetReferenceList RequirementSystem::GetRequirementSetsBy
     return sets;
 }
 
+// Linux XP2 RVA 0x2338ba0
+void RequirementSystem::AddTemporaryRequirement(GameEffects::RequirementReference req) {
+    m_TemporaryRequirements.push_back(std::move(req));
+}
 
+// Linux XP2 RVA 0x2338bf0
+void RequirementSystem::ReleaseTemporaryRequirements() {
+    m_TemporaryRequirements.clear();
+}
 
-
-
-
+// Linux XP2 RVA 0x2338c50
+void RequirementSystem::ReserveTemporaryRequirements(uint32_t count) {
+    m_TemporaryRequirements.reserve(count);
+}
 
 } // namespace GameEffects

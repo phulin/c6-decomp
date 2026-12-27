@@ -15,7 +15,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustPlayerPolicyFavor.cpp.h"
 
 // Linux XP2 RVA 0x23d4130
 bool GameEffects::Effects::AdjustPlayerPolicyFavor::SupportsRemove() const {

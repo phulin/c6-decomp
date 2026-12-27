@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/DynamicAdjacencyBonus.hpp"
-#include "au/GameCore/City/DynamicAdjacencyBonus.cpp.h"
 
 namespace GameCore::City {
 

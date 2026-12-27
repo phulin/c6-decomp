@@ -1,7 +1,6 @@
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Quests/QuestData.cpp.h"
 
 namespace Serialization {
 

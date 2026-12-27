@@ -87,7 +87,6 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Map/Feature/Manager.cpp.h"
 
 #include <algorithm>
 
@@ -1448,7 +1447,11 @@ uint Feature::Manager::GetNumNaturalWonderVolcanoes() const {
     return m_aNaturalWonderVolcanoes.get().size();
 }
 
-
+// Linux XP2 RVA 0x2dd6c90
+int Feature::Manager::GetDefaultEruptionDuration(GameCore::RandomEventSeverityTypes eSeverity) {
+    if (eSeverity == static_cast<RandomEventSeverityTypes>(2)) return 3;
+    return eSeverity == static_cast<RandomEventSeverityTypes>(1) ? 2 : 1;
+}
 
 } // namespace GameCore::Map
 

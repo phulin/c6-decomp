@@ -42,7 +42,6 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "au/GameCore/Player/Instance.cpp.h"
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
 namespace GameCore::Message::SignalBase {
@@ -769,113 +768,269 @@ namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE,
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x20204a0
+GameCore::AI::Homeland & Instance::GetHomelandAI() {
+    return *m_pkHomelandAI;
+}
 
+// Linux XP2 RVA 0x208ea40
+const GameCore::Player::WMDs & Instance::GetWMDs() const {
+    return *m_pkWMDs;
+}
 
+// Linux XP2 RVA 0x2421ef0
+GameCore::Player::WMDs & Instance::EditWMDs() {
+    return *m_pkWMDs;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x24245b0
+GameCore::Player::Heroes & Instance::EditHeroes() {
+    return *m_pkHeroes;
+}
 
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x1fcebf0
+GameCore::AI::Research & Instance::GetResearchAI() {
+    return *m_pkResearchAI;
+}
+
+// Linux XP2 RVA 0x1fd0e40
+GameCore::AI::CityManager & Instance::GetCityManager() {
+    return *m_pkCityAIManager;
+}
+
+// Linux XP2 RVA 0x1fe2560
+const GameCore::AI::Research & Instance::GetResearchAI() const {
+    return *m_pkResearchAI;
+}
+
+// Linux XP2 RVA 0x1fe2640
+const GameCore::AI::Military & Instance::GetMilitaryAI() const {
+    return *m_pkMilitaryAI;
+}
+
+// Linux XP2 RVA 0x1fe50a0
+GameCore::AI::Economic & Instance::GetEconomicAI() {
+    return *m_pkEconomicAI;
+}
+
+// Linux XP2 RVA 0x2020230
+GameCore::AI::Planning::Manager & Instance::EditUnitPlanning() {
+    return *m_pkUnitPlanningManager;
+}
+
+// Linux XP2 RVA 0x2020310
+GameCore::AI::Targets & Instance::EditTargets() {
+    return *m_pkTargetingAI;
+}
+
+// Linux XP2 RVA 0x2020890
+bool Instance::IsParticipant() const {
+    return m_bWasEverAlive.get();
+}
+
+// Linux XP2 RVA 0x20a1090
+const GameCore::Player::GreatPeoplePoints & Instance::GetGreatPeoplePoints() const {
+    return *m_pkGreatPeoplePoints;
+}
+
+// Linux XP2 RVA 0x20f31f0
+const GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() const {
+    return *m_pkBehaviorMonitor;
+}
+
+// Linux XP2 RVA 0x2103f00
+const GameCore::Player::StartingValues & Instance::GetStartingValues() {
+    return m_kStartingValues;
+}
+
+// Linux XP2 RVA 0x2103ff0
+bool Instance::WasEverAlive() const {
+    return m_bWasEverAlive.get();
+}
+
+// Linux XP2 RVA 0x21de240
+const ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1, 0> > & Instance::GetAgendas() const {
+    return m_aPlayerAgendas.get();
+}
+
+// Linux XP2 RVA 0x24204c0
+GameCore::Player::Trade & Instance::EditTrade() {
+    return *m_pkTrade;
+}
+
+// Linux XP2 RVA 0x2421350
+GameCore::Player::GreatPeoplePoints & Instance::EditGreatPeoplePoints() {
+    return *m_pkGreatPeoplePoints;
+}
+
+// Linux XP2 RVA 0x24215a0
+void Instance::ChangeNumberOfModifiedCityTiles(int iModifier) {
+    m_iModifiedTiles = m_iModifiedTiles.get() + iModifier;
+}
+
+// Linux XP2 RVA 0x2421a10
+const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const {
+    return m_kProperties.get();
+}
+
+// Linux XP2 RVA 0x2421bf0
+void Instance::EditUnitModifiedDistrictPercent(int iChange) {
+    m_iUnitModifiedDistrictPercent = m_iUnitModifiedDistrictPercent.get() + iChange;
+}
+
+// Linux XP2 RVA 0x2421c40
+void Instance::EditUnitModifiedWonderPercent(int iChange) {
+    m_iUnitModifiedWonderPercent = m_iUnitModifiedWonderPercent.get() + iChange;
+}
+
+// Linux XP2 RVA 0x2423c00
+void Instance::SetCombatAdjacency(bool bNewValue) {
+    m_bMilitaryCombatAdjacency.edit() = bNewValue;
+}
+
+// Linux XP2 RVA 0x2428ac0
+GameCore::Player::CulturalIdentity & Instance::EditCulturalIdentity() {
+    return *m_pkCulturalIdentity;
+}
+
+// Linux XP2 RVA 0x2428e10
+void Instance::EditUnitModifiedProjectPercent(int iChange) {
+    m_iUnitModifiedProjectPercent = m_iUnitModifiedProjectPercent.get() + iChange;
+}
+
+// Linux XP2 RVA 0x2429020
+void Instance::ChangePillageDistrictModifiers(int iChange) {
+    m_iModifiedPillageDistrict.edit() += iChange;
+}
+
+// Linux XP2 RVA 0x2429050
+void Instance::ChangePillageImprovementModifiers(int iChange) {
+    m_iModifiedPillageImprovement.edit() += iChange;
+}
+
+// Linux XP2 RVA 0x242b600
+void Instance::SetDistrictAddNavalUnits(GameCore::DistrictTypes eDistrict) {
+    m_aDistrictAddNavalUnit.edit().push_back(eDistrict);
+}
+
+// Linux XP2 RVA 0x242c280
+void Instance::SetMoveCapitalDistrict(GameCore::DistrictTypes eDistrict) {
+    m_eMoveCapitalDistrict = eDistrict;
+}
+
+// Linux XP2 RVA 0x242c2a0
+void Instance::SetMoveCapitalProject(GameCore::ProjectTypes eProject) {
+    m_eMoveCapitalProject = eProject;
+}
+
+// Linux XP2 RVA 0x242c4f0
+void Instance::ChangeHealingFromDispersal(int iChange) {
+    m_iHealingFromDispersal = m_iHealingFromDispersal.get() + iChange;
+}
+
+// Linux XP2 RVA 0x242c960
+void Instance::ChangeTerrainWorkImpassable(int iDelta, GameCore::TerrainTypes eTerrain) {
+    m_aTerrainWorkImpassable.edit()[static_cast<size_t>(eTerrain)] += iDelta;
+}
+
+// Linux XP2 RVA 0x242cc50
+void Instance::SetFoundForeignContinentCityAddUnitClasses(GameCore::UnitPromotionClassTypes eUnitClass) {
+    m_aFoundForeignContinentCityAddUnitClass.edit().push_back(eUnitClass);
+}
+
+// Linux XP2 RVA 0x242cf30
+void Instance::ChangeIgnoreStrategicResourceLevied(int iChange) {
+    m_iIgnoreStrategicResourceLevied = m_iIgnoreStrategicResourceLevied.get() + iChange;
+}
+
+// Linux XP2 RVA 0x242d2b0
+bool Instance::HasCircumnavigatedWorld() const {
+    return m_bCircumnavigatedWorld.get();
+}
+
+// Linux XP2 RVA 0x242d410
+void Instance::ChangeFoundForeignContinentCityTradeRoute(int iChange) {
+    m_iFoundForeignContinentCityAddTradeRoute = m_iFoundForeignContinentCityAddTradeRoute.get() + iChange;
+}
+
+// Linux XP2 RVA 0x242d440
+void Instance::ChangeGoldenAgeAddTradeRoute(int iChange) {
+    m_iGoldenAgeAddTradeRoute = m_iGoldenAgeAddTradeRoute.get() + iChange;
+}
+
+// Linux XP2 RVA 0x242d490
+void Instance::ChangeModifiedLevyTokens(int iChange) {
+    m_iModifiedLevyTokens = m_iModifiedLevyTokens.get() + iChange;
+}
+
+// Linux XP2 RVA 0x263d320
+GameCore::Player::Goody_Hut & Instance::EditGoodyHut() {
+    return *m_pkGoodyHut;
+}
+
+// Linux XP2 RVA 0x263d8d0
+GameCore::Player::StartingValues & Instance::EditStartingValues() {
+    return m_kStartingValues;
+}
+
+// Linux XP2 RVA 0x263d8e0
+GameCore::Player::Eras & Instance::EditEras() {
+    return *m_pkEras;
+}
+
+// Linux XP2 RVA 0x26d4550
+int Instance::GetUnitModifiedWonderPercent() const {
+    return m_iUnitModifiedWonderPercent.get();
+}
+
+// Linux XP2 RVA 0x26d4560
+int Instance::GetUnitModifiedDistrictPercent() const {
+    return m_iUnitModifiedDistrictPercent.get();
+}
+
+// Linux XP2 RVA 0x27ffd10
+const GameCore::Player::Formations & Instance::GetFormations() const {
+    return *m_pkFormations;
+}
+
+// Linux XP2 RVA 0x285fdb0
+GameCore::ProjectTypes Instance::GetMoveCapitalProject() const {
+    return m_eMoveCapitalProject.get();
+}
+
+// Linux XP2 RVA 0x28607b0
+GameCore::DistrictTypes Instance::GetMoveCapitalDistict() const {
+    return m_eMoveCapitalDistrict.get();
+}
+
+// Linux XP2 RVA 0x2882d20
+int Instance::GetNumberOfModifiedCityTiles() const {
+    return m_iModifiedTiles.get();
+}
+
+// Linux XP2 RVA 0x28e0b60
+int Instance::GetPillageDistrictModifiers() const {
+    return m_iModifiedPillageDistrict.get();
+}
+
+// Linux XP2 RVA 0x28e0b70
+int Instance::GetPillageImprovementModifiers() const {
+    return m_iModifiedPillageImprovement.get();
+}
+
+// Linux XP2 RVA 0x2974bb0
+GameCore::Player::NameManager & Instance::EditNameManager() {
+    return *m_pkNameManager;
+}
+
+// Linux XP2 RVA 0x299e450
+GameCore::Player::TurnManager & Instance::EditTurnManager() {
+    return *m_pkTurnManager;
+}
 
 // Linux XP2 RVA 0x2b30480
 bool Instance::IsInitialized() const {
@@ -902,27 +1057,60 @@ GameCore::Player::EventManager & Instance::EditEvents() {
     return *m_pkEventManager;
 }
 
+// Linux XP2 RVA 0x2b34bc0
+GameCore::Player::Quests & Instance::EditQuests() {
+    return *m_pkQuests;
+}
 
+// Linux XP2 RVA 0x2b34bd0
+GameCore::Player::Improvements & Instance::EditImprovements() {
+    return *m_pkImprovements;
+}
 
+// Linux XP2 RVA 0x2b502f0
+const GameCore::Player::Goody_Hut & Instance::GetGoodyHut() const {
+    return *m_pkGoodyHut;
+}
 
+// Linux XP2 RVA 0x2b50300
+const GameCore::Player::Quests & Instance::GetQuests() const {
+    return *m_pkQuests;
+}
 
+// Linux XP2 RVA 0x2bc5860
+void Instance::SetHasCircumnavigatedWorld(bool bValue) {
+    m_bCircumnavigatedWorld = bValue;
+}
 
+// Linux XP2 RVA 0x2be2330
+bool Instance::HasCombatAdjacency() const {
+    return m_bMilitaryCombatAdjacency.get();
+}
 
+// Linux XP2 RVA 0x2c49690
+bool Instance::GetIgnoreStrategicResourceLevied() const {
+    return m_iIgnoreStrategicResourceLevied.get() > 0;
+}
 
+// Linux XP2 RVA 0x2d8f8d0
+int Instance::GetUnitModifiedProjectPercent() const {
+    return m_iUnitModifiedProjectPercent.get();
+}
 
+// Linux XP2 RVA 0x24213b0
+void Instance::SetModifiedGoody(GameCore::ImprovementTypes eBaseImprovement, GameCore::ImprovementTypes eGoodyHutImprovement) {
+    m_goodyHutReplacements.edit()[static_cast<int>(eBaseImprovement)] = eGoodyHutImprovement;
+}
 
+// Linux XP2 RVA 0x24213e0
+void Instance::RemoveModifiedGoody(GameCore::ImprovementTypes eImprovement) {
+    m_goodyHutReplacements.edit()[static_cast<int>(eImprovement)] = ImprovementTypes::NO_IMPROVEMENT;
+}
 
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x263d2f0
+GameCore::ImprovementTypes Instance::GetModifiedGoody(GameCore::ImprovementTypes eImprovement) const {
+    return m_goodyHutReplacements.get()[static_cast<int>(eImprovement)];
+}
 
 // Linux XP2 RVA 0x2b30490
 bool Instance::IsValid() const {
@@ -1206,25 +1394,37 @@ void Instance::ChangeCO2GenerationReduction(GameCore::ResourceUsageType eUsageTy
     return m_aDistrictAddNavalUnit.get();
 }
 
-
+// Linux XP2 RVA 0x2cd3630
+GameCore::Player::PlayerID Instance::GetComponentID() const {
+    return ComponentID(m_id.get(), 0, ComponentID::PLAYER);
+}
 
 } // namespace GameCore::Player
 
+// Linux XP2 RVA 0x2021030
+bool GameCore::Player::Instance::IsTurnActive() const { return m_bIsTurnActive.get(); }
 
+// Linux XP2 RVA 0x1fcc600
+GameCore::HandicapTypes GameCore::Player::Instance::GetHandicap() const { return m_eHandicap.get(); }
 
+// Linux XP2 RVA 0x2b7c690
+int GameCore::Player::Instance::GetScoringScenario1() const { return m_iModifiedScoringScenario1.get(); }
 
+// Linux XP2 RVA 0x2b7c6b0
+int GameCore::Player::Instance::GetScoringScenario2() const { return m_iModifiedScoringScenario2.get(); }
 
+// Linux XP2 RVA 0x2b7c6d0
+int GameCore::Player::Instance::GetScoringScenario3() const { return m_iModifiedScoringScenario3.get(); }
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x263d330
+int GameCore::Player::Instance::GetHealingFromDispersal() const { return m_iHealingFromDispersal.get(); }
 
 namespace GameCore::Player {
 
-
+// Linux XP2 RVA 0x2870f70
+bool Instance::GetTerrainWorkImpassable(TerrainTypes eTerrain) const {
+    return m_aTerrainWorkImpassable.get()[static_cast<int>(eTerrain)] > 0;
+}
 
 // Linux XP2 RVA 0x2b31280
 ContinentTypes Instance::GetCapitalContinent() const {
@@ -1331,11 +1531,23 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
     return result;
 }
 
+// Linux XP2 RVA 0x2cd60b0
+void Instance::ChangeScoringScenario1(int iDelta) {
+    m_iModifiedScoringScenario1 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario1.get()) + iDelta);
+}
 
+// Linux XP2 RVA 0x2cd60d0
+void Instance::ChangeScoringScenario2(int iDelta) {
+    m_iModifiedScoringScenario2 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario2.get()) + iDelta);
+}
 
-
-
-
+// Linux XP2 RVA 0x2cd60f0
+void Instance::ChangeScoringScenario3(int iDelta) {
+    m_iModifiedScoringScenario3 = static_cast<int>(
+        static_cast<uint>(m_iModifiedScoringScenario3.get()) + iDelta);
+}
 
 // Linux XP2 RVA 0x2b316a0
 bool Instance::IsSimultaneousTurns() const {
@@ -1505,7 +1717,7 @@ bool Instance::AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisib
             currentAgenda = agenda;
             *currentVisibility = visibility;
             InitializeAgenda(agenda);
-            GameCore::Reporting::Event::Send(0x7124e66b,
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7124e66b),
                                              static_cast<int>(GetID()), static_cast<int>(agenda));
             auto& agendaAdded = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerAgendaAdded;
             agendaAdded.Dispatch(this, agenda, visibility);
@@ -1517,14 +1729,15 @@ bool Instance::AddAgenda(GameCore::AgendaTypes agenda, GameCore::DiplomaticVisib
     m_aPlayerAgendas.edit().push_back(agenda);
     m_aAgendaVisibilities.edit().push_back(visibility);
     InitializeAgenda(agenda);
-    GameCore::Reporting::Event::Send(0x7124e66b,
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7124e66b),
                                      static_cast<int>(GetID()), static_cast<int>(agenda));
     auto& agendaAdded = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerAgendaAdded;
     agendaAdded.Dispatch(this, agenda, visibility);
     return true;
 }
 
-
+// Linux XP2 RVA 0x208ea90
+const GameCore::AI::Economic & Instance::GetEconomicAI() const { return *m_pkEconomicAI; }
 
 // Linux XP2 RVA 0x2b312f0
 bool Instance::RestoreVisualState() {

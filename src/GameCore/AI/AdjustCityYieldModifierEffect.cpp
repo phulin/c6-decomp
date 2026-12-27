@@ -12,7 +12,6 @@
 #include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityYieldModifierEffect.cpp.h"
 
 namespace GameCore::AI {
 

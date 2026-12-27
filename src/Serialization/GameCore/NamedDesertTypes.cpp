@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/NamedDesertTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/NamedDesertTypes.cpp.h"
 
 namespace Serialization {
 

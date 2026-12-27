@@ -1,0 +1,24 @@
+#pragma once
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Game/Capabilities/InstanceComparator.hpp"
+#include "ASL/StdLib/Sort.inl"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Game/Capabilities/Instance.inl"
+#include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
+#include "GameCore/Configuration/Game/Functions.hpp"
+#include "GameCore/Configuration/Game/Instance.inl"
+#include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+namespace GameCore::Game::Capabilities {
+inline Manager::~Manager() = default;
+}
+namespace GameCore::Game::Capabilities {
+inline bool Manager::HasInstance() {
+    auto* context = Context::Globals::GetContext();
+    return context && context->GetCapabilities();
+}
+}

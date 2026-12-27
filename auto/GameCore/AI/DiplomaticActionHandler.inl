@@ -11,6 +11,16 @@ inline void DiplomaticActionHandler::ClearAction(GameCore::AI::DiplomaticActions
 }
 }
 namespace GameCore::AI {
+inline DiplomaticActionHandler::DiplomaticActionHandler()
+    : m_isInitialized(false),
+      m_evaluators(nullptr),
+      m_owner(static_cast<PlayerTypes>(-1)),
+      m_opponent(static_cast<PlayerTypes>(-1)),
+      m_allianceValue(0),
+      m_warValue(0),
+      m_warValuePenalties(0) {}
+}
+namespace GameCore::AI {
 inline GameCore::FixedPoint DiplomaticActionHandler::GetWarValue() const {
     return m_warValue;
 }

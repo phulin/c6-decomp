@@ -5,7 +5,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/LexicalConversion/Functions.hpp"
-#include "au/GameCore/AI/PlayerGaveInfluenceRequirement.cpp.h"
 
 namespace GameCore::AI {
 

@@ -22,7 +22,6 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/IndexList.inl"
-#include "au/GameCore/City/BuildingYields.cpp.h"
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
 

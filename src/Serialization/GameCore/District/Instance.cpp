@@ -7,7 +7,6 @@
 #include "GameCore/IndexSerializer/Functions.inl"
 #include "GameCore/Player/DistrictID.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/District/Instance.cpp.h"
 
 namespace Serialization {
 

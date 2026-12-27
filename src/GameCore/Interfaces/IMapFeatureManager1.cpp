@@ -2,7 +2,6 @@
 #include "GameCore/PlotCoord.hpp"
 #include "Localization/String.hpp"
 #include "Types/guid_t.hpp"
-#include "au/GameCore/Interfaces/IMapFeatureManager1.cpp.h"
 
 namespace GameCore::Interfaces {
 

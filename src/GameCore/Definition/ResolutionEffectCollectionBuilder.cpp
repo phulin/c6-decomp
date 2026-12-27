@@ -1,7 +1,6 @@
 #include "GameCore/Definition/ResolutionEffectCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ResolutionEffect.hpp"
-#include "au/GameCore/Definition/ResolutionEffectCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,8 +16,15 @@ GameCore::Definition::ResolutionEffect * ResolutionEffectCollectionBuilder::Buil
     return row;
 }
 
+// Linux XP2 RVA 0x2215140
+const char * ResolutionEffectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ResolutionEffects";
+}
 
-
-
+// Linux XP2 RVA 0x2215150
+const char * ResolutionEffectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, ResolutionEffectId, ResolutionType, WhichEffect FROM ResolutionEffects "
+           "ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/ResolutionTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/ResolutionTypes.cpp.h"
 
 namespace Serialization {
 

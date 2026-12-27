@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Unit_MODECollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Unit_MODE.hpp"
-#include "au/GameCore/Definition/Unit_MODECollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::Unit_MODE * Unit_MODECollectionBuilder::BuildDefinition(::
     return row;
 }
 
+// Linux XP2 RVA 0x221e570
+const char * Unit_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Units_MODE";
+}
 
-
-
+// Linux XP2 RVA 0x221e580
+const char * Unit_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ActionCharges, UnitType FROM Units_MODE ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

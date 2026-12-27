@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Leader_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Leader_XP2.hpp"
-#include "au/GameCore/Definition/Leader_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -22,8 +21,14 @@ GameCore::Definition::Leader_XP2 * Leader_XP2CollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x2201930
+const char * Leader_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Leaders_XP2";
+}
 
-
-
+// Linux XP2 RVA 0x2201940
+const char * Leader_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, LeaderType, MinorCivBonusType, OceanStart FROM Leaders_XP2 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

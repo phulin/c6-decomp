@@ -2,7 +2,6 @@
 #include "GameCore/UTF8TextReader.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "String/Buffer.inl"
-#include "au/GameCore/Serializer/DatabaseLoader.cpp.h"
 
 namespace Path {
 void GetFileExtension(const wchar_t*, wchar_t*, std::size_t);

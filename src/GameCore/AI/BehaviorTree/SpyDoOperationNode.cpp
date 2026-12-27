@@ -35,7 +35,6 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/SpyGainSources.hpp"
 #include "GameCore/Utilities/Queue.inl"
-#include "au/GameCore/AI/BehaviorTree/SpyDoOperationNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

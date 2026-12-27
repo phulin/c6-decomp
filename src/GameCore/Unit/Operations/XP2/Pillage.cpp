@@ -24,7 +24,6 @@
 #include "Localization/String.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/XP2/Pillage.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE; }
 

@@ -10,15 +10,26 @@
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/GreatWork.cpp.h"
 
+// Linux XP2 RVA 0x22389a0
+void GameCore::Definition::GreatWork::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x22389b0
+void GameCore::Definition::GreatWork::SetTourism(int32 tourism) {
+    this->m_Tourism = tourism;
+}
 
+// Linux XP2 RVA 0x2296140
+int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x22d8840
+void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
 namespace GameCore::Definition {
 
@@ -68,7 +79,14 @@ void GreatWork::SetImage(const char * image) {
     else m_Image.Clear();
 }
 
-
+// Linux XP2 RVA 0x21fd640
+void GreatWork::SetName(const char * name) {
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
+}
 
 // Linux XP2 RVA 0x21fd660
 void GreatWork::SetQuote(const char * quote) {
@@ -76,21 +94,33 @@ void GreatWork::SetQuote(const char * quote) {
     else m_Quote.Clear();
 }
 
+// Linux XP2 RVA 0x2296490
+void GreatWork::SetEraReference(const GameCore::Definition::Era * eraReference) { m_EraReference = eraReference; }
 
+// Linux XP2 RVA 0x22964c0
+void GreatWork::SetGreatPersonReference(const GameCore::Definition::GreatPersonIndividual * greatPersonReference) { m_GreatPersonReference = greatPersonReference; }
 
+// Linux XP2 RVA 0x22964f0
+void GreatWork::SetGreatWorkObjectReference(const GameCore::Definition::GreatWorkObjectType * greatWorkObjectReference) { m_GreatWorkObjectReference = greatWorkObjectReference; }
 
+// Linux XP2 RVA 0x231c740
+void GreatWork::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
 
+// Linux XP2 RVA 0x231c770
+const char * GreatWork::GetTypeName() const { return m_GreatWorkType.c_str(); }
 
+// Linux XP2 RVA 0x242fb70
+const char * GreatWork::GetGreatWorkType() const {
+    return m_GreatWorkType.c_str();
+}
 
+// Linux XP2 RVA 0x264ce80
+const char * GreatWork::GetName() const { return m_Name.c_str(); }
 
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2869ba0
+const char * GreatWork::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
 
 // Linux XP2 RVA 0x2869c90
 const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.IsValid() ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
@@ -99,8 +129,14 @@ const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPer
 // Linux XP2 RVA 0x227ce30
 GreatWork::~GreatWork() = default;
 
+// Linux XP2 RVA 0x2296460
+void GreatWork::SetBuildingCollection(BuildingReferenceCollection && buildingCollection) {
+    m_BuildingCollection = std::move(buildingCollection);
+}
 
-
-
+// Linux XP2 RVA 0x22967e0
+void GreatWork::SetYieldChanges(GreatWork_YieldChangeReferenceCollection && yieldChanges) {
+    m_YieldChanges = std::move(yieldChanges);
+}
 
 } // namespace GameCore::Definition

@@ -30,21 +30,42 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/StormID.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "au/GameCore/Game/Climate/ClimateDataHandler.cpp.h"
 
 namespace GameCore::Game::Climate {
 
+// Linux XP2 RVA 0x2974190
+ClimateDataHandler::ClimateDataHandler(FAutoArchive & kParentArchive)
+    : ClimateData(),
+      SeaLevelModel(),
+      AtmosphereModel(),
+      ResourceModel(),
+      StormModel(),
+      DroughtModel(),
+      OneOffModel(),
+      ClimateDataModel(kParentArchive) {}
 
+// Linux XP2 RVA 0x2974320
+GameCore::Game::Climate::ClimateData & ClimateDataHandler::EditValues() { return *this; }
 
+// Linux XP2 RVA 0x2975330
+void ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent(int iLevel) {
+    m_iClimateChangeForLastSeaLevelEvent = iLevel;
+}
 
+// Linux XP2 RVA 0x2975360
+void ClimateDataHandler::SetSeverityForLastSeaLevelEvent(int iLevel) {
+    m_iSeverityForLastSeaLevelEvent = iLevel;
+}
 
+// Linux XP2 RVA 0x2df3320
+void ClimateDataHandler::ChangeTilesFlooded(int iDelta) {
+    m_iTilesFlooded = m_iTilesFlooded.get() + iDelta;
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x2df3350
+void ClimateDataHandler::ChangeTilesSubmerged(int iDelta) {
+    m_iTilesSubmerged = m_iTilesSubmerged.get() + iDelta;
+}
 
 // Linux XP2 RVA 0x296a9a0
 GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByIndex(int iStormIndex) {

@@ -1,7 +1,11 @@
 #pragma once
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitAbility.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::UnitAbility::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -28,6 +32,17 @@ inline bool GameCore::Definition::UnitAbility::IsInactive() const {
 }
 namespace GameCore::Definition {
 inline const char * UnitAbility::GetTypeName() const { return m_UnitAbilityType.c_str(); }
+}
+namespace GameCore::Definition {
+inline void UnitAbility::SetUnitAbilityType(const char * unitAbilityType) {
+    if (unitAbilityType) {
+        m_UnitAbilityType = unitAbilityType;
+        m_UnitAbilityTypeHash = GameCore::Utilities::MakeHash(unitAbilityType);
+    } else {
+        m_UnitAbilityType.Empty();
+        m_UnitAbilityTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void UnitAbility::ResolveProperties(::Database::IDatabaseQuery1 * query) {

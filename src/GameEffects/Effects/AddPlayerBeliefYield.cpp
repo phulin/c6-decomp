@@ -22,7 +22,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AddPlayerBeliefYield.cpp.h"
 
 // Linux XP2 RVA 0x2344070
 bool GameEffects::Effects::AddPlayerBeliefYield::SupportsRemove() const {

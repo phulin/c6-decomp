@@ -14,7 +14,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantFreeGreatPersonClassInCity.cpp.h"
 
 // Linux XP2 RVA 0x236ac90
 bool GameEffects::Effects::GrantFreeGreatPersonClassInCity::SupportsRemove() const {

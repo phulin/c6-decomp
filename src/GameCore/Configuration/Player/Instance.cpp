@@ -56,7 +56,6 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Leader.hpp"
-#include "au/GameCore/Configuration/Player/Instance.cpp.h"
 
 namespace Platform { int _stricmp(const char*, const char*); }
 

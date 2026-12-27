@@ -1,7 +1,6 @@
 #include "GameCore/Lua/ITunerManager.hpp"
 #include "GameCore/Tuner/Manager.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/ITunerManager.cpp.h"
 
 namespace GameCore::Lua {
 

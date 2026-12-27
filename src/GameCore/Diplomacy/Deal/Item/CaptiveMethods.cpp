@@ -1,6 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Item/Captive.hpp"
 #include "Data/TypedVariant.hpp"
-#include "au/GameCore/Diplomacy/Deal/Item/CaptiveMethods.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 
@@ -19,9 +18,11 @@ Types Captive::GetValueCategory() const { return Types::CAPTIVE; }
 // Linux XP2 RVA 0x2c6e4b0
 uint Captive::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
 
+// Linux XP2 RVA 0x2c6dba0
+Captive::Captive() { SetCapturedSpyIndex(-1); }
 
-
-
+// Linux XP2 RVA 0x2c6e490
+int Captive::GetCapturedSpyIndex() const { return static_cast<int>(GetValueType()); }
 
 // Linux XP2 RVA 0x2c6df90
 bool Captive::IsEquivalent(const Instance& kItem) const {

@@ -9,7 +9,6 @@
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Cache/Map/Terrain/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::Map::Terrain::EventStream {
 

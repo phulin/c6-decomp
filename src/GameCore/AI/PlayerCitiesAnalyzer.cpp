@@ -3,7 +3,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/PlayerCitiesAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

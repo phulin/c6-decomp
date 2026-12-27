@@ -1,6 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Leader.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline bool GameCore::Definition::Leader::IsIsBarbarianLeader() const {
     return m_IsBarbarianLeader;
 }
@@ -41,6 +45,17 @@ inline const char * Leader::GetOperationList() const {
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Leader * Leader::GetInheritLeaderReference() const { return m_InheritLeaderReference; }
+}
+namespace GameCore::Definition {
+inline void Leader::SetLeaderType(const char * leaderType) {
+    if (leaderType) {
+        m_LeaderType = leaderType;
+        m_LeaderTypeHash = GameCore::Utilities::MakeHash(leaderType);
+    } else {
+        m_LeaderType.Empty();
+        m_LeaderTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Leader::SetName(const char * name) {

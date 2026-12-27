@@ -3,7 +3,6 @@
 #include "GameCore/Definition/NamedMountainCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedMountain.hpp"
-#include "au/GameCore/Definition/NamedMountainCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,8 +16,14 @@ GameCore::Definition::NamedMountain * NamedMountainCollectionBuilder::BuildDefin
     return row;
 }
 
+// Linux XP2 RVA 0x2203cf0
+const char * NamedMountainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedMountains";
+}
 
-
-
+// Linux XP2 RVA 0x2203d00
+const char * NamedMountainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedMountainType FROM NamedMountains ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

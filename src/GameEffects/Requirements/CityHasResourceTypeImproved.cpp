@@ -20,7 +20,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Resources.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameEffects/Requirements/CityHasResourceTypeImproved.cpp.h"
 
 namespace GameEffects::Requirements {
 

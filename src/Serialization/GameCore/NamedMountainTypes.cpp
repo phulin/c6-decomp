@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/NamedMountainTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/NamedMountainTypes.cpp.h"
 
 namespace Serialization {
 

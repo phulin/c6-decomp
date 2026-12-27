@@ -7,7 +7,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPurchasePlotEffect.cpp.h"
 #include <cmath>
 
 namespace GameCore {

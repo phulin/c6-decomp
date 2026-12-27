@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IHallofFame.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/IHallofFame.cpp.h"
 
 namespace GameCore::Lua {
 

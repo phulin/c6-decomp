@@ -2,7 +2,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/PlayerInGoldenAgeRequirement.cpp.h"
 
 namespace GameCore::AI {
 

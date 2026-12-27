@@ -1,7 +1,6 @@
 #include "GameCore/Definition/DiplomaticTriggers_RequiredStateCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticTriggers_RequiredState.hpp"
-#include "au/GameCore/Definition/DiplomaticTriggers_RequiredStateCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::DiplomaticTriggers_RequiredState * DiplomaticTriggers_Requ
     return row;
 }
 
+// Linux XP2 RVA 0x21f3f90
+const char * DiplomaticTriggers_RequiredStateCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticTriggers_RequiredStates";
+}
 
-
-
+// Linux XP2 RVA 0x21f3fa0
+const char * DiplomaticTriggers_RequiredStateCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, RequiredState, TriggerType FROM DiplomaticTriggers_RequiredStates ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

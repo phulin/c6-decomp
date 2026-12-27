@@ -1,7 +1,6 @@
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/RequiredPowerSource.hpp"
-#include "au/GameCore/City/RequiredPowerSourceText.cpp.h"
 
 namespace GameCore::City {
 

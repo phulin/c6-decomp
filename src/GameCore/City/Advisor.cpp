@@ -31,7 +31,6 @@
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "Localization/Functions.hpp"
-#include "au/GameCore/City/Advisor.cpp.h"
 
 namespace GameCore::City {
 

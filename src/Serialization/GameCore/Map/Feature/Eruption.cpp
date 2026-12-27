@@ -1,7 +1,6 @@
 #include "GameCore/Map/Feature/Eruption.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Map/Feature/Eruption.cpp.h"
 
 namespace Serialization {
 

@@ -1,6 +1,5 @@
 #include "GameCore/DiplomaticVisibilityTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/DiplomaticVisibilityTypes.cpp.h"
 
 namespace Serialization {
 

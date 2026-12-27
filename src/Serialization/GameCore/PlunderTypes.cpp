@@ -1,6 +1,5 @@
 #include "GameCore/PlunderTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/PlunderTypes.cpp.h"
 
 namespace Serialization {
 

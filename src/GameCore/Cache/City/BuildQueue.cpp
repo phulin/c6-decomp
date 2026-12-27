@@ -29,7 +29,6 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/HashID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Cache/City/BuildQueue.cpp.h"
 
 namespace GameCore::Cache::City {
 

@@ -3,7 +3,6 @@
 #include "GameCore/Definition/AiBuildSpecializationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
-#include "au/GameCore/Definition/AiBuildSpecializationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -27,8 +26,16 @@ GameCore::Definition::AiBuildSpecialization * AiBuildSpecializationCollectionBui
     return row;
 }
 
+// Linux XP2 RVA 0x21e8730
+const char * AiBuildSpecializationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiBuildSpecializations";
+}
 
-
-
+// Linux XP2 RVA 0x21e8740
+const char * AiBuildSpecializationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingYield, IncludeDefense, IncludeMilitaryUnits, IncludePopulation, "
+           "IncludeTradeUnits, PrioritizationYield, PriorityOffset, SpecializationType FROM "
+           "AiBuildSpecializations ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

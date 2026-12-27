@@ -25,11 +25,13 @@
 #include <algorithm>
 #include <cmath>
 #include "GameCore/PlotCoordXY.inl"
-#include "au/GameCore/Map/MapAnalysis.cpp.h"
 
 namespace GameCore::Map {
 
-
+// Linux XP2 RVA 0x2cf07f0
+GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
+    return {a.x - b.x, a.y - b.y};
+}
 
 } // namespace GameCore::Map
 
@@ -658,9 +660,15 @@ void MapAnalysis::MarkMapCells(const GameCore::PlotCoord& a,
 
 namespace GameCore::Map {
 
+// Linux XP2 RVA 0x2d07170
+const eastl::vector<GameCore::PlotCoord, eastl::allocator> & MapAnalysis::GetChokePoints() {
+    return m_chokePoints;
+}
 
-
-
+// Linux XP2 RVA 0x2d063a0
+const eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine, eastl::allocator> & MapAnalysis::GetChokePointLines() {
+    return m_storedChokePoints;
+}
 
 } // namespace GameCore::Map
 

@@ -14,7 +14,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantPromotion.cpp.h"
 
 // XP2 emits the promotion-list parser at 0x2423fd0 with the other
 // ArgumentProcessor instantiations. Share that definition in factory builds.

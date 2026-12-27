@@ -27,7 +27,6 @@ namespace Serialization { class IStream; class OStream; OStream& operator<<(OStr
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/GrandStrategicScoring.cpp.h"
 #include <algorithm>
 
 namespace GameCore {

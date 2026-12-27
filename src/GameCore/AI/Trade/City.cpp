@@ -18,7 +18,6 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Trade/Movement.hpp"
-#include "au/GameCore/AI/Trade/City.cpp.h"
 
 #include <algorithm>
 

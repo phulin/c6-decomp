@@ -110,7 +110,6 @@
 #include "Telemetry/TagData.inl"
 #include "Types/Vector.hpp"
 #include "fastdelegate/MakeDelegate.inl"
-#include "au/GameCore/Game/Initializer.cpp.h"
 
 #include <algorithm>
 #include <iterator>

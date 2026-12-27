@@ -14,7 +14,6 @@
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
-#include "au/GameCore/AI/BehaviorTree/UseGreatPersonNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

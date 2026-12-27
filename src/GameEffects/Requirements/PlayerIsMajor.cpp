@@ -6,7 +6,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameEffects/Requirements/PlayerIsMajor.cpp.h"
 
 namespace GameEffects::Requirements {
 

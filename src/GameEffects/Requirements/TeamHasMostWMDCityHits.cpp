@@ -20,7 +20,6 @@
 #include "GameEffects/ITeamInterface.hpp"
 #include "GameEffects/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Requirements/TeamHasMostWMDCityHits.cpp.h"
 #include <algorithm>
 
 namespace GameEffects::Requirements {

@@ -2,7 +2,6 @@
 #include "GameCore/AI/AdjustUnitAttackWallEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-#include "au/GameCore/AI/AdjustUnitAttackWallEffect.cpp.h"
 
 namespace GameCore::AI {
 

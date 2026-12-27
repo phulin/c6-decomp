@@ -1,11 +1,16 @@
 #pragma once
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatPersonClass.inl"
+#include "GameCore/Definition/GreatPersonClassDistrictValue.inl"
+#include "GameCore/Definition/GreatPersonClassName.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::GreatPersonClass::GetTypeHash() const {
     return m_GreatPersonClassTypeHash;
 }
@@ -52,6 +57,17 @@ inline void GreatPersonClass::SetDistrictType(const char * districtType) {
 }
 }
 namespace GameCore::Definition {
+inline void GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+        m_GreatPersonClassTypeHash = GameCore::Utilities::MakeHash(greatPersonClassType);
+    } else {
+        m_GreatPersonClassType.Empty();
+        m_GreatPersonClassTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void GreatPersonClass::SetIconString(const char * iconString) {
     if (iconString) m_IconString = iconString;
     else m_IconString.Empty();
@@ -61,6 +77,17 @@ namespace GameCore::Definition {
 inline void GreatPersonClass::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void GreatPersonClass::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {
@@ -87,6 +114,9 @@ namespace GameCore::Definition {
 inline const char * GreatPersonClass::GetIconString() const {
     return m_IconString.c_str();
 }
+}
+namespace GameCore::Definition {
+inline GreatPersonClass::~GreatPersonClass() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> GreatPersonClass::GetMaxPlayerInstances() const {

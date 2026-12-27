@@ -3,7 +3,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/WorldBuilder/Terrain/Functions.hpp"
-#include "au/GameCore/WorldBuilder/Terrain.cpp.h"
 
 namespace Platform { int strcmp(const char*, const char*); }
 

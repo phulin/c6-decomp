@@ -1,6 +1,5 @@
 #include "GameCore/AI/ActionEvalVector.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/ActionEvalVector.cpp.h"
 
 namespace Serialization {
 

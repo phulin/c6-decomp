@@ -6,7 +6,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/BehaviorTree/IntervalDecorator.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

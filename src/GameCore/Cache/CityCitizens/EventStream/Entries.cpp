@@ -5,7 +5,6 @@
 #include "GameCore/Cache/CityCitizens/EventStream/Manager.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/Entry.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/EventEntryVector.hpp"
-#include "au/GameCore/Cache/CityCitizens/EventStream/Entries.cpp.h"
 
 namespace GameCore::Cache::CityCitizens::EventStream {
 

@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/LoyaltyLevel.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::LoyaltyLevel::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -39,6 +42,17 @@ inline float GameCore::Definition::LoyaltyLevel::GetGrowthChange() const {
 }
 inline float GameCore::Definition::LoyaltyLevel::GetYieldChange() const {
     return m_YieldChange;
+}
+namespace GameCore::Definition {
+inline void LoyaltyLevel::SetLoyaltyLevelType(const char * loyaltyLevelType) {
+    if (loyaltyLevelType) {
+        m_LoyaltyLevelType = loyaltyLevelType;
+        m_LoyaltyLevelTypeHash = GameCore::Utilities::MakeHash(loyaltyLevelType);
+    } else {
+        m_LoyaltyLevelType.Empty();
+        m_LoyaltyLevelTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void LoyaltyLevel::SetName(const char * name) {

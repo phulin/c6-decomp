@@ -4,7 +4,6 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definitions/GetImprovementDefinitions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "au/GameCore/AI/PlotImprovementTypeRequirement.cpp.h"
 
 namespace GameCore::AI {
 

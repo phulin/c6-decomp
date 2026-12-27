@@ -20,7 +20,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameEffects/Requirements/UnitIsCombat.cpp.h"
 
 namespace GameEffects::Requirements {
 

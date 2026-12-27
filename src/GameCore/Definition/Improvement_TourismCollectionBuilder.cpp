@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Improvement_TourismCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_Tourism.hpp"
-#include "au/GameCore/Definition/Improvement_TourismCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -28,8 +27,15 @@ GameCore::Definition::Improvement_Tourism * Improvement_TourismCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x22004f0
+const char * Improvement_TourismCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_Tourism";
+}
 
-
-
+// Linux XP2 RVA 0x2200500
+const char * Improvement_TourismCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, PrereqCivic, PrereqTech, ScalingFactor, TourismSource FROM "
+           "Improvement_Tourism ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

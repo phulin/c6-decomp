@@ -2,7 +2,6 @@
 #include "GameCore/Diplomacy/Action/SetEmbassy.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Statement/Embassy.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

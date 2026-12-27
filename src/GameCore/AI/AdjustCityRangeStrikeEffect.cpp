@@ -5,7 +5,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityRangeStrikeEffect.cpp.h"
 
 namespace GameCore::AI {
 

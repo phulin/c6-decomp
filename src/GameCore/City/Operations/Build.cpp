@@ -23,7 +23,6 @@
 #include "Serialization/Functions.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/City/Operations/Build.cpp.h"
 
 namespace GameCore::City::Operations {
 
@@ -37,7 +36,11 @@ GameCore::City::Operations::Build * Build::Create() {
         103, 51, 0) Build();
 }
 
-
+// Linux XP2 RVA 0x1fe57b0
+GameCore::City::Operations::Build::ClassParameters * Build::EditParameters(
+    GameCore::City::Operations::Operation & kOperation) {
+    return static_cast<ClassParameters *>(kOperation.pkParameters.get());
+}
 
 // Linux XP2 RVA 0x1fe57c0
 void Build::ClassParameters::SetLocation(const GameCore::PlotCoord & kTheLocation) {

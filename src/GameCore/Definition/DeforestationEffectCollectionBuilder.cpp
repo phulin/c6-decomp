@@ -3,7 +3,6 @@
 #include "GameCore/Definition/DeforestationEffectCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DeforestationEffect.hpp"
-#include "au/GameCore/Definition/DeforestationEffectCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,8 +22,15 @@ GameCore::Definition::DeforestationEffect * DeforestationEffectCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x21f20c0
+const char * DeforestationEffectCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DeforestationEffects";
+}
 
-
-
+// Linux XP2 RVA 0x21f20d0
+const char * DeforestationEffectCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CO2PercentModifier, DeforestationEffectType, MaxAverageDeforestation, Name FROM "
+           "DeforestationEffects ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

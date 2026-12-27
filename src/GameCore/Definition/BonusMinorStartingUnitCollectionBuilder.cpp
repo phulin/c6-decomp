@@ -3,7 +3,6 @@
 #include "GameCore/Definition/BonusMinorStartingUnitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BonusMinorStartingUnit.hpp"
-#include "au/GameCore/Definition/BonusMinorStartingUnitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,8 +25,15 @@ GameCore::Definition::BonusMinorStartingUnit * BonusMinorStartingUnitCollectionB
     return row;
 }
 
+// Linux XP2 RVA 0x21eb550
+const char * BonusMinorStartingUnitCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BonusMinorStartingUnits";
+}
 
-
-
+// Linux XP2 RVA 0x21eb560
+const char * BonusMinorStartingUnitCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DifficultyDelta, District, Era, MinDifficulty, OnDistrictCreated, Quantity, Unit FROM "
+           "BonusMinorStartingUnits ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

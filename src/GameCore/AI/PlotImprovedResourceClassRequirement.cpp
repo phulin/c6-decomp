@@ -6,7 +6,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
-#include "au/GameCore/AI/PlotImprovedResourceClassRequirement.cpp.h"
 #include <cstring>
 
 namespace GameCore::AI {

@@ -3,7 +3,6 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Player/Culture.hpp"
-#include "au/GameCore/Lua/XP1/IPlayerCulture.cpp.h"
 
 namespace GameCore::Lua::XP1 {
 

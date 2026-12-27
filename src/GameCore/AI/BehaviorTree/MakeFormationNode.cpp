@@ -20,7 +20,6 @@
 #include "GameCore/Unit/Operations/SwapUnits.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/IdList.hpp"
-#include "au/GameCore/AI/BehaviorTree/MakeFormationNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

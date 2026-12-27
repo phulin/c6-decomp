@@ -14,6 +14,63 @@
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "FAutoArchivePriority.inl"
+#include "c6elems.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/ParentPtr.inl"
+#include "String/BasicT.inl"
+#include "Types/Vector.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariableString.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/District/InstanceLocation.inl"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildingTypeArray.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_YieldChange.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameEffects/Validation.hpp"
+#include "Localization/Functions.hpp"
 namespace GameCore::District {
 inline FAutoArchive & Instance::GetAutoArchive() {
     return m_syncArchive;
@@ -109,6 +166,11 @@ inline uint Instance::GetID() const {
 }
 }
 namespace GameCore::District {
+inline bool Instance::CanAttack() const {
+    return GetAttackStrength(false) > FixedPoint(0);
+}
+}
+namespace GameCore::District {
 inline bool Instance::HasRemainingAttacks() const {
     return m_iRemainingAttacks.get() > 0;
 }
@@ -121,6 +183,20 @@ inline void Instance::SetCost(int iNewValue) {
 namespace GameCore::District {
 inline void Instance::SetPillaged(bool bPillaged) {
     m_bPillaged = bPillaged;
+}
+}
+namespace GameCore::District {
+inline int Instance::GetAirUnitCount() const {
+    const auto & kChildren = ObjectPairing::Manager::GetInstance().GetChildren(GetComponentID());
+    int iUnitCount = 0;
+    for (auto it = kChildren.begin(); it != kChildren.end(); ++it) {
+        if (it->GetType() != Player::ComponentID::UNIT) continue;
+        const auto & pkPlayer = Context::Globals::GetPlayer(GetOwner());
+        const auto & pkPlayerUnits = pkPlayer.GetUnits();
+        Unit::Instance * pkUnit = pkPlayerUnits.Find(it->GetID());
+        if (pkUnit && pkUnit->GetDomain() == DomainTypes::DOMAIN_AIR) ++iUnitCount;
+    }
+    return iUnitCount;
 }
 }
 namespace GameCore::District {

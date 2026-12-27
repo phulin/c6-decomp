@@ -17,7 +17,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/Requirements/PlayerIsAtPeace.cpp.h"
 
 namespace GameEffects::Requirements {
 

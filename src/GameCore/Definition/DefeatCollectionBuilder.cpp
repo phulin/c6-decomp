@@ -2,13 +2,19 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DefeatCollectionBuilder.hpp"
 #include "GameCore/Definition/Defeat.hpp"
-#include "au/GameCore/Definition/DefeatCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x21f1f00
+const char * DefeatCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Defeats";
+}
 
-
-
+// Linux XP2 RVA 0x21f1f10
+const char * DefeatCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Blurb, DefeatType, EnabledByDefault, Global, Name, OneMoreTurn, RequirementSetId FROM "
+           "Defeats ORDER BY rowid";
+}
 
 // Linux XP2 RVA 0x21f1d70
 Defeat * DefeatCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

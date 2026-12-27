@@ -3,7 +3,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "au/GameCore/AI/PlotHasDistrict.cpp.h"
 
 #include <algorithm>
 

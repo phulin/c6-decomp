@@ -5,7 +5,6 @@
 #include "GameCore/Definition/Terrain.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustInvalidTerrainEffect.cpp.h"
 
 namespace GameCore::AI {
 

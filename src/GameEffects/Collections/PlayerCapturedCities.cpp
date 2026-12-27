@@ -10,7 +10,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/PlayerCapturedCities.cpp.h"
 #include <functional>
 
 namespace GameEffects::Collections {
@@ -26,7 +25,13 @@ const char* PlayerCapturedCities::GetTypeName() { return "COLLECTION_PLAYER_CAPT
 // Linux XP2 RVA 0x239e7a0
 void PlayerCapturedCities::GetTypeInfo(TypeInfo&) {}
 
-
+// Linux XP2 RVA 0x239e6d0
+// Linux XP2 RVA 0x239e770
+PlayerCapturedCities::~PlayerCapturedCities() {
+    m_OnCityConqueredEventHandle.Unsubscribe();
+    m_OnCityOccupiedEventHandle.Unsubscribe();
+    m_OnLastCityOccupiedEventHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x239e7c0
 bool PlayerCapturedCities::GetItems(ModifierObjectReferenceList& items) {

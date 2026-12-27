@@ -5,15 +5,26 @@
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/Project_BuildingCost.cpp.h"
 
+// Linux XP2 RVA 0x2243040
+void GameCore::Definition::Project_BuildingCost::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x229b880
+int32 GameCore::Definition::Project_BuildingCost::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
 
+// Linux XP2 RVA 0x22f1940
+void GameCore::Definition::Project_BuildingCost::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x285fd90
+uint32 GameCore::Definition::Project_BuildingCost::GetProjectTypeHash() const {
+    return m_ProjectTypeHash;
+}
 
 namespace GameCore::Definition {
 
@@ -39,12 +50,17 @@ void Project_BuildingCost::SetProjectType(const char * projectType) {
     }
 }
 
+// Linux XP2 RVA 0x229b8a0
+void Project_BuildingCost::SetConsumedBuildingReference(const GameCore::Definition::Building * consumedBuildingReference) { m_ConsumedBuildingReference = consumedBuildingReference; }
 
+// Linux XP2 RVA 0x229b8d0
+void Project_BuildingCost::SetProjectReference(const GameCore::Definition::Project * projectReference) { m_ProjectReference = projectReference; }
 
+// Linux XP2 RVA 0x231d590
+void Project_BuildingCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
-
-
-
-
+// Linux XP2 RVA 0x227eca0
+// Linux XP2 RVA 0x227ecd0
+Project_BuildingCost::~Project_BuildingCost() = default;
 
 } // namespace GameCore::Definition

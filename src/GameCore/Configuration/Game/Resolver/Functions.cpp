@@ -29,7 +29,6 @@
 #include "Types/HashTable.inl"
 #include "Types/HashTableForwardIterator.inl"
 #include "ASL/StdLib/Sort.inl"
-#include "au/GameCore/Configuration/Game/Resolver/Functions.cpp.h"
 
 #include <algorithm>
 #include <set>

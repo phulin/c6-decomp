@@ -29,7 +29,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
-#include "au/GameEffects/Requirements/OpponentEraAtLeast.cpp.h"
 
 namespace GameEffects::Requirements {
 

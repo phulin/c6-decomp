@@ -12,7 +12,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AddReligiousBuildingEffect.cpp.h"
 
 namespace GameCore::AI {
 

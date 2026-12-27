@@ -3,7 +3,6 @@
 #include "GameCore/Definition/EmergencyGoalTextCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyGoalText.hpp"
-#include "au/GameCore/Definition/EmergencyGoalTextCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -46,8 +45,15 @@ GameCore::Definition::EmergencyGoalText * EmergencyGoalTextCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x21f6c20
+const char * EmergencyGoalTextCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyGoalTexts";
+}
 
-
-
+// Linux XP2 RVA 0x21f6c30
+const char * EmergencyGoalTextCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GoalDescription, GoalType, ListGoal, ShortGoalDescription, ShortTargetGoalDescription,"
+           " TargetListGoal, TentativeGoalDescription FROM EmergencyGoalTexts ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

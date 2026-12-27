@@ -14,7 +14,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 #include "Types/Vector.inl"
-#include "au/GameCore/AI/AdjustBanCityProductionEffect.cpp.h"
 
 namespace GameCore::AI {
 

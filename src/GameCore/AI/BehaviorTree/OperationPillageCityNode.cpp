@@ -33,7 +33,6 @@
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Placement.hpp"
-#include "au/GameCore/AI/BehaviorTree/OperationPillageCityNode.cpp.h"
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_ENEMY_IMPROVEMENT;

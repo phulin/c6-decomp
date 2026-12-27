@@ -4,7 +4,6 @@
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "au/GameCore/Diplomacy/Deal/Functions.cpp.h"
 
 namespace GameCore::Diplomacy::Deal {
 

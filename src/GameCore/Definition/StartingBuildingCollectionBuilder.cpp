@@ -3,7 +3,6 @@
 #include "GameCore/Definition/StartingBuildingCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartingBuilding.hpp"
-#include "au/GameCore/Definition/StartingBuildingCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -28,8 +27,15 @@ GameCore::Definition::StartingBuilding * StartingBuildingCollectionBuilder::Buil
     return row;
 }
 
+// Linux XP2 RVA 0x2218980
+const char * StartingBuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartingBuildings";
+}
 
-
-
+// Linux XP2 RVA 0x2218990
+const char * StartingBuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, District, Era, MinDifficulty, MinorOnly FROM StartingBuildings ORDER BY "
+           "rowid";
+}
 
 } // namespace GameCore::Definition

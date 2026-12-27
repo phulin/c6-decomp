@@ -8,7 +8,6 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustUnitStrengthReductionEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;

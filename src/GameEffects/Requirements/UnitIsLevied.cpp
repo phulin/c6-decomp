@@ -22,7 +22,6 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
-#include "au/GameEffects/Requirements/UnitIsLevied.cpp.h"
 
 namespace GameEffects::Requirements {
 

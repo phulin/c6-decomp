@@ -10,7 +10,6 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustDistrictYieldAppealEffect.cpp.h"
 
 namespace GameCore::AI {
 

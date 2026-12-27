@@ -1,6 +1,7 @@
 #pragma once
 #include "GameCore/City/Power.hpp"
 #include "GameCore/City/Power.inl"
+#include "GameCore/PlotCoord.hpp"
 namespace GameCore::City {
 inline GameCore::FixedPoint Power::GetFreePower() const {
     const int iModifier = GetModifiedFreePower();
@@ -26,6 +27,24 @@ namespace GameCore::City {
 inline void Power::ChangeModifiedFreePower(int iChange) {
     m_iModifiedFreePower += iChange;
     RecalculatePower();
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint Power::GetFreePowerAtPlot(GameCore::PlotCoord kLocation) const {
+    if (GetModifiedFreePower() > 0) {
+        const GameCore::City::FreePowerSource * pkFound = eastl::find_if(
+            m_vFreePowerSources.begin(), m_vFreePowerSources.end(),
+            [kLocation](GameCore::City::FreePowerSource kSource) {
+                return kSource.m_kLocation == kLocation;
+            });
+        if (pkFound != nullptr && pkFound != m_vFreePowerSources.end()) {
+            const GameCore::FixedPoint xFreePower = pkFound->m_xAmount;
+            GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
+            return xFreePower.ScaleByPercentage(xPercentage, nullptr);
+        }
+        return GameCore::FixedPoint(0);
+    }
+    return GameCore::FixedPoint(0);
 }
 }
 namespace GameCore::City {

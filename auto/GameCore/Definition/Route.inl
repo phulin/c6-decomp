@@ -2,7 +2,21 @@
 #include "GameCore/Definition/Route.hpp"
 #include "GameCore/Definition/Route.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
 namespace GameCore::Definition {
 inline void Route::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -96,6 +110,13 @@ inline void Route::SetPlacementValue(int32 placementValue) {
 namespace GameCore::Definition {
 inline uint32 Route::GetRouteTypeHash() const {
     return m_RouteTypeHash;
+}
+}
+namespace GameCore::Definition {
+inline void Route::SetRouteType(const char * routeType) {
+    if (routeType) m_RouteType = routeType;
+    else m_RouteType.Empty();
+    m_RouteTypeHash = routeType ? GameCore::Utilities::MakeHash(routeType) : 0;
 }
 }
 namespace GameCore::Definition {

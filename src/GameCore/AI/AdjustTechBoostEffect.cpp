@@ -9,7 +9,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustTechBoostEffect.cpp.h"
 
 namespace GameCore::AI {
 

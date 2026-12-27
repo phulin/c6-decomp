@@ -21,7 +21,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "FixedPointT.inl"
-#include "au/GameEffects/Requirements/PlayerHasCompletedProject.cpp.h"
 
 namespace GameEffects::Requirements {
 

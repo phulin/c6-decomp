@@ -1,8 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Project_GreatPersonPoint.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
-#include "GameCore/Definition/Project.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::Project_GreatPersonPoint::GetPoints() const {
     return m_Points;
 }
@@ -36,6 +38,17 @@ inline void Project_GreatPersonPoint::SetGreatPersonClassType(const char * great
         m_GreatPersonClassType = greatPersonClassType;
     } else {
         m_GreatPersonClassType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Project_GreatPersonPoint::SetPointProgressionModel(const char * pointProgressionModel) {
+    if (pointProgressionModel) {
+        m_PointProgressionModel = pointProgressionModel;
+        m_PointProgressionModelHash = GameCore::Utilities::MakeHash(pointProgressionModel);
+    } else {
+        m_PointProgressionModel.Empty();
+        m_PointProgressionModelHash = 0;
     }
 }
 }

@@ -10,7 +10,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/CityGrantHero.cpp.h"
 
 // Linux XP2 RVA 0x235ed90
 bool GameEffects::Effects::CityGrantHero::SupportsRemove() const {

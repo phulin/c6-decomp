@@ -27,7 +27,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/DiplomacyTradeRelations.cpp.h"
 
 // Linux XP2 RVA 0x23ad390
 bool GameEffects::Effects::DiplomacyTradeRelations::SupportsRemove() const {

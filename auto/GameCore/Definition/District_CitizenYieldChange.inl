@@ -1,8 +1,10 @@
 #pragma once
 #include "GameCore/Definition/District_CitizenYieldChange.hpp"
+#include "String/BasicT.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::District_CitizenYieldChange::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -27,6 +29,17 @@ inline void District_CitizenYieldChange::SetDistrictType(const char * districtTy
         m_DistrictType = districtType;
     } else {
         m_DistrictType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void District_CitizenYieldChange::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
     }
 }
 }

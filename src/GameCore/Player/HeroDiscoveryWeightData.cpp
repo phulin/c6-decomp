@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/HeroDiscoveryWeightData.hpp"
-#include "au/GameCore/Player/HeroDiscoveryWeightData.cpp.h"
 
 namespace GameCore::Player {
 

@@ -9,7 +9,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Effects/DiplomacyConvertCity.cpp.h"
 
 // Linux XP2 RVA 0x2366b50
 bool GameEffects::Effects::DiplomacyConvertCity::SupportsRemove() const {

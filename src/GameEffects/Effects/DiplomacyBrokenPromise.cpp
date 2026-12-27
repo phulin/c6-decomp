@@ -20,7 +20,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/DiplomacyBrokenPromise.cpp.h"
 
 // Linux XP2 RVA 0x2366980
 bool GameEffects::Effects::DiplomacyBrokenPromise::SupportsRemove() const {

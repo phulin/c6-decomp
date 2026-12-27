@@ -2,11 +2,16 @@
 #include "GameCore/Definition/RandomEvent_ImprovementPlacement.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/RandomEvent_ImprovementPlacement.cpp.h"
 
+// Linux XP2 RVA 0x2245ed0
+void GameCore::Definition::RandomEvent_ImprovementPlacement::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
-
-
+// Linux XP2 RVA 0x22f9c40
+void GameCore::Definition::RandomEvent_ImprovementPlacement::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
 namespace GameCore::Definition {
 
@@ -32,8 +37,11 @@ void RandomEvent_ImprovementPlacement::SetRandomEventType(const char * randomEve
     }
 }
 
+// Linux XP2 RVA 0x231dae0
+void RandomEvent_ImprovementPlacement::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
-
-
+// Linux XP2 RVA 0x227f6d0
+// Linux XP2 RVA 0x227f700
+RandomEvent_ImprovementPlacement::~RandomEvent_ImprovementPlacement() = default;
 
 } // namespace GameCore::Definition

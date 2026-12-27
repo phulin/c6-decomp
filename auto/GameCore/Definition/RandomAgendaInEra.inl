@@ -1,8 +1,11 @@
 #pragma once
 #include "GameCore/Definition/RandomAgendaInEra.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Visibility.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RandomAgendaInEra::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -20,6 +23,17 @@ inline uint32 GameCore::Definition::RandomAgendaInEra::GetTypeHash() const {
 }
 inline int32 GameCore::Definition::RandomAgendaInEra::GetNumAgendas() const {
     return m_NumAgendas;
+}
+namespace GameCore::Definition {
+inline void RandomAgendaInEra::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void RandomAgendaInEra::SetVisibilityType(const char * visibilityType) {

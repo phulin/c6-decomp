@@ -22,7 +22,6 @@
 #include "GameEffects/Functions.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Requirements/TeamHasMostPromotionClass.cpp.h"
 
 #include <algorithm>
 

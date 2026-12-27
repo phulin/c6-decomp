@@ -90,7 +90,6 @@
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "Lua/Details/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Lua/Utility/Functions.cpp.h"
 
 namespace GameCore::Lua::Utility {
 

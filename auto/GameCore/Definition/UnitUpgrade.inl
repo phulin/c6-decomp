@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/UnitUpgrade.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::UnitUpgrade::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -13,6 +15,17 @@ inline int32 GameCore::Definition::UnitUpgrade::GetDatabaseRowId() const noexcep
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Unit * UnitUpgrade::GetUnitReference() const { return m_UnitReference; }
+}
+namespace GameCore::Definition {
+inline void UnitUpgrade::SetUnit(const char * unit) {
+    if (unit) {
+        m_Unit = unit;
+        m_UnitHash = GameCore::Utilities::MakeHash(unit);
+    } else {
+        m_Unit.Empty();
+        m_UnitHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void UnitUpgrade::SetUpgradeUnit(const char * upgradeUnit) {

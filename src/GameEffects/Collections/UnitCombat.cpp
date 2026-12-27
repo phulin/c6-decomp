@@ -10,7 +10,6 @@
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/UnitCombat.cpp.h"
 
 namespace GameEffects::Collections {
 

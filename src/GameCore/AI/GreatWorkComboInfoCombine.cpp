@@ -1,13 +1,16 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/GreatWorkComboInfo.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/AI/GreatWorkComboInfoCombine.cpp.h"
 
 #include <algorithm>
 
 namespace GameCore::AI {
 
-
+// Linux XP2 RVA 0x20542d0
+GreatWorkComboInfo::GreatWorkComboInfo()
+    : Index(-1), Building(-1), OriginalSlot(-1), ThemedByCreator(true), ThemedByEra(true),
+      DuplicateCreators(0), DuplicateEras(0), BaseYieldScore(0), BaseTourismScore(0),
+      WorkingScore(0), AssignedScore(0), GoalBuilding(-1) {}
 
 // Linux XP2 RVA 0x2054730
 bool GreatWorkComboInfo::CanCombine(const GreatWorkComboInfo& other) const {

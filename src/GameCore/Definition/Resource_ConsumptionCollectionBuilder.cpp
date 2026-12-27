@@ -4,7 +4,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource_Consumption.hpp"
 #include "GameCore/Player/Resources.hpp"
-#include "au/GameCore/Definition/Resource_ConsumptionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -28,8 +27,15 @@ GameCore::Definition::Resource_Consumption * Resource_ConsumptionCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x2215c90
+const char * Resource_ConsumptionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Consumption";
+}
 
-
-
+// Linux XP2 RVA 0x2215ca0
+const char * Resource_ConsumptionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Accumulate, BaseExtractionRate, CO2perkWh, ImprovedExtractionRate, ObsoleteTech, "
+           "PowerProvided, ResourceType, StockpileCap FROM Resource_Consumption ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

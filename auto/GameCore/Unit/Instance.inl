@@ -16,9 +16,92 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/GreatPersonAccess.inl"
+#include "c6elems.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "FAutoArchivePriority.inl"
+#include "GameCore/IndexListDestructor.inl"
+#include "GameCore/InvalidID.hpp"
+#include "GameCore/ParentPtr.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Unit/BuildCharges.inl"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Unit/Sight/Manager.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Player/Formations.hpp"
+#include "GameCore/Definitions/GetUnitPromotionClassDefinitions.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitOperation_XP2.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/VariantMap.hpp"
 #include "FAutoArchive.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "FAutoVariableBase.hpp"
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Definition/Unit_MODE.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Heal.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/Operations/RestRepair.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "Platform/Math.inl"
+#include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Validation.hpp"
+#include "RecycledIDContainer.hpp"
 namespace GameCore::Unit {
 inline void Instance::SetAIType(UnitAITypes aiType) {
     m_eAIType = aiType;
@@ -205,6 +288,12 @@ inline bool Instance::GetCanMoveAfterAttacking() const {
 }
 }
 namespace GameCore::Unit {
+inline void Instance::SetCanMoveAfterAttacking(int delta) {
+    m_iMoveAfterAttacking = m_iMoveAfterAttacking.get() + delta;
+    if (m_iMoveAfterAttacking.get() < 0) m_iMoveAfterAttacking = 0;
+}
+}
+namespace GameCore::Unit {
 inline void Instance::SetNeedsAttention(bool bState) {
     m_bNeedsAttention.edit() = bState;
 }
@@ -251,6 +340,15 @@ inline int Instance::GetSightRange() const {
 }
 }
 namespace GameCore::Unit {
+inline int Instance::GetEraStrengthModifier() const {
+    const GameCore::EraTypes eEra = Context::Globals::GetPlayer(GetOwner()).GetEra();
+    if (eEra == static_cast<GameCore::EraTypes>(-1)) return 0;
+    const auto* pEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
+    const int iEraModifier = m_iEraStrengthModifier.get();
+    return pEraInfo->GetChronologyIndex() * iEraModifier;
+}
+}
+namespace GameCore::Unit {
 inline void Instance::ChangeEraStrengthModifier(int iDelta) {
     m_iEraStrengthModifier = m_iEraStrengthModifier.get() + iDelta;
 }
@@ -263,6 +361,15 @@ inline void Instance::ChangeAirSlotModifier(int iChange) {
 namespace GameCore::Unit {
 inline FAutoArchive& Instance::GetAutoArchive() {
     return m_syncArchive;
+}
+}
+namespace GameCore::Unit {
+inline void Instance::ChangeActionCharges(int iDelta) {
+    const int iOldCharges = m_iActionCharges.get();
+    m_iActionCharges = Platform::Max<int>(0, iOldCharges + iDelta);
+    if (iDelta != 0) {
+        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iActionCharges.get(), iOldCharges);
+    }
 }
 }
 namespace GameCore::Unit {

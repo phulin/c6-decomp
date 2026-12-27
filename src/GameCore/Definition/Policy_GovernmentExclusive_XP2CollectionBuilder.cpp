@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Policy_GovernmentExclusive_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Policy_GovernmentExclusive_XP2.hpp"
-#include "au/GameCore/Definition/Policy_GovernmentExclusive_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,8 +24,14 @@ GameCore::Definition::Policy_GovernmentExclusive_XP2 * Policy_GovernmentExclusiv
     return row;
 }
 
+// Linux XP2 RVA 0x22059d0
+const char * Policy_GovernmentExclusive_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Policy_GovernmentExclusives_XP2";
+}
 
-
-
+// Linux XP2 RVA 0x22059e0
+const char * Policy_GovernmentExclusive_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GovernmentType, PolicyType FROM Policy_GovernmentExclusives_XP2 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

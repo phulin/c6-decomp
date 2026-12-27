@@ -12,7 +12,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustGreatPersonGuarantee.cpp.h"
 
 // Linux XP2 RVA 0x234d090
 bool GameEffects::Effects::AdjustGreatPersonGuarantee::SupportsRemove() const {

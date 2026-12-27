@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Happiness.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Happiness::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -16,6 +18,17 @@ inline uint32 GameCore::Definition::Happiness::GetTypeHash() const {
 }
 inline uint32 GameCore::Definition::Happiness::GetCollectionIndex() const {
     return m_CollectionIndex;
+}
+namespace GameCore::Definition {
+inline void Happiness::SetHappinessType(const char * happinessType) {
+    if (happinessType) {
+        m_HappinessType = happinessType;
+        m_HappinessTypeHash = GameCore::Utilities::MakeHash(happinessType);
+    } else {
+        m_HappinessType.Empty();
+        m_HappinessTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Happiness::SetName(const char * name) {

@@ -4,7 +4,6 @@
 #include "Types/StaticArray.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "au/GameCore/Congress/ResolutionGreatWorkObjectTarget.cpp.h"
 
 namespace GameCore::Congress {
 

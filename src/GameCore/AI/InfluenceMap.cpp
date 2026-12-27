@@ -50,7 +50,6 @@
 #include "GameCore/Unit/Religion.hpp"
 #include "Platform/CriticalSection.hpp"
 #include "Platform/JobSet.hpp"
-#include "au/GameCore/AI/InfluenceMap.cpp.h"
 
 #include <algorithm>
 
@@ -106,7 +105,10 @@ uint InfluenceMap::NumCells() const {
     return m_influence.get().size();
 }
 
-
+// Linux XP2 RVA 0x2708950
+const short * InfluenceMap::front() const {
+    return m_influence.get().data();
+}
 
 // Linux XP2 RVA 0x2142490
 bool InfluenceMap::ShouldIgnoreCity(const GameCore::City::Instance & city) const {

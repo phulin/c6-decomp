@@ -17,7 +17,6 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
-#include "au/GameCore/Trade/Route.cpp.h"
 
 namespace GameCore::Trade {
 
@@ -45,7 +44,8 @@ Route::~Route() = default;
 
 } // namespace GameCore::Trade
 
-
+// Linux XP2 RVA 0x2c0db10
+int GameCore::Trade::Route::GetID() const { return m_iID; }
 
 // Linux XP2 RVA 0x2c11a20
 GameCore::ResourceTypes GameCore::Trade::Route::GetResourceTypeAttached() const { return m_eResourceType; }
@@ -53,7 +53,8 @@ GameCore::ResourceTypes GameCore::Trade::Route::GetResourceTypeAttached() const 
 // Linux XP2 RVA 0x2c11a30
 int GameCore::Trade::Route::GetResourceAmountAttached() const { return m_iResourceQuantity; }
 
-
+// Linux XP2 RVA 0x2c0d2b0
+void GameCore::Trade::Route::SetFinalizing() { m_bFinalizing = true; }
 
 namespace GameCore::Trade {
 
@@ -85,9 +86,15 @@ void Route::SetResourceAttached(ResourceTypes type, int amount) {
     m_iResourceQuantity = amount;
 }
 
+// Linux XP2 RVA 0x2bfd7f0
+Player::UnitID Route::GetTraderUnit() const {
+    return m_kTraderUnit;
+}
 
-
-
+// Linux XP2 RVA 0x20e3620
+Player::CityID Route::GetOriginCity() const {
+    return m_Origin;
+}
 
 // Linux XP2 RVA 0x2c11860
 void Route::AdjustOriginYieldAmount(YieldTypes yield, FixedPoint xChange) {
@@ -109,7 +116,10 @@ FixedPoint Route::GetOriginYieldBonus(YieldTypes yield) const {
     return bonus;
 }
 
-
+// Linux XP2 RVA 0x20e35b0
+Player::CityID Route::GetDestinationCity() const {
+    return m_Destination;
+}
 
 // Linux XP2 RVA 0x2c118c0
 void Route::AdjustDestinationYieldAmount(YieldTypes yield, FixedPoint xChange) {

@@ -4,7 +4,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/IStream.inl"
-#include "au/GameCore/Configuration/Game/Functions.cpp.h"
 
 namespace Data {
 ::Serialization::IStream& operator>>(::Serialization::IStream&, TypedVariantMap&);

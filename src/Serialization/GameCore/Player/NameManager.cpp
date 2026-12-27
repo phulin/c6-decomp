@@ -2,7 +2,6 @@
 #include "Types/Vector.inl"
 #include "GameCore/Player/NameManager.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player/NameManager.cpp.h"
 
 namespace Serialization {
 

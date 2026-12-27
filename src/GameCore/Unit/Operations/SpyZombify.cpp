@@ -51,13 +51,15 @@
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Operations/SpyZombify.cpp.h"
 
 #include <EASTL/vector.h>
 
 namespace GameCore::Unit::Operations {
 
-
+// Linux XP2 RVA 0x2db63b0
+void SpyZombify::Register() {
+    Manager::Edit().Register(Create());
+}
 
 // Linux XP2 RVA 0x2db63e0
 SpyZombify * SpyZombify::Create() {

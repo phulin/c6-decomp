@@ -1,8 +1,10 @@
 #include "Data/TypedVariantVector.hpp"
-#include "au/Data/TypedVariantVector.cpp.h"
 
 namespace Data {
 
-
+// Linux XP2 RVA 0x28e5df0
+unsigned int TypedVariantVector::GetSize() const {
+    return entries.size();
+}
 
 } // namespace Data

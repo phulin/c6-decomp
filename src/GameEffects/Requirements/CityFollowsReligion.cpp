@@ -19,7 +19,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameEffects/Requirements/CityFollowsReligion.cpp.h"
 
 namespace GameEffects::Requirements {
 

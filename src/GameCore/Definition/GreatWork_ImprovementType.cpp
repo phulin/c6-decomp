@@ -4,13 +4,21 @@
 #include "GameCore/Definition/GreatWork_ImprovementType.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/GreatWork_ImprovementType.cpp.h"
 
+// Linux XP2 RVA 0x2239350
+void GameCore::Definition::GreatWork_ImprovementType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x22d9070
+void GameCore::Definition::GreatWork_ImprovementType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
-
-
-
+// Linux XP2 RVA 0x22d95a0
+uint32 GameCore::Definition::GreatWork_ImprovementType::GetTypeHash() const {
+    return m_GreatWorkTypeHash;
+}
 
 namespace GameCore::Definition {
 
@@ -39,13 +47,18 @@ void GreatWork_ImprovementType::SetResourceType(const char * resourceType) {
     m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
 }
 
-
+// Linux XP2 RVA 0x231c7a0
+void GreatWork_ImprovementType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
 
 // Linux XP2 RVA 0x231c7d0
 const char * GreatWork_ImprovementType::GetTypeName() const {
     return m_GreatWorkType.c_str();
 }
 
-
+// Linux XP2 RVA 0x227cf90
+// Linux XP2 RVA 0x227cfd0
+GreatWork_ImprovementType::~GreatWork_ImprovementType() = default;
 
 } // namespace GameCore::Definition

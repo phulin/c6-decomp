@@ -1,7 +1,6 @@
 #include "GameCore/Definition/DifficultyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
-#include "au/GameCore/Definition/DifficultyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::Difficulty * DifficultyCollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x21f2380
+const char * DifficultyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Difficulties";
+}
 
-
-
+// Linux XP2 RVA 0x21f2390
+const char * DifficultyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DifficultyType, Name FROM Difficulties ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

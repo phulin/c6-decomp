@@ -1,7 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Techs.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Techs.cpp.h"
 
 namespace Serialization {
 

@@ -3,15 +3,26 @@
 #include "GameCore/Definition/UnitRetreat_XP1.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/UnitRetreat_XP1.cpp.h"
 
+// Linux XP2 RVA 0x2276d30
+void GameCore::Definition::UnitRetreat_XP1::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x2316a60
+void GameCore::Definition::UnitRetreat_XP1::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
+// Linux XP2 RVA 0x28e13b0
+uint32 GameCore::Definition::UnitRetreat_XP1::GetBuildingTypeHash() const {
+    return m_BuildingTypeHash;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x28e1410
+uint32 GameCore::Definition::UnitRetreat_XP1::GetImprovementTypeHash() const {
+    return m_ImprovementTypeHash;
+}
 
 namespace GameCore::Definition {
 
@@ -51,12 +62,17 @@ void UnitRetreat_XP1::SetUnitType(const char * unitType) {
     }
 }
 
+// Linux XP2 RVA 0x231f200
+void UnitRetreat_XP1::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
+// Linux XP2 RVA 0x28e1360
+const char * UnitRetreat_XP1::GetBuildingType() const { return m_BuildingType.IsValid() ? m_BuildingType.Get().c_str() : nullptr; }
 
+// Linux XP2 RVA 0x28e13c0
+const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementType.IsValid() ? m_ImprovementType.Get().c_str() : nullptr; }
 
-
-
-
-
+// Linux XP2 RVA 0x22819e0
+// Linux XP2 RVA 0x2281a20
+UnitRetreat_XP1::~UnitRetreat_XP1() = default;
 
 } // namespace GameCore::Definition

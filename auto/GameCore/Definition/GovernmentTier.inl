@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/GovernmentTier.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::GovernmentTier::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -24,6 +27,17 @@ inline int32 GameCore::Definition::GovernmentTier::GetSorting() const {
 }
 inline uint32 GameCore::Definition::GovernmentTier::GetCollectionIndex() const {
     return m_CollectionIndex;
+}
+namespace GameCore::Definition {
+inline void GovernmentTier::SetTierType(const char * tierType) {
+    if (tierType) {
+        m_TierType = tierType;
+        m_TierTypeHash = GameCore::Utilities::MakeHash(tierType);
+    } else {
+        m_TierType.Empty();
+        m_TierTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void GovernmentTier::ResolveProperties(::Database::IDatabaseQuery1 * query) {

@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/NodeDefinition.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::NodeDefinition::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -25,6 +27,17 @@ inline void NodeDefinition::SetDescription(const char * description) {
         m_Description = description;
     } else {
         m_Description.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void NodeDefinition::SetNodeType(const char * nodeType) {
+    if (nodeType) {
+        m_NodeType = nodeType;
+        m_NodeTypeHash = GameCore::Utilities::MakeHash(nodeType);
+    } else {
+        m_NodeType.Empty();
+        m_NodeTypeHash = 0;
     }
 }
 }

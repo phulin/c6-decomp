@@ -2,7 +2,6 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/KeepPromiseDontConvertEvaluator.hpp"
-#include "au/GameCore/AI/KeepPromiseDontConvertEvaluator.cpp.h"
 
 namespace GameCore::AI {
 

@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
-#include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::BarbarianTribe_MapCondition::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -34,6 +37,38 @@ inline uint32 GameCore::Definition::BarbarianTribe_MapCondition::GetFeatureTypeH
 }
 inline uint32 GameCore::Definition::BarbarianTribe_MapCondition::GetResourceTypeHash() const {
     return m_ResourceTypeHash;
+}
+namespace GameCore::Definition {
+inline void BarbarianTribe_MapCondition::SetFeatureType(const char * featureType) {
+    if (featureType) m_FeatureType = featureType;
+    else m_FeatureType.Clear();
+    m_FeatureTypeHash = featureType ? GameCore::Utilities::MakeHash(featureType) : 0;
+}
+}
+namespace GameCore::Definition {
+inline void BarbarianTribe_MapCondition::SetMapConditionSetType(const char * mapConditionSetType) {
+    if (mapConditionSetType) {
+        m_MapConditionSetType = mapConditionSetType;
+        m_MapConditionSetTypeHash = GameCore::Utilities::MakeHash(mapConditionSetType);
+    } else {
+        m_MapConditionSetType.Empty();
+        m_MapConditionSetTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void BarbarianTribe_MapCondition::SetResourceType(const char * resourceType) {
+    if (resourceType) m_ResourceType = resourceType;
+    else m_ResourceType.Clear();
+    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
+}
+}
+namespace GameCore::Definition {
+inline void BarbarianTribe_MapCondition::SetTerrainType(const char * terrainType) {
+    if (terrainType) m_TerrainType = terrainType;
+    else m_TerrainType.Clear();
+    m_TerrainTypeHash = terrainType ? GameCore::Utilities::MakeHash(terrainType) : 0;
+}
 }
 namespace GameCore::Definition {
 inline void BarbarianTribe_MapCondition::SetMapConditionSetTypeReference(const GameCore::Definition::BarbarianTribe_MapConditionSet * mapConditionSetTypeReference) { m_MapConditionSetTypeReference = mapConditionSetTypeReference; }

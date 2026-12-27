@@ -1,6 +1,5 @@
 #include "GameCore/Unit/Hero.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Unit/Hero.cpp.h"
 
 namespace Serialization {
 

@@ -10,7 +10,6 @@
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Cache/Game/Climate/Manager.cpp.h"
 
 namespace GameCore::Cache::Game::Climate {
 

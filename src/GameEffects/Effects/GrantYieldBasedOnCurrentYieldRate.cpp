@@ -18,7 +18,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantYieldBasedOnCurrentYieldRate.cpp.h"
 
 // Linux XP2 RVA 0x236ef00
 bool GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::SupportsRemove() const {

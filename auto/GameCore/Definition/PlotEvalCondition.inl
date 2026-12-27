@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/PlotEvalCondition.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::PlotEvalCondition::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -36,6 +39,17 @@ inline const char * PlotEvalCondition::GetPoorTooltipString() const {
 namespace GameCore::Definition {
 inline const char * PlotEvalCondition::GetGoodTooltipString() const {
     return m_GoodTooltipString.IsValid() ? m_GoodTooltipString.Get().c_str() : nullptr;
+}
+}
+namespace GameCore::Definition {
+inline void PlotEvalCondition::SetConditionType(const char * conditionType) {
+    if (conditionType) {
+        m_ConditionType = conditionType;
+        m_ConditionTypeHash = GameCore::Utilities::MakeHash(conditionType);
+    } else {
+        m_ConditionType.Empty();
+        m_ConditionTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

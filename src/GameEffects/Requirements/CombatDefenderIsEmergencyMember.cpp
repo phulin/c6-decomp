@@ -13,7 +13,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IEmergencyInterface.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
-#include "au/GameEffects/Requirements/CombatDefenderIsEmergencyMember.cpp.h"
 
 namespace GameEffects::Requirements {
 

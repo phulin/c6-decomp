@@ -11,7 +11,6 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
 #include "AutoVariableString.hpp"
-#include "au/GameCore/Map/Feature/NaturalWonderVolcano.cpp.h"
 
 // Linux XP2 RVA 0x2dd9a80
 bool GameCore::Map::Feature::NaturalWonderVolcano::IsNaturalWonder() const {

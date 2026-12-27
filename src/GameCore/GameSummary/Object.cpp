@@ -1,6 +1,5 @@
 #include "GameCore/GameSummary/Object.hpp"
 #include "GameCore/Player/ComponentID.inl"
-#include "au/GameCore/GameSummary/Object.cpp.h"
 
 #include <deque>
 

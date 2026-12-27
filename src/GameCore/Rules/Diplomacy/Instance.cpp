@@ -31,7 +31,6 @@
 #include "Data/TypedVariant.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Rules/Diplomacy/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2be2710
 void GameCore::Rules::Diplomacy::Instance::InitializePostLoad() {

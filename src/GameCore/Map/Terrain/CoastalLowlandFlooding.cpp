@@ -27,7 +27,6 @@
 #include "Localization/Functions.hpp"
 #include "String/Functions.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameCore/Map/Terrain/CoastalLowlandFlooding.cpp.h"
 #include <EASTL/set.h>
 
 namespace GameCore::Map {
@@ -110,7 +109,7 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
     if (kMitigatingCities.size() > 0) {
         for (GameCore::Player::CityID kCityID : kMitigatingCities) {
             kGame.GetSignals().OnCoastalFloodMitigated.Dispatch(kCityID, eLowlandType);
-            GameCore::Reporting::Event::Send(0xe55646ce, kCityID);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe55646ce), kCityID);
         }
     }
     if (bSomethingFlooded) {
@@ -142,7 +141,7 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
                 if (!playerVisibility.IsVisible(kLocation)) kLocation.SetInvalid();
                 GameCore::Reporting::Notification::Send(ePlayer, GameCore::Reporting::Notification::Type(0x604d1396),
                                                         kLocation, szMessage, szSummary);
-                GameCore::Reporting::Event::Send(0xb67b6b53, static_cast<int>(ePlayer));
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb67b6b53), static_cast<int>(ePlayer));
             }
         }
         int gameTurn = kGame.GetCurrentGameTurn();

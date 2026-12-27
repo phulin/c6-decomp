@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Resource_HarvestCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource_Harvest.hpp"
-#include "au/GameCore/Definition/Resource_HarvestCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,8 +22,14 @@ GameCore::Definition::Resource_Harvest * Resource_HarvestCollectionBuilder::Buil
     return row;
 }
 
+// Linux XP2 RVA 0x2215f80
+const char * Resource_HarvestCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_Harvests";
+}
 
-
-
+// Linux XP2 RVA 0x2215f90
+const char * Resource_HarvestCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Amount, PrereqTech, ResourceType, YieldType FROM Resource_Harvests ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

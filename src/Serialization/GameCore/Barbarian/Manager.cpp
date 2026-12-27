@@ -8,7 +8,6 @@
 #include "Serialization/Array.inl"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Barbarian/Manager.cpp.h"
 
 namespace Serialization {
 

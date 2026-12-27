@@ -59,7 +59,6 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/XP2/Unit/Commands/Manager.cpp.h"
 
 namespace GameCore::XP2::Unit::Commands {
 

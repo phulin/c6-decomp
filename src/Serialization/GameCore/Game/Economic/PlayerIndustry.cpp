@@ -1,6 +1,5 @@
 #include "GameCore/Game/Economic/PlayerIndustry.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Economic/PlayerIndustry.cpp.h"
 
 namespace Serialization {
 

@@ -11,7 +11,6 @@
 #include "GameCore/WorldBuilder/Map/PlotFeatureHandler.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/WorldBuilder/Map/Manager.cpp.h"
 
 static const char* const mapManagerSource = "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_Map_Manager.cpp";
 

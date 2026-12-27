@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Quest.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Quest::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -29,6 +32,17 @@ namespace GameCore::Definition {
 inline void Quest::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void Quest::SetQuestType(const char * questType) {
+    if (questType) {
+        m_QuestType = questType;
+        m_QuestTypeHash = GameCore::Utilities::MakeHash(questType);
+    } else {
+        m_QuestType.Empty();
+        m_QuestTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

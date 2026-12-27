@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/EmergencyScoreSource.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline bool GameCore::Definition::EmergencyScoreSource::IsFromGold() const {
     return m_FromGold;
 }
@@ -102,6 +105,13 @@ inline uint32 GameCore::Definition::EmergencyScoreSource::GetFromBuildingHash() 
 }
 inline uint32 GameCore::Definition::EmergencyScoreSource::GetFromDistrictHash() const {
     return m_FromDistrictHash;
+}
+namespace GameCore::Definition {
+inline void EmergencyScoreSource::SetEmergencyType(const char * emergencyType) {
+    if (emergencyType) m_EmergencyType = emergencyType;
+    else m_EmergencyType.Empty();
+    m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
+}
 }
 namespace GameCore::Definition {
 inline void EmergencyScoreSource::ResolveProperties(::Database::IDatabaseQuery1 * query) {

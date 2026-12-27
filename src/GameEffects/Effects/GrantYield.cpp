@@ -18,7 +18,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantYield.cpp.h"
 
 // Linux XP2 RVA 0x236ed50
 bool GameEffects::Effects::GrantYield::SupportsRemove() const {

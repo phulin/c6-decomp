@@ -1,7 +1,6 @@
 #include "GameCore/Definition/KindCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Kind.hpp"
-#include "au/GameCore/Definition/KindCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::Kind * KindCollectionBuilder::BuildDefinition(::Database::
     return row;
 }
 
+// Linux XP2 RVA 0x2201330
+const char * KindCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Kinds";
+}
 
-
-
+// Linux XP2 RVA 0x2201340
+const char * KindCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Hash, Kind FROM Kinds ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

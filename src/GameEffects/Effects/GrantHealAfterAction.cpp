@@ -5,7 +5,6 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantHealAfterAction.cpp.h"
 
 // Linux XP2 RVA 0x236ba00
 bool GameEffects::Effects::GrantHealAfterAction::SupportsRemove() const {

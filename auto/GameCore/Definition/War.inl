@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/War.hpp"
 #include "GameCore/Definition/War.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::War::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -13,6 +16,17 @@ inline uint32 GameCore::Definition::War::GetTypeHash() const {
 }
 inline uint32 GameCore::Definition::War::GetCollectionIndex() const {
     return m_CollectionIndex;
+}
+namespace GameCore::Definition {
+inline void War::SetWarType(const char * warType) {
+    if (warType) {
+        m_WarType = warType;
+        m_WarTypeHash = GameCore::Utilities::MakeHash(warType);
+    } else {
+        m_WarType.Empty();
+        m_WarTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void War::ResolveProperties(::Database::IDatabaseQuery1 * query) {

@@ -22,7 +22,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "au/GameEffects/Requirements/PlayerHasSameGovernment.cpp.h"
 
 namespace GameEffects::Requirements {
 

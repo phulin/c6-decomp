@@ -1,7 +1,11 @@
 #pragma once
 #include "GameCore/Definition/Discussion.hpp"
-#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Discussion::GetTypeHash() const {
     return m_DiscussionTypeHash;
 }
@@ -27,11 +31,33 @@ inline void Discussion::SetDescription(const char * description) {
 }
 }
 namespace GameCore::Definition {
+inline void Discussion::SetDiscussionType(const char * discussionType) {
+    if (discussionType) {
+        m_DiscussionType = discussionType;
+        m_DiscussionTypeHash = GameCore::Utilities::MakeHash(discussionType);
+    } else {
+        m_DiscussionType.Empty();
+        m_DiscussionTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void Discussion::SetName(const char * name) {
     if (name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Discussion::SetProposalType(const char * proposalType) {
+    if (proposalType) {
+        m_ProposalType = proposalType;
+        m_ProposalTypeHash = GameCore::Utilities::MakeHash(proposalType);
+    } else {
+        m_ProposalType.Empty();
+        m_ProposalTypeHash = 0;
     }
 }
 }

@@ -3,7 +3,6 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Rules/Governments/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bea7c0
 void GameCore::Rules::Governments::Instance::InitializePostLoad() {

@@ -1,6 +1,5 @@
 #include "GameCore/Player/ChopFeatureBehavior.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/ChopFeatureBehavior.cpp.h"
 
 namespace Serialization {
 

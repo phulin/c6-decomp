@@ -7,24 +7,29 @@
 #include "GameCore/Messages/DiplomacyStatement.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/Diplomacy/Session/Instance.cpp.h"
 
 namespace GameCore::Diplomacy::Session {
 
+// Linux XP2 RVA 0x2722f70
+SessionID Instance::GetID() const { return m_id; }
 
+// Linux XP2 RVA 0x27814b0
+PlayerTypes Instance::GetFromPlayer() const { return m_eFromPlayer; }
 
+// Linux XP2 RVA 0x2915120
+void Instance::SetFromPlayer(PlayerTypes ePlayer) { m_eFromPlayer = ePlayer; }
 
+// Linux XP2 RVA 0x27814c0
+PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
 
-
-
-
-
-
+// Linux XP2 RVA 0x2915130
+void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; }
 
 // Linux XP2 RVA 0x2917ab0
 void Instance::Process(CommandTypes::Type eCommand, PlayerTypes eFromPlayer, const Statement::ParameterMap& kValues) {}
 
-
+// Linux XP2 RVA 0x2915110
+void Instance::SetID(SessionID id) { m_id = id; }
 
 // Linux XP2 RVA 0x2916d10
 Instance::Instance() = default;

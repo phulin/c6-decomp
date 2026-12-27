@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Unit_RockbandResult_XP2.hpp"
 #include "GameCore/Definition/Unit_RockbandResult_XP2.inl"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Unit_RockbandResult_XP2::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -62,6 +64,17 @@ inline void Unit_RockbandResult_XP2::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Unit_RockbandResult_XP2::SetResultType(const char * resultType) {
+    if (resultType) {
+        m_ResultType = resultType;
+        m_ResultTypeHash = GameCore::Utilities::MakeHash(resultType);
+    } else {
+        m_ResultType.Empty();
+        m_ResultTypeHash = 0;
     }
 }
 }

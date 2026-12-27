@@ -18,7 +18,6 @@
 #include "Serialization/Functions.hpp"
 #include "Serialization/OStream.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
-#include "au/GameCore/Messages/CityCommand.cpp.h"
 
 // Linux XP2 RVA 0x2d21440
 bool GameCore::Messages::CityCommand::GetUnreadiesTurn() const {

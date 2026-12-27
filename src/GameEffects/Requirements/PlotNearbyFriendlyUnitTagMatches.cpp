@@ -29,7 +29,6 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "String/BasicT.inl"
-#include "au/GameEffects/Requirements/PlotNearbyFriendlyUnitTagMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

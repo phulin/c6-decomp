@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/CivilizationLevel.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline bool GameCore::Definition::CivilizationLevel::IsCanBuildWonders() const {
     return m_CanBuildWonders;
 }
@@ -72,6 +75,17 @@ inline bool GameCore::Definition::CivilizationLevel::IsCanFoundCities() const {
 }
 inline bool GameCore::Definition::CivilizationLevel::IsIgnoresUnitStrategicResourceRequirements() const {
     return m_IgnoresUnitStrategicResourceRequirements;
+}
+namespace GameCore::Definition {
+inline void CivilizationLevel::SetCivilizationLevelType(const char * civilizationLevelType) {
+    if (civilizationLevelType) {
+        m_CivilizationLevelType = civilizationLevelType;
+        m_CivilizationLevelTypeHash = GameCore::Utilities::MakeHash(civilizationLevelType);
+    } else {
+        m_CivilizationLevelType.Empty();
+        m_CivilizationLevelTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void CivilizationLevel::ResolveProperties(::Database::IDatabaseQuery1 * query) {

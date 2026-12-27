@@ -1,9 +1,11 @@
 #pragma once
 #include "GameCore/Definition/Moment.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Moment::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -28,6 +30,17 @@ inline void Moment::SetDescription(const char * description) {
         m_Description = description;
     } else {
         m_Description.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Moment::SetMomentType(const char * momentType) {
+    if (momentType) {
+        m_MomentType = momentType;
+        m_MomentTypeHash = GameCore::Utilities::MakeHash(momentType);
+    } else {
+        m_MomentType.Empty();
+        m_MomentTypeHash = 0;
     }
 }
 }

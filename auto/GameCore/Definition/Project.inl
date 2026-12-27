@@ -4,10 +4,34 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Optional.inl"
+#include "GameCore/Definition/ProjectTypeHash.inl"
+#include "GameCore/Definition/ProjectSpaceRace.inl"
+#include "GameCore/Definition/ProjectDistrict.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "FAutoVariable.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Power.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
 inline int32 GameCore::Definition::Project::GetCost() const {
     return m_Cost;
 }
@@ -61,6 +85,13 @@ inline void Project::SetAmenitiesWhileActive(const GameCore::Optional<int> & ame
 }
 }
 namespace GameCore::Definition {
+inline void Project::SetCostProgressionModel(const char * costProgressionModel) {
+    if (costProgressionModel) m_CostProgressionModel = costProgressionModel;
+    else m_CostProgressionModel.Empty();
+    m_CostProgressionModelHash = costProgressionModel ? GameCore::Utilities::MakeHash(costProgressionModel) : 0;
+}
+}
+namespace GameCore::Definition {
 inline GameCore::Optional<int> Project::GetMaxPlayerInstances() const {
     return m_MaxPlayerInstances;
 }
@@ -94,6 +125,13 @@ inline void Project::SetIsOuterDefenseRepair(bool outerDefenseRepair) {
 namespace GameCore::Definition {
 inline const char * Project::GetProjectType() const {
     return m_ProjectType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline void Project::SetProjectType(const char * projectType) {
+    if (projectType) m_ProjectType = projectType;
+    else m_ProjectType.Empty();
+    m_ProjectTypeHash = projectType ? GameCore::Utilities::MakeHash(projectType) : 0;
 }
 }
 namespace GameCore::Definition {

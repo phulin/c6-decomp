@@ -11,7 +11,6 @@
 #include <sstream>
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
-#include "au/GameEffects/Objects/CombatResults.cpp.h"
 
 // Linux XP2 RVA 0x2434eb0
 bool GameEffects::Objects::CombatResults::IsFixedLocation() const {

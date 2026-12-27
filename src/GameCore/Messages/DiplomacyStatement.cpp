@@ -43,7 +43,6 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Messages/DiplomacyStatement.cpp.h"
 
 namespace Data {
 Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantVectorMap&);

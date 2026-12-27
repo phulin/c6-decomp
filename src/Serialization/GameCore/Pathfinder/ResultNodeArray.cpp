@@ -3,7 +3,6 @@
 #include "GameCore/Pathfinder/ResultNodeArray.hpp"
 #include "Serialization/Sequence.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/Pathfinder/ResultNodeArray.cpp.h"
 
 namespace Serialization {
 

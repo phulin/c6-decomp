@@ -9,7 +9,6 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/Functions.hpp"
-#include "au/Serialization/GameEffects/Instance.cpp.h"
 
 #include <cstdint>
 #include <string>

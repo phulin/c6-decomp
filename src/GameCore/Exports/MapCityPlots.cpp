@@ -7,7 +7,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Exports/MapCityPlots.cpp.h"
 
 namespace GameCore::Exports {
 

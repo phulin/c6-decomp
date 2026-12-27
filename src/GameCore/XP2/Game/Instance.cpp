@@ -144,7 +144,6 @@
 #include "GameCore/Unit/Operations/XP2/TourismBomb.hpp"
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
 #include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
-#include "au/GameCore/XP2/Game/Instance.cpp.h"
 
 namespace GameCore::XP2::Game {
 

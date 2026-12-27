@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Improvement_ValidAdjacentTerrainCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_ValidAdjacentTerrain.hpp"
-#include "au/GameCore/Definition/Improvement_ValidAdjacentTerrainCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::Improvement_ValidAdjacentTerrain * Improvement_ValidAdjace
     return row;
 }
 
+// Linux XP2 RVA 0x2200740
+const char * Improvement_ValidAdjacentTerrainCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidAdjacentTerrains";
+}
 
-
-
+// Linux XP2 RVA 0x2200750
+const char * Improvement_ValidAdjacentTerrainCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, TerrainType FROM Improvement_ValidAdjacentTerrains ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

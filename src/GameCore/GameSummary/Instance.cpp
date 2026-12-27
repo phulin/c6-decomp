@@ -23,7 +23,6 @@
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/GameSummary/Instance.cpp.h"
 
 // (conversion instantiation removed)
 
@@ -563,7 +562,12 @@ void Instance::GatherPerTurnPlayerStatistics(uint turn, const GameCore::Player::
     m_OldRepository.SetDataSetValue(m_EraScorePerTurnDataSet, uint(ePlayer), turn, iEraScore);
 }
 
-
+// Linux XP2 RVA 0x2a240e0
+void Instance::OnCityBuilt(GameCore::City::Instance * city) {
+    const uint turn = m_pkParent->GetCurrentGameTurn();
+    if (m_pkParent && city && turn == city->GetTurnCityFounded())
+        m_OldRepository.AddValueToDataSet(m_TotalCitiesBuiltDataSet, uint(city->GetOwner()), turn, 1);
+}
 
 // Linux XP2 RVA 0x2a24160
 void Instance::OnBuildingConstructed(GameCore::City::Instance * city, GameCore::BuildingTypes constructedBuilding, int plotIndex, bool originalConstruction) {
@@ -588,7 +592,11 @@ void Instance::OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCo
     m_OldRepository.AddValueToDataSet(m_TotalCitiesLostDataSet, uint(previousOwner), turn, 1);
 }
 
-
+// Linux XP2 RVA 0x2a24360
+void Instance::OnCityLiberated(GameCore::PlayerTypes liberator, const GameCore::City::Instance * city) {
+    if (m_pkParent && city)
+        m_OldRepository.AddValueToDataSet(m_TotalCitiesLostDataSet, uint(city->GetOwner()), m_pkParent->GetCurrentGameTurn(), -1);
+}
 
 // Linux XP2 RVA 0x2a243d0
 void Instance::OnCityRazed(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance * city) {
@@ -640,7 +648,11 @@ void Instance::OnPantheonFounded(GameCore::PlayerTypes player, GameCore::BeliefT
         m_OldRepository.AddValueToDataSet(m_TotalPantheonsFoundedDataSet, uint(player), m_pkParent->GetCurrentGameTurn(), 1);
 }
 
-
+// Linux XP2 RVA 0x2a247e0
+void Instance::OnGreatPersonCreated(GameCore::Unit::Instance * greatPerson, GameCore::GreatPersonIndividualTypes individualType) {
+    if (m_pkParent && greatPerson)
+        m_OldRepository.AddValueToDataSet(m_GreatPeopleEarnedDataSet, uint(greatPerson->GetOwner()), m_pkParent->GetCurrentGameTurn(), 1);
+}
 
 // The new name goes into a copy of the list, so it is lost.
 // Linux XP2 RVA 0x2a24850
@@ -652,9 +664,17 @@ void Instance::OnCityNameChanged(const GameCore::City::Instance & city) {
     }
 }
 
+// Linux XP2 RVA 0x2a24950
+void Instance::OnGovernorAppointed(const GameCore::Governor::Instance * governor) {
+    if (m_pkParent && governor)
+        m_OldRepository.AddValueToDataSet(m_TotalGovernorsDataSet, uint(governor->GetOwner()), m_pkParent->GetCurrentGameTurn(), 1);
+}
 
-
-
+// Linux XP2 RVA 0x2a249c0
+void Instance::OnGovernorPromoted(const GameCore::Governor::Instance * governor, GameCore::GovernorPromotionTypes ePromotion) {
+    if (m_pkParent && governor)
+        m_OldRepository.AddValueToDataSet(m_TotalGovernorTitlesDataSet, uint(governor->GetOwner()), m_pkParent->GetCurrentGameTurn(), 1);
+}
 
 // Linux XP2 RVA 0x2a23a70
 void Instance::Uninitialize() {

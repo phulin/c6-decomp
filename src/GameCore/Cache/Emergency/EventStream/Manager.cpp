@@ -9,7 +9,6 @@
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
-#include "au/GameCore/Cache/Emergency/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::Emergency::EventStream {
 

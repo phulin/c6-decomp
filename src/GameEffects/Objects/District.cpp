@@ -29,7 +29,6 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
-#include "au/GameEffects/Objects/District.cpp.h"
 #include <sstream>
 
 // Linux XP2 RVA 0x23ea8b0
@@ -62,7 +61,10 @@ std::string District::GetName() const {
     return district ? district->GetName() : "Unknown District";
 }
 
-
+// Linux XP2 RVA 0x23ea5d0
+int32_t District::GetDistrictSubValue() const {
+    return m_SubValue;
+}
 
 // Linux XP2 RVA 0x23ea7e0
 const GameCore::PlayerTypes District::GetPlayerId() const {
@@ -104,7 +106,8 @@ const GameCore::Game::Instance * District::GetGame() const { return GameCore::Co
 // Linux XP2 RVA 0x23ea5b0
 bool GameEffects::Objects::District::IsTemporary() const { return false; }
 
-
+// Linux XP2 RVA 0x23ea5c0
+GameEffects::DistrictSubType GameEffects::Objects::District::GetDistrictSubType() const { return m_SubType; }
 
 namespace GameEffects::Objects {
 

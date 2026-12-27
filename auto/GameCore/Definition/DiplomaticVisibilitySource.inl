@@ -1,10 +1,13 @@
 #pragma once
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Trait.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::DiplomaticVisibilitySource::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -74,6 +77,17 @@ inline void DiplomaticVisibilitySource::SetGossipString(const char * gossipStrin
         m_GossipString = gossipString;
     } else {
         m_GossipString.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void DiplomaticVisibilitySource::SetVisibilitySourceType(const char * visibilitySourceType) {
+    if (visibilitySourceType) {
+        m_VisibilitySourceType = visibilitySourceType;
+        m_VisibilitySourceTypeHash = GameCore::Utilities::MakeHash(visibilitySourceType);
+    } else {
+        m_VisibilitySourceType.Empty();
+        m_VisibilitySourceTypeHash = 0;
     }
 }
 }

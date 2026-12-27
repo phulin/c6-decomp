@@ -11,7 +11,6 @@
 #include "GameEffects/ArgumentProcessor.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "au/GameCore/AI/AdjustCityYieldPerTerrainClassEffect.cpp.h"
 
 namespace GameCore::AI {
 

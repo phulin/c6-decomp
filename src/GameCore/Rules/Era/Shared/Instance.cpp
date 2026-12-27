@@ -10,7 +10,6 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
-#include "au/GameCore/Rules/Era/Shared/Instance.cpp.h"
 
 #include <climits>
 

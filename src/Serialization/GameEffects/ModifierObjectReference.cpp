@@ -30,7 +30,6 @@
 #include "GameEffects/Objects/TradeRoute.hpp"
 #include "GameEffects/Objects/Unit.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
-#include "au/Serialization/GameEffects/ModifierObjectReference.cpp.h"
 
 #include <cstdint>
 #include <memory>

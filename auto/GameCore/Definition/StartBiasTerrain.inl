@@ -1,8 +1,10 @@
 #pragma once
 #include "GameCore/Definition/StartBiasTerrain.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::StartBiasTerrain::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -14,6 +16,17 @@ inline int32 GameCore::Definition::StartBiasTerrain::GetDatabaseRowId() const no
 }
 inline void GameCore::Definition::StartBiasTerrain::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void StartBiasTerrain::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void StartBiasTerrain::SetTerrainType(const char * terrainType) {

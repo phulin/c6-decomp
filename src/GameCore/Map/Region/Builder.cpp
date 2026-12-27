@@ -29,7 +29,6 @@
 #include "Types/Vector.inl"
 #include "fastdelegate/FastDelegate5.inl"
 #include "fastdelegate/MakeDelegate.inl"
-#include "au/GameCore/Map/Region/Builder.cpp.h"
 
 #include <algorithm>
 #include <EASTL/sort.h>

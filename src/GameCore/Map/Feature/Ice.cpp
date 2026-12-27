@@ -1,10 +1,11 @@
 #include "GameCore/Map/Feature/Ice.hpp"
 #include "AutoVariableString.hpp"
-#include "au/GameCore/Map/Feature/Ice.cpp.h"
 
 namespace GameCore::Map::Feature {
 
-
+// Linux XP2 RVA 0x2dd9840
+Ice::Ice()
+    : m_iPlotIndex(-1), m_eIceLossEvent(static_cast<decltype(m_eIceLossEvent)>(-1)) {}
 
 // Linux XP2 RVA 0x2dd98e0
 AutoVariableString Ice::toString() const {

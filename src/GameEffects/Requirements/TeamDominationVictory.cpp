@@ -14,7 +14,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/ITeamInterface.hpp"
-#include "au/GameEffects/Requirements/TeamDominationVictory.cpp.h"
 
 #include <algorithm>
 

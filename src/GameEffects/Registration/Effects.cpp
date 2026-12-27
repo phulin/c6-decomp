@@ -1,7 +1,6 @@
 // Registers every effect type on startup, in XP2's order. XP2 keeps each
 // registration beside its type and compiles them all as one file.
 #include "GameEffects/AutoRegister.hpp"
-#include "au/GameEffects/Registration/Effects.cpp.h"
 
 #define REGISTER(type) \
     namespace GameEffects::Effects { class type; } \

@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/TurnTimer.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::TurnTimer::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -25,6 +27,17 @@ inline void TurnTimer::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void TurnTimer::SetTurnTimerType(const char * turnTimerType) {
+    if (turnTimerType) {
+        m_TurnTimerType = turnTimerType;
+        m_TurnTimerTypeHash = GameCore::Utilities::MakeHash(turnTimerType);
+    } else {
+        m_TurnTimerType.Empty();
+        m_TurnTimerTypeHash = 0;
     }
 }
 }

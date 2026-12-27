@@ -5,7 +5,6 @@
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/GameReligion/Reflection/ReligionEntry1.hpp"
 #include "GameCore/Messages/Manager.hpp"
-#include "au/GameCore/Exports/GameReligion.cpp.h"
 
 namespace GameCore::Exports {
 

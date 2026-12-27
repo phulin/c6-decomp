@@ -1,11 +1,19 @@
 #pragma once
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/District.inl"
+#include "GameCore/Definition/DistrictTravel.inl"
+#include "GameCore/Definition/DistrictPlacement.inl"
+#include "GameCore/Definition/DistrictTypeHash.inl"
+#include "GameCore/Definition/DistrictOnePerCity.inl"
+#include "GameCore/Definition/DistrictValue.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Trait.hpp"
-#include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
 inline bool GameCore::Definition::District::IsRequiresPopulation() const {
     return m_RequiresPopulation;
 }
@@ -154,9 +162,53 @@ namespace GameCore::Definition {
 inline const char * District::GetMilitaryDomain() const { return m_MilitaryDomain.c_str(); }
 }
 namespace GameCore::Definition {
+inline void District::SetCostProgressionModel(const char * costProgressionModel) {
+    if (costProgressionModel) {
+        m_CostProgressionModel = costProgressionModel;
+        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
+    } else {
+        m_CostProgressionModel.Empty();
+        m_CostProgressionModelHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void District::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
+    } else {
+        m_DistrictType.Empty();
+        m_DistrictTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void District::SetMilitaryDomain(const char * militaryDomain) {
+    if (militaryDomain) {
+        m_MilitaryDomain = militaryDomain;
+        m_MilitaryDomainHash = GameCore::Utilities::MakeHash(militaryDomain);
+    } else {
+        m_MilitaryDomain.Empty();
+        m_MilitaryDomainHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void District::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void District::SetPlunderType(const char * plunderType) {
+    if (plunderType) {
+        m_PlunderType = plunderType;
+        m_PlunderTypeHash = GameCore::Utilities::MakeHash(plunderType);
+    } else {
+        m_PlunderType.Empty();
+        m_PlunderTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

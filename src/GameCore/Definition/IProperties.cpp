@@ -4,7 +4,6 @@
 #include "GameCore/Definition/PropertyManagerAccessor.hpp"
 #include "Platform/Memory.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "au/GameCore/Definition/IProperties.cpp.h"
 
 #include <cstring>
 
@@ -40,9 +39,12 @@ static bool IsNumber(const char* text, bool* isFloat) {
     return true;
 }
 
+// Linux XP2 RVA 0x26411d0
+IProperties::IProperties() : m_pkProperties(nullptr) {}
 
-
-
+// Linux XP2 RVA 0x26411f0
+// Linux XP2 RVA 0x2641210
+IProperties::~IProperties() { delete m_pkProperties; }
 
 // Linux XP2 RVA 0x2641230
 const GameCore::Definition::Property& IProperties::GetProperty(uint hID) const {

@@ -31,7 +31,6 @@
 #include "Serialization/Hash.inl"
 #include "Serialization/Array.inl"
 #include "Serialization/ContainerStreams.hpp"
-#include "au/Serialization/GameCore/Unit/Instance.cpp.h"
 
 namespace Serialization {
 

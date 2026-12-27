@@ -15,7 +15,6 @@
 #include "GameCore/City/Placement.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "au/GameCore/Lua/IPlayerCities.cpp.h"
 
 namespace GameCore::Lua {
 

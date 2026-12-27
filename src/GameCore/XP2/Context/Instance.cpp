@@ -3,7 +3,6 @@
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/guid_t.hpp"
-#include "au/GameCore/XP2/Context/Instance.cpp.h"
 
 namespace GameCore::XP2::Context {
 

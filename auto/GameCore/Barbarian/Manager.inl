@@ -38,6 +38,14 @@ inline const Instance * Manager::GetTribe(int iTribeIndex) const {
 }
 }
 namespace GameCore::Barbarian {
+inline Instance * Manager::EditTribeByCampLocation(PlotCoord kLocation) {
+    if (!kLocation.IsValid()) return nullptr;
+    for (auto& tribe : m_tribes.edit())
+        if (tribe.GetCampLocation() == kLocation) return &tribe;
+    return nullptr;
+}
+}
+namespace GameCore::Barbarian {
 inline Instance* Manager::GetTribeByCampLocation(PlotCoord location) {
     return EditTribeByCampLocation(location);
 }

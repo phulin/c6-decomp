@@ -1,7 +1,6 @@
 #include "GameCore/Definition/MutuallyExclusiveBuildingCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
-#include "au/GameCore/Definition/MutuallyExclusiveBuildingCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::MutuallyExclusiveBuilding * MutuallyExclusiveBuildingColle
     return row;
 }
 
+// Linux XP2 RVA 0x22035e0
+const char * MutuallyExclusiveBuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from MutuallyExclusiveBuildings";
+}
 
-
-
+// Linux XP2 RVA 0x22035f0
+const char * MutuallyExclusiveBuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Building, MutuallyExclusiveBuilding FROM MutuallyExclusiveBuildings ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

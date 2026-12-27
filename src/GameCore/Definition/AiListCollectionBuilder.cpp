@@ -3,7 +3,6 @@
 #include "GameCore/Definition/AiListCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AiList.hpp"
-#include "au/GameCore/Definition/AiListCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -37,8 +36,15 @@ GameCore::Definition::AiList * AiListCollectionBuilder::BuildDefinition(::Databa
     return row;
 }
 
+// Linux XP2 RVA 0x21e8bb0
+const char * AiListCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiLists";
+}
 
-
-
+// Linux XP2 RVA 0x21e8bc0
+const char * AiListCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaType, LeaderType, ListType, MaxDifficulty, MinDifficulty, System FROM AiLists "
+           "ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

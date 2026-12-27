@@ -1,6 +1,5 @@
 #include "GameCore/Barbarian/UniqueUnitClaimData.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Barbarian.cpp.h"
 
 namespace Serialization {
 

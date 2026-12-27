@@ -87,7 +87,6 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "String/Functions.hpp"
-#include "au/GameCore/Barbarian/Instance.cpp.h"
 #include <climits>
 #include <cmath>
 
@@ -111,16 +110,21 @@ Instance::Instance() = default;
 
 } // namespace GameCore::Barbarian
 
+// Linux XP2 RVA 0x26a4d50
+::Data::TypedVariantMap & GameCore::Barbarian::Instance::EditDynamicProperties() { return m_kProperties; }
 
-
-
+// Linux XP2 RVA 0x2832c90
+void GameCore::Barbarian::Instance::SetAlive(bool value) { this->m_living = value; }
 
 // Linux XP2 RVA 0x28326f0
 GameCore::PlayerTypes GameCore::Barbarian::Instance::GetRampageTarget() const { return m_rampageTarget; }
 
 namespace GameCore::Barbarian {
 
-
+// Linux XP2 RVA 0x20a8e70
+PlotCoord Instance::GetCampLocation() const {
+    return m_campLocation;
+}
 
 // Linux XP2 RVA 0x2708fc0
 const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetInciteTargets() const {
@@ -132,9 +136,15 @@ int Instance::GetRaidScore() const {
     return int(unsigned(m_raidingScore) + unsigned(m_turnsInEnemyTerritory));
 }
 
+// Linux XP2 RVA 0x28282c0
+const Instance::ClanPlayerStats & Instance::GetStats(PlayerTypes ePlayer) const {
+    return m_aClanPlayerStats[uint(ePlayer)];
+}
 
-
-
+// Linux XP2 RVA 0x28282d0
+Instance::ClanPlayerStats & Instance::EditStats(PlayerTypes ePlayer) {
+    return m_aClanPlayerStats[uint(ePlayer)];
+}
 
 // Linux XP2 RVA 0x28267b0
 bool Instance::IsConversionEnabled() const {
@@ -146,7 +156,10 @@ void Instance::ResetRaidScore() {
     m_raidingScore = 0;
 }
 
-
+// Linux XP2 RVA 0x28281c0
+void Instance::SetRampageTarget(PlayerTypes ePlayer) {
+    if (m_rampageTarget != ePlayer) m_rampageTarget = ePlayer;
+}
 
 // Linux XP2 RVA 0x2827580
 void Instance::SetRequiredSpawn(const ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0> > & neededUnitTags) {
@@ -275,7 +288,12 @@ void Instance::OnUnitDied(const Unit::Instance * unit) {
     }
 }
 
-
+// Linux XP2 RVA 0x28282e0
+bool Instance::HasClanTech(TechTypes eTech) const {
+    for (auto tech : m_clanTechs)
+        if (tech == eTech) return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x2828330
 void Instance::SetHasClanTech(TechTypes eTech, bool bAdd) {
@@ -301,10 +319,10 @@ void Instance::SetConversionEnabled(bool bEnable) {
     if (bEnable) {
         if (bWasEnabled) return;
         m_iConversionPoints = 0;
-        Reporting::Event::Send(0x085098ebu, m_campLocation, m_tribeIndex);
+        Reporting::Event::Send(Reporting::Event::Type(0x085098ebu), m_campLocation, m_tribeIndex);
     } else if (bWasEnabled) {
         m_iConversionPoints = -1;
-        Reporting::Event::Send(0xb0c7744cu, m_campLocation, m_tribeIndex);
+        Reporting::Event::Send(Reporting::Event::Type(0xb0c7744cu), m_campLocation, m_tribeIndex);
     }
 }
 
@@ -316,11 +334,27 @@ void Instance::SetConversionPoints(int iValue) {
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeConversionPointsChanged.Dispatch(this, delta);
 }
 
+// Linux XP2 RVA 0x2828470
+void Instance::ChangeConversionPoints(int iDelta) {
+    if (!IsConversionEnabled()) return;
+    const int next = int(unsigned(m_iConversionPoints) + unsigned(iDelta));
+    SetConversionPoints(next < 0 ? 0 : next);
+}
 
+// Linux XP2 RVA 0x28284b0
+int Instance::GetConversionPercent() const {
+    const auto& manager = Manager::Get();
+    if (!manager.GetClansManager().IsActive()) return 0;
+    const int threshold = manager.GetClansManager().GetConversionPointThreshold();
+    return threshold > 0 ? int(unsigned(m_iConversionPoints) * 100u) / threshold : 0;
+}
 
-
-
-
+// Linux XP2 RVA 0x2827220
+int Instance::GetPlayerBribeTurnsRemaining(PlayerTypes ePlayer) const {
+    const int index = int(ePlayer);
+    if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return 0;
+    return m_aPlayerBribeTurnsRemaining[index];
+}
 
 // Linux XP2 RVA 0x2828500
 void Instance::SetPlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iTurns) {
@@ -339,7 +373,13 @@ void Instance::SetPlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iTurns) {
     }
 }
 
-
+// Linux XP2 RVA 0x28286b0
+void Instance::ChangePlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iDelta) {
+    const int index = int(ePlayer);
+    if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return;
+    const int next = int(unsigned(m_aPlayerBribeTurnsRemaining[index]) + unsigned(iDelta));
+    SetPlayerBribeTurnsRemaining(ePlayer, next < 0 ? 0 : next);
+}
 
 // Linux XP2 RVA 0x28285b0
 PlayerTypes Instance::GetRaidingTarget() const {
@@ -389,7 +429,13 @@ const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTarg
     return aResults;
 }
 
-
+// Linux XP2 RVA 0x2828950
+PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
+    const auto & kTargetsForPlayer = GetAvailableInciteTargetsForPlayer(eByPlayer);
+    const auto first = kTargetsForPlayer.begin();
+    if (first != kTargetsForPlayer.end()) return first->m_Element;
+    return PlayerTypes::NO_PLAYER;
+}
 
 // Linux XP2 RVA 0x282b3b0
 Instance::ClanPlayerStats::ClanPlayerStats()
@@ -513,7 +559,10 @@ UnitTypes Instance::FindBestAvailableUnit(const char * pTag) const {
     return best;
 }
 
-
+// Linux XP2 RVA 0x263d630
+const eastl::vector<TechTypes, eastl::allocator> Instance::GetStolenTechs() const {
+    return m_clanTechs;
+}
 
 // Linux XP2 RVA 0x28256e0
 void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTypes tribeType,
@@ -910,7 +959,7 @@ void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance *
     Context::Globals::GetGame()->GetSignals().OnBarbarianSpottedCity.Dispatch(m_tribeName, city);
     [[maybe_unused]] const auto spotted = Utilities::MakeHash("BARBARIAN_SPOTTED_CITY");
     [[maybe_unused]] const auto raid = Utilities::MakeHash("BARBARIAN_RAID_STARTED");
-    Reporting::Event::Send(0xb19dd18bu, city->GetComponentID(), unit->GetComponentID());
+    Reporting::Event::Send(Reporting::Event::Type(0xb19dd18bu), city->GetComponentID(), unit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2827ba0

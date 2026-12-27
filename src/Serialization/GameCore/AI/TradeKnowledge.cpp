@@ -1,6 +1,5 @@
 #include "GameCore/AI/TradeKnowledge.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/TradeKnowledge.cpp.h"
 
 namespace Serialization {
 

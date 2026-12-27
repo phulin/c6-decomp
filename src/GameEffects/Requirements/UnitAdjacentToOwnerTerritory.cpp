@@ -28,7 +28,6 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "au/GameEffects/Requirements/UnitAdjacentToOwnerTerritory.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -8,7 +8,6 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
-#include "au/GameCore/Cache/District/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::District::EventStream {
 

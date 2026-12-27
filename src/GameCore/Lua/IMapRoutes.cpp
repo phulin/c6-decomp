@@ -3,7 +3,6 @@
 #include "GameCore/Map/Route/Portal/AreaInstance.hpp"
 #include "GameCore/Map/SparseAttributeTable.inl"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/IMapRoutes.cpp.h"
 
 namespace GameCore::Lua {
 

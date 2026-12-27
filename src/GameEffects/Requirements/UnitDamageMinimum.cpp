@@ -24,7 +24,6 @@
 #include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "FixedPointT.inl"
-#include "au/GameEffects/Requirements/UnitDamageMinimum.cpp.h"
 
 namespace GameEffects::Requirements {
 

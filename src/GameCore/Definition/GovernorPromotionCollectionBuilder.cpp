@@ -3,7 +3,6 @@
 #include "GameCore/Definition/GovernorPromotionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
-#include "au/GameCore/Definition/GovernorPromotionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -21,8 +20,15 @@ GameCore::Definition::GovernorPromotion * GovernorPromotionCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x21fbae0
+const char * GovernorPromotionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorPromotions";
+}
 
-
-
+// Linux XP2 RVA 0x21fbaf0
+const char * GovernorPromotionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BaseAbility, Column, Description, GovernorPromotionType, Level, Name FROM "
+           "GovernorPromotions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

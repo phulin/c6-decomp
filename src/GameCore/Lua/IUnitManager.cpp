@@ -18,7 +18,6 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Placement.hpp"
-#include "au/GameCore/Lua/IUnitManager.cpp.h"
 
 namespace GameCore::Lua {
 

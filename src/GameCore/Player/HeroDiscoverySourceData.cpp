@@ -1,14 +1,17 @@
 #include "GameCore/Player/HeroDiscoverySourceData.hpp"
-#include "au/GameCore/Player/HeroDiscoverySourceData.cpp.h"
 
 namespace GameCore::Player {
 
-
+// Linux XP2 RVA 0x24245a0
+HeroDiscoverySourceData::HeroDiscoverySourceData()
+    : eSource(HeroDiscoverySources(0)), iSourceID(-1) {
+}
 
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
 
-
+// Linux XP2 RVA 0x24245c0
+HeroDiscoverySourceData::~HeroDiscoverySourceData() = default;
 
 } // namespace GameCore::Player

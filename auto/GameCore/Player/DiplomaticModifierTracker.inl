@@ -1,5 +1,6 @@
 #pragma once
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "AutoVariableString.hpp"
 inline bool GameCore::Player::DiplomaticModifierTracker::IsActive() const {
     return m_isActive;
 }
@@ -41,5 +42,14 @@ inline void DiplomaticModifierTracker::Deactivate() {
     m_isActive = false;
     m_accumulationTurnCount = 0;
     if (m_cooldownTurns <= 0) m_currentValue = 0;
+}
+}
+namespace GameCore::Player {
+inline AutoVariableString DiplomaticModifierTracker::toString() const {
+    AutoVariableString text;
+    text.reserve(0x100);
+    text.sprintf("%s %s active, %3.2f current",
+        m_modifierName.c_str(), (m_isActive ? "is" : "not"), m_currentValue.AsFloat());
+    return text;
 }
 }

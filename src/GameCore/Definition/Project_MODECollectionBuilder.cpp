@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Project_MODECollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Project_MODE.hpp"
-#include "au/GameCore/Definition/Project_MODECollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,8 +25,14 @@ GameCore::Definition::Project_MODE * Project_MODECollectionBuilder::BuildDefinit
     return row;
 }
 
+// Linux XP2 RVA 0x2206da0
+const char * Project_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Projects_MODE";
+}
 
-
-
+// Linux XP2 RVA 0x2206db0
+const char * Project_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PrereqImprovement, ProjectType, ResourceType FROM Projects_MODE ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

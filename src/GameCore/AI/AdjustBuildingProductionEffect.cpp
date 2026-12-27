@@ -24,7 +24,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/AdjustBuildingProductionEffect.cpp.h"
 
 #include <algorithm>
 

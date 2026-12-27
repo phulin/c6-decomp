@@ -17,7 +17,6 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/Game/Gossip/Spies.cpp.h"
 
 // Each kind of gossip listens for one signal and tells the gossip manager.
 namespace GameCore::Game::Gossip {

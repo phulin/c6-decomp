@@ -3,7 +3,6 @@
 #include "GameCore/Definition/NamedDesertCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedDesert.hpp"
-#include "au/GameCore/Definition/NamedDesertCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,8 +16,14 @@ GameCore::Definition::NamedDesert * NamedDesertCollectionBuilder::BuildDefinitio
     return row;
 }
 
+// Linux XP2 RVA 0x2203850
+const char * NamedDesertCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedDeserts";
+}
 
-
-
+// Linux XP2 RVA 0x2203860
+const char * NamedDesertCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedDesertType FROM NamedDeserts ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

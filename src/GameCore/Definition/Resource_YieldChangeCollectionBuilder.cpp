@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Resource_YieldChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource_YieldChange.hpp"
-#include "au/GameCore/Definition/Resource_YieldChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::Resource_YieldChange * Resource_YieldChangeCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x2216820
+const char * Resource_YieldChangeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Resource_YieldChanges";
+}
 
-
-
+// Linux XP2 RVA 0x2216830
+const char * Resource_YieldChangeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ResourceType, YieldChange, YieldType FROM Resource_YieldChanges ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

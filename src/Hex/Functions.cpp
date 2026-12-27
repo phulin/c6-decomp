@@ -4,7 +4,6 @@
 #include "HEXVec.hpp"
 #include "HEXVec_i.hpp"
 #include "Math/Functions.hpp"
-#include "au/Hex/Functions.cpp.h"
 
 // Imported from the host at XP2 PLT 0x1e4ef90.
 namespace Math { float round(float); }
@@ -49,6 +48,11 @@ HEXVec* RoundArray(HEXVec* output, const HEXVec* input, unsigned count) {
     return output;
 }
 
-
+// Linux XP2 RVA 0x2cfc3e0
+HEXVec Round(const HEXVec& input) {
+    HEXVec rounded;
+    RoundArray(&rounded, &input, 1);
+    return rounded;
+}
 
 } // namespace Hex

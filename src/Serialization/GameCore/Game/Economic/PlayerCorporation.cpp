@@ -1,7 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Game/Economic/PlayerCorporation.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Economic/PlayerCorporation.cpp.h"
 
 namespace Serialization {
 

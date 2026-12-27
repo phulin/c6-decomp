@@ -1,5 +1,61 @@
 #pragma once
 #include "GameCore/City/Gold.hpp"
+#include "GameCore/Game/BuyPlotRange.inl"
+#include "GameCore/ParentPtr.inl"
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DistrictHolyCity.inl"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Messages/CityCommand.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/BuildQueue.inl"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/District/Instance.inl"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/UnitContainer.inl"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/PlotCoord.hpp"
 namespace GameCore::City {
 inline int Gold::GetSiphonedGold() const {
     return m_iSiphonedGold;
@@ -48,5 +104,29 @@ inline bool Gold::CanPurchaseDistricts() const {
 namespace GameCore::City {
 inline void Gold::ChangeGoldFromCitizens(int iDelta) {
     m_iGoldFromCitizens += iDelta;
+}
+}
+namespace GameCore::City {
+inline void Gold::SetUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType, bool bNewValue) {
+    if (unitType == GameCore::UnitTypes::NO_UNIT) return;
+    const auto* unit = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
+    const int index = static_cast<int>(unit->GetCollectionIndex());
+    int& count = m_aiUnitFaithPurchaseEnabled[index];
+    int value = count;
+    if (bNewValue) value += 1;
+    else value -= 1;
+    count = value;
+}
+}
+namespace GameCore::City {
+inline void Gold::SetBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType, bool bNewValue) {
+    if (buildingType == GameCore::BuildingTypes::NO_BUILDING) return;
+    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
+    const int index = static_cast<int>(building->GetCollectionIndex());
+    int& count = m_aiBuildingFaithPurchaseEnabled[index];
+    int value = count;
+    if (bNewValue) value += 1;
+    else value -= 1;
+    count = value;
 }
 }

@@ -1,6 +1,7 @@
 #pragma once
 #include "HEXVec_i.hpp"
 #include "HEXVec_i.inl"
+inline HEXVec_i::HEXVec_i() : i(0), j(0), k(0) {}
 inline HEXVec_i HEXVec_i::operator+=(const HEXVec_i& rhs) {
     const unsigned sumI = unsigned(rhs.i) + unsigned(i);
     i = int(sumI);

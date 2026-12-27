@@ -69,7 +69,6 @@
 #include "Serialization/OStream.hpp"
 #include "Serialization/OStream.inl"
 #include "GameCore/Message/Signal.inl"
-#include "au/GameCore/Map/Plot/Instance.cpp.h"
 
 namespace Data {
 ::Serialization::OStream& operator<<(::Serialization::OStream&, const TypedVariantMap&);
@@ -78,7 +77,10 @@ namespace Data {
 
 namespace GameCore::Map::Plot {
 
-
+// Linux XP2 RVA 0x2bca6d0
+const GameCore::Map::Improvement::Instance Instance::GetImprovement() const {
+    return Improvement::Instance(const_cast<Instance*>(this));
+}
 
 // Linux XP2 RVA 0x2bcaa30
 GameCore::Map::Improvement::Instance Instance::EditImprovement() {
@@ -99,7 +101,11 @@ GameCore::Map::Route::Instance Instance::EditRoute() {
 
 namespace GameCore::Map::Plot {
 
-
+// Linux XP2 RVA 0x26b11b0
+GameCore::Player::ComponentID Instance::GetImprovementID() const {
+    return GameCore::Player::ComponentID(GetImprovementOwner(), GetIndex(),
+        static_cast<GameCore::Player::ComponentID::Type>(0x46));
+}
 
 // Linux XP2 RVA 0x2bc8d20
 // Linux XP2 RVA 0x2bc8d50
@@ -138,7 +144,7 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
             static_cast<GameCore::Player::ComponentID&>(kNewCityOwner).Set(newOwner, city);
             EditCityAttributes().SetOwningCity(kNewCityOwner);
             GameCore::Reporting::Event::Send(
-                0xf4fe1b62u, kLocation, static_cast<int>(currentOwner));
+                GameCore::Reporting::Event::Type(0xf4fe1b62u), kLocation, static_cast<int>(currentOwner));
             GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
                 kLocation, kNewCityOwner, kOldCityOwner);
 
@@ -155,7 +161,7 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
         } else {
             ClearCityAttributes();
             GameCore::Reporting::Event::Send(
-                0xf4fe1b62u, GetLocation(), static_cast<int>(currentOwner));
+                GameCore::Reporting::Event::Type(0xf4fe1b62u), GetLocation(), static_cast<int>(currentOwner));
             GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
                 kLocation, kNewCityOwner, kOldCityOwner);
         }
@@ -166,7 +172,7 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
         GameCore::Player::CityID kNewCityOwner(newOwner, city);
         EditCityAttributes().SetOwningCity(kNewCityOwner);
         GameCore::Reporting::Event::Send(
-            0xf4fe1b62u, GetLocation(), static_cast<int>(newOwner));
+            GameCore::Reporting::Event::Type(0xf4fe1b62u), GetLocation(), static_cast<int>(newOwner));
         GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
             GetLocation(), kNewCityOwner, kOldCityOwner);
     }
@@ -193,7 +199,7 @@ void Instance::SetImprovementOwner(GameCore::PlayerTypes eOwner) {
         GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(currentOwner);
         GameCore::Player::Improvements& kPlayerImprovements = kPlayer.EditImprovements();
         kPlayerImprovements.RemoveImprovement(GetIndex());
-        GameCore::Reporting::Event::Send(0xa625c726u,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa625c726u),
             GetLocation(), static_cast<int>(currentOwner));
     }
 
@@ -216,7 +222,7 @@ void Instance::SetImprovementOwner(GameCore::PlayerTypes eOwner) {
         m_kVariants.m_eImprovementOwner = static_cast<GameCore::Map::Plot::PackedPlayerType>(-1);
         eOwner = static_cast<GameCore::PlayerTypes>(-1);
     }
-    GameCore::Reporting::Event::Send(0xa625c726u,
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa625c726u),
         GetLocation(), static_cast<int>(eOwner));
 }
 
@@ -380,40 +386,70 @@ bool Instance::Read(::Serialization::IStream& loadFrom, int iVersion) {
 
 namespace GameCore::Map {
 
-
+// Linux XP2 RVA 0x2cc9d30
+bool Plot::Instance::IsAt(int x, int y) const {
+    return m_kConstants.m_iX == x && m_kConstants.m_iY == y;
+}
 
 // Linux XP2 RVA 0x2bca9a0
 GameCore::TerrainClassTypes Plot::Instance::GetTerrainClassType() const {
     return Map::GetTerrainClassType(GetTerrainType());
 }
 
-
+// Linux XP2 RVA 0x2cc9eb0
+bool Plot::Instance::IsStartingPlot() const {
+    return m_kVariants.m_bStartingPlot;
+}
 
 // Linux XP2 RVA 0x21d5a10
 GameCore::DistrictTypes Plot::Instance::GetDistrictType() const {
     return GetCityAttributes().GetDistrictType();
 }
 
-
+// Linux XP2 RVA 0x294af40
+bool Plot::Instance::IsUnit() const {
+    return m_kVariants.m_cUnitCount > 0;
+}
 
 // Linux XP2 RVA 0x2d66fb0
 GameCore::EraTypes Plot::Instance::GetRouteEra() const {
     return static_cast<GameCore::EraTypes>(m_kVariants.m_eRouteEra);
 }
 
+// Linux XP2 RVA 0x2bcadf0
+bool Plot::Instance::IsNEOfRiver() const {
+    return m_kConstants.m_bNEOfRiver;
+}
 
+// Linux XP2 RVA 0x2bcae00
+bool Plot::Instance::IsWOfRiver() const {
+    return m_kConstants.m_bWOfRiver;
+}
 
+// Linux XP2 RVA 0x2bcae10
+bool Plot::Instance::IsNWOfRiver() const {
+    return m_kConstants.m_bNWOfRiver;
+}
 
+// Linux XP2 RVA 0x2bcae20
+bool Plot::Instance::IsNEOfCliff() const {
+    return m_kConstants.m_bNEOfCliff;
+}
 
+// Linux XP2 RVA 0x2bcae30
+bool Plot::Instance::IsWOfCliff() const {
+    return m_kConstants.m_bWOfCliff;
+}
 
+// Linux XP2 RVA 0x2bcae40
+bool Plot::Instance::IsNWOfCliff() const {
+    return m_kConstants.m_bNWOfCliff;
+}
 
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2c929e0
+int Plot::Instance::GetRiverCrossingCount() const {
+    return m_kConstants.m_iRiverCrossingCount;
+}
 
 // Linux XP2 RVA 0x2bc9e60
 GameCore::FlowDirectionTypes Plot::Instance::GetRiverEFlowDirection() const {
@@ -475,7 +511,10 @@ void Plot::Instance::InitializeCityAttributes() {
     m_iCityAttributeIndex = 0;
 }
 
-
+// Linux XP2 RVA 0x2d06400
+GameCore::Map::Region::Instance * Plot::Instance::GetRegion() {
+    return m_pkRegion;
+}
 
 // Linux XP2 RVA 0x2bc9d30
 void Plot::Instance::ChangeRiverCrossingCount(int iChange) {
@@ -486,9 +525,15 @@ void Plot::Instance::ChangeRiverCrossingCount(int iChange) {
 
 namespace GameCore::Map {
 
+// Linux XP2 RVA 0x2cc9890
+GameCore::Map::Plot::PlotID Plot::Instance::GetComponentID() const {
+    return PlotID(static_cast<PlayerTypes>(-1), GetIndex(), GameCore::Player::ComponentID::MAP_PLOT);
+}
 
-
-
+// Linux XP2 RVA 0x1fe2230
+GameCore::PlotCoord Plot::Instance::GetLocation() const {
+    return PlotCoord(m_kConstants.m_iX, m_kConstants.m_iY);
+}
 
 // Linux XP2 RVA 0x2bc8d90
 int Plot::Instance::GetIndex() const {
@@ -630,18 +675,30 @@ bool Plot::Instance::IsAllowImpassableMovement() const {
     return false;
 }
 
+// Linux XP2 RVA 0x2da6680
+void Plot::Instance::SetFeatureHasBeenAdded(bool bNewValue) {
+    m_kVariants.m_bFeatureAdded = bNewValue;
+}
 
-
-
+// Linux XP2 RVA 0x2dd90f0
+void Plot::Instance::SetFeatureAsVolatile(bool bNewValue) {
+    m_kVariants.m_bIsFeatureVolatile = bNewValue;
+}
 
 // Linux XP2 RVA 0x2bc9ae0
 bool Plot::Instance::IsLake() const {
     return m_pkLandmass && m_pkLandmass->IsLake();
 }
 
+// Linux XP2 RVA 0x2d13480
+void Plot::Instance::SetStartingPlot(bool bNewValue) {
+    m_kVariants.m_bStartingPlot = bNewValue;
+}
 
-
-
+// Linux XP2 RVA 0x1fe2400
+bool Plot::Instance::IsBeingWorked() const {
+    return GetWorkerCount() > 0;
+}
 
 // Linux XP2 RVA 0x2bca500
 bool Plot::Instance::HasSpecialImprovement() const {
@@ -653,13 +710,25 @@ bool Plot::Instance::IsCity() const {
     return GetCityAttributes().IsCity();
 }
 
+// Linux XP2 RVA 0x20e3570
+bool Plot::Instance::IsRoute() const {
+    return m_kVariants.m_eRouteType != -1;
+}
 
+// Linux XP2 RVA 0x2bcea10
+bool Plot::Instance::IsRoutePillaged() const {
+    return m_kVariants.m_bRoutePillaged;
+}
 
+// Linux XP2 RVA 0x2beef70
+bool Plot::Instance::IsRouteBridged() const {
+    return m_kVariants.m_bRouteIsBridgey;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x2424370
+bool Plot::Instance::IsCliffCrossing(GameCore::DirectionTypes eIndex) const {
+    return eIndex != DirectionTypes::NO_DIRECTION && (m_kConstants.m_cCliffCrossing & (1u << static_cast<uint>(eIndex)));
+}
 
 // Linux XP2 RVA 0x2bca780
 const GameCore::Map::Plot::CityAttributes & Plot::Instance::GetCityAttributes() const {
@@ -688,9 +757,15 @@ void Plot::Instance::ChangeResourceCount(int iChange) {
     SetResourceCount(GetResourceCount() + iChange);
 }
 
+// Linux XP2 RVA 0x2a43030
+uint16 Plot::Instance::GetFeatureLayoutIndex() const {
+    return m_kVariants.m_uiFeatureLayoutIndex;
+}
 
-
-
+// Linux XP2 RVA 0x2a43070
+void Plot::Instance::SetFeatureLayoutIndex(int iIndex) {
+    m_kVariants.m_uiFeatureLayoutIndex = iIndex;
+}
 
 } // namespace GameCore::Map
 
@@ -1124,7 +1199,13 @@ bool Instance::IsNaturalWonder() const {
     return pkFeature && pkFeature->IsNaturalWonder();
 }
 
-
+// Linux XP2 RVA 0x2bca670
+bool Instance::IsForcedWorkedState() const {
+    if (GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT) return false;
+    const auto& properties = GetImprovement().GetProperties();
+    const Data::TypedVariant* pProp = properties.FindVariant(0xd4c291d2u);
+    return pProp && static_cast<int>(*pProp) != 0;
+}
 
 // Linux XP2 RVA 0x2bca6f0
 int Instance::GetWorkerCount() const {
@@ -1165,7 +1246,10 @@ int Instance::GetAdjacencyYield(GameCore::PlayerTypes ePlayer, GameCore::IDType 
     return Rules::Yields::Get().GetAdjacencyYield(this, ePlayer, cityID, eDistrict, eYield);
 }
 
-
+// Linux XP2 RVA 0x2cc9e00
+bool Instance::IsFlatlands() const {
+    return !IsWater() && !IsHills() && !IsMountain();
+}
 
 // Linux XP2 RVA 0x2bc84a0
 AutoVariableString Instance::toString() const {

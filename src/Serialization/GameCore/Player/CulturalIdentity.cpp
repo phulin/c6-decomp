@@ -2,7 +2,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Player/CulturalIdentity.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/CulturalIdentity.cpp.h"
 
 namespace Serialization {
 

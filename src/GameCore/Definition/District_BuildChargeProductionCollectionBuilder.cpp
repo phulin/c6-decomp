@@ -1,7 +1,6 @@
 #include "GameCore/Definition/District_BuildChargeProductionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District_BuildChargeProduction.hpp"
-#include "au/GameCore/Definition/District_BuildChargeProductionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,15 @@ GameCore::Definition::District_BuildChargeProduction * District_BuildChargeProdu
     return row;
 }
 
+// Linux XP2 RVA 0x21f5670
+const char * District_BuildChargeProductionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from District_BuildChargeProductions";
+}
 
-
-
+// Linux XP2 RVA 0x21f5680
+const char * District_BuildChargeProductionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, PercentProductionPerCharge, UnitType FROM "
+           "District_BuildChargeProductions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

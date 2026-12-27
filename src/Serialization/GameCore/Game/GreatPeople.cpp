@@ -4,7 +4,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/GreatPeople.cpp.h"
 
 namespace Serialization {
 

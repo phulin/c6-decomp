@@ -7,7 +7,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Exports/MapFeatureManager.cpp.h"
 
 namespace GameCore::Exports {
 

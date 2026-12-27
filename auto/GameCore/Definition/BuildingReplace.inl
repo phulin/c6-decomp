@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/BuildingReplace.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::BuildingReplace::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -13,6 +15,17 @@ inline void GameCore::Definition::BuildingReplace::SetCollectionIndex(uint32 ind
 }
 inline uint32 GameCore::Definition::BuildingReplace::GetCivUniqueBuildingTypeHash() const {
     return m_CivUniqueBuildingTypeHash;
+}
+namespace GameCore::Definition {
+inline void BuildingReplace::SetCivUniqueBuildingType(const char * civUniqueBuildingType) {
+    if (civUniqueBuildingType) {
+        m_CivUniqueBuildingType = civUniqueBuildingType;
+        m_CivUniqueBuildingTypeHash = GameCore::Utilities::MakeHash(civUniqueBuildingType);
+    } else {
+        m_CivUniqueBuildingType.Empty();
+        m_CivUniqueBuildingTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void BuildingReplace::SetReplacesBuildingType(const char * replacesBuildingType) {

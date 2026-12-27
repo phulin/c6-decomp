@@ -4,7 +4,6 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "FixedPointT.inl"
-#include "au/GameCore/Lua/ICityReligion.cpp.h"
 
 namespace GameCore::Lua {
 

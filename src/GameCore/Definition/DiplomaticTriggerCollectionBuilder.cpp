@@ -3,7 +3,6 @@
 #include "GameCore/Definition/DiplomaticTriggerCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticTrigger.hpp"
-#include "au/GameCore/Definition/DiplomaticTriggerCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::DiplomaticTrigger * DiplomaticTriggerCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x21f3cc0
+const char * DiplomaticTriggerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticTriggers";
+}
 
-
-
+// Linux XP2 RVA 0x21f3cd0
+const char * DiplomaticTriggerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TriggerType FROM DiplomaticTriggers ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

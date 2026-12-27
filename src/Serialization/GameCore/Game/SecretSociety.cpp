@@ -1,6 +1,5 @@
 #include "GameCore/Game/SecretSociety.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/SecretSociety.cpp.h"
 
 namespace Serialization {
 

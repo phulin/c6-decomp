@@ -12,7 +12,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "au/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnPlotTriggerGoodyHut {
 

@@ -65,7 +65,6 @@
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/Unit/IInstance.inl"
 #include "RecycledIDContainer.inl"
-#include "au/GameCore/Player/Influence.cpp.h"
 
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
@@ -196,29 +195,65 @@ void Influence::Uninitialize() {
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x208ec40
+int Influence::GetTokensToGive() const {
+    return m_iTokensToGive.get();
+}
 
+// Linux XP2 RVA 0x208ec50
+int Influence::GetTokensPerThreshold() const {
+    return m_iTokensPerThreshold.get();
+}
 
+// Linux XP2 RVA 0x208ec70
+int Influence::GetDuplicateTokensWhenSameReligion() const {
+    return m_iDuplicateTokensWhenSameReligion.get();
+}
 
+// Linux XP2 RVA 0x20dec50
+int Influence::GetPointsThreshold() const {
+    return m_iPointsThreshold.get();
+}
 
+// Linux XP2 RVA 0x2420f40
+void Influence::ChangeDuplicateFirstTokens(int change) {
+    SetDuplicateFirstTokens(GetDuplicateFirstTokens() + change);
+}
 
+// Linux XP2 RVA 0x2420f80
+void Influence::ChangeDuplicateTokensWhenRivalGovernment(int change) {
+    SetDuplicateTokensWhenRivalGovernment(GetDuplicateTokensWhenRivalGovernment() + change);
+}
 
+// Linux XP2 RVA 0x2420fc0
+void Influence::ChangeDuplicateTokensWhenTradeRouteTo(int change) {
+    SetDuplicateTokensWhenTradeRouteTo(GetDuplicateTokensWhenTradeRouteTo() + change);
+}
 
+// Linux XP2 RVA 0x2421aa0
+void Influence::ChangeTokensOnFirstToMeet(int change) {
+    SetTokensOnFirstToMeet(GetTokensOnFirstToMeet() + change);
+}
 
+// Linux XP2 RVA 0x2421ae0
+void Influence::ChangeTokensOnTradeRouteStarted(int change) {
+    SetTokensOnTradeRouteStarted(GetTokensOnTradeRouteStarted() + change);
+}
 
+// Linux XP2 RVA 0x2423e90
+void Influence::ChangeTokensToGive(int change) {
+    SetTokensToGive(GetTokensToGive() + change);
+}
 
+// Linux XP2 RVA 0x24287f0
+void Influence::SetNotEarningPoints(bool bNewValue) {
+    m_bNotEarningPoints = bNewValue;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2428900
+void Influence::ChangeDuplicateTokensWhenSameReligion(int change) {
+    SetDuplicateTokensWhenSameReligion(GetDuplicateTokensWhenSameReligion() + change);
+}
 
 // Linux XP2 RVA 0x243ada0
 int Influence::GetDuplicateFirstTokens() const {
@@ -245,7 +280,10 @@ int Influence::GetTokensOnTradeRouteStarted() const {
     return m_iTokensOnTradeRouteStarted.get();
 }
 
-
+// Linux XP2 RVA 0x27de9c0
+GameCore::FixedPoint Influence::GetPointsEarned() const {
+    return m_xPointsEarned.get();
+}
 
 // Linux XP2 RVA 0x2b21830
 void Influence::SetDuplicateFirstTokens(int value) {
@@ -263,7 +301,13 @@ void Influence::SetTokensOnFirstToMeet(int value) {
     }
 }
 
-
+// Linux XP2 RVA 0x2b218b0
+void Influence::SetTokensOnTradeRouteStarted(int value) {
+    if (CanGiveInfluence()) {
+        if (value < 0) value = 0;
+        m_iTokensOnTradeRouteStarted = value;
+    }
+}
 
 // Linux XP2 RVA 0x2b218f0
 void Influence::SetDuplicateTokensWhenRivalGovernment(int value) {
@@ -314,16 +358,23 @@ void Influence::ChangeTokensPerThreshold(int change) {
 // Linux XP2 RVA 0x2b20950
 GameCore::PlayerTypes GameCore::Player::Influence::GetSuzerain() const { return m_eSuzerain.get(); }
 
-
+// Linux XP2 RVA 0x29eb580
+int GameCore::Player::Influence::GetSuzerainChangedCount() const { return m_iSuzerainChangedCount.get(); }
 
 // Linux XP2 RVA 0x2b22e70
 int GameCore::Player::Influence::GetLevyTurnCounter() const { return m_iLevyTurnCounter.get(); }
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x208ec60
+bool Influence::HasSuzerain() const {
+    return GetSuzerain() != PlayerTypes::NO_PLAYER;
+}
 
-
-
+// Linux XP2 RVA 0x29eb570
+bool Influence::HasLevyActive() const {
+    return GetLevyTurnCounter() >= 0;
+}
 
 // Linux XP2 RVA 0x2b22e80
 int Influence::GetLevyTurnLimit() const {
@@ -541,7 +592,10 @@ void Influence::SetYieldPerGivenToken(YieldTypes yield, FixedPoint value) {
         m_axYieldPerGivenToken.edit()[unsigned(yield)] = value;
 }
 
-
+// Linux XP2 RVA 0x2422030
+void Influence::ChangeYieldPerGivenToken(YieldTypes yield, FixedPoint change) {
+    SetYieldPerGivenToken(yield, GetYieldPerGivenToken(yield) + change);
+}
 
 // Linux XP2 RVA 0x2b219b0
 FixedPoint Influence::GetYieldFromGivenTokens(YieldTypes yield) const {
@@ -566,7 +620,10 @@ void Influence::SetYieldPerTributary(YieldTypes yield, FixedPoint value) {
         m_axYieldPerTributary.edit()[unsigned(yield)] = value;
 }
 
-
+// Linux XP2 RVA 0x2421fc0
+void Influence::ChangeYieldPerTributary(YieldTypes yield, FixedPoint change) {
+    SetYieldPerTributary(yield, GetYieldPerTributary(yield) + change);
+}
 
 // Linux XP2 RVA 0x2b21ae0
 FixedPoint Influence::GetYieldFromTributaries(YieldTypes yield) const {
@@ -591,7 +648,10 @@ void Influence::SetYieldModifierPerTributary(YieldTypes yield, FixedPoint value)
         m_axYieldModifierPerTributary.edit()[unsigned(yield)] = value;
 }
 
-
+// Linux XP2 RVA 0x2422110
+void Influence::ChangeYieldModifierPerTributary(YieldTypes yield, FixedPoint change) {
+    SetYieldModifierPerTributary(yield, GetYieldModifierPerTributary(yield) + change);
+}
 
 // Linux XP2 RVA 0x2b21c10
 FixedPoint Influence::GetYieldModifierFromTributaries(YieldTypes yield) const {
@@ -618,7 +678,7 @@ void Influence::ChangePointsEarned(FixedPoint change) {
 void Influence::SetBasePointsPerTurn(FixedPoint value) {
     if (!(value >= FixedPoint(0))) value = 0;
     m_xBasePointsPerTurn = value;
-    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b24310
@@ -626,21 +686,21 @@ void Influence::SetPointsEarned(FixedPoint value) {
     if (!CanGiveInfluence()) return;
     if (!(value >= FixedPoint(0))) value = 0;
     m_xPointsEarned = value;
-    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b243a0
 void Influence::SetPointsThreshold(int value) {
     if (value < 0) value = 0;
     m_iPointsThreshold = value;
-    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b24400
 void Influence::SetTokensPerThreshold(int value) {
     if (value < 0) value = 0;
     m_iTokensPerThreshold = value;
-    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b21770
@@ -648,7 +708,7 @@ void Influence::SetTokensToGive(int value) {
     if (value < 0) value = 0;
     const bool gainedTokens = value > m_iTokensToGive.get();
     m_iTokensToGive = value;
-    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
     CheckSendTokenNotification();
     if (gainedTokens) SetGivingTokensConsidered(false);
 }
@@ -809,7 +869,7 @@ void Influence::ManageIndividualLevies() {
                 Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
         }
     }
-    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xf2f69b23u), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b20ec0
@@ -821,14 +881,14 @@ void Influence::IncrementLevyTurnCounter() {
         if (suzerain == PlayerTypes::NO_PLAYER) return;
         Context::Globals::EditPlayer(suzerain).EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
     }
-    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xf2f69b23u), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b22610
 void Influence::ResetLevyTurnCounter() {
     if (GetPlayer().IsAlive() && !CanReceiveInfluence()) return;
     m_iLevyTurnCounter = -1;
-    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xf2f69b23u), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b21d40
@@ -955,7 +1015,7 @@ void Influence::SetTokensReceived(PlayerTypes fromPlayer, int value) {
         Manager::GetInstance().EditPlayer(fromPlayer).GetSignals().OnInfluenceGivenTo.Dispatch(
             m_pPlayer->GetID(), adjustedDelta);
         EditPlayer().GetSignals().OnInfluenceReceivedFrom.Dispatch(fromPlayer, adjustedDelta);
-        Reporting::Event::Send(0x65c1d0a2u, int(GetPlayer().GetID()));
+        Reporting::Event::Send(Reporting::Event::Type(0x65c1d0a2u), int(GetPlayer().GetID()));
     }
 
     if (m_aiMaxTokensReceived.get().at(unsigned(fromPlayer)) < value)
@@ -980,7 +1040,7 @@ void Influence::SetVirtualTokensReceived(PlayerTypes fromPlayer, int value) {
     Manager::GetInstance().EditPlayer(fromPlayer).GetSignals().OnInfluenceGivenTo.Dispatch(
         m_pPlayer->GetID(), adjustedDelta);
     EditPlayer().GetSignals().OnInfluenceReceivedFrom.Dispatch(fromPlayer, adjustedDelta);
-    Reporting::Event::Send(0x65c1d0a2u, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0x65c1d0a2u), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b231c0
@@ -1224,7 +1284,7 @@ void Influence::ChangeTokensReceivedModifier(PlayerTypes fromPlayer, int iDelta)
     Manager::GetInstance().EditPlayer(fromPlayer).GetSignals().OnInfluenceGivenTo.Dispatch(
         m_pPlayer->GetID(), tokensChanged);
     EditPlayer().GetSignals().OnInfluenceReceivedFrom.Dispatch(fromPlayer, tokensChanged);
-    Reporting::Event::Send(0x65c1d0a2u, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0x65c1d0a2u), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b238e0

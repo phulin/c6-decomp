@@ -34,7 +34,6 @@
 #include "Localization/String.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
-#include "au/GameCore/Cache/Emergency/ManagerUpdate.cpp.h"
 
 namespace GameCore::Cache::Emergency {
 
@@ -343,7 +342,7 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
 void Manager::Update(const GameCore::Emergency::Manager* pkEmergencyManager, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkEmergencyManager, m_kValues);
     Fill(pkEmergencyManager, m_kValues, false);
-    GameCore::Reporting::Event::Send(0x281d81d2);
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x281d81d2));
 }
 
 // Linux XP2 RVA 0x272e770

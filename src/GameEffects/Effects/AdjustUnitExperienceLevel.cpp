@@ -12,7 +12,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustUnitExperienceLevel.cpp.h"
 
 // Linux XP2 RVA 0x2357590
 bool GameEffects::Effects::AdjustUnitExperienceLevel::SupportsRemove() const {

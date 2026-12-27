@@ -18,7 +18,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/LayeredPlotCoord.hpp"
-#include "au/GameCore/Unit/IInstance.cpp.h"
 
 namespace GameCore::Unit {
 
@@ -37,14 +36,26 @@ IInstance::IInstance()
       m_kProperties("m_kProperties", m_syncArchive),
       m_bProcessedTurn("m_bProcessedTurn", m_syncArchive) {}
 
+// Linux XP2 RVA 0x1fe4de0
+UnitAITypes IInstance::GetAIType() const {
+    return m_eAIType.get();
+}
 
 
+// Linux XP2 RVA 0x20214c0
+bool IInstance::HasProcessedTurn() const {
+    return m_bProcessedTurn.get();
+}
 
+// Linux XP2 RVA 0x2421a00
+const ::Data::TypedVariantMap& IInstance::GetDynamicProperties() const {
+    return m_kProperties.get();
+}
 
-
-
-
-
+// Linux XP2 RVA 0x21a3c40
+LayeredPlotCoord IInstance::GetLayeredLocation() const {
+    return LayeredPlotCoord(m_kLocation.get(), GetLocationLayer());
+}
 
 // Linux XP2 RVA 0x2c1c740
 bool IInstance::IsHuman() const {

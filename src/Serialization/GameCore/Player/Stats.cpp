@@ -10,7 +10,6 @@
 #include "Localization/String.hpp"
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/Stats.cpp.h"
 
 namespace Serialization {
 

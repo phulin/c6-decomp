@@ -59,7 +59,6 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Player/Congress.cpp.h"
 
 namespace GameCore::Player {
 
@@ -73,31 +72,70 @@ GameCore::Player::Congress * Congress::Create() {
 // Linux XP2 RVA 0x2a664f0
 void Congress::Uninitialize() { m_syncArchive.SetID(UINT32_MAX); }
 
+// Linux XP2 RVA 0x242ad30
+int Congress::GetEmergencyMemberFavorModifier() const {
+    return m_iEmergencyMemberFavorModifier.get();
+}
 
+// Linux XP2 RVA 0x242b8a0
+void Congress::ChangeFavorFromGovernmentSlots(int iChange, GameCore::GovernmentSlotTypes eSlot) {
+    m_iFavorFromGovernmentSlots.edit()[static_cast<size_t>(eSlot)] += iChange;
+}
 
+// Linux XP2 RVA 0x242c010
+void Congress::ChangeAllianceFavorMultiplier(int iChange) {
+    m_iAllianceFavorMultiplier = m_iAllianceFavorMultiplier.get() + iChange;
+}
 
+// Linux XP2 RVA 0x242c1b0
+void Congress::ChangeBidCostModifier(int iChange) {
+    m_iBidCostModifier = m_iBidCostModifier.get() + iChange;
+}
 
+// Linux XP2 RVA 0x242c2e0
+void Congress::ChangeEmergencyMemberFavorModifier(int iChange) {
+    m_iEmergencyMemberFavorModifier = m_iEmergencyMemberFavorModifier.get() + iChange;
+}
 
+// Linux XP2 RVA 0x242c300
+void Congress::ChangeEmergencyTargetFavorModifier(int iChange) {
+    m_iEmergencyTargetFavorModifier = m_iEmergencyTargetFavorModifier.get() + iChange;
+}
 
+// Linux XP2 RVA 0x242c340
+void Congress::ChangeExtraFavorPerTurn(int iChange) {
+    m_iExtraFavorPerTurn = m_iExtraFavorPerTurn.get() + iChange;
+}
 
+// Linux XP2 RVA 0x242c4c0
+void Congress::ChangGreatPersonFavorModifier(int iChange) {
+    m_iGreatPersonFavorModifier = m_iGreatPersonFavorModifier.get() + iChange;
+}
 
+// Linux XP2 RVA 0x242c830
+void Congress::ChangeSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes eType, int iChange) {
+    m_aiInfluenceTokenFavorByType.edit()[static_cast<size_t>(eType)] += iChange;
+}
 
+// Linux XP2 RVA 0x242c870
+void Congress::ChangeSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes eType, int iChange) {
+    m_aiTradeRouteFavorByType.edit()[static_cast<size_t>(eType)] += iChange;
+}
 
+// Linux XP2 RVA 0x242c8f0
+void Congress::ChangeSuzerainFavorByBonusType(GameCore::MinorCivBonusTypes eType, int iChange) {
+    m_aiSuzerainFavorByType.edit()[static_cast<size_t>(eType)] += iChange;
+}
 
+// Linux XP2 RVA 0x242c930
+void Congress::ChangeSuzerainFavorMultiplier(int iChange) {
+    m_iSuzerainFavorMultiplier = m_iSuzerainFavorMultiplier.get() + iChange;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x242c9b0
+void Congress::ChangeSendTradeRouteByBonusTypeModifier(GameCore::MinorCivBonusTypes eType, int iChange) {
+    m_aiTradeRouteByTypeModifier.edit()[static_cast<size_t>(eType)] += iChange;
+}
 
 // Linux XP2 RVA 0x27e3610
 int Congress::GetDiplomaticFavorEnteringCongress() const {
@@ -114,29 +152,65 @@ int Congress::GetFavorFromGovernmentSlots(GameCore::GovernmentSlotTypes eSlot) c
     return m_iFavorFromGovernmentSlots.get()[static_cast<size_t>(eSlot)];
 }
 
+// Linux XP2 RVA 0x2ab88b0
+int Congress::GetAllianceFavorMultiplier() const {
+    return m_iAllianceFavorMultiplier.get();
+}
 
+// Linux XP2 RVA 0x2b25b30
+int Congress::GetSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes eType) const {
+    return m_aiInfluenceTokenFavorByType.get()[static_cast<size_t>(eType)];
+}
 
+// Linux XP2 RVA 0x2b352b0
+int Congress::GetGreatPersonFavorModifier() const {
+    return m_iGreatPersonFavorModifier.get();
+}
 
+// Linux XP2 RVA 0x2b59780
+void Congress::SetLastTurnConsideredCongress(int newTurn) {
+    m_iLastTurnConsideredCongress = newTurn;
+}
 
+// Linux XP2 RVA 0x2b59790
+void Congress::SetCongressCompletedTurn(int congressCompleted) {
+    m_iCongressStageCompleted = congressCompleted;
+}
 
+// Linux XP2 RVA 0x2be5c60
+int Congress::GetEmergencyTargetFavorModifier() const {
+    return m_iEmergencyTargetFavorModifier.get();
+}
 
+// Linux XP2 RVA 0x2c0d770
+int Congress::GetSendTradeRouteByBonusTypeModifier(GameCore::MinorCivBonusTypes eType) const {
+    return m_aiTradeRouteByTypeModifier.get()[static_cast<size_t>(eType)];
+}
 
+// Linux XP2 RVA 0x2c4f010
+int Congress::GetSuzerainFavorMultiplier() const {
+    return m_iSuzerainFavorMultiplier.get();
+}
 
+// Linux XP2 RVA 0x2c4f020
+int Congress::GetSuzerainFavorByBonusType(GameCore::MinorCivBonusTypes eType) const {
+    return m_aiSuzerainFavorByType.get()[static_cast<size_t>(eType)];
+}
 
+// Linux XP2 RVA 0x2d2af20
+int Congress::GetCongressCompletedTurn() const {
+    return m_iCongressStageCompleted;
+}
 
+// Linux XP2 RVA 0x2d2b2d0
+int Congress::GetLastTurnConsideredCongress() const {
+    return m_iLastTurnConsideredCongress;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2dc6c90
+int Congress::GetSendTradeRouteFavorByBonusType(GameCore::MinorCivBonusTypes eType) const {
+    return m_aiTradeRouteFavorByType.get()[static_cast<size_t>(eType)];
+}
 
 // Linux XP2 RVA 0x2a65990
 const GameCore::Player::Congress & Congress::Get(GameCore::PlayerTypes ePlayer) {
@@ -168,7 +242,10 @@ GameCore::Player::Congress & Congress::Edit(GameCore::Player::IInstance & kPlaye
     return *static_cast<Congress *>(kPlayer.EditComponentByIndex(ms_uiComponentIndex));
 }
 
-
+// Linux XP2 RVA 0x2c4f0d0
+void Congress::StoreDiplomaticFavorEnteringCongress() {
+    CopyAssignment(m_iPlayerFavorEnteringCongress, m_iPlayerFavor.get());
+}
 
 } // namespace GameCore::Player
 
@@ -318,7 +395,7 @@ void Congress::ChangeDiplomaticFavor(int change, FavorChangeReason reason) {
     m_iPlayerFavor = static_cast<int>(static_cast<uint>(m_iPlayerFavor.get()) + change);
     m_iPlayerFavor = std::max(m_iPlayerFavor.get(), 0);
     if (change > 0) m_iLifetimeFavor = static_cast<int>(static_cast<uint>(m_iLifetimeFavor.get()) + change);
-    Reporting::Event::Send(0x68e7d3da, static_cast<int>(m_pPlayer->GetID()),
+    Reporting::Event::Send(Reporting::Event::Type(0x68e7d3da), static_cast<int>(m_pPlayer->GetID()),
                            change, static_cast<int>(reason));
 }
 
@@ -345,7 +422,7 @@ void Congress::ChangeResolutionEffectRefundPercent(ResolutionTypes resolution, i
 // Linux XP2 RVA 0x2a67120
 void Congress::ChangeWantsCongressToMeet(bool wants) {
     m_bWantsCongresstoMeet = wants;
-    Reporting::Event::Send(0x23aceece);
+    Reporting::Event::Send(Reporting::Event::Type(0x23aceece));
 }
 
 } // namespace GameCore::Player

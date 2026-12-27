@@ -4,7 +4,6 @@
 #include "GameCore/Definition/FeatureCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature.hpp"
-#include "au/GameCore/Definition/FeatureCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -76,8 +75,19 @@ GameCore::Definition::Feature * FeatureCollectionBuilder::BuildDefinition(::Data
     return row;
 }
 
+// Linux XP2 RVA 0x21f9140
+const char * FeatureCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Features";
+}
 
-
-
+// Linux XP2 RVA 0x21f9150
+const char * FeatureCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AddCivic, AddsFreshWater, Adjacent, AntiquityPriority, Appeal, Coast, CustomPlacement,"
+           " DangerValue, DefenseModifier, Description, DoubleAdjacentTerrainYield, FeatureType, "
+           "FollowRulesInWB, Forest, Impassable, Lake, MaxDistanceLand, MinDistanceLand, MinDistanceNW, "
+           "MovementChange, Name, NaturalWonder, NoAdjacentFeatures, NoCoast, NoResource, NoRiver, NotCliff, "
+           "NotNearFeature, Quote, QuoteAudio, Removable, RemoveTech, RequiresRiver, Settlement, "
+           "SightThroughModifier, Tiles FROM Features ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

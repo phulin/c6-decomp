@@ -4,7 +4,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
-#include "au/GameCore/Lua/IFractal.cpp.h"
 #include <new>
 
 namespace GameCore::Lua {

@@ -48,7 +48,6 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/Pillage.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE; }
 
@@ -214,7 +213,7 @@ void Pillage::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
         if (!plot) goto deleteOperation;
 
         if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-            Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+            Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
         }
 
         const auto improvement = plot->GetImprovementType();

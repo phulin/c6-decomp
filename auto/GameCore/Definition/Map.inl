@@ -1,6 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Map.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Map::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -75,6 +79,17 @@ inline int32 GameCore::Definition::Map::GetGridHeight() const {
 }
 inline int32 GameCore::Definition::Map::GetContinents() const {
     return m_Continents;
+}
+namespace GameCore::Definition {
+inline void Map::SetMapSizeType(const char * mapSizeType) {
+    if (mapSizeType) {
+        m_MapSizeType = mapSizeType;
+        m_MapSizeTypeHash = GameCore::Utilities::MakeHash(mapSizeType);
+    } else {
+        m_MapSizeType.Empty();
+        m_MapSizeTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Map::SetName(const char * name) {

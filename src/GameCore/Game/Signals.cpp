@@ -1,6 +1,5 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.inl"
-#include "au/GameCore/Game/Signals.cpp.h"
 
 namespace GameCore::Game {
 

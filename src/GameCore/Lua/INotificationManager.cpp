@@ -1,7 +1,6 @@
 #include "GameCore/Lua/INotificationManager.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/INotificationManager.cpp.h"
 
 namespace GameCore::Lua {
 

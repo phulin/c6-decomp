@@ -2,7 +2,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "au/GameCore/AI/PlayerIsReligionFounderRequirement.cpp.h"
 
 namespace GameCore::AI {
 

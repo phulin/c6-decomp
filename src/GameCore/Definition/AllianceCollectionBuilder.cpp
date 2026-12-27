@@ -4,7 +4,6 @@
 #include "GameCore/Definition/AllianceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Alliance.hpp"
-#include "au/GameCore/Definition/AllianceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,8 +22,14 @@ GameCore::Definition::Alliance * AllianceCollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
+// Linux XP2 RVA 0x21e8f80
+const char * AllianceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Alliances";
+}
 
-
-
+// Linux XP2 RVA 0x21e8f90
+const char * AllianceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllianceType, Description, Name FROM Alliances ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

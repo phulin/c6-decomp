@@ -23,7 +23,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include <cstring>
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "au/GameEffects/Requirements/PlayerIsSameSex.cpp.h"
 
 namespace GameEffects::Requirements {
 

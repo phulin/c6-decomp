@@ -15,7 +15,6 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "String/BasicT.inl"
-#include "au/GameCore/Game/History/UnitTourismBombMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

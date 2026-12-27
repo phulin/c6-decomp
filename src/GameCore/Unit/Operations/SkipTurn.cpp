@@ -47,7 +47,6 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/SkipTurn.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

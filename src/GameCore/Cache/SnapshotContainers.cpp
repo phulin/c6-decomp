@@ -7,7 +7,6 @@
 #include "GameCore/AgendaTypes.hpp"
 #include "GameCore/DiplomaticVisibilityTypes.hpp"
 #include "GameCore/Player/CityResource.hpp"
-#include "au/GameCore/Cache/SnapshotContainers.cpp.h"
 
 using Heap = Types::LinearAlloc::Default<1, 0>;
 using VisibilityList = Types::Vector<GameCore::DiplomaticVisibilityTypes, Heap>;

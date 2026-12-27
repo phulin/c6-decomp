@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/EmergencyTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/EmergencyTypes.cpp.h"
 
 namespace Serialization {
 

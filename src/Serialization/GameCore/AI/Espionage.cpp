@@ -6,7 +6,6 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/Espionage.cpp.h"
 
 namespace Serialization {
 

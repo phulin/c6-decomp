@@ -5,7 +5,6 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "TrackedValue.hpp"
-#include "au/GameAttributeText.cpp.h"
 
 // Linux XP2 RVA 0x271b370
 std::string GameAttribute::GenerateToolTip() const {

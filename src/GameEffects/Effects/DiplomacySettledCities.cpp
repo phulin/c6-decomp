@@ -25,7 +25,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Effects/DiplomacySettledCities.cpp.h"
 #include <cstdlib>
 
 // Linux XP2 RVA 0x2367c10

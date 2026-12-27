@@ -2,7 +2,6 @@
 #include "GameCore/Game/Gossip/Occurrence.hpp"
 #include "GameCore/Game/Gossip/OccurrenceList.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Gossip/OccurrenceList.cpp.h"
 
 namespace Serialization {
 

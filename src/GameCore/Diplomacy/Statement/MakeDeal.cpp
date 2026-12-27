@@ -13,7 +13,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Statement/MakeDeal.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -220,7 +219,8 @@ void MakeDeal::SetRespondingToDealAction(Deal::ProposalAction eAction) { m_eResp
 // Linux XP2 RVA 0x291b100
 bool MakeDeal::HasDealItems() const { return m_kDeal.GetSize() != 0; }
 
-
+// Linux XP2 RVA 0x2722de0
+const ::Data::TypedVariantVectorMap& MakeDeal::GetDealData() const { return m_kDeal; }
 
 // Linux XP2 RVA 0x291af80
 void MakeDeal::SendNotification(const Session::Instance* pkSession, bool bIsProcessing) const {

@@ -14,7 +14,6 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
-#include "au/GameCore/Game/History/TechCompletedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

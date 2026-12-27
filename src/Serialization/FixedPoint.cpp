@@ -5,7 +5,6 @@
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
 #include "FixedPointT.inl"
-#include "au/Serialization/FixedPoint.cpp.h"
 
 namespace Serialization {
 

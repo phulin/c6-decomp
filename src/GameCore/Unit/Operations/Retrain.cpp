@@ -17,7 +17,6 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameEffects/Instance.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/Retrain.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

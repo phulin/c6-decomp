@@ -4,7 +4,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "RecycledIDContainer.inl"
-#include "au/GameCore/AI/AllianceCitiesAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

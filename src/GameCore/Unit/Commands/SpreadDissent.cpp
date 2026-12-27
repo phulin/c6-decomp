@@ -30,7 +30,6 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/SpreadDissent.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -146,10 +145,10 @@ void SpreadDissent::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
     }
     message << loyaltyChange;
     GameCore::Reporting::Event::Send(
-        0x45b517d6u, pkUnit->GetComponentID(),
+        GameCore::Reporting::Event::Type(0x45b517d6u), pkUnit->GetComponentID(),
         city->GetLocation(), message);
     GameCore::Reporting::Event::Send(
-        0xe23b112du, pkUnit->GetComponentID(), 0x3f4e561a);
+        GameCore::Reporting::Event::Type(0xe23b112du), pkUnit->GetComponentID(), 0x3f4e561a);
     GameCore::Reporting::Event::Send(
         GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 
@@ -159,7 +158,7 @@ void SpreadDissent::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
         pkUnit->EditFormation()->FinishMoves();
     } else {
         GameCore::Reporting::Event::Send(
-            0xc1300ee7u, pkUnit->GetComponentID(), 0);
+            GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
         const auto relic = pkUnit->GetReligion().IsRelicUponDeath();
         if (relic != static_cast<GameCore::RelicSource>(-1)) {
             player.EditReligion().CreateRelic(GameCore::PlotCoord(pkUnit->GetLocation()), relic);

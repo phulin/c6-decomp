@@ -11,7 +11,6 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameEffects/Effects/GrantPlayerRandomCivic.cpp.h"
 
 // Linux XP2 RVA 0x236bdb0
 bool GameEffects::Effects::GrantPlayerRandomCivic::SupportsRemove() const {

@@ -38,7 +38,6 @@
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
-#include "au/GameCore/City/Commands/WMDStrike.cpp.h"
 
 namespace Serialization {
 OStream& operator<<(OStream& saveTo, const GameCore::PlotCoord& location);

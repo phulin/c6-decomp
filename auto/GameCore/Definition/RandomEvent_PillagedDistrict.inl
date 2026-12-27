@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/RandomEvent_PillagedDistrict.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RandomEvent_PillagedDistrict::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -12,6 +14,28 @@ inline uint32 GameCore::Definition::RandomEvent_PillagedDistrict::GetRandomEvent
 }
 inline uint32 GameCore::Definition::RandomEvent_PillagedDistrict::GetDistrictTypeHash() const {
     return m_DistrictTypeHash;
+}
+namespace GameCore::Definition {
+inline void RandomEvent_PillagedDistrict::SetDistrictType(const char * districtType) {
+    if (districtType) {
+        m_DistrictType = districtType;
+        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
+    } else {
+        m_DistrictType.Empty();
+        m_DistrictTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void RandomEvent_PillagedDistrict::SetRandomEventType(const char * randomEventType) {
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void RandomEvent_PillagedDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}

@@ -6,7 +6,6 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "au/GameCore/AI/PlotAdjacentToWonderRequirement.cpp.h"
 
 #include <algorithm>
 #include <functional>

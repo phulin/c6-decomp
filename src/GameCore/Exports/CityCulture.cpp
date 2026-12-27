@@ -6,7 +6,6 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/CityCulture/Reflection/Variants1.hpp"
 #include "GameCore/Messages/Manager.hpp"
-#include "au/GameCore/Exports/CityCulture.cpp.h"
 
 namespace GameCore::Exports {
 

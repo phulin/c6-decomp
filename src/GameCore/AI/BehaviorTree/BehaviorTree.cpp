@@ -132,7 +132,6 @@
 #include "GameCore/AI/BehaviorTree/NodeTypes.hpp"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "au/GameCore/AI/BehaviorTree/BehaviorTree.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

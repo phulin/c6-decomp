@@ -69,7 +69,6 @@
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/Building_XP2.inl"
-#include "au/GameCore/Game/Fallout/Manager.cpp.h"
 
 namespace GameCore::Game::Fallout {
 
@@ -117,7 +116,7 @@ void Manager::RemoveFallout(int plot) {
     const int preventWork = m_Plots.get()[plot].bPreventWork;
     const PlotCoord location = map->GetPlotXY(plot);
     Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, 0, preventWork);
-    Reporting::Event::Send(0x8e5e1e95u, location, 0, preventWork);
+    Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, 0, preventWork);
 }
 
 // Linux XP2 RVA 0x29a8ac0
@@ -154,7 +153,9 @@ int Manager::GetFalloutDamage() const {
     return Context::Globals::GetParameters()->PLOT_CONTAMINATION_DAMAGE_BASE();
 }
 
-
+// Linux XP2 RVA 0x29aaae0
+NuclearReactors::NuclearReactors()
+    : iPlotIndex(-1), eBuildingOwner(PlayerTypes::NO_PLAYER), iBuildingAge(0), iLastAccidentTurn(-1) {}
 
 // Linux XP2 RVA 0x29a8e10
 void Manager::AddNuclearReactor(int iPlotIndex, PlayerTypes eOwner) {
@@ -226,7 +227,10 @@ const NuclearReactors* Manager::GetReactorByIndex(int index) const {
     return static_cast<unsigned>(index) < m_aNuclearReactors.size() ? &m_aNuclearReactors[index] : nullptr;
 }
 
-
+// Linux XP2 RVA 0x2ceb110
+int Manager::GetReactorCount() const {
+    return static_cast<int>(m_aNuclearReactors.size());
+}
 
 uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID = 0;
@@ -276,7 +280,8 @@ Manager::~Manager() = default;
 
 } // namespace GameCore::Game::Fallout
 
-
+// Linux XP2 RVA 0x27526c0
+int GameCore::Game::Fallout::Manager::GetFalloutDamageOverride() const { return m_damageOverride.get(); }
 
 namespace GameCore::Game::Fallout {
 
@@ -290,10 +295,10 @@ void Manager::UpdateFallout() {
         const int prevent = m_Plots.get()[i].bPreventWork;
         const auto location = map->GetPlotXY(i);
         Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-        Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
+        Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
         const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
         const auto state = visibility.GetRevealedState(map->GetPlotXY(i));
-        Reporting::Event::Send(0x8cbda9f3u, map->GetPlotXY(i),
+        Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), map->GetPlotXY(i),
             state == RevealedState::VISIBLE ? 2 : 0);
     }
 }
@@ -309,11 +314,11 @@ bool Manager::AddFallout(int plot, int turns) {
     const int prevent = m_Plots.get()[plot].bPreventWork;
     const auto location = tile->GetLocation();
     Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-    Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
+    Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
     const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
     const auto state = visibility.GetRevealedState(tile->GetIndex());
     if (state == RevealedState::VISIBLE)
-        Reporting::Event::Send(0x8cbda9f3u, tile->GetLocation(), static_cast<int>(state));
+        Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), tile->GetLocation(), static_cast<int>(state));
     return true;
 }
 
@@ -325,7 +330,7 @@ void Manager::SetFalloutTurnsRemaining(int plot, int turns) {
     const int prevent = m_Plots.get()[plot].bPreventWork;
     const auto location = Context::Globals::GetMap()->GetPlotXY(plot);
     Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-    Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
+    Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
 }
 
 // Linux XP2 RVA 0x29a8c40
@@ -336,7 +341,7 @@ void Manager::SetFalloutPreventsWork(int plot, bool prevent) {
     const int turns = m_Plots.get()[plot].iTurnsRemaining;
     const auto location = Context::Globals::GetMap()->GetPlotXY(plot);
     Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-    Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
+    Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
 }
 
 // Linux XP2 RVA 0x29a8f30
@@ -359,7 +364,7 @@ void Manager::ResetReactorAge(int plot) {
                 break;
             }
         }
-        Reporting::Event::Send(0x686fdce3u, plot);
+        Reporting::Event::Send(Reporting::Event::Type(0x686fdce3u), plot);
         return;
     }
 }
@@ -617,7 +622,10 @@ void Manager::GetReactorData(eastl::vector<NuclearReactors, eastl::allocator>& a
     aData = m_aNuclearReactors;
 }
 
-
+// Linux XP2 RVA 0x2cb1c30
+void Manager::SetFalloutDamageOverride(int newOverride) {
+    m_damageOverride = newOverride;
+}
 
 } // namespace GameCore::Game::Fallout
 
@@ -637,11 +645,11 @@ bool GameCore::Game::Fallout::Manager::RestoreVisualState(Component::VisualState
         const int prevent = m_Plots.get()[i].bPreventWork;
         const auto location = map->GetPlotXY(i);
         Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
-        Reporting::Event::Send(0x8e5e1e95u, location, turns, prevent);
+        Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
         const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
         const auto state = visibility.GetRevealedState(map->GetPlotXY(i));
         if (state == RevealedState::VISIBLE)
-            Reporting::Event::Send(0x8cbda9f3u, map->GetPlotXY(i), static_cast<int>(state));
+            Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), map->GetPlotXY(i), static_cast<int>(state));
     }
     return true;
 }

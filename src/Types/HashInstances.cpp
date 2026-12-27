@@ -4,7 +4,6 @@
 #include "Types/HashTable.inl"
 #include "Types/HashTableForwardIterator.inl"
 #include "VertexToIndex.inl"
-#include "au/Types/HashInstances.cpp.h"
 
 // Trade routes keep their graph in these tables.
 template struct Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0>;

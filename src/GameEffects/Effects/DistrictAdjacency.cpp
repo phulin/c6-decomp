@@ -18,7 +18,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/DistrictAdjacency.cpp.h"
 
 namespace GameEffects::Effects {
 

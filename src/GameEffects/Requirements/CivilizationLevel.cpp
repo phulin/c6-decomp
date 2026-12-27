@@ -20,7 +20,6 @@
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Requirements/CivilizationLevel.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -46,7 +46,6 @@
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "fastdelegate/FastDelegate2.inl"
 #include "fastdelegate/MakeDelegate.inl"
-#include "au/GameCore/AI/BehaviorTree/SpyMoveToCityNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

@@ -1,7 +1,6 @@
 #include "GameCore/Definition/BeliefClassCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
-#include "au/GameCore/Definition/BeliefClassCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,8 +16,14 @@ GameCore::Definition::BeliefClass * BeliefClassCollectionBuilder::BuildDefinitio
     return row;
 }
 
+// Linux XP2 RVA 0x21eb2f0
+const char * BeliefClassCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BeliefClasses";
+}
 
-
-
+// Linux XP2 RVA 0x21eb300
+const char * BeliefClassCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AdoptionOrder, BeliefClassType, MaxInReligion, Name FROM BeliefClasses ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

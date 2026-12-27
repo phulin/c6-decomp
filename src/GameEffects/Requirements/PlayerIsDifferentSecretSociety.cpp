@@ -9,7 +9,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
-#include "au/GameEffects/Requirements/PlayerIsDifferentSecretSociety.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -19,7 +18,13 @@ const char * PlayerIsDifferentSecretSociety::GetTypeName() { return "REQUIREMENT
 // Linux XP2 RVA 0x23bf2d0
 void PlayerIsDifferentSecretSociety::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-
+// Linux XP2 RVA 0x23bf460
+// Linux XP2 RVA 0x23bf510
+PlayerIsDifferentSecretSociety::~PlayerIsDifferentSecretSociety() {
+    m_OnPlayerDiscoveredSecretSocietyHandle.Unsubscribe();
+    m_OnPlayerJoinedSecretSocietyHandle.Unsubscribe();
+    m_OnPlayerLeftSecretSocietyHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x23bf2e0
 bool PlayerIsDifferentSecretSociety::OnInitialize(const RequirementParameters& parameters) {

@@ -1,8 +1,22 @@
 #pragma once
 #include "GameCore/Definition/Resource_Consumption.hpp"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/ResourcePower.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Power.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 namespace GameCore::Definition {
 inline void Resource_Consumption::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -64,6 +78,13 @@ inline void Resource_Consumption::SetPowerProvided(int32 powerProvided) {
 namespace GameCore::Definition {
 inline uint32 Resource_Consumption::GetResourceTypeHash() const {
     return m_ResourceTypeHash;
+}
+}
+namespace GameCore::Definition {
+inline void Resource_Consumption::SetResourceType(const char * resourceType) {
+    if (resourceType) m_ResourceType = resourceType;
+    else m_ResourceType.Empty();
+    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
 }
 }
 namespace GameCore::Definition {

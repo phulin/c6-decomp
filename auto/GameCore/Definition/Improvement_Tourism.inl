@@ -1,9 +1,12 @@
 #pragma once
 #include "GameCore/Definition/Improvement_Tourism.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::Improvement_Tourism::GetScalingFactor() const {
     return m_ScalingFactor;
 }
@@ -24,6 +27,28 @@ inline uint32 GameCore::Definition::Improvement_Tourism::GetTypeHash() const {
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Improvement * Improvement_Tourism::GetImprovementReference() const { return m_ImprovementReference; }
+}
+namespace GameCore::Definition {
+inline void Improvement_Tourism::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Improvement_Tourism::SetTourismSource(const char * tourismSource) {
+    if (tourismSource) {
+        m_TourismSource = tourismSource;
+        m_TourismSourceHash = GameCore::Utilities::MakeHash(tourismSource);
+    } else {
+        m_TourismSource.Empty();
+        m_TourismSourceHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Improvement_Tourism::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }

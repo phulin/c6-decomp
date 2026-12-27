@@ -2,7 +2,6 @@
 #include "RecycledIDContainer.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/InstanceValues.hpp"
-#include "au/GameCore/Map/InstanceValues.cpp.h"
 
 namespace GameCore::Map {
 

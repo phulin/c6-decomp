@@ -5,7 +5,6 @@
 #include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/Game/History/UnitCorpsFormedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

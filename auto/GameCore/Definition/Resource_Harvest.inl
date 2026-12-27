@@ -1,8 +1,11 @@
 #pragma once
 #include "GameCore/Definition/Resource_Harvest.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::Resource_Harvest::GetAmount() const {
     return m_Amount;
 }
@@ -30,6 +33,17 @@ inline void Resource_Harvest::SetResourceType(const char * resourceType) {
         m_ResourceType = resourceType;
     } else {
         m_ResourceType.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Resource_Harvest::SetYieldType(const char * yieldType) {
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
     }
 }
 }

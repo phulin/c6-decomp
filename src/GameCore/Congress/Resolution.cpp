@@ -63,7 +63,6 @@
 #include <cstring>
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/WorldCongress.hpp"
-#include "au/GameCore/Congress/Resolution.cpp.h"
 #endif
 
 namespace GameCore::Congress {
@@ -83,7 +82,8 @@ void Resolution::Copy(const GameCore::Congress::Resolution & other) {
 
 } // namespace GameCore::Congress
 
-
+// Linux XP2 RVA 0x280cdf0
+GameCore::PlayerTypes GameCore::Congress::Resolution::GetWinningPlayer() const { return eWinningPlayer; }
 
 namespace GameCore::Congress {
 

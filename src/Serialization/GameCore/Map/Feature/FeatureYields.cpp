@@ -1,6 +1,5 @@
 #include "GameCore/Map/Feature/FeatureYields.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Map/Feature/FeatureYields.cpp.h"
 
 namespace Serialization {
 

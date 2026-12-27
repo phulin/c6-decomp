@@ -1,6 +1,5 @@
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Types/guid_t.hpp"
-#include "au/GameCore/Interfaces/IEngineUtility1.cpp.h"
 
 namespace GameCore::Interfaces {
 

@@ -1,0 +1,45 @@
+#pragma once
+#include "GameCore/Player/Operations/RansomClan.hpp"
+#include "c6elems.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Operations/Request.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
+namespace GameCore::Player::Operations {
+inline BaseHandler * RansomClan::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_RansomClan.cpp",
+        210, 51, 0) RansomClan();
+}
+}

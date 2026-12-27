@@ -65,7 +65,6 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Map/River/Manager.cpp.h"
 #include <algorithm>
 
 // Linux XP2 RVA 0x2de6430
@@ -74,7 +73,8 @@ void GameCore::Map::River::Manager::Uninitialize() {
 
 namespace GameCore::Map::River {
 
-
+// Linux XP2 RVA 0x2d66fc0
+uint Manager::GetNumRivers() const { return GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumRivers(); }
 
 // Linux XP2 RVA 0x2d66fd0
 const GameCore::Map::River::Instance * Manager::GetRiverByIndex(uint i) const {
@@ -107,9 +107,15 @@ void River::Manager::DoTurn() {
     UpdateFloods();
 }
 
+// Linux XP2 RVA 0x2a13550
+int River::Manager::GetNumFloodableRivers() const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumFloodableRivers();
+}
 
-
-
+// Linux XP2 RVA 0x2a13560
+int River::Manager::GetNumFloods() const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetNumFloods();
+}
 
 // Linux XP2 RVA 0x2de9790
 void River::Manager::OnPostWorldBuilderMapLoad() {
@@ -172,11 +178,20 @@ GameCore::Map::River::Instance * River::Manager::EditRiverByID(GameCore::Map::Ri
     return EditRiverModel().EditRiverByID(riverID);
 }
 
+// Linux XP2 RVA 0x21d59e0
+const GameCore::Map::River::Instance * River::Manager::GetRiver(GameCore::NamedRiverTypes eRiver) const {
+    return GetRiverModel().GetRiver(eRiver);
+}
 
+// Linux XP2 RVA 0x21d5990
+GameCore::Map::River::NamedRiverTypesVector River::Manager::GetRiverTypes(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverTypes(iPlotIndex);
+}
 
-
-
-
+// Linux XP2 RVA 0x2cce6b0
+GameCore::Map::River::RiverID River::Manager::GetRiverIDAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverIDAtEdge(iPlotIndex, eEdgeDirection);
+}
 
 // Linux XP2 RVA 0x2d61500
 const GameCore::Map::River::Instance * River::Manager::GetRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) const {
@@ -198,17 +213,35 @@ GameCore::PlotCoord River::Manager::GetFloodplainLocation(GameCore::NamedRiverTy
     return GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodplainLocation(eRiver);
 }
 
+// Linux XP2 RVA 0x285fe70
+GameCore::NamedRiverTypes River::Manager::GetRiverForFloodplain(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverForFloodplain(iPlotIndex);
+}
 
+// Linux XP2 RVA 0x2a13640
+const GameCore::Map::River::Instance * River::Manager::GetRiverInstanceForFloodplain(int iPlotIndex) const {
+    return GetRiverModel().GetRiverInstanceForFloodplain(iPlotIndex);
+}
 
+// Linux XP2 RVA 0x2a3e2c0
+int River::Manager::GetRiverEdgesAtPlot(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverEdgesAtPlot(iPlotIndex);
+}
 
+// Linux XP2 RVA 0x29efc10
+bool River::Manager::CanBeFlooded(int iPlotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::CanBeFlooded(iPlotIndex);
+}
 
+// Linux XP2 RVA 0x21d5730
+bool River::Manager::IsPlotFloodable(int plotIndex) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::IsPlotFloodable(plotIndex);
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x21d5750
+GameCore::FixedPoint River::Manager::GetFloodPeriod(int plotIndex, int minSeverity) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodPeriod(plotIndex, minSeverity);
+}
 
 // Linux XP2 RVA 0x2dea260
 bool River::Manager::IsRiverInGame(GameCore::NamedRiverTypes eRiver) const {
@@ -221,7 +254,12 @@ namespace GameCore::Map::River {
 
 const int RiverManager_CurrentVersion = 4;
 
-
+// Linux XP2 RVA 0x2de46e0
+bool Manager::IsPlotInRiverID(RiverID riverID, int iPlotIndex) const {
+    for (auto id : GetRiverIDs(iPlotIndex))
+        if (id == riverID) return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x2de9f60
 const XP2::Map::Instance & Manager::GetParent() const {
@@ -356,7 +394,15 @@ bool Manager::Write(Serialization::OStream& out) const {
 
 namespace GameCore::Map::River {
 
-
+// Linux XP2 RVA 0x2a3e2e0
+bool Manager::HasDistrictOnFloodplain(GameCore::DistrictTypes eDistrict,
+                                      GameCore::NamedRiverTypes eRiver,
+                                      bool bMustBeCompleted,
+                                      GameCore::PlayerTypes eFilterByPlayer,
+                                      GameCore::PlayerTypes & eOwningPlayer) const {
+    return GetRiverModel().GameCore::Map::River::RiverDataModel::HasDistrictOnFloodplain(
+        eDistrict, eRiver, bMustBeCompleted, eFilterByPlayer, eOwningPlayer);
+}
 
 // Linux XP2 RVA 0x2de6290
 void Manager::RegisterComponent(const char * pszComponentID,

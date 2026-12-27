@@ -25,7 +25,6 @@
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/UnitID.hpp"
-#include "au/GameEffects/Requirements/UnitEmbarked.cpp.h"
 
 namespace GameEffects::Requirements {
 

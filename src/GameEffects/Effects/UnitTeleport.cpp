@@ -24,7 +24,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/UnitTeleport.cpp.h"
 #include <algorithm>
 
 namespace GameEffects::Effects {

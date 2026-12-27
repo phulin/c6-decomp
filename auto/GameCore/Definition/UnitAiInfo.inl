@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::UnitAiInfo::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -13,6 +15,17 @@ inline int32 GameCore::Definition::UnitAiInfo::GetDatabaseRowId() const noexcept
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::UnitAiType * UnitAiInfo::GetUnitAiTypeReference() const { return m_UnitAiTypeReference; }
+}
+namespace GameCore::Definition {
+inline void UnitAiInfo::SetAiType(const char * aiType) {
+    if (aiType) {
+        m_AiType = aiType;
+        m_AiTypeHash = GameCore::Utilities::MakeHash(aiType);
+    } else {
+        m_AiType.Empty();
+        m_AiTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void UnitAiInfo::SetUnitType(const char * unitType) {

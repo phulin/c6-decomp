@@ -1,9 +1,12 @@
 #pragma once
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Definition/HeroClass.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::HeroClass::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -34,15 +37,69 @@ inline const char * HeroClass::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
+inline void HeroClass::SetArtifactGreatWorkType(const char * artifactGreatWorkType) {
+    if (artifactGreatWorkType) m_ArtifactGreatWorkType = artifactGreatWorkType;
+    else m_ArtifactGreatWorkType.Clear();
+    m_ArtifactGreatWorkTypeHash = artifactGreatWorkType ? GameCore::Utilities::MakeHash(artifactGreatWorkType) : 0;
+}
+}
+namespace GameCore::Definition {
+inline void HeroClass::SetCreationProjectType(const char * creationProjectType) {
+    if (creationProjectType) {
+        m_CreationProjectType = creationProjectType;
+        m_CreationProjectTypeHash = GameCore::Utilities::MakeHash(creationProjectType);
+    } else {
+        m_CreationProjectType.Empty();
+        m_CreationProjectTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void HeroClass::SetDescription(const char * description) {
     if (description) m_Description = description;
     else m_Description.Empty();
 }
 }
 namespace GameCore::Definition {
+inline void HeroClass::SetDiscoveryMinEraType(const char * discoveryMinEraType) {
+    if (discoveryMinEraType) m_DiscoveryMinEraType = discoveryMinEraType;
+    else m_DiscoveryMinEraType.Clear();
+    m_DiscoveryMinEraTypeHash = discoveryMinEraType ? GameCore::Utilities::MakeHash(discoveryMinEraType) : 0;
+}
+}
+namespace GameCore::Definition {
+inline void HeroClass::SetEpicGreatWorkType(const char * epicGreatWorkType) {
+    if (epicGreatWorkType) m_EpicGreatWorkType = epicGreatWorkType;
+    else m_EpicGreatWorkType.Clear();
+    m_EpicGreatWorkTypeHash = epicGreatWorkType ? GameCore::Utilities::MakeHash(epicGreatWorkType) : 0;
+}
+}
+namespace GameCore::Definition {
+inline void HeroClass::SetHeroClassType(const char * heroClassType) {
+    if (heroClassType) {
+        m_HeroClassType = heroClassType;
+        m_HeroClassTypeHash = GameCore::Utilities::MakeHash(heroClassType);
+    } else {
+        m_HeroClassType.Empty();
+        m_HeroClassTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void HeroClass::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void HeroClass::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

@@ -31,7 +31,6 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Types/Vector.inl"
-#include "au/GameEffects/Effects/GrantReligiousPressureVersusEmergencyMembers.cpp.h"
 
 // Linux XP2 RVA 0x23aea30
 bool GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::SupportsRemove() const {

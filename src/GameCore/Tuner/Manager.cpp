@@ -5,7 +5,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Tuner/Manager.cpp.h"
 
 namespace GameCore::Tuner {
 

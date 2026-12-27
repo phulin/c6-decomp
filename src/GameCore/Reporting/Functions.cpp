@@ -3,7 +3,6 @@
 #include "Data/TypedVariantVector.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Reporting/Functions.cpp.h"
 
 namespace GameCore::Reporting {
 

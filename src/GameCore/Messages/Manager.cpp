@@ -50,7 +50,6 @@
 #include "Serialization/MemoryIStream.hpp"
 #include "Serialization/MemoryOStream.hpp"
 #include "Serialization/MemoryOStream.inl"
-#include "au/GameCore/Messages/Manager.cpp.h"
 
 namespace Platform { void* memcpy(void*, const void*, size_t); }
 
@@ -374,7 +373,7 @@ void Manager::ProcessMessages() {
         Serialization::MemoryIStream kStream(kEntry.m_kData.data(), kEntry.m_kData.size());
         ReceiveMessage(kEntry.m_iSender, kStream);
         ms_kMessageQueue.pop_front();
-        GameCore::Reporting::Event::Send(0x9ea4c222);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9ea4c222));
     }
 }
 
@@ -400,7 +399,7 @@ void Manager::SetRecording(bool bState) {
     ms_bRecording = bState;
     if (ms_bRecording) {
         GameCore::Reporting::Event::Send(
-            0xc43968ee,
+            GameCore::Reporting::Event::Type(0xc43968ee),
             GameCore::Game::GetInstance().GetCurrentGameTurn());
     }
 }

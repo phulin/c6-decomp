@@ -1,7 +1,6 @@
 #include "GameCore/Definition/SavingTypeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/SavingType.hpp"
-#include "au/GameCore/Definition/SavingTypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,8 +13,14 @@ GameCore::Definition::SavingType * SavingTypeCollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x2216f80
+const char * SavingTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from SavingTypes";
+}
 
-
-
+// Linux XP2 RVA 0x2216f90
+const char * SavingTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, SavingType FROM SavingTypes ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

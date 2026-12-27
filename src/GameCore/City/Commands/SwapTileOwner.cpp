@@ -31,7 +31,6 @@
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/City/Commands/SwapTileOwner.cpp.h"
 
 namespace Serialization {
 OStream& operator<<(OStream& saveTo, const GameCore::PlotCoord& readFrom);

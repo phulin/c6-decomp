@@ -1,7 +1,6 @@
 #include "GameCore/Definition/WMDCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/WMD.hpp"
-#include "au/GameCore/Definition/WMDCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,8 +24,16 @@ GameCore::Definition::WMD * WMDCollectionBuilder::BuildDefinition(::Database::ID
     return row;
 }
 
+// Linux XP2 RVA 0x221f590
+const char * WMDCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from WMDs";
+}
 
-
-
+// Linux XP2 RVA 0x221f5a0
+const char * WMDCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AffectBuildings, AffectImprovements, AffectPopulation, AffectResources, AffectRoutes, "
+           "AffectUnits, BlastRadius, FalloutDuration, ICBMStrikeRange, Maintenance, Name, WeaponType FROM WMDs "
+           "ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

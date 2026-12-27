@@ -1,5 +1,6 @@
 #pragma once
 #include "GameCore/AI/TechTreeAnalysis.hpp"
+#include "AutoVariableString.hpp"
 inline bool GameCore::AI::TechTreeAnalysis::HasTech() const {
     return m_hasTech;
 }
@@ -33,4 +34,13 @@ inline GameCore::UnitTypes TechTreeAnalysis::GetUnit(int i) const { return m_uni
 }
 namespace GameCore::AI {
 inline TechTreeAnalysis::~TechTreeAnalysis() = default;
+}
+namespace GameCore::AI {
+inline AutoVariableString TechTreeAnalysis::toString() const {
+    AutoVariableString text;
+    text.reserve(0x80);
+    text.sprintf("Goal: %d, Next: %d, Value: %3.1f, Full Value: %3.1f, Turns: %d",
+        m_tech, m_nextTech, m_value.AsFloat(), m_fullValue.AsFloat(), m_turnsToResearch);
+    return text;
+}
 }

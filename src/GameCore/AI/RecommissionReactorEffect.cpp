@@ -10,7 +10,6 @@
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/RecommissionReactorEffect.cpp.h"
 
 namespace GameCore::AI {
 

@@ -3,7 +3,6 @@
 #include "GameCore/Definition/BarbarianTribe_MapConditionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
-#include "au/GameCore/Definition/BarbarianTribe_MapConditionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -33,8 +32,15 @@ GameCore::Definition::BarbarianTribe_MapCondition * BarbarianTribe_MapConditionC
     return row;
 }
 
+// Linux XP2 RVA 0x21eaad0
+const char * BarbarianTribe_MapConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribe_MapConditions";
+}
 
-
-
+// Linux XP2 RVA 0x21eaae0
+const char * BarbarianTribe_MapConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, FeatureType, Invert, MapConditionSetType, Range, ResourceType, TerrainType FROM "
+           "BarbarianTribe_MapConditions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

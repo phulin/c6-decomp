@@ -1,6 +1,5 @@
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Economic/Manager.cpp.h"
 
 namespace Serialization {
 

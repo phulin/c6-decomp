@@ -1,6 +1,5 @@
 #include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Unit.cpp.h"
 
 namespace Serialization {
 

@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/GovernorPromotion.hpp"
 #include "GameCore/Definition/GovernorPromotion.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::GovernorPromotion::GetTypeHash() const {
     return m_GovernorPromotionTypeHash;
 }
@@ -47,6 +50,17 @@ inline void GovernorPromotion::SetDescription(const char * description) {
 }
 }
 namespace GameCore::Definition {
+inline void GovernorPromotion::SetGovernorPromotionType(const char * governorPromotionType) {
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+        m_GovernorPromotionTypeHash = GameCore::Utilities::MakeHash(governorPromotionType);
+    } else {
+        m_GovernorPromotionType.Empty();
+        m_GovernorPromotionTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void GovernorPromotion::SetName(const char * name) {
     if (name) {
         m_Name = name;
@@ -67,6 +81,9 @@ namespace GameCore::Definition {
 inline const char * GovernorPromotion::GetName() const {
     return m_Name.c_str();
 }
+}
+namespace GameCore::Definition {
+inline GovernorPromotion::~GovernorPromotion() = default;
 }
 namespace GameCore::Definition {
 inline const GovernorReferenceCollection & GovernorPromotion::GetGovernorCollection() const {

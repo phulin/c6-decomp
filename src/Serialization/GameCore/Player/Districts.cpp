@@ -12,7 +12,6 @@
 #include "GameCore/Player/DistrictUnlockCivic.hpp"
 #include "GameCore/Player/DistrictUnlockTech.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player/Districts.cpp.h"
 
 namespace Serialization {
 

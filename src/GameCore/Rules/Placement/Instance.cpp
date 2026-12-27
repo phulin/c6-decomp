@@ -58,7 +58,6 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
-#include "au/GameCore/Rules/Placement/Instance.cpp.h"
 
 namespace GameCore::Rules::Placement {
 

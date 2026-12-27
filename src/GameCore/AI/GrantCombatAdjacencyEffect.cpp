@@ -6,7 +6,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-#include "au/GameCore/AI/GrantCombatAdjacencyEffect.cpp.h"
 
 namespace GameCore::AI {
 

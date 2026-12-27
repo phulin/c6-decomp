@@ -1,11 +1,12 @@
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Operation/OperationTarget.hpp"
-#include "au/GameCore/AI/Operation/OperationTarget.cpp.h"
 
 namespace GameCore::AI::Operation {
 
-
+// Linux XP2 RVA 0x215e040
+OperationTarget::OperationTarget()
+    : Enemy(PlayerTypes::NO_PLAYER), TargetType(AiTargetType::NO_AI_TARGET) {}
 
 // Linux XP2 RVA 0x215cc70
 AutoVariableString OperationTarget::toString() const {

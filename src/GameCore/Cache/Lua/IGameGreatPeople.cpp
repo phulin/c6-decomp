@@ -3,7 +3,6 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IGameGreatPeople.cpp.h"
 
 namespace GameCore::Cache::Lua {
 

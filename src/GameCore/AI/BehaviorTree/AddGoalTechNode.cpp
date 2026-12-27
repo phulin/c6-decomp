@@ -54,7 +54,6 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/AI/BehaviorTree/AddGoalTechNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

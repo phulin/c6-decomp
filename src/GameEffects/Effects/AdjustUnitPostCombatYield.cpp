@@ -18,7 +18,6 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustUnitPostCombatYield.cpp.h"
 
 // Linux XP2 RVA 0x23d85e0
 void GameEffects::Effects::AdjustUnitPostCombatYield::AttachModifier(int modifierId) {

@@ -30,7 +30,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/Functions.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Messages/UnitCommand.cpp.h"
 
 // Linux XP2 RVA 0x2d28870
 bool GameCore::Messages::UnitCommand::GetUnreadiesTurn() const {

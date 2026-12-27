@@ -21,7 +21,6 @@
 #include "GameCore/Unit/Religion.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/LaunchInquisition.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -84,7 +83,7 @@ void LaunchInquisition::Start(GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Node &, GameCore::Unit::Operations::StartData & kCallerData) {
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         GameCore::Reporting::Event::Send(
-            0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+            GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     }
 
     auto & player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -107,7 +106,7 @@ void LaunchInquisition::Start(GameCore::Unit::Instance * pkUnit,
         pkUnit->FinishMoves();
     } else {
         GameCore::Reporting::Event::Send(
-            0xc1300ee7u, pkUnit->GetComponentID(), 0);
+            GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
     }
     kCallerData.bDelete = true;

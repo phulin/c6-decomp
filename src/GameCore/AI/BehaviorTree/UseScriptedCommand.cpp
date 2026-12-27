@@ -11,7 +11,6 @@
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/AI/BehaviorTree/UseScriptedCommand.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

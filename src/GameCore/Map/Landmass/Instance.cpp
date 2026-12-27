@@ -18,7 +18,6 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
 #include "GameCore/Map/Landmass/Instance.hpp"
-#include "au/GameCore/Map/Landmass/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2d027a0
 bool GameCore::Map::Landmass::Instance::IsWater() const {
@@ -34,9 +33,15 @@ Instance::~Instance() = default;
 
 namespace GameCore::Map {
 
+// Linux XP2 RVA 0x2cefcd0
+void Landmass::Instance::SetID(int iID) {
+    m_iID = iID;
+}
 
-
-
+// Linux XP2 RVA 0x2d19d20
+const GameCore::PlotCoord & Landmass::Instance::GetCentroid() const {
+    return m_kCentroid;
+}
 
 } // namespace GameCore::Map
 

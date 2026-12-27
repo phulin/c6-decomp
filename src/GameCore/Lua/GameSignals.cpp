@@ -14,7 +14,6 @@
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "FixedPointT.hpp"
-#include "au/GameCore/Lua/GameSignals.cpp.h"
 
 #include <utility>
 

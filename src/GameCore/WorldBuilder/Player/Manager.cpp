@@ -3,7 +3,6 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
-#include "au/GameCore/WorldBuilder/Player/Manager.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 

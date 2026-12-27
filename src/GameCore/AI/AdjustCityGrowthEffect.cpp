@@ -6,7 +6,6 @@
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityGrowthEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

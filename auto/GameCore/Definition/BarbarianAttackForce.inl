@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
-#include "GameCore/Definition/Difficulty.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::BarbarianAttackForce::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -49,6 +52,17 @@ inline int32 GameCore::Definition::BarbarianAttackForce::GetNumSupportUnits() co
 }
 inline bool GameCore::Definition::BarbarianAttackForce::IsRaidingForce() const {
     return m_RaidingForce;
+}
+namespace GameCore::Definition {
+inline void BarbarianAttackForce::SetAttackForceType(const char * attackForceType) {
+    if (attackForceType) {
+        m_AttackForceType = attackForceType;
+        m_AttackForceTypeHash = GameCore::Utilities::MakeHash(attackForceType);
+    } else {
+        m_AttackForceType.Empty();
+        m_AttackForceTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void BarbarianAttackForce::SetMaxDifficultyReference(const GameCore::Definition::Difficulty * maxDifficultyReference) { m_MaxDifficultyReference = maxDifficultyReference; }

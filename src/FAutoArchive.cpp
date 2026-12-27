@@ -1,6 +1,7 @@
 #include "FAutoArchive.hpp"
-#include "au/FAutoArchive.cpp.h"
 
+// Linux XP2 RVA 0x1fe9980
+std::uint64_t FAutoArchive::GetID() const { return header.GetID(); }
 
-
-
+// Linux XP2 RVA 0x1fe9950
+FGameSyncInterface* FAutoArchive::GetGameSyncManager() { return gameSyncManager; }

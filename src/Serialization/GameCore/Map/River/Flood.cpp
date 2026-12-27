@@ -1,7 +1,6 @@
 #include "GameCore/Map/River/Flood.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Map/River/Flood.cpp.h"
 
 namespace Serialization {
 

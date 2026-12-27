@@ -38,7 +38,6 @@
 #include "GameCore/UnitActivityTypes.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/Paradrop.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -174,7 +173,7 @@ void Paradrop::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()),
                           pkUnit->GetComponentID(), 0);
-    Reporting::Event::Send(0x2e056017u, pkUnit->GetComponentID(),
+    Reporting::Event::Send(Reporting::Event::Type(0x2e056017u), pkUnit->GetComponentID(),
                           pkUnit->GetLocation(), target.x, target.y);
     Context::Globals::GetGame()->GetSignals().OnUnitParadropped.Dispatch(pkUnit, target);
     GameCore::Unit::Placement::Set(pkUnit->EditFormation(), target, 1, 0);

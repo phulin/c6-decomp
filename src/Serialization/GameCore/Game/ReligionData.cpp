@@ -1,6 +1,5 @@
 #include "GameCore/Game/ReligionData.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/ReligionData.cpp.h"
 
 #include <algorithm>
 

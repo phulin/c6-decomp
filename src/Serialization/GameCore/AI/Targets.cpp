@@ -9,7 +9,6 @@
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/Targets.cpp.h"
 
 namespace Serialization {
 

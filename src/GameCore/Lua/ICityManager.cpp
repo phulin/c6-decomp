@@ -13,7 +13,6 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Lua/Details/Functions.hpp"
-#include "au/GameCore/Lua/ICityManager.cpp.h"
 
 namespace GameCore::Lua {
 

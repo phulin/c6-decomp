@@ -57,7 +57,6 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Trade.hpp"
-#include "au/GameCore/AI/Trade/Player.cpp.h"
 
 #include <algorithm>
 

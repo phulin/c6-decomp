@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/AI/DealItemEval.hpp"
 namespace GameCore::AI {
+inline DealItemEval::DealItemEval() : DealItemIndex(0), DealItemValue(0), NumItems(0) {}
+}
+namespace GameCore::AI {
 inline GameCore::AI::DealItemEval DealItemEval::operator+(const GameCore::AI::DealItemEval & rhs) const {
     DealItemEval total;
     if (DealItemValue + rhs.DealItemValue <= FixedPoint{100}) {

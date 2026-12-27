@@ -1,4 +1,4 @@
 #include "FAutoArchiveHeader.hpp"
-#include "au/FAutoArchiveHeader.cpp.h"
 
-
+// Linux XP2 RVA 0x1fd0e10
+uint64 FAutoArchiveHeader::GetID() const { return m_id; }

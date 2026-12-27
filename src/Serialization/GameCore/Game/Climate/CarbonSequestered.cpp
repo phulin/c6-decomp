@@ -1,7 +1,6 @@
 #include "GameCore/Game/Climate/CarbonSequestered.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Climate/CarbonSequestered.cpp.h"
 
 namespace Serialization {
 

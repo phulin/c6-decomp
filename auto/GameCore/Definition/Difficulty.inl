@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/Difficulty.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Difficulty::GetTypeHash() const {
     return m_DifficultyTypeHash;
 }
@@ -15,6 +17,17 @@ inline int32 GameCore::Definition::Difficulty::GetDatabaseRowId() const noexcept
 }
 inline void GameCore::Definition::Difficulty::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void Difficulty::SetDifficultyType(const char * difficultyType) {
+    if (difficultyType) {
+        m_DifficultyType = difficultyType;
+        m_DifficultyTypeHash = GameCore::Utilities::MakeHash(difficultyType);
+    } else {
+        m_DifficultyType.Empty();
+        m_DifficultyTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Difficulty::SetName(const char * name) {

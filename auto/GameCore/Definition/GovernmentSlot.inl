@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Definition/GovernmentSlot.inl"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline bool GameCore::Definition::GovernmentSlot::IsAllowsAnyPolicy() const {
     return m_AllowsAnyPolicy;
 }
@@ -22,6 +24,17 @@ inline void GameCore::Definition::GovernmentSlot::SetCollectionIndex(uint32 inde
 }
 namespace GameCore::Definition {
 inline const char * GovernmentSlot::GetTypeName() const { return m_GovernmentSlotType.c_str(); }
+}
+namespace GameCore::Definition {
+inline void GovernmentSlot::SetGovernmentSlotType(const char * governmentSlotType) {
+    if (governmentSlotType) {
+        m_GovernmentSlotType = governmentSlotType;
+        m_GovernmentSlotTypeHash = GameCore::Utilities::MakeHash(governmentSlotType);
+    } else {
+        m_GovernmentSlotType.Empty();
+        m_GovernmentSlotTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void GovernmentSlot::SetName(const char * name) {

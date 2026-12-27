@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/PseudoYield.inl"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::PseudoYield::GetTypeHash() const {
     return m_PseudoYieldTypeHash;
 }
@@ -19,6 +21,17 @@ inline void GameCore::Definition::PseudoYield::SetDefaultValue(float defaultValu
 }
 inline void GameCore::Definition::PseudoYield::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void PseudoYield::SetPseudoYieldType(const char * pseudoYieldType) {
+    if (pseudoYieldType) {
+        m_PseudoYieldType = pseudoYieldType;
+        m_PseudoYieldTypeHash = GameCore::Utilities::MakeHash(pseudoYieldType);
+    } else {
+        m_PseudoYieldType.Empty();
+        m_PseudoYieldTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void PseudoYield::ResolveProperties(::Database::IDatabaseQuery1 * query) {

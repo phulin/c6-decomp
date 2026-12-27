@@ -7,11 +7,12 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
-#include "au/GameEffects/Objects/Game.cpp.h"
 
 namespace GameEffects::Objects {
 
-
+// Linux XP2 RVA 0x23eb610
+Game::Game(GameEffects::GameSubType subType, int32_t subValue)
+    : m_SubType(subType), m_SubValue(subValue) {}
 
 // Linux XP2 RVA 0x23eb6a0
 GameEffects::ModifierObjectReference Game::GetPrimaryObject() {
@@ -28,7 +29,10 @@ std::string Game::GetName() const {
     return "Game";
 }
 
-
+// Linux XP2 RVA 0x23eb940
+int32_t Game::GetGameSubValue() const {
+    return m_SubValue;
+}
 
 // Linux XP2 RVA 0x23eb950
 GameCore::Game::Instance * Game::EditGame() { return GameCore::Context::Globals::EditGame(); }
@@ -44,7 +48,8 @@ std::string GameEffects::Objects::Game::ToString() const { return "Game"; }
 // Linux XP2 RVA 0x23eb920
 bool GameEffects::Objects::Game::IsTemporary() const { return false; }
 
-
+// Linux XP2 RVA 0x23eb930
+GameEffects::GameSubType GameEffects::Objects::Game::GetGameSubType() const { return m_SubType; }
 
 namespace GameEffects::Objects {
 

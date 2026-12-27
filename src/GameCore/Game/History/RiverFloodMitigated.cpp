@@ -4,7 +4,6 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
-#include "au/GameCore/Game/History/RiverFloodMitigated.cpp.h"
 
 namespace GameCore::Game::History {
 

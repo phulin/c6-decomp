@@ -36,7 +36,6 @@
 #include "Serialization/OStream.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
-#include "au/GameCore/Game/Processor.cpp.h"
 
 template<class T, size_t N, bool Overflow, class Allocator>
 AutoVariableString& operator<<(AutoVariableString&, const eastl::fixed_vector<T, N, Overflow, Allocator>&);
@@ -349,7 +348,7 @@ bool Processor::IsNewTurn() {
 
 // Linux XP2 RVA 0x2a0c460
 void Processor::BeginTurn() {
-    GameCore::Reporting::Event::Send(0x1e39e493u,
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1e39e493u),
         Context::Globals::GetGame()->m_iCurrentTurn.get() + static_cast<int>(ms_bAdvanceTurn));
     Player::Processor::BeginTurn();
     Phase::Processor::BeginTurn();
@@ -363,7 +362,7 @@ void Processor::BeginTurn() {
 
     GameCore::Game::Instance * game = Context::Globals::GetGame();
     game->DoBeginTurn();
-    GameCore::Reporting::Event::Send(0x21535587u,
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x21535587u),
         Context::Globals::GetGame()->m_iCurrentTurn.get());
     Context::Globals::GetGame()->GetSignals().OnGameTurnStarted.Dispatch(
         static_cast<uint>(Context::Globals::GetGame()->m_iCurrentTurn.get()));
@@ -382,7 +381,7 @@ void Processor::EndTurn() {
 
     LOG_TURN(551, "Game Turn Ended: %i\r\n", Context::Globals::GetGame()->m_iCurrentTurn.get());
 
-    GameCore::Reporting::Event::Send(0x66ade3b3u,
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x66ade3b3u),
         Context::Globals::GetGame()->m_iCurrentTurn.get());
     Context::Globals::GetGame()->GetSignals().OnGameTurnEnded.Dispatch(
         static_cast<uint>(Context::Globals::GetGame()->m_iCurrentTurn.get()));

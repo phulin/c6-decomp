@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/EmergencyReward.hpp"
 #include "GameCore/Definition/EmergencyReward.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::EmergencyReward::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -22,6 +25,28 @@ inline int32 GameCore::Definition::EmergencyReward::GetDatabaseRowId() const noe
 }
 inline void GameCore::Definition::EmergencyReward::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void EmergencyReward::SetEmergencyType(const char * emergencyType) {
+    if (emergencyType) {
+        m_EmergencyType = emergencyType;
+        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
+    } else {
+        m_EmergencyType.Empty();
+        m_EmergencyTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void EmergencyReward::SetModifierID(const char * modifierID) {
+    if (modifierID) {
+        m_ModifierID = modifierID;
+        m_ModifierIDHash = GameCore::Utilities::MakeHash(modifierID);
+    } else {
+        m_ModifierID.Empty();
+        m_ModifierIDHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void EmergencyReward::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}

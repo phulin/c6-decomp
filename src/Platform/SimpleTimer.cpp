@@ -1,13 +1,13 @@
 #include "Platform/SimpleTimer.hpp"
 #include "Platform/Counter.hpp"
-#include "au/Platform/SimpleTimer.cpp.h"
 
 namespace Platform {
 
 // Linux XP2 RVA 0x1fc9530
 SimpleTimer::SimpleTimer() : m_mark(QueryPlatformCounter()) {}
 
-
+// Linux XP2 RVA 0x1fc9540
+void SimpleTimer::Reset() { Mark(); }
 
 // Linux XP2 RVA 0x1fc9550
 double SimpleTimer::Mark() {

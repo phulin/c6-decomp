@@ -22,7 +22,6 @@
 #include "Platform/Allocator.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Messages/GamePaused.cpp.h"
 
 // Linux XP2 RVA 0x2d23220
 bool GameCore::Messages::GamePaused::GetUnreadiesTurn() const {

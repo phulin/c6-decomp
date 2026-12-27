@@ -2,7 +2,6 @@
 #include "GameCore/AI/AdjustUnitBypassWallEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-#include "au/GameCore/AI/AdjustUnitBypassWallEffect.cpp.h"
 
 namespace GameCore::AI {
 

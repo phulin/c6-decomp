@@ -27,7 +27,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
-#include "au/GameCore/Messages/GameTurnComplete.cpp.h"
 
 // Linux XP2 RVA 0x2d233c0
 bool GameCore::Messages::GameTurnComplete::GetUnreadiesTurn() const {

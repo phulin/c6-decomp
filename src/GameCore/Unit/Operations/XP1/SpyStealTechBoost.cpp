@@ -27,7 +27,6 @@
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Operations/XP1/SpyStealTechBoost.cpp.h"
 
 namespace GameCore::Unit::Operations::XP1 {
 

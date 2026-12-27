@@ -21,7 +21,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/City/Manager.hpp"
-#include "au/GameCore/Cache/City/Manager.cpp.h"
 
 namespace GameCore::Cache::City {
 

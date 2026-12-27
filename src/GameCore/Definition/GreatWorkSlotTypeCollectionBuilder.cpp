@@ -1,7 +1,6 @@
 #include "GameCore/Definition/GreatWorkSlotTypeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
-#include "au/GameCore/Definition/GreatWorkSlotTypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,8 +13,14 @@ GameCore::Definition::GreatWorkSlotType * GreatWorkSlotTypeCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x21fdd00
+const char * GreatWorkSlotTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorkSlotTypes";
+}
 
-
-
+// Linux XP2 RVA 0x21fdd10
+const char * GreatWorkSlotTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkSlotType FROM GreatWorkSlotTypes ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -20,7 +20,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Congress.hpp"
-#include "au/GameEffects/Requirements/PlayerFavorLead.cpp.h"
 
 #include <cstdlib>
 

@@ -4,7 +4,6 @@
 #include "GameCore/AI/SettleScoreInformation.hpp"
 #include "GameCore/Cache/AI/GrandStrategic.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
-#include "au/GameCore/Cache/AI/GrandStrategicUpdate.cpp.h"
 
 namespace GameCore::Cache::AI {
 

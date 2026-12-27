@@ -4,7 +4,6 @@
 #include "GameCore/Definition/MapCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Map.hpp"
-#include "au/GameCore/Definition/MapCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -39,8 +38,17 @@ GameCore::Definition::Map * MapCollectionBuilder::BuildDefinition(::Database::ID
     return row;
 }
 
+// Linux XP2 RVA 0x22021c0
+const char * MapCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Maps";
+}
 
-
-
+// Linux XP2 RVA 0x22021d0
+const char * MapCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Continents, DefaultPlayers, Description, EstimatedNumCities, FeatureGrainChange, "
+           "FogTilesPerBarbarianCamp, GridHeight, GridWidth, MapSizeType, Name, NumCitiesPolicyCostMod, "
+           "NumCitiesTechCostMod, NumCitiesUnhealthPercent, NumNaturalWonders, PlateValue, ResearchPercent, "
+           "TargetNumCities, TerrainGrainChange, UnitNameModifier FROM Maps ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

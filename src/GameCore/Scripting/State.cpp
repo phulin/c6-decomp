@@ -7,7 +7,6 @@
 #include "lua_State.hpp"
 #include "String/Buffer.hpp"
 #include "String/Buffer.inl"
-#include "au/GameCore/Scripting/State.cpp.h"
 
 #include <cstddef>
 

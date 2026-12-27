@@ -1,6 +1,5 @@
 #include "GameCore/Cache/Unit/RockBand.hpp"
 #include "GameCore/Unit/RockBand.hpp"
-#include "au/GameCore/Cache/Unit/RockBandUpdate.cpp.h"
 
 namespace GameCore::Cache::Unit {
 

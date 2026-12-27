@@ -7,11 +7,12 @@
 #include "GameCore/Unit/Reflection/Variants1.hpp"
 #include "Types/guid_t.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Interfaces/IUnit1.cpp.h"
 
 namespace GameCore::Interfaces {
 
-
+// Linux XP2 RVA 0x2c93da0
+// Linux XP2 RVA 0x2c93db0
+IUnit1::~IUnit1() = default;
 
 // Linux XP2 RVA 0x2c93d00
 ::Types::GUID IUnit1::GetInterfaceId() {

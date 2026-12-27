@@ -23,7 +23,6 @@
 #include "HEXVec_i.hpp"
 #include "Hex/EnumerateNeighborhood.inl"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/FeatureAdjacencyEffect.cpp.h"
 
 namespace GameCore::AI {
 

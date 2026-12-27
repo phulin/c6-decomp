@@ -3,7 +3,6 @@
 #include "GameCore/Definition/Policy_XP1CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Policy_XP1.hpp"
-#include "au/GameCore/Definition/Policy_XP1CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -28,8 +27,15 @@ GameCore::Definition::Policy_XP1 * Policy_XP1CollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x2205c30
+const char * Policy_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Policies_XP1";
+}
 
-
-
+// Linux XP2 RVA 0x2205c40
+const char * Policy_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, MaximumGameEra, MinimumGameEra, PolicyType, RequiresDarkAge, RequiresGoldenAge FROM "
+           "Policies_XP1 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

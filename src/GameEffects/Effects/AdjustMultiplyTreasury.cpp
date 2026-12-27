@@ -10,7 +10,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustMultiplyTreasury.cpp.h"
 
 // Linux XP2 RVA 0x234dd20
 bool GameEffects::Effects::AdjustMultiplyTreasury::SupportsRemove() const {

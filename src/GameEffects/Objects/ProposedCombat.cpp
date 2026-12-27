@@ -22,7 +22,6 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "RecycledIDContainer.hpp"
-#include "au/GameEffects/Objects/ProposedCombat.cpp.h"
 
 // Linux XP2 RVA 0x23ef760
 bool GameEffects::Objects::ProposedCombat::IsFixedLocation() const {

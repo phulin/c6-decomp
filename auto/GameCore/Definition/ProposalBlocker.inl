@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/ProposalBlocker.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::ProposalBlocker::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -16,6 +18,17 @@ inline void ProposalBlocker::SetDescription(const char * description) {
         m_Description = description;
     } else {
         m_Description.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void ProposalBlocker::SetProposalBlockerType(const char * proposalBlockerType) {
+    if (proposalBlockerType) {
+        m_ProposalBlockerType = proposalBlockerType;
+        m_ProposalBlockerTypeHash = GameCore::Utilities::MakeHash(proposalBlockerType);
+    } else {
+        m_ProposalBlockerType.Empty();
+        m_ProposalBlockerTypeHash = 0;
     }
 }
 }

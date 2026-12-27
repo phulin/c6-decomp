@@ -8,7 +8,6 @@
 #include "Serialization/FieldStreams.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/AI/CitySiteEvaluation.cpp.h"
 
 namespace Serialization {
 

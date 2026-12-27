@@ -9,11 +9,11 @@
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Lua/MethodWrapper.inl"
-#include "au/GameCore/Cache/Lua/ICityCitizens.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-
+// Linux XP2 RVA 0x2773e40
+const char * ICityCitizens::GetTypeName() { return "CacheCityCitizens"; }
 
 // Linux XP2 RVA 0x27767b0
 void ICityCitizens::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

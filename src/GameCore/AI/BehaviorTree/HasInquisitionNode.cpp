@@ -1,7 +1,6 @@
 #include "GameCore/AI/BehaviorTree/HasInquisitionNode.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "au/GameCore/AI/BehaviorTree/HasInquisitionNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

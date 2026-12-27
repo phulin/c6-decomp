@@ -7,7 +7,6 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/Game/History/CityTransferredMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

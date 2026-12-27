@@ -1,7 +1,6 @@
 #include "GameCore/Definition/GreatWorkModifierCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatWorkModifier.hpp"
-#include "au/GameCore/Definition/GreatWorkModifierCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::GreatWorkModifier * GreatWorkModifierCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x21fda40
+const char * GreatWorkModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorkModifiers";
+}
 
-
-
+// Linux XP2 RVA 0x21fda50
+const char * GreatWorkModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatWorkType, ModifierID FROM GreatWorkModifiers ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

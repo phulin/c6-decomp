@@ -1,7 +1,6 @@
 #include "GameCore/Definition/RandomEvent_PillagedBuildingCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_PillagedBuilding.hpp"
-#include "au/GameCore/Definition/RandomEvent_PillagedBuildingCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::RandomEvent_PillagedBuilding * RandomEvent_PillagedBuildin
     return row;
 }
 
+// Linux XP2 RVA 0x22098e0
+const char * RandomEvent_PillagedBuildingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_PillagedBuildings";
+}
 
-
-
+// Linux XP2 RVA 0x22098f0
+const char * RandomEvent_PillagedBuildingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, RandomEventType FROM RandomEvent_PillagedBuildings ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

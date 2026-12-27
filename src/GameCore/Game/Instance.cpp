@@ -53,7 +53,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Game/InstancePlayers.inl"
-#include "au/GameCore/Game/Instance.cpp.h"
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
 namespace GameCore::Message::SignalBase {
@@ -89,7 +88,10 @@ void Instance::UninitializeComponents() {
         EditComponentByIndex(count - 1)->Uninitialize();
 }
 
-
+// Linux XP2 RVA 0x2667800
+GameCore::GameSummary::Instance & Instance::EditGameSummary() {
+    return *m_pkGameSummary;
+}
 
 // Linux XP2 RVA 0x2667a40
 bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
@@ -97,22 +99,40 @@ bool Instance::IsKindOf(uint uiType) const { return uiType == 0; }
 // Linux XP2 RVA 0x2667a50
 bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
 
+// Linux XP2 RVA 0x290d950
+GameCore::GameSummary::Instance & Instance::GetGameSummary() {
+    return *m_pkGameSummary;
+}
 
+// Linux XP2 RVA 0x2d7b500
+const GameCore::GameSummary::Instance & Instance::GetGameSummary() const {
+    return *m_pkGameSummary;
+}
 
+// Linux XP2 RVA 0x21043d0
+const GameCore::AI::GlobalAi & Instance::GetGlobalAi() const {
+    return *m_pkGlobalAi;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x21043f0
+bool Instance::HasGlobalAi() const {
+    return m_pkGlobalAi != nullptr;
+}
 
 // Linux XP2 RVA 0x27a1060
 const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const {
     return *m_pkAnalysisManager;
 }
 
+// Linux XP2 RVA 0x2667830
+GameCore::Analysis::Manager & Instance::EditAnalysisManager() {
+    return *m_pkAnalysisManager;
+}
 
-
-
+// Linux XP2 RVA 0x2d7b4d0
+const GameCore::Random & Instance::GetSyncRandom() const {
+    return m_kSyncRandom.get();
+}
 
 // Linux XP2 RVA 0x2661cb0
 bool Instance::IsTurnProcessing() const {
@@ -199,19 +219,40 @@ const GameCore::Player::Instance & Instance::GetPlayer(GameCore::PlayerTypes ePl
     return m_pkPlayers->GetPlayer(ePlayer);
 }
 
+// Linux XP2 RVA 0x2667730
+GameCore::Player::Manager & Instance::EditPlayerManager() {
+    return *m_pkPlayers;
+}
 
+// Linux XP2 RVA 0x214f390
+GameCore::Map::Instance & Instance::EditMap() {
+    return *m_pkMap;
+}
 
+// Linux XP2 RVA 0x20de950
+const GameCore::Game::GlobalParameters & Instance::GetParameters() {
+    return *m_pkFixedParameters;
+}
 
+// Linux XP2 RVA 0x21043e0
+GameCore::AI::GlobalAi & Instance::EditGlobalAi() {
+    return *m_pkGlobalAi;
+}
 
+// Linux XP2 RVA 0x26677f0
+GameCore::Game::VictoryManager & Instance::EditVictoryManager() {
+    return *m_pkVictoryManager;
+}
 
+// Linux XP2 RVA 0x2003820
+GameCore::Game::VictoryManager & Instance::GetVictoryManager() {
+    return *m_pkVictoryManager;
+}
 
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x242a320
+const GameCore::Game::VictoryManager & Instance::GetVictoryManager() const {
+    return *m_pkVictoryManager;
+}
 
 // Linux XP2 RVA 0x2661d30
 GameEffects::Instance * Instance::GetGameEffects() {
@@ -233,7 +274,10 @@ GameCore::Context::Instance & Instance::EditParent() {
     return *m_pkParent;
 }
 
-
+// Linux XP2 RVA 0x289bdb0
+bool Instance::IsGameStateLocked() const {
+    return m_uiGameStateLock != 0;
+}
 
 // Linux XP2 RVA 0x2660620
 const GameCore::Game::Instance & Instance::Get() {
@@ -252,21 +296,28 @@ bool Instance::IsInstanced() {
 
 } // namespace GameCore::Game
 
-
+// Linux XP2 RVA 0x1fe2220
+GameCore::Map::Instance& GameCore::Game::Instance::GetMap() {
+    return *m_pkMap;
+}
 
 // Linux XP2 RVA 0x2661530
 bool GameCore::Game::Instance::IsInitialized() const { return m_Initialized; }
 
+// Linux XP2 RVA 0x2167500
+bool GameCore::Game::Instance::IsUninitializing() const { return m_Uninitializing; }
 
-
-
+// Linux XP2 RVA 0x2425200
+int GameCore::Game::Instance::GetMaxGameTurns() const { return m_iMaxTurns.get(); }
 
 // Linux XP2 RVA 0x1fe4810
 int GameCore::Game::Instance::GetCurrentGameTurn() const { return m_iCurrentTurn.get(); }
 
+// Linux XP2 RVA 0x281b720
+bool GameCore::Game::Instance::IsPaused() const { return m_gamePaused.get(); }
 
-
-
+// Linux XP2 RVA 0x2421a60
+const ::Data::TypedVariantMap & GameCore::Game::Instance::GetDynamicProperties() const { return m_kProperties.get(); }
 
 // Linux XP2 RVA 0x2661e40
 void GameCore::Game::Instance::DoBeginTurn() {}
@@ -580,7 +631,7 @@ int Instance::GetGameEndTurn() const {
 // Linux XP2 RVA 0x2661df0
 void Instance::SetPaused(bool gamePaused) {
     CopyAssignment(m_gamePaused, gamePaused);
-    GameCore::Reporting::Event::Send(0x562fd140u, int(gamePaused));
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x562fd140u), int(gamePaused));
 }
 
 // Linux XP2 RVA 0x2661e30
@@ -593,7 +644,10 @@ void Instance::SetCurrentGameTurn(int iTurn) {
     CopyAssignment(m_iCurrentTurn, iTurn);
 }
 
-
+// Linux XP2 RVA 0x2cb3d90
+GameCore::Game::GameID Instance::GetComponentID() const {
+    return GameCore::Game::GameID(GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME);
+}
 
 // Linux XP2 RVA 0x2cb53a0
 GameCore::Random::SeedType Instance::GetRandomSeed() const {

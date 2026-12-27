@@ -20,7 +20,6 @@
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/PriorityTarget.cpp.h"
 
 namespace GameCore::Unit::Commands {
 

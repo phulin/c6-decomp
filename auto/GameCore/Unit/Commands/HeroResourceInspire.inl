@@ -1,0 +1,48 @@
+#pragma once
+#include "GameCore/Unit/Commands/HeroResourceInspire.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/UnitCommandCollection.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
+namespace GameCore::Unit::Commands {
+inline void HeroResourceInspire::Register() {
+    Manager{}.Edit().Register(Create());
+}
+}
+namespace GameCore::Unit::Commands {
+inline HeroResourceInspire::HeroResourceInspire() {
+    m_uiCommandTypeHash = Types::RESOURCE_INSPIRE;
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
+        m_iRewardScience = static_cast<int>(command->GetProperty(0xb831a0ccu));
+        m_iRewardCulture = static_cast<int>(command->GetProperty(0x698f0d8fu));
+    }
+    Initialize();
+}
+}

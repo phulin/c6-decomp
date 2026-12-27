@@ -96,7 +96,6 @@
 #include "String/Basic.hpp"
 #include "Types/Vector.inl"
 #include "Types/VectorSize.inl"
-#include "au/GameCore/AI/GrandStrategic.cpp.h"
 #include <algorithm>
 #include <functional>
 #include <utility>
@@ -209,19 +208,40 @@ void GrandStrategic::InitializeSignals() {
         Message::Slot(this, &GrandStrategic::OnPopulationChanged));
 }
 
+// Linux XP2 RVA 0x1fe2950
+bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
+    return m_favoredProjects[static_cast<long long>(project)] > 0;
+}
 
+// Linux XP2 RVA 0x200dc10
+int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
+    return m_unitPriorityBoost[static_cast<long long>(unit)];
+}
 
+// Linux XP2 RVA 0x210a6c0
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditSettlementValues() {
+    return m_settlementValues;
+}
 
+// Linux XP2 RVA 0x210b410
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredAgendas() {
+    return m_favoredAgendas;
+}
 
+// Linux XP2 RVA 0x210e3c0
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredProjects() {
+    return m_favoredProjects;
+}
 
+// Linux XP2 RVA 0x2110130
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetYieldPriorityBoosts() {
+    return m_yieldPriorityBoost;
+}
 
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2112870
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::EditFavoredCommemorations() {
+    return m_favoredCommemorations;
+}
 
 // Linux XP2 RVA 0x2122f70
 GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(
@@ -548,7 +568,10 @@ void GrandStrategic::GetBestSettleLocations(
     }
 }
 
-
+// Linux XP2 RVA 0x29fbcc0
+int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
+    return m_favoredAgendas[static_cast<long long>(agenda)];
+}
 
 // Linux XP2 RVA 0x2123af0
 GameCore::FixedPoint GrandStrategic::GetPlayerDiscount() const {
@@ -637,11 +660,14 @@ GrandStrategic::~GrandStrategic() = default;
 
 } // namespace GameCore::AI
 
+// Linux XP2 RVA 0x21d65f0
+const GameCore::AI::CityPlanner & GameCore::AI::GrandStrategic::GetCityPlanner() const { return m_cityPlanner.get(); }
 
+// Linux XP2 RVA 0x21de290
+bool GameCore::AI::GrandStrategic::IsOnIsland() const { return m_isOnIsland.get(); }
 
-
-
-
+// Linux XP2 RVA 0x2702e50
+const ::Types::Vector<::Types::pair<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> >, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::GrandStrategic::GetScriptedUnitCommands() const { return m_scenarioSpecificCommands; }
 
 namespace GameCore::AI {
 

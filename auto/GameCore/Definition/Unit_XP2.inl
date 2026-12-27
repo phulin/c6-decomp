@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Unit_XP2.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Unit_XP2::GetTypeHash() const {
     return m_UnitTypeHash;
 }
@@ -58,6 +61,17 @@ inline bool GameCore::Definition::Unit_XP2::IsCanFormMilitaryFormation() const {
 }
 inline uint32 GameCore::Definition::Unit_XP2::GetResourceMaintenanceTypeHash() const {
     return m_ResourceMaintenanceTypeHash;
+}
+namespace GameCore::Definition {
+inline void Unit_XP2::SetUnitType(const char * unitType) {
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Unit_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {

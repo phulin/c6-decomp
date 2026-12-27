@@ -5,7 +5,6 @@
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/OwnerUnit.cpp.h"
 
 namespace GameEffects::Collections {
 

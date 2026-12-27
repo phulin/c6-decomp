@@ -1,6 +1,5 @@
 // Registers every historic moment handler on startup, in XP2's order.
 #include "GameCore/AutoRegister.hpp"
-#include "au/GameCore/Game/History/Registration.cpp.h"
 
 #define REGISTER(type) \
     namespace GameCore::Game::History { class type; } \

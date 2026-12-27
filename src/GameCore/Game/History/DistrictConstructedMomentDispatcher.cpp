@@ -16,7 +16,6 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/YieldTypes.hpp"
-#include "au/GameCore/Game/History/DistrictConstructedMomentDispatcher.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE;

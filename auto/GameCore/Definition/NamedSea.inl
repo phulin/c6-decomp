@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/NamedSea.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::NamedSea::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -19,6 +22,17 @@ inline void NamedSea::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void NamedSea::SetNamedSeaType(const char * namedSeaType) {
+    if (namedSeaType) {
+        m_NamedSeaType = namedSeaType;
+        m_NamedSeaTypeHash = GameCore::Utilities::MakeHash(namedSeaType);
+    } else {
+        m_NamedSeaType.Empty();
+        m_NamedSeaTypeHash = 0;
     }
 }
 }

@@ -19,7 +19,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/Requirements/PlayerIsMinor.cpp.h"
 
 namespace GameEffects::Requirements {
 

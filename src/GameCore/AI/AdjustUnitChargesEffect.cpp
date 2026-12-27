@@ -10,7 +10,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustUnitChargesEffect.cpp.h"
 
 namespace GameCore::AI {
 

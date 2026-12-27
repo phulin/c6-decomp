@@ -5,7 +5,6 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
-#include "au/GameEffects/SimpleRequirementDefinition.cpp.h"
 
 namespace GameEffects {
 

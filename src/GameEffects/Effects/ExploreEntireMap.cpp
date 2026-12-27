@@ -42,7 +42,6 @@
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/ExploreEntireMap.cpp.h"
 
 // Linux XP2 RVA 0x2369870
 bool GameEffects::Effects::ExploreEntireMap::SupportsRemove() const {

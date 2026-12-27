@@ -16,7 +16,6 @@
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Exports/Plot.cpp.h"
 
 namespace GameCore::Exports {
 

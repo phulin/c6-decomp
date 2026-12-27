@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
-#include "GameCore/Definition/BarbarianTribe.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/BarbarianTribe.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::BarbarianTribe_MapConditionSet::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -25,6 +27,39 @@ inline int32 GameCore::Definition::BarbarianTribe_MapConditionSet::GetPriority()
 }
 inline uint32 GameCore::Definition::BarbarianTribe_MapConditionSet::GetMapConditionSetTypeHash() const {
     return m_MapConditionSetTypeHash;
+}
+namespace GameCore::Definition {
+inline void BarbarianTribe_MapConditionSet::SetMapConditionSetType(const char * mapConditionSetType) {
+    if (mapConditionSetType) {
+        m_MapConditionSetType = mapConditionSetType;
+        m_MapConditionSetTypeHash = GameCore::Utilities::MakeHash(mapConditionSetType);
+    } else {
+        m_MapConditionSetType.Empty();
+        m_MapConditionSetTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void BarbarianTribe_MapConditionSet::SetTest(const char * test) {
+    if (test) {
+        m_Test = test;
+        m_TestHash = GameCore::Utilities::MakeHash(test);
+    } else {
+        m_Test.Empty();
+        m_TestHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void BarbarianTribe_MapConditionSet::SetTribeType(const char * tribeType) {
+    if (tribeType) {
+        m_TribeType = tribeType;
+        m_TribeTypeHash = GameCore::Utilities::MakeHash(tribeType);
+    } else {
+        m_TribeType.Empty();
+        m_TribeTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void BarbarianTribe_MapConditionSet::SetTribeTypeReference(const GameCore::Definition::BarbarianTribe * tribeTypeReference) { m_TribeTypeReference = tribeTypeReference; }

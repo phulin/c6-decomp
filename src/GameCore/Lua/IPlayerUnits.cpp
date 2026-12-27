@@ -10,7 +10,6 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/InitializationParameters.hpp"
-#include "au/GameCore/Lua/IPlayerUnits.cpp.h"
 
 namespace GameCore::Lua {
 
@@ -58,9 +57,15 @@ int32 IPlayerUnits::lSetBuildDisabled(lua_State* L) {
     return BasicLuaMethod(L, &Player::Units::SetBuildDisabled);
 }
 
+// Linux XP2 RVA 0x2cde4c0
+int32 IPlayerUnits::lRecomputeCost(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Units::RecomputeCost);
+}
 
-
-
+// Linux XP2 RVA 0x2cde4d0
+int32 IPlayerUnits::lRecomputeAllCosts(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Units::RecomputeAllCosts);
+}
 
 // Linux XP2 RVA 0x2cde210
 int32 IPlayerUnits::lMembersAux(lua_State* L) {

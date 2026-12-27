@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Project_GreatPersonPointCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Project_GreatPersonPoint.hpp"
-#include "au/GameCore/Definition/Project_GreatPersonPointCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,8 +17,15 @@ GameCore::Definition::Project_GreatPersonPoint * Project_GreatPersonPointCollect
     return row;
 }
 
+// Linux XP2 RVA 0x2206b20
+const char * Project_GreatPersonPointCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Project_GreatPersonPoints";
+}
 
-
-
+// Linux XP2 RVA 0x2206b30
+const char * Project_GreatPersonPointCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, GreatPersonClassType, PointProgressionModel, PointProgressionParam1, Points, "
+           "ProjectType FROM Project_GreatPersonPoints ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

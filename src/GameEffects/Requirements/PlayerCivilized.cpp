@@ -23,7 +23,6 @@
 #include "GameCore/Player/Cities.hpp"
 #include "RecycledIDContainer.inl"
 #include "Types/Vector.inl"
-#include "au/GameEffects/Requirements/PlayerCivilized.cpp.h"
 
 namespace GameEffects::Requirements {
 

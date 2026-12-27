@@ -19,7 +19,6 @@
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/Heal.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

@@ -1,8 +1,10 @@
 #pragma once
 #include "GameCore/Definition/StartBiasFeature.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::StartBiasFeature::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -14,6 +16,17 @@ inline int32 GameCore::Definition::StartBiasFeature::GetDatabaseRowId() const no
 }
 inline void GameCore::Definition::StartBiasFeature::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void StartBiasFeature::SetCivilizationType(const char * civilizationType) {
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void StartBiasFeature::SetFeatureType(const char * featureType) {

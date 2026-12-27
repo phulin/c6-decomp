@@ -17,7 +17,6 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "String/BasicT.inl"
-#include "au/GameCore/Unit/Commands/ExecuteScript.cpp.h"
 
 namespace GameCore::Unit::Commands {
 

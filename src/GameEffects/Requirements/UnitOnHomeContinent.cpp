@@ -28,7 +28,6 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameEffects/Requirements/UnitOnHomeContinent.cpp.h"
 
 namespace GameEffects::Requirements {
 

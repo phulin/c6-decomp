@@ -1,10 +1,11 @@
 #include "GameCore/Player/DistrictUnlockTech.hpp"
 #include "AutoVariableString.hpp"
-#include "au/GameCore/Player/DistrictUnlockTech.cpp.h"
 
 namespace GameCore::Player {
 
-
+// Linux XP2 RVA 0x2ae4630
+DistrictUnlockTech::DistrictUnlockTech()
+    : m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_eTechnology(static_cast<decltype(m_eTechnology)>(-1)) {}
 
 // Linux XP2 RVA 0x2ae4970
 AutoVariableString DistrictUnlockTech::toString() const {

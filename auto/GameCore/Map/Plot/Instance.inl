@@ -15,8 +15,62 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Rules/Yields/Instance.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Map/Plot/ImprovementOwner.inl"
+#include "GameCore/Map/Plot/GeographyAccess.inl"
+#include "GameCore/Map/Plot/LandmassAccess.inl"
+#include "GameCore/Map/Plot/RouteType.inl"
+#include "GameCore/Map/Plot/ContinentAccess.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Rules/Yields/Functions.hpp"
+#include "GameCore/Map/Landmass/Container.hpp"
+#include "GameCore/Map/FeaturePlots.hpp"
+#include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Region/Container.hpp"
+#include "AutoVariableString.hpp"
 #include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantKeyedContainer.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/Map/FeatureLayout.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
+#include "GameCore/Map/Reflection/RiverInfo1.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/Improvements.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "Platform/Memory.hpp"
+#include "Serialization/Bitfield.inl"
+#include "Serialization/Functions.hpp"
+#include "Serialization/FieldStreams.inl"
+#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.hpp"
+#include "Serialization/OStream.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Map/Functions.hpp"
 namespace GameCore::Map::Plot {
 inline const GameCore::Map::Improvement::Instance Instance::GetImprovement() const {
     return Improvement::Instance(const_cast<Instance*>(this));
@@ -36,6 +90,11 @@ inline bool Plot::Instance::IsAt(int x, int y) const {
 namespace GameCore::Map {
 inline bool Plot::Instance::IsStartingPlot() const {
     return m_kVariants.m_bStartingPlot;
+}
+}
+namespace GameCore::Map {
+inline GameCore::DistrictTypes Plot::Instance::GetDistrictType() const {
+    return GetCityAttributes().GetDistrictType();
 }
 }
 namespace GameCore::Map {
@@ -94,6 +153,21 @@ inline GameCore::PlotCoord Plot::Instance::GetLocation() const {
 }
 }
 namespace GameCore::Map {
+inline bool Plot::Instance::IsDistrict() const {
+    return GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1);
+}
+}
+namespace GameCore::Map {
+inline GameCore::PlayerTypes Plot::Instance::GetOwner() const {
+    return GetCityAttributes().GetOwningCity().GetOwner();
+}
+}
+namespace GameCore::Map {
+inline bool Plot::Instance::IsOwned() const {
+    return GetCityAttributes().GetOwningCity().GetOwner() != static_cast<PlayerTypes>(-1);
+}
+}
+namespace GameCore::Map {
 inline void Plot::Instance::SetFeatureHasBeenAdded(bool bNewValue) {
     m_kVariants.m_bFeatureAdded = bNewValue;
 }
@@ -111,6 +185,11 @@ inline void Plot::Instance::SetStartingPlot(bool bNewValue) {
 namespace GameCore::Map {
 inline bool Plot::Instance::IsBeingWorked() const {
     return GetWorkerCount() > 0;
+}
+}
+namespace GameCore::Map {
+inline bool Plot::Instance::IsCity() const {
+    return GetCityAttributes().IsCity();
 }
 }
 namespace GameCore::Map {

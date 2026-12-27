@@ -11,7 +11,6 @@
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Action/SetPromise.cpp.h"
 
 namespace GameCore::Diplomacy::Action {
 

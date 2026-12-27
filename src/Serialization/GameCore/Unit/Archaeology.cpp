@@ -1,6 +1,5 @@
 #include "GameCore/Unit/Archaeology.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Unit/Archaeology.cpp.h"
 
 namespace Serialization {
 

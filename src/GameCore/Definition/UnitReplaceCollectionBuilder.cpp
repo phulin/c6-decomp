@@ -1,7 +1,6 @@
 #include "GameCore/Definition/UnitReplaceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitReplace.hpp"
-#include "au/GameCore/Definition/UnitReplaceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::UnitReplace * UnitReplaceCollectionBuilder::BuildDefinitio
     return row;
 }
 
+// Linux XP2 RVA 0x221df70
+const char * UnitReplaceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitReplaces";
+}
 
-
-
+// Linux XP2 RVA 0x221df80
+const char * UnitReplaceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivUniqueUnitType, ReplacesUnitType FROM UnitReplaces ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

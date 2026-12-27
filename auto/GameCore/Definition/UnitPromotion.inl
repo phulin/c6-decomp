@@ -1,8 +1,12 @@
 #pragma once
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definition/UnitPromotion.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::UnitPromotion::GetLevel() const {
     return m_Level;
 }
@@ -42,6 +46,17 @@ inline void UnitPromotion::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void UnitPromotion::SetUnitPromotionType(const char * unitPromotionType) {
+    if (unitPromotionType) {
+        m_UnitPromotionType = unitPromotionType;
+        m_UnitPromotionTypeHash = GameCore::Utilities::MakeHash(unitPromotionType);
+    } else {
+        m_UnitPromotionType.Empty();
+        m_UnitPromotionTypeHash = 0;
     }
 }
 }

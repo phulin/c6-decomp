@@ -4,7 +4,6 @@
 #include "GameCore/Definition/GreatWorkCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
-#include "au/GameCore/Definition/GreatWorkCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -45,8 +44,15 @@ GameCore::Definition::GreatWork * GreatWorkCollectionBuilder::BuildDefinition(::
     return row;
 }
 
+// Linux XP2 RVA 0x21fd8f0
+const char * GreatWorkCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GreatWorks";
+}
 
-
-
+// Linux XP2 RVA 0x21fd900
+const char * GreatWorkCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Audio, EraType, GreatPersonIndividualType, GreatWorkObjectType, GreatWorkType, Image, "
+           "Name, Quote, Tourism FROM GreatWorks ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

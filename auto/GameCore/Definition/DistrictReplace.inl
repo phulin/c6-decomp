@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/DistrictReplace.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::DistrictReplace::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -19,6 +21,17 @@ inline uint32 GameCore::Definition::DistrictReplace::GetCivUniqueDistrictTypeHas
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::District * DistrictReplace::GetReplacementDistrictReference() const { return m_ReplacementDistrictReference; }
+}
+namespace GameCore::Definition {
+inline void DistrictReplace::SetCivUniqueDistrictType(const char * civUniqueDistrictType) {
+    if (civUniqueDistrictType) {
+        m_CivUniqueDistrictType = civUniqueDistrictType;
+        m_CivUniqueDistrictTypeHash = GameCore::Utilities::MakeHash(civUniqueDistrictType);
+    } else {
+        m_CivUniqueDistrictType.Empty();
+        m_CivUniqueDistrictTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void DistrictReplace::SetReplacesDistrictType(const char * replacesDistrictType) {

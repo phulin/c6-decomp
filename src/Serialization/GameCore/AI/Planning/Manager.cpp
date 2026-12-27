@@ -2,7 +2,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/Planning/Manager.cpp.h"
 
 namespace Serialization {
 

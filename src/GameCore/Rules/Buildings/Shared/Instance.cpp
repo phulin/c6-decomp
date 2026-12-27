@@ -5,7 +5,6 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Rules/Buildings/Shared/Instance.hpp"
 #include "GameCore/Rules/Buildings/Instance.hpp"
-#include "au/GameCore/Rules/Buildings/Shared/Instance.cpp.h"
 
 namespace GameCore::Rules::Buildings::Shared {
 

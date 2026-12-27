@@ -5,7 +5,6 @@
 #include "GameCore/Player/Bonuses.hpp"
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/Bonuses.cpp.h"
 
 namespace Serialization {
 

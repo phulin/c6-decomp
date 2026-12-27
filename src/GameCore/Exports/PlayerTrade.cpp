@@ -6,7 +6,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/PlayerTrade/Reflection/Variants1.hpp"
-#include "au/GameCore/Exports/PlayerTrade.cpp.h"
 
 namespace GameCore::Exports {
 

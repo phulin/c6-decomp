@@ -9,7 +9,6 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/AI/DiplomaticRatings.cpp.h"
 
 namespace GameCore::AI {
 

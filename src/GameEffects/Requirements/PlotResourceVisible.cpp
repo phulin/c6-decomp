@@ -34,7 +34,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/Requirements/PlotResourceVisible.cpp.h"
 
 namespace GameEffects::Requirements {
 

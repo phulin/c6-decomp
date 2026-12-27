@@ -45,7 +45,6 @@
 #include "Localization/String.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/ActivateGreatPerson.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -377,7 +376,7 @@ void ActivateGreatPerson::Start(GameCore::Unit::Instance* pkUnit, const Command&
     }
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         GameCore::Reporting::Event::Send(
-            0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+            GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     }
     if (GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(
             pkUnit->GetLocation())) {
@@ -387,7 +386,7 @@ void ActivateGreatPerson::Start(GameCore::Unit::Instance* pkUnit, const Command&
     }
     if (bUnitExpended) {
         GameCore::Reporting::Event::Send(
-            0xc1300ee7u, pkUnit->GetComponentID(), 0);
+            GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
         kPlayer.EditUnits().DelayedDestroy(pkUnit);
     } else {
         pkUnit->FinishMoves();

@@ -1,8 +1,12 @@
 #pragma once
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Era.inl"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
+#include "GameCore/Definition/EraReferences.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Era::GetTypeHash() const {
     return m_EraTypeHash;
 }
@@ -48,6 +52,17 @@ inline const char * Era::GetTypeName() const { return m_EraType.c_str(); }
 namespace GameCore::Definition {
 inline const char * Era::GetEraType() const {
     return m_EraType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline void Era::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

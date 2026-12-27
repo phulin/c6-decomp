@@ -20,7 +20,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "au/GameEffects/Requirements/PlayerHandicapAtOrAbove.cpp.h"
 
 namespace GameEffects::Requirements {
 

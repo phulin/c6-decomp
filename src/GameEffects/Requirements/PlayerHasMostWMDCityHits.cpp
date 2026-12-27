@@ -20,7 +20,6 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.inl"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Requirements/PlayerHasMostWMDCityHits.cpp.h"
 #include <utility>
 
 namespace GameEffects::Requirements {

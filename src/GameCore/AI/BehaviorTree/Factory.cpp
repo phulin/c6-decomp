@@ -27,7 +27,6 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "String/Basic.hpp"
-#include "au/GameCore/AI/BehaviorTree/Factory.cpp.h"
 #include <algorithm>
 
 // The local lookup vectors retain cleanup on partial array construction

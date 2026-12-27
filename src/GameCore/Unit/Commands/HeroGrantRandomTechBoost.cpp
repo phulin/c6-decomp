@@ -24,7 +24,6 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/HeroGrantRandomTechBoost.cpp.h"
 
 namespace GameCore::Unit::Commands {
 

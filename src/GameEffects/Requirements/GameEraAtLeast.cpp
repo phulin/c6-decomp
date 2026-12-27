@@ -30,7 +30,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Requirements/GameEraAtLeast.cpp.h"
 
 namespace GameEffects::Requirements {
 

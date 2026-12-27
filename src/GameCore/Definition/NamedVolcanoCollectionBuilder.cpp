@@ -3,7 +3,6 @@
 #include "GameCore/Definition/NamedVolcanoCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedVolcano.hpp"
-#include "au/GameCore/Definition/NamedVolcanoCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,8 +16,14 @@ GameCore::Definition::NamedVolcano * NamedVolcanoCollectionBuilder::BuildDefinit
     return row;
 }
 
+// Linux XP2 RVA 0x2204630
+const char * NamedVolcanoCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedVolcanoes";
+}
 
-
-
+// Linux XP2 RVA 0x2204640
+const char * NamedVolcanoCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, NamedVolcanoType FROM NamedVolcanoes ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

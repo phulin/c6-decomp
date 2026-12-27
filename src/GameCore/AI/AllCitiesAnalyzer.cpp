@@ -7,7 +7,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/AllCitiesAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

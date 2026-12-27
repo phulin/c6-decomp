@@ -4,13 +4,21 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EraCollectionBuilder.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "au/GameCore/Definition/EraCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x21f7e80
+const char * EraCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Eras";
+}
 
-
-
+// Linux XP2 RVA 0x21f7e90
+const char * EraCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ChronologyIndex, Description, EmbarkedUnitStrength, EraCivicBackgroundTexture, "
+           "EraCivicBackgroundTextureOffsetX, EraTechBackgroundTexture, EraTechBackgroundTextureOffsetX, "
+           "EraType, GreatPersonBaseCost, Name, TechTreeLayoutMethod, WarmongerLevelDescription, WarmongerPoints"
+           " FROM Eras ORDER BY rowid";
+}
 
 // Linux XP2 RVA 0x21f7bf0
 Era * EraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

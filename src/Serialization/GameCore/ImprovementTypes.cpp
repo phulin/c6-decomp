@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/ImprovementTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/ImprovementTypes.cpp.h"
 
 namespace Serialization {
 

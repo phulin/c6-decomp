@@ -32,56 +32,121 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "Localization/Functions.hpp"
-#include "au/GameCore/Unit/Espionage.cpp.h"
 
 namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c15fe0
 Espionage::~Espionage() = default;
 
+// Linux XP2 RVA 0x2421040
+void Espionage::ChangeEscapeBoost(int iDelta) {
+    m_iEscapeBoost += iDelta;
+}
 
+// Linux XP2 RVA 0x24223c0
+void Espionage::ChangeEstablishInCityTimeReduction(int iDelta) {
+    m_iEstablishInCityTimeReduction += iDelta;
+}
 
+// Linux XP2 RVA 0x242b1f0
+void Espionage::ChangeBoostAllSpies(int iDelta) {
+    m_iBoostAllSpies += iDelta;
+}
 
+// Linux XP2 RVA 0x242b200
+void Espionage::ChangeNerfAllEnemySpies(int iDelta) {
+    m_iNerfAllEnemySpies += iDelta;
+}
 
+// Linux XP2 RVA 0x242cc80
+void Espionage::ChangeCounterSpyAdjacentLevelBoost(int iDelta) {
+    m_iCounterSpyAdjacentLevelBoost += iDelta;
+}
 
+// Linux XP2 RVA 0x242cca0
+void Espionage::SetCounterSpyEntireCity(bool bNewValue) {
+    m_bCounterSpyEntireCity = bNewValue;
+}
 
+// Linux XP2 RVA 0x27048d0
+PlotCoord Espionage::GetOperationEndDestination() const {
+    return m_kOperationEndDestination;
+}
 
+// Linux XP2 RVA 0x2af4a30
+int Espionage::GetBoostAllSpies() const {
+    return m_iBoostAllSpies;
+}
 
+// Linux XP2 RVA 0x2af4a40
+int Espionage::GetNerfAllEnemySpies() const {
+    return m_iNerfAllEnemySpies;
+}
 
+// Linux XP2 RVA 0x2b59760
+void Espionage::SetEscapeRoute(DistrictTypes eDistrict) {
+    m_eEscapeRoute = eDistrict;
+}
 
+// Linux XP2 RVA 0x2bea160
+bool Espionage::IsCounterspyEntireCity() const {
+    return m_bCounterSpyEntireCity;
+}
 
+// Linux XP2 RVA 0x2bea2b0
+DistrictTypes Espionage::GetEscapeRoute() const {
+    return m_eEscapeRoute;
+}
 
+// Linux XP2 RVA 0x2bea2c0
+int Espionage::GetSiphonedGold() const {
+    return m_iSiphonedGold;
+}
 
+// Linux XP2 RVA 0x2bea2d0
+int Espionage::GetStolenBoost() const {
+    return static_cast<int>(m_eStolenBoost);
+}
 
+// Linux XP2 RVA 0x2bea2e0
+GreatWorkListIndex Espionage::GetStolenGreatWork() const {
+    return m_iStolenGreatWorkIndex;
+}
 
+// Linux XP2 RVA 0x2bea2f0
+void Espionage::ChangeSiphonedGold(int iDelta) {
+    m_iSiphonedGold += iDelta;
+}
 
+// Linux XP2 RVA 0x2bea300
+void Espionage::SetStolenBoost(TechTypes eTech) {
+    m_eStolenBoost = eTech;
+}
 
+// Linux XP2 RVA 0x2bea310
+void Espionage::SetStolenGreatWork(GreatWorkListIndex iIndex) {
+    m_iStolenGreatWorkIndex = iIndex;
+}
 
+// Linux XP2 RVA 0x2bea330
+void Espionage::SetOperationEndDestination(PlotCoord kNewValue) {
+    m_kOperationEndDestination = kNewValue;
+}
 
+// Linux XP2 RVA 0x2bea390
+int Espionage::GetCounterSpyAdjacentLevelBoost() const {
+    return m_iCounterSpyAdjacentLevelBoost;
+}
 
+// Linux XP2 RVA 0x2bea410
+int Espionage::GetEscapeBoost() const {
+    return m_iEscapeBoost;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2bea440
+int Espionage::GetEstablishInCityTimeReduction() const {
+    return m_iEstablishInCityTimeReduction;
+}
 
 // Linux XP2 RVA 0x2c16000
 void Espionage::Initialize(Instance* pUnit) {

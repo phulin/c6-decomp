@@ -4,11 +4,11 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
-#include "au/GameCore/Lua/IPlayerDistricts.cpp.h"
 
 namespace GameCore::Lua {
 
-
+// Linux XP2 RVA 0x2cd6200
+const char * IPlayerDistricts::GetTypeName() { return "CachePlayerDistricts"; }
 
 // Linux XP2 RVA 0x2cd9810
 void IPlayerDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

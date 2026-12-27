@@ -12,7 +12,6 @@
 #include "GameCore/Cache/Unit/MovementNode.hpp"
 #include "GameCore/Map/Region/ContinentMarking.hpp"
 #include "GameCore/UnitTypes.hpp"
-#include "au/Types/Vector.cpp.h"
 
 namespace Types {
 

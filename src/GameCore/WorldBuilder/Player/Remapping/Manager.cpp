@@ -6,7 +6,6 @@
 #include "GameCore/WorldBuilder/Unit/Serializer.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
-#include "au/GameCore/WorldBuilder/Player/Remapping/Manager.cpp.h"
 
 namespace GameCore::WorldBuilder::Player::Remapping {
 

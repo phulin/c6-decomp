@@ -7,7 +7,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustUnitHeal.cpp.h"
 
 // Linux XP2 RVA 0x2358150
 bool GameEffects::Effects::AdjustUnitHeal::SupportsRemove() const {

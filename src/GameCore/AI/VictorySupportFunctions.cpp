@@ -39,7 +39,6 @@
 #include "GameCore/Lua/Args/Handle.inl"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
-#include "au/GameCore/AI/VictorySupportFunctions.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH, YIELD_CULTURE, YIELD_SCIENCE;

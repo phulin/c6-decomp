@@ -1,8 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Victory.hpp"
 #include "GameCore/Definition/Victory.inl"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::Victory::GetCriticalPercentage() const {
     return m_CriticalPercentage;
 }
@@ -46,6 +48,17 @@ namespace GameCore::Definition {
 inline void Victory::SetRequirementSetId(const char * requirementSetId) {
     if (requirementSetId) m_RequirementSetId = requirementSetId;
     else m_RequirementSetId.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void Victory::SetVictoryType(const char * victoryType) {
+    if (victoryType) {
+        m_VictoryType = victoryType;
+        m_VictoryTypeHash = GameCore::Utilities::MakeHash(victoryType);
+    } else {
+        m_VictoryType.Empty();
+        m_VictoryTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

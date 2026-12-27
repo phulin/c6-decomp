@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/NamedVolcano.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::NamedVolcano::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -19,6 +22,17 @@ inline void NamedVolcano::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void NamedVolcano::SetNamedVolcanoType(const char * namedVolcanoType) {
+    if (namedVolcanoType) {
+        m_NamedVolcanoType = namedVolcanoType;
+        m_NamedVolcanoTypeHash = GameCore::Utilities::MakeHash(namedVolcanoType);
+    } else {
+        m_NamedVolcanoType.Empty();
+        m_NamedVolcanoTypeHash = 0;
     }
 }
 }

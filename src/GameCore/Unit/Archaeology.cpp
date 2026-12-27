@@ -23,25 +23,45 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Unit/Archaeology.cpp.h"
 
 #include <climits>
 
 namespace GameCore::Unit {
 
+// Linux XP2 RVA 0x24228c0
+void Archaeology::SetCanExtractSeaArtifacts(bool bNewValue) {
+    m_kVariants.m_bCanExtractSeaArtifacts = bNewValue;
+}
 
+// Linux XP2 RVA 0x265b2d0
+GreatWorkListIndex Archaeology::GetGreatWorkIndex() const {
+    return m_kVariants.m_iGreatWorkIndex;
+}
 
+// Linux XP2 RVA 0x26b22f0
+bool Archaeology::IsChoosingArtifact() const {
+    return m_kVariants.m_bChoosingArtifact;
+}
 
+// Linux XP2 RVA 0x26b2320
+BuildingTypes Archaeology::GetHomeBuilding() const {
+    return m_kVariants.m_eHomeBuilding;
+}
 
+// Linux XP2 RVA 0x297aba0
+void Archaeology::SetArtifactIndex(int iValue) {
+    m_kVariants.m_iArtifactIndex = iValue;
+}
 
+// Linux XP2 RVA 0x297abb0
+void Archaeology::SetGreatWorkIndex(GreatWorkListIndex iValue) {
+    m_kVariants.m_iGreatWorkIndex = iValue;
+}
 
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2b59770
+void Archaeology::SetChoosingArtifact(bool bNewValue) {
+    m_kVariants.m_bChoosingArtifact = bNewValue;
+}
 
 // Linux XP2 RVA 0x2c12090
 void Archaeology::Initialize(Instance* pUnit) {
@@ -49,7 +69,10 @@ void Archaeology::Initialize(Instance* pUnit) {
     Reset();
 }
 
-
+// Linux XP2 RVA 0x2d9dc90
+int Archaeology::GetArtifactIndex() const {
+    return m_kVariants.m_iArtifactIndex;
+}
 
 // Linux XP2 RVA 0x2c12010
 Archaeology::Archaeology() = default;
@@ -123,9 +146,16 @@ bool Archaeology::GetExtractArtifact(const Map::Plot::Instance* pkPlot) const {
     return isAntiquitySite;
 }
 
+// Linux XP2 RVA 0x28bcd60
+void Archaeology::SetHomeCityID(IDType iValue) {
+    m_kVariants.m_kHomeCityID = iValue;
+}
 
-
-
+// Linux XP2 RVA 0x28bcd70
+void Archaeology::SetHomeBuilding(BuildingTypes eNewValue) {
+    m_kVariants.m_eHomeBuilding = eNewValue;
+    SetHomeCityCallback();
+}
 
 // Linux XP2 RVA 0x2c12520
 AutoVariableString Archaeology::toString() const {

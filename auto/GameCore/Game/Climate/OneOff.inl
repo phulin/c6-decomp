@@ -2,6 +2,11 @@
 #include "GameCore/Game/Climate/OneOff.hpp"
 #include "GameCore/Game/Climate/OneOff.inl"
 namespace GameCore::Game::Climate {
+inline OneOff::OneOff()
+    : m_eEventType(static_cast<GameCore::RandomEventTypes>(-1)), m_iStartTurn(0), m_vPlots(),
+      m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)), m_szName() {}
+}
+namespace GameCore::Game::Climate {
 inline OneOff& OneOff::operator=(const OneOff& rhs) {
     m_eEventType = rhs.m_eEventType;
     m_iStartTurn = rhs.m_iStartTurn;

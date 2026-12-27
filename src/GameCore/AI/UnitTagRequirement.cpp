@@ -6,7 +6,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/AI/UnitTagRequirement.cpp.h"
 
 namespace GameCore::AI {
 

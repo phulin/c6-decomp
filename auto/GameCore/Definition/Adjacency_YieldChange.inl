@@ -160,3 +160,6 @@ inline const GameCore::Definition::Technology * Adjacency_YieldChange::GetObsole
 namespace GameCore::Definition {
 inline const char * Adjacency_YieldChange::GetID() const { return m_ID.c_str(); }
 }
+namespace GameCore::Definition {
+inline Adjacency_YieldChange::~Adjacency_YieldChange() = default;
+}

@@ -3,7 +3,6 @@
 #include "GameCore/Definition/BoostHandlerCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BoostHandler.hpp"
-#include "au/GameCore/Definition/BoostHandlerCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -46,8 +45,15 @@ GameCore::Definition::BoostHandler * BoostHandlerCollectionBuilder::BuildDefinit
     return row;
 }
 
+// Linux XP2 RVA 0x21ec540
+const char * BoostHandlerCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BoostHandlers";
+}
 
-
-
+// Linux XP2 RVA 0x21ec550
+const char * BoostHandlerCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BehaviorTree, HandlerId, LuaScript, OperationName, TechBoostType, UniquenessTag, "
+           "WinnowFunction FROM BoostHandlers ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -5,7 +5,6 @@
 #include "Types/Vector.inl"
 #include "GameCore/Player/WMDs.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player/WMDs.cpp.h"
 
 namespace Serialization {
 

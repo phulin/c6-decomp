@@ -4,7 +4,6 @@
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Trade/Manager.hpp"
-#include "au/GameCore/Cache/Trade/Manager.cpp.h"
 
 namespace {
 

@@ -2,7 +2,10 @@
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "GameCore/Definition/PseudoYield.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::GreatWorkObjectType::GetTypeHash() const {
     return m_GreatWorkObjectTypeHash;
 }
@@ -26,6 +29,17 @@ inline const GameCore::Definition::PseudoYield * GreatWorkObjectType::GetPseudoY
 }
 namespace GameCore::Definition {
 inline const char * GreatWorkObjectType::GetTypeName() const { return m_GreatWorkObjectType.c_str(); }
+}
+namespace GameCore::Definition {
+inline void GreatWorkObjectType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void GreatWorkObjectType::SetIconString(const char * iconString) {

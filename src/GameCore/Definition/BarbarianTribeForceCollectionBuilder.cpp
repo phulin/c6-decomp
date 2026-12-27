@@ -3,7 +3,6 @@
 #include "GameCore/Definition/BarbarianTribeForceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianTribeForce.hpp"
-#include "au/GameCore/Definition/BarbarianTribeForceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,8 +25,14 @@ GameCore::Definition::BarbarianTribeForce * BarbarianTribeForceCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x21ea150
+const char * BarbarianTribeForceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianTribeForces";
+}
 
-
-
+// Linux XP2 RVA 0x21ea160
+const char * BarbarianTribeForceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackForceType, SpecificTribeType, TribeType FROM BarbarianTribeForces ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

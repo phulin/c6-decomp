@@ -3,7 +3,6 @@
 #include "GameCore/Definition/CalendarCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Calendar.hpp"
-#include "au/GameCore/Definition/CalendarCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -21,8 +20,14 @@ GameCore::Definition::Calendar * CalendarCollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
+// Linux XP2 RVA 0x21eed20
+const char * CalendarCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Calendars";
+}
 
-
-
+// Linux XP2 RVA 0x21eed30
+const char * CalendarCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CalendarType, Description FROM Calendars ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

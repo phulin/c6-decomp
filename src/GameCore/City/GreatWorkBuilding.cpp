@@ -1,7 +1,6 @@
 #include "GameCore/City/GreatWorkBuilding.hpp"
 #include "GameCore/City/GreatWorkSlot.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/City/GreatWorkBuilding.cpp.h"
 
 namespace GameCore::City {
 

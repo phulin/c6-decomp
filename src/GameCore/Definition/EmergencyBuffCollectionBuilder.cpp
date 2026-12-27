@@ -3,7 +3,6 @@
 #include "GameCore/Definition/EmergencyBuffCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyBuff.hpp"
-#include "au/GameCore/Definition/EmergencyBuffCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -22,8 +21,14 @@ GameCore::Definition::EmergencyBuff * EmergencyBuffCollectionBuilder::BuildDefin
     return row;
 }
 
+// Linux XP2 RVA 0x21f6770
+const char * EmergencyBuffCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyBuffs";
+}
 
-
-
+// Linux XP2 RVA 0x21f6780
+const char * EmergencyBuffCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, EmergencyType, ModifierID FROM EmergencyBuffs ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

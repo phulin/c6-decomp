@@ -2,15 +2,26 @@
 #include "GameCore/Definition/RandomEvent_Terrain.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Definition/RandomEvent_Terrain.cpp.h"
 
+// Linux XP2 RVA 0x2246180
+void GameCore::Definition::RandomEvent_Terrain::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x229d340
+int32 GameCore::Definition::RandomEvent_Terrain::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
 
+// Linux XP2 RVA 0x22fab40
+void GameCore::Definition::RandomEvent_Terrain::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x2974990
+uint32 GameCore::Definition::RandomEvent_Terrain::GetTerrainTypeHash() const {
+    return m_TerrainTypeHash;
+}
 
 namespace GameCore::Definition {
 
@@ -36,8 +47,11 @@ void RandomEvent_Terrain::SetTerrainType(const char * terrainType) {
     }
 }
 
+// Linux XP2 RVA 0x231dbd0
+void RandomEvent_Terrain::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
-
-
+// Linux XP2 RVA 0x227f870
+// Linux XP2 RVA 0x227f8a0
+RandomEvent_Terrain::~RandomEvent_Terrain() = default;
 
 } // namespace GameCore::Definition

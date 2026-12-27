@@ -1,5 +1,16 @@
 #pragma once
 #include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/CaptureCombat.inl"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Unit/Instance.hpp"
+inline bool GameEffects::ProposedCombat::HasUnit(GameCore::Player::UnitID unitId) const {
+    if (AttackingUnit != nullptr && AttackingUnit->GetComponentID() == unitId) {
+        return true;
+    }
+    return DefendingUnit != nullptr && DefendingUnit->GetComponentID() == unitId;
+}
 inline void GameEffects::ProposedCombat::SetCaptureCombatUnits(bool CanCapture) {
     this->bCanCaptureCombatUnits = CanCapture;
 }

@@ -16,7 +16,6 @@
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Shared/Instance.hpp"
-#include "au/GameCore/Game/History/CivicCompletedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

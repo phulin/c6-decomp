@@ -88,7 +88,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
-#include "au/GameCore/Game/Culture.cpp.h"
 
 namespace GameCore { extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC; }
 
@@ -97,7 +96,11 @@ namespace GameCore::Game {
 uint Culture::ms_uiComponentIndex = ~0u;
 uint Culture::ms_uiComponentID = 0;
 
-
+// Linux XP2 RVA 0x2977130
+void Culture::ClearCivics() {
+    m_vCivicNodes.edit().clear();
+    m_vActiveCivics.edit().clear();
+}
 
 // Linux XP2 RVA 0x2977380
 Culture * Culture::CreateComponent() {
@@ -288,7 +291,10 @@ CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
     return nullptr;
 }
 
-
+// Linux XP2 RVA 0x29782e0
+void Culture::InitializePostLoad() {
+    if (m_vActiveCivics.get().empty() || m_vCivicNodes.get().empty()) BuildCivics();
+}
 
 // Linux XP2 RVA 0x2978310
 bool Culture::HasCivic(CivicTypes eCivic) const {
@@ -301,9 +307,15 @@ uint Culture::GetNumCivics() const {
     return Definitions::GetCivicDefinitions().GetCount();
 }
 
+// Linux XP2 RVA 0x21dffe0
+eastl::vector<CivicTypes, eastl::allocator>::const_iterator Culture::begin() const {
+    return m_vActiveCivics.get().begin();
+}
 
-
-
+// Linux XP2 RVA 0x21dfff0
+eastl::vector<CivicTypes, eastl::allocator>::const_iterator Culture::end() const {
+    return m_vActiveCivics.get().end();
+}
 
 // Linux XP2 RVA 0x27467b0
 const CivicList & Culture::GetActiveCivics() const {
@@ -351,7 +363,10 @@ const CivicList & Culture::GetCivicPrerequisites(CivicTypes eCivic) const {
     return pkCivicNode ? pkCivicNode->GetPrereqs() : m_vEmptyPrereqList;
 }
 
-
+// Linux XP2 RVA 0x203b910
+const GreatWorkList & Culture::GetGreatWorks() const {
+    return m_kGreatWorks.get();
+}
 
 // Linux XP2 RVA 0x29785d0
 bool Culture::CanAddGreatWork(GreatPersonIndividualTypes eGreatPerson) const {
@@ -415,7 +430,7 @@ void Culture::AddGreatWorkToTile(const Unit::Instance * pkUnit,
     m_kGreatWorks.edit().push_back(kWork);
     pkCity->GetBuildings().CheckForThemedBuilding(eBuilding);
     const int iIndex = static_cast<int>(m_kGreatWorks.edit().size()) - 1;
-    Reporting::Event::Send(0x1a71e9f0, pkUnit->GetComponentID(),
+    Reporting::Event::Send(Reporting::Event::Type(0x1a71e9f0), pkUnit->GetComponentID(),
                            pkCity->GetLocation(), static_cast<int>(eBuilding), iIndex);
 }
 
@@ -560,7 +575,7 @@ void Culture::AddArtifactToBuilding(Unit::Instance * pkUnit) {
     int iFreeSlot = pkCity->GetBuildings().GetFreeSlot(eBuilding);
     if (iFreeSlot < 0) return;
     pkCity->EditBuildings().AddGreatWorkToSlot(iGreatWorkIndex, eBuilding, iFreeSlot);
-    Reporting::Event::Send(0x1a71e9f0, pkUnit->GetComponentID(),
+    Reporting::Event::Send(Reporting::Event::Type(0x1a71e9f0), pkUnit->GetComponentID(),
                            pkCity->GetLocation(), static_cast<int>(eBuilding),
                            static_cast<int>(iGreatWorkIndex));
 }

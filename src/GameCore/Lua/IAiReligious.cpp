@@ -3,7 +3,6 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
-#include "au/GameCore/Lua/IAiReligious.cpp.h"
 
 namespace GameCore::Lua {
 

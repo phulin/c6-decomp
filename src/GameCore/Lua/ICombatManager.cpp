@@ -1,7 +1,6 @@
 #include "GameCore/Lua/ICombatManager.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/ICombatManager.cpp.h"
 
 namespace GameCore::Lua {
 

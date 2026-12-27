@@ -32,27 +32,47 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Utilities/Queue.hpp"
-#include "au/GameCore/Definition/UnitOperation.cpp.h"
 
 namespace GameCore::Definition {
 
-
+// Linux XP2 RVA 0x231f010
+void UnitOperation::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
 
 // Linux XP2 RVA 0x22816d0
 // Linux XP2 RVA 0x2281770
 UnitOperation::~UnitOperation() = default;
 
+// Linux XP2 RVA 0x2324e50
+int32 UnitOperation::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
 
+// Linux XP2 RVA 0x2275d90
+void UnitOperation::SetDatabaseRowId(int32 rowId) {
+    m_DatabaseRowId = rowId;
+}
 
+// Linux XP2 RVA 0x2313ed0
+void UnitOperation::SetCollectionIndex(uint32 index) {
+    m_CollectionIndex = index;
+}
 
+// Linux XP2 RVA 0x20b4900
+uint32 UnitOperation::GetTypeHash() const {
+    return m_OperationTypeHash;
+}
 
+// Linux XP2 RVA 0x20b4050
+const char * UnitOperation::GetTypeName() const {
+    return m_OperationType.c_str();
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x2bea350
+int32 UnitOperation::GetBaseProbability() const {
+    return m_BaseProbability;
+}
 
 // No XP2 copy: DWARF declares this getter but the library never emits it.
 // The C++ World Congress script reads it in place of GameInfo.UnitOperations.
@@ -60,7 +80,10 @@ const char * UnitOperation::GetCategoryInUI() const {
     return m_CategoryInUI.IsValid() ? m_CategoryInUI.Get().c_str() : nullptr;
 }
 
-
+// Linux XP2 RVA 0x2275da0
+void UnitOperation::SetBaseProbability(int32 baseProbability) {
+    m_BaseProbability = baseProbability;
+}
 
 // Linux XP2 RVA 0x221cfe0
 void UnitOperation::SetCategoryInUI(const char * categoryInUI) {
@@ -68,9 +91,16 @@ void UnitOperation::SetCategoryInUI(const char * categoryInUI) {
     else m_CategoryInUI.Clear();
 }
 
+// Linux XP2 RVA 0x295c910
+const char * UnitOperation::GetDescription() const {
+    return m_Description.c_str();
+}
 
-
-
+// Linux XP2 RVA 0x221d040
+void UnitOperation::SetDescription(const char * description) {
+    if (description) m_Description = description;
+    else m_Description.Empty();
+}
 
 // Linux XP2 RVA 0x221d060
 void UnitOperation::SetDisabledHelp(const char * disabledHelp) {
@@ -78,13 +108,25 @@ void UnitOperation::SetDisabledHelp(const char * disabledHelp) {
     else m_DisabledHelp.Clear();
 }
 
+// Linux XP2 RVA 0x2bea3b0
+int32 UnitOperation::GetEnemyLevelProbChange() const {
+    return m_EnemyLevelProbChange;
+}
 
+// Linux XP2 RVA 0x2275db0
+void UnitOperation::SetEnemyLevelProbChange(int32 enemyLevelProbChange) {
+    m_EnemyLevelProbChange = enemyLevelProbChange;
+}
 
+// Linux XP2 RVA 0x2bea3a0
+int32 UnitOperation::GetEnemyProbChange() const {
+    return m_EnemyProbChange;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x2275dc0
+void UnitOperation::SetEnemyProbChange(int32 enemyProbChange) {
+    m_EnemyProbChange = enemyProbChange;
+}
 
 // Linux XP2 RVA 0x221d0c0
 void UnitOperation::SetHelp(const char * help) {
@@ -92,9 +134,15 @@ void UnitOperation::SetHelp(const char * help) {
     else m_Help.Clear();
 }
 
+// Linux XP2 RVA 0x2da3220
+bool UnitOperation::IsHoldCycling() const {
+    return m_HoldCycling;
+}
 
-
-
+// Linux XP2 RVA 0x2275dd0
+void UnitOperation::SetIsHoldCycling(bool holdCycling) {
+    m_HoldCycling = holdCycling;
+}
 
 // Linux XP2 RVA 0x221d120
 void UnitOperation::SetHotkeyId(const char * hotkeyId) {
@@ -102,7 +150,11 @@ void UnitOperation::SetHotkeyId(const char * hotkeyId) {
     else m_HotkeyId.Clear();
 }
 
-
+// Linux XP2 RVA 0x221d180
+void UnitOperation::SetIcon(const char * icon) {
+    if (icon) m_Icon = icon;
+    else m_Icon.Empty();
+}
 
 // Linux XP2 RVA 0x221d1a0
 void UnitOperation::SetInterfaceMode(const char * interfaceMode) {
@@ -110,17 +162,35 @@ void UnitOperation::SetInterfaceMode(const char * interfaceMode) {
     else m_InterfaceMode.Clear();
 }
 
+// Linux XP2 RVA 0x2bea360
+int32 UnitOperation::GetLevelProbChange() const {
+    return m_LevelProbChange;
+}
 
+// Linux XP2 RVA 0x2275df0
+void UnitOperation::SetLevelProbChange(int32 levelProbChange) {
+    m_LevelProbChange = levelProbChange;
+}
 
+// Linux XP2 RVA 0x2428e90
+bool UnitOperation::IsOffensive() const {
+    return m_Offensive;
+}
 
+// Linux XP2 RVA 0x2275e00
+void UnitOperation::SetIsOffensive(bool offensive) {
+    m_Offensive = offensive;
+}
 
+// Linux XP2 RVA 0x2704a30
+const char * UnitOperation::GetOperationType() const {
+    return m_OperationType.c_str();
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x2c60f70
+uint32 UnitOperation::GetOperationTypeHash() const {
+    return m_OperationTypeHash;
+}
 
 // Linux XP2 RVA 0x221d210
 void UnitOperation::SetOperationType(const char * operationType) {
@@ -153,16 +223,34 @@ void UnitOperation::SetTargetDistrict(const char * targetDistrict) {
     else m_TargetDistrict.Clear();
 }
 
+// Linux XP2 RVA 0x20b3e00
+int32 UnitOperation::GetTurns() const {
+    return m_Turns;
+}
 
+// Linux XP2 RVA 0x2275e20
+void UnitOperation::SetTurns(int32 turns) {
+    m_Turns = turns;
+}
 
+// Linux XP2 RVA 0x2275e30
+void UnitOperation::SetIsVisibleInUI(bool visibleInUI) {
+    m_VisibleInUI = visibleInUI;
+}
 
+// Linux XP2 RVA 0x2324e70
+void UnitOperation::SetPrereqCivicReference(const Civic * prereqCivicReference) {
+    m_PrereqCivicReference = prereqCivicReference;
+}
 
+// Linux XP2 RVA 0x2324ea0
+void UnitOperation::SetPrereqTechReference(const Technology * prereqTechReference) {
+    m_PrereqTechReference = prereqTechReference;
+}
 
-
-
-
-
-
-
+// Linux XP2 RVA 0x2324ed0
+void UnitOperation::SetTargetDistrictReference(const District * targetDistrictReference) {
+    m_TargetDistrictReference = targetDistrictReference;
+}
 
 } // namespace GameCore::Definition

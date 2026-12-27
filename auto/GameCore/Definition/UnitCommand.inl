@@ -1,8 +1,11 @@
 #pragma once
 #include "GameCore/Definition/UnitCommand.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::UnitCommand::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -32,6 +35,17 @@ inline bool GameCore::Definition::UnitCommand::IsHoldCycling() const {
 }
 inline int32 GameCore::Definition::UnitCommand::GetMaxEra() const {
     return m_MaxEra;
+}
+namespace GameCore::Definition {
+inline void UnitCommand::SetCommandType(const char * commandType) {
+    if (commandType) {
+        m_CommandType = commandType;
+        m_CommandTypeHash = GameCore::Utilities::MakeHash(commandType);
+    } else {
+        m_CommandType.Empty();
+        m_CommandTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void UnitCommand::SetDescription(const char * description) {

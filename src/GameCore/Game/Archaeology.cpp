@@ -50,7 +50,6 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "Platform/Memory.hpp"
 #include "fastdelegate/MakeDelegate.inl"
-#include "au/GameCore/Game/Archaeology.cpp.h"
 
 #include <EASTL/sort.h>
 

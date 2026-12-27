@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/DiplomaticCombatModifier.hpp"
-#include "au/GameCore/Player/DiplomaticCombatModifier.cpp.h"
 
 namespace GameCore::Player {
 

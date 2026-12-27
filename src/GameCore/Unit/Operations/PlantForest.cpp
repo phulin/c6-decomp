@@ -22,7 +22,6 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/PlantForest.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -75,7 +74,7 @@ bool PlantForest::CanStart(const Unit::Instance * pkUnit, const Operation &, con
 // Linux XP2 RVA 0x2da6420
 void PlantForest::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     }
 
     Player::Instance & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -86,7 +85,7 @@ void PlantForest::Start(Unit::Instance * pkUnit, const Node &, StartData & kCall
     }
 
     Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation())->SetFeatureHasBeenAdded(true);
-    Reporting::Event::Send(0x878cd252u, pkUnit->GetLocation(), 0);
+    Reporting::Event::Send(Reporting::Event::Type(0x878cd252u), pkUnit->GetLocation(), 0);
 
     Map::Terrain::Builder & terrainBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
     const auto * feature = Definitions::GetFeatureDefinitions().Find(Utilities::MakeHash("FEATURE_FOREST"));
@@ -98,7 +97,7 @@ void PlantForest::Start(Unit::Instance * pkUnit, const Node &, StartData & kCall
     if (pkUnit->GetBuildCharges() > 0) {
         pkUnit->FinishMoves();
     } else {
-        Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
+        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
     }
     kCallerData.bAction = true;

@@ -1,12 +1,22 @@
 #pragma once
 #include "GameCore/Definition/Government.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Definition/Policy.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence.hpp"
 namespace GameCore::Definition {
 inline void Government::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
+}
+namespace GameCore::Definition {
+inline Government::~Government() = default;
 }
 namespace GameCore::Definition {
 inline int32 Government::GetDatabaseRowId() const noexcept {
@@ -64,6 +74,13 @@ inline const char * Government::GetGovernmentType() const {
 namespace GameCore::Definition {
 inline uint32 Government::GetGovernmentTypeHash() const {
     return m_GovernmentTypeHash;
+}
+}
+namespace GameCore::Definition {
+inline void Government::SetGovernmentType(const char * governmentType) {
+    if (governmentType) m_GovernmentType = governmentType;
+    else m_GovernmentType.Empty();
+    m_GovernmentTypeHash = governmentType ? GameCore::Utilities::MakeHash(governmentType) : 0;
 }
 }
 namespace GameCore::Definition {

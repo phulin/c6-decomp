@@ -25,7 +25,6 @@
 #include "Serialization/GameContainers.inl"
 #include "Serialization/StaticArray.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameContainerInstances.cpp.h"
 
 // Streams of whole containers. The element operators live beside their types.
 namespace Serialization {

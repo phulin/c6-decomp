@@ -17,7 +17,6 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Instance.hpp"
-#include "au/GameEffects/Requirements/CityOwnerAllyIsAtWar.cpp.h"
 
 namespace GameEffects::Requirements {
 

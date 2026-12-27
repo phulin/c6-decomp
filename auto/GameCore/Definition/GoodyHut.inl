@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/GoodyHut.hpp"
-#include "GameCore/Definition/Improvement.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::GoodyHut::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -25,6 +28,17 @@ inline bool GameCore::Definition::GoodyHut::IsShowMoment() const {
 }
 inline uint32 GameCore::Definition::GoodyHut::GetCollectionIndex() const {
     return m_CollectionIndex;
+}
+namespace GameCore::Definition {
+inline void GoodyHut::SetGoodyHutType(const char * goodyHutType) {
+    if (goodyHutType) {
+        m_GoodyHutType = goodyHutType;
+        m_GoodyHutTypeHash = GameCore::Utilities::MakeHash(goodyHutType);
+    } else {
+        m_GoodyHutType.Empty();
+        m_GoodyHutTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void GoodyHut::SetImprovementType(const char * improvementType) {

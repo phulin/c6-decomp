@@ -3,7 +3,6 @@
 #include "GameCore/Definition/EmergencyScoreSourceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyScoreSource.hpp"
-#include "au/GameCore/Definition/EmergencyScoreSourceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -60,8 +59,18 @@ GameCore::Definition::EmergencyScoreSource * EmergencyScoreSourceCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x21f7550
+const char * EmergencyScoreSourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyScoreSources";
+}
 
-
-
+// Linux XP2 RVA 0x21f7560
+const char * EmergencyScoreSourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackedEnemyCity, Description, EmergencyType, FromAtWar, FromBadCO2Footprint, "
+           "FromBuilding, FromCO2Footprint, FromDistrict, FromFavor, FromGold, FromGreatPerson, FromProject, "
+           "FromSacrificedUnitStrength, KilledEnemyUnit, MilitaryInEnemyTerritory, ReligionAttackedEnemy, "
+           "ReligiousInEnemyTerritory, ReligiousUnitsInEnemyTerritory, ScoreAmount, ScoreSourceType, "
+           "SpreadReligion FROM EmergencyScoreSources ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

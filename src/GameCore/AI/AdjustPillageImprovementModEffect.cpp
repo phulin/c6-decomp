@@ -19,7 +19,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPillageImprovementModEffect.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 

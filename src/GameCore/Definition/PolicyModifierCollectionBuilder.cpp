@@ -1,7 +1,6 @@
 #include "GameCore/Definition/PolicyModifierCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PolicyModifier.hpp"
-#include "au/GameCore/Definition/PolicyModifierCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::PolicyModifier * PolicyModifierCollectionBuilder::BuildDef
     return row;
 }
 
+// Linux XP2 RVA 0x2205810
+const char * PolicyModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from PolicyModifiers";
+}
 
-
-
+// Linux XP2 RVA 0x2205820
+const char * PolicyModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, PolicyType FROM PolicyModifiers ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Happiness_XP1CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Happiness_XP1.hpp"
-#include "au/GameCore/Definition/Happiness_XP1CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::Happiness_XP1 * Happiness_XP1CollectionBuilder::BuildDefin
     return row;
 }
 
+// Linux XP2 RVA 0x21fe760
+const char * Happiness_XP1CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Happinesses_XP1";
+}
 
-
-
+// Linux XP2 RVA 0x21fe770
+const char * Happiness_XP1CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, HappinessType, IdentityPerTurnChange FROM Happinesses_XP1 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

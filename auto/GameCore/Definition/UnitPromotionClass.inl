@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/UnitPromotionClass.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::UnitPromotionClass::GetTypeHash() const {
     return m_PromotionClassTypeHash;
 }
@@ -30,6 +33,17 @@ inline void UnitPromotionClass::SetName(const char * name) {
 }
 }
 namespace GameCore::Definition {
+inline void UnitPromotionClass::SetPromotionClassType(const char * promotionClassType) {
+    if (promotionClassType) {
+        m_PromotionClassType = promotionClassType;
+        m_PromotionClassTypeHash = GameCore::Utilities::MakeHash(promotionClassType);
+    } else {
+        m_PromotionClassType.Empty();
+        m_PromotionClassTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void UnitPromotionClass::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
@@ -41,6 +55,9 @@ inline const char * UnitPromotionClass::GetName() const {
 }
 namespace GameCore::Definition {
 inline const char * UnitPromotionClass::GetPromotionClassType() const { return m_PromotionClassType.c_str(); }
+}
+namespace GameCore::Definition {
+inline UnitPromotionClass::~UnitPromotionClass() = default;
 }
 namespace GameCore::Definition {
 inline void UnitPromotionClass::SetPromotionCollection(UnitPromotionReferenceCollection && promotionCollection) {

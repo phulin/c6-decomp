@@ -1,7 +1,6 @@
 #include "GameCore/Definition/UnitPromotionPrereqCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitPromotionPrereq.hpp"
-#include "au/GameCore/Definition/UnitPromotionPrereqCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::UnitPromotionPrereq * UnitPromotionPrereqCollectionBuilder
     return row;
 }
 
+// Linux XP2 RVA 0x221de50
+const char * UnitPromotionPrereqCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from UnitPromotionPrereqs";
+}
 
-
-
+// Linux XP2 RVA 0x221de60
+const char * UnitPromotionPrereqCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, PrereqUnitPromotion, UnitPromotion FROM UnitPromotionPrereqs ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

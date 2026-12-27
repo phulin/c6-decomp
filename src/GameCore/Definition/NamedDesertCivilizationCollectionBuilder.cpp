@@ -1,7 +1,6 @@
 #include "GameCore/Definition/NamedDesertCivilizationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedDesertCivilization.hpp"
-#include "au/GameCore/Definition/NamedDesertCivilizationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::NamedDesertCivilization * NamedDesertCivilizationCollectio
     return row;
 }
 
+// Linux XP2 RVA 0x2203960
+const char * NamedDesertCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedDesertCivilizations";
+}
 
-
-
+// Linux XP2 RVA 0x2203970
+const char * NamedDesertCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedDesertType FROM NamedDesertCivilizations ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -2,7 +2,6 @@
 #include "GameCore/AI/BehaviorTree/NodeTypes.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/BehaviorTree/Functions.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

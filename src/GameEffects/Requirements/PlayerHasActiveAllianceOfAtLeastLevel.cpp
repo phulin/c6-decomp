@@ -17,7 +17,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "FixedPointT.hpp"
-#include "au/GameEffects/Requirements/PlayerHasActiveAllianceOfAtLeastLevel.cpp.h"
 
 namespace GameEffects::Requirements {
 

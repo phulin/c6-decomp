@@ -1,9 +1,11 @@
 #pragma once
 #include "GameCore/Definition/RandomEvent_Damage.hpp"
 #include "GameCore/Definition/RandomEvent_Damage.inl"
-#include "GameCore/Definition/RandomEvent.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RandomEvent_Damage::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -42,6 +44,28 @@ inline int32 GameCore::Definition::RandomEvent_Damage::GetMaxHP() const {
 }
 inline int32 GameCore::Definition::RandomEvent_Damage::GetFalloutDuration() const {
     return m_FalloutDuration;
+}
+namespace GameCore::Definition {
+inline void RandomEvent_Damage::SetDamageType(const char * damageType) {
+    if (damageType) {
+        m_DamageType = damageType;
+        m_DamageTypeHash = GameCore::Utilities::MakeHash(damageType);
+    } else {
+        m_DamageType.Empty();
+        m_DamageTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void RandomEvent_Damage::SetRandomEventReference(const GameCore::Definition::RandomEvent * randomEventReference) { m_RandomEventReference = randomEventReference; }

@@ -8,7 +8,6 @@
 #include "Platform/String.hpp"
 #include "String/Buffer.hpp"
 #include "String/Buffer.inl"
-#include "au/GameCore/Configuration/Map/Instance.cpp.h"
 
 #include <cstddef>
 
@@ -101,7 +100,10 @@ void Instance::SetWorldBuilder(bool bState) {
     m_pkVariants->SetVariant(Key_IsWorldBuilder, bState);
 }
 
-
+// Linux XP2 RVA 0x2973e40
+const Data::TypedVariantMap& Instance::GetValues() const {
+    return *m_pkVariants;
+}
 
 // Linux XP2 RVA 0x28ea3c0
 void Instance::BindEntries() {

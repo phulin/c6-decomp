@@ -1,7 +1,6 @@
 #include "GameCore/AI/TriggeredTransition.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/TriggeredTransition.cpp.h"
 
 namespace Serialization {
 

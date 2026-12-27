@@ -1,7 +1,6 @@
 #include "GameCore/Definition/VisibilityCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Visibility.hpp"
-#include "au/GameCore/Definition/VisibilityCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::Visibility * VisibilityCollectionBuilder::BuildDefinition(
     return row;
 }
 
+// Linux XP2 RVA 0x221f0d0
+const char * VisibilityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Visibilities";
+}
 
-
-
+// Linux XP2 RVA 0x221f0e0
+const char * VisibilityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Name, RevealAgendas, VisibilityType FROM Visibilities ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

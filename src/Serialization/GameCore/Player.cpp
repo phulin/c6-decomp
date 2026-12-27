@@ -14,7 +14,6 @@
 #include "GameCore/Player/TouristCount.hpp"
 #include "GameCore/Player/TreeManagement.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player.cpp.h"
 
 namespace Serialization {
 

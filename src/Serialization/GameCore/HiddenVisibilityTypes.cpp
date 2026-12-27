@@ -1,6 +1,5 @@
 #include "GameCore/HiddenVisibilityTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/HiddenVisibilityTypes.cpp.h"
 
 namespace Serialization {
 

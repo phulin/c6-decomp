@@ -38,7 +38,6 @@
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Operations/WMDStrike.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

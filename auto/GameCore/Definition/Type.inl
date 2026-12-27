@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/Type.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Type::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -19,6 +21,17 @@ inline void Type::SetKind(const char * kind) {
         m_Kind = kind;
     } else {
         m_Kind.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void Type::SetType(const char * type) {
+    if (type) {
+        m_Type = type;
+        m_TypeHash = GameCore::Utilities::MakeHash(type);
+    } else {
+        m_Type.Empty();
+        m_TypeHash = 0;
     }
 }
 }

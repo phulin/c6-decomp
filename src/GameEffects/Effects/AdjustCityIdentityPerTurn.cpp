@@ -6,7 +6,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AdjustCityIdentityPerTurn.cpp.h"
 
 // Linux XP2 RVA 0x23a3240
 bool GameEffects::Effects::AdjustCityIdentityPerTurn::SupportsRemove() const {

@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/UnitOperationTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/UnitOperationTypes.cpp.h"
 
 namespace Serialization {
 

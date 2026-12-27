@@ -4,7 +4,6 @@
 #include "GameCore/Cache/PlayerDiplomacy/EventStream/Entry.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/AI/Diplomatic.cpp.h"
 
 // Linux XP2 RVA 0x27060b0
 void GameCore::Cache::AI::Diplomatic::Uninitialize() {

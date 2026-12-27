@@ -6,7 +6,6 @@
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/ReligionData.hpp"
-#include "au/GameCore/Congress/ResolutionReligionTarget.cpp.h"
 
 namespace GameCore::Congress {
 

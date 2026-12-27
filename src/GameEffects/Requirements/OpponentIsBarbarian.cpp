@@ -29,7 +29,6 @@
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Combat/Member.inl"
 #include "GameCore/Combat/Results.inl"
-#include "au/GameEffects/Requirements/OpponentIsBarbarian.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,7 +1,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IDistrictInterface.hpp"
 #include "GameEffects/Effects/DistrictEffect.hpp"
-#include "au/GameEffects/Effects/DistrictEffect.cpp.h"
 
 namespace GameEffects::Effects {
 

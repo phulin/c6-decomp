@@ -6,7 +6,6 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/OpponentUnitDomainRequirement.cpp.h"
 
 namespace GameCore::AI {
 

@@ -3,7 +3,6 @@
 #include "GameCore/Definition/BehaviorTreeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
-#include "au/GameCore/Definition/BehaviorTreeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::BehaviorTree * BehaviorTreeCollectionBuilder::BuildDefinit
     return row;
 }
 
+// Linux XP2 RVA 0x21eafb0
+const char * BehaviorTreeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BehaviorTrees";
+}
 
-
-
+// Linux XP2 RVA 0x21eafc0
+const char * BehaviorTreeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, TreeName FROM BehaviorTrees ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

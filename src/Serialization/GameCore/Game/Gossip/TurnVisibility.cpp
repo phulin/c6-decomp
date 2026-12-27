@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Gossip/TurnVisibility.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Gossip/TurnVisibility.cpp.h"
 
 namespace Serialization {
 

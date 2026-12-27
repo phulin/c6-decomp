@@ -5,7 +5,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/UnitGreatPerson/Reflection/Variants1.hpp"
-#include "au/GameCore/Exports/UnitGreatPerson.cpp.h"
 
 namespace GameCore::Exports {
 

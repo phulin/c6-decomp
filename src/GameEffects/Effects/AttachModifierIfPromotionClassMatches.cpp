@@ -30,7 +30,6 @@
 #include "GameEffects/Objects/TradeRoute.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AttachModifierIfPromotionClassMatches.cpp.h"
 
 #include <algorithm>
 

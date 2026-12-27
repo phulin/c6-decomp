@@ -8,7 +8,6 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/AllianceTrainedUnits.cpp.h"
 #include <functional>
 
 namespace GameEffects::Collections {

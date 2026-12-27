@@ -1,7 +1,6 @@
 #include "GameEffects/SimpleModifierDefinition.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "MSVC2012.inl"
-#include "au/GameEffects/SimpleModifierDefinition.cpp.h"
 
 #include <algorithm>
 #include <iterator>

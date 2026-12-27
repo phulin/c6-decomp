@@ -3,7 +3,6 @@
 #include "GameCore/Definition/EmergencyTextCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyText.hpp"
-#include "au/GameCore/Definition/EmergencyTextCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -46,8 +45,15 @@ GameCore::Definition::EmergencyText * EmergencyTextCollectionBuilder::BuildDefin
     return row;
 }
 
+// Linux XP2 RVA 0x21f79f0
+const char * EmergencyTextCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from EmergencyTexts";
+}
 
-
-
+// Linux XP2 RVA 0x21f7a00
+const char * EmergencyTextCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Description, DescriptionShorter, ExtraEffects, ExtraFailureRewards, ExtraRewards, "
+           "Flavor, Type FROM EmergencyTexts ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

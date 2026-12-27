@@ -7,7 +7,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/GovernorPromotionAnalysis.cpp.h"
 
 namespace Serialization {
 

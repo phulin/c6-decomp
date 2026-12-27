@@ -1,7 +1,12 @@
 #pragma once
 #include "GameCore/Definition/ScoringLineItem.hpp"
 #include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/ScoringCategory.hpp"
+#include "GameCore/Player/EventManager.hpp"
 namespace GameCore::Definition {
 inline void ScoringLineItem::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -114,6 +119,13 @@ inline bool ScoringLineItem::IsGreatPeople() const {
 namespace GameCore::Definition {
 inline void ScoringLineItem::SetIsGreatPeople(bool greatPeople) {
     m_GreatPeople = greatPeople;
+}
+}
+namespace GameCore::Definition {
+inline void ScoringLineItem::SetLineItemType(const char * lineItemType) {
+    if (lineItemType) m_LineItemType = lineItemType;
+    else m_LineItemType.Empty();
+    m_LineItemTypeHash = lineItemType ? GameCore::Utilities::MakeHash(lineItemType) : 0;
 }
 }
 namespace GameCore::Definition {

@@ -2,7 +2,6 @@
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/AI/Operation/TeamDefinition.cpp.h"
 
 namespace Serialization {
 

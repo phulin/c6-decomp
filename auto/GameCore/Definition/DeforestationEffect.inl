@@ -1,6 +1,9 @@
 #pragma once
 #include "GameCore/Definition/DeforestationEffect.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::DeforestationEffect::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -24,6 +27,17 @@ inline float GameCore::Definition::DeforestationEffect::GetMaxAverageDeforestati
 }
 inline int32 GameCore::Definition::DeforestationEffect::GetCO2PercentModifier() const {
     return m_CO2PercentModifier;
+}
+namespace GameCore::Definition {
+inline void DeforestationEffect::SetDeforestationEffectType(const char * deforestationEffectType) {
+    if (deforestationEffectType) {
+        m_DeforestationEffectType = deforestationEffectType;
+        m_DeforestationEffectTypeHash = GameCore::Utilities::MakeHash(deforestationEffectType);
+    } else {
+        m_DeforestationEffectType.Empty();
+        m_DeforestationEffectTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void DeforestationEffect::ResolveProperties(::Database::IDatabaseQuery1 * query) {

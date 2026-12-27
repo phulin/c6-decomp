@@ -5,7 +5,6 @@
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Lua/ICityBuildQueue.cpp.h"
 
 namespace GameCore::Lua {
 

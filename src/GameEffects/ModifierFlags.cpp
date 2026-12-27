@@ -1,8 +1,9 @@
 #include "GameEffects/ModifierFlags.hpp"
-#include "au/GameEffects/ModifierFlags.cpp.h"
 
 namespace GameEffects {
 
-
+// Linux XP2 RVA 0x233b150
+ModifierFlags::ModifierFlags()
+    : Permanent(false), RunOnce(false), NewOnly(false), Repeatable(false) {}
 
 } // namespace GameEffects

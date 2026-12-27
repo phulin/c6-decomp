@@ -3,7 +3,6 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Map/StartRegion/Instance.inl"
-#include "au/GameCore/Map/StartRegion/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2d03e40
 unsigned int GameCore::Map::StartRegion::Instance::GetFertility() const {
@@ -15,15 +14,30 @@ void GameCore::Map::StartRegion::Instance::SetFertility(unsigned int uiFertility
     this->m_uiFertility = uiFertility;
 }
 
+// Linux XP2 RVA 0x2d12ef0
+void GameCore::Map::StartRegion::Instance::SetUsed(bool bNewValue) {
+    this->m_bUsed = bNewValue;
+}
 
+// Linux XP2 RVA 0x2d130a0
+void GameCore::Map::StartRegion::Instance::SetChoppedNorthEdge(bool bNewValue) {
+    this->m_bChoppedNorth = bNewValue;
+}
 
+// Linux XP2 RVA 0x2d130b0
+void GameCore::Map::StartRegion::Instance::SetChoppedSouthEdge(bool bNewValue) {
+    this->m_bChoppedSouth = bNewValue;
+}
 
+// Linux XP2 RVA 0x2d130c0
+void GameCore::Map::StartRegion::Instance::SetChoppedEastEdge(bool bNewValue) {
+    this->m_bChoppedEast = bNewValue;
+}
 
-
-
-
-
-
+// Linux XP2 RVA 0x2d130d0
+void GameCore::Map::StartRegion::Instance::SetChoppedWestEdge(bool bNewValue) {
+    this->m_bChoppedWest = bNewValue;
+}
 
 namespace GameCore::Map::StartRegion {
 
@@ -34,7 +48,10 @@ Instance::~Instance() = default;
 
 namespace GameCore::Map {
 
-
+// Linux XP2 RVA 0x2ccd6f0
+int StartRegion::Instance::GetLandmassID() const {
+    return m_iLandmassID;
+}
 
 // Linux XP2 RVA 0x2d03e10
 void StartRegion::Instance::ChangePlotCount(int iChange) {
@@ -51,9 +68,15 @@ void StartRegion::Instance::SetContinentType(const GameCore::ContinentTypes eCon
     m_eContinentType = eContinent;
 }
 
+// Linux XP2 RVA 0x2d12f90
+int StartRegion::Instance::GetNumDivisions() const {
+    return m_iNumDivisions;
+}
 
-
-
+// Linux XP2 RVA 0x2d13040
+void StartRegion::Instance::ChangeNumDivisions(int iDelta) {
+    m_iNumDivisions += iDelta;
+}
 
 // Linux XP2 RVA 0x2d03e60
 void StartRegion::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBoundaries) {

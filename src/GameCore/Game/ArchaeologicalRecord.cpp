@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/ArchaeologicalRecord.hpp"
-#include "au/GameCore/Game/ArchaeologicalRecord.cpp.h"
 
 namespace GameCore::Game {
 

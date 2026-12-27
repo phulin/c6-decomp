@@ -9,7 +9,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
-#include "au/GameCore/Messages/PlayerOperation.cpp.h"
 
 // Linux XP2 RVA 0x2d26fa0
 bool GameCore::Messages::PlayerOperation::GetUnreadiesTurn() const {

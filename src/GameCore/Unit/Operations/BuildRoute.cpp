@@ -27,7 +27,6 @@
 #include "Serialization/FieldStreams.inl"
 #include "String/BasicT.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/BuildRoute.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -124,7 +123,7 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &, cons
 // Linux XP2 RVA 0x2d98fc0
 void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     }
 
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -144,7 +143,7 @@ void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCalle
         if (pkUnit->GetBuildCharges() > 0 || pkUnit->IsCombat()) {
             pkUnit->FinishMoves();
         } else {
-            Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
+            Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
             player.EditUnits().DelayedDestroy(pkUnit);
         }
         kCallerData.bAction = true;

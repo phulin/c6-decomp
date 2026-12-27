@@ -7,7 +7,6 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Message/Functions.inl"
-#include "au/GameCore/Game/History/WorldCongressResolutionVoteSuccessful.cpp.h"
 
 namespace GameCore::Game::History {
 

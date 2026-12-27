@@ -1,8 +1,14 @@
 #pragma once
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Definition/RandomEvent.inl"
-#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/RandomEventTypeHash.inl"
+#include "GameCore/Definition/RandomEventIndex.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::RandomEvent::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -105,6 +111,17 @@ inline void RandomEvent::SetName(const char * name) {
         m_Name = name;
     } else {
         m_Name.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void RandomEvent::SetRandomEventType(const char * randomEventType) {
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
     }
 }
 }

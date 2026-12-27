@@ -4,7 +4,6 @@
 #include "Serialization/Enum.inl"
 #include "GameCore/Player/Quests.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player/Quests.cpp.h"
 
 namespace Serialization {
 

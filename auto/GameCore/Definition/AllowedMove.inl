@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::AllowedMove::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -21,6 +23,17 @@ inline void GameCore::Definition::AllowedMove::SetValue(int32 value) {
 }
 inline void GameCore::Definition::AllowedMove::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void AllowedMove::SetAllowedMoveType(const char * allowedMoveType) {
+    if (allowedMoveType) {
+        m_AllowedMoveType = allowedMoveType;
+        m_AllowedMoveTypeHash = GameCore::Utilities::MakeHash(allowedMoveType);
+    } else {
+        m_AllowedMoveType.Empty();
+        m_AllowedMoveTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void AllowedMove::ResolveProperties(::Database::IDatabaseQuery1 * query) {

@@ -91,7 +91,6 @@
 #include "GameCore/Rules/Districts/Instance.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
-#include "au/GameCore/Map/Improvement/Builder.cpp.h"
 
 namespace GameCore::Map::Improvement {
 
@@ -121,7 +120,7 @@ void Builder::SetImprovementType(GameCore::Map::Plot::Instance* pkPlot,
         pkPlot->m_kVariants.m_bImprovementPillaged = false;
         signals.OnImprovementDestroyed.Dispatch(pkPlot, previousOwner, oldType, pillaged);
         if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled())
-            Reporting::Event::Send(0xb1a27578, pkPlot->GetLocation(),
+            Reporting::Event::Send(Reporting::Event::Type(0xb1a27578), pkPlot->GetLocation(),
                                   static_cast<int>(previousOwner));
     }
     pkPlot->m_kVariants.m_eImprovementType = static_cast<int16>(kParams.m_eType);
@@ -170,7 +169,7 @@ void Builder::SetImprovementPillaged(GameCore::Map::Plot::Instance* pkPlot, bool
     }
     auto& visibility = Context::Globals::GetPlayerVisibility();
     if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
-        Reporting::Event::Send(0x30ae2a3d, pkPlot->GetLocation());
+        Reporting::Event::Send(Reporting::Event::Type(0x30ae2a3d), pkPlot->GetLocation());
         Rules::Appeal::Get().Update(pkPlot->GetLocation());
     }
 }
@@ -572,7 +571,7 @@ bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot) {
     auto* map = Context::Globals::EditMap();
     auto& visibility = map->GetPlayerVisibility();
     if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
-        Reporting::Event::Send(0xe5b20b82, pkPlot->GetLocation(),
+        Reporting::Event::Send(Reporting::Event::Type(0xe5b20b82), pkPlot->GetLocation(),
                               static_cast<int>(pkPlot->GetImprovementOwner()));
     }
     for (const auto player : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
@@ -584,7 +583,7 @@ bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot) {
     if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
         const auto observer = Context::Globals::GetLocalObserver();
         if (visibility.GetRevealedImprovementType(observer, pkPlot->GetIndex()) == improvement) {
-            Reporting::Event::Send(0xf391d7b3, pkPlot->GetLocation(),
+            Reporting::Event::Send(Reporting::Event::Type(0xf391d7b3), pkPlot->GetLocation(),
                 static_cast<int>(visibility.GetVisibility(Context::Globals::GetLocalObserver())
                     .GetRevealedState(pkPlot->GetIndex())));
         }
@@ -608,7 +607,7 @@ bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance* pkPlot) {
     if (visibility.AreVisibilityUpdateMessagesDisabled()) return true;
     const auto observer = Context::Globals::GetLocalObserver();
     if (visibility.GetRevealedImprovementType(observer, pkPlot->GetIndex()) == improvement) {
-        Reporting::Event::Send(0xf391d7b3, pkPlot->GetLocation(),
+        Reporting::Event::Send(Reporting::Event::Type(0xf391d7b3), pkPlot->GetLocation(),
             static_cast<int>(visibility.GetVisibility(Context::Globals::GetLocalObserver())
                 .GetRevealedState(pkPlot->GetIndex())));
     }
@@ -640,7 +639,7 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
         const auto oldState = previous.GetRevealedState(static_cast<unsigned int>(i));
         const auto state = current.GetRevealedState(static_cast<unsigned int>(i));
         if ((now != before || oldState != state) && (now != static_cast<GameCore::ImprovementTypes>(-1) || before != static_cast<GameCore::ImprovementTypes>(-1)))
-            Reporting::Event::Send(0xf391d7b3, plot->GetLocation(), static_cast<int>(state));
+            Reporting::Event::Send(Reporting::Event::Type(0xf391d7b3), plot->GetLocation(), static_cast<int>(state));
     }
     return true;
 }
@@ -1310,7 +1309,7 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
         if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
             const auto observer = Context::Globals::GetLocalObserver();
             if (visibility.GetRevealedResourceType(observer, pkPlot->GetIndex()) != static_cast<GameCore::ResourceTypes>(-1))
-                Reporting::Event::Send(0x9aea8529, pkPlot->GetLocation(), 0);
+                Reporting::Event::Send(Reporting::Event::Type(0x9aea8529), pkPlot->GetLocation(), 0);
         }
     } else {
         attributes.SetWonderType(eNewValue);

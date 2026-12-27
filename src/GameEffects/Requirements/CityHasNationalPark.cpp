@@ -24,7 +24,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
-#include "au/GameEffects/Requirements/CityHasNationalPark.cpp.h"
 
 namespace GameEffects::Requirements {
 

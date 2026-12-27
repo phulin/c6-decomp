@@ -5,7 +5,6 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Map/Feature/Instance.hpp"
-#include "au/GameCore/Lua/IMapFeature.cpp.h"
 
 namespace GameCore::Lua {
 

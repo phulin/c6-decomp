@@ -1,8 +1,21 @@
 #pragma once
 #include "GameCore/Definition/Route_XP2.hpp"
 #include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Definition/Technology.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/Route.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
 namespace GameCore::Definition {
 inline void Route_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
@@ -54,6 +67,13 @@ inline int32 Route_XP2::GetBuildWithUnitChargeCost() const {
 namespace GameCore::Definition {
 inline void Route_XP2::SetBuildWithUnitChargeCost(int32 buildWithUnitChargeCost) {
     m_BuildWithUnitChargeCost = buildWithUnitChargeCost;
+}
+}
+namespace GameCore::Definition {
+inline void Route_XP2::SetRouteType(const char * routeType) {
+    if (routeType) m_RouteType = routeType;
+    else m_RouteType.Empty();
+    m_RouteTypeHash = routeType ? GameCore::Utilities::MakeHash(routeType) : 0;
 }
 }
 namespace GameCore::Definition {

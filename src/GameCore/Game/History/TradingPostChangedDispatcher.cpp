@@ -9,7 +9,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "au/GameCore/Game/History/TradingPostChangedDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

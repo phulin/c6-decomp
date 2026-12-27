@@ -1,7 +1,6 @@
 #include "GameCore/Definition/RandomAgendaEraTagCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomAgendaEraTag.hpp"
-#include "au/GameCore/Definition/RandomAgendaEraTagCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::RandomAgendaEraTag * RandomAgendaEraTagCollectionBuilder::
     return row;
 }
 
+// Linux XP2 RVA 0x2208090
+const char * RandomAgendaEraTagCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomAgendaEraTags";
+}
 
-
-
+// Linux XP2 RVA 0x22080a0
+const char * RandomAgendaEraTagCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AgendaTag, EraType FROM RandomAgendaEraTags ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

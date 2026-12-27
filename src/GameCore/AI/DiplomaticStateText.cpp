@@ -2,7 +2,6 @@
 #include "AutoVariable/ToString.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/DiplomaticState.hpp"
-#include "au/GameCore/AI/DiplomaticStateText.cpp.h"
 
 namespace GameCore::AI {
 

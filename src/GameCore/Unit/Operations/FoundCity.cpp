@@ -36,7 +36,6 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Operations/FoundCity.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -86,14 +85,14 @@ void FoundCity::Start(Unit::Instance * pkUnit, const Node &, StartData & kCaller
         const auto * pFeature = Definitions::GetFeatureDefinitions().Find(
             static_cast<uint32_t>(pkUnit->GetPlot()->GetFeatureType()));
         if (pFeature && pFeature->IsRemovable()) {
-            Reporting::Event::Send(0x878cd252u, pkUnit->GetLocation(), 0);
+            Reporting::Event::Send(Reporting::Event::Type(0x878cd252u), pkUnit->GetLocation(), 0);
             Context::Globals::EditMap()->GetTerrainBuilder().SetFeatureType(
                 Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), FeatureTypes::NO_FEATURE,
                 DirectionTypes::NO_DIRECTION);
         }
     }
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner()))
-        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
@@ -128,7 +127,7 @@ void FoundCity::Start(Unit::Instance * pkUnit, const Node &, StartData & kCaller
         Reporting::Value(0x8c468e3cu, pkUnit->GetLocation()),
         Reporting::Value(0x6e3a8f43u,
             Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())));
-    Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
+    Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
     player.EditUnits().DelayedDestroy(pkUnit);
     kCallerData.bAction = true;
 }

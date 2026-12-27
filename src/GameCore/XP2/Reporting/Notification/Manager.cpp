@@ -40,7 +40,6 @@
 #include "GameCore/Reporting/Notification/ReciprocalPlayer.hpp"
 #include "GameCore/Reporting/Notification/TechDiscovered.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/XP2/Reporting/Notification/Manager.cpp.h"
 
 namespace GameCore::XP2::Reporting::Notification {
 

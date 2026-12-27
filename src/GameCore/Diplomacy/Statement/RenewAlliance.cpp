@@ -2,7 +2,6 @@
 #include "GameCore/Diplomacy/Action/RenewAlliance.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Diplomacy/Statement/RenewAlliance.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

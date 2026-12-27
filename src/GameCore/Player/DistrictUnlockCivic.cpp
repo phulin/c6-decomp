@@ -1,10 +1,11 @@
 #include "GameCore/Player/DistrictUnlockCivic.hpp"
 #include "AutoVariableString.hpp"
-#include "au/GameCore/Player/DistrictUnlockCivic.cpp.h"
 
 namespace GameCore::Player {
 
-
+// Linux XP2 RVA 0x2ae45d0
+DistrictUnlockCivic::DistrictUnlockCivic()
+    : m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_eCivic(static_cast<decltype(m_eCivic)>(-1)) {}
 
 // Linux XP2 RVA 0x2ae49d0
 AutoVariableString DistrictUnlockCivic::toString() const {

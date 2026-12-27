@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Resource_Condition.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Resource_Condition::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -22,6 +24,17 @@ inline uint32 GameCore::Definition::Resource_Condition::GetResourceTypeHash() co
 }
 inline bool GameCore::Definition::Resource_Condition::IsUnlocksFromEffect() const {
     return m_UnlocksFromEffect;
+}
+namespace GameCore::Definition {
+inline void Resource_Condition::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Resource_Condition::ResolveProperties(::Database::IDatabaseQuery1 * query) {

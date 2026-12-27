@@ -2,13 +2,19 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ProposalTypeCollectionBuilder.hpp"
 #include "GameCore/Definition/ProposalType.hpp"
-#include "au/GameCore/Definition/ProposalTypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x22078a0
+const char * ProposalTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ProposalTypes";
+}
 
-
-
+// Linux XP2 RVA 0x22078b0
+const char * ProposalTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BigVersion, Description, Icon, Name, ProposalType, Sort FROM ProposalTypes ORDER BY "
+           "rowid";
+}
 
 // Linux XP2 RVA 0x2207720
 ProposalType * ProposalTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

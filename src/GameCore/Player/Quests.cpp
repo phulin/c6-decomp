@@ -2,7 +2,6 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Quests.hpp"
-#include "au/GameCore/Player/Quests.cpp.h"
 
 // Linux XP2 RVA 0x2b5cdb0
 const GameCore::Player::Instance & GameCore::Player::Quests::GetPlayer() const {
@@ -40,7 +39,9 @@ const GameCore::Player::Instance & GameCore::Player::Quests::GetPlayer() const {
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 
-
+// Linux XP2 RVA 0x2b5cd20
+void GameCore::Player::Quests::Reset() {
+}
 
 // Linux XP2 RVA 0x2b5cd40
 void GameCore::Player::Quests::DoTurn() {

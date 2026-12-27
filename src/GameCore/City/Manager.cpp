@@ -110,7 +110,6 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Manager.hpp"
-#include "au/GameCore/City/Manager.cpp.h"
 
 extern template Types::LinearAlloc::Default<1, 0>::Default();
 
@@ -658,7 +657,7 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
             const GameCore::PlotCoord & kBuildingLocation =
                 kMap.GetPlotXY(kNewCityBuildings.GetBuildingLocation(eBuilding));
             if (kBuildingLocation.IsValid()) {
-                GameCore::Reporting::Event::Send(0x07c83dae,
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x07c83dae),
                     kBuildingLocation, static_cast<int>(eBuilding), 0);
                 GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe66012a7, 0x79f8c073),
                     pkNewCity->GetComponentID(), kBuildingLocation, static_cast<int>(eBuilding), 100);
@@ -715,12 +714,12 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
     if (pkNewCity->HasCityBuildAI()) pkNewCity->EditCityBuildAI().DoFoundCity();
     GameCore::Game::Economic::Manager::Edit().CalculateResourceMonopolies();
     if (eTransferType == GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY) {
-        GameCore::Reporting::Event::Send(0xcf61eb26,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcf61eb26),
             pkNewCity->GetComponentID(), static_cast<int>(kPrevOwner.GetID()));
     }
     GameCore::Rules::Cities::Get().TransferCityProperties(kOldCityProps, pkNewCity);
     GameCore::Reporting::Event::EndBlock(0xe05ec908);
-    GameCore::Reporting::Event::Send(0xe05ec908,
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe05ec908),
         GameCore::Reporting::Value(0x23739f42, pkNewCity->GetComponentID()),
         GameCore::Reporting::Value(0x5150e7c3, static_cast<int>(kPrevOwner.GetID())),
         GameCore::Reporting::Value(0x2be74a24, static_cast<int>(eTransferType)));
@@ -775,7 +774,7 @@ void Manager::MoveCapital(GameCore::PlayerTypes ePlayer, GameCore::City::Instanc
         pkOldCapital->SetAsCapital(false);
         pkNewCapital->EditBuildings().SetBuildingLocation(ePalaceBuilding, pkNewCapital->GetLocation());
 
-        GameCore::Reporting::Event::Send(0x07c83dae,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x07c83dae),
             pkNewCapital->GetLocation(), static_cast<int>(ePalaceBuilding));
 
         const GameCore::Definition::BuildingCollection & kBuildingDefinitions =
@@ -786,7 +785,7 @@ void Manager::MoveCapital(GameCore::PlayerTypes ePlayer, GameCore::City::Instanc
                 if (kWork.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
                 pkOldCapital->EditBuildings().RemoveGreatWork(kWork.m_eGreatWorkIndex);
                 pkNewCapital->EditBuildings().AddGreatWork(kWork.m_eGreatWorkIndex);
-                GameCore::Reporting::Event::Send(0x9648f000,
+                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9648f000),
                     pkOldCapital->GetComponentID(), pkNewCapital->GetComponentID(),
                     static_cast<int>(kWork.m_eGreatWorkIndex), static_cast<int>(ePalaceBuilding));
             }

@@ -20,7 +20,6 @@
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/AI/BehaviorTree/BuildProductionNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

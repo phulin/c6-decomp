@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/TargetType.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::TargetType::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -16,6 +18,17 @@ inline void GameCore::Definition::TargetType::SetCollectionIndex(uint32 index) {
 namespace GameCore::Definition {
 inline const char * TargetType::GetTargetType() const {
     return m_TargetType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline void TargetType::SetTargetType(const char * targetType) {
+    if (targetType) {
+        m_TargetType = targetType;
+        m_TargetTypeHash = GameCore::Utilities::MakeHash(targetType);
+    } else {
+        m_TargetType.Empty();
+        m_TargetTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

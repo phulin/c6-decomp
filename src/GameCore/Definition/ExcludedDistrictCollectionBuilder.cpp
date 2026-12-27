@@ -1,7 +1,6 @@
 #include "GameCore/Definition/ExcludedDistrictCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ExcludedDistrict.hpp"
-#include "au/GameCore/Definition/ExcludedDistrictCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::ExcludedDistrict * ExcludedDistrictCollectionBuilder::Buil
     return row;
 }
 
+// Linux XP2 RVA 0x21f84e0
+const char * ExcludedDistrictCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from ExcludedDistricts";
+}
 
-
-
+// Linux XP2 RVA 0x21f84f0
+const char * ExcludedDistrictCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, DistrictType, TraitType FROM ExcludedDistricts ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

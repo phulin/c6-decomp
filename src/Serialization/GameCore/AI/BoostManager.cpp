@@ -3,7 +3,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/AI/BoostManager.cpp.h"
 
 namespace Serialization {
 

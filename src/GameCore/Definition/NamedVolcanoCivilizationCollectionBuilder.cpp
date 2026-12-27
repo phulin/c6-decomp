@@ -1,7 +1,6 @@
 #include "GameCore/Definition/NamedVolcanoCivilizationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedVolcanoCivilization.hpp"
-#include "au/GameCore/Definition/NamedVolcanoCivilizationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::NamedVolcanoCivilization * NamedVolcanoCivilizationCollect
     return row;
 }
 
+// Linux XP2 RVA 0x2204740
+const char * NamedVolcanoCivilizationCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from NamedVolcanoCivilizations";
+}
 
-
-
+// Linux XP2 RVA 0x2204750
+const char * NamedVolcanoCivilizationCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, NamedVolcanoType FROM NamedVolcanoCivilizations ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

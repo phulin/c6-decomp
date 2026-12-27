@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "GameCore/Definition/DiplomaticState.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::DiplomaticState::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -41,6 +44,17 @@ inline void DiplomaticState::SetName(const char * name) {
 }
 }
 namespace GameCore::Definition {
+inline void DiplomaticState::SetStateType(const char * stateType) {
+    if (stateType) {
+        m_StateType = stateType;
+        m_StateTypeHash = GameCore::Utilities::MakeHash(stateType);
+    } else {
+        m_StateType.Empty();
+        m_StateTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void DiplomaticState::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
@@ -54,6 +68,9 @@ namespace GameCore::Definition {
 inline const char * DiplomaticState::GetName() const {
     return m_Name.c_str();
 }
+}
+namespace GameCore::Definition {
+inline DiplomaticState::~DiplomaticState() = default;
 }
 namespace GameCore::Definition {
 inline void DiplomaticState::SetTransitionActionCollection(DiplomaticStateActionReferenceCollection && transitionActionCollection) {

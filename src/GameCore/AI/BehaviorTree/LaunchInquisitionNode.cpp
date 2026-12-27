@@ -13,7 +13,6 @@
 #include "GameCore/Unit/Operations/LaunchInquisition.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
-#include "au/GameCore/AI/BehaviorTree/LaunchInquisitionNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

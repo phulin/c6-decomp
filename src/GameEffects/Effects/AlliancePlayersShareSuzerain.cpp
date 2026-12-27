@@ -4,7 +4,6 @@
 #include "GameEffects/IAllianceInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Effects/AlliancePlayersShareSuzerain.cpp.h"
 
 namespace GameEffects::Effects {
 

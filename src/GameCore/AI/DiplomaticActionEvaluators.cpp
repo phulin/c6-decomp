@@ -30,7 +30,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "FixedPointT.inl"
-#include "au/GameCore/AI/DiplomaticActionEvaluators.cpp.h"
 
 namespace GameCore::AI {
 
@@ -342,7 +341,11 @@ GameCore::FixedPoint DiplomaticActionEvaluators::EvaluateDeal(
     return m_dealEvaluatorActions[index](a, b, extra, secondExtra, direction);
 }
 
-
+// Linux XP2 RVA 0x208e620
+bool DiplomaticActionEvaluators::MustReevaluate(GameCore::AI::DiplomaticActions action) const {
+    const int i = static_cast<int>(action);
+    return i != -1 && i < static_cast<int>(m_reevaluateForDeals.size()) && m_reevaluateForDeals[i];
+}
 
 // Linux XP2 RVA 0x208e670
 bool DiplomaticActionEvaluators::IsReady(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, bool isPrep) const {

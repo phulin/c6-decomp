@@ -6,7 +6,6 @@
 #include "GameCore/Definitions/GetResourceDefinitions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
-#include "au/GameCore/AI/PlotResourceTagRequirement.cpp.h"
 
 namespace GameCore::AI {
 

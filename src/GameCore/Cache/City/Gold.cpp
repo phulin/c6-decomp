@@ -7,7 +7,6 @@
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/Cache/City/Gold.cpp.h"
 
 namespace GameCore::Cache::City {
 

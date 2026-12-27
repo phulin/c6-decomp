@@ -9,7 +9,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Types/Functions.hpp"
-#include "au/GameCore/Game/History/GameEraChangedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

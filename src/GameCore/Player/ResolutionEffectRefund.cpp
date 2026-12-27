@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/ResolutionEffectRefund.hpp"
-#include "au/GameCore/Player/ResolutionEffectRefund.cpp.h"
 
 namespace GameCore::Player {
 

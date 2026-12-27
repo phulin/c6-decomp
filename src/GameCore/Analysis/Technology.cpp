@@ -4,7 +4,6 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Utilities/Queue.inl"
-#include "au/GameCore/Analysis/Technology.cpp.h"
 
 #include <EASTL/algorithm.h>
 #include <EASTL/sort.h>

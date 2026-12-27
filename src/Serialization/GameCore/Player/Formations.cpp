@@ -1,6 +1,5 @@
 #include "GameCore/Player/Formations.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/Formations.cpp.h"
 
 namespace Serialization {
 

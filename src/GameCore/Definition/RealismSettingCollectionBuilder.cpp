@@ -1,7 +1,6 @@
 #include "GameCore/Definition/RealismSettingCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RealismSetting.hpp"
-#include "au/GameCore/Definition/RealismSettingCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,8 +17,15 @@ GameCore::Definition::RealismSetting * RealismSettingCollectionBuilder::BuildDef
     return row;
 }
 
+// Linux XP2 RVA 0x220a050
+const char * RealismSettingCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RealismSettings";
+}
 
-
-
+// Linux XP2 RVA 0x220a060
+const char * RealismSettingCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ClimateChangePoints, ExtraRange, Name, PercentVolcanoesActive, RealismSettingType FROM"
+           " RealismSettings ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

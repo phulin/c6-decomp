@@ -1,10 +1,13 @@
 #include "GameCore/Player/ReligionBuildingYieldModifier.hpp"
 #include "AutoVariableString.hpp"
-#include "au/GameCore/Player/ReligionBuildingYieldModifier.cpp.h"
 
 namespace GameCore::Player {
 
-
+// Linux XP2 RVA 0x2b62570
+ReligionBuildingYieldModifier::ReligionBuildingYieldModifier()
+    : m_eYield(YieldTypes(-1)),
+      m_iMultiplier(0),
+      m_bFounderOnly(true) {}
 
 // Linux XP2 RVA 0x2b62850
 AutoVariableString ReligionBuildingYieldModifier::toString() const {

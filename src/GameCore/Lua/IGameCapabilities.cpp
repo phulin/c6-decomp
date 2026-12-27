@@ -4,7 +4,6 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Game/Capabilities/Functions.hpp"
-#include "au/GameCore/Lua/IGameCapabilities.cpp.h"
 
 namespace GameCore::Lua {
 

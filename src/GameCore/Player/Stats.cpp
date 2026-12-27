@@ -92,7 +92,6 @@
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Player/Stats.cpp.h"
 #include <algorithm>
 
 // Both terrain bit accesses in GetNumDifferentTerrainTypesForCities can unwind.
@@ -315,29 +314,65 @@ TrackedValue & Stats::ChangeDiplomaticVictoryPoints() {
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2425420
+int Stats::GetMetCityStateWarCounts(GameCore::PlayerTypes otherPlayer) const {
+    return m_aCityStateWarCounts.get()[static_cast<size_t>(otherPlayer)];
+}
 
+// Linux XP2 RVA 0x2425d20
+int Stats::GetBarbariansKilled() const {
+    return m_iBarbariansKilled.get();
+}
 
+// Linux XP2 RVA 0x2425d30
+int Stats::GetBarbarianCampsCleared() const {
+    return m_iBarbarianCampsCleared.get();
+}
 
+// Linux XP2 RVA 0x2425f30
+int Stats::GetWMDCityHits() const noexcept {
+    return m_iWMDCityHits.get();
+}
 
+// Linux XP2 RVA 0x24292e0
+int Stats::GetNumCitiesAnnexed() const {
+    return m_iCitiesAnnexed.get();
+}
 
+// Linux XP2 RVA 0x24292f0
+int Stats::GetNumCitiesRevolted() const {
+    return m_iCitiesRevolted.get();
+}
 
+// Linux XP2 RVA 0x263d280
+void Stats::ChangeBarbarianCampsCleared(int iDelta) {
+    m_iBarbarianCampsCleared = m_iBarbarianCampsCleared.get() + iDelta;
+}
 
+// Linux XP2 RVA 0x2645850
+int Stats::GetNumCivicsCompleted() const {
+    return GetNumCivicsCulturevated();
+}
 
+// Linux XP2 RVA 0x2849bf0
+void Stats::ChangeBarbariansKilled(int iDelta) {
+    m_iBarbariansKilled = m_iBarbariansKilled.get() + iDelta;
+}
 
+// Linux XP2 RVA 0x28e0a50
+void Stats::ChangeNumPillagedTiles(int iDelta) {
+    m_iTilesPillaged = m_iTilesPillaged.get() + iDelta;
+}
 
+// Linux XP2 RVA 0x2ab7730
+void Stats::ChangeMetCityStateWarCounts(GameCore::PlayerTypes otherPlayer, int delta) {
+    m_aCityStateWarCounts.edit()[static_cast<size_t>(otherPlayer)] += delta;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x2ab77d0
+void Stats::ChangePlayerRevived(GameCore::PlayerTypes otherPlayer, bool newData) {
+    m_aPlayersRevived.edit()[static_cast<size_t>(otherPlayer)] = newData;
+}
 
 // Linux XP2 RVA 0x2b801c0
 GameCore::FixedPoint Stats::GetScienceVictoryPointsPerTurn() const {
@@ -537,7 +572,10 @@ const GameCore::Player::Instance & Stats::GetPlayer() const {
     return *m_pPlayer;
 }
 
-
+// Linux XP2 RVA 0x27ea8d0
+bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const {
+    return m_aPlayersRevived.get()[static_cast<size_t>(otherPlayer)] != 0;
+}
 
 // Linux XP2 RVA 0x2b7f670
 void Stats::Uninitialize() {
@@ -570,7 +608,8 @@ int Stats::GetNewFavor() const {
 
 } // namespace GameCore::Player
 
-
+// Linux XP2 RVA 0x24274d0
+int GameCore::Player::Stats::GetNumtTilesPillaged() const { return m_iTilesPillaged.get(); }
 
 namespace GameCore::Player {
 

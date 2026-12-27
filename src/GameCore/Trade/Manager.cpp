@@ -94,7 +94,6 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "String/BasicT.inl"
-#include "au/GameCore/Trade/Manager.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -168,7 +167,7 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
     const bool successfulCompletion = reason == RouteEndedReason::EXPIRED;
     Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Dispatch(
         pOwner, pDestinationPlayer, originCity, destinationCity, successfulCompletion);
-    Reporting::Event::Send(0x20f2116e, static_cast<int>(pOwner->GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0x20f2116e), static_cast<int>(pOwner->GetID()));
     // XP2 requires the removed route to retain its path for reporting.
     for (int iPlot : *pPath) {
         const Map::Plot::Instance * pPlot = kMap.GetPlot(iPlot);
@@ -180,8 +179,8 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
                                    nConnectivityMask.GetLowBits());
         }
     }
-    Reporting::Event::Send(0x67e685cau, originalTraderLocation, static_cast<int>(pOwner->GetID()));
-    Reporting::Event::Send(0x5d706996u, originCity, destinationCity);
+    Reporting::Event::Send(Reporting::Event::Type(0x67e685cau), originalTraderLocation, static_cast<int>(pOwner->GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0x5d706996u), originCity, destinationCity);
 }
 
 // Linux XP2 RVA 0x2c06420
@@ -285,9 +284,9 @@ void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
         }
 
         Context::Globals::GetGame()->GetSignals().OnTradeRouteStarted.Dispatch(originCity, destinationCity);
-        Reporting::Event::Send(0x20f2116eu, static_cast<int>(originPlayer.GetID()));
-        Reporting::Event::Send(0x78932d93u, traderUnit.GetLocation(), static_cast<int>(originPlayer.GetID()));
-        Reporting::Event::Send(0x5d706996u, originCity, destinationCity);
+        Reporting::Event::Send(Reporting::Event::Type(0x20f2116eu), static_cast<int>(originPlayer.GetID()));
+        Reporting::Event::Send(Reporting::Event::Type(0x78932d93u), traderUnit.GetLocation(), static_cast<int>(originPlayer.GetID()));
+        Reporting::Event::Send(Reporting::Event::Type(0x5d706996u), originCity, destinationCity);
     }
 }
 
@@ -1152,7 +1151,10 @@ uint Manager::ClearTempRoutes() {
     return count;
 }
 
-
+// Linux XP2 RVA 0x2427e40
+size_t Manager::CountTempRoutes() const {
+    return m_tempRoutes.size();
+}
 
 // Linux XP2 RVA 0x2c0c890
 void Manager::IterateTempRoutes(const std::function<void (const Route &)> & fnCallback) const {
@@ -1188,11 +1190,20 @@ const Route * Manager::GetTempRoute(Player::CityID fromCity, Player::CityID toCi
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2c66d40
+void Manager::IterateRoutes(const std::function<void (const Route &)> & fnCallback) const {
+    m_kGraph.IterateRoutes(fnCallback);
+}
 
+// Linux XP2 RVA 0x20e07c0
+void Manager::IterateIncomingRoutes(Player::CityID city, const std::function<void (const Route &)> & fnCallback) const {
+    m_kGraph.IterateIncomingRoutes(city, fnCallback);
+}
 
-
-
-
+// Linux XP2 RVA 0x20e0820
+void Manager::IterateOutgoingRoutes(Player::CityID city, const std::function<void (const Route &)> & fnCallback) const {
+    m_kGraph.IterateOutgoingRoutes(city, fnCallback);
+}
 
 // Linux XP2 RVA 0x2c0b670
 FixedPoint Manager::CalculateYieldFromOutgoingRoutes(Player::CityID city, YieldTypes yield) const {
@@ -1599,7 +1610,10 @@ bool Manager::HasAnyRoute(PlayerTypes firstPlayer, PlayerTypes secondPlayer) con
     return CountOutgoingRoutesTo(firstPlayer, secondPlayer) > 0 || CountOutgoingRoutesTo(secondPlayer, firstPlayer) > 0;
 }
 
-
+// Linux XP2 RVA 0x2c0b8f0
+bool Manager::HasRouteTo(PlayerTypes firstPlayer, PlayerTypes secondPlayer) const {
+    return CountOutgoingRoutesTo(firstPlayer, secondPlayer) > 0;
+}
 
 // Linux XP2 RVA 0x2c0b740
 int Manager::CountOutgoingRoutesTo(PlayerTypes originPlayer, PlayerTypes destinationPlayer) const {

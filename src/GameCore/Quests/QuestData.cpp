@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Quests/QuestData.hpp"
-#include "au/GameCore/Quests/QuestData.cpp.h"
 
 namespace GameCore::Quests {
 

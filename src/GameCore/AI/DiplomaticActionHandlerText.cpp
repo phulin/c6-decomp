@@ -2,7 +2,6 @@
 #include "AutoVariable/ToString.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/DiplomaticActionHandler.hpp"
-#include "au/GameCore/AI/DiplomaticActionHandlerText.cpp.h"
 
 namespace GameCore::AI {
 

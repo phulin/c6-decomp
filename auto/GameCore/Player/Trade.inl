@@ -8,6 +8,37 @@
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Trade.hpp"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/ParentPtr.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FixedPointT.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Route.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definitions/GetImprovementDefinitions.hpp"
+#include "GameCore/Definitions/GetTerrainDefinitions.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/BoostSource.hpp"
+#include "Localization/Functions.hpp"
 namespace GameCore::Player {
 inline const GameCore::Player::Instance & Trade::GetPlayer() const {
     return *m_pPlayer;
@@ -161,6 +192,14 @@ inline FixedPoint Trade::GetInternationalYieldPerImprovementAtOrigin(YieldTypes 
 }
 }
 namespace GameCore::Player {
+inline void Trade::ChangeInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement, FixedPoint xChange) {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eImprovement);
+    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
+        m_axFlatInternationalYieldPerImprovementAtOrigin.edit()[row][index] += xChange;
+}
+}
+namespace GameCore::Player {
 inline FixedPoint Trade::GetYieldPerFollower(YieldTypes eYield) const {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axYieldBonusPerFollower.get().size()) return m_axYieldBonusPerFollower.get()[index];
@@ -172,6 +211,23 @@ inline void Trade::ChangeYieldPerFollower(YieldTypes eYield, FixedPoint xChange)
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axYieldBonusPerFollower.get().size())
         m_axYieldBonusPerFollower.edit()[index] += xChange;
+}
+}
+namespace GameCore::Player {
+inline void Trade::ChangeExtraWaterRangeRefuel(int iChange) {
+    if (!iChange) return;
+    m_iExtraWaterRangeRefuel = static_cast<int>(static_cast<unsigned>(m_iExtraWaterRangeRefuel.get()) + iChange);
+    Reporting::Event::Send(Reporting::Event::Type(0x39a17bf7u), static_cast<int>(GetPlayer().GetID()));
+}
+}
+namespace GameCore::Player {
+inline ReligionTypes Trade::GetYieldPerFollowerReligion() const {
+    const auto& religion = GetPlayer().GetReligion();
+    if (religion.GetReligionTypeCreated() != ReligionTypes::NO_RELIGION)
+        return religion.GetReligionTypeCreated();
+    if (religion.GetReligionInMajorityOfCities() != ReligionTypes::NO_RELIGION)
+        return religion.GetReligionInMajorityOfCities();
+    return ReligionTypes::NO_RELIGION;
 }
 }
 namespace GameCore::Player {

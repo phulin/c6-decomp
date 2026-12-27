@@ -4,6 +4,10 @@ inline bool GameCore::AI::BeliefAnalysis::IsTaken() const {
     return m_isTaken;
 }
 namespace GameCore::AI {
+inline BeliefAnalysis::BeliefAnalysis()
+    : m_player(nullptr), m_belief(static_cast<decltype(m_belief)>(-1)), m_beliefClass(static_cast<decltype(m_beliefClass)>(-1)), m_isTaken(false), m_expectedBonusValue(static_cast<decltype(m_expectedBonusValue)>(-1)) {}
+}
+namespace GameCore::AI {
 inline GameCore::BeliefTypes BeliefAnalysis::GetBelief() const { return m_belief; }
 }
 namespace GameCore::AI {

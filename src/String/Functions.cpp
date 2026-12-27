@@ -1,6 +1,5 @@
 #include "String/Functions.hpp"
 #include "Types/ptr64.hpp"
-#include "au/String/Functions.cpp.h"
 
 namespace Platform { int strcmp(const char*, const char*); }
 

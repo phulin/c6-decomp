@@ -1,10 +1,16 @@
 #pragma once
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/GreatWorkIndex.inl"
+#include "GameCore/Definition/GreatWorkHash.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::GreatWork::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -16,6 +22,28 @@ inline int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const noexcept 
 }
 inline void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void GreatWork::SetGreatWorkObjectType(const char * greatWorkObjectType) {
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
+inline void GreatWork::SetGreatWorkType(const char * greatWorkType) {
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
+    } else {
+        m_GreatWorkType.Empty();
+        m_GreatWorkTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void GreatWork::SetName(const char * name) {
@@ -53,6 +81,9 @@ inline const char * GreatWork::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
 inline const char * GreatWork::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
+}
+namespace GameCore::Definition {
+inline GreatWork::~GreatWork() = default;
 }
 namespace GameCore::Definition {
 inline void GreatWork::SetBuildingCollection(BuildingReferenceCollection && buildingCollection) {

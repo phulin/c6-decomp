@@ -1,6 +1,5 @@
 #include "GameCore/Cache/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
-#include "au/GameCore/Cache/Unit/GreatPersonUpdate.cpp.h"
 
 namespace GameCore::Cache::Unit {
 

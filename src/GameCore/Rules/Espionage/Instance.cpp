@@ -61,7 +61,6 @@
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 #include "GameCore/PlotCoordXY.inl"
-#include "au/GameCore/Rules/Espionage/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2be6310
 void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
@@ -351,7 +350,7 @@ void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::
     City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
     PlayerTypes cityOwner = city ? city->GetOwner() : spy->GetOwner();
 
-    Reporting::Event::Send(0xc1300ee7u, spy->GetComponentID(), 0);
+    Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), spy->GetComponentID(), 0);
     const PlotCoord spyLocation = spy->GetLocation();
     const PlayerTypes owner = spy->GetOwner();
     Context::Globals::EditPlayer(owner).EditUnits().DelayedDestroy(spy);
@@ -814,7 +813,11 @@ int Instance::GetEstablishInCityTime(const Unit::Instance* spy, const City::Inst
     return returnValue;
 }
 
-
+// Linux XP2 RVA 0x2be9b90
+void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
+    if (city && ally != PlayerTypes::NO_PLAYER)
+        DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
+}
 
 // Linux XP2 RVA 0x2be9bb0
 void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTypes player,

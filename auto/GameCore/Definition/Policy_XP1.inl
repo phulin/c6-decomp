@@ -1,7 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Policy_XP1.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Policy_XP1::GetTypeHash() const {
     return m_PolicyTypeHash;
 }
@@ -25,6 +28,17 @@ inline const GameCore::Definition::Era * Policy_XP1::GetMinimumGameEraReference(
 }
 namespace GameCore::Definition {
 inline const GameCore::Definition::Era * Policy_XP1::GetMaximumGameEraReference() const { return m_MaximumGameEraReference; }
+}
+namespace GameCore::Definition {
+inline void Policy_XP1::SetPolicyType(const char * policyType) {
+    if (policyType) {
+        m_PolicyType = policyType;
+        m_PolicyTypeHash = GameCore::Utilities::MakeHash(policyType);
+    } else {
+        m_PolicyType.Empty();
+        m_PolicyTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Policy_XP1::SetMaximumGameEraReference(const GameCore::Definition::Era * maximumGameEraReference) { m_MaximumGameEraReference = maximumGameEraReference; }

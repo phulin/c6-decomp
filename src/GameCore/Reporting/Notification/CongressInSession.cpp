@@ -7,7 +7,6 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Reporting/Notification/CongressInSession.cpp.h"
 
 // Linux XP2 RVA 0x2d2ada0
 GameCore::Reporting::Notification::CongressInSession::CongressInSession() : Instance(GameCore::Notifications::Types::NOTIFICATION_WORLD_CONGRESS_BLOCKING) {}

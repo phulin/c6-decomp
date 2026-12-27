@@ -1,6 +1,5 @@
 #include "GameCore/CityTransferTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/CityTransferTypes.cpp.h"
 
 namespace Serialization {
 

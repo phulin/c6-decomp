@@ -17,7 +17,6 @@
 #include "GameCore/Player/Cities.hpp"
 #include "RecycledIDContainer.inl"
 #include "GameCore/City/Religion.hpp"
-#include "au/GameEffects/Requirements/PlayerReligionReceived.cpp.h"
 
 namespace GameEffects::Requirements {
 

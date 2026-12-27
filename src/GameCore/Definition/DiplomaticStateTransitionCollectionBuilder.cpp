@@ -2,13 +2,20 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticStateTransitionCollectionBuilder.hpp"
 #include "GameCore/Definition/DiplomaticStateTransition.hpp"
-#include "au/GameCore/Definition/DiplomaticStateTransitionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x21f3bc0
+const char * DiplomaticStateTransitionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStateTransitions";
+}
 
-
-
+// Linux XP2 RVA 0x21f3bd0
+const char * DiplomaticStateTransitionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AllowTransitionCheck, AllowTransitionMax, AllowTransitionMin, BaseState, "
+           "OnTransitionAction, RequireTransitionMax, RequireTransitionMin, ThrottleTurns, TransitionState FROM "
+           "DiplomaticStateTransitions ORDER BY rowid";
+}
 
 // Linux XP2 RVA 0x21f38f0
 DiplomaticStateTransition * DiplomaticStateTransitionCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

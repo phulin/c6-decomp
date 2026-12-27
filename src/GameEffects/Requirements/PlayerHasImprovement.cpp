@@ -13,7 +13,6 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "au/GameEffects/Requirements/PlayerHasImprovement.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/RandomPromotionSelection.hpp"
-#include "au/GameCore/Player/RandomPromotionSelection.cpp.h"
 
 namespace GameCore::Player {
 

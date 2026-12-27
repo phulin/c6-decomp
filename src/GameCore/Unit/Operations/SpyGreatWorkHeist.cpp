@@ -50,7 +50,6 @@
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Operations/SpyGreatWorkHeist.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

@@ -2,6 +2,7 @@
 #include "GameCore/Player/Treasury.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Treasury.inl"
+#include "FixedPointT.inl"
 namespace GameCore::Player {
 inline void Treasury::ChangeGoldDispersalForImprovement(GameCore::ImprovementTypes improvement, GameCore::FixedPoint delta) {
     m_axGoldDispersalChange.edit()[static_cast<long long>(improvement)] += delta;
@@ -10,6 +11,13 @@ inline void Treasury::ChangeGoldDispersalForImprovement(GameCore::ImprovementTyp
 namespace GameCore::Player {
 inline void Treasury::ChangeGoldRateChange(GameCore::FixedPoint xDelta) {
     SetGoldRateChange(GetGoldRateChange() + xDelta);
+}
+}
+namespace GameCore::Player {
+inline void Treasury::ChangeGoldInterestPercent(GameCore::FixedPoint xPercent) {
+    m_xGoldInterestPercent = m_xGoldInterestPercent.get() + xPercent;
+    if (m_xGoldInterestPercent.get() >= FixedPointT<8>{0}) return;
+    m_xGoldInterestPercent.edit() = 0;
 }
 }
 namespace GameCore::Player {

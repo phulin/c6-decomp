@@ -89,6 +89,11 @@ inline OperationTeam::iterator OperationTeam::end() {
 }
 }
 namespace GameCore::AI::Operation {
+inline void OperationTeam::RemoveUnit(GameCore::IDType unitId) {
+    m_teamMembers.erase(std::remove(m_teamMembers.begin(), m_teamMembers.end(), unitId), m_teamMembers.end());
+}
+}
+namespace GameCore::AI::Operation {
 inline bool OperationTeam::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & partner, GameCore::PlotCoord & location) const {
     for (const FormationPairs & formation : m_formationPairs) {
         if (formation.FirstUnit == unit) {

@@ -18,7 +18,6 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "au/GameCore/WorldBuilder/Map/Serializer.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 

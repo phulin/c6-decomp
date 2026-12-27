@@ -37,11 +37,14 @@
 #include "GameCore/Unit/Commands/HeroTransformUnit.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Unit/Commands/HeroBaseHandler.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
-
+// Linux XP2 RVA 0x2d84150
+HeroBaseHandler::HeroBaseHandler()
+    : m_bRequiresFullMovement(false), m_bRequiresAnyMovement(true), m_bEndsTurn(true),
+      m_bOneUsePerTurn(false), m_iChargesRequired(1), m_iMovesCost(0), m_iGrievances(0),
+      m_eProgressionModel(CostProgressionModels::NO_COST_PROGRESSION) {}
 
 // Linux XP2 RVA 0x2d84180
 void HeroBaseHandler::Initialize() {

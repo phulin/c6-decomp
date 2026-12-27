@@ -1,7 +1,6 @@
 #include "GameCore/Definition/StartBiasResourceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartBiasResource.hpp"
-#include "au/GameCore/Definition/StartBiasResourceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::StartBiasResource * StartBiasResourceCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x2217e60
+const char * StartBiasResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StartBiasResources";
+}
 
-
-
+// Linux XP2 RVA 0x2217e70
+const char * StartBiasResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CivilizationType, ResourceType, Tier FROM StartBiasResources ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -5,7 +5,6 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/PlotResourceVisibleRequirement.cpp.h"
 
 namespace GameCore::AI {
 

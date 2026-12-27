@@ -1,6 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Item/GreatWork.hpp"
 #include "Data/TypedVariant.hpp"
-#include "au/GameCore/Diplomacy/Deal/Item/GreatWorkMethods.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 

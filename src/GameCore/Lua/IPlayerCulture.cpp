@@ -7,11 +7,11 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
-#include "au/GameCore/Lua/IPlayerCulture.cpp.h"
 
 namespace GameCore::Lua {
 
-
+// Linux XP2 RVA 0x2cd7640
+void IPlayerCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
 // Linux XP2 RVA 0x2cd7de0
 int32 IPlayerCulture::lCivicCompletedThisTurn(lua_State * L) {
@@ -122,7 +122,10 @@ int32 IPlayerCulture::lSetCivic(lua_State* L) {
     return BasicLuaMethod(L, &GameCore::Player::Culture::SetCivic);
 }
 
-
+// Linux XP2 RVA 0x2cd7e20
+int32 IPlayerCulture::lIsDominantOver(lua_State* L) {
+    return BasicLuaMethod(L, &GameCore::Player::Culture::IsDominantOver);
+}
 
 // Linux XP2 RVA 0x2cd7c90
 int32 IPlayerCulture::lGetCultureYield(lua_State* L) {
@@ -230,8 +233,14 @@ int32 IPlayerCulture::lSetCivicCompletedThisTurn(lua_State* L) {
     return BasicLuaMethod(L, &Player::Culture::SetCivicCompletedThisTurn);
 }
 
+// Linux XP2 RVA 0x2cd7e10
+int32 IPlayerCulture::lGetNumPolicySlots(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Culture::GetNumPolicySlots);
+}
 
-
-
+// Linux XP2 RVA 0x2cd7e30
+int32 IPlayerCulture::lReset(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Culture::Reset);
+}
 
 } // namespace GameCore::Lua

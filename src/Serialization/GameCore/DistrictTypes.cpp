@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/DistrictTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/DistrictTypes.cpp.h"
 
 namespace Serialization {
 

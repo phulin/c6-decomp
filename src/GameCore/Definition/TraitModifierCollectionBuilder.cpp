@@ -1,7 +1,6 @@
 #include "GameCore/Definition/TraitModifierCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/TraitModifier.hpp"
-#include "au/GameCore/Definition/TraitModifierCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::TraitModifier * TraitModifierCollectionBuilder::BuildDefin
     return row;
 }
 
+// Linux XP2 RVA 0x221a480
+const char * TraitModifierCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from TraitModifiers";
+}
 
-
-
+// Linux XP2 RVA 0x221a490
+const char * TraitModifierCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ModifierId, TraitType FROM TraitModifiers ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

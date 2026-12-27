@@ -1,7 +1,6 @@
 #include "GameCore/Definition/RandomEvent_FrequencyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_Frequency.hpp"
-#include "au/GameCore/Definition/RandomEvent_FrequencyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,15 @@ GameCore::Definition::RandomEvent_Frequency * RandomEvent_FrequencyCollectionBui
     return row;
 }
 
+// Linux XP2 RVA 0x2209370
+const char * RandomEvent_FrequencyCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvent_Frequencies";
+}
 
-
-
+// Linux XP2 RVA 0x2209380
+const char * RandomEvent_FrequencyCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, OccurrencesPerGame, RandomEventType, RealismSettingType FROM RandomEvent_Frequencies "
+           "ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

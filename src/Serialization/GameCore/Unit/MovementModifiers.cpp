@@ -1,6 +1,5 @@
 #include "GameCore/Unit/MovementModifiers.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Unit/MovementModifiers.cpp.h"
 
 namespace Serialization {
 

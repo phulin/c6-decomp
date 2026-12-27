@@ -1,6 +1,5 @@
 #include "GameCore/Game/NationalParks.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/NationalParks.cpp.h"
 
 namespace Serialization {
 

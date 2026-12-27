@@ -4,7 +4,6 @@
 #include "GameCore/Definition/RandomEventCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"
-#include "au/GameCore/Definition/RandomEventCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -66,8 +65,18 @@ GameCore::Definition::RandomEvent * RandomEventCollectionBuilder::BuildDefinitio
     return row;
 }
 
+// Linux XP2 RVA 0x2208c20
+const char * RandomEventCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from RandomEvents";
+}
 
-
-
+// Linux XP2 RVA 0x2208c30
+const char * RandomEventCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AvoidTerritory, ChanceIncreasePerDegree, ClimateChangePoints, Description, Duration, "
+           "EffectOperatorType, EffectString, FertilityRemovalChance, Global, HaltsFloodFertility, "
+           "HaltsStormFertility, Hexes, IceLoss, IconLarge, IconSmall, LongDescription, MinTurnAtRisk, "
+           "MitigatedYieldReduction, Movement, Name, NaturalWonder, RandomEventType, Severity, Spacing, "
+           "TargetCities, UnitTriggered FROM RandomEvents ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -3,7 +3,6 @@
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
-#include "au/GameCore/Reporting/ConfigurationEvent/Functions.cpp.h"
 
 namespace GameCore::Reporting::ConfigurationEvent {
 

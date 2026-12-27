@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IDealManager.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/IDealManager.cpp.h"
 
 namespace GameCore::Lua {
 

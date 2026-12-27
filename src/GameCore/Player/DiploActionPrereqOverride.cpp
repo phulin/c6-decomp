@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/DiploActionPrereqOverride.hpp"
-#include "au/GameCore/Player/DiploActionPrereqOverride.cpp.h"
 
 namespace GameCore::Player {
 

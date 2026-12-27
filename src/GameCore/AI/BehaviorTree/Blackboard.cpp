@@ -13,7 +13,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Serialization/Sequence.inl"
-#include "au/GameCore/AI/BehaviorTree/Blackboard.cpp.h"
 
 namespace Serialization {
 

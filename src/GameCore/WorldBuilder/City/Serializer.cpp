@@ -23,7 +23,6 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Player/DistrictID.hpp"
-#include "au/GameCore/WorldBuilder/City/Serializer.cpp.h"
 
 namespace Platform {
 int _stricmp(const char*, const char*);

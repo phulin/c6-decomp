@@ -71,7 +71,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/City/Buildings.cpp.h"
 
 #include <EASTL/algorithm.h>
 #include <algorithm>
@@ -113,13 +112,25 @@ bool Buildings::IsPillaged(GameCore::BuildingTypes eBuilding) const {
     return int(eBuilding) >= 0 && int(eBuilding) < int(m_abPillaged.size()) && m_abPillaged[int(eBuilding)];
 }
 
+// Linux XP2 RVA 0x289c360
+GameCore::EraTypes Buildings::GetEraCreated(GameCore::BuildingTypes eBuilding) const {
+    return static_cast<EraTypes>(m_aeEraCreated[int(eBuilding)]);
+}
 
+// Linux XP2 RVA 0x28bcf50
+void Buildings::SetEraCreated(GameCore::BuildingTypes eBuilding, GameCore::EraTypes eNewValue) {
+    m_aeEraCreated[int(eBuilding)] = static_cast<short>(eNewValue);
+}
 
+// Linux XP2 RVA 0x1fe2700
+int Buildings::GetNumUnitsSupported(GameCore::BuildingTypes eBuilding) const {
+    return m_aiNumUnitsSupported[int(eBuilding)];
+}
 
-
-
-
-
+// Linux XP2 RVA 0x24214e0
+void Buildings::ChangeNumUnitsSupported(GameCore::BuildingTypes eBuilding, int iDelta) {
+    m_aiNumUnitsSupported[int(eBuilding)] += iDelta;
+}
 
 // Linux XP2 RVA 0x2864f00
 void Buildings::SetEraCreatedToGameEra(GameCore::BuildingTypes eBuilding) {
@@ -275,7 +286,7 @@ void Buildings::RemoveBuilding(GameCore::BuildingTypes eBuilding) {
     m_abPillaged[index] = false;
     m_aeEraCreated[index] = -1;
 
-    Reporting::Event::Send(0xe074eef4,
+    Reporting::Event::Send(Reporting::Event::Type(0xe074eef4),
                            Context::Globals::GetMap()->GetPlotXY(iBuildingLocation), static_cast<int>(eBuilding));
 }
 

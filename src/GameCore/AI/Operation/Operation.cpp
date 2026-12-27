@@ -92,7 +92,6 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/WallAttack.inl"
-#include "au/GameCore/AI/Operation/Operation.cpp.h"
 #include <algorithm>
 #include <cstring>
 

@@ -1,6 +1,10 @@
 #pragma once
 #include "GameCore/Definition/Trait.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Trait::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -18,6 +22,17 @@ inline uint32 GameCore::Definition::Trait::GetTypeHash() const {
 }
 inline uint32 GameCore::Definition::Trait::GetTraitTypeHash() const {
     return m_TraitTypeHash;
+}
+namespace GameCore::Definition {
+inline void Trait::SetTraitType(const char * traitType) {
+    if (traitType) {
+        m_TraitType = traitType;
+        m_TraitTypeHash = GameCore::Utilities::MakeHash(traitType);
+    } else {
+        m_TraitType.Empty();
+        m_TraitTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Trait::ResolveProperties(::Database::IDatabaseQuery1 * query) {

@@ -14,7 +14,6 @@
 #include "String/Basic.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "au/GameCore/AI/CivKnowledgeLog.cpp.h"
 
 namespace GameCore::Definition {
 // Find comes before At, which uses the same vector access.

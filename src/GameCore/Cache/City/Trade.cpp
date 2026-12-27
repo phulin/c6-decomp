@@ -8,7 +8,6 @@
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Trade/Route.hpp"
-#include "au/GameCore/Cache/City/Trade.cpp.h"
 
 namespace GameCore::Cache::City {
 

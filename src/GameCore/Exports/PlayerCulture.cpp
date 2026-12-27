@@ -7,7 +7,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/PlayerCulture/Reflection/Variants1.hpp"
-#include "au/GameCore/Exports/PlayerCulture.cpp.h"
 
 namespace GameCore::Exports {
 

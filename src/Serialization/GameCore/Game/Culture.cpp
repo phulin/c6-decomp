@@ -4,7 +4,6 @@
 #include "GameCore/Game/GreatWork.hpp"
 #include "GameCore/Game/Culture.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Culture.cpp.h"
 
 namespace Serialization {
 

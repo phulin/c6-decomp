@@ -5,7 +5,6 @@
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/CityHasBuildingRequirement.cpp.h"
 
 namespace GameCore::AI {
 

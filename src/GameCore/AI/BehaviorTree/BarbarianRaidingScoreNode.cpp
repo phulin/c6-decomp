@@ -13,7 +13,6 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
-#include "au/GameCore/AI/BehaviorTree/BarbarianRaidingScoreNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

@@ -1,6 +1,5 @@
 #include "GameCore/Player/GovernmentSlotReplacement.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Player/GovernmentSlotReplacement.cpp.h"
 
 namespace Serialization {
 

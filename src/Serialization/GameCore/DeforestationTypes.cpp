@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/DeforestationTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/DeforestationTypes.cpp.h"
 
 namespace Serialization {
 

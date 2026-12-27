@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/WMDTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/WMDTypes.cpp.h"
 
 namespace Serialization {
 

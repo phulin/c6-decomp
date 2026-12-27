@@ -1,7 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/SecretSocietyManager.cpp.h"
 
 namespace Serialization {
 

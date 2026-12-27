@@ -1,7 +1,6 @@
 #include "GameCore/Cache/Player/Influence.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/InfluenceUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

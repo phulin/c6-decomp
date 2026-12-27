@@ -8,7 +8,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "au/GameCore/AI/CityPlotYieldAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

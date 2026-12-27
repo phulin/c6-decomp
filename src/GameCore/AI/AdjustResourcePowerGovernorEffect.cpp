@@ -11,7 +11,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustResourcePowerGovernorEffect.cpp.h"
 
 namespace GameCore::AI {
 

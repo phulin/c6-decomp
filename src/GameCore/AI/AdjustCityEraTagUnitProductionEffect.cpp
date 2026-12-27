@@ -16,7 +16,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "au/GameCore/AI/AdjustCityEraTagUnitProductionEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;

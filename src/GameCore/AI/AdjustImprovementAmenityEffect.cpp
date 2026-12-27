@@ -4,7 +4,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "au/GameCore/AI/AdjustImprovementAmenityEffect.cpp.h"
 
 namespace GameCore::AI {
 

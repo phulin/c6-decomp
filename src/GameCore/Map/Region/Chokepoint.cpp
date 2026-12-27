@@ -11,7 +11,6 @@
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "Hex/Functions.hpp"
 #include "HEXVec.inl"
-#include "au/GameCore/Map/Region/Chokepoint.cpp.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -64,9 +63,16 @@ bool Chokepoint::JoinRegion(GameCore::IDType region) {
     return true;
 }
 
+// Linux XP2 RVA 0x2d03030
+bool Chokepoint::Contains(const GameCore::PlotCoord & test) const {
+    for (const GameCore::PlotCoord & it : m_chokepoints) {
+        if (it == test) return true;
+    }
+    return false;
+}
 
-
-
+// Linux XP2 RVA 0x2d02970
+void Chokepoint::Reset() { Uninitialize(); }
 
 } // namespace GameCore::Map::Region
 
@@ -87,9 +93,15 @@ void Region::Chokepoint::SetID(GameCore::IDType iID) {
     m_id = iID;
 }
 
+// Linux XP2 RVA 0x2d063d0
+GameCore::IDType Region::Chokepoint::GetID() const {
+    return m_id;
+}
 
-
-
+// Linux XP2 RVA 0x2d06460
+uint Region::Chokepoint::NumRegions() const {
+    return m_joinedAreas.size();
+}
 
 } // namespace GameCore::Map
 
@@ -104,8 +116,14 @@ void Chokepoint::Uninitialize() {
     m_chokepoints.clear();
 }
 
+// Linux XP2 RVA 0x2127eb0
+GameCore::IDType Chokepoint::GetFront() const {
+    return m_joinedAreas[0];
+}
 
-
-
+// Linux XP2 RVA 0x2127ec0
+GameCore::IDType Chokepoint::GetBack() const {
+    return m_joinedAreas[1];
+}
 
 } // namespace GameCore::Map::Region

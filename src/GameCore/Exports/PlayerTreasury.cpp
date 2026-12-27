@@ -6,7 +6,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/PlayerTreasury/Reflection/Variants1.hpp"
-#include "au/GameCore/Exports/PlayerTreasury.cpp.h"
 
 namespace GameCore::Exports {
 

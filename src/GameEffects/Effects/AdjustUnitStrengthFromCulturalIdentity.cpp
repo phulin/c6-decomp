@@ -19,7 +19,6 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.cpp.h"
 
 namespace GameEffects::Effects {
 

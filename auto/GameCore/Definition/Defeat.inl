@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Defeat.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Defeat::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -24,6 +26,18 @@ namespace GameCore::Definition {
 inline void Defeat::SetBlurb(const char * blurb) {
     if (blurb) m_Blurb = blurb;
     else m_Blurb.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void Defeat::SetDefeatType(const char * defeatType) {
+    uint32 defeatTypeHash = 0;
+    if (defeatType) {
+        m_DefeatType = defeatType;
+        defeatTypeHash = GameCore::Utilities::MakeHash(defeatType);
+    } else {
+        m_DefeatType.Empty();
+    }
+    m_DefeatTypeHash = defeatTypeHash;
 }
 }
 namespace GameCore::Definition {

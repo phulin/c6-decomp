@@ -2,7 +2,6 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "au/GameCore/AI/OpponentIsBarbarianRequirement.cpp.h"
 
 namespace GameCore::AI {
 

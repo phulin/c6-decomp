@@ -18,7 +18,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/AddReligiousUnit.cpp.h"
 
 // Linux XP2 RVA 0x23446e0
 bool GameEffects::Effects::AddReligiousUnit::SupportsRemove() const {

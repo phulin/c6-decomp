@@ -8,20 +8,31 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Map/SparseComponentIDGrid.cpp.h"
 #include <cstring>
 
 namespace GameCore::Map {
 static const int SparseComponentIDGrid_CurrentVersion = 1;
 }
 
+// Linux XP2 RVA 0x2a4ef50
+uint GameCore::Map::SparseComponentIDGrid::GetGridSize() const {
+    return m_uiMaxIndex;
+}
 
+// Linux XP2 RVA 0x2a4ef60
+uint GameCore::Map::SparseComponentIDGrid::GetAllocationCount() const {
+    return m_uiNumAllocated;
+}
 
+// Linux XP2 RVA 0x2a4ef70
+uint GameCore::Map::SparseComponentIDGrid::GetWidth() const {
+    return m_uiWidth;
+}
 
-
-
-
-
+// Linux XP2 RVA 0x2a4ef80
+uint GameCore::Map::SparseComponentIDGrid::GetHeight() const {
+    return m_uiHeight;
+}
 
 namespace GameCore::Map {
 
@@ -42,7 +53,8 @@ void SparseComponentIDGrid::Clear() {
     m_uiNumAllocated = 0;
 }
 
-
+// Linux XP2 RVA 0x2a4df90
+SparseComponentIDGrid::~SparseComponentIDGrid() { Destroy(); }
 
 // Linux XP2 RVA 0x2a4dfa0
 void SparseComponentIDGrid::Destroy() {

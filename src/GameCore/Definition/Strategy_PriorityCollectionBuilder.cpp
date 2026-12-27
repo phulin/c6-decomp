@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Strategy_PriorityCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Strategy_Priority.hpp"
-#include "au/GameCore/Definition/Strategy_PriorityCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::Strategy_Priority * Strategy_PriorityCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x2219140
+const char * Strategy_PriorityCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Strategy_Priorities";
+}
 
-
-
+// Linux XP2 RVA 0x2219150
+const char * Strategy_PriorityCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ListType, StrategyType FROM Strategy_Priorities ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IMapRiverManager.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/IMapRiverManager.cpp.h"
 
 namespace GameCore::Lua {
 

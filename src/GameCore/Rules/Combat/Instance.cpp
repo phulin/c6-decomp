@@ -74,7 +74,6 @@
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Rules/Combat/Instance.cpp.h"
 
 namespace GameCore::Rules::Combat {
 

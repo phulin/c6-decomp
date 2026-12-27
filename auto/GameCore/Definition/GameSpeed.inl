@@ -1,6 +1,16 @@
 #pragma once
 #include "GameCore/Definition/GameSpeed.hpp"
 #include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/TypeInfoArgument.hpp"
 namespace GameCore::Definition {
 inline const char * GameSpeed::GetGameSpeedType() const {
     return m_GameSpeedType.c_str();
@@ -15,6 +25,9 @@ namespace GameCore::Definition {
 inline const char * GameSpeed::GetTypeName() const {
     return m_GameSpeedType.c_str();
 }
+}
+namespace GameCore::Definition {
+inline GameSpeed::~GameSpeed() = default;
 }
 namespace GameCore::Definition {
 inline int32 GameSpeed::GetDatabaseRowId() const noexcept {
@@ -79,6 +92,13 @@ inline int32 GameSpeed::GetCostMultiplier() const {
 namespace GameCore::Definition {
 inline void GameSpeed::SetCostMultiplier(int32 costMultiplier) {
     m_CostMultiplier = costMultiplier;
+}
+}
+namespace GameCore::Definition {
+inline void GameSpeed::SetGameSpeedType(const char * gameSpeedType) {
+    if (gameSpeedType) m_GameSpeedType = gameSpeedType;
+    else m_GameSpeedType.Empty();
+    m_GameSpeedTypeHash = gameSpeedType ? GameCore::Utilities::MakeHash(gameSpeedType) : 0;
 }
 }
 namespace GameCore::Definition {

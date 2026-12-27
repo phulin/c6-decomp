@@ -17,7 +17,6 @@
 #include "GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "au/GameEffects/Requirements/PlotDistrictTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

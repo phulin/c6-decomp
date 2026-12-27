@@ -8,7 +8,6 @@
 #include "GameCore/Cache/Player/Units.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/UnitsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

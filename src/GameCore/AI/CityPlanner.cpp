@@ -38,7 +38,6 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "String/Basic.hpp"
-#include "au/GameCore/AI/CityPlanner.cpp.h"
 
 // Linux XP2 RVA 0x2127bd0
 int GameCore::AI::CityPlanner::GetExpansionScore() const {

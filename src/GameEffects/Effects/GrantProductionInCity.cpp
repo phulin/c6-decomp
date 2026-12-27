@@ -21,7 +21,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantProductionInCity.cpp.h"
 
 // Linux XP2 RVA 0x236c760
 bool GameEffects::Effects::GrantProductionInCity::SupportsRemove() const {

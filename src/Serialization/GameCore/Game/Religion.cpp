@@ -1,6 +1,5 @@
 #include "GameCore/Game/Religion.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/Game/Religion.cpp.h"
 
 namespace Serialization {
 

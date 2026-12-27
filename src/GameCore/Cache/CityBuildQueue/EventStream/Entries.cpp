@@ -5,7 +5,6 @@
 #include "GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/EventEntryVector.hpp"
-#include "au/GameCore/Cache/CityBuildQueue/EventStream/Entries.cpp.h"
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
 

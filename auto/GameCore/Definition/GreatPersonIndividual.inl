@@ -1,14 +1,17 @@
 #pragma once
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.inl"
-#include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/Feature.hpp"
-#include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/GreatPersonClass.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::GreatPersonIndividual::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -133,9 +136,31 @@ inline void GreatPersonIndividual::SetEraType(const char * eraType) {
 }
 }
 namespace GameCore::Definition {
+inline void GreatPersonIndividual::SetGender(const char * gender) {
+    if (gender) {
+        m_Gender = gender;
+        m_GenderHash = GameCore::Utilities::MakeHash(gender);
+    } else {
+        m_Gender.Empty();
+        m_GenderHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void GreatPersonIndividual::SetGreatPersonClassType(const char * greatPersonClassType) {
     if (greatPersonClassType) m_GreatPersonClassType = greatPersonClassType;
     else m_GreatPersonClassType.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void GreatPersonIndividual::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
+    if (greatPersonIndividualType) {
+        m_GreatPersonIndividualType = greatPersonIndividualType;
+        m_GreatPersonIndividualTypeHash = GameCore::Utilities::MakeHash(greatPersonIndividualType);
+    } else {
+        m_GreatPersonIndividualType.Empty();
+        m_GreatPersonIndividualTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

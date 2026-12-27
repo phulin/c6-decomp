@@ -6,7 +6,6 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustPolicyHousingEffect.cpp.h"
 
 namespace GameCore::AI {
 

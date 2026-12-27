@@ -9,7 +9,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include "au/GameEffects/Collections/MajorTeams.cpp.h"
 #include <algorithm>
 
 namespace GameEffects::Collections {

@@ -5,7 +5,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-#include "au/Serialization/GameCore/City/Trade.cpp.h"
 
 namespace Serialization {
 

@@ -28,7 +28,6 @@
 #include "GameCore/UnitActivityTypes.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/Jump.cpp.h"
 
 namespace GameCore::Unit::Commands {
 

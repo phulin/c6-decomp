@@ -19,7 +19,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
-#include "au/GameCore/Unit/Commands/HeroCompleteDistrict.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -107,7 +106,7 @@ void HeroCompleteDistrict::Start(GameCore::Unit::Instance* pkUnit, const Command
     city->EditBuildQueue().CreateDistrict(district->GetType(), location, 100);
 
     GameCore::Reporting::Event::Send(
-        0x81748a58u, pkUnit->GetComponentID(),
+        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

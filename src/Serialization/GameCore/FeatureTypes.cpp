@@ -3,7 +3,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/FeatureTypes.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/FeatureTypes.cpp.h"
 
 namespace Serialization {
 

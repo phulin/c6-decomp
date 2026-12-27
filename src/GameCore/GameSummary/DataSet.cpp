@@ -1,6 +1,5 @@
 #include "ASL/StdLib/Lower_bound.inl"
 #include "GameCore/GameSummary/DataSet.hpp"
-#include "au/GameCore/GameSummary/DataSet.cpp.h"
 
 namespace GameCore::GameSummary {
 

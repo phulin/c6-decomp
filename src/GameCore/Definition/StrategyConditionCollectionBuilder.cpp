@@ -3,7 +3,6 @@
 #include "GameCore/Definition/StrategyConditionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StrategyCondition.hpp"
-#include "au/GameCore/Definition/StrategyConditionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -34,8 +33,15 @@ GameCore::Definition::StrategyCondition * StrategyConditionCollectionBuilder::Bu
     return row;
 }
 
+// Linux XP2 RVA 0x2219040
+const char * StrategyConditionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from StrategyConditions";
+}
 
-
-
+// Linux XP2 RVA 0x2219050
+const char * StrategyConditionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ConditionFunction, Disqualifier, Exclusive, Forbidden, StrategyType, StringValue, "
+           "ThresholdValue FROM StrategyConditions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

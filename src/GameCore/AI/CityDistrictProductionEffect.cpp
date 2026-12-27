@@ -11,7 +11,6 @@
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/CityDistrictProductionEffect.cpp.h"
 
 namespace GameCore::AI {
 

@@ -18,7 +18,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantRelic.cpp.h"
 
 // Linux XP2 RVA 0x236d160
 bool GameEffects::Effects::GrantRelic::SupportsRemove() const {

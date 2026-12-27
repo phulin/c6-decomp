@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/AdditionalPillaging.hpp"
-#include "au/GameCore/Player/AdditionalPillaging.cpp.h"
 
 namespace GameCore::Player {
 

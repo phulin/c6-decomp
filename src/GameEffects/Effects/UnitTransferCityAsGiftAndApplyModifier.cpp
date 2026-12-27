@@ -21,7 +21,6 @@
 #include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/UnitTransferCityAsGiftAndApplyModifier.cpp.h"
 
 // Linux XP2 RVA 0x23723c0
 bool GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::SupportsRemove() const {

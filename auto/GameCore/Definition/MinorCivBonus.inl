@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/MinorCivBonus.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::MinorCivBonus::GetTypeHash() const {
     return m_MinorCivBonusTypeHash;
 }
@@ -15,6 +17,17 @@ inline void GameCore::Definition::MinorCivBonus::SetCollectionIndex(uint32 index
 }
 inline uint32 GameCore::Definition::MinorCivBonus::GetMinorCivBonusTypeHash() const {
     return m_MinorCivBonusTypeHash;
+}
+namespace GameCore::Definition {
+inline void MinorCivBonus::SetMinorCivBonusType(const char * minorCivBonusType) {
+    if (minorCivBonusType) {
+        m_MinorCivBonusType = minorCivBonusType;
+        m_MinorCivBonusTypeHash = GameCore::Utilities::MakeHash(minorCivBonusType);
+    } else {
+        m_MinorCivBonusType.Empty();
+        m_MinorCivBonusTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void MinorCivBonus::SetName(const char * name) {

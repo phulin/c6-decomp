@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Improvement_MODECollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_MODE.hpp"
-#include "au/GameCore/Definition/Improvement_MODECollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,14 @@ GameCore::Definition::Improvement_MODE * Improvement_MODECollectionBuilder::Buil
     return row;
 }
 
+// Linux XP2 RVA 0x2200250
+const char * Improvement_MODECollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvements_MODE";
+}
 
-
-
+// Linux XP2 RVA 0x2200260
+const char * Improvement_MODECollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, Corporation, ImprovementType, Industry FROM Improvements_MODE ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

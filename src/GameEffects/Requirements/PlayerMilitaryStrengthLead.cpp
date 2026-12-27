@@ -21,7 +21,6 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameEffects/Requirements/PlayerMilitaryStrengthLead.cpp.h"
 
 #include <cstdlib>
 

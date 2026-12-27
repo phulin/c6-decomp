@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IGameSummary.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "lua_State.hpp"
-#include "au/GameCore/Lua/IGameSummary.cpp.h"
 
 namespace GameCore::Lua {
 

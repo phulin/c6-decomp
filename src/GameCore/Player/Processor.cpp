@@ -55,7 +55,6 @@
 #include "Platform/Logging.hpp"
 #include "Platform/Memory.hpp"
 #include "Platform/String.hpp"
-#include "au/GameCore/Player/Processor.cpp.h"
 
 namespace GameCore::Player {
 
@@ -183,10 +182,10 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
     }
 
     if (kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
-        GameCore::Reporting::Event::Send(bState ? 0x11c07b90u : 0x6e63a083u,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(bState ? 0x11c07b90u : 0x6e63a083u),
                                          static_cast<int>(kPlayer.GetID()));
     } else {
-        GameCore::Reporting::Event::Send(bState ? 0xd7b3572bu : 0xf16721cfu,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(bState ? 0xd7b3572bu : 0xf16721cfu),
                                          static_cast<int>(kPlayer.GetID()));
     }
 }
@@ -570,7 +569,7 @@ void Processor::EndTurn() {
     const uint64 elapsed = static_cast<uint64>(timer.Peek() * 1000.0);
     const uint64 aiTime = GameCore::AI::Control::GetAccumulatedTurnTime();
     GameCore::AI::Control::ResetAccumulatedTurnTime();
-    GameCore::Reporting::Event::Send(0x1be52206u,
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1be52206u),
                                      static_cast<int>(elapsed), static_cast<int>(aiTime));
     GameCore::Messages::GameTurnComplete message(GameCore::Context::Globals::GetLocalPlayer());
     GameCore::Messages::Manager::BroadcastMessage(message);
@@ -585,13 +584,13 @@ void Processor::BeginPhase() {
     }
     for (int i = 0; i < 64; ++i) ms_UpdatesThisPhase[i] = 0;
     GameCore::Reporting::Event::Send(
-        0xd3f37746u, GameCore::Phase::Processor::GetCurrentPhase());
+        GameCore::Reporting::Event::Type(0xd3f37746u), GameCore::Phase::Processor::GetCurrentPhase());
 }
 
 // Linux XP2 RVA 0x2b5abe0
 void Processor::EndPhase() {
     GameCore::Reporting::Event::Send(
-        0x93dd170fu, GameCore::Phase::Processor::GetCurrentPhase());
+        GameCore::Reporting::Event::Type(0x93dd170fu), GameCore::Phase::Processor::GetCurrentPhase());
 }
 
 // Linux XP2 RVA 0x2b5ac00
@@ -602,7 +601,7 @@ void Processor::DoTurnActivate(Instance & kPlayer) {
     ms_abNeedsFirstTurnActivate[id] = false;
     ms_abNeedsTurnActivateEvent[id] = false;
     kPlayer.EditTurnManager().DoTurnActivate(first);
-    GameCore::Reporting::Event::Send(0x8953f126u,
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8953f126u),
                                      static_cast<int>(kPlayer.GetID()), static_cast<int>(first));
 }
 
@@ -612,7 +611,7 @@ void Processor::DoTurnDeactivate(Instance & kPlayer) {
     DoAutomation(kPlayer);
     if (!kPlayer.IsTurnActive()) {
         kPlayer.EditTurnManager().DoTurnDeactivate();
-        GameCore::Reporting::Event::Send(0x6c4dc5c4u,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x6c4dc5c4u),
                                          static_cast<int>(kPlayer.GetID()));
     } else {
         ms_abNeedsTurnActivateEvent[static_cast<long long>(kPlayer.GetID())] = false;
@@ -701,7 +700,7 @@ void Processor::SetEndTurnBlockingState(Instance & kPlayer, EndTurnBlockingTypes
     if (previous == eEndTurnBlockingType) return;
     kPlayer.m_eEndTurnBlockingType = eEndTurnBlockingType;
     if (kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
-        GameCore::Reporting::Event::Send(0x55f15a7bu,
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x55f15a7bu),
                                          static_cast<int>(previous), static_cast<int>(eEndTurnBlockingType));
     }
 }

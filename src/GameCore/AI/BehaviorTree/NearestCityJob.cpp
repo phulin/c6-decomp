@@ -26,15 +26,25 @@
 #include "GameCore/Unit/GreatPerson.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
-#include "au/GameCore/AI/BehaviorTree/NearestCityJob.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
+// Linux XP2 RVA 0x26d74d0
+GameCore::PlotCoord NearestCityJob::GetPlot() const { return m_bestLocation; }
 
+// Linux XP2 RVA 0x26d7400
+void NearestCityJob::Initialize(
+    const GameCore::Player::Instance & owner, GameCore::IDType unitId,
+    GameCore::DistrictTypes goal) {
+    m_ownerId = owner.GetID();
+    m_unitId = unitId;
+    m_goalDistrict = goal;
+}
 
-
-
-
+// Linux XP2 RVA 0x26d8130
+NearestCityJob::NearestCityJob()
+    : m_bestLocation(), m_needsGreatWorkBuilding(false),
+      m_neededDistrict(GameCore::DistrictTypes(-1)) {}
 
 // Linux XP2 RVA 0x26d7700
 void NearestCityJob::Execute(const uint32) {

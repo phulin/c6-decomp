@@ -1,6 +1,5 @@
 #include "GameCore/Player/Operations/HandlerEntry.hpp"
 #include "String/BasicT.inl"
-#include "au/GameCore/Player/Operations/HandlerEntry.cpp.h"
 
 using Handler = GameCore::Player::Operations::HandlerEntry;
 using HandlerKey = GameCore::Player::Operations::Types::TypeHash;

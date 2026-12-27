@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Building_TourismBomb_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building_TourismBomb_XP2.hpp"
-#include "au/GameCore/Definition/Building_TourismBomb_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::Building_TourismBomb_XP2 * Building_TourismBomb_XP2Collect
     return row;
 }
 
+// Linux XP2 RVA 0x21ee340
+const char * Building_TourismBomb_XP2CollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Building_TourismBombs_XP2";
+}
 
-
-
+// Linux XP2 RVA 0x21ee350
+const char * Building_TourismBomb_XP2CollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, BuildingType, TourismBombValue FROM Building_TourismBombs_XP2 ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

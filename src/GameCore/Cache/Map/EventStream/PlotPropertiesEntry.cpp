@@ -1,6 +1,5 @@
 #include "Data/VariantContainer.hpp"
 #include "GameCore/Cache/Map/EventStream/PlotPropertiesEntry.hpp"
-#include "au/GameCore/Cache/Map/EventStream/PlotPropertiesEntry.cpp.h"
 
 namespace GameCore::Cache::Map::EventStream {
 
@@ -18,7 +17,8 @@ PlotPropertiesEntry::PlotPropertiesEntry(PlotPropertiesEntry&& rhs)
     rhs.m_pkProperties = nullptr;
 }
 
-
+// Linux XP2 RVA 0x27bbda0
+PlotPropertiesEntry::~PlotPropertiesEntry() { Clear(); }
 
 // Linux XP2 RVA 0x27bbdb0
 void PlotPropertiesEntry::Clear() {

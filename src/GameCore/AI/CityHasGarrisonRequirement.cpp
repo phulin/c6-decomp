@@ -1,7 +1,6 @@
 #include "GameCore/AI/CityHasGarrisonRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "au/GameCore/AI/CityHasGarrisonRequirement.cpp.h"
 
 namespace GameCore::AI {
 

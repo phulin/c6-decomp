@@ -10,7 +10,6 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
-#include "au/GameCore/Game/History/RouteChangedDispatched.cpp.h"
 
 namespace GameCore::Game::History {
 

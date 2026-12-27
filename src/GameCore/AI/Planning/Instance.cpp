@@ -26,7 +26,6 @@
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Religion.inl"
 #include "GameCore/Unit/Sight/Manager.hpp"
-#include "au/GameCore/AI/Planning/Instance.cpp.h"
 #include <algorithm>
 #include <utility>
 
@@ -41,17 +40,34 @@ extern AiTargetType TARGET_TRADER;
 
 namespace GameCore::AI::Planning {
 
+// Linux XP2 RVA 0x213ca10
+Instance::const_iterator Instance::begin() const {
+    return m_availablePlots.begin();
+}
 
-
-
+// Linux XP2 RVA 0x213ca20
+Instance::const_iterator Instance::end() const {
+    return m_availablePlots.end();
+}
 
 // Linux XP2 RVA 0x21b9870
 Instance::TargetInformation::TargetInformation() : NumAttackPositions(0) {
 }
 
+// Linux XP2 RVA 0x21b79b0
+Instance::Instance() : m_unit(nullptr), m_kUnitLocation(), m_hasKill(false) {
+}
 
-
-
+// Linux XP2 RVA 0x21b7a30
+void Instance::Initialize(GameCore::Unit::Instance * unit, const GameCore::AI::Targets & targets, int numTurns) {
+    m_unit = unit;
+    m_combatRange = unit->GetRange();
+    m_hasKill = false;
+    m_turnsToSearch = numTurns;
+    const int radius = m_unit->GetMaxMoves() * numTurns;
+    m_availablePlots.reserve(1 + 3 * radius * (radius + 1));
+    SetupTargets(targets);
+}
 
 // Linux XP2 RVA 0x21b7a90
 void Instance::SetupTargets(const GameCore::AI::Targets & targets) {
@@ -99,7 +115,13 @@ void Instance::UpdateCachedValues() {
     m_bHasReligiousStrength = m_unit->GetReligion().GetReligiousStrength() > 0;
 }
 
-
+// Linux XP2 RVA 0x21b7cc0
+void Instance::Execute() {
+    if (!m_unit || m_unit->IsDelayedDeath() || m_unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) return;
+    UpdateCachedValues();
+    if (m_unit->GetFormation())
+        GameCore::Formation::Movement::BreadthFirstSearch(m_unit->GetFormation(), *this, true, m_turnsToSearch, 0x115);
+}
 
 // Linux XP2 RVA 0x21b7d20
 void Instance::DoCombatSimulations() {

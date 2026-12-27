@@ -1,6 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.inl"
 #include "GameCore/Types/Functions.hpp"
-#include "au/GameCore/Diplomacy/Deal/Item/AgreementsMethods.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 
@@ -10,7 +9,8 @@ uint Agreements::ms_uiTypeHash = 0x8bbf84cc;
 // Linux XP2 RVA 0x2c6db20
 uint Agreements::GetType() const { return ms_uiTypeHash; }
 
-
+// Linux XP2 RVA 0x2c6b0a0
+Agreements::Agreements() { m_uiSubType = static_cast<uint>(AgreementTypes::NO_DIPLOACTION); }
 
 // Linux XP2 RVA 0x2c6bc90
 bool Agreements::IsBidirectional() const {
@@ -22,7 +22,8 @@ bool Agreements::IsBidirectional() const {
 // Linux XP2 RVA 0x2c6d190
 Types Agreements::GetValueCategory() const { return GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT ? Types::TECHNOLOGY : Types::NONE; }
 
-
+// Linux XP2 RVA 0x2c6bf10
+void Agreements::SetAgreementType(AgreementTypes eAgreementType) { m_uiSubType = static_cast<uint>(eAgreementType); }
 
 // Linux XP2 RVA 0x2c6d170
 uint Agreements::TranslateValueType(uint uiForSubType, uint eValueType) {

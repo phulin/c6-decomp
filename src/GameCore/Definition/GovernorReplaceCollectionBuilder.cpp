@@ -1,7 +1,6 @@
 #include "GameCore/Definition/GovernorReplaceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernorReplace.hpp"
-#include "au/GameCore/Definition/GovernorReplaceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::GovernorReplace * GovernorReplaceCollectionBuilder::BuildD
     return row;
 }
 
+// Linux XP2 RVA 0x21fc0c0
+const char * GovernorReplaceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorReplaces";
+}
 
-
-
+// Linux XP2 RVA 0x21fc0d0
+const char * GovernorReplaceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ReplacesGovernorType, UniqueGovernorType FROM GovernorReplaces ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

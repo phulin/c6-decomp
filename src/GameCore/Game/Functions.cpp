@@ -1,7 +1,6 @@
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "au/GameCore/Game/Functions.cpp.h"
 
 namespace GameCore::Game {
 

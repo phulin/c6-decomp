@@ -1,7 +1,6 @@
 #include "GameCore/Configuration/Player/Functions.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"
-#include "au/GameCore/Configuration/Player/Functions.cpp.h"
 
 namespace Data {
 ::Serialization::IStream& operator>>(::Serialization::IStream&, TypedVariantMap&);

@@ -1,7 +1,6 @@
 #include "GameCore/Definition/Improvement_ValidResourceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_ValidResource.hpp"
-#include "au/GameCore/Definition/Improvement_ValidResourceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,8 +15,15 @@ GameCore::Definition::Improvement_ValidResource * Improvement_ValidResourceColle
     return row;
 }
 
+// Linux XP2 RVA 0x2200c40
+const char * Improvement_ValidResourceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from Improvement_ValidResources";
+}
 
-
-
+// Linux XP2 RVA 0x2200c50
+const char * Improvement_ValidResourceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, ImprovementType, MustRemoveFeature, ResourceType FROM Improvement_ValidResources ORDER"
+           " BY rowid";
+}
 
 } // namespace GameCore::Definition

@@ -18,7 +18,6 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/AI/BehaviorTree/ReservePlotNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

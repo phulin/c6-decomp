@@ -5,6 +5,80 @@
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "FixedPointT.inl"
+#include "c6elems.hpp"
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Player/Techs.hpp"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/PlotCoordOperations.inl"
+#include "Types/Vector.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Gold.hpp"
+#include "GameAttribute.inl"
+#include "GameCore/AI/Religious.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/CityReligiousPressure.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Belief.hpp"
+#include "GameCore/Definition/BeliefClass.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Requirements/Results.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/Requirements/SimpleRequirement.hpp"
 namespace GameCore::Player {
 inline GameCore::FixedPoint Religion::GetFaithBalance() const {
     return m_xFaithBalance.get();
@@ -13,6 +87,31 @@ inline GameCore::FixedPoint Religion::GetFaithBalance() const {
 namespace GameCore::Player {
 inline void Religion::ChangeFaithRateChange(GameCore::FixedPoint xDelta) {
     SetFaithRateChange(GetFaithRateChange() + xDelta);
+}
+}
+namespace GameCore::Player {
+inline bool Religion::GetEnableWallAttackWholeGameSameReligionPromotionClass(
+    GameCore::UnitPromotionClassTypes ePromotionClass) const {
+    const int iIndex = static_cast<int>(GameCore::Types::GetIndex(ePromotionClass));
+    const int iSize = static_cast<int>(m_aiEnableWallAttackWholeGameSameReligionPromotionClass.get().size());
+    if (iIndex == -1 || iSize <= iIndex) return false;
+    return m_aiEnableWallAttackWholeGameSameReligionPromotionClass.get()[static_cast<uint>(iIndex)] > 0;
+}
+}
+namespace GameCore::Player {
+inline void Religion::CreateRelic(GameCore::PlotCoord kLocation, GameCore::RelicSource eRelicSource) {
+    GameCore::BuildingTypes eBuilding = GameCore::BuildingTypes(-1);
+    int iSlot = -1;
+    GameCore::City::Instance* pkCity = GetNearestRelicSlot(kLocation, eBuilding, iSlot);
+    if (!pkCity) return;
+    const GameCore::GreatWorkTypes eGreatWork =
+        GameCore::Game::Culture::Edit().AddRelic(pkCity, eBuilding, iSlot, eRelicSource);
+    if (eGreatWork == GameCore::GreatWorkTypes(-1)) return;
+    GameCore::Player::UnitID kPlayerID(m_pPlayer->GetID(), uint(-1));
+    const GameCore::GreatWorkListIndex iWork = pkCity->GetBuildings().GetGreatWorkInSlot(eBuilding, iSlot);
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x1a71e9f0u), kPlayerID, pkCity->GetLocation(), static_cast<int>(eBuilding),
+        static_cast<int>(iWork));
 }
 }
 namespace GameCore::Player {

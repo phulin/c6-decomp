@@ -51,7 +51,6 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Definition/RandomEvent_PillagedImprovement.hpp"
-#include "au/GameCore/Game/Climate/ClimateData.cpp.h"
 
 namespace GameCore::Configuration::Map {
 extern Data::VariantKey Key_StartingTemperatureAverageValue;
@@ -338,9 +337,15 @@ bool ClimateData::IsStormRevealed(const GameCore::Game::Climate::Storm & kStorm,
     return bRevealed;
 }
 
+// Linux XP2 RVA 0x29749f0
+uint StormModel::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetStormPlots(kStorm, kPlots);
+}
 
-
-
+// Linux XP2 RVA 0x2974b60
+bool StormModel::IsStormRevealed(const GameCore::Game::Climate::Storm & kStorm, GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::IsStormRevealed(kStorm, ePlayer);
+}
 
 // Linux XP2 RVA 0x2969ad0
 uint ClimateData::GetStormPlots(const GameCore::StormID kID, GameCore::Game::Climate::PlotIndexVector & aReturnValue) const {
@@ -451,7 +456,10 @@ bool ClimateData::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDr
     return false;
 }
 
-
+// Linux XP2 RVA 0x2974c10
+bool DroughtModel::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDrought, GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::IsDroughtRevealed(kDrought, ePlayer);
+}
 
 // Linux XP2 RVA 0x296a5f0
 bool ClimateData::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
@@ -506,7 +514,10 @@ int ClimateData::GetClimateChangeFromRealism() const {
     return row ? row->GetClimateChangePoints() : 0;
 }
 
-
+// Linux XP2 RVA 0x2975300
+int ClimateDataModel::GetClimateChangeFromRealism() const {
+    return ClimateData::GetClimateChangeFromRealism();
+}
 
 // Linux XP2 RVA 0x2968b60
 int ClimateData::GetClimateChangeFromTemperature() const {
@@ -556,41 +567,95 @@ int ClimateData::GetClimateChangeLevel() const {
     return GetClimateChangeFromRealism() + GetClimateChangeFromTemperature();
 }
 
+// Linux XP2 RVA 0x29752f0
+int ClimateData::GetClimateChangeForLastSeaLevelEvent() const {
+    return m_iClimateChangeForLastSeaLevelEvent.get();
+}
 
+// Linux XP2 RVA 0x2975320
+int ClimateData::GetSeverityForLastSeaLevelEvent() const {
+    return m_iSeverityForLastSeaLevelEvent.get();
+}
 
+// Linux XP2 RVA 0x2939650
+int ClimateData::GetPlayerThisTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return m_aThisTurnCO2Footprint.get()[static_cast<uint>(ePlayer)];
+}
 
+// Linux XP2 RVA 0x2939680
+int ClimateData::GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return m_aLastTurnCO2Footprint.get()[static_cast<uint>(ePlayer)];
+}
 
+// Linux XP2 RVA 0x29396b0
+int ClimateData::GetLastTurnWorstCO2() const {
+    return m_iLastTurnWorstCO2Footprint.get();
+}
 
+// Linux XP2 RVA 0x29396d0
+int ClimateData::GetLastTurnAverageCO2() const {
+    return m_iLastTurnAverageCO2Footprint.get();
+}
 
+// Linux XP2 RVA 0x2c87e30
+int ClimateData::GetTilesFlooded() const {
+    return m_iTilesFlooded.get();
+}
 
+// Linux XP2 RVA 0x2c87e40
+int ClimateData::GetTilesSubmerged() const {
+    return m_iTilesSubmerged.get();
+}
 
+// Linux XP2 RVA 0x2974390
+int ClimateData::GetTotalForestedTiles() const {
+    return m_iTotalForestedTiles.get();
+}
 
+// Linux XP2 RVA 0x29752c0
+int ClimateData::GetTurnFirstResourceConsumed() const {
+    return m_iTurnFirstResourceConsumed.get();
+}
 
+// Linux XP2 RVA 0x2c87e50
+int ClimateData::GetCumulativeDeforestationPoints() const {
+    return m_iCumulativeDeforestationPoints.get();
+}
 
+// Linux XP2 RVA 0x2973ee0
+int ClimateData::GetCO2FootprintModifier() const {
+    return m_iCO2FootprintModifier.get();
+}
 
+// Linux XP2 RVA 0x2c87e60
+GameCore::DeforestationTypes ClimateData::GetDeforestationType() const {
+    return m_eDeforestationType.get();
+}
 
+// Linux XP2 RVA 0x2c87e70
+int ClimateData::GetNextIceLossTurns() const {
+    return m_iNextIceLossTurns.get();
+}
 
+// Linux XP2 RVA 0x2c87e80
+int ClimateData::GetNextSeaLevelRiseTurns() const {
+    return m_iNextSeaLevelRiseTurns.get();
+}
 
+// Linux XP2 RVA 0x2dea550
+bool ClimateData::HaltFloodFertility() const {
+    return m_bHaltFloodFertility.get();
+}
 
+// Linux XP2 RVA 0x29753a0
+bool ClimateData::HaltStormFertility() const {
+    return m_bHaltStormFertility.get();
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// Linux XP2 RVA 0x29753c0
+int ClimateData::GetFertilityRemovalChance() const {
+    return m_iFertilityRemovalChance.get();
+}
 
 // Linux XP2 RVA 0x2968f90
 int ClimateData::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
@@ -621,7 +686,10 @@ int ClimateData::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const
     return 0;
 }
 
-
+// Linux XP2 RVA 0x2a13b70
+const GameCore::Game::Climate::CO2ByUsageTypeList & ClimateData::GetCO2ByUsageTypeList() const {
+    return m_aCO2ByUsageType.get();
+}
 
 // Linux XP2 RVA 0x2969880
 int ClimateData::GetNumStorms(GameCore::RandomEventTypes eEvent, GameCore::RandomEventSeverityTypes eSeverity) const {
@@ -740,7 +808,10 @@ const GameCore::Game::Climate::Drought * ClimateData::GetDroughtByID(const GameC
     return &m_aDroughts.get()[kID.GetID()];
 }
 
-
+// Linux XP2 RVA 0x2969d50
+bool ClimateData::HaveActiveDrought() const {
+    return m_aActiveDroughts.size() != 0;
+}
 
 // Linux XP2 RVA 0x2969d70
 GameCore::DroughtID ClimateData::GetFirstActiveDrought() const {

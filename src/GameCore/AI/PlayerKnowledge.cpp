@@ -5,13 +5,14 @@
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IRequirementSet.hpp"
-#include "au/GameCore/AI/PlayerKnowledge.cpp.h"
 
 #include <algorithm>
 
 namespace GameCore::AI {
 
-
+// Linux XP2 RVA 0x1fffab0
+PlayerKnowledge::PlayerKnowledge()
+    : m_playerId(static_cast<decltype(m_playerId)>(-1)), m_victoryProgress(0) {}
 
 // Linux XP2 RVA 0x1fffad0
 void PlayerKnowledge::Update() {
@@ -43,8 +44,14 @@ void PlayerKnowledge::Update() {
     }
 }
 
+// Linux XP2 RVA 0x2003e10
+void PlayerKnowledge::Initialize(GameCore::PlayerTypes player) {
+    m_playerId = player;
+}
 
-
-
+// Linux XP2 RVA 0x20046c0
+GameCore::FixedPoint PlayerKnowledge::VictoryProgress() const {
+    return m_victoryProgress;
+}
 
 } // namespace GameCore::AI

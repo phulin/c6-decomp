@@ -2,11 +2,16 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Improvement.inl"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/ImprovementBuild.inl"
+#include "GameCore/Definition/ImprovementDefense.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Trait.hpp"
-#include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/Optional.inl"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::Improvement::GetPlunderAmount() const {
     return m_PlunderAmount;
 }
@@ -206,9 +211,31 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Improvement::GetYieldFromAppealReference() const { return m_YieldFromAppealReference; }
 }
 namespace GameCore::Definition {
+inline void Improvement::SetDomain(const char * domain) {
+    if (domain) {
+        m_Domain = domain;
+        m_DomainHash = GameCore::Utilities::MakeHash(domain);
+    } else {
+        m_Domain.Empty();
+        m_DomainHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void Improvement::SetIcon(const char * icon) {
     if (icon) m_Icon = icon;
     else m_Icon.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void Improvement::SetImprovementType(const char * improvementType) {
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

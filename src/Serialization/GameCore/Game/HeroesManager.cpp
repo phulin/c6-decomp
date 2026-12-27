@@ -4,7 +4,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Game/HeroesManager.cpp.h"
 
 namespace Serialization {
 

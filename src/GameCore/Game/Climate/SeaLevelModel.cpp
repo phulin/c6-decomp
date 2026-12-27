@@ -22,16 +22,27 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "au/GameCore/Game/Climate/SeaLevelModel.cpp.h"
 
 namespace GameCore::Game::Climate {
 
+// Linux XP2 RVA 0x29752e0
+int SeaLevelModel::GetClimateChangeForLastSeaLevelEvent() const {
+    return ClimateData::GetClimateChangeForLastSeaLevelEvent();
+}
 
+// Linux XP2 RVA 0x2975310
+int SeaLevelModel::GetSeverityForLastSeaLevelEvent() const {
+    return ClimateData::GetSeverityForLastSeaLevelEvent();
+}
 
+// Linux XP2 RVA 0x2c87b70
+int SeaLevelModel::GetTilesFlooded() const {
+    return ClimateData::GetTilesFlooded();
+}
 
-
-
-
-
+// Linux XP2 RVA 0x2c87b80
+int SeaLevelModel::GetTilesSubmerged() const {
+    return ClimateData::GetTilesSubmerged();
+}
 
 } // namespace GameCore::Game::Climate

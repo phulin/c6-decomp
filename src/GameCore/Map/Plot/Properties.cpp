@@ -1,6 +1,5 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"
-#include "au/GameCore/Map/Plot/Properties.cpp.h"
 
 namespace GameCore::Map {
 

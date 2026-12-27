@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Definition/Religion.inl"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::Religion::GetTypeHash() const {
     return m_ReligionTypeHash;
 }
@@ -39,6 +41,17 @@ namespace GameCore::Definition {
 inline void Religion::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
+}
+}
+namespace GameCore::Definition {
+inline void Religion::SetReligionType(const char * religionType) {
+    if (religionType) {
+        m_ReligionType = religionType;
+        m_ReligionTypeHash = GameCore::Utilities::MakeHash(religionType);
+    } else {
+        m_ReligionType.Empty();
+        m_ReligionTypeHash = 0;
+    }
 }
 }
 namespace GameCore::Definition {

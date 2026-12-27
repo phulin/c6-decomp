@@ -22,7 +22,6 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/Unit/Commands/HeroForceLevyMilitary.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -150,7 +149,7 @@ void HeroForceLevyMilitary::Start(GameCore::Unit::Instance* pkUnit, const Comman
     ownerPlayer.EditInfluence().LevyMilitary(plot->GetOwner());
 
     GameCore::Reporting::Event::Send(
-        0xfe5ae7d7u, pkUnit->GetComponentID(),
+        GameCore::Reporting::Event::Type(0xfe5ae7d7u), pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

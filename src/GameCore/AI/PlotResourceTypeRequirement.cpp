@@ -7,7 +7,6 @@
 #include "GameCore/Definitions/GetResourceDefinitions.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
-#include "au/GameCore/AI/PlotResourceTypeRequirement.cpp.h"
 
 #include <algorithm>
 

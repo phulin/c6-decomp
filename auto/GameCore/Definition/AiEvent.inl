@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/AiEvent.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::AiEvent::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -15,6 +17,17 @@ inline uint32 GameCore::Definition::AiEvent::GetTypeHash() const {
 }
 inline int32 GameCore::Definition::AiEvent::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
+}
+namespace GameCore::Definition {
+inline void AiEvent::SetEventType(const char * eventType) {
+    if (eventType) {
+        m_EventType = eventType;
+        m_EventTypeHash = GameCore::Utilities::MakeHash(eventType);
+    } else {
+        m_EventType.Empty();
+        m_EventTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void AiEvent::ResolveProperties(::Database::IDatabaseQuery1 * query) {

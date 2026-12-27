@@ -1,7 +1,6 @@
 #include "GameCore/Definition/AiOperationTypeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AiOperationType.hpp"
-#include "au/GameCore/Definition/AiOperationTypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,8 +14,14 @@ GameCore::Definition::AiOperationType * AiOperationTypeCollectionBuilder::BuildD
     return row;
 }
 
+// Linux XP2 RVA 0x21e8cd0
+const char * AiOperationTypeCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from AiOperationTypes";
+}
 
-
-
+// Linux XP2 RVA 0x21e8ce0
+const char * AiOperationTypeCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, OperationType, Value FROM AiOperationTypes ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

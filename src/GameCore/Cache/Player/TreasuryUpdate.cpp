@@ -2,7 +2,6 @@
 #include "GameCore/Cache/Player/Treasury.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/TreasuryUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

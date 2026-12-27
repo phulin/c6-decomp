@@ -2,7 +2,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Player/Manager.cpp.h"
 
 namespace Serialization {
 

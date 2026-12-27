@@ -28,7 +28,6 @@
 #include "GameEffects/IModifier.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/ModifierSystem.hpp"
-#include "au/GameEffects/Effects/AttachModifierToPlayerType.cpp.h"
 
 #include <algorithm>
 

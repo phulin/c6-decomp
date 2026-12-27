@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/District/AdjacencyBonusMirror.hpp"
-#include "au/GameCore/District/AdjacencyBonusMirror.cpp.h"
 
 namespace GameCore::District {
 

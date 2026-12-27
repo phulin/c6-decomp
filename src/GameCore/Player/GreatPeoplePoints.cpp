@@ -11,11 +11,13 @@
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceTypeArray.hpp"
 #include "GameCore/ParentPtr.inl"
-#include "au/GameCore/Player/GreatPeoplePoints.cpp.h"
 
 namespace GameCore::Player {
 
-
+// Linux XP2 RVA 0x2b13940
+const GameCore::Player::Instance & GreatPeoplePoints::GetPlayer() const {
+    return *m_pPlayer;
+}
 
 // Linux XP2 RVA 0x2b145d0
 GameCore::Player::Instance & GreatPeoplePoints::EditPlayer() {
@@ -137,7 +139,7 @@ void GreatPeoplePoints::SetPointsTotal(GameCore::GreatPersonClassTypes eClass, G
         m_axPointsTotal.edit()[static_cast<uint>(eClass)] = xValue;
         Context::Globals::GetGame()->GetSignals().OnGreatPersonPointsChanged.Dispatch(
             m_pPlayer.edit(), eClass, xValue, xValue - xOldValue);
-        Reporting::Event::Send(0x884c48ceu, static_cast<int>(GetPlayer().GetID()));
+        Reporting::Event::Send(Reporting::Event::Type(0x884c48ceu), static_cast<int>(GetPlayer().GetID()));
     }
 }
 
@@ -288,7 +290,10 @@ void GreatPeoplePoints::SetYieldModifierPerEarnedGreatPerson(GameCore::YieldType
     m_axYieldModifierPerEarnedGreatPerson.edit()[index] = xValue;
 }
 
-
+// Linux XP2 RVA 0x24220a0
+void GreatPeoplePoints::ChangeYieldModifierPerEarnedGreatPerson(GameCore::YieldTypes eYield, GameCore::FixedPoint xChange) {
+    SetYieldModifierPerEarnedGreatPerson(eYield, GetYieldModifierPerEarnedGreatPerson(eYield) + xChange);
+}
 
 // Linux XP2 RVA 0x2b12ef0
 void GreatPeoplePoints::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
@@ -523,14 +528,20 @@ void GreatPeoplePoints::SetGreatPersonClassNoPoints(GameCore::GreatPersonClassTy
     }
 }
 
-
+// Linux XP2 RVA 0x29d3be0
+int GreatPeoplePoints::GetFreeGreatPersonPoints() const {
+    return m_iFreeGreatPersonPoints.get();
+}
 
 // Linux XP2 RVA 0x2b12830
 int GreatPeoplePoints::GetPointsRefundPercent() const {
     return m_iPointsRefundPercent.get();
 }
 
-
+// Linux XP2 RVA 0x20a10a0
+GameCore::FixedPoint GreatPeoplePoints::GetPointsEarnedThisTurn(GameCore::GreatPersonClassTypes eClass) const {
+    return m_axPointsEarnedThisTurn.get().at(static_cast<size_t>(eClass));
+}
 
 // Linux XP2 RVA 0x2b13690
 void GreatPeoplePoints::AddGreatPersonEarnedBoost(GameCore::GreatPersonClassTypes eGPClass, bool bTechBoost, bool bOtherPlayers) {

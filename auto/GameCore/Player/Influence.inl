@@ -2,6 +2,72 @@
 #include "GameCore/Player/Influence.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Influence.inl"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Player/PromiseData.hpp"
+#include "FixedPointT.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "AutoVariable/Functions.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Definition/Government.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/Definition/Era_XP1.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource_Consumption.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Congress.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.inl"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/PlotCoordOperations.inl"
 namespace GameCore::Player {
 inline int Influence::GetTokensToGive() const {
     return m_iTokensToGive.get();
@@ -99,5 +165,33 @@ inline void Influence::ChangeYieldPerTributary(YieldTypes yield, FixedPoint chan
 namespace GameCore::Player {
 inline void Influence::ChangeYieldModifierPerTributary(YieldTypes yield, FixedPoint change) {
     SetYieldModifierPerTributary(yield, GetYieldModifierPerTributary(yield) + change);
+}
+}
+namespace GameCore::Player {
+inline void Influence::SetPointsThreshold(int value) {
+    if (value < 0) value = 0;
+    m_iPointsThreshold = value;
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
+}
+}
+namespace GameCore::Player {
+inline void Influence::SetTokensPerThreshold(int value) {
+    if (value < 0) value = 0;
+    m_iTokensPerThreshold = value;
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
+}
+}
+namespace GameCore::Player {
+inline void Influence::GrantPlayerSuzerainship(PlayerTypes fromPlayer) {
+    auto * sender = Manager::GetInstance().EditValidPlayer(fromPlayer);
+    if (!sender) return;
+    sender->EditDiplomacy().MakePeaceWith(GetPlayer().GetID(), true);
+    int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
+    const int mostTokensReceived = GetMostTokensReceived();
+    const int tokensRequired = minimumTokensRequired > mostTokensReceived
+        ? minimumTokensRequired : mostTokensReceived + 1;
+    if (!CanReceiveInfluence() ||
+        !Context::Globals::GetPlayer(fromPlayer).GetInfluence().CanGiveTokensToAnyPlayer()) return;
+    SetTokensReceived(fromPlayer, tokensRequired);
 }
 }

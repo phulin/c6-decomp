@@ -1,6 +1,5 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
-#include "au/GameCore/Player/GovernmentTypeSlotModifier.cpp.h"
 
 namespace GameCore::Player {
 

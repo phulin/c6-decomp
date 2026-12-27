@@ -28,7 +28,6 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Unit/SightModifiers.hpp"
 #include "GameCore/Unit/Trade.hpp"
-#include "au/GameCore/UnitTest/Game.cpp.h"
 
 namespace GameCore::UnitTest {
 

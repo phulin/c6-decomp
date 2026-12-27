@@ -43,7 +43,6 @@
 #include "GameCore/Game/History/WorldCongressResolutionBidSuccessful.hpp"
 #include "GameCore/Game/History/WorldCongressResolutionVoteSuccessful.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include "au/GameCore/Game/History/IHistoricMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 
@@ -56,7 +55,10 @@ void IHistoricMomentDispatcher::Shutdown() {
     for (auto& handle : m_Handles) handle.Unsubscribe();
 }
 
-
+// Linux XP2 RVA 0x29e1730
+void IHistoricMomentDispatcher::HandleMoment(GameCore::Game::History::Moment & moment) {
+    if (Context::Globals::EditGame()) Manager::Edit().HandleMoment(moment);
+}
 
 // Linux XP2 RVA 0x29e1760
 bool IHistoricMomentDispatcher::HasMoment(MomentTypes type, PlayerTypes player) const {

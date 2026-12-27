@@ -11,7 +11,6 @@
 #include "GameCore/Map/SparseComponentIDGridEntry.hpp"
 #include "Types/BlockAllocator.inl"
 #include "Types/Vector.inl"
-#include "au/GameCore/Map/UnitContainer.cpp.h"
 
 namespace GameCore::Map {
 

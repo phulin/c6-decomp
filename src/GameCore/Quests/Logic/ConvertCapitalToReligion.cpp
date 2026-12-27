@@ -13,7 +13,6 @@
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-#include "au/GameCore/Quests/Logic/ConvertCapitalToReligion.cpp.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -27,7 +26,11 @@ void ConvertCapitalToReligion::SubscribeToSignals_Impl() {
 void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 
 
-
+// Linux XP2 RVA 0x2c964a0
+// Linux XP2 RVA 0x2c96500
+ConvertCapitalToReligion::~ConvertCapitalToReligion() {
+    m_OnCityChangesReligionHandle.Unsubscribe();
+}
 
 // Linux XP2 RVA 0x2c967a0
 void ConvertCapitalToReligion::CompleteQuest_Impl(Quests::QuestData & kQuestData) {

@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::GreatWorkSlotType::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
@@ -15,6 +17,17 @@ inline void GameCore::Definition::GreatWorkSlotType::SetCollectionIndex(uint32 i
 }
 inline uint32 GameCore::Definition::GreatWorkSlotType::GetTypeHash() const {
     return m_GreatWorkSlotTypeHash;
+}
+namespace GameCore::Definition {
+inline void GreatWorkSlotType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
+    if (greatWorkSlotType) {
+        m_GreatWorkSlotType = greatWorkSlotType;
+        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
+    } else {
+        m_GreatWorkSlotType.Empty();
+        m_GreatWorkSlotTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void GreatWorkSlotType::ResolveProperties(::Database::IDatabaseQuery1 * query) {

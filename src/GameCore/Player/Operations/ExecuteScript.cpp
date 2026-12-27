@@ -7,7 +7,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "String/BasicU8.hpp"
-#include "au/GameCore/Player/Operations/ExecuteScript.cpp.h"
 
 namespace GameCore::Player::Operations {
 

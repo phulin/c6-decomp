@@ -5,7 +5,6 @@
 #include "fastdelegate/FastDelegate3.inl"
 #include "fastdelegate/FastDelegate4.inl"
 #include "fastdelegate/FastDelegate5.inl"
-#include "au/fastdelegate/Instances.cpp.h"
 
 class FAutoVariableBase;
 namespace Data { class TypedVariantMap; }

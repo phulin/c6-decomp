@@ -9,7 +9,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "au/GameCore/Lua/IFreeCities.cpp.h"
 
 namespace GameCore::Lua {
 

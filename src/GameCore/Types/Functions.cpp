@@ -79,7 +79,6 @@
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Definition/War.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "au/GameCore/Types/Functions.cpp.h"
 
 namespace GameCore::Types {
 

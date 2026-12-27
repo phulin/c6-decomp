@@ -3,7 +3,6 @@
 #include "GameCore/Definition/BarbarianAttackForceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
-#include "au/GameCore/Definition/BarbarianAttackForceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -52,8 +51,16 @@ GameCore::Definition::BarbarianAttackForce * BarbarianAttackForceCollectionBuild
     return row;
 }
 
+// Linux XP2 RVA 0x21e9950
+const char * BarbarianAttackForceCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from BarbarianAttackForces";
+}
 
-
-
+// Linux XP2 RVA 0x21e9960
+const char * BarbarianAttackForceCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AttackForceType, MaxTargetDifficulty, MeleeTag, MinTargetDifficulty, NumMeleeUnits, "
+           "NumRangeUnits, NumSiegeUnits, NumSupportUnits, RaidingForce, RangeTag, SiegeTag, SpawnRate, "
+           "SupportTag FROM BarbarianAttackForces ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

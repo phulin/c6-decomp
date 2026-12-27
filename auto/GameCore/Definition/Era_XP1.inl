@@ -1,7 +1,9 @@
 #pragma once
 #include "GameCore/Definition/Era_XP1.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline void GameCore::Definition::Era_XP1::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
 }
@@ -16,6 +18,17 @@ inline uint32 GameCore::Definition::Era_XP1::GetTypeHash() const {
 }
 inline int32 GameCore::Definition::Era_XP1::GetLiberatedEnvoys() const {
     return m_LiberatedEnvoys;
+}
+namespace GameCore::Definition {
+inline void Era_XP1::SetEraType(const char * eraType) {
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void Era_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) {

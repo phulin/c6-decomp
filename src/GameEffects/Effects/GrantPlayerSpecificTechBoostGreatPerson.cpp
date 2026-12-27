@@ -15,7 +15,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantPlayerSpecificTechBoostGreatPerson.cpp.h"
 
 // Linux XP2 RVA 0x236c0a0
 void GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::AttachModifier(int modifierId) {

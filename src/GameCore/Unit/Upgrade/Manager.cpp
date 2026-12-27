@@ -46,7 +46,6 @@
 #include "Platform/StaticHeapAllocator.hpp"
 #include "String/Basic.hpp"
 #include "String/Functions.hpp"
-#include "au/GameCore/Unit/Upgrade/Manager.cpp.h"
 
 #include <vector>
 

@@ -7,7 +7,6 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "au/GameCore/AI/UnitTypeRequirement.cpp.h"
 
 #include <algorithm>
 

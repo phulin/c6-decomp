@@ -24,7 +24,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
-#include "au/GameEffects/Effects/GrantUnitWithExperience.cpp.h"
 
 // Linux XP2 RVA 0x236ebc0
 bool GameEffects::Effects::GrantUnitWithExperience::SupportsRemove() const {

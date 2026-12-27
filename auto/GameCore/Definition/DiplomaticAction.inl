@@ -1,9 +1,13 @@
 #pragma once
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticAction.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
-#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline uint32 GameCore::Definition::DiplomaticAction::GetTypeHash() const {
     return m_DiplomaticActionTypeHash;
 }
@@ -154,6 +158,13 @@ inline const char * DiplomaticAction::GetDiplomaticActionType() const {
 }
 }
 namespace GameCore::Definition {
+inline void DiplomaticAction::SetDiplomaticActionType(const char * diplomaticActionType) {
+    if (diplomaticActionType) m_DiplomaticActionType = diplomaticActionType;
+    else m_DiplomaticActionType.Empty();
+    m_DiplomaticActionTypeHash = diplomaticActionType ? GameCore::Utilities::MakeHash(diplomaticActionType) : 0;
+}
+}
+namespace GameCore::Definition {
 inline void DiplomaticAction::SetInitiatorObsoleteCivicReference(const GameCore::Definition::Civic * initiatorObsoleteCivicReference) { m_InitiatorObsoleteCivicReference = initiatorObsoleteCivicReference; }
 }
 namespace GameCore::Definition {
@@ -202,6 +213,9 @@ inline bool DiplomaticAction::IsRequiresOccupiedFriendlyCity() const { return m_
 }
 namespace GameCore::Definition {
 inline bool DiplomaticAction::IsAgreement() const { return m_Agreement; }
+}
+namespace GameCore::Definition {
+inline DiplomaticAction::~DiplomaticAction() = default;
 }
 namespace GameCore::Definition {
 inline const DiplomaticStateReferenceCollection & DiplomaticAction::GetValidStates() const {

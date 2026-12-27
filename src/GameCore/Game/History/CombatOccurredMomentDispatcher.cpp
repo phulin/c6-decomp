@@ -20,7 +20,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/UnitAbilityTypes.hpp"
 #include "GameCore/UnitTypes.hpp"
-#include "au/GameCore/Game/History/CombatOccurredMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

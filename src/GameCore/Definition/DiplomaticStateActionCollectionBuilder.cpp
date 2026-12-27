@@ -3,7 +3,6 @@
 #include "GameCore/Definition/DiplomaticStateActionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticStateAction.hpp"
-#include "au/GameCore/Definition/DiplomaticStateActionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,8 +25,15 @@ GameCore::Definition::DiplomaticStateAction * DiplomaticStateActionCollectionBui
     return row;
 }
 
+// Linux XP2 RVA 0x21f3770
+const char * DiplomaticStateActionCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from DiplomaticStateActions";
+}
 
-
-
+// Linux XP2 RVA 0x21f3780
+const char * DiplomaticStateActionCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, AiAllowed, Cost, DiplomaticActionType, StateType, TeamOnly, TransitionToState, Worth "
+           "FROM DiplomaticStateActions ORDER BY rowid";
+}
 
 } // namespace GameCore::Definition

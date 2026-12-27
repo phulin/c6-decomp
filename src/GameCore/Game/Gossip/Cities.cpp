@@ -30,7 +30,6 @@
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/Game/Gossip/Cities.cpp.h"
 
 // Each kind of gossip listens for one signal and tells the gossip manager.
 namespace GameCore::Game::Gossip {

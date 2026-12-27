@@ -1,7 +1,6 @@
 #include "GameCore/Cache/Player/Improvements.hpp"
 #include "GameCore/Player/Improvements.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Cache/Player/ImprovementsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

@@ -21,11 +21,11 @@
 #include "Localization/String.hpp"
 #include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
-#include "au/GameCore/Cache/Lua/IUnit.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-
+// Linux XP2 RVA 0x276ff50
+const char * IUnit::GetTypeName() { return "CacheUnit"; }
 
 // Linux XP2 RVA 0x27ace00
 void IUnit::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
@@ -458,7 +458,10 @@ int32 IUnit::lGetReligiousHealCharges(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Instance::GetReligiousHealCharges);
 }
 
-
+// Linux XP2 RVA 0x27ae090
+int32 IUnit::lGetActionCharges(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::GetActionCharges);
+}
 
 // Linux XP2 RVA 0x27ae0a0
 int32 IUnit::lGetReligiousStrength(lua_State* L) {
@@ -485,7 +488,10 @@ int32 IUnit::lGetFormationID(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Instance::GetFormationID);
 }
 
-
+// Linux XP2 RVA 0x27ae0f0
+int32 IUnit::lGetHeroClassType(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::GetHeroClassType);
+}
 
 // Linux XP2 RVA 0x27ae100
 int32 IUnit::lGetName(lua_State* L) {

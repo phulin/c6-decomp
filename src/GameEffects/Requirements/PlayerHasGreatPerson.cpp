@@ -19,7 +19,6 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "RecycledIDContainer.inl"
-#include "au/GameEffects/Requirements/PlayerHasGreatPerson.cpp.h"
 
 namespace GameEffects::Requirements {
 

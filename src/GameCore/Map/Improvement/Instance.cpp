@@ -2,7 +2,6 @@
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "au/GameCore/Map/Improvement/Instance.cpp.h"
 
 namespace GameCore::Map::Improvement {
 
@@ -15,7 +14,9 @@ GameCore::PlayerTypes Instance::GetOwner() const { return m_pkOwner->GetImprovem
 // Linux XP2 RVA 0x2a3e790
 bool Instance::IsPillaged() const { return m_pkOwner->IsImprovementPillaged(); }
 
-
+// Linux XP2 RVA 0x2bcae70
+Instance::Instance(GameCore::Map::Plot::Instance * pkOwner)
+    : m_pkOwner(pkOwner) {}
 
 } // namespace GameCore::Map::Improvement
 
@@ -57,6 +58,9 @@ const GameCore::Map::Improvement::Instance::PropertyMap & Improvement::Instance:
     return m_pkOwner->GetDynamicProperties(Properties::Improvement);
 }
 
-
+// Linux XP2 RVA 0x2a3e8c0
+GameCore::Map::Improvement::Instance::PropertyMap & Improvement::Instance::EditProperties() {
+    return m_pkOwner->EditDynamicProperties(Properties::Improvement);
+}
 
 } // namespace GameCore::Map

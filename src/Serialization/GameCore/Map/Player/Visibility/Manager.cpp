@@ -2,7 +2,6 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Map/Player/Visibility/Manager.cpp.h"
 
 namespace Serialization {
 

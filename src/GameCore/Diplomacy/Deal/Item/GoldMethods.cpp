@@ -1,5 +1,4 @@
 #include "GameCore/Diplomacy/Deal/Item/Gold.hpp"
-#include "au/GameCore/Diplomacy/Deal/Item/GoldMethods.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 
@@ -21,7 +20,9 @@ Types Gold::GetValueCategory() const { return Types::GOLD; }
 // Linux XP2 RVA 0x2c75f30
 uint Gold::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
 
-
+// Linux XP2 RVA 0x2c704a0
+Gold::Gold()
+    : m_iAmount(0) {}
 
 // Linux XP2 RVA 0x2c708b0
 Instance& Gold::operator=(const Instance& rhs) {

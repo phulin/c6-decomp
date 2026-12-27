@@ -1,6 +1,5 @@
 #include "GameCore/City/HappinessModifiers.hpp"
 #include "Serialization/FieldStreams.inl"
-#include "au/Serialization/GameCore/City/HappinessModifiers.cpp.h"
 
 namespace Serialization {
 

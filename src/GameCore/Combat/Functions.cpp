@@ -11,7 +11,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Combat/Functions.cpp.h"
 
 namespace GameCore::Combat {
 

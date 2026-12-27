@@ -1,6 +1,5 @@
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "Serialization/Array.inl"
-#include "au/Serialization/GameCore/Unit/GreatPerson.cpp.h"
 
 namespace Serialization {
 

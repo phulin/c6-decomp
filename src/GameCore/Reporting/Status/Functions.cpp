@@ -3,7 +3,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Localization/String.hpp"
-#include "au/GameCore/Reporting/Status/Functions.cpp.h"
 
 namespace GameCore::Reporting::Status {
 

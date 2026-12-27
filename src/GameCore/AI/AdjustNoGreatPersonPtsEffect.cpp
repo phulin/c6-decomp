@@ -8,7 +8,6 @@
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "au/GameCore/AI/AdjustNoGreatPersonPtsEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;

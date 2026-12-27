@@ -6,7 +6,6 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Combat/Results.hpp"
-#include "au/GameEffects/Requirements/CombatResultsDefenderIsDistrict.cpp.h"
 
 namespace GameEffects::Requirements {
 

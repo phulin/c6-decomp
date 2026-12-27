@@ -14,7 +14,6 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/OneOffID.hpp"
 #include "GameCore/StormID.hpp"
-#include "au/GameCore/Game/Climate/OneOff.cpp.h"
 
 namespace GameCore::Game::Climate {
 
@@ -29,11 +28,32 @@ OneOff::OneOff(const OneOff&) = default;
 // Linux XP2 RVA 0x2732250
 OneOff::OneOff(OneOff&&) = default;
 
+// Linux XP2 RVA 0x2730a40
+OneOff& OneOff::operator=(const OneOff& rhs) {
+    m_eEventType = rhs.m_eEventType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_vPlots = rhs.m_vPlots;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = rhs.m_szName;
+    return *this;
+}
 
+// Linux XP2 RVA 0x2732430
+GameCore::Game::Climate::OneOff & OneOff::operator=(GameCore::Game::Climate::OneOff && rhs) {
+    m_eEventType = rhs.m_eEventType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_vPlots = rhs.m_vPlots;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = rhs.m_szName;
+    return *this;
+}
 
-
-
-
+// Linux XP2 RVA 0x2974680
+const char * OneOff::GetName() const {
+    return m_szName.c_str();
+}
 
 // Linux XP2 RVA 0x29751d0
 AutoVariableString OneOff::toString() const {

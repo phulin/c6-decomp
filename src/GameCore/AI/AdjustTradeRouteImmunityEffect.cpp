@@ -5,7 +5,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "au/GameCore/AI/AdjustTradeRouteImmunityEffect.cpp.h"
 
 namespace GameCore::AI {
 

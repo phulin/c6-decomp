@@ -33,7 +33,6 @@
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "FixedPointT.inl"
-#include "au/GameEffects/Requirements/PlotUnitTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

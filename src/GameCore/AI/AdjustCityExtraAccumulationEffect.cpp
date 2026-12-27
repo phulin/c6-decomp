@@ -9,7 +9,6 @@
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
-#include "au/GameCore/AI/AdjustCityExtraAccumulationEffect.cpp.h"
 
 namespace GameCore::AI {
 

@@ -1,8 +1,11 @@
 #pragma once
 #include "GameCore/Definition/TriggeredBehaviorTree.hpp"
 #include "GameCore/Definition/AiEvent.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::TriggeredBehaviorTree::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
@@ -35,11 +38,33 @@ inline const char * TriggeredBehaviorTree::GetOperationName() const {
 }
 }
 namespace GameCore::Definition {
+inline void TriggeredBehaviorTree::SetAIEvent(const char * aIEvent) {
+    if (aIEvent) {
+        m_AIEvent = aIEvent;
+        m_AIEventHash = GameCore::Utilities::MakeHash(aIEvent);
+    } else {
+        m_AIEvent.Empty();
+        m_AIEventHash = 0;
+    }
+}
+}
+namespace GameCore::Definition {
 inline void TriggeredBehaviorTree::SetTreeName(const char * treeName) {
     if (treeName) {
         m_TreeName = treeName;
     } else {
         m_TreeName.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void TriggeredBehaviorTree::SetTriggerType(const char * triggerType) {
+    if (triggerType) {
+        m_TriggerType = triggerType;
+        m_TriggerTypeHash = GameCore::Utilities::MakeHash(triggerType);
+    } else {
+        m_TriggerType.Empty();
+        m_TriggerTypeHash = 0;
     }
 }
 }

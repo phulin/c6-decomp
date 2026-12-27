@@ -1,6 +1,8 @@
 #pragma once
 #include "GameCore/Definition/BoostName.hpp"
+#include "String/BasicT.inl"
 #include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 inline int32 GameCore::Definition::BoostName::GetBoostValue() const {
     return m_BoostValue;
 }
@@ -18,6 +20,17 @@ inline void GameCore::Definition::BoostName::SetCollectionIndex(uint32 index) {
 }
 inline uint32 GameCore::Definition::BoostName::GetTypeHash() const {
     return m_BoostTypeHash;
+}
+namespace GameCore::Definition {
+inline void BoostName::SetBoostType(const char * boostType) {
+    if (boostType) {
+        m_BoostType = boostType;
+        m_BoostTypeHash = GameCore::Utilities::MakeHash(boostType);
+    } else {
+        m_BoostType.Empty();
+        m_BoostTypeHash = 0;
+    }
+}
 }
 namespace GameCore::Definition {
 inline void BoostName::ResolveProperties(::Database::IDatabaseQuery1 * query) {

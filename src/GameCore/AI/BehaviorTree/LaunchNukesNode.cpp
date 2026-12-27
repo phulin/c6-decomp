@@ -23,7 +23,6 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/WMDStrike.hpp"
-#include "au/GameCore/AI/BehaviorTree/LaunchNukesNode.cpp.h"
 
 #include <functional>
 

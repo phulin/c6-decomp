@@ -8,7 +8,6 @@
 #include "GameCore/Requirements/Results.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/Instance.inl"
-#include "au/GameCore/AI/BehaviorTree/HasValidTargetNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

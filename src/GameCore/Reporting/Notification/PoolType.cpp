@@ -1,6 +1,5 @@
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
-#include "au/GameCore/Reporting/Notification/PoolType.cpp.h"
 
 namespace GameCore::Reporting::Notification {
 

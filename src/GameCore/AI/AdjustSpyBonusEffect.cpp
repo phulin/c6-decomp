@@ -11,7 +11,6 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "au/GameCore/AI/AdjustSpyBonusEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;

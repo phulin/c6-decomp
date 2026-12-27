@@ -9,7 +9,6 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "Types/Vector.inl"
-#include "au/GameCore/AI/BehaviorTree/BarbarianRecruitNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
