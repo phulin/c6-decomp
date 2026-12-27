@@ -65,6 +65,8 @@
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/Unit/IInstance.inl"
 #include "RecycledIDContainer.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
 #include "au/GameCore/Player/Influence.cpp.h"
 
 

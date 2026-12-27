@@ -20,6 +20,11 @@
 
 #include "GameCore/Player/ComponentID.hpp"
 #include "Platform/Memory.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Player/Bonuses.cpp.h"
 
 namespace GameCore::Player {

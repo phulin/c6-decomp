@@ -101,6 +101,9 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "AutoVariable/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/Definition/Resolution.hpp"
 #include "au/GameCore/Game/GreatPeople.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_GOLD; }

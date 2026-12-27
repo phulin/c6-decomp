@@ -311,7 +311,7 @@ namespace eastl
 		list(size_type n, const value_type& value, const allocator_type& allocator = EASTL_LIST_DEFAULT_ALLOCATOR);
 		list(const this_type& x);
 		list(const this_type& x, const allocator_type& allocator);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			list(this_type&& x);
 			list(this_type&&, const allocator_type&);
 		#endif
@@ -322,7 +322,7 @@ namespace eastl
 
 		this_type& operator=(const this_type& x);
 		this_type& operator=(std::initializer_list<value_type> ilist);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			this_type& operator=(this_type&& x);
 		#endif
 
@@ -365,14 +365,14 @@ namespace eastl
 		reference       back();
 		const_reference back() const;
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 			template <typename... Args>
 			void emplace_front(Args&&... args);
 
 			template <typename... Args>
 			void emplace_back(Args&&... args);
 		#else
-			#if EASTL_MOVE_SEMANTICS_ENABLED
+			#if EASTL_NODE_MOVE_ENABLED
 				void emplace_front(value_type&& value);
 				void emplace_back(value_type&& value);
 			#endif
@@ -381,14 +381,14 @@ namespace eastl
 		#endif
 
 		void      push_front(const value_type& value);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			void  push_front(value_type&& x);
 		#endif
 		reference push_front();
 		void*     push_front_uninitialized();
 
 		void      push_back(const value_type& value);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			void  push_back(value_type&& x);
 		#endif
 		reference push_back();
@@ -397,11 +397,11 @@ namespace eastl
 		void pop_front();
 		void pop_back();
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 			template <typename... Args>
 			iterator emplace(const_iterator position, Args&&... args);
 		#else
-			#if EASTL_MOVE_SEMANTICS_ENABLED
+			#if EASTL_NODE_MOVE_ENABLED
 				iterator emplace(const_iterator position, value_type&& value);
 			#endif
 			iterator emplace(const_iterator position, const value_type& value);
@@ -409,7 +409,7 @@ namespace eastl
 
 		iterator insert(const_iterator position);
 		iterator insert(const_iterator position, const value_type& value);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			iterator insert(const_iterator position, value_type&& x);
 		#endif
 
@@ -444,7 +444,7 @@ namespace eastl
 		void splice(iterator position, this_type& x, iterator i);
 		void splice(iterator position, this_type& x, iterator first, iterator last);
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			void splice(iterator position, this_type&& x);
 			void splice(iterator position, this_type&& x, iterator i);
 			void splice(iterator position, this_type&& x, iterator first, iterator last);
@@ -458,14 +458,14 @@ namespace eastl
 		// For merge, see notes for splice regarding the handling of unequal allocators.
 		void merge(this_type& x);
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			void merge(this_type&& x);
 		#endif
 
 		template <typename Compare>
 		void merge(this_type& x, Compare compare);
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <typename Compare>
 			void merge(this_type&& x, Compare compare);
 		#endif
@@ -491,11 +491,11 @@ namespace eastl
 	protected:
 		node_type* DoCreateNode();
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED // If we can do variadic arguments...
+		#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED // If we can do variadic arguments...
 			template<typename... Args>
 			node_type* DoCreateNode(Args&&... args);
 		#else
-			#if EASTL_MOVE_SEMANTICS_ENABLED
+			#if EASTL_NODE_MOVE_ENABLED
 				node_type* DoCreateNode(value_type&& value);
 			#endif
 			node_type* DoCreateNode(const value_type& value);
@@ -517,11 +517,11 @@ namespace eastl
 
 		void DoInsertValues(ListNodeBase* pNode, size_type n, const value_type& value);
 	   
-		#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED // If we can do variadic arguments...
+		#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED // If we can do variadic arguments...
 			template<typename... Args>
 			void DoInsertValue(ListNodeBase* pNode, Args&&... args);
 		#else
-			#if EASTL_MOVE_SEMANTICS_ENABLED
+			#if EASTL_NODE_MOVE_ENABLED
 				void DoInsertValue(ListNodeBase* pNode, value_type&& value);
 			#endif
 			void DoInsertValue(ListNodeBase* pNode, const value_type& value);
@@ -914,7 +914,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		inline list<T, Allocator>::list(this_type&& x)
 			: base_type(eastl::move(x.mAllocator))
@@ -1175,7 +1175,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		typename list<T, Allocator>::this_type&
 		list<T, Allocator>::operator=(this_type&& x)
@@ -1284,7 +1284,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 			template <typename T, typename Allocator>
 			template <typename... Args>
 			void list<T, Allocator>::emplace_front(Args&&... args)
@@ -1299,7 +1299,7 @@ namespace eastl
 				DoInsertValue((ListNodeBase*)&mNode, eastl::forward<Args>(args)...);
 			}
 	#else
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <typename T, typename Allocator>
 			void list<T, Allocator>::emplace_front(value_type&& value)
 			{
@@ -1334,7 +1334,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		inline void list<T, Allocator>::push_front(value_type&& value)
 		{
@@ -1387,7 +1387,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		inline void list<T, Allocator>::push_back(value_type&& value)
 		{
@@ -1433,7 +1433,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 		template <typename T, typename Allocator>
 		template <typename... Args>
 		inline typename list<T, Allocator>::iterator
@@ -1443,7 +1443,7 @@ namespace eastl
 			return iterator(position.mpNode->mpPrev);
 		}
 	#else
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <typename T, typename Allocator>
 			inline typename list<T, Allocator>::iterator
 			list<T, Allocator>::emplace(const_iterator position, value_type&& value)
@@ -1489,7 +1489,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		inline typename list<T, Allocator>::iterator
 		list<T, Allocator>::insert(const_iterator position, value_type&& value)
@@ -1637,7 +1637,7 @@ namespace eastl
 		}
 	}
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		inline void list<T, Allocator>::splice(iterator position, this_type&& x)
 		{
@@ -1671,7 +1671,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		inline void list<T, Allocator>::splice(iterator position, list<T,Allocator>&& x, iterator i)
 		{
@@ -1701,7 +1701,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		inline void list<T, Allocator>::splice(iterator position, list<T,Allocator>&& x, iterator first, iterator last)
 		{
@@ -1753,7 +1753,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		void list<T, Allocator>::merge(this_type&& x)
 		{
@@ -1792,7 +1792,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename T, typename Allocator>
 		template <typename Compare>
 		void list<T, Allocator>::merge(this_type&& x, Compare compare)
@@ -1992,7 +1992,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED // If we can do variadic arguments...
+	#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED // If we can do variadic arguments...
 		template <typename T, typename Allocator>
 		template<typename... Args>
 		inline typename list<T, Allocator>::node_type*
@@ -2017,7 +2017,7 @@ namespace eastl
 			return pNode;
 		}
 	#else
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <typename T, typename Allocator>
 			inline typename list<T, Allocator>::node_type*
 			list<T, Allocator>::DoCreateNode(value_type&& value)
@@ -2161,7 +2161,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED // If we can do variadic arguments...
+	#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED // If we can do variadic arguments...
 		template <typename T, typename Allocator>
 		template<typename... Args>
 		inline void list<T, Allocator>::DoInsertValue(ListNodeBase* pNode, Args&&... args)
@@ -2173,7 +2173,7 @@ namespace eastl
 			#endif
 		}
 	#else
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <typename T, typename Allocator>
 			inline void list<T, Allocator>::DoInsertValue(ListNodeBase* pNode, value_type&& value)
 			{

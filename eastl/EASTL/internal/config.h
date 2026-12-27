@@ -1425,6 +1425,8 @@ namespace eastl
 // If enabled then C++11-like functionality with rvalue references and move
 // operations is enabled.
 ///////////////////////////////////////////////////////////////////////////////
+// The node containers of the shipped build predate move-aware insertion.
+#define EASTL_NODE_MOVE_ENABLED 0
 #if !defined(EASTL_MOVE_SEMANTICS_ENABLED)
 	#if EASTL_NO_RVALUE_REFERENCES // If the compiler doesn't support rvalue references or EASTL is configured to disable them...
 		#define EASTL_MOVE_SEMANTICS_ENABLED 0

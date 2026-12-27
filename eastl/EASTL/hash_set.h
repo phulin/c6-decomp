@@ -145,7 +145,7 @@ namespace eastl
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			hash_set(this_type&& x)
 			  : base_type(eastl::move(x))
 			{
@@ -198,7 +198,7 @@ namespace eastl
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			this_type& operator=(this_type&& x)
 			{
 				return static_cast<this_type&>(base_type::operator=(eastl::move(x)));
@@ -267,7 +267,7 @@ namespace eastl
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			hash_multiset(this_type&& x)
 			  : base_type(eastl::move(x))
 			{
@@ -320,7 +320,7 @@ namespace eastl
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			this_type& operator=(this_type&& x)
 			{
 				return static_cast<this_type&>(base_type::operator=(eastl::move(x)));

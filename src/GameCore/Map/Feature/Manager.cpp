@@ -87,6 +87,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Map/Feature/Manager.cpp.h"
 
 #include <algorithm>

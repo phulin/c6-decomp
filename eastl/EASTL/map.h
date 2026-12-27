@@ -119,7 +119,7 @@ namespace eastl
 		map(const allocator_type& allocator = EASTL_MAP_DEFAULT_ALLOCATOR);
 		map(const Compare& compare, const allocator_type& allocator = EASTL_MAP_DEFAULT_ALLOCATOR);
 		map(const this_type& x);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			map(this_type&& x);
 			map(this_type&& x, const allocator_type& allocator);
 		#endif
@@ -128,7 +128,7 @@ namespace eastl
 		template <typename Iterator>
 		map(Iterator itBegin, Iterator itEnd); // allocator arg removed because VC7.1 fails on the default arg. To consider: Make a second version of this function without a default arg.
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED // The (this_type&& x) ctor above has the side effect of forcing us to make operator= visible in this subclass.
+		#if EASTL_NODE_MOVE_ENABLED // The (this_type&& x) ctor above has the side effect of forcing us to make operator= visible in this subclass.
 			this_type& operator=(const this_type& x) { return (this_type&)base_type::operator=(x); }
 			this_type& operator=(std::initializer_list<value_type> ilist) { return (this_type&)base_type::operator=(ilist); }
 		#endif
@@ -150,7 +150,7 @@ namespace eastl
 		eastl::pair<const_iterator, const_iterator> equal_range(const Key& key) const;
 
 		T& operator[](const Key& key); // Of map, multimap, set, and multimap, only map has operator[].
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			T& operator[](Key&& key); 
 		#endif
 
@@ -227,7 +227,7 @@ namespace eastl
 		multimap(const allocator_type& allocator = EASTL_MULTIMAP_DEFAULT_ALLOCATOR);
 		multimap(const Compare& compare, const allocator_type& allocator = EASTL_MULTIMAP_DEFAULT_ALLOCATOR);
 		multimap(const this_type& x);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 		multimap(this_type&& x);
 		multimap(this_type&& x, const allocator_type& allocator);
 		#endif
@@ -236,7 +236,7 @@ namespace eastl
 		template <typename Iterator>
 		multimap(Iterator itBegin, Iterator itEnd); // allocator arg removed because VC7.1 fails on the default arg. To consider: Make a second version of this function without a default arg.
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED // The (this_type&& x) ctor above has the side effect of forcing us to make operator= visible in this subclass.
+		#if EASTL_NODE_MOVE_ENABLED // The (this_type&& x) ctor above has the side effect of forcing us to make operator= visible in this subclass.
 			this_type& operator=(const this_type& x) { return (this_type&)base_type::operator=(x); }
 			this_type& operator=(std::initializer_list<value_type> ilist) { return (this_type&)base_type::operator=(ilist); }
 			this_type& operator=(this_type&& x) { return (this_type&)base_type::operator=(eastl::move(x)); }
@@ -295,7 +295,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename Key, typename T, typename Compare, typename Allocator>
 		inline map<Key, T, Compare, Allocator>::map(this_type&& x)
 			: base_type(eastl::move(x))
@@ -329,7 +329,7 @@ namespace eastl
 	inline typename map<Key, T, Compare, Allocator>::insert_return_type
 	map<Key, T, Compare, Allocator>::insert(const Key& key)
 	{
-		return base_type::DoInsertKey(true_type(), key);
+		return base_type::DoInsertKey(key, true_type());
 	}
 
 
@@ -407,7 +407,7 @@ namespace eastl
 
 		if((itLower == end()) || mCompare(key, (*itLower).first))
 		{
-			itLower = base_type::DoInsertKey(true_type(), itLower, key);
+			itLower = base_type::insert(itLower, value_type(key, T()));
 		}
 
 		return (*itLower).second;
@@ -418,7 +418,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename Key, typename T, typename Compare, typename Allocator>
 		inline T& map<Key, T, Compare, Allocator>::operator[](Key&& key)
 		{
@@ -467,7 +467,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename Key, typename T, typename Compare, typename Allocator>
 		inline multimap<Key, T, Compare, Allocator>::multimap(this_type&& x)
 			: base_type(eastl::move(x))
@@ -501,7 +501,7 @@ namespace eastl
 	inline typename multimap<Key, T, Compare, Allocator>::insert_return_type
 	multimap<Key, T, Compare, Allocator>::insert(const Key& key)
 	{
-		return base_type::DoInsertKey(false_type(), key);
+		return base_type::DoInsertKey(key, false_type());
 	}
 
 

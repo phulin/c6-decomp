@@ -14,6 +14,7 @@
 #include "GameCore/Player/Treasury.inl"
 #include "GameCore/Player/TreasuryUnitMaintenance.inl"
 #include "GameCore/ParentPtr.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Treasury.cpp.h"
 
 namespace GameCore::Player {

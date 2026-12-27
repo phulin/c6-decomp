@@ -59,6 +59,7 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Congress.cpp.h"
 
 namespace GameCore::Player {

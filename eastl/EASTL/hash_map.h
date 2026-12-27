@@ -153,7 +153,7 @@ namespace eastl
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			hash_map(this_type&& x)
 			  : base_type(eastl::move(x))
 			{
@@ -208,7 +208,7 @@ namespace eastl
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			this_type& operator=(this_type&& x)
 			{
 				return static_cast<this_type&>(base_type::operator=(eastl::move(x)));
@@ -224,11 +224,11 @@ namespace eastl
 		/// object on the stack.
 		insert_return_type insert(const key_type& key)
 		{
-			return base_type::DoInsertKey(true_type(), key);
+			return base_type::DoInsertKey(key, true_type());
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			insert_return_type insert(key_type&& key)
 			{
 				return base_type::DoInsertKey(true_type(), eastl::move(key));
@@ -238,7 +238,10 @@ namespace eastl
 
 		mapped_type& operator[](const key_type& key)
 		{
-			return (*base_type::DoInsertKey(true_type(), key).first).second;
+			const typename base_type::iterator it = base_type::find(key);
+			if(it != base_type::end())
+				return (*it).second;
+			return (*base_type::insert(value_type(key, mapped_type())).first).second;
 
 			// Slower reference version:
 			//const typename base_type::iterator it = base_type::find(key);
@@ -247,7 +250,7 @@ namespace eastl
 			//return (*base_type::insert(value_type(key, mapped_type())).first).second;
 		}
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			mapped_type& operator[](key_type&& key)
 			{
 				// The Standard states that this function "inserts the value value_type(std::move(key), mapped_type())"
@@ -326,7 +329,7 @@ namespace eastl
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			hash_multimap(this_type&& x)
 			  : base_type(eastl::move(x))
 			{
@@ -381,7 +384,7 @@ namespace eastl
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			this_type& operator=(this_type&& x)
 			{
 				return static_cast<this_type&>(base_type::operator=(eastl::move(x)));
@@ -397,11 +400,11 @@ namespace eastl
 		/// object on the stack.
 		insert_return_type insert(const key_type& key)
 		{
-			return base_type::DoInsertKey(false_type(), key);
+			return base_type::DoInsertKey(key, false_type());
 		}
 
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			insert_return_type insert(key_type&& key)
 			{
 				return base_type::DoInsertKey(false_type(), eastl::move(key));

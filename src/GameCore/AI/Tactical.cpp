@@ -148,6 +148,7 @@
 #include "Serialization/OStream.hpp"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Tactical.cpp.h"
 #include <EASTL/sort.h>
 #include <cstdio>

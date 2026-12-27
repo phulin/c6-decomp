@@ -56,6 +56,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/Techs.cpp.h"
 
 namespace GameCore::Game {

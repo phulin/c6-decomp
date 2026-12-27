@@ -16,6 +16,8 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Localization/String.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "au/GameEffects/Modifiers/DynamicModifier.cpp.h"
 
 // Linux XP2 RVA 0x2333610

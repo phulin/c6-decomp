@@ -52,6 +52,12 @@
 #include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Definition/RandomEvent_PillagedImprovement.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
 #include "au/GameCore/Game/Climate/ClimateData.cpp.h"
 
 namespace GameCore::Configuration::Map {

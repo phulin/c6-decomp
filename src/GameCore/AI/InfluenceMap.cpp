@@ -50,6 +50,7 @@
 #include "GameCore/Unit/Religion.hpp"
 #include "Platform/CriticalSection.hpp"
 #include "Platform/JobSet.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/InfluenceMap.cpp.h"
 
 #include <algorithm>

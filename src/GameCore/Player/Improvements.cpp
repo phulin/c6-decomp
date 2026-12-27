@@ -13,6 +13,7 @@
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Improvements.cpp.h"
 
 namespace GameCore::Player {

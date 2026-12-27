@@ -41,6 +41,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "RecycledIDContainer.hpp"
 #include "Platform/Memory.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Governors.cpp.h"
 
 // Linux XP2 RVA 0x2b099e0

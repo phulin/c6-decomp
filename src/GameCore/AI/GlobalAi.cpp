@@ -104,6 +104,7 @@
 #include "Platform/JobID.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/GlobalAi.cpp.h"
 
 namespace Platform {

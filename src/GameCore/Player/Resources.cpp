@@ -92,6 +92,10 @@
 #include "AutoVariableString.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Player/Resources.cpp.h"
 
 // XP2 reads the city ID without an exception edge while visiting purchased plots.

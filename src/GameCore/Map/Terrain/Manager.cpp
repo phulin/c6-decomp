@@ -56,6 +56,10 @@
 #include "GameCore/Map/IInstance.inl"
 #include "GameCore/Map/Territory/Instance.inl"
 #include "GameCore/Types/Functions.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Map/Terrain/Manager.cpp.h"
 
 // Linux XP2 RVA 0x2df0110

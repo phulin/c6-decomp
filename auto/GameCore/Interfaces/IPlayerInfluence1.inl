@@ -4,7 +4,8 @@
 #include "Types/guid_t.hpp"
 namespace GameCore::Interfaces {
 inline ::Types::GUID IPlayerInfluence1::GetInterfaceId() {
-    return {0xb12f69f8, 0xc6b7, 0x4c74,
+    static const ::Types::GUID id = {0xb12f69f8, 0xc6b7, 0x4c74,
             {0x98, 0xd7, 0xa0, 0x5e, 0xfa, 0x83, 0x1f, 0xd6}};
+    return id;
 }
 }

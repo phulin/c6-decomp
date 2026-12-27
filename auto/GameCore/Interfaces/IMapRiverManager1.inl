@@ -6,7 +6,8 @@
 #include "Types/guid_t.hpp"
 namespace GameCore::Interfaces {
 inline ::Types::GUID IMapRiverManager1::GetInterfaceId() {
-    return {0x45e2721e, 0xc87e, 0x4421,
+    static const ::Types::GUID id = {0x45e2721e, 0xc87e, 0x4421,
             {0x88, 0x1c, 0x88, 0xbf, 0x1b, 0x63, 0xc3, 0x38}};
+    return id;
 }
 }

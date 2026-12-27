@@ -375,7 +375,7 @@ namespace eastl
 		rbtree(const allocator_type& allocator);
 		rbtree(const Compare& compare, const allocator_type& allocator = EASTL_RBTREE_DEFAULT_ALLOCATOR);
 		rbtree(const this_type& x);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			rbtree(this_type&& x);
 			rbtree(this_type&& x, const allocator_type& allocator);
 		#endif
@@ -396,7 +396,7 @@ namespace eastl
 
 		this_type& operator=(const this_type& x);
 		this_type& operator=(std::initializer_list<value_type> ilist);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			this_type& operator=(this_type&& x);
 		#endif
 
@@ -424,14 +424,14 @@ namespace eastl
 		bool      empty() const EA_NOEXCEPT;
 		size_type size() const EA_NOEXCEPT;
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 			template <class... Args>
 			insert_return_type emplace(Args&&... args);
 
 			template <class... Args> 
 			iterator emplace_hint(const_iterator position, Args&&... args);
 		#else
-			#if EASTL_MOVE_SEMANTICS_ENABLED
+			#if EASTL_NODE_MOVE_ENABLED
 				insert_return_type emplace(value_type&& value);
 				iterator emplace_hint(const_iterator position, value_type&& value);
 			#endif
@@ -440,7 +440,7 @@ namespace eastl
 			iterator emplace_hint(const_iterator position, const value_type& value);
 		#endif
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <class P> // Requires that "value_type is constructible from forward<P>(otherValue)."
 			insert_return_type insert(P&& otherValue);
 
@@ -529,7 +529,7 @@ namespace eastl
 
 		node_type* DoCreateNodeFromKey(const key_type& key);
 		node_type* DoCreateNode(const value_type& value);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			node_type* DoCreateNode(value_type&& value);
 		#endif
 		node_type* DoCreateNode(const node_type* pNodeSource, node_type* pNodeParent);
@@ -537,7 +537,7 @@ namespace eastl
 		node_type* DoCopySubtree(const node_type* pNodeSource, node_type* pNodeDest);
 		void       DoNukeSubtree(node_type* pNode);
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 			template <class... Args>
 			eastl::pair<iterator, bool> DoInsertValue(true_type, Args&&... args);
 
@@ -547,25 +547,25 @@ namespace eastl
 			template <class... Args>
 			iterator DoInsertValueImpl(node_type* pNodeParent, bool bForceToLeft, const key_type& key, Args&&... args);
 		#else
-			#if EASTL_MOVE_SEMANTICS_ENABLED
+			#if EASTL_NODE_MOVE_ENABLED
 				eastl::pair<iterator, bool> DoInsertValue(true_type, value_type&& value);
 				iterator DoInsertValue(false_type, value_type&& value);
 				iterator DoInsertValueImpl(node_type* pNodeParent, bool bForceToLeft, const key_type& key, value_type&& value);
 			#endif
 
-			eastl::pair<iterator, bool> DoInsertValue(true_type, const value_type& value);
-			iterator DoInsertValue(false_type, const value_type& value);
-			iterator DoInsertValueImpl(node_type* pNodeParent, bool bForceToLeft, const key_type& key, const value_type& value);
+			eastl::pair<iterator, bool> DoInsertValue(const value_type& value, true_type);
+			iterator DoInsertValue(const value_type& value, false_type);
+			iterator DoInsertValueImpl(node_type* pNodeParent, const value_type& value, bool bForceToLeft);
 		#endif
 
-		eastl::pair<iterator, bool> DoInsertKey(true_type, const key_type& key);
-		iterator DoInsertKey(false_type, const key_type& key);
+		eastl::pair<iterator, bool> DoInsertKey(const key_type& key, true_type);
+		iterator DoInsertKey(const key_type& key, false_type);
 
-		iterator DoInsertValueHint(true_type, const_iterator position, const value_type& value);
-		iterator DoInsertValueHint(false_type, const_iterator position, const value_type& value);
+		iterator DoInsertValue(const_iterator position, const value_type& value, true_type);
+		iterator DoInsertValue(const_iterator position, const value_type& value, false_type);
 
-		iterator DoInsertKey(true_type, const_iterator position, const key_type& key);  // By design we return iterator and not a pair.
-		iterator DoInsertKey(false_type, const_iterator position, const key_type& key);
+		iterator DoInsertKey(const_iterator position, const key_type& key, true_type);  // By design we return iterator and not a pair.
+		iterator DoInsertKey(const_iterator position, const key_type& key, false_type);
 		iterator DoInsertKeyImpl(node_type* pNodeParent, bool bForceToLeft, const key_type& key);
 
 		node_type* DoGetKeyInsertionPositionUniqueKeys(bool& canInsert, const key_type& key);
@@ -757,7 +757,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		inline rbtree<K, V, C, A, E, bM, bU>::rbtree(this_type&& x)
 			: base_type(x.mCompare),
@@ -950,7 +950,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		inline typename rbtree<K, V, C, A, E, bM, bU>::this_type&
 		rbtree<K, V, C, A, E, bM, bU>::operator=(this_type&& x)
@@ -1041,7 +1041,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		template <class... Args>
 		inline typename rbtree<K, V, C, A, E, bM, bU>::insert_return_type // map/set::insert return a pair, multimap/multiset::iterator return an iterator.
@@ -1058,7 +1058,7 @@ namespace eastl
 			return DoInsertValueHint(has_unique_keys_type(), position, eastl::forward<Args>(args)...);
 		}
 	#else
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 			inline typename rbtree<K, V, C, A, E, bM, bU>::insert_return_type // map/set::insert return a pair, multimap/multiset::iterator return an iterator.
 			rbtree<K, V, C, A, E, bM, bU>::emplace(value_type&& value)
@@ -1078,19 +1078,19 @@ namespace eastl
 		inline typename rbtree<K, V, C, A, E, bM, bU>::insert_return_type // map/set::insert return a pair, multimap/multiset::iterator return an iterator.
 		rbtree<K, V, C, A, E, bM, bU>::emplace(const value_type& value)
 		{
-			return DoInsertValue(has_unique_keys_type(), value);
+			return DoInsertValue(value, has_unique_keys_type());
 		}
 
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		typename rbtree<K, V, C, A, E, bM, bU>::iterator
 		rbtree<K, V, C, A, E, bM, bU>::emplace_hint(const_iterator position, const value_type& value)
 		{
-			return DoInsertValueHint(has_unique_keys_type(), position, value);
+			return DoInsertValue(position, value, has_unique_keys_type());
 		}
 	#endif
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		template <class P>
 		inline typename rbtree<K, V, C, A, E, bM, bU>::insert_return_type // map/set::insert return a pair, multimap/multiset::iterator return an iterator.
@@ -1112,13 +1112,13 @@ namespace eastl
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	inline typename rbtree<K, V, C, A, E, bM, bU>::insert_return_type // map/set::insert return a pair, multimap/multiset::iterator return an iterator.
 	rbtree<K, V, C, A, E, bM, bU>::insert(const value_type& value)
-		{ return DoInsertValue(has_unique_keys_type(), value); }
+		{ return DoInsertValue(value, has_unique_keys_type()); }
 
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
 	rbtree<K, V, C, A, E, bM, bU>::insert(const_iterator position, const value_type& value)
-		{ return DoInsertValueHint(has_unique_keys_type(), position, value); }
+		{ return DoInsertValue(position, value, has_unique_keys_type()); }
 
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
@@ -1209,7 +1209,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 		// To consider: We may want to have a specialization for DoInsertValue(true_type, value_type&&) and DoInsertValue(true_type, const value_type&),
 		// because we are forced into creating a temporary value below from the args, and yet it may be a wasted create because canInsert becomes false.
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
@@ -1293,7 +1293,7 @@ namespace eastl
 			return iterator(pNodeNew);
 		}
 	#else
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 			eastl::pair<typename rbtree<K, V, C, A, E, bM, bU>::iterator, bool>
 			rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(true_type, value_type&& value) // true_type means keys are unique.
@@ -1351,38 +1351,71 @@ namespace eastl
 
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		eastl::pair<typename rbtree<K, V, C, A, E, bM, bU>::iterator, bool>
-		rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(true_type, const value_type& value) // true_type means keys are unique.
+		rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(const value_type& value, true_type) // true_type means keys are unique.
 		{
 			extract_key extractKey;
-			key_type    key(extractKey(value));
-			bool        canInsert;
-			node_type*  pPosition = DoGetKeyInsertionPositionUniqueKeys(canInsert, extractKey(value));
+			node_type* pCurrent    = (node_type*)mAnchor.mpNodeParent; // Start with the root node.
+			node_type* pLowerBound = (node_type*)&mAnchor;             // Set it to the container end for now.
+			node_type* pParent;                                        // This will be where we insert the new node.
+			bool bValueLessThanNode = true; // If the tree is empty, this will result in an insertion at the front.
 
-			if(canInsert)
+			while(EASTL_LIKELY(pCurrent))
 			{
-				const iterator itResult(DoInsertValueImpl(pPosition, false, key, value));
+				bValueLessThanNode = mCompare(extractKey(value), extractKey(pCurrent->mValue));
+				pLowerBound        = pCurrent;
+				if(bValueLessThanNode)
+					pCurrent = (node_type*)pCurrent->mpNodeLeft;
+				else
+					pCurrent = (node_type*)pCurrent->mpNodeRight;
+			}
+
+			pParent = pLowerBound;
+
+			if(bValueLessThanNode)
+			{
+				if(EASTL_LIKELY(pLowerBound != (node_type*)mAnchor.mpNodeLeft))
+					pLowerBound = (node_type*)RBTreeDecrement(pLowerBound);
+				else
+				{
+					const iterator itResult(DoInsertValueImpl(pLowerBound, value, false));
+					return pair<iterator, bool>(itResult, true);
+				}
+			}
+
+			if(mCompare(extractKey(pLowerBound->mValue), extractKey(value)))
+			{
+				const iterator itResult(DoInsertValueImpl(pParent, value, false));
 				return pair<iterator, bool>(itResult, true);
 			}
 
-			return pair<iterator, bool>(iterator(pPosition), false);
+			return pair<iterator, bool>(iterator(pLowerBound), false);
 		}
 
 
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		typename rbtree<K, V, C, A, E, bM, bU>::iterator
-		rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(false_type, const value_type& value) // false_type means keys are not unique.
+		rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(const value_type& value, false_type) // false_type means keys are not unique.
 		{
+			node_type* pCurrent  = (node_type*)mAnchor.mpNodeParent;
+			node_type* pRangeEnd = (node_type*)&mAnchor;
 			extract_key extractKey;
-			key_type    key(extractKey(value));
-			node_type*  pPosition = DoGetKeyInsertionPositionNonuniqueKeys(key);
 
-			return DoInsertValueImpl(pPosition, false, key, value);
+			while(pCurrent)
+			{
+				pRangeEnd = pCurrent;
+				if(mCompare(extractKey(value), extractKey(pCurrent->mValue)))
+					pCurrent = (node_type*)pCurrent->mpNodeLeft;
+				else
+					pCurrent = (node_type*)pCurrent->mpNodeRight;
+			}
+
+			return DoInsertValueImpl(pRangeEnd, value, false);
 		}
 
 
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		typename rbtree<K, V, C, A, E, bM, bU>::iterator
-		rbtree<K, V, C, A, E, bM, bU>::DoInsertValueImpl(node_type* pNodeParent, bool bForceToLeft, const key_type& key, const value_type& value)
+		rbtree<K, V, C, A, E, bM, bU>::DoInsertValueImpl(node_type* pNodeParent, const value_type& value, bool bForceToLeft)
 		{
 			RBTreeSide  side;
 			extract_key extractKey;
@@ -1390,7 +1423,7 @@ namespace eastl
 			// The reason we may want to have bForceToLeft == true is that pNodeParent->mValue and value may be equal.
 			// In that case it doesn't matter what side we insert on, except that the C++ LWG #233 improvement report
 			// suggests that we should use the insert hint position to force an ordering. So that's what we do.
-			if(bForceToLeft || (pNodeParent == &mAnchor) || mCompare(key, extractKey(pNodeParent->mValue)))
+			if(bForceToLeft || (pNodeParent == &mAnchor) || mCompare(extractKey(value), extractKey(pNodeParent->mValue)))
 				side = kRBTreeSideLeft;
 			else
 				side = kRBTreeSideRight;
@@ -1406,7 +1439,7 @@ namespace eastl
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	eastl::pair<typename rbtree<K, V, C, A, E, bM, bU>::iterator, bool>
-	rbtree<K, V, C, A, E, bM, bU>::DoInsertKey(true_type, const key_type& key) // true_type means keys are unique.
+	rbtree<K, V, C, A, E, bM, bU>::DoInsertKey(const key_type& key, true_type) // true_type means keys are unique.
 	{
 		// This is the pathway for insertion of unique keys (map and set, but not multimap and multiset).
 		// Note that we return a pair and not an iterator. This is because the C++ standard for map
@@ -1426,7 +1459,7 @@ namespace eastl
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
-	rbtree<K, V, C, A, E, bM, bU>::DoInsertKey(false_type, const key_type& key) // false_type means keys are not unique.
+	rbtree<K, V, C, A, E, bM, bU>::DoInsertKey(const key_type& key, false_type) // false_type means keys are not unique.
 	{
 		node_type* pPosition = DoGetKeyInsertionPositionNonuniqueKeys(key);
 
@@ -1534,28 +1567,42 @@ namespace eastl
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
-	rbtree<K, V, C, A, E, bM, bU>::DoInsertValueHint(true_type, const_iterator position, const value_type& value) // true_type means keys are unique.
+	rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(const_iterator position, const value_type& value, true_type) // true_type means keys are unique.
 	{
-		// This is the pathway for insertion of unique keys (map and set, but not multimap and multiset).
-		//
-		// We follow the same approach as SGI STL/STLPort and use the position as
-		// a forced insertion position for the value when possible.
-
 		extract_key extractKey;
-		key_type    key(extractKey(value));
-		bool        bForceToLeft;
-		node_type*  pPosition = DoGetKeyInsertionPositionUniqueKeysHint(position, bForceToLeft, key);
 
-		if(pPosition)
-			return DoInsertValueImpl(pPosition, bForceToLeft, key, value);
-		else
-			return DoInsertValue(has_unique_keys_type(), value).first;
+		if((position.mpNode != mAnchor.mpNodeRight) && (position.mpNode != &mAnchor)) // If the user specified a specific insertion position...
+		{
+			iterator itNext(position.mpNode);
+			++itNext;
+
+			const bool bPositionLessThanValue = mCompare(extractKey(position.mpNode->mValue), extractKey(value));
+
+			if(bPositionLessThanValue) // If (value > *position)...
+			{
+				const bool bValueLessThanNext = mCompare(extractKey(value), extractKey(itNext.mpNode->mValue));
+
+				if(bValueLessThanNext) // if (value < *itNext)...
+				{
+					if(position.mpNode->mpNodeRight)
+						return DoInsertValueImpl(itNext.mpNode, value, true);
+					return DoInsertValueImpl(position.mpNode, value, false);
+				}
+			}
+
+			return DoInsertValue(value, has_unique_keys_type()).first;
+		}
+
+		if(mnSize && mCompare(extractKey(((node_type*)mAnchor.mpNodeRight)->mValue), extractKey(value)))
+			return DoInsertValueImpl((node_type*)mAnchor.mpNodeRight, value, false);
+
+		return DoInsertValue(value, has_unique_keys_type()).first;
 	}
 
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
-	rbtree<K, V, C, A, E, bM, bU>::DoInsertValueHint(false_type, const_iterator position, const value_type& value) // false_type means keys are not unique.
+	rbtree<K, V, C, A, E, bM, bU>::DoInsertValue(const_iterator position, const value_type& value, false_type) // false_type means keys are not unique.
 	{
 		// This is the pathway for insertion of non-unique keys (multimap and multiset, but not map and set).
 		//
@@ -1567,15 +1614,15 @@ namespace eastl
 		node_type*  pPosition = DoGetKeyInsertionPositionNonuniqueKeysHint(position, bForceToLeft, key);
 
 		if(pPosition)
-			return DoInsertValueImpl(pPosition, bForceToLeft, key, value);
+			return DoInsertValueImpl(pPosition, value, bForceToLeft);
 		else
-			return DoInsertValue(has_unique_keys_type(), value);
+			return DoInsertValue(value, has_unique_keys_type());
 	}
 
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
-	rbtree<K, V, C, A, E, bM, bU>::DoInsertKey(true_type, const_iterator position, const key_type& key) // true_type means keys are unique.
+	rbtree<K, V, C, A, E, bM, bU>::DoInsertKey(const_iterator position, const key_type& key, true_type) // true_type means keys are unique.
 	{
 		bool       bForceToLeft;
 		node_type* pPosition = DoGetKeyInsertionPositionUniqueKeysHint(position, bForceToLeft, key);
@@ -1583,13 +1630,13 @@ namespace eastl
 		if(pPosition)
 			return DoInsertKeyImpl(pPosition, bForceToLeft, key);
 		else
-			return DoInsertKey(has_unique_keys_type(), key).first;
+			return DoInsertKey(key, has_unique_keys_type()).first;
 	}
 
 
 	template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 	typename rbtree<K, V, C, A, E, bM, bU>::iterator
-	rbtree<K, V, C, A, E, bM, bU>::DoInsertKey(false_type, const_iterator position, const key_type& key) // false_type means keys are not unique.
+	rbtree<K, V, C, A, E, bM, bU>::DoInsertKey(const_iterator position, const key_type& key, false_type) // false_type means keys are not unique.
 	{
 		// This is the pathway for insertion of non-unique keys (multimap and multiset, but not map and set).
 		//
@@ -1601,7 +1648,7 @@ namespace eastl
 		if(pPosition)
 			return DoInsertKeyImpl(pPosition, bForceToLeft, key);
 		else
-			return DoInsertKey(has_unique_keys_type(), key); // We are empty or we are inserting at the end.
+			return DoInsertKey(key, has_unique_keys_type()); // We are empty or we are inserting at the end.
 	}
 
 
@@ -1641,7 +1688,7 @@ namespace eastl
 	void rbtree<K, V, C, A, E, bM, bU>::insert(InputIterator first, InputIterator last)
 	{
 		for( ; first != last; ++first)
-			DoInsertValue(has_unique_keys_type(), *first); // Or maybe we should call 'insert(end(), *first)' instead. If the first-last range was sorted then this might make some sense.
+			DoInsertValue(*first, has_unique_keys_type()); // Or maybe we should call 'insert(end(), *first)' instead. If the first-last range was sorted then this might make some sense.
 	}
 
 
@@ -2106,7 +2153,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename K, typename V, typename C, typename A, typename E, bool bM, bool bU>
 		typename rbtree<K, V, C, A, E, bM, bU>::node_type*
 		rbtree<K, V, C, A, E, bM, bU>::DoCreateNode(value_type&& value)

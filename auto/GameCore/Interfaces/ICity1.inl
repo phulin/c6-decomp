@@ -18,7 +18,8 @@
 #include "lua_State.hpp"
 namespace GameCore::Interfaces {
 inline ::Types::GUID ICity1::GetInterfaceId() {
-    return {0x3036f817, 0x61d4, 0x46b3,
+    static const ::Types::GUID id = {0x3036f817, 0x61d4, 0x46b3,
             {0x98, 0xd9, 0x6b, 0x27, 0xef, 0x3f, 0x65, 0xfe}};
+    return id;
 }
 }

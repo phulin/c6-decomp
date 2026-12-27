@@ -69,6 +69,7 @@
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/Building_XP2.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/Fallout/Manager.cpp.h"
 
 namespace GameCore::Game::Fallout {

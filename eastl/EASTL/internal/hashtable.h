@@ -121,7 +121,7 @@ namespace eastl
 		{
 			#if defined(_MSC_VER) && (EA_COMPILER_VERSION == 1800) // VS2013
 				hash_node(hash_node&& x) : mValue(eastl::move(x.mValue)), mpNext(x.mpNext), mnHashCode(x.mnHashCode) {}
-			#elif EASTL_MOVE_SEMANTICS_ENABLED && !defined(EA_COMPILER_NO_DEFAULTED_FUNCTIONS)
+			#elif EASTL_NODE_MOVE_ENABLED && !defined(EA_COMPILER_NO_DEFAULTED_FUNCTIONS)
 				hash_node(hash_node&&) = default;
 			#endif
 
@@ -135,7 +135,7 @@ namespace eastl
 		{
 			#if defined(_MSC_VER) && (EA_COMPILER_VERSION == 1800) // VS2013
 				hash_node(hash_node&& x) : mValue(eastl::move(x.mValue)), mpNext(x.mpNext) {}
-			#elif EASTL_MOVE_SEMANTICS_ENABLED && !defined(EA_COMPILER_NO_DEFAULTED_FUNCTIONS)
+			#elif EASTL_NODE_MOVE_ENABLED && !defined(EA_COMPILER_NO_DEFAULTED_FUNCTIONS)
 				hash_node(hash_node&&) = default;
 			#endif
 
@@ -370,7 +370,7 @@ namespace eastl
 	///
 	struct mod_range_hashing
 	{
-		uint32_t operator()(size_t r, uint32_t n) const
+		uint32_t operator()(uint32_t r, uint32_t n) const
 			{ return r % n; }
 	};
 
@@ -874,7 +874,7 @@ namespace eastl
 		// hashtable(initializer_list<value_type>, size_type nBucketCount, const H1&, const H2&, const H&, 
 		//           const Equal&, const ExtractKey&, const allocator_type& allocator = EASTL_HASHTABLE_DEFAULT_ALLOCATOR);
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			hashtable(this_type&& x);
 			hashtable(this_type&& x, const allocator_type& allocator);
 		#endif
@@ -887,7 +887,7 @@ namespace eastl
 
 		this_type& operator=(const this_type& x);
 		this_type& operator=(std::initializer_list<value_type> ilist);
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			this_type& operator=(this_type&& x);
 		#endif
 
@@ -985,14 +985,14 @@ namespace eastl
 		void rehash_policy(const rehash_policy_type& rehashPolicy);
 
 	public:
-		#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 			template <class... Args>
 			insert_return_type emplace(Args&&... args);
 
 			template <class... Args>
 			iterator emplace_hint(const_iterator position, Args&&... args);
 		#else
-			#if EASTL_MOVE_SEMANTICS_ENABLED
+			#if EASTL_NODE_MOVE_ENABLED
 				insert_return_type emplace(value_type&& value);
 				iterator emplace_hint(const_iterator position, value_type&& value);
 			#endif
@@ -1001,7 +1001,7 @@ namespace eastl
 			iterator emplace_hint(const_iterator position, const value_type& value);
 		#endif
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			insert_return_type insert(value_type&& otherValue);
 
 			template <class P> // See comments below for the const value_type& equivalent to this function.
@@ -1126,7 +1126,7 @@ namespace eastl
 		node_type** DoAllocateBuckets(size_type n);
 		void        DoFreeBuckets(node_type** pBucketArray, size_type n);
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 			template <class... Args>
 			eastl::pair<iterator, bool> DoInsertValue(true_type, Args&&... args);
 
@@ -1137,7 +1137,7 @@ namespace eastl
 			node_type* DoAllocateNode(Args&&... args);
 		#endif
 
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			eastl::pair<iterator, bool> DoInsertValueExtra(true_type, const key_type& k, hash_code_t c, node_type* pNodeNew, value_type&& value);
 			eastl::pair<iterator, bool> DoInsertValue(true_type, value_type&& value);
 			iterator   DoInsertValueExtra(false_type, const key_type& k, hash_code_t c, node_type* pNodeNew, value_type&& value);
@@ -1146,13 +1146,13 @@ namespace eastl
 		#endif
 
 		eastl::pair<iterator, bool> DoInsertValueExtra(true_type, const key_type& k, hash_code_t c, node_type* pNodeNew, const value_type& value);
-		eastl::pair<iterator, bool> DoInsertValue(true_type, const value_type& value);
+		eastl::pair<iterator, bool> DoInsertValue(const value_type& value, true_type);
 		iterator   DoInsertValueExtra(false_type, const key_type& k, hash_code_t c, node_type* pNodeNew, const value_type& value);
-		iterator   DoInsertValue(false_type, const value_type& value);
+		iterator   DoInsertValue(const value_type& value, false_type);
 		node_type* DoAllocateNode(const value_type& value);
 
-		eastl::pair<iterator, bool> DoInsertKey(true_type, const key_type& key);
-		iterator                    DoInsertKey(false_type, const key_type& key);
+		eastl::pair<iterator, bool> DoInsertKey(const key_type& key, true_type);
+		iterator                    DoInsertKey(const key_type& key, false_type);
 
 		void       DoRehash(size_type nBucketCount);
 		node_type* DoFindNode(node_type* pNode, const key_type& k, hash_code_t c) const;
@@ -1320,7 +1320,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename K, typename V, typename A, typename EK, typename Eq,
 				  typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 		hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::hashtable(this_type&& x)
@@ -1400,7 +1400,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename K, typename V, typename A, typename EK, typename Eq,
 				  typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 		inline typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::this_type&
@@ -1899,7 +1899,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 		template <typename K, typename V, typename A, typename EK, typename Eq,
 				  typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 		template <class... Args>
@@ -2040,7 +2040,7 @@ namespace eastl
 			#endif
 		}
 
-	#endif // EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+	#endif // EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -2051,7 +2051,7 @@ namespace eastl
 	// the creation of a node until it's known that it will be needed.
 	////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 
 		template <typename K, typename V, typename A, typename EK, typename Eq,
 				  typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
@@ -2291,7 +2291,7 @@ namespace eastl
 	template <typename K, typename V, typename A, typename EK, typename Eq,
 				typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 	eastl::pair<typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::iterator, bool>
-	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertValue(true_type, const value_type& value) // true_type means bUniqueKeys is true.
+	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertValue(const value_type& value, true_type) // true_type means bUniqueKeys is true.
 	{
 		const key_type&   k = mExtractKey(value);
 		const hash_code_t c = get_hash_code(k);
@@ -2348,7 +2348,7 @@ namespace eastl
 	template <typename K, typename V, typename A, typename EK, typename Eq,
 				typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 	typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::iterator
-	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertValue(false_type, const value_type& value) // true_type means bUniqueKeys is true.
+	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertValue(const value_type& value, false_type) // true_type means bUniqueKeys is true.
 	{
 		const key_type&   k = mExtractKey(value);
 		const hash_code_t c = get_hash_code(k);
@@ -2409,7 +2409,7 @@ namespace eastl
 	template <typename K, typename V, typename A, typename EK, typename Eq,
 			  typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 	eastl::pair<typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::iterator, bool>
-	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertKey(true_type, const key_type& key) // true_type means bUniqueKeys is true.
+	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertKey(const key_type& key, true_type) // true_type means bUniqueKeys is true.
 	{
 		const hash_code_t c     = get_hash_code(key);
 		size_type         n     = (size_type)bucket_index(key, c, (uint32_t)mnBucketCount);
@@ -2458,7 +2458,7 @@ namespace eastl
 	template <typename K, typename V, typename A, typename EK, typename Eq,
 			  typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 	typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::iterator
-	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertKey(false_type, const key_type& key) // false_type means bUniqueKeys is false.
+	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoInsertKey(const key_type& key, false_type) // false_type means bUniqueKeys is false.
 	{
 		const eastl::pair<bool, uint32_t> bRehash = mRehashPolicy.GetRehashRequired((uint32_t)mnBucketCount, (uint32_t)mnElementCount, (uint32_t)1);
 
@@ -2497,7 +2497,7 @@ namespace eastl
 	}
 
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED && EASTL_VARIADIC_TEMPLATES_ENABLED
 		template <typename K, typename V, typename A, typename EK, typename Eq,
 					typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 		template <class... Args>
@@ -2518,7 +2518,7 @@ namespace eastl
 			return DoGetResultIterator(has_unique_keys_type(), result);
 		}
 	#else
-		#if EASTL_MOVE_SEMANTICS_ENABLED
+		#if EASTL_NODE_MOVE_ENABLED
 			template <typename K, typename V, typename A, typename EK, typename Eq,
 					  typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 			typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::insert_return_type
@@ -2543,7 +2543,7 @@ namespace eastl
 		typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::insert_return_type
 		hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::emplace(const value_type& value)
 		{
-			return DoInsertValue(has_unique_keys_type(), value);
+			return DoInsertValue(value, has_unique_keys_type());
 		}
 
 		template <typename K, typename V, typename A, typename EK, typename Eq,
@@ -2552,12 +2552,12 @@ namespace eastl
 		hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::emplace_hint(const_iterator position, const value_type& value)
 		{
 			// We currently ignore the iterator argument as a hint.
-			insert_return_type result = DoInsertValue(has_unique_keys_type(), value);
+			insert_return_type result = DoInsertValue(value, has_unique_keys_type());
 			return DoGetResultIterator(has_unique_keys_type(), result);
 		}
 	#endif
 
-	#if EASTL_MOVE_SEMANTICS_ENABLED
+	#if EASTL_NODE_MOVE_ENABLED
 		template <typename K, typename V, typename A, typename EK, typename Eq,
 				  typename H1, typename H2, typename H, typename RP, bool bC, bool bM, bool bU>
 		typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::insert_return_type
@@ -2597,7 +2597,7 @@ namespace eastl
 	typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::insert_return_type
 	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::insert(const value_type& value) 
 	{
-		return DoInsertValue(has_unique_keys_type(), value);
+		return DoInsertValue(value, has_unique_keys_type());
 	}
 
 
@@ -2618,7 +2618,7 @@ namespace eastl
 	hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::insert(const_iterator, const value_type& value)
 	{
 		// We ignore the first argument (hint iterator). It's not likely to be useful for hashtable containers.
-		insert_return_type result = DoInsertValue(has_unique_keys_type(), value);
+		insert_return_type result = DoInsertValue(value, has_unique_keys_type());
 		return result.first; // Note by Paul Pedriana while perusing this code: This code will fail to compile when bU is false (i.e. for multiset, multimap).
 	}
 
@@ -2645,7 +2645,7 @@ namespace eastl
 			DoRehash(bRehash.second);
 
 		for(; first != last; ++first)
-			DoInsertValue(has_unique_keys_type(), *first);
+			DoInsertValue(*first, has_unique_keys_type());
 	}
 
 
