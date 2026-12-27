@@ -204,12 +204,14 @@ int GameEffects::ModifierSystem::GetModifierOwnedByCount(
     const GameEffects::ModifierId& id,
     const GameEffects::ModifierObjectReference& owner) const {
     int count = 0;
-    if (!owner) return count;
-    for (const auto& m : m_Modifiers) {
-        const auto& modifier = m.second;
-        if (!modifier || modifier->GetDefinition()->GetId() != id) continue;
-        const auto& o = modifier->GetOwner();
-        if (o && o->Equals(*owner)) ++count;
+    if (owner) {
+        for (const auto& m : m_Modifiers) {
+            const auto& modifier = m.second;
+            if (!modifier || modifier->GetDefinition()->GetId() != id) continue;
+            const auto& o = modifier->GetOwner();
+            if (o && o->Equals(*owner)) ++count;
+        }
+        return count;
     }
     return count;
 }
@@ -390,11 +392,13 @@ void GameEffects::ModifierSystem::ClearModifiers(
 // Linux XP2 RVA 0x2331050
 bool GameEffects::ModifierSystem::ClearModifier(int modifierID) {
     const auto it = m_Modifiers.find(modifierID);
-    if (it == m_Modifiers.end()) return false;
-    GameEffects::ModifierReference modifier = it->second;
-    m_Modifiers.erase(it);
-    modifier.reset();
-    return true;
+    if (it != m_Modifiers.end()) {
+        GameEffects::ModifierReference modifier = it->second;
+        m_Modifiers.erase(it);
+        modifier.reset();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2331100

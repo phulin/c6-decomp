@@ -258,9 +258,8 @@ void ArgumentProcessor::Trim(std::string& text) const {
     const auto last = std::find_if_not(rbegin, rend, isSpace);
     text.erase(rend - last, last - rbegin);
 
-    const auto eraseBegin = text.cbegin();
     const auto searchBegin = text.begin();
-    text.erase(eraseBegin, std::find_if_not(searchBegin, searchBegin + text.size(), isSpace));
+    text.erase(text.cbegin(), std::find_if_not(searchBegin, searchBegin + text.size(), isSpace));
 }
 
 } // namespace GameEffects

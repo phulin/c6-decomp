@@ -14,7 +14,8 @@ bool UnitEffect::Remove(GameEffects::UnitReference unit) { return false; }
 bool UnitEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IUnitInterface>();
     auto* target = subject ? subject->EditUnit() : nullptr;
-    return target && Apply(target);
+    if (target) return Apply(target);
+    return false;
 }
 
 // Linux XP2 RVA 0x2371c20

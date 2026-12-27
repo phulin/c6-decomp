@@ -1,4 +1,11 @@
 #pragma once
+#ifdef C6_STD_HASH
+#include <functional>
+#include <memory>
+namespace std { namespace MSVC2012 { namespace Detail {
+template<class Key> using _Bitwise_hash = std::_Bitwise_hash<Key>;
+} } }
+#else
 
 #include <cstddef>
 #include <cstdint>
@@ -23,3 +30,4 @@ struct _Bitwise_hash {
 };
 
 } // namespace std::MSVC2012::Detail
+#endif

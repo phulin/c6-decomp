@@ -40,14 +40,16 @@ bool PlayerPlotYields::OnInitialize(const CollectionParameters& parameters) {
     m_ePlayer = GameCore::PlayerTypes::NO_PLAYER;
     if (auto* player = GetOwner()->QueryInterface<IPlayerInterface>())
         m_ePlayer = player->GetPlayerId();
-    if (m_ePlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
-    m_PlotYields = &parameters.GameEffects.GetPlotYields();
-    m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
-        // Linux XP2 RVA 0x23fc080
-        [this](const ModifierObjectReference& object) {
-            if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
-        });
-    return true;
+    if (m_ePlayer != GameCore::PlayerTypes::NO_PLAYER) {
+        m_PlotYields = &parameters.GameEffects.GetPlotYields();
+        m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
+            // Linux XP2 RVA 0x23fc080
+            [this](const ModifierObjectReference& object) {
+                if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
+            });
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2341e90

@@ -13,7 +13,8 @@ bool GameEffect::Remove(GameEffects::GameReference game) { return false; }
 bool GameEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IGameInterface>();
     auto* target = subject ? subject->EditGame() : nullptr;
-    return target && Apply(target);
+    if (target) return Apply(target);
+    return false;
 }
 
 // Linux XP2 RVA 0x23698c0

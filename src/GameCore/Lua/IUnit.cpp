@@ -606,38 +606,39 @@ int32 IUnit::lGetOperationType(lua_State* L) {
 // Linux XP2 RVA 0x2ce2c00
 int32 IUnit::lGetOperationParameter(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    if (lua_gettop(L) < 2) return 0;
+    if (lua_gettop(L) >= 2) {
+        const int key = Utility::GetNumberOrHash(L, 2);
+        const auto& queue = unit->GetOperationQueue();
+        if (!queue.GetSize()) return 0;
 
-    const int key = Utility::GetNumberOrHash(L, 2);
-    const auto& queue = unit->GetOperationQueue();
-    if (!queue.GetSize()) return 0;
+        const auto& operations = Unit::Operations::Manager::Get();
+        const auto* handler = operations.GetHandler(queue.Front()->eOperation);
+        if (!handler) return 0;
 
-    const auto& operations = Unit::Operations::Manager::Get();
-    const auto* handler = operations.GetHandler(queue.Front()->eOperation);
-    if (!handler) return 0;
-
-    switch (key) {
-    case 0x2e3e9c6c: {
-        const auto* plot = handler->GetTargetPlot(unit, *queue.Front());
-        if (!plot) return 0;
-        lua_pushinteger(L, plot->GetX());
-        lua_pushinteger(L, plot->GetY());
-        return 2;
+        switch (key) {
+        case 0x2e3e9c6c: {
+            const auto* plot = handler->GetTargetPlot(unit, *queue.Front());
+            if (!plot) return 0;
+            lua_pushinteger(L, plot->GetX());
+            lua_pushinteger(L, plot->GetY());
+            return 2;
+        }
+        case 0x513d5f37:
+        case 0x0b7da8da:
+            lua_pushinteger(L, Types::GetHash(queue.Front()->eOperation));
+            break;
+        case 0x7d835547:
+            lua_pushinteger(L, int(queue.Front()->eDirective));
+            break;
+        case int(0xa783eab4u):
+            lua_pushinteger(L, queue.Front()->iPushTurn);
+            break;
+        default:
+            return 0;
+        }
+        return 1;
     }
-    case 0x513d5f37:
-    case 0x0b7da8da:
-        lua_pushinteger(L, Types::GetHash(queue.Front()->eOperation));
-        break;
-    case 0x7d835547:
-        lua_pushinteger(L, int(queue.Front()->eDirective));
-        break;
-    case int(0xa783eab4u):
-        lua_pushinteger(L, queue.Front()->iPushTurn);
-        break;
-    default:
-        return 0;
-    }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ce2d70
@@ -653,15 +654,16 @@ int32 IUnit::lGetParentID(lua_State* L) {
 int32 IUnit::lGetChildIDs(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
     const auto& children = ObjectPairing::Manager::GetInstance().GetChildren(unit->GetComponentID());
-    if (children.empty()) return 0;
-
-    lua_createtable(L, children.size(), 0);
-    int index = 1;
-    for (auto child = children.begin(); child != children.end(); ++child) {
-        ::Lua::Details::Push(L, *child);
-        lua_rawseti(L, -2, index++);
+    if (!children.empty()) {
+        lua_createtable(L, children.size(), 0);
+        int index = 1;
+        for (auto child = children.begin(); child != children.end(); ++child) {
+            ::Lua::Details::Push(L, *child);
+            lua_rawseti(L, -2, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ce2b20
@@ -677,8 +679,7 @@ int32 IUnit::lSetProperty(lua_State* L) {
 // Linux XP2 RVA 0x2ce1d30
 int32 IUnit::lGetTypeHash(lua_State* L) {
     const auto* unit = GetInstance(L, 1, true);
-    const auto& definitions = Definitions::GetUnitDefinitions();
-    lua_pushinteger(L, int(definitions.Find(uint(unit->GetType()))->GetTypeHash()));
+    lua_pushinteger(L, int(Definitions::GetUnitDefinitions().Find(uint(unit->GetType()))->GetTypeHash()));
     return 1;
 }
 

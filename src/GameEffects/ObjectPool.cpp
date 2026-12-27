@@ -85,7 +85,7 @@ void ObjectPool::Append(ModifierObjectReference obj) {
         auto result = m_ReferencesByType.emplace(obj->GetTypeId(),
             std::vector<std::weak_ptr<IModifierObject> >());
         auto& typeReferences = result.first->second;
-        if (m_ReferencesById.size() == m_ReferencesById.capacity()
+        if (m_ReferencesById.capacity() == m_ReferencesById.size()
             || typeReferences.size() == typeReferences.capacity()) {
             Trim();
         }
@@ -143,5 +143,3 @@ void ObjectPool::Trim() {
 
 // Linux XP2 RVA 0x23350c0
 int GameEffects::ObjectPool::GetNextInstanceId() const { return m_NextInstanceId; }
-
-

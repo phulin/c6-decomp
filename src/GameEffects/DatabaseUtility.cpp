@@ -204,7 +204,6 @@ void DatabaseUtility::PopulateRequirementSetDefinitions(Database::IDatabaseConne
     unsigned count = 0;
     while (pQuery->Step()) {
         std::string id = StringOrEmpty(pQuery->GetText(0));
-        RequirementSetTypeId typeId = static_cast<RequirementSetTypeId>(pQuery->GetInt(1));
         if (id.empty()) continue;
 
         std::vector<std::string, GameEffects::Memory::Allocator<std::string>> requirements;
@@ -216,9 +215,8 @@ void DatabaseUtility::PopulateRequirementSetDefinitions(Database::IDatabaseConne
         pRequirementsQuery->Reset();
 
         GameEffects::Memory::Allocator<SimpleRequirementDefinition> allocator;
-        RequirementSetDefinitionReference definition = std::allocate_shared<SimpleRequirementSetDefinition>(
-            allocator, std::move(id), typeId, std::move(requirements));
-        requirementSystem.AddRequirementSetDefinition(std::move(definition));
+        requirementSystem.AddRequirementSetDefinition(std::move(std::allocate_shared<SimpleRequirementSetDefinition>(
+            allocator, std::move(id), static_cast<RequirementSetTypeId>(pQuery->GetInt(1)), std::move(requirements))));
         ++count;
     }
     Logging::LoadedRequirementSetDefinitions(count);

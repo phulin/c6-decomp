@@ -334,7 +334,7 @@ void GameEventHandler::OnPolicyEnacted_AttachGameEffects(const GameCore::Player:
 
 // Linux XP2 RVA 0x23e3290
 void GameEventHandler::OnPolicyRetracted_DetachGameEffects(const GameCore::Player::Instance* player, GameCore::PolicyTypes policy) {
-    if (!player || policy == GameCore::PolicyTypes(-1)) return;
+    if (!player || GameCore::PolicyTypes(-1) == policy) return;
 
     auto& system = m_GameEffects.GetModifierSystem();
     auto object = MakeObject(player, policy);
@@ -369,7 +369,7 @@ void GameEventHandler::OnGovernmentEnacted_AttachGameEffects(const GameCore::Pla
 
 // Linux XP2 RVA 0x23e39d0
 void GameEventHandler::OnGovernmentRetracted_DetachGameEffects(const GameCore::Player::Instance* player, GameCore::GovernmentTypes government) {
-    if (!player || government == GameCore::GovernmentTypes(-1)) return;
+    if (!player || GameCore::GovernmentTypes(-1) == government) return;
 
     auto& system = m_GameEffects.GetModifierSystem();
     auto object = MakeObject(player, government);

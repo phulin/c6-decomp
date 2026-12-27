@@ -27,15 +27,6 @@
 
 // (conversion instantiation removed)
 
-namespace std::MSVC2012::Detail {
-
-using PlayerObjectHash = _Hash<_Umap_traits<int, int,
-    _Uhash_compare<int, std::MSVC2012::hash<int>, std::equal_to<int>>,
-    std::allocator<std::pair<const int, int>>, false>>;
-
-// XP2's PlayerTypes converts to an int key by itself (0x2a25a80).
-
-} // namespace std::MSVC2012::Detail
 
 namespace GameCore::GameSummary {
 

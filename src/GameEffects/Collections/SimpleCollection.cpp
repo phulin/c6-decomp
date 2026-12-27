@@ -29,9 +29,11 @@ bool SimpleCollection::Initialize(const CollectionParameters& parameters) {
 // Linux XP2 RVA 0x2327160
 bool SimpleCollection::Items(ModifierObjectReferenceList& items) {
     items.clear();
-    if (GetItems(items)) return true;
-    items.clear();
-    return false;
+    if (!GetItems(items)) {
+        items.clear();
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2327220
@@ -49,7 +51,8 @@ bool SimpleCollection::GetMetaDataValue(const std::string&, ModifierObjectRefere
 // Linux XP2 RVA 0x2327240
 bool SimpleCollection::References(const ModifierObjectReference& object) const {
     const auto objectId = object->GetInstanceId();
-    return m_Owner->GetInstanceId() == objectId;
+    if (m_Owner->GetInstanceId() == objectId) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2327270

@@ -335,26 +335,28 @@ void Instance::RegisterComponents() {
 
 // Linux XP2 RVA 0x2660e80
 uint Instance::RegisterComponent(const char * pszComponentName, GameCore::Game::CreateComponentFunc kFunc) {
-    if (!pszComponentName) return UINT32_MAX;
-    const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
-    auto itr = m_kComponentRegistry.begin();
-    uint uiIndex = 0;
-    for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
-        if (itr->m_uiID == uiComponentID) break;
+    if (pszComponentName) {
+        const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
+        auto itr = m_kComponentRegistry.begin();
+        uint uiIndex = 0;
+        for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
+            if (itr->m_uiID == uiComponentID) break;
+        }
+        if (itr != m_kComponentRegistry.end()) {
+            itr->m_uiID = uiComponentID;
+            itr->m_szID = pszComponentName;
+            itr->m_kCreator = kFunc;
+        } else {
+            ComponentEntry kEntry;
+            kEntry.m_uiID = uiComponentID;
+            kEntry.m_szID = pszComponentName;
+            kEntry.m_kCreator = kFunc;
+            uiIndex = m_kComponentRegistry.size();
+            m_kComponentRegistry.push_back(std::move(kEntry));
+        }
+        return uiIndex;
     }
-    if (itr != m_kComponentRegistry.end()) {
-        itr->m_uiID = uiComponentID;
-        itr->m_szID = pszComponentName;
-        itr->m_kCreator = kFunc;
-    } else {
-        ComponentEntry kEntry;
-        kEntry.m_uiID = uiComponentID;
-        kEntry.m_szID = pszComponentName;
-        kEntry.m_kCreator = kFunc;
-        uiIndex = m_kComponentRegistry.size();
-        m_kComponentRegistry.push_back(std::move(kEntry));
-    }
-    return uiIndex;
+    return UINT32_MAX;
 }
 
 // Linux XP2 RVA 0x2660fb0
@@ -537,20 +539,22 @@ void Instance::Update() {
 
 // Linux XP2 RVA 0x2661bc0
 bool Instance::IsAiProcessing() const {
-    if (!GetGlobalAi().IsProcessingAi()) return false;
-    const auto& players = GameCore::Context::Globals::GetPlayerManager().GetWasEverAlive();
-    for (auto * player : players) {
-        if (player->IsHuman() || !player->IsTurnActive()) continue;
-        const auto playerID = player->GetID();
-        if (GameCore::Context::Globals::GetConfiguration()->IsAnyMultiplayer()) continue;
-        const auto active = static_cast<GameCore::PlayerControlTypes>(1);
-        const auto direction = static_cast<GameCore::Diplomacy::DiplomacyDirection>(2);
-        if (GameCore::Diplomacy::Manager::HasPendingSessionStatements(active, direction) ||
-            GameCore::Diplomacy::Manager::HasOpenSession(active) ||
-            GameCore::Diplomacy::Manager::HasPendingAction(playerID, direction) ||
-            GameCore::Diplomacy::Manager::HasPendingDeal(playerID, direction)) return false;
+    if (GetGlobalAi().IsProcessingAi()) {
+        const auto& players = GameCore::Context::Globals::GetPlayerManager().GetWasEverAlive();
+        for (auto * player : players) {
+            if (player->IsHuman() || !player->IsTurnActive()) continue;
+            const auto playerID = player->GetID();
+            if (GameCore::Context::Globals::GetConfiguration()->IsAnyMultiplayer()) continue;
+            const auto active = static_cast<GameCore::PlayerControlTypes>(1);
+            const auto direction = static_cast<GameCore::Diplomacy::DiplomacyDirection>(2);
+            if (GameCore::Diplomacy::Manager::HasPendingSessionStatements(active, direction) ||
+                GameCore::Diplomacy::Manager::HasOpenSession(active) ||
+                GameCore::Diplomacy::Manager::HasPendingAction(playerID, direction) ||
+                GameCore::Diplomacy::Manager::HasPendingDeal(playerID, direction)) return false;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2661d50

@@ -82,12 +82,14 @@ bool EmergencyDistricts::OnInitialize(const CollectionParameters& parameters) {
 
 // Linux XP2 RVA 0x239cae0
 bool EmergencyDistricts::ObjectRelevant(GameCore::District::Instance* city) {
-    if (!city) return false;
-    const auto& manager = GameCore::Emergency::Manager::Get();
-    auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
-    if (!owner) return false;
-    const auto* emergency = manager.GetEmergency(owner->GetEmergency());
-    if (emergency && emergency->ContainsPlayerID(city->GetOwner())) return true;
+    if (city) {
+        const auto& manager = GameCore::Emergency::Manager::Get();
+        auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
+        if (!owner) return false;
+        const auto* emergency = manager.GetEmergency(owner->GetEmergency());
+        if (emergency && emergency->ContainsPlayerID(city->GetOwner())) return true;
+        return false;
+    }
     return false;
 }
 

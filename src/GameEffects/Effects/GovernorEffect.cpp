@@ -33,14 +33,16 @@ bool GovernorEffect::Initialize(const GameEffects::EffectParameters &) { return 
 bool GovernorEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IGovernorInterface>();
     auto* target = subject ? subject->EditGovernor() : nullptr;
-    return target && Apply(target);
+    if (target) return Apply(target);
+    return false;
 }
 
 // Linux XP2 RVA 0x23adf50
 bool GovernorEffect::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IGovernorInterface>();
     auto* target = subject ? subject->EditGovernor() : nullptr;
-    return target && Remove(target);
+    if (target) return Remove(target);
+    return false;
 }
 
 } // namespace GameEffects::Effects

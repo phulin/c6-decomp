@@ -214,8 +214,8 @@ ModifierObjectReference MakeGameObject(GameSubType subType, int32_t subValue) {
 // Linux XP2 RVA 0x23ddb10
 ModifierObjectReference MakeObject(const GameCore::City::Instance * pCity,
         CitySubType subType, int32_t subValue) {
-    if (subType == CitySubType::Governor) return {};
-    return DefaultMakeObject<Objects::City>(pCity, subType, subValue);
+    if (subType != CitySubType::Governor) return DefaultMakeObject<Objects::City>(pCity, subType, subValue);
+    return {};
 }
 
 // Linux XP2 RVA 0x23ddb50
@@ -250,9 +250,9 @@ ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer,
         GameCore::CivicTypes civic) {
     const auto * definition = GameCore::Definitions::GetCivicDefinitions().Find(
         static_cast<uint32_t>(civic));
-    if (!definition) return {};
-    return MakeObject(pPlayer, PlayerSubType::Civic,
+    if (definition) return MakeObject(pPlayer, PlayerSubType::Civic,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return {};
 }
 
 // Linux XP2 RVA 0x23ddc70

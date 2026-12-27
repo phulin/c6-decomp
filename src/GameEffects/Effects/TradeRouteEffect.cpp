@@ -34,14 +34,16 @@ bool TradeRouteEffect::Initialize(const GameEffects::EffectParameters &) { retur
 bool TradeRouteEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<ITradeRouteInterface>();
     auto* target = subject ? subject->EditRoute() : nullptr;
-    return target && Apply(*target);
+    if (target) return Apply(*target);
+    return false;
 }
 
 // Linux XP2 RVA 0x23af700
 bool TradeRouteEffect::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<ITradeRouteInterface>();
     auto* target = subject ? subject->EditRoute() : nullptr;
-    return target && Remove(*target);
+    if (target) return Remove(*target);
+    return false;
 }
 
 } // namespace GameEffects::Effects

@@ -13,7 +13,8 @@ bool CityEffect::Remove(GameEffects::CityReference city) { return false; }
 bool CityEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<ICityInterface>();
     auto* target = subject ? subject->EditCity() : nullptr;
-    return target && Apply(target);
+    if (target) return Apply(target);
+    return false;
 }
 
 // Linux XP2 RVA 0x235eb80

@@ -12,7 +12,8 @@ bool BeliefEffect::Remove(GameEffects::BeliefReference player) { return false; }
 // Linux XP2 RVA 0x235e8b0
 bool BeliefEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IBeliefInterface>();
-    return subject && Apply(subject->GetBelief());
+    if (subject) return Apply(subject->GetBelief());
+    return false;
 }
 
 // Linux XP2 RVA 0x235e8f0

@@ -45,7 +45,8 @@ IRequirementFactory* RequirementLibrary::GetRequirementFactoryByType(Requirement
         [&typeId](const std::tuple<unsigned int, std::unique_ptr<IRequirementFactory> >& entry) {
             return std::get<0>(entry) == typeId;
         });
-    return factory == m_RequirementFactories.end() ? nullptr : std::get<1>(*factory).get();
+    if (factory != m_RequirementFactories.end()) return std::get<1>(*factory).get();
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2336380
@@ -62,7 +63,8 @@ IRequirementSetFactory* RequirementLibrary::GetRequirementSetFactoryByType(Requi
         [&typeId](const std::tuple<unsigned int, std::unique_ptr<IRequirementSetFactory> >& entry) {
             return std::get<0>(entry) == typeId;
         });
-    return factory == m_RequirementSetFactories.end() ? nullptr : std::get<1>(*factory).get();
+    if (factory != m_RequirementSetFactories.end()) return std::get<1>(*factory).get();
+    return nullptr;
 }
 
 } // namespace GameEffects

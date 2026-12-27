@@ -1,4 +1,7 @@
 #pragma once
+#ifdef C6_STD_HASH
+#include "MSVC2012.hpp"
+#else
 
 #include "MSVC2012.hpp"
 
@@ -405,3 +408,4 @@ auto unordered_set<Key, H, Eq, Alloc>::insert(const Key& key) -> std::pair<itera
 }
 
 } // namespace std::MSVC2012
+#endif

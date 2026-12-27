@@ -86,16 +86,14 @@ bool EmergencyUnits::OnInitialize(const CollectionParameters& parameters) {
 void EmergencyUnits::OnUnitCreated(GameCore::Unit::Instance* pUnit) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return;
-    auto* emergency = GameCore::Emergency::Manager::Edit().EditEmergency(owner->GetEmergency());
-    if (emergency->ContainsPlayerID(pUnit->GetOwner())) SimpleCollection::AddItem(MakeObject(pUnit));
+    if (GameCore::Emergency::Manager::Edit().EditEmergency(owner->GetEmergency())->ContainsPlayerID(pUnit->GetOwner())) SimpleCollection::AddItem(MakeObject(pUnit));
 }
 
 // Linux XP2 RVA 0x239e030
 void EmergencyUnits::OnUnitDestroyed(GameCore::Unit::Instance* pUnit) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return;
-    auto* emergency = GameCore::Emergency::Manager::Edit().EditEmergency(owner->GetEmergency());
-    if (emergency->ContainsPlayerID(pUnit->GetOwner())) SimpleCollection::RemoveItem(MakeObject(pUnit));
+    if (GameCore::Emergency::Manager::Edit().EditEmergency(owner->GetEmergency())->ContainsPlayerID(pUnit->GetOwner())) SimpleCollection::RemoveItem(MakeObject(pUnit));
 }
 
 } // namespace GameEffects::Collections

@@ -13,7 +13,8 @@ bool PlayerEffect::Remove(GameEffects::PlayerReference player) { return false; }
 bool PlayerEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IPlayerInterface>();
     auto* target = subject ? subject->EditPlayer() : nullptr;
-    return target && Apply(target);
+    if (target) return Apply(target);
+    return false;
 }
 
 // Linux XP2 RVA 0x2370e00

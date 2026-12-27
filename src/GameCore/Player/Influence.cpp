@@ -252,7 +252,7 @@ int Influence::GetTokensOnTradeRouteStarted() const {
 // Linux XP2 RVA 0x2b21830
 void Influence::SetDuplicateFirstTokens(int value) {
     if (CanGiveInfluence()) {
-        if (value < 0) value = 0;
+        if (0 > value) value = 0;
         m_iDuplicateFirstTokens = value;
     }
 }
@@ -260,7 +260,7 @@ void Influence::SetDuplicateFirstTokens(int value) {
 // Linux XP2 RVA 0x2b21870
 void Influence::SetTokensOnFirstToMeet(int value) {
     if (CanGiveInfluence()) {
-        if (value < 0) value = 0;
+        if (0 > value) value = 0;
         m_iTokensOnFirstToMeet = value;
     }
 }
@@ -270,7 +270,7 @@ void Influence::SetTokensOnFirstToMeet(int value) {
 // Linux XP2 RVA 0x2b218f0
 void Influence::SetDuplicateTokensWhenRivalGovernment(int value) {
     if (CanGiveInfluence()) {
-        if (value < 0) value = 0;
+        if (0 > value) value = 0;
         m_iDuplicateTokensWhenRivalGovernment = value;
     }
 }
@@ -278,7 +278,7 @@ void Influence::SetDuplicateTokensWhenRivalGovernment(int value) {
 // Linux XP2 RVA 0x2b21930
 void Influence::SetDuplicateTokensWhenTradeRouteTo(int value) {
     if (CanGiveInfluence()) {
-        if (value < 0) value = 0;
+        if (0 > value) value = 0;
         m_iDuplicateTokensWhenTradeRouteTo = value;
     }
 }
@@ -286,7 +286,7 @@ void Influence::SetDuplicateTokensWhenTradeRouteTo(int value) {
 // Linux XP2 RVA 0x2b21970
 void Influence::SetDuplicateTokensWhenSameReligion(int value) {
     if (CanGiveInfluence()) {
-        if (value < 0) value = 0;
+        if (0 > value) value = 0;
         m_iDuplicateTokensWhenSameReligion = value;
     }
 }
@@ -341,7 +341,7 @@ bool Influence::IsSuzerainUniqueBonusDisabled() const {
 // Linux XP2 RVA 0x2b22df0
 void Influence::ChangeSuzerainUniqueBonusDisabledCount(int iChange) {
     if (!iChange) return;
-    m_iSuzerainUniqueBonusDisabledCount = m_iSuzerainUniqueBonusDisabledCount.get() + iChange;
+    m_iSuzerainUniqueBonusDisabledCount += iChange;
     if (auto* game = Context::Globals::EditGame())
         game->GetSignals().OnPlayerSuzerainUniqueBonusDisableChanged.Dispatch(
             m_pPlayer.edit(), IsSuzerainUniqueBonusDisabled());
@@ -349,14 +349,15 @@ void Influence::ChangeSuzerainUniqueBonusDisabledCount(int iChange) {
 
 // Linux XP2 RVA 0x2b231a0
 int Influence::GetCopyStrategicsCount(PlayerTypes toPlayer) const {
-    return toPlayer == PlayerTypes::NO_PLAYER ? 0 : m_aiCopyStrategicsCount.get()[unsigned(toPlayer)];
+    if (toPlayer != PlayerTypes::NO_PLAYER) return m_aiCopyStrategicsCount.get()[unsigned(toPlayer)];
+    return 0;
 }
 
 // Linux XP2 RVA 0x2b230a0
 void Influence::IncrementCopyStrategicsCount(PlayerTypes toPlayer) {
     const bool hasPlayer = m_pPlayer != nullptr;
     const unsigned index = unsigned(toPlayer);
-    if (hasPlayer && index < 64 && GetPlayer().GetID() != toPlayer) {
+    if (hasPlayer && index < 64 && toPlayer != GetPlayer().GetID()) {
         auto& count = m_aiCopyStrategicsCount.edit()[index];
         count = int(unsigned(count) + 1u);
     }
@@ -366,7 +367,7 @@ void Influence::IncrementCopyStrategicsCount(PlayerTypes toPlayer) {
 void Influence::DecrementCopyStrategicsCount(PlayerTypes toPlayer) {
     const bool hasPlayer = m_pPlayer != nullptr;
     const unsigned index = unsigned(toPlayer);
-    if (hasPlayer && index < 64 && GetPlayer().GetID() != toPlayer) {
+    if (hasPlayer && index < 64 && toPlayer != GetPlayer().GetID()) {
         auto& count = m_aiCopyStrategicsCount.edit()[index];
         count = int(unsigned(count) - 1u);
     }
@@ -376,7 +377,7 @@ void Influence::DecrementCopyStrategicsCount(PlayerTypes toPlayer) {
 void Influence::RemoveLevyDiscountPercent(int iRemoveValue) {
     auto& values = m_aiLevyDiscountPercent.edit();
     for (auto it = values.begin(); it != values.end(); ++it) {
-        if (*it == iRemoveValue) {
+        if (iRemoveValue == *it) {
             values.erase(it);
             return;
         }
@@ -388,7 +389,8 @@ bool Influence::CanGiveInfluence() const {
     if (!(m_pPlayer != nullptr)) return false;
     if (!GetPlayer().IsAlive()) return false;
     const auto* level = Definitions::GetCivilizationLevelDefinitions().Find(unsigned(GetPlayer().GetLevel()));
-    return level && level->IsCanGiveInfluence();
+    if (level) return level->IsCanGiveInfluence();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b21ec0
@@ -396,29 +398,33 @@ bool Influence::CanReceiveInfluence() const {
     if (!(m_pPlayer != nullptr)) return false;
     if (!GetPlayer().IsAlive()) return false;
     const auto* level = Definitions::GetCivilizationLevelDefinitions().Find(unsigned(GetPlayer().GetLevel()));
-    return level && level->IsCanReceiveInfluence();
+    if (level) return level->IsCanReceiveInfluence();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b210a0
 bool Influence::CanReceiveInfluenceFrom(PlayerTypes fromPlayer) const {
     const bool hasPlayer = m_pPlayer != nullptr;
     if (unsigned(fromPlayer) >= 64 || !hasPlayer) return false;
-    if (!GetPlayer().IsAlive() || !CanReceiveInfluence()) return false;
-    return !m_disallowTokensFrom.get()[unsigned(fromPlayer)];
+    if (GetPlayer().IsAlive() && CanReceiveInfluence()) return !m_disallowTokensFrom.get()[unsigned(fromPlayer)];
+    return false;
 }
 
 // Linux XP2 RVA 0x2b22690
 void Influence::BlockInfluenceFrom(PlayerTypes fromPlayer) {
-    if (m_pPlayer != nullptr && unsigned(fromPlayer) < 64) {
-        SetTokensReceived(fromPlayer, 0);
-        m_disallowTokensFrom.edit()[unsigned(fromPlayer)] = true;
+    if (m_pPlayer != nullptr) {
+        if (unsigned(fromPlayer) < 64) {
+            SetTokensReceived(fromPlayer, 0);
+            m_disallowTokensFrom.edit()[unsigned(fromPlayer)] = true;
+        }
     }
 }
 
 // Linux XP2 RVA 0x2b22a20
 void Influence::UnblockInfluenceFrom(PlayerTypes fromPlayer) {
-    if (m_pPlayer != nullptr && unsigned(fromPlayer) < 64)
-        m_disallowTokensFrom.edit()[unsigned(fromPlayer)] = false;
+    if (m_pPlayer != nullptr) {
+        if (unsigned(fromPlayer) < 64) m_disallowTokensFrom.edit()[unsigned(fromPlayer)] = false;
+    }
 }
 
 // Linux XP2 RVA 0x2b20f90
@@ -433,8 +439,7 @@ bool Influence::CanGiveTokensToAnyPlayer() const {
 bool Influence::CanGiveTokensToPlayer(PlayerTypes toPlayer) const {
     if (GetPlayer().IsAlive() && Manager::GetInstance().IsAlive(toPlayer)) {
         if (CanGiveInfluence()) {
-            const auto& recipient = Context::Globals::GetPlayer(toPlayer);
-            if (recipient.GetInfluence().CanReceiveInfluenceFrom(GetPlayer().GetID())) {
+            if (Context::Globals::GetPlayer(toPlayer).GetInfluence().CanReceiveInfluenceFrom(GetPlayer().GetID())) {
                 if (GetPlayer().GetDiplomacy().HasMet(toPlayer)) return true;
             }
         }
@@ -444,7 +449,8 @@ bool Influence::CanGiveTokensToPlayer(PlayerTypes toPlayer) const {
 
 // Linux XP2 RVA 0x2b21140
 bool Influence::GiveTokenToPlayer(PlayerTypes toPlayer) {
-    if (GetTokensToGive() <= 0 || !GiveFreeTokenToPlayer(toPlayer)) return false;
+    if (GetTokensToGive() <= 0) return false;
+    if (!GiveFreeTokenToPlayer(toPlayer)) return false;
     ChangeTokensToGive(-1);
     return true;
 }
@@ -467,22 +473,24 @@ int Influence::CountTokensGivenToAnyPlayer() const {
 
 // Linux XP2 RVA 0x2b21450
 int Influence::GetTokensReceived(PlayerTypes fromPlayer) const {
-    if (unsigned(fromPlayer) >= 64) return 0;
-    return m_aiTokensReceived.get()[unsigned(fromPlayer)] + GetVirtualTokensReceived(fromPlayer);
+    if (unsigned(fromPlayer) < 64) return m_aiTokensReceived.get()[unsigned(fromPlayer)] + GetVirtualTokensReceived(fromPlayer);
+    return 0;
 }
 
 // Linux XP2 RVA 0x2b21490
 int Influence::GetVirtualTokensReceived(PlayerTypes fromPlayer) const {
     const unsigned index = unsigned(fromPlayer);
-    if (index >= 64) return 0;
-    const int tokens = m_aiVirtualTokensReceived.get()[index];
-    const int modifier = m_aiTokensReceivedModifier.get()[index];
-    int bonus = 0;
-    if (modifier > 0) {
-        const unsigned total = unsigned(tokens) + unsigned(m_aiTokensReceived.get()[index]);
-        bonus = int(total * unsigned(modifier)) / 100;
+    if (index < 64) {
+        const int tokens = m_aiVirtualTokensReceived.get()[index];
+        const int modifier = m_aiTokensReceivedModifier.get()[index];
+        int bonus = 0;
+        if (modifier > 0) {
+            const unsigned total = unsigned(tokens) + unsigned(m_aiTokensReceived.get()[index]);
+            bonus = int(total * unsigned(modifier)) / 100;
+        }
+        return int(unsigned(tokens) + unsigned(bonus));
     }
-    return int(unsigned(tokens) + unsigned(bonus));
+    return 0;
 }
 
 // Linux XP2 RVA 0x2b24e60
@@ -526,7 +534,7 @@ int Influence::GetMostTokensReceived() const {
     int best = 0;
     for (auto id : Context::Globals::GetPlayerManager().GetAliveIDs()) {
         const int count = GetTokensReceived(id);
-        if (count > best) best = count;
+        if (best < count) best = count;
     }
     return best;
 }
@@ -549,7 +557,7 @@ void Influence::SetYieldPerGivenToken(YieldTypes yield, FixedPoint value) {
 FixedPoint Influence::GetYieldFromGivenTokens(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldPerGivenToken(yield);
-    if (rate > FixedPoint(0)) {
+    if (FixedPoint(0) < rate) {
         const int count = CountTokensGivenToAnyPlayer();
         if (count > 0) result += rate * FixedPoint(count);
     }
@@ -574,7 +582,7 @@ void Influence::SetYieldPerTributary(YieldTypes yield, FixedPoint value) {
 FixedPoint Influence::GetYieldFromTributaries(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldPerTributary(yield);
-    if (rate > FixedPoint(0)) {
+    if (FixedPoint(0) < rate) {
         const int count = CountTributaries();
         if (count > 0) result += rate * FixedPoint(count);
     }
@@ -599,7 +607,7 @@ void Influence::SetYieldModifierPerTributary(YieldTypes yield, FixedPoint value)
 FixedPoint Influence::GetYieldModifierFromTributaries(YieldTypes yield) const {
     FixedPoint result(0);
     const auto rate = GetYieldModifierPerTributary(yield);
-    if (rate > FixedPoint(0)) {
+    if (FixedPoint(0) < rate) {
         const int count = CountTributaries();
         if (count > 0) result += rate * FixedPoint(count);
     }
@@ -625,10 +633,11 @@ void Influence::SetBasePointsPerTurn(FixedPoint value) {
 
 // Linux XP2 RVA 0x2b24310
 void Influence::SetPointsEarned(FixedPoint value) {
-    if (!CanGiveInfluence()) return;
-    if (!(value >= FixedPoint(0))) value = 0;
-    m_xPointsEarned = value;
-    Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+    if (CanGiveInfluence()) {
+        if (!(value >= FixedPoint(0))) value = 0;
+        m_xPointsEarned = value;
+        Reporting::Event::Send(0xd35e571du, int(GetPlayer().GetID()));
+    }
 }
 
 
@@ -661,7 +670,7 @@ void Influence::CheckSendTokenNotification() {
 
 // Linux XP2 RVA 0x2b20ae0
 void Influence::CheckForTokensEarned() {
-    if (!CanGiveInfluence() || GetPointsThreshold() <= 0) return;
+    if (!CanGiveInfluence() || 0 >= GetPointsThreshold()) return;
     if (GetPointsEarned() >= FixedPoint(GetPointsThreshold())) {
         const int count = (GetPointsEarned() / FixedPoint(GetPointsThreshold())).Floor();
         ChangeTokensToGive(count * GetTokensPerThreshold());
@@ -720,7 +729,8 @@ void Influence::OnGovernmentRetracted(Instance * player, GovernmentTypes oldGove
 // Linux XP2 RVA 0x2b22ea0
 void Influence::IncrementOpenBordersCount(PlayerTypes other) {
     const auto index = static_cast<unsigned>(other);
-    if (!(m_pPlayer != nullptr) || index >= 64) return;
+    if (!(m_pPlayer != nullptr)) return;
+    if (index >= 64) return;
     auto& count = m_aiOpenBordersCount.edit()[index];
     count = static_cast<int>(static_cast<unsigned>(count) + 1u);
     if (!CanReceiveInfluence()) return;
@@ -733,7 +743,8 @@ void Influence::IncrementOpenBordersCount(PlayerTypes other) {
 // Linux XP2 RVA 0x2b22fa0
 void Influence::DecrementOpenBordersCount(PlayerTypes other) {
     const auto index = static_cast<unsigned>(other);
-    if (!(m_pPlayer != nullptr) || index >= 64) return;
+    if (!(m_pPlayer != nullptr)) return;
+    if (index >= 64) return;
     auto& count = m_aiOpenBordersCount.edit()[index];
     count = static_cast<int>(static_cast<unsigned>(count) - 1u);
     if (!CanReceiveInfluence()) return;
@@ -749,7 +760,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b207a0
 void Influence::DoTurn() {
-    if (m_iSuzerainVisibilityCounter.get() > 0 && HasSuzerain()) {
+    if (0 < m_iSuzerainVisibilityCounter.get() && HasSuzerain()) {
         const PlayerTypes suzerain = GetSuzerain();
         const auto * capital = GetPlayer().GetCities().GetCapitalCity();
         if (capital && capital->IsOriginalCapital() &&
@@ -808,7 +819,7 @@ void Influence::ManageIndividualLevies() {
 void Influence::IncrementLevyTurnCounter() {
     if (!CanReceiveInfluence()) return;
     ++m_iLevyTurnCounter;
-    if (m_iLevyTurnCounter.get() >= GetLevyTurnLimit()) {
+    if (GetLevyTurnLimit() <= m_iLevyTurnCounter.get()) {
         const PlayerTypes suzerain = GetSuzerain();
         if (suzerain == PlayerTypes::NO_PLAYER) return;
         Context::Globals::EditPlayer(suzerain).EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
@@ -818,15 +829,16 @@ void Influence::IncrementLevyTurnCounter() {
 
 // Linux XP2 RVA 0x2b22610
 void Influence::ResetLevyTurnCounter() {
-    if (GetPlayer().IsAlive() && !CanReceiveInfluence()) return;
-    m_iLevyTurnCounter = -1;
-    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
+    if (!GetPlayer().IsAlive() || CanReceiveInfluence()) {
+        m_iLevyTurnCounter = -1;
+        Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
+    }
 }
 
 // Linux XP2 RVA 0x2b21d40
 bool Influence::CanLevyMilitary(PlayerTypes subjectPlayer) const {
-    const GameCore::Player::Instance & kSubjectPlayer = Context::Globals::GetPlayer(subjectPlayer);
     bool bHasUnitsToLevy = false;
+    const GameCore::Player::Instance & kSubjectPlayer = Context::Globals::GetPlayer(subjectPlayer);
     for (const auto & kUnit : kSubjectPlayer.GetUnits().GetList()) {
         if (kUnit.CanBeLevied(subjectPlayer)) {
             bHasUnitsToLevy = true;
@@ -950,7 +962,7 @@ void Influence::SetTokensReceived(PlayerTypes fromPlayer, int value) {
         Reporting::Event::Send(0x65c1d0a2u, int(GetPlayer().GetID()));
     }
 
-    if (m_aiMaxTokensReceived.get().at(unsigned(fromPlayer)) < value)
+    if (value > m_aiMaxTokensReceived.get().at(unsigned(fromPlayer)))
         m_aiMaxTokensReceived.edit()[unsigned(fromPlayer)] = value;
 }
 
@@ -979,7 +991,7 @@ void Influence::SetVirtualTokensReceived(PlayerTypes fromPlayer, int value) {
 void Influence::IncrementCopyLuxuriesCount(PlayerTypes toPlayer) {
     if (!(m_pPlayer != nullptr)) return;
     if (unsigned(toPlayer) >= 64) return;
-    if (GetPlayer().GetID() == toPlayer) return;
+    if (toPlayer == GetPlayer().GetID()) return;
     const unsigned index = unsigned(toPlayer);
     const bool before = m_aiCopyLuxuriesCount.get()[index] > 0;
     auto& count = m_aiCopyLuxuriesCount.edit()[index];
@@ -1002,7 +1014,7 @@ void Influence::IncrementCopyLuxuriesCount(PlayerTypes toPlayer) {
 void Influence::DecrementCopyLuxuriesCount(PlayerTypes toPlayer) {
     if (!(m_pPlayer != nullptr)) return;
     if (unsigned(toPlayer) >= 64) return;
-    if (GetPlayer().GetID() == toPlayer) return;
+    if (toPlayer == GetPlayer().GetID()) return;
     const unsigned index = unsigned(toPlayer);
     const bool before = m_aiCopyLuxuriesCount.get()[index] > 0;
     auto& count = m_aiCopyLuxuriesCount.edit()[index];
@@ -1104,7 +1116,6 @@ bool Influence::GiveFreeTokenToPlayer(PlayerTypes toPlayer) {
     if (!CanGiveTokensToPlayer(toPlayer)) return false;
     GameCore::Player::Instance & recipient = Context::Globals::EditPlayer(toPlayer);
     const PlayerTypes oldSuzerain = recipient.GetInfluence().GetSuzerain();
-    const PlayerTypes sender = GetPlayer().GetID();
     const int numTokens = recipient.GetInfluence().GetTokensReceived(GetPlayer().GetID());
     if (numTokens <= recipient.GetInfluence().GetVirtualTokensReceived(GetPlayer().GetID())) {
         const int freeTokens = GetDuplicateFirstTokens();
@@ -1131,7 +1142,7 @@ bool Influence::GiveFreeTokenToPlayer(PlayerTypes toPlayer) {
         const int freeTokens = GetDuplicateTokensWhenSameReligion();
         recipient.EditInfluence().ChangeTokensReceived(GetPlayer().GetID(), freeTokens);
     }
-    const bool hadUnique = oldSuzerain == sender;
+    const bool hadUnique = oldSuzerain == GetPlayer().GetID();
     recipient.EditInfluence().ChangeTokensReceived(GetPlayer().GetID(), 1);
     LogTokenGiven(GetPlayer().GetID(), toPlayer, hadUnique);
     return true;
@@ -1287,7 +1298,7 @@ void Influence::UpdateSuzerain() {
         for (const PlayerTypes playerID : Context::Globals::GetPlayerManager().GetAliveIDs()) {
             int tokenAmount = GetTokensReceived(playerID);
             if (tokenAmount < minimumTokensRequired) continue;
-            if (tokenAmount > highestTokenAmount) {
+            if (highestTokenAmount < tokenAmount) {
                 newSuzerain = playerID;
                 highestTokenAmount = tokenAmount;
             } else if (tokenAmount == highestTokenAmount) {

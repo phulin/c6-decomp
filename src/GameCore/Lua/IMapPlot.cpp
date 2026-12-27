@@ -641,10 +641,9 @@ int32 IMapPlot::lSetProperty(lua_State* L) {
     const auto result = Utility::SetProperty(L, 2, plot->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated ||
         result == Utility::PropertyResult::Removed) {
-        Reporting::Event::Type event(0x6195d70f);
         const auto location = plot->GetLocation();
         const int eventKey = int(key);
-        Reporting::Event::Send(event, location, eventKey);
+        Reporting::Event::Send(0x6195d70f, location, eventKey);
         GameCore::Game::GetInstance().GetSignals().OnPlotPropertyChanged.Dispatch(
             plot->GetLocation(), key, int(result));
     }
@@ -687,8 +686,8 @@ int32 IMapPlot::lIsAdjacentToArea(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc8680
 int32 IMapPlot::lGetAdjacencyYield(lua_State* L) {
-    auto* plot = GetInstance(L, 1, true);
     int result = 0;
+    auto* plot = GetInstance(L, 1, true);
     if (plot && lua_gettop(L) >= 5) {
         const auto player = PlayerTypes(lua_tointeger(L, 2));
         const uint city = lua_tointeger(L, 3);
@@ -722,10 +721,9 @@ int32 IMapPlot::lIsRiverCrossingToPlot(lua_State* L) {
     const auto* to = GetInstance(L, 2, true);
     bool crossing = false;
     if (from && to) {
-        const auto* map = Context::Globals::GetMap();
         const auto origin = from->GetLocation();
         const auto destination = to->GetLocation();
-        crossing = from->IsRiverCrossing(map->GetDirectionToPlot(origin, destination));
+        crossing = from->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(origin, destination));
     }
     lua_pushboolean(L, crossing);
     return 1;
@@ -862,19 +860,21 @@ bool IMapPlot::EditPlotInstance(lua_State* L, GameCore::Map::Plot::Instance ** p
 // Linux XP2 RVA 0x2cc9470
 bool IMapPlot::EditPlotInstance(lua_State* L, GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int * piNextParamIndex) {
     const int top = lua_gettop(L);
-    if (top < iParamIndex) return false;
-    if (CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
-        *ppkPlot = GetInstance(L, iParamIndex, true);
-        if (piNextParamIndex) *piNextParamIndex = iParamIndex + 1;
-    } else {
-        if (top <= iParamIndex) return false;
-        const int next = iParamIndex + 1;
-        const int x = int(lua_tointeger(L, iParamIndex));
-        const int y = int(lua_tointeger(L, next));
-        *ppkPlot = Context::Globals::EditMap()->EditPlot(x, y);
-        if (piNextParamIndex) *piNextParamIndex = iParamIndex + 2;
+    if (top >= iParamIndex) {
+        if (CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
+            *ppkPlot = GetInstance(L, iParamIndex, true);
+            if (piNextParamIndex) *piNextParamIndex = iParamIndex + 1;
+        } else {
+            if (top <= iParamIndex) return false;
+            const int next = iParamIndex + 1;
+            const int x = int(lua_tointeger(L, iParamIndex));
+            const int y = int(lua_tointeger(L, next));
+            *ppkPlot = Context::Globals::EditMap()->EditPlot(x, y);
+            if (piNextParamIndex) *piNextParamIndex = iParamIndex + 2;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 } // namespace GameCore::Lua

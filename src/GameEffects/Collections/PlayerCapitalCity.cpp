@@ -69,7 +69,7 @@ void PlayerCapitalCity::OnPlayerCapitalCityChanged(const GameCore::City::Instanc
 void PlayerCapitalCity::OnCityDestroyed(const GameCore::City::Instance* city) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     const auto id = owner ? owner->GetPlayerId() : GameCore::PlayerTypes::NO_PLAYER;
-    if (city->GetOwner() == id) Invalidate();
+    if (id == city->GetOwner()) Invalidate();
 }
 
 } // namespace GameEffects::Collections

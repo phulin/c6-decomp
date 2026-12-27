@@ -42,15 +42,17 @@ bool SinglePlotYields::OnInitialize(const CollectionParameters& parameters) {
     m_PlotIndex = 0;
     if (auto* plot = GetOwner()->QueryInterface<IPlotInterface>())
         m_PlotIndex = plot->GetPlotIndex();
-    if (m_PlotIndex < 0) return false;
-    parameters.GameEffects.GetSignals();
-    m_PlotYields = &parameters.GameEffects.GetPlotYields();
-    m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
-        // Linux XP2 RVA 0x23fc420
-        [this](const ModifierObjectReference& object) {
-            if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
-        });
-    return true;
+    if (m_PlotIndex >= 0) {
+        parameters.GameEffects.GetSignals();
+        m_PlotYields = &parameters.GameEffects.GetPlotYields();
+        m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
+            // Linux XP2 RVA 0x23fc420
+            [this](const ModifierObjectReference& object) {
+                if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
+            });
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2342450

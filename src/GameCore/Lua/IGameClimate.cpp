@@ -141,8 +141,8 @@ int32 IGameClimate::lGetTotalCO2Footprint(lua_State* L) {
 // Linux XP2 RVA 0x2cb5c10
 int32 IGameClimate::lGetPlayerCO2Footprint(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const bool lastTurn = lua_toboolean(L, 3);
     const auto& atmosphere = static_cast<const Game::Climate::AtmosphereModel&>(model);
+    const bool lastTurn = lua_toboolean(L, 3);
     const auto player = Utility::GetPlayerID(L, 1);
     lua_pushinteger(L, atmosphere.GetPlayerCO2Footprint(player, lastTurn));
     return 1;
@@ -176,10 +176,9 @@ int32 IGameClimate::lGetNextSeaLevelRiseTurns(lua_State* L) {
 int32 IGameClimate::lGetPlayerResourceConsumption(lua_State* L) {
     const auto& model = GetSharedData(L);
     const bool lastTurn = lua_toboolean(L, 3);
-    const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    lua_pushinteger(L, resources.GetPlayerResourceConsumption(player, resource, lastTurn));
+    lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerResourceConsumption(player, resource, lastTurn));
     return 1;
 }
 
@@ -187,10 +186,9 @@ int32 IGameClimate::lGetPlayerResourceConsumption(lua_State* L) {
 int32 IGameClimate::lGetPlayerRawResourceConsumption(lua_State* L) {
     const auto& model = GetSharedData(L);
     const bool lastTurn = lua_toboolean(L, 3);
-    const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    lua_pushinteger(L, resources.GetPlayerRawResourceConsumption(player, resource, lastTurn));
+    lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerRawResourceConsumption(player, resource, lastTurn));
     return 1;
 }
 
@@ -198,10 +196,9 @@ int32 IGameClimate::lGetPlayerRawResourceConsumption(lua_State* L) {
 int32 IGameClimate::lGetPlayerResourceCO2Footprint(lua_State* L) {
     const auto& model = GetSharedData(L);
     const bool lastTurn = lua_toboolean(L, 3);
-    const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    lua_pushinteger(L, resources.GetPlayerResourceCO2Footprint(player, resource, lastTurn));
+    lua_pushinteger(L, static_cast<const Game::Climate::ResourceModel&>(model).GetPlayerResourceCO2Footprint(player, resource, lastTurn));
     return 1;
 }
 
@@ -363,11 +360,13 @@ int32 IGameClimate::lGetActiveStormPlotsByIndex(lua_State* L) {
 int32 IGameClimate::lGetActiveStormAtPlot(lua_State* L) {
     const auto& model = GetSharedData(L);
     int plot;
-    if (!Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) return 0;
-    const auto* site = model.GetActiveStormAtPlot(plot);
-    if (!site) return 0;
-    PushStorm(L, site);
-    return 1;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        const auto* site = model.GetActiveStormAtPlot(plot);
+        if (!site) return 0;
+        PushStorm(L, site);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb6360
@@ -437,27 +436,31 @@ int32 IGameClimate::lGetActiveDroughtByIndex(lua_State* L) {
 int32 IGameClimate::lGetActiveDroughtPlotsByIndex(lua_State* L) {
     const auto& model = GetSharedData(L);
     const auto* site = model.GetActiveDroughtByIndex(lua_tointeger(L, 1));
-    if (!site || !site->IsActive()) return 0;
-    Game::Climate::PlotIndexVector plots;
-    model.GetDroughtPlots(*site, plots);
-    lua_createtable(L, int(plots.size()), 0);
-    int index = 1;
-    for (int plot : plots) {
-        lua_pushinteger(L, plot);
-        lua_rawseti(L, -2, index++);
+    if (site && site->IsActive()) {
+        Game::Climate::PlotIndexVector plots;
+        model.GetDroughtPlots(*site, plots);
+        lua_createtable(L, int(plots.size()), 0);
+        int index = 1;
+        for (int plot : plots) {
+            lua_pushinteger(L, plot);
+            lua_rawseti(L, -2, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb6770
 int32 IGameClimate::lGetActiveDroughtAtPlot(lua_State* L) {
     const auto& model = GetSharedData(L);
     int plot;
-    if (!Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) return 0;
-    const auto* site = model.GetActiveDroughtAtPlot(plot);
-    if (!site) return 0;
-    PushDrought(L, site);
-    return 1;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        const auto* site = model.GetActiveDroughtAtPlot(plot);
+        if (!site) return 0;
+        PushDrought(L, site);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb67e0
@@ -545,12 +548,14 @@ int32 IGameClimate::lGetOneOffPlotsByID(lua_State* L) {
 int32 IGameClimate::lGetDroughtTurnsAtPlot(lua_State* L) {
     const auto& model = GetSharedData(L);
     int plot;
-    if (!Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) return 0;
-    const auto* site = model.GetActiveDroughtAtPlot(plot);
-    if (!site) return 0;
-    const auto end = unsigned(site->m_iEndTurn);
-    lua_pushinteger(L, int(end - unsigned(Context::Globals::GetGame()->GetCurrentGameTurn())));
-    return 1;
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        const auto* site = model.GetActiveDroughtAtPlot(plot);
+        if (!site) return 0;
+        const auto end = unsigned(site->m_iEndTurn);
+        lua_pushinteger(L, int(end - unsigned(Context::Globals::GetGame()->GetCurrentGameTurn())));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb6ac0
@@ -559,12 +564,14 @@ int32 IGameClimate::lIsStormRevealed(lua_State* L) {
     const int index = lua_tointeger(L, 1);
     const auto player = PlayerTypes(lua_tointeger(L, 2));
     const auto* storm = model.GetStormByIndex(index);
-    if (!storm) return 0;
-    const int endpoint = storm->GetTurnEndPlot();
-    if (endpoint < 0) return 0;
-    const auto id = model.GetActiveStormIDAtPlot(endpoint);
-    lua_pushboolean(L, model.IsStormRevealed(id, player));
-    return 1;
+    if (storm) {
+        const int endpoint = storm->GetTurnEndPlot();
+        if (endpoint < 0) return 0;
+        const auto id = model.GetActiveStormIDAtPlot(endpoint);
+        lua_pushboolean(L, model.IsStormRevealed(id, player));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb6bb0

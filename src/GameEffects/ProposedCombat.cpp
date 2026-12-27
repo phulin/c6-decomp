@@ -107,7 +107,8 @@ bool GameEffects::ProposedCombat::PlayerIsAttacking(
     if (AttackingUnit != nullptr && AttackingUnit->GetOwner() == ePlayer) {
         return true;
     }
-    return AttackingDistrict != nullptr && AttackingDistrict->GetOwner() == ePlayer;
+    if (AttackingDistrict != nullptr) return AttackingDistrict->GetOwner() == ePlayer;
+    return false;
 }
 
 
@@ -123,7 +124,8 @@ bool GameEffects::ProposedCombat::HasPlayer(GameCore::PlayerTypes ePlayer) const
     if (DefendingUnit != nullptr && DefendingUnit->GetOwner() == ePlayer) {
         return true;
     }
-    return DefendingDistrict != nullptr && DefendingDistrict->GetOwner() == ePlayer;
+    if (DefendingDistrict != nullptr) return DefendingDistrict->GetOwner() == ePlayer;
+    return false;
 }
 
 
@@ -137,7 +139,8 @@ bool GameEffects::ProposedCombat::HasPlayer(GameCore::PlayerTypes ePlayer) const
 // Linux XP2 RVA 0x23cab00
 const GameEffects::ProposedCombat::PostCombatYieldList &
 GameEffects::ProposedCombat::GetPostCombatYields(GameCore::PlayerTypes ePlayer) const {
-    return PlayerIsAttacking(ePlayer) ? AttackerPostCombatYields : DefenderPostCombatYields;
+    if (PlayerIsAttacking(ePlayer)) return AttackerPostCombatYields;
+    return DefenderPostCombatYields;
 }
 
 // Linux XP2 RVA 0x23cab20

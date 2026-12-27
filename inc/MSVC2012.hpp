@@ -1,4 +1,16 @@
 #pragma once
+#ifdef C6_STD_HASH
+// The Linux port carries a copy of the VS2012 hash containers; the Windows build uses the compiler's own.
+#include <functional>
+#include <unordered_map>
+#include <unordered_set>
+namespace std { namespace MSVC2012 {
+using std::hash;
+using std::unordered_map;
+using std::unordered_multimap;
+using std::unordered_set;
+} }
+#else
 
 #include <initializer_list>
 #include <functional>
@@ -154,3 +166,4 @@ C6_ASSERT(sizeof(unordered_map<unsigned, void*, hash<unsigned>, std::equal_to<un
 C6_ASSERT(sizeof(unordered_set<int, hash<int>, std::equal_to<int>, std::allocator<int>>) == 72);
 
 } // namespace std::MSVC2012
+#endif

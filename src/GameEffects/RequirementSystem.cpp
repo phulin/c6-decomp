@@ -61,25 +61,29 @@ void RequirementSystem::AddRequirementSetDefinition(GameEffects::RequirementSetD
 // Linux XP2 RVA 0x2337f30
 GameEffects::RequirementDefinitionReference RequirementSystem::GetRequirementDefinition(
     const GameEffects::RequirementId& id) const {
-    if (id.empty()) return {};
-    const auto it = m_RequirementDefinitions.find(id);
-    if (it == m_RequirementDefinitions.end()) {
-        GameEffects::Logging::CannotFindRequirementDefinition(id);
-        return {};
+    if (!id.empty()) {
+        const auto it = m_RequirementDefinitions.find(id);
+        if (it == m_RequirementDefinitions.end()) {
+            GameEffects::Logging::CannotFindRequirementDefinition(id);
+            return {};
+        }
+        return it->second;
     }
-    return it->second;
+    return {};
 }
 
 // Linux XP2 RVA 0x23385a0
 GameEffects::RequirementSetDefinitionReference RequirementSystem::GetRequirementSetDefinition(
     const GameEffects::RequirementSetId& id) const {
-    if (id.empty()) return {};
-    const auto it = m_RequirementSetDefinitions.find(id);
-    if (it == m_RequirementSetDefinitions.end()) {
-        GameEffects::Logging::CannotFindRequirementSetDefinition(id);
-        return {};
+    if (!id.empty()) {
+        const auto it = m_RequirementSetDefinitions.find(id);
+        if (it == m_RequirementSetDefinitions.end()) {
+            GameEffects::Logging::CannotFindRequirementSetDefinition(id);
+            return {};
+        }
+        return it->second;
     }
-    return it->second;
+    return {};
 }
 
 // Linux XP2 RVA 0x2336a40

@@ -40,13 +40,15 @@ bool PlayerCombat::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return false;
     const auto id = owner->GetPlayerId();
-    if (id == GameCore::PlayerTypes::NO_PLAYER) return false;
-    m_PlayerId = id;
-    m_CombatProposals = &parameters.GameEffects.GetCombatProposals();
-    m_CombatProposalAdded = m_CombatProposals->WhenPlayerCombatProposed(id,
-        // Linux XP2 RVA 0x23fb8d0
-        [this](const ModifierObjectReference& object) { OnCombatProposed(object); });
-    return true;
+    if (id != GameCore::PlayerTypes::NO_PLAYER) {
+        m_PlayerId = id;
+        m_CombatProposals = &parameters.GameEffects.GetCombatProposals();
+        m_CombatProposalAdded = m_CombatProposals->WhenPlayerCombatProposed(id,
+            // Linux XP2 RVA 0x23fb8d0
+            [this](const ModifierObjectReference& object) { OnCombatProposed(object); });
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2341490

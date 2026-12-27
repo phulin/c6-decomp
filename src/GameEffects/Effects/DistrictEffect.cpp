@@ -13,7 +13,8 @@ bool DistrictEffect::Remove(GameEffects::DistrictReference district) { return fa
 bool DistrictEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IDistrictInterface>();
     auto* target = subject ? subject->EditDistrict() : nullptr;
-    return target && Apply(target);
+    if (target) return Apply(target);
+    return false;
 }
 
 // Linux XP2 RVA 0x23694a0

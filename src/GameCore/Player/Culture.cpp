@@ -692,8 +692,8 @@ bool Culture::CanChangeGovernmentAtAll() const {
     for (const auto* government : Definitions::GetGovernmentDefinitions()) {
         any += CanChangeGovernment(GovernmentTypes(government->GetCollectionIndex()));
     }
-    if (any != 0) return true;
-    return false;
+    if (any == 0) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a74880
@@ -1033,8 +1033,7 @@ void Culture::GetGreatWorksInCity(uint cityID, Culture::GreatWorkList & kList) c
 int Culture::GetOtherGovernmentIntoleranceModifier(GovernmentTypes GovA, GovernmentTypes GovB) const {
     if (GovA != GovB) {
         const auto& definitions = Definitions::GetGovernmentDefinitions();
-        const auto slots = definitions.At(static_cast<uint>(GovA))->GetGovernmentSlotsReference().GetCount();
-        if (slots == definitions.At(static_cast<uint>(GovB))->GetGovernmentSlotsReference().GetCount()) return m_iOtherGovernmentIntoleranceModifier.get();
+        if (definitions.At(static_cast<uint>(GovA))->GetGovernmentSlotsReference().GetCount() == definitions.At(static_cast<uint>(GovB))->GetGovernmentSlotsReference().GetCount()) return m_iOtherGovernmentIntoleranceModifier.get();
         return 0;
     }
     return 0;
@@ -1261,14 +1260,14 @@ void Culture::AddTourismAtPlot(int plot, int tourism) {
     auto found = eastl::find_if(m_aTourismLocations.edit().begin(), last, [&plot](TourismLocation entry) {
         return entry.m_iPlotIndex == plot;
     });
-    if (found == m_aTourismLocations.edit().end()) {
+    if (found != m_aTourismLocations.edit().end()) {
+        found->m_iLifetimeTourism = static_cast<int>(static_cast<unsigned>(found->m_iLifetimeTourism) + amount);
+    } else {
         TourismLocation entry;
         entry.m_iPlotIndex = plot;
         entry.m_iLifetimeTourism = amount;
         entry.m_aTouristCounts.clear();
         m_aTourismLocations.edit().push_back(entry);
-    } else {
-        found->m_iLifetimeTourism = static_cast<int>(static_cast<unsigned>(found->m_iLifetimeTourism) + amount);
     }
 }
 
@@ -2337,8 +2336,7 @@ bool Culture::MoreCivics() const {
 bool Culture::IsCivicRevealed(GameCore::CivicTypes eCivic) const {
     const auto* civic = GameCore::Definitions::GetCivicDefinitions().Find(static_cast<unsigned int>(eCivic));
     if (!civic) return false;
-    const auto& civicsXP2 = GameCore::Definitions::GetCivic_XP2Definitions();
-    const auto* civicXP2 = civicsXP2.Find(civic->GetCivicTypeHash());
+    const auto* civicXP2 = GameCore::Definitions::GetCivic_XP2Definitions().Find(civic->GetCivicTypeHash());
     if (!civicXP2 || !civicXP2->IsHiddenUntilPrereqComplete()
         || HasCivic(eCivic) || HasBoostBeenTriggered(eCivic)) {
         return true;
@@ -2992,51 +2990,52 @@ void Culture::CheckForDominance() {
     }
 
     auto* pGame = GameCore::Context::Globals::GetGame();
-    if (!pGame) return;
-    auto& victoryManager = pGame->GetVictoryManager();
-    const auto eVictory = GameCore::VictoryTypes(
-        GameCore::Utilities::MakeHash("VICTORY_CULTURE"));
-    if (victoryManager.GetWinningTeam() != GameCore::TeamTypes(-1)
-        || !victoryManager.IsVictoryEnabled(eVictory)) {
-        return;
-    }
-    const int iTurnsUntilVictory = GetTurnsUntilVictory();
-    if (static_cast<unsigned int>(iTurnsUntilVictory) > 10) return;
+    if (pGame) {
+        auto& victoryManager = pGame->GetVictoryManager();
+        const auto eVictory = GameCore::VictoryTypes(
+            GameCore::Utilities::MakeHash("VICTORY_CULTURE"));
+        if (victoryManager.GetWinningTeam() != GameCore::TeamTypes(-1)
+            || !victoryManager.IsVictoryEnabled(eVictory)) {
+            return;
+        }
+        const int iTurnsUntilVictory = GetTurnsUntilVictory();
+        if (static_cast<unsigned int>(iTurnsUntilVictory) > 10) return;
 
-    Localization::String szMessage;
-    Localization::String szSummary;
-    {
-        const auto lookup = Localization::Lookup(
-            "LOC_NOTIFICATION_MY_CULTURE_VICTORY_SOON_MESSAGE");
-        szMessage = lookup;
-    }
-    {
-        const auto lookup = Localization::Lookup(
-            "LOC_NOTIFICATION_MY_CULTURE_VICTORY_SOON_SUMMARY");
-        szSummary = lookup;
-    }
-    GameCore::Reporting::Notification::Send(
-        GetPlayer().GetID(), 0xe5c810cau,
-        GameCore::PlotCoord(), szMessage, szSummary);
-
-    for (auto* const& majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        if (!GetPlayer().GetDiplomacy().HasMet(majorCiv->GetID())) continue;
+        Localization::String szMessage;
+        Localization::String szSummary;
         {
             const auto lookup = Localization::Lookup(
-                "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_MESSAGE");
+                "LOC_NOTIFICATION_MY_CULTURE_VICTORY_SOON_MESSAGE");
             szMessage = lookup;
         }
         {
             const auto lookup = Localization::Lookup(
-                "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_SUMMARY");
+                "LOC_NOTIFICATION_MY_CULTURE_VICTORY_SOON_SUMMARY");
             szSummary = lookup;
         }
-        szSummary << GameCore::Context::Globals::GetConfiguration()->
-            GetPlayerConfiguration(static_cast<unsigned int>(GetPlayer().GetID())).
-            GetCivilizationShortDescription();
         GameCore::Reporting::Notification::Send(
-            majorCiv->GetID(), 0x63eaf28cu,
+            GetPlayer().GetID(), 0xe5c810cau,
             GameCore::PlotCoord(), szMessage, szSummary);
+
+        for (auto* const& majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (!GetPlayer().GetDiplomacy().HasMet(majorCiv->GetID())) continue;
+            {
+                const auto lookup = Localization::Lookup(
+                    "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_MESSAGE");
+                szMessage = lookup;
+            }
+            {
+                const auto lookup = Localization::Lookup(
+                    "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_SUMMARY");
+                szSummary = lookup;
+            }
+            szSummary << GameCore::Context::Globals::GetConfiguration()->
+                GetPlayerConfiguration(static_cast<unsigned int>(GetPlayer().GetID())).
+                GetCivilizationShortDescription();
+            GameCore::Reporting::Notification::Send(
+                majorCiv->GetID(), 0x63eaf28cu,
+                GameCore::PlotCoord(), szMessage, szSummary);
+        }
     }
 }
 

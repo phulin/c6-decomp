@@ -285,26 +285,22 @@ int GameCore::City::BuildQueue::GetBuildingProductionCost(
 // Linux XP2 RVA 0x285dc00
 int GameCore::City::BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifier) const {
     {
-        const auto& definitions = Definitions::GetBuildingDefinitions();
-        const auto* def = definitions.Find(eProductionHash);
+        const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash);
         if (def)
             return GetTurnsLeft(BuildingTypes(def->GetCollectionIndex()), FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
     }
     {
-        const auto& definitions = Definitions::GetUnitDefinitions();
-        const auto* def = definitions.Find(eProductionHash);
+        const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash);
         if (def)
             return GetTurnsLeft(UnitTypes(def->GetCollectionIndex()), MilitaryFormationTypes(eTypeModifier), FixedPoint(0));
     }
     {
-        const auto& definitions = Definitions::GetDistrictDefinitions();
-        const auto* def = definitions.Find(eProductionHash);
+        const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash);
         if (def)
             return GetTurnsLeft(DistrictTypes(def->GetCollectionIndex()), FeatureTypes(-1), ResourceTypes(-1), FixedPoint(0), nullptr);
     }
     {
-        const auto& definitions = Definitions::GetProjectDefinitions();
-        const auto* def = definitions.Find(eProductionHash);
+        const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash);
         if (def)
             return GetTurnsLeft(ProjectTypes(def->GetCollectionIndex()), FixedPoint(0));
     }
@@ -363,9 +359,9 @@ int GameCore::City::BuildQueue::GetUnitResourceCost(
 // Linux XP2 RVA 0x28553d0
 int GameCore::City::BuildQueue::GetUnitProductionCost(
     GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    int cost = 0;
     const auto& playerUnits = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
     const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(uint(eUnit));
-    int cost = 0;
     if (unit) {
         switch (eMilitaryFormation) {
         case GameCore::MilitaryFormationTypes::NO_MILITARY_FORMATION:
@@ -494,8 +490,7 @@ GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingPro
     if (constructionPlot && cityPlot) {
         if (constructionPlot->IsAdjacent(cityPlot)) {
             const auto* map = GameCore::Context::Globals::GetMap();
-            const auto direction = map->GetDirectionToPlot(cityPlot->GetLocation(), constructionPlot->GetLocation());
-            if (cityPlot->IsRiverCrossing(direction)) return multiplier;
+            if (cityPlot->IsRiverCrossing(map->GetDirectionToPlot(cityPlot->GetLocation(), constructionPlot->GetLocation()))) return multiplier;
         }
     }
     return GameCore::FixedPoint(1);
@@ -517,7 +512,8 @@ GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverDistrictPro
 
     const auto* map = GameCore::Context::Globals::GetMap();
     const auto direction = map->GetDirectionToPlot(cityPlot->GetLocation(), zoningPlot->GetLocation());
-    return cityPlot->IsRiverCrossing(direction) ? multiplier : GameCore::FixedPoint(1);
+    if (!cityPlot->IsRiverCrossing(direction)) return GameCore::FixedPoint(1);
+    return multiplier;
 }
 
 // Linux XP2 RVA 0x284de90
@@ -690,9 +686,7 @@ void BuildQueue::DoBuilds() {
     EditCity().m_aProjectYield.edit().Reset(FixedPoint(0));
     EditCity().m_uiProjectYieldProjectHash.edit() = uint(-1);
 
-    const FixedPoint xModifiedProgress = kProgress.Value();
-    const FixedPoint xUnmodifiedProgress = kUnmodifiedProgress.Value();
-    AddProgress(xModifiedProgress, xUnmodifiedProgress, true);
+    AddProgress(kProgress.Value(), kUnmodifiedProgress.Value(), true);
 }
 
 // Linux XP2 RVA 0x285e1b0
@@ -1137,8 +1131,8 @@ bool BuildQueue::OnNewFrontProject() {
 // Linux XP2 RVA 0x285b190
 bool BuildQueue::OnNewFrontDistrict() {
     BuildQueueNode& kNode = *GetQueue().Front();
-    const auto eDistrict = kNode.GetDistrictType();
     const auto eDirective = kNode.eDirective;
+    const auto eDistrict = kNode.GetDistrictType();
     bool bResult = false;
     const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
     if (pDistrictInfo) {
@@ -3663,12 +3657,14 @@ void BuildQueue::AddDistrictBuildingModifier(GameCore::DistrictTypes eDistrictTy
 
 // Linux XP2 RVA 0x28570f0
 bool BuildQueue::HasBeenPlaced(GameCore::BuildingTypes eBuilding) const {
-    return static_cast<uint>(eBuilding) < m_aiConstructionPlot.size() && m_aiConstructionPlot[int(eBuilding)] >= 0;
+    if (static_cast<uint>(eBuilding) >= m_aiConstructionPlot.size()) return false;
+    return m_aiConstructionPlot[int(eBuilding)] >= 0;
 }
 
 // Linux XP2 RVA 0x2857740
 bool BuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
-    return static_cast<uint>(eDistrict) < m_aiZoningPlot.size() && m_aiZoningPlot[int(eDistrict)] >= 0;
+    if (static_cast<uint>(eDistrict) >= m_aiZoningPlot.size()) return false;
+    return m_aiZoningPlot[int(eDistrict)] >= 0;
 }
 
 // Linux XP2 RVA 0x28525e0
@@ -3751,7 +3747,8 @@ void BuildQueue::CheckActiveProduction() {
 
 // Linux XP2 RVA 0x2855900
 int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
-    return static_cast<uint>(eBuilding) < m_aiConstructionPlot.size() ? m_aiConstructionPlot[int(eBuilding)] : -1;
+    if (static_cast<uint>(eBuilding) >= m_aiConstructionPlot.size()) return -1;
+    return m_aiConstructionPlot[int(eBuilding)];
 }
 
 // Linux XP2 RVA 0x2858710
@@ -3762,7 +3759,8 @@ void BuildQueue::SetConstructionPlot(GameCore::BuildingTypes eBuilding, int plot
 
 // Linux XP2 RVA 0x2855940
 int BuildQueue::GetZoningPlot(GameCore::DistrictTypes eDistrict) const {
-    return static_cast<uint>(eDistrict) < m_aiZoningPlot.size() ? m_aiZoningPlot[int(eDistrict)] : -1;
+    if (static_cast<uint>(eDistrict) >= m_aiZoningPlot.size()) return -1;
+    return m_aiZoningPlot[int(eDistrict)];
 }
 
 // Linux XP2 RVA 0x28587e0
@@ -3897,7 +3895,8 @@ GameCore::City::ProductionKind BuildQueue::GetCurrentProductionKind() const {
 // Linux XP2 RVA 0x285b610
 int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
     const auto index = GameCore::Types::GetIndex(eDistrict);
-    return index == DistrictTypes::NO_DISTRICT ? -1 : GetZoningPlot(index);
+    if (index != DistrictTypes::NO_DISTRICT) return GetZoningPlot(index);
+    return -1;
 }
 
 } // namespace GameCore::City
@@ -3948,9 +3947,10 @@ void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
 
 // Linux XP2 RVA 0x285d370
 void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
-        *pkBuffer++ = GetUnitProductionCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+    if (pkBuffer) {
+        for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+            *pkBuffer++ = GetUnitProductionCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
+    }
 }
 
 // Linux XP2 RVA 0x285d3d0
@@ -3971,7 +3971,7 @@ void BuildQueue::GetUnitsArmyCost(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+    for (uint i = 0; i < uiBufferSize && m_axUnitProgress.size() > i; ++i)
         *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::STANDARD_MILITARY_FORMATION);
 }
 
@@ -3979,7 +3979,7 @@ void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
 void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+    for (uint i = 0; i < uiBufferSize && m_axUnitProgress.size() > i; ++i)
         *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
 }
 
@@ -3987,7 +3987,7 @@ void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) co
 void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) const {
     if (!pkBuffer) return;
     Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
-    for (uint i = 0; i < uiBufferSize && i < m_axUnitProgress.size(); ++i)
+    for (uint i = 0; i < uiBufferSize && m_axUnitProgress.size() > i; ++i)
         *pkBuffer++ = GetUnitResourceCost(UnitTypes(i), MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
 }
 
@@ -4005,15 +4005,17 @@ int BuildQueue::GetPercentComplete(GameCore::BuildingTypes eBuilding) const {
 // Linux XP2 RVA 0x285a530
 int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
     const auto index = Types::GetIndex(eBuilding);
-    if (GetSize() == 0) return 0;
-    uint i = 0;
-    int count = 0;
-    do {
-        const auto* node = GetAt(i);
-        if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
-        ++i;
-    } while (i < GetSize());
-    return count;
+    if (GetSize() != 0) {
+        uint i = 0;
+        int count = 0;
+        do {
+            const auto* node = GetAt(i);
+            if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
+            ++i;
+        } while (i < GetSize());
+        return count;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x285d640
@@ -4134,6 +4136,7 @@ int BuildQueue::GetPercentComplete(GameCore::HashID eProductionHash) const {
     if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
         return GetPercentComplete(ProjectTypes(def->GetCollectionIndex()));
     return 0;
+
 }
 
 // Linux XP2 RVA 0x2855b80
@@ -4368,7 +4371,7 @@ bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * 
         const auto* const pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
         if (pDistrictInfo) {
             kCompletetionStatus.xCurrentProgress = m_axDistrictProgress[int(eDistrict)];
-            if (kCompletetionStatus.xCurrentProgress >= FixedPoint(iProgressRequired)) {
+            if (FixedPoint(iProgressRequired) <= kCompletetionStatus.xCurrentProgress) {
                 auto& kDistricts = EditCity().EditDistricts();
                 auto* pkExistingDistrict = kDistricts.EditNext(eDistrict, kDistricts.GetMatchPillaged(), 0);
                 if (pkExistingDistrict) {
@@ -4425,7 +4428,8 @@ bool BuildQueue::OnNewFrontEntry() {
     case OrderTypes::ORDER_ADVANCE: changed = OnNewFrontProject(); break;
     default: break;
     }
-    return DoNewFrontCheck() || changed;
+    if (DoNewFrontCheck()) return true;
+    return changed;
 }
 
 
@@ -4467,19 +4471,23 @@ int BuildQueue::GetExtraUnitCopy(GameCore::UnitTypes eUnit) const {
 // Linux XP2 RVA 0x28557c0
 int BuildQueue::GetUnitCorpsProductionCost(GameCore::UnitTypes eUnit) const {
     const auto index = Types::GetIndex(eUnit);
-    if (index == UnitTypes::NO_UNIT) return -1;
-    const unsigned cost = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetCost(index) * 2u;
-    const auto discount = m_axCorpsArmyDiscount[int(index)] * FixedPoint(int(cost));
-    return static_cast<int>(cost - discount.AsInt());
+    if (index != UnitTypes::NO_UNIT) {
+        const unsigned cost = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetCost(index) * 2u;
+        const auto discount = m_axCorpsArmyDiscount[int(index)] * FixedPoint(int(cost));
+        return static_cast<int>(cost - discount.AsInt());
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x2855860
 int BuildQueue::GetUnitArmyProductionCost(GameCore::UnitTypes eUnit) const {
     const auto index = Types::GetIndex(eUnit);
-    if (index == UnitTypes::NO_UNIT) return -1;
-    const unsigned cost = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetCost(index) * 3u;
-    const auto discount = m_axCorpsArmyDiscount[int(index)] * FixedPoint(int(cost));
-    return static_cast<int>(cost - discount.AsInt());
+    if (index != UnitTypes::NO_UNIT) {
+        const unsigned cost = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetCost(index) * 3u;
+        const auto discount = m_axCorpsArmyDiscount[int(index)] * FixedPoint(int(cost));
+        return static_cast<int>(cost - discount.AsInt());
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x28525f0
@@ -4625,7 +4633,7 @@ void BuildQueue::Remove(GameCore::City::Operations::Request::InsertMode eMode, i
                 iRemoveLocation = int(GetQueue().GetSize());
                 nodeQueue.PopBack();
             } else if (eMode == GameCore::City::Operations::Request::REMOVE_AT) {
-                if (int(GetSize()) - 1 <= iRemoveLocation) iRemoveLocation = int(GetSize()) - 1;
+                if (iRemoveLocation >= int(GetSize()) - 1) iRemoveLocation = int(GetSize()) - 1;
                 if (iRemoveLocation >= 0) {
                     if (!iRemoveLocation) JustPopFront();
                     else nodeQueue.RemoveAt(uint(iRemoveLocation));
@@ -4651,8 +4659,8 @@ bool BuildQueue::RemoveDistrict(GameCore::DistrictTypes eDistrict) {
 
 // Linux XP2 RVA 0x285ca20
 bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
-    const auto districtIndex = GameCore::Types::GetIndex(eDistrict);
     bool removed = false;
+    const auto districtIndex = GameCore::Types::GetIndex(eDistrict);
     if (districtIndex != GameCore::DistrictTypes(-1)) {
         auto* district = EditCity().EditDistricts().EditDistrict(districtIndex);
         if (district && !district->IsComplete()) {
@@ -4716,8 +4724,7 @@ void BuildQueue::RemoveDistrictProgress(GameCore::District::Instance * pkDistric
     if (pkDistrict) {
         const auto districtType = pkDistrict->GetType();
         if (pkDistrict->GetPlot()) {
-            const int zoningPlot = m_aiZoningPlot[int(districtType)];
-            if (pkDistrict->GetPlot()->GetIndex() == zoningPlot) {
+            if (pkDistrict->GetPlot()->GetIndex() == m_aiZoningPlot[int(districtType)]) {
                 const auto eDistrict = pkDistrict->GetType();
                 if (pkDistrict->GetPlot()) {
                     const int plotIndex = pkDistrict->GetPlot()->GetIndex();
@@ -4748,18 +4755,20 @@ void BuildQueue::RemoveDistrictProgress(GameCore::District::Instance * pkDistric
 
 // Linux XP2 RVA 0x285cd70
 int BuildQueue::OnDistrictPillagedStateChanged(GameCore::District::Instance * pkDistrict) {
-    if (!pkDistrict) return 0;
-    const auto districtType = pkDistrict->GetType();
-    if (pkDistrict->IsPillaged()) {
-        const int percent = 100 - Context::Globals::GetParameters()->PILLAGE_BUILDING_REPAIR_PERCENT();
-        if (GetZoningPlot(districtType) == -1) {
-            SetDistrictPercentComplete(districtType, percent);
-            SetZoningPlot(districtType, pkDistrict->GetPlot()->GetIndex());
+    if (pkDistrict) {
+        const auto districtType = pkDistrict->GetType();
+        if (pkDistrict->IsPillaged()) {
+            const int percent = 100 - Context::Globals::GetParameters()->PILLAGE_BUILDING_REPAIR_PERCENT();
+            if (GetZoningPlot(districtType) == -1) {
+                SetDistrictPercentComplete(districtType, percent);
+                SetZoningPlot(districtType, pkDistrict->GetPlot()->GetIndex());
+            }
+            return percent;
         }
-        return percent;
+        RemoveDistrictProgress(pkDistrict);
+        return 100;
     }
-    RemoveDistrictProgress(pkDistrict);
-    return 100;
+    return 0;
 }
 
 // Linux XP2 RVA 0x285cd30
@@ -4825,8 +4834,7 @@ void BuildQueue::CopyFromOperationNode(GameCore::City::BuildQueueNode & kDestNod
 // Linux XP2 RVA 0x284f6e0
 void BuildQueue::CheckProduction() {
     if (GetCity().IsDelayedDeath() || Front()) return;
-    const auto owner = GetCity().GetOwner();
-    Reporting::Notification::Send(owner, 0x40fb81ed, GetCity().GetComponentID());
+    Reporting::Notification::Send(GetCity().GetOwner(), 0x40fb81ed, GetCity().GetComponentID());
 }
 
 // Linux XP2 RVA 0x2850f40
@@ -4953,8 +4961,7 @@ uint BuildQueue::GetCurrentProductionTypeHash() const {
         if (!Definitions::GetBuildingDefinitions().At(uint(node->GetBuildingType()))) return 0;
         return Definitions::GetBuildingDefinitions().At(uint(node->GetBuildingType()))->GetTypeHash();
     case OrderTypes::ORDER_ZONE:
-        if (!Definitions::GetDistrictDefinitions().At(uint(node->GetDistrictType()))) return 0;
-        return Definitions::GetDistrictDefinitions().At(uint(node->GetDistrictType()))->GetTypeHash();
+        return !Definitions::GetDistrictDefinitions().At(uint(node->GetDistrictType())) ? 0 : Definitions::GetDistrictDefinitions().At(uint(node->GetDistrictType()))->GetTypeHash();
     case OrderTypes::ORDER_ADVANCE:
         if (!Definitions::GetProjectDefinitions().At(uint(node->GetProjectType()))) return 0;
         return Definitions::GetProjectDefinitions().At(uint(node->GetProjectType()))->GetTypeHash();
