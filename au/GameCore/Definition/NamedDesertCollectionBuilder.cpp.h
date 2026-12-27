@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/NamedDesert.inl"
+#include "auto/GameCore/Definition/NamedDesert.inl"
+#include "auto/GameCore/Definition/NamedDesertCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

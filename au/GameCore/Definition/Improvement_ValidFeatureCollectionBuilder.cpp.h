@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Improvement_ValidFeature.inl"
+#include "auto/GameCore/Definition/Improvement_ValidFeatureCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

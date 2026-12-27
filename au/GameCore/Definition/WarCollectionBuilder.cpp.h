@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/War.inl"
+#include "auto/GameCore/Definition/War.inl"
+#include "auto/GameCore/Definition/WarCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

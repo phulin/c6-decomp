@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/BehaviorTree.inl"
+#include "auto/GameCore/Definition/BehaviorTreeCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

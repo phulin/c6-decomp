@@ -1,0 +1,76 @@
+#pragma once
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Climate/Manager.inl"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Game/Climate/AtmosphereModel.hpp"
+namespace GameCore::Game::Climate {
+inline float Manager::GetTemperatureChange() const {
+    return m_kValues.GetTemperatureChange();
+}
+}
+namespace GameCore::Game::Climate {
+inline const GameCore::Game::Climate::AtmosphereModel & Manager::GetAtmosphereModel() const { return m_kValues; }
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetClimateChangeLevel() const {
+    return m_kValues.GetClimateChangeLevel();
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetClimateChangeForLastSeaLevelEvent() const {
+    return m_kValues.GetClimateChangeForLastSeaLevelEvent();
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetTotalCO2Footprint() const {
+    return m_kValues.GetTotalCO2Footprint();
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetPlayerCO2Footprint(GameCore::PlayerTypes ePlayer, bool bLastTurn) const {
+    return m_kValues.GetPlayerCO2Footprint(ePlayer, bLastTurn);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetPlayerThisTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return m_kValues.GetPlayerThisTurnCO2(ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) const {
+    return m_kValues.GetPlayerLastTurnCO2(ePlayer);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetLastTurnAverageCO2() const {
+    return m_kValues.GetLastTurnAverageCO2();
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetLastTurnWorstCO2() const {
+    return m_kValues.GetLastTurnWorstCO2();
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::ChangeTilesFlooded(int iDelta) {
+    m_kValues.ChangeTilesFlooded(iDelta);
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::ChangeTilesSubmerged(int iDelta) {
+    m_kValues.ChangeTilesSubmerged(iDelta);
+}
+}
+namespace GameCore::Game::Climate {
+inline int Manager::GetCO2FootprintModifier() const {
+    return m_kValues.GetCO2FootprintModifier();
+}
+}
+namespace GameCore::Game::Climate {
+inline void Manager::PostUnserialize() {
+    InitializeLists();
+}
+}

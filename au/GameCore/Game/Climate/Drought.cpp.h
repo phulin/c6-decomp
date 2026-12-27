@@ -1,0 +1,5 @@
+#include "auto/AutoVariableString.inl"
+#include "GameCore/Game/Climate/Drought.inl"
+#include "auto/GameCore/Game/Climate/Drought.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/Route.inl"
+#include "auto/GameCore/Definition/Route.inl"
+#include "auto/GameCore/Definition/RouteCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

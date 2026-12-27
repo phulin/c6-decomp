@@ -1,0 +1,6 @@
+#include "GameCore/Definition/AgendaAccess.inl"
+#include "auto/GameCore/Definition/Agenda.inl"
+#include "auto/GameCore/Definition/AgendaCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

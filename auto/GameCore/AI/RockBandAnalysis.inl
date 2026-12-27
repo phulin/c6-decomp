@@ -1,0 +1,53 @@
+#pragma once
+#include "GameCore/AI/RockBandAnalysis.hpp"
+inline bool GameCore::AI::RockBandAnalysis::IsNationalPark() const {
+    return m_nationalPark;
+}
+namespace GameCore::AI {
+inline RockBandAnalysis::RockBandAnalysis()
+    : m_player(static_cast<decltype(m_player)>(-1)), m_baseValue(static_cast<decltype(m_baseValue)>(0)), m_district(static_cast<decltype(m_district)>(-1)), m_improvement(static_cast<decltype(m_improvement)>(-1)), m_nationalPark(false) {}
+}
+namespace GameCore::AI {
+inline void RockBandAnalysis::Initialize(GameCore::PlayerTypes player, const GameCore::PlotCoord & plot, GameCore::FixedPoint baseValue, GameCore::DistrictTypes district, GameCore::ImprovementTypes improvement, bool isPark) {
+    m_player = player;
+    m_location = plot;
+    m_baseValue = baseValue;
+    m_district = district;
+    m_improvement = improvement;
+    m_nationalPark = isPark;
+    m_bestUnit = UINT32_MAX;
+}
+}
+namespace GameCore::AI {
+inline GameCore::PlotCoord RockBandAnalysis::Location() const { return m_location; }
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint RockBandAnalysis::BaseValue() const {
+    return m_baseValue;
+}
+}
+namespace GameCore::AI {
+inline GameCore::DistrictTypes RockBandAnalysis::District() const {
+    return m_district;
+}
+}
+namespace GameCore::AI {
+inline GameCore::ImprovementTypes RockBandAnalysis::Improvement() const {
+    return m_improvement;
+}
+}
+namespace GameCore::AI {
+inline GameCore::PlayerTypes RockBandAnalysis::Opponent() const {
+    return m_player;
+}
+}
+namespace GameCore::AI {
+inline GameCore::IDType & RockBandAnalysis::BestUnit() {
+    return m_bestUnit;
+}
+}
+namespace GameCore::AI {
+inline const GameCore::IDType & RockBandAnalysis::BestUnit() const {
+    return m_bestUnit;
+}
+}

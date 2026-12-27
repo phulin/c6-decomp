@@ -1,0 +1,7 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/Unit_XP2Resources.inl"
+#include "GameCore/Definition/Unit_XP2Disasters.inl"
+#include "auto/GameCore/Definition/Unit_XP2.inl"
+#include "auto/GameCore/Definition/Unit_XP2CollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

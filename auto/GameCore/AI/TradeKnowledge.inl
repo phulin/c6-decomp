@@ -1,0 +1,20 @@
+#pragma once
+#include "GameCore/AI/TradeKnowledge.hpp"
+#include "GameCore/AI/TradeKnowledge.inl"
+namespace GameCore::AI {
+inline TradeKnowledge::TradeKnowledge()
+    : m_owner(static_cast<decltype(m_owner)>(-1)) {}
+}
+namespace GameCore::AI {
+inline void TradeKnowledge::Initialize(GameCore::PlayerTypes player) {
+    m_owner = player;
+}
+}
+namespace GameCore::AI {
+inline void TradeKnowledge::IncrementTurn() {
+    CalculateBestTradeRouteValue();
+}
+}
+namespace GameCore::AI {
+inline TradeKnowledge::~TradeKnowledge() = default;
+}

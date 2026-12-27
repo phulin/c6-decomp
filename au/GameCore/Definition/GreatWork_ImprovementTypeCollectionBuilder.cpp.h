@@ -1,0 +1,6 @@
+#include "GameCore/Definition/GreatWork_ImprovementType.inl"
+#include "auto/GameCore/Definition/GreatWork_ImprovementType.inl"
+#include "auto/GameCore/Definition/GreatWork_ImprovementTypeCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

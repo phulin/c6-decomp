@@ -1,0 +1,7 @@
+#include "Data/TypedVariantKeyedContainer.inl"
+#include "Data/VariantType.inl"
+#include "auto/Data/VariantType.inl"
+#include "auto/GameCore/Context/Globals.inl"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "String/PaletteAllocator.inl"

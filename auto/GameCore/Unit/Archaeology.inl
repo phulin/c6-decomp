@@ -1,0 +1,53 @@
+#pragma once
+#include "GameCore/Unit/Archaeology.hpp"
+namespace GameCore::Unit {
+inline void Archaeology::SetCanExtractSeaArtifacts(bool bNewValue) {
+    m_kVariants.m_bCanExtractSeaArtifacts = bNewValue;
+}
+}
+namespace GameCore::Unit {
+inline GreatWorkListIndex Archaeology::GetGreatWorkIndex() const {
+    return m_kVariants.m_iGreatWorkIndex;
+}
+}
+namespace GameCore::Unit {
+inline bool Archaeology::IsChoosingArtifact() const {
+    return m_kVariants.m_bChoosingArtifact;
+}
+}
+namespace GameCore::Unit {
+inline BuildingTypes Archaeology::GetHomeBuilding() const {
+    return m_kVariants.m_eHomeBuilding;
+}
+}
+namespace GameCore::Unit {
+inline void Archaeology::SetArtifactIndex(int iValue) {
+    m_kVariants.m_iArtifactIndex = iValue;
+}
+}
+namespace GameCore::Unit {
+inline void Archaeology::SetGreatWorkIndex(GreatWorkListIndex iValue) {
+    m_kVariants.m_iGreatWorkIndex = iValue;
+}
+}
+namespace GameCore::Unit {
+inline void Archaeology::SetChoosingArtifact(bool bNewValue) {
+    m_kVariants.m_bChoosingArtifact = bNewValue;
+}
+}
+namespace GameCore::Unit {
+inline int Archaeology::GetArtifactIndex() const {
+    return m_kVariants.m_iArtifactIndex;
+}
+}
+namespace GameCore::Unit {
+inline void Archaeology::SetHomeCityID(IDType iValue) {
+    m_kVariants.m_kHomeCityID = iValue;
+}
+}
+namespace GameCore::Unit {
+inline void Archaeology::SetHomeBuilding(BuildingTypes eNewValue) {
+    m_kVariants.m_eHomeBuilding = eNewValue;
+    SetHomeCityCallback();
+}
+}

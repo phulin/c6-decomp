@@ -1,0 +1,8 @@
+#include "auto/Data/ArrayVariant.inl"
+#include "Data/TypedVariant.inl"
+#include "Data/TypedVariantKeyedContainer.inl"
+#include "Data/VariantType.inl"
+#include "auto/Data/VariantType.inl"
+#include "auto/GameCore/Player/Operations/Request.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "String/PaletteAllocator.inl"

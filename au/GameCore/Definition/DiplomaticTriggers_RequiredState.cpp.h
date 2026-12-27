@@ -1,0 +1,7 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/DiplomaticState.inl"
+#include "auto/GameCore/Definition/DiplomaticState.inl"
+#include "auto/GameCore/Definition/DiplomaticTriggers_RequiredState.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

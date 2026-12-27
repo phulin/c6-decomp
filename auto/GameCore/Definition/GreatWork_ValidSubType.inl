@@ -1,0 +1,38 @@
+#pragma once
+#include "GameCore/Definition/GreatWork_ValidSubType.hpp"
+#include "GameCore/Definition/GreatWorkSlotType.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::GreatWork_ValidSubType::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline int32 GameCore::Definition::GreatWork_ValidSubType::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::GreatWork_ValidSubType::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::GreatWork_ValidSubType::GetGreatWorkSlotTypeHash() const {
+    return m_GreatWorkSlotTypeHash;
+}
+inline uint32 GameCore::Definition::GreatWork_ValidSubType::GetGreatWorkObjectTypeHash() const {
+    return m_GreatWorkObjectTypeHash;
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::GreatWorkSlotType * GreatWork_ValidSubType::GetSlotReference() const { return m_SlotReference; }
+}
+namespace GameCore::Definition {
+inline const GameCore::Definition::GreatWorkObjectType * GreatWork_ValidSubType::GetObjectReference() const { return m_ObjectReference; }
+}
+namespace GameCore::Definition {
+inline void GreatWork_ValidSubType::SetObjectReference(const GameCore::Definition::GreatWorkObjectType * objectReference) { m_ObjectReference = objectReference; }
+}
+namespace GameCore::Definition {
+inline void GreatWork_ValidSubType::SetSlotReference(const GameCore::Definition::GreatWorkSlotType * slotReference) { m_SlotReference = slotReference; }
+}
+namespace GameCore::Definition {
+inline void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline GreatWork_ValidSubType::~GreatWork_ValidSubType() = default;
+}

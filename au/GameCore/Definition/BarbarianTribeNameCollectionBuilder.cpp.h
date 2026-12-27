@@ -1,0 +1,6 @@
+#include "GameCore/Definition/BarbarianTribeName.inl"
+#include "auto/GameCore/Definition/BarbarianTribeName.inl"
+#include "auto/GameCore/Definition/BarbarianTribeNameCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

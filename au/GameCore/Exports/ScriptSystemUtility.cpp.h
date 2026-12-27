@@ -1,0 +1,5 @@
+#include "FixedPointT.inl"
+#include "auto/GameCore/Interfaces/IUnit1.inl"
+#include "auto/fastdelegate/DelegateMemento.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"

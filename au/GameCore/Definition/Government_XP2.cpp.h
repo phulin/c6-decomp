@@ -1,0 +1,7 @@
+#include "FixedPointT.inl"
+#include "GameCore/Definition/Government_XP2.inl"
+#include "auto/GameCore/Definition/Government_XP2.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

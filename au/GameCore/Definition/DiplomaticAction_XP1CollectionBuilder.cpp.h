@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/DiplomaticAction_XP1.inl"
+#include "auto/GameCore/Definition/DiplomaticAction_XP1CollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

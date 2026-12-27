@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/StartingBuilding.inl"
+#include "auto/GameCore/Definition/StartingBuildingCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,8 @@
+#include "auto/GameCore/Definition/CivilizationLevel.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "auto/GameCore/Definition/DiplomaticStartState.inl"
+#include "GameCore/Definition/DiplomaticState.inl"
+#include "auto/GameCore/Definition/DiplomaticState.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

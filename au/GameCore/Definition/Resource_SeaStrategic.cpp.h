@@ -1,0 +1,2 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Resource_SeaStrategic.inl"

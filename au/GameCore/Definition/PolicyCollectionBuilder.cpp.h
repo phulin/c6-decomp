@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/Policy.inl"
+#include "auto/GameCore/Definition/Policy.inl"
+#include "auto/GameCore/Definition/PolicyCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

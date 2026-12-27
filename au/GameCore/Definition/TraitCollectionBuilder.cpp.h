@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Trait.inl"
+#include "auto/GameCore/Definition/TraitCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

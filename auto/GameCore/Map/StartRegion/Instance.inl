@@ -1,0 +1,34 @@
+#pragma once
+#include "GameCore/Map/StartRegion/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/StartRegion/Instance.inl"
+inline void GameCore::Map::StartRegion::Instance::SetUsed(bool bNewValue) {
+    this->m_bUsed = bNewValue;
+}
+inline void GameCore::Map::StartRegion::Instance::SetChoppedNorthEdge(bool bNewValue) {
+    this->m_bChoppedNorth = bNewValue;
+}
+inline void GameCore::Map::StartRegion::Instance::SetChoppedSouthEdge(bool bNewValue) {
+    this->m_bChoppedSouth = bNewValue;
+}
+inline void GameCore::Map::StartRegion::Instance::SetChoppedEastEdge(bool bNewValue) {
+    this->m_bChoppedEast = bNewValue;
+}
+inline void GameCore::Map::StartRegion::Instance::SetChoppedWestEdge(bool bNewValue) {
+    this->m_bChoppedWest = bNewValue;
+}
+namespace GameCore::Map {
+inline int StartRegion::Instance::GetLandmassID() const {
+    return m_iLandmassID;
+}
+}
+namespace GameCore::Map {
+inline int StartRegion::Instance::GetNumDivisions() const {
+    return m_iNumDivisions;
+}
+}
+namespace GameCore::Map {
+inline void StartRegion::Instance::ChangeNumDivisions(int iDelta) {
+    m_iNumDivisions += iDelta;
+}
+}

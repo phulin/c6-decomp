@@ -1,0 +1,9 @@
+#pragma once
+#include "GameCore/Cache/Game/Techs.hpp"
+#include "GameCore/Game/Techs.hpp"
+namespace GameCore::Cache::Game {
+inline void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, false);
+}
+}

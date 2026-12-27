@@ -1,0 +1,6 @@
+#include "GameCore/Definition/DiplomaticState.inl"
+#include "auto/GameCore/Definition/DiplomaticState.inl"
+#include "auto/GameCore/Definition/DiplomaticStateCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

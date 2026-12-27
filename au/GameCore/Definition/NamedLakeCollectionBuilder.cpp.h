@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/NamedLake.inl"
+#include "auto/GameCore/Definition/NamedLake.inl"
+#include "auto/GameCore/Definition/NamedLakeCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

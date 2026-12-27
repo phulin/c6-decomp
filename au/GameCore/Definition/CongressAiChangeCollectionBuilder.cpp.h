@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/CongressAiChange.inl"
+#include "auto/GameCore/Definition/CongressAiChangeCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

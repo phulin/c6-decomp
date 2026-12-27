@@ -1,3 +1,4 @@
+#pragma once
 namespace GameCore {
 
 // Linux XP2 RVA 0x1fe4d10

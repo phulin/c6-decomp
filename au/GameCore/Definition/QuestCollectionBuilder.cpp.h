@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Quest.inl"
+#include "auto/GameCore/Definition/QuestCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

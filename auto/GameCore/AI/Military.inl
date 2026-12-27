@@ -1,0 +1,45 @@
+#pragma once
+#include "GameCore/AI/Military.hpp"
+#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
+inline bool GameCore::AI::Military::HasAnalyzedForces() const {
+    return m_doneOffTurn;
+}
+namespace GameCore::AI {
+inline bool Military::CanConstructUnits() const {
+    return m_allowUnitConstruction.get();
+}
+}
+namespace GameCore::AI {
+inline bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
+    return m_prepareForWarWith.get()[static_cast<unsigned long long>(player)];
+}
+}
+namespace GameCore::AI {
+inline bool Military::IsOnWarFooting() const {
+    return m_onWarFooting.get();
+}
+}
+namespace GameCore::AI {
+inline GameCore::TechTypes Military::GetDesiredTech() const {
+    return m_mostDesiredTech.get();
+}
+}
+namespace GameCore::AI {
+inline const Military::OperationContainer& Military::GetAllOperations() const {
+    return m_activeOperations;
+}
+}
+namespace GameCore::AI {
+inline int Military::GetRegionalStrengthOf(GameCore::PlayerTypes player) const {
+    return m_regionalMilitaryStrength.get()[static_cast<size_t>(player)];
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint Military::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    return m_pseudoYieldPreferences.get()[static_cast<size_t>(yield)];
+}
+}
+inline const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyCosts() const { return m_levyMilitaryCost.get(); }
+inline const ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::Military::GetLevyValues() const { return m_levyMilitaryValue.get(); }

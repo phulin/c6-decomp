@@ -1,3 +1,4 @@
+#pragma once
 namespace GameCore::Context {
 
 // Linux XP2 RVA 0x1fcc320

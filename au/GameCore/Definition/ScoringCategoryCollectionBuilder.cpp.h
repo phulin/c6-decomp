@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/ScoringCategory.inl"
+#include "auto/GameCore/Definition/ScoringCategoryCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

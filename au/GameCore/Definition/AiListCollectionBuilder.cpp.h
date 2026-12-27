@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/AiList.inl"
+#include "auto/GameCore/Definition/AiListCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

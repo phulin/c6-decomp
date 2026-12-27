@@ -1,0 +1,6 @@
+#include "GameCore/Definition/EmergencyBuff.inl"
+#include "auto/GameCore/Definition/EmergencyBuff.inl"
+#include "auto/GameCore/Definition/EmergencyBuffCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

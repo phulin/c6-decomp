@@ -1,0 +1,8 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/NamedOcean.inl"
+#include "auto/GameCore/Definition/NamedOcean.inl"
+#include "GameCore/Definition/NamedOceanCivilization.inl"
+#include "auto/GameCore/Definition/NamedOceanCivilization.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,8 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/RandomEventTypeHash.inl"
+#include "GameCore/Definition/RandomEvent.inl"
+#include "GameCore/Definition/RandomEventIndex.inl"
+#include "auto/GameCore/Definition/RandomEvent.inl"
+#include "auto/GameCore/Definition/RandomEventCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

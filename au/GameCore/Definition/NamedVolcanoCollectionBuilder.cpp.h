@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/NamedVolcano.inl"
+#include "auto/GameCore/Definition/NamedVolcano.inl"
+#include "auto/GameCore/Definition/NamedVolcanoCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

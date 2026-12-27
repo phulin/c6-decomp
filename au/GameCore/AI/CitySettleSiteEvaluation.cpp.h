@@ -1,0 +1,6 @@
+#include "auto/AutoVariableString.inl"
+#include "auto/GameCore/AI/CitySettleSiteEvaluation.inl"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordInvalid.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "TFGXInt2.inl"

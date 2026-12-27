@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Project_MODE.inl"
+#include "auto/GameCore/Definition/Project_MODECollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,8 @@
+#include "auto/AutoVariableString.inl"
+#include "FAutoArchivePriority.inl"
+#include "FAutoArchive.inl"
+#include "auto/FAutoArchive.inl"
+#include "auto/FAutoArchiveHeader.inl"
+#include "auto/fastdelegate/DelegateMemento.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"

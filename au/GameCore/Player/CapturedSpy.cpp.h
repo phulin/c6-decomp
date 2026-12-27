@@ -1,0 +1,5 @@
+#include "auto/AutoVariableString.inl"
+#include "auto/GameCore/Player/CapturedSpy.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "Types/VectorAt.inl"
+#include "Types/VectorCapacity.inl"

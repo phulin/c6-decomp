@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/RandomAgendaInEra.inl"
+#include "auto/GameCore/Definition/RandomAgendaInEraCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

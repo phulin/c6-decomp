@@ -1,0 +1,48 @@
+#pragma once
+#include "GameCore/Definition/NodeDefinition.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::NodeDefinition::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::NodeDefinition::SetNodeId(int32 nodeId) {
+    this->m_NodeId = nodeId;
+}
+inline void GameCore::Definition::NodeDefinition::SetShapeId(int32 shapeId) {
+    this->m_ShapeId = shapeId;
+}
+inline void GameCore::Definition::NodeDefinition::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::NodeDefinition::GetTypeHash() const {
+    return m_NodeTypeHash;
+}
+inline uint32 GameCore::Definition::NodeDefinition::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+namespace GameCore::Definition {
+inline void NodeDefinition::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void NodeDefinition::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * NodeDefinition::GetTypeName() const {
+    return m_NodeType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const char * NodeDefinition::GetNodeType() const {
+    return m_NodeType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline NodeDefinition::~NodeDefinition() = default;
+}

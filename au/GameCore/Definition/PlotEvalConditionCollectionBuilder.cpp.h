@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/PlotEvalCondition.inl"
+#include "auto/GameCore/Definition/PlotEvalConditionCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

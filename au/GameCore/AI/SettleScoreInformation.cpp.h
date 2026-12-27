@@ -1,0 +1,7 @@
+#include "Platform/StaticHeapAllocator.inl"
+#include "String/Base.inl"
+#include "String/BasicT.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"
+#include "Types/VectorAt.inl"
+#include "Types/VectorCapacity.inl"

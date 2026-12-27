@@ -1,0 +1,10 @@
+#pragma once
+#include "GameCore/Game/History/IHistoricMomentDispatcher.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+namespace GameCore::Game::History {
+inline void IHistoricMomentDispatcher::HandleMoment(GameCore::Game::History::Moment & moment) {
+    if (Context::Globals::EditGame()) Manager::Edit().HandleMoment(moment);
+}
+}

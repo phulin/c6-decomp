@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/ScenarioSpecificCommand.inl"
+#include "auto/GameCore/Definition/ScenarioSpecificCommandCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

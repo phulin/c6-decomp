@@ -1,0 +1,7 @@
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "GameEffects/ArgumentProcessor.inl"
+#include "auto/GameEffects/ArgumentProcessor.inl"
+#include "auto/GameEffects/Effects/BaseEffect.inl"
+#include "GameEffects/Memory/Allocator.inl"
+#include "auto/GameEffects/TypeInfo.inl"
+#include "auto/GameEffects/TypeInfoArgument.inl"

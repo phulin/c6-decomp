@@ -1,0 +1,6 @@
+#include "auto/AutoVariableString.inl"
+#include "GameCore/Unit/Operations/BaseHandler.inl"
+#include "auto/GameCore/Unit/Operations/BaseHandler.inl"
+#include "auto/GameCore/Unit/Operations/Operation.inl"
+#include "GameCore/Unit/Operations/Request.inl"
+#include "auto/GameCore/Unit/Operations/Request.inl"

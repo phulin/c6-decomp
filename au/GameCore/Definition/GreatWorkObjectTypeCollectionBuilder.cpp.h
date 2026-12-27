@@ -1,0 +1,6 @@
+#include "GameCore/Definition/GreatWorkObjectType.inl"
+#include "auto/GameCore/Definition/GreatWorkObjectType.inl"
+#include "auto/GameCore/Definition/GreatWorkObjectTypeCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

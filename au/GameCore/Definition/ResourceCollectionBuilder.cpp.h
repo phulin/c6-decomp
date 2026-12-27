@@ -1,0 +1,7 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Definition/ResourceDistrictValue.inl"
+#include "auto/GameCore/Definition/Resource.inl"
+#include "auto/GameCore/Definition/ResourceCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

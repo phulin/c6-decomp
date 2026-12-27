@@ -1,0 +1,7 @@
+#include "FixedPointT.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/VictoryRequirements.inl"
+#include "auto/GameCore/Definition/Victory.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

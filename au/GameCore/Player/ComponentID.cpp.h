@@ -1,0 +1,5 @@
+#include "auto/AutoVariableString.inl"
+#include "GameCore/Player/ComponentIDAssignment.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "auto/GameCore/Player/ComponentID.inl"

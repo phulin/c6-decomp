@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/NamedRiver.inl"
+#include "auto/GameCore/Definition/NamedRiver.inl"
+#include "auto/GameCore/Definition/NamedRiverCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

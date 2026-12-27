@@ -1,0 +1,6 @@
+#include "GameCore/Definition/DiplomaticVisibilitySource.inl"
+#include "auto/GameCore/Definition/DiplomaticVisibilitySource.inl"
+#include "auto/GameCore/Definition/DiplomaticVisibilitySourceCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

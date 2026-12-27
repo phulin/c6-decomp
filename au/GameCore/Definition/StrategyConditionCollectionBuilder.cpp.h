@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/StrategyCondition.inl"
+#include "auto/GameCore/Definition/StrategyConditionCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

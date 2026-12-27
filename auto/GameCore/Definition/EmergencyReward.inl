@@ -1,0 +1,39 @@
+#pragma once
+#include "GameCore/Definition/EmergencyReward.hpp"
+#include "GameCore/Definition/EmergencyReward.inl"
+#include "Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::EmergencyReward::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::EmergencyReward::SetIsBottomTier(bool bottomTier) {
+    this->m_BottomTier = bottomTier;
+}
+inline void GameCore::Definition::EmergencyReward::SetIsFirstPlace(bool firstPlace) {
+    this->m_FirstPlace = firstPlace;
+}
+inline void GameCore::Definition::EmergencyReward::SetIsOnSuccess(bool onSuccess) {
+    this->m_OnSuccess = onSuccess;
+}
+inline void GameCore::Definition::EmergencyReward::SetIsTopTier(bool topTier) {
+    this->m_TopTier = topTier;
+}
+inline int32 GameCore::Definition::EmergencyReward::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+inline void GameCore::Definition::EmergencyReward::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+namespace GameCore::Definition {
+inline void EmergencyReward::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline const char * EmergencyReward::GetDescription() const {
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
+}
+}
+namespace GameCore::Definition {
+inline const char * EmergencyReward::GetModifierID() const { return m_ModifierID.c_str(); }
+}
+namespace GameCore::Definition {
+inline EmergencyReward::~EmergencyReward() = default;
+}

@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/TurnSegment.inl"
+#include "auto/GameCore/Definition/TurnSegmentCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

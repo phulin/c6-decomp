@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/EmergencyText.inl"
+#include "auto/GameCore/Definition/EmergencyTextCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,7 @@
+#include "auto/GameCore/AI/Operation/TeamDefinition.inl"
+#include "auto/GameCore/AI/Operation/TeamRequirement.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "Types/ArrayWrapper.inl"
+#include "Types/Vector.inl"
+#include "Types/VectorAt.inl"
+#include "Types/VectorCapacity.inl"

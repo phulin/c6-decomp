@@ -1,0 +1,54 @@
+#pragma once
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/AI/Planning/Instance.inl"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+namespace GameCore::AI::Planning {
+inline Instance::const_iterator Instance::begin() const {
+    return m_availablePlots.begin();
+}
+}
+namespace GameCore::AI::Planning {
+inline Instance::const_iterator Instance::end() const {
+    return m_availablePlots.end();
+}
+}
+namespace GameCore::AI::Planning {
+inline Instance::Instance() : m_unit(nullptr), m_kUnitLocation(), m_hasKill(false) {
+}
+}
+namespace GameCore::AI::Planning {
+inline void Instance::Initialize(GameCore::Unit::Instance * unit, const GameCore::AI::Targets & targets, int numTurns) {
+    m_unit = unit;
+    m_combatRange = unit->GetRange();
+    m_hasKill = false;
+    m_turnsToSearch = numTurns;
+    const int radius = m_unit->GetMaxMoves() * numTurns;
+    m_availablePlots.reserve(1 + 3 * radius * (radius + 1));
+    SetupTargets(targets);
+}
+}
+namespace GameCore::AI::Planning {
+inline void Instance::Execute() {
+    if (!m_unit || m_unit->IsDelayedDeath() || m_unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) return;
+    UpdateCachedValues();
+    if (m_unit->GetFormation())
+        GameCore::Formation::Movement::BreadthFirstSearch(m_unit->GetFormation(), *this, true, m_turnsToSearch, 0x115);
+}
+}
+inline bool GameCore::AI::Planning::Instance::HasPotentialKill() const {
+    return m_hasKill;
+}
+inline bool GameCore::AI::Planning::Instance::GetsCombatInfo() const {
+    return true;
+}

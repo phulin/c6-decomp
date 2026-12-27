@@ -1,0 +1,54 @@
+#pragma once
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Player/CityID.hpp"
+namespace GameCore::Map {
+inline bool Plot::CityAttributes::IsValid() const {
+    return m_kValues.m_ePlayer != -1;
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetPlayer(GameCore::PlayerTypes ePlayer) {
+    m_kValues.m_ePlayer = static_cast<PackedPlayerType>(ePlayer);
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetDistrict(GameCore::Player::ComponentID::IDType idValue) {
+    m_kValues.m_idDistrict = idValue;
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetOwningCity(GameCore::Player::ComponentID::IDType idValue) {
+    m_kValues.m_idOwningCity = idValue;
+}
+}
+namespace GameCore::Map {
+inline uint32 Plot::CityAttributes::GetPlotYieldEffect() const {
+    return m_kValues.m_uiPlotYieldEffect;
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetPlotYieldEffect(uint32 uiPlotYieldEffect) {
+    m_kValues.m_uiPlotYieldEffect = uiPlotYieldEffect;
+}
+}
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetWonderType(GameCore::BuildingTypes eBuilding) {
+    m_kValues.m_eWonderType = static_cast<PackedBuildingType>(eBuilding);
+}
+}
+namespace GameCore::Map::Plot {
+inline GameCore::Player::CityID CityAttributes::GetOwningCity() const {
+    return GameCore::Player::CityID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idOwningCity);
+}
+}
+namespace GameCore::Map::Plot {
+inline GameCore::Player::CityID CityAttributes::GetWorkingCity() const {
+    return GameCore::Player::CityID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idWorkingCity);
+}
+}
+namespace GameCore::Map::Plot {
+inline void CityAttributes::SetOwningCity(const GameCore::Player::ComponentID& kID) {
+    SetPlayer(kID.GetPlayer());
+    m_kValues.m_idOwningCity = kID.GetID();
+}
+}

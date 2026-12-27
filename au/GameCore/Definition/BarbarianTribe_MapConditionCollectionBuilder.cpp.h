@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/BarbarianTribe_MapCondition.inl"
+#include "auto/GameCore/Definition/BarbarianTribe_MapConditionCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

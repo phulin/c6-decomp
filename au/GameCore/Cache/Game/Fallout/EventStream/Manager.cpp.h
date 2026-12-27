@@ -1,0 +1,5 @@
+#include "Types/ArrayWrapper.inl"
+#include "auto/fastdelegate/DelegateMemento.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/FastDelegate3.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"

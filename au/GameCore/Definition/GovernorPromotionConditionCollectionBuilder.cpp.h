@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/GovernorPromotionCondition.inl"
+#include "auto/GameCore/Definition/GovernorPromotionConditionCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

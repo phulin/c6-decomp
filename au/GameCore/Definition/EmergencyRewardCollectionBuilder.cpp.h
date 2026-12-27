@@ -1,0 +1,7 @@
+#include "GameCore/Definition/EmergencyRewardTiers.inl"
+#include "GameCore/Definition/EmergencyReward.inl"
+#include "auto/GameCore/Definition/EmergencyReward.inl"
+#include "auto/GameCore/Definition/EmergencyRewardCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

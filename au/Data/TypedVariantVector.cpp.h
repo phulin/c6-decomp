@@ -1,0 +1,7 @@
+#include "auto/Data/ArrayVariant.inl"
+#include "Data/TypedVariant.inl"
+#include "auto/Data/TypedVariantVector.inl"
+#include "Data/VariantType.inl"
+#include "auto/Data/VariantType.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "String/PaletteAllocator.inl"

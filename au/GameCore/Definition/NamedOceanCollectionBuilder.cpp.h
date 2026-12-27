@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/NamedOcean.inl"
+#include "auto/GameCore/Definition/NamedOcean.inl"
+#include "auto/GameCore/Definition/NamedOceanCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

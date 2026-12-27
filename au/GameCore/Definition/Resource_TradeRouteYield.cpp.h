@@ -1,0 +1,7 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Resource_TradeRouteYield.inl"
+#include "GameCore/Definition/Yield.inl"
+#include "auto/GameCore/Definition/Yield.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

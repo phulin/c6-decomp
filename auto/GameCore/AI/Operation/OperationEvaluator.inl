@@ -1,0 +1,23 @@
+#pragma once
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/OperationDef.hpp"
+inline bool GameCore::AI::Operation::OperationEvaluator::IsValid() const {
+    return m_isValid;
+}
+inline float GameCore::AI::Operation::OperationEvaluator::GetOdds() const {
+    return m_successRate;
+}
+inline GameCore::FixedPoint GameCore::AI::Operation::OperationEvaluator::Value() const {
+    return m_presentValue;
+}
+namespace GameCore::AI::Operation {
+inline GameCore::IDType OperationEvaluator::GetRunningOperation() const {
+    return m_operationBackupId;
+}
+}
+namespace GameCore::AI::Operation {
+inline const GameCore::AI::Operation::OperationDef * OperationEvaluator::GetOp() const { return m_operation; }
+}
+inline const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetTarget() const { return m_target; }
+inline const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetRally() const { return m_rally; }

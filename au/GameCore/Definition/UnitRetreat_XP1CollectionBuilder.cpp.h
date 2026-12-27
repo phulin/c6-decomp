@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/UnitRetreat_XP1.inl"
+#include "auto/GameCore/Definition/UnitRetreat_XP1.inl"
+#include "auto/GameCore/Definition/UnitRetreat_XP1CollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

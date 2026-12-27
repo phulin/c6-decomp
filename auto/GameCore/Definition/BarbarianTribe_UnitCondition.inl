@@ -1,0 +1,35 @@
+#pragma once
+#include "GameCore/Definition/BarbarianTribe_UnitCondition.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::BarbarianTribe_UnitCondition::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::BarbarianTribe_UnitCondition::SetMaxPerTribe(int32 maxPerTribe) {
+    this->m_MaxPerTribe = maxPerTribe;
+}
+inline void GameCore::Definition::BarbarianTribe_UnitCondition::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::BarbarianTribe_UnitCondition::GetTribeTypeHash() const {
+    return m_TribeTypeHash;
+}
+inline uint32 GameCore::Definition::BarbarianTribe_UnitCondition::GetUnitTypeHash() const {
+    return m_UnitTypeHash;
+}
+inline uint32 GameCore::Definition::BarbarianTribe_UnitCondition::GetReplacesUnitTypeHash() const {
+    return m_ReplacesUnitTypeHash;
+}
+inline int32 GameCore::Definition::BarbarianTribe_UnitCondition::GetMaxPerTribe() const {
+    return m_MaxPerTribe;
+}
+namespace GameCore::Definition {
+inline void BarbarianTribe_UnitCondition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
+}
+namespace GameCore::Definition {
+inline const char * BarbarianTribe_UnitCondition::GetReplacesUnitType() const {
+    return m_ReplacesUnitType.IsValid() ? m_ReplacesUnitType.Get().c_str() : nullptr;
+}
+}
+namespace GameCore::Definition {
+inline BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() = default;
+}

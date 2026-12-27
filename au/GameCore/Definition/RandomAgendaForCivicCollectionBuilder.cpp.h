@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/RandomAgendaForCivic.inl"
+#include "auto/GameCore/Definition/RandomAgendaForCivicCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

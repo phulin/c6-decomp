@@ -1,0 +1,7 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/UnitAbilityPermanent.inl"
+#include "GameCore/Definition/UnitAbility.inl"
+#include "auto/GameCore/Definition/UnitAbility.inl"
+#include "auto/GameCore/Definition/UnitAbilityCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

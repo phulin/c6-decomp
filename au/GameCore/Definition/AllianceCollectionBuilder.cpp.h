@@ -1,0 +1,6 @@
+#include "GameCore/Definition/Alliance.inl"
+#include "auto/GameCore/Definition/Alliance.inl"
+#include "auto/GameCore/Definition/AllianceCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

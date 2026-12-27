@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Map.inl"
+#include "auto/GameCore/Definition/MapCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

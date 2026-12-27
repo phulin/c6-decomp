@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/BoostHandler.inl"
+#include "auto/GameCore/Definition/BoostHandlerCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

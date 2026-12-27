@@ -1,0 +1,7 @@
+#include "GameCore/Definition/EmergencyAlliance.inl"
+#include "GameCore/Definition/EmergencyAllianceText.inl"
+#include "auto/GameCore/Definition/EmergencyAlliance.inl"
+#include "auto/GameCore/Definition/EmergencyAllianceCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

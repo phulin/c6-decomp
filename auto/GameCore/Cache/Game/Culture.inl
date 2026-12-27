@@ -1,0 +1,9 @@
+#pragma once
+#include "GameCore/Cache/Game/Culture.hpp"
+#include "GameCore/Game/Culture.hpp"
+namespace GameCore::Cache::Game {
+inline void Culture::Check(const GameCore::Game::Culture* pkGame, const Values&) {
+    Values kValues;
+    Fill(pkGame, kValues, false);
+}
+}

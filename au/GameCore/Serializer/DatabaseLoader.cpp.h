@@ -1,0 +1,6 @@
+#include "auto/GameCore/UTF8TextReader.inl"
+#include "MSVC2012.inl"
+#include "auto/Platform/Allocator.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "String/BasicT.inl"
+#include "String/TempT.inl"

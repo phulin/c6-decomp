@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/Terrain.inl"
+#include "auto/GameCore/Definition/Terrain.inl"
+#include "auto/GameCore/Definition/TerrainCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

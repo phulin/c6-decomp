@@ -1,0 +1,8 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/NamedLake.inl"
+#include "auto/GameCore/Definition/NamedLake.inl"
+#include "GameCore/Definition/NamedLakeCivilization.inl"
+#include "auto/GameCore/Definition/NamedLakeCivilization.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,6 @@
+#include "GameCore/Definition/GoodyHutSubType.inl"
+#include "auto/GameCore/Definition/GoodyHutSubType.inl"
+#include "auto/GameCore/Definition/GoodyHutSubTypeCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

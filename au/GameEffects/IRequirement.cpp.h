@@ -1,0 +1,6 @@
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Message/SignalBase/CollectorDefault.inl"
+#include "GameCore/Message/SignalBase/CollectorInvocation.inl"
+#include "GameCore/Message/SignalBase/ProtoSignal.inl"
+#include "auto/GameEffects/IRequirement.inl"
+#include "GameEffects/Memory/Allocator.inl"

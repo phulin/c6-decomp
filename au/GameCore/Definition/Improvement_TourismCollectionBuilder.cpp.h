@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Improvement_Tourism.inl"
+#include "auto/GameCore/Definition/Improvement_TourismCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

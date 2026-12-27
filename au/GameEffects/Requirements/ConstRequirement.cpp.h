@@ -1,0 +1,7 @@
+#include "auto/GameCore/Message/Handle.inl"
+#include "GameCore/Message/SignalBase/CollectorDefault.inl"
+#include "auto/GameEffects/IModifierObject.inl"
+#include "auto/GameEffects/IRequirement.inl"
+#include "auto/GameEffects/IRequirementDefinition.inl"
+#include "auto/GameEffects/TypeInfo.inl"
+#include "auto/GameEffects/TypeInfoArgument.inl"

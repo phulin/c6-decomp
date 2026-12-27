@@ -1,0 +1,7 @@
+#include "FixedPointT.inl"
+#include "auto/GameCore/Definition/BarbarianTribe_MapCondition.inl"
+#include "auto/GameCore/Definition/BarbarianTribe_MapConditionSet.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

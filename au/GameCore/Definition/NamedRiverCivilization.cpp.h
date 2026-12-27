@@ -1,0 +1,6 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/NamedRiver.inl"
+#include "auto/GameCore/Definition/NamedRiverCivilization.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

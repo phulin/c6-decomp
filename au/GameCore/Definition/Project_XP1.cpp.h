@@ -1,0 +1,6 @@
+#include "FixedPointT.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Project_XP1.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

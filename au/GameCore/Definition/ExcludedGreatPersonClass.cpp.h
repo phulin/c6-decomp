@@ -1,0 +1,7 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "auto/GameCore/Definition/ExcludedGreatPersonClass.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/Trait.inl"
+#include "GameCore/Optional.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

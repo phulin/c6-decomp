@@ -1,0 +1,7 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/LeaderCivilizations.inl"
+#include "GameCore/Definition/LeaderTraits.inl"
+#include "auto/GameCore/Definition/Leader.inl"
+#include "auto/GameCore/Definition/LeaderCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,6 @@
+#include "GameCore/Definition/Continent.inl"
+#include "auto/GameCore/Definition/Continent.inl"
+#include "auto/GameCore/Definition/ContinentCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

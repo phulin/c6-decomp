@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/GovernmentTier.inl"
+#include "auto/GameCore/Definition/GovernmentTierCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

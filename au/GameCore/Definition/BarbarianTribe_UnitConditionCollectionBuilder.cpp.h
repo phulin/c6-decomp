@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/BarbarianTribe_UnitCondition.inl"
+#include "auto/GameCore/Definition/BarbarianTribe_UnitConditionCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

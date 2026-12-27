@@ -1,0 +1,1 @@
+#include "GameEffects/EmergencyReference.inl"

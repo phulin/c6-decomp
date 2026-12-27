@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/Adjacency_YieldChange.inl"
+#include "auto/GameCore/Definition/District_Adjacency.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Optional.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

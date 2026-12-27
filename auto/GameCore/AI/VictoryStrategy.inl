@@ -1,0 +1,16 @@
+#pragma once
+#include "GameCore/AI/VictoryStrategy.hpp"
+#include "FixedPointT.inl"
+inline void GameCore::AI::VictoryStrategy::BeginTurn() {
+    this->m_isDone = false;
+}
+namespace GameCore::AI {
+inline FixedPointT<8> VictoryStrategy::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    return m_pseudoYieldPriorities[static_cast<long long>(yield)];
+}
+}
+namespace GameCore::AI {
+inline FixedPointT<8> VictoryStrategy::YieldBonus(GameCore::YieldTypes yield) const {
+    return m_yieldPriorities[static_cast<long long>(yield)];
+}
+}

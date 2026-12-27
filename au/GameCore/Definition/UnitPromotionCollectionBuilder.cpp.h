@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/UnitPromotion.inl"
+#include "auto/GameCore/Definition/UnitPromotion.inl"
+#include "auto/GameCore/Definition/UnitPromotionCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,8 @@
+#include "GameCore/Definition/GreatWork.inl"
+#include "GameCore/Definition/GreatWorkHash.inl"
+#include "GameCore/Definition/GreatWorkIndex.inl"
+#include "auto/GameCore/Definition/GreatWork.inl"
+#include "auto/GameCore/Definition/GreatWorkCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

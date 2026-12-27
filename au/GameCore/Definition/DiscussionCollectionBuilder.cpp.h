@@ -1,0 +1,7 @@
+#include "GameCore/Definition/Discussion.inl"
+#include "GameCore/Definition/DiscussionEmergency.inl"
+#include "auto/GameCore/Definition/Discussion.inl"
+#include "auto/GameCore/Definition/DiscussionCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

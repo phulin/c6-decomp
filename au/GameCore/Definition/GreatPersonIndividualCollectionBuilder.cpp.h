@@ -1,0 +1,8 @@
+#include "GameCore/Definition/GreatPersonIndividualReferences.inl"
+#include "GameCore/Definition/GreatPersonIndividualDistrict.inl"
+#include "GameCore/Definition/GreatPersonIndividual.inl"
+#include "auto/GameCore/Definition/GreatPersonIndividual.inl"
+#include "auto/GameCore/Definition/GreatPersonIndividualCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

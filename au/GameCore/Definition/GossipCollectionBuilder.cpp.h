@@ -1,0 +1,6 @@
+#include "GameCore/Definition/Gossip.inl"
+#include "auto/GameCore/Definition/Gossip.inl"
+#include "auto/GameCore/Definition/GossipCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

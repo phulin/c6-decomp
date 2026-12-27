@@ -1,0 +1,5 @@
+#include "auto/GameCore/AI/UnitEfficiencyInfo.inl"
+#include "Types/ArrayWrapper.inl"
+#include "Types/Vector.inl"
+#include "Types/VectorAt.inl"
+#include "Types/VectorCapacity.inl"

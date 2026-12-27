@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/CivilizationLevel.inl"
+#include "auto/GameCore/Definition/CivilizationLevelCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

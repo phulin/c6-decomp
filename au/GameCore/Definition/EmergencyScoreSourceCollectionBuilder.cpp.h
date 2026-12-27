@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/EmergencyScoreSource.inl"
+#include "auto/GameCore/Definition/EmergencyScoreSourceCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

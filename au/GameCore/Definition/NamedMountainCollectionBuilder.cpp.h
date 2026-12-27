@@ -1,0 +1,6 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/NamedMountain.inl"
+#include "auto/GameCore/Definition/NamedMountain.inl"
+#include "auto/GameCore/Definition/NamedMountainCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

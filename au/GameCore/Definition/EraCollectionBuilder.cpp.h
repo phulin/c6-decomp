@@ -1,0 +1,7 @@
+#include "GameCore/Definition/EraReferences.inl"
+#include "GameCore/Definition/Era.inl"
+#include "auto/GameCore/Definition/Era.inl"
+#include "auto/GameCore/Definition/EraCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

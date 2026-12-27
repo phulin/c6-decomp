@@ -1,0 +1,8 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Governor.inl"
+#include "auto/GameCore/Definition/Governor.inl"
+#include "auto/GameCore/Definition/GovernorReplace.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Optional.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

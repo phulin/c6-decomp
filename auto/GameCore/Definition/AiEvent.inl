@@ -1,0 +1,36 @@
+#pragma once
+#include "GameCore/Definition/AiEvent.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+inline uint32 GameCore::Definition::AiEvent::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+inline void GameCore::Definition::AiEvent::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::AiEvent::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::AiEvent::GetTypeHash() const {
+    return m_EventTypeHash;
+}
+inline int32 GameCore::Definition::AiEvent::GetDatabaseRowId() const noexcept {
+    return m_DatabaseRowId;
+}
+namespace GameCore::Definition {
+inline void AiEvent::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline const char * AiEvent::GetTypeName() const {
+    return m_EventType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline const char * AiEvent::GetEventType() const {
+    return m_EventType.c_str();
+}
+}
+namespace GameCore::Definition {
+inline AiEvent::~AiEvent() = default;
+}

@@ -1,0 +1,5 @@
+#include "CoreComponent.inl"
+#include "GameCore/Lua/MethodWrapper.inl"
+#include "GameCore/Lua/StaticInstance.inl"
+#include "auto/GameCore/Map/Territory/Container.inl"
+#include "RecycledIDContainer.inl"

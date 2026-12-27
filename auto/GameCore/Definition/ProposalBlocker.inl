@@ -1,0 +1,29 @@
+#pragma once
+#include "GameCore/Definition/ProposalBlocker.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+inline void GameCore::Definition::ProposalBlocker::SetDatabaseRowId(int32 rowId) {
+    this->m_DatabaseRowId = rowId;
+}
+inline void GameCore::Definition::ProposalBlocker::SetCollectionIndex(uint32 index) {
+    this->m_CollectionIndex = index;
+}
+inline uint32 GameCore::Definition::ProposalBlocker::GetTypeHash() const {
+    return m_ProposalBlockerTypeHash;
+}
+namespace GameCore::Definition {
+inline void ProposalBlocker::SetDescription(const char * description) {
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
+}
+}
+namespace GameCore::Definition {
+inline void ProposalBlocker::ResolveProperties(::Database::IDatabaseQuery1 * query) {
+    _ResolveProperties(query, GetTypeName());
+}
+}
+namespace GameCore::Definition {
+inline ProposalBlocker::~ProposalBlocker() = default;
+}

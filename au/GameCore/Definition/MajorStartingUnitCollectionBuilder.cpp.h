@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Definition/MajorStartingUnit.inl"
+#include "auto/GameCore/Definition/MajorStartingUnitCollectionBuilder.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

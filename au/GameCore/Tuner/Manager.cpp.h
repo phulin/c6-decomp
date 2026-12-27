@@ -1,0 +1,5 @@
+#include "auto/GameCore/Context/Globals.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "String/TempT.inl"
+#include "Types/VectorAt.inl"
+#include "Types/VectorCapacity.inl"

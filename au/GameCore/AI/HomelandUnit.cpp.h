@@ -1,0 +1,6 @@
+#include "auto/GameCore/AI/HomelandUnit.inl"
+#include "auto/GameCore/Unit/Commands/Command.inl"
+#include "auto/GameCore/Unit/Commands/Request.inl"
+#include "auto/GameCore/Unit/Operations/Operation.inl"
+#include "GameCore/Unit/Operations/Request.inl"
+#include "auto/GameCore/Unit/Operations/Request.inl"

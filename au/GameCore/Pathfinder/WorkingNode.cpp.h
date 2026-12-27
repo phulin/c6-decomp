@@ -1,0 +1,5 @@
+#include "auto/GameCore/Pathfinder/PackedCoord.inl"
+#include "auto/GameCore/Pathfinder/WorkingNode.inl"
+#include "auto/GameCore/Pathfinder/WorkingNodeCacheData.inl"
+#include "Platform/StaticHeapAllocator.inl"
+#include "Types/ArrayWrapper.inl"

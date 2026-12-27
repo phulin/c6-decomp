@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/PrevailingWind.inl"
+#include "auto/GameCore/Definition/PrevailingWind.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

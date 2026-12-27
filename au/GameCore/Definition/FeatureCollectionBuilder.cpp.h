@@ -1,0 +1,8 @@
+#include "GameCore/Definition/FeatureRemovalTech.inl"
+#include "GameCore/Definition/FeatureHash.inl"
+#include "GameCore/Definition/Feature.inl"
+#include "auto/GameCore/Definition/Feature.inl"
+#include "auto/GameCore/Definition/FeatureCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,7 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordInvalid.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/PlotCoordOperations.inl"
+#include "auto/GameCore/SharedParameters/Location0.inl"
+#include "GameCore/TPlotCoord2.inl"
+#include "TFGXInt2.inl"

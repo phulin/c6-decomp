@@ -1,0 +1,5 @@
+#include "auto/GameCore/Definition/GameSpeed_Scaling.inl"
+#include "auto/GameCore/Definition/GameSpeed_ScalingCollectionBuilder.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

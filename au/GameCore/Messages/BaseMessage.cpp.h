@@ -1,0 +1,7 @@
+#include "GameCore/Messages/BaseMessage.inl"
+#include "auto/GameCore/Messages/BaseMessage.inl"
+#include "auto/Serialization/IStream.inl"
+#include "auto/Serialization/OStream.inl"
+#include "auto/fastdelegate/DelegateMemento.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"

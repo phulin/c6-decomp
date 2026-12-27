@@ -1,0 +1,8 @@
+#include "FixedPointT.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "GameCore/Definition/LeaderCivilizations.inl"
+#include "GameCore/Definition/LeaderTraits.inl"
+#include "auto/GameCore/Definition/Leader.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

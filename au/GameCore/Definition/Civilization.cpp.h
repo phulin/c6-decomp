@@ -1,0 +1,7 @@
+#include "FixedPointT.inl"
+#include "GameCore/Definition/CivilizationTraits.inl"
+#include "auto/GameCore/Definition/Civilization.inl"
+#include "auto/GameCore/Definition/IProperties.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"

@@ -1,0 +1,12 @@
+#pragma once
+#include "GameCore/Definition/GovernorCannotAssignCollectionBuilder.hpp"
+namespace GameCore::Definition {
+inline const char * GovernorCannotAssignCollectionBuilder::GetBuilderCountSql() {
+    return "SELECT count(*) from GovernorsCannotAssign";
+}
+}
+namespace GameCore::Definition {
+inline const char * GovernorCannotAssignCollectionBuilder::GetBuilderSql() {
+    return "SELECT rowid, CannotAssign, GovernorType FROM GovernorsCannotAssign ORDER BY rowid";
+}
+}
