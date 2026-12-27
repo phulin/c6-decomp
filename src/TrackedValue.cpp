@@ -156,13 +156,13 @@ void TrackedValue::save(Serialization::OStream& saveTo) const {
 }
 
 // Argument packs used by XP2's localized value breakdowns.
-template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&);
-template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char (&)[17]);
-template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, int&);
-template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&&);
-template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&&, int&);
-template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&, int&);
-template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&, int&, int&);
+template void TrackedValue::AddStep<const char*>(GameCore::FixedPoint, const char*, const char*&&);
+template void TrackedValue::AddStep<const char (&)[17]>(GameCore::FixedPoint, const char*, const char (&)[17]);
+template void TrackedValue::AddStep<int&>(GameCore::FixedPoint, const char*, int&);
+template void TrackedValue::AddStep<const char*, int>(GameCore::FixedPoint, const char*, const char*&&, int&&);
+template void TrackedValue::AddStep<const char*, int, int&>(GameCore::FixedPoint, const char*, const char*&&, int&&, int&);
+template void TrackedValue::AddStep<const char*, int&, int&>(GameCore::FixedPoint, const char*, const char*&&, int&, int&);
+template void TrackedValue::AddStep<const char*, int&, int&, int&>(GameCore::FixedPoint, const char*, const char*&&, int&, int&, int&);
 template void TrackedValue::AddStep(GameCore::FixedPoint, unsigned, int, const char*, float&&);
 template void TrackedValue::AddStep(GameCore::FixedPoint, unsigned, int, const char*, int&&);
 

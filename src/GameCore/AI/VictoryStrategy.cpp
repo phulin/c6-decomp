@@ -40,12 +40,12 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2127c80
 FixedPointT<8> VictoryStrategy::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
-    return m_pseudoYieldPriorities[static_cast<long>(yield)];
+    return m_pseudoYieldPriorities[static_cast<long long>(yield)];
 }
 
 // Linux XP2 RVA 0x2127f40
 FixedPointT<8> VictoryStrategy::YieldBonus(GameCore::YieldTypes yield) const {
-    return m_yieldPriorities[static_cast<long>(yield)];
+    return m_yieldPriorities[static_cast<long long>(yield)];
 }
 
 // Linux XP2 RVA 0x21d87b0

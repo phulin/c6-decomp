@@ -14,7 +14,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x202b270
 ResolutionAnalysis::ResolutionAnalysis()
-    : m_resolution{-1}, m_player(nullptr), m_value(-1), m_bestOption(-1),
+    : m_resolution(static_cast<decltype(m_resolution)>(-1)), m_player(nullptr), m_value(-1), m_bestOption(-1),
       m_optionOneValue(0), m_optionTwoValue(0) {}
 
 // Linux XP2 RVA 0x202b2c0

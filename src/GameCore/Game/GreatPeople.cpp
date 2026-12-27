@@ -1,4 +1,5 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include <climits>
 #include <EASTL/algorithm.h>

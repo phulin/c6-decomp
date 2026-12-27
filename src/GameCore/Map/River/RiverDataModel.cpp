@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"

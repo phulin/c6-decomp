@@ -31,7 +31,7 @@
 // XP2 reads the unit owner and iterates the component IDs without
 // additional cleanup edges in Apply.
 template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;
-template Types::ptr64<GameCore::Player::ComponentID>::operator GameCore::Player::ComponentID*() const;
+// (conversion instantiation removed)
 
 // Linux XP2 RVA 0x23aec70
 bool GameEffects::Effects::KillEmergencyTargetSpyInCity::SupportsRemove() const {

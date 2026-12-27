@@ -1,4 +1,5 @@
 #include "fastdelegate/FastDelegate1.inl"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"

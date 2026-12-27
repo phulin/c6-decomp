@@ -10,7 +10,7 @@
 #include <algorithm>
 
 // XP2 sees both operations before clear(), so the destructor needs no unwind path.
-template Types::ptr64<GameCore::AI::Move>::operator GameCore::AI::Move*() const;
+// (conversion instantiation removed)
 template void Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1, 0>>::Destroy(GameCore::AI::Move*, unsigned);
 
 namespace GameCore::AI {

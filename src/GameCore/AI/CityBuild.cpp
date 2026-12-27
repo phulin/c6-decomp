@@ -162,7 +162,7 @@ extern template const FixedPointT<8>& Types::Vector<FixedPointT<8>, Types::Linea
 
 extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);
 
-template Types::ptr64<GameCore::AI::CityPlotEvaluation>::operator GameCore::AI::CityPlotEvaluation*() const;
+// (conversion instantiation removed)
 
 namespace GameCore::AI {
 

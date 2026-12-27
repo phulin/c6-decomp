@@ -662,7 +662,7 @@ namespace eastl
 		// but VC++ decays it to const char* and allows this make_pair to be called with that. VC++ fails below with make_pair("hello", "people") 
 		// because you can't assign arrays and until we have a better solution we just disable this make_pair specialization for when T1 or T2 
 		// are of type char const(&)[].
-		#if defined(_MSC_VER)
+		#if 0
 			template <typename T1, typename T2>
 			EA_CPP14_CONSTEXPR inline pair<T1, T2> make_pair(const T1& a, const T2& b, typename eastl::enable_if<!eastl::is_array<T1>::value && !eastl::is_array<T2>::value>::type* = 0)
 			{

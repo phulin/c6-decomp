@@ -464,19 +464,19 @@ void Diplomacy::SetAllianceTourismMultiplier(int rate) { m_AllianceTourismMultip
 
 // Linux XP2 RVA 0x281a2f0
 void Diplomacy::ChangeNumCitiesLiberated(GameCore::PlayerTypes other, int delta) {
-    auto& count = m_iCitiesLiberated.edit()[static_cast<long>(other)];
+    auto& count = m_iCitiesLiberated.edit()[static_cast<long long>(other)];
     count = int(unsigned(count) + unsigned(delta));
 }
 
 // Linux XP2 RVA 0x281a3d0
 void Diplomacy::ChangeNumCitiesRazed(GameCore::PlayerTypes other, int delta) {
-    auto& count = m_iCitiesRazed.edit()[static_cast<long>(other)];
+    auto& count = m_iCitiesRazed.edit()[static_cast<long long>(other)];
     count = int(unsigned(count) + unsigned(delta));
 }
 
 // Linux XP2 RVA 0x2aac210
 void Diplomacy::SetOccupyingOriginalCity(GameCore::PlayerTypes other, bool value) {
-    if (unsigned(other) < 64) m_bOccupiesOriginalCity.edit()[static_cast<long>(other)] = value;
+    if (unsigned(other) < 64) m_bOccupiesOriginalCity.edit()[static_cast<long long>(other)] = value;
 }
 
 // Linux XP2 RVA 0x2aaec30
@@ -775,7 +775,7 @@ bool Diplomacy::HasDenounced(GameCore::PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2aa7410
 bool Diplomacy::IsOccupyingOriginalCity(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<unsigned>(ePlayer);
-    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_bOccupiesOriginalCity.get()[static_cast<long>(ePlayer)] : 0;
+    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_bOccupiesOriginalCity.get()[static_cast<long long>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x2aa7920
@@ -911,13 +911,13 @@ void Diplomacy::ResetDenouncement(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2aac1a0
 int Diplomacy::GetLastTurnOfferedDeal(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<unsigned>(ePlayer);
-    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_iOfferedDeal.get()[static_cast<long>(ePlayer)] : 0;
+    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_iOfferedDeal.get()[static_cast<long long>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x2aac1f0
 int Diplomacy::GetWarWearinessFrom(GameCore::PlayerTypes ePlayer) const {
     const auto index = static_cast<unsigned>(ePlayer);
-    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_iWarWeariness.get()[static_cast<long>(ePlayer)] : 0;
+    return index < static_cast<unsigned>(PlayerTypes::MAX_PLAYERS) ? m_iWarWeariness.get()[static_cast<long long>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x2aae9b0
@@ -1127,23 +1127,23 @@ int Diplomacy::GetMetTurn(PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2aaa0b0
 EraTypes Diplomacy::GetMetEra(PlayerTypes ePlayer) const {
     if (!Manager::GetInstance().IsValid(ePlayer) || GetPlayer().GetID() == ePlayer) return EraTypes(-1);
-    return EraTypes(m_iEraPlayerMet.get()[static_cast<long>(ePlayer)]);
+    return EraTypes(m_iEraPlayerMet.get()[static_cast<long long>(ePlayer)]);
 }
 
 // Linux XP2 RVA 0x2aa8730
 bool Diplomacy::HasOpenBordersFrom(PlayerTypes ePlayer) const {
-    return m_iOpenBordersFromCount.get()[static_cast<long>(ePlayer)] != 0 || HasAllied(ePlayer) || HasPermanentAlliance(ePlayer);
+    return m_iOpenBordersFromCount.get()[static_cast<long long>(ePlayer)] != 0 || HasAllied(ePlayer) || HasPermanentAlliance(ePlayer);
 }
 
 // Linux XP2 RVA 0x2aaa150
 void Diplomacy::SetHasOpenBordersFrom(PlayerTypes player, bool value) {
-    int iCurrentCount = m_iOpenBordersFromCount.get()[static_cast<long>(player)];
+    int iCurrentCount = m_iOpenBordersFromCount.get()[static_cast<long long>(player)];
     int iNewCount = iCurrentCount + (value ? 1 : -1);
     if (iNewCount < 0) iNewCount = 0;
-    m_iOpenBordersFromCount.edit()[static_cast<long>(player)] = iNewCount;
+    m_iOpenBordersFromCount.edit()[static_cast<long long>(player)] = iNewCount;
 
     if (iNewCount == 0) {
-        m_iOpenBordersEndedTurn.edit()[static_cast<long>(player)] =
+        m_iOpenBordersEndedTurn.edit()[static_cast<long long>(player)] =
             Context::Globals::GetGame()->GetCurrentGameTurn();
     }
     if (iNewCount == 1 && value) {
@@ -1613,7 +1613,7 @@ void Diplomacy::IndividualSetHasAllied(PlayerTypes player, AllianceTypes newAlli
 
 // Linux XP2 RVA 0x2aac1c0
 void Diplomacy::SetLastTurnOfferedDeal(PlayerTypes ePlayer, int iTurn) {
-    if (unsigned(ePlayer) < 64) m_iOfferedDeal.edit()[static_cast<long>(ePlayer)] = iTurn;
+    if (unsigned(ePlayer) < 64) m_iOfferedDeal.edit()[static_cast<long long>(ePlayer)] = iTurn;
 }
 
 // Linux XP2 RVA 0x2aa1af0
@@ -1635,7 +1635,7 @@ void Diplomacy::OnPlayerTurnStart(const Instance * player) {
 
 // Linux XP2 RVA 0x2aa2070
 void Diplomacy::OnNukeUsed(const Instance * aggressor, const PlotCoord & target, const WMDTypes eWMD) {
-    if (IsAtWarWith(aggressor->GetID())) ++m_iNukesUsedAgainstYou.edit()[static_cast<long>(aggressor->GetID())];
+    if (IsAtWarWith(aggressor->GetID())) ++m_iNukesUsedAgainstYou.edit()[static_cast<long long>(aggressor->GetID())];
 }
 
 // Linux XP2 RVA 0x2aab2d0
@@ -1652,12 +1652,12 @@ void Diplomacy::ChangeAlliancePointsWithPlayer(PlayerTypes otherPlayer, int xCha
 
 // Linux XP2 RVA 0x2ab1010
 bool Diplomacy::IsBlockedEntry(UnitTypes eUnit) const {
-    return m_abUnitsBlockedEntry.get()[static_cast<long>(eUnit)];
+    return m_abUnitsBlockedEntry.get()[static_cast<long long>(eUnit)];
 }
 
 // Linux XP2 RVA 0x2ab1030
 void Diplomacy::SetBlockedEntry(UnitTypes eUnit, bool bNewValue) {
-    m_abUnitsBlockedEntry.edit()[static_cast<long>(eUnit)] = bNewValue;
+    m_abUnitsBlockedEntry.edit()[static_cast<long long>(eUnit)] = bNewValue;
     if (!bNewValue) return;
 
     for (auto* pkPlayer : Manager::GetInstance().GetAlive()) {
@@ -2907,7 +2907,7 @@ void Diplomacy::CheckIfOccupyingCities(PlayerTypes player) {
             break;
         }
     }
-    m_bOccupiesOriginalCity.edit()[static_cast<long>(player)] = bIsOccupier;
+    m_bOccupiesOriginalCity.edit()[static_cast<long long>(player)] = bIsOccupier;
 }
 
 // Linux XP2 RVA 0x2aaf220
@@ -3091,15 +3091,15 @@ void Diplomacy::ResetOccupiedCities(PlayerTypes opponent) {
 void Diplomacy::ChangeWarWearinessFrom(PlayerTypes player, int delta, const char* reason) {
     if (static_cast<unsigned>(player) > 63u) return;
 
-    m_iWarWeariness.edit()[static_cast<long>(player)] += delta;
-    if (m_iWarWeariness.edit()[static_cast<long>(player)] < 0)
-        m_iWarWeariness.edit()[static_cast<long>(player)] = 0;
+    m_iWarWeariness.edit()[static_cast<long long>(player)] += delta;
+    if (m_iWarWeariness.edit()[static_cast<long long>(player)] < 0)
+        m_iWarWeariness.edit()[static_cast<long long>(player)] = 0;
 
     auto* log = Context::Globals::GetLogging()->GetLogFile(0xa0cff10cu);
     if (log && log->IsEnabled()) {
         log->Message("%i, %i, %i, %i, %s", static_cast<int>(GetPlayer().GetID()),
                      static_cast<int>(player), delta,
-                     m_iWarWeariness.get()[static_cast<long>(player)], reason);
+                     m_iWarWeariness.get()[static_cast<long long>(player)], reason);
     }
 }
 
@@ -3587,16 +3587,16 @@ void Diplomacy::OnPlayersMet(GameCore::Player::Instance* player1,
     const GameCore::Player::Instance* thisPlayer = m_pPlayer.get();
     if (!player2 || thisPlayer != player1) return;
 
-    m_iEraPlayerMet.edit()[static_cast<long>(player2->GetID())] =
+    m_iEraPlayerMet.edit()[static_cast<long long>(player2->GetID())] =
         static_cast<int>(m_pPlayer->GetEras().GetEra());
-    player2->EditDiplomacy().m_iEraPlayerMet.edit()[static_cast<long>(m_pPlayer->GetID())] =
+    player2->EditDiplomacy().m_iEraPlayerMet.edit()[static_cast<long long>(m_pPlayer->GetID())] =
         static_cast<int>(player2->GetEras().GetEra());
 }
 
 // Linux XP2 RVA 0x2aabe60
 void Diplomacy::SetHasCityConvertedBy(GameCore::PlayerTypes player, bool value,
                                       const GameCore::City::Instance& city) {
-    m_bConvertedCity.edit()[static_cast<long>(player)] = value;
+    m_bConvertedCity.edit()[static_cast<long long>(player)] = value;
 
     auto& convertedSignal = Context::Globals::GetGame()->GetSignals().OnCityConverted;
     GameCore::Player::Instance* otherPlayer = &Context::Globals::GetPlayer(player);
@@ -4286,110 +4286,110 @@ void Diplomacy::UpdateAvailableCasusBelli() {
             AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, curPlayer->GetID(), false, false, false,
             nullptr, true);
         if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bColonialWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bColonialWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_COLONIAL");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bColonialWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bColonialWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, curPlayer->GetID(),
                                          false, false, false, nullptr, true);
         if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bHolyWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bHolyWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_HOLY");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bHolyWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bHolyWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR,
                                          curPlayer->GetID(), false, false, false, nullptr, true);
         if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bLiberationWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bLiberationWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_LIBERATION");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bLiberationWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bLiberationWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR,
                                          curPlayer->GetID(), false, false, false, nullptr, true);
         if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bProtectorateWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bProtectorateWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_PROTECTORATE");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bProtectorateWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bProtectorateWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR,
                                          curPlayer->GetID(), false, false, false, nullptr, true);
         if (bValid &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bReconquestWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bReconquestWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_RECONQUEST");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bReconquestWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bReconquestWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR,
                                          curPlayer->GetID(), false, false, false, nullptr, true);
         if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bTerritorialWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bTerritorialWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_TERRITORIAL_EXPANSION");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bTerritorialWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bTerritorialWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR,
                                          curPlayer->GetID(), false, false, false, nullptr, true);
         if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bGoldenAgeWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bGoldenAgeWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_GOLDEN_AGE");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bGoldenAgeWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bGoldenAgeWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION,
                                          curPlayer->GetID(), false, false, false, nullptr, true);
         if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bRetributionWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bRetributionWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_RETRIBUTION");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bRetributionWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bRetributionWar = bValid;
 
         bValid = IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR,
                                          curPlayer->GetID(), false, false, false, nullptr, true);
         if (bValid && !IsAtWarWith(curPlayer->GetID()) &&
-            !m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bIdeologicalWar) {
+            !m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bIdeologicalWar) {
             szSummary = Localization::Lookup("LOC_NOTIFICATION_CASUS_BELLI_GAINED_SUMMARY");
             szSummary << Localization::Lookup("LOC_NOTIFICATION_WAR_TYPE_IDEOLOGICAL");
             szSummary << leader->GetName();
             Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0xa31e220bu),
                                           PlotCoord(), szMessage, szSummary);
         }
-        m_aCasusBelliAvailable.edit()[static_cast<long>(curPlayer->GetID())].m_bIdeologicalWar = bValid;
+        m_aCasusBelliAvailable.edit()[static_cast<long long>(curPlayer->GetID())].m_bIdeologicalWar = bValid;
     }
 }
 
@@ -4499,7 +4499,7 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
     if (!assumeDenouncement && WarTypeNeedsDenouncement(warType) &&
         !HasBeenDenouncedBy(eRecipient) &&
         (!HasDenounced(eRecipient) ||
-         m_iDenounced.get()[static_cast<long>(eRecipient)] > denouncementCutoff)) {
+         m_iDenounced.get()[static_cast<long long>(eRecipient)] > denouncementCutoff)) {
         if (pkResults) {
             Localization::String szString;
             if (!HasBeenDenouncedBy(eRecipient) && !HasDenounced(eRecipient)) {
@@ -4511,7 +4511,7 @@ bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes eRecipient, GameCore::WarT
                     "LOC_DIPLOMACY_ACTION_FAILURE_REASON_DENOUNCEMENT_TOO_RECENT");
                 szString << szWarName;
                 szString << denounceTurnsNeeded;
-                szString << m_iDenounced.get()[static_cast<long>(eRecipient)] - denouncementCutoff;
+                szString << m_iDenounced.get()[static_cast<long long>(eRecipient)] - denouncementCutoff;
             }
             Reporting::AddString(*pkResults, 0xbd03bdd8u, szString);
         }

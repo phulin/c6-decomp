@@ -5,7 +5,7 @@ namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd9840
 Ice::Ice()
-    : m_iPlotIndex(-1), m_eIceLossEvent{-1} {}
+    : m_iPlotIndex(-1), m_eIceLossEvent(static_cast<decltype(m_eIceLossEvent)>(-1)) {}
 
 // Linux XP2 RVA 0x2dd98e0
 AutoVariableString Ice::toString() const {

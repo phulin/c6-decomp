@@ -1,4 +1,7 @@
 #include "FAutoVariableAccess.inl"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "FixedPointT.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"

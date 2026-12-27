@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerDiploVPLead.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Culture.hpp"

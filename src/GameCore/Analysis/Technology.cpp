@@ -51,11 +51,11 @@ int Technology::ComputeScienceCost(const TechPath& techPath) const {
 
 // Linux XP2 RVA 0x21e5710
 Technology::GraphSearchNode::GraphSearchNode()
-    : nodeID{-1}, previousNodeID{-1}, distanceCost(INT_MAX) {}
+    : nodeID(static_cast<decltype(nodeID)>(-1)), previousNodeID(static_cast<decltype(previousNodeID)>(-1)), distanceCost(INT_MAX) {}
 
 // Linux XP2 RVA 0x21e5730
 Technology::GraphSearchNode::GraphSearchNode(GameCore::TechTypes id)
-    : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
+    : nodeID(static_cast<decltype(nodeID)>(id)), previousNodeID(static_cast<decltype(previousNodeID)>(-1)), distanceCost(INT_MAX) {}
 
 // Linux XP2 RVA 0x21e5260
 void Technology::BuildTechGraph() {

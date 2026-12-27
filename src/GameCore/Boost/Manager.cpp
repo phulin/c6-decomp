@@ -727,20 +727,20 @@ void Manager::PublishTelemetry(const GameCore::Player::Instance* player, const c
     auto* game = Context::Globals::GetGame();
     if (!game) return;
 
-    event.Add("Turn", static_cast<long>(game->GetCurrentGameTurn()));
-    event.Add("PlayerID", static_cast<long>(player->GetID()));
+    event.Add("Turn", static_cast<long long>(game->GetCurrentGameTurn()));
+    event.Add("PlayerID", static_cast<long long>(player->GetID()));
     event.Add("PlayerType", player->IsHuman() ? "Human" : "AI");
     const auto& config = player->GetConfiguration();
     if (config.GetCivilizationTypeName(false))
         event.Add("CivType", config.GetCivilizationTypeName(false));
     if (config.GetCivilizationLevelTypeName())
         event.Add("CivLevel", config.GetCivilizationLevelTypeName());
-    event.Add("Handicap", static_cast<long>(player->GetHandicap()));
+    event.Add("Handicap", static_cast<long long>(player->GetHandicap()));
     const auto speed = Types::GetIndex(Context::Globals::GetConfiguration()->GetGameSpeedType());
     const auto* gameSpeed = Definitions::GetGameSpeedDefinitions().At(static_cast<unsigned>(speed));
     event.Add("GameSpeed", gameSpeed->GetGameSpeedType());
     event.Add("Boost", systemBoosted);
-    event.AddConfig("CurrentTurn", static_cast<long>(game->GetCurrentGameTurn()));
+    event.AddConfig("CurrentTurn", static_cast<long long>(game->GetCurrentGameTurn()));
     Telemetry::PublishEvent(event);
 }
 

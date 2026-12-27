@@ -110,7 +110,7 @@ void Processor::Uninitialize() {
 // Linux XP2 RVA 0x2a0b2e0
 void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
     const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const long playerIndex = static_cast<long>(ePlayer);
+    const long long playerIndex = static_cast<long long>(ePlayer);
     if (ms_aiLastTurnInitialAIProcessed[playerIndex] == iCurrentTurn) return;
 
     Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);

@@ -86,7 +86,7 @@
 
 #include <algorithm>
 
-template Types::ptr64<unsigned>::operator unsigned*() const;
+// (conversion instantiation removed)
 template void Types::Vector<unsigned, Types::LinearAlloc::Default<1, 0>>::Destroy(unsigned*, unsigned);
 
 namespace GameCore::AI::Control {

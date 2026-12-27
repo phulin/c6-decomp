@@ -55,11 +55,11 @@ void BeliefAnalysis::Initialize(GameCore::BeliefTypes belief, const GameCore::Pl
 
 // Linux XP2 RVA 0x2172130
 BeliefAnalysis::BeliefAnalysis()
-    : m_player(nullptr), m_belief{-1}, m_beliefClass{-1}, m_isTaken(false), m_expectedBonusValue{-1} {}
+    : m_player(nullptr), m_belief(static_cast<decltype(m_belief)>(-1)), m_beliefClass(static_cast<decltype(m_beliefClass)>(-1)), m_isTaken(false), m_expectedBonusValue(static_cast<decltype(m_expectedBonusValue)>(-1)) {}
 
 // Linux XP2 RVA 0x2172170
 BeliefAnalysis::BeliefAnalysis(GameCore::AI::BeliefAnalysis && rhs)
-    : m_player(nullptr), m_belief{-1}, m_beliefClass{-1}, m_isTaken(false), m_expectedBonusValue{-1} {
+    : m_player(nullptr), m_belief(static_cast<decltype(m_belief)>(-1)), m_beliefClass(static_cast<decltype(m_beliefClass)>(-1)), m_isTaken(false), m_expectedBonusValue(static_cast<decltype(m_expectedBonusValue)>(-1)) {
     std::swap(m_player, rhs.m_player);
     std::swap(m_belief, rhs.m_belief);
     std::swap(m_beliefClass, rhs.m_beliefClass);

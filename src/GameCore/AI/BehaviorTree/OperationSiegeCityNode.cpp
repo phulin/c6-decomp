@@ -191,7 +191,7 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
                     }
                     const unsigned int turnBase = 1 + (numTurns == 1) + !(movesRemaining == GameCore::FixedPoint(0));
                     const bool isAssigned = unit == record.assigned;
-                    long uncoveredSpots = std::count_if(coverage, coverage + 6,
+                    long long uncoveredSpots = std::count_if(coverage, coverage + 6,
                         [](const CoverageRecord & neighbor) { return neighbor.count == 0; });
                     bool getsBonus = isAssigned && !uncoveredSpots;
                     if (!isAssigned && !uncoveredSpots) return 0;

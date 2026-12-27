@@ -5,7 +5,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2ae4630
 DistrictUnlockTech::DistrictUnlockTech()
-    : m_eDistrict{-1}, m_eTechnology{-1} {}
+    : m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_eTechnology(static_cast<decltype(m_eTechnology)>(-1)) {}
 
 // Linux XP2 RVA 0x2ae4970
 AutoVariableString DistrictUnlockTech::toString() const {

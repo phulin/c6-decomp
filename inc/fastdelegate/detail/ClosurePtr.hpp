@@ -2,7 +2,7 @@
 
 #include "Libraries.hpp"
 
-namespace fastdelegate::detail { class GenericClass; }
+namespace fastdelegate::detail { class __single_inheritance GenericClass; }
 
 #include "fastdelegate/DelegateMemento.hpp"
 

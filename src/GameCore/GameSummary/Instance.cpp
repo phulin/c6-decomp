@@ -23,7 +23,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
-template Types::ptr64<const char>::operator const char*() const;
+// (conversion instantiation removed)
 
 namespace std::MSVC2012::Detail {
 

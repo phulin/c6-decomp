@@ -9,7 +9,7 @@ GameCore::AI::MoveType Move::GetType() const { return m_move; }
 
 // Linux XP2 RVA 0x215af10
 Move::Move()
-    : m_move{-1}, m_priority(-1) {}
+    : m_move(static_cast<decltype(m_move)>(-1)), m_priority(-1) {}
 
 } // namespace GameCore::AI
 

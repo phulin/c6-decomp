@@ -6,7 +6,7 @@ namespace GameEffects {
 
 // Linux XP2 RVA 0x23de160
 UnitGoodyHutReference::UnitGoodyHutReference()
-    : Unit(nullptr), eGoodyHut{-1} {}
+    : Unit(nullptr), eGoodyHut(static_cast<decltype(eGoodyHut)>(-1)) {}
 
 // Linux XP2 RVA 0x23de170
 UnitGoodyHutReference::UnitGoodyHutReference(UnitReference unit, GameCore::GoodyHutTypes goody)

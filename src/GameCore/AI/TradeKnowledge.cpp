@@ -34,7 +34,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fffc90
 TradeKnowledge::TradeKnowledge()
-    : m_owner{-1} {}
+    : m_owner(static_cast<decltype(m_owner)>(-1)) {}
 
 // Linux XP2 RVA 0x1fffcc0
 void TradeKnowledge::Initialize(GameCore::PlayerTypes player) {

@@ -502,7 +502,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x24212f0
 void Treasury::ChangeGoldDispersalForImprovement(GameCore::ImprovementTypes improvement, GameCore::FixedPoint delta) {
-    m_axGoldDispersalChange.edit()[static_cast<long>(improvement)] += delta;
+    m_axGoldDispersalChange.edit()[static_cast<long long>(improvement)] += delta;
 }
 
 // Linux XP2 RVA 0x2b35590

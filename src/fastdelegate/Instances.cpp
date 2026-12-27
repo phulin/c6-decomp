@@ -62,7 +62,7 @@ template void HeuristicDelegate::operator=(const HeuristicDelegate&);
 template void HeuristicDelegate::operator=(int (*)(int, int, const void*, Finder*));
 template void HeuristicDelegate::bind(int (*)(int, int, const void*, Finder*));
 template int HeuristicDelegate::operator()(int, int, const void*, Finder*) const;
-template HeuristicDelegate::operator unspecified_bool_type() const;
+// (conversion instantiation removed)
 template bool HeuristicDelegate::operator!=(int (*)(int, int, const void*, Finder*));
 template bool HeuristicDelegate::empty() const;
 template int HeuristicDelegate::InvokeStaticFunction(int, int, const void*, Finder*) const;

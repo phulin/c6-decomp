@@ -131,7 +131,7 @@ void TechTreeAnalysis::CalculateFullValue(
 
 // Linux XP2 RVA 0x2184100
 TechTreeAnalysis::TechTreeAnalysis()
-    : m_tech{-1}, m_nextTech{-1}, m_player(nullptr),
+    : m_tech(static_cast<decltype(m_tech)>(-1)), m_nextTech(static_cast<decltype(m_nextTech)>(-1)), m_player(nullptr),
       m_value(0), m_fullValue(0), m_hasTech(false), m_hasBoost(false),
       m_turnsToResearch(-1) {}
 

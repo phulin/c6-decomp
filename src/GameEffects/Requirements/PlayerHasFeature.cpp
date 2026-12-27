@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerHasFeature.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definitions/Functions.hpp"

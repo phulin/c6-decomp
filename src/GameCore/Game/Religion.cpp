@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Cities.hpp"

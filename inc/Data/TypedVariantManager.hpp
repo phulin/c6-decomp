@@ -30,7 +30,7 @@ public:
     TypedVariant& CreateVariant(TypedVariant&, const bool*, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, const int*, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, const unsigned int*, unsigned int);
-    TypedVariant& CreateVariant(TypedVariant&, const long*, unsigned int);
+    TypedVariant& CreateVariant(TypedVariant&, const long long*, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, const unsigned long long*, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, const float*, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, VariantValueType, const void*, unsigned int, unsigned int, unsigned int);

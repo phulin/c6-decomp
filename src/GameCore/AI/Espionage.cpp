@@ -67,7 +67,7 @@
 
 #include <algorithm>
 
-template Types::ptr64<GameCore::AI::EspionageCityAnalysis>::operator GameCore::AI::EspionageCityAnalysis*() const;
+// (conversion instantiation removed)
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_MANAGE_SPY;

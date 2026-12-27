@@ -167,12 +167,12 @@ void DiplomacyBlackboard::ChangeBrokenPromisesOn(GameCore::PlayerTypes ePlayer, 
 // Linux XP2 RVA 0x2adc1d0
 template <>
 GameCore::FixedPoint & DiplomacyBlackboard::Get<GameCore::FixedPoint>(uint32 id, uint32 tag, int index) {
-    long hashId = GetId(id, tag);
+    long long hashId = GetId(id, tag);
     if (m_fixedPointArrays.find(hashId) == m_fixedPointArrays.end()) {
         GameCore::FixedPoint defValue(0);
         m_fixedPointArrays[hashId].fill(defValue);
     }
-    const long secondId = GetId(id, tag);
+    const long long secondId = GetId(id, tag);
     return m_fixedPointArrays[secondId][static_cast<size_t>(index)];
 }
 
@@ -189,25 +189,25 @@ const GameCore::FixedPoint & DiplomacyBlackboard::Get<GameCore::FixedPoint>(uint
 // Linux XP2 RVA 0x2adc300
 template <>
 void DiplomacyBlackboard::Set<GameCore::FixedPoint>(uint32 id, uint32 tag, int index, GameCore::FixedPoint & value) {
-    long hashId = GetId(id, tag);
+    long long hashId = GetId(id, tag);
     auto arrayIt = m_fixedPointArrays.find(hashId);
     if (arrayIt == m_fixedPointArrays.end()) {
         GameCore::FixedPoint defValue(0);
         m_fixedPointArrays[hashId].fill(defValue);
     }
-    const long secondId = GetId(id, tag);
+    const long long secondId = GetId(id, tag);
     m_fixedPointArrays[secondId][static_cast<size_t>(index)] = value;
 }
 
 // Linux XP2 RVA 0x2adc3d0
 template <>
 unsigned int & DiplomacyBlackboard::Get<unsigned int>(uint32 id, uint32 tag, int index) {
-    long hashId = GetId(id, tag);
+    long long hashId = GetId(id, tag);
     if (m_uintArrays.find(hashId) == m_uintArrays.end()) {
         unsigned int defValue = 0;
         m_uintArrays[hashId].fill(defValue);
     }
-    const long secondId = GetId(id, tag);
+    const long long secondId = GetId(id, tag);
     return m_uintArrays[secondId][static_cast<size_t>(index)];
 }
 
@@ -224,26 +224,26 @@ const unsigned int & DiplomacyBlackboard::Get<unsigned int>(uint32 id, uint32 ta
 // Linux XP2 RVA 0x2adc500
 template <>
 void DiplomacyBlackboard::Set<unsigned int>(uint32 id, uint32 tag, int index, unsigned int & value) {
-    long hashId = GetId(id, tag);
+    long long hashId = GetId(id, tag);
     auto arrayIt = m_uintArrays.find(hashId);
     if (arrayIt == m_uintArrays.end()) {
         unsigned int defValue = 0;
         m_uintArrays[hashId].fill(defValue);
     }
     unsigned int newValue = value;
-    const long secondId = GetId(id, tag);
+    const long long secondId = GetId(id, tag);
     m_uintArrays[secondId][static_cast<size_t>(index)] = newValue;
 }
 
 // Linux XP2 RVA 0x2adc5d0
 template <>
 bool & DiplomacyBlackboard::Get<bool>(uint32 id, uint32 tag, int index) {
-    long hashId = GetId(id, tag);
+    long long hashId = GetId(id, tag);
     if (m_boolArrays.find(hashId) == m_boolArrays.end()) {
         bool defValue = false;
         m_boolArrays[hashId].fill(defValue);
     }
-    const long secondId = GetId(id, tag);
+    const long long secondId = GetId(id, tag);
     return m_boolArrays[secondId][static_cast<size_t>(index)];
 }
 
@@ -260,14 +260,14 @@ const bool & DiplomacyBlackboard::Get<bool>(uint32 id, uint32 tag, int index) co
 // Linux XP2 RVA 0x2adc700
 template <>
 void DiplomacyBlackboard::Set<bool>(uint32 id, uint32 tag, int index, bool & value) {
-    long hashId = GetId(id, tag);
+    long long hashId = GetId(id, tag);
     auto arrayIt = m_boolArrays.find(hashId);
     if (arrayIt == m_boolArrays.end()) {
         bool defValue = false;
         m_boolArrays[hashId].fill(defValue);
     }
     bool newValue = value;
-    const long secondId = GetId(id, tag);
+    const long long secondId = GetId(id, tag);
     m_boolArrays[secondId][static_cast<size_t>(index)] = newValue;
 }
 

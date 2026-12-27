@@ -51,11 +51,11 @@ int Civic::ComputeCultureCost(const CivicPath& civicPath) const {
 
 // Linux XP2 RVA 0x21df740
 Civic::GraphSearchNode::GraphSearchNode()
-    : nodeID{-1}, previousNodeID{-1}, distanceCost(INT_MAX) {}
+    : nodeID(static_cast<decltype(nodeID)>(-1)), previousNodeID(static_cast<decltype(previousNodeID)>(-1)), distanceCost(INT_MAX) {}
 
 // Linux XP2 RVA 0x21df760
 Civic::GraphSearchNode::GraphSearchNode(GameCore::CivicTypes id)
-    : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
+    : nodeID(static_cast<decltype(nodeID)>(id)), previousNodeID(static_cast<decltype(previousNodeID)>(-1)), distanceCost(INT_MAX) {}
 
 // Linux XP2 RVA 0x21df290
 void Civic::BuildCivicGraph() {

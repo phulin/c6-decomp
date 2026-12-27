@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/RandomValueLessThan.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/PlotCoordOperations.inl"

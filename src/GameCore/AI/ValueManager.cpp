@@ -256,7 +256,7 @@ extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT;
 
 // XP2 accesses the modifier list without a cleanup edge at 0x21cbfd0 + 0xb4a.
 using ModifierVector = ::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>>;
-template Types::ptr64<ModifierVector>::operator ModifierVector*() const;
+// (conversion instantiation removed)
 
 namespace GameCore::AI {
 

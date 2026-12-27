@@ -11,7 +11,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x202b410
 RockBandAnalysis::RockBandAnalysis()
-    : m_player{-1}, m_baseValue{0}, m_district{-1}, m_improvement{-1}, m_nationalPark(false) {}
+    : m_player(static_cast<decltype(m_player)>(-1)), m_baseValue(static_cast<decltype(m_baseValue)>(0)), m_district(static_cast<decltype(m_district)>(-1)), m_improvement(static_cast<decltype(m_improvement)>(-1)), m_nationalPark(false) {}
 
 // Linux XP2 RVA 0x202b440
 void RockBandAnalysis::Initialize(GameCore::PlayerTypes player, const GameCore::PlotCoord & plot, GameCore::FixedPoint baseValue, GameCore::DistrictTypes district, GameCore::ImprovementTypes improvement, bool isPark) {

@@ -42,7 +42,7 @@
 #include "Platform/Memory.hpp"
 
 // The ASCII pointer conversion is visible before the governor name is read.
-template String::Base<String::ASCII>::operator const char*() const;
+// (conversion instantiation removed)
 
 namespace GameCore::Unit::Operations::XP1 {
 

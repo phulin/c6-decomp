@@ -12,7 +12,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fffab0
 PlayerKnowledge::PlayerKnowledge()
-    : m_playerId{-1}, m_victoryProgress(0) {}
+    : m_playerId(static_cast<decltype(m_playerId)>(-1)), m_victoryProgress(0) {}
 
 // Linux XP2 RVA 0x1fffad0
 void PlayerKnowledge::Update() {

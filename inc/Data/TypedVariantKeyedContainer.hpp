@@ -44,7 +44,7 @@ public:
     virtual TypedVariant* SetVariant(unsigned int, int) = 0;
     virtual TypedVariant* SetVariant(unsigned int, unsigned int) = 0;
     virtual TypedVariant* SetVariant(unsigned int, float) = 0;
-    virtual TypedVariant* SetVariant(unsigned int, long) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, long long) = 0;
     virtual TypedVariant* SetVariant(unsigned int, unsigned long long) = 0;
     virtual TypedVariant* SetVariant(unsigned int, char const*) = 0;
     virtual TypedVariant* SetVariant(unsigned int, char16_t const*) = 0;
@@ -54,7 +54,7 @@ public:
     virtual TypedVariant* SetVariant(unsigned int, bool const*, unsigned int) = 0;
     virtual TypedVariant* SetVariant(unsigned int, int const*, unsigned int) = 0;
     virtual TypedVariant* SetVariant(unsigned int, unsigned int const*, unsigned int) = 0;
-    virtual TypedVariant* SetVariant(unsigned int, long const*, unsigned int) = 0;
+    virtual TypedVariant* SetVariant(unsigned int, long long const*, unsigned int) = 0;
     virtual TypedVariant* SetVariant(unsigned int, unsigned long long const*, unsigned int) = 0;
     virtual TypedVariant* SetVariant(unsigned int, float const*, unsigned int) = 0;
     virtual TypedVariant* SetVariant(unsigned int, VariantValueType, void const*, unsigned int, unsigned int, unsigned int) = 0;

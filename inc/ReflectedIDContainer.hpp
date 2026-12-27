@@ -23,7 +23,7 @@ private:
             BlockEntry * m_pNext;
         };
         union {
-            BlockEntry::Link m_kLink;
+            Link m_kLink;
             uint m_uiPrev;
         };
     };

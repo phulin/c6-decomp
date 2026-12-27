@@ -7,6 +7,6 @@
 
 namespace GameCore::AI {
 
-using AvailableUnitsVector = ::Types::Vector<long, ::Types::LinearAlloc::Default<1, 0> >;
+using AvailableUnitsVector = ::Types::Vector<long long, ::Types::LinearAlloc::Default<1, 0> >;
 
 } // namespace GameCore::AI

@@ -1,4 +1,5 @@
 #include "GameCore/IndexList.inl"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "Types/VectorSize.inl"

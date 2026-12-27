@@ -255,7 +255,8 @@ bool TypeInfo::HasSubjectInterfaces() const { return !m_SubjectInterfaces.empty(
 TypeInfoArgument& TypeInfo::Argument(const char* value) {
     for (auto& argument : m_Arguments)
         if (std::strcmp(value, argument.GetName()) == 0) return argument;
-    return m_Arguments.emplace_back(value);
+    m_Arguments.emplace_back(value);
+    return m_Arguments.back();
 }
 
 // Linux XP2 RVA 0x2327a50

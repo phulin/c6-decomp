@@ -109,8 +109,8 @@
 // Military.cpp copies the fixed-point member through the external constructor (0x215975c).
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
-template Types::ptr64<FixedPointT<8>>::operator FixedPointT<8>*() const;
-template Types::ptr64<bool>::operator bool*() const;
+// (conversion instantiation removed)
+// (conversion instantiation removed)
 
 // XP2 can read the archived alive flag without unwinding in AnalyzeForces.
 template const bool& FAutoVariable<bool,GameCore::Player::Instance>::get() const;

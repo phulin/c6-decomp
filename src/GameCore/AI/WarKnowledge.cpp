@@ -20,7 +20,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fff550
 WarKnowledge::WarKnowledge()
-    : m_opponent{-1}, m_isActive(false), m_goalScore{0}, m_currentTally{0} {}
+    : m_opponent(static_cast<decltype(m_opponent)>(-1)), m_isActive(false), m_goalScore(static_cast<decltype(m_goalScore)>(0)), m_currentTally(static_cast<decltype(m_currentTally)>(0)) {}
 
 // Linux XP2 RVA 0x1fff9f0
 void WarKnowledge::LogWarKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {

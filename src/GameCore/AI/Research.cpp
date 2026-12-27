@@ -1,4 +1,7 @@
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/AI/BeliefAnalysis.hpp"
+#include "GameCore/AI/CityPlotReservationInfo.hpp"
+#include "GameCore/AI/CityReligionAnalysis.hpp"
 #include "FAutoVariableAccess.inl"
 #include "AutoVariable/Functions.hpp"
 #include "FAutoVariableConstructor.inl"

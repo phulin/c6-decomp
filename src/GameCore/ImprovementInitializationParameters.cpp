@@ -22,7 +22,7 @@ namespace GameCore {
 
 // Linux XP2 RVA 0x2525e80
 ImprovementInitializationParameters::ImprovementInitializationParameters(ImprovementTypes eType)
-    : m_eType(eType), m_eBuilder{-1}, m_eDirection{-1}, m_bFromCityTransfer(false) {}
+    : m_eType(eType), m_eBuilder(static_cast<decltype(m_eBuilder)>(-1)), m_eDirection(static_cast<decltype(m_eDirection)>(-1)), m_bFromCityTransfer(false) {}
 
 // Linux XP2 RVA 0x2a3ddc0
 ImprovementInitializationParameters::ImprovementInitializationParameters(

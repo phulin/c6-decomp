@@ -1,4 +1,8 @@
 #include <algorithm>
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/MessageData.hpp"
 #include "GameCore/Governor/Instance.inl"
 #include "GameCore/Context/Logging.inl"
 #include "Types/Vector.inl"

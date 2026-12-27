@@ -76,7 +76,7 @@ template const int& FAutoVariable<int, GameCore::Player::Diplomacy>::get() const
 // Make both indexing operations visible before IsAtWar (0x2983ba0),
 // which can return for identical players without opening a stack frame.
 using WarRelationship = GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>;
-template Types::ptr64<WarRelationship>::operator WarRelationship*() const;
+// (conversion instantiation removed)
 template const WarRelationship&
 Types::Vector<WarRelationship, Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
 

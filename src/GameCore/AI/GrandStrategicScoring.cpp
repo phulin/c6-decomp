@@ -53,7 +53,7 @@ int GrandStrategic::GetBestSettleLocation(GameCore::PlotCoord& location,
 
 // Linux XP2 RVA 0x2123a00
 GameCore::FixedPoint GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
-    return m_yieldPriorityBoost[static_cast<long>(yield)] +
+    return m_yieldPriorityBoost[static_cast<long long>(yield)] +
            m_victoryManager.get().YieldBonus(yield) +
            m_yieldSensitivityBoost.get()[static_cast<int>(yield)] +
            m_pPlayer->GetEconomicAI().YieldBonus(yield) +

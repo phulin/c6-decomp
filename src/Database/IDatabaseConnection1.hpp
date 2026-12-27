@@ -18,7 +18,7 @@ public:
     virtual bool Execute(const char*, int) const = 0;
     virtual bool ExecuteMultiple(const char*, int) const = 0;
     virtual int TotalChanges() const = 0;
-    virtual long LastInsertRowId() const = 0;
+    virtual long long LastInsertRowId() const = 0;
     virtual void Analyze() const = 0;
     virtual void Vacuum() const = 0;
     virtual int QueryCount() const = 0;

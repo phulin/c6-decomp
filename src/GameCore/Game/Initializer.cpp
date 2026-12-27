@@ -1440,7 +1440,7 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
             event.SetTelemetryEventName("GameStartItems");
             const auto& gameConfig = *GameCore::Context::Globals::GetConfiguration();
             event.Add("Session", Telemetry::GetSessionHash());
-            event.Add("Realism", static_cast<long>(gameConfig.GetRealism()));
+            event.Add("Realism", static_cast<long long>(gameConfig.GetRealism()));
             Telemetry::PublishEvent(event);
         }
     }

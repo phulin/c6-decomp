@@ -23,7 +23,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x202afb0
 PolicyAnalysis::PolicyAnalysis()
-    : m_policy{-1}, m_darkAgePolicy(false), m_goldenAgePolicy(false),
+    : m_policy(static_cast<decltype(m_policy)>(-1)), m_darkAgePolicy(false), m_goldenAgePolicy(false),
       m_minEraChronology(-1), m_maxEraChronology(-1), m_player(nullptr), m_value(-1) {}
 
 // Linux XP2 RVA 0x203bbf0
@@ -97,7 +97,7 @@ void PolicyAnalysis::Execute(const uint32) {
         GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
             GameCore::AI::ValueHorizon::SHORT),
         *m_player,
-        &m_player->GetCultureAI().GetPolicyAnalyzers()[static_cast<long>(m_policy)]);
+        &m_player->GetCultureAI().GetPolicyAnalyzers()[static_cast<long long>(m_policy)]);
 }
 
 // Linux XP2 RVA 0x202a5f0

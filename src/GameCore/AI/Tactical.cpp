@@ -147,7 +147,7 @@
 
 // Tactical.cpp:3047 calls begin() without an unwind edge at 0x219ddf1.
 using TacticalUnitPtr = const GameCore::Unit::Instance*;
-template Types::ptr64<TacticalUnitPtr>::operator TacticalUnitPtr*() const;
+// (conversion instantiation removed)
 template const TacticalUnitPtr*
 Types::Vector<TacticalUnitPtr, Types::LinearAlloc::Default<1, 0>>::begin() const;
 

@@ -5,7 +5,7 @@ namespace GameEffects {
 
 // Linux XP2 RVA 0x23de1d0
 PlotGoodyHutReference::PlotGoodyHutReference()
-    : Plot(nullptr), eGoodyHut{-1} {}
+    : Plot(nullptr), eGoodyHut(static_cast<decltype(eGoodyHut)>(-1)) {}
 
 // Linux XP2 RVA 0x23de1e0
 PlotGoodyHutReference::PlotGoodyHutReference(const GameCore::Map::Plot::Instance * plot, GameCore::GoodyHutTypes goody)

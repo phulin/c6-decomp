@@ -3,7 +3,7 @@
 #include "Libraries.hpp"
 
 namespace fastdelegate { class DelegateMemento; }
-namespace fastdelegate::detail { class GenericClass; }
+namespace fastdelegate::detail { class __single_inheritance GenericClass; }
 
 #include "fastdelegate/detail/ClosurePtr.hpp"
 #include "fastdelegate/detail/DefaultVoidToVoid.hpp"

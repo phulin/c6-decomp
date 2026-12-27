@@ -68,27 +68,27 @@ bool Manager::CanRedo() {
     return m_kRedoList.size() != 0;
 }
 
-template bool Manager::Do<Map::CommandSetTerrain>(
+template bool Manager::Do<Map::CommandSetTerrain, TerrainTypes&, ContinentTypes&, GameCore::Map::Plot::Instance*&>(
     TerrainTypes&, ContinentTypes&, GameCore::Map::Plot::Instance*&);
-template bool Manager::Do<Map::CommandSetTerrain>(
+template bool Manager::Do<Map::CommandSetTerrain, TerrainTypes, ContinentTypes&, GameCore::Map::Plot::Instance*&>(
     TerrainTypes&&, ContinentTypes&, GameCore::Map::Plot::Instance*&);
-template bool Manager::Do<Map::CommandSetFeature>(
+template bool Manager::Do<Map::CommandSetFeature, FeatureTypes&, DirectionTypes&, GameCore::Map::Plot::Instance*&>(
     FeatureTypes&, DirectionTypes&, GameCore::Map::Plot::Instance*&);
-template bool Manager::Do<Map::CommandSetImprovement>(
+template bool Manager::Do<Map::CommandSetImprovement, ImprovementTypes&, PlayerTypes&, GameCore::Map::Plot::Instance*&>(
     ImprovementTypes&, PlayerTypes&, GameCore::Map::Plot::Instance*&);
-template bool Manager::Do<Map::CommandSetResource>(
+template bool Manager::Do<Map::CommandSetResource, ResourceTypes&, int&, GameCore::Map::Plot::Instance*&>(
     ResourceTypes&, int&, GameCore::Map::Plot::Instance*&);
-template bool Manager::Do<Map::CommandSetRoute>(
+template bool Manager::Do<Map::CommandSetRoute, RouteTypes&, bool&, GameCore::Map::Plot::Instance*&>(
     RouteTypes&, bool&, GameCore::Map::Plot::Instance*&);
-template bool Manager::Do<Map::CommandEditRiver>(
+template bool Manager::Do<Map::CommandEditRiver, bool&, DirectionTypes&, GameCore::Map::Plot::Instance*&>(
     bool&, DirectionTypes&, GameCore::Map::Plot::Instance*&);
-template bool Manager::Do<Map::CommandEditCliff>(
+template bool Manager::Do<Map::CommandEditCliff, bool&, DirectionTypes&, GameCore::Map::Plot::Instance*&>(
     bool&, DirectionTypes&, GameCore::Map::Plot::Instance*&);
-template bool Manager::Do<Map::CommandSetRevealed>(
+template bool Manager::Do<Map::CommandSetRevealed, bool&, PlayerTypes&, const PlotCoord&>(
     bool&, PlayerTypes&, const PlotCoord&);
-template bool Manager::Do<Map::CommandSetRevealed>(
+template bool Manager::Do<Map::CommandSetRevealed, bool&, PlayerTypes&, PlotCoord>(
     bool&, PlayerTypes&, PlotCoord&&);
-template bool Manager::Do<Player::CommandSetStartPos>(
+template bool Manager::Do<Player::CommandSetStartPos, const PlotCoord&, GameCore::Map::StartPosInfo>(
     const PlotCoord&, GameCore::Map::StartPosInfo&&);
 
 } // namespace GameCore::WorldBuilder::Command

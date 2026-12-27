@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerHasCompletedProject.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"

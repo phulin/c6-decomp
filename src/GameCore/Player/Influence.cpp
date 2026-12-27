@@ -1,4 +1,5 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Player/PromiseData.hpp"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Influence.inl"

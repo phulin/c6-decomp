@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

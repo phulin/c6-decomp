@@ -415,8 +415,8 @@ bool NameManager::GetUnitNamePart(const GameCore::Unit::Instance & unit, uint pa
         [](const UnitNamePart & lhs, const UnitNamePart & rhs) {
             return std::get<0>(lhs) < std::get<0>(rhs);
         });
-    const auto bytes = reinterpret_cast<const char *>(range.second.base()) -
-                       reinterpret_cast<const char *>(range.first.base());
+    const auto bytes = reinterpret_cast<const char *>(range.second._Ptr) -
+                       reinterpret_cast<const char *>(range.first._Ptr);
     if ((bytes & 0xffff0) == 0) return false;
     const unsigned short count = static_cast<unsigned short>(bytes >> 4);
     const unsigned short r = rndFcn(count, "NameManager::GetUnitNamePart");

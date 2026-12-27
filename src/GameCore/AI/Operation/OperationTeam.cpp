@@ -73,7 +73,7 @@ extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 // XP2 sees the underlying accessors before checking the team requirements
 // and unit definitions. The dependency flags are indexed before the first
 // implicit instantiation of their pointer conversion.
-template Types::ptr64<GameCore::AI::Operation::TeamRequirement>::operator GameCore::AI::Operation::TeamRequirement*() const;
+// (conversion instantiation removed)
 template GameCore::Definition::Unit* const& std::vector<GameCore::Definition::Unit*>::operator[](size_type) const;
 extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
 

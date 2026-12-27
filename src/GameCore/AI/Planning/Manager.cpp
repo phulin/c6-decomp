@@ -49,8 +49,7 @@
 
 // XP2 sees these before their callers, which then need no unwind path.
 namespace Types {
-template ptr64<GameCore::AI::Planning::Instance::MoveInformation>::operator
-    GameCore::AI::Planning::Instance::MoveInformation*() const;
+// (conversion instantiation removed)
 template void Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAlloc::Default<1, 0>>::Destroy(
     GameCore::AI::Planning::Instance::MoveInformation*, unsigned);
 } // namespace Types
