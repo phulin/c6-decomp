@@ -121,11 +121,11 @@ public:
     // XP2 declaration 0x2b52900
     bool IsAI(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x256d6a0
-    const GameCore::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlayer) const;
+    const GameCore::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlayer) const { return *m_aIDToPlayer[static_cast<int>(ePlayer)]; }
     // XP2 declaration 0x1fcc1b0
-    GameCore::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlayer);
+    GameCore::Player::Instance & GetPlayer(GameCore::PlayerTypes ePlayer) { return *m_aIDToPlayer[static_cast<int>(ePlayer)]; }
     // XP2 declaration 0x2423430
-    GameCore::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer);
+    GameCore::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer) { return *m_aIDToPlayer[static_cast<int>(ePlayer)]; }
     // XP2 declaration 0x2003940
     const GameCore::Player::Instance * GetValidPlayer(GameCore::PlayerTypes ePlayer) const;
     // XP2 declaration 0x2427d30

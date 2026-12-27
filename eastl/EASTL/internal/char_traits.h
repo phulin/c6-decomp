@@ -228,9 +228,7 @@ namespace eastl
 
 	inline size_t CharStrlen(const char8_t* p)
     {
-        const char8_t* current = p;
-        while (*current) ++current;
-        return static_cast<size_t>(current - p);
+        return strlen(p);
     }
 
     inline size_t CharStrlen(const char16_t* p)

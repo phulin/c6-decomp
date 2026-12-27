@@ -35,7 +35,7 @@ C6_ASSERT(sizeof(SharedString) == 0x20);
 // 0x3be0800 identify both vector types. GetLanguage at 0x3be0b30
 // returns the final pointer. Access and field names are inferred.
 // The vector element types can stay incomplete until a member operation is used.
-class String {
+class __declspec(dllimport) String {
 public:
     // XP2 0x2d04210 loads String::Empty through the GOT at 0x3b12018.
     static const String Empty;

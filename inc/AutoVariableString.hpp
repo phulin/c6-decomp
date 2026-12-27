@@ -7,7 +7,7 @@ class YouMustImplementAToStringOperatorForThisTypeError;
 class AutoVariableString : public eastl::string {
 public:
     // XP2 declaration 0x1fcc9b0
-    AutoVariableString();
+    AutoVariableString() {}
     // XP2 declaration 0x1fe2b40
     AutoVariableString(const char * s);
     AutoVariableString(const eastl::string &);

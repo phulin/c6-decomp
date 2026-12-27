@@ -19,15 +19,15 @@ bool DefaultStatic<Alloc>::operator==(DefaultStatic&) { return true; }
 template<class Alloc>
 template<class Block>
 Block DefaultStatic<Alloc>::AllocLinearBlock(const Block& old, unsigned requested, bool exact) {
-    if (old.nElements == requested) return old;
+    if (requested == old.nElements) return old;
     Block block;
-    unsigned capacity = requested;
     if (!exact) {
-        if (old.nElements >= requested) return old;
+        if (requested <= old.nElements) return old;
         const unsigned doubled = 2u * old.nElements;
-        capacity = doubled < requested ? requested : doubled;
+        block.nElements = requested > doubled ? requested : doubled;
+    } else {
+        block.nElements = requested;
     }
-    block.nElements = capacity;
     using T = typename Block::type;
     const unsigned bytes = block.nElements * static_cast<unsigned>(sizeof(T));
     block.pBlock = static_cast<T*>(Alloc::StaticAlloc(bytes, 16));

@@ -10,6 +10,11 @@ inline int Instance::GetDamage() const {
     return m_iDamage.get();
 }
 
+// Linux XP2 RVA 0x20a8dc0
+inline bool Instance::IsDead() const {
+    return GetDamage() >= GetMaxDamage();
+}
+
 // Linux XP2 RVA 0x213d020
 inline Experience& Instance::EditExperience() {
     return m_kExperience.edit();

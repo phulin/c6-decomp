@@ -27,20 +27,16 @@ FixedPointT<Precision>::FixedPointT(float source) {
 // Linux XP2 RVA 0x1fceb70
 template<unsigned int Precision>
 FixedPointT<Precision>& FixedPointT<Precision>::operator=(float source) {
-    constexpr unsigned scale = 1u << Precision;
     const float whole = std::floor(source);
-    // XP2 converts the whole part with SSE truncation, including on overflow.
-    // The remaining fraction is in [0, 1] for finite input.
-    const unsigned integer = static_cast<unsigned>(_mm_cvttss_si32(_mm_set_ss(whole))) << Precision;
-    const int fraction = static_cast<int>((source - whole) * scale);
-    m_rawValue = static_cast<int>(integer | (fraction & (scale - 1)));
+    m_rawValue = static_cast<uint8_t>(static_cast<int>((source - whole) * (1 << Precision)));
+    m_rawValue |= static_cast<int>(whole) << Precision;
     return *this;
 }
 
 // Linux XP2 RVA 0x1fe2170
 template<unsigned int Precision>
 float FixedPointT<Precision>::AsFloat() const {
-    constexpr unsigned scale = 1u << Precision;
+    constexpr int scale = 1 << Precision;
     return static_cast<float>(m_rawValue >> Precision) +
            static_cast<float>(m_rawValue & (scale - 1)) / scale;
 }
@@ -53,7 +49,7 @@ const int FixedPointT<Precision>::GetRaw() const {
 
 // Linux XP2 RVA 0x1fceb60
 template<unsigned int Precision>
-FixedPointT<Precision>::FixedPointT() : m_rawValue(0) {}
+FixedPointT<Precision>::FixedPointT() {}
 
 // Linux XP2 RVA 0x1fcdc10
 template<unsigned int Precision>

@@ -82,7 +82,7 @@ public:
     // XP2 declaration 0x221da60
     void SetUnitPromotionType(const char * unitPromotionType);
     // XP2 declaration 0x2c190b0
-    const GameCore::Definition::UnitPromotionPrereqReferenceCollection & GetPrereqUnitPromotionCollection() const;
+    const GameCore::Definition::UnitPromotionPrereqReferenceCollection & GetPrereqUnitPromotionCollection() const { return m_PrereqUnitPromotionCollection; }
     // XP2 declaration 0x23251d0
     void SetPrereqUnitPromotionCollection(GameCore::Definition::UnitPromotionPrereqReferenceCollection && prereqUnitPromotionCollection);
     const GameCore::Definition::UnitPromotionClass * GetPromotionClassReference() const;

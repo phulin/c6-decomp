@@ -100,10 +100,6 @@ uint32 GameCore::Definition::Unit_XP2::GetResourceMaintenanceTypeHash() const {
     return m_ResourceMaintenanceTypeHash;
 }
 
-// Linux XP2 RVA 0x2c19260
-bool GameCore::Definition::Unit_XP2::IsCanEarnExperience() const {
-    return m_CanEarnExperience;
-}
 
 namespace GameCore::Definition {
 

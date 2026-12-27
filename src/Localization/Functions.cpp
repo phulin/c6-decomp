@@ -2,18 +2,6 @@
 
 #include <utility>
 
-template<class T>
-Localization::String& operator<<(Localization::String& text, T value) {
-    text.PushArgument(std::move(value));
-    return text;
-}
-
-template<unsigned int N>
-Localization::String& operator<<(Localization::String& text, const char (&value)[N]) {
-    text.PushArgument(value, N - 1);
-    return text;
-}
-
 // Linux XP2 RVA 0x241c9a0
 template Localization::String& operator<<(Localization::String&, const char*);
 // Linux XP2 RVA 0x241ecf0

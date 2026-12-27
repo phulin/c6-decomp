@@ -13,7 +13,8 @@ public:
     // XP2 declaration 0x21a7450
     UnitID();
     // XP2 declaration 0x20bcfc0
-    UnitID(GameCore::PlayerTypes playerID, uint objectID);
+    UnitID(GameCore::PlayerTypes playerID, uint objectID)
+        : ComponentID(playerID, objectID, UNIT) {}
     // XP2 declaration 0x2d48240
     void Set(const GameCore::Player::ComponentID & kSource);
 };

@@ -905,11 +905,11 @@ public:
     // XP2 declaration 0x2be2260
     int EXPERIENCE_MAXIMUM_ONE_COMBAT() const;
     // XP2 declaration 0x2c19280
-    int EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER() const;
+    int EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER() const { return m_EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER; }
     // XP2 declaration 0x2be2220
     int EXPERIENCE_NOT_COMBAT_RANGED() const;
     // XP2 declaration 0x21d6330
-    int EXPERIENCE_PROMOTE_HEALED() const;
+    int EXPERIENCE_PROMOTE_HEALED() const { return m_EXPERIENCE_PROMOTE_HEALED; }
     int EXPERIENCE_RETRAIN_HEALED() const;
     // XP2 declaration 0x2c48080
     int EXPERIENCE_REVEAL_NATURAL_WONDER() const;

@@ -185,7 +185,7 @@ public:
     // XP2 declaration 0x2273780
     void SetIsCanCapture(bool canCapture);
     // XP2 declaration 0x2c19270
-    bool IsCanEarnExperience() const;
+    bool IsCanEarnExperience() const { return m_CanEarnExperience; }
     // XP2 declaration 0x22737a0
     void SetIsCanEarnExperience(bool canEarnExperience);
     // XP2 declaration 0x28e1420
@@ -300,7 +300,7 @@ public:
     // XP2 declaration 0x221b2a0
     void SetName(const char * name);
     // XP2 declaration 0x2baa480
-    int32 GetNumRandomChoices() const;
+    int32 GetNumRandomChoices() const { return m_NumRandomChoices; }
     // XP2 declaration 0x22739c0
     void SetNumRandomChoices(int32 numRandomChoices);
     const char * GetObsoleteCivic() const;

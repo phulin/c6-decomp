@@ -58,7 +58,7 @@ public:
     // XP2 declaration 0x2277490
     void SetIsCanCauseDisasters(bool canCauseDisasters);
     // XP2 declaration 0x2c19260
-    bool IsCanEarnExperience() const;
+    bool IsCanEarnExperience() const { return m_CanEarnExperience; }
     // XP2 declaration 0x22774a0
     void SetIsCanEarnExperience(bool canEarnExperience);
     // XP2 declaration 0x285fab0

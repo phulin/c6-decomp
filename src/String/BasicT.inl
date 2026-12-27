@@ -49,7 +49,7 @@ BasicT<A, E>::BasicT(const CharType* text, size_t length) : Base(GetEmptyString(
 
 // Linux Civ6 VA 0x3c78de4
 template<class A, Encoding E>
-BasicT<A, E>::~BasicT() { Free(this->m_sz); }
+__declspec(noinline) BasicT<A, E>::~BasicT() { Free(this->m_sz); }
 
 // Linux Civ6 VA 0x3c78e10
 template<class A, Encoding E>

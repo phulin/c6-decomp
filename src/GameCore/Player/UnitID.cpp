@@ -2,10 +2,6 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x20bcfc0
-UnitID::UnitID(GameCore::PlayerTypes playerID, uint objectID)
-    : ComponentID(playerID, objectID, UNIT) {}
-
 // Linux XP2 RVA 0x21a7450
 UnitID::UnitID() {
     m_eType = UNIT;

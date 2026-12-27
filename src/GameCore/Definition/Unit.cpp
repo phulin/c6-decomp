@@ -339,10 +339,6 @@ bool GameCore::Definition::Unit::IsCanCapture() const {
     return m_CanCapture;
 }
 
-// Linux XP2 RVA 0x2baa480
-int32 GameCore::Definition::Unit::GetNumRandomChoices() const {
-    return m_NumRandomChoices;
-}
 
 // Linux XP2 RVA 0x2baaa30
 uint32 GameCore::Definition::Unit::GetCostProgressionModelHash() const {
@@ -364,10 +360,6 @@ bool GameCore::Definition::Unit::IsCanTargetAir() const {
     return m_CanTargetAir;
 }
 
-// Linux XP2 RVA 0x2c19270
-bool GameCore::Definition::Unit::IsCanEarnExperience() const {
-    return m_CanEarnExperience;
-}
 
 // Linux XP2 RVA 0x2c2c110
 int32 GameCore::Definition::Unit::GetBaseSightRange() const {

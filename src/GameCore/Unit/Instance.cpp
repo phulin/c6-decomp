@@ -255,10 +255,6 @@ void Instance::SetImmobile(bool bValue) {
     m_bImmobile = bValue;
 }
 
-// Linux XP2 RVA 0x20a8dc0
-bool Instance::IsDead() const {
-    return GetDamage() >= GetMaxDamage();
-}
 
 // Linux XP2 RVA 0x213cc90
 GameCore::FixedPoint Instance::GetMovesRemaining() const {

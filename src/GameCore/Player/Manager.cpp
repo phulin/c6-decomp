@@ -602,20 +602,8 @@ Manager::~Manager() {
     if (ms_pkInstance == this) ms_pkInstance = nullptr;
 }
 
-// Linux XP2 RVA 0x1fcc1b0
-Instance & Manager::GetPlayer(PlayerTypes ePlayer) {
-    return *m_aIDToPlayer[static_cast<int>(ePlayer)];
-}
 
-// Linux XP2 RVA 0x256d6a0
-const Instance & Manager::GetPlayer(PlayerTypes ePlayer) const {
-    return *m_aIDToPlayer[static_cast<int>(ePlayer)];
-}
 
-// Linux XP2 RVA 0x2423430
-Instance & Manager::EditPlayer(PlayerTypes ePlayer) {
-    return *m_aIDToPlayer[static_cast<int>(ePlayer)];
-}
 
 // Linux XP2 RVA 0x2003940
 const Instance * Manager::GetValidPlayer(PlayerTypes ePlayer) const {

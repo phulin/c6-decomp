@@ -44,7 +44,7 @@ public:
     // XP2 declaration 0x221dd90
     void SetUnitPromotion(const char * unitPromotion);
     // XP2 declaration 0x2c190e0
-    const GameCore::Definition::UnitPromotion * GetPrereqUnitPromotionReference() const;
+    const GameCore::Definition::UnitPromotion * GetPrereqUnitPromotionReference() const { return m_PrereqUnitPromotionReference; }
     // XP2 declaration 0x2325660
     void SetPrereqUnitPromotionReference(const GameCore::Definition::UnitPromotion * prereqUnitPromotionReference);
     const GameCore::Definition::UnitPromotion * GetUnitPromotionReference() const;

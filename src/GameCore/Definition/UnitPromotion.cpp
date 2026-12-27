@@ -112,10 +112,6 @@ const char * UnitPromotion::GetPromotionClass() const { return m_PromotionClass.
 // Linux XP2 RVA 0x2281850
 UnitPromotion::~UnitPromotion() = default;
 
-// Linux XP2 RVA 0x2c190b0
-const UnitPromotionPrereqReferenceCollection & UnitPromotion::GetPrereqUnitPromotionCollection() const {
-    return m_PrereqUnitPromotionCollection;
-}
 
 // Linux XP2 RVA 0x23251d0
 void UnitPromotion::SetPrereqUnitPromotionCollection(UnitPromotionPrereqReferenceCollection && prereqUnitPromotionCollection) {

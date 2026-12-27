@@ -255,7 +255,7 @@ void Vector<T, A>::resize(size_t count) {
 // Linux XP2 RVA 0x2052860
 template<class T, class A>
 void Vector<T, A>::resize(unsigned count, const T& value) {
-    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
+    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
     if (count < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
     for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T(value);
     m_nCurrSize = count;

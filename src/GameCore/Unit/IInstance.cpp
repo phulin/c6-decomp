@@ -41,10 +41,6 @@ UnitAITypes IInstance::GetAIType() const {
     return m_eAIType.get();
 }
 
-// Linux XP2 RVA 0x1fe4ef0
-UnitTypes IInstance::GetType() const {
-    return m_eTypeIndex.get();
-}
 
 // Linux XP2 RVA 0x20214c0
 bool IInstance::HasProcessedTurn() const {

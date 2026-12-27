@@ -30,7 +30,8 @@ public:
     // XP2 declaration 0x1fe21f0
     ComponentID();
     // XP2 declaration 0x1fe4710
-    ComponentID(GameCore::PlayerTypes playerID, uint objectID, GameCore::Player::ComponentID::Type eType);
+    ComponentID(GameCore::PlayerTypes playerID, uint objectID, GameCore::Player::ComponentID::Type eType)
+        : m_eOwner(static_cast<int16>(playerID)), m_eType(static_cast<int16>(eType)), m_nID(objectID) {}
     // XP2 declaration 0x1ff8e80
     ComponentID(const GameCore::Player::ComponentID & rhs);
     // XP2 declaration 0x2697520

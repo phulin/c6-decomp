@@ -43,6 +43,19 @@
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "Localization/Functions.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/IInstanceID.inl"
+#include "GameCore/Unit/IInstanceComponentID.inl"
+#include "GameCore/Unit/IInstanceType.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/UnitPromotion.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "String/BasicT.inl"
 
 namespace GameCore::Unit {
 
@@ -73,13 +86,15 @@ bool Experience::CanEarnPromotion(UnitPromotionTypes ePromotion, bool bIgnoreRan
     if (GameCore::Rules::Combat::Get().IsPromotionOfValidClass(m_pUnit->GetType(), ePromotion)) {
         const auto& kPromotions = GameCore::Definitions::GetUnitPromotionDefinitions();
         const auto& pPromotionInfo = kPromotions.At(static_cast<unsigned int>(ePromotion));
+        const auto& kPrereqs = pPromotionInfo->GetPrereqUnitPromotionCollection();
         bool hasPrereq = true;
-        for (const auto* it : pPromotionInfo->GetPrereqUnitPromotionCollection()) {
+        for (const auto* it : kPrereqs) {
             hasPrereq = HasPromotion(static_cast<UnitPromotionTypes>(
                 it->GetPrereqUnitPromotionReference()->GetCollectionIndex()));
             if (hasPrereq) break;
         }
-        if (hasPrereq) return true;
+        if (!hasPrereq) return false;
+        return true;
     }
     return false;
 }
@@ -116,7 +131,7 @@ void Experience::Promote(UnitPromotionTypes ePromotion) {
         }
 
         GameCore::Context::Globals::GetGame()->GetSignals().OnUnitPromoted.Dispatch(m_pUnit.get(), m_iLevel);
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa038d885u),
+        GameCore::Reporting::Event::Send(0xa038d885u,
                                          m_pUnit->GetComponentID(), m_iLevel);
 
         if (m_iStoredPromotions > 0) {
@@ -145,8 +160,7 @@ void Experience::ChangeExperience(int iExperience) {
             const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(
                 static_cast<unsigned int>(m_pUnit->GetType()));
             if (unit->GetNumRandomChoices() != 0) {
-                const auto& units = GetPlayer().GetUnits();
-                if (!units.HasProposedPromotions(m_pUnit->GetID())) {
+                if (!GetPlayer().GetUnits().HasProposedPromotions(m_pUnit->GetID())) {
                     EditPlayer().EditUnits().GenerateRandomPromotions(m_pUnit->GetType(), m_pUnit->GetID());
                 }
             }
@@ -168,14 +182,14 @@ void Experience::ChangeExperience(int iExperience) {
             }
         }
 
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa479f83fu), m_pUnit->GetComponentID());
+        GameCore::Reporting::Event::Send(0xa479f83fu, m_pUnit->GetComponentID());
     }
 }
 
 // Linux XP2 RVA 0x2c189f0
 void Experience::SetLevel(int iLevel) {
     m_iLevel = iLevel;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa038d885u),
+    GameCore::Reporting::Event::Send(0xa038d885u,
                                      m_pUnit->GetComponentID(), m_iLevel);
 }
 
@@ -185,15 +199,15 @@ void Experience::CheckPromoteNotification() {
     m_bCanPromoteNotifyNeeded = false;
     if (!GetPlayer().IsHuman()) return;
 
+    bool created = false;
     auto& notificationManager = GameCore::Reporting::Notification::Manager::Edit();
     const auto notificationType = static_cast<GameCore::Notifications::Types>(0x2ba6e111u);
     auto* notification = notificationManager.FindType(notificationType, m_pUnit->GetOwner());
-    bool created = false;
     if (!notification) {
         auto& createManager = GameCore::Reporting::Notification::Manager::Edit();
         notification = createManager.Create(notificationType, m_pUnit->GetOwner(), false, nullptr);
-        if (!notification) return;
         created = true;
+        if (!notification) return;
     }
 
     static_cast<GameCore::Reporting::Notification::PromoteUnit*>(notification)->AddPromotableUnit(
@@ -208,7 +222,8 @@ bool Experience::CanEarnExperience(const GameCore::Unit::Instance*) const {
     if (unitXP2 && !unitXP2->IsCanEarnExperience()) return false;
 
     const auto* unit = m_pUnit->GetDefinition();
-    return unit->IsCanEarnExperience() && !m_bExperienceLocked;
+    if (!unit->IsCanEarnExperience()) return false;
+    return !m_bExperienceLocked;
 }
 
 // Linux XP2 RVA 0x2c180e0
@@ -261,7 +276,7 @@ bool Experience::HasPromotion(UnitPromotionTypes ePromotion) const {
     ::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> result;
     for (uint i = 0; i < m_abPromotionsEarned.size(); ++i) {
         const auto promotion = static_cast<UnitPromotionTypes>(i);
-        if (m_abPromotionsEarned[static_cast<int>(promotion)]) result.push_back(promotion);
+        if (m_abPromotionsEarned[static_cast<int>(promotion)] == true) result.push_back(promotion);
     }
     return result;
 }
@@ -276,7 +291,7 @@ void Experience::GrantPromotion(UnitPromotionTypes ePromotion, bool bIgnoreRando
 // Linux XP2 RVA 0x2c18d30
 void Experience::SetVeteranName(Experience::NameString sName) {
     m_sVeteranName = sName;
-    Reporting::Event::Send(Reporting::Event::Type(0xa479f83fu), m_pUnit->GetComponentID());
+    Reporting::Event::Send(0xa479f83fu, m_pUnit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2c18d00
@@ -296,16 +311,14 @@ void Experience::SetLevelAndExperience(int iLevel, int iExperience) {
 
 // Linux XP2 RVA 0x2c186f0
 int Experience::GetExperienceForNextLevel() const {
-    const int multiplier = Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER();
-    const int square = static_cast<int>(static_cast<double>(m_iLevel) * m_iLevel);
-    return 3 * (multiplier * ((square + m_iLevel) / 2));
+    return 3 * ((static_cast<int>(pow(static_cast<double>(m_iLevel), 2.0)) + m_iLevel) / 2 *
+        Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER());
 }
 
 // Linux XP2 RVA 0x2c18d80
 int Experience::GetExperienceForLevel(int curLevel) {
-    const int multiplier = Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER();
-    const int square = static_cast<int>(static_cast<double>(curLevel) * curLevel);
-    return 3 * (multiplier * ((square + curLevel) / 2));
+    return 3 * ((static_cast<int>(pow(static_cast<double>(curLevel), 2.0)) + curLevel) / 2 *
+        Context::Globals::GetParameters()->EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER());
 }
 
 // Linux XP2 RVA 0x2c18060
@@ -332,14 +345,13 @@ void Experience::ChangeGeneralExperienceModifier(int iDelta) {
 void Experience::SetPromotion(UnitPromotionTypes ePromotion) {
     m_abPromotionsEarned[static_cast<int>(ePromotion)] = true;
     Context::Globals::GetGame()->GetSignals().OnUnitPromotionEarned.Dispatch(m_pUnit.edit(), ePromotion);
-    Reporting::Event::Send(Reporting::Event::Type(0x661109d9u), m_pUnit->GetComponentID(), static_cast<int>(ePromotion));
+    Reporting::Event::Send(0x661109d9u, m_pUnit->GetComponentID(), static_cast<int>(ePromotion));
 }
 
 // Linux XP2 RVA 0x2c18be0
 FixedPoint Experience::GetExperienceModifier(bool bIsUnitAttacking) const {
     FixedPoint government(0);
-    const auto& bonuses = Player::Bonuses::Get(m_pUnit->GetOwner());
-    const int bonus = bonuses.GetTotalBonus(static_cast<GovernmentBonusTypes>(0xc819e0a3u));
+    const int bonus = Player::Bonuses::Get(m_pUnit->GetOwner()).GetTotalBonus(static_cast<GovernmentBonusTypes>(0xc819e0a3u));
     government += FixedPoint(bonus * 0.01f);
     FixedPoint attack(0);
     if (bIsUnitAttacking) attack += FixedPoint(m_xAttackingExperienceModifierPercent.AsFloat() * 0.01f);

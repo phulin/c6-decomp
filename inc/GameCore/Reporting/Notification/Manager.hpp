@@ -43,6 +43,7 @@ public:
     // XP2 declaration 0x2d2ede0
     virtual ~Manager();
     // XP2 declaration 0x2d2ee00
+    using GameCore::Game::Component::IInstance::Update;
     virtual void Initialize(GameCore::Game::IInstance * pkParent);
     // XP2 declaration 0x2d2eef0
     virtual void Uninitialize();

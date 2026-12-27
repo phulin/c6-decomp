@@ -771,10 +771,6 @@ int GameCore::Game::GlobalParameters::BARBARIAN_DEFENSE_RANGED_UNITS() const {
     return m_BARBARIAN_DEFENSE_RANGED_UNITS;
 }
 
-// Linux XP2 RVA 0x21d6330
-int GameCore::Game::GlobalParameters::EXPERIENCE_PROMOTE_HEALED() const {
-    return m_EXPERIENCE_PROMOTE_HEALED;
-}
 
 // Linux XP2 RVA 0x21d6500
 int GameCore::Game::GlobalParameters::NATIONAL_PARK_AMENITIES_OWNING_CITY() const {
@@ -2326,10 +2322,6 @@ bool GameCore::Game::GlobalParameters::TRADE_ROUTE_PLACES_ROADS() const {
     return m_TRADE_ROUTE_PLACES_ROADS;
 }
 
-// Linux XP2 RVA 0x2c19280
-int GameCore::Game::GlobalParameters::EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER() const {
-    return m_EXPERIENCE_NEEDED_FOR_NEXT_LEVEL_MULTIPLIER;
-}
 
 // Linux XP2 RVA 0x2c1c170
 int GameCore::Game::GlobalParameters::FORTIFY_TURN_MAX() const {
