@@ -100,10 +100,9 @@ void Table::SetField(int index, T value) {
         Analog converted = Details::ToLuaAnalog<Analog>::Convert(value);
         if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
             L->m_callStack.growApiStack(L, 1);
-        if constexpr (std::is_enum<Analog>::value)
-            Details::Push(L, static_cast<int>(converted));
-        else
-            Details::Push(L, converted);
+        C6If(std::is_enum<Analog>(),
+            [&](auto id) { Details::Push(L, static_cast<int>(id(converted))); },
+            [&](auto id) { Details::Push(L, id(converted)); });
         lua_rawseti(L, -2, index);
         lua_pop(L, 1);
     }
@@ -141,10 +140,9 @@ void Table::SetField(const Value& key, T value) {
             Analog converted = Details::ToLuaAnalog<Analog>::Convert(value);
             if (L->m_apistack.top + 1 > L->m_apistack.alloc_top)
                 L->m_callStack.growApiStack(L, 1);
-            if constexpr (std::is_enum<Analog>::value)
-                Details::Push(L, static_cast<int>(converted));
-            else
-                Details::Push(L, converted);
+            C6If(std::is_enum<Analog>(),
+                [&](auto id) { Details::Push(L, static_cast<int>(id(converted))); },
+                [&](auto id) { Details::Push(L, id(converted)); });
             lua_rawset(L, -3);
         }
         lua_pop(L, 1);

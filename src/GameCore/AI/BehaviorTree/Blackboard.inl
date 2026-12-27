@@ -20,7 +20,7 @@ const BlackboardVector<T>* Blackboard::GetList(DataTypes type) const {
 }
 
 // Linux XP2 template Blackboard.Get
-template<class T, auto Type>
+template<class T, DataTypes Type>
 uint Blackboard::Get(const String::Basic& tag, const T* defaultValue) {
     const auto hash = tag.Hash();
     auto* list = static_cast<BlackboardVector<T>*>(m_indexer[static_cast<int>(Type)]);

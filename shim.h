@@ -13,3 +13,11 @@
 #else
 #define C6_ASSERT(...) static_assert(true, "")
 #endif
+#ifdef __cplusplus
+#include <type_traits>
+#include <utility>
+struct C6Id { template<class T> __forceinline T&& operator()(T&& t) const { return static_cast<T&&>(t); } };
+template<class F, class G> __forceinline decltype(auto) C6If(std::true_type, F&& f, G&&) { return f(C6Id{}); }
+template<class F, class G> __forceinline decltype(auto) C6If(std::false_type, F&&, G&& g) { return g(C6Id{}); }
+template<bool B> using C6Bool = std::integral_constant<bool, B>;
+#endif

@@ -10,7 +10,7 @@ namespace Types::Details {
 template<bool Pod>
 template<class T>
 void DynamicArrayUtility<Pod>::construct(T* begin, unsigned count) {
-    if constexpr (!Pod) {
+    if (!Pod) {
         for (unsigned i = 0; i < count; ++i)
             ::new (static_cast<void*>(begin + i)) T;
     }
@@ -21,7 +21,7 @@ void DynamicArrayUtility<Pod>::construct(T* begin, unsigned count) {
 template<bool Pod>
 template<class T>
 void DynamicArrayUtility<Pod>::destruct(T* begin, unsigned count) {
-    if constexpr (!Pod) {
+    if (!Pod) {
         for (unsigned i = 0; i < count; ++i)
             begin[i].~T();
     }

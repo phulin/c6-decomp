@@ -203,10 +203,9 @@ void Resolution::GetResolutionTargetsForUI(PlayerTypes player, TargetVector<Stri
 template<class T>
 void Resolution::GetResolutionTargets(PlayerTypes player, PossibleResolutionVector<T>& output) const {
     if (static_cast<uint>(player) >= 64 || !m_target) return;
-    if constexpr (std::is_same<T, String::Basic>::value)
-        m_target->GetPossibleResolutionTargetStrings(player, output);
-    else
-        output = m_target->GetPossibleResolutionTargetsFor(player, T{});
+    C6If(std::is_same<T, String::Basic>(),
+        [&](auto id) { m_target->GetPossibleResolutionTargetStrings(player, id(output)); },
+        [&](auto id) { id(output) = m_target->GetPossibleResolutionTargetsFor(player, T{}); });
 }
 
 template<class T>

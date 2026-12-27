@@ -20,12 +20,11 @@ namespace Serialization {
 // Linux XP2 RVA 0x2d51030
 template<class T>
 OStream& OStream::operator<<(const T& data) {
-    if constexpr (std::is_enum<T>::value && std::is_convertible<T, int>::value)
-        WriteObject(+data);
-    else if constexpr (std::is_enum<T>::value)
-        WriteObject(static_cast<std::underlying_type_t<T>>(data));
-    else
-        WriteObject(data);
+    C6If(C6Bool<std::is_enum<T>::value && std::is_convertible<T, int>::value>(),
+        [&](auto id) { WriteObject(+id(data)); },
+        [&](auto id) { C6If(C6Bool<std::is_enum<T>::value>(),
+            [&](auto id2) { WriteObject(static_cast<std::underlying_type_t<std::decay_t<decltype(id2(data))>>>(data)); },
+            [&](auto id2) { WriteObject(id2(data)); }); });
     return *this;
 }
 

@@ -72,7 +72,7 @@ bool Queue<T, N>::Contains(const T& cmp) const { return Find(cmp) != m_kNodes.en
 // Linux XP2 template Queue.operator!=
 template<class T, int N>
 bool Queue<T, N>::operator!=(const Queue<T, 4>& rhs) const {
-    if constexpr (N == 4) if (&rhs == this) return false;
+    if (N == 4) if (static_cast<const void*>(&rhs) == this) return false;
     if (GetSize() != rhs.GetSize()) return true;
     for (uint i = 0; i < GetSize(); ++i)
         if (*GetAt(i) != *rhs.GetAt(i)) return true;

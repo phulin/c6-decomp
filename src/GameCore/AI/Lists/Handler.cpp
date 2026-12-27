@@ -235,19 +235,20 @@ void Handler<T>::Initialize(const char* table, const char* column, const T&& ini
     m_defaultValue = initial;
     m_listInitializationFcn = [](LIST&) {};
     m_primaryValueFcn = [](::Database::IDatabaseQuery1* query) {
-        if constexpr (std::is_same_v<T, FixedPointT<8>>) return T(GetQueryVal<int>(query));
-        else return GetQueryVal<T>(query);
+        return C6If(std::is_same<T, FixedPointT<8>>(),
+            [&](auto id) { return T(GetQueryVal<int>(id(query))); },
+            [&](auto id) { return GetQueryVal<T>(id(query)); });
     };
-    m_modValueFcn = [](::Database::IDatabaseQuery1* query, T& value, bool remove) {
-        if constexpr (std::is_same_v<T, FixedPointT<8>>) {
+    m_modValueFcn = [](::Database::IDatabaseQuery1* query, T& value_, bool remove) {
+        C6If(std::is_same<T, FixedPointT<8>>(), [&](auto id) { auto& value = id(value_);
             if (remove) value -= T(GetQueryVal<int>(query) * 0.01f);
             else value += T(GetQueryVal<int>(query) * 0.01f);
-        } else if constexpr (std::is_same_v<T, int>) {
+        }, [&](auto) { C6If(std::is_same<T, int>(), [&](auto id) { auto& value = id(value_);
             const unsigned delta = GetQueryVal<int>(query);
             value += remove ? -delta : delta;
-        } else {
+        }, [&](auto id) { auto& value = id(value_);
             value = GetQueryVal<T>(query);
-        }
+        }); });
     };
     m_countFcn = [&repository] { return repository.GetCount(); };
     m_indexFcn = [&repository](int row) { return repository.AtRow(row)->GetCollectionIndex(); };
@@ -265,19 +266,20 @@ void Handler<T>::Initialize(const char* table, const char* column, const char* s
     m_defaultValue = initial;
     m_listInitializationFcn = [](LIST&) {};
     m_primaryValueFcn = [](::Database::IDatabaseQuery1* query) {
-        if constexpr (std::is_same_v<T, FixedPointT<8>>) return T(GetQueryVal<int>(query));
-        else return GetQueryVal<T>(query);
+        return C6If(std::is_same<T, FixedPointT<8>>(),
+            [&](auto id) { return T(GetQueryVal<int>(id(query))); },
+            [&](auto id) { return GetQueryVal<T>(id(query)); });
     };
-    m_modValueFcn = [](::Database::IDatabaseQuery1* query, T& value, bool remove) {
-        if constexpr (std::is_same_v<T, FixedPointT<8>>) {
+    m_modValueFcn = [](::Database::IDatabaseQuery1* query, T& value_, bool remove) {
+        C6If(std::is_same<T, FixedPointT<8>>(), [&](auto id) { auto& value = id(value_);
             if (remove) value -= T(GetQueryVal<int>(query) * 0.01f);
             else value += T(GetQueryVal<int>(query) * 0.01f);
-        } else if constexpr (std::is_same_v<T, int>) {
+        }, [&](auto) { C6If(std::is_same<T, int>(), [&](auto id) { auto& value = id(value_);
             const unsigned delta = GetQueryVal<int>(query);
             value += remove ? -delta : delta;
-        } else {
+        }, [&](auto id) { auto& value = id(value_);
             value = GetQueryVal<T>(query);
-        }
+        }); });
     };
     m_countFcn = [&repository] { return repository.GetCount(); };
     m_indexFcn = [&repository](int row) { return repository.AtRow(row)->GetCollectionIndex(); };

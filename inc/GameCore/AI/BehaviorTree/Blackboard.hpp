@@ -142,7 +142,7 @@ public:
     // XP2 declaration 0x26e35f0
     // XP2 declaration 0x26e36f0
     // XP2 declaration 0x26e37f0
-    template<class MethodT0, auto MethodT1>
+    template<class MethodT0, DataTypes MethodT1>
     uint Get(const ::String::Basic & tag, const MethodT0 * defaultValue);
 };
 

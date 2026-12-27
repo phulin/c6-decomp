@@ -533,13 +533,13 @@ OccurrenceInstance<T, idTypeT>* OccurrenceInstance<T, idTypeT>::Create(PlayerTyp
 // Linux XP2 RVA 0x29c1cb0
 template<class T, GossipTypes idTypeT>
 PlayerTypes OccurrenceInstance<T, idTypeT>::GetOtherPlayer() const {
-    if constexpr (std::is_same_v<T, AgendaData> ||
-                  (std::is_same_v<T, OtherPlayerData> &&
+    return C6If(C6Bool<std::is_same<T, AgendaData>::value ||
+                  (std::is_same<T, OtherPlayerData>::value &&
                    idTypeT != GossipTypes::GOSSIP_ATTACK_LAUNCHED &&
                    idTypeT != GossipTypes::GOSSIP_TRADE_RENEGE &&
-                   idTypeT != GossipTypes::GOSSIP_WAR_PREPARATION))
-        return data.eOtherPlayer;
-    return PlayerTypes::NO_PLAYER;
+                   idTypeT != GossipTypes::GOSSIP_WAR_PREPARATION)>(),
+        [&](auto id) -> PlayerTypes { return id(data).eOtherPlayer; },
+        [&](auto) -> PlayerTypes { return PlayerTypes::NO_PLAYER; });
 }
 
 // These five handlers have distinct bodies, still pending. Exclude them

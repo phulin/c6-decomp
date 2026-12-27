@@ -151,8 +151,9 @@ auto _Hash<Traits>::_Hashval(const key_type& key) const -> size_type {
 
 template<class Traits>
 auto _Hash<Traits>::_Key(const typename Traits::value_type& entry) -> const key_type& {
-    if constexpr (std::is_same<typename Traits::value_type, key_type>::value) return entry;
-    else return entry.first;
+    return C6If(std::is_same<typename Traits::value_type, key_type>(),
+        [&](auto id) -> const key_type& { return id(entry); },
+        [&](auto id) -> const key_type& { return id(entry).first; });
 }
 
 // XP2 requirement map 0x241e000
@@ -255,7 +256,7 @@ auto _Hash<Traits>::emplace(Args&&... args) -> std::pair<iterator, bool> {
     size_type bucket;
     try {
         bucket = _Hashval(key);
-        if constexpr (is_multimap<Traits>) {
+        if (is_multimap<Traits>) {
             _Insert_bucket(node, bucket);
         } else {
             auto it = _Vec[2 * bucket];
@@ -275,7 +276,7 @@ auto _Hash<Traits>::emplace(Args&&... args) -> std::pair<iterator, bool> {
         _List.pop_front();
         throw;
     }
-    if constexpr (!is_multimap<Traits>) _Insert_bucket(node, bucket);
+    if (!is_multimap<Traits>) _Insert_bucket(node, bucket);
     _Check_size();
     return {node, true};
 }
@@ -298,7 +299,7 @@ template<class Traits>
 void _Hash<Traits>::_Insert_bucket(iterator node, size_type bucket) {
     auto& first = _Vec[2 * bucket];
     auto& last = _Vec[2 * bucket + 1];
-    if constexpr (is_multimap<Traits>) {
+    if (is_multimap<Traits>) {
         // XP2 0x29fcc80 searches backwards and appends to an equal range.
         auto pos = first;
         if (first != end()) {
