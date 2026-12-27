@@ -117,22 +117,19 @@ constexpr int LUA_REGISTRYINDEX = -10000;
 constexpr int LUA_ENVIRONINDEX = -10001;
 constexpr int LUA_GLOBALSINDEX = -10002;
 
-inline __attribute__((always_inline)) HksObject* GetPseudoObject(lua_State* L, int index) {
-    switch (index) {
-    case LUA_REGISTRYINDEX: return &L->m_global->m_registry;
-    case LUA_GLOBALSINDEX: return &L->globals;
-    }
-    hks::cclosure* const function = L->m_apistack.base[-1].v.cClosure;
+__forceinline HksObject* GetPseudoObject(lua_State* L, int index) {
+    if (index == LUA_REGISTRYINDEX) return &L->m_global->m_registry;
+    if (index == LUA_GLOBALSINDEX) return &L->globals;
     if (index == LUA_ENVIRONINDEX) {
-        L->m_cEnv.v.table = function->m_env;
+        L->m_cEnv.v.table = L->m_apistack.base[-1].v.cClosure->m_env;
         L->m_cEnv.t = TTABLE;
         return &L->m_cEnv;
     }
-    return &function->m_upvalues[LUA_GLOBALSINDEX - index - 1];
+    return &L->m_apistack.base[-1].v.cClosure->m_upvalues[LUA_GLOBALSINDEX - index - 1];
 }
 
 // The slot an index names, without checking that the stack reaches it.
-inline __attribute__((always_inline)) HksObject* GetObject(lua_State* L, int index) {
+__forceinline HksObject* GetObject(lua_State* L, int index) {
     if (index > LUA_REGISTRYINDEX) {
         if (index > 0) return L->m_apistack.base + index - 1;
         return L->m_apistack.top + index;
@@ -140,45 +137,70 @@ inline __attribute__((always_inline)) HksObject* GetObject(lua_State* L, int ind
     return GetPseudoObject(L, index);
 }
 
-// Whether an index names a slot within the current function's stack, or one of
-// the pseudo slots.
-inline __attribute__((always_inline)) bool IsValid(lua_State* L, int index) {
+// Finds the slot an index names; false when it is outside the function's stack.
+__forceinline bool LookUp(lua_State* L, int index, HksObject*& object) {
     if (index > LUA_REGISTRYINDEX) {
-        if (index > 0) return L->m_apistack.base + index - 1 < L->m_apistack.top;
-        return index < 0 && L->m_apistack.top + index >= L->m_apistack.base;
+        if (index > 0) {
+            object = L->m_apistack.base - 1 + index;
+            if (object >= L->m_apistack.top) return false;
+        } else {
+            if (index >= 0) return false;
+            object = L->m_apistack.top + index;
+            if (object < L->m_apistack.base) return false;
+        }
+    } else {
+        object = GetPseudoObject(L, index);
     }
     return true;
 }
 
-// The same as GetObject, but null for an index past the top of the stack.
-inline __attribute__((always_inline)) HksObject* FindObject(lua_State* L, int index) {
+// Whether an index names a slot within the current function's stack, or one of
+// the pseudo slots.
+__forceinline bool IsValid(lua_State* L, int index) {
+    if (index > LUA_REGISTRYINDEX) {
+        if (index > 0) {
+            if (L->m_apistack.base + index - 1 >= L->m_apistack.top) return false;
+        } else {
+            if (index >= 0) return false;
+            if (L->m_apistack.top + index < L->m_apistack.base) return false;
+        }
+    }
+    return true;
+}
+
+// The same as GetObject, but null for an index outside the function's stack.
+__forceinline HksObject* FindObject(lua_State* L, int index) {
     if (index > LUA_REGISTRYINDEX) {
         if (index > 0) {
             HksObject* const object = L->m_apistack.base + index - 1;
-            return object < L->m_apistack.top ? object : nullptr;
+            return object >= L->m_apistack.top ? nullptr : object;
         }
-        return L->m_apistack.top + index;
+        if (index < 0) {
+            HksObject* const object = L->m_apistack.top + index;
+            return object < L->m_apistack.base ? nullptr : object;
+        }
+        return nullptr;
     }
     return GetPseudoObject(L, index);
 }
 
-inline __attribute__((always_inline)) int ToBoolean(const HksObject* object) {
+__forceinline int ToBoolean(const HksObject* object) {
     switch (object->t & TYPE_MASK) {
     case TNIL: return 0;
-    case TBOOLEAN: return object->v.boolean != 0;
+    case TBOOLEAN: if (!object->v.boolean) return 0;
     default: return 1;
     }
 }
 
-inline __attribute__((always_inline)) hksUint32 Rotate(hksUint32 value, int bits) {
+__forceinline hksUint32 Rotate(hksUint32 value, int bits) {
     return value << bits | value >> (32 - bits);
 }
 
-inline __attribute__((always_inline)) hksUint32 WordAt(const unsigned char* bytes, int index) {
+__forceinline hksUint32 WordAt(const unsigned char* bytes, int index) {
     return reinterpret_cast<const hksUint32*>(bytes)[index];
 }
 
-inline __attribute__((always_inline)) void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const unsigned char* bytes) {
+__forceinline void MixWords(hksUint32& a, hksUint32& b, hksUint32& c, const unsigned char* bytes) {
     a += WordAt(bytes, 0);
     b += WordAt(bytes, 1);
     c += WordAt(bytes, 2);
@@ -191,7 +213,7 @@ inline __attribute__((always_inline)) void MixWords(hksUint32& a, hksUint32& b, 
 }
 
 // Bob Jenkins' lookup3, over at most the first 31 characters.
-inline __attribute__((always_inline)) hksUint32 HashString(const char* text, std::size_t length) {
+__forceinline hksUint32 HashString(const char* text, std::size_t length) {
     hksUint32 a, b, c;
     a = b = c = 0x6b6f7265 + static_cast<hksUint32>(length);
     const unsigned char* bytes = reinterpret_cast<const unsigned char*>(text);
@@ -239,22 +261,22 @@ inline void hksi_lua_setfield(lua_State* L, int index, const char* name) {
     if (L->m_apistack.top + 2 > L->m_apistack.alloc_top) L->m_callStack.growApiStack(L, 2);
     hksi_lua_pushstring(L, name);
     hksi_lua_insert(L, -2);
-    if (static_cast<hksUint32>(index) > static_cast<hksUint32>(LUA_REGISTRYINDEX)) --index;
-    hksi_lua_settable(L, index);
+    hksi_lua_settable(L, index - (index > LUA_REGISTRYINDEX && index < 0));
 }
 
 // Linux XP2 RVA 0x276d760
 inline void hksi_lua_pushstring(lua_State* L, const char* text) {
-    if (text) hksi_lua_pushlstring(L, text, hkss_stringLength(text));
-    else hksi_lua_pushnil(L);
+    if (!text) hksi_lua_pushnil(L);
+    else hksi_lua_pushlstring(L, text, hkss_stringLength(text));
 }
 
 // Linux XP2 RVA 0x276d7a0
 inline void hksi_lua_insert(lua_State* L, int index) {
     HksObject* const top = L->m_apistack.top;
     const int depth = index > 0 ? static_cast<int>(top - L->m_apistack.base) - index + 1 : -index;
-    const HksObject value = top[-1];
-    for (int i = 1; i < depth; ++i) top[-i] = top[-i - 1];
+    HksObject* slot = top - 1;
+    const HksObject value = *slot;
+    for (int i = 1; i < depth; ++i, --slot) slot[0] = slot[-1];
     *(top - depth) = value;
     L->m_apistack.top = top;
 }
@@ -321,8 +343,8 @@ inline int hksi_lua_gettop(lua_State* L) {
 
 // Linux XP2 RVA 0x276dcb0
 inline int hksi_lua_type(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return LUA_TNONE;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return LUA_TNONE;
     return hks_obj_type(object);
 }
 
@@ -345,8 +367,8 @@ inline void hksi_lua_getfield(lua_State* L, int index, const char* name) {
 
 // Linux XP2 RVA 0x276de80
 inline void*hksi_lua_touserdata(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return nullptr;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return nullptr;
     return hks_obj_touserdata(object);
 }
 
@@ -381,8 +403,8 @@ inline void hksi_lua_settop(lua_State* L, int index) {
 
 // Linux XP2 RVA 0x276e590
 inline lua_Integer hksi_lua_tointeger(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0;
     return static_cast<lua_Integer>(hks_obj_tonumber(L, object));
 }
 
@@ -401,8 +423,8 @@ inline void hks_obj_newboolean(int value, HksObject* object) {
 
 // Linux XP2 RVA 0x276fe50
 inline int hksi_lua_isnil(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
     if (!IsValid(L, index)) return 0;
+    HksObject* const object = FindObject(L, index);
     return hks_obj_isnil(object);
 }
 
@@ -424,11 +446,10 @@ inline void hksi_lua_rawset(lua_State* L, int index) {
 
 // Linux XP2 RVA 0x27700c0
 inline int hksi_lua_setmetatable(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (IsValid(L, index)) {
-        hks_obj_setmetatable(L, object, L->m_apistack.top - 1);
-        hksi_lua_pop(L, 1);
-    }
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 1;
+    hks_obj_setmetatable(L, object, L->m_apistack.top - 1);
+    hksi_lua_pop(L, 1);
     return 1;
 }
 
@@ -466,35 +487,38 @@ inline void hks_obj_newlightuserdata(void* pointer, HksObject* object) {
 // Linux XP2 RVA 0x2770350
 inline void hksi_lua_remove(lua_State* L, int index) {
     HksObject* const top = L->m_apistack.top;
-    if (index > 0) index = -(static_cast<int>(top - L->m_apistack.base) - index + 1);
+    if (index > 0) index = index - static_cast<int>(top - L->m_apistack.base) - 1;
     for (; index < 0; ++index) top[index] = top[index + 1];
     L->m_apistack.top = top - 1;
 }
 
 // Linux XP2 RVA 0x2770860
 inline int hksi_lua_isnumber(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0;
     return hks_obj_isnumber(L, object);
 }
 
 // Linux XP2 RVA 0x2773b50
 inline int hksi_lua_isstring(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0;
     return hks_obj_isstring(object);
 }
 
 // Linux XP2 RVA 0x2773c20
 inline int hks_obj_isstring(const HksObject* object) {
-    const hksUint32 type = object->t & TYPE_MASK;
-    return type == TNUMBER || type == TSTRING;
+    switch (object->t & TYPE_MASK) {
+    case TNUMBER:
+    case TSTRING: return 1;
+    default: return 0;
+    }
 }
 
 // Linux XP2 RVA 0x2773c40
 inline const char*hksi_lua_tostring(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return nullptr;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return nullptr;
     return hks_obj_tolstring(L, object, nullptr);
 }
 
@@ -513,15 +537,15 @@ inline void hks_obj_newnumber(lua_Number value, HksObject* object) {
 
 // Linux XP2 RVA 0x2773d50
 inline int hksi_lua_toboolean(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0;
     return ToBoolean(object);
 }
 
 // Linux XP2 RVA 0x27755b0
 inline int hksi_lua_istable(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0;
     return hks_obj_istable(object);
 }
 
@@ -536,8 +560,8 @@ inline int hks_obj_istable(const HksObject* object) {
 
 // Linux XP2 RVA 0x27756a0
 inline int hksi_lua_isboolean(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0;
     return hks_obj_isboolean(object);
 }
 
@@ -556,22 +580,22 @@ inline void hksi_lua_rawgeti(lua_State* L, int index, int position) {
 
 // Linux XP2 RVA 0x279e840
 inline std::size_t hksi_lua_objlen(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0;
     return hks_obj_objlen(L, object);
 }
 
 // Linux XP2 RVA 0x27a19d0
 inline lua_Number hksi_lua_tonumber(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0.0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0.0;
     return hks_obj_tonumber(L, object);
 }
 
 // Linux XP2 RVA 0x2d023e0
 inline int hksi_lua_isfunction(lua_State* L, int index) {
-    HksObject* const object = FindObject(L, index);
-    if (!IsValid(L, index)) return 0;
+    HksObject* object;
+    if (!LookUp(L, index, object)) return 0;
     return hks_obj_isfunction(object);
 }
 
