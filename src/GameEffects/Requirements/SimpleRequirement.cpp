@@ -54,8 +54,6 @@ const std::string& SimpleRequirement::ToString() const {
     return m_String;
 }
 
-// Linux XP2 RVA 0x233a290
-void SimpleRequirement::Invalidate() { SetState(true); }
 
 // Linux XP2 RVA 0x233adc0
 bool SimpleRequirement::GetProgress(int & current, int & total) const {
@@ -110,15 +108,7 @@ const RequirementDefinitionReference& SimpleRequirement::GetDefinition() const {
     return m_Definition;
 }
 
-// Linux XP2 RVA 0x233ad90
-const ModifierObjectReference& SimpleRequirement::GetContext() const {
-    return m_Context;
-}
 
-// Linux XP2 RVA 0x2339b70
-const ModifierObjectReference& SimpleRequirement::GetSubject() const {
-    return m_Subject;
-}
 
 // Linux XP2 RVA 0x233ae00
 IRequirement::OnStateChangedEvent& SimpleRequirement::GetOnStateChanged() {

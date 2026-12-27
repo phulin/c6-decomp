@@ -48,10 +48,6 @@ void GameEffects::Instance::Initialize() {
     validation.PostInit_CheckCachedModifierDefinitions();
 }
 
-// Linux XP2 RVA 0x23291c0
-GameEffects::ModifierSystem & GameEffects::Instance::GetModifierSystem() {
-    return *m_ModifierSystem;
-}
 
 
 

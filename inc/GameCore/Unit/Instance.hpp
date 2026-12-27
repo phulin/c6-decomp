@@ -442,7 +442,7 @@ public:
     // XP2 declaration 0x24227f0
     void ChangeEraStrengthModifier(int iDelta);
     // XP2 declaration 0x20dee90
-    bool IsCombat() const;
+    bool IsCombat() const { return GetCombat(false) > 0 || GetRangedCombat() > 0 || GetBombardCombat() > 0; }
     // XP2 declaration 0x2182390
     bool CanAttack() const;
     // XP2 declaration 0x28e0800

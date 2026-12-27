@@ -24,9 +24,11 @@ unsigned int Calendar::IncrementReference() {
 
 // Linux XP2 RVA 0x2c79270
 unsigned int Calendar::DecrementReference() {
-    if (m_uiRefCount != 1) return --m_uiRefCount;
-    delete this;
-    return 0;
+    if (m_uiRefCount == 1) {
+        delete this;
+        return 0;
+    }
+    return --m_uiRefCount;
 }
 
 } // namespace GameCore::Exports

@@ -30,9 +30,11 @@ unsigned int CityGrowth::IncrementReference() {
 
 // Linux XP2 RVA 0x2c7be40
 unsigned int CityGrowth::DecrementReference() {
-    if (m_uiRefCount != 1) return --m_uiRefCount;
-    delete this;
-    return 0;
+    if (m_uiRefCount == 1) {
+        delete this;
+        return 0;
+    }
+    return --m_uiRefCount;
 }
 
 } // namespace GameCore::Exports

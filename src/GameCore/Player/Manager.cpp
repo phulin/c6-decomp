@@ -583,7 +583,7 @@ uint Manager::RegisterAIComponent(const char* pszComponentName, CreateAIComponen
     return uiIndex;
 }
 
-static Manager* ms_pkInstance;
+Manager* Manager::ms_pkInstance;
 
 // Linux XP2 RVA 0x2b51640
 Manager::~Manager() {
@@ -651,10 +651,6 @@ Manager::PropertyMap & Manager::EditDefaultProperties() {
     return m_kDefaultProperties;
 }
 
-// Linux XP2 RVA 0x2b53260
-Manager & Manager::GetInstance() {
-    return *ms_pkInstance;
-}
 
 // Linux XP2 RVA 0x2b53270
 const Manager & Manager::Get() {

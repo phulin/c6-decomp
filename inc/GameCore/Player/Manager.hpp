@@ -259,7 +259,8 @@ public:
     // XP2 declaration 0x2b52fe0
     GameCore::Player::Manager::PropertyMap & EditDefaultProperties();
     // XP2 declaration 0x2b53260
-    static GameCore::Player::Manager & GetInstance();
+    static GameCore::Player::Manager * ms_pkInstance;
+    static GameCore::Player::Manager & GetInstance() { return *ms_pkInstance; }
     // XP2 declaration 0x2b53270
     static const GameCore::Player::Manager & Get();
     // XP2 declaration 0x2b53280

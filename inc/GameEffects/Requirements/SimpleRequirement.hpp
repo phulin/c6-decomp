@@ -43,9 +43,9 @@ public:
     // XP2 declaration 0x233ad80
     virtual const GameEffects::RequirementDefinitionReference & GetDefinition() const;
     // XP2 declaration 0x233ad90
-    virtual const GameEffects::ModifierObjectReference & GetContext() const final;
+    virtual const GameEffects::ModifierObjectReference & GetContext() const final { return m_Context; }
     // XP2 declaration 0x2339b70
-    virtual const GameEffects::ModifierObjectReference & GetSubject() const final;
+    virtual const GameEffects::ModifierObjectReference & GetSubject() const final { return m_Subject; }
     // XP2 declaration 0x233ada0
     virtual GameEffects::RequirementState GetState();
     // XP2 declaration 0x233ad30
@@ -63,7 +63,7 @@ public:
     // XP2 declaration 0x233adf0
     virtual bool IsEphemeral() const;
     // XP2 declaration 0x233a290
-    void Invalidate();
+    void Invalidate() { SetState(true); }
     // XP2 declaration 0x233ae00
     virtual GameEffects::IRequirement::OnStateChangedEvent & GetOnStateChanged();
     // XP2 declaration 0x233ae10

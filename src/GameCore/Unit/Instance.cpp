@@ -833,10 +833,6 @@ void Instance::ChangeParkCharges(int iChange) {
 
 
 
-// Linux XP2 RVA 0x20dee90
-bool Instance::IsCombat() const {
-    return GetCombat(false) > 0 || GetRangedCombat() > 0 || GetBombardCombat() > 0;
-}
 
 
 

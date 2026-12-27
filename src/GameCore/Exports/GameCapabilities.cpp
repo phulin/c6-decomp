@@ -24,9 +24,11 @@ unsigned int GameCapabilities::IncrementReference() {
 
 // Linux XP2 RVA 0x293b340
 unsigned int GameCapabilities::DecrementReference() {
-    if (m_uiRefCount != 1) return --m_uiRefCount;
-    delete this;
-    return 0;
+    if (m_uiRefCount == 1) {
+        delete this;
+        return 0;
+    }
+    return --m_uiRefCount;
 }
 
 } // namespace GameCore::Exports

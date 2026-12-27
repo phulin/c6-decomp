@@ -182,7 +182,7 @@ public:
     // XP2 declaration 0x2425200
     int GetMaxGameTurns() const;
     // XP2 declaration 0x1fe4810
-    int GetCurrentGameTurn() const;
+    int GetCurrentGameTurn() const { return m_iCurrentTurn.get(); }
     // XP2 declaration 0x29fb730
     void SetCurrentGameTurn(int iTurn);
     // XP2 declaration 0x2661d50

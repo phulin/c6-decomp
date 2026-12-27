@@ -265,8 +265,6 @@ bool GameCore::Game::Instance::IsInitialized() const { return m_Initialized; }
 
 
 
-// Linux XP2 RVA 0x1fe4810
-int GameCore::Game::Instance::GetCurrentGameTurn() const { return m_iCurrentTurn.get(); }
 
 
 
