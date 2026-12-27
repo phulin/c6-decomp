@@ -43,8 +43,8 @@ bool AdjustReligiousSpreadDistance::Initialize(const GameEffects::EffectParamete
 
 // Linux XP2 RVA 0x2353b50
 bool AdjustReligiousSpreadDistance::Apply(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religionType] = source;
+    auto  c6b21 = object; auto& beliefType = std::get<0>(c6b21); (void)beliefType; auto& source = std::get<1>(c6b21); (void)source;
+    auto  c6b22 = source; auto& player = std::get<0>(c6b22); (void)player; auto& religionType = std::get<1>(c6b22); (void)religionType;
     (void)beliefType;
     (void)religionType;
     GameCore::Context::Globals::GetPlayer(player).EditReligion().ChangeSpreadDistance(m_iDistanceChange);
@@ -53,8 +53,8 @@ bool AdjustReligiousSpreadDistance::Apply(GameEffects::BeliefReference object) {
 
 // Linux XP2 RVA 0x2353b90
 bool AdjustReligiousSpreadDistance::Remove(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religionType] = source;
+    auto  c6b23 = object; auto& beliefType = std::get<0>(c6b23); (void)beliefType; auto& source = std::get<1>(c6b23); (void)source;
+    auto  c6b24 = source; auto& player = std::get<0>(c6b24); (void)player; auto& religionType = std::get<1>(c6b24); (void)religionType;
     (void)beliefType;
     (void)religionType;
     GameCore::Context::Globals::GetPlayer(player).EditReligion().ChangeSpreadDistance(-m_iDistanceChange);

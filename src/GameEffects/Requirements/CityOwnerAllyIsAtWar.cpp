@@ -29,7 +29,7 @@ bool CityOwnerAllyIsAtWar::OnInitialize(const GameEffects::RequirementParameters
     auto* alliance = GetContext()->QueryInterface<GameEffects::IAllianceInterface>();
     auto* cityInterface = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
     if (alliance && cityInterface && cityInterface->GetCity()) {
-        const auto [first, second, allianceType] = alliance->GetAlliance();
+        const auto  c6b38 = alliance->GetAlliance(); auto& first = std::get<0>(c6b38); (void)first; auto& second = std::get<1>(c6b38); (void)second; auto& allianceType = std::get<2>(c6b38); (void)allianceType;
         (void)allianceType;
         const auto owner = cityInterface->GetCity()->GetOwner();
         if (owner == first) {

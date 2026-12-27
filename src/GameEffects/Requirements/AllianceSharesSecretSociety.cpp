@@ -22,7 +22,7 @@ void AllianceSharesSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes p
     auto* context = const_cast<IModifierObject*>(GetContext().get());
     auto* alliance = context->QueryInterface<IAllianceInterface>();
     if (!alliance) return;
-    const auto [first, second, type] = alliance->GetAlliance();
+    const auto  c6b36 = alliance->GetAlliance(); auto& first = std::get<0>(c6b36); (void)first; auto& second = std::get<1>(c6b36); (void)second; auto& type = std::get<2>(c6b36); (void)type;
     if (player == first || player == second) Invalidate();
 }
 
@@ -49,7 +49,7 @@ bool AllianceSharesSecretSociety::OnInitialize(const RequirementParameters& para
 RequirementState AllianceSharesSecretSociety::Test() {
     const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
     if (alliance) {
-        const auto [first, second, type] = alliance->GetAlliance();
+        const auto  c6b37 = alliance->GetAlliance(); auto& first = std::get<0>(c6b37); (void)first; auto& second = std::get<1>(c6b37); (void)second; auto& type = std::get<2>(c6b37); (void)type;
         const auto society = GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(first, second);
         if (society != GameCore::SecretSocietyTypes::NO_SECRET_SOCIETY) return RequirementState::Met;
     }

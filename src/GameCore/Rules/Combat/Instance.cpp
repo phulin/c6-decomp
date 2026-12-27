@@ -1829,8 +1829,8 @@ FixedPoint Instance::GetDefenseStrengthModifier(
                         GameEffects::IAllianceInterface* allianceInterface =
                             owner->TryQueryInterface<GameEffects::IAllianceInterface>();
                         if (allianceInterface) {
-                            const auto [firstPlayer, secondPlayer, allianceType] =
-                                allianceInterface->GetAlliance();
+                            const auto  c6b3 =
+                                allianceInterface->GetAlliance(); auto& firstPlayer = std::get<0>(c6b3); (void)firstPlayer; auto& secondPlayer = std::get<1>(c6b3); (void)secondPlayer; auto& allianceType = std::get<2>(c6b3); (void)allianceType;
                             (void)allianceType;
                             if (firstPlayer == defenderID || secondPlayer == defenderID) {
                                 Localization::String szString =
@@ -2220,8 +2220,8 @@ FixedPoint Instance::GetAttackStrengthModifier(
                         GameEffects::IAllianceInterface* allianceInterface =
                             owner->QueryInterface<GameEffects::IAllianceInterface>();
                         if (allianceInterface) {
-                            const auto [firstPlayer, secondPlayer, allianceType] =
-                                allianceInterface->GetAlliance();
+                            const auto  c6b4 =
+                                allianceInterface->GetAlliance(); auto& firstPlayer = std::get<0>(c6b4); (void)firstPlayer; auto& secondPlayer = std::get<1>(c6b4); (void)secondPlayer; auto& allianceType = std::get<2>(c6b4); (void)allianceType;
                             (void)allianceType;
                             if (firstPlayer == attackerID || secondPlayer == attackerID) {
                                 Localization::String szString =

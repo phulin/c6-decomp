@@ -123,13 +123,13 @@ void Manager::DetachScoreListeners() {
 
 // Linux XP2 RVA 0x292ebc0
 const Instance * Manager::GetEmergency(const GameEffects::EmergencyReference emergency) const {
-    const auto& [target, type, turn] = emergency;
+    const auto& c6b0 = emergency; auto& target = std::get<0>(c6b0); (void)target; auto& type = std::get<1>(c6b0); (void)type; auto& turn = std::get<2>(c6b0); (void)turn;
     return turn == -1 ? GetEmergency(target, type) : GetEmergency(target, type, turn);
 }
 
 // Linux XP2 RVA 0x292ea00
 Instance * Manager::EditEmergency(const GameEffects::EmergencyReference emergency) {
-    const auto& [target, type, turn] = emergency;
+    const auto& c6b1 = emergency; auto& target = std::get<0>(c6b1); (void)target; auto& type = std::get<1>(c6b1); (void)type; auto& turn = std::get<2>(c6b1); (void)turn;
     return turn == -1 ? EditEmergency(target, type) : EditEmergency(target, type, turn);
 }
 

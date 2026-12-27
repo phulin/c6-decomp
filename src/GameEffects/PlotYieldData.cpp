@@ -152,8 +152,8 @@ void PlotYieldData::ChangePlotYield(GameCore::YieldTypes type, int amount) {
 
 // Linux XP2 RVA 0x23f1cb0
 int PlotYieldData::GetPlotYield(GameCore::YieldTypes type) const {
-    for (const auto& [yield, value] : m_PlotYields)
-        if (yield == type) return value;
+    for (const auto& c6b32 : m_PlotYields) { auto& yield = std::get<0>(c6b32); (void)yield; auto& value = std::get<1>(c6b32); (void)value;
+        if (yield == type) return value; }
     return 0;
 }
 

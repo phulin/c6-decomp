@@ -26,7 +26,7 @@ RequirementState PlayerIsReligionFounder::Test() {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
     if (context) {
         if (subject) {
-            const auto [founder, type] = context->GetReligion();
+            const auto  c6b39 = context->GetReligion(); auto& founder = std::get<0>(c6b39); (void)founder; auto& type = std::get<1>(c6b39); (void)type;
             if (const auto* player = subject->GetPlayer()) {
                 const auto& religion = player->GetReligion();
                 if (religion.IsReligionCreatedBy(type, founder))

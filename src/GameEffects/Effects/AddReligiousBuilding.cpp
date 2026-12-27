@@ -46,8 +46,8 @@ bool AddReligiousBuilding::Initialize(const GameEffects::EffectParameters & para
 
 // Linux XP2 RVA 0x2344420
 bool AddReligiousBuilding::Apply(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religion] = source;
+    auto  c6b7 = object; auto& beliefType = std::get<0>(c6b7); (void)beliefType; auto& source = std::get<1>(c6b7); (void)source;
+    auto  c6b8 = source; auto& player = std::get<0>(c6b8); (void)player; auto& religion = std::get<1>(c6b8); (void)religion;
     (void)beliefType;
     (void)player;
     GameCore::Game::Religion * gameReligion = &GameCore::Game::Religion::Edit();

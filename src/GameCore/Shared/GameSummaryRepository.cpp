@@ -85,7 +85,7 @@ bool GameSummaryRepository::GetDataSetValue(uint index, uint player, uint turn, 
     unsigned previous = 0;
     bool found = false;
     for (auto it = values.rbegin(); it != values.rend(); ++it) {
-        const auto& [owner, time, sample] = *it;
+        const auto& c6b5 = *it; auto& owner = std::get<0>(c6b5); (void)owner; auto& time = std::get<1>(c6b5); (void)time; auto& sample = std::get<2>(c6b5); (void)sample;
         if (owner == player) {
             if (time == turn) {
                 value = sample;
@@ -115,7 +115,7 @@ bool GameSummaryRepository::AddValueToDataSet(uint index, uint player, uint turn
     unsigned previous = 0;
     auto position = values.cend();
     for (auto it = values.rbegin(); it != values.rend(); ++it) {
-        auto& [owner, time, sample] = *it;
+        auto& c6b6 = *it; auto& owner = std::get<0>(c6b6); (void)owner; auto& time = std::get<1>(c6b6); (void)time; auto& sample = std::get<2>(c6b6); (void)sample;
         if (owner == player) {
             if (time == turn) {
                 sample += value;

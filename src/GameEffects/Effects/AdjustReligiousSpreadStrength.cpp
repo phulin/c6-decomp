@@ -43,8 +43,8 @@ bool AdjustReligiousSpreadStrength::Initialize(const GameEffects::EffectParamete
 
 // Linux XP2 RVA 0x2353d20
 bool AdjustReligiousSpreadStrength::Apply(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religionType] = source;
+    auto  c6b25 = object; auto& beliefType = std::get<0>(c6b25); (void)beliefType; auto& source = std::get<1>(c6b25); (void)source;
+    auto  c6b26 = source; auto& player = std::get<0>(c6b26); (void)player; auto& religionType = std::get<1>(c6b26); (void)religionType;
     (void)beliefType;
     (void)religionType;
     GameCore::Context::Globals::GetPlayer(player).EditReligion().SetSpreadModifier(
@@ -54,8 +54,8 @@ bool AdjustReligiousSpreadStrength::Apply(GameEffects::BeliefReference object) {
 
 // Linux XP2 RVA 0x2353d60
 bool AdjustReligiousSpreadStrength::Remove(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religionType] = source;
+    auto  c6b27 = object; auto& beliefType = std::get<0>(c6b27); (void)beliefType; auto& source = std::get<1>(c6b27); (void)source;
+    auto  c6b28 = source; auto& player = std::get<0>(c6b28); (void)player; auto& religionType = std::get<1>(c6b28); (void)religionType;
     (void)beliefType;
     (void)religionType;
     GameCore::Context::Globals::GetPlayer(player).EditReligion().SetSpreadModifier(0, GameCore::TechTypes(-1), 0);

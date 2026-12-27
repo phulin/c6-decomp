@@ -65,7 +65,7 @@ void PushScopedInstanceTypeName(lua_State*, int);
 bool CheckScopedInstanceType(lua_State*, int, const char*);
 
 namespace detail {
-inline constexpr int lightUserdata = 2;
-inline constexpr int table = 5;
+static constexpr int lightUserdata = 2;
+static constexpr int table = 5;
 }
 }

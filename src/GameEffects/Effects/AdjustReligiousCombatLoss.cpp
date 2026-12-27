@@ -36,8 +36,8 @@ bool AdjustReligiousCombatLoss::Initialize(const GameEffects::EffectParameters &
 
 // Linux XP2 RVA 0x2353a20
 bool AdjustReligiousCombatLoss::Apply(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religionType] = source;
+    auto  c6b17 = object; auto& beliefType = std::get<0>(c6b17); (void)beliefType; auto& source = std::get<1>(c6b17); (void)source;
+    auto  c6b18 = source; auto& player = std::get<0>(c6b18); (void)player; auto& religionType = std::get<1>(c6b18); (void)religionType;
     (void)beliefType;
     (void)religionType;
     GameCore::Context::Globals::GetPlayer(player)
@@ -48,8 +48,8 @@ bool AdjustReligiousCombatLoss::Apply(GameEffects::BeliefReference object) {
 
 // Linux XP2 RVA 0x2353a60
 bool AdjustReligiousCombatLoss::Remove(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religionType] = source;
+    auto  c6b19 = object; auto& beliefType = std::get<0>(c6b19); (void)beliefType; auto& source = std::get<1>(c6b19); (void)source;
+    auto  c6b20 = source; auto& player = std::get<0>(c6b20); (void)player; auto& religionType = std::get<1>(c6b20); (void)religionType;
     (void)beliefType;
     (void)religionType;
     GameCore::Context::Globals::GetPlayer(player)

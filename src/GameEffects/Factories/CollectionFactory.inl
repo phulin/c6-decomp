@@ -56,7 +56,7 @@ ModifierCollectionReference CollectionFactory<CollectionType>::Create(const Coll
 // Linux XP2 template CollectionFactory.GetExistingCollection
 template<class CollectionType>
 ModifierCollectionReference CollectionFactory<CollectionType>::GetExistingCollection(int ownerId) const {
-    for (const auto& [id, weak] : m_Collections) {
+    for (const auto& c6b29 : m_Collections) { auto& id = std::get<0>(c6b29); (void)id; auto& weak = std::get<1>(c6b29); (void)weak;
         if (id == ownerId) {
             if (auto collection = weak.lock()) return std::move(collection);
         }
@@ -68,7 +68,7 @@ ModifierCollectionReference CollectionFactory<CollectionType>::GetExistingCollec
 template<class CollectionType>
 void CollectionFactory<CollectionType>::RegisterExistingCollection(
     ModifierCollectionReference collection, int ownerId) {
-    for (auto& [id, weak] : m_Collections) {
+    for (auto& c6b30 : m_Collections) { auto& id = std::get<0>(c6b30); (void)id; auto& weak = std::get<1>(c6b30); (void)weak;
         if (weak.expired()) {
             id = ownerId;
             weak = collection;

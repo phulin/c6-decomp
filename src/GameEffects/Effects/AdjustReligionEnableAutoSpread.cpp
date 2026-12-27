@@ -35,8 +35,8 @@ bool AdjustReligionEnableAutoSpread::Initialize(const GameEffects::EffectParamet
 
 // Linux XP2 RVA 0x2353910
 bool AdjustReligionEnableAutoSpread::Apply(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religionType] = source;
+    auto  c6b15 = object; auto& beliefType = std::get<0>(c6b15); (void)beliefType; auto& source = std::get<1>(c6b15); (void)source;
+    auto  c6b16 = source; auto& player = std::get<0>(c6b16); (void)player; auto& religionType = std::get<1>(c6b16); (void)religionType;
     (void)beliefType;
     (void)player;
     GameCore::Game::Religion* religions = &GameCore::Game::Religion::Edit();

@@ -72,7 +72,7 @@ bool PlayerDistrictThreshold::OnInitialize(const GameEffects::RequirementParamet
     std::weak_ptr<PlayerDistrictThreshold> city_destroyed_weak =
         std::static_pointer_cast<PlayerDistrictThreshold>(shared_from_this());
     auto city_destroyed = [city_destroyed_weak](const GameCore::City::Instance * city) {
-        if (auto self = city_destroyed_weak.lock(); self && city) self->OnCityDestroyed(city);
+        if (auto self = city_destroyed_weak.lock()) if (city) self->OnCityDestroyed(city);
     };
     m_OnCityDestroyed = signals.OnCityDestroyed.Subscribe(city_destroyed);
 
@@ -80,7 +80,7 @@ bool PlayerDistrictThreshold::OnInitialize(const GameEffects::RequirementParamet
         std::static_pointer_cast<PlayerDistrictThreshold>(shared_from_this());
     auto city_population_changed =
         [city_population_changed_weak](const GameCore::City::Instance * city, int change) {
-            if (auto self = city_population_changed_weak.lock(); self && city)
+            if (auto self = city_population_changed_weak.lock()) if (city)
                 self->OnCityPopulationChanged(city, change);
         };
     m_OnCityPopulationChanged = signals.OnCityPopulationChanged.Subscribe(

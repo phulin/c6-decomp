@@ -36,8 +36,8 @@ bool AdjustReligionAwardsEnvoyReligiousPressure::Initialize(const GameEffects::E
 
 // Linux XP2 RVA 0x23a86b0
 bool AdjustReligionAwardsEnvoyReligiousPressure::Apply(GameEffects::BeliefReference object) {
-    auto [beliefType, source] = object;
-    auto [player, religionType] = source;
+    auto  c6b13 = object; auto& beliefType = std::get<0>(c6b13); (void)beliefType; auto& source = std::get<1>(c6b13); (void)source;
+    auto  c6b14 = source; auto& player = std::get<0>(c6b14); (void)player; auto& religionType = std::get<1>(c6b14); (void)religionType;
     (void)beliefType;
     (void)player;
     GameCore::Game::Religion * religion = &GameCore::Game::Religion::Edit();

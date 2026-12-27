@@ -49,7 +49,7 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
         std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
     // Linux XP2 RVA 0x2416970
     auto listener2 = [weak2](const GameCore::City::Instance * city) {
-        if (auto self = weak2.lock(); self && city) self->OnCityDestroyed(city);
+        if (auto self = weak2.lock()) if (city) self->OnCityDestroyed(city);
     };
     m_OnCityDestroyed = signals.OnCityDestroyed.Subscribe(listener2);
 
@@ -60,7 +60,7 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
                              GameCore::BuildingTypes building,
                              int count,
                              bool original) {
-        if (auto self = weak3.lock(); self && city)
+        if (auto self = weak3.lock()) if (city)
             self->OnBuildingConstructed(city, building, count, original);
     };
     m_OnBuildingConstructed = signals.OnBuildingConstructed.Subscribe(listener3);
@@ -72,7 +72,7 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
                              GameCore::BuildingTypes building,
                              int count,
                              bool original) {
-        if (auto self = weak4.lock(); self && city)
+        if (auto self = weak4.lock()) if (city)
             self->OnBuildingDestroyed(city, building, count, original);
     };
     m_OnBuildingDestroyed = signals.OnBuildingDestroyed.Subscribe(listener4);
@@ -83,7 +83,7 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
     auto listener5 = [weak5](const GameCore::City::Instance * city,
                              GameCore::BuildingTypes building,
                              bool pillage) {
-        if (auto self = weak5.lock(); self && city)
+        if (auto self = weak5.lock()) if (city)
             self->OnBuildingPillageChanged(city, building, pillage);
     };
     m_OnBuildingPillageChanged = signals.OnBuildingPillageChanged.Subscribe(listener5);

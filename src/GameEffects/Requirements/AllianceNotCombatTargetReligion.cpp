@@ -40,7 +40,7 @@ void AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AllianceNotCombatTargetReligion::OnInitialize(const RequirementParameters&) {
     auto state = RequirementState::NeverMet;
     if (const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>()) {
-        const auto [first, second, type] = alliance->GetAlliance();
+        const auto  c6b35 = alliance->GetAlliance(); auto& first = std::get<0>(c6b35); (void)first; auto& second = std::get<1>(c6b35); (void)second; auto& type = std::get<2>(c6b35); (void)type;
         auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
         const auto& players = GameCore::Context::Globals::GetPlayerManager();
         if (subject) {

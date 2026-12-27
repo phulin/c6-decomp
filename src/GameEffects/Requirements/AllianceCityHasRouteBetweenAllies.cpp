@@ -60,7 +60,7 @@ RequirementState AllianceCityHasRouteBetweenAllies::Test() {
     const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
     auto state = RequirementState::NotMet;
     if (alliance) {
-        const auto [first, second, type] = alliance->GetAlliance();
+        const auto  c6b33 = alliance->GetAlliance(); auto& first = std::get<0>(c6b33); (void)first; auto& second = std::get<1>(c6b33); (void)second; auto& type = std::get<2>(c6b33); (void)type;
         const auto* view = GetSubject()->QueryInterface<ICityInterface>();
         const auto* city = view ? view->GetCity() : nullptr;
         if (city) {
@@ -87,7 +87,7 @@ void AllianceCityHasRouteBetweenAllies::OnRouteChanged(GameCore::Player::CityID 
     const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
     if (!city || !alliance) return;
 
-    const auto [first, second, type] = alliance->GetAlliance();
+    const auto  c6b34 = alliance->GetAlliance(); auto& first = std::get<0>(c6b34); (void)first; auto& second = std::get<1>(c6b34); (void)second; auto& type = std::get<2>(c6b34); (void)type;
     const auto owner = cityInterface->GetCity()->GetOwner();
     if (citya == city->GetComponentID() &&
         receivingPlayer == (owner == first ? second : first)) {
