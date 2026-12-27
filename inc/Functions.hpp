@@ -298,175 +298,175 @@ bool IsNullOrEmpty(const char * szString);
 // XP2 declaration 0x233d5a0
 void VerifyGameCoreThread_Impl();
 // XP2 declaration 0x2775770
-int hks_obj_isboolean(const HksObject * x);
+inline int hks_obj_isboolean(const HksObject * x);
 // XP2 declaration 0x2d024b0
-int hks_obj_isfunction(const HksObject * x);
+inline int hks_obj_isfunction(const HksObject * x);
 // XP2 declaration 0x276ff20
-int hks_obj_isnil(const HksObject * x);
+inline int hks_obj_isnil(const HksObject * x);
 // XP2 declaration 0x2773c20
-int hks_obj_isstring(const HksObject * x);
+inline int hks_obj_isstring(const HksObject * x);
 // XP2 declaration 0x2775680
-int hks_obj_istable(const HksObject * x);
+inline int hks_obj_istable(const HksObject * x);
 // XP2 declaration 0x276efb0
-void hks_obj_newboolean(int b, HksObject * ret);
+inline void hks_obj_newboolean(int b, HksObject * ret);
 // XP2 declaration 0x276db70
-void hks_obj_newinteger(HksInteger n, HksObject * ret);
+inline void hks_obj_newinteger(HksInteger n, HksObject * ret);
 // XP2 declaration 0x2770340
-void hks_obj_newlightuserdata(void * p, HksObject * ret);
+inline void hks_obj_newlightuserdata(void * p, HksObject * ret);
 // XP2 declaration 0x276db20
-void hks_obj_newnil(HksObject * ret);
+inline void hks_obj_newnil(HksObject * ret);
 // XP2 declaration 0x2773d40
-void hks_obj_newnumber(HksNumber n, HksObject * ret);
+inline void hks_obj_newnumber(HksNumber n, HksObject * ret);
 // XP2 declaration 0x276df50
-void * hks_obj_touserdata(const HksObject * obj);
+inline void * hks_obj_touserdata(const HksObject * obj);
 // XP2 declaration 0x276dd80
-int hks_obj_type(const HksObject * obj);
+inline int hks_obj_type(const HksObject * obj);
 // XP2 declaration 0x276dda0
-void hksi_lua_getfield(lua_State * s, int index, const char * k);
+inline void hksi_lua_getfield(lua_State * s, int index, const char * k);
 // XP2 declaration 0x276fff0
-void hksi_lua_getglobal(lua_State * s, const char * k);
+inline void hksi_lua_getglobal(lua_State * s, const char * k);
 // XP2 declaration 0x276dca0
-int hksi_lua_gettop(lua_State * s);
+inline int hksi_lua_gettop(lua_State * s);
 // XP2 declaration 0x276d7a0
-void hksi_lua_insert(lua_State * s, int index);
+inline void hksi_lua_insert(lua_State * s, int index);
 // XP2 declaration 0x27756a0
-int hksi_lua_isboolean(lua_State * s, int index);
+inline int hksi_lua_isboolean(lua_State * s, int index);
 // XP2 declaration 0x2d023e0
-int hksi_lua_isfunction(lua_State * s, int index);
+inline int hksi_lua_isfunction(lua_State * s, int index);
 // XP2 declaration 0x276fe50
-int hksi_lua_isnil(lua_State * s, int index);
+inline int hksi_lua_isnil(lua_State * s, int index);
 // XP2 declaration 0x2770860
-int hksi_lua_isnumber(lua_State * s, int index);
+inline int hksi_lua_isnumber(lua_State * s, int index);
 // XP2 declaration 0x2773b50
-int hksi_lua_isstring(lua_State * s, int index);
+inline int hksi_lua_isstring(lua_State * s, int index);
 // XP2 declaration 0x27755b0
-int hksi_lua_istable(lua_State * s, int index);
+inline int hksi_lua_istable(lua_State * s, int index);
 // XP2 declaration 0x2d024e0
-int hksi_lua_next(lua_State * s, int index);
+inline int hksi_lua_next(lua_State * s, int index);
 // XP2 declaration 0x279e840
-size_t hksi_lua_objlen(lua_State * s, int index);
+inline size_t hksi_lua_objlen(lua_State * s, int index);
 // XP2 declaration 0x276db30
-void hksi_lua_pop(lua_State * s, int n);
+inline void hksi_lua_pop(lua_State * s, int n);
 // XP2 declaration 0x276ef80
-void hksi_lua_pushboolean(lua_State * s, int b);
+inline void hksi_lua_pushboolean(lua_State * s, int b);
 // XP2 declaration 0x276db40
-void hksi_lua_pushinteger(lua_State * s, HksInteger n);
+inline void hksi_lua_pushinteger(lua_State * s, HksInteger n);
 // XP2 declaration 0x2770310
-void hksi_lua_pushlightuserdata(lua_State * s, void * p);
+inline void hksi_lua_pushlightuserdata(lua_State * s, void * p);
 // XP2 declaration 0x276d900
-void hksi_lua_pushlstring(lua_State * s, const char * str, size_t l);
+inline void hksi_lua_pushlstring(lua_State * s, const char * str, size_t l);
 // XP2 declaration 0x276d8d0
-void hksi_lua_pushnil(lua_State * s);
+inline void hksi_lua_pushnil(lua_State * s);
 // XP2 declaration 0x2773d10
-void hksi_lua_pushnumber(lua_State * s, HksNumber n);
+inline void hksi_lua_pushnumber(lua_State * s, HksNumber n);
 // XP2 declaration 0x276d760
-void hksi_lua_pushstring(lua_State * s, const char * str);
+inline void hksi_lua_pushstring(lua_State * s, const char * str);
 // XP2 declaration 0x27701a0
-void hksi_lua_pushvalue(lua_State * s, int index);
+inline void hksi_lua_pushvalue(lua_State * s, int index);
 // XP2 declaration 0x2770260
-void hksi_lua_rawget(lua_State * s, int index);
+inline void hksi_lua_rawget(lua_State * s, int index);
 // XP2 declaration 0x278af90
-void hksi_lua_rawgeti(lua_State * s, int index, int n);
+inline void hksi_lua_rawgeti(lua_State * s, int index, int n);
 // XP2 declaration 0x2770000
-void hksi_lua_rawset(lua_State * s, int index);
+inline void hksi_lua_rawset(lua_State * s, int index);
 // XP2 declaration 0x276db80
-void hksi_lua_rawseti(lua_State * s, int index, int n);
+inline void hksi_lua_rawseti(lua_State * s, int index, int n);
 // XP2 declaration 0x2770350
-void hksi_lua_remove(lua_State * s, int index);
+inline void hksi_lua_remove(lua_State * s, int index);
 // XP2 declaration 0x276d700
-void hksi_lua_setfield(lua_State * s, int index, const char * k);
+inline void hksi_lua_setfield(lua_State * s, int index, const char * k);
 // XP2 declaration 0x2770250
-void hksi_lua_setglobal(lua_State * s, const char * k);
+inline void hksi_lua_setglobal(lua_State * s, const char * k);
 // XP2 declaration 0x27700c0
-int hksi_lua_setmetatable(lua_State * s, int index);
+inline int hksi_lua_setmetatable(lua_State * s, int index);
 // XP2 declaration 0x276d810
-void hksi_lua_settable(lua_State * s, int index);
+inline void hksi_lua_settable(lua_State * s, int index);
 // XP2 declaration 0x276df80
-void hksi_lua_settop(lua_State * s, int index);
+inline void hksi_lua_settop(lua_State * s, int index);
 // XP2 declaration 0x2773d50
-int hksi_lua_toboolean(lua_State * s, int index);
+inline int hksi_lua_toboolean(lua_State * s, int index);
 // XP2 declaration 0x276e590
-HksInteger hksi_lua_tointeger(lua_State * s, int index);
+inline HksInteger hksi_lua_tointeger(lua_State * s, int index);
 // XP2 declaration 0x27a19d0
-HksNumber hksi_lua_tonumber(lua_State * s, int index);
+inline HksNumber hksi_lua_tonumber(lua_State * s, int index);
 // XP2 declaration 0x2773c40
-const char * hksi_lua_tostring(lua_State * s, int index);
+inline const char * hksi_lua_tostring(lua_State * s, int index);
 // XP2 declaration 0x276de80
-void * hksi_lua_touserdata(lua_State * s, int index);
+inline void * hksi_lua_touserdata(lua_State * s, int index);
 // XP2 declaration 0x276dcb0
-int hksi_lua_type(lua_State * s, int index);
+inline int hksi_lua_type(lua_State * s, int index);
 // XP2 declaration 0x276db10
-hksSize hkss_stringLength(const char * str);
+inline hksSize hkss_stringLength(const char * str);
 // XP2 declaration 0x276dc70
-void lua_getfield(lua_State * s, int index, const char * k);
+inline void lua_getfield(lua_State * s, int index, const char * k);
 // XP2 declaration 0x276ff40
-void lua_getglobal(lua_State * s, const char * k);
+inline void lua_getglobal(lua_State * s, const char * k);
 // XP2 declaration 0x276dc40
-int lua_gettop(lua_State * s);
+inline int lua_gettop(lua_State * s);
 // XP2 declaration 0x27754b0
-int lua_isboolean(lua_State * s, int index);
+inline int lua_isboolean(lua_State * s, int index);
 // XP2 declaration 0x2d023d0
-int lua_isfunction(lua_State * s, int index);
+inline int lua_isfunction(lua_State * s, int index);
 // XP2 declaration 0x276f990
-int lua_isnil(lua_State * s, int index);
+inline int lua_isnil(lua_State * s, int index);
 // XP2 declaration 0x2770850
-int lua_isnumber(lua_State * s, int index);
+inline int lua_isnumber(lua_State * s, int index);
 // XP2 declaration 0x2773810
-int lua_isstring(lua_State * s, int index);
+inline int lua_isstring(lua_State * s, int index);
 // XP2 declaration 0x27754a0
-int lua_istable(lua_State * s, int index);
+inline int lua_istable(lua_State * s, int index);
 // XP2 declaration 0x2d024d0
-int lua_next(lua_State * s, int index);
+inline int lua_next(lua_State * s, int index);
 // XP2 declaration 0x279b5b0
-size_t lua_objlen(lua_State * s, int index);
+inline size_t lua_objlen(lua_State * s, int index);
 // XP2 declaration 0x276ff60
-void lua_pop(lua_State * s, int n);
+inline void lua_pop(lua_State * s, int n);
 // XP2 declaration 0x276ef10
-void lua_pushboolean(lua_State * s, int b);
+inline void lua_pushboolean(lua_State * s, int b);
 // XP2 declaration 0x276d690
-void lua_pushinteger(lua_State * s, HksInteger n);
+inline void lua_pushinteger(lua_State * s, HksInteger n);
 // XP2 declaration 0x276ffc0
-void lua_pushlightuserdata(lua_State * s, void * p);
+inline void lua_pushlightuserdata(lua_State * s, void * p);
 // XP2 declaration 0x2cc9c50
-void lua_pushlstring(lua_State * s, const char * str, size_t l);
+inline void lua_pushlstring(lua_State * s, const char * str, size_t l);
 // XP2 declaration 0x276ffe0
-void lua_pushnil(lua_State * s);
+inline void lua_pushnil(lua_State * s);
 // XP2 declaration 0x2773830
-void lua_pushnumber(lua_State * s, HksNumber n);
+inline void lua_pushnumber(lua_State * s, HksNumber n);
 // XP2 declaration 0x276e4b0
-void lua_pushstring(lua_State * s, const char * str);
+inline void lua_pushstring(lua_State * s, const char * str);
 // XP2 declaration 0x276ff90
-void lua_pushvalue(lua_State * s, int index);
+inline void lua_pushvalue(lua_State * s, int index);
 // XP2 declaration 0x276ffb0
-void lua_rawget(lua_State * s, int index);
+inline void lua_rawget(lua_State * s, int index);
 // XP2 declaration 0x278a420
-void lua_rawgeti(lua_State * s, int index, int n);
+inline void lua_rawgeti(lua_State * s, int index, int n);
 // XP2 declaration 0x276ff70
-void lua_rawset(lua_State * s, int index);
+inline void lua_rawset(lua_State * s, int index);
 // XP2 declaration 0x276d6b0
-void lua_rawseti(lua_State * s, int index, int n);
+inline void lua_rawseti(lua_State * s, int index, int n);
 // XP2 declaration 0x276ffd0
-void lua_remove(lua_State * s, int index);
+inline void lua_remove(lua_State * s, int index);
 // XP2 declaration 0x276d550
-void lua_setfield(lua_State * s, int index, const char * k);
+inline void lua_setfield(lua_State * s, int index, const char * k);
 // XP2 declaration 0x276ffa0
-void lua_setglobal(lua_State * s, const char * k);
+inline void lua_setglobal(lua_State * s, const char * k);
 // XP2 declaration 0x276ff80
-int lua_setmetatable(lua_State * s, int index);
+inline int lua_setmetatable(lua_State * s, int index);
 // XP2 declaration 0x276dc90
-void lua_settop(lua_State * s, int index);
+inline void lua_settop(lua_State * s, int index);
 // XP2 declaration 0x2773840
-bool lua_toboolean(lua_State * s, int index);
+inline bool lua_toboolean(lua_State * s, int index);
 // XP2 declaration 0x276e580
-HksInteger lua_tointeger(lua_State * s, int index);
+inline HksInteger lua_tointeger(lua_State * s, int index);
 // XP2 declaration 0x27a19c0
-HksNumber lua_tonumber(lua_State * s, int index);
+inline HksNumber lua_tonumber(lua_State * s, int index);
 // XP2 declaration 0x2773820
-const char * lua_tostring(lua_State * s, int index);
+inline const char * lua_tostring(lua_State * s, int index);
 // XP2 declaration 0x276dc80
-void * lua_touserdata(lua_State * s, int index);
+inline void * lua_touserdata(lua_State * s, int index);
 // XP2 declaration 0x276dc60
-int lua_type(lua_State * s, int index);
+inline int lua_type(lua_State * s, int index);
 // XP2 declaration 0x2c9b120
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::FixedPoint & readFrom);
 // XP2 declaration 0x2d55690

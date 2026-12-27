@@ -153,7 +153,7 @@ const bool BasicT<A, E>::Assign(BasicT&& other) {
 
 // Linux Civ6 VA 0x3c78f32
 template<class A, Encoding E>
-const BasicT<A, E>& BasicT<A, E>::operator=(BasicT&& other) {
+__declspec(noinline) const BasicT<A, E>& BasicT<A, E>::operator=(BasicT&& other) {
     Swap(other);
     return *this;
 }

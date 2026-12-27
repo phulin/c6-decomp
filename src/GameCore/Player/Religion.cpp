@@ -17,6 +17,7 @@
 #include "GameCore/Player/Religion.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "AutoVariableString.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Religion.cpp.h"
 
 namespace GameCore::Player {
