@@ -1,4 +1,5 @@
 #include "GameCore/Definition/GreatWork.inl"
+#include "c6elems.hpp"
 #include "GameCore/Definition/GreatWorkIndex.inl"
 #include "GameCore/Definition/Civic.inl"
 #include <EASTL/algorithm.h>

@@ -1,4 +1,5 @@
 #include "FAutoArchivePriority.inl"
+#include "c6elems.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/ParentPtr.inl"

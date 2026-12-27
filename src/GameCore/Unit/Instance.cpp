@@ -1,4 +1,5 @@
 #include "GameCore/Unit/GreatPersonAccess.inl"
+#include "c6elems.hpp"
 #include "GameCore/Reporting/Value.hpp"
 #include "FAutoArchivePriority.inl"
 #include "GameCore/IndexListDestructor.inl"

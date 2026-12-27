@@ -1,4 +1,5 @@
 #include <algorithm>
+#include "c6elems.hpp"
 #include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Cities.inl"
 #include "GameCore/Player/Instance.inl"

@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGameCapabilities.hpp"
+#include "uint.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "lua_State.hpp"

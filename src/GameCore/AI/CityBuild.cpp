@@ -1,4 +1,5 @@
 #include "GameCore/Definition/UnitPseudoYield.inl"
+#include "c6elems.hpp"
 #include "GameCore/Definition/PseudoYield.inl"
 #include "GameCore/AI/CityPlotEvaluation.inl"
 #include "GameCore/TPlotCoord2.inl"

@@ -1,4 +1,5 @@
 #include "Types/VectorAt.inl"
+#include "c6elems.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"

@@ -32,10 +32,6 @@ using PlayerObjectHash = _Hash<_Umap_traits<int, int,
     std::allocator<std::pair<const int, int>>, false>>;
 
 // XP2's PlayerTypes converts to an int key by itself (0x2a25a80).
-template<> template<>
-inline auto PlayerObjectHash::emplace(GameCore::PlayerTypes&& ePlayer, int& iObject) -> std::pair<iterator, bool> {
-    return emplace(int(ePlayer), iObject);
-}
 
 } // namespace std::MSVC2012::Detail
 

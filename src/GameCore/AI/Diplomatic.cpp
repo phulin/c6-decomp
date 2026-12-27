@@ -1,4 +1,6 @@
 #include "GameCore/Definition/DiplomaticAction.inl"
+#include "c6elems.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "GameCore/AI/BehaviorTree/DecisionState.hpp"
 #include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Game/Climate/ResourceConsumed.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "GameCore/Game/Climate/CarbonSequestered.hpp"
 #include "GameCore/Game/Climate/Drought.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"

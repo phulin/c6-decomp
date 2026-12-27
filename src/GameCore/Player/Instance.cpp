@@ -1,4 +1,6 @@
 #include "GameCore/Player/Alive.inl"
+#include "c6elems.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/CityReligionAnalysis.hpp"

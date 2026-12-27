@@ -1,5 +1,6 @@
 #pragma once
 
+#include "uint32.hpp"
 #include "Libraries.hpp"
 
 #include "Platform/ReadWriteLock.hpp"

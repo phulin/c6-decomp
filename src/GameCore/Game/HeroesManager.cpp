@@ -1,4 +1,5 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "c6elems.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Game/Signals.inl"

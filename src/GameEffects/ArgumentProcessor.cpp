@@ -11,7 +11,6 @@
 
 #include <algorithm>
 #include <cctype>
-#include <string_view>
 
 namespace GameEffects {
 namespace {
@@ -21,7 +20,6 @@ namespace {
 struct DelimiterTraits : std::char_traits<char> {
     static constexpr bool (*eq)(char, char) = std::char_traits<char>::eq;
 };
-using DelimiterView = std::basic_string_view<char, DelimiterTraits>;
 
 } // namespace
 
@@ -244,13 +242,13 @@ auto ArgumentProcessor::GetStringValues(ArgumentName name, ArgumentStringList& v
 void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::string>& out) const {
     const char* delimiter = ",";
     auto lastPos = text.find_first_not_of(delimiter);
-    auto pos = DelimiterView(text.data(), text.size()).find_first_of(delimiter, lastPos);
+    auto pos = text.find_first_of(delimiter, lastPos);
     while (pos != std::string::npos || lastPos != std::string::npos) {
         auto token = text.substr(lastPos, pos - lastPos);
         Trim(token);
         out.push_back(std::move(token));
         lastPos = text.find_first_not_of(delimiter, pos);
-        pos = DelimiterView(text.data(), text.size()).find_first_of(delimiter, lastPos);
+        pos = text.find_first_of(delimiter, lastPos);
     }
 }
 

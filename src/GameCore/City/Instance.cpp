@@ -1,4 +1,5 @@
 #include "FAutoArchivePriority.inl"
+#include "c6elems.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Growth.hpp"

@@ -1,4 +1,5 @@
 #include <EASTL/algorithm.h>
+#include "c6elems.hpp"
 #include <EASTL/sort.h>
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"

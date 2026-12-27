@@ -1,5 +1,6 @@
 #pragma once
 
+#include "uint32.hpp"
 #include "Libraries.hpp"
 
 namespace String { class Global; }

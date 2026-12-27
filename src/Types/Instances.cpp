@@ -146,7 +146,7 @@ template struct eastl::hash<GameCore::TeamTypes>;
 template struct eastl::hash<GameCore::GossipTypes>;
 
 // These copy constructors are inline. Using them here emits them for other files.
-[[gnu::used]] static void EmitCopies(void* memory, const GameCore::Player::ComponentID& id,
+ static void EmitCopies(void* memory, const GameCore::Player::ComponentID& id,
                                      const GameCore::Game::Gossip::TurnVisibility& visibility) {
     new (memory) GameCore::Player::ComponentID(id);
     new (memory) GameCore::Game::Gossip::TurnVisibility(visibility);

@@ -1,4 +1,7 @@
 #include "GameCore/Context/Logging.inl"
+#include "c6elems.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/MessageData.hpp"
 #include "FAutoVariableAccess.inl"
 #include "RecycledIDContainer.inl"
 #include "FAutoVariableConstructor.inl"

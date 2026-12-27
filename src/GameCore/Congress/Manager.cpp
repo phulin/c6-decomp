@@ -1,4 +1,5 @@
 #include "GameCore/Congress/Policy.inl"
+#include "c6elems.hpp"
 #include "GameCore/Congress/Resolution.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "Data/TypedVariantVectorAccess.inl"

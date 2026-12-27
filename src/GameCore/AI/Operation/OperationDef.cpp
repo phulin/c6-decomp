@@ -8,15 +8,15 @@ namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x215cec0
 OperationDef::OperationDef()
-    : OpName(nullptr), NameHash(0), OpType(-1), TargetType{-1}, TargetParameter(0), UpdateTeamPoints(true),
-      BehaviorTreeName(nullptr), Priority{3}, MaxDistInRegion(0), MaxDistInArea(0), MaxDistInWorld(0),
+    : OpName(nullptr), NameHash(0), OpType(-1), TargetType(static_cast<decltype(TargetType)>(-1)), TargetParameter(0), UpdateTeamPoints(true),
+      BehaviorTreeName(nullptr), Priority(static_cast<decltype(Priority)>(3)), MaxDistInRegion(0), MaxDistInArea(0), MaxDistInWorld(0),
       MaxTargetStrength(0), MaxTargetDefense(0), MinOddsOfSuccess(0), SelfStart(false) {}
 
 // Linux XP2 RVA 0x215cf90
 OperationDef::OperationDef(const char * opName, int nameHash, GameCore::AI::AiTargetType targetType, const char * treeName)
     : OpName(opName), NameHash(nameHash), OpType(-1), TargetType(targetType),
       TargetParameter(0), UpdateTeamPoints(true), BehaviorTreeName(treeName),
-      Priority{3}, MaxDistInRegion(0), MaxDistInArea(0), MaxDistInWorld(0),
+      Priority(static_cast<decltype(Priority)>(3)), MaxDistInRegion(0), MaxDistInArea(0), MaxDistInWorld(0),
       MaxTargetStrength(0), MaxTargetDefense(0), MinOddsOfSuccess(0), SelfStart(false) {}
 
 // Linux XP2 RVA 0x215d080

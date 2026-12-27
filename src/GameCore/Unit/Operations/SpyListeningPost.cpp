@@ -117,7 +117,7 @@ bool SpyListeningPost::TurnStartCheck(Unit::Instance * pkUnit) {
 // Linux XP2 RVA 0x2db1700
 void SpyListeningPost::ResolveOperation(Unit::Instance * pkUnit) {
     if (auto * pkCity = City::CManager::EditCity(
-            pkUnit->GetPlot()->GetCityAttributes().GetOwningCity()); pkCity) {
+            pkUnit->GetPlot()->GetCityAttributes().GetOwningCity())) {
         const int plotIndex = pkCity->GetPlot()->GetIndex();
         Localization::String summary;
         summary = static_cast<const Localization::String &>(

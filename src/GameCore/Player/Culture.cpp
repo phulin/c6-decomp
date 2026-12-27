@@ -1,4 +1,5 @@
 #include "RecycledIDContainer.inl"
+#include "c6elems.hpp"
 #include "GameCore/Context/Configuration.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableArithmetic.inl"

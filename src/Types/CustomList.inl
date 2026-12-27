@@ -41,8 +41,7 @@ CustomList_Core<T, Allocator, Tail>::iterator::iterator(unsigned uiPos, CustomLi
 // Linux XP2 RVA 0x2d4d730
 template<class T, class Allocator, class Tail>
 template<class IteratorTail>
-typename CustomList_Core<T, Allocator, Tail>::template base_iterator<IteratorTail>&
-CustomList_Core<T, Allocator, Tail>::base_iterator<IteratorTail>::operator++() {
+auto CustomList_Core<T, Allocator, Tail>::base_iterator<IteratorTail>::operator++() -> base_iterator& {
     if (m_uiCurrPos == NoListNode) {
         m_uiCurrPos = this->m_pFastList->m_uiFirst;
     } else {

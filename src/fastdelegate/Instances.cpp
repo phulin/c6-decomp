@@ -34,7 +34,6 @@ template void FastDelegate1<FAutoVariableBase*, void>::InvokeStaticFunction(FAut
 template int FastDelegate1<const Player*, int>::operator()(const Player*) const;
 
 template void FastDelegate2<const void*, Finder*, void>::operator=(const FastDelegate2&);
-template FastDelegate2<const void*, Finder*, void>::operator unspecified_bool_type() const;
 template bool FastDelegate2<const void*, Finder*, void>::empty() const;
 template void FastDelegate2<WorkingNode*, Finder*, int>::operator=(int (*)(WorkingNode*, Finder*));
 template void FastDelegate2<unsigned short, const char*, unsigned short>::bind(unsigned short (*)(unsigned short, const char*));
@@ -74,7 +73,6 @@ template void RangeDelegate::bind(int (*)(int, int, int, int, Cost));
 template int RangeDelegate::operator()(int, int, int, int, Cost) const;
 template bool RangeDelegate::operator==(int (*)(int, int, int, int, Cost));
 template int RangeDelegate::InvokeStaticFunction(int, int, int, int, Cost) const;
-template FastDelegate5<WorkingNode*, int, int&, int&, Finder*, int>::operator unspecified_bool_type() const;
 template bool FastDelegate5<WorkingNode*, WorkingNode*, int, const void*, Finder*, int>::empty() const;
 
 } // namespace fastdelegate

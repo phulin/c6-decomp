@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/CityHasGarrisonUnit.hpp"
+#include "c6elems.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Utility.hpp"

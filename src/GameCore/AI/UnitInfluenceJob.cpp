@@ -3,7 +3,7 @@
 #include "GameCore/Unit/ConductRaid.inl"
 #include "GameCore/AI/UnitInfluenceJob.inl"
 
-extern "C" int _InterlockedCompareExchange(volatile int * destination, int exchange, int comparand);
+__forceinline int C6Cas(volatile int* d, int e, int c) { return ::_InterlockedCompareExchange(reinterpret_cast<volatile long*>(d), e, c); }
 
 namespace GameCore::AI {
 
@@ -19,7 +19,7 @@ UnitInfluenceJob::UnitInfluenceJob() {
 void UnitInfluenceJob::Execute(const uint32) {
     const uint uiCount = m_paAvailableUnits->size();
     for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
-        if (_InterlockedCompareExchange(
+        if (C6Cas(
                 reinterpret_cast<volatile int *>(&m_paAvailableUnits->at(uiIndex)), 1, 0) == 0)
             ExecuteIndex(uiIndex);
     }

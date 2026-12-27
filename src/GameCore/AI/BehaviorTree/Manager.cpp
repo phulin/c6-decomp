@@ -1,4 +1,6 @@
 #include "FAutoArchivePriority.inl"
+#include "c6elems.hpp"
+#include "Serialization/GameContainers.inl"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
 #include "FAutoVariable.inl"

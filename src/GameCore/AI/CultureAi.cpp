@@ -1,4 +1,5 @@
 #include "GameCore/Game/Instance.inl"
+#include "c6elems.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"
 #include "GameCore/AI/TechTreeAnalysis.hpp"

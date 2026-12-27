@@ -1,4 +1,8 @@
 #include "GameCore/Player/ComponentIDNotEqual.inl"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
 #include "GameCore/City/Resources.inl"
 #include "GameCore/Definition/Improvement_ValidResource.inl"
 #include "GameCore/Definition/Improvement.inl"

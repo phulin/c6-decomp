@@ -1,4 +1,5 @@
 #include "GameCore/Player/Instance.inl"
+#include "c6elems.hpp"
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Message/Functions.inl"
 #include "FAutoArchiveClassContainer.inl"

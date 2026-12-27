@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "c6elems.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"

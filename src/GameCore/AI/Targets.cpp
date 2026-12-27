@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.hpp"
+#include "c6elems.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"

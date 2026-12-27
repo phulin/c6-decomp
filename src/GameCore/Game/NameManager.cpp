@@ -1,4 +1,5 @@
 #include "GameCore/Definition/CivilizationHash.inl"
+#include "c6elems.hpp"
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Player/Manager.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"

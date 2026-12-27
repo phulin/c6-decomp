@@ -31,7 +31,7 @@ __forceinline void pushValueImpl(C6Tag<T>, lua_State* L, const T& value) { lua_p
 
 template<class T>
 void pushValue(lua_State* L, T value) {
-    pushValueImpl(C6Tag<T>(), L, value);
+    pushValueImpl(C6Tag<std::remove_cv_t<T>>(), L, value);
 }
 
 } // namespace GameCore::Lua::Args

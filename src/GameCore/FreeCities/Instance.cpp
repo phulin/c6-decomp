@@ -1,4 +1,5 @@
 #include "GameCore/Map/Plot/Instance.inl"
+#include "c6elems.hpp"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/District.inl"
 #include "GameCore/Player/Instance.inl"

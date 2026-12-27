@@ -1,4 +1,6 @@
 #include <algorithm>
+#include "c6elems.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "GameCore/Game/GrievanceLogItem.hpp"
 #include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "GameCore/Player/CityWarWeariness.hpp"

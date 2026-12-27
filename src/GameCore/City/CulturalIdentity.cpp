@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentIDAccess.inl"
+#include "c6elems.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"
 #include "GameCore/Player/CityWarWeariness.hpp"
 #include "GameCore/Player/GovernmentSlot.hpp"

@@ -137,8 +137,7 @@ bool SpreadReligion::CanStart(const GameCore::Unit::Instance * pkUnit,
                 szStringMajority = majorityLabel;
             }
             if (const auto * const pkMajorityReligion =
-                GameCore::Game::Religion::Get().GetReligion(eMajorityResult);
-                pkMajorityReligion) {
+                GameCore::Game::Religion::Get().GetReligion(eMajorityResult)) {
                 szStringMajority << pkMajorityReligion->GetName().c_str();
             }
         }

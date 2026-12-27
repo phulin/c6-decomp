@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "c6elems.hpp"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"

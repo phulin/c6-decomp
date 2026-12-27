@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/GreatPersonTypeMatches.hpp"
+#include "c6elems.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Era.hpp"

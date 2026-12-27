@@ -1,4 +1,5 @@
 #include "GameCore/Definition/UnitPromotion.inl"
+#include "c6elems.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
 #include "GameCore/AI/CityReligionAnalysis.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"

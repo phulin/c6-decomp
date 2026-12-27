@@ -1,4 +1,5 @@
 #include "GameCore/Game/Functions.hpp"
+#include "c6elems.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"

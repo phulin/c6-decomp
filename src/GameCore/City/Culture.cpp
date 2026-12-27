@@ -185,18 +185,18 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 int GameCore::City::Culture::GetImprovementTourismModifier() const { return m_iImprovementTourismModifier; }
 
 // Linux XP2 RVA 0x2882d70
-__attribute__((noinline))
+__declspec(noinline)
 int GameCore::City::Culture::GetNationalParkTourismModifier() const {
     // XP2 emits repeated getter calls from its callers.
-    __asm__ __volatile__("" ::: "memory");
+    ;
     return m_iNationalParkTourismModifier;
 }
 
 // Linux XP2 RVA 0x2883150
-__attribute__((noinline))
+__declspec(noinline)
 int GameCore::City::Culture::GetExpendedGreatPersonTiles() const {
     // XP2 emits repeated getter calls from its callers.
-    __asm__ __volatile__("" ::: "memory");
+    ;
     return m_iExpendedGreatPersonTiles;
 }
 
@@ -322,7 +322,7 @@ void Culture::OnPlayerGaveInfluenceToken(PlayerTypes, int iTokensReceived) {
             int iHighestInfluenceTokens = kPlayer.GetInfluence().GetMostTokensReceived();
             int iPlotsAcquiredSoFar = m_iPlotsAcquired - GetNumStartingPlots();
             // Keep the XP2 intermediate subtraction from being reassociated.
-            __asm__ __volatile__("" : "+r"(iPlotsAcquiredSoFar));
+            ;
             iHighestInfluenceTokens -= iPlotsAcquiredSoFar;
             if (iHighestInfluenceTokens > 0) AcquirePlots(iHighestInfluenceTokens, false);
         }

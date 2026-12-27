@@ -1,4 +1,5 @@
 #include "AutoVariableString.hpp"
+#include "c6elems.hpp"
 #include "GameCore/Player/IncursionData.hpp"
 #include "GameCore/Player/IncursionData.inl"
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"

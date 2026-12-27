@@ -32,7 +32,7 @@
 namespace GameCore::UnitTest {
 
 // Keep the fixture even when its individual XP2 test cases aren't linked.
-[[gnu::used]] static GameCore::Game::Instance* ms_pkGameInstance;
+ static GameCore::Game::Instance* ms_pkGameInstance;
 
 // Linux XP2 RVA 0x2dcaa80
 void Game::TestSetup(GameCore::Game::Instance* instance) {

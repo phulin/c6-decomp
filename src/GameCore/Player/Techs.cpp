@@ -1,4 +1,6 @@
 #include "GameCore/Player/ResearchedTechs.inl"
+#include "c6elems.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "GameCore/Player/CityWarWeariness.hpp"
 #include "GameCore/Player/GovernmentSlot.hpp"
 #include "GameCore/Player/GovernmentSlotReplacement.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/Definition/CivilizationTraits.inl"
+#include "c6elems.hpp"
 #include "GameCore/Definition/LeaderTraits.inl"
 #include "GameCore/Definition/BuildingReplaceAccess.inl"
 #include "GameCore/Definition/BuildingConditionAccess.inl"

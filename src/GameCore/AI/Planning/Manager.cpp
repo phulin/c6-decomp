@@ -1,4 +1,7 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "AutoVariableString.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "FAutoVariableAccess.inl"

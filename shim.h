@@ -24,3 +24,5 @@ template<bool B> using C6Bool = std::integral_constant<bool, B>;
 #ifdef __cplusplus
 namespace c6v { template<class T> constexpr bool is_trivially_copyable_v = std::is_trivially_copyable<T>::value; }
 #endif
+#include <malloc.h>
+#define __builtin_alloca _alloca

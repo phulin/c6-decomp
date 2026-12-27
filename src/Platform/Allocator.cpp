@@ -56,7 +56,8 @@ void Platform::Free(void* data) { std::free(data); }
 
 void* Platform::MallocAligned(std::size_t bytes, std::size_t alignment, const char*, int, int, int) {
     void* data;
-    if (posix_memalign(&data, std::max(alignment, sizeof(void*)), bytes) != 0)
+    data = _aligned_malloc(bytes, std::max(alignment, sizeof(void*)));
+    if (!data)
         throw std::bad_alloc();
     return data;
 }

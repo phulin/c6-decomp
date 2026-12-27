@@ -1,4 +1,6 @@
 #include "FAutoVariableCopy.inl"
+#include "c6elems.hpp"
+#include "Serialization/GameContainers.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "FixedPointT.inl"
