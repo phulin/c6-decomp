@@ -656,3 +656,5 @@ namespace GameCore::Map::Terrain {
 uint Manager::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::Terrain
+
+#include "AutoVariableBodies.hpp"

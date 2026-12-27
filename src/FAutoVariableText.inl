@@ -15,7 +15,7 @@ namespace Platform { int memcmp(const void*, const void*, unsigned long long); }
 // XP2 evaluates the format arguments once more for sizing when timestamps are enabled.
 #define LOG_AUTO_VARIABLE(line, ...) do { \
     char szTmp[0x117]; \
-    const uint uiMaxBufferSize = sizeof(szTmp); \
+    const size_t uiMaxBufferSize = sizeof(szTmp); \
     uint uiLen; \
     uint64 globalTimestampEnable = 1; \
     uint64 globalDisplayAssertEnable = 1; \
@@ -25,6 +25,7 @@ namespace Platform { int memcmp(const void*, const void*, unsigned long long); }
         Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch()); \
         char szTmp2[0x100]; \
         uiLen = Platform::vscprintf_dargs(__VA_ARGS__); \
+        if (uiLen != static_cast<uint>(-1)) { \
         const uint uiTimestampLength = Platform::snprintf( \
             szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", \
             time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second); \
@@ -48,6 +49,7 @@ namespace Platform { int memcmp(const void*, const void*, unsigned long long); }
             Platform::LogEvent(L"net_message_debug.log", szTmp, \
                                uiTotalLength < uiMaxBufferSize ? uiTotalLength : uiMaxBufferSize); \
         } \
+        } \
     } else { \
         uiLen = Platform::snprintf(szTmp, uiMaxBufferSize, __VA_ARGS__); \
         Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen); \
@@ -70,12 +72,12 @@ bool FAutoVariable<T, Owner>::compare(::Serialization::IStream& otherValue, cons
         remoteStream << otherVar;
         result = Platform::memcmp(localStream.GetBytes(), remoteStream.GetBytes(), remoteStream.GetOffset()) == 0;
         if (!result) {
-            LOG_AUTO_VARIABLE(0x2aa, "%s\r\n", debugDump(callStacks).c_str());
+            LOG_AUTO_VARIABLE(0x2b3, "%s\r\n", debugDump(callStacks).c_str());
             AutoVariableString localString;
             AutoVariableString remoteString;
             localString << m_value;
             remoteString << otherVar;
-            LOG_AUTO_VARIABLE(0x2b0, "local/remote values = {\n%s\n%s\n}\r\n", localString.c_str(), remoteString.c_str());
+            LOG_AUTO_VARIABLE(0x2b9, "local/remote values = {\n%s\n%s\n}\r\n", localString.c_str(), remoteString.c_str());
         }
     }
     return result;

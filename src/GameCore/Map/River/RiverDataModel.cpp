@@ -446,3 +446,5 @@ void RiverDataModel::Initialize() {
 }
 
 } // namespace GameCore::Map::River
+
+#include "AutoVariableBodies.hpp"

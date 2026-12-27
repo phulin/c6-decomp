@@ -67,6 +67,10 @@
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 #include "Serialization/OStream.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Map/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2a47f30
@@ -739,3 +743,5 @@ bool Instance::RestoreVisualState() {
 }
 
 } // namespace GameCore::Map
+
+#include "AutoVariableBodies.hpp"

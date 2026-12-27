@@ -64,6 +64,8 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
 #include "au/GameCore/AI/Control/Contract.cpp.h"
 
 namespace GameCore::AI::Control {
@@ -481,3 +483,5 @@ const char* Contract::GetStatusString(ContractProgress progress) const {
 }
 
 } // namespace GameCore::AI::Control
+
+#include "AutoVariableBodies.hpp"

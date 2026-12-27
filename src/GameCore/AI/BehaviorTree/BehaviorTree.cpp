@@ -905,4 +905,4 @@ unsigned int BehaviorTree::DefaultNextIndexFunction(unsigned int index, const Ga
 
 } // namespace GameCore::AI::BehaviorTree
 
-
+#include "AutoVariableBodies.hpp"

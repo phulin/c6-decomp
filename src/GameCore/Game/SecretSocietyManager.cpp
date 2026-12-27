@@ -538,3 +538,5 @@ bool SecretSocietyManager::IsActive() const {
 }
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

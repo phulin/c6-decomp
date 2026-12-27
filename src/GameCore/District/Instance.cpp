@@ -71,6 +71,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Validation.hpp"
 #include "Localization/Functions.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/District/Instance.cpp.h"
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
@@ -920,3 +921,5 @@ bool GameCore::District::Instance::RestoreVisibility() {
         Reporting::Event::Send(0x28d6ebbeu, GetComponentID(), state);
     return true;
 }
+
+#include "AutoVariableBodies.hpp"

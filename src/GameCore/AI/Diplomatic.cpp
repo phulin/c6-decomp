@@ -154,6 +154,7 @@
 #include "GameEffects/Validation.hpp"
 #include "Localization/String.hpp"
 #include "Localization/Functions.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Diplomatic.cpp.h"
 
 
@@ -2909,3 +2910,5 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
     saveTo += text;
     return saveTo;
 }
+
+#include "AutoVariableBodies.hpp"

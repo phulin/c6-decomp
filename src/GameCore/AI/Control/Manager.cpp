@@ -671,3 +671,5 @@ void Manager::Read(Serialization::IStream & stream) {
 }
 
 } // namespace GameCore::AI::Control
+
+#include "AutoVariableBodies.hpp"

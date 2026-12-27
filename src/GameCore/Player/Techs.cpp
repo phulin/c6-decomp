@@ -17,6 +17,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "RecycledIDContainer.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Techs.cpp.h"
 
 namespace GameCore::Player {
@@ -1016,3 +1017,5 @@ void Techs::OnPlayerEraChanged(GameCore::Player::Instance* player, GameCore::Era
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

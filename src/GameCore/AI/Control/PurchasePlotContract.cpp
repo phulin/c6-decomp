@@ -9,6 +9,12 @@
 #include "GameCore/Map/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/AI/Control/PurchasePlotContract.cpp.h"
 
 namespace GameCore::AI::Control {
@@ -56,3 +62,5 @@ void PurchasePlotContract::Write(Serialization::OStream& stream) const {
 }
 
 } // namespace GameCore::AI::Control
+
+#include "AutoVariableBodies.hpp"

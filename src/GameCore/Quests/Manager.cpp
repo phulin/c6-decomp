@@ -52,6 +52,7 @@
 #include "Platform/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Quests/Manager.cpp.h"
 
 namespace GameCore {
@@ -345,3 +346,5 @@ void Manager::OnGameEraChanged(EraTypes eOldEra, EraTypes eNewEra) {
 }
 
 } // namespace GameCore::Quests
+
+#include "AutoVariableBodies.hpp"

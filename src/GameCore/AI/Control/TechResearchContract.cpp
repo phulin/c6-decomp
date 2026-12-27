@@ -151,3 +151,5 @@ void TechResearchContract::LogContract(Interfaces::ILogFile1* log, const Researc
 }
 
 } // namespace GameCore::AI::Control
+
+#include "AutoVariableBodies.hpp"

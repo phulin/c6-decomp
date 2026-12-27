@@ -308,3 +308,5 @@ void Manager::RunPlanningJobs() {
 }
 
 } // namespace GameCore::AI::Planning
+
+#include "AutoVariableBodies.hpp"

@@ -428,3 +428,5 @@ namespace GameCore::AI {
 uint Governors::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

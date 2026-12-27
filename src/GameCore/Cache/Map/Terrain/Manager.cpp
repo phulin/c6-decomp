@@ -181,3 +181,5 @@ bool Manager::FillCacheFromSource(int iPlotIndex, GameCore::Map::Reflection::Coa
 }
 
 } // namespace GameCore::Cache::Map::Terrain
+
+#include "AutoVariableBodies.hpp"

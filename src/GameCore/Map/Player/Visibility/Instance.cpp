@@ -32,6 +32,9 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Map/Player/Visibility/Instance.cpp.h"
 
 namespace GameCore::Map::Player::Visibility {
@@ -653,3 +656,5 @@ Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup 
 
 
 } // namespace GameCore::Map::Player::Visibility
+
+#include "AutoVariableBodies.hpp"

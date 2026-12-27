@@ -978,3 +978,5 @@ void Manager::CreateCamps() {
 }
 
 } // namespace GameCore::Barbarian
+
+#include "AutoVariableBodies.hpp"

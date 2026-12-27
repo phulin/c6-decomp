@@ -856,3 +856,5 @@ void Trade::OnTradePostToBeCreated(City::Instance * city, Instance & player) {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

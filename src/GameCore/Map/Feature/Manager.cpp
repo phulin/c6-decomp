@@ -1630,3 +1630,5 @@ namespace GameCore::Map::Feature {
 uint Manager::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Map::Feature
+
+#include "AutoVariableBodies.hpp"

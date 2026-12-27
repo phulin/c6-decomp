@@ -1553,3 +1553,5 @@ const char* GameCore::Player::Instance::GetCivilizationDescription() const {
     return Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(m_id.get()))
         .GetCivilizationDescription();
 }
+
+#include "AutoVariableBodies.hpp"

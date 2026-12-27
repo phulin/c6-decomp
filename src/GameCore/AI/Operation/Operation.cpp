@@ -838,3 +838,5 @@ Operation::Operation()
 }
 
 } // namespace GameCore::AI::Operation
+
+#include "AutoVariableBodies.hpp"

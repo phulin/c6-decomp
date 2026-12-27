@@ -374,3 +374,5 @@ const TechList& Techs::GetActiveTechs() const {
 
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

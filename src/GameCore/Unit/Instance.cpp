@@ -101,6 +101,7 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Validation.hpp"
 #include "RecycledIDContainer.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Unit/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2c28e00
@@ -1239,3 +1240,5 @@ bool GameCore::Unit::Instance::RestoreVisualState() {
     }
     return true;
 }
+
+#include "AutoVariableBodies.hpp"

@@ -107,6 +107,7 @@
 #include "RecycledIDContainer.inl"
 #include "Types/Vector.inl"
 #include "Types/VectorSize.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Religious.cpp.h"
 #include <cmath>
 
@@ -972,3 +973,5 @@ void Religious::OnReligionFounded(GameCore::PlayerTypes founder, GameCore::Relig
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

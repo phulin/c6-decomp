@@ -1437,3 +1437,5 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurnAtLocation(
 }
 
 } // namespace GameCore::City
+
+#include "AutoVariableBodies.hpp"

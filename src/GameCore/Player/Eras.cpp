@@ -157,3 +157,5 @@ GameCore::EraTypes Eras::CalculateEra() {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

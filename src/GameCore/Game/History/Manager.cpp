@@ -56,6 +56,7 @@
 #include "Data/TypedVariantVectorMap.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Functions.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/History/Manager.cpp.h"
 
 namespace GameCore::Game::History {
@@ -339,3 +340,5 @@ void Manager::HandleMoment(GameCore::Game::History::Moment & kMoment) {
 }
 
 } // namespace GameCore::Game::History
+
+#include "AutoVariableBodies.hpp"

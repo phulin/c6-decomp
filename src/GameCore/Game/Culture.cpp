@@ -88,6 +88,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/Culture.cpp.h"
 
 namespace GameCore { extern GreatWorkObjectTypes GREATWORKOBJECT_RELIC; }
@@ -720,3 +721,5 @@ void Culture::ValidateCivics() {
 }
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

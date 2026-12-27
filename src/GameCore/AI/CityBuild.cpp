@@ -144,6 +144,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/CityBuild.cpp.h"
 
 #include <algorithm>
@@ -2572,3 +2573,5 @@ void CityBuild::LogAnalyzedPlots() {
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

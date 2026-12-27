@@ -10,6 +10,7 @@
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/Player/Culture.inl"
 #include "GameCore/ParentPtr.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Culture.cpp.h"
 
 namespace GameCore::Player {
@@ -3442,3 +3443,5 @@ void Culture::Reset() {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

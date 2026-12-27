@@ -53,6 +53,8 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
 #include "au/GameCore/AI/Research.cpp.h"
 
 // Linux XP2 RVA 0x2185920
@@ -664,3 +666,5 @@ void Research::InitArchive() {
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

@@ -8,6 +8,10 @@
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Player/CulturalIdentity.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
 #include "au/GameCore/Player/CulturalIdentity.cpp.h"
 
 namespace GameCore::Player {
@@ -179,3 +183,5 @@ void CulturalIdentity::Initialize(GameCore::Player::Instance * pkPlayer) {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

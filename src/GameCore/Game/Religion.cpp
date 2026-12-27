@@ -55,6 +55,10 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
 #include "au/GameCore/Game/Religion.cpp.h"
 
 #include <algorithm>
@@ -480,3 +484,5 @@ int Religion::GetNumBeliefsOfClass(unsigned hash, ReligionTypes type) const {
 }
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

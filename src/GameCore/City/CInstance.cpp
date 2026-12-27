@@ -3,6 +3,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "GameCore/City/CInstance.hpp"
 #include "AutoVariableString.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "au/GameCore/City/CInstance.cpp.h"
 
 namespace GameCore::City {
@@ -18,3 +19,5 @@ CInstance::CInstance()
 CInstance::~CInstance() = default;
 
 } // namespace GameCore::City
+
+#include "AutoVariableBodies.hpp"

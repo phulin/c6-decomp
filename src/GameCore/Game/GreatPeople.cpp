@@ -1468,3 +1468,5 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+#include "AutoVariableBodies.hpp"

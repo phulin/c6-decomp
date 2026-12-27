@@ -59,6 +59,7 @@
 #include "Serialization/IStream.hpp"
 #include "VertexToIndex.inl"
 #include "Types/HashMap.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Trade/Graph.cpp.h"
 
 #include <algorithm>
@@ -763,3 +764,5 @@ bool Graph::Validate() const {
 }
 
 } // namespace GameCore::Trade
+
+#include "AutoVariableBodies.hpp"

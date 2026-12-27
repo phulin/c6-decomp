@@ -87,6 +87,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Goody_Hut.cpp.h"
 
 #include <cstring>
@@ -465,3 +466,5 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

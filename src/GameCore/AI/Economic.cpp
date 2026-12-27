@@ -107,6 +107,7 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Economic.cpp.h"
 
 #include <algorithm>
@@ -939,3 +940,5 @@ void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

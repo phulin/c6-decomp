@@ -585,3 +585,5 @@ void Heroes::Uninitialize() {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

@@ -102,6 +102,7 @@
 #include "GameCore/Context/Logging.inl"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/Economic/Manager.cpp.h"
 #include <algorithm>
 
@@ -1329,3 +1330,5 @@ bool Manager::GrantRandomProduct(
 }
 
 } // namespace GameCore::Game::Economic
+
+#include "AutoVariableBodies.hpp"

@@ -871,3 +871,5 @@ namespace GameCore::Player {
 uint Governors::ms_uiComponentIndex = ~0u;
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

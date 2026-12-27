@@ -288,3 +288,5 @@ void Manager::UpdateCache(bool, bool bSyncCheck) {
 }
 
 } // namespace GameCore::Cache::Game::Climate
+
+#include "AutoVariableBodies.hpp"

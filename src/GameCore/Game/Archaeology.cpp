@@ -544,3 +544,5 @@ bool Archaeology::HaveAdjacentPlot(int iPlotIndex) const {
 }
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

@@ -158,3 +158,5 @@ void Stats::Uninitialize() {
 
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

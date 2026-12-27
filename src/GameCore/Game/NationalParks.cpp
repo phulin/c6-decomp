@@ -666,3 +666,5 @@ bool GameCore::Game::NationalParks::RestoreVisualState(Component::VisualStateSeq
     }
     return true;
 }
+
+#include "AutoVariableBodies.hpp"

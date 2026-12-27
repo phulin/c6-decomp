@@ -107,6 +107,7 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/Validation.hpp"
 #include "TrackedValue.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/City/Instance.cpp.h"
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
@@ -1523,3 +1524,5 @@ bool GameCore::City::Instance::RestoreVisibility() {
     EditBuildings().RestoreVisibility();
     return success;
 }
+
+#include "AutoVariableBodies.hpp"

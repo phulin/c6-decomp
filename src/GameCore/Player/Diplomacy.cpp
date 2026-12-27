@@ -21,6 +21,7 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Diplomacy.cpp.h"
 
 namespace GameCore::Player {
@@ -4991,3 +4992,5 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+#include "AutoVariableBodies.hpp"

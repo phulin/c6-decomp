@@ -106,3 +106,5 @@ namespace GameCore::Unit {
 
 
 } // namespace GameCore::Unit
+
+#include "AutoVariableBodies.hpp"

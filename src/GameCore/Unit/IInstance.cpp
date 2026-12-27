@@ -18,6 +18,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/LayeredPlotCoord.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Unit/IInstance.cpp.h"
 
 namespace GameCore::Unit {
@@ -94,3 +98,5 @@ uint IInstance::GetLocationLayer() const {
 }
 
 } // namespace GameCore::Unit
+
+#include "AutoVariableBodies.hpp"

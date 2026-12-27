@@ -1466,3 +1466,5 @@ int Resources::GetNumOwnedLuxuries() const {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

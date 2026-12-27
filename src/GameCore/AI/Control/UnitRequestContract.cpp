@@ -53,6 +53,10 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/AI/Control/UnitRequestContract.cpp.h"
 
 namespace GameCore::AI::Control {
@@ -559,3 +563,5 @@ void UnitRequestContract::LogContract(Interfaces::ILogFile1* log, const CityBuil
 }
 
 } // namespace GameCore::AI::Control
+
+#include "AutoVariableBodies.hpp"

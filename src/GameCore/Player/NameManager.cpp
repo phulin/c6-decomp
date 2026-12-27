@@ -20,6 +20,15 @@
 #include "String/BasicT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Player/NameManager.cpp.h"
 
 namespace GameCore::Player {
@@ -128,3 +137,5 @@ int NameManager::GetIndexFromCitizenName(const char * szName) const {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

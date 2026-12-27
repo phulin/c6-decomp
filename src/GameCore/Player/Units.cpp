@@ -99,6 +99,9 @@
 #include "fastdelegate/MakeDelegate.inl"
 
 #include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Player/Units.cpp.h"
 
 namespace Types {
@@ -1446,3 +1449,5 @@ void Units::DoTechUpdates() {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

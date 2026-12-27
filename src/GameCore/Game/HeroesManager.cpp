@@ -100,6 +100,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/HeroesManager.cpp.h"
 
 // XP2 looks up HeroClass definitions without an exception cleanup.
@@ -1169,3 +1170,5 @@ GameCore::Game::Instance * HeroesManager::EditParent() {
 }
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

@@ -780,3 +780,5 @@ void CityPlanner::InitializeCityPriorities(
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

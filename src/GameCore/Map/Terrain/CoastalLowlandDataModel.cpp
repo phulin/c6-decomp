@@ -16,6 +16,7 @@
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Map/Terrain/CoastalLowlandDataModel.cpp.h"
 
 namespace GameCore::Map {
@@ -171,3 +172,5 @@ void CoastalLowlandDataModel::EnumerateCityCoastalLowlands(
 }
 
 } // namespace GameCore::Map::Terrain
+
+#include "AutoVariableBodies.hpp"

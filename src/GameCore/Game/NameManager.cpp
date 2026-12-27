@@ -509,3 +509,5 @@ static bool IsNullOrEmpty(const char * text) {
     return !text || !*text;
 }
 } // namespace String
+
+#include "AutoVariableBodies.hpp"

@@ -889,3 +889,5 @@ void Districts::OnBuildingConstructed(GameCore::City::Instance* city,
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

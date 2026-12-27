@@ -14,6 +14,7 @@
 #include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Espionage.cpp.h"
 
 namespace GameCore::Player {
@@ -688,3 +689,5 @@ void Espionage::UpdateWithEscapeResult(int iNameIndex, GameCore::UnitOperationTy
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

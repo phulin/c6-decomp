@@ -11,6 +11,7 @@
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceTypeArray.hpp"
 #include "GameCore/ParentPtr.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/GreatPeoplePoints.cpp.h"
 
 namespace GameCore::Player {
@@ -611,3 +612,5 @@ void GreatPeoplePoints::DoTurn() {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

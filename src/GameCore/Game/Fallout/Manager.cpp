@@ -645,3 +645,5 @@ bool GameCore::Game::Fallout::Manager::RestoreVisualState(Component::VisualState
     }
     return true;
 }
+
+#include "AutoVariableBodies.hpp"

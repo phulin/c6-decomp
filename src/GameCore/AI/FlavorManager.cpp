@@ -12,6 +12,13 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Types/Vector.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Yield.hpp"
 #include "au/GameCore/AI/FlavorManager.cpp.h"
 
 namespace GameCore::AI {
@@ -49,3 +56,5 @@ FlavorManager::FlavorManager()
 FlavorManager::~FlavorManager() = default;
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

@@ -391,3 +391,5 @@ void Manager::InitializeLists() {
 }
 
 } // namespace GameCore::AI::BehaviorTree
+
+#include "AutoVariableBodies.hpp"

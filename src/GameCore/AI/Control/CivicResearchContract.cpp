@@ -79,3 +79,5 @@ void CivicResearchContract::Write(Serialization::OStream& stream) const {
 }
 
 } // namespace GameCore::AI::Control
+
+#include "AutoVariableBodies.hpp"

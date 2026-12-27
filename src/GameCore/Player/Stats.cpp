@@ -1572,3 +1572,5 @@ void Stats::LogStats() {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

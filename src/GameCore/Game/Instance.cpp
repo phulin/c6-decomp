@@ -53,6 +53,10 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Game/InstancePlayers.inl"
+#include "GameCore/AI/CitySettleSiteEvaluation.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
 #include "au/GameCore/Game/Instance.cpp.h"
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
@@ -634,3 +638,5 @@ bool Instance::InitializeVisualState() {
 }
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

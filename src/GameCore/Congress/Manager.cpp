@@ -86,6 +86,13 @@
 #include "GameCore/Utilities/WeightedVector.inl"
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/WorldCongress.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
 #include "au/GameCore/Congress/Manager.cpp.h"
 #endif
 
@@ -1297,3 +1304,5 @@ uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::Congress
+
+#include "AutoVariableBodies.hpp"

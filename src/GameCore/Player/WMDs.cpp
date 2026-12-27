@@ -17,6 +17,15 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Player/WMDs.cpp.h"
 
 namespace GameCore::Player {
@@ -110,3 +119,5 @@ bool WMDs::CanDeployWMD(GameCore::WMDTypes eWMD) const {
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

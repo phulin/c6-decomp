@@ -1394,3 +1394,5 @@ void Influence::LogUnique(PlayerTypes tokenSender, PlayerTypes tokenReceiver, bo
 }
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

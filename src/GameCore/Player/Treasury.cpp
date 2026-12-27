@@ -754,3 +754,5 @@ GameCore::FixedPoint Treasury::GetGoldInterestPercent() const {
 
 
 } // namespace GameCore::Player
+
+#include "AutoVariableBodies.hpp"

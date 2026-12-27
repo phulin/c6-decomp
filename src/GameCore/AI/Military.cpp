@@ -1422,3 +1422,5 @@ void Military::AnalyzeForces() {
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

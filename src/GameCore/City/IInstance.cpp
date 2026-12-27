@@ -13,6 +13,10 @@
 #include "GameCore/City/IInitializationParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/City/IInstance.cpp.h"
 
 // Linux XP2 RVA 0x288cf10
@@ -67,4 +71,4 @@ const GameCore::Map::Plot::Instance * IInstance::GetPlot() const {
 
 } // namespace GameCore::City
 
-
+#include "AutoVariableBodies.hpp"

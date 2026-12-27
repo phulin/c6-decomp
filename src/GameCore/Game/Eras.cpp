@@ -1738,3 +1738,5 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
  }
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

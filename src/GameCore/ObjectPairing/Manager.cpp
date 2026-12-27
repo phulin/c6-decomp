@@ -249,3 +249,5 @@ Manager& Manager::GetInstance() {
 }
 
 } // namespace GameCore::ObjectPairing
+
+#include "AutoVariableBodies.hpp"

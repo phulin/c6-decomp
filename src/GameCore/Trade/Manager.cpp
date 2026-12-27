@@ -94,6 +94,7 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "String/BasicT.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Trade/Manager.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
@@ -1699,3 +1700,5 @@ uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID;
 
 } // namespace GameCore::Trade
+
+#include "AutoVariableBodies.hpp"

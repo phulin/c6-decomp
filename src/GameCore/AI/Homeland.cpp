@@ -131,6 +131,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/OStream.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Homeland.cpp.h"
 #include <algorithm>
 #include <utility>
@@ -1826,3 +1827,5 @@ void Homeland::PlotSupportFormationMoves() {
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

@@ -134,6 +134,7 @@
 #include "RecycledIDContainer.inl"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/CultureAi.cpp.h"
 
 
@@ -1412,3 +1413,5 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

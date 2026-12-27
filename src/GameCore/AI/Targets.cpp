@@ -87,6 +87,7 @@
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Unit/Religion.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Targets.cpp.h"
 
 // XP2 sees the owner variable accessor when generating IInstance::GetOwner.
@@ -933,3 +934,5 @@ void Targets::RevealedPlot(const GameCore::Unit::Instance * unit,
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

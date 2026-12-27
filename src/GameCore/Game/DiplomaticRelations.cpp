@@ -65,6 +65,7 @@
 #include "GameCore/Reporting/Value.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/DiplomaticRelations.cpp.h"
 #include <cstdio>
 #include <cstdlib>
@@ -1392,3 +1393,5 @@ void DiplomaticRelations::LogTeamWarDeclaration(const Player::Instance* initiato
 }
 
 } // namespace GameCore::Game
+
+#include "AutoVariableBodies.hpp"

@@ -264,3 +264,5 @@ const GameCore::FreeCities::Instance* Manager::GetFreeCityAt(const GameCore::Plo
 }
 
 } // namespace GameCore::FreeCities
+
+#include "AutoVariableBodies.hpp"

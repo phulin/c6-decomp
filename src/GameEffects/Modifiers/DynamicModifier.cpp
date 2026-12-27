@@ -617,3 +617,5 @@ const std::string& DynamicModifier::ToString() const {
 }
 
 } // namespace GameEffects::Modifiers
+
+#include "AutoVariableBodies.hpp"

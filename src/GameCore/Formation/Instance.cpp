@@ -600,3 +600,5 @@ namespace GameCore::Formation {
 
 
 } // namespace GameCore::Formation
+
+#include "AutoVariableBodies.hpp"

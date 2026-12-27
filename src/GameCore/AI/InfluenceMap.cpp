@@ -361,3 +361,5 @@ const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* un
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"

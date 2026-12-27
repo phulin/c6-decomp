@@ -74,6 +74,7 @@
 #include "GameEffects/Instance.hpp"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Espionage.cpp.h"
 
 #include <algorithm>
@@ -534,3 +535,5 @@ GameCore::AI::EspionageAct Espionage::GetBestOpFor(
 }
 
 } // namespace GameCore::AI
+
+#include "AutoVariableBodies.hpp"
