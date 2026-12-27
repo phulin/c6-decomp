@@ -3,6 +3,7 @@
 #include "GameCore/Definition/Building_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
+#include "au/GameCore/Definition/Building_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -31,16 +32,8 @@ GameCore::Definition::Building_XP2 * Building_XP2CollectionBuilder::BuildDefinit
     return row;
 }
 
-// Linux XP2 RVA 0x21ee610
-const char * Building_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Buildings_XP2";
-}
 
-// Linux XP2 RVA 0x21ee620
-const char * Building_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BlocksCoastalFlooding, Bridge, BuildingType, CanalWonder, CostMultiplierPerSeaLevel, "
-           "CostMultiplierPerTile, EntertainmentBonusWithPower, NuclearReactor, Pillage, PreventsDrought, "
-           "PreventsFloods, RequiredPower, ResourceTypeConvertedToPower FROM Buildings_XP2 ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

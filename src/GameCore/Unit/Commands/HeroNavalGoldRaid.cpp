@@ -43,6 +43,7 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Commands/HeroNavalGoldRaid.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -53,10 +54,7 @@ GameCore::Unit::Commands::HeroNavalGoldRaid::ClassParameters * HeroNavalGoldRaid
     return static_cast<ClassParameters*>(parameters.get());
 }
 
-// Linux XP2 RVA 0x2d87f00
-void HeroNavalGoldRaid::Register() {
-    Manager{}.Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x2d87f80
 HeroNavalGoldRaid* HeroNavalGoldRaid::Create() {
@@ -72,20 +70,9 @@ SharedParameters::InstanceRef HeroNavalGoldRaid::MakeParameters() const {
         210, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d88a80
-const HeroNavalGoldRaid::ClassParameters* HeroNavalGoldRaid::GetParameters(const SharedParameters::InstanceRef pkParameters) {
-    return static_cast<const ClassParameters*>(pkParameters.get());
-}
 
-// Linux XP2 RVA 0x2d87ff0
-HeroNavalGoldRaid::HeroNavalGoldRaid() {
-    m_uiCommandTypeHash = Types::NAVAL_GOLD_RAID;
-    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
-    if (command) {
-        m_iBaseRaidGold = static_cast<int>(command->GetProperty(0xef58e16au));
-    }
-    Initialize();
-}
+
+
 
 // Linux XP2 RVA 0x2d88070
 bool HeroNavalGoldRaid::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
@@ -196,7 +183,7 @@ void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& k
 
             auto* editTarget = GameCore::Unit::CManager::EditUnit(*unit);
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0x202a89ddu), pkUnit->GetComponentID(),
+                0x202a89ddu, pkUnit->GetComponentID(),
                 editTarget->GetLocation(), editTarget->GetX(), editTarget->GetY());
             GameCore::Unit::Manager::Edit().ChangeDamage(editTarget, 50, player.GetID());
             hasLandUnit = true;
@@ -213,7 +200,7 @@ void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& k
             GameCore::Rules::Improvements::Get().UnitActivateImprovement(pkUnit, plot);
         }
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x202a89ddu), pkUnit->GetComponentID(), location,
+            0x202a89ddu, pkUnit->GetComponentID(), location,
             location.x, location.y);
     }
     const int gold = GetCurrentScaledValue(player.GetID(), m_iBaseRaidGold, true);

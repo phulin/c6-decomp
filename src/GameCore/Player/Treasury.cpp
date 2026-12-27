@@ -14,6 +14,7 @@
 #include "GameCore/Player/Treasury.inl"
 #include "GameCore/Player/TreasuryUnitMaintenance.inl"
 #include "GameCore/ParentPtr.inl"
+#include "au/GameCore/Player/Treasury.cpp.h"
 
 namespace GameCore::Player {
 
@@ -508,15 +509,9 @@ void Treasury::DisbandUnit() {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x24212f0
-void Treasury::ChangeGoldDispersalForImprovement(GameCore::ImprovementTypes improvement, GameCore::FixedPoint delta) {
-    m_axGoldDispersalChange.edit()[static_cast<long long>(improvement)] += delta;
-}
 
-// Linux XP2 RVA 0x2b35590
-void Treasury::ChangeGoldRateChange(GameCore::FixedPoint xDelta) {
-    SetGoldRateChange(GetGoldRateChange() + xDelta);
-}
+
+
 
 // Linux XP2 RVA 0x2b99570
 Treasury::Treasury(GameCore::Player::Instance * pPlayer)
@@ -622,7 +617,7 @@ void Treasury::ChangeGoldBalance(GameCore::FixedPoint iDelta) {
 void Treasury::SetGoldBalance(GameCore::FixedPoint xNewValue) {
     if (!(m_xGoldBalance.get() != xNewValue)) return;
     m_xGoldBalance = xNewValue;
-    Reporting::Event::Send(Reporting::Event::Type(0x20f2116e), static_cast<int>(GetPlayer().GetID()));
+    Reporting::Event::Send(0x20f2116e, static_cast<int>(GetPlayer().GetID()));
     if (Context::Globals::GetGame()) {
         const GameCore::PlayerTypes ePlayer = GetPlayer().GetID();
         const int iBalance = m_xGoldBalance.get().AsInt();
@@ -634,7 +629,7 @@ void Treasury::SetGoldBalance(GameCore::FixedPoint xNewValue) {
 void Treasury::SetGoldRateChange(GameCore::FixedPoint xNewValue) {
     if (!(GetGoldRateChange() != xNewValue)) return;
     m_xGoldRateChange = xNewValue;
-    Reporting::Event::Send(Reporting::Event::Type(0x20f2116e), static_cast<int>(GetPlayer().GetID()));
+    Reporting::Event::Send(0x20f2116e, static_cast<int>(GetPlayer().GetID()));
     if (Context::Globals::GetGame()) {
         const GameCore::PlayerTypes ePlayer = GetPlayer().GetID();
         const int iBalance = m_xGoldBalance.get().AsInt();
@@ -642,12 +637,7 @@ void Treasury::SetGoldRateChange(GameCore::FixedPoint xNewValue) {
     }
 }
 
-// Linux XP2 RVA 0x2b9ad00
-void Treasury::ChangeGoldInterestPercent(GameCore::FixedPoint xPercent) {
-    m_xGoldInterestPercent = m_xGoldInterestPercent.get() + xPercent;
-    if (m_xGoldInterestPercent.get() >= FixedPointT<8>{0}) return;
-    m_xGoldInterestPercent.edit() = 0;
-}
+
 
 // Linux XP2 RVA 0x2b9ad80
 void Treasury::MultiplyGoldBalance(GameCore::FixedPoint iDelta) {
@@ -716,40 +706,19 @@ Treasury::~Treasury() = default;
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x206f350
-GameCore::FixedPoint Treasury::GetLastIncomeExcludingTrade() const {
-    return m_xCachedNetIncomeExcludingTrade.get();
-}
 
-// Linux XP2 RVA 0x206f700
-GameCore::FixedPoint Treasury::GetGoldBalance() const {
-    return m_xGoldBalance.get();
-}
 
-// Linux XP2 RVA 0x20a8d60
-GameCore::FixedPoint Treasury::GetLastIncome() const {
-    return m_xCachedNetIncome.get();
-}
 
-// Linux XP2 RVA 0x2421c20
-void Treasury::ChangeUnitUpgradeDiscountPercent(int iDelta) {
-    SetUnitUpgradeDiscountPercent(m_iUnitUpgradeDiscountPercent.get() + iDelta);
-}
 
-// Linux XP2 RVA 0x2422c10
-void Treasury::ChangeMaintDiscountPerUnit(int iDelta) {
-    SetMaintDiscountPerUnit(m_iMaintDiscountPerUnit.get() + iDelta);
-}
 
-// Linux XP2 RVA 0x24290c0
-void Treasury::ChangeMaintDiscountPerWMDModifier(int iDelta) {
-    m_iMaintDiscountPerWMDModifier = m_iMaintDiscountPerWMDModifier.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x242c520
-void Treasury::ChangeLeviedUnitUpgradeDiscountPercent(int iDelta) {
-    SetLeviedUnitUpgradeDiscountPercent(m_iLeviedUnitUpgradeDiscountPercent.get() + iDelta);
-}
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x243b490
 void Treasury::SetUnitUpgradeDiscountPercent(int iNewValue) {
@@ -766,10 +735,7 @@ void Treasury::SetLeviedUnitUpgradeDiscountPercent(int iNewValue) {
     m_iLeviedUnitUpgradeDiscountPercent.edit() = iNewValue;
 }
 
-// Linux XP2 RVA 0x271a2d0
-int Treasury::GetBankruptcyAmenities() const {
-    return m_iBankruptcyAmenities.get();
-}
+
 
 // Linux XP2 RVA 0x2b3d410
 GameCore::FixedPoint Treasury::GetGoldRateChange() const {
@@ -781,19 +747,10 @@ GameCore::FixedPoint Treasury::GetGoldInterestPercent() const {
     return m_xGoldInterestPercent.get();
 }
 
-// Linux XP2 RVA 0x2bf5460
-int Treasury::GetUnitUpgradeDiscountPercent() const {
-    return m_iUnitUpgradeDiscountPercent.get();
-}
 
-// Linux XP2 RVA 0x2bf5480
-int Treasury::GetLeviedUnitUpgradeDiscountPercent() const {
-    return m_iLeviedUnitUpgradeDiscountPercent.get();
-}
 
-// Linux XP2 RVA 0x263dad0
-GameCore::FixedPoint Treasury::GetGoldDispersalForImprovmenet(GameCore::ImprovementTypes improvement) const {
-    return m_axGoldDispersalChange.get().at(static_cast<size_t>(improvement));
-}
+
+
+
 
 } // namespace GameCore::Player

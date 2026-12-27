@@ -7,6 +7,7 @@
 #include "GameCore/PseudoYieldTypes.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/YieldTypes.hpp"
+#include "au/GameCore/AI/GreatWorkBuildingInfo.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_TOURISM;

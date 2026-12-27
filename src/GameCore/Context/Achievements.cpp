@@ -146,6 +146,7 @@
 #include "String/Buffer.inl"
 #include "Types/Vector.inl"
 #include "Types/VectorSize.inl"
+#include "au/GameCore/Context/Achievements.cpp.h"
 
 #include <algorithm>
 #include <cstring>
@@ -695,22 +696,11 @@ void Achievements::OnHeroCreated(Unit::Instance* pkUnit, HeroClassTypes eHeroCla
     if (claimedEver >= heroClasses.GetCount()) UnlockAchievement(pkUnit->GetOwner(), "STK4_ACHIEVEMENT_03");
 }
 
-// Linux XP2 RVA 0x28f17f0
-void Achievements::OnBarbarianTribeRaided(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer) {
-    ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
-}
 
-// Linux XP2 RVA 0x28f1800
-void Achievements::OnBarbarianTribeHired(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer, UnitTypes eHiredUnit) {
-    ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
-    const auto tribe = Barbarian::Manager::Get().GetClansManager().GetUniqueUnitClaimTribe(eHiredUnit);
-    if (tribe != -1 && tribe == pkTribe->GetTribeIndex()) UnlockAchievement(eByPlayer, "STK5_ACHIEVEMENT_06");
-}
 
-// Linux XP2 RVA 0x28f1870
-void Achievements::OnBarbarianTribeBribed(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer) {
-    ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
-}
+
+
+
 
 // Linux XP2 RVA 0x28f1880
 void Achievements::OnBarbarianTribeUnitRansomed(Barbarian::Instance*, Unit::Instance*, PlayerTypes eByPlayer) {
@@ -723,10 +713,7 @@ void Achievements::OnBarbarianTribeUnitRansomed(Barbarian::Instance*, Unit::Inst
     if (ransoms >= 5) UnlockAchievement(eByPlayer, "STK5_ACHIEVEMENT_07");
 }
 
-// Linux XP2 RVA 0x28f1930
-void Achievements::OnBarbarianTribeIncited(Barbarian::Instance* pkTribe, PlayerTypes eByPlayer, PlayerTypes) {
-    ClansMode_PlayerAllActionsAchievement(pkTribe, eByPlayer);
-}
+
 
 // Linux XP2 RVA 0x28f1940
 void Achievements::OnTradingPostChanged(const City::Instance&, PlayerTypes ePlayer, bool) {
@@ -746,10 +733,7 @@ void Achievements::OnTradingPostChanged(const City::Instance&, PlayerTypes ePlay
     if (posts == 3) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_02");
 }
 
-// Linux XP2 RVA 0x28f1ab0
-void Achievements::OnUnitTakeDefenseDamage(const Unit::Instance*, PlayerTypes ePlayer, int iDamage) {
-    if (CanUnlockAchievements() && iDamage >= 50) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_05");
-}
+
 
 // Linux XP2 RVA 0x28f1af0
 bool Achievements::ShutdownGame() {
@@ -1947,14 +1931,7 @@ void Achievements::OnCityPopulationChanged(const City::Instance* pkCity, int) {
     }
 }
 
-// Linux XP2 RVA 0x28faa40
-void Achievements::OnCityLostToDarkAge(const City::Instance* pkCity) {
-    if (!Game::Capabilities::Manager::Get().HasCapability(static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) return;
-    const auto owner = pkCity->GetOwner();
-    if (owner == Globals::GetLocalPlayer() && Game::Eras::Get().HasDarkAge(owner)) {
-        if (m_iPlayerCitiesLostInDarkAge++ >= 3) UnlockAchievement(owner, "STK3_ACHIEVEMENT_05");
-    }
-}
+
 
 // Linux XP2 RVA 0x28faac0
 void Achievements::OnUnitWMDStrike(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot, WMDTypes eWMD) {
@@ -3589,12 +3566,6 @@ void Achievements::OnUnitMoved(Unit::Instance* pUnit, const PlotCoord& before, c
     }
 }
 
-// Linux XP2 RVA 0x2901af0
-void Achievements::ClansMode_PlayerAllActionsAchievement(Barbarian::Instance* pkTribe, PlayerTypes ePlayer) {
-    const auto stats = pkTribe->GetStats(ePlayer);
-    if (stats.m_iRaidCount > 0 && stats.m_iHireCount > 0 && stats.m_iBribeCount > 0 && stats.m_iInciteCount > 0) {
-        UnlockAchievement(ePlayer, "STK5_ACHIEVEMENT_08");
-    }
-}
+
 
 } // namespace GameCore::Context

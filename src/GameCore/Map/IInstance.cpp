@@ -42,6 +42,7 @@
 #include "GameCore/Map/EdgeNeighborDir.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "String/Functions.hpp"
+#include "au/GameCore/Map/IInstance.cpp.h"
 
 // Linux XP2 RVA 0x2a44510
 void GameCore::Map::IInstance::RegisterComponents() {
@@ -49,10 +50,7 @@ void GameCore::Map::IInstance::RegisterComponents() {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2799070
-bool IInstance::IsPlot(uint index) const {
-    return index < GetPlotCount();
-}
+
 
 // Linux XP2 RVA 0x2a44690
 int IInstance::GetMaxPlotDistance() const {
@@ -456,10 +454,7 @@ bool IInstance::IsNearContinent(const GameCore::Map::Plot::Instance * pkPlot,
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2799060
-GameCore::MapSizeTypes IInstance::GetMapSize() const {
-    return m_kConstants.m_eMapSizeType;
-}
+
 
 // Linux XP2 RVA 0x2bd7bd0
 GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) {
@@ -470,10 +465,7 @@ GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(const GameCore::Plot
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d072d0
-FGXInt2 IInstance::GetGridDimensions() const {
-    return FGXInt2{GetGridWidth(), GetGridHeight()};
-}
+
 
 // Linux XP2 RVA 0x243d0b0
 GameCore::Map::Plot::Instance * IInstance::EditPlotFromDelta(GameCore::PlotCoord kLoc, int iDX, int iDY) {
@@ -483,13 +475,7 @@ GameCore::Map::Plot::Instance * IInstance::EditPlotFromDelta(GameCore::PlotCoord
     return EditPlot(x, y);
 }
 
-// Linux XP2 RVA 0x2104a50
-const GameCore::Map::Plot::Instance * IInstance::GetPlotFromDelta(GameCore::PlotCoord kLoc, int iDX, int iDY) const {
-    const int hx = Hexspace::PlotXToX(kLoc.x, kLoc.y) + iDX;
-    const int y = kLoc.y + iDY;
-    const int x = Hexspace::XToPlotX(hx, y);
-    return GetPlot(x, y);
-}
+
 
 // Linux XP2 RVA 0x242d640
 GameCore::Map::Plot::Instance * IInstance::EditPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) {
@@ -552,10 +538,7 @@ int IInstance::GetAdjacentPlotIndex(int iIndex, GameCore::DirectionTypes eDirect
     return GetPlotIndex(location);
 }
 
-// Linux XP2 RVA 0x2103f80
-const GameCore::Map::Plot::Instance * IInstance::GetPlotAtHex(int iHexX, int iHexY) const {
-    return GetPlot(Hexspace::XToPlotX(iHexX, iHexY), iHexY);
-}
+
 
 // Linux XP2 RVA 0x21a38c0
 int IInstance::GetPlotDistance(int iSourceIndex, int iDestIndex) const {

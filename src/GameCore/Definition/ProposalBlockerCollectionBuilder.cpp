@@ -1,6 +1,7 @@
 #include "GameCore/Definition/ProposalBlockerCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ProposalBlocker.hpp"
+#include "au/GameCore/Definition/ProposalBlockerCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::ProposalBlocker * ProposalBlockerCollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x2207640
-const char * ProposalBlockerCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ProposalBlockers";
-}
 
-// Linux XP2 RVA 0x2207650
-const char * ProposalBlockerCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, ProposalBlockerType FROM ProposalBlockers ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

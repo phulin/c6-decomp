@@ -113,6 +113,7 @@
 #include "GameCore/Lua/Args/Handle.inl"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "au/GameCore/AI/BehaviorTree/NodeLogs.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

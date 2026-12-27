@@ -10,6 +10,7 @@
 #include "GameCore/Player/Formations.hpp"
 #include "GameCore/Unit/Placement.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/ExitFormation.cpp.h"
 
 namespace GameCore::Unit::Commands {
 

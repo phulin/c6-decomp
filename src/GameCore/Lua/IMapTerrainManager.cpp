@@ -10,6 +10,7 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "au/GameCore/Lua/IMapTerrainManager.cpp.h"
 
 namespace GameCore::Lua {
 

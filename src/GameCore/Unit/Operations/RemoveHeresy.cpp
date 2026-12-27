@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/RemoveHeresy.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

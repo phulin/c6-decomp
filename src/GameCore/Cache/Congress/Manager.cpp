@@ -27,6 +27,7 @@
 #include "Platform/Memory.hpp"
 #include "Types/StaticArray.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Cache/Congress/Manager.cpp.h"
 #include <algorithm>
 
 namespace Localization { String Lookup(const char* key); }

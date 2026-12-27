@@ -21,6 +21,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/DiplomacyOneSidedTrades.cpp.h"
 
 // Linux XP2 RVA 0x23678c0
 bool GameEffects::Effects::DiplomacyOneSidedTrades::SupportsRemove() const {

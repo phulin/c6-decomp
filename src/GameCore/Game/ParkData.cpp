@@ -6,11 +6,11 @@
 #include "GameCore/NationalParkID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/ParkData.cpp.h"
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2a04a30
-ParkData::ParkData() : m_eFounder(static_cast<PlayerTypes>(-1)), m_iTurnFounded(-1) {}
+
 
 // Linux XP2 RVA 0x2a04a80
 ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder) {
@@ -36,8 +36,7 @@ NationalParkID ParkData::GetID() const {
     return NationalParkID(founder, plotID);
 }
 
-// Linux XP2 RVA 0x2a816a0
-String::Basic ParkData::GetName() const { return m_szName; }
+
 
 } // namespace GameCore::Game
 

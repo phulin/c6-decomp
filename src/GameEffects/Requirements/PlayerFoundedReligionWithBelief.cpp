@@ -17,6 +17,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "au/GameEffects/Requirements/PlayerFoundedReligionWithBelief.cpp.h"
 
 namespace GameEffects::Requirements {
 

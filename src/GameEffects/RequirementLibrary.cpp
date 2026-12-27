@@ -3,6 +3,7 @@
 #include "GameEffects/IRequirementSetFactory.hpp"
 #include "GameEffects/Registry.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameEffects/RequirementLibrary.cpp.h"
 
 #include <algorithm>
 #include <tuple>

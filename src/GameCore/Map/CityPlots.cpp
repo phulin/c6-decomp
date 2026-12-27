@@ -14,6 +14,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/PlotYields.hpp"
+#include "au/GameCore/Map/CityPlots.cpp.h"
 
 namespace GameCore::Map {
 

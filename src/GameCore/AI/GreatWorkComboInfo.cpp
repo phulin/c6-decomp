@@ -16,6 +16,7 @@
 #include "GameCore/YieldTypes.hpp"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/GreatWorkComboInfo.cpp.h"
 
 #include <algorithm>
 

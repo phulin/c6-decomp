@@ -2,6 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Route_ResourceCost.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "au/GameCore/Definition/Route_ResourceCostCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,14 +17,8 @@ GameCore::Definition::Route_ResourceCost * Route_ResourceCostCollectionBuilder::
     return row;
 }
 
-// Linux XP2 RVA 0x2216be0
-const char * Route_ResourceCostCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Route_ResourceCosts";
-}
 
-// Linux XP2 RVA 0x2216bf0
-const char * Route_ResourceCostCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BuildWithUnitCost, ResourceType, RouteType FROM Route_ResourceCosts ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

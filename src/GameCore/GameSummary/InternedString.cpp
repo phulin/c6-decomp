@@ -1,4 +1,5 @@
 #include "GameCore/GameSummary/InternedString.hpp"
+#include "au/GameCore/GameSummary/InternedString.cpp.h"
 
 namespace Platform {
 int strcmp(const char * szLeft, const char * szRight);
@@ -6,15 +7,9 @@ int strcmp(const char * szLeft, const char * szRight);
 
 namespace GameCore::GameSummary {
 
-// Linux XP2 RVA 0x2d35560
-InternedString::InternedString()
-    : m_szString(nullptr) {}
 
-// Linux XP2 RVA 0x2d35570
-InternedString::InternedString(const char * szString)
-    : m_szString(nullptr) {
-    if (szString && *szString) m_szString = szString;
-}
+
+
 
 // Linux XP2 RVA 0x2d35590
 const char * InternedString::c_str() const { return m_szString; }

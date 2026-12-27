@@ -11,6 +11,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Rules/Units/Shared/Instance.hpp"
+#include "au/GameCore/Rules/Units/Shared/Instance.cpp.h"
 
 namespace GameCore::Rules::Units::Shared {
 
@@ -45,16 +46,7 @@ bool Instance::AreSameOrReplacement(UnitTypes first, UnitTypes second) {
 
 } // namespace GameCore::Rules::Units::Shared
 
-// Linux XP2 RVA 0x26aea30
-int GameCore::Rules::Units::Shared::Instance::GetUnitBaseLifespan(UnitTypes type) {
-    if (type == UnitTypes::NO_UNIT) return 0;
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(type));
-    if (!unit) return 0;
-    const auto* property = unit->FindProperty(0xb16c65f9);
-    if (!property) return 0;
-    const int turns = static_cast<int>(*property);
-    return Economic::Get().AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_SLIGHT);
-}
+
 
 // Linux XP2 RVA 0x26aea90
 GameCore::EraTypes GameCore::Rules::Units::Shared::Instance::GetUnitEraAvailable(UnitTypes type) const {

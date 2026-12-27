@@ -17,6 +17,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameEffects/Requirements/PlayerNotCompetingMinors.cpp.h"
 
 namespace GameEffects::Requirements {
 

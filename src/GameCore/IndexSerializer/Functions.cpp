@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
+#include "au/GameCore/IndexSerializer/Functions.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;

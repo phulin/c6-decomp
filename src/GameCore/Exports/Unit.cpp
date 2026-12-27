@@ -16,6 +16,7 @@
 #include "GameCore/Unit/Reflection/Constants1.hpp"
 #include "GameCore/Unit/Reflection/Variants1.hpp"
 #include "lua_State.hpp"
+#include "au/GameCore/Exports/Unit.cpp.h"
 
 namespace GameCore::Exports {
 

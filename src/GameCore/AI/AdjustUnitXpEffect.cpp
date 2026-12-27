@@ -7,6 +7,7 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustUnitXpEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;

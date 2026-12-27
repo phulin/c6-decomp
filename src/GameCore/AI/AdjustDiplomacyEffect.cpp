@@ -2,6 +2,7 @@
 #include "GameCore/AI/AdjustDiplomacyEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustDiplomacyEffect.cpp.h"
 
 namespace GameCore::AI {
 

@@ -9,6 +9,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustUnitSightEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;

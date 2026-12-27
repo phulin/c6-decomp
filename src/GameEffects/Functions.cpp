@@ -43,6 +43,7 @@
 #include "GameEffects/Objects/TradeRoute.hpp"
 #include "GameEffects/Objects/Unit.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
+#include "au/GameEffects/Functions.cpp.h"
 
 #include <memory>
 
@@ -105,8 +106,7 @@ GameEffects::CityReference MakeCityReference(GameCore::City::Instance * city) { 
 // Linux XP2 RVA 0x242ec10
 GameEffects::DistrictReference MakeDistrictReference(GameCore::District::Instance * district) { return district; }
 
-// Linux XP2 RVA 0x244c060
-void MakeHash(uint64_t &) {}
+
 
 // Linux XP2 RVA 0x233e320
 ModifierObjectReference MakeObject(const GameCore::City::Instance * pCity) {

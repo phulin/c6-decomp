@@ -22,11 +22,11 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "Types/BitwiseHash.inl"
+#include "au/GameCore/Trade/Vertex.cpp.h"
 
 namespace GameCore::Trade {
 
-// Linux XP2 RVA 0x2bf8520
-Vertex::Vertex() : m_eType(VertexTypes::NO_VERTEX) {}
+
 
 // Linux XP2 RVA 0x2bf85e0
 Vertex::Vertex(Vertex::VertexTypes eType)
@@ -48,17 +48,9 @@ Vertex::Vertex(PlotCoord kPlotCoord)
 Vertex::Vertex(Vertex::VertexTypes eType, int iData1, int iData2)
     : m_eType(eType), m_iData1(iData1), m_iData2(iData2) {}
 
-// Linux XP2 RVA 0x2bf8530
-bool Vertex::IsValid() const {
-    return m_eType != VertexTypes::NO_VERTEX;
-}
 
-// Linux XP2 RVA 0x2bf8540
-size_t Vertex::GetHash() const {
-    auto packed = (static_cast<uint64_t>(m_eType) << 48) |
-                  (static_cast<uint64_t>(m_iData1) << 32) | static_cast<uint64_t>(m_iData2);
-    return std::MSVC2012::Detail::_Bitwise_hash<unsigned long long>{}(packed);
-}
+
+
 
 // Linux XP2 RVA 0x2bf8680
 PlayerTypes Vertex::GetPlayer() const {
@@ -111,10 +103,7 @@ void Vertex::Read(::Serialization::IStream & loadFrom) {
     loadFrom >> m_iData2;
 }
 
-// Linux XP2 RVA 0x2bfe340
-bool Vertex::operator==(const Vertex & rhs) const {
-    return m_eType == rhs.m_eType && m_iData1 == rhs.m_iData1 && m_iData2 == rhs.m_iData2;
-}
+
 
 // Linux XP2 RVA 0x2bf8580
 AutoVariableString Vertex::toString() const {

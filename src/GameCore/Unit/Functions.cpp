@@ -20,6 +20,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/CInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Unit/Functions.cpp.h"
 
 namespace GameCore::Unit {
 

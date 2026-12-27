@@ -9,6 +9,7 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Player/CityID.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/History/CoastalFloodMitigated.cpp.h"
 
 namespace GameCore::Game::History {
 

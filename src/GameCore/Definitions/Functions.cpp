@@ -1,6 +1,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Repository.hpp"
+#include "au/GameCore/Definitions/Functions.cpp.h"
 
 namespace GameCore::Definitions {
 
@@ -94,25 +95,13 @@ const GameCore::Definition::BarbarianTribeCollection & GetBarbarianTribeDefiniti
     return Context::Globals::GetDefinitions()->GetBarbarianTribeDefinitions();
 }
 
-// Linux XP2 RVA 0x2213660
-const GameCore::Definition::BarbarianTribe_ExtraUnitCollection & GetBarbarianTribe_ExtraUnitDefinitions() {
-    return Context::Globals::GetDefinitions()->GetBarbarianTribe_ExtraUnitDefinitions();
-}
 
-// Linux XP2 RVA 0x2213670
-const GameCore::Definition::BarbarianTribe_MapConditionCollection & GetBarbarianTribe_MapConditionDefinitions() {
-    return Context::Globals::GetDefinitions()->GetBarbarianTribe_MapConditionDefinitions();
-}
 
-// Linux XP2 RVA 0x2213680
-const GameCore::Definition::BarbarianTribe_MapConditionSetCollection & GetBarbarianTribe_MapConditionSetDefinitions() {
-    return Context::Globals::GetDefinitions()->GetBarbarianTribe_MapConditionSetDefinitions();
-}
 
-// Linux XP2 RVA 0x2213690
-const GameCore::Definition::BarbarianTribe_UnitConditionCollection & GetBarbarianTribe_UnitConditionDefinitions() {
-    return Context::Globals::GetDefinitions()->GetBarbarianTribe_UnitConditionDefinitions();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x22136a0
 const GameCore::Definition::BarbarianTribeForceCollection & GetBarbarianTribeForceDefinitions() {
@@ -219,10 +208,7 @@ const GameCore::Definition::Building_YieldPerEraCollection & GetBuilding_YieldPe
     return Context::Globals::GetDefinitions()->GetBuilding_YieldPerEraDefinitions();
 }
 
-// Linux XP2 RVA 0x22137f0
-const GameCore::Definition::BuildingConditionCollection & GetBuildingConditionDefinitions() {
-    return Context::Globals::GetDefinitions()->GetBuildingConditionDefinitions();
-}
+
 
 // Linux XP2 RVA 0x2213800
 const GameCore::Definition::BuildingPrereqCollection & GetBuildingPrereqDefinitions() {
@@ -289,10 +275,7 @@ const GameCore::Definition::CivilizationLevelCollection & GetCivilizationLevelDe
     return Context::Globals::GetDefinitions()->GetCivilizationLevelDefinitions();
 }
 
-// Linux XP2 RVA 0x22138d0
-const GameCore::Definition::CivilizationTraitCollection & GetCivilizationTraitDefinitions() {
-    return Context::Globals::GetDefinitions()->GetCivilizationTraitDefinitions();
-}
+
 
 // Linux XP2 RVA 0x22138e0
 const GameCore::Definition::CoastalLowlandCollection & GetCoastalLowlandDefinitions() {
@@ -659,10 +642,7 @@ const GameCore::Definition::Governor_XP2Collection & GetGovernor_XP2Definitions(
     return Context::Globals::GetDefinitions()->GetGovernor_XP2Definitions();
 }
 
-// Linux XP2 RVA 0x2213d70
-const GameCore::Definition::GovernorCannotAssignCollection & GetGovernorCannotAssignDefinitions() {
-    return Context::Globals::GetDefinitions()->GetGovernorCannotAssignDefinitions();
-}
+
 
 // Linux XP2 RVA 0x2213d80
 const GameCore::Definition::GovernorModifiersCollection & GetGovernorModifiersDefinitions() {
@@ -674,10 +654,7 @@ const GameCore::Definition::GovernorPromotionCollection & GetGovernorPromotionDe
     return Context::Globals::GetDefinitions()->GetGovernorPromotionDefinitions();
 }
 
-// Linux XP2 RVA 0x2213da0
-const GameCore::Definition::GovernorPromotionConditionCollection & GetGovernorPromotionConditionDefinitions() {
-    return Context::Globals::GetDefinitions()->GetGovernorPromotionConditionDefinitions();
-}
+
 
 // Linux XP2 RVA 0x2213db0
 const GameCore::Definition::GovernorPromotionModifierCollection & GetGovernorPromotionModifierDefinitions() {
@@ -714,15 +691,9 @@ const GameCore::Definition::GreatWorkCollection & GetGreatWorkDefinitions() {
     return Context::Globals::GetDefinitions()->GetGreatWorkDefinitions();
 }
 
-// Linux XP2 RVA 0x2213e20
-const GameCore::Definition::GreatWork_ImprovementTypeCollection & GetGreatWork_ImprovementTypeDefinitions() {
-    return Context::Globals::GetDefinitions()->GetGreatWork_ImprovementTypeDefinitions();
-}
 
-// Linux XP2 RVA 0x2213e30
-const GameCore::Definition::GreatWork_MODECollection & GetGreatWork_MODEDefinitions() {
-    return Context::Globals::GetDefinitions()->GetGreatWork_MODEDefinitions();
-}
+
+
 
 // Linux XP2 RVA 0x2213e40
 const GameCore::Definition::GreatWork_ValidSubTypeCollection & GetGreatWork_ValidSubTypeDefinitions() {
@@ -759,20 +730,11 @@ const GameCore::Definition::Happiness_XP1Collection & GetHappiness_XP1Definition
     return Context::Globals::GetDefinitions()->GetHappiness_XP1Definitions();
 }
 
-// Linux XP2 RVA 0x2213eb0
-const GameCore::Definition::HeroClassCollection & GetHeroClassDefinitions() {
-    return Context::Globals::GetDefinitions()->GetHeroClassDefinitions();
-}
 
-// Linux XP2 RVA 0x2213ec0
-const GameCore::Definition::HeroClassProgressionCollection & GetHeroClassProgressionDefinitions() {
-    return Context::Globals::GetDefinitions()->GetHeroClassProgressionDefinitions();
-}
 
-// Linux XP2 RVA 0x2213ed0
-const GameCore::Definition::HeroClassUnitCommandCollection & GetHeroClassUnitCommandDefinitions() {
-    return Context::Globals::GetDefinitions()->GetHeroClassUnitCommandDefinitions();
-}
+
+
+
 
 // Linux XP2 RVA 0x2213ee0
 const GameCore::Definition::ImprovementCollection & GetImprovementDefinitions() {
@@ -794,10 +756,7 @@ const GameCore::Definition::Improvement_InvalidAdjacentFeatureCollection & GetIm
     return Context::Globals::GetDefinitions()->GetImprovement_InvalidAdjacentFeatureDefinitions();
 }
 
-// Linux XP2 RVA 0x2213f20
-const GameCore::Definition::Improvement_MODECollection & GetImprovement_MODEDefinitions() {
-    return Context::Globals::GetDefinitions()->GetImprovement_MODEDefinitions();
-}
+
 
 // Linux XP2 RVA 0x2213f30
 const GameCore::Definition::Improvement_TourismCollection & GetImprovement_TourismDefinitions() {
@@ -844,10 +803,7 @@ const GameCore::Definition::Improvement_YieldChangeCollection & GetImprovement_Y
     return Context::Globals::GetDefinitions()->GetImprovement_YieldChangeDefinitions();
 }
 
-// Linux XP2 RVA 0x2213fc0
-const GameCore::Definition::Improvement_YieldsOutsideTerritoryCollection & GetImprovement_YieldsOutsideTerritoryDefinitions() {
-    return Context::Globals::GetDefinitions()->GetImprovement_YieldsOutsideTerritoryDefinitions();
-}
+
 
 // Linux XP2 RVA 0x2213fd0
 const GameCore::Definition::KindCollection & GetKindDefinitions() {
@@ -1069,10 +1025,7 @@ const GameCore::Definition::Project_GreatPersonPointCollection & GetProject_Grea
     return Context::Globals::GetDefinitions()->GetProject_GreatPersonPointDefinitions();
 }
 
-// Linux XP2 RVA 0x2214290
-const GameCore::Definition::Project_MODECollection & GetProject_MODEDefinitions() {
-    return Context::Globals::GetDefinitions()->GetProject_MODEDefinitions();
-}
+
 
 // Linux XP2 RVA 0x22142a0
 const GameCore::Definition::Project_ResourceCostCollection & GetProject_ResourceCostDefinitions() {
@@ -1229,10 +1182,7 @@ const GameCore::Definition::ResolutionEffectCollection & GetResolutionEffectDefi
     return Context::Globals::GetDefinitions()->GetResolutionEffectDefinitions();
 }
 
-// Linux XP2 RVA 0x2214490
-const GameCore::Definition::Resource_ConditionCollection & GetResource_ConditionDefinitions() {
-    return Context::Globals::GetDefinitions()->GetResource_ConditionDefinitions();
-}
+
 
 // Linux XP2 RVA 0x22144a0
 const GameCore::Definition::Resource_ConsumptionCollection & GetResource_ConsumptionDefinitions() {
@@ -1274,15 +1224,9 @@ const GameCore::Definition::Resource_YieldChangeCollection & GetResource_YieldCh
     return Context::Globals::GetDefinitions()->GetResource_YieldChangeDefinitions();
 }
 
-// Linux XP2 RVA 0x2214520
-const GameCore::Definition::ResourceCorporationCollection & GetResourceCorporationDefinitions() {
-    return Context::Globals::GetDefinitions()->GetResourceCorporationDefinitions();
-}
 
-// Linux XP2 RVA 0x2214530
-const GameCore::Definition::ResourceIndustryCollection & GetResourceIndustryDefinitions() {
-    return Context::Globals::GetDefinitions()->GetResourceIndustryDefinitions();
-}
+
+
 
 // Linux XP2 RVA 0x2214540
 const GameCore::Definition::RouteCollection & GetRouteDefinitions() {
@@ -1329,10 +1273,7 @@ const GameCore::Definition::SeasonCollection & GetSeasonDefinitions() {
     return Context::Globals::GetDefinitions()->GetSeasonDefinitions();
 }
 
-// Linux XP2 RVA 0x22145d0
-const GameCore::Definition::SecretSocietyCollection & GetSecretSocietyDefinitions() {
-    return Context::Globals::GetDefinitions()->GetSecretSocietyDefinitions();
-}
+
 
 // Linux XP2 RVA 0x22145e0
 const GameCore::Definition::SettlementPreferenceCollection & GetSettlementPreferenceDefinitions() {
@@ -1499,10 +1440,7 @@ const GameCore::Definition::Unit_BuildingPrereqCollection & GetUnit_BuildingPrer
     return Context::Globals::GetDefinitions()->GetUnit_BuildingPrereqDefinitions();
 }
 
-// Linux XP2 RVA 0x22147f0
-const GameCore::Definition::Unit_MODECollection & GetUnit_MODEDefinitions() {
-    return Context::Globals::GetDefinitions()->GetUnit_MODEDefinitions();
-}
+
 
 // Linux XP2 RVA 0x2214800
 const GameCore::Definition::Unit_RebellionTagCollection & GetUnit_RebellionTagDefinitions() {
@@ -1579,10 +1517,7 @@ const GameCore::Definition::UnitReplaceCollection & GetUnitReplaceDefinitions() 
     return Context::Globals::GetDefinitions()->GetUnitReplaceDefinitions();
 }
 
-// Linux XP2 RVA 0x22148f0
-const GameCore::Definition::UnitRetreat_XP1Collection & GetUnitRetreat_XP1Definitions() {
-    return Context::Globals::GetDefinitions()->GetUnitRetreat_XP1Definitions();
-}
+
 
 // Linux XP2 RVA 0x2214900
 const GameCore::Definition::UnitUpgradeCollection & GetUnitUpgradeDefinitions() {

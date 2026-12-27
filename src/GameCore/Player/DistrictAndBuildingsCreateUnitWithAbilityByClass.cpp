@@ -1,11 +1,10 @@
 #include "GameCore/Player/DistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
 #include "AutoVariableString.hpp"
+#include "au/GameCore/Player/DistrictAndBuildingsCreateUnitWithAbilityByClass.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2ae44b0
-DistrictAndBuildingsCreateUnitWithAbilityByClass::DistrictAndBuildingsCreateUnitWithAbilityByClass()
-    : m_eAbility(static_cast<decltype(m_eAbility)>(-1)), m_eDistrict(static_cast<decltype(m_eDistrict)>(-1)), m_ePromotionClass(UnitPromotionClassTypes::NO_PROMOTION_CLASS) {}
+
 
 // Linux XP2 RVA 0x2ae4910
 AutoVariableString DistrictAndBuildingsCreateUnitWithAbilityByClass::toString() const {

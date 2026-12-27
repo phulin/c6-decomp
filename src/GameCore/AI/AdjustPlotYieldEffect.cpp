@@ -9,6 +9,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustPlotYieldEffect.cpp.h"
 
 namespace GameCore::AI {
 

@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Shared/GameSummaryRepository.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Shared/GameSummaryRepository.cpp.h"
 
 #include <string>
 #include <utility>

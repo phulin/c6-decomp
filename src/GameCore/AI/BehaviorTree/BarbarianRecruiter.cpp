@@ -15,25 +15,13 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/BarbarianRecruiter.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x26b34d0
-const BarbarianRecruiter::TagList& BarbarianRecruiter::GetNeededUnitTags() {
-    return m_neededTags;
-}
 
-// Linux XP2 RVA 0x26b3460
-BarbarianRecruiter::BarbarianRecruiter(
-    int tribe, uint melee, uint ranged, uint siege, uint support,
-    GameCore::Definition::BarbarianAttackForceReference def)
-    : m_tribe(tribe),
-      m_melee(melee),
-      m_ranged(ranged),
-      m_siege(siege),
-      m_support(support),
-      m_attackDef(def),
-      m_neededTags() {}
+
+
 
 // Linux XP2 RVA 0x26b2420
 bool BarbarianRecruiter::ChooseUnitsFrom(

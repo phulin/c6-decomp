@@ -14,6 +14,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameEffects/Effects/AdjustCorpsArmyPrereq.cpp.h"
 
 // Linux XP2 RVA 0x2349da0
 bool GameEffects::Effects::AdjustCorpsArmyPrereq::SupportsRemove() const {

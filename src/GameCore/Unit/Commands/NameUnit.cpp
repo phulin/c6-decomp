@@ -19,6 +19,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/NameUnit.cpp.h"
 
 #include <cstring>
 

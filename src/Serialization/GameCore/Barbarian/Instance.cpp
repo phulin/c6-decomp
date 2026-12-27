@@ -1,6 +1,7 @@
 #include "GameCore/Barbarian/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/Serialization/GameCore/Barbarian/Instance.cpp.h"
 
 namespace Data {
 Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);

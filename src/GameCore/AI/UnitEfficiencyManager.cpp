@@ -45,6 +45,7 @@
 #include "Platform/Memory.hpp"
 #include "Platform/StaticHeapAllocator.inl"
 #include "String/BasicT.hpp"
+#include "au/GameCore/AI/UnitEfficiencyManager.cpp.h"
 
 #include <algorithm>
 #include <cmath>
@@ -310,15 +311,8 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
     }
 }
 
-// Linux XP2 RVA 0x21bde50
-GameCore::FixedPoint UnitEfficiencyManager::GetEfficiency(
-    GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const {
-    return m_efficiencies[unsigned(aggressor) * m_numUnitTypes + unsigned(defender)];
-}
 
-// Linux XP2 RVA 0x21bde70
-bool UnitEfficiencyManager::HasAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) const {
-    return m_aiTypes[static_cast<int>(unit)].GetBit(unsigned(aiType)) != 0;
-}
+
+
 
 } // namespace GameCore::AI

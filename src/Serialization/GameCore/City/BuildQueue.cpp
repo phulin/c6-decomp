@@ -15,6 +15,7 @@
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/Sequence.inl"
+#include "au/Serialization/GameCore/City/BuildQueue.cpp.h"
 
 namespace Serialization {
 

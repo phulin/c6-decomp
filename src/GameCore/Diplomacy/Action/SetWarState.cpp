@@ -16,6 +16,7 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Diplomacy/Action/SetWarState.cpp.h"
 
 namespace GameCore::Diplomacy::Action {
 

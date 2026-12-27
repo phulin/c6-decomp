@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Government_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Government_XP2.hpp"
+#include "au/GameCore/Definition/Government_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::Government_XP2 * Government_XP2CollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x21fb3c0
-const char * Government_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Governments_XP2";
-}
 
-// Linux XP2 RVA 0x21fb3d0
-const char * Government_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Favor, GovernmentType FROM Governments_XP2 ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

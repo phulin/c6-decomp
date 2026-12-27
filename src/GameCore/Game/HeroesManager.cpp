@@ -100,6 +100,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "au/GameCore/Game/HeroesManager.cpp.h"
 
 // XP2 looks up HeroClass definitions without an exception cleanup.
 template GameCore::Definition::HeroClass* const& std::vector<GameCore::Definition::HeroClass*>::operator[](size_t) const;
@@ -111,10 +112,7 @@ namespace GameCore { extern GreatWorkSlotTypes GREATWORKSLOT_HERO; }
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2655200
-bool HeroesManager::IsActive() {
-    return Capabilities::Manager::Get().HasCapability(0x82ef2304u);
-}
+
 
 // Linux XP2 RVA 0x2655280
 void HeroesManager::Reset() {
@@ -234,72 +232,15 @@ void HeroesManager::RebuildValidHeroClasses() {
     }
 }
 
-// Linux XP2 RVA 0x2655ed0
-void HeroesManager::InitializePostLoad() {
-    RebuildValidHeroClasses();
-    ValidatePlayerHeroDiscoveryOrders(false);
-}
 
-// Linux XP2 RVA 0x2655fc0
-void HeroesManager::ValidatePlayerHeroDiscoveryOrders(const bool bForceRebuild) {
-    Player::Manager& kPlayerManager = Player::Manager::EditInstance();
-    for (const PlayerTypes ePlayer : kPlayerManager.GetAliveMajorIDs()) {
-        Player::Instance* pkPlayer = kPlayerManager.EditValidPlayer(ePlayer);
-        if (!pkPlayer)
-            continue;
-        if (!bForceRebuild && pkPlayer->GetHeroes().GetDiscoveryOrder().size() != 0)
-            continue;
-        pkPlayer->EditHeroes().RebuildHeroDiscoveryOrder();
-    }
-}
 
-// Linux XP2 RVA 0x2655df0
-void HeroesManager::UnsubscribeFromSignals() {
-    m_kOnGameStarted.Unsubscribe();
-    m_kOnUnitInitialized.Unsubscribe();
-    m_kOnUnitDestroyed.Unsubscribe();
-    m_kOnUnitTriggerGoodyHutHandle.Unsubscribe();
-    m_kOnUnitPropertyChanged.Unsubscribe();
-    m_kOnEncounterUnit.Unsubscribe();
-    m_kOnPlayerGaveInfluenceTokenHandle.Unsubscribe();
-    m_kOnCityConquered.Unsubscribe();
-    m_kOnCombatOcurred.Unsubscribe();
-    m_kOnPlayerChangedEra.Unsubscribe();
-    m_kOnTechnologyResearched.Unsubscribe();
-    m_kOnDistrictConstructed.Unsubscribe();
-    m_kOnArtifactExtracted.Unsubscribe();
-    m_kOnFindWonder.Unsubscribe();
-    m_kOnFindNewContinent.Unsubscribe();
-    m_kOnUnitFindWonder.Unsubscribe();
-    m_kOnUnitFindNewContinent.Unsubscribe();
-    m_kOnCheckNewFaithPurchases.Unsubscribe();
-}
 
-// Linux XP2 RVA 0x2656770
-PlayerTypes HeroesManager::GetHeroClaimPlayer(const HeroClassTypes eHeroClassType) const {
-    if (static_cast<int>(eHeroClassType) < 0)
-        return PlayerTypes(-1);
-    const auto& claimPlayers = m_abHeroClaimPlayers.get();
-    if (static_cast<int>(claimPlayers.size()) <= static_cast<int>(eHeroClassType))
-        return PlayerTypes(-1);
-    return PlayerTypes(claimPlayers[static_cast<uint>(eHeroClassType)]);
-}
 
-// Linux XP2 RVA 0x26560b0
-bool HeroesManager::IsAllowedToUse(const PlayerTypes ePlayer) const {
-    if (!IsActive())
-        return false;
-    if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
-        if (!Player::Manager::Get().IsHuman(ePlayer))
-            return true;
-        const int allowance = static_cast<int>(Capabilities::Manager::Get().GetAllowance(
-            ePlayer, 0x82ef2304u));
-        return allowance == 1 || allowance == 2;
-    }
-    if (Game::GetInstance().GetLocalPlayer() == PlayerTypes(-1))
-        return true;
-    return static_cast<int>(Capabilities::Manager::Get().GetAllowance(ePlayer, 0x82ef2304u)) == 1;
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2657a00
 void HeroesManager::LogEvent(HeroClassTypes eHeroClass, PlayerTypes ePlayer, ::String::Basic sEvent) const {
@@ -313,74 +254,15 @@ void HeroesManager::LogEvent(HeroClassTypes eHeroClass, PlayerTypes ePlayer, ::S
     log->MessageV(text.c_str());
 }
 
-// Linux XP2 RVA 0x2658540
-HeroClassTypes HeroesManager::GetUnitHeroClassType(const UnitTypes eUnitType) {
-    if (eUnitType == UnitTypes(-1))
-        return HeroClassTypes(-1);
-    const auto& heroClasses = Definitions::GetHeroClassDefinitions();
-    const auto begin = heroClasses.begin();
-    const auto end = heroClasses.end();
-    for (auto it = begin; it != end; ++it) {
-        const auto* heroClass = *it;
-        const auto* unit = heroClass->GetUnitReference();
-        if (unit && unit->GetCollectionIndex() == static_cast<uint>(eUnitType))
-            return HeroClassTypes(heroClass->GetCollectionIndex());
-    }
-    return HeroClassTypes(-1);
-}
 
-// Linux XP2 RVA 0x2658620
-UnitTypes HeroesManager::GetHeroClassUnitType(const HeroClassTypes eHeroClass) {
-    if (eHeroClass == HeroClassTypes(-1))
-        return UnitTypes(-1);
-    const auto* heroClass = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass));
-    return heroClass ? UnitTypes(heroClass->GetUnitReference()->GetCollectionIndex()) : UnitTypes(-1);
-}
 
-// Linux XP2 RVA 0x2659990
-HeroClassTypes HeroesManager::GetProjectHeroClass(const ProjectTypes eProject) const {
-    const auto* project = Definitions::GetProjectDefinitions().At(static_cast<uint>(eProject));
-    if (!project)
-        return HeroClassTypes(-1);
-    for (const auto* heroClass : Definitions::GetHeroClassDefinitions()) {
-        if (heroClass && heroClass->GetCreationProjectTypeHash() == project->GetTypeHash())
-            return HeroClassTypes(heroClass->GetCollectionIndex());
-    }
-    return HeroClassTypes(-1);
-}
 
-// Linux XP2 RVA 0x2659bf0
-int HeroesManager::GetHeroClassBaseCharges(const HeroClassTypes eHeroClassType) {
-    if (eHeroClassType == HeroClassTypes(-1))
-        return 0;
-    const auto* heroClass = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClassType));
-    if (!heroClass)
-        return 0;
-    const auto* unit = heroClass->GetUnitReference();
-    if (!unit)
-        return 0;
-    const auto* unitMode = Definitions::GetUnit_MODEDefinitions().Find(unit->GetTypeHash());
-    return unitMode ? unitMode->GetActionCharges() : 0;
-}
 
-// Linux XP2 RVA 0x2658660
-bool HeroesManager::CanResurrectKill(const Unit::Instance* pkHeroUnit, const Unit::Instance* pkVictimUnit) {
-    if (!pkHeroUnit || !pkVictimUnit)
-        return false;
-    if (pkHeroUnit->GetDomain() != pkVictimUnit->GetDomain() ||
-        pkVictimUnit->IsHero() || pkVictimUnit->IsGreatPerson())
-        return false;
-    const auto* pkUnitInfo = pkVictimUnit->GetDefinition();
-    if (pkUnitInfo) {
-        const auto* pkPromotionClass = pkUnitInfo->GetPromotionClassReference();
-        if (pkPromotionClass) {
-            const uint uiPromotionClassHash = pkPromotionClass->GetTypeHash();
-            if (uiPromotionClassHash == 0xf3d8b4e2u || uiPromotionClassHash == 0x0d3ca786u)
-                return false;
-        }
-    }
-    return true;
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x26586f0
 void HeroesManager::ResurrectKill(const Unit::Instance* pkHeroUnit,
@@ -532,7 +414,7 @@ void HeroesManager::OnUnitInitialized(Unit::Instance* pkUnit, const City::Instan
     LogEvent(eHeroClass, kPlayer.GetID(), String::Basic(strLogString.c_str()));
     auto& kGameSignals = Context::Globals::GetGame()->GetSignals();
     kGameSignals.OnHeroCreated.Dispatch(pkUnit, eHeroClass);
-    Reporting::Event::Send(Reporting::Event::Type(0x9b294d70u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0x9b294d70u, pkUnit->GetComponentID(),
                            static_cast<int>(eHeroClass));
 }
 
@@ -696,26 +578,7 @@ void HeroesManager::OnArtifactExtracted(Unit::Instance* pkUnit, Map::Plot::Insta
     LogEvent(eHeroClass, pkUnit->GetOwner(), String::Basic(strLogString.c_str()));
 }
 
-// Linux XP2 RVA 0x2657f80
-void HeroesManager::CreateHeroEpicGreatWork(const PlayerTypes eActingPlayer,
-                                             const Unit::Hero& kHero,
-                                             const PlotCoord& kLocation) {
-    if (!kHero.IsHero())
-        return;
-    const auto* pkHeroInfo = kHero.GetClassDefinition();
-    if (!pkHeroInfo || !pkHeroInfo->GetEpicGreatWorkType())
-        return;
-    const auto* pkGreatWorkInfo = Definitions::GetGreatWorkDefinitions().Find(
-        pkHeroInfo->GetEpicGreatWorkTypeHash());
-    if (!pkGreatWorkInfo)
-        return;
-    const GreatWorkTypes eGreatWorkType = static_cast<GreatWorkTypes>(
-        pkGreatWorkInfo->GetCollectionIndex());
-    Game::Culture& kCulture = Game::Culture::Edit();
-    const int iGreatWork = kCulture.FindOrAddGreatWork(eGreatWorkType);
-    kCulture.SetGreatWorkPlayer(iGreatWork, eActingPlayer);
-    TryPlaceHeroEpic(kHero, GreatWorkListIndex(iGreatWork));
-}
+
 
 // Linux XP2 RVA 0x26594f0
 bool HeroesManager::TryPlaceHeroEpic(const Unit::Hero& kHero,
@@ -753,7 +616,7 @@ bool HeroesManager::TryPlaceHeroEpic(const Unit::Hero& kHero,
     if (pkIdealCity) {
         pkIdealCity->EditBuildings().AddGreatWorkToSlot(iGreatWorkIndex, eBuildingType, iFreeSlot);
         Player::UnitID kNoID(eOwner, 0xffffffffu);
-        Reporting::Event::Send(Reporting::Event::Type(0x1a71e9f0u),
+        Reporting::Event::Send(0x1a71e9f0u,
             kNoID, pkIdealCity->GetLocation(),
             static_cast<int>(eBuildingType), static_cast<int>(iGreatWorkIndex));
         return true;
@@ -793,7 +656,7 @@ bool HeroesManager::TryAddHeroArtifactToBuilding(Unit::Instance* pkUnit) {
     if (!pkIdealCity)
         return false;
     pkIdealCity->EditBuildings().AddGreatWorkToSlot(iGreatWorkIndex, eBuildingType, iFreeSlot);
-    Reporting::Event::Send(Reporting::Event::Type(0x1a71e9f0u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0x1a71e9f0u, pkUnit->GetComponentID(),
         pkIdealCity->GetLocation(), static_cast<int>(eBuildingType),
         static_cast<int>(iGreatWorkIndex));
     return true;
@@ -972,69 +835,17 @@ bool HeroesManager::CanStartCommand(const uint32 uiCommandHash, const Unit::Inst
     return false;
 }
 
-// Linux XP2 RVA 0x2658d70
-void HeroesManager::SetHeroClaimPlayer(const HeroClassTypes eHeroClassType, const PlayerTypes ePlayerType) {
-    if (static_cast<int>(eHeroClassType) < 0)
-        return;
-    const auto& oldClaimPlayers = m_abHeroClaimPlayers.get();
-    if (static_cast<int>(oldClaimPlayers.size()) <= static_cast<int>(eHeroClassType))
-        return;
-    auto& claimPlayers = m_abHeroClaimPlayers.edit();
-    claimPlayers[static_cast<uint>(eHeroClassType)] = static_cast<int>(ePlayerType);
-    Player::Instance& player = Context::Globals::EditPlayer(ePlayerType);
-    player.EditHeroes().RegisterClaimData(eHeroClassType);
-}
 
-// Linux XP2 RVA 0x26572d0
-void HeroesManager::OnPlayerChangedEra(const PlayerTypes ePlayer, const EraTypes, const EraTypes) {
-    auto& players = Player::Manager::EditInstance();
-    if (auto* player = players.EditValidPlayer(ePlayer))
-        player->EditHeroes().RebuildHeroDiscoveryOrder();
-}
 
-// Linux XP2 RVA 0x2657300
-void HeroesManager::OnTechnologyResearched(Player::Instance* pkPlayer, const TechTypes) {
-    if (pkPlayer)
-        pkPlayer->EditHeroes().RebuildHeroDiscoveryOrder();
-}
 
-// Linux XP2 RVA 0x2657320
-void HeroesManager::OnDistrictConstructed(District::Instance* pkDistrict, bool) {
-    auto& players = Player::Manager::EditInstance();
-    if (auto* player = players.EditValidPlayer(pkDistrict->GetOwner()))
-        player->EditHeroes().RebuildHeroDiscoveryOrder();
-}
 
-// Linux XP2 RVA 0x2656f70
-void HeroesManager::OnEncounterUnit(const PlayerTypes ePlayer, const UnitTypes eEncounteredUnitType) {
-    if (eEncounteredUnitType == UnitTypes(-1))
-        return;
-    const HeroClassTypes eHeroClassType = GetUnitHeroClassType(eEncounteredUnitType);
-    if (eHeroClassType == HeroClassTypes(-1))
-        return;
-    if (!Context::Globals::GetPlayer(ePlayer).IsMajor())
-        return;
-    Player::Instance* player = Player::Manager::EditInstance().EditValidPlayer(ePlayer);
-    if (!player || player->GetHeroes().IsHeroDiscovered(eHeroClassType))
-        return;
-    player->EditHeroes().DiscoverHeroOnEncounter(eHeroClassType);
-}
 
-// Linux XP2 RVA 0x2656cf0
-void HeroesManager::OnUnitTriggerGoodyHut(const Unit::Instance* pkUnit, const GoodyHutTypes eGoodyHut) {
-    if (!pkUnit || eGoodyHut == GoodyHutTypes(-1))
-        return;
-    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (!player.IsMajor())
-        return;
-    const auto* plot = pkUnit->GetPlot();
-    const ImprovementTypes eImprovement = plot->GetImprovementType();
-    if (eImprovement == ImprovementTypes(-1))
-        return;
-    const auto* improvement = Definitions::GetImprovementDefinitions().At(static_cast<uint>(eImprovement));
-    if (improvement && improvement->GetTypeHash() == m_uiGoodyHutImprovementHash)
-        player.EditHeroes().GoodyHutAttemptDiscoverHero(false);
-}
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2656bb0
 void HeroesManager::OnUnitDestroyed(Unit::Instance* pkUnit) {
@@ -1079,23 +890,9 @@ Player::CityID HeroesManager::GetHeroOriginCityID(const HeroClassTypes eHeroClas
     return Player::CityID();
 }
 
-// Linux XP2 RVA 0x2657560
-void HeroesManager::OnFindWonder(const PlayerTypes ePlayer, const FeatureTypes eNaturalWonderFeature, PlotCoord) {
-    if (ePlayer == PlayerTypes(-1) || eNaturalWonderFeature == FeatureTypes(-1))
-        return;
-    Player::Instance& player = Context::Globals::GetPlayer(ePlayer);
-    if (player.IsMajor())
-        player.EditHeroes().NaturalWonderAttemptDiscoverHero(eNaturalWonderFeature, false);
-}
 
-// Linux XP2 RVA 0x26575b0
-void HeroesManager::OnFindNewContinent(const PlayerTypes ePlayer, const ContinentTypes eContinent) {
-    if (ePlayer == PlayerTypes(-1) || eContinent == ContinentTypes(-1))
-        return;
-    Player::Instance& player = Context::Globals::GetPlayer(ePlayer);
-    if (player.IsMajor())
-        player.EditHeroes().NewContinentAttemptDiscoverHero(eContinent, false);
-}
+
+
 
 // Linux XP2 RVA 0x2657010
 void HeroesManager::OnCityConquered(const PlayerTypes, const City::Instance* pkCity) {
@@ -1196,30 +993,7 @@ void HeroesManager::OnPlayerGaveInfluenceToken(Player::Instance* pkFromPlayer,
         pkFromPlayer->EditHeroes().InfluenceCityStateAttemptDiscoverHero(pkToPlayer, false);
 }
 
-// Linux XP2 RVA 0x2659a30
-bool HeroesManager::CanAdvanceProject(const City::Instance& kCity, const ProjectTypes eProject,
-                                      bool, City::Operations::ResultsType*) const {
-    const HeroClassTypes eHeroClassType = GetProjectHeroClass(eProject);
-    if (eHeroClassType == HeroClassTypes(-1))
-        return true;
-    if (!IsAllowedToUse(kCity.GetOwner()) ||
-        kCity.GetDynamicProperties().FindVariant(0x64a77ab9u))
-        return false;
-    const auto* heroClass = Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClassType));
-    if (!heroClass)
-        return false;
-    const auto* unit = heroClass->GetUnitReference();
-    if (!unit)
-        return false;
-    const DomainTypes eDomain = Definition::Utility::NameToDomainType(unit->GetDomainHash());
-    if (!kCity.CanBuildUnitsOfDomain(eDomain))
-        return false;
-    const Player::Instance& player = Context::Globals::GetPlayer(kCity.GetOwner());
-    if (player.IsAI()) {
-        if (!player.GetHeroes().CanAIClaimHeroNow(eHeroClassType)) return false;
-    }
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2658c10
 bool HeroesManager::CanTrain(const City::Instance& kCity, const UnitTypes eUnit,
@@ -1272,17 +1046,9 @@ FixedPoint HeroesManager::CalculateLoyaltyChangePerTurn(
     return FixedPoint(loyaltyChange);
 }
 
-// Linux XP2 RVA 0x2659980
-bool HeroesManager::IsHeroProject(const ProjectTypes eProject) const {
-    return GetProjectHeroClass(eProject) != HeroClassTypes(-1);
-}
 
-// Linux XP2 RVA 0x2654c20
-HeroesManager* HeroesManager::CreateComponent() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Game_HeroesManager.cpp",
-        0x65, 0x33, 0) HeroesManager();
-}
+
+
 
 // Linux XP2 RVA 0x2654c90
 HeroesManager::HeroesManager()
@@ -1336,10 +1102,7 @@ void HeroesManager::Uninitialize() {
 uint HeroesManager::ms_uiComponentIndex = ~0u;
 uint HeroesManager::ms_uiComponentID = 0;
 
-// Linux XP2 RVA 0x26567b0
-void HeroesManager::OnGameStarted() {
-    RebuildValidHeroClasses();
-}
+
 
 // Linux XP2 RVA 0x2655360
 void HeroesManager::SubscribeToSignals() {
@@ -1387,26 +1150,13 @@ void HeroesManager::SubscribeToSignals() {
         Message::Slot(this, &HeroesManager::OnCheckNewFaithPurchases));
 }
 
-// Linux XP2 RVA 0x2658c00
-bool HeroesManager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes) const {
-    return false;
-}
 
-// Linux XP2 RVA 0x2654b60
-const GameCore::Game::HeroesManager & HeroesManager::Get() {
-    return *static_cast<const HeroesManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2654b80
-GameCore::Game::HeroesManager & HeroesManager::Edit() {
-    return *static_cast<HeroesManager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2654ba0
-void HeroesManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
-    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2656090
 const GameCore::Game::Instance * HeroesManager::GetParent() const {

@@ -11,6 +11,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
+#include "au/GameCore/AI/EspionageManager.cpp.h"
 
 namespace GameCore::AI {
 
@@ -36,18 +37,7 @@ const Espionage& EspionageManager::GetEspionageAi(GameCore::PlayerTypes player) 
     return *m_aPlayerEspionage[0];
 }
 
-// Linux XP2 RVA 0x20b9b60
-void EspionageManager::RemoveEspionageAi(GameCore::PlayerTypes player) {
-    if (!GameCore::Player::Manager::GetInstance().IsValid(player)) return;
 
-    for (auto itr = m_aPlayerEspionage.begin(); itr != m_aPlayerEspionage.end(); ++itr) {
-        if ((*itr)->GetOwner() == player) {
-            (*itr)->Uninitialize();
-            m_aPlayerEspionage.erase(itr);
-            return;
-        }
-    }
-}
 
 // Linux XP2 RVA 0x20b9c70
 bool EspionageManager::DestroyMajorCivEspionage(FAutoArchiveHeader& destroyArchive) {
@@ -134,10 +124,7 @@ void EspionageManager::Initialize() {
     }
 }
 
-// Linux XP2 RVA 0x20b9bd0
-void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
-    if (ePlayer != static_cast<PlayerTypes>(-1)) AddEspionageAi(ePlayer);
-}
+
 
 } // namespace GameCore::AI
 

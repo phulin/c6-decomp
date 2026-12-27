@@ -1,6 +1,7 @@
 #include "GameCore/Definition/UnitAbilityModifierCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitAbilityModifier.hpp"
+#include "au/GameCore/Definition/UnitAbilityModifierCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::UnitAbilityModifier * UnitAbilityModifierCollectionBuilder
     return row;
 }
 
-// Linux XP2 RVA 0x221c500
-const char * UnitAbilityModifierCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitAbilityModifiers";
-}
 
-// Linux XP2 RVA 0x221c510
-const char * UnitAbilityModifierCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ModifierId, UnitAbilityType FROM UnitAbilityModifiers ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -13,6 +13,7 @@
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/EmergencyCombats.cpp.h"
 
 namespace GameEffects::Collections {
 

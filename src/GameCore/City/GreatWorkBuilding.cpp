@@ -1,13 +1,11 @@
 #include "GameCore/City/GreatWorkBuilding.hpp"
 #include "GameCore/City/GreatWorkSlot.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/City/GreatWorkBuilding.cpp.h"
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28634f0
-GreatWorkBuilding::GreatWorkBuilding() {
-    m_eBuilding = BuildingTypes::NO_BUILDING;
-}
+
 
 // Linux XP2 RVA 0x2863510
 GreatWorkBuilding::GreatWorkBuilding(const GameCore::City::GreatWorkBuilding& rhs) {

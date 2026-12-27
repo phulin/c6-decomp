@@ -15,6 +15,7 @@
 #include "GameEffects/Serialization/Functions.hpp"
 #include "GameEffects/Serialization/GovernorObject_t.hpp"
 #include "GameCore/PlayerTypes.hpp"
+#include "au/GameEffects/Serialization/Functions.cpp.h"
 
 namespace Serialization {
 ::Serialization::OStream& operator<<(::Serialization::OStream&, const GameCore::PlayerTypes&);

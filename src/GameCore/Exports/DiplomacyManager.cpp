@@ -5,6 +5,7 @@
 #include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/DiplomacyManager.cpp.h"
 
 namespace GameCore::Exports {
 

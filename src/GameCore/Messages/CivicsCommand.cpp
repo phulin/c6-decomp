@@ -13,6 +13,7 @@
 #include "GameCore/Messages/BaseMessage.inl"
 #include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Messages/CivicsCommand.cpp.h"
 
 // Linux XP2 RVA 0x2d22180
 bool GameCore::Messages::CivicsCommand::GetUnreadiesTurn() const {
@@ -82,7 +83,7 @@ void CivicsCommand::Execute() const {
         }
         GameCore::Reporting::Event::EndBlock(0xd559f80du);
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xd559f80du),
+            0xd559f80du,
             static_cast<int>(m_ePlayer));
         break;
     }

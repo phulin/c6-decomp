@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Unit/Operations/Node.hpp"
+#include "au/GameCore/Unit/Operations/NodeText.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

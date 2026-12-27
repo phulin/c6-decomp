@@ -31,6 +31,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
+#include "au/GameCore/Lua/IGameEffects.cpp.h"
 
 namespace GameCore::Lua {
 

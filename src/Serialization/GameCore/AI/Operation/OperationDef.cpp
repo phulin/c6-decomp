@@ -3,6 +3,7 @@
 #include "GameCore/AI/Operation/OperationDef.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/Operation/OperationDef.cpp.h"
 
 namespace Serialization {
 

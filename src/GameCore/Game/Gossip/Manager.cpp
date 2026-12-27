@@ -103,6 +103,7 @@
 #include "GameCore/Unit/Espionage.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Game/Gossip/TurnVisibility.inl"
+#include "au/GameCore/Game/Gossip/Manager.cpp.h"
 
 namespace GameCore::Game::Gossip {
 
@@ -312,19 +313,7 @@ void Manager::AddTurnVisibility(GameCore::Game::Gossip::TurnVisibility kTurnReco
         &GameCore::Player::Manager::GetInstance().GetPlayer(kTurnRecord.GetViewedPlayer()));
 }
 
-// Linux XP2 RVA 0x29b1e10
-const GameCore::Game::Gossip::TurnVisibility & Manager::GetMostRecent(
-    GameCore::PlayerTypes eViewingPlayer, GameCore::PlayerTypes eViewedPlayer) const {
-    if (eViewedPlayer != eViewingPlayer) {
-        const auto & kTurnVisibilities = m_turnVisibilities.get();
-        for (auto it = kTurnVisibilities.rbegin(); it != kTurnVisibilities.rend(); ++it) {
-            if (it->GetViewingPlayer() == eViewingPlayer && it->GetViewedPlayer() == eViewedPlayer) {
-                return *it;
-            }
-        }
-    }
-    return m_emptyVisibility;
-}
+
 
 // Linux XP2 RVA 0x29b1ef0
 int Manager::ChooseNewSource(GameCore::PlayerTypes ePlayer, GameCore::DiplomaticSourceTypes eSourceType) {

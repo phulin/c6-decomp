@@ -63,6 +63,7 @@
 #include <cstring>
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/WorldCongress.hpp"
+#include "au/GameCore/Congress/Resolution.cpp.h"
 #endif
 
 namespace GameCore::Congress {

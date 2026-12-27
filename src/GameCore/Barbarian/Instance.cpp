@@ -87,6 +87,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "String/Functions.hpp"
+#include "au/GameCore/Barbarian/Instance.cpp.h"
 #include <climits>
 #include <cmath>
 
@@ -110,21 +111,16 @@ Instance::Instance() = default;
 
 } // namespace GameCore::Barbarian
 
-// Linux XP2 RVA 0x26a4d50
-::Data::TypedVariantMap & GameCore::Barbarian::Instance::EditDynamicProperties() { return m_kProperties; }
 
-// Linux XP2 RVA 0x2832c90
-void GameCore::Barbarian::Instance::SetAlive(bool value) { this->m_living = value; }
+
+
 
 // Linux XP2 RVA 0x28326f0
 GameCore::PlayerTypes GameCore::Barbarian::Instance::GetRampageTarget() const { return m_rampageTarget; }
 
 namespace GameCore::Barbarian {
 
-// Linux XP2 RVA 0x20a8e70
-PlotCoord Instance::GetCampLocation() const {
-    return m_campLocation;
-}
+
 
 // Linux XP2 RVA 0x2708fc0
 const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetInciteTargets() const {
@@ -136,15 +132,9 @@ int Instance::GetRaidScore() const {
     return int(unsigned(m_raidingScore) + unsigned(m_turnsInEnemyTerritory));
 }
 
-// Linux XP2 RVA 0x28282c0
-const Instance::ClanPlayerStats & Instance::GetStats(PlayerTypes ePlayer) const {
-    return m_aClanPlayerStats[uint(ePlayer)];
-}
 
-// Linux XP2 RVA 0x28282d0
-Instance::ClanPlayerStats & Instance::EditStats(PlayerTypes ePlayer) {
-    return m_aClanPlayerStats[uint(ePlayer)];
-}
+
+
 
 // Linux XP2 RVA 0x28267b0
 bool Instance::IsConversionEnabled() const {
@@ -156,32 +146,14 @@ void Instance::ResetRaidScore() {
     m_raidingScore = 0;
 }
 
-// Linux XP2 RVA 0x28281c0
-void Instance::SetRampageTarget(PlayerTypes ePlayer) {
-    if (m_rampageTarget != ePlayer) m_rampageTarget = ePlayer;
-}
+
 
 // Linux XP2 RVA 0x2827580
 void Instance::SetRequiredSpawn(const ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0> > & neededUnitTags) {
     m_neededUnitTags = neededUnitTags;
 }
 
-// Linux XP2 RVA 0x2825e70
-void Instance::Reset() {
-    auto& trees = m_player->GetBehaviorTreeManager();
-    trees.RemoveTree(m_scoutingBehaviorTree);
-    m_scoutingBehaviorTree = IDType(-1);
-    trees.RemoveTree(m_raidingBehaviorTree);
-    m_raidingBehaviorTree = IDType(-1);
-    trees.RemoveTree(m_cityAttackBehaviorTree);
-    m_cityAttackBehaviorTree = IDType(-1);
-    m_aPlayerBribeTurnsRemaining.clear();
-    m_aPlayerBribeTurnsRemaining.resize(64);
-    m_aClanPlayerStats.clear();
-    m_aClanPlayerStats.resize(64);
-    m_aInciteTargets.clear();
-    m_iLocalFoodYield = 0;
-}
+
 
 // Linux XP2 RVA 0x2825f10
 void Instance::Uninitialize() {
@@ -191,18 +163,9 @@ void Instance::Uninitialize() {
     m_aInciteTargets.clear();
 }
 
-// Linux XP2 RVA 0x2825f90
-const Definition::BarbarianTribeName * Instance::GetTribeNameReference() const {
-    if (int(m_tribeName) == -1) return nullptr;
-    return Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-}
 
-// Linux XP2 RVA 0x2825f50
-BarbarianTribeTypes Instance::GetTribeType() const {
-    const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    const auto* type = name ? name->GetTribeTypeReference() : nullptr;
-    return type ? BarbarianTribeTypes(type->GetCollectionIndex()) : BarbarianTribeTypes(-1);
-}
+
+
 
 // Linux XP2 RVA 0x2825950
 void Instance::SetWarriorSpawnRate(int rate) {
@@ -288,12 +251,7 @@ void Instance::OnUnitDied(const Unit::Instance * unit) {
     }
 }
 
-// Linux XP2 RVA 0x28282e0
-bool Instance::HasClanTech(TechTypes eTech) const {
-    for (auto tech : m_clanTechs)
-        if (tech == eTech) return true;
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2828330
 void Instance::SetHasClanTech(TechTypes eTech, bool bAdd) {
@@ -305,26 +263,9 @@ void Instance::SetHasClanTech(TechTypes eTech, bool bAdd) {
     }
 }
 
-// Linux XP2 RVA 0x28267c0
-void Instance::StealTech(TechTypes eTech) {
-    if (HasClanTech(eTech)) return;
-    SetHasClanTech(eTech, true);
-    m_iTechStealTurnsCooldown = Context::Globals::GetGame()->GetCurrentGameTurn();
-    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeStoleTech.Dispatch(this, eTech);
-}
 
-// Linux XP2 RVA 0x28281d0
-void Instance::SetConversionEnabled(bool bEnable) {
-    const bool bWasEnabled = IsConversionEnabled();
-    if (bEnable) {
-        if (bWasEnabled) return;
-        m_iConversionPoints = 0;
-        Reporting::Event::Send(Reporting::Event::Type(0x085098ebu), m_campLocation, m_tribeIndex);
-    } else if (bWasEnabled) {
-        m_iConversionPoints = -1;
-        Reporting::Event::Send(Reporting::Event::Type(0xb0c7744cu), m_campLocation, m_tribeIndex);
-    }
-}
+
+
 
 // Linux XP2 RVA 0x2828420
 void Instance::SetConversionPoints(int iValue) {
@@ -334,70 +275,19 @@ void Instance::SetConversionPoints(int iValue) {
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeConversionPointsChanged.Dispatch(this, delta);
 }
 
-// Linux XP2 RVA 0x2828470
-void Instance::ChangeConversionPoints(int iDelta) {
-    if (!IsConversionEnabled()) return;
-    const int next = int(unsigned(m_iConversionPoints) + unsigned(iDelta));
-    SetConversionPoints(next < 0 ? 0 : next);
-}
 
-// Linux XP2 RVA 0x28284b0
-int Instance::GetConversionPercent() const {
-    const auto& manager = Manager::Get();
-    if (!manager.GetClansManager().IsActive()) return 0;
-    const int threshold = manager.GetClansManager().GetConversionPointThreshold();
-    return threshold > 0 ? int(unsigned(m_iConversionPoints) * 100u) / threshold : 0;
-}
 
-// Linux XP2 RVA 0x2827220
-int Instance::GetPlayerBribeTurnsRemaining(PlayerTypes ePlayer) const {
-    const int index = int(ePlayer);
-    if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return 0;
-    return m_aPlayerBribeTurnsRemaining[index];
-}
 
-// Linux XP2 RVA 0x2828500
-void Instance::SetPlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iTurns) {
-    const int index = int(ePlayer);
-    if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return;
-    m_aPlayerBribeTurnsRemaining[index] = iTurns < 0 ? 0 : iTurns;
-    if (m_aPlayerBribeTurnsRemaining[index] <= 0) return;
-    auto& trees = m_player->GetBehaviorTreeManager();
-    if (GetRaidingTarget() == ePlayer) {
-        trees.RemoveTree(m_raidingBehaviorTree);
-        m_raidingBehaviorTree = IDType(-1);
-    }
-    if (GetAttackTarget() == ePlayer) {
-        trees.RemoveTree(m_cityAttackBehaviorTree);
-        m_cityAttackBehaviorTree = IDType(-1);
-    }
-}
 
-// Linux XP2 RVA 0x28286b0
-void Instance::ChangePlayerBribeTurnsRemaining(PlayerTypes ePlayer, int iDelta) {
-    const int index = int(ePlayer);
-    if (index < 0 || index >= int(m_aPlayerBribeTurnsRemaining.size())) return;
-    const int next = int(unsigned(m_aPlayerBribeTurnsRemaining[index]) + unsigned(iDelta));
-    SetPlayerBribeTurnsRemaining(ePlayer, next < 0 ? 0 : next);
-}
 
-// Linux XP2 RVA 0x28285b0
-PlayerTypes Instance::GetRaidingTarget() const {
-    const auto& trees = m_player->GetBehaviorTreeManager();
-    if (m_raidingBehaviorTree == IDType(-1)) return PlayerTypes::NO_PLAYER;
-    const auto* tree = trees.FindById(m_raidingBehaviorTree);
-    if (!tree) return PlayerTypes::NO_PLAYER;
-    return tree->GetTrigger().City ? tree->GetTrigger().City->GetOwner() : tree->GetTrigger().CityId.GetOwner();
-}
 
-// Linux XP2 RVA 0x2828630
-PlayerTypes Instance::GetAttackTarget() const {
-    const auto& trees = m_player->GetBehaviorTreeManager();
-    if (m_cityAttackBehaviorTree == IDType(-1)) return PlayerTypes::NO_PLAYER;
-    const auto* tree = trees.FindById(m_cityAttackBehaviorTree);
-    if (!tree) return PlayerTypes::NO_PLAYER;
-    return tree->GetTrigger().City ? tree->GetTrigger().City->GetOwner() : tree->GetTrigger().CityId.GetOwner();
-}
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2828810
 void Instance::AddInciteTarget(PlayerTypes ePlayer) {
@@ -411,31 +301,9 @@ void Instance::AddInciteTarget(PlayerTypes ePlayer) {
     m_aInciteTargets.StableSortItems();
 }
 
-// Linux XP2 RVA 0x2828880
-const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTargetsForPlayer(PlayerTypes eForPlayer) const {
-    Utilities::WeightedVector<PlayerTypes, 1> aResults;
-    if (eForPlayer != PlayerTypes::NO_PLAYER) {
-        const Player::Instance * const pkPlayer = Player::Manager::GetInstance().GetValidPlayer(eForPlayer);
-        if (pkPlayer) {
-            const Player::Diplomacy & kPlayerDiplo = pkPlayer->GetDiplomacy();
-            for (const auto & itr : m_aInciteTargets) {
-                const PlayerTypes eTargetPlayer = itr.m_Element;
-                if (eTargetPlayer == eForPlayer) continue;
-                if (!kPlayerDiplo.HasMet(eTargetPlayer)) continue;
-                aResults.push_back(itr.m_Element, itr.m_iWeight);
-            }
-        }
-    }
-    return aResults;
-}
 
-// Linux XP2 RVA 0x2828950
-PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
-    const auto & kTargetsForPlayer = GetAvailableInciteTargetsForPlayer(eByPlayer);
-    const auto first = kTargetsForPlayer.begin();
-    if (first != kTargetsForPlayer.end()) return first->m_Element;
-    return PlayerTypes::NO_PLAYER;
-}
+
+
 
 // Linux XP2 RVA 0x282b3b0
 Instance::ClanPlayerStats::ClanPlayerStats()
@@ -559,10 +427,7 @@ UnitTypes Instance::FindBestAvailableUnit(const char * pTag) const {
     return best;
 }
 
-// Linux XP2 RVA 0x263d630
-const eastl::vector<TechTypes, eastl::allocator> Instance::GetStolenTechs() const {
-    return m_clanTechs;
-}
+
 
 // Linux XP2 RVA 0x28256e0
 void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTypes tribeType,
@@ -777,15 +642,7 @@ const City::Instance * Instance::GetNearestPlayerCity(int iMaxDistance, PlayerTy
     return Rules::Cities::Shared::Instance::GetNearestPlayerCity(eOwner, m_campLocation, iMaxDistance);
 }
 
-// Linux XP2 RVA 0x2828710
-Unit::Instance * Instance::FindFirstRansomUnit(PlayerTypes ePlayer) const {
-    for (Unit::Instance & unit : m_player->EditUnits()) {
-        if (unit.GetBarbarianTribeIndex() != m_tribeIndex) continue;
-        if (unit.IsDead() || unit.IsDelayedDeath() || unit.IsCombat()) continue;
-        if (unit.GetOriginalOwner() == ePlayer) return &unit;
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2826130
 void Instance::OnTurnActivate() {
@@ -959,7 +816,7 @@ void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance *
     Context::Globals::GetGame()->GetSignals().OnBarbarianSpottedCity.Dispatch(m_tribeName, city);
     [[maybe_unused]] const auto spotted = Utilities::MakeHash("BARBARIAN_SPOTTED_CITY");
     [[maybe_unused]] const auto raid = Utilities::MakeHash("BARBARIAN_RAID_STARTED");
-    Reporting::Event::Send(Reporting::Event::Type(0xb19dd18bu), city->GetComponentID(), unit->GetComponentID());
+    Reporting::Event::Send(0xb19dd18bu, city->GetComponentID(), unit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2827ba0

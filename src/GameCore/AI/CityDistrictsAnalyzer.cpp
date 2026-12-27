@@ -5,6 +5,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "au/GameCore/AI/CityDistrictsAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

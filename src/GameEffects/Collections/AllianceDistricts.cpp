@@ -12,6 +12,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/AllianceDistricts.cpp.h"
 
 namespace GameEffects::Collections {
 

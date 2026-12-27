@@ -58,13 +58,11 @@
 #include "GameCore/Player/Techs.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/AI/BehaviorTree/Manager.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x2112710
-GameCore::AI::TriggeredTreeVector & Manager::EditTriggeredTrees() {
-    return m_triggeredTrees;
-}
+
 
 // Linux XP2 RVA 0x26e4910
 void Manager::InitializePostLoad() {
@@ -96,8 +94,7 @@ bool Manager::DestroyBehaviorTree(FAutoArchiveHeader & destroyArchive) {
 
 } // namespace GameCore::AI::BehaviorTree
 
-// Linux XP2 RVA 0x26b8430
-const GameCore::AI::BehaviorTree::Blackboard & GameCore::AI::BehaviorTree::Manager::GetBlackboard() const { return m_blackboard.get(); }
+
 
 namespace GameCore::AI::BehaviorTree {
 

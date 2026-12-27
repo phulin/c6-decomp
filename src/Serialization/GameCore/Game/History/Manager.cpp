@@ -1,5 +1,6 @@
 #include "GameCore/Game/History/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/History/Manager.cpp.h"
 
 namespace Serialization {
 

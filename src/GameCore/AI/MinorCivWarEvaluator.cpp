@@ -13,6 +13,7 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameCore/AI/MinorCivWarEvaluator.cpp.h"
 
 namespace GameCore::AI {
 

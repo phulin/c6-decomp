@@ -3,6 +3,7 @@
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Definition/Utility.cpp.h"
 
 namespace GameCore {
 
@@ -279,12 +280,6 @@ bool Utility::IsResourceArtifact(const ResourceTypes resource) {
     return Utilities::MakeHash(row->GetResourceClassType()) == ARTIFACT_RESOURCE;
 }
 
-// Linux XP2 RVA 0x21f19a0
-bool Utility::IsResourceLeyline(const ResourceTypes resource) {
-    static const auto ARTIFACT_LEYLINE = Utilities::MakeHash("RESOURCECLASS_LEY_LINE");
-    if (resource == ResourceTypes::NO_RESOURCE) return false;
-    const auto* row = Definitions::GetResourceDefinitions().At(static_cast<unsigned>(resource));
-    return Utilities::MakeHash(row->GetResourceClassType()) == ARTIFACT_LEYLINE;
-}
+
 
 } // namespace GameCore::Definition

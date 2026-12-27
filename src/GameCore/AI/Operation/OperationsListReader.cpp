@@ -2,6 +2,7 @@
 #include "Types/VectorCapacity.inl"
 #include "GameCore/Utilities/SortedList.inl"
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "au/GameCore/AI/Operation/OperationsListReader.cpp.h"
 
 namespace GameCore::AI::Operation {
 

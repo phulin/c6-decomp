@@ -3,11 +3,11 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "au/GameCore/Lua/IPlayerEras.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd62d0
-const char * IPlayerEras::GetTypeName() { return "PlayerEras"; }
+
 
 // Linux XP2 RVA 0x2cd9c30
 void IPlayerEras::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

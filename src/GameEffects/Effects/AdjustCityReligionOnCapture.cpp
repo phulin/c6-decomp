@@ -10,6 +10,7 @@
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustCityReligionOnCapture.cpp.h"
 
 // Linux XP2 RVA 0x2347b20
 bool GameEffects::Effects::AdjustCityReligionOnCapture::SupportsRemove() const {

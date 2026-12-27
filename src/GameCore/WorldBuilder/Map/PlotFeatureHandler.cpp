@@ -6,6 +6,7 @@
 #include "GameCore/Map/Feature/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Data/TypedVariantMap.hpp"
+#include "au/GameCore/WorldBuilder/Map/PlotFeatureHandler.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 

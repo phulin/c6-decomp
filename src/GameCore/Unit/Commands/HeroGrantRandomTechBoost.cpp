@@ -24,20 +24,13 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroGrantRandomTechBoost.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d86ce0
-void HeroGrantRandomTechBoost::Register() {
-    Manager{}.Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2d86d60
-HeroGrantRandomTechBoost* HeroGrantRandomTechBoost::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_GrantRandomTechBoost.cpp",
-        36, 51, 0) HeroGrantRandomTechBoost();
-}
+
+
 
 // Linux XP2 RVA 0x2d86dd0
 HeroGrantRandomTechBoost::HeroGrantRandomTechBoost() {

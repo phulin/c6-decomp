@@ -2,6 +2,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Context/Achievements.cpp.h"
 
 namespace Serialization {
 

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/District_GreatPersonPointCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District_GreatPersonPoint.hpp"
+#include "au/GameCore/Definition/District_GreatPersonPointCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,15 +16,8 @@ GameCore::Definition::District_GreatPersonPoint * District_GreatPersonPointColle
     return row;
 }
 
-// Linux XP2 RVA 0x21f5a30
-const char * District_GreatPersonPointCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from District_GreatPersonPoints";
-}
 
-// Linux XP2 RVA 0x21f5a40
-const char * District_GreatPersonPointCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, DistrictType, GreatPersonClassType, PointsPerTurn FROM District_GreatPersonPoints "
-           "ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

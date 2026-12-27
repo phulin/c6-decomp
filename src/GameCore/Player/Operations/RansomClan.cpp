@@ -35,6 +35,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Player/Operations/RansomClan.cpp.h"
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_UNIT_CAPTURED;
@@ -134,7 +135,7 @@ void RansomClan::Start() {
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeUnitRansomed.Dispatch(
         pkTribe, pkRecoveredUnit, m_ePlayer);
-    Reporting::Event::Send(Reporting::Event::Type(0xa172bfau), kLocation,
+    Reporting::Event::Send(0xa172bfau, kLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eRansomUnit));
 }
 
@@ -155,12 +156,7 @@ bool RansomClan::Read(::Serialization::IStream & loadFrom) {
     return true;
 }
 
-// Linux XP2 RVA 0x26a6a40
-BaseHandler * RansomClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_RansomClan.cpp",
-        210, 51, 0) RansomClan();
-}
+
 
 // Linux XP2 RVA 0x26a6950
 Localization::String RansomClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {

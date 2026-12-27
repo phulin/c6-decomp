@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/Player/GreatPeoplePointsUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

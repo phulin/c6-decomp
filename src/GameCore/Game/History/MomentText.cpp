@@ -2,6 +2,7 @@
 #include "GameCore/Game/History/Moment.hpp"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Game/History/MomentText.cpp.h"
 
 namespace GameCore::Game::History {
 

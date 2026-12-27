@@ -10,6 +10,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "Lua/Table.inl"
 #include "lua_State.hpp"
+#include "au/GameCore/Cache/Lua/Utility/Functions.cpp.h"
 
 namespace GameCore::Cache::Lua::Utility {
 

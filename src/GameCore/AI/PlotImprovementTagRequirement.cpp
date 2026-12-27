@@ -6,6 +6,7 @@
 #include "GameCore/Definitions/GetImprovementDefinitions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
+#include "au/GameCore/AI/PlotImprovementTagRequirement.cpp.h"
 
 namespace GameCore::AI {
 

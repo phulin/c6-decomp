@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameEffects/GreatPersonIndividualReference.hpp"
+#include "au/GameEffects/GreatPersonIndividualReference.cpp.h"
 
 namespace GameEffects {
 
@@ -24,11 +25,7 @@ GreatPersonIndividualReference::GreatPersonIndividualReference(
     UnitReference unit, GameCore::GreatPersonIndividualTypes individual)
     : Unit(unit), eGreatPersonIndividual(individual) {}
 
-// Linux XP2 RVA 0x242f9b0
-GreatPersonIndividualReference GreatPersonIndividualReference::Create(
-    GameCore::Unit::Instance* unit, GameCore::GreatPersonIndividualTypes individual) {
-    return {unit, individual};
-}
+
 
 // Linux XP2 RVA 0x23de260
 bool GreatPersonIndividualReference::operator==(const GameEffects::GreatPersonIndividualReference & other) const {

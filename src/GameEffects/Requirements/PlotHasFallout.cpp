@@ -21,6 +21,7 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameEffects/IGameInterface.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
+#include "au/GameEffects/Requirements/PlotHasFallout.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -17,13 +17,11 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/DisperseClan.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d7fca0
-void DisperseClan::Register() {
-    Manager{}.Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x2d7fd20
 DisperseClan* DisperseClan::Create() {
@@ -32,26 +30,11 @@ DisperseClan* DisperseClan::Create() {
         29, 51, 0) DisperseClan();
 }
 
-// Linux XP2 RVA 0x2d800c0
-Request DisperseClan::MakeRequest() {
-    Request request;
-    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::TREAT_WITH_CLAN_DISPERSE);
-    return request;
-}
 
-// Linux XP2 RVA 0x2d7fd90
-DisperseClan::DisperseClan() {
-    m_uiCommandTypeHash = Types::TREAT_WITH_CLAN_DISPERSE;
-    m_eBarbCampImprovement = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
-    if (const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash))
-        m_uiXPReward = command->GetProperty(0x8d7ed1abu);
-}
 
-// Linux XP2 RVA 0x2d80080
-int DisperseClan::GetDispersalXPReward() {
-    const auto* command = Definitions::GetUnitCommandDefinitions().Find(Types::TREAT_WITH_CLAN_DISPERSE);
-    return command ? static_cast<int>(command->GetProperty(0x8d7ed1abu)) : 0;
-}
+
+
+
 
 // Linux XP2 RVA 0x2d7fe20
 bool DisperseClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,

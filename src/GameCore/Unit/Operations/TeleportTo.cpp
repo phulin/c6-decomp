@@ -29,6 +29,7 @@
 #include "Platform/Memory.hpp"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/TeleportTo.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

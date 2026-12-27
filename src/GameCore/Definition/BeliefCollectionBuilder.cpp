@@ -1,6 +1,7 @@
 #include "GameCore/Definition/BeliefCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Belief.hpp"
+#include "au/GameCore/Definition/BeliefCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,14 +17,8 @@ GameCore::Definition::Belief * BeliefCollectionBuilder::BuildDefinition(::Databa
     return row;
 }
 
-// Linux XP2 RVA 0x21eb180
-const char * BeliefCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Beliefs";
-}
 
-// Linux XP2 RVA 0x21eb190
-const char * BeliefCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BeliefClassType, BeliefType, Description, Name FROM Beliefs ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

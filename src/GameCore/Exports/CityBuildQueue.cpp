@@ -8,6 +8,7 @@
 #include "GameCore/HashID.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Exports/CityBuildQueue.cpp.h"
 
 namespace GameCore::Exports {
 

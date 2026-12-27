@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/LoyaltyLevels.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/LoyaltyLevels.cpp.h"
 
 namespace Serialization {
 

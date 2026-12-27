@@ -2,6 +2,7 @@
 #include "GameCore/Cache/Game/Culture.hpp"
 #include "GameCore/Game/CivicNode.hpp"
 #include "GameCore/Game/Culture.hpp"
+#include "au/GameCore/Cache/Game/Culture.cpp.h"
 
 namespace GameCore::Cache::Game {
 
@@ -41,10 +42,6 @@ void Culture::Update(const GameCore::Game::Culture* pkGame, bool, bool bSyncChec
     Fill(pkGame, m_kValues, false);
 }
 
-// Linux XP2 RVA 0x2746550
-void Culture::Check(const GameCore::Game::Culture* pkGame, const Values&) {
-    Values kValues;
-    Fill(pkGame, kValues, false);
-}
+
 
 } // namespace GameCore::Cache::Game

@@ -12,6 +12,7 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "au/GameCore/AI/GrantInfluenceEvaluator.cpp.h"
 
 namespace GameCore::AI {
 

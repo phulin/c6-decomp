@@ -9,6 +9,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/GoldenAgeTradeRouteCapacity.cpp.h"
 
 // Linux XP2 RVA 0x23dca30
 bool GameEffects::Effects::GoldenAgeTradeRouteCapacity::SupportsRemove() const {

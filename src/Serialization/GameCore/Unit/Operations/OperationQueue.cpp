@@ -3,6 +3,7 @@
 #include "GameCore/Unit/Operations/OperationQueue.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/Serialization/GameCore/Unit/Operations/OperationQueue.cpp.h"
 
 namespace Serialization {
 

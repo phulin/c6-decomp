@@ -37,6 +37,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Player/Operations/BribeClan.cpp.h"
 
 namespace GameCore::Player::Operations {
 
@@ -128,7 +129,7 @@ void BribeClan::Start() {
     ++pkTribe->EditStats(m_ePlayer).m_iBribeCount;
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeBribed.Dispatch(pkTribe, m_ePlayer);
-    Reporting::Event::Send(Reporting::Event::Type(0x15f5c7c2u), kLocation,
+    Reporting::Event::Send(0x15f5c7c2u, kLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer));
 }
 
@@ -149,12 +150,7 @@ bool BribeClan::Read(::Serialization::IStream & loadFrom) {
     return true;
 }
 
-// Linux XP2 RVA 0x26a4ce0
-BaseHandler * BribeClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.cpp",
-        201, 51, 0) BribeClan();
-}
+
 
 // Linux XP2 RVA 0x26a4c00
 Localization::String BribeClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {

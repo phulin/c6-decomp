@@ -8,6 +8,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
+#include "au/GameCore/Cache/Game/DiplomaticRelations.cpp.h"
 
 namespace GameCore::Cache::Game {
 

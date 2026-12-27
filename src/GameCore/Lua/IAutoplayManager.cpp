@@ -1,6 +1,7 @@
 #include "GameCore/Lua/IAutoplayManager.hpp"
 #include "GameCore/Game/Autoplay/Manager.hpp"
 #include "lua_State.hpp"
+#include "au/GameCore/Lua/IAutoplayManager.cpp.h"
 
 namespace GameCore::Lua {
 

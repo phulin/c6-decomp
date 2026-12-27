@@ -14,6 +14,7 @@
 #include "GameEffects/ITeamInterface.hpp"
 #include "Localization/String.hpp"
 #include "ASL/StdLib/Sort.inl"
+#include "au/GameEffects/Requirements/Victory/Functions.cpp.h"
 #include <algorithm>
 #include <cstdlib>
 
@@ -58,19 +59,7 @@ unsigned CalcTeamPointsSum(const GameCore::Player::List* members, GetScoreFuncti
     return sum;
 }
 
-// Linux XP2 RVA 0x2392b30
-int GetScoreForTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
-    int result = -1;
-    for (auto it = scores.begin(); it != scores.end(); ++it) {
-        const auto* members = std::get<0>(*it);
-        const auto currentTeam = GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members);
-        if (currentTeam == team) {
-            result = std::get<1>(*it);
-            break;
-        }
-    }
-    return result;
-}
+
 
 // Linux XP2 RVA 0x2392ba0
 void FilterByHighestScore(TeamScoreVec& scores) {
@@ -84,15 +73,7 @@ void FilterByHighestScore(TeamScoreVec& scores) {
         [&high](TeamScoreVec::value_type& row) { return std::get<1>(row) != high; }), scores.end());
 }
 
-// Linux XP2 RVA 0x2392c40
-bool ContainsTeam(TeamScoreVec& scores, GameCore::TeamTypes team) {
-    return std::any_of(scores.begin(), scores.end(),
-        // Linux XP2 RVA 0x240a150
-        [team](const TeamScoreVec::value_type& row) {
-            const auto* members = std::get<0>(row);
-            return GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members) == team;
-        });
-}
+
 
 // Linux XP2 RVA 0x23930f0
 void CalculatePoints(TeamScoreVec& points, const TeamScoreVec& tied, GetScoreFunction scoringFunction) {

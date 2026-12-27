@@ -22,6 +22,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "HEXVec_i.hpp"
+#include "au/GameCore/Map/Territory/OceanSplitter.cpp.h"
 
 namespace Platform {
 void* memcpy(void* destination, const void* source, size_t bytes);
@@ -83,13 +84,7 @@ uint GameCore::Map::Territory::OceanSplitter::AppendFloodfillSeedLocationsFromMa
     return nStartPosition;
 }
 
-// Linux XP2 RVA 0x2d1d600
-void GameCore::Map::Territory::OceanSplitter::SetFloodfillSeedLocation(
-    uint nPosition, HEXVec_i hiSeed, MarkGrid& kGrid, uint8 mMark) {
-    m_aStack[nPosition].hiPos = hiSeed;
-    m_aStack[nPosition].iDistance = 0;
-    kGrid.GetValue(hiSeed).mMark = mMark;
-}
+
 
 // Linux XP2 RVA 0x2d1d540
 bool GameCore::Map::Territory::OceanSplitter::FindMark(
@@ -134,20 +129,7 @@ uint GameCore::Map::Territory::OceanSplitter::CountMark(const MarkGrid& kGrid, u
     return count;
 }
 
-// Linux XP2 RVA 0x2d1d950
-uint GameCore::Map::Territory::OceanSplitter::ReplaceMark(
-    MarkGrid& kGrid, uint8 mOldMark, uint8 mNewMark) {
-    const FGXInt2 dimensions = m_pMap->GetGridDimensions();
-    uint count = 0;
-    for (int y = 0; y < dimensions.j; ++y) {
-        for (int x = 0; x < dimensions.i; ++x) {
-            if (kGrid.GetValueFromIndex(x, y).mMark != mOldMark) continue;
-            kGrid.SetValueFromIndex(x, y, MarkData(mNewMark));
-            ++count;
-        }
-    }
-    return count;
-}
+
 
 // Linux XP2 RVA 0x2d1d390
 uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfillWithRange(

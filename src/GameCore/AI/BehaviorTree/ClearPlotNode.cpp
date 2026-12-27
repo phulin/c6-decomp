@@ -15,6 +15,7 @@
 #include "GameCore/Unit/Operations/RemoveImprovement.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/BehaviorTree/ClearPlotNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

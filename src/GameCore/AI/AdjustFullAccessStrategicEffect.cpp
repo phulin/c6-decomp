@@ -8,6 +8,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustFullAccessStrategicEffect.cpp.h"
 
 namespace GameCore::AI {
 

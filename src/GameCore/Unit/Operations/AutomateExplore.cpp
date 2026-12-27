@@ -24,6 +24,7 @@
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/AutomateExplore.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

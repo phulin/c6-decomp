@@ -4,6 +4,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/TurnSegment.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "au/GameCore/Definition/TurnSegmentCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -32,16 +33,8 @@ GameCore::Definition::TurnSegment * TurnSegmentCollectionBuilder::BuildDefinitio
     return row;
 }
 
-// Linux XP2 RVA 0x221ac80
-const char * TurnSegmentCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from TurnSegments";
-}
 
-// Linux XP2 RVA 0x221ac90
-const char * TurnSegmentCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AllowStrategicCommands, AllowTacticalCommands, AllowTurnUnready, Name, Sound, "
-           "TimeLimit_Base, TimeLimit_PerCity, TimeLimit_PerUnit, TurnSegmentType FROM TurnSegments ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

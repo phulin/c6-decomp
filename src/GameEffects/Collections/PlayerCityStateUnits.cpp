@@ -13,6 +13,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/PlayerCityStateUnits.cpp.h"
 
 namespace GameEffects::Collections {
 

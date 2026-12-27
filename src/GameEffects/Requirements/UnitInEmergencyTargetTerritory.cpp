@@ -33,6 +33,7 @@
 #include "GameEffects/IEmergencyInterface.hpp"
 #include "GameEffects/ModifierObjectReferenceList.hpp"
 #include "GameEffects/Memory/Allocator.inl"
+#include "au/GameEffects/Requirements/UnitInEmergencyTargetTerritory.cpp.h"
 
 namespace GameEffects::Requirements {
 

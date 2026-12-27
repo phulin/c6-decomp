@@ -6,6 +6,7 @@
 #include "GameCore/Diplomacy/Session/Functions.hpp"
 #include "GameCore/Diplomacy/Session/Instance.hpp"
 #include "Platform/String.hpp"
+#include "au/GameCore/Diplomacy/Manager.cpp.h"
 #include <cstring>
 
 namespace GameCore::Diplomacy {
@@ -687,7 +688,7 @@ bool Manager::HandleCloseSession(SessionID id, PlayerTypes eFromPlayer) {
             it->release();
             ms_kClosedSessions.push_back(SessionPtr(closed));
             ms_kOpenSessions.erase(it);
-            Reporting::Event::Send(Reporting::Event::Type(0x14410052), static_cast<int>(id));
+            Reporting::Event::Send(0x14410052, static_cast<int>(id));
             Process();
             return true;
         }

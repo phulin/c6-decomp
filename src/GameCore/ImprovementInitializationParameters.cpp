@@ -17,17 +17,12 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
+#include "au/GameCore/ImprovementInitializationParameters.cpp.h"
 
 namespace GameCore {
 
-// Linux XP2 RVA 0x2525e80
-ImprovementInitializationParameters::ImprovementInitializationParameters(ImprovementTypes eType)
-    : m_eType(eType), m_eBuilder(static_cast<decltype(m_eBuilder)>(-1)), m_eDirection(static_cast<decltype(m_eDirection)>(-1)), m_bFromCityTransfer(false) {}
 
-// Linux XP2 RVA 0x2a3ddc0
-ImprovementInitializationParameters::ImprovementInitializationParameters(
-    ImprovementTypes eType, PlayerTypes eBuilder, DirectionTypes eDirection, bool bFromCityTransfer)
-    : m_eType(eType), m_eBuilder(eBuilder), m_eDirection(eDirection),
-      m_bFromCityTransfer(bFromCityTransfer) {}
+
+
 
 } // namespace GameCore

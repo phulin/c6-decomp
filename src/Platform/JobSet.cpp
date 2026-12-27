@@ -1,5 +1,6 @@
 #include "Platform/JobSet.inl"
 #include "Platform/JobID.hpp"
+#include "au/Platform/JobSet.cpp.h"
 
 namespace Platform {
 

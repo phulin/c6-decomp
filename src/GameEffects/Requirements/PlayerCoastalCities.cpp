@@ -20,6 +20,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "RecycledIDContainer.inl"
+#include "au/GameEffects/Requirements/PlayerCoastalCities.cpp.h"
 
 namespace GameEffects::Requirements {
 

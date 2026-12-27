@@ -7,6 +7,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/ReligionData.inl"
 #include "GameCore/Types/Functions.hpp"
+#include "au/GameCore/Game/ReligionData.cpp.h"
 
 namespace GameCore::Game {
 
@@ -22,18 +23,9 @@ ReligionData::ReligionData(GameCore::ReligionTypes eReligion, GameCore::PlayerTy
     m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
 }
 
-// Linux XP2 RVA 0x2645840
-int ReligionData::GetNumBeliefs() const {
-    return static_cast<int>(m_Beliefs.size());
-}
 
-// Linux XP2 RVA 0x2a15aa0
-int ReligionData::HasBelief(GameCore::BeliefTypes eBelief) const {
-    const auto index = Types::GetIndex(eBelief);
-    for (auto belief : m_Beliefs)
-        if (belief == index) return 1;
-    return 0;
-}
+
+
 
 // Linux XP2 RVA 0x2a159f0
 String::Basic ReligionData::GetName() const {
@@ -49,55 +41,25 @@ String::Basic ReligionData::GetName() const {
     return name;
 }
 
-// Linux XP2 RVA 0x2a15a90
-void ReligionData::SetCustomName(String::Basic szName) {
-    m_szCustomName = szName;
-}
 
-// Linux XP2 RVA 0x2422250
-void ReligionData::SetAutoSpreadsToNewCities(bool bNewValue) {
-    m_bAutoSpreadsToNewCities = bNewValue;
-}
 
-// Linux XP2 RVA 0x2d930b0
-bool ReligionData::IsAnyoneCondemns() const {
-    return m_iAnyoneCondemnsFavor > 0;
-}
 
-// Linux XP2 RVA 0x242afd0
-void ReligionData::ChangeAnyoneCondemnsFavor(int iDelta) {
-    m_iAnyoneCondemnsFavor = static_cast<int>(static_cast<uint>(m_iAnyoneCondemnsFavor) + iDelta);
-}
 
-// Linux XP2 RVA 0x2d930c0
-bool ReligionData::IsCondemnProhibited() const {
-    return m_bCondemnProhibited;
-}
 
-// Linux XP2 RVA 0x242b5e0
-void ReligionData::SetCondemnProhibited(bool bNewValue) {
-    m_bCondemnProhibited = bNewValue;
-}
 
-// Linux XP2 RVA 0x28c5460
-bool ReligionData::IsAwardsEnvoy() const {
-    return m_bAwardsEnvoy;
-}
 
-// Linux XP2 RVA 0x2422200
-void ReligionData::SetAwardsEnvoy(bool bNewValue) {
-    m_bAwardsEnvoy = bNewValue;
-}
 
-// Linux XP2 RVA 0x2b25b20
-int ReligionData::GetAwardsEnvoyReligiousPressure() const {
-    return m_iAwardsEnvoyReligiousPressure;
-}
 
-// Linux XP2 RVA 0x2428e70
-void ReligionData::SetAwardsEnvoyReligiousPressure(int iNewValue) {
-    m_iAwardsEnvoyReligiousPressure = static_cast<int>(static_cast<uint>(m_iAwardsEnvoyReligiousPressure) + iNewValue);
-}
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2a15b00
 AutoVariableString ReligionData::toString() const {

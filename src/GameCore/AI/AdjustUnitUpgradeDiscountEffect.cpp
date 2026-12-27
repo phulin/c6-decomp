@@ -7,6 +7,7 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustUnitUpgradeDiscountEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;

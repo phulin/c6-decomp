@@ -4,19 +4,13 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PolicyCollectionBuilder.hpp"
 #include "GameCore/Definition/Policy.hpp"
+#include "au/GameCore/Definition/PolicyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x22056d0
-const char * PolicyCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Policies";
-}
 
-// Linux XP2 RVA 0x22056e0
-const char * PolicyCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, ExplicitUnlock, GovernmentSlotType, Name, PolicyType, PrereqCivic, "
-           "PrereqTech, RequiresGovernmentUnlock FROM Policies ORDER BY rowid";
-}
+
+
 
 // Linux XP2 RVA 0x22054c0
 Policy * PolicyCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

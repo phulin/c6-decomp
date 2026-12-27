@@ -14,6 +14,7 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Diplomacy/Action/SetDelegation.cpp.h"
 
 namespace GameCore::Diplomacy::Action {
 

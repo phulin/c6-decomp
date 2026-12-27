@@ -15,6 +15,7 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/Requirements/PlayerHasGivenInfluenceTokens.cpp.h"
 
 namespace GameEffects::Requirements {
 

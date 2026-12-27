@@ -36,6 +36,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Player/Operations/HireClan.cpp.h"
 
 namespace GameCore::Player::Operations {
 
@@ -190,7 +191,7 @@ void HireClan::Start() {
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeHired.Dispatch(
         pkTribe, m_ePlayer, eUnitType);
-    Reporting::Event::Send(Reporting::Event::Type(0xca77a9e6u), kOperationLocation,
+    Reporting::Event::Send(0xca77a9e6u, kOperationLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer));
 }
 
@@ -211,12 +212,7 @@ bool HireClan::Read(::Serialization::IStream & loadFrom) {
     return true;
 }
 
-// Linux XP2 RVA 0x26a57a0
-BaseHandler * HireClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.cpp",
-        305, 51, 0) HireClan();
-}
+
 
 // Linux XP2 RVA 0x26a5620
 Localization::String HireClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {

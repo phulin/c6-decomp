@@ -20,6 +20,7 @@
 #include "String/BasicT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/NameManager.hpp"
+#include "au/GameCore/Player/NameManager.cpp.h"
 
 namespace GameCore::Player {
 

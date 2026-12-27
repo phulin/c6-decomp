@@ -26,6 +26,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Quests/Logic/ZoneDistrictType.cpp.h"
 
 namespace GameCore::Quests::Logic {
 
@@ -69,11 +70,7 @@ void ZoneDistrictType::SubscribeToSignals_Impl() {
 }
 
 
-// Linux XP2 RVA 0x2c99f50
-// Linux XP2 RVA 0x2c99fb0
-ZoneDistrictType::~ZoneDistrictType() {
-    m_OnDistrictConstructed.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x2c9a520
 void ZoneDistrictType::CompleteQuest_Impl(Quests::QuestData & kQuestData) {

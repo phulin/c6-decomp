@@ -5,34 +5,25 @@
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Emergency/InstanceData.inl"
+#include "au/GameCore/Emergency/Instance.cpp.h"
 #include <tuple>
 
 template const GameCore::PlayerTypes* Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0>>::end() const;
 
-// Linux XP2 RVA 0x2939630
-int GameCore::Emergency::Instance::GetStartingTurn() const { return iStartingTurn; }
+
 
 namespace GameCore::Emergency {
 
-// Linux XP2 RVA 0x21d5ab0
-::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::begin() const {
-    return m_Members.begin();
-}
 
-// Linux XP2 RVA 0x21d5ac0
-::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::end() const {
-    return m_Members.end();
-}
+
+
 
 // Linux XP2 RVA 0x2930a00
 ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetMemberPlayers() const {
     return m_Members.begin();
 }
 
-// Linux XP2 RVA 0x2427f30
-::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0> >::const_iterator Instance::GetMemberPlayersEnd() const {
-    return m_Members.end();
-}
+
 
 // Linux XP2 RVA 0x292e7d0
 uint Instance::GetNumMembers() const {
@@ -49,33 +40,9 @@ int Instance::GetTurnsRemaining() const {
     return iEndingTurn - Context::Globals::GetGame()->GetCurrentGameTurn();
 }
 
-// Linux XP2 RVA 0x292f240
-bool Instance::HasPlayerExamined(PlayerTypes playerID) const {
-    if (eTarget == playerID) return m_InviteesLooked[m_InviteesLooked.size() - 1];
-    unsigned i = 0;
-    for (auto member : m_Members) {
-        if (member == playerID) return m_InviteesLooked[i];
-        ++i;
-    }
-    return true;
-}
 
-// Linux XP2 RVA 0x2930da0
-void Instance::SetPlayerExamined(PlayerTypes playerID, bool bNewValue) {
-    if (m_InviteesLooked.size() != m_Members.size() + 1) return;
-    if (eTarget == playerID) {
-        m_InviteesLooked[m_InviteesLooked.size() - 1] = bNewValue;
-        return;
-    }
-    unsigned i = 0;
-    for (auto member : m_Members) {
-        if (member == playerID) {
-            m_InviteesLooked[i] = bNewValue;
-            return;
-        }
-        ++i;
-    }
-}
+
+
 
 // Linux XP2 RVA 0x2930a10
 bool Instance::IsPlayerInFirstPlace(PlayerTypes playerID) const {

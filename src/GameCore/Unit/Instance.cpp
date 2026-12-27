@@ -101,6 +101,7 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Validation.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameCore/Unit/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2c28e00
 int GameCore::Unit::Instance::GetNoDefensiveBonusCount() const {
@@ -130,125 +131,53 @@ bool Instance::AddAbilityCount(GameCore::UnitAbilityTypes ability) {
     return ChangeAbilityCount(ability, 1);
 }
 
-// Linux XP2 RVA 0x1fe4e10
-void Instance::SetAIType(UnitAITypes aiType) {
-    m_eAIType = aiType;
-}
 
-// Linux XP2 RVA 0x1fe4e30
-void Instance::SetBarbarianTribeIndex(int index) {
-    m_iBarbarianTribeIndex = index;
-}
 
-// Linux XP2 RVA 0x1fe4f00
-IDType Instance::GetAiController() const {
-    return m_aiController.get();
-}
 
-// Linux XP2 RVA 0x1fe5c10
-void Instance::SetAiController(IDType controller) {
-    m_aiController = controller;
-}
 
-// Linux XP2 RVA 0x20037e0
-const Experience& Instance::GetExperience() const {
-    return m_kExperience.get();
-}
 
-// Linux XP2 RVA 0x203b760
-const Archaeology& Instance::GetArchaeology() const {
-    return m_kArchaeology.get();
-}
 
-// Linux XP2 RVA 0x203efc0
-const RockBand& Instance::GetRockBand() const {
-    return m_kRockBand.get();
-}
 
-// Linux XP2 RVA 0x206dfd0
-const Espionage& Instance::GetEspionage() const {
-    return m_kEspionage.get();
-}
 
-// Linux XP2 RVA 0x20e0710
-const Utilities::Queue<Operations::Node, 4>& Instance::GetOperationQueue() const {
-    return m_kOperations.get();
-}
 
-// Linux XP2 RVA 0x213ccd0
-int Instance::GetActionCharges() const {
-    return m_iActionCharges.get();
-}
 
-// Linux XP2 RVA 0x213cea0
-const CombatModifiers& Instance::GetCombatModifiers() const {
-    return m_kCombatModifers.get();
-}
 
-// Linux XP2 RVA 0x21ac9e0
-const Trade& Instance::GetTrade() const {
-    return m_kTrade.get();
-}
 
-// Linux XP2 RVA 0x21b9e20
-void Instance::SetAiPlanner(AI::Planning::Instance* planner) {
-    m_aiPlanner = planner;
-}
 
-// Linux XP2 RVA 0x2420460
-void Instance::SetDominantOnConquer(bool bChange) {
-    m_bDominantConquer.edit() = bChange;
-}
 
-// Linux XP2 RVA 0x2422860
-void Instance::SetExertsZOC(bool bExertZOC) {
-    m_bExertZOC = bExertZOC;
-}
 
-// Linux XP2 RVA 0x2422c90
-void Instance::SetCanAttackAfterMoving(bool bCanAttack) {
-    m_bAttackAfterMoving.edit() = bCanAttack;
-}
 
-// Linux XP2 RVA 0x242ce30
-int Instance::GetDisasterCharges() const {
-    return m_iDisasterCharges.get();
-}
 
-// Linux XP2 RVA 0x265b1c0
-void Instance::SetActionCharges(int iSetValue) {
-    m_iActionCharges.edit() = iSetValue;
-}
 
-// Linux XP2 RVA 0x26d74f0
-void Instance::SetAiGoal(const PlotCoord& goal) {
-    m_aiGoal = goal;
-}
 
-// Linux XP2 RVA 0x26d75c0
-PlotCoord Instance::GetAiGoal() const {
-    return m_aiGoal.get();
-}
 
-// Linux XP2 RVA 0x2805b90
-PlayerTypes Instance::GetBarbarianTargetPlayer() const {
-    return m_eBarbarianPlayerTarget.get();
-}
 
-// Linux XP2 RVA 0x28296f0
-void Instance::SetBarbarianTargetPlayer(PlayerTypes index) {
-    m_eBarbarianPlayerTarget = index;
-}
 
-// Linux XP2 RVA 0x28bcef0
-bool Instance::IsDominantOnConquer() const {
-    return m_bDominantConquer.get();
-}
 
-// Linux XP2 RVA 0x2b35a80
-const Sight::PlotArray& Instance::GetSightPlots() const {
-    return m_kSightPlots.get();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2c27370
 void Instance::SetImmobile(bool bValue) {
@@ -256,10 +185,7 @@ void Instance::SetImmobile(bool bValue) {
 }
 
 
-// Linux XP2 RVA 0x213cc90
-GameCore::FixedPoint Instance::GetMovesRemaining() const {
-    return m_xMovesRemaining.get();
-}
+
 
 // Linux XP2 RVA 0x2182390
 bool Instance::CanAttack() const {
@@ -267,76 +193,33 @@ bool Instance::CanAttack() const {
     return !GetCombatModifiers().IsCannotAttack();
 }
 
-// Linux XP2 RVA 0x21ac9a0
-bool Instance::HasHiddenVisibility() const {
-    return m_bHasHiddenVisibility.get() && !m_bHiddenVisibilityForfeited.get();
-}
 
-// Linux XP2 RVA 0x2422a80
-void Instance::SetIgnoreResourceMaintenance(bool bIgnore) {
-    m_bIgnoreResourceMaintenance.edit() = bIgnore;
-}
 
-// Linux XP2 RVA 0x2422af0
-void Instance::SetIgnoreTerrain(GameCore::TerrainTypes eTerrain, bool bIgnore) {
-    m_abIgnoreTerrainTypes.edit()[static_cast<std::size_t>(eTerrain)] = bIgnore;
-}
 
-// Linux XP2 RVA 0x2422b20
-void Instance::SetIgnoreFeature(GameCore::FeatureTypes eFeature, bool bIgnore) {
-    m_abIgnoreFeatureTypes.edit()[static_cast<std::size_t>(eFeature)] = bIgnore;
-}
 
-// Linux XP2 RVA 0x2422b80
-void Instance::SetIgnoreZOC(bool bIgnore) {
-    m_bIgnoreZOC = bIgnore;
-}
 
-// Linux XP2 RVA 0x2429090
-void Instance::SetInvalidTerrain(GameCore::TerrainTypes eTerrain) {
-    m_abInvalidTerrainTypes.edit()[static_cast<std::size_t>(eTerrain)] = true;
-}
 
-// Linux XP2 RVA 0x263d9c0
-void Instance::SetOriginalOwner(GameCore::PlayerTypes owner) {
-    m_eOriginalOwner = owner;
-}
 
-// Linux XP2 RVA 0x26b0c90
-void Instance::SetEligibleToHeal(bool bValue) {
-    m_bEligibleToHeal = bValue;
-}
 
-// Linux XP2 RVA 0x26b0cc0
-void Instance::SetHiddenVisibility(bool bIsHidden) {
-    m_bHasHiddenVisibility = bIsHidden;
-}
 
-// Linux XP2 RVA 0x2702cd0
-bool Instance::HasPendingOperations() const {
-    return m_kOperations.get().GetSize() != 0;
-}
 
-// Linux XP2 RVA 0x28e0460
-void Instance::SetForfeitHiddenVisibility() {
-    m_bHiddenVisibilityForfeited = true;
-}
 
-// Linux XP2 RVA 0x28e0800
-bool Instance::GetCanMoveAfterAttacking() const {
-    return m_iMoveAfterAttacking.get() > 0;
-}
 
-// Linux XP2 RVA 0x2c28a20
-void Instance::SetCanMoveAfterAttacking(int delta) {
-    m_iMoveAfterAttacking = m_iMoveAfterAttacking.get() + delta;
-    if (m_iMoveAfterAttacking.get() < 0) m_iMoveAfterAttacking = 0;
-}
 
-// Linux XP2 RVA 0x293e9c0
-void Instance::SetNeedsAttention(bool bState) {
-    m_bNeedsAttention.edit() = bState;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2c23dc0
 void Instance::Reset() {
@@ -567,10 +450,10 @@ void Instance::SetMilitaryFormation(GameCore::MilitaryFormationTypes eMilitaryFo
         GameCore::Game::Instance* game = Context::Globals::GetGame();
         GameCore::Game::Signals& gameSignals = game->GetSignals();
         if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
-            Reporting::Event::Send(Reporting::Event::Type(0x577efb25u), GetComponentID());
+            Reporting::Event::Send(0x577efb25u, GetComponentID());
             gameSignals.OnUnitCorpsFormed.Dispatch(this);
         } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
-            Reporting::Event::Send(Reporting::Event::Type(0x1c3f4eb5u), GetComponentID());
+            Reporting::Event::Send(0x1c3f4eb5u, GetComponentID());
             gameSignals.OnUnitArmyFormed.Dispatch(this);
         }
     }
@@ -591,7 +474,7 @@ void Instance::SetDamage(int iNewValue) {
     const int iMaxDamage = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
     m_iDamage = GameCore::Utilities::Range(iNewValue, 0, iMaxDamage);
     if (iOldValue != m_iDamage.get()) {
-        Reporting::Event::Send(Reporting::Event::Type(0xf8a5ab14u), GetComponentID(), m_iDamage.get(), iOldValue, GetMaxDamage());
+        Reporting::Event::Send(0xf8a5ab14u, GetComponentID(), m_iDamage.get(), iOldValue, GetMaxDamage());
     }
     if (m_iDamage.get() <= 0 && HasPendingOperations()) {
         const auto& queue = GetOperationQueue();
@@ -611,7 +494,7 @@ void Instance::SetProcessedTurn(bool bNewValue) {
     if (m_bProcessedTurn != bNewValue) {
         m_bProcessedTurn = bNewValue;
         if (m_bProcessedTurn.get()) {
-            Reporting::Event::Send(Reporting::Event::Type(0xd70ba51fu), GetComponentID());
+            Reporting::Event::Send(0xd70ba51fu, GetComponentID());
         }
     }
 }
@@ -674,8 +557,8 @@ void Instance::FinishMoves() {
         if (auto* formation = EditFormation()) {
             m_xMovesRemaining = FixedPoint(0);
             m_bNeedsAttention = false;
-            Reporting::Event::Send(Reporting::Event::Type(0xc50d66d6u), GetComponentID(), m_xMovesRemaining.get());
-            Reporting::Event::Send(Reporting::Event::Type(0xe992f3cdu), GetComponentID());
+            Reporting::Event::Send(0xc50d66d6u, GetComponentID(), m_xMovesRemaining.get());
+            Reporting::Event::Send(0xe992f3cdu, GetComponentID());
             formation->SyncMovesRemaining();
         }
     }
@@ -730,7 +613,7 @@ bool Instance::ChangeAttacksRemaining(int iDelta) {
     if (iNewAttacksRemaining < 0) iNewAttacksRemaining = 0;
     if (iNewAttacksRemaining == iOldValue) return false;
     m_iAttacksRemaining = iNewAttacksRemaining;
-    Reporting::Event::Send(Reporting::Event::Type(0x35597c21u), GetComponentID(), m_iAttacksRemaining.get());
+    Reporting::Event::Send(0x35597c21u, GetComponentID(), m_iAttacksRemaining.get());
     return true;
 }
 
@@ -738,7 +621,7 @@ bool Instance::ChangeAttacksRemaining(int iDelta) {
 void Instance::SetAttacksRemaining(int iNewAttacksRemaining) {
     if (m_iAttacksRemaining.get() == iNewAttacksRemaining) return;
     m_iAttacksRemaining = iNewAttacksRemaining;
-    Reporting::Event::Send(Reporting::Event::Type(0x35597c21u), GetComponentID(), m_iAttacksRemaining.get());
+    Reporting::Event::Send(0x35597c21u, GetComponentID(), m_iAttacksRemaining.get());
 }
 
 // Linux XP2 RVA 0x2c27180
@@ -866,16 +749,7 @@ int Instance::GetBonusPointsPerKill(GameCore::GreatPersonClassTypes eClass) cons
     return pointsPerKill;
 }
 
-// Linux XP2 RVA 0x2c29120
-int Instance::GetBonusPointsPerKillStrength(GameCore::GreatPersonClassTypes eClass) const {
-    const int index = static_cast<int>(eClass);
-    const auto& points = m_aiBonusPointsPerKillStrength.get();
-    int pointsPerKillStrength = 0;
-    if (index >= 0 && index < static_cast<int>(points.size())) {
-        pointsPerKillStrength = points[static_cast<std::size_t>(index)];
-    }
-    return pointsPerKillStrength;
-}
+
 
 // Linux XP2 RVA 0x2c291b0
 int Instance::GetAirSlots() const {
@@ -930,58 +804,40 @@ void Instance::SetOperationDisabled(GameCore::UnitOperationTypes eOperation, boo
     m_kOperationsDisabled.edit()[index] = newValue;
 }
 
-// Linux XP2 RVA 0x2c439a0
-void Instance::SetLocation(const GameCore::PlotCoord& newLocation) {
-    m_kLocation = newLocation;
-}
 
-// Linux XP2 RVA 0x2c439b0
-void Instance::SetNeedsMovementCompletion(bool newMoveComplete) {
-    m_bNeedsMovementCompletion = newMoveComplete;
-}
+
+
 
 // Linux XP2 RVA 0x2c28ae0
 void Instance::ChangeBuildCharges(int iChange) {
     const int iOldCharges = m_iBuildCharges.get();
     m_iBuildCharges = Platform::Max<int>(0, iOldCharges + iChange);
     if (iChange != 0) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iBuildCharges.get(), iOldCharges);
+        Reporting::Event::Send(0xb2176dc4u, GetComponentID(), m_iBuildCharges.get(), iOldCharges);
     }
 }
 
-// Linux XP2 RVA 0x2d81920
-void Instance::SetBuildCharges(int iSetValue) {
-    m_iBuildCharges.edit() = iSetValue;
-}
+
 
 // Linux XP2 RVA 0x2c28b70
 void Instance::ChangeParkCharges(int iChange) {
     const int iOldCharges = m_iParkCharges.get();
     m_iParkCharges = Platform::Max<int>(0, iOldCharges + iChange);
     if (iChange != 0) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iParkCharges.get(), iOldCharges);
+        Reporting::Event::Send(0xb2176dc4u, GetComponentID(), m_iParkCharges.get(), iOldCharges);
     }
 }
 
-// Linux XP2 RVA 0x2d81940
-void Instance::SetParkCharges(int iSetValue) {
-    m_iParkCharges.edit() = iSetValue;
-}
 
-// Linux XP2 RVA 0x2c2c540
-const SightModifiers& Instance::GetSightModifiers() const {
-    return m_kSightModifiers.get();
-}
+
+
 
 // Linux XP2 RVA 0x20dee90
 bool Instance::IsCombat() const {
     return GetCombat(false) > 0 || GetRangedCombat() > 0 || GetBombardCombat() > 0;
 }
 
-// Linux XP2 RVA 0x20df400
-int Instance::GetSightRange() const {
-    return m_kSightModifiers.get().GetSightRange();
-}
+
 
 // Linux XP2 RVA 0x2c28450
 GameCore::EraTypes Instance::GetEra() const {
@@ -1026,29 +882,13 @@ GameCore::EraTypes Instance::GetEra() const {
     return eEra;
 }
 
-// Linux XP2 RVA 0x2c287a0
-int Instance::GetEraStrengthModifier() const {
-    const GameCore::EraTypes eEra = Context::Globals::GetPlayer(GetOwner()).GetEra();
-    if (eEra == static_cast<GameCore::EraTypes>(-1)) return 0;
-    const auto* pEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
-    const int iEraModifier = m_iEraStrengthModifier.get();
-    return pEraInfo->GetChronologyIndex() * iEraModifier;
-}
 
-// Linux XP2 RVA 0x24227f0
-void Instance::ChangeEraStrengthModifier(int iDelta) {
-    m_iEraStrengthModifier = m_iEraStrengthModifier.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x2423ac0
-void Instance::ChangeAirSlotModifier(int iChange) {
-    m_iAirSlotModifier = m_iAirSlotModifier.get() + iChange;
-}
 
-// Linux XP2 RVA 0x26b0d10
-FAutoArchive& Instance::GetAutoArchive() {
-    return m_syncArchive;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2c26a90
 bool Instance::IsKindOf(uint uiType) const {
@@ -1105,21 +945,14 @@ void Instance::SetLevied(bool bLevied) {
     Context::Globals::GetGame()->GetSignals().OnUnitLevied.Dispatch(this);
 }
 
-// Linux XP2 RVA 0x2c28c00
-void Instance::ChangeActionCharges(int iDelta) {
-    const int iOldCharges = m_iActionCharges.get();
-    m_iActionCharges = Platform::Max<int>(0, iOldCharges + iDelta);
-    if (iDelta != 0) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iActionCharges.get(), iOldCharges);
-    }
-}
+
 
 // Linux XP2 RVA 0x2c28c90
 void Instance::ChangeDisasterCharges(int iChange) {
     const int previous = m_iDisasterCharges.get();
     m_iDisasterCharges = Platform::Max<int>(0, previous + iChange);
     if (iChange) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iDisasterCharges.get(), previous);
+        Reporting::Event::Send(0xb2176dc4u, GetComponentID(), m_iDisasterCharges.get(), previous);
     }
 }
 
@@ -1167,13 +1000,7 @@ void Instance::ChangeBonusPointsPerKill(GreatPersonClassTypes eClass, int iChang
     }
 }
 
-// Linux XP2 RVA 0x2c29160
-void Instance::ChangeBonusPointsPerKillStrength(GreatPersonClassTypes eClass, int iChange) {
-    const int index = static_cast<int>(eClass);
-    if (index >= 0 && index < static_cast<int>(m_aiBonusPointsPerKillStrength.get().size())) {
-        m_aiBonusPointsPerKillStrength.edit()[index] += iChange;
-    }
-}
+
 
 // Linux XP2 RVA 0x2c283c0
 void Instance::PostAutoArchiveCreate() {
@@ -1272,13 +1099,13 @@ bool Instance::ChangeAbilityCount(UnitAbilityTypes eAbility, int iDelta) {
         if (auto* pGame = Context::Globals::GetGame()) {
             auto& abilityRevokedEvent = pGame->GetSignals().OnUnitAbilityRevoked;
             abilityRevokedEvent.Dispatch(this, ability);
-            Reporting::Event::Send(Reporting::Event::Type(0x7274f04bu), GetComponentID(), iIndex);
+            Reporting::Event::Send(0x7274f04bu, GetComponentID(), iIndex);
         }
     } else if (bGainingAbility) {
         if (auto* pGame = Context::Globals::GetGame()) {
             auto& abilityEarnedEvent = pGame->GetSignals().OnUnitAbilityEarned;
             abilityEarnedEvent.Dispatch(this, ability);
-            Reporting::Event::Send(Reporting::Event::Type(0xa96df790u), GetComponentID(), iIndex);
+            Reporting::Event::Send(0xa96df790u, GetComponentID(), iIndex);
         }
     }
     return true;
@@ -1334,17 +1161,14 @@ void Instance::RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes ePro
 
 } // namespace GameCore::Unit
 
-// Linux XP2 RVA 0x24304b0
-bool GameCore::Unit::Instance::IsLevied() const { return m_bIsLevied.get(); }
 
-// Linux XP2 RVA 0x21a36e0
-GameCore::MilitaryFormationTypes GameCore::Unit::Instance::GetMilitaryFormation() const { return m_eMilitaryFormation.get(); }
+
+
 
 // Linux XP2 RVA 0x2c2c2c0
 int GameCore::Unit::Instance::GetOperationTimer() const { return m_iOperationTimer.get(); }
 
-// Linux XP2 RVA 0x2b5cb10
-bool GameCore::Unit::Instance::NeedsAttention() const { return m_bNeedsAttention.get(); }
+
 
 // Linux XP2 RVA 0x2c27600
 int GameCore::Unit::Instance::GetMaxDamage() const {
@@ -1353,66 +1177,52 @@ int GameCore::Unit::Instance::GetMaxDamage() const {
     return GameCore::Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
 }
 
-// Linux XP2 RVA 0x2c43a70
-bool GameCore::Unit::Instance::GetNeedsMovementCompletion() const { return m_bNeedsMovementCompletion.get(); }
 
-// Linux XP2 RVA 0x28e04f0
-bool GameCore::Unit::Instance::IsCargo() const { return false; }
 
-// Linux XP2 RVA 0x28e09a0
-bool GameCore::Unit::Instance::IsSuicide() const { return false; }
 
-// Linux XP2 RVA 0x26b0d90
-int GameCore::Unit::Instance::GetAttacksRemaining() const { return m_iAttacksRemaining.get(); }
 
-// Linux XP2 RVA 0x293e9e0
-bool GameCore::Unit::Instance::GetIgnoreTerrainCost() const { return m_bIgnoreTerrainCost.get(); }
 
-// Linux XP2 RVA 0x2702c60
-const GameCore::Unit::MovementModifiers & GameCore::Unit::Instance::GetMovementModifiers() const { return m_kMovementModifiers.get(); }
 
-// Linux XP2 RVA 0x26b0c70
-const GameCore::Unit::HealthModifiers & GameCore::Unit::Instance::GetHealthModifiers() const { return m_kHealthModifiers.get(); }
 
-// Linux XP2 RVA 0x2bf5630
-const GameCore::Unit::HealthReligionModifiers & GameCore::Unit::Instance::GetHealthReligionModifiers() const { return m_kHealthReligionModifiers.get(); }
 
-// Linux XP2 RVA 0x1fe4e00
-int GameCore::Unit::Instance::GetParkCharges() const { return m_iParkCharges.get(); }
 
-// Linux XP2 RVA 0x2bf5590
-bool GameCore::Unit::Instance::IsEligibleToHeal() const { return m_bEligibleToHeal.get(); }
 
-// Linux XP2 RVA 0x20f33b0
-int GameCore::Unit::Instance::GetFortifyTurns() const { return m_iFortifyTurns.get(); }
 
-// Linux XP2 RVA 0x20df190
-bool GameCore::Unit::Instance::IgnoresZOC() const { return m_bIgnoreZOC.get(); }
 
-// Linux XP2 RVA 0x2bab290
-bool GameCore::Unit::Instance::GetIgnoreResourceMaintenance() { return m_bIgnoreResourceMaintenance.get(); }
 
-// Linux XP2 RVA 0x2c49680
-int GameCore::Unit::Instance::GetUpgradeDiscount() const { return m_iUpgradeDiscount.get(); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2c299b0
 bool GameCore::Unit::Instance::RestoreVisibility() {
     if (IsDead() || IsDelayedDeath() || !GetLocation().IsValid()) return true;
     const int iRevealedState = static_cast<int>(GameCore::Context::Globals::GetLocalPlayerVisibility().GetRevealedState(this));
     if (iRevealedState) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc1300ee7u), GetComponentID(), iRevealedState);
+        GameCore::Reporting::Event::Send(0xc1300ee7u, GetComponentID(), iRevealedState);
     }
     if (m_iDamage.get() != 0) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xf8a5ab14u), GetComponentID(), m_iDamage.get(), 0, GetMaxDamage());
+        GameCore::Reporting::Event::Send(0xf8a5ab14u, GetComponentID(), m_iDamage.get(), 0, GetMaxDamage());
     }
     const int iCharges = GetBuildCharges() > GetReligion().GetSpreadCharges()
                              ? GetBuildCharges()
                              : GetReligion().GetSpreadCharges();
     if (iCharges) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb2176dc4u), GetComponentID(), iCharges, 0);
+        GameCore::Reporting::Event::Send(0xb2176dc4u, GetComponentID(), iCharges, 0);
     }
     if (GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe23b112du), GetComponentID(), static_cast<int>(GetActivityType()));
+        GameCore::Reporting::Event::Send(0xe23b112du, GetComponentID(), static_cast<int>(GetActivityType()));
     }
     return true;
 }
@@ -1421,7 +1231,7 @@ bool GameCore::Unit::Instance::RestoreVisibility() {
 bool GameCore::Unit::Instance::RestoreVisualState() {
     if (!IsDead() && !IsDelayedDeath() && GetLocation().IsValid()) {
         Context::Globals::GetLocalPlayerVisibility().GetRevealedState(this);
-        Reporting::Event::Send(Reporting::Event::Type(0xb8515a41u),
+        Reporting::Event::Send(0xb8515a41u,
                                Reporting::Value(0xf0548bb7u, GetComponentID()),
                                Reporting::Value(0x8c468e3cu, GetLocation()),
                                Reporting::Value(0xd6fcf3e4u, GetLocationLayer()));

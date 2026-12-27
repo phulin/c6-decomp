@@ -17,6 +17,7 @@
 #include "Platform/HeapAllocator.inl"
 #include "Types/ArrayWrapper.inl"
 #include "Types/DynamicArray.inl"
+#include "au/GameCore/Map/Region/RegionSplitter.cpp.h"
 
 namespace Platform {
 void *memcpy(void *pDestination, const void *pSource, size_t nSize);
@@ -44,8 +45,7 @@ RegionSplitter::RegionSplitter(GameCore::Map::Instance *pMap)
     m_aStack.resize(static_cast<size_t>(dimensions.j) * dimensions.i);
 }
 
-// Linux XP2 RVA 0x2d07140
-RegionSplitter::~RegionSplitter() = default;
+
 
 // Linux XP2 RVA 0x2d06b80
 void RegionSplitter::AssignAreasToContinents(
@@ -154,12 +154,7 @@ uint RegionSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(
     return nStartPosition;
 }
 
-// Linux XP2 RVA 0x2d07b20
-void RegionSplitter::SetFloodfillSeedLocation(
-    uint nPosition, HEXVec_i hiSeed, MarkGrid &kGrid, uint8 mMark) {
-    m_aStack[nPosition] = hiSeed;
-    kGrid.GetValue(hiSeed).mMark = mMark;
-}
+
 
 // Linux XP2 RVA 0x2d07b60
 uint RegionSplitter::ExecuteFloodfill(MarkGrid &kGrid, uint nSeedLocations, uint8 mOld) {
@@ -381,9 +376,6 @@ void RegionSplitter::BuildContinentFromMark(
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d06b00
-HEXVec_i Region::RegionSplitter::ToHexFromGrid(FGXInt2 i2Pos) {
-    return m_kTerrainGrid.ToHexFromGrid(i2Pos);
-}
+
 
 } // namespace GameCore::Map

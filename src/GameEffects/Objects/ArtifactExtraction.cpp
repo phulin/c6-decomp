@@ -12,6 +12,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include "au/GameEffects/Objects/ArtifactExtraction.cpp.h"
 
 // Linux XP2 RVA 0x23729d0
 bool GameEffects::Objects::ArtifactExtraction::IsFixedLocation() const {
@@ -20,13 +21,7 @@ bool GameEffects::Objects::ArtifactExtraction::IsFixedLocation() const {
 
 namespace GameEffects::Objects {
 
-// Linux XP2 RVA 0x23723d0
-ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int turn) {
-    m_PlotID = plotId;
-    m_Turn = turn;
-    m_RandNumbers[0] = GameCore::Context::Globals::GetGame()->GetRandNum(
-        100, "Random value for UnitDeath Object");
-}
+
 
 // Linux XP2 RVA 0x23728f0
 GameCore::Game::Instance * ArtifactExtraction::EditGame() { return GameCore::Context::Globals::EditGame(); }

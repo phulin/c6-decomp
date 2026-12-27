@@ -10,6 +10,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/PlayerCapturedCities.cpp.h"
 #include <functional>
 
 namespace GameEffects::Collections {
@@ -25,13 +26,7 @@ const char* PlayerCapturedCities::GetTypeName() { return "COLLECTION_PLAYER_CAPT
 // Linux XP2 RVA 0x239e7a0
 void PlayerCapturedCities::GetTypeInfo(TypeInfo&) {}
 
-// Linux XP2 RVA 0x239e6d0
-// Linux XP2 RVA 0x239e770
-PlayerCapturedCities::~PlayerCapturedCities() {
-    m_OnCityConqueredEventHandle.Unsubscribe();
-    m_OnCityOccupiedEventHandle.Unsubscribe();
-    m_OnLastCityOccupiedEventHandle.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x239e7c0
 bool PlayerCapturedCities::GetItems(ModifierObjectReferenceList& items) {
@@ -59,11 +54,6 @@ void PlayerCapturedCities::OnCityConquered(GameCore::PlayerTypes ePlayer, const 
         SimpleCollection::AddItem(MakeObject(pCity));
 }
 
-// Linux XP2 RVA 0x239ea70
-void PlayerCapturedCities::OnCityOccupied(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
-    const auto id = pCity->GetOwner();
-    if (pCity && id == m_PlayerId && !GameCore::Context::Globals::GetPlayer(ePlayer).IsFreeCities())
-        SimpleCollection::RemoveItem(MakeObject(pCity));
-}
+
 
 } // namespace GameEffects::Collections

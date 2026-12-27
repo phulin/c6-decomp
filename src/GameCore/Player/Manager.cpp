@@ -46,6 +46,7 @@
 #include "Platform/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "String/Functions.hpp"
+#include "au/GameCore/Player/Manager.cpp.h"
 
 namespace GameCore::Player {
 extern const PropertyValue ms_kEmptyValue;
@@ -56,19 +57,13 @@ extern Data::VariantKey Key_SlotStatus;
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2667940
-bool Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
-    return m_eLocalObserver == ePlayer || static_cast<int>(m_eLocalObserver) == 1000;
-}
+
 
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2667930
-GameCore::PlayerTypes Manager::GetLocalObserver() const {
-    return m_eLocalObserver;
-}
+
 
 // Linux XP2 RVA 0x2b52d80
 void Manager::InitializeLocalObserver(GameCore::PlayerTypes ePlayer) {
@@ -80,31 +75,22 @@ void Manager::InitializeLocalObserver(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2b51830
 bool GameCore::Player::Manager::IsInitialized() const { return m_Initialized; }
 
-// Linux XP2 RVA 0x26a8ed0
-const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveIDs() const { return m_aWasEverAlivePlayerIDs; }
 
-// Linux XP2 RVA 0x2423740
-const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveMajorIDs() const { return m_aWasEverAliveMajorCivIDs; }
 
-// Linux XP2 RVA 0x242d200
-const GameCore::Player::List & GameCore::Player::Manager::GetWasEverAliveMinors() const { return m_aWasEverAliveMinorCivs; }
 
-// Linux XP2 RVA 0x20b9e20
-const GameCore::Player::List & GameCore::Player::Manager::GetAliveFreeCities() const { return m_aAliveFreeCityCivs; }
 
-// Linux XP2 RVA 0x20b9e30
-const GameCore::Player::List & GameCore::Player::Manager::GetAliveBarbarians() const { return m_aAliveBarbarianCivs; }
+
+
+
+
+
 
 // Linux XP2 RVA 0x2b53250
 void GameCore::Player::Manager::CreateComponents() {}
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x263d8b0
-InitializationParameters::InitializationParameters()
-    : m_ePlayer(PlayerTypes::NO_PLAYER), m_eHandicap(GameCore::HandicapTypes::NO_HANDICAP),
-      m_bAlive(true), m_bIsScratch(false), m_bIsObserver(false), m_bIsCandidate(false),
-      m_bSerialization(false) {}
+
 
 // Linux XP2 RVA 0x2b51210
 Manager::Manager() : m_Initialized(false), m_uiPlayerCount(0) { ClearLists(); }
@@ -270,7 +256,7 @@ void Manager::UninitializePlayer(PlayerTypes ePlayer) {
     player->Uninitialize();
     DeallocateInstance(ePlayer, player);
     InitializeLists();
-    Reporting::Event::Send(Reporting::Event::Type(0x45cc4a59), static_cast<int>(ePlayer));
+    Reporting::Event::Send(0x45cc4a59, static_cast<int>(ePlayer));
 }
 
 // Linux XP2 RVA 0x2b51180
@@ -281,27 +267,13 @@ Instance* Manager::InitializePlayer(const InitializationParameters& kParams) {
     player->Initialize(kParams);
     InitializeLists();
     Map::Player::Visibility::Manager::GetInstance().InitializePlayer(player->GetID());
-    Reporting::Event::Send(Reporting::Event::Type(0x237ddda8), static_cast<int>(kParams.m_ePlayer));
+    Reporting::Event::Send(0x237ddda8, static_cast<int>(kParams.m_ePlayer));
     return player;
 }
 
-// Linux XP2 RVA 0x2b529e0
-Instance* Manager::GetScratchPlayer(bool bInitialize) {
-    Instance* player = m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
-    if (!player || bInitialize) {
-        InitializationParameters params;
-        params.m_ePlayer = PlayerTypes::SCRATCH_PLAYER;
-        params.m_bIsScratch = true;
-        player = InitializePlayer(params);
-    }
-    return m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)];
-}
 
-// Linux XP2 RVA 0x2b52a40
-void Manager::ReleaseScratchPlayer() {
-    if (m_aIDToPlayer[static_cast<int>(PlayerTypes::SCRATCH_PLAYER)])
-        UninitializePlayer(PlayerTypes::SCRATCH_PLAYER);
-}
+
+
 
 // Linux XP2 RVA 0x2b52a60
 bool Manager::SetAsHuman(PlayerTypes ePlayer) {
@@ -377,7 +349,7 @@ bool Manager::SetLocalPlayerAndObserver(PlayerTypes eLocalPlayer, PlayerTypes eL
     }
     if (changed) {
         if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled())
-            Reporting::Event::Send(Reporting::Event::Type(0xc0372152), static_cast<int>(m_eLocalPlayer));
+            Reporting::Event::Send(0xc0372152, static_cast<int>(m_eLocalPlayer));
         Game::GetInstance().RestoreVisibility();
     }
     return true;
@@ -397,7 +369,7 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
     Unit::Placement::CompleteMovement(kViewingObject);
 
     if (player1.IsBarbarian() || player2.IsBarbarian()) {
-        Reporting::Event::Send(Reporting::Event::Type(0x09a285e8), kViewingObject,
+        Reporting::Event::Send(0x09a285e8, kViewingObject,
                                static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
         return;
     }
@@ -438,16 +410,16 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
                                       pkPlot->GetLocation(), message, summary);
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x133d411c), kViewingObject,
+    Reporting::Event::Send(0x133d411c, kViewingObject,
                            static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
     if ((player1.IsMajor() && player2.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) ||
         (player1.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE && player2.IsMajor())) {
-        Reporting::Event::Send(Reporting::Event::Type(0x08b3bf96), kViewingObject,
+        Reporting::Event::Send(0x08b3bf96, kViewingObject,
                                static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
     }
 
     if (player1.IsMajor() && player2.IsMajor() && pkPlot) {
-        Reporting::Event::Send(Reporting::Event::Type(0x892f171c), kViewingObject,
+        Reporting::Event::Send(0x892f171c, kViewingObject,
                                static_cast<int>(ePlayer1), static_cast<int>(ePlayer2));
         if (!Context::Globals::IsGenerating() && player1.IsHuman() != player2.IsHuman()) {
             int firstDistance = 0x7fffffff;
@@ -605,30 +577,15 @@ Manager::~Manager() {
 
 
 
-// Linux XP2 RVA 0x2003940
-const Instance * Manager::GetValidPlayer(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) ? m_aIDToPlayer[static_cast<int>(ePlayer)] : nullptr;
-}
 
-// Linux XP2 RVA 0x2427d30
-Instance * Manager::EditValidPlayer(PlayerTypes ePlayer) {
-    return IsValid(ePlayer) ? m_aIDToPlayer[static_cast<int>(ePlayer)] : nullptr;
-}
 
-// Linux XP2 RVA 0x2004680
-const int * Manager::GetPlayerToIndex() const {
-    return m_aIDToIndex.data();
-}
 
-// Linux XP2 RVA 0x27aa4e0
-const PlayerTypes * Manager::GetPlayerToID() const {
-    return m_aIDToID.data();
-}
 
-// Linux XP2 RVA 0x2004fc0
-bool Manager::IsValid(PlayerTypes ePlayer) const {
-    return IsValidRange(ePlayer) && m_aIDToIndex[static_cast<int>(ePlayer)] != -1;
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2b51f30
 List & Manager::EditTeamPlayers(TeamTypes eTeam) {
@@ -725,10 +682,7 @@ bool Manager::IsBarbarian(PlayerTypes ePlayer) const {
     return IsValid(ePlayer) && GetPlayer(ePlayer).IsBarbarian();
 }
 
-// Linux XP2 RVA 0x2b52800
-bool Manager::IsFreeCities(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsFreeCities();
-}
+
 
 // Linux XP2 RVA 0x2b52840
 bool Manager::IsMajor(PlayerTypes ePlayer) const {
@@ -750,45 +704,18 @@ bool Manager::IsAI(PlayerTypes ePlayer) const {
     return IsValid(ePlayer) && GetPlayer(ePlayer).IsAI();
 }
 
-// Linux XP2 RVA 0x206e200
-int Manager::GetAliveMajorsCount() const {
-    return static_cast<int>(m_aAliveMajorCivs.size());
-}
 
-// Linux XP2 RVA 0x20b9e00
-int Manager::GetWasEverAliveCount() const {
-    return static_cast<int>(m_aWasEverAlivePlayerIDs.size());
-}
 
-// Linux XP2 RVA 0x20e0680
-int Manager::GetAliveMinorsCount() const {
-    return static_cast<int>(m_aAliveMinorCivs.size());
-}
 
-// Linux XP2 RVA 0x2118ef0
-int Manager::GetWasEverAliveMajorsCount() const {
-    return static_cast<int>(m_aWasEverAliveMajorCivs.size());
-}
 
-// Linux XP2 RVA 0x2425460
-int Manager::GetWasEverAliveMinorsCount() const {
-    return static_cast<int>(m_aWasEverAliveMinorCivs.size());
-}
 
-// Linux XP2 RVA 0x2cdbbf0
-int Manager::GetAliveBarbariansCount() const {
-    return static_cast<int>(m_aAliveBarbarianCivs.size());
-}
 
-// Linux XP2 RVA 0x2b52e00
-const char* Manager::GetCivilizationName(PlayerTypes ePlayer) const {
-    if (IsValid(ePlayer)) {
-        const auto& config = Context::Globals::GetContext()->GetConfiguration();
-        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
-            static_cast<uint>(config.GetPlayerConfiguration(static_cast<uint>(ePlayer)).GetCivilizationTypeID()));
-        if (civilization) return civilization->GetTypeName();
-    }
-    return "Unknown Civ";
-}
+
+
+
+
+
+
+
 
 } // namespace GameCore::Player

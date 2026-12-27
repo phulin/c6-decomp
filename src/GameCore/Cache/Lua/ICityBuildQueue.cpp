@@ -15,13 +15,13 @@
 #include "GameCore/City/Operations/BuildParameters.inl"
 #include "Lua/Table.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/ICityBuildQueue.cpp.h"
 
 namespace Lua::Details { void TableToTypedVariantMap(lua_State* L, int index, ::Data::TypedVariantMap* map); }
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2773e30
-const char * ICityBuildQueue::GetTypeName() { return "CacheCityBuildQueue"; }
+
 
 // Linux XP2 RVA 0x2773f20
 void ICityBuildQueue::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

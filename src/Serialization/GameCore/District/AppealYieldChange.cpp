@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/AppealYieldChange.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/District/AppealYieldChange.cpp.h"
 
 namespace Serialization {
 

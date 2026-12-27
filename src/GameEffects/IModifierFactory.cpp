@@ -1,5 +1,4 @@
 #include "GameEffects/IModifierFactory.hpp"
+#include "au/GameEffects/IModifierFactory.cpp.h"
 
-// Linux XP2 RVA 0x2430a60
-// Linux XP2 RVA 0x2438fb0
-GameEffects::IModifierFactory::~IModifierFactory() = default;
+

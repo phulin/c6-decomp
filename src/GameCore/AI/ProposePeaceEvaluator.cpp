@@ -29,6 +29,7 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/WarTypes.hpp"
+#include "au/GameCore/AI/ProposePeaceEvaluator.cpp.h"
 
 namespace GameCore::AI {
 extern DiplomaticActions INDEX_DIPLOACTION_MAKE_PEACE;

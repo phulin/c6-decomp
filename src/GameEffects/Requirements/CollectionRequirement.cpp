@@ -16,6 +16,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/IModifierCollection.hpp"
+#include "au/GameEffects/Requirements/CollectionRequirement.cpp.h"
 
 #include <algorithm>
 #include <iterator>
@@ -142,10 +143,7 @@ CollectionRequirement::~CollectionRequirement() {
     }
 }
 
-// Linux XP2 RVA 0x2338e40
-const CollectionRequirement::ItemList& CollectionRequirement::GetRequirements() const {
-    return m_CollectionItemRequirements;
-}
+
 
 // Linux XP2 RVA 0x2339550
 RequirementSetReferenceList CollectionRequirement::GetInnerRequirementSets() const {

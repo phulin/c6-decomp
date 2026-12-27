@@ -5,6 +5,7 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerResources/EventStream/Entry.hpp"
 #include "GameCore/Player/Resources.hpp"
+#include "au/GameCore/Cache/Player/Resources.cpp.h"
 
 namespace GameCore::Cache::Player {
 

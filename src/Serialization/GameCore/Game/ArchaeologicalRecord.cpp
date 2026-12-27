@@ -1,6 +1,7 @@
 #include "GameCore/Game/ArchaeologicalRecord.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/ArchaeologicalRecord.cpp.h"
 
 namespace Serialization {
 

@@ -5,6 +5,7 @@
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/GameGreatPeople/Reflection/TimelineEntry1.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/GameGreatPeople.cpp.h"
 
 namespace GameCore::Exports {
 

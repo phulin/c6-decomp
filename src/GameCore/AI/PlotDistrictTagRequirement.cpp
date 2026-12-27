@@ -7,6 +7,7 @@
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
+#include "au/GameCore/AI/PlotDistrictTagRequirement.cpp.h"
 
 namespace GameCore::AI {
 

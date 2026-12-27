@@ -1,5 +1,6 @@
 #include "GameCore/Game/Gossip/AgendaData.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Gossip/AgendaData.cpp.h"
 
 namespace Serialization {
 

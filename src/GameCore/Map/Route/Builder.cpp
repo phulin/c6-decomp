@@ -30,6 +30,7 @@
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameCore/Map/Route/Builder.cpp.h"
 
 #include <array>
 #include <cstdint>
@@ -54,7 +55,7 @@ void Builder::SetRouteType(GameCore::Map::Plot::Instance* pkPlot,
         auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
         if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xc197426a), pkPlot->GetLocation());
+                0xc197426a, pkPlot->GetLocation());
         }
     }
 
@@ -134,7 +135,7 @@ bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot, co
         CalculateRouteConnectivity(pkPlot, NeighborsToUpdate);
     auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
     if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x5d0f4014),
+        GameCore::Reporting::Event::Send(0x5d0f4014,
             pkPlot->GetLocation(), nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
     }
 
@@ -148,7 +149,7 @@ bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot, co
                                      pkPlot->GetIndex(), eRoute);
     if (!kVisManager.AreVisibilityUpdateMessagesDisabled() &&
         kVisManager.GetRevealedRouteType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) == eRoute) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x33d8725a),
+        GameCore::Reporting::Event::Send(0x33d8725a,
             pkPlot->GetLocation(), static_cast<int>(kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
                 .GetRevealedState(static_cast<unsigned int>(pkPlot->GetIndex()))));
     }
@@ -490,7 +491,7 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
             kPlayerVis.GetRevealedState(static_cast<unsigned int>(iI));
         if (bPrevCouldSeeRoute != bCanSeeRoute ||
             ePrevRevealedState != eRevealedState) {
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x33d8725a),
+            GameCore::Reporting::Event::Send(0x33d8725a,
                 pkPlot->GetLocation(), static_cast<int>(eRevealedState));
         }
     }

@@ -15,6 +15,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "au/GameCore/Unit/Movement.cpp.h"
 
 namespace GameCore::Unit {
 
@@ -24,9 +25,9 @@ bool Instance::ChangeMovesRemaining(GameCore::FixedPoint xDelta) {
     if (xNewMovesRemaining < GameCore::FixedPoint(0)) xNewMovesRemaining = 0;
     if (m_xMovesRemaining != xNewMovesRemaining) {
         m_xMovesRemaining = xNewMovesRemaining;
-        Reporting::Event::Send(Reporting::Event::Type(0xc50d66d6u), GetComponentID(), m_xMovesRemaining.get());
+        Reporting::Event::Send(0xc50d66d6u, GetComponentID(), m_xMovesRemaining.get());
         if (m_xMovesRemaining.get() == GameCore::FixedPoint(0)) {
-            Reporting::Event::Send(Reporting::Event::Type(0xe992f3cdu), GetComponentID());
+            Reporting::Event::Send(0xe992f3cdu, GetComponentID());
         }
         if (EditFormation()) EditFormation()->SyncMovesRemaining();
         return true;
@@ -77,16 +78,7 @@ bool Instance::IsReadyToMove() const {
     return true;
 }
 
-// Linux XP2 RVA 0x2c28180
-bool Instance::IsFormationMemberReadyToMove(const GameCore::Unit::Instance* compUnit) const {
-    if (compUnit) {
-        if (compUnit->IsDelayedDeath() || !compUnit->CanMove() || compUnit->HasPendingOperations() ||
-            compUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE ||
-            compUnit->GetAutomateType() != UnitAutomateTypes::NO_AUTOMATE || compUnit->IsBusy())
-            return false;
-    }
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2c28200
 bool Instance::HasAdjacentMove() const {
@@ -107,7 +99,7 @@ bool Instance::HasAdjacentMove() const {
 void Instance::SetEmbarked(bool bValue) {
     if (bValue == m_bEmbarked.get()) return;
     m_bEmbarked = bValue;
-    Reporting::Event::Send(Reporting::Event::Type(0x84c1fdd6u), GetComponentID(), m_bEmbarked.get());
+    Reporting::Event::Send(0x84c1fdd6u, GetComponentID(), m_bEmbarked.get());
 }
 
 } // namespace GameCore::Unit

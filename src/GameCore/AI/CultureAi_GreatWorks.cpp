@@ -44,6 +44,7 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
+#include "au/GameCore/AI/CultureAi_GreatWorks.cpp.h"
 
 #include <algorithm>
 
@@ -66,11 +67,7 @@ extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2051800
-void CultureAi_GreatWorks::ResetTurn() {
-    m_doneOffTurn = false;
-    m_requests.clear();
-}
+
 
 // Linux XP2 RVA 0x2053f40
 AutoVariableString CultureAi_GreatWorks::toString() const {

@@ -6,6 +6,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Cache/Map/River/Manager.cpp.h"
 
 namespace GameCore::Cache::Map::River {
 

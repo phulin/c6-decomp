@@ -7,6 +7,7 @@
 #include "GameCore/WorldBuilder/Mod/Manager.hpp"
 #include "GameCore/WorldBuilder/Mod/MapSettings.hpp"
 #include "GameCore/WorldBuilder/Mod/MetaData.hpp"
+#include "au/GameCore/WorldBuilder/Mod/Serializer.cpp.h"
 
 namespace Platform {
 int _stricmp(const char*, const char*);

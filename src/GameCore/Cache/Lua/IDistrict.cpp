@@ -20,13 +20,13 @@
 #include "GameCore/Lua/MethodWrapper.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
+#include "au/GameCore/Cache/Lua/IDistrict.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x277abd0
-const char * IDistrict::GetTypeName() { return "CacheDistrict"; }
+
 
 // Linux XP2 RVA 0x2781610
 void IDistrict::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }

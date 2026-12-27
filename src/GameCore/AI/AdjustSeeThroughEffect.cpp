@@ -12,6 +12,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/AdjustSeeThroughEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;

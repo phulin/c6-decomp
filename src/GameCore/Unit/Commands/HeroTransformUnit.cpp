@@ -33,6 +33,7 @@
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroTransformUnit.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -41,10 +42,7 @@ GameCore::Unit::Commands::HeroTransformUnit::ClassParameters * HeroTransformUnit
     return static_cast<ClassParameters*>(parameters.get());
 }
 
-// Linux XP2 RVA 0x2d89da0
-void HeroTransformUnit::Register() {
-    Manager{}.Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x2d89e20
 HeroTransformUnit* HeroTransformUnit::Create() {
@@ -60,26 +58,9 @@ SharedParameters::InstanceRef HeroTransformUnit::MakeParameters() const {
         203, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d8a8d0
-const HeroTransformUnit::ClassParameters* HeroTransformUnit::GetParameters(const SharedParameters::InstanceRef pkParameters) {
-    return static_cast<const ClassParameters*>(pkParameters.get());
-}
 
-// Linux XP2 RVA 0x2d89e90
-HeroTransformUnit::HeroTransformUnit() : m_iTargetUnitLifespan(10) {
-    m_uiCommandTypeHash = Types::TRANSFORM_UNIT;
-    m_bEndsTurn = false;
-    m_bOneUsePerTurn = true;
-    m_iMovesCost = 1;
-    m_uiTargetUnitTypeHash = Utilities::MakeHash("UNIT_QUESTING_KNIGHT");
-    if (const GameCore::Definition::Unit* const pkTargetUnitInfo =
-            Definitions::GetUnitDefinitions().Find(m_uiTargetUnitTypeHash)) {
-        const GameCore::UnitTypes eTargetUnitType =
-            static_cast<GameCore::UnitTypes>(pkTargetUnitInfo->GetCollectionIndex());
-        m_iTargetUnitLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(eTargetUnitType);
-    }
-    Initialize();
-}
+
+
 
 
 // Linux XP2 RVA 0x2d89f30
@@ -219,7 +200,7 @@ void HeroTransformUnit::Start(GameCore::Unit::Instance* pkUnit,
         break;
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0x81748a58u, pkUnit->GetComponentID(),
                            pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

@@ -11,6 +11,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "au/GameCore/Map/Route/Portal/AreaInstance.cpp.h"
 
 namespace GameCore::Map::Route::Portal {
 
@@ -25,10 +26,7 @@ bool AreaInstance::AddSourceAt(int index) {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2bd1100
-const GameCore::Map::Route::Portal::AreaInstance::AreaArray & Route::Portal::AreaInstance::GetAreas() const {
-    return m_kAreas;
-}
+
 
 } // namespace GameCore::Map
 
@@ -53,13 +51,7 @@ bool AreaInstance::RemoveSourceAt(int index) {
     return true;
 }
 
-// Linux XP2 RVA 0x2bcfa60
-bool AreaInstance::LinksArea(const GameCore::Map::Area::Instance* area) const {
-    for (const auto* linked : m_kAreas) {
-        if (linked == area) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2bcfab0
 void AreaInstance::AddArea(const GameCore::Map::Area::Instance* area) {
@@ -67,15 +59,7 @@ void AreaInstance::AddArea(const GameCore::Map::Area::Instance* area) {
     areas.push_back(area);
 }
 
-// Linux XP2 RVA 0x2bcfad0
-bool AreaInstance::LinksAnyArea(const AreaArray& other) const {
-    for (const auto* area : m_kAreas) {
-        for (const auto* candidate : other) {
-            if (area == candidate) return true;
-        }
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2bcfb60
 bool AreaInstance::Read(Serialization::IStream& stream, uint version) {

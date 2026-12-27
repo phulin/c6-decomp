@@ -30,42 +30,21 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/StormID.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "au/GameCore/Game/Climate/ClimateDataHandler.cpp.h"
 
 namespace GameCore::Game::Climate {
 
-// Linux XP2 RVA 0x2974190
-ClimateDataHandler::ClimateDataHandler(FAutoArchive & kParentArchive)
-    : ClimateData(),
-      SeaLevelModel(),
-      AtmosphereModel(),
-      ResourceModel(),
-      StormModel(),
-      DroughtModel(),
-      OneOffModel(),
-      ClimateDataModel(kParentArchive) {}
 
-// Linux XP2 RVA 0x2974320
-GameCore::Game::Climate::ClimateData & ClimateDataHandler::EditValues() { return *this; }
 
-// Linux XP2 RVA 0x2975330
-void ClimateDataHandler::SetClimateChangeForLastSeaLevelEvent(int iLevel) {
-    m_iClimateChangeForLastSeaLevelEvent = iLevel;
-}
 
-// Linux XP2 RVA 0x2975360
-void ClimateDataHandler::SetSeverityForLastSeaLevelEvent(int iLevel) {
-    m_iSeverityForLastSeaLevelEvent = iLevel;
-}
 
-// Linux XP2 RVA 0x2df3320
-void ClimateDataHandler::ChangeTilesFlooded(int iDelta) {
-    m_iTilesFlooded = m_iTilesFlooded.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x2df3350
-void ClimateDataHandler::ChangeTilesSubmerged(int iDelta) {
-    m_iTilesSubmerged = m_iTilesSubmerged.get() + iDelta;
-}
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x296a9a0
 GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByIndex(int iStormIndex) {
@@ -79,13 +58,7 @@ GameCore::Game::Climate::Storm * ClimateDataHandler::EditActiveStormByIndex(int 
     return EditStormByID(m_aActiveStorms[iStormIndex]);
 }
 
-// The ID variants evaluate GetID for both bounds, like the index variants.
-// Its unsigned return type lets Clang drop the lower comparison but retain the call.
-// Linux XP2 RVA 0x296aa60
-GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByID(const GameCore::StormID kID) {
-    if (kID.GetID() < 0 || kID.GetID() >= m_aStorms.get().size()) return nullptr;
-    return &m_aStorms.edit()[kID.GetID()];
-}
+
 
 // Linux XP2 RVA 0x296aad0
 void ClimateDataHandler::SetStormInactive(const GameCore::StormID kID) {
@@ -112,11 +85,7 @@ GameCore::Game::Climate::Drought * ClimateDataHandler::EditActiveDroughtByIndex(
     return EditDroughtByID(m_aActiveDroughts[iDroughtIndex]);
 }
 
-// Linux XP2 RVA 0x296ac40
-GameCore::Game::Climate::Drought * ClimateDataHandler::EditDroughtByID(const GameCore::DroughtID kID) {
-    if (kID.GetID() < 0 || kID.GetID() >= m_aDroughts.get().size()) return nullptr;
-    return &m_aDroughts.edit()[kID.GetID()];
-}
+
 
 // Linux XP2 RVA 0x296acb0
 void ClimateDataHandler::SetDroughtInactive(const GameCore::DroughtID kID) {
@@ -131,11 +100,7 @@ void ClimateDataHandler::SetDroughtInactive(const GameCore::DroughtID kID) {
     }
 }
 
-// Linux XP2 RVA 0x296ad60
-GameCore::Game::Climate::OneOff * ClimateDataHandler::EditOneOffByID(const GameCore::OneOffID kID) {
-    if (kID.GetID() < 0 || kID.GetID() >= m_aOneOffs.get().size()) return nullptr;
-    return &m_aOneOffs.edit()[kID.GetID()];
-}
+
 
 // Linux XP2 RVA 0x296add0
 void ClimateDataHandler::SetOneOffInactive(const GameCore::OneOffID kID) {

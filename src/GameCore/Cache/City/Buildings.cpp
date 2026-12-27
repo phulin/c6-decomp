@@ -17,6 +17,7 @@
 #include "GameCore/Cache/CityBuildings/EventStream/Entry.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/City/Buildings.cpp.h"
 
 namespace GameCore {
 extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
@@ -186,11 +187,6 @@ int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
     return 0;
 }
 
-// Linux XP2 RVA 0x270e410
-bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const {
-    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
-        return pkCity->GetBuildings().GetBuildingNameOverride(eBuilding, OutNameLocString);
-    return false;
-}
+
 
 } // namespace GameCore::Cache::City

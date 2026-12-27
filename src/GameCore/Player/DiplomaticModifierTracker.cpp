@@ -5,19 +5,13 @@
 #include "GameCore/Random.hpp"
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "AutoVariableString.hpp"
+#include "au/GameCore/Player/DiplomaticModifierTracker.cpp.h"
 
-// Linux XP2 RVA 0x2adccc0
-bool GameCore::Player::DiplomaticModifierTracker::IsActive() const {
-    return m_isActive;
-}
+
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2adaef0
-DiplomaticModifierTracker::DiplomaticModifierTracker()
-    : m_isActive(false), m_currentValue(0), m_accumulationTurnCount(0), m_modifierName("Unknown"),
-      m_visibility(DiplomaticVisibilityTypes(-1)), m_initialValue(0), m_maxValue(0), m_increment(0),
-      m_incrementTurns(0), m_reduction(0), m_cooldownTurns(0) {}
+
 
 // Linux XP2 RVA 0x2adaf80
 bool DiplomaticModifierTracker::Initialize(FixedPoint value, FixedPoint max, FixedPoint accumulateAmount,
@@ -70,38 +64,14 @@ void DiplomaticModifierTracker::Update() {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x20a0960
-GameCore::FixedPoint DiplomaticModifierTracker::Value() const {
-    return m_currentValue;
-}
 
-// Linux XP2 RVA 0x2adcce0
-const ::String::Basic & DiplomaticModifierTracker::GetName() const {
-    return m_modifierName;
-}
 
-// Linux XP2 RVA 0x2adcd70
-GameCore::DiplomaticVisibilityTypes DiplomaticModifierTracker::Visibility() const {
-    return m_visibility;
-}
 
-// Linux XP2 RVA 0x2adb2f0
-void DiplomaticModifierTracker::Activate() {
-    if (m_isActive) return;
-    m_isActive = true;
-    m_accumulationTurnCount = 0;
-    if (m_initialValue > FixedPoint(0))
-        m_currentValue = m_currentValue > m_initialValue ? m_currentValue : m_initialValue;
-    else if (m_initialValue < FixedPoint(0))
-        m_currentValue = m_currentValue < m_initialValue ? m_currentValue : m_initialValue;
-}
 
-// Linux XP2 RVA 0x2adb390
-void DiplomaticModifierTracker::Deactivate() {
-    if (!m_isActive) return;
-    m_isActive = false;
-    m_accumulationTurnCount = 0;
-    if (m_cooldownTurns <= 0) m_currentValue = 0;
-}
+
+
+
+
+
 
 } // namespace GameCore::Player

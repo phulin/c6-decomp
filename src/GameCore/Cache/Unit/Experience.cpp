@@ -3,14 +3,11 @@
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitExperience/EventStream/Entry.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "au/GameCore/Cache/Unit/Experience.cpp.h"
 
 namespace GameCore::Cache::Unit {
 
-// Linux XP2 RVA 0x27b09d0
-bool Experience::HasPromotion(GameCore::UnitPromotionTypes ePromotion) const {
-    const int index = static_cast<int>(ePromotion);
-    return index < m_kValues.m_abHasPromotion.size() && m_kValues.m_abHasPromotion[index];
-}
+
 
 // Linux XP2 RVA 0x2801430
 Experience::Experience(GameCore::Cache::Unit::Instance * pkParent)

@@ -1,6 +1,7 @@
 #include "GameCore/Lua/IMapTerritories.hpp"
 #include "GameCore/Map/Territory/Container.hpp"
 #include "lua_State.hpp"
+#include "au/GameCore/Lua/IMapTerritories.cpp.h"
 
 namespace GameCore::Lua {
 

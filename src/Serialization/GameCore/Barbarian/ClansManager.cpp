@@ -1,5 +1,6 @@
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Barbarian/ClansManager.cpp.h"
 
 namespace Serialization {
 

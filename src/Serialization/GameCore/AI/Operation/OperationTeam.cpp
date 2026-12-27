@@ -7,6 +7,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
 #include "Types/VectorSize.inl"
+#include "au/Serialization/GameCore/AI/Operation/OperationTeam.cpp.h"
 
 namespace Serialization {
 

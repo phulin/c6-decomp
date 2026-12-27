@@ -4,6 +4,7 @@
 #include "GameCore/Exports/GameCapabilities.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/GameCapabilities.cpp.h"
 
 namespace GameCore::Exports {
 

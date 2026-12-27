@@ -11,6 +11,7 @@
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
 #include "ASL/StdLib/Sort.inl"
+#include "au/GameEffects/Collections/MajorOpposingTeams.cpp.h"
 
 namespace GameEffects::Collections {
 

@@ -17,6 +17,7 @@
 #include "GameCore/Trade/Route.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustTradeRouteOriginAllyEffect.cpp.h"
 
 namespace GameCore::AI {
 

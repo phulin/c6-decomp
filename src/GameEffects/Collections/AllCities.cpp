@@ -10,6 +10,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/AllCities.cpp.h"
 
 namespace GameEffects::Collections {
 

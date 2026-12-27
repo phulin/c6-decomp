@@ -3,6 +3,7 @@
 #include "GameCore/Definition/GovernmentTierCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernmentTier.hpp"
+#include "au/GameCore/Definition/GovernmentTierCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,14 +17,8 @@ GameCore::Definition::GovernmentTier * GovernmentTierCollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x21fb150
-const char * GovernmentTierCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GovernmentTiers";
-}
 
-// Linux XP2 RVA 0x21fb160
-const char * GovernmentTierCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Sorting, TierType FROM GovernmentTiers ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

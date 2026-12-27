@@ -5,20 +5,11 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/AI/ArmyKnowledge.cpp.h"
 
 namespace Serialization {
 
-// Linux XP2 RVA 0x1ffceb0
-OStream& operator<<(OStream& stream, const GameCore::AI::ArmyKnowledge& value) {
-    const unsigned int version = 4;
-    stream << version;
-    const bool hasUnits = value.m_armySize.size() != 0;
-    stream << hasUnits;
-    if (hasUnits) {
-        WriteIndexHashArray(stream, &value.m_armySize.front(), GameCore::Definitions::GetUnitDefinitions());
-    }
-    return stream;
-}
+
 
 // Linux XP2 RVA 0x1ffcf20
 IStream& operator>>(IStream& stream, GameCore::AI::ArmyKnowledge& value) {

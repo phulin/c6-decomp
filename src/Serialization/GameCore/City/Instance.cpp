@@ -5,6 +5,7 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/City/Instance.cpp.h"
 
 namespace Serialization {
 

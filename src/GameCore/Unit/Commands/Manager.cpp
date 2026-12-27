@@ -16,6 +16,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/Manager.cpp.h"
 
 // Linux XP2 RVA 0x2d8b5d0
 void GameCore::Unit::Commands::Manager::Reset() {

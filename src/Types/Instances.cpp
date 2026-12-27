@@ -33,6 +33,7 @@
 #include "Types/Vector.inl"
 #include "Types/VectorAt.inl"
 #include "Types/VectorEraseRange.inl"
+#include "au/Types/Instances.cpp.h"
 
 namespace Types {
 

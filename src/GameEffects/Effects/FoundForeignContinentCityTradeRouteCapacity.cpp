@@ -9,6 +9,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/FoundForeignContinentCityTradeRouteCapacity.cpp.h"
 
 // Linux XP2 RVA 0x23dc920
 bool GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity::SupportsRemove() const {

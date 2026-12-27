@@ -4,6 +4,7 @@
 #include "GameCore/Definition/UnitAbilityCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
+#include "au/GameCore/Definition/UnitAbilityCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -29,15 +30,8 @@ GameCore::Definition::UnitAbility * UnitAbilityCollectionBuilder::BuildDefinitio
     return row;
 }
 
-// Linux XP2 RVA 0x221c400
-const char * UnitAbilityCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitAbilities";
-}
 
-// Linux XP2 RVA 0x221c410
-const char * UnitAbilityCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, Inactive, Name, Permanent, ShowFloatTextWhenEarned, UnitAbilityType FROM "
-           "UnitAbilities ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -3,6 +3,7 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
+#include "au/GameCore/Map/Player/Visibility/Builder.cpp.h"
 
 namespace GameCore::Map::Player::Visibility {
 

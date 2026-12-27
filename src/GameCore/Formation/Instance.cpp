@@ -42,6 +42,7 @@
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameEffects/Validation.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameCore/Formation/Instance.cpp.h"
 
 namespace GameCore::Formation {
 
@@ -115,11 +116,9 @@ void Instance::Initialize(GameCore::Player::Instance * pPlayer) {
     m_xMovesRemaining = GameCore::FixedPoint(0);
 }
 
-// Linux XP2 RVA 0x2a54680
-GameCore::IDType Instance::GetID() const { return m_id.get(); }
 
-// Linux XP2 RVA 0x213d320
-GameCore::FixedPoint Instance::GetMovesRemaining() const { return m_xMovesRemaining.get(); }
+
+
 
 // Linux XP2 RVA 0x293c150
 bool Instance::CanAddUnit(GameCore::IDType iUnitID) const {
@@ -198,7 +197,7 @@ void Instance::AddUnit(GameCore::IDType iUnitID) {
     auto & formationChangedEvent = pGame->GetSignals().OnUnitFormationChanged;
     formationChangedEvent.Dispatch(pJoinUnit);
     const auto * pUnit = nUnitCount == 2 ? m_pPlayer->GetUnits().Find(GetUnitID(0)) : nullptr;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x7222312b), pJoinUnit->GetComponentID(),
+    GameCore::Reporting::Event::Send(0x7222312b, pJoinUnit->GetComponentID(),
         pUnit ? pUnit->GetComponentID() : GameCore::Player::UnitID());
 }
 
@@ -220,14 +219,14 @@ void Instance::RemoveUnit(GameCore::IDType iUnitID) {
             auto& changed = game->GetSignals().OnUnitFormationChanged;
             changed.Dispatch(pUnit);
             auto* other = nUnitCount == 1 ? m_pPlayer->GetUnits().Find(GetUnitID(0)) : nullptr;
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x45b4e4f8),
+            GameCore::Reporting::Event::Send(0x45b4e4f8,
                 pUnit->GetComponentID(), other ? other->GetComponentID() : GameCore::Player::UnitID());
         }
     }
     for (uint i = 0; i < formationUnitList.size(); ++i) {
         auto * pUnit = m_pPlayer->GetUnits().Find(formationUnitList[i]);
         if (pUnit && pUnit->GetFormation())
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcc1b6864), pUnit->GetComponentID());
+            GameCore::Reporting::Event::Send(0xcc1b6864, pUnit->GetComponentID());
     }
 }
 
@@ -265,7 +264,7 @@ void Instance::UpdateAttributes() {
         m_xMovesRemaining = xMovesRemaining;
         for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
             const auto * pkUnit = m_pPlayer->GetUnits().Find(*it);
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc50d66d6),
+            GameCore::Reporting::Event::Send(0xc50d66d6,
                 pkUnit->GetComponentID(), m_xMovesRemaining.get());
         }
     }
@@ -336,7 +335,7 @@ bool Instance::IncludesReligiousCombatUnits() const {
 // Linux XP2 RVA 0x293cef0
 void Instance::SetHasMovedIntoZOC(bool bHasMoved) {
     m_bHasMovedIntoZOC = bHasMoved;
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc52231ab), GetComponentID(),
+    GameCore::Reporting::Event::Send(0xc52231ab, GetComponentID(),
         m_bHasMovedIntoZOC.get());
 }
 
@@ -352,7 +351,7 @@ void Instance::ChangeMovesRemaining(GameCore::FixedPoint xDelta) {
         if (!pkUnit) continue;
         pkUnit->SetEligibleToHeal(pkUnit->GetHealthModifiers().CanHealAfterAction());
         if (!pkUnit->ChangeMovesRemaining(xDelta) && bChanged)
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3d75b3ed),
+            GameCore::Reporting::Event::Send(0x3d75b3ed,
                                             GetComponentID(), m_xMovesRemaining.get());
     }
     UpdateAttributes();
@@ -382,10 +381,10 @@ void Instance::RestoreMovement() {
     m_bHasMovedIntoZOC = false;
     UpdateAttributes();
     if (bMovementPointsChange)
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3d75b3ed), GetComponentID(),
+        GameCore::Reporting::Event::Send(0x3d75b3ed, GetComponentID(),
             m_xMovesRemaining.get());
     if (bZOCChanged)
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc52231ab), GetComponentID(),
+        GameCore::Reporting::Event::Send(0xc52231ab, GetComponentID(),
             m_bHasMovedIntoZOC.get());
 }
 
@@ -456,14 +455,7 @@ bool Instance::GetIgnoreCost(GameCore::FeatureTypes eFeatureType) const {
     return ignoreCost;
 }
 
-// Linux XP2 RVA 0x293d650
-int Instance::GetBarbarianTribeIndex() const {
-    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
-        auto * pCurrentUnit = m_pPlayer->GetUnits().Find(*it);
-        if (pCurrentUnit->IsBarbarian()) return pCurrentUnit->GetBarbarianTribeIndex();
-    }
-    return -1;
-}
+
 
 // Linux XP2 RVA 0x293d6d0
 bool Instance::GetIgnoreShores() const {
@@ -569,58 +561,42 @@ GameCore::ReligionTypes Instance::GetReligionType() const {
     return GameCore::ReligionTypes(-1);
 }
 
-// Linux XP2 RVA 0x2da30d0
-void Instance::SetEvaluatingOperation(bool bState) { m_bEvaluatingOperation = bState; }
 
-// Linux XP2 RVA 0x26b0d30
-FAutoArchive & Instance::GetAutoArchive() { return m_syncArchive; }
+
+
 
 } // namespace GameCore::Formation
 
-// Linux XP2 RVA 0x28e1300
-const GameCore::PlotCoord & GameCore::Formation::Instance::GetLocation() const { return m_kLocation.get(); }
 
-// Linux XP2 RVA 0x26b0cb0
-GameCore::PlayerTypes GameCore::Formation::Instance::GetOwner() const { return m_eOwner.get(); }
 
-// Linux XP2 RVA 0x2beefa0
-bool GameCore::Formation::Instance::CanEmbark() const { return m_bCanEmbark.get(); }
 
-// Linux XP2 RVA 0x213d050
-bool GameCore::Formation::Instance::CanCapture() const { return m_bCanCapture.get(); }
 
-// Linux XP2 RVA 0x2beefd0
-bool GameCore::Formation::Instance::IsEmbarked() const { return m_bIsEmbarked.get(); }
 
-// Linux XP2 RVA 0x294aba0
-bool GameCore::Formation::Instance::CanAttack() const { return m_bCanAttack.get(); }
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x293ce70
 bool GameCore::Formation::Instance::IncludesRangedCombatUnits() const { return m_bIsRangedCombat.get(); }
 
-// Linux XP2 RVA 0x294abb0
-bool GameCore::Formation::Instance::HasMoved() const { return m_bHasMoved.get(); }
 
-// Linux XP2 RVA 0x26b0c10
-bool GameCore::Formation::Instance::HasMovedIntoZOC() const { return m_bHasMovedIntoZOC.get(); }
 
-// Linux XP2 RVA 0x2702e40
-GameCore::DomainTypes GameCore::Formation::Instance::GetDomain() const { return m_eDomain.get(); }
 
-// Linux XP2 RVA 0x294aed0
-bool GameCore::Formation::Instance::IgnoresZOC() const { return m_bIgnoresZOC.get(); }
 
-// Linux XP2 RVA 0x294ac00
-bool GameCore::Formation::Instance::IsEvaluatingOperation() const { return m_bEvaluatingOperation.get(); }
+
+
+
+
+
 
 // Linux XP2 RVA 0x293da30
 const GameCore::Pathfinder::ResultNodeArray & GameCore::Formation::Instance::GetPathNodeArray() const { return m_kLastPath.get(); }
 
 namespace GameCore::Formation {
 
-// Linux XP2 RVA 0x293de70
-GameCore::Player::ComponentID Instance::GetComponentID() const {
-    return Player::ComponentID(m_eOwner.get(), m_id.get(), Player::ComponentID::FORMATION);
-}
+
 
 } // namespace GameCore::Formation

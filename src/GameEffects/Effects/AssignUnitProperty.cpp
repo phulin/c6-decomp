@@ -6,6 +6,7 @@
 #include "GameEffects/LexicalConversion/Functions.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AssignUnitProperty.cpp.h"
 
 namespace GameEffects::Effects {
 

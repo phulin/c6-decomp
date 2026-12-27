@@ -14,6 +14,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ModifierSystem.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/AttachModifierEffect.cpp.h"
 
 namespace GameCore::AI {
 

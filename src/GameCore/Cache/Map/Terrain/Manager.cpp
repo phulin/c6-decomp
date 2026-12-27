@@ -16,6 +16,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Cache/Map/Terrain/Manager.cpp.h"
 
 namespace GameCore::Cache::Map::Terrain {
 

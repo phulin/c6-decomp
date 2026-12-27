@@ -7,6 +7,7 @@
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
+#include "au/GameCore/Cache/Game/Economic/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::Game::Economic::EventStream {
 

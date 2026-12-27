@@ -90,6 +90,7 @@
 #include "Platform/Functions.hpp"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Game/RandomEvents.cpp.h"
 
 extern template FixedPointT<8>::FixedPointT(int);
 
@@ -1618,25 +1619,15 @@ bool RandomEvents::IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent& kPo
     return false;
 }
 
-// Linux XP2 RVA 0x2cb7340
-GameCore::FixedPoint RandomEvents::GetStormPercentChance() const { return m_xStormPercentChance; }
-// Linux XP2 RVA 0x2cb7360
-GameCore::FixedPoint RandomEvents::GetDroughtPercentChance() const { return m_xDroughtPercentChance; }
-// Linux XP2 RVA 0x2cb7380
-GameCore::FixedPoint RandomEvents::GetFloodPercentChance() const { return m_xFloodPercentChance; }
-// Linux XP2 RVA 0x2cb73a0
-GameCore::FixedPoint RandomEvents::GetEruptionPercentChance() const { return m_xEruptionPercentChance; }
-// Linux XP2 RVA 0x2cb73c0
-GameCore::FixedPoint RandomEvents::GetFirePercentChance() const { return m_xFirePercentChance; }
-// Linux XP2 RVA 0x2cb73e0
-GameCore::FixedPoint RandomEvents::GetStormClimateIncreasedChance() const { return m_xStormClimateIncreasedChance; }
-// Linux XP2 RVA 0x2cb7400
-GameCore::FixedPoint RandomEvents::GetDroughtClimateIncreasedChance() const { return m_xDroughtClimateIncreasedChance; }
-// Linux XP2 RVA 0x2cb7420
-GameCore::FixedPoint RandomEvents::GetFloodClimateIncreasedChance() const { return m_xFloodClimateIncreasedChance; }
-// Linux XP2 RVA 0x2cb7440
-GameCore::FixedPoint RandomEvents::GetEruptionClimateIncreasedChance() const { return m_xEruptionClimateIncreasedChance; }
-// Linux XP2 RVA 0x2cb7460
-GameCore::FixedPoint RandomEvents::GetFireClimateIncreasedChance() const { return m_xFireClimateIncreasedChance; }
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Game

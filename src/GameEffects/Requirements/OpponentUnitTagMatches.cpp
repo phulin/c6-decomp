@@ -24,6 +24,7 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Requirements/OpponentUnitTagMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Building_CitizenYieldChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building_CitizenYieldChange.hpp"
+#include "au/GameCore/Definition/Building_CitizenYieldChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::Building_CitizenYieldChange * Building_CitizenYieldChangeC
     return row;
 }
 
-// Linux XP2 RVA 0x21edcc0
-const char * Building_CitizenYieldChangeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Building_CitizenYieldChanges";
-}
 
-// Linux XP2 RVA 0x21edcd0
-const char * Building_CitizenYieldChangeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BuildingType, YieldChange, YieldType FROM Building_CitizenYieldChanges ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

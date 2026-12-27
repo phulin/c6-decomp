@@ -21,6 +21,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "au/GameCore/Unit/Trade.cpp.h"
 
 namespace GameCore::Unit {
 
@@ -29,15 +30,9 @@ Trade::Trade() : m_pUnit(nullptr), m_vDomainPlunderImmunities{} {
     Reset();
 }
 
-// Linux XP2 RVA 0x2429480
-Player::CityID Trade::GetLastDestinationTradeCity() const {
-    return m_kDestinationTradeCity;
-}
 
-// Linux XP2 RVA 0x2809ce0
-Player::CityID Trade::GetLastOriginTradeCity() const {
-    return m_kOriginTradeCity;
-}
+
+
 
 // Linux XP2 RVA 0x2c48630
 void Trade::Initialize(Instance* pUnit) {
@@ -74,7 +69,7 @@ void Trade::SetActiveRoute(Player::CityID kOriginTradeCity, Player::CityID kDest
     if (!kOriginTradeCity.IsValid() || !kDestinationTradeCity.IsValid()) return;
     m_kOriginTradeCity = kOriginTradeCity;
     m_kDestinationTradeCity = kDestinationTradeCity;
-    Reporting::Event::Send(Reporting::Event::Type(0xf210a56cu), m_pUnit->GetComponentID());
+    Reporting::Event::Send(0xf210a56cu, m_pUnit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2c48670

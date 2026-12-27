@@ -22,6 +22,7 @@
 #include "GameCore/Rules/Districts/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "FixedPointT.inl"
+#include "au/GameCore/Unit/Commands/ProjectProduction.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -92,7 +93,7 @@ void ProjectProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& k
 
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+            0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
     }
     if (GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
         GameCore::Reporting::Event::Send(
@@ -101,7 +102,7 @@ void ProjectProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& k
 
     pkUnit->ChangeBuildCharges(pkUnit->GetBuildCharges());
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+        0xc1300ee7u, pkUnit->GetComponentID(), 0);
     player.EditUnits().DelayedDestroy(pkUnit);
     BaseHandler::Start(pkUnit, kCommand);
 }

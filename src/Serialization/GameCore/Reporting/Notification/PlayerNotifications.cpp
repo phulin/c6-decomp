@@ -3,6 +3,7 @@
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/Functions.hpp"
+#include "au/Serialization/GameCore/Reporting/Notification/PlayerNotifications.cpp.h"
 
 namespace Serialization {
 

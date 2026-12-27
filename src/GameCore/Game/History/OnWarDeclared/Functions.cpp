@@ -7,6 +7,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/Game/History/OnWarDeclared/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnWarDeclared {
 

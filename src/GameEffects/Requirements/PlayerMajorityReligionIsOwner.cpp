@@ -15,6 +15,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/ITeamInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerMajorityReligionIsOwner.cpp.h"
 
 namespace GameEffects::Requirements {
 

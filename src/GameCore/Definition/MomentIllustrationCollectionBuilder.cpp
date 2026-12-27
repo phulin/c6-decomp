@@ -1,6 +1,7 @@
 #include "GameCore/Definition/MomentIllustrationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/MomentIllustration.hpp"
+#include "au/GameCore/Definition/MomentIllustrationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,15 +17,8 @@ GameCore::Definition::MomentIllustration * MomentIllustrationCollectionBuilder::
     return row;
 }
 
-// Linux XP2 RVA 0x22032e0
-const char * MomentIllustrationCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from MomentIllustrations";
-}
 
-// Linux XP2 RVA 0x22032f0
-const char * MomentIllustrationCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GameDataType, MomentDataType, MomentIllustrationType, Texture FROM MomentIllustrations"
-           " ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

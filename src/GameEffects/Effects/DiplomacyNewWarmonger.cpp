@@ -19,6 +19,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/DiplomacyNewWarmonger.cpp.h"
 
 // Linux XP2 RVA 0x23dc2f0
 bool GameEffects::Effects::DiplomacyNewWarmonger::SupportsRemove() const {

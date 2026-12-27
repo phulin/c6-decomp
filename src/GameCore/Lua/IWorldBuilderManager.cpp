@@ -1,6 +1,7 @@
 #include "GameCore/Lua/IWorldBuilderManager.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "lua_State.hpp"
+#include "au/GameCore/Lua/IWorldBuilderManager.cpp.h"
 
 namespace GameCore::Lua {
 

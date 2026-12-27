@@ -6,6 +6,7 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "au/GameCore/Lua/IPlayerTechs.cpp.h"
 
 namespace GameCore::Lua {
 

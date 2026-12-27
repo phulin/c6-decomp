@@ -19,20 +19,13 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroCompleteDistrict.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d84650
-void HeroCompleteDistrict::Register() {
-    Manager{}.Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2d846d0
-HeroCompleteDistrict* HeroCompleteDistrict::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CompleteDistrict.cpp",
-        34, 51, 0) HeroCompleteDistrict();
-}
+
+
 
 // Linux XP2 RVA 0x2d84740
 HeroCompleteDistrict::HeroCompleteDistrict() {
@@ -106,7 +99,7 @@ void HeroCompleteDistrict::Start(GameCore::Unit::Instance* pkUnit, const Command
     city->EditBuildQueue().CreateDistrict(district->GetType(), location, 100);
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        0x81748a58u, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

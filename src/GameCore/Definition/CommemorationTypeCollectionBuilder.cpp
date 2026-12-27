@@ -4,6 +4,7 @@
 #include "GameCore/Definition/CommemorationTypeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
+#include "au/GameCore/Definition/CommemorationTypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -46,16 +47,8 @@ GameCore::Definition::CommemorationType * CommemorationTypeCollectionBuilder::Bu
     return row;
 }
 
-// Linux XP2 RVA 0x21f0a30
-const char * CommemorationTypeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CommemorationTypes";
-}
 
-// Linux XP2 RVA 0x21f0a40
-const char * CommemorationTypeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CategoryDescription, CommemorationType, DarkAgeBonusDescription, "
-           "GoldenAgeBonusDescription, MaximumGameEra, MinimumGameEra, NormalAgeBonusDescription FROM "
-           "CommemorationTypes ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

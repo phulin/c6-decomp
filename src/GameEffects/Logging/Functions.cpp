@@ -5,6 +5,7 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Logging/Functions.hpp"
+#include "au/GameEffects/Logging/Functions.cpp.h"
 
 #include <cstdio>
 #include <sstream>
@@ -77,16 +78,7 @@ void LogMessage(const std::string& message) {
         log->Message("[Turn: %i] %s", GetCurrentGameTurn(), message.c_str());
 }
 
-// Linux XP2 RVA 0x2329790
-void LogWarning(const std::string& warning) {
-#ifdef C6_HEADLESS
-    std::fprintf(stderr, "GameEffects: %s\n", warning.c_str());
-    return;
-#endif
-    if (GetLogPriority() < LogPriority::Detailed) return;
-    if (auto* log = GameCore::Context::Globals::GetLogging()->GetLogFile(0xc95e0bc4u))
-        log->Message("[Turn: %i] Warning: %s", GetCurrentGameTurn(), warning.c_str());
-}
+
 
 // Linux XP2 RVA 0x2329cb0
 void CannotFindModifierDefinition(const std::string& modifierId) {

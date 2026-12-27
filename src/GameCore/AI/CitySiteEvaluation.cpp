@@ -7,6 +7,7 @@
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "au/GameCore/AI/CitySiteEvaluation.cpp.h"
 
 namespace GameCore::AI {
 extern CitySiteConditions YIELD_TOTAL;
@@ -26,10 +27,7 @@ CitySiteEvaluation::CitySiteEvaluation() : ThresholdValue(0), Value(0) {
     ResourceClassValues.assign(3, 0);
 }
 
-// Linux XP2 RVA 0x21131d0
-void CitySiteEvaluation::Initialize(int i) {
-    Condition = static_cast<CitySiteConditions>(i);
-}
+
 
 } // namespace GameCore::AI
 

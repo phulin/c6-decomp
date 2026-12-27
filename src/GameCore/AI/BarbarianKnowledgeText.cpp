@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/BarbarianKnowledge.hpp"
+#include "au/GameCore/AI/BarbarianKnowledgeText.cpp.h"
 
 namespace GameCore::AI {
 

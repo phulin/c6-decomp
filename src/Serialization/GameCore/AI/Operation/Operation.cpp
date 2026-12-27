@@ -9,6 +9,7 @@
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/Operation/Operation.cpp.h"
 
 namespace Serialization {
 

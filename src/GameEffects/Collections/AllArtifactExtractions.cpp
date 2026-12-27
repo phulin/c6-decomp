@@ -9,6 +9,7 @@
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/AllArtifactExtractions.cpp.h"
 
 namespace GameEffects::Collections {
 

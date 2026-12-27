@@ -4,6 +4,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "au/GameEffects/Requirements/AdjacentPlotRequirement.cpp.h"
 
 namespace GameEffects::Requirements {
 

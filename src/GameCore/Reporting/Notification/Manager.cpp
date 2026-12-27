@@ -15,6 +15,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Reporting/Notification/Manager.cpp.h"
 
 namespace Serialization {
 OStream& operator<<(OStream&, const GameCore::Reporting::Notification::PlayerNotifications&);

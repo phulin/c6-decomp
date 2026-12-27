@@ -22,6 +22,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
+#include "au/GameCore/Map/Area/Instance.cpp.h"
 
 namespace GameCore::Map::Area {
 
@@ -64,10 +65,7 @@ void Area::Instance::ChangePlotCount(int iChange) {
     m_iPlotCount += iChange;
 }
 
-// Linux XP2 RVA 0x2127c40
-int Area::Instance::GetCoastalPlotCount() const {
-    return m_iCoastalPlotCount;
-}
+
 
 // Linux XP2 RVA 0x2d01500
 void Area::Instance::ChangeCoastalPlotCount(int iChange) {
@@ -84,20 +82,14 @@ void Area::Instance::ChangeCoastalHillMountainCount(int iChange) {
     m_iCoastalHillMtnCount += iChange;
 }
 
-// Linux XP2 RVA 0x2cc5460
-int Area::Instance::GetRiverEdgeCount() const {
-    return m_iRiverEdgeCount;
-}
+
 
 // Linux XP2 RVA 0x2d01520
 void Area::Instance::ChangeRiverEdgeCount(int iChange) {
     m_iRiverEdgeCount += iChange;
 }
 
-// Linux XP2 RVA 0x2cc54c0
-int Area::Instance::GetResourceCount(GameCore::ResourceTypes eResource) const {
-    return m_aiResourceCount[static_cast<uint>(eResource)];
-}
+
 
 // Linux XP2 RVA 0x2d01550
 void Area::Instance::ChangeResourceCount(GameCore::ResourceTypes eResource, int iChange) {
@@ -105,20 +97,14 @@ void Area::Instance::ChangeResourceCount(GameCore::ResourceTypes eResource, int 
         m_aiResourceCount[static_cast<uint>(eResource)] += iChange;
 }
 
-// Linux XP2 RVA 0x2cc5500
-int Area::Instance::GetTotalNaturalWonders() const {
-    return m_iNaturalWonderCount;
-}
+
 
 // Linux XP2 RVA 0x2d015e0
 void Area::Instance::ChangeNaturalWonderCount(int iChange) {
     m_iNaturalWonderCount += iChange;
 }
 
-// Linux XP2 RVA 0x2cc54e0
-int Area::Instance::GetImprovementCount(GameCore::ImprovementTypes eImprovement) const {
-    return m_aiImprovementCount[static_cast<uint>(eImprovement)];
-}
+
 
 // Linux XP2 RVA 0x2d01570
 void Area::Instance::ChangeImprovementCount(GameCore::ImprovementTypes eImprovement, int iChange) {
@@ -126,10 +112,7 @@ void Area::Instance::ChangeImprovementCount(GameCore::ImprovementTypes eImprovem
         m_aiImprovementCount[static_cast<uint>(eImprovement)] += iChange;
 }
 
-// Linux XP2 RVA 0x2cc5510
-const GameCore::Map::Area::Boundaries & Area::Instance::GetBoundaries() const {
-    return m_Boundaries;
-}
+
 
 // Linux XP2 RVA 0x2d015f0
 void Area::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBoundaries) {
@@ -140,10 +123,7 @@ void Area::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBo
 
 namespace GameCore::Map::Area {
 
-// Linux XP2 RVA 0x2cc5490
-bool Instance::HasNoFlatCoast() const {
-    return GetCoastalPlotCount() == GetCoastalHillMountainCount();
-}
+
 
 // Linux XP2 RVA 0x2d014a0
 int Instance::GetTotalResources() const {

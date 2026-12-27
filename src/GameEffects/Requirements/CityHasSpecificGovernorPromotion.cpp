@@ -19,6 +19,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "au/GameEffects/Requirements/CityHasSpecificGovernorPromotion.cpp.h"
 
 namespace GameEffects::Requirements {
 

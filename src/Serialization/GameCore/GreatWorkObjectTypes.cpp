@@ -1,5 +1,6 @@
 #include "GameCore/GreatWorkObjectTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/GreatWorkObjectTypes.cpp.h"
 
 namespace Serialization {
 

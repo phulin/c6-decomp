@@ -1,6 +1,7 @@
 #include "GameCore/Definition/PrevailingWindCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PrevailingWind.hpp"
+#include "au/GameCore/Definition/PrevailingWindCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,15 +17,8 @@ GameCore::Definition::PrevailingWind * PrevailingWindCollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x2205d60
-const char * PrevailingWindCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from PrevailingWinds";
-}
 
-// Linux XP2 RVA 0x2205d70
-const char * PrevailingWindCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, DirectionType, MaximumLatitude, MinimumLatitude, Weight FROM PrevailingWinds ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -20,46 +20,25 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Signals.hpp"
+#include "au/GameCore/AI/DiplomaticState.cpp.h"
 
-// Linux XP2 RVA 0x206d8d0
-bool GameCore::AI::DiplomaticState::IsValid() const {
-    return m_isActive;
-}
 
-// Linux XP2 RVA 0x206d8f0
-void GameCore::AI::DiplomaticState::Activate(bool active) {
-    this->m_isActive = active;
-}
 
-// Linux XP2 RVA 0x206d940
-bool GameCore::AI::DiplomaticState::HasChangedState() const {
-    return m_hasChangedState;
-}
 
-// Linux XP2 RVA 0x206df70
-int GameCore::AI::DiplomaticState::GetStateIndex() const {
-    return m_stateIndex;
-}
+
+
+
+
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x206d8e0
-GameCore::PlayerTypes DiplomaticState::GetOpponent() const { return m_opponent; }
 
-// Linux XP2 RVA 0x206df60
-const char * DiplomaticState::GetStateName() const {
-    return m_stateName.c_str();
-}
 
-// Linux XP2 RVA 0x206e000
-GameCore::FixedPoint DiplomaticState::GetDiplomaticBonus() const {
-    return m_diplomaticBonus;
-}
 
-// Linux XP2 RVA 0x206f940
-const GameCore::AI::ActionList & DiplomaticState::GetResponseActions() const {
-    return m_responseActions;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2094e90
 void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {

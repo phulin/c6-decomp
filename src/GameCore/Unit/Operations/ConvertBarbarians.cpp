@@ -20,6 +20,7 @@
 #include "GameCore/Unit/Religion.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/ConvertBarbarians.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -89,7 +90,7 @@ void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
                               StartData & kCallerData) {
     const auto * map = Context::Globals::GetMap();
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu),
+        Reporting::Event::Send(0xb6b48d9cu,
             pkUnit->GetX(), pkUnit->GetY());
     }
 
@@ -141,7 +142,7 @@ void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
     if (pkUnit->GetReligion().GetSpreadCharges() > 0) {
         pkUnit->FinishMoves();
     } else {
-        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u),
+        Reporting::Event::Send(0xc1300ee7u,
             pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
     }

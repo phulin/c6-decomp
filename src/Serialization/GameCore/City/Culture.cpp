@@ -5,6 +5,7 @@
 #include "GameCore/City/GreatWorkYieldModifier.hpp"
 #include "GameCore/City/TourismModifier.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/City/Culture.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FOOD; }
 

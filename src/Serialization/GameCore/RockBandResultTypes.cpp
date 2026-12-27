@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/RockBandResultTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/RockBandResultTypes.cpp.h"
 
 namespace Serialization {
 

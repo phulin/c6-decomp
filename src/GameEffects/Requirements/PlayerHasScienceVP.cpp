@@ -15,6 +15,7 @@
 #include "Localization/String.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
+#include "au/GameEffects/Requirements/PlayerHasScienceVP.cpp.h"
 
 namespace GameEffects::Requirements {
 

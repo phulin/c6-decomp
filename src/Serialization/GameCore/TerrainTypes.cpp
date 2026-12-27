@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/TerrainTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/TerrainTypes.cpp.h"
 
 namespace Serialization {
 

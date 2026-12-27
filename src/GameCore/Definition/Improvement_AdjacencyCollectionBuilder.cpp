@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Improvement_AdjacencyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_Adjacency.hpp"
+#include "au/GameCore/Definition/Improvement_AdjacencyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::Improvement_Adjacency * Improvement_AdjacencyCollectionBui
     return row;
 }
 
-// Linux XP2 RVA 0x21ffd40
-const char * Improvement_AdjacencyCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Improvement_Adjacencies";
-}
 
-// Linux XP2 RVA 0x21ffd50
-const char * Improvement_AdjacencyCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ImprovementType, YieldChangeId FROM Improvement_Adjacencies ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

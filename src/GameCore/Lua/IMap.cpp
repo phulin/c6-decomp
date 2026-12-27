@@ -10,6 +10,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameCore/Lua/IMap.cpp.h"
 
 namespace GameCore::Lua {
 

@@ -8,6 +8,7 @@
 #include "Serialization/Functions.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
+#include "au/GameCore/SharedParameters/SingleUnit.cpp.h"
 
 namespace GameCore::SharedParameters {
 

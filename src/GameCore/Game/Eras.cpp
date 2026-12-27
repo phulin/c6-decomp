@@ -90,6 +90,7 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "Types/Vector.inl"
 #include "String/Basic.hpp"
+#include "au/GameCore/Game/Eras.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_SCIENCE; }
 
@@ -191,13 +192,7 @@ void Eras::GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, ActiveCo
     vCommemorations = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
 }
 
-// Linux XP2 RVA 0x2996a30
-int Eras::GetPlayerGoldenAgeThreshold(GameCore::PlayerTypes ePlayer) const {
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentThresholds.get().size()))
-        return m_vCurrentThresholds.get()[iPlayer].GetGoldenAgeThreshold();
-    return Context::Globals::GetParameters()->GOLDEN_AGE_SCORE_BASE_THRESHOLD();
-}
+
 
 // Linux XP2 RVA 0x2996a80
 int Eras::GetPlayerDarkAgeThreshold(GameCore::PlayerTypes ePlayer) const {
@@ -264,7 +259,7 @@ void Eras::SetCurrentEra(GameCore::EraTypes eEra) {
         m_iCurrentEraStartTurn = eEra == eStartingGameEra
             ? pkGameConfig->GetStartTurn() : pkGame->GetCurrentGameTurn();
         pkGame->GetSignals().OnGameEraChanged.Dispatch(eOldEra, eEra);
-        Reporting::Event::Send(Reporting::Event::Type(0xf50673b7u),
+        Reporting::Event::Send(0xf50673b7u,
             static_cast<int>(eOldEra), static_cast<int>(eEra));
     }
 }
@@ -315,7 +310,7 @@ void Eras::Commemorate(GameCore::PlayerTypes ePlayer, GameCore::CommemorationTyp
     GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
     if (!pkGame) return;
     pkGame->GetSignals().OnCommemorationBegun.Dispatch(eCommemoration, ePlayer);
-    Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+    Reporting::Event::Send(0x2c333ac8u, iPlayer);
 
     GameCore::Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
     if (!pLog || !pLog->IsEnabled()) return;
@@ -635,7 +630,7 @@ void Eras::ChangePlayerEraScorePerTechBoost(GameCore::PlayerTypes ePlayer, int i
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerTechBoost += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2998d40
@@ -643,31 +638,19 @@ void Eras::ChangePlayerEraScorePerCivicBoost(GameCore::PlayerTypes ePlayer, int 
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerCivicBoost += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
-// Linux XP2 RVA 0x2998db0
-void Eras::ChangePlayerEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer, int iAmount) {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
-    m_vCurrentScores.edit()[index].iEraScorePerCurrentTech += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
-}
 
-// Linux XP2 RVA 0x2998e20
-void Eras::ChangePlayerEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer, int iAmount) {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
-    m_vCurrentScores.edit()[index].iEraScorePerCurrentCivic += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
-}
+
+
 
 // Linux XP2 RVA 0x2998e90
 void Eras::ChangePlayerEraScorePerCityReligionConversion(GameCore::PlayerTypes ePlayer, int iAmount) {
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerCityReligionConversion += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2998f00
@@ -675,7 +658,7 @@ void Eras::ChangePlayerEraScorePerDistrictConstructed(GameCore::PlayerTypes ePla
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerDistrictConstructed += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2998f70
@@ -683,7 +666,7 @@ void Eras::ChangePlayerEraScorePerCorpsKilled(GameCore::PlayerTypes ePlayer, int
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerCorpsKilled += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2998fe0
@@ -691,7 +674,7 @@ void Eras::ChangePlayerEraScorePerArmyKilled(GameCore::PlayerTypes ePlayer, int 
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerArmyKilled += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x29990c0
@@ -699,7 +682,7 @@ void Eras::ChangePlayerEraScorePerTradeRouteCompleted(GameCore::PlayerTypes ePla
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerTradeRouteCompleted += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2999130
@@ -707,7 +690,7 @@ void Eras::ChangePlayerEraScorePerContinentDiscovered(GameCore::PlayerTypes ePla
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerContinentDiscovered += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x29991a0
@@ -715,7 +698,7 @@ void Eras::ChangePlayerEraScorePerNaturalWonderDiscovered(GameCore::PlayerTypes 
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerNaturalWonderDiscovered += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2999050
@@ -723,7 +706,7 @@ void Eras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(GameCore::PlayerType
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerNonBarbarianUnitSeaKilled += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2999210
@@ -731,7 +714,7 @@ void Eras::ChangePlayerEraScorePerScienceBuildingConstructed(GameCore::PlayerTyp
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerScienceBuildingConstructed += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2999280
@@ -739,7 +722,7 @@ void Eras::ChangePlayerEraScorePerCultureBuildingConstructed(GameCore::PlayerTyp
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerCultureBuildingConstructed += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x29992f0
@@ -747,7 +730,7 @@ void Eras::ChangePlayerEraScorePerAerodromeBuildingConstructed(GameCore::PlayerT
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerAerodromeBuildingConstructed += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2999360
@@ -755,7 +738,7 @@ void Eras::ChangePlayerEraScorePerIndustrialBuildingConstructed(GameCore::Player
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerIndustrialBuildingConstructed += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x29993d0
@@ -763,7 +746,7 @@ void Eras::ChangePlayerEraScorePerSpySuccessfulMission(GameCore::PlayerTypes ePl
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerSpySuccessfulMission += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2999440
@@ -771,7 +754,7 @@ void Eras::ChangePlayerEraScorePerArtifactExtracted(GameCore::PlayerTypes ePlaye
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerArtifactExtracted += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x29994b0
@@ -779,7 +762,7 @@ void Eras::ChangePlayerEraScorePerGreatPersonEarned(GameCore::PlayerTypes ePlaye
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerGreatPersonEarned += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
 // Linux XP2 RVA 0x2999520
@@ -787,16 +770,10 @@ void Eras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(GameCore::PlayerTy
     const int index = static_cast<int>(ePlayer);
     if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
     m_vCurrentScores.edit()[index].iEraScorePerNonBarbarianUnitKilledByGDR += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
+    Reporting::Event::Send(0x788b7534u, index, iAmount);
 }
 
-// Linux XP2 RVA 0x2999590
-void Eras::ChangePlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer, int iAmount) {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return;
-    m_vCurrentScores.edit()[index].iEraScorePerUnitPromotionEarned += iAmount;
-    Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), index, iAmount);
-}
+
 
 // Linux XP2 RVA 0x2999600
 int Eras::GetPlayerEraScorePerTechBoost(GameCore::PlayerTypes ePlayer) const {
@@ -812,19 +789,9 @@ int Eras::GetPlayerEraScorePerCivicBoost(GameCore::PlayerTypes ePlayer) const {
     return m_vCurrentScores.get()[index].iEraScorePerCivicBoost;
 }
 
-// Linux XP2 RVA 0x2999680
-int Eras::GetPlayerEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerCurrentTech;
-}
 
-// Linux XP2 RVA 0x29996c0
-int Eras::GetPlayerEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerCurrentCivic;
-}
+
+
 
 // Linux XP2 RVA 0x2999700
 int Eras::GetPlayerEraScorePerCityReligionConversion(GameCore::PlayerTypes ePlayer) const {
@@ -1083,7 +1050,7 @@ void Eras::DoTurn() {
         m_iNextEraCountdown = Context::Globals::GetParameters()->NEXT_ERA_TURN_COUNTDOWN();
         for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
             if (player != PlayerTypes::NO_PLAYER)
-                Reporting::Event::Send(Reporting::Event::Type(0xa47d34e3u), static_cast<int>(player), m_iNextEraCountdown.get());
+                Reporting::Event::Send(0xa47d34e3u, static_cast<int>(player), m_iNextEraCountdown.get());
         }
     }
     if (m_iNextEraCountdown.get() < 0) return;
@@ -1235,7 +1202,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
                      pkCurrentEraXP2Info->GetEraScoreThresholdShift().Get();
          }
      }
-     Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), iPlayer);
+     Reporting::Event::Send(0x788b7534u, iPlayer);
  }
 
  // Linux XP2 RVA 0x2997890
@@ -1325,7 +1292,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
          const int iScore = GetPlayerCurrentScore(ePlayer);
          if (iScore >= GetPlayerGoldenAgeThreshold(ePlayer)) {
              SetGoldenAge(ePlayer, true);
-             Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+             Reporting::Event::Send(0x2c333ac8u, iPlayer);
              if (vPreviousDarkAges[iPlayer]) {
                  if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) continue;
                  m_vCurrentChoices.edit()[iPlayer].iNumAllowedCommemorations =
@@ -1339,8 +1306,8 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
                  iScore - GetPlayerGoldenAgeThreshold(ePlayer));
          } else if (iScore < GetPlayerDarkAgeThreshold(ePlayer)) {
              SetDarkAge(ePlayer, true);
-             Reporting::Event::Send(Reporting::Event::Type(0xa7e78c7au), iPlayer);
-             Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+             Reporting::Event::Send(0xa7e78c7au, iPlayer);
+             Reporting::Event::Send(0x2c333ac8u, iPlayer);
              HandleDarkAgeCityLoss(ePlayer);
          }
          if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentThresholds.get().size())) continue;
@@ -1357,7 +1324,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
                 Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_DARK_AGE();
             m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[8] += iThresholdShift;
          }
-         Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+         Reporting::Event::Send(0x2c333ac8u, iPlayer);
      }
      LogGoldenAgesAndDarkAges(eNewEra, vPreviousGoldenAges, vPreviousDarkAges);
  }
@@ -1641,7 +1608,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
                  UncommemorateAll(ePlayer);
                  SetGoldenAge(ePlayer, false);
                  SetDarkAge(ePlayer, false);
-                 Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
+                 Reporting::Event::Send(0x2c333ac8u, iPlayer);
              }
          });
      m_kOnPromotionEarned = kSignals.OnUnitPromoted.Subscribe(
@@ -1666,7 +1633,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
      const int iScoreType = static_cast<int>(eScoreType);
      if (iScoreType >= static_cast<int>(m_vCurrentScores.get()[iPlayer].vEraScores.size())) return;
      m_vCurrentScores.edit()[iPlayer].vEraScores[iScoreType] += iAmount;
-     Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), iPlayer, iAmount);
+     Reporting::Event::Send(0x788b7534u, iPlayer, iAmount);
 
      if (Context::Globals::GetLogging()->GetTypeLevel(0xb10225beu) != 0 && iScoreType != 0) {
          GameCore::Interfaces::ILogFile1* pLog =

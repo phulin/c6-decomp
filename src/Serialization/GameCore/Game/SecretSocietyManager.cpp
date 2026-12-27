@@ -1,6 +1,7 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/SecretSocietyManager.cpp.h"
 
 namespace Serialization {
 
@@ -13,12 +14,6 @@ OStream& operator<<(OStream& stream, const GameCore::Game::SecretSocietyManager&
     return stream;
 }
 
-// Linux XP2 RVA 0x2dcbcc0
-IStream& operator>>(IStream& stream, GameCore::Game::SecretSocietyManager& value) {
-    int version;
-    stream >> version;
-    stream >> value.m_vSecretSocieties.edit();
-    return stream;
-}
+
 
 } // namespace Serialization

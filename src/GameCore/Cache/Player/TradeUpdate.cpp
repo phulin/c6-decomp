@@ -6,6 +6,7 @@
 #include "GameCore/Cache/Player/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/Player/TradeUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

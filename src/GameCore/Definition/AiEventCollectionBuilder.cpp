@@ -1,6 +1,7 @@
 #include "GameCore/Definition/AiEventCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AiEvent.hpp"
+#include "au/GameCore/Definition/AiEventCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -13,14 +14,8 @@ GameCore::Definition::AiEvent * AiEventCollectionBuilder::BuildDefinition(::Data
     return row;
 }
 
-// Linux XP2 RVA 0x21e8830
-const char * AiEventCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from AiEvents";
-}
 
-// Linux XP2 RVA 0x21e8840
-const char * AiEventCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, EventType FROM AiEvents ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

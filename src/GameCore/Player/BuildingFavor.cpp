@@ -1,11 +1,10 @@
 #include "GameCore/Player/BuildingFavor.hpp"
 #include "AutoVariableString.hpp"
+#include "au/GameCore/Player/BuildingFavor.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2a81900
-BuildingFavor::BuildingFavor()
-    : m_eBuilding(BuildingTypes(-1)), m_iFavorPerTurn(0) {}
+
 
 // Linux XP2 RVA 0x2a81d60
 AutoVariableString BuildingFavor::toString() const {

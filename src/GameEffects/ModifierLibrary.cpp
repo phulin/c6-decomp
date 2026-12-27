@@ -11,19 +11,16 @@
 #include "GameEffects/Logging/Functions.hpp"
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/Registry.hpp"
+#include "au/GameEffects/ModifierLibrary.cpp.h"
 
 #include <algorithm>
 #include <memory>
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x232ec40
-ModifierLibrary::ModifierLibrary(GameEffects::Instance& gameEffects)
-    : m_GameEffects(gameEffects) {}
 
-// Linux XP2 RVA 0x232ec60
-// Linux XP2 RVA 0x232ec80
-ModifierLibrary::~ModifierLibrary() = default;
+
+
 
 // Linux XP2 RVA 0x232eca0
 void ModifierLibrary::Initialize() {
@@ -66,9 +63,6 @@ void ModifierLibrary::Initialize() {
     }
 }
 
-// Linux XP2 RVA 0x241ba10
-ModifierFactoryReference ModifierLibrary::GetModifierFactoryByType(ModifierTypeId typeId) const {
-    return m_ModifierFactories.Find(typeId);
-}
+
 
 } // namespace GameEffects

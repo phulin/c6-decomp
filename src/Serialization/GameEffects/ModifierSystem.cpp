@@ -11,6 +11,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameEffects/ModifierSystem.cpp.h"
 #include <algorithm>
 #include <cstdint>
 #include <functional>

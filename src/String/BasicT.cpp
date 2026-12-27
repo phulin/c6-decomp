@@ -1,5 +1,6 @@
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
+#include "au/String/BasicT.cpp.h"
 
 namespace String {
 

@@ -5,6 +5,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Map/Instance.hpp"
+#include "au/GameCore/Lua/IMapAreas.cpp.h"
 
 namespace GameCore::Lua {
 

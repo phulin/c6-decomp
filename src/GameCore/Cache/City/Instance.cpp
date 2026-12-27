@@ -23,120 +23,55 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameAttribute.hpp"
+#include "au/GameCore/Cache/City/Instance.cpp.h"
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::Cache::City {
 
-// Linux XP2 RVA 0x270bb30
-GameCore::Player::CityID Instance::GetComponentID() const {
-    return {m_kValues.m_kVariants.m_eOwner, m_kValues.m_kConstants.m_id};
-}
 
-// Linux XP2 RVA 0x270e560
-GameCore::PlayerTypes Instance::GetOwner() const {
-    return m_kValues.m_kVariants.m_eOwner;
-}
 
-// Linux XP2 RVA 0x27265b0
-GameCore::Cache::City::Districts & Instance::EditDistricts() {
-    return m_kDistricts;
-}
 
-// Linux XP2 RVA 0x27526f0
-const GameCore::Cache::City::Buildings & Instance::GetBuildings() const {
-    return m_kBuildings;
-}
 
-// Linux XP2 RVA 0x2772170
-GameCore::Cache::City::Buildings & Instance::EditBuildings() {
-    return m_kBuildings;
-}
 
-// Linux XP2 RVA 0x27723f0
-GameCore::Cache::City::BuildQueue & Instance::EditBuildQueue() {
-    return m_kBuildQueue;
-}
 
-// Linux XP2 RVA 0x2772670
-GameCore::Cache::City::Citizens & Instance::EditCitizens() {
-    return m_kCitizens;
-}
 
-// Linux XP2 RVA 0x2772b60
-GameCore::Cache::City::Gold & Instance::EditGold() {
-    return m_kGold;
-}
 
-// Linux XP2 RVA 0x2772de0
-GameCore::Cache::City::Growth & Instance::EditGrowth() {
-    return m_kGrowth;
-}
 
-// Linux XP2 RVA 0x2773060
-GameCore::Cache::City::Culture & Instance::EditCulture() {
-    return m_kCulture;
-}
 
-// Linux XP2 RVA 0x27732e0
-GameCore::Cache::City::Religion & Instance::EditReligion() {
-    return m_kReligion;
-}
 
-// Linux XP2 RVA 0x2773560
-GameCore::Cache::City::Trade & Instance::EditTrade() {
-    return m_kTrade;
-}
 
-// Linux XP2 RVA 0x27737e0
-GameCore::Cache::AI::CityBuild & Instance::EditCityAi() {
-    return m_kCityAi;
-}
 
-// Linux XP2 RVA 0x2773800
-const ::Data::TypedVariantMap & Instance::GetProperties() const {
-    return m_kProperties;
-}
 
-// Linux XP2 RVA 0x2773a30
-uint Instance::GetID() const {
-    return m_kValues.m_kConstants.m_id;
-}
 
-// Linux XP2 RVA 0x2773aa0
-GameCore::PlayerTypes Instance::GetOriginalOwner() const {
-    return m_kValues.m_kConstants.m_eOriginalOwner;
-}
 
-// Linux XP2 RVA 0x2773ab0
-GameCore::PlayerTypes Instance::GetOwnerBeforeOccupation() const {
-    return m_kValues.m_kVariants.m_eOwnerBeforeOccupation;
-}
 
-// Linux XP2 RVA 0x2773ac0
-int Instance::GetPopulation() const {
-    return m_kValues.m_kVariants.m_iPopulation;
-}
 
-// Linux XP2 RVA 0x2773b20
-bool Instance::IsCapital() const {
-    return m_kValues.m_kVariants.m_bCapital;
-}
 
-// Linux XP2 RVA 0x2773b30
-bool Instance::IsOriginalCapital() const {
-    return m_kValues.m_kConstants.m_bOriginalCapital;
-}
 
-// Linux XP2 RVA 0x2773b40
-bool Instance::IsOccupied() const {
-    return m_kValues.m_kVariants.m_bOccupied;
-}
 
-// Linux XP2 RVA 0x277ebd0
-const GameCore::Cache::City::Districts & Instance::GetDistricts() const {
-    return m_kDistricts;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x280ddc0
 GameCore::Cache::City::CulturalIdentity & Instance::EditCulturalIdentity() {
@@ -148,64 +83,31 @@ GameCore::Cache::City::Power & Instance::EditPower() {
     return m_kPower;
 }
 
-// Linux XP2 RVA 0x28178a0
-const GameCore::Cache::City::BuildQueue & Instance::GetBuildQueue() const {
-    return m_kBuildQueue;
-}
 
-// Linux XP2 RVA 0x2c7a4f0
-const GameCore::Cache::City::Citizens & Instance::GetCitizens() const {
-    return m_kCitizens;
-}
 
-// Linux XP2 RVA 0x2c7a500
-const GameCore::Cache::City::Growth & Instance::GetGrowth() const {
-    return m_kGrowth;
-}
 
-// Linux XP2 RVA 0x2c7a510
-const GameCore::Cache::City::Culture & Instance::GetCulture() const {
-    return m_kCulture;
-}
 
-// Linux XP2 RVA 0x2c7a520
-const GameCore::Cache::City::Gold & Instance::GetGold() const {
-    return m_kGold;
-}
 
-// Linux XP2 RVA 0x2c7a530
-const GameCore::Cache::City::Religion & Instance::GetReligion() const {
-    return m_kReligion;
-}
 
-// Linux XP2 RVA 0x2c7a540
-const GameCore::Cache::City::Power & Instance::GetPower() {
-    return m_kPower;
-}
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::City
 
 namespace GameCore::Cache::City {
 
-// Linux XP2 RVA 0x27739c0
-int Instance::GetX() const {
-    return m_kValues.m_kConstants.m_kLocation.x;
-}
 
-// Linux XP2 RVA 0x27739d0
-int Instance::GetY() const {
-    return m_kValues.m_kConstants.m_kLocation.y;
-}
 
-// Linux XP2 RVA 0x271b340
-GameCore::PlotCoord Instance::GetLocation() const {
-    return m_kValues.m_kConstants.m_kLocation;
-}
 
-// Linux XP2 RVA 0x27737f0
-char * Instance::GetName() const {
-    return const_cast<char*>(m_kValues.m_kVariants.m_szName.c_str());
-}
+
+
+
+
 
 // Linux XP2 RVA 0x271a7c0
 void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::City::Instance::Values & kValues) {
@@ -333,17 +235,7 @@ GameCore::FixedPoint Instance::GetBuildingYield(uint uiBuildingType, uint uiYiel
     return 0;
 }
 
-// Linux XP2 RVA 0x271ad90
-const GameCore::City::Instance::BuildingYields * Instance::GetBuildingYields(uint uiBuildingType) const {
-    if (const GameCore::Definition::Building * pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(uiBuildingType)) {
-        const auto eBuilding = static_cast<GameCore::BuildingTypes>(pkBuilding->GetCollectionIndex());
-        for (const auto& yields : m_kValues.m_aCityBuildingYields) {
-            if (yields.m_eBuildingType == eBuilding) return &yields;
-            if (yields.m_eBuildingType > eBuilding) return nullptr;
-        }
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x271adf0
 GameCore::FixedPoint Instance::GetBuildingPotentialYield(uint uiBuildingType, uint uiYieldType, bool bWithCityPower) const {

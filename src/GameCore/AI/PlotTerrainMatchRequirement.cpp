@@ -5,6 +5,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/AI/PlotTerrainMatchRequirement.cpp.h"
 
 namespace GameCore::AI {
 

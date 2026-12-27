@@ -13,6 +13,7 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Exports/Map.cpp.h"
 
 namespace GameCore::Exports {
 

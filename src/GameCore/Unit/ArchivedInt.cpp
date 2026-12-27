@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "au/GameCore/Unit/ArchivedInt.cpp.h"
 
 namespace GameCore::Unit { class Instance; }
 

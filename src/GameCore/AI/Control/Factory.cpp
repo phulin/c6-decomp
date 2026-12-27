@@ -18,6 +18,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/IStream.hpp"
+#include "au/GameCore/AI/Control/Factory.cpp.h"
 
 namespace GameCore::AI::Control {
 

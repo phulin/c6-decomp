@@ -19,20 +19,13 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Unit/Commands/HeroCreateRandomResource.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d84b60
-void HeroCreateRandomResource::Register() {
-    Manager{}.Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2d84be0
-HeroCreateRandomResource* HeroCreateRandomResource::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_CreateRandomResource.cpp",
-        34, 51, 0) HeroCreateRandomResource();
-}
+
+
 
 // Linux XP2 RVA 0x2d84c50
 HeroCreateRandomResource::HeroCreateRandomResource() {
@@ -136,25 +129,15 @@ void HeroCreateRandomResource::Start(GameCore::Unit::Instance* pkUnit, const Com
         editMap->GetResourceBuilder().SetResourceType(editPlot, resourceType, 1);
 
         Reporting::Event::Send(
-            Reporting::Event::Type(0x869c969eu), pkUnit->GetComponentID(), pkUnit->GetLocation(),
+            0x869c969eu, pkUnit->GetComponentID(), pkUnit->GetLocation(),
             editPlot->GetX(), editPlot->GetY());
         Reporting::Event::Send(
-            Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(), pkUnit->GetLocation(),
+            0x81748a58u, pkUnit->GetComponentID(), pkUnit->GetLocation(),
             pkUnit->GetX(), pkUnit->GetY());
         HeroBaseHandler::Start(pkUnit, kCommand);
     }
 }
 
-// Linux XP2 RVA 0x2d84f00
-bool HeroCreateRandomResource::ResourceIsValidAtTarget(const Definition::Resource* resource,
-                                                      const Map::Plot::Instance* plot) {
-    if (!resource) return false;
-    if (resource->GetResourceClassTypeHash() != 0xa3fcd07bu &&
-        resource->GetResourceClassTypeHash() != 0xa9f06a65u) return false;
-    if (resource->GetFrequency() <= 0 && resource->GetSeaFrequency() <= 0) return false;
-    const auto* map = Context::Globals::GetMap();
-    return map && map->GetResourceBuilder().CanHaveResource(
-        plot, static_cast<ResourceTypes>(resource->GetCollectionIndex()), false);
-}
+
 
 } // namespace GameCore::Unit::Commands

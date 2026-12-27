@@ -5,6 +5,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Lua/XP1/ICity.cpp.h"
 
 namespace GameCore::Lua::XP1 {
 

@@ -7,6 +7,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/Data/TypedVariantMap.cpp.h"
 
 namespace Data {
 

@@ -11,6 +11,7 @@
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "FixedPointT.inl"
+#include "au/GameCore/Analysis/Economy.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FOOD;

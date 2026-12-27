@@ -4,6 +4,7 @@
 #include "Types/StaticArray.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Resource.hpp"
+#include "au/GameCore/Congress/ResolutionResourceTarget.cpp.h"
 
 namespace GameCore::Congress {
 

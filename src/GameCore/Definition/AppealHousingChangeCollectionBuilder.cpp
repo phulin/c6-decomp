@@ -1,6 +1,7 @@
 #include "GameCore/Definition/AppealHousingChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AppealHousingChange.hpp"
+#include "au/GameCore/Definition/AppealHousingChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -16,15 +17,8 @@ GameCore::Definition::AppealHousingChange * AppealHousingChangeCollectionBuilder
     return row;
 }
 
-// Linux XP2 RVA 0x21e93f0
-const char * AppealHousingChangeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from AppealHousingChanges";
-}
 
-// Linux XP2 RVA 0x21e9400
-const char * AppealHousingChangeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AppealChange, Description, DistrictType, MinimumValue FROM AppealHousingChanges ORDER "
-           "BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -16,6 +16,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/RequirementParameters.hpp"
+#include "au/GameEffects/Requirements/PlayerIsSharingInfo.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -28,6 +28,7 @@
 #include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Unit/Operations/BaseHandler.cpp.h"
 
 namespace Serialization {
 OStream & operator<<(OStream &, const GameCore::UnitOperationDirective &);
@@ -58,12 +59,9 @@ static bool IsReadyToSelect(Unit::Instance * pkUnit) {
     return false;
 }
 
-// Linux XP2 RVA 0x2d95600
-BaseHandler::BaseHandler() noexcept = default;
 
-// Linux XP2 RVA 0x2d95620
-// Linux XP2 RVA 0x2d96880
-BaseHandler::~BaseHandler() = default;
+
+
 
 // Linux XP2 RVA 0x2d95650
 uint BaseHandler::GetHash() const {

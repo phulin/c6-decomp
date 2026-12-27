@@ -23,6 +23,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameEffects/Requirements/PlayerIsAttacking.cpp.h"
 
 namespace GameEffects::Requirements {
 

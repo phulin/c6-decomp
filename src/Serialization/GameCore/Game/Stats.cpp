@@ -4,6 +4,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Stats.cpp.h"
 
 namespace Serialization {
 

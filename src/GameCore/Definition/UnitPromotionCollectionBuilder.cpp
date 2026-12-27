@@ -4,6 +4,7 @@
 #include "GameCore/Definition/UnitPromotionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
+#include "au/GameCore/Definition/UnitPromotionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -30,15 +31,8 @@ GameCore::Definition::UnitPromotion * UnitPromotionCollectionBuilder::BuildDefin
     return row;
 }
 
-// Linux XP2 RVA 0x221dc20
-const char * UnitPromotionCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitPromotions";
-}
 
-// Linux XP2 RVA 0x221dc30
-const char * UnitPromotionCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Column, Description, Level, Name, PromotionClass, Specialization, UnitPromotionType "
-           "FROM UnitPromotions ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

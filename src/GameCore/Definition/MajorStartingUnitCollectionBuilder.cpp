@@ -3,6 +3,7 @@
 #include "GameCore/Definition/MajorStartingUnitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/MajorStartingUnit.hpp"
+#include "au/GameCore/Definition/MajorStartingUnitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -27,15 +28,8 @@ GameCore::Definition::MajorStartingUnit * MajorStartingUnitCollectionBuilder::Bu
     return row;
 }
 
-// Linux XP2 RVA 0x2201e00
-const char * MajorStartingUnitCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from MajorStartingUnits";
-}
 
-// Linux XP2 RVA 0x2201e10
-const char * MajorStartingUnitCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AiOnly, DifficultyDelta, District, Era, MinDifficulty, NotStartTile, "
-           "OnDistrictCreated, Quantity, Unit FROM MajorStartingUnits ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -14,6 +14,7 @@
 #include "FixedPointT.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/Requirements/PlayerNukeLover.cpp.h"
 
 namespace GameEffects::Requirements {
 

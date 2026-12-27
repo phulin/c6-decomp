@@ -2,6 +2,7 @@
 #include "GameCore/Diplomacy/Action/SetDelegation.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Diplomacy/Statement/Delegation.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

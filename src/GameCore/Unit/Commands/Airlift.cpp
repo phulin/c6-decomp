@@ -42,6 +42,7 @@
 #include "GameCore/Unit/IInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Placement.hpp"
+#include "au/GameCore/Unit/Commands/Airlift.cpp.h"
 #include <cstring>
 
 namespace GameCore::Unit::Commands {
@@ -83,10 +84,7 @@ bool Airlift::MakeRequests(const GameCore::PlotCoord& kLocation, Request* reques
     return true;
 }
 
-// Linux XP2 RVA 0x2d7e570
-Airlift::ClassParameters* Airlift::EditParameters(SharedParameters::InstanceRef pkParameters) {
-    return static_cast<ClassParameters*>(pkParameters.get());
-}
+
 
 // Linux XP2 RVA 0x2d7e4c0
 const Airlift::ClassParameters* Airlift::GetParameters(const SharedParameters::InstanceRef pkParameters) {
@@ -248,7 +246,7 @@ void Airlift::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()),
                           pkUnit->GetComponentID(), 0);
-    Reporting::Event::Send(Reporting::Event::Type(0xa84839a6u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0xa84839a6u, pkUnit->GetComponentID(),
                           pkUnit->GetLocation(), target.x, target.y);
     Context::Globals::GetGame()->GetSignals().OnUnitAirLifted.Dispatch(pkUnit, target);
     GameCore::Unit::Placement::Set(pkUnit->EditFormation(), target, 1, 0);

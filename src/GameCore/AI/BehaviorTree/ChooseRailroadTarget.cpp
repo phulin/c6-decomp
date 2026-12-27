@@ -13,6 +13,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Trade/Manager.hpp"
+#include "au/GameCore/AI/BehaviorTree/ChooseRailroadTarget.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

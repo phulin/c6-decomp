@@ -17,6 +17,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameEffects/Requirements/PlayerDeclaredWar.cpp.h"
 
 namespace GameEffects::Requirements {
 

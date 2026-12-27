@@ -3,6 +3,7 @@
 #include "GameCore/Definition/DiplomaticStateCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
+#include "au/GameCore/Definition/DiplomaticStateCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,15 +19,8 @@ GameCore::Definition::DiplomaticState * DiplomaticStateCollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x21f3570
-const char * DiplomaticStateCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from DiplomaticStates";
-}
 
-// Linux XP2 RVA 0x21f3580
-const char * DiplomaticStateCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, DiplomaticYieldBonus, Name, RelationshipLevel, StateType FROM DiplomaticStates ORDER "
-           "BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

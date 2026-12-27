@@ -31,6 +31,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Eras.hpp"
+#include "au/GameCore/Player/Eras.cpp.h"
 
 namespace GameCore::Player {
 
@@ -66,15 +67,9 @@ void Eras::Initialize(GameCore::Player::Instance * pkPlayer) {
     }
 }
 
-// Linux XP2 RVA 0x2036940
-GameCore::EraTypes Eras::GetGameEra() const {
-    return m_eGameEra.get();
-}
 
-// Linux XP2 RVA 0x2aee750
-void Eras::Reset() {
-    m_eEra = EraTypes::NO_ERA;
-}
+
+
 
 // Linux XP2 RVA 0x2aee770
 void Eras::SetEra(GameCore::EraTypes eEra) {
@@ -92,11 +87,11 @@ void Eras::SetEra(GameCore::EraTypes eEra) {
 
         const auto& cities = m_pkPlayer->GetCities();
         for (auto city = cities.begin(); city != cities.end(); ++city) {
-            Reporting::Event::Send(Reporting::Event::Type(0x8d005711u),
+            Reporting::Event::Send(0x8d005711u,
                                    city->GetComponentID(), static_cast<int>(era));
         }
 
-        Reporting::Event::Send(Reporting::Event::Type(0x8152eau),
+        Reporting::Event::Send(0x8152eau,
                                static_cast<int>(m_pkPlayer->GetID()), static_cast<int>(era));
     }
 }
@@ -112,12 +107,7 @@ void Eras::SetStartingEra(GameCore::EraTypes eEra) {
     SetEra(era);
 }
 
-// Linux XP2 RVA 0x2aee980
-bool Eras::HasGoldenAge() const {
-    if (!Context::Globals::GetGame()) return false;
-    if (!(m_pkPlayer != nullptr)) return false;
-    return Game::Eras::Get().HasGoldenAge(m_pkPlayer->GetID());
-}
+
 
 // Linux XP2 RVA 0x2aeea00
 bool Eras::HasDarkAge() const {

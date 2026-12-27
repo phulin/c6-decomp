@@ -15,6 +15,7 @@
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "Types/VectorLifetime.inl"
+#include "au/GameCore/AI/JointWarEvaluator.cpp.h"
 
 namespace GameCore::AI {
 

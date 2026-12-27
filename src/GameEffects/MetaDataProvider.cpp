@@ -1,10 +1,10 @@
 #include "GameEffects/MetaDataProvider.hpp"
 #include "GameEffects/IModifier.hpp"
+#include "au/GameEffects/MetaDataProvider.cpp.h"
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x232eab0
-MetaDataProvider::MetaDataProvider(Instance& gameEffects) : m_GameEffects(gameEffects) {}
+
 
 // Linux XP2 RVA 0x232eac0
 bool MetaDataProvider::GetValue(GameEffects::ModifierReference& modifier, const std::string& fieldName, GameCore::FixedPoint& value) {

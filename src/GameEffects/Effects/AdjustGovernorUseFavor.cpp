@@ -13,6 +13,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustGovernorUseFavor.cpp.h"
 
 namespace GameEffects::Effects {
 
@@ -65,7 +66,7 @@ bool AdjustGovernorUseFavor::Apply(GameEffects::PlayerReference object) {
         }
     } else {
         governors.ChangeDiplomaticFavor(m_iFavorAmount);
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x68e7d3dau),
+        GameCore::Reporting::Event::Send(0x68e7d3dau,
                                          static_cast<int>(object->GetID()), m_iFavorAmount, 4);
     }
     return true;
@@ -78,7 +79,7 @@ bool AdjustGovernorUseFavor::Remove(GameEffects::PlayerReference object) {
         governors.SetTargetGovernor(GameCore::GovernorTypes::NO_GOVERNOR);
         governors.ChangeDiplomaticFavor(
             static_cast<int>(0u - static_cast<unsigned int>(m_iFavorAmount)));
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x68e7d3dau),
+        GameCore::Reporting::Event::Send(0x68e7d3dau,
                                          static_cast<int>(object->GetID()),
                                          static_cast<int>(0u - static_cast<unsigned int>(m_iFavorAmount)), 4);
     }

@@ -7,12 +7,11 @@
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
+#include "au/GameCore/Map/Route/Portal/Instance.cpp.h"
 
 namespace GameCore::Map::Route::Portal {
 
-// Linux XP2 RVA 0x2bd1110
-// Linux XP2 RVA 0x2bd1140
-Instance::~Instance() = default;
+
 
 } // namespace GameCore::Map::Route::Portal
 
@@ -23,28 +22,17 @@ const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetEntrancePlot()
     return Map::GetInstance().GetPlot(m_iEntrancePlotIndex);
 }
 
-// Linux XP2 RVA 0x294af30
-uint Route::Portal::Instance::GetExitCount() const {
-    return m_aExitPlots.size();
-}
+
 
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2bd11d0
-Route::Portal::Instance::Instance() : m_iEntrancePlotIndex(0) {}
 
-// Linux XP2 RVA 0x2bcf3a0
-void Route::Portal::Instance::Initialize(int iEntrancePlotIndex) {
-    m_iEntrancePlotIndex = iEntrancePlotIndex;
-    m_aSourcePlots.clear();
-}
 
-// Linux XP2 RVA 0x2bcf3b0
-GameCore::PlotCoord Route::Portal::Instance::GetEntrancePlotLocation() const {
-    return Map::GetInstance().GetPlotXY(m_iEntrancePlotIndex);
-}
+
+
+
 
 // Linux XP2 RVA 0x2bcf400
 bool Route::Portal::Instance::HasExitAt(int iExitPlotIndex) const {

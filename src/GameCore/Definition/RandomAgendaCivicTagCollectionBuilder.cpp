@@ -1,6 +1,7 @@
 #include "GameCore/Definition/RandomAgendaCivicTagCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomAgendaCivicTag.hpp"
+#include "au/GameCore/Definition/RandomAgendaCivicTagCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::RandomAgendaCivicTag * RandomAgendaCivicTagCollectionBuild
     return row;
 }
 
-// Linux XP2 RVA 0x2207f90
-const char * RandomAgendaCivicTagCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomAgendaCivicTags";
-}
 
-// Linux XP2 RVA 0x2207fa0
-const char * RandomAgendaCivicTagCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AgendaTag, CivicType FROM RandomAgendaCivicTags ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

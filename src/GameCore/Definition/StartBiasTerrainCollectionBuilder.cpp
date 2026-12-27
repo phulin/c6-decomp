@@ -1,6 +1,7 @@
 #include "GameCore/Definition/StartBiasTerrainCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartBiasTerrain.hpp"
+#include "au/GameCore/Definition/StartBiasTerrainCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::StartBiasTerrain * StartBiasTerrainCollectionBuilder::Buil
     return row;
 }
 
-// Linux XP2 RVA 0x22180a0
-const char * StartBiasTerrainCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from StartBiasTerrains";
-}
 
-// Linux XP2 RVA 0x22180b0
-const char * StartBiasTerrainCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationType, TerrainType, Tier FROM StartBiasTerrains ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

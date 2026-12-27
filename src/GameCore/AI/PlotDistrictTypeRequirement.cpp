@@ -5,6 +5,7 @@
 #include "GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameCore/AI/PlotDistrictTypeRequirement.cpp.h"
 
 #include <algorithm>
 

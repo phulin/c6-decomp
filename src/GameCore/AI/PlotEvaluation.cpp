@@ -8,6 +8,7 @@
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "au/GameCore/AI/PlotEvaluation.cpp.h"
 
 #include <algorithm>
 

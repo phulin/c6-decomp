@@ -99,6 +99,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 
 #include "GameCore/Unit/Placement.hpp"
+#include "au/GameCore/Player/Units.cpp.h"
 
 namespace Types {
 extern template const GameCore::UnitTypes& Vector<GameCore::UnitTypes, LinearAlloc::Default<1, 0>>::operator[](size_t) const;
@@ -159,130 +160,69 @@ Units::Units()
       m_xUpgradeCostModifier(AutoVariableString("m_xUpgradeCostModifier"), m_syncArchive, FixedPoint(0), false),
       m_aiUnitFuelDemands(AutoVariableString("m_aiUnitFuelDemands"), m_syncArchive) {}
 
-// Linux XP2 RVA 0x1fe4da0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::begin() {
-    return m_kUnits.begin();
-}
+
 
 // Linux XP2 RVA 0x2ba40d0
 Units::~Units() {
     Uninitialize();
 }
 
-// Linux XP2 RVA 0x1fe4db0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::end() {
-    return m_kUnits.end();
-}
 
-// Linux XP2 RVA 0x2036bb0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::begin() const {
-    return m_kUnits.begin();
-}
 
-// Linux XP2 RVA 0x2036bc0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::end() const {
-    return m_kUnits.end();
-}
 
-// Linux XP2 RVA 0x24230f0
-void Units::ChangeExtraSpreadCharges(int iChange) {
-    m_iExtraSpreadCharges = m_iExtraSpreadCharges.get() + iChange;
-}
+
+
+
+
 
 } // namespace GameCore::Player
 
-// Linux XP2 RVA 0x2d9e7a0
-bool GameCore::Player::Units::IsSettlingDisabled() const { return m_bNoSettlingCities.get(); }
 
-// Linux XP2 RVA 0x2bf55a0
-bool GameCore::Player::Units::IsNoForeignHeal() const { return m_bNoForeignHeal.get(); }
 
-// Linux XP2 RVA 0x2bf55b0
-bool GameCore::Player::Units::IsNoNeutralHeal() const { return m_bNoNeutralHeal.get(); }
 
-// Linux XP2 RVA 0x2705c80
-GameCore::YieldTypes GameCore::Player::Units::GetBannedProductionYield() const { return m_eBannedProductionYield.get(); }
 
-// Linux XP2 RVA 0x285f7c0
-GameCore::YieldTypes GameCore::Player::Units::GetFavoredProductionYield() const { return m_eFavoredProductionYield.get(); }
 
-// Linux XP2 RVA 0x2c2c380
-int GameCore::Player::Units::GetEmbarkedMovementModifier() const { return m_iEmbarkedMovementModifier.get(); }
 
-// Linux XP2 RVA 0x2c45830
-int GameCore::Player::Units::GetRockBandAlbumSalesModifier() const { return m_iRockBandAlbumSalesModifier.get(); }
+
+
+
+
+
+
+
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x1fe4ee0
-uint Units::GetCount() const {
-    return m_kUnits.Size();
-}
 
-// Linux XP2 RVA 0x24287a0
-void Units::SetNoForeignHeal(bool bNewValue) {
-    m_bNoForeignHeal = bNewValue;
-}
 
-// Linux XP2 RVA 0x24287c0
-void Units::SetNoNeutralHeal(bool bNewValue) {
-    m_bNoNeutralHeal = bNewValue;
-}
 
-// Linux XP2 RVA 0x2428830
-void Units::SetSettlingDisabled(bool bNewValue) {
-    m_bNoSettlingCities = bNewValue;
-}
 
-// Linux XP2 RVA 0x242c1e0
-void Units::SetFavoredProductionYield(YieldTypes eNewYield) {
-    m_eFavoredProductionYield = eNewYield;
-}
 
-// Linux XP2 RVA 0x2429640
-void Units::SetBuildDisabled(UnitTypes eUnit, bool bNewValue) {
-    m_bUnitBuildDisabled.edit()[static_cast<int>(eUnit)] = bNewValue;
-}
 
-// Linux XP2 RVA 0x285f7d0
-FixedPoint Units::GetFavoredProductionYieldModifier() const {
-    return m_xFavoredProductionModifier.get();
-}
 
-// Linux XP2 RVA 0x2c496a0
-FixedPoint Units::GetUpgradeCostModifier() const {
-    return m_xUpgradeCostModifier.get();
-}
 
-// Linux XP2 RVA 0x28e1160
-bool Units::IsUpgradeMilitaryFormationOnCityConquest() const {
-    return m_iUpgradeMilitaryFormationOnCityConquestCount.get() > 0;
-}
 
-// Linux XP2 RVA 0x21c1290
-FixedPoint Units::GetUnitProductionMultiplier(UnitTypes eUnit) const {
-    return m_axUnitProductionMultiplier.get()[static_cast<int>(eUnit)];
-}
 
-// Linux XP2 RVA 0x21c12c0
-int Units::GetExtraUnitCopy(UnitTypes eUnit) const {
-    return m_aiExtraUnitCopy.get()[static_cast<int>(eUnit)];
-}
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2ba5960
 int Units::GetCost(UnitTypes eUnit) const {
     return m_aCurrentUnitCost.get()[static_cast<int>(eUnit)];
 }
 
-// Linux XP2 RVA 0x2be2160
-bool Units::GetEnableWallAttackWholeGamePromotionClass(UnitPromotionClassTypes ePromotionClass) const {
-    return m_aiEnableWallAttackWholeGamePromotionClass.get()[static_cast<int>(ePromotionClass)] > 0;
-}
 
-// Linux XP2 RVA 0x2b74960
-int Units::GetResourceDemandPerTurn(ResourceTypes eResource) const {
-    return m_aiUnitFuelDemands.get()[static_cast<int>(eResource)];
-}
+
+
 
 // Linux XP2 RVA 0x242c200
 void Units::ChangeFavoredProductionYieldModifier(int iDelta) {
@@ -299,27 +239,11 @@ void Units::ChangeProductionModifier(UnitTypes eUnit, int iDelta) {
     m_axUnitProductionMultiplier.edit()[static_cast<int>(eUnit)] += FixedPoint(iDelta * 0.01f);
 }
 
-// Linux XP2 RVA 0x2421070
-void Units::ChangeExtraUnitCopy(UnitTypes eUnit, int iChange) {
-    auto& copies = m_aiExtraUnitCopy.edit()[static_cast<int>(eUnit)];
-    copies = static_cast<int>(static_cast<uint>(copies) + iChange);
-}
 
-// Linux XP2 RVA 0x242ce90
-void Units::ChangeEnableWallAttackWholeGamePromotionClass(UnitPromotionClassTypes ePromotionClass, int iNewValue) {
-    auto& count = m_aiEnableWallAttackWholeGamePromotionClass.edit()[static_cast<int>(ePromotionClass)];
-    count = static_cast<int>(static_cast<uint>(count) + iNewValue);
-}
 
-// Linux XP2 RVA 0x2422550
-void Units::ChangeExtraBuildCharges(UnitTypes eUnit, int iChange) {
-    const auto& charges = m_aiExtraBuildCharges.get();
-    const int size = static_cast<int>(charges.size());
-    const int index = static_cast<int>(eUnit);
-    if (index < 0 || index >= size) return;
-    const int next = static_cast<int>(static_cast<uint>(charges[index]) + iChange);
-    m_aiExtraBuildCharges.edit()[index] = next < 0 ? 0 : next;
-}
+
+
+
 
 // Linux XP2 RVA 0x2ba5680
 int Units::GetNumUnitsOfType(UnitTypes eUnit) const {
@@ -413,61 +337,25 @@ void Units::AssignBasePromotions(Unit::Instance* pkUnit) {
     }
 }
 
-// Linux XP2 RVA 0x2020c20
-RecycledIDContainer<Unit::Instance, 8, 16>::iterator Units::Begin() {
-    return m_kUnits.Begin();
-}
 
-// Linux XP2 RVA 0x2020c30
-RecycledIDContainer<Unit::Instance, 8, 16>::iterator Units::End() {
-    return m_kUnits.End();
-}
 
-// Linux XP2 RVA 0x2021450
-RecycledIDContainer<Unit::Instance, 8, 16>::const_iterator Units::Begin() const {
-    return m_kUnits.Begin();
-}
 
-// Linux XP2 RVA 0x2021470
-RecycledIDContainer<Unit::Instance, 8, 16>::const_iterator Units::End() const {
-    return m_kUnits.End();
-}
 
-// Linux XP2 RVA 0x2421000
-void Units::ChangeEmbarkedMovementModifier(int iDelta) {
-    m_iEmbarkedMovementModifier = static_cast<int>(
-        static_cast<uint>(m_iEmbarkedMovementModifier.get()) + iDelta);
-}
 
-// Linux XP2 RVA 0x24282c0
-void Units::ChangeUpgradeMilitaryFormationOnCityConquestCount(int iChange) {
-    m_iUpgradeMilitaryFormationOnCityConquestCount = static_cast<int>(
-        static_cast<uint>(m_iUpgradeMilitaryFormationOnCityConquestCount.get()) + iChange);
-}
 
-// Linux XP2 RVA 0x242c6f0
-void Units::ChangeRockBandAlbumSalesModifier(int iDelta) {
-    m_iRockBandAlbumSalesModifier = static_cast<int>(
-        static_cast<uint>(m_iRockBandAlbumSalesModifier.get()) + iDelta);
-}
 
-// Linux XP2 RVA 0x242ce60
-void Units::ChangeEnableWallAttackWholeGame(int iNewValue) {
-    m_iEnableWallAttackWholeGame = static_cast<int>(
-        static_cast<uint>(m_iEnableWallAttackWholeGame.get()) + iNewValue);
-}
 
-// Linux XP2 RVA 0x1fccc80
-UnitTypes Units::GetBuildUnit(UnitTypes eUnit) const {
-    const int index = static_cast<int>(eUnit);
-    return index < 0 ? UnitTypes(-1) : m_unitBuildMap.get()[index];
-}
 
-// Linux XP2 RVA 0x21c10a0
-bool Units::CanEverTrain(UnitTypes eUnit) const {
-    const int index = static_cast<int>(eUnit);
-    return index >= 0 && m_unitBuildMap.get()[index] == eUnit;
-}
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2ba6270
 bool Units::UnitTypeReceievesUnlimitedPromotionChoices(UnitTypes eUnit) {
@@ -550,19 +438,9 @@ int Units::GetModifiedArmyCorpsStrength(bool bLand, bool bCorps) const {
     return m_iNavalArmyModifiedStrength.get();
 }
 
-// Linux XP2 RVA 0x21d5f00
-int Units::GetExtraBuildCharges(UnitTypes eUnit) const {
-    const auto& charges = m_aiExtraBuildCharges.get();
-    const int size = static_cast<int>(charges.size());
-    const int index = static_cast<int>(eUnit);
-    return index >= 0 && index < size ? charges[index] : 0;
-}
 
-// Linux XP2 RVA 0x285fa00
-bool Units::IsBuildDisabled(UnitTypes eUnit) const {
-    const int index = static_cast<int>(eUnit);
-    return index >= 0 ? m_bUnitBuildDisabled.get()[index] : false;
-}
+
+
 
 // Linux XP2 RVA 0x2ba54a0
 Unit::Instance * Units::CreateAt(IDType listID) {
@@ -1319,14 +1197,7 @@ eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions
     return result;
 }
 
-// Linux XP2 RVA 0x2ba7290
-uint Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
-    kIDs.clear();
-    if (m_kUnits.Size()) {
-        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) kIDs.push_back((*it).GetID());
-    }
-    return kIDs.size();
-}
+
 
 // Linux XP2 RVA 0x2ba7360
 void Units::DoTurnActivate() {
@@ -1395,7 +1266,7 @@ void Units::DoTurnActivate() {
                             Localization::String szMessage = Localization::Lookup(
                                 "LOC_WORLD_UNIT_LOW_FUEL_WARNING_FLOATER");
                             szMessage << Localization::Lookup(resource->GetName());
-                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6),
+                            Reporting::Event::Send(0x45b517d6,
                                                    unit.GetComponentID(), unit.GetLocation(), szMessage);
                         }
                     }
@@ -1457,9 +1328,9 @@ void Units::DoEndTurn() {
 
                     Unit::Manager::Edit().ChangeDamage(pUnit, iContaminationDamage, PlayerTypes(-1));
                     if (pUnit->IsDead()) {
-                        Reporting::Event::Send(Reporting::Event::Type(0x705fc8ec),
+                        Reporting::Event::Send(0x705fc8ec,
                                                pUnit->GetComponentID(), static_cast<int>(pUnit->GetType()));
-                        Reporting::Event::Send(Reporting::Event::Type(0x754cbd1b), pUnit->GetComponentID());
+                        Reporting::Event::Send(0x754cbd1b, pUnit->GetComponentID());
                         Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
                         Localization::String szSummary =
                             Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_TO_RADIATION_POISONING");
@@ -1482,7 +1353,7 @@ void Units::DoEndTurn() {
 
                 Unit::Manager::Edit().ChangeDamage(pUnit, curWaterDamage, PlayerTypes(-1));
                 if (pUnit->IsDead()) {
-                    Reporting::Event::Send(Reporting::Event::Type(0x754cbd1b), pUnit->GetComponentID());
+                    Reporting::Event::Send(0x754cbd1b, pUnit->GetComponentID());
                     Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
                     Localization::String szSummary =
                         Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_TO_WATER_DAMAGE");
@@ -1505,7 +1376,7 @@ void Units::DoEndTurn() {
             }
 
             if (iLifespanRemaining <= 0) {
-                Reporting::Event::Send(Reporting::Event::Type(0x35c46e9e), pUnit->GetComponentID());
+                Reporting::Event::Send(0x35c46e9e, pUnit->GetComponentID());
                 Localization::String szMessage("");
                 Localization::String szSummary("");
                 if (pUnit->IsHero()) {

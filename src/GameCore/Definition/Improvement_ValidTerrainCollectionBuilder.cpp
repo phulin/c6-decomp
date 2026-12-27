@@ -3,6 +3,7 @@
 #include "GameCore/Definition/Improvement_ValidTerrainCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_ValidTerrain.hpp"
+#include "au/GameCore/Definition/Improvement_ValidTerrainCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,15 +27,8 @@ GameCore::Definition::Improvement_ValidTerrain * Improvement_ValidTerrainCollect
     return row;
 }
 
-// Linux XP2 RVA 0x2200ea0
-const char * Improvement_ValidTerrainCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Improvement_ValidTerrains";
-}
 
-// Linux XP2 RVA 0x2200eb0
-const char * Improvement_ValidTerrainCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ImprovementType, PrereqCivic, PrereqTech, TerrainType FROM Improvement_ValidTerrains "
-           "ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

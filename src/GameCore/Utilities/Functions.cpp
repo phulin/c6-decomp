@@ -9,6 +9,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Utilities/ShuffleArray.inl"
+#include "au/GameCore/Utilities/Functions.cpp.h"
 
 #include <EASTL/hash_map.h>
 
@@ -47,11 +48,7 @@ int ScaleByPercentageClamped(int iNum, int iMultiplier) {
     return ClampToInt(static_cast<int64>(iNum) * iMultiplier / 100);
 }
 
-// Linux XP2 RVA 0x2d57970
-int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
-    if (iDivisor == 0) return ClampToInt(iNum);
-    return ClampToInt(static_cast<int64>(iNum) * 100 / iDivisor);
-}
+
 
 // Linux XP2 RVA 0x2d57990
 int ComputeTurnsLeft(int iProgressRequired, GameCore::FixedPoint xProgressSoFar,

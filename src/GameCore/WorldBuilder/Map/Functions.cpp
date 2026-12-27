@@ -40,6 +40,7 @@
 #include "String/BasicT.inl"
 #include "String/Buffer.inl"
 #include "String/Functions.hpp"
+#include "au/GameCore/WorldBuilder/Map/Functions.cpp.h"
 
 namespace Platform {
 int _stricmp(const char*, const char*);

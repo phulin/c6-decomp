@@ -35,6 +35,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/XP1/SpyFomentUnrest.cpp.h"
 
 namespace GameCore::Unit::Operations::XP1 {
 

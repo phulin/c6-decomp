@@ -1,6 +1,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
+#include "au/GameEffects/Effects/PlayerEffect.cpp.h"
 
 namespace GameEffects::Effects {
 

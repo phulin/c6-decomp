@@ -38,6 +38,7 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.hpp"
+#include "au/GameCore/Map/Resource/Manager.cpp.h"
 
 #include <algorithm>
 #include <vector>
@@ -187,22 +188,7 @@ bool GameCore::Map::Resource::Manager::MoveHiddenResource(GameCore::Map::Plot::I
     return true;
 }
 
-// Linux XP2 RVA 0x2bcc040
-int GameCore::Map::Resource::Manager::ScorePlotForResourceMove(
-    GameCore::Map::Plot::Instance* pkOriginPlot, const GameCore::Map::Plot::Instance* pkTargetPlot, uint uiIndex) {
-    GameCore::Map::Resource::Builder& kBuilder = GameCore::Context::Globals::EditMap()->GetResourceBuilder();
-    const GameCore::ResourceTypes eResourceToMove = pkOriginPlot->GetResourceType();
-    int iScore = 0;
-    if (!kBuilder.CanHaveResource(pkTargetPlot, eResourceToMove, false)) return iScore;
 
-    const int iDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
-        pkOriginPlot->GetLocation(), pkTargetPlot->GetLocation());
-    iScore = (3 - iDistance) * 400;
-    if (pkOriginPlot->GetTerrainType() == pkTargetPlot->GetTerrainType()) iScore += 200;
-    if (pkOriginPlot->GetFeatureType() == pkTargetPlot->GetFeatureType()) iScore += 100;
-    if (pkOriginPlot->GetOwner() == pkTargetPlot->GetOwner()) iScore += 50;
-    return iScore + uiIndex;
-}
 
 // Linux XP2 RVA 0x2bcc170
 bool GameCore::Map::Resource::Manager::CanAccessResourceForProjectProduction(

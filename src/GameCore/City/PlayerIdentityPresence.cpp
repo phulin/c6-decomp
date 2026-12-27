@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/PlayerIdentityPresence.hpp"
+#include "au/GameCore/City/PlayerIdentityPresence.cpp.h"
 
 namespace GameCore::City {
 

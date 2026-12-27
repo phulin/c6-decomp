@@ -34,6 +34,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Trade/Edge.cpp.h"
 
 namespace GameCore::Trade {
 
@@ -92,8 +93,7 @@ Edge::Edge(const GameCore::Trade::Edge& rhs)
     *this = rhs;
 }
 
-// Linux XP2 RVA 0x2bf9570
-FAutoArchive & Edge::GetAutoArchive() { return m_syncArchive; }
+
 
 // Linux XP2 RVA 0x2bf8c30
 Edge::~Edge() = default;
@@ -103,15 +103,11 @@ GameCore::Trade::Edge & Edge::operator=(const GameCore::Trade::Edge & other) { r
 
 } // namespace GameCore::Trade
 
-// Linux XP2 RVA 0x2bfcc80
-int GameCore::Trade::Edge::GetID() { return m_iID.get(); }
+
 
 namespace GameCore::Trade {
 
-// Linux XP2 RVA 0x2bf84e0
-void Edge::AttachAutoArchive() {
-    m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, m_iID.get(), Player::ComponentID::GAME_TRADEEDGE).GetBits());
-}
+
 
 // Linux XP2 RVA 0x2bf91c0
 bool Edge::IsValid() const {
@@ -143,11 +139,7 @@ void Edge::RemoveCurrentRoute() {
     ++m_iRoutesCompleted;
 }
 
-// Linux XP2 RVA 0x2bf9460
-void Edge::AddNewPath(const PlotIndexArray & pathPlots) {
-    m_vMostRecentPath.edit().clear();
-    m_vMostRecentPath = pathPlots;
-}
+
 
 // Linux XP2 RVA 0x2bf94a0
 void Edge::AddNewPathFromCacheResult(const Pathfinder::ResultNodeArray & kReversePath) {

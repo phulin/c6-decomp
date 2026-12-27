@@ -9,6 +9,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/DiplomacyBlackboard.cpp.h"
 
 namespace Serialization {
 

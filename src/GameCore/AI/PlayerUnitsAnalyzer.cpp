@@ -4,6 +4,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/CInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/PlayerUnitsAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

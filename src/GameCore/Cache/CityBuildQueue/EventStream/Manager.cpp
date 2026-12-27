@@ -13,6 +13,7 @@
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "au/GameCore/Cache/CityBuildQueue/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
 

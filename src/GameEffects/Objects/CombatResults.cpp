@@ -11,6 +11,7 @@
 #include <sstream>
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include "au/GameEffects/Objects/CombatResults.cpp.h"
 
 // Linux XP2 RVA 0x2434eb0
 bool GameEffects::Objects::CombatResults::IsFixedLocation() const {
@@ -25,14 +26,7 @@ const GameCore::Combat::Results * GameEffects::Objects::CombatResults::GetCombat
 
 namespace GameEffects::Objects {
 
-// Linux XP2 RVA 0x2372b80
-CombatResults::CombatResults(const GameCore::Combat::Results * results)
-    : m_CombatResults(results) {
-    for (int & randomNumber : m_RandNumbers) {
-        randomNumber = GameCore::Context::Globals::GetGame()->GetRandNum(
-            100, "Random value for CombatResults Object");
-    }
-}
+
 
 // Linux XP2 RVA 0x2373120
 int CombatResults::GetRandomValue(int index) const {

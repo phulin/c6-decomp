@@ -1,6 +1,7 @@
 #include "GameCore/Definition/CommemorationModifiersCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CommemorationModifiers.hpp"
+#include "au/GameCore/Definition/CommemorationModifiersCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::CommemorationModifiers * CommemorationModifiersCollectionB
     return row;
 }
 
-// Linux XP2 RVA 0x21f0570
-const char * CommemorationModifiersCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CommemorationModifiers";
-}
 
-// Linux XP2 RVA 0x21f0580
-const char * CommemorationModifiersCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CommemorationType, ModifierId FROM CommemorationModifiers ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

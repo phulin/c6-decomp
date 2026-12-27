@@ -15,6 +15,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/GrantPlayerYieldUnitCost.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 

@@ -18,16 +18,6 @@ inline void Plot::CityAttributes::SetDistrict(GameCore::Player::ComponentID::IDT
 }
 }
 namespace GameCore::Map {
-inline void Plot::CityAttributes::SetWorkingCity(GameCore::PlayerTypes ePlayer, GameCore::Player::ComponentID::IDType idValue) {
-    m_kValues.m_idWorkingCity = idValue;
-}
-}
-namespace GameCore::Map {
-inline void Plot::CityAttributes::SetWorkingCity(const GameCore::Player::ComponentID & kID) {
-    m_kValues.m_idWorkingCity = kID.GetID();
-}
-}
-namespace GameCore::Map {
 inline void Plot::CityAttributes::SetOwningCity(GameCore::Player::ComponentID::IDType idValue) {
     m_kValues.m_idOwningCity = idValue;
 }

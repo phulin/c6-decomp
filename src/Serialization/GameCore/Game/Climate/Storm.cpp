@@ -1,6 +1,7 @@
 #include "GameCore/Game/Climate/Storm.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Climate/Storm.cpp.h"
 
 namespace Serialization {
 

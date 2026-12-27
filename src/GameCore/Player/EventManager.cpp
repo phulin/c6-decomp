@@ -24,14 +24,14 @@
 #include "GameCore/City/IInstance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "au/GameCore/Player/EventManager.cpp.h"
 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b00540
 void EventManager::Initialize(GameCore::Player::Instance * value) { this->m_pPlayer = value; }
 
-// Linux XP2 RVA 0x2b00550
-void EventManager::Reset() {}
+
 
 // Linux XP2 RVA 0x2afff60
 EventManager::EventManager(GameCore::Player::Instance * pPlayer) : m_pPlayer(pPlayer) {}
@@ -225,10 +225,7 @@ void EventManager::OnImprovementRepaired(GameCore::Map::Plot::Instance * plot, G
     m_pPlayer->EditResources().OnImprovementRepaired(plot, improvement);
 }
 
-// Linux XP2 RVA 0x2b01b20
-void EventManager::OnImprovementDestroyed(GameCore::Map::Plot::Instance * plot, GameCore::PlayerTypes ePreviousOwner, GameCore::ImprovementTypes improvement, bool wasPillaged) {
-    m_pPlayer->EditResources().OnImprovementDestroyed(plot, ePreviousOwner, improvement, wasPillaged);
-}
+
 
 // Linux XP2 RVA 0x2b01b60
 void EventManager::OnImprovementDestroyedByUnit(GameCore::ImprovementTypes impType, const GameCore::Unit::Instance * pUnit) {
@@ -245,10 +242,7 @@ void EventManager::OnTradePostToBeCreated(GameCore::City::Instance * pCity, Game
     m_pPlayer->EditTrade().OnTradePostToBeCreated(pCity, player);
 }
 
-// Linux XP2 RVA 0x2b01bf0
-void EventManager::OnTradeRouteStarted(GameCore::Player::CityID origin, GameCore::Player::CityID destination) {
-    m_pPlayer->EditInfluence().OnTradeRouteStarted(origin, destination);
-}
+
 
 // Linux XP2 RVA 0x2b01c50
 void EventManager::OnPlayersMet(GameCore::Player::Instance * firstPlayer, GameCore::Player::Instance * secondPlayer) {

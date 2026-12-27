@@ -26,6 +26,7 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/ReligiousHeal.cpp.h"
 
 namespace GameCore::Unit::Operations {
 
@@ -71,7 +72,7 @@ bool ReligiousHeal::CanStart(const Unit::Instance * pkUnit, const Operation &,
 // Linux XP2 RVA 0x2da8400
 void ReligiousHeal::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
     if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+        Reporting::Event::Send(0xb6b48d9cu, pkUnit->GetX(), pkUnit->GetY());
     }
 
     Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0xfc565fbeu),
@@ -98,7 +99,7 @@ void ReligiousHeal::Start(Unit::Instance * pkUnit, const Node &, StartData & kCa
         Context::Globals::GetGame()->GetSignals().OnUnitReligiousHeal.Dispatch(
             pkUnit, static_cast<int>(healTargets.size()));
         if (pkUnit->GetReligion().GetReligiousHealCharges() <= 0) {
-            Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+            Reporting::Event::Send(0xc1300ee7u, pkUnit->GetComponentID(), 0);
             player.EditUnits().DelayedDestroy(pkUnit);
         } else {
             pkUnit->FinishMoves();

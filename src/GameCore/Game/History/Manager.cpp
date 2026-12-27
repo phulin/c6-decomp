@@ -56,6 +56,7 @@
 #include "Data/TypedVariantVectorMap.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Functions.hpp"
+#include "au/GameCore/Game/History/Manager.cpp.h"
 
 namespace GameCore::Game::History {
 
@@ -321,7 +322,7 @@ void Manager::HandleMoment(GameCore::Game::History::Moment & kMoment) {
     kMoment.SetID(++m_iTotalMomentsRecorded - 1);
     m_vkMomentList.edit().push_back(kMoment);
     pkGame->GetSignals().OnMomentRecorded.Dispatch(kMoment.GetID(), kMoment.GetType(), kMoment.GetActingPlayerID());
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x4710f1a4), kMoment.GetID(), static_cast<int>(kMoment.GetType()));
+    GameCore::Reporting::Event::Send(0x4710f1a4, kMoment.GetID(), static_cast<int>(kMoment.GetType()));
     if (iScore <= 0) return;
 
     GameCore::Game::Eras::Edit().ChangeEraScore(kMoment.GetActingPlayerID(), iScore,

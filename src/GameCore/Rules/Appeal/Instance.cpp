@@ -32,6 +32,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Appeal/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bd3580
 void GameCore::Rules::Appeal::Instance::InitializePostLoad() {
@@ -180,7 +181,7 @@ void Instance::UpdateOnly(GameCore::Map::Plot::Instance* plot) {
     if (value == plot->GetCachedAppeal()) return;
     plot->SetAppeal(value);
     GameCore::Context::Globals::GetGame()->GetSignals().OnPlotAppealChanged.Dispatch(plot, value);
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x359703a2), plot->GetLocation());
+    GameCore::Reporting::Event::Send(0x359703a2, plot->GetLocation());
 }
 
 // Linux XP2 RVA 0x2bd3870

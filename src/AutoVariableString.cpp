@@ -49,13 +49,12 @@
 #include "GameCore/UnitPromotionClassTypes.hpp"
 #include "GameCore/UnitTypes.hpp"
 #include "GameCore/YieldTypes.hpp"
+#include "au/AutoVariableString.cpp.h"
 
 
-// Linux XP2 RVA 0x1fe2b40
-AutoVariableString::AutoVariableString(const char* s) : eastl::string(s) {}
 
-// Linux XP2 RVA 0x1fe8dc0
-AutoVariableString::AutoVariableString(const AutoVariableString&) = default;
+
+
 
 // Linux XP2 RVA 0x2ab1280
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::PromiseTypes & readFrom) {

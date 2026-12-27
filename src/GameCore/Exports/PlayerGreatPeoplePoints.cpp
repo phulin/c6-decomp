@@ -6,6 +6,7 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/PlayerGreatPeoplePoints/Reflection/Variants1.hpp"
+#include "au/GameCore/Exports/PlayerGreatPeoplePoints.cpp.h"
 
 namespace GameCore::Exports {
 

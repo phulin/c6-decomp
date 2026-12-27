@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/Context/Instance.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
+#include "au/GameCore/Cache/Context/Functions.cpp.h"
 
 // Linux XP2 RVA 0x2721f50
 GameCore::Cache::Game::Instance& GameCore::Cache::Context::EditGame() {

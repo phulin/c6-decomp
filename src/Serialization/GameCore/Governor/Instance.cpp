@@ -6,6 +6,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/Governor/Instance.cpp.h"
 
 namespace Serialization {
 

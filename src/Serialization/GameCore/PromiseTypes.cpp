@@ -1,5 +1,6 @@
 #include "GameCore/PromiseTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/PromiseTypes.cpp.h"
 
 namespace Serialization {
 

@@ -22,6 +22,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/AI/Control/TechResearchContract.cpp.h"
 
 namespace GameCore::AI::Control {
 
@@ -101,8 +102,7 @@ bool TechResearchContract::Update(const Research& controller) {
 
 } // namespace GameCore::AI::Control
 
-// Linux XP2 RVA 0x26d1680
-GameCore::TechTypes GameCore::AI::Control::TechResearchContract::GetTech() const { return m_goalTech.get(); }
+
 
 namespace GameCore::AI::Control {
 

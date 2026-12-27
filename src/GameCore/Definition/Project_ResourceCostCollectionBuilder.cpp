@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Project_ResourceCostCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Project_ResourceCost.hpp"
+#include "au/GameCore/Definition/Project_ResourceCostCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,15 +16,8 @@ GameCore::Definition::Project_ResourceCost * Project_ResourceCostCollectionBuild
     return row;
 }
 
-// Linux XP2 RVA 0x2206ec0
-const char * Project_ResourceCostCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Project_ResourceCosts";
-}
 
-// Linux XP2 RVA 0x2206ed0
-const char * Project_ResourceCostCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ProjectType, ResourceType, StartProductionCost FROM Project_ResourceCosts ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

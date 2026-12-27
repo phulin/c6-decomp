@@ -14,6 +14,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustPlayerBidCostModifier.cpp.h"
 
 // Linux XP2 RVA 0x23d2e00
 bool GameEffects::Effects::AdjustPlayerBidCostModifier::SupportsRemove() const {

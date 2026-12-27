@@ -7,6 +7,7 @@
 #include "GameCore/Cache/AiGrandStrategic/EventStream/Entry.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerDiplomacy/EventStream/Entry.hpp"
+#include "au/GameCore/Cache/AI/GrandStrategic.cpp.h"
 
 // Linux XP2 RVA 0x2706520
 void GameCore::Cache::AI::GrandStrategic::Uninitialize() {

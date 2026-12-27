@@ -3,21 +3,11 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Reporting/Value.inl"
+#include "au/GameCore/Reporting/Notification/Functions.cpp.h"
 
 namespace GameCore::Reporting::Notification {
 
-// Linux XP2 RVA 0x2d2d640
-Notifications::Severity::Types GetSeverityTypeFromHash(uint hash) {
-    using Severity = Notifications::Severity::Types;
-    switch (hash) {
-    case 0xfbd0c5d4: return Severity::LOW;
-    case 0x28f649bb: return Severity::MEDIUM;
-    case 0x386ff61e: return Severity::HIGH;
-    case 0xba9f3062: return Severity::VERY_HIGH;
-    case 0x6e897878: return Severity::CRITICAL;
-    default: return hash < 5 ? Severity(hash) : Severity::NO_SEVERITY;
-    }
-}
+
 
 // Linux XP2 RVA 0x2d4b390
 Player::ComponentID Send(PlayerTypes eToPlayer, Type kEvent) {

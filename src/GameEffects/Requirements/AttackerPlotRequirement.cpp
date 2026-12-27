@@ -29,6 +29,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
+#include "au/GameEffects/Requirements/AttackerPlotRequirement.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -38,11 +39,7 @@ GameEffects::RequirementState AttackerPlotRequirement::Test() {
     return plot ? TestPlot(plot) : GameEffects::RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x23744f0
-// Linux XP2 RVA 0x2374920
-AttackerPlotRequirement::~AttackerPlotRequirement() {
-    m_UnitMovedEventHandle.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x2374b00
 bool AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize(const RequirementParameters&) {

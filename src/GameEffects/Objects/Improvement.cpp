@@ -27,6 +27,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include "au/GameEffects/Objects/Improvement.cpp.h"
 #include <sstream>
 
 // Linux XP2 RVA 0x23ed0b0

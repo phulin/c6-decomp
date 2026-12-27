@@ -8,6 +8,7 @@
 #include "GameCore/Context/Instance.hpp"
 #ifdef C6_NATIVE_SCRIPTS
 #include "Host/Scripting/WorldCongress.hpp"
+#include "au/GameCore/Scripting/Manager.cpp.h"
 #endif
 
 // Linux XP2 RVA 0x2d4d180
@@ -16,8 +17,7 @@ void GameCore::Scripting::Manager::StartupGame() {
 
 namespace GameCore::Scripting {
 
-// Linux XP2 RVA 0x2d4d090
-Manager::~Manager() { Uninitialize(); }
+
 
 // Linux XP2 RVA 0x2d4d170
 bool Manager::Initialize() {

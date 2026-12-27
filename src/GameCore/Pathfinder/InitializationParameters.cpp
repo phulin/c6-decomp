@@ -3,6 +3,7 @@
 #include "fastdelegate/FastDelegate5.inl"
 #include "GameCore/Pathfinder/InitializationParameters.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "au/GameCore/Pathfinder/InitializationParameters.cpp.h"
 
 namespace GameCore::Pathfinder {
 

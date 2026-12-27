@@ -101,6 +101,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "AutoVariable/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Game/GreatPeople.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_GOLD; }
 namespace GameCore::AI { extern AiEvent AI_EVENT_MANAGE_GREAT_PERSON; }
@@ -295,7 +296,7 @@ void GreatPeople::ClaimPerson(GameCore::PlayerTypes ePlayer,
         GameCore::Reporting::Notification::Type(0xeb9cfe56));
     if (!GameCore::Context::Globals::GetPlayer(ePlayer).IsHuman())
         RecruitPerson(ePlayer, eIndividual);
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
+    GameCore::Reporting::Event::Send(0x49ebbfc5);
 }
 
 // Linux XP2 RVA 0x29cfb30
@@ -345,10 +346,10 @@ bool GreatPeople::GrantPerson(TimelineEntry & kPersonEntry, GameCore::PlayerType
         kPlayer.GetSignals().OnAiUnitEvent.Dispatch(
             GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8dfa08b7u),
+    GameCore::Reporting::Event::Send(0x8dfa08b7u,
         pUnit->GetComponentID(), static_cast<int>(eClass),
         static_cast<int>(eIndividual));
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
+    GameCore::Reporting::Event::Send(0x49ebbfc5);
     CheckGuarantees(GameCore::EraTypes::NO_ERA, GameCore::PlayerTypes::NO_PLAYER);
     return true;
 }
@@ -674,7 +675,7 @@ void GreatPeople::InitializeTimeline() {
         LogPersonAddedToPresentTimeline(kPerson);
         m_vPresentTimeline.edit()[static_cast<uint>(eClass)] = kPerson;
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
+    GameCore::Reporting::Event::Send(0x49ebbfc5);
 }
 
 // Linux XP2 RVA 0x29d2fc0
@@ -1315,7 +1316,7 @@ void GreatPeople::RejectPerson(GameCore::PlayerTypes ePlayer,
             RemoveAndReplacePerson(*pEntry);
         }
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
+    GameCore::Reporting::Event::Send(0x49ebbfc5);
 }
 
 // Linux XP2 RVA 0x29d0240
@@ -1390,7 +1391,7 @@ bool GreatPeople::CreatePerson(GameCore::PlayerTypes eRecipient,
         kPlayer.GetSignals().OnAiUnitEvent.Dispatch(
             GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8dfa08b7u),
+    GameCore::Reporting::Event::Send(0x8dfa08b7u,
         pUnit->GetComponentID(), static_cast<int>(eClass), static_cast<int>(eIndividual));
     return true;
 }

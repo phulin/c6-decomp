@@ -14,6 +14,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustPlayerTourismFavor.cpp.h"
 
 // Linux XP2 RVA 0x23d5640
 bool GameEffects::Effects::AdjustPlayerTourismFavor::SupportsRemove() const {

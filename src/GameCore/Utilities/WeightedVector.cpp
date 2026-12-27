@@ -1,5 +1,6 @@
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
+#include "au/GameCore/Utilities/WeightedVector.cpp.h"
 
 namespace GameCore::Utilities {
 

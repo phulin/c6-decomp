@@ -65,6 +65,7 @@
 #include "GameCore/Utilities/Queue.inl"
 #include "String/BasicU8.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Player/Operations/Manager.cpp.h"
 
 namespace GameCore::Player::Operations {
 
@@ -585,7 +586,7 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             GameCore::Game::Culture::Edit().AddArtifactToBuilding(pkUnit);
             pkUnit->EditArchaeology().SetArtifactIndex(-1);
             pkUnit->EditArchaeology().SetGreatWorkIndex(static_cast<GameCore::GreatWorkListIndex>(-1));
-            Reporting::Event::Send(Reporting::Event::Type(0x9d4424f5u), pkUnit->GetComponentID());
+            Reporting::Event::Send(0x9d4424f5u, pkUnit->GetComponentID());
             const GameCore::BuildingTypes eHomeBuilding = pkUnit->GetArchaeology().GetHomeBuilding();
             const auto uiHomeCity = pkUnit->GetArchaeology().GetHomeCityID();
             const GameCore::City::Instance * pkHomeCity = kPlayer.GetCities().Find(uiHomeCity);
@@ -597,7 +598,7 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
                     const GameCore::BuildingTypes eUnitBuilding = pkUnit->GetArchaeology().GetHomeBuilding();
                     if (eHomeBuilding == eUnitBuilding && uiHomeCity == uiOtherCity &&
                         eUnitBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
-                        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), kOtherUnit.GetComponentID(), 0);
+                        Reporting::Event::Send(0xc1300ee7u, kOtherUnit.GetComponentID(), 0);
                         kPlayer.EditUnits().DelayedDestroy(&kOtherUnit);
                     }
                 }
@@ -638,7 +639,7 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
             kSignals.OnGreatWorkAdded.Dispatch(pkDestCity, eOtherWork);
             pkDestCity->EditBuildings().RemoveGreatWork(iDestGreatWork);
             pkSourceCity->EditBuildings().AddGreatWorkToSlot(iDestGreatWork, eSourceBuilding, iSourceSlot);
-            Reporting::Event::Send(Reporting::Event::Type(0x9648f000u),
+            Reporting::Event::Send(0x9648f000u,
                 pkDestCity->GetComponentID(), pkSourceCity->GetComponentID(),
                 static_cast<int>(iDestGreatWork), static_cast<int>(eSourceBuilding));
         }
@@ -649,7 +650,7 @@ void Manager::Process(PlayerTypes ePlayer, const Request & kRequest) {
         kSignals.OnGreatWorkRemoved.Dispatch(pkSourceCity, eWork);
         kSignals.OnGreatWorkAdded.Dispatch(pkDestCity, eWork);
         pkDestCity->EditBuildings().AddGreatWorkToSlot(iGreatWork, eDestBuilding, iSlot);
-        Reporting::Event::Send(Reporting::Event::Type(0x9648f000u),
+        Reporting::Event::Send(0x9648f000u,
             pkSourceCity->GetComponentID(), pkDestCity->GetComponentID(),
             static_cast<int>(iGreatWork), static_cast<int>(eDestBuilding));
         break;

@@ -5,6 +5,7 @@
 #include "GameCore/Player/Operations/Request.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/AI/CultureAi_GreatWorks.cpp.h"
 
 namespace Serialization {
 

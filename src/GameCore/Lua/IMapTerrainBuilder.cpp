@@ -20,6 +20,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
 #include "GameCore/Map/Terrain/Manager.hpp"
+#include "au/GameCore/Lua/IMapTerrainBuilder.cpp.h"
 
 namespace GameCore::Lua {
 

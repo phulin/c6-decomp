@@ -18,6 +18,7 @@
 #include "Serialization/OStream.hpp"
 #include "String/Buffer.inl"
 #include "lua_State.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/Instance.cpp.h"
 
 namespace Data {
 Serialization::IStream & operator>>(Serialization::IStream &, TypedVariantMap &);

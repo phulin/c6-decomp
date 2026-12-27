@@ -25,6 +25,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Districts.hpp"
+#include "au/GameEffects/Requirements/PlayerHasDistrict.cpp.h"
 
 namespace GameEffects::Requirements {
 

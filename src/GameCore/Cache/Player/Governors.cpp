@@ -7,6 +7,7 @@
 #include "GameCore/Cache/PlayerGovernors/EventStream/Entry.hpp"
 #include "GameCore/HashID.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "au/GameCore/Cache/Player/Governors.cpp.h"
 
 namespace GameCore::Cache::Player {
 

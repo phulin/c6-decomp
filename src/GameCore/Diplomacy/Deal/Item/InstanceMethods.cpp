@@ -5,6 +5,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/InstanceMethods.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 
@@ -30,20 +31,15 @@ const char* Instance::GetSubTypeNameID(char* pszBuffer, size_t uiBufferSize) con
     return pszBuffer;
 }
 
-// Linux XP2 RVA 0x2c6a130
-void Instance::SetID(uint uiID) { m_id = uiID; }
 
-// Linux XP2 RVA 0x2c6a220
-uint Instance::GetParentID() const { return m_uiParentID; }
 
-// Linux XP2 RVA 0x2c73a00
-const Deal::Instance* Instance::GetDeal() const { return m_pkParentDeal; }
 
-// Linux XP2 RVA 0x2c6a110
-void Instance::SetDeal(Deal::Instance* pkParentDeal) { m_pkParentDeal = pkParentDeal; }
 
-// Linux XP2 RVA 0x2b9c950
-int Instance::GetEnactedTurn() const { return m_iEnactTurn; }
+
+
+
+
+
 
 // Linux XP2 RVA 0x2c71ff0
 void Instance::SetDuration(int iDuration) { m_iDuration = iDuration; }
@@ -123,17 +119,14 @@ uint Instance::GetParentType() const {
     return parent ? parent->GetType() : 0;
 }
 
-// Linux XP2 RVA 0x2c6a210
-bool Instance::IsChild() const { return m_uiParentID != 0; }
+
 
 // Linux XP2 RVA 0x2c71dc0
 PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return m_eFromPlayer == ePlayer ? m_eToPlayer : m_eFromPlayer; }
 
-// Linux XP2 RVA 0x2c6a200
-bool Instance::IsEnacted() const { return m_iEnactTurn >= 0; }
 
-// Linux XP2 RVA 0x2c72990
-int Instance::GetEndTurn() const { return m_iEnactTurn + m_iDuration; }
+
+
 
 // Linux XP2 RVA 0x2c72010
 void Instance::Enact(uint dealId) { m_iEnactTurn = Game::GetInstance().GetCurrentGameTurn(); }

@@ -8,6 +8,7 @@
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Rules/Combat/Functions.cpp.h"
 
 namespace GameCore::Rules::Combat {
 

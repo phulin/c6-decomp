@@ -29,23 +29,15 @@
 #include "GameCore/Rules/Tourism.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "au/GameCore/AI/RockBandAnalyzer.cpp.h"
 
-// Linux XP2 RVA 0x20362a0
-void GameCore::AI::RockBandAnalyzer::ResetTurn() {
-    this->m_isUpdated = false;
-}
+
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x202b690
-RockBandAnalyzer::RockBandAnalyzer()
-    : m_analyzers(nullptr), m_isUpdated(false) {}
 
-// Linux XP2 RVA 0x202b6c0
-void RockBandAnalyzer::Initialize(::Types::Vector<GameCore::AI::RockBandAnalysis, ::Types::LinearAlloc::Default<1, 0> > & analyzers, GameCore::PlayerTypes owner) {
-    m_analyzers = &analyzers;
-    m_owner = owner;
-}
+
+
 
 // Linux XP2 RVA 0x202b6d0
 void RockBandAnalyzer::Execute(const uint32 nThreadID) {

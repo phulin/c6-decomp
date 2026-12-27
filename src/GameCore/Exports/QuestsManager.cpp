@@ -6,6 +6,7 @@
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/QuestsManager/Reflection/Constants1.hpp"
 #include "GameCore/QuestsManager/Reflection/Variants1.hpp"
+#include "au/GameCore/Exports/QuestsManager.cpp.h"
 
 namespace GameCore::Exports {
 

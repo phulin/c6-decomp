@@ -6,6 +6,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/TreeManagement.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/Techs.cpp.h"
 
 namespace Serialization {
 

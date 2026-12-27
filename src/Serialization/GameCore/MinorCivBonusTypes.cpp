@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/MinorCivBonusTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/MinorCivBonusTypes.cpp.h"
 
 namespace Serialization {
 

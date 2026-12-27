@@ -110,6 +110,7 @@
 #include "Telemetry/TagData.inl"
 #include "Types/Vector.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Game/Initializer.cpp.h"
 
 #include <algorithm>
 #include <iterator>
@@ -919,15 +920,7 @@ void Initializer::InitializeTeams(GameCore::Game::Instance*) {
     for (PlayerPair kPair : aTeammates) PlaceOnSameTeam(kPair.first, kPair.second);
 }
 
-// Linux XP2 RVA 0x29f62d0
-void Initializer::PlaceOnSameTeam(GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2) {
-    GameCore::Player::Instance& kPlayer1 = GameCore::Context::Globals::GetPlayer(ePlayer1);
-    GameCore::Player::Instance& kPlayer2 = GameCore::Context::Globals::GetPlayer(ePlayer2);
-    kPlayer1.EditDiplomacy().SetPermanentAlliance(kPlayer2.GetID());
-    kPlayer2.EditDiplomacy().SetPermanentAlliance(kPlayer1.GetID());
-    kPlayer1.EditDiplomacy().RecheckVisibilityOn(kPlayer2.GetID());
-    kPlayer2.EditDiplomacy().RecheckVisibilityOn(kPlayer1.GetID());
-}
+
 
 // Linux XP2 RVA 0x29f6bb0
 void Initializer::InitializePlayers(GameCore::Game::Instance* pkInstance,

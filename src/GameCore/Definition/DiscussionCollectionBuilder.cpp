@@ -4,6 +4,7 @@
 #include "GameCore/Definition/DiscussionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Discussion.hpp"
+#include "au/GameCore/Definition/DiscussionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -24,15 +25,8 @@ GameCore::Definition::Discussion * DiscussionCollectionBuilder::BuildDefinition(
     return row;
 }
 
-// Linux XP2 RVA 0x21f4820
-const char * DiscussionCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Discussions";
-}
 
-// Linux XP2 RVA 0x21f4830
-const char * DiscussionCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, DiscussionType, EmergencyType, Name, ProposalType FROM Discussions ORDER "
-           "BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -30,6 +30,7 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
+#include "au/GameEffects/Objects/Unit.cpp.h"
 #include <sstream>
 
 // Linux XP2 RVA 0x23f14a0
@@ -62,10 +63,7 @@ std::string Unit::GetName() const {
     return unit ? unit->GetName() : "Unknown Unit";
 }
 
-// Linux XP2 RVA 0x23f12d0
-int32_t Unit::GetUnitSubValue() const {
-    return m_SubValue;
-}
+
 
 // Linux XP2 RVA 0x23f13d0
 const GameCore::PlayerTypes Unit::GetPlayerId() const {
@@ -107,8 +105,7 @@ const GameCore::Game::Instance * Unit::GetGame() const { return GameCore::Contex
 // Linux XP2 RVA 0x23f12b0
 bool GameEffects::Objects::Unit::IsTemporary() const { return false; }
 
-// Linux XP2 RVA 0x23f12c0
-GameEffects::UnitSubType GameEffects::Objects::Unit::GetUnitSubType() const { return m_SubType; }
+
 
 namespace GameEffects::Objects {
 

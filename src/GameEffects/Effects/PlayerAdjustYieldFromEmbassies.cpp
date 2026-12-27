@@ -45,6 +45,7 @@
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/PlayerAdjustYieldFromEmbassies.cpp.h"
 
 namespace GameEffects::Effects {
 

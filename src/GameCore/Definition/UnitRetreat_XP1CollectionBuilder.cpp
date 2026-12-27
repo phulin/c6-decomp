@@ -3,6 +3,7 @@
 #include "GameCore/Definition/UnitRetreat_XP1CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitRetreat_XP1.hpp"
+#include "au/GameCore/Definition/UnitRetreat_XP1CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -26,15 +27,8 @@ GameCore::Definition::UnitRetreat_XP1 * UnitRetreat_XP1CollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x221e230
-const char * UnitRetreat_XP1CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitRetreats_XP1";
-}
 
-// Linux XP2 RVA 0x221e240
-const char * UnitRetreat_XP1CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BuildingType, ImprovementType, UnitRetreatType, UnitType FROM UnitRetreats_XP1 ORDER "
-           "BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -6,6 +6,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/AI/CombatTypeMatchesRequirement.cpp.h"
 
 namespace GameCore::AI {
 

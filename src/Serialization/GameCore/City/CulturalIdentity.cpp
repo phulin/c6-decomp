@@ -3,6 +3,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/City/PlayerIdentityPresence.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/City/CulturalIdentity.cpp.h"
 #include <climits>
 
 namespace Serialization {

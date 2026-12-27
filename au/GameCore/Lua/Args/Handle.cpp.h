@@ -1,0 +1,10 @@
+#if AU < 2
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Context/Configuration.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/Context/EditGame.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Context/Globals.inl"
+#endif

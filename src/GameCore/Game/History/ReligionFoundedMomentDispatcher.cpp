@@ -7,6 +7,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Game/History/ReligionFoundedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

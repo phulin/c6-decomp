@@ -5,6 +5,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Government.hpp"
 #include "GameCore/Player/Influence.hpp"
+#include "au/GameCore/Definition/GovernmentCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -41,16 +42,8 @@ GameCore::Definition::Government * GovernmentCollectionBuilder::BuildDefinition(
     return row;
 }
 
-// Linux XP2 RVA 0x21fadf0
-const char * GovernmentCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Governments";
-}
 
-// Linux XP2 RVA 0x21fae00
-const char * GovernmentCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AccumulatedBonusDesc, AccumulatedBonusShortDesc, BonusType, GovernmentType, "
-           "InfluencePointsPerTurn, InfluencePointsThreshold, InfluenceTokensPerThreshold, InherentBonusDesc, "
-           "Name, OtherGovernmentIntolerance, PolicyToUnlock, PrereqCivic, Tier FROM Governments ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

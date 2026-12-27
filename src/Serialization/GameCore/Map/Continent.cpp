@@ -1,5 +1,6 @@
 #include "GameCore/Map/Continent/Instance.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Map/Continent.cpp.h"
 
 namespace Serialization {
 

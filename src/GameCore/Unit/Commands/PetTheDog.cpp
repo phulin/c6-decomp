@@ -21,6 +21,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/PetTheDog.cpp.h"
 
 namespace Platform {
 int strcmp(const char* szLeft, const char* szRight);
@@ -28,17 +29,9 @@ int strcmp(const char* szLeft, const char* szRight);
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d8df10
-GameCore::Unit::Commands::PetTheDog * PetTheDog::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_PetTheDog.cpp",
-        24, 51, 0) PetTheDog();
-}
 
-// Linux XP2 RVA 0x2d8de90
-void PetTheDog::Register() {
-    Manager{}.Edit().Register(Create());
-}
+
+
 
 // Linux XP2 RVA 0x2d8df50
 PetTheDog::PetTheDog() {
@@ -117,7 +110,7 @@ void PetTheDog::Start(GameCore::Unit::Instance* pkUnit,
                       const GameCore::Unit::Commands::Command& kCommand) {
     GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb6b48d9cu),
+        GameCore::Reporting::Event::Send(0xb6b48d9cu,
                                          pkUnit->GetX(), pkUnit->GetY());
     }
     if (GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {

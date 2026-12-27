@@ -23,6 +23,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Era.inl"
+#include "au/GameEffects/Requirements/GameEraIs.cpp.h"
 
 namespace GameEffects::Requirements {
 

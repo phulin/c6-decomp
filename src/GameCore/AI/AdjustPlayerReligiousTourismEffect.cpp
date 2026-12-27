@@ -8,6 +8,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "au/GameCore/AI/AdjustPlayerReligiousTourismEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_TOURISM;

@@ -5,6 +5,7 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/UnitRockBand/Reflection/Variants1.hpp"
+#include "au/GameCore/Exports/UnitRockBand.cpp.h"
 
 namespace GameCore::Exports {
 

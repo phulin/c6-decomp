@@ -21,6 +21,7 @@
 #include "GameEffects/GameEventHandler.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/IUnitInterface.hpp"
+#include "au/GameEffects/Requirements/PlotPropertyMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

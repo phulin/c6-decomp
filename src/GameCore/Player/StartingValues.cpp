@@ -6,9 +6,9 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/Player/StartingValues.cpp.h"
 
-// Linux XP2 RVA 0x2103f10
-const GameCore::PlotCoord & GameCore::Player::StartingValues::GetLocation() const { return m_kLocation; }
+
 
 // Linux XP2 RVA 0x2b2c810
 void GameCore::Player::StartingValues::SetLocation(GameCore::Player::Instance & kParent,
@@ -27,8 +27,6 @@ void GameCore::Player::StartingValues::SetLocation(GameCore::Player::Instance & 
     m_kLocation = kLocation;
 }
 
-// Linux XP2 RVA 0x2b2c8e0
-void GameCore::Player::StartingValues::Initialize() { Uninitialize(); }
 
-// Linux XP2 RVA 0x2b2c8f0
-void GameCore::Player::StartingValues::Uninitialize() { m_kLocation.SetInvalid(); }
+
+

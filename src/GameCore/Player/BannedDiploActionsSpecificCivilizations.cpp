@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/BannedDiploActionsSpecificCivilizations.hpp"
+#include "au/GameCore/Player/BannedDiploActionsSpecificCivilizations.cpp.h"
 
 namespace GameCore::Player {
 

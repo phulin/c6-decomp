@@ -25,6 +25,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
 #include "FixedPointT.inl"
+#include "au/GameEffects/Requirements/CityHasFullLoyalty.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -5,6 +5,7 @@
 #include "GameCore/Cache/City/Power.hpp"
 #include "GameCore/City/Power.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/CityPower.cpp.h"
 
 namespace GameCore::Exports {
 

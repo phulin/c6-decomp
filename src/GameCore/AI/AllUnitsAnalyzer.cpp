@@ -5,6 +5,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/AllUnitsAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

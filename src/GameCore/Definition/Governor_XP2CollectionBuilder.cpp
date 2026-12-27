@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Governor_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Governor_XP2.hpp"
+#include "au/GameCore/Definition/Governor_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::Governor_XP2 * Governor_XP2CollectionBuilder::BuildDefinit
     return row;
 }
 
-// Linux XP2 RVA 0x21fc1e0
-const char * Governor_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Governors_XP2";
-}
 
-// Linux XP2 RVA 0x21fc1f0
-const char * Governor_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AssignToMajor, GovernorType FROM Governors_XP2 ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

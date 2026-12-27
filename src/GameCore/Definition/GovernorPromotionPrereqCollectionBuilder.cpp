@@ -1,6 +1,7 @@
 #include "GameCore/Definition/GovernorPromotionPrereqCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernorPromotionPrereq.hpp"
+#include "au/GameCore/Definition/GovernorPromotionPrereqCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,15 +15,8 @@ GameCore::Definition::GovernorPromotionPrereq * GovernorPromotionPrereqCollectio
     return row;
 }
 
-// Linux XP2 RVA 0x21fbec0
-const char * GovernorPromotionPrereqCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GovernorPromotionPrereqs";
-}
 
-// Linux XP2 RVA 0x21fbed0
-const char * GovernorPromotionPrereqCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GovernorPromotionType, PrereqGovernorPromotion FROM GovernorPromotionPrereqs ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

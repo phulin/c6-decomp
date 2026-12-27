@@ -14,6 +14,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustPlayerSuzerainFavorMultiplier.cpp.h"
 
 // Linux XP2 RVA 0x23d53e0
 bool GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier::SupportsRemove() const {

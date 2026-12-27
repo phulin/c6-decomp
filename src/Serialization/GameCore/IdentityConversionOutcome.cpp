@@ -1,5 +1,6 @@
 #include "GameCore/IdentityConversionOutcome.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/IdentityConversionOutcome.cpp.h"
 
 namespace Serialization {
 

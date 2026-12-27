@@ -65,6 +65,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/StaticHeapAllocator.inl"
 #include "String/PaletteAllocator.inl"
+#include "au/GameCore/Cache/Dispatcher.cpp.h"
 
 namespace Platform {
 char * strcpy(char * destination, const char * source);

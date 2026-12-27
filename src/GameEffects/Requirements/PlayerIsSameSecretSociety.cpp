@@ -9,6 +9,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
+#include "au/GameEffects/Requirements/PlayerIsSameSecretSociety.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -51,12 +52,6 @@ RequirementState PlayerIsSameSecretSociety::Test() {
     return RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x23bfc80
-void PlayerIsSameSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes) {
-    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
-    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (owner && target && (owner->GetPlayerId() == ePlayer || target->GetPlayerId() == ePlayer))
-        Invalidate();
-}
+
 
 } // namespace GameEffects::Requirements

@@ -14,6 +14,7 @@
 #include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/Gold.cpp.h"
 
 namespace GameCore::Diplomacy::Deal::Item {
 const int CurrentVersion = 1;

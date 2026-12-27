@@ -13,6 +13,7 @@
 #include "GameCore/Player/Treasury.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "au/GameEffects/Effects/TooltippedTrackedValue.cpp.h"
 
 namespace GameEffects::Effects {
 
@@ -24,11 +25,7 @@ void TooltippedTrackedValue::UpdateTrackedValue(TrackedValue & value, GameCore::
     value.AddStep(total, m_StringHash, m_Priority, m_String.c_str(), total.AsFloat());
 }
 
-// Linux XP2 RVA 0x2371940
-GameCore::FixedPoint TooltippedTrackedValue::GetChangeAmount() {
-    if (!m_Divisor) m_Divisor = 1;
-    return GameCore::FixedPoint(m_Amount / m_Divisor);
-}
+
 
 // Linux XP2 RVA 0x2371690
 bool TooltippedTrackedValue::Initialize(const GameEffects::EffectParameters & parameters) {

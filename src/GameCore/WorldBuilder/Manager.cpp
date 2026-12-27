@@ -11,6 +11,7 @@
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
 #include "Types/guid_t.hpp"
+#include "au/GameCore/WorldBuilder/Manager.cpp.h"
 
 namespace Platform {
 void ClearGUID(::Types::GUID &);
@@ -148,15 +149,9 @@ GameCore::WorldBuilder::Manager & Manager::GetInstance() {
     return *ms_pkInstance;
 }
 
-// Linux XP2 RVA 0x2d41970
-GameCore::WorldBuilder::City::Manager & Manager::GetCityManager() {
-    return m_kCityManager;
-}
 
-// Linux XP2 RVA 0x2d41e30
-GameCore::WorldBuilder::Mod::Manager & Manager::GetModManager() {
-    return m_kModManager;
-}
+
+
 
 // Linux XP2 RVA 0x2d420a0
 GameCore::WorldBuilder::Command::Manager & Manager::GetCommandManager() {
@@ -193,10 +188,7 @@ void Manager::StartupGame() {
     return;
 }
 
-// Linux XP2 RVA 0x2d41bd0
-GameCore::WorldBuilder::Map::Manager & Manager::GetMapManager() {
-    return m_kMapManager;
-}
+
 
 } // namespace GameCore::WorldBuilder
 

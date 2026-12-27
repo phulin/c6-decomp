@@ -3,6 +3,7 @@
 #include "Data/TypedVariantManager.hpp"
 #include "Data/VariantModifierType.hpp"
 #include "Data/VariantValueType.hpp"
+#include "au/GameCore/Diplomacy/Action/Instance.cpp.h"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -10,23 +11,17 @@ namespace GameCore::Diplomacy::Action {
 // Linux XP2 RVA 0x290e1c0
 Instance::~Instance() = default;
 
-// Linux XP2 RVA 0x2910570
-void Instance::SetSubType(uint eSubType) { m_eSubType = eSubType; }
 
-// Linux XP2 RVA 0x290e8c0
-void Instance::SetFromPlayer(PlayerTypes ePlayer) { m_eFromPlayer = ePlayer; }
 
-// Linux XP2 RVA 0x290e8d0
-void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; }
 
-// Linux XP2 RVA 0x29155e0
-void Instance::SetFlags(uint uiFlags) { m_uiOptionFlags = uiFlags; }
 
-// Linux XP2 RVA 0x290f370
-const AI::AiStateInformation& Instance::GetAiState() const { return m_xAiState; }
 
-// Linux XP2 RVA 0x290f380
-void Instance::SetAiState(const AI::AiStateInformation& info) { m_xAiState = info; }
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x290e1d0
 void Instance::Process() {}
@@ -49,8 +44,7 @@ Instance::Instance(Types::Type eType, uint eSubType)
     : m_eType(eType), m_eSubType(eSubType),
       m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_uiOptionFlags(0) {}
 
-// Linux XP2 RVA 0x290e8b0
-bool Instance::ShowUI() const { return (m_uiOptionFlags & 1u) == 0; }
+
 
 // Linux XP2 RVA 0x290e440
 ::Data::TypedVariantManager& Instance::GetVariantManager() { return ::Data::TypedVariantManager::GetDefault(); }

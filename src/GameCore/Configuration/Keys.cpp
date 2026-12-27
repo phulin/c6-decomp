@@ -1,6 +1,7 @@
 #include "Data/VariantKey.hpp"
 #include "Data/VariantKeyPairArray.hpp"
 #include "Data/VariantManager.hpp"
+#include "au/GameCore/Configuration/Keys.cpp.h"
 
 namespace GameCore::Configuration::Game {
 

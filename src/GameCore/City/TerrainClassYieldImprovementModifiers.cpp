@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/TerrainClassYieldImprovementModifiers.hpp"
+#include "au/GameCore/City/TerrainClassYieldImprovementModifiers.cpp.h"
 
 namespace GameCore::City {
 

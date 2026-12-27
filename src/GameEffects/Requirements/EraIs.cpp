@@ -15,6 +15,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/Requirements/EraIs.cpp.h"
 
 namespace GameEffects::Requirements {
 

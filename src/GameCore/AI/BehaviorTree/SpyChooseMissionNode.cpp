@@ -20,6 +20,7 @@
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/SpyChooseMissionNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

@@ -155,6 +155,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/City/BuildQueue.cpp.h"
 
 // The wonder feature lookup can unwind while CanConstruct owns its three plot lists.
 extern template const bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
@@ -238,7 +239,7 @@ void GameCore::City::BuildQueue::Clear() {
     OnRemoveFrontEntry();
     if (!GetQueue().GetSize()) return;
     GetQueue().Clear();
-    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(), 0x6f471c0c);
+    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(), 0x6f471c0c);
 }
 
 // Linux XP2 RVA 0x2854870
@@ -545,55 +546,31 @@ bool BuildQueue::IsEmpty() {
     return GetQueue().IsEmpty();
 }
 
-// Linux XP2 RVA 0x1fe2420
-const bool BuildQueue::IsEmpty() const {
-    return GetQueue().IsEmpty();
-}
 
-// Linux XP2 RVA 0x1fe5090
-const GameCore::City::BuildQueueNode * BuildQueue::Front() const {
-    return GetQueue().Front();
-}
 
-// Linux XP2 RVA 0x1fe48a0
-const GameCore::City::BuildQueueNode * BuildQueue::Front() {
-    return GetQueue().Front();
-}
 
-// Linux XP2 RVA 0x285e980
-const GameCore::City::BuildQueueNode * BuildQueue::GetAt(uint uiIndex) const {
-    return uiIndex < GetSize() ? GetQueue().GetAt(uiIndex) : nullptr;
-}
 
-// Linux XP2 RVA 0x285e970
-uint BuildQueue::GetSize() const {
-    return GetQueue().GetSize();
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2854b20
 uint BuildQueue::GetPreviousProductionTypeHash() const {
     return m_uiPreviousProductionTypeHash;
 }
 
-// Linux XP2 RVA 0x289c2d0
-GameCore::FixedPoint BuildQueue::GetBuildingProductionModifier() const {
-    return m_xBuildingProductionModifier;
-}
+
 
 // Linux XP2 RVA 0x285f5e0
 GameCore::FixedPoint BuildQueue::GetBuildingNonWonderProductionModifier() const {
     return m_xBuildingNonWonderProductionModifier;
 }
 
-// Linux XP2 RVA 0x289c2a0
-GameCore::FixedPoint BuildQueue::GetDistrictProductionModifier() const {
-    return m_xDistrictProductionModifier;
-}
 
-// Linux XP2 RVA 0x289c270
-GameCore::FixedPoint BuildQueue::GetCityUnitProductionModifier() const {
-    return m_xCityUnitProductionModifier;
-}
+
+
 
 // Linux XP2 RVA 0x285f880
 GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const {
@@ -646,65 +623,29 @@ void BuildQueue::ChangeProductionModifier(GameCore::ProjectTypes eProject, int i
     m_axProjectProductionMultiplier[int(eProject)] += FixedPoint(iDelta * 0.01f);
 }
 
-// Linux XP2 RVA 0x24232e0
-void BuildQueue::ChangeWonderProductionModifier(int iDelta) {
-    m_xWonderProductionMultiplier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x2422360
-void BuildQueue::ChangeRiverWonderProductionModifier(int iDelta) {
-    m_xRiverWonderProductionMultiplier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x2422310
-void BuildQueue::ChangeRiverDistrictProductionModifier(int iDelta) {
-    m_xRiverDistrictProductionMultiplier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x2428300
-void BuildQueue::ChangeBuildingProductionModifier(int iDelta) {
-    m_xBuildingProductionModifier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x2428340
-void BuildQueue::ChangeBuildingNonWonderProductionModifier(int iDelta) {
-    m_xBuildingNonWonderProductionModifier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x24283a0
-void BuildQueue::ChangeCityUnitProductionModifier(int iDelta) {
-    m_xCityUnitProductionModifier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x241f9d0
-void BuildQueue::ChangeDistrictProductionModifier(int iDelta) {
-    m_xDistrictProductionModifier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x242ad80
-void BuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier(int iDelta) {
-    m_xAdjacentCityRiverBuildingProductionMultiplier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x242add0
-void BuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier(int iDelta) {
-    m_xAdjacentCityRiverDistrictProductionMultiplier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x2428600
-void BuildQueue::SetIgnoreStrategicResourceRequirements(bool bIgnore) {
-    m_bIgnoreStrategicResourceRequirements = bIgnore;
-}
 
-// Linux XP2 RVA 0x2705c70
-const bool BuildQueue::CanIgnoreStrategicResourceRequirements() const {
-    return m_bIgnoreStrategicResourceRequirements;
-}
 
-// Linux XP2 RVA 0x242b4a0
-void BuildQueue::ChangeStrategicResourceRequirementModifier(int iDelta) {
-    m_xStrategicResourceRequirementModifier += FixedPoint(iDelta * 0.01f);
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x285d290
 uint BuildQueue::GetConstructionLocationListSize() const {
@@ -1145,7 +1086,7 @@ bool BuildQueue::OnNewFrontUnit() {
         }
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+    Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(),
         int(eDirective), int(eUnit), eChangedEventOptionType);
     return bResult;
 }
@@ -1188,7 +1129,7 @@ bool BuildQueue::OnNewFrontProject() {
         }
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+    Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(),
         int(eDirective), int(eProject), -1);
     return bResult;
 }
@@ -1224,7 +1165,7 @@ bool BuildQueue::OnNewFrontDistrict() {
         }
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+    Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(),
         int(eDirective), int(eDistrict), -1);
     return bResult;
 }
@@ -1305,7 +1246,7 @@ bool BuildQueue::OnNewFrontBuilding() {
         }
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+    Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(),
         int(eDirective), int(eBuilding), -1);
     return bResult;
 }
@@ -3085,7 +3026,7 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
             }
 
             SetConstructionPlot(eBuilding, pkWonderPlot->GetIndex());
-            Reporting::Event::Send(Reporting::Event::Type(0x7c83dae), pkWonderPlot->GetLocation(),
+            Reporting::Event::Send(0x7c83dae, pkWonderPlot->GetLocation(),
                 int(eBuilding), 0);
 
             if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
@@ -3100,7 +3041,7 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
             if (canHaveWonder && !canHaveWonderWithoutRemovingFeature) {
                 FeatureTypes eFeatureRemoved = pkWonderPlot->GetFeatureType();
                 (void)eFeatureRemoved;
-                Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkWonderPlot->GetLocation(), 0);
+                Reporting::Event::Send(0x878cd252, pkWonderPlot->GetLocation(), 0);
                 auto& kTerrainBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
                 auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
                 kTerrainBuilder.SetFeatureType(pkPlot, FeatureTypes(-1), DirectionTypes(-1));
@@ -3180,7 +3121,7 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
         JustRemoveBuilding(eExclusiveBuildingToRemove);
         SetConstructionPlot(eBuilding, iPlotIndex);
         Rules::Cities::Get().OnConstructionChanged(eBuilding, plotXY, m_pCity.edit(), 0, true);
-        Reporting::Event::Send(Reporting::Event::Type(0x7c83dae), plotXY, int(eBuilding), 0);
+        Reporting::Event::Send(0x7c83dae, plotXY, int(eBuilding), 0);
     } else if (GetConstructionPlot(eBuilding) == -1) {
         const bool bBuildingAlreadyExists = GetCity().GetBuildings().HasBuilding(eBuilding);
         SetConstructionPlot(eBuilding, iPlotIndex);
@@ -3190,7 +3131,7 @@ bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuild
             Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
                 GetCity().GetComponentID(), plotXY, int(eBuilding), 0);
         } else {
-            Reporting::Event::Send(Reporting::Event::Type(0x7c83dae), plotXY, int(eBuilding), 0);
+            Reporting::Event::Send(0x7c83dae, plotXY, int(eBuilding), 0);
         }
     }
 
@@ -3245,7 +3186,7 @@ bool BuildQueue::PreCreateDistrict(const GameCore::Definition::District & kDistr
             if (!kDistrictDefinition.IsInternalOnly()) {
                 if (canHaveDistrict && !canHaveDistrictWithoutRemovingFeature) {
                     eFeatureRemoved = pkDistrictPlot->GetFeatureType();
-                    Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkDistrictPlot->GetLocation(), 0);
+                    Reporting::Event::Send(0x878cd252, pkDistrictPlot->GetLocation(), 0);
                     auto& kBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
                     auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrictPlot->GetLocation());
                     kBuilder.SetFeatureType(pkPlot, FeatureTypes(-1), DirectionTypes(-1));
@@ -3280,14 +3221,14 @@ bool BuildQueue::PreCreateDistrict(const GameCore::Definition::District & kDistr
             } else {
                 const int iPercentComplete = pkDistrict->IsComplete() ? 100 :
                     pkDistrict->GetCity()->GetBuildQueue().GetPercentComplete(eNewDistrict);
-                Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0), pkDistrict->GetComponentID(),
+                Reporting::Event::Send(0x6d7163b0, pkDistrict->GetComponentID(),
                     pkDistrict->GetLocation(), iPercentComplete, 0);
 
                 if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
                     const auto eVisibilityState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(
                         pkDistrict->GetLocation());
                     if (eVisibilityState != RevealedState::NOT_REVEALED) {
-                        Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbe),
+                        Reporting::Event::Send(0x28d6ebbe,
                             pkDistrict->GetComponentID(), int(eVisibilityState));
                     }
                 }
@@ -3335,7 +3276,7 @@ bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDist
         pkDistrict->GetComponentID(), pkDistrict->GetLocation(), int(eDistrict), 100);
     Rules::Appeal::Get().Update(pkDistrict->GetLocation());
     if (bIsProduction) {
-        Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+        Reporting::Event::Send(0x3182bc8e, GetCity().GetComponentID(),
             2, int(kDistrictDefinition.GetCollectionIndex()));
     }
 
@@ -3346,7 +3287,7 @@ bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDist
         pkDistrictPlot->GetLocation(), m_pCity.edit(), eDistrict);
     const bool bVisibilityUpdatesDisabled = Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled();
     if (eVisState != RevealedState::NOT_REVEALED && !bVisibilityUpdatesDisabled) {
-        Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbe), pkDistrict->GetComponentID(), int(eVisState));
+        Reporting::Event::Send(0x28d6ebbe, pkDistrict->GetComponentID(), int(eVisState));
     }
     return true;
 }
@@ -3368,7 +3309,7 @@ bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
                     if (!CanZone(eCurrentProductionDistrict, kLocation, kResults, false, false, false)) {
                         PopFront();
                         CheckProduction();
-                        Reporting::Event::Send(Reporting::Event::Type(0x2842ce14),
+                        Reporting::Event::Send(0x2842ce14,
                             GetCity().GetComponentID(), 2, -1);
                     }
                 }
@@ -3441,7 +3382,7 @@ bool BuildQueue::PostCreateProject(const GameCore::Definition::Project & kProjec
 
     kPlayer.GetSignals().OnProjectAdvancedInCity.Dispatch(eProject, GetCity().GetID());
     Context::Globals::GetGame()->GetSignals().OnProjectAdvancedInCity.Dispatch(m_pCity.edit(), eProject);
-    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+    Reporting::Event::Send(0x3182bc8e, GetCity().GetComponentID(),
         int(OrderTypes::ORDER_ADVANCE), int(eProject), int(eVisualBuilding));
 
     if (eVisualBuilding != BuildingTypes::NO_BUILDING)
@@ -3529,7 +3470,7 @@ bool BuildQueue::PostCreateBuilding(const GameCore::Definition::Building & kBuil
         }
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e),
+    Reporting::Event::Send(0x3182bc8e,
         GetCity().GetComponentID(), 1, int(eBuilding));
     Context::Globals::GetGame()->GetSignals().OnBuildingConstructed.Dispatch(
         m_pCity.edit(), eBuilding, GetCity().GetBuildings().GetBuildingLocation(eBuilding), true);
@@ -3796,7 +3737,7 @@ bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
         const bool bResult = DoNewFrontCheck();
         return bResult;
     }
-    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
         0xd3a03c77, iDestinationLocation);
     return true;
 }
@@ -3830,25 +3771,16 @@ void BuildQueue::SetZoningPlot(GameCore::DistrictTypes eDistrict, int plotID) {
         m_aiZoningPlot[int(eDistrict)] = static_cast<short>(plotID);
 }
 
-// Linux XP2 RVA 0x242d020
-void BuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(int iDelta, GameCore::FeatureTypes eFeature) {
-    m_axWonderAdjacentNaturalWonderProductionModifier[int(eFeature)] += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x242b630
-void BuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(int iDelta, GameCore::FeatureTypes eFeature) {
-    m_axDistrictAdjacentNaturalWonderProductionModifier[int(eFeature)] += FixedPoint(iDelta * 0.01f);
-}
+
+
 
 // Linux XP2 RVA 0x285fb30
 GameCore::FixedPoint BuildQueue::GetCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit) const {
     return m_axCorpsArmyDiscount[int(eUnit)];
 }
 
-// Linux XP2 RVA 0x2420040
-void BuildQueue::ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit, int iDelta) {
-    m_axCorpsArmyDiscount[int(eUnit)] += FixedPoint(iDelta * 0.01f);
-}
+
 
 // Linux XP2 RVA 0x285c160
 void BuildQueue::SetModifierValidFeatureDistricts(GameCore::DistrictTypes eNewDistrict, GameCore::FeatureTypes eNewFeature) {
@@ -3861,10 +3793,7 @@ GameCore::City::FeatureOverrideList BuildQueue::GetModifierValidFeatureDistricts
     return m_aFeatureOverrides;
 }
 
-// Linux XP2 RVA 0x2423210
-void BuildQueue::SetModifierValidFeatureWonders(GameCore::FeatureTypes eFeature, bool valid) {
-    m_abFeaturesValidWonders[int(eFeature)] = valid;
-}
+
 
 // Linux XP2 RVA 0x2857130
 bool BuildQueue::GetValidFeatureForWonder(GameCore::FeatureTypes eFeature) const {
@@ -3887,7 +3816,7 @@ bool BuildQueue::JustRemoveBuilding(GameCore::BuildingTypes eBuilding) {
         const auto location = plot->GetLocation();
         Rules::Cities::Get().OnBuildingRemoved(eBuilding, location, &EditCity(), false);
         if (!Context::Globals::IsShuttingDown())
-            Reporting::Event::Send(Reporting::Event::Type(0xe074eef4), location, int(eBuilding));
+            Reporting::Event::Send(0xe074eef4, location, int(eBuilding));
         if (City::CManager::GetAttributes(plot).GetWonderType() == eBuilding) {
             Context::Globals::EditMap()->GetImprovementBuilder().SetWonderType(
                 plot, BuildingTypes::NO_BUILDING, GetCity().GetOwner());
@@ -3906,12 +3835,12 @@ bool BuildQueue::JustRemoveBuilding(GameCore::BuildingTypes eBuilding) {
             else JustPopFront();
 
             if (!GetCity().IsDelayedDeath()) {
-                Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 1, -1);
+                Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(), 1, -1);
                 if (!GetQueue().GetSize()) {
-                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                         0x6f471c0c);
                 } else {
-                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                         0x2b00ae42, int(index));
                 }
             }
@@ -3947,22 +3876,7 @@ void BuildQueue::ChangeExtraUnitCopyTag(std::string sTag, int iChange) {
     }
 }
 
-// Linux XP2 RVA 0x285c730
-bool BuildQueue::PreCreateCanalConnection(const GameCore::Definition::District & districtDefinition,
-    const GameCore::PlotCoord & kLocation, const GameCore::PlotCoord & kCanalLocation) {
-    auto* map = GameCore::Context::Globals::EditMap();
-    auto* pkPlot = map->EditPlot(kLocation);
-    auto* pkCanalPlot = map->EditPlot(kCanalLocation);
-    if (GameCore::Rules::Cities::Get().CanHaveCanal(pkPlot, pkCanalPlot, true) &&
-        GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false)) {
-        auto* resourceMap = GameCore::Context::Globals::EditMap();
-        auto& resourceBuilder = resourceMap->GetResourceBuilder();
-        auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(kLocation);
-        resourceBuilder.SetResourceType(plot,
-            GameCore::ResourceTypes::NO_RESOURCE, 0);
-    }
-    return PreCreateDistrict(districtDefinition, kLocation);
-}
+
 
 // Linux XP2 RVA 0x284db80
 void BuildQueue::JustPopFront() {
@@ -3988,8 +3902,7 @@ int BuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const {
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x285e1f0
-void GameCore::City::BuildQueue::DoTurnDeactivate() {}
+
 
 namespace GameCore::City {
 
@@ -4293,20 +4206,7 @@ bool BuildQueue::ProductionHashToOrderType(GameCore::HashID eProductionHash, Gam
     return false;
 }
 
-// Linux XP2 RVA 0x284f760
-GameCore::FixedPoint BuildQueue::GetCurrentBuildProgress() const {
-    FixedPoint progress(0);
-    const auto* node = Front();
-    if (!node) return progress;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: progress = m_axUnitProgress[int(node->GetUnitType())]; break;
-    case OrderTypes::ORDER_CONSTRUCT: progress = m_axBuildingProgress[int(node->GetBuildingType())]; break;
-    case OrderTypes::ORDER_ZONE: progress = m_axDistrictProgress[int(node->GetDistrictType())]; break;
-    case OrderTypes::ORDER_ADVANCE: progress = m_axProjectProgress[int(node->GetProjectType())]; break;
-    default: break;
-    }
-    return progress;
-}
+
 
 // Linux XP2 RVA 0x2850eb0
 bool BuildQueue::CheckIfBuildFinished(GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
@@ -4447,7 +4347,7 @@ bool BuildQueue::CheckIfUnitFinished(const GameCore::City::BuildQueueNode * pFro
                 JustPopFront();
                 m_axUnitProgress[int(eUnitType)] = 0;
                 m_uiPreviousProductionTypeHash = pUnitInfo->GetTypeHash();
-                Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(), 0,
+                Reporting::Event::Send(0x3182bc8e, GetCity().GetComponentID(), 0,
                     int(eUnitType), int(eMilitaryFormation));
                 kCompletetionStatus.bIsComplete = true;
             }
@@ -4475,7 +4375,7 @@ bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * 
                     kDistricts.SetPillaged(pkExistingDistrict, false, PlayerTypes(-1), CityTransferTypes(-1));
                     JustPopFront();
                     m_uiPreviousProductionTypeHash = pDistrictInfo->GetTypeHash();
-                    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+                    Reporting::Event::Send(0x3182bc8e, GetCity().GetComponentID(),
                         2, int(eDistrict));
                 } else {
                     const auto* pkMap = Context::Globals::GetMap();
@@ -4483,7 +4383,7 @@ bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * 
                     PostCreateDistrict(*pDistrictInfo, pkMap->GetPlotXY(iZoningPlot), true);
                     JustPopFront();
                     m_uiPreviousProductionTypeHash = pDistrictInfo->GetTypeHash();
-                    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+                    Reporting::Event::Send(0x3182bc8e, GetCity().GetComponentID(),
                         2, int(eDistrict));
 
                     GameCore::UnitTypes eUnit = kPlayer.GetDistricts().GetDistrictCreationUnit(eDistrict);
@@ -4528,32 +4428,14 @@ bool BuildQueue::OnNewFrontEntry() {
     return DoNewFrontCheck() || changed;
 }
 
-// Linux XP2 RVA 0x284f800
-int BuildQueue::GetCurrentBuildProgressRequired() const {
-    Context::Globals::GetPlayer(GetCity().GetOwner());
-    const auto* node = Front();
-    if (!node) return 0;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: {
-        const auto formation = node->GetMilitaryFormationType();
-        return GetUnitProductionCost(node->GetUnitType(), formation);
-    }
-    case OrderTypes::ORDER_CONSTRUCT:
-        return GetBuildingProductionCost(node->GetBuildingType(), FeatureTypes(-1), ResourceTypes(-1));
-    case OrderTypes::ORDER_ZONE:
-        return GetDistrictProductionCost(node->GetDistrictType(), FeatureTypes(-1), ResourceTypes(-1));
-    case OrderTypes::ORDER_ADVANCE:
-        return GetProjectProductionCost(node->GetProjectType());
-    default: return 0;
-    }
-}
+
 
 // Linux XP2 RVA 0x284dbc0
 bool BuildQueue::DoNewFrontCheck() {
     if (!m_bRequiresFrontCheck || Game::GetInstance().IsUninitializing()) return false;
     m_bRequiresFrontCheck = false;
     if (!GetQueue().GetSize() || !OnNewFrontEntry()) return false;
-    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(), int(0xd3a03c77u), 0);
+    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(), int(0xd3a03c77u), 0);
     return true;
 }
 
@@ -4685,12 +4567,7 @@ void BuildQueue::RemoveModifierValidFeatureDistricts(GameCore::DistrictTypes eNe
     }
 }
 
-// Linux XP2 RVA 0x285c210
-bool BuildQueue::IsBuildingQueued(GameCore::BuildingTypes eBuilding) const {
-    for (auto it = Begin(); it != End(); ++it)
-        if (it->GetOrderType() == OrderTypes::ORDER_CONSTRUCT && it->GetBuildingType() == eBuilding) return true;
-    return false;
-}
+
 
 // Linux XP2 RVA 0x285c460
 bool BuildQueue::RemoveProject(GameCore::ProjectTypes eProject) {
@@ -4712,12 +4589,12 @@ bool BuildQueue::JustRemoveProject(GameCore::ProjectTypes eProject) {
             else JustPopFront();
 
             if (!GetCity().IsDelayedDeath()) {
-                Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 3, -1);
+                Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(), 3, -1);
                 if (!GetQueue().GetSize()) {
-                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                         0x6f471c0c);
                 } else {
-                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                    Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                         0x2b00ae42, int(index));
                 }
             }
@@ -4758,7 +4635,7 @@ void BuildQueue::Remove(GameCore::City::Operations::Request::InsertMode eMode, i
             JustPopFront();
             iRemoveLocation = 0;
         }
-        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+        Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
             0x2b00ae42, iRemoveLocation);
         DoNewFrontCheck();
     }
@@ -4793,12 +4670,12 @@ bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
                 else JustPopFront();
 
                 if (!GetCity().IsDelayedDeath()) {
-                    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 2, -1);
+                    Reporting::Event::Send(0x2842ce14, GetCity().GetComponentID(), 2, -1);
                     if (!GetQueue().GetSize()) {
-                        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                             0x6f471c0c);
                     } else {
-                        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        Reporting::Event::Send(0x92492f56, GetCity().GetComponentID(),
                             0x2b00ae42, int(index));
                     }
                 }

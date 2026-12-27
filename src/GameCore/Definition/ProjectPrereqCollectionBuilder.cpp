@@ -1,6 +1,7 @@
 #include "GameCore/Definition/ProjectPrereqCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ProjectPrereq.hpp"
+#include "au/GameCore/Definition/ProjectPrereqCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,15 +16,8 @@ GameCore::Definition::ProjectPrereq * ProjectPrereqCollectionBuilder::BuildDefin
     return row;
 }
 
-// Linux XP2 RVA 0x2206800
-const char * ProjectPrereqCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ProjectPrereqs";
-}
 
-// Linux XP2 RVA 0x2206810
-const char * ProjectPrereqCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, MinimumPlayerInstances, PrereqProjectType, ProjectType FROM ProjectPrereqs ORDER BY "
-           "rowid";
-}
+
+
 
 } // namespace GameCore::Definition

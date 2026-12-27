@@ -14,6 +14,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerHasResourceOwned.cpp.h"
 
 namespace GameEffects::Requirements {
 

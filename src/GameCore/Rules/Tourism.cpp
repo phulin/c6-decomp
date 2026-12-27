@@ -46,6 +46,7 @@
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
+#include "au/GameCore/Rules/Tourism.cpp.h"
 #include <limits>
 
 namespace GameCore {
@@ -260,7 +261,7 @@ void Tourism::ResolveAdditionalTourismBombEffects(RockBandResultTypes eResult, U
                     }
                     szString << iLoyaltyChange;
                 }
-                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6), pkUnit->GetComponentID(),
+                Reporting::Event::Send(0x45b517d6, pkUnit->GetComponentID(),
                                        pkUnit->GetLocation(), szString);
             }
         }

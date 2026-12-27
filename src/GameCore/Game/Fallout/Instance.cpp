@@ -1,10 +1,10 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Fallout/Instance.hpp"
+#include "au/GameCore/Game/Fallout/Instance.cpp.h"
 
 namespace GameCore::Game::Fallout {
 
-// Linux XP2 RVA 0x2752880
-Instance::Instance() : iTurnsRemaining(0), bPreventWork(true) {}
+
 
 // Linux XP2 RVA 0x29aacc0
 AutoVariableString Instance::toString() const {

@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/NamedVolcanoTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/NamedVolcanoTypes.cpp.h"
 
 namespace Serialization {
 

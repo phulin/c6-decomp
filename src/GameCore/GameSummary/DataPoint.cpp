@@ -1,4 +1,5 @@
 #include "GameCore/GameSummary/DataPoint.hpp"
+#include "au/GameCore/GameSummary/DataPoint.cpp.h"
 
 namespace GameCore::GameSummary {
 

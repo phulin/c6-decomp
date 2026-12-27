@@ -1,5 +1,6 @@
 #include "GameCore/Player/BeliefYield.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/BeliefYield.cpp.h"
 
 namespace Serialization {
 

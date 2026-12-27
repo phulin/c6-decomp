@@ -4,6 +4,7 @@
 #include "GameCore/Map/Terrain/Manager.hpp"
 #include "GameCore/Map/Territory/Builder.hpp"
 #include "GameCore/Map/Territory/Container.hpp"
+#include "au/GameCore/XP2/Map/Instance.cpp.h"
 
 namespace GameCore::XP2::Map {
 

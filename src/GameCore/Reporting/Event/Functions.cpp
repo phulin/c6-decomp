@@ -11,6 +11,7 @@
 #include "GameCore/Reporting/Value.inl"
 #include "Localization/String.hpp"
 #include "EASTL/vector.h"
+#include "au/GameCore/Reporting/Event/Functions.cpp.h"
 
 namespace GameCore::Reporting::Event {
 

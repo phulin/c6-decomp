@@ -10,6 +10,7 @@
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/CityBuildings/Reflection/Variants1.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/CityBuildings.cpp.h"
 
 namespace GameCore::Exports {
 

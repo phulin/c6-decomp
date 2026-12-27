@@ -10,6 +10,7 @@
 #include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Diplomacy/Deal/Item/Favor.cpp.h"
 #include <algorithm>
 
 namespace GameCore::Diplomacy::Deal::Item {

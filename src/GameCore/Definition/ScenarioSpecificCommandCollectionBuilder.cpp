@@ -3,6 +3,7 @@
 #include "GameCore/Definition/ScenarioSpecificCommandCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ScenarioSpecificCommand.hpp"
+#include "au/GameCore/Definition/ScenarioSpecificCommandCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -21,14 +22,8 @@ GameCore::Definition::ScenarioSpecificCommand * ScenarioSpecificCommandCollectio
     return row;
 }
 
-// Linux XP2 RVA 0x2217140
-const char * ScenarioSpecificCommandCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ScenarioSpecificCommand";
-}
 
-// Linux XP2 RVA 0x2217150
-const char * ScenarioSpecificCommandCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CommandName, TargetHeuristic, TraitName FROM ScenarioSpecificCommand ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

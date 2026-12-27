@@ -6,6 +6,7 @@
 #include "GameCore/Player/CulturalIdentity.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Trade/Route.hpp"
+#include "au/GameCore/City/CulturalIdentity/Trade.cpp.h"
 
 namespace GameCore::City {
 

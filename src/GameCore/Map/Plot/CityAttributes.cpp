@@ -36,6 +36,7 @@
 #include "Serialization/Functions.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Map/Plot/CityAttributes.cpp.h"
 
 namespace GameCore::Map {
 
@@ -105,20 +106,11 @@ void Plot::CityAttributes::Update(const GameCore::Map::Plot::Reflection::CityAtt
     m_kValues = kValues;
 }
 
-// Linux XP2 RVA 0x27f8c40
-bool Plot::CityAttributes::IsValid() const {
-    return m_kValues.m_ePlayer != -1;
-}
 
-// Linux XP2 RVA 0x27c41c0
-void Plot::CityAttributes::SetPlayer(GameCore::PlayerTypes ePlayer) {
-    m_kValues.m_ePlayer = static_cast<PackedPlayerType>(ePlayer);
-}
 
-// Linux XP2 RVA 0x27c41e0
-void Plot::CityAttributes::SetDistrict(GameCore::Player::ComponentID::IDType idValue) {
-    m_kValues.m_idDistrict = idValue;
-}
+
+
+
 
 // Linux XP2 RVA 0x2bc8340
 bool Plot::CityAttributes::AreAllDomainsValid(GameCore::DomainMask eDomainMask) const {
@@ -133,39 +125,21 @@ void Plot::CityAttributes::SetDomainValid(GameCore::DomainMask eDomainMask, bool
     else m_kValues.m_validDomains &= ~mask;
 }
 
-// Linux XP2 RVA 0x2a42630
-void Plot::CityAttributes::SetWorkingCity(GameCore::PlayerTypes ePlayer, GameCore::Player::ComponentID::IDType idValue) {
-    m_kValues.m_idWorkingCity = idValue;
-}
 
-// Linux XP2 RVA 0x2a42640
-void Plot::CityAttributes::SetWorkingCity(const GameCore::Player::ComponentID & kID) {
-    m_kValues.m_idWorkingCity = kID.GetID();
-}
 
-// Linux XP2 RVA 0x27c41d0
-void Plot::CityAttributes::SetOwningCity(GameCore::Player::ComponentID::IDType idValue) {
-    m_kValues.m_idOwningCity = idValue;
-}
 
-// Linux XP2 RVA 0x2a42610
-uint32 Plot::CityAttributes::GetPlotYieldEffect() const {
-    return m_kValues.m_uiPlotYieldEffect;
-}
 
-// Linux XP2 RVA 0x2a42620
-void Plot::CityAttributes::SetPlotYieldEffect(uint32 uiPlotYieldEffect) {
-    m_kValues.m_uiPlotYieldEffect = uiPlotYieldEffect;
-}
+
+
+
+
+
 
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a3e320
-void Plot::CityAttributes::SetWonderType(GameCore::BuildingTypes eBuilding) {
-    m_kValues.m_eWonderType = static_cast<PackedBuildingType>(eBuilding);
-}
+
 
 // Linux XP2 RVA 0x2bc8330
 bool Plot::CityAttributes::IsDomainValid(GameCore::DomainMask eDomainMask) const {
@@ -208,25 +182,12 @@ void Plot::CityAttributes::SetDomainValid(GameCore::DomainTypes eDomain, bool bV
 
 namespace GameCore::Map::Plot {
 
-// Linux XP2 RVA 0x1fe2460
-GameCore::Player::CityID CityAttributes::GetOwningCity() const {
-    return GameCore::Player::CityID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idOwningCity);
-}
 
-// Linux XP2 RVA 0x2143460
-GameCore::Player::CityID CityAttributes::GetWorkingCity() const {
-    return GameCore::Player::CityID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idWorkingCity);
-}
 
-// Linux XP2 RVA 0x21674b0
-GameCore::Player::DistrictID CityAttributes::GetDistrict() const {
-    return GameCore::Player::DistrictID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idDistrict);
-}
 
-// Linux XP2 RVA 0x2bcac40
-void CityAttributes::SetOwningCity(const GameCore::Player::ComponentID& kID) {
-    SetPlayer(kID.GetPlayer());
-    m_kValues.m_idOwningCity = kID.GetID();
-}
+
+
+
+
 
 } // namespace GameCore::Map::Plot

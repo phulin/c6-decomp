@@ -2,6 +2,7 @@
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/GeneratedPowerSource.hpp"
+#include "au/GameCore/City/GeneratedPowerSourceText.cpp.h"
 
 namespace GameCore::City {
 

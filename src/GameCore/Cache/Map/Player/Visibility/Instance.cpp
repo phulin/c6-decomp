@@ -6,6 +6,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Cache/Map/Player/Visibility/Instance.cpp.h"
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
@@ -112,15 +113,9 @@ uint Instance::Layer::GetIndex() const {
     return m_uiIndex;
 }
 
-// Linux XP2 RVA 0x27f5f50
-uint Instance::GetLayerCount() const {
-    return m_aLayers.size();
-}
 
-// Linux XP2 RVA 0x27f5f60
-uint Instance::GetLayerIndexID(uint uiIndex) const {
-    return uiIndex < m_aLayers.size() ? m_aLayers[uiIndex].m_id : UINT32_MAX;
-}
+
+
 
 } // namespace GameCore::Cache::Map::Player::Visibility
 

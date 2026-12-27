@@ -3,6 +3,7 @@
 #include "GameCore/Definition/AllianceEffectCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AllianceEffect.hpp"
+#include "au/GameCore/Definition/AllianceEffectCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,14 +26,8 @@ GameCore::Definition::AllianceEffect * AllianceEffectCollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x21e9170
-const char * AllianceEffectCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from AllianceEffects";
-}
 
-// Linux XP2 RVA 0x21e9180
-const char * AllianceEffectCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AllianceType, LevelRequirement, ModifierID FROM AllianceEffects ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

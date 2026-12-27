@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerTrade/EventStream/Entry.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "au/GameCore/Cache/Player/Trade.cpp.h"
 
 // Linux XP2 RVA 0x27eee50
 void GameCore::Cache::Player::Trade::Uninitialize() {

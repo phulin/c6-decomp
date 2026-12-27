@@ -2,6 +2,7 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "au/GameCore/AI/CityHasGovernorRequirement.cpp.h"
 
 namespace GameCore::AI {
 

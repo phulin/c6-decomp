@@ -8,6 +8,7 @@
 #include "GameCore/CityGold/Reflection/Variants1.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Exports/CityGold.cpp.h"
 
 namespace GameCore::Exports {
 

@@ -8,6 +8,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustAlliancePlayerStrengthEffect.cpp.h"
 
 namespace GameCore::AI {
 

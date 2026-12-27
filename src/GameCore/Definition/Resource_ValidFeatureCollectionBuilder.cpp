@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Resource_ValidFeatureCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Resource_ValidFeature.hpp"
+#include "au/GameCore/Definition/Resource_ValidFeatureCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::Resource_ValidFeature * Resource_ValidFeatureCollectionBui
     return row;
 }
 
-// Linux XP2 RVA 0x2216700
-const char * Resource_ValidFeatureCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Resource_ValidFeatures";
-}
 
-// Linux XP2 RVA 0x2216710
-const char * Resource_ValidFeatureCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, FeatureType, ResourceType FROM Resource_ValidFeatures ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

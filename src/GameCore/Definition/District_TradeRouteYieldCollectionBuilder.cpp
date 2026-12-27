@@ -1,6 +1,7 @@
 #include "GameCore/Definition/District_TradeRouteYieldCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/District_TradeRouteYield.hpp"
+#include "au/GameCore/Definition/District_TradeRouteYieldCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,15 +18,8 @@ GameCore::Definition::District_TradeRouteYield * District_TradeRouteYieldCollect
     return row;
 }
 
-// Linux XP2 RVA 0x21f5ba0
-const char * District_TradeRouteYieldCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from District_TradeRouteYields";
-}
 
-// Linux XP2 RVA 0x21f5bb0
-const char * District_TradeRouteYieldCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, DistrictType, YieldChangeAsDomesticDestination, YieldChangeAsInternationalDestination,"
-           " YieldChangeAsOrigin, YieldType FROM District_TradeRouteYields ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

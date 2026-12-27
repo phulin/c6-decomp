@@ -12,6 +12,7 @@
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustDisableSettling.cpp.h"
 
 // Linux XP2 RVA 0x23a4a00
 bool GameEffects::Effects::AdjustDisableSettling::SupportsRemove() const {

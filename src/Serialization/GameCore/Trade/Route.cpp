@@ -6,6 +6,7 @@
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/Trade/Route.cpp.h"
 
 namespace Serialization {
 

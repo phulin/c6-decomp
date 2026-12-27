@@ -144,6 +144,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/GameCore/AI/CityBuild.cpp.h"
 
 #include <algorithm>
 #include <cmath>
@@ -167,8 +168,7 @@ extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x21d52e0
-int CityBuild::GetCityThreat() const { return static_cast<int>(m_cityThreat.get()); }
+
 
 // Linux XP2 RVA 0x1fd2fb0
 void CityBuild::Write(Serialization::OStream& stream) const {
@@ -584,36 +584,25 @@ void CityBuild::QueueNextBuild() {
     }
 }
 
-// Linux XP2 RVA 0x1fd1090
-FAutoArchive & CityBuild::GetAutoArchive() { return m_syncArchive; }
 
-// Linux XP2 RVA 0x1fe23b0
-const GameCore::AI::CityPlanner * CityBuild::GetCityPlanner() const {
-    return m_cityPlanner;
-}
 
-// Linux XP2 RVA 0x1fe4a90
-bool CityBuild::IsUnderThreat() const { return static_cast<int>(m_cityThreat.get()) >= 0; }
 
-// Linux XP2 RVA 0x200dc70
-GameCore::City::Instance * CityBuild::GetCity() { return m_pCity; }
 
-// Linux XP2 RVA 0x200dce0
-const GameCore::City::Instance * CityBuild::GetCity() const { return m_pCity; }
+
+
+
+
+
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x1fe4ff0
-GameCore::ImprovementTypes GameCore::AI::CityBuild::GetBestImprovementToMake() const { return m_bestImprovementToMake.get(); }
 
-// Linux XP2 RVA 0x20a8e40
-const GameCore::PlotCoord & GameCore::AI::CityBuild::GetBestPlotToBuy() const { return m_bestPlotToBuy.get(); }
 
-// Linux XP2 RVA 0x20039b0
-const GameCore::AI::Trade::City & GameCore::AI::CityBuild::GetTrade() const { return m_cityTrade.get(); }
 
-// Linux XP2 RVA 0x214f1e0
-int GameCore::AI::CityBuild::DefendersNeeded() const { return m_defendersNeeded.get(); }
+
+
+
+
 
 // Linux XP2 RVA 0x1fde5b0
 void GameCore::AI::CityBuild::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {}
@@ -643,10 +632,7 @@ int CityBuild::NumUnimprovedResources(GameCore::ResourceTypes resource) const {
     return m_unimprovedResources.get()[static_cast<size_t>(static_cast<int>(resource))];
 }
 
-// Linux XP2 RVA 0x21d68c0
-GameCore::FixedPoint CityBuild::GetCityBaseYield(GameCore::YieldTypes yield) const {
-    return m_currentBaseYields.get()[static_cast<int>(yield)];
-}
+
 
 // Linux XP2 RVA 0x1fd7b60
 void CityBuild::InitializeArchive() {
@@ -1330,10 +1316,7 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
     return GameCore::AI::Control::ControlPriority(-1);
 }
 
-// Linux XP2 RVA 0x1fd0a10
-bool CityBuild::HasAnalyzedSurroundings() const {
-    return m_doneOffTurn.get() && m_threadedEvaluator.IsUpdated();
-}
+
 
 // Linux XP2 RVA 0x1fd82b0
 GameCore::Player::ComponentID CityBuild::GetComponentID() const {
@@ -1341,20 +1324,11 @@ GameCore::Player::ComponentID CityBuild::GetComponentID() const {
         m_playerOwner.get(), m_cityAiID.get(), GameCore::Player::ComponentID::AI_CITYBUILD);
 }
 
-// Linux XP2 RVA 0x20ddce0
-GameCore::FixedPoint CityBuild::GetCityPseudoYield(GameCore::PseudoYieldTypes yield) const {
-    return m_currentGpps.get()[static_cast<int>(yield)];
-}
 
-// Linux XP2 RVA 0x20ddd60
-GameCore::FixedPoint CityBuild::GetCityYield(GameCore::YieldTypes yield) const {
-    return m_currentYields.get()[static_cast<int>(yield)];
-}
 
-// Linux XP2 RVA 0x2b146c0
-void CityBuild::CacheCityPseudoYield(GameCore::FixedPoint amount, GameCore::PseudoYieldTypes yield) {
-    m_currentGpps.edit()[static_cast<int>(yield)] = amount;
-}
+
+
+
 
 // Linux XP2 RVA 0x1fdd0c0
 bool CityBuild::IsValidReservation(const GameCore::AI::CityPlotReservationInfo& reservation) const {

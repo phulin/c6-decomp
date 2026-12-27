@@ -14,26 +14,15 @@
 #include "GameCore/Unit/Religion.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Unit/Religion.cpp.h"
 
-// Linux XP2 RVA 0x20e0910
-bool GameCore::Unit::Religion::IsNoForeignSpread() const {
-    return m_bNoForeignSpread;
-}
 
-// Linux XP2 RVA 0x2422700
-void GameCore::Unit::Religion::SetConvertsBarbarians(bool bNewValue) {
-    this->m_bConvertsBarbarians = bNewValue;
-}
 
-// Linux XP2 RVA 0x2422d20
-void GameCore::Unit::Religion::SetNoForeignSpread(bool bNewValue) {
-    this->m_bNoForeignSpread = bNewValue;
-}
 
-// Linux XP2 RVA 0x2ce6460
-bool GameCore::Unit::Religion::IsConvertsBarbarians() const {
-    return m_bConvertsBarbarians;
-}
+
+
+
+
 
 namespace GameCore::Unit {
 
@@ -43,80 +32,35 @@ Religion::Religion() = default;
 // Linux XP2 RVA 0x2c43e60
 Religion::~Religion() = default;
 
-// Linux XP2 RVA 0x213ccc0
-int Religion::GetSpreadCharges() const {
-    return m_iSpreadCharges;
-}
 
-// Linux XP2 RVA 0x213ccf0
-int Religion::GetEvictPercent() const {
-    return m_iEvictPercent;
-}
 
-// Linux XP2 RVA 0x2422840
-void Religion::ChangeEvictPercent(int iDelta) {
-    m_iEvictPercent += iDelta;
-}
 
-// Linux XP2 RVA 0x2422920
-void Religion::ChangeForeignSpreadModifier(int iDelta) {
-    m_iForeignSpreadModifier += iDelta;
-}
 
-// Linux XP2 RVA 0x2422bb0
-void Religion::SetInitiationYield(YieldTypes eYield) {
-    m_eInitiationYield = eYield;
-}
 
-// Linux XP2 RVA 0x2422bc0
-void Religion::SetInitiationAmount(int iNewValue) {
-    m_iInitiationAmount = iNewValue;
-}
 
-// Linux XP2 RVA 0x2422be0
-void Religion::AddLandVictorySpread() {
-    ++m_iLandVictorySpread;
-}
 
-// Linux XP2 RVA 0x2422bf0
-void Religion::RemoveLandVictorySpread() {
-    --m_iLandVictorySpread;
-}
 
-// Linux XP2 RVA 0x2422ce0
-void Religion::ChangeNWDeferredCharges(int iChange) {
-    m_iNWDeferredCharges += iChange;
-}
 
-// Linux XP2 RVA 0x2423080
-void Religion::SetRelicUponDeath(RelicSource eSource) {
-    m_eRelicSource = eSource;
-}
 
-// Linux XP2 RVA 0x2428fc0
-void Religion::ChangeDistrictFaithOnPlunder(int bNewValue) {
-    m_iPlunderDistrictFaithYield += bNewValue;
-}
 
-// Linux XP2 RVA 0x2428fe0
-void Religion::ChangeImprovementFaithOnPlunder(int bNewValue) {
-    m_iPlunderImprovementFaithYield += bNewValue;
-}
 
-// Linux XP2 RVA 0x28e0430
-RelicSource Religion::IsRelicUponDeath() const {
-    return m_eRelicSource;
-}
 
-// Linux XP2 RVA 0x28e1200
-bool Religion::IsLandVictorySpread() const {
-    return m_iLandVictorySpread > 0;
-}
 
-// Linux XP2 RVA 0x2bf0eb0
-int Religion::GetNWDeferredCharges() const {
-    return m_iNWDeferredCharges;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2c43e80
 void Religion::Initialize(Instance* pUnit) {
@@ -129,25 +73,13 @@ void Religion::SetReligionType(ReligionTypes eNewValue) {
     m_eReligionType = Types::GetIndex(eNewValue);
 }
 
-// Linux XP2 RVA 0x2ce6290
-void Religion::ChangeReligiousStrength(int iChange) {
-    m_iReligiousStrength += iChange;
-}
 
-// Linux XP2 RVA 0x2ce63e0
-void Religion::SetEvictPercent(int iNewValue) {
-    m_iEvictPercent = iNewValue;
-}
 
-// Linux XP2 RVA 0x2ce63f0
-int Religion::GetForeignSpreadModifier() const {
-    return m_iForeignSpreadModifier;
-}
 
-// Linux XP2 RVA 0x2ce6400
-void Religion::SetForeignSpreadModifier(int iNewValue) {
-    m_iForeignSpreadModifier = iNewValue;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2c43ec0
 void Religion::Reset() {
@@ -173,7 +105,7 @@ void Religion::ChangeSpreadCharges(int iChange) {
     const int previous = m_iSpreadCharges;
     m_iSpreadCharges += iChange;
     if (iChange && !m_pUnit.IsNULL()) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), m_pUnit->GetComponentID(),
+        Reporting::Event::Send(0xb2176dc4u, m_pUnit->GetComponentID(),
                                m_iSpreadCharges, previous);
     }
 }
@@ -183,7 +115,7 @@ void Religion::ChangeReligiousHealCharges(int iChange) {
     const int previous = m_iReligiousHealCharges;
     m_iReligiousHealCharges += iChange;
     if (iChange && !m_pUnit.IsNULL()) {
-        Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), m_pUnit->GetComponentID(),
+        Reporting::Event::Send(0xb2176dc4u, m_pUnit->GetComponentID(),
                                m_iReligiousHealCharges, previous);
     }
 }

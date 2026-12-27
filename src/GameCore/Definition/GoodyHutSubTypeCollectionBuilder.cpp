@@ -3,6 +3,7 @@
 #include "GameCore/Definition/GoodyHutSubTypeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GoodyHutSubType.hpp"
+#include "au/GameCore/Definition/GoodyHutSubTypeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -31,15 +32,8 @@ GameCore::Definition::GoodyHutSubType * GoodyHutSubTypeCollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x21fa540
-const char * GoodyHutSubTypeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GoodyHutSubTypes";
-}
 
-// Linux XP2 RVA 0x21fa550
-const char * GoodyHutSubTypeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Description, Experience, GoodyHut, Heal, MinOneCity, ModifierID, Relic, RequiresUnit, "
-           "SubTypeGoodyHut, Trader, Turn, UpgradeUnit, Weight FROM GoodyHutSubTypes ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

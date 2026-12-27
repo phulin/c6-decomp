@@ -24,6 +24,7 @@
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Requirements/PlotAdjacentToCoast.cpp.h"
 
 namespace GameEffects::Requirements {
 

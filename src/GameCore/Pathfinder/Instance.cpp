@@ -30,6 +30,7 @@
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameCore/Pathfinder/Instance.cpp.h"
 
 namespace GameCore::Pathfinder {
 
@@ -58,124 +59,53 @@ Instance::~Instance() { Uninitialize(); }
 
 } // namespace GameCore::Pathfinder
 
-// Linux XP2 RVA 0x294abf0
-GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::GetLastNode() { return m_pBest; }
 
-// Linux XP2 RVA 0x294aac0
-int GameCore::Pathfinder::Instance::GetHeight() const { return m_iRows; }
 
-// Linux XP2 RVA 0x294aab0
-int GameCore::Pathfinder::Instance::GetWidth() const { return m_iColumns; }
 
-// Linux XP2 RVA 0x2d063e0
-bool GameCore::Pathfinder::Instance::IsWrapX() const { return m_bWrapX; }
 
-// Linux XP2 RVA 0x2d063f0
-bool GameCore::Pathfinder::Instance::IsWrapY() const { return m_bWrapY; }
 
-// Linux XP2 RVA 0x2c10d80
-int GameCore::Pathfinder::Instance::GetStartX() const { return m_iXstart; }
 
-// Linux XP2 RVA 0x2c10d90
-int GameCore::Pathfinder::Instance::GetStartY() const { return m_iYstart; }
 
-// Linux XP2 RVA 0x294ac20
-int GameCore::Pathfinder::Instance::GetDestX() const { return m_iXdest; }
 
-// Linux XP2 RVA 0x294ac30
-int GameCore::Pathfinder::Instance::GetDestY() const { return m_iYdest; }
 
-// Linux XP2 RVA 0x294a960
-int GameCore::Pathfinder::Instance::GetInfo() const { return m_iInfo; }
 
-// Linux XP2 RVA 0x294aae0
-void GameCore::Pathfinder::Instance::ForceReset() { m_bForceReset = true; }
 
-// Linux XP2 RVA 0x294add0
-void GameCore::Pathfinder::Instance::SetAbort(bool value) { this->m_bAbort = value; }
 
-// Linux XP2 RVA 0x294a930
-void * GameCore::Pathfinder::Instance::GetScratchPointer1() { return m_pScratchPtr1; }
 
-// Linux XP2 RVA 0x2949c00
-GameCore::Pathfinder::APointDelegate GameCore::Pathfinder::Instance::SetIsPathDestDelegate(
-        GameCore::Pathfinder::APointDelegate value) {
-    GameCore::Pathfinder::APointDelegate previous(udIsPathDest);
-    udIsPathDest = value;
-    return previous;
-}
 
-// Linux XP2 RVA 0x2949c60
-GameCore::Pathfinder::AValidDelegate GameCore::Pathfinder::Instance::SetValidDelegate(
-        GameCore::Pathfinder::AValidDelegate value) {
-    GameCore::Pathfinder::AValidDelegate previous(udValid);
-    udValid = value;
-    return previous;
-}
 
-// Linux XP2 RVA 0x2949ca0
-GameCore::Pathfinder::ANotifyListDelegate GameCore::Pathfinder::Instance::SetNotifyListDelegate(
-        GameCore::Pathfinder::ANotifyListDelegate value) {
-    GameCore::Pathfinder::ANotifyListDelegate previous(udNotifyList);
-    udNotifyList = value;
-    return previous;
-}
 
-// Linux XP2 RVA 0x2949ee0
-GameCore::Pathfinder::ANotifyChildDelegate GameCore::Pathfinder::Instance::SetNotifyChildDelegate(
-        GameCore::Pathfinder::ANotifyChildDelegate value) {
-    GameCore::Pathfinder::ANotifyChildDelegate previous(udNotifyChild);
-    udNotifyChild = value;
-    return previous;
-}
 
-// Linux XP2 RVA 0x294a080
-GameCore::Pathfinder::APointDelegate GameCore::Pathfinder::Instance::SetDestValidDelegate(
-        GameCore::Pathfinder::APointDelegate value) {
-    GameCore::Pathfinder::APointDelegate previous(udDestValid);
-    udDestValid = value;
-    return previous;
-}
 
-// Linux XP2 RVA 0x294a0d0
-GameCore::Pathfinder::ABeginDelegate GameCore::Pathfinder::Instance::GetInitializeDelegate() {
-    return udInitializeDelegate;
-}
 
-// Linux XP2 RVA 0x294a0f0
-GameCore::Pathfinder::ABeginDelegate GameCore::Pathfinder::Instance::SetInitializeDelegate(
-        GameCore::Pathfinder::ABeginDelegate value) {
-    GameCore::Pathfinder::ABeginDelegate previous(udInitializeDelegate);
-    udInitializeDelegate = value;
-    return previous;
-}
 
-// Linux XP2 RVA 0x294a1e0
-GameCore::Pathfinder::AHeuristicDelegate GameCore::Pathfinder::Instance::SetHeuristicDelegate(
-        GameCore::Pathfinder::AHeuristicDelegate value) {
-    GameCore::Pathfinder::AHeuristicDelegate previous(udHeuristic);
-    udHeuristic = value;
-    return previous;
-}
 
-// Linux XP2 RVA 0x294a950
-void * GameCore::Pathfinder::Instance::GetScratchBuffer() {
-    return m_ScratchBuffer;
-}
 
-// Linux XP2 RVA 0x294aad0
-void GameCore::Pathfinder::Instance::SetWrap(bool x, bool y) {
-    m_bWrapX = x;
-    m_bWrapY = y;
-}
 
-// Linux XP2 RVA 0x294ae00
-bool GameCore::Pathfinder::Instance::IsPathDest(int x, int y) {
-    if (udIsPathDest) {
-        if (udIsPathDest(x, y, m_pData, this)) return true;
-    }
-    return false;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2a50590
 void GameCore::Pathfinder::Instance::Uninitialize() {
@@ -642,8 +572,4 @@ GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
     return GameCore::FixedPoint(1);
 }
 
-// Linux XP2 RVA 0x2a545e0
-void GameCore::Pathfinder::Instance::SetData(const void * data) {
-    if (m_bDataChangeInvalidatesCache && m_pData != data) m_bForceReset = true;
-    m_pData = data;
-}
+

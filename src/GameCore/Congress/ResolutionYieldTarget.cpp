@@ -4,6 +4,7 @@
 #include "Types/StaticArray.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "au/GameCore/Congress/ResolutionYieldTarget.cpp.h"
 
 namespace GameCore::Congress {
 

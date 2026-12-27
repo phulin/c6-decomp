@@ -69,6 +69,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Player/Initializer.cpp.h"
 
 namespace GameCore::Player {
 

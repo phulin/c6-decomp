@@ -15,6 +15,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustPlayerSendTradeRouteFavorByBonusType.cpp.h"
 
 // Linux XP2 RVA 0x23d5020
 bool GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType::SupportsRemove() const {

@@ -1,5 +1,6 @@
 #include "GameCore/Game/CivicNode.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/CivicNode.cpp.h"
 
 namespace Serialization {
 

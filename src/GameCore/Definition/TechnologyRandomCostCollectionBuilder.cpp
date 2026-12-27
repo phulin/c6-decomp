@@ -1,6 +1,7 @@
 #include "GameCore/Definition/TechnologyRandomCostCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/TechnologyRandomCost.hpp"
+#include "au/GameCore/Definition/TechnologyRandomCostCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::TechnologyRandomCost * TechnologyRandomCostCollectionBuild
     return row;
 }
 
-// Linux XP2 RVA 0x2219aa0
-const char * TechnologyRandomCostCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from TechnologyRandomCosts";
-}
 
-// Linux XP2 RVA 0x2219ab0
-const char * TechnologyRandomCostCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Cost, TechnologyType FROM TechnologyRandomCosts ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

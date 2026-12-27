@@ -4,6 +4,7 @@
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Game/History/Moment.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/Game/History/Manager.cpp.h"
 
 namespace GameCore::Cache::Game::History {
 

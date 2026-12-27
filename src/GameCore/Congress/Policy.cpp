@@ -34,17 +34,13 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "au/GameCore/Congress/Policy.cpp.h"
 
 #include <algorithm>
 
 namespace GameCore::Congress {
 
-// Linux XP2 RVA 0x2c4e2a0
-Policy::Policy() : iActivatedTurn(-1), eTargetItem(-1), ePassed(-1) {
-    (void)Player::Manager::GetInstance();
-    if (Player::Manager::HasInstance())
-        std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), 0);
-}
+
 
 } // namespace GameCore::Congress
 
@@ -66,12 +62,7 @@ bool Policy::IsNew() const {
     return iActivatedTurn == static_cast<int>(static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - 1);
 }
 
-// Linux XP2 RVA 0x280cf20
-int Policy::GetPlayerVotes(PlayerTypes player) const {
-    const int index = static_cast<int>(player);
-    if (index < 0 || index >= static_cast<int>(iPlayerVotes.size())) return 0;
-    return iPlayerVotes[index];
-}
+
 
 // Linux XP2 RVA 0x2c4e380
 bool Policy::SetPlayerVotes(PlayerTypes voter, int votes) {

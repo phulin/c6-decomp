@@ -21,6 +21,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "au/GameEffects/Requirements/CityHasCounterspy.cpp.h"
 
 namespace GameEffects::Requirements {
 
@@ -71,15 +72,7 @@ RequirementState CityHasCounterspy::Test() {
     return RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x2375ba0
-void CityHasCounterspy::OnUnitDestroyed(const GameCore::Unit::Instance* unit) {
-    if (!unit) return;
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city || unit->GetOwner() != city->GetOwner()) return;
-    if (!unit->GetDefinition() || !unit->GetDefinition()->IsSpy()) return;
-    Invalidate();
-}
+
 
 // Linux XP2 RVA 0x2375c30
 void CityHasCounterspy::OnUnitMoved(const GameCore::Unit::Instance* unit,

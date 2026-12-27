@@ -7,11 +7,11 @@
 #include "GameCore/Cache/Lua/ICity.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Lua/MethodWrapper.inl"
+#include "au/GameCore/Cache/Lua/ICityGrowth.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2773e70
-const char * ICityGrowth::GetTypeName() { return "CacheCityGrowth"; }
+
 
 // Linux XP2 RVA 0x277b0d0
 void ICityGrowth::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
@@ -191,10 +191,7 @@ int32 ICityGrowth::lGetHousingFromStartingEra(lua_State* L) {
     return BasicLuaMethod(L, &City::Growth::GetHousingFromStartingEra);
 }
 
-// Linux XP2 RVA 0x277b8d0
-int32 ICityGrowth::lGetHousingFromGreatWorks(lua_State* L) {
-    return BasicLuaMethod(L, &City::Growth::GetHousingFromGreatWorks);
-}
+
 
 // Linux XP2 RVA 0x277b8e0
 int32 ICityGrowth::lGetFood(lua_State* L) {

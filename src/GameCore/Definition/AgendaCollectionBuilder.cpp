@@ -4,6 +4,7 @@
 #include "GameCore/Definition/AgendaCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Agenda.hpp"
+#include "au/GameCore/Definition/AgendaCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -23,14 +24,8 @@ GameCore::Definition::Agenda * AgendaCollectionBuilder::BuildDefinition(::Databa
     return row;
 }
 
-// Linux XP2 RVA 0x21e8180
-const char * AgendaCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Agendas";
-}
 
-// Linux XP2 RVA 0x21e8190
-const char * AgendaCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AgendaType, Description, Name, OperationList FROM Agendas ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

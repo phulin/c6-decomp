@@ -1,6 +1,7 @@
 #include "GameCore/Definition/ReligionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Religion.hpp"
+#include "au/GameCore/Definition/ReligionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,15 +19,8 @@ GameCore::Definition::Religion * ReligionCollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
-// Linux XP2 RVA 0x220a230
-const char * ReligionCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Religions";
-}
 
-// Linux XP2 RVA 0x220a240
-const char * ReligionCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Color, IconString, Name, Pantheon, ReligionType, RequiresCustomName FROM Religions "
-           "ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

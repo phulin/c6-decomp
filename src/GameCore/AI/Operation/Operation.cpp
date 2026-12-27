@@ -92,6 +92,7 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/WallAttack.inl"
+#include "au/GameCore/AI/Operation/Operation.cpp.h"
 #include <algorithm>
 #include <cstring>
 
@@ -112,25 +113,16 @@ extern AiTargetType TARGET_DISASTER_CAPABLE;
 
 namespace GameCore::AI::Operation {
 
-// Linux XP2 RVA 0x214ee60
-void Operation::SetIsEmergency(bool emergency) {
-    m_isEmergency = emergency;
-}
 
-// Linux XP2 RVA 0x214f3a0
-void Operation::SetEnemyPlayer(GameCore::PlayerTypes player) {
-    m_target.edit().Enemy = player;
-}
+
+
 
 // Linux XP2 RVA 0x214f3c0
 void Operation::ForceReadiness() {
     m_forceReady = true;
 }
 
-// Linux XP2 RVA 0x214f610
-FAutoArchive & Operation::GetAutoArchive() {
-    return m_syncArchive;
-}
+
 
 // Linux XP2 RVA 0x2162060
 Operation::~Operation() {
@@ -167,54 +159,27 @@ void Operation::LogStatus() const {
         m_teams.get()[i].LogStatus(gameTurn, playerId, m_opDefinition.get().OpName.c_str(), static_cast<uint>(i));
 }
 
-// Linux XP2 RVA 0x26e6170
-void Operation::ForceTargetSwitch() {
-    m_forceTargetSwitch = true;
-}
 
-// Linux XP2 RVA 0x2702ea0
-const GameCore::Player::Instance * Operation::GetOwner() const {
-    return m_player;
-}
 
-// Linux XP2 RVA 0x2702eb0
-void Operation::SetWarReady(bool ready) {
-    m_warReady = ready;
-}
+
+
+
 
 } // namespace GameCore::AI::Operation
 
 namespace GameCore::AI::Operation {
 
-// Linux XP2 RVA 0x214eef0
-GameCore::IDType Operation::GetControlId() const {
-    return m_controlId.get();
-}
 
-// Linux XP2 RVA 0x208e9d0
-const GameCore::AI::AiTargetType Operation::GetTargetType() const {
-    return m_target.get().TargetType;
-}
 
-// Linux XP2 RVA 0x214f350
-Operation::const_iterator Operation::end() const {
-    return m_teams.get().end();
-}
 
-// Linux XP2 RVA 0x214f340
-Operation::const_iterator Operation::begin() const {
-    return m_teams.get().begin();
-}
 
-// Linux XP2 RVA 0x26d7620
-Operation::iterator Operation::begin() {
-    return m_teams.edit().begin();
-}
 
-// Linux XP2 RVA 0x26d7640
-Operation::iterator Operation::end() {
-    return m_teams.edit().end();
-}
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2167480
 void Operation::SetControlId(GameCore::IDType id) {
@@ -616,28 +581,19 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
 
 } // namespace GameCore::AI::Operation
 
-// Linux XP2 RVA 0x214f330
-bool GameCore::AI::Operation::Operation::IsWarReady() const { return m_warReady.get(); }
 
-// Linux XP2 RVA 0x2702c30
-bool GameCore::AI::Operation::Operation::IsEmergencyOperation() const { return m_isEmergency.get(); }
 
-// Linux XP2 RVA 0x214ef60
-const GameCore::AI::Operation::OperationDef & GameCore::AI::Operation::Operation::GetOpDef() const { return m_opDefinition.get(); }
 
-// Linux XP2 RVA 0x214ee50
-int GameCore::AI::Operation::Operation::GetCombatStrength() const { return m_opStrength.get(); }
 
-// Linux XP2 RVA 0x2702cf0
-int GameCore::AI::Operation::Operation::GetTargetStrength() const { return m_targetStrength.get(); }
+
+
+
+
+
 
 namespace GameCore::AI::Operation {
 
-// Linux XP2 RVA 0x215c8c0
-void Operation::InitArchive() {
-    const Player::ComponentID key{m_player ? m_player->GetID() : PlayerTypes::NO_PLAYER, m_controlId.get(), Player::ComponentID::AI_OPERATION};
-    m_syncArchive.SetID(key.GetBits());
-}
+
 
 // Linux XP2 RVA 0x215d5b0
 GameCore::UnitTypes Operation::GetNeededUnit() const {

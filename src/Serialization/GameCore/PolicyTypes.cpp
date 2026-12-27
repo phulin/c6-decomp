@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/PolicyTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/PolicyTypes.cpp.h"
 
 namespace Serialization {
 

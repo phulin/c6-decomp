@@ -7,6 +7,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/FreeCities/Instance.cpp.h"
 
 namespace Serialization {
 

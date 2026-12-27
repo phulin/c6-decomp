@@ -23,6 +23,7 @@
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/History/BuildingConstructedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

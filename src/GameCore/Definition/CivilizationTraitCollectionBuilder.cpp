@@ -1,6 +1,7 @@
 #include "GameCore/Definition/CivilizationTraitCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CivilizationTrait.hpp"
+#include "au/GameCore/Definition/CivilizationTraitCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::CivilizationTrait * CivilizationTraitCollectionBuilder::Bu
     return row;
 }
 
-// Linux XP2 RVA 0x21f0250
-const char * CivilizationTraitCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CivilizationTraits";
-}
 
-// Linux XP2 RVA 0x21f0260
-const char * CivilizationTraitCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationType, TraitType FROM CivilizationTraits ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

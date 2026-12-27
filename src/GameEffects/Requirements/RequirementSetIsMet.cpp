@@ -7,6 +7,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IRequirementSet.hpp"
+#include "au/GameEffects/Requirements/RequirementSetIsMet.cpp.h"
 
 namespace GameEffects::Requirements {
 

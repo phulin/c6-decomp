@@ -8,6 +8,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/MissionHistoryRecord.hpp"
 #include "GameCore/Player/OffMapSpy.hpp"
+#include "au/GameCore/Cache/Player/Diplomacy.cpp.h"
 
 // Linux XP2 RVA 0x27cdee0
 void GameCore::Cache::Player::Diplomacy::Uninitialize() {

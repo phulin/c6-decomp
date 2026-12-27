@@ -2,10 +2,7 @@
 #include "GameCore/IndexList.inl"
 #include "GameCore/ParentPtr.inl"
 
-// Linux XP2 RVA 0x28c6da0
-const GameCore::City::Instance & GameCore::City::Resources::GetCity() const {
-    return *m_pCity;
-}
+
 
 #include "Types/Vector.inl"
 #include "AutoVariableString.hpp"
@@ -45,6 +42,7 @@ const GameCore::City::Instance & GameCore::City::Resources::GetCity() const {
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/Validation.hpp"
+#include "au/GameCore/City/Resources.cpp.h"
 
 namespace GameCore::City {
 
@@ -166,35 +164,20 @@ void Resources::GetLocalResourceTypes(::Types::Vector<int, ::Types::LinearAlloc:
     }
 }
 
-// Linux XP2 RVA 0x24286c0
-void Resources::ChangeHarvestBonusModifier(int iBonusDelta) {
-    m_HarvestBonusModifier += iBonusDelta;
-}
 
-// Linux XP2 RVA 0x242b280
-void Resources::ChangeExtraAccumulationModifier(int iBonusDelta) {
-    m_iExtraAccumulationModifier += iBonusDelta;
-}
 
-// Linux XP2 RVA 0x242b2a0
-void Resources::ChangeExtraAccumulationForStrategicDiversityModifier(int iBonusDelta) {
-    m_iExtraAccumulationForStrategicDiversityModifier += iBonusDelta;
-}
 
-// Linux XP2 RVA 0x242b2f0
-void Resources::ChangeExtraAmenityModifier(int iBonusDelta) {
-    m_iExtraAmenityModifier += iBonusDelta;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x28c6fb0
 int Resources::GetResourceYieldByCount(GameCore::YieldTypes eYield) const {
     return m_aResourceYieldByCount[int(eYield)];
 }
 
-// Linux XP2 RVA 0x24222f0
-void Resources::ChangeResourceYieldByCount(GameCore::YieldTypes eYield, int iAmount) {
-    m_aResourceYieldByCount[int(eYield)] += iAmount;
-}
+
 
 // Linux XP2 RVA 0x28c6fc0
 int Resources::GetYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
@@ -217,59 +200,26 @@ int Resources::GetCalculatedResourceYieldByCount(GameCore::YieldTypes eYield) co
     return total;
 }
 
-// Linux XP2 RVA 0x28c6c70
-int Resources::GetCalculatedYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
-    if (eYield == GameCore::YieldTypes::NO_YIELD) return 0;
-    if (GetYieldByNumberOfResources(eYield) <= 0) return 0;
 
-    const int yield = GetYieldByNumberOfResources(eYield);
-    int count = 0;
-    const auto & resourceDefinitions = GameCore::Definitions::GetResourceDefinitions();
-    for (auto it = resourceDefinitions.begin(); it != resourceDefinitions.end(); ++it) {
-        if (CountLocalResourceTypes(
-                static_cast<GameCore::ResourceTypes>((*it)->GetCollectionIndex()), true) > 0) {
-            ++count;
-        }
-    }
-    return count * yield;
-}
 
-// Linux XP2 RVA 0x2423340
-void Resources::ChangeYieldByNumberOfResources(GameCore::YieldTypes eYield, int iAmount) {
-    m_aYieldByNumberOfResources[int(eYield)] += iAmount;
-}
 
-// Linux XP2 RVA 0x242b6d0
-void Resources::ChangeExtraAccumulationTerrainModifier(GameCore::TerrainTypes eTerrain, int iBonusDelta) {
-    m_aiExtraAccumulationTerrainModifier[int(eTerrain)] += iBonusDelta;
-}
 
-// Linux XP2 RVA 0x242b2c0
-void Resources::ChangeExtraAccumulationSpecificResourceModifier(GameCore::ResourceTypes eResource, int iBonusDelta) {
-    m_aiExtraAccumulationSpecificResourceModifier[int(eResource)] += iBonusDelta;
-}
+
+
+
 
 } // namespace GameCore::City
 
 // Linux XP2 RVA 0x28c65c0
 void GameCore::City::Resources::Uninitialize() {}
 
-// Linux XP2 RVA 0x288c730
-const int GameCore::City::Resources::GetExtraAmenityModifier() const {
-    return m_iExtraAmenityModifier;
-}
+
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x21d5f70
-const int Resources::GetExtraAccumulationTerrainModifier(GameCore::TerrainTypes eTerrain) const {
-    return m_aiExtraAccumulationTerrainModifier[static_cast<int>(eTerrain)];
-}
 
-// Linux XP2 RVA 0x2b74d30
-const int Resources::GetExtraAccumulationSpecificResourceModifier(GameCore::ResourceTypes eResource) const {
-    return m_aiExtraAccumulationSpecificResourceModifier[static_cast<int>(eResource)];
-}
+
+
 
 // Linux XP2 RVA 0x28c6d10
 AutoVariableString Resources::toString() const {

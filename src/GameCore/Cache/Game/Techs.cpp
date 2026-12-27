@@ -2,6 +2,7 @@
 #include "GameCore/Cache/Game/Techs.hpp"
 #include "GameCore/Game/TechNode.hpp"
 #include "GameCore/Game/Techs.hpp"
+#include "au/GameCore/Cache/Game/Techs.cpp.h"
 
 namespace GameCore::Cache::Game {
 
@@ -41,10 +42,6 @@ void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {
     Fill(pkGame, m_kValues, false);
 }
 
-// Linux XP2 RVA 0x276a020
-void Techs::Check(const GameCore::Game::Techs* pkGame, const Values&) {
-    Values kValues;
-    Fill(pkGame, kValues, false);
-}
+
 
 } // namespace GameCore::Cache::Game

@@ -52,6 +52,7 @@
 #include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameCore/AI/Governors.cpp.h"
 
 // The final FixedPoint copy in the generated analysis records can unwind in XP2.
 extern template FixedPointT<8>::FixedPointT(const FixedPointT&);

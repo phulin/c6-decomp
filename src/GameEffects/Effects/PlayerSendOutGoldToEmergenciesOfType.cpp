@@ -18,6 +18,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "Types/Vector.inl"
+#include "au/GameEffects/Effects/PlayerSendOutGoldToEmergenciesOfType.cpp.h"
 
 namespace GameEffects::Effects {
 

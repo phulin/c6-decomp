@@ -14,6 +14,7 @@
 #include "GameEffects/IEmergencyInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
+#include "au/GameEffects/Requirements/CombatAttackerIsEmergencyMemberWithScore.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,5 +1,6 @@
 #include "GameCore/Map/River/Instance.hpp"
 #include "GameCore/Map/River/Manager.hpp"
+#include "au/GameCore/Map/River/PlotMembership.cpp.h"
 
 namespace GameCore::Map::River {
 

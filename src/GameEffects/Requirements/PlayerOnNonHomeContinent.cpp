@@ -17,6 +17,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameEffects/Requirements/PlayerOnNonHomeContinent.cpp.h"
 
 namespace GameEffects::Requirements {
 

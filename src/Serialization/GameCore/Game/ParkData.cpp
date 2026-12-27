@@ -1,5 +1,6 @@
 #include "GameCore/Game/ParkData.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/ParkData.cpp.h"
 
 namespace Serialization {
 

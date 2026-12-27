@@ -1,6 +1,7 @@
 #include "GameCore/Definition/CivicRandomCostCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CivicRandomCost.hpp"
+#include "au/GameCore/Definition/CivicRandomCostCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::CivicRandomCost * CivicRandomCostCollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x21ef7e0
-const char * CivicRandomCostCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CivicRandomCosts";
-}
 
-// Linux XP2 RVA 0x21ef7f0
-const char * CivicRandomCostCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivicType, Cost FROM CivicRandomCosts ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

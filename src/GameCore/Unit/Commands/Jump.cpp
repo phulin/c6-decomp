@@ -28,6 +28,7 @@
 #include "GameCore/UnitActivityTypes.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/Jump.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -176,10 +177,7 @@ bool Jump::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) 
     return true;
 }
 
-// Linux XP2 RVA 0x2d8b390
-Jump::ClassParameters* Jump::EditParameters(SharedParameters::InstanceRef pkParameters) {
-    return static_cast<ClassParameters*>(pkParameters.get());
-}
+
 
 // Linux XP2 RVA 0x2d8b380
 const Jump::ClassParameters* Jump::GetParameters(const SharedParameters::InstanceRef pkParameters) {

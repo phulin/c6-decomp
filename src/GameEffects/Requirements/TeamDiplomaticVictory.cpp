@@ -21,6 +21,7 @@
 #include "Localization/String.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Math.inl"
+#include "au/GameEffects/Requirements/TeamDiplomaticVictory.cpp.h"
 
 namespace GameEffects::Requirements {
 

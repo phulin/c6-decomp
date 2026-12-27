@@ -30,20 +30,13 @@
 #include "GameEffects/Requirements/TeamHasMostWMDCityHits.hpp"
 #include "GameEffects/Validation.hpp"
 #include "Localization/String.hpp"
+#include "au/GameEffects/DatabaseUtility.cpp.h"
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x23cab80
-DatabaseUtility::DatabaseUtility(ModifierSystem & modifierSystem, RequirementSystem & requirementSystem)
-    : m_ModifierSystem(modifierSystem), m_RequirementSystem(requirementSystem) {}
 
-// Linux XP2 RVA 0x2328d60
-void DatabaseUtility::Initialize() {
-    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
-    PopulateModifierDefinitions(pDB, m_ModifierSystem);
-    PopulateRequirementDefinitions(pDB, m_RequirementSystem);
-    PopulateRequirementSetDefinitions(pDB, m_RequirementSystem);
-}
+
+
 
 // Linux XP2 RVA 0x232eed0
 std::vector<DatabaseUtility::DynamicModifier> DatabaseUtility::GetDynamicModifiers() {

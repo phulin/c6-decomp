@@ -18,6 +18,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "au/GameEffects/Requirements/PlayerConqueringAllyingMinors.cpp.h"
 
 namespace GameEffects::Requirements {
 

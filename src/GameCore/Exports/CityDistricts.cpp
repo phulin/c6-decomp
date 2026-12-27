@@ -8,6 +8,7 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/CityDistricts/Reflection/Variants1.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "au/GameCore/Exports/CityDistricts.cpp.h"
 
 namespace GameCore::Exports {
 

@@ -12,6 +12,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/DiplomacyAgendaMagnificences.cpp.h"
 
 #include <algorithm>
 

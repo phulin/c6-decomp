@@ -18,6 +18,7 @@
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/Fortify.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

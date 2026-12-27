@@ -79,6 +79,7 @@
 #include "ASL/StdLib/Sort.inl"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Emergency/Manager.cpp.h"
 #include <algorithm>
 
 namespace GameCore::Reporting::Event {
@@ -1441,30 +1442,7 @@ void Manager::CheckNuclearStart(const Player::Instance * pTarget, const PlotCoor
     });
 }
 
-// Linux XP2 RVA 0x2931470
-void Manager::CheckBackstabStart(Player::Instance * pTarget, Player::Instance * pDefender,
-        const Definition::EmergencyAllianceReference & kEmergency, WarTypes eWar) {
-    if (!pTarget) return;
-    if (!pDefender) return;
-    switch (eWar) {
-    case static_cast<WarTypes>(0xfb189687):
-    case static_cast<WarTypes>(0x1f4de45):
-    case static_cast<WarTypes>(0x114b1c94):
-        return;
-    default:
-        break;
-    }
-    const PlayerTypes target = pTarget->GetID();
-    StartEmergency(target, kEmergency, [pDefender](Instance * emergency) {
-        emergency->m_Data.resize(1);
-        emergency->m_Data[0] = static_cast<uint>(pDefender->GetID());
-        emergency->m_DataType = static_cast<Instance::DataTypes>(1);
-        emergency->m_sStringData.resize(3);
-        emergency->m_sStringData[0] = "";
-        emergency->m_sStringData[1] = "";
-        emergency->m_sStringData[2] = pDefender->GetName();
-    });
-}
+
 
 // Linux XP2 RVA 0x2931520
 void Manager::CheckAidRequestStart(PlayerTypes eDamagedPlayer, uint numTiles, uint numPop, uint numUnits,
@@ -1591,12 +1569,12 @@ void Manager::OnPlayerTurnStarted(Player::Instance * pPlayer) {
     for (const auto & signal : m_EmergencySignals) {
         if (signal.ePlayer != pPlayer->GetID()) continue;
         if (signal.eEvent == static_cast<Events::EventTypes>(0x5a1081ff)) {
-            Reporting::Event::Send(Reporting::Event::Type(0x5a1081ff),
+            Reporting::Event::Send(0x5a1081ff,
                 static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
-            Reporting::Event::Send(Reporting::Event::Type(0x219c09b6),
+            Reporting::Event::Send(0x219c09b6,
                 static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
         } else {
-            Reporting::Event::Send(Reporting::Event::Type(0x219c09b6),
+            Reporting::Event::Send(0x219c09b6,
                 static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
         }
     }
@@ -1648,7 +1626,7 @@ void Manager::ScoreOnProjectComplete(City::Instance * pCity, ProjectTypes eProje
             pDef->GetProjectTypeHash() != kScoreSource->GetFromProjectHash()) return;
     ChangePlayerScore(pCity->GetOwner(),
         static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()), kScoreSource->GetScoreAmount());
-    Reporting::Event::Send(Reporting::Event::Type(0x6a1f04b8), static_cast<int>(pCity->GetOwner()),
+    Reporting::Event::Send(0x6a1f04b8, static_cast<int>(pCity->GetOwner()),
         static_cast<int>(Types::GetIndex(static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()))));
 }
 

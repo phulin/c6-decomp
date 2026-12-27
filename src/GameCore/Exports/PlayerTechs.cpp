@@ -6,6 +6,7 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/PlayerTechs/Reflection/Variants1.hpp"
+#include "au/GameCore/Exports/PlayerTechs.cpp.h"
 
 namespace GameCore::Exports {
 

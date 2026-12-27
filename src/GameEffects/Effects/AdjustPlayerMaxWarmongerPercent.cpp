@@ -11,6 +11,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustPlayerMaxWarmongerPercent.cpp.h"
 
 namespace GameEffects::Effects {
 

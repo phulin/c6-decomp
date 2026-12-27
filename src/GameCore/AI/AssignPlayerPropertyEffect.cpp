@@ -3,6 +3,7 @@
 #include "GameCore/AI/AssignPlayerPropertyEffect.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AssignPlayerPropertyEffect.cpp.h"
 
 namespace GameCore::AI {
 

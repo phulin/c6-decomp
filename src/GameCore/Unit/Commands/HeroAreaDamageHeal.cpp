@@ -24,13 +24,11 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Commands/HeroAreaDamageHeal.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d83940
-void HeroAreaDamageHeal::Register() {
-    Manager{}.Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x2d839c0
 HeroAreaDamageHeal* HeroAreaDamageHeal::Create() {
@@ -39,15 +37,7 @@ HeroAreaDamageHeal* HeroAreaDamageHeal::Create() {
         32, 51, 0) HeroAreaDamageHeal();
 }
 
-// Linux XP2 RVA 0x2d83a30
-HeroAreaDamageHeal::HeroAreaDamageHeal() {
-    m_uiCommandTypeHash = Types::AREA_DAMAGE_HEAL;
-    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
-    if (command) {
-        m_iStrength = static_cast<int>(command->GetProperty(0xef75826bu));
-    }
-    Initialize();
-}
+
 
 // Linux XP2 RVA 0x2d83ab0
 bool HeroAreaDamageHeal::CanStart(const GameCore::Unit::Instance* pkUnit,
@@ -146,7 +136,7 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
                     GameCore::Unit::Manager::Edit().ChangeDamage(
                         target, -m_iStrength, static_cast<GameCore::PlayerTypes>(-1));
                     GameCore::Reporting::Event::Send(
-                        GameCore::Reporting::Event::Type(0xef523425u), target->GetComponentID(),
+                        0xef523425u, target->GetComponentID(),
                         target->GetLocation(), target->GetX(), target->GetY());
                 } else if (diplomacy.IsAtWarWith(id.GetOwner())) {
                     auto* target = GameCore::Unit::CManager::EditUnit(id);
@@ -155,7 +145,7 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
                     GameCore::Unit::Manager::Edit().ChangeDamage(
                         target, m_iStrength, static_cast<GameCore::PlayerTypes>(-1));
                     GameCore::Reporting::Event::Send(
-                        GameCore::Reporting::Event::Type(0xb085ed8du), target->GetComponentID(),
+                        0xb085ed8du, target->GetComponentID(),
                         target->GetLocation(), target->GetX(), target->GetY());
                 }
             }
@@ -164,7 +154,7 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
     }
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        0x81748a58u, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

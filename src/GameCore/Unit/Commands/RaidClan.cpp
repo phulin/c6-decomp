@@ -26,6 +26,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/RaidClan.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;
@@ -33,24 +34,11 @@ extern YieldTypes YIELD_GOLD;
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d90480
-void RaidClan::Register() {
-    Manager{}.Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2d90500
-RaidClan* RaidClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_RaidClan.cpp",
-        32, 51, 0) RaidClan();
-}
 
-// Linux XP2 RVA 0x2d90c40
-Request RaidClan::MakeRequest() {
-    Request request;
-    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::TREAT_WITH_CLAN_RAID);
-    return request;
-}
+
+
+
 
 // Linux XP2 RVA 0x2d90570
 RaidClan::RaidClan() {
@@ -151,7 +139,7 @@ void RaidClan::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
     tribe->EditStats(owner).m_iLastTurnRaided = currentTurn;
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeRaided.Dispatch(tribe, owner);
-    Reporting::Event::Send(Reporting::Event::Type(0x35ee54b9u), location,
+    Reporting::Event::Send(0x35ee54b9u, location,
         tribe->GetTribeIndex(), static_cast<int>(owner));
     BaseHandler::Start(pkUnit, kCommand);
 }

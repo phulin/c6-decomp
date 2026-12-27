@@ -9,6 +9,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/TacticalAiRecruiter.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;

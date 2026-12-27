@@ -1,5 +1,6 @@
 #include "GameCore/AI/OwnerAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "au/GameCore/AI/OwnerAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

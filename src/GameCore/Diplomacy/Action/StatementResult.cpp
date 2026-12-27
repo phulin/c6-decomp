@@ -10,6 +10,7 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Diplomacy/Action/StatementResult.cpp.h"
 
 namespace GameCore::Diplomacy::Action {
 

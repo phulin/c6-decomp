@@ -32,6 +32,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Rules/Districts/Functions.hpp"
 #include "GameCore/Rules/Districts/Instance.hpp"
+#include "au/GameEffects/Requirements/PlotAdjacentDistrictTypeMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

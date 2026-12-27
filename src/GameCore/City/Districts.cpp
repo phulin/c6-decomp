@@ -2,6 +2,7 @@
 #include "GameCore/City/DistrictsList.inl"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/ParentPtr.inl"
+#include "au/GameCore/City/Districts.cpp.h"
 
 namespace GameCore::City {
 
@@ -78,35 +79,20 @@ void Districts::Initialize(GameCore::City::Instance * pCity) {
     InitializeLists();
 }
 
-// Linux XP2 RVA 0x2884c20
-void Districts::InitializeLists() {
-    Definitions::GetDistrictDefinitions().GetCount();
-}
 
-// Linux XP2 RVA 0x2429840
-uint Districts::size() const {
-    return m_kDistricts.size();
-}
 
-// Linux XP2 RVA 0x285fd20
-int Districts::GetExtraDistricts() const {
-    return m_iExtraDistricts;
-}
 
-// Linux XP2 RVA 0x24200d0
-void Districts::ChangeExtraDistricts(int iDelta) {
-    m_iExtraDistricts += iDelta;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2884dd0
 const GameCore::Player::Instance & Districts::GetPlayer() const {
     return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
 }
 
-// Linux XP2 RVA 0x2884c30
-GameCore::Player::Instance & Districts::EditPlayer() {
-    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
-}
+
 
 // Linux XP2 RVA 0x28850e0
 void Districts::RemoveDistrict(GameCore::DistrictTypes eDistrictType) {
@@ -198,7 +184,7 @@ void Districts::Destroy(GameCore::District::Instance * pkDistrict) {
     if (!pkDistrict) return;
 
     pkDistrict->MarkForDelete();
-    Reporting::Event::Send(Reporting::Event::Type(0xfdf12323u), pkDistrict->GetComponentID(),
+    Reporting::Event::Send(0xfdf12323u, pkDistrict->GetComponentID(),
         pkDistrict->GetLocation(), 0, 0);
 
     auto& player = EditPlayer();
@@ -499,16 +485,7 @@ bool Districts::AreAllPillaged(GameCore::DistrictTypes eDistrictType) const {
     return found;
 }
 
-// Linux XP2 RVA 0x2885a70
-bool Districts::AreAnyPillaged(GameCore::DistrictTypes eDistrictType) const {
-    auto& owner = GetOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (district && district->GetCityID() == GetCity().GetID() &&
-            district->GetType() == eDistrictType && district->IsPillaged()) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2885230
 GameCore::District::Instance * Districts::EditDistrict(GameCore::DistrictTypes eDistrictType) {

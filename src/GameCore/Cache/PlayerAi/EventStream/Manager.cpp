@@ -2,6 +2,7 @@
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "GameCore/Cache/PlayerAi/EventStream/Manager.hpp"
+#include "au/GameCore/Cache/PlayerAi/EventStream/Manager.cpp.h"
 
 namespace GameCore::Cache::PlayerAi::EventStream {
 

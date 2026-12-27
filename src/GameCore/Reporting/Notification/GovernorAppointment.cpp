@@ -5,6 +5,7 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Reporting/Notification/GovernorAppointment.cpp.h"
 
 namespace GameCore::Reporting::Notification {
 

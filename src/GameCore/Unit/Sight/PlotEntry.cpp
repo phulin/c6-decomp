@@ -12,14 +12,14 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
+#include "au/GameCore/Unit/Sight/PlotEntry.cpp.h"
 
 namespace GameCore::Unit::Sight {
 
 // Linux XP2 RVA 0x2c38670
 PlotEntry::PlotEntry() = default;
 
-// Linux XP2 RVA 0x2c482c0
-PlotEntry::PlotEntry(uint uiIndex, int iRing) : m_uiIndex(uiIndex), m_iRing(iRing) {}
+
 
 // Linux XP2 RVA 0x2c45990
 AutoVariableString PlotEntry::toString() const {

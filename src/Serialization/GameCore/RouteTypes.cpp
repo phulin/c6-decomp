@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/RouteTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/RouteTypes.cpp.h"
 
 namespace Serialization {
 

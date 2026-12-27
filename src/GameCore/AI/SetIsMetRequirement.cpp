@@ -1,4 +1,5 @@
 #include "GameCore/AI/SetIsMetRequirement.hpp"
+#include "au/GameCore/AI/SetIsMetRequirement.cpp.h"
 
 namespace GameCore::AI {
 

@@ -15,6 +15,7 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Rules/Cities/Functions.cpp.h"
 
 namespace GameCore::Rules::Cities {
 

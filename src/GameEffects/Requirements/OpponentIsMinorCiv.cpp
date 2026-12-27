@@ -24,6 +24,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameEffects/Requirements/OpponentIsMinorCiv.cpp.h"
 
 namespace GameEffects::Requirements {
 

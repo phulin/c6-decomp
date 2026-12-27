@@ -11,6 +11,7 @@
 #include "GameCore/PlayerDiplomacy/Reflection/Variants1.hpp"
 #include "Platform/Functions.hpp"
 #include "Platform/Math.inl"
+#include "au/GameCore/Exports/PlayerDiplomacy.cpp.h"
 
 namespace GameCore::Exports {
 

@@ -24,6 +24,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameEffects/Requirements/OpponentIsFreeCity.cpp.h"
 
 namespace GameEffects::Requirements {
 

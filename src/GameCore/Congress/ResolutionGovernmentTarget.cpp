@@ -4,6 +4,7 @@
 #include "Types/StaticArray.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Government.hpp"
+#include "au/GameCore/Congress/ResolutionGovernmentTarget.cpp.h"
 
 namespace GameCore::Congress {
 

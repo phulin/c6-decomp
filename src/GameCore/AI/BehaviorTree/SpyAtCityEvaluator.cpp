@@ -5,12 +5,11 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/BehaviorTree/SpyAtCityEvaluator.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x2704900
-SpyAtCityEvaluator::SpyAtCityEvaluator(const GameCore::PlotCoord & destination)
-    : m_destination(destination) {}
+
 
 // Linux XP2 RVA 0x2704a50
 bool SpyAtCityEvaluator::ChooseUnitsFrom(

@@ -4,6 +4,7 @@
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/City/CityHexspace.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Cache/City/CityIndex.cpp.h"
 
 namespace GameCore::Cache::City {
 

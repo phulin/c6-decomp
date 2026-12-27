@@ -29,15 +29,13 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroResourceInspire.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_SCIENCE; }
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d88ac0
-void HeroResourceInspire::Register() {
-    Manager{}.Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x2d88b40
 HeroResourceInspire* HeroResourceInspire::Create() {
@@ -46,16 +44,7 @@ HeroResourceInspire* HeroResourceInspire::Create() {
         34, 51, 0) HeroResourceInspire();
 }
 
-// Linux XP2 RVA 0x2d88bb0
-HeroResourceInspire::HeroResourceInspire() {
-    m_uiCommandTypeHash = Types::RESOURCE_INSPIRE;
-    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
-    if (command) {
-        m_iRewardScience = static_cast<int>(command->GetProperty(0xb831a0ccu));
-        m_iRewardCulture = static_cast<int>(command->GetProperty(0x698f0d8fu));
-    }
-    Initialize();
-}
+
 
 // Linux XP2 RVA 0x2d88c40
 bool HeroResourceInspire::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
@@ -169,9 +158,9 @@ void HeroResourceInspire::Start(GameCore::Unit::Instance* pkUnit, const Command&
                                pkUnit->GetLocation(), floater);
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+    Reporting::Event::Send(0x81748a58u, pkUnit->GetComponentID(),
                            pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
-    Reporting::Event::Send(Reporting::Event::Type(0x1f1c4132u), location,
+    Reporting::Event::Send(0x1f1c4132u, location,
                            pkUnit->GetX(), pkUnit->GetY());
 
     if (m_iGrievances > 0) {

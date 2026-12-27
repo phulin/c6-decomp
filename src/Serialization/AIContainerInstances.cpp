@@ -21,6 +21,7 @@
 #include "Serialization/GameContainers.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/AIContainerInstances.cpp.h"
 
 // Streams of whole containers. The element operators live beside their types.
 namespace Serialization {

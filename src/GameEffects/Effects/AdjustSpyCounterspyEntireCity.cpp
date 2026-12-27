@@ -14,6 +14,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "au/GameEffects/Effects/AdjustSpyCounterspyEntireCity.cpp.h"
 
 namespace GameEffects::Effects {
 

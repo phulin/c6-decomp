@@ -14,6 +14,7 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/Hash.inl"
+#include "au/GameCore/AI/BehaviorTree/NodeData.cpp.h"
 
 namespace Serialization {
 

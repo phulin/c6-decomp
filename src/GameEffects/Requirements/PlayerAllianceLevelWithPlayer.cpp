@@ -17,6 +17,7 @@
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/Requirements/PlayerAllianceLevelWithPlayer.cpp.h"
 
 namespace GameEffects::Requirements {
 

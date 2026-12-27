@@ -34,15 +34,12 @@
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "au/GameCore/Barbarian/CampLocationEvaluation.cpp.h"
 
 namespace GameCore::Barbarian {
 
-// Linux XP2 RVA 0x283cd90
-CampLocationEvaluation::CampLocationEvaluation() : Score(-1) {}
 
-// Linux XP2 RVA 0x283d580
-bool CampLocationEvaluation::operator<(const GameCore::Barbarian::CampLocationEvaluation & other) const {
-    return Score < other.Score;
-}
+
+
 
 } // namespace GameCore::Barbarian

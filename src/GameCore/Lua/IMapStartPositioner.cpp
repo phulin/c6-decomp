@@ -7,6 +7,7 @@
 #include "GameCore/Lua/StaticInstance.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "Functions.hpp"
+#include "au/GameCore/Lua/IMapStartPositioner.cpp.h"
 
 namespace GameCore::Lua {
 

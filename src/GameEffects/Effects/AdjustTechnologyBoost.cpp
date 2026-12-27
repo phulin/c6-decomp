@@ -12,6 +12,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustTechnologyBoost.cpp.h"
 
 // Linux XP2 RVA 0x2354720
 bool GameEffects::Effects::AdjustTechnologyBoost::Apply(const GameEffects::ModifierObjectReference & object, int) {

@@ -24,6 +24,7 @@
 #include "GameCore/Game/Gossip/WMDData.hpp"
 #include "GameCore/Game/Gossip/WMDStrikeData.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Game/Gossip/OccurrenceHandlers.cpp.h"
 
 namespace Serialization {
 

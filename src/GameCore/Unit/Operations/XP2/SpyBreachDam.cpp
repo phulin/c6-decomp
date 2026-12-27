@@ -41,6 +41,7 @@
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/XP2/SpyBreachDam.cpp.h"
 
 namespace GameCore::Unit::Operations::XP2 {
 

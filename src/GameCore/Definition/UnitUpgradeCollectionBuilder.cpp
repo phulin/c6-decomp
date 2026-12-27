@@ -1,6 +1,7 @@
 #include "GameCore/Definition/UnitUpgradeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitUpgrade.hpp"
+#include "au/GameCore/Definition/UnitUpgradeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::UnitUpgrade * UnitUpgradeCollectionBuilder::BuildDefinitio
     return row;
 }
 
-// Linux XP2 RVA 0x221e350
-const char * UnitUpgradeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from UnitUpgrades";
-}
 
-// Linux XP2 RVA 0x221e360
-const char * UnitUpgradeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Unit, UpgradeUnit FROM UnitUpgrades ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -1,6 +1,7 @@
 #include "GameCore/Lua/Args/Handle.inl"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "au/GameCore/Lua/Args/Handle.cpp.h"
 
 namespace GameCore::Lua::Args {
 

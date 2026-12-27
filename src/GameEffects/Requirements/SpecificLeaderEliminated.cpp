@@ -16,6 +16,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "au/GameEffects/Requirements/SpecificLeaderEliminated.cpp.h"
 
 namespace GameEffects::Requirements {
 

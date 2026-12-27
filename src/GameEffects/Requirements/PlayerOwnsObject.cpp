@@ -20,6 +20,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "au/GameEffects/Requirements/PlayerOwnsObject.cpp.h"
 
 namespace GameEffects::Requirements {
 

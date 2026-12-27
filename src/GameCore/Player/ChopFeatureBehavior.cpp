@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/ChopFeatureBehavior.hpp"
+#include "au/GameCore/Player/ChopFeatureBehavior.cpp.h"
 
 namespace GameCore::Player {
 

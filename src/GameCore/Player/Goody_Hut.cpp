@@ -87,6 +87,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Player/Goody_Hut.cpp.h"
 
 #include <cstring>
 #include <memory>
@@ -367,7 +368,7 @@ static void VisualizeGoodyBonus(GameCore::Player::ComponentID kComponentID,
                 Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(eBestResource));
             Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
             szString << iAmount << pkResourceInfo->GetTypeName() << pkResourceInfo->GetName();
-            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), kComponentID,
+            Reporting::Event::Send(0x45b517d6u, kComponentID,
                                    kLocation, szString);
         }
     } else if (static_cast<int>(eUnit) != -1 && iAmount > 0) {
@@ -387,7 +388,7 @@ static void VisualizeGoodyBonus(GameCore::Player::ComponentID kComponentID,
                                kComponentID, kLocation, szString);
     } else {
         Localization::String szString = Localization::Lookup(pkSubType->GetDescription());
-        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), kComponentID,
+        Reporting::Event::Send(0x45b517d6u, kComponentID,
                                kLocation, szString);
     }
 }
@@ -441,7 +442,7 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
             }
             pkUnit->EditExperience().CheckPromoteNotification();
         }
-        Reporting::Event::Send(Reporting::Event::Type(0xc08fc0f9), pkUnit->GetComponentID(),
+        Reporting::Event::Send(0xc08fc0f9, pkUnit->GetComponentID(),
                                Utilities::MakeHash(kGoodyTypes->GetGoodyHut()),
                                Utilities::MakeHash(kGoodyTypes->GetSubTypeGoodyHut()));
     } else if (pkPlot && pkPlot->GetOwner() != GameCore::PlayerTypes(-1)) {
@@ -454,7 +455,7 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
                 auto * pGame = Context::Globals::GetGame();
                 auto & signal = pGame->GetSignals().OnPlotTriggerGoodyHut;
                 signal.Dispatch(pkPlot, eGoodyChosen);
-                Reporting::Event::Send(Reporting::Event::Type(0xc08fc0f9), pkCity->GetComponentID(),
+                Reporting::Event::Send(0xc08fc0f9, pkCity->GetComponentID(),
                                        Utilities::MakeHash(kGoodyTypes->GetGoodyHut()),
                                        Utilities::MakeHash(kGoodyTypes->GetSubTypeGoodyHut()));
             }

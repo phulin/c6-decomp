@@ -11,6 +11,7 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Game/History/GovernorAppointedMomentDispatcher.cpp.h"
 
 namespace GameCore::Game::History {
 

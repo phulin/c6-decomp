@@ -4,6 +4,7 @@
 #include "GameCore/Definition/StrategyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Strategy.hpp"
+#include "au/GameCore/Definition/StrategyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -22,14 +23,8 @@ GameCore::Definition::Strategy * StrategyCollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
-// Linux XP2 RVA 0x2218d50
-const char * StrategyCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Strategies";
-}
 
-// Linux XP2 RVA 0x2218d60
-const char * StrategyCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, NumConditionsNeeded, StrategyType, VictoryType FROM Strategies ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

@@ -43,11 +43,6 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "String/Functions.hpp"
 namespace GameCore::Map {
-inline bool IInstance::IsPlot(uint index) const {
-    return index < GetPlotCount();
-}
-}
-namespace GameCore::Map {
 inline GameCore::MapSizeTypes IInstance::GetMapSize() const {
     return m_kConstants.m_eMapSizeType;
 }

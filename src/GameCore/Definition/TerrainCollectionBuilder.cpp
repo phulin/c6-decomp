@@ -3,6 +3,7 @@
 #include "GameCore/Definition/TerrainCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Terrain.hpp"
+#include "au/GameCore/Definition/TerrainCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -28,16 +29,8 @@ GameCore::Definition::Terrain * TerrainCollectionBuilder::BuildDefinition(::Data
     return row;
 }
 
-// Linux XP2 RVA 0x2219e70
-const char * TerrainCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Terrains";
-}
 
-// Linux XP2 RVA 0x2219e80
-const char * TerrainCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AntiquityPriority, Appeal, DefenseModifier, Hills, Impassable, InfluenceCost, "
-           "Mountain, MovementCost, Name, ShallowWater, SightModifier, SightThroughModifier, TerrainType, Water "
-           "FROM Terrains ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

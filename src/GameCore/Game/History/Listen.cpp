@@ -26,6 +26,7 @@
 #include "GameCore/RockBandResultTypes.hpp"
 #include "GameCore/TechTypes.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Game/History/Listen.cpp.h"
 
 namespace GameCore::Game::History {
 

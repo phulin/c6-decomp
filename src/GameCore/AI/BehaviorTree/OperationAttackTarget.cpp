@@ -25,6 +25,7 @@
 #include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/RangeAttack.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "au/GameCore/AI/BehaviorTree/OperationAttackTarget.cpp.h"
 
 #include <algorithm>
 

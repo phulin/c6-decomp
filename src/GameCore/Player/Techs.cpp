@@ -17,6 +17,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "RecycledIDContainer.inl"
+#include "au/GameCore/Player/Techs.cpp.h"
 
 namespace GameCore::Player {
 
@@ -122,20 +123,11 @@ Techs::~Techs() = default;
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2189570
-const GameCore::Player::Techs::ResearchQueue & Techs::GetResearchQueue() const {
-    return m_kResearchQueue.get();
-}
 
-// Linux XP2 RVA 0x2421250
-void Techs::ChangeFreeTechBoostWonderEra(int iChange) {
-    m_iFreeTechBoostWonderEra.edit() += iChange;
-}
 
-// Linux XP2 RVA 0x2422400
-void Techs::ChangeModifiedBoost(int iBoost) {
-    m_iModifiedBoost.edit() += iBoost;
-}
+
+
+
 
 // Linux XP2 RVA 0x2b3d430
 GameCore::FixedPoint Techs::GetScienceRateChange() const {
@@ -213,10 +205,7 @@ int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
     return GetTurnsLeft(eTech, GetScienceYield());
 }
 
-// Linux XP2 RVA 0x2b355e0
-void Techs::ChangeScienceRateChange(GameCore::FixedPoint xDelta) {
-    SetScienceRateChange(GetScienceRateChange() + xDelta);
-}
+
 
 // Linux XP2 RVA 0x2b8a280
 void Techs::Reset() {
@@ -361,12 +350,12 @@ void Techs::SetResearchingTech(GameCore::TechTypes eTech, InsertMode eWhere) {
 
     if (bFrontChanged) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x48062f97u),
+            0x48062f97u,
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
     }
     if (bQueueChanged) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x4378a305u), static_cast<int>(GetPlayer().GetID()));
+            0x4378a305u, static_cast<int>(GetPlayer().GetID()));
     }
 }
 
@@ -415,10 +404,10 @@ void Techs::SetResearchingTech(const Techs::ResearchQueue& kTechs, Techs::Insert
 
     const auto eTech = m_kResearchQueue.get().GetSize() ? *m_kResearchQueue.get().GetAt(0) : TechTypes::NO_TECH;
     if (bFrontChanged)
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x48062f97u),
+        GameCore::Reporting::Event::Send(0x48062f97u,
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
     if (bQueueChanged)
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x4378a305u),
+        GameCore::Reporting::Event::Send(0x4378a305u,
             static_cast<int>(GetPlayer().GetID()));
 }
 
@@ -566,7 +555,7 @@ bool Techs::ChangeResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoi
         (HasTech(eTech) && !pkTechInfo->IsRepeatable())) {
         m_xResearchOverflow = m_xResearchOverflow.get() + xChange;
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xdca96e74u), static_cast<int>(GetPlayer().GetID()));
+            0xdca96e74u, static_cast<int>(GetPlayer().GetID()));
         return false;
     }
 
@@ -590,7 +579,7 @@ bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint 
         m_axResearchProgress.edit()[static_cast<size_t>(eTech)] = 0;
 
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xf621c5acu),
+            0xf621c5acu,
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
 
         {
@@ -611,7 +600,7 @@ bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint 
         bCompleted = true;
     } else {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x48062f97u),
+            0x48062f97u,
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eTech));
     }
 
@@ -650,7 +639,7 @@ void Techs::SetScienceRateChange(GameCore::FixedPoint xNewValue) {
     if (m_xScienceRateChange.get() != xNewValue) {
         m_xScienceRateChange = xNewValue;
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xdca96e74u), static_cast<int>(GetPlayer().GetID()));
+            0xdca96e74u, static_cast<int>(GetPlayer().GetID()));
     }
 }
 
@@ -991,17 +980,7 @@ GameCore::TechTypes Techs::FindBestTechtoStealFromPlayer(GameCore::PlayerTypes t
     return eReturnValue;
 }
 
-// Linux XP2 RVA 0x2b8db60
-void Techs::OnBuildingConstructed(GameCore::City::Instance* city, GameCore::BuildingTypes building,
-                                 int, bool originalConstruction) {
-    if (city->GetOwner() != GetPlayer().GetID() || !originalConstruction) return;
-    if (GetFreeTechBoostWonderEra() <= 0) return;
-    const auto* definition = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(building));
-    if (!definition || !definition->IsIsWonder() || !definition->IsIsWonder()) return;
-    const auto era = GameCore::Rules::Era::Get().GetEraOfPrereqs(building);
-    if (era == GameCore::EraTypes::NO_ERA) return;
-    GrantRandomBoostsByEra(GetFreeTechBoostWonderEra(), era, era);
-}
+
 
 // Linux XP2 RVA 0x2b8d680
 void Techs::SetNumFreeTechBoostOnNewEra(int numBoosts, bool applyImmediately) {

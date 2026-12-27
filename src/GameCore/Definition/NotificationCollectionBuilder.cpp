@@ -3,6 +3,7 @@
 #include "GameCore/Definition/NotificationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Notification.hpp"
+#include "au/GameCore/Definition/NotificationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -51,16 +52,8 @@ GameCore::Definition::Notification * NotificationCollectionBuilder::BuildDefinit
     return row;
 }
 
-// Linux XP2 RVA 0x2204e60
-const char * NotificationCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Notifications";
-}
 
-// Linux XP2 RVA 0x2204e70
-const char * NotificationCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AutoActivate, AutoNotify, ExpiresEndOfNextTurn, ExpiresEndOfTurn, GroupType, Icon, "
-           "Message, NotificationType, SeverityType, ShowIconSinglePlayer, SubType, Summary, VisibleInUI FROM "
-           "Notifications ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

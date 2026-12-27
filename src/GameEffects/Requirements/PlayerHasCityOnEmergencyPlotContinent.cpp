@@ -21,6 +21,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "RecycledIDContainer.inl"
+#include "au/GameEffects/Requirements/PlayerHasCityOnEmergencyPlotContinent.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -1,6 +1,7 @@
 #include "AutoVariable/ToString.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/CityResource.hpp"
+#include "au/GameCore/Player/CityResource.cpp.h"
 
 namespace GameCore::Player {
 

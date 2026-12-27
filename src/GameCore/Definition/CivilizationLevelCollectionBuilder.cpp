@@ -3,6 +3,7 @@
 #include "GameCore/Definition/CivilizationLevelCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
+#include "au/GameCore/Definition/CivilizationLevelCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,17 +26,8 @@ GameCore::Definition::CivilizationLevel * CivilizationLevelCollectionBuilder::Bu
     return row;
 }
 
-// Linux XP2 RVA 0x21f0100
-const char * CivilizationLevelCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from CivilizationLevels";
-}
 
-// Linux XP2 RVA 0x21f0110
-const char * CivilizationLevelCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CanAnnexTilesWithCulture, CanAnnexTilesWithGold, CanAnnexTilesWithReceivedInfluence, "
-           "CanBuildWonders, CanEarnGreatPeople, CanFoundCities, CanGiveInfluence, CanReceiveInfluence, "
-           "CivilizationLevelType, IgnoresUnitStrategicResourceRequirements, StartingTilesForCity FROM "
-           "CivilizationLevels ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

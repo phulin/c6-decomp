@@ -25,15 +25,13 @@
 #include "FixedPointT.hpp"
 #include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroGrantEnvoy.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d86560
-void HeroGrantEnvoy::Register() {
-    Manager{}.Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x2d865e0
 HeroGrantEnvoy* HeroGrantEnvoy::Create() {
@@ -42,29 +40,9 @@ HeroGrantEnvoy* HeroGrantEnvoy::Create() {
         35, 51, 0) HeroGrantEnvoy();
 }
 
-// Linux XP2 RVA 0x2d86650
-HeroGrantEnvoy::HeroGrantEnvoy() : m_iSuzerainFaith(1) {
-    m_uiCommandTypeHash = Types::GRANT_ENVOY;
-    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
-    if (command) {
-        m_iSuzerainFaith = static_cast<int>(command->GetProperty(0xd96c32eu));
-    }
-    Initialize();
-}
 
-// Linux XP2 RVA 0x2d868c0
-HeroBaseHandler::TargetResult HeroGrantEnvoy::AnalyzePlotTarget(const GameCore::Unit::Instance* unit,
-                                                               const Map::Plot::Instance& plot) {
-    if (plot.IsCity()) {
-        const auto& owner = Context::Globals::GetPlayer(plot.GetOwner());
-        if (!owner.IsMinor()) return NO_TARGET;
-        const auto& diplomacy = owner.GetDiplomacy();
-        if (diplomacy.IsAtWarWith(unit->GetOwner())) return INVALID_CITY_AT_WAR;
-        const auto owningCity = plot.GetCityAttributes().GetOwningCity();
-        if (City::CManager::GetCity(owningCity)) return VALID_CITY;
-    }
-    return NO_TARGET;
-}
+
+
 
 // Linux XP2 RVA 0x2d866d0
 bool HeroGrantEnvoy::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
@@ -138,14 +116,14 @@ void HeroGrantEnvoy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
                 pkUnit->GetLocation(), floater);
         }
 
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x956ea850u),
+        GameCore::Reporting::Event::Send(0x956ea850u,
                                          plot->GetLocation(), plot->GetX(), plot->GetY());
         ownerPlayer.EditInfluence().GiveFreeTokenToPlayer(minorPlayer.GetID());
         break;
     }
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        0x81748a58u, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

@@ -3,6 +3,7 @@
 #include "GameCore/Definition/HeroClassCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
+#include "au/GameCore/Definition/HeroClassCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -34,15 +35,8 @@ GameCore::Definition::HeroClass * HeroClassCollectionBuilder::BuildDefinition(::
     return row;
 }
 
-// Linux XP2 RVA 0x21febd0
-const char * HeroClassCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from HeroClasses";
-}
 
-// Linux XP2 RVA 0x21febe0
-const char * HeroClassCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ArtifactGreatWorkType, CreationProjectType, Description, DiscoveryMinEraType, "
-           "EpicGreatWorkType, HeroClassType, Name, UnitType FROM HeroClasses ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

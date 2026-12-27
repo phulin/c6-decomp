@@ -8,6 +8,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/GrantAllTechnologyBoostByEra.cpp.h"
 
 // Linux XP2 RVA 0x2369bc0
 bool GameEffects::Effects::GrantAllTechnologyBoostByEra::SupportsRemove() const {

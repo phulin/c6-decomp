@@ -4,23 +4,16 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Lua/IGameHeroesManager.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cb55e0
-const char * IGameHeroesManager::GetTypeName() { return "GameHeroesManager"; }
+
 
 // Linux XP2 RVA 0x2cbdd20
 void IGameHeroesManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cbdcb0
-void IGameHeroesManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameHeroesManager.cpp",
-            32, 51, 0) IGameHeroesManager());
-    }
-}
+
 
 // Linux XP2 RVA 0x2cbdd30
 void IGameHeroesManager::PushMethods(lua_State* L, int t) {

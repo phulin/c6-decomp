@@ -18,12 +18,11 @@
 #include "GameEffects/IUnitDeathInterface.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "Types/guid_t.hpp"
+#include "au/GameEffects/IModifierObject.cpp.h"
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x2439e10
-// Linux XP2 RVA 0x2439e20
-IModifierObject::~IModifierObject() = default;
+
 
 template<class Interface>
 Interface* IModifierObject::QueryInterface() {

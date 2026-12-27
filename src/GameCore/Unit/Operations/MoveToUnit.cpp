@@ -6,6 +6,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Operations/MoveToUnit.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

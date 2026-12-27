@@ -4,6 +4,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Message/Functions.inl"
+#include "au/GameCore/Game/History/DiplomaticVPChanged.cpp.h"
 
 namespace GameCore::Game::History {
 

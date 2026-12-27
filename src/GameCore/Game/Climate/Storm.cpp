@@ -1,6 +1,7 @@
 #include "String/BasicT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Climate/Storm.hpp"
+#include "au/GameCore/Game/Climate/Storm.cpp.h"
 
 namespace GameCore::Game::Climate {
 
@@ -37,20 +38,12 @@ Storm & Storm::operator=(Storm&& rhs) {
 // Linux XP2 RVA 0x2734e80
 Storm::Storm(Storm&&) = default;
 
-// Linux XP2 RVA 0x2734f20
-Storm::Storm()
-    : m_eStormType(GameCore::RandomEventTypes::NO_RANDOM_EVENT),
-      m_iStartTurn(0),
-      m_bActive(true),
-      m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)) {}
+
 
 // Linux XP2 RVA 0x273b300
 Storm::Storm(const Storm&) = default;
 
-// Linux XP2 RVA 0x2973f90
-int Storm::GetTurnEndPlot() const {
-    return m_aTurnEndPlots.size() ? m_aTurnEndPlots[m_aTurnEndPlots.size() - 1] : -1;
-}
+
 
 // Linux XP2 RVA 0x29750b0
 AutoVariableString Storm::toString() const {

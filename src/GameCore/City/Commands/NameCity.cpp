@@ -15,6 +15,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/City/Commands/NameCity.cpp.h"
 
 namespace GameCore::City::Commands {
 

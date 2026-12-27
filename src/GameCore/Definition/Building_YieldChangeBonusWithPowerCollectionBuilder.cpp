@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Building_YieldChangeBonusWithPowerCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building_YieldChangeBonusWithPower.hpp"
+#include "au/GameCore/Definition/Building_YieldChangeBonusWithPowerCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,15 +16,8 @@ GameCore::Definition::Building_YieldChangeBonusWithPower * Building_YieldChangeB
     return row;
 }
 
-// Linux XP2 RVA 0x21ee8c0
-const char * Building_YieldChangeBonusWithPowerCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Building_YieldChangesBonusWithPower";
-}
 
-// Linux XP2 RVA 0x21ee8d0
-const char * Building_YieldChangeBonusWithPowerCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BuildingType, YieldChange, YieldType FROM Building_YieldChangesBonusWithPower ORDER BY"
-           " rowid";
-}
+
+
 
 } // namespace GameCore::Definition

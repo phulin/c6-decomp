@@ -55,16 +55,11 @@
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
+#include "au/GameCore/Game/SecretSocietyManager.cpp.h"
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2dcc690
-void SecretSocietyManager::InitializeLogging() {
-    ::String::Basic header("Turn, SecretSociety, Event");
-    Context::Globals::GetLogging()->SetLogFileName(
-        0x92bed9bcu, L"Game_SecretSocietyManager.csv", 0, header.c_str());
-    Context::Globals::GetLogging()->SetTypeEnabled(0x92bed9bcu, true);
-}
+
 
 // Linux XP2 RVA 0x2dcc260
 void SecretSocietyManager::Initialize(Game::IInstance* parent) {
@@ -86,16 +81,7 @@ void SecretSocietyManager::LogEvent(SecretSocietyTypes eSociety, ::String::Basic
     log->Message(text.c_str());
 }
 
-// Linux XP2 RVA 0x2dcd970
-void SecretSocietyManager::OnGovernorAppointed(const Governor::Instance* governor) {
-    if (!governor) return;
-    for (const auto* society : Definitions::GetSecretSocietyDefinitions()) {
-        if (!society || !society->GetGovernorReference()) continue;
-        const auto type = static_cast<SecretSocietyTypes>(society->GetCollectionIndex());
-        const auto required = static_cast<GovernorTypes>(society->GetGovernorReference()->GetCollectionIndex());
-        if (required == governor->GetType()) JoinSociety(governor->GetOwner(), type);
-    }
-}
+
 
 // Linux XP2 RVA 0x2dcda30
 void SecretSocietyManager::OnGameEraChanged(GameCore::EraTypes eOldEra,
@@ -230,12 +216,7 @@ void SecretSocietyManager::OnDiplomaticVisibilityChanged(
 uint SecretSocietyManager::ms_uiComponentIndex = ~0u;
 uint SecretSocietyManager::ms_uiComponentID = 0;
 
-// Linux XP2 RVA 0x2dcbdc0
-SecretSocietyManager * SecretSocietyManager::CreateComponent() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Game_SecretSocietyManager.cpp",
-        99, 51, 0) SecretSocietyManager();
-}
+
 
 // Linux XP2 RVA 0x2dcbfb0
 SecretSocietyManager::SecretSocietyManager()
@@ -248,26 +229,14 @@ SecretSocietyManager::SecretSocietyManager()
     m_syncArchive.SetID(kComponentID.GetBits());
 }
 
-// Linux XP2 RVA 0x2dcc1b0
-// Linux XP2 RVA 0x2dcc240
-SecretSocietyManager::~SecretSocietyManager() = default;
+
 
 // Linux XP2 RVA 0x2dcc280
 void SecretSocietyManager::Reset() {
     m_vSecretSocieties.edit().clear();
 }
 
-// Linux XP2 RVA 0x2dcc830
-bool SecretSocietyManager::IsAllowedToUse(GameCore::PlayerTypes ePlayer) const {
-    if (!IsActive()) return false;
-    if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
-        if (!Player::Manager::Get().IsHuman(ePlayer)) return true;
-        const auto eAllowance = Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu);
-        return eAllowance == AllowanceTypes::Full || eAllowance == AllowanceTypes::View;
-    }
-    return Game::GetInstance().GetLocalPlayer() == GameCore::PlayerTypes(-1) ||
-        Capabilities::Manager::Get().GetAllowance(ePlayer, 0x3d643d2eu) == AllowanceTypes::Full;
-}
+
 
 // Linux XP2 RVA 0x2dcc2a0
 void SecretSocietyManager::SubscribeToSignals() {
@@ -300,17 +269,7 @@ void SecretSocietyManager::UnsubscribeFromSignals() {
     m_kOnDiplomaticVisibilityChangedHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x2dcc7c0
-bool SecretSocietyManager::IsMember(GameCore::PlayerTypes ePlayer,
-                                    GameCore::SecretSocietyTypes eSociety) const {
-    if (eSociety == GameCore::SecretSocietyTypes(-1) || !IsAllowedToUse(ePlayer)) return false;
-    const GameCore::Game::SecretSociety * const pkSociety = GetSociety(eSociety);
-    if (!pkSociety) return false;
-    for (GameCore::PlayerTypes eMember : pkSociety->m_vMemberPlayers) {
-        if (eMember == ePlayer) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2dcc8c0
 const GameCore::Game::SecretSociety * SecretSocietyManager::GetSociety(
@@ -325,21 +284,7 @@ const GameCore::Game::SecretSociety * SecretSocietyManager::GetSociety(
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2dcc920
-GameCore::SecretSocietyTypes SecretSocietyManager::GetSocietyMembership(
-    GameCore::PlayerTypes ePlayer) const {
-    const auto & vSocieties = m_vSecretSocieties.get();
-    GameCore::SecretSocietyTypes eMembership = static_cast<GameCore::SecretSocietyTypes>(-1);
-    if (!vSocieties.empty()) {
-        for (auto it = vSocieties.begin(), itEnd = vSocieties.end(); it != itEnd; ++it) {
-            if (IsMember(ePlayer, it->m_eType)) {
-                eMembership = it->m_eType;
-                break;
-            }
-        }
-    }
-    return eMembership;
-}
+
 
 // Linux XP2 RVA 0x2dccb90
 void SecretSocietyManager::AttemptDiscoverSociety(
@@ -415,42 +360,11 @@ bool SecretSocietyManager::IsMemberOfAnySociety(GameCore::PlayerTypes ePlayer) c
     return GetSocietyMembership(ePlayer) != static_cast<GameCore::SecretSocietyTypes>(-1);
 }
 
-// Linux XP2 RVA 0x2dcc9b0
-bool SecretSocietyManager::IsAware(GameCore::PlayerTypes ePlayer,
-                                   GameCore::SecretSocietyTypes eSociety) const {
-    if (eSociety == GameCore::SecretSocietyTypes(-1)) return false;
-    const GameCore::Game::SecretSociety * pkSociety = GetSociety(eSociety);
-    if (!pkSociety) return false;
-    const auto & vAwarePlayers = pkSociety->m_vAwarePlayers;
-    auto it = vAwarePlayers.begin();
-    const auto itEnd = vAwarePlayers.end();
-    for (; it != itEnd; ++it) {
-        if (*it == ePlayer) return true;
-    }
-    return false;
-}
 
-// Linux XP2 RVA 0x2dcca10
-bool SecretSocietyManager::IsAwareOfAnySociety(GameCore::PlayerTypes ePlayer) const {
-    const auto & vSocieties = m_vSecretSocieties.get();
-    if (!vSocieties.empty()) {
-        for (auto it = vSocieties.begin(), itEnd = vSocieties.end(); it != itEnd; ++it) {
-            if (IsAware(ePlayer, it->m_eType)) return true;
-        }
-    }
-    return false;
-}
 
-// Linux XP2 RVA 0x2dcca80
-GameCore::Game::SecretSociety * SecretSocietyManager::EditSociety(
-    GameCore::SecretSocietyTypes eSociety) {
-    if (eSociety == GameCore::SecretSocietyTypes(-1) || m_vSecretSocieties.get().empty()) return nullptr;
-    auto & vSocieties = m_vSecretSocieties.edit();
-    for (GameCore::Game::SecretSociety & kSociety : vSocieties) {
-        if (kSociety.m_eType == eSociety) return &kSociety;
-    }
-    return nullptr;
-}
+
+
+
 
 // Linux XP2 RVA 0x2dccaf0
 void SecretSocietyManager::CreateSociety(GameCore::SecretSocietyTypes eSociety,
@@ -476,7 +390,7 @@ void SecretSocietyManager::DiscoverSociety(GameCore::PlayerTypes ePlayer,
     if (bFirstDiscoveryForPlayer)
         Player::Governors::Edit(ePlayer).ChangeGovernorPoints(1);
 
-    Reporting::Event::Send(Reporting::Event::Type(0xeace7288u), static_cast<int>(ePlayer),
+    Reporting::Event::Send(0xeace7288u, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
     Reporting::Notification::Send(ePlayer,
         Reporting::Notification::Type(0xc9d2ed78u),
@@ -501,7 +415,7 @@ void SecretSocietyManager::JoinSociety(GameCore::PlayerTypes ePlayer,
         IsMember(ePlayer, eSociety) || IsMemberOfAnySociety(ePlayer)) return;
     pkSociety->m_vMemberPlayers.push_back(ePlayer);
 
-    Reporting::Event::Send(Reporting::Event::Type(0x83d6ba74u), static_cast<int>(ePlayer),
+    Reporting::Event::Send(0x83d6ba74u, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
     Reporting::Notification::Send(ePlayer,
         Reporting::Notification::Type(0x5edb214eu),
@@ -549,7 +463,7 @@ void SecretSocietyManager::LeaveSociety(GameCore::PlayerTypes ePlayer,
     GameCore::Game::SecretSociety * pkSociety = EditSociety(eSociety);
     if (!pkSociety || !IsAware(ePlayer, eSociety) || !IsMember(ePlayer, eSociety)) return;
     eastl::remove(pkSociety->m_vMemberPlayers.begin(), pkSociety->m_vMemberPlayers.end(), ePlayer);
-    Reporting::Event::Send(Reporting::Event::Type(0x6de27f3du), static_cast<int>(ePlayer),
+    Reporting::Event::Send(0x6de27f3du, static_cast<int>(ePlayer),
         static_cast<int>(eSociety));
     EditParent()->GetSignals().OnPlayerLeftSecretSociety.Dispatch(ePlayer, eSociety);
     String::Basic sEvent;
@@ -590,12 +504,7 @@ bool SecretSocietyManager::IsKnownMemberOfDifferentSociety(
     return false;
 }
 
-// Linux XP2 RVA 0x2dce430
-int SecretSocietyManager::GetNumPlayersInSociety(GameCore::SecretSocietyTypes society) const {
-    if (society == GameCore::SecretSocietyTypes(-1)) return 0;
-    const GameCore::Game::SecretSociety * pkSociety = GetSociety(society);
-    return pkSociety ? pkSociety->m_vMemberPlayers.size() : 0;
-}
+
 
 // Linux XP2 RVA 0x2dcc720
 void SecretSocietyManager::Uninitialize() {
@@ -603,21 +512,11 @@ void SecretSocietyManager::Uninitialize() {
     UnsubscribeFromSignals();
 }
 
-// Linux XP2 RVA 0x2dcbd00
-const GameCore::Game::SecretSocietyManager & SecretSocietyManager::Get() {
-    return *static_cast<const SecretSocietyManager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2dcbd20
-GameCore::Game::SecretSocietyManager & SecretSocietyManager::Edit() {
-    return *static_cast<SecretSocietyManager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2dcbd40
-void SecretSocietyManager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
-    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
-}
+
+
+
 
 // Linux XP2 RVA 0x2dcc7a0
 const GameCore::Game::Instance * SecretSocietyManager::GetParent() const {

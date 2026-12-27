@@ -16,6 +16,7 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Game/Gossip/RockConcert.cpp.h"
 
 namespace GameCore::Game::Gossip::RockConcert {
 

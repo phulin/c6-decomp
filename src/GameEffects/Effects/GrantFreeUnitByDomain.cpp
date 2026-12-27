@@ -16,6 +16,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameEffects/Effects/GrantFreeUnitByDomain.cpp.h"
 
 // Linux XP2 RVA 0x236b370
 bool GameEffects::Effects::GrantFreeUnitByDomain::SupportsRemove() const {

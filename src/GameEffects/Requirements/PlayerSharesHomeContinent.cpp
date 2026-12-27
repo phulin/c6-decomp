@@ -14,6 +14,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "au/GameEffects/Requirements/PlayerSharesHomeContinent.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -3,98 +3,43 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/TechTypes.hpp"
+#include "au/Data/TypedVariant.cpp.h"
 
 #include <cstring>
 
 namespace Data {
 
-// Linux XP2 RVA 0x2429580
-TypedVariant::TypedVariant() = default;
 
-// Linux XP2 RVA 0x2d40340
-TypedVariant::TypedVariant(bool value) {
-    Set(value);
-}
 
-// Linux XP2 RVA 0x2d40370
-void TypedVariant::Set(bool value) {
-    m_type.m_type = VariantValueType::dvt_Bool;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Set(value);
-}
 
-// Linux XP2 RVA 0x206f170
-TypedVariant::TypedVariant(int32 value) {
-    Set(value);
-}
 
-// Linux XP2 RVA 0x206fd60
-void TypedVariant::Set(int32 value) {
-    m_type.m_type = VariantValueType::dvt_Int32;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Set(value);
-}
 
-// Linux XP2 RVA 0x2c6dac0
-TypedVariant::TypedVariant(uint32 value) {
-    Set(value);
-}
 
-// Linux XP2 RVA 0x28ec590
-void TypedVariant::Set(uint32 value) {
-    m_type.m_type = VariantValueType::dvt_UInt32;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Set(value);
-}
 
-// Linux XP2 RVA 0x2724950
-VariantValueType TypedVariant::GetType() const { return m_type.GetType(); }
 
-// Linux XP2 RVA 0x2702d30
-uint TypedVariant::GetElementCount() const { return m_value.GetElementCount(); }
 
-// Linux XP2 RVA 0x2b59620
-uint TypedVariant::GetElementSize() const { return m_value.GetElementSize(); }
 
-// Linux XP2 RVA 0x24295b0
-void TypedVariant::Clear() {
-    m_type.m_type = VariantValueType::dvt_None;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Clear();
-}
 
-// Linux XP2 RVA 0x28ec5a0
-void TypedVariant::Set(float value) {
-    m_type.m_type = VariantValueType::dvt_Float;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Set(value);
-}
 
-// Linux XP2 RVA 0x2d4cee0
-void TypedVariant::Set(int64 value) {
-    m_type.m_type = VariantValueType::dvt_Int64;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Set(value);
-}
 
-// Linux XP2 RVA 0x2d4cef0
-void TypedVariant::Set(uint64 value) {
-    m_type.m_type = VariantValueType::dvt_UInt64;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Set(value);
-}
 
-// Linux XP2 RVA 0x2d4cf00
-void TypedVariant::Set(const char* value) {
-    m_type.m_type = VariantValueType::dvt_char8;
-    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
-    m_value.Set(value, 0);
-}
 
-// Linux XP2 RVA 0x206fd10
-bool TypedVariant::IsArray() const {
-    return m_value.HasFlag(ArrayVariant::ElementFlags::ValueIsArray);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x263d350
 TypedVariant::operator bool() const {

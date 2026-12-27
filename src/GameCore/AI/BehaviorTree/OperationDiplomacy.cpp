@@ -15,6 +15,7 @@
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.inl"
+#include "au/GameCore/AI/BehaviorTree/OperationDiplomacy.cpp.h"
 
 namespace GameCore::AI {
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;

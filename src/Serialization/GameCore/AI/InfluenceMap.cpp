@@ -1,6 +1,7 @@
 #include "FAutoVariableCopy.inl"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/InfluenceMap.cpp.h"
 
 namespace Serialization {
 

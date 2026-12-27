@@ -9,6 +9,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/AllianceCombatsAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

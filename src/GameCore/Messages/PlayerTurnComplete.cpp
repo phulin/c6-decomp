@@ -30,6 +30,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
+#include "au/GameCore/Messages/PlayerTurnComplete.cpp.h"
 
 // Linux XP2 RVA 0x2d28130
 bool GameCore::Messages::PlayerTurnComplete::GetUnreadiesTurn() const {
@@ -124,7 +125,7 @@ void PlayerTurnComplete::Execute() const {
             }
 
             GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xa7b85261u),
+                0xa7b85261u,
                 static_cast<int>(player.GetID()));
         } else if (GameCore::Player::Processor::IsTurnComplete(player)) {
             unsigned long long loggingEnabled = 1;

@@ -107,6 +107,7 @@
 #include "RecycledIDContainer.inl"
 #include "Types/Vector.inl"
 #include "Types/VectorSize.inl"
+#include "au/GameCore/AI/Religious.cpp.h"
 #include <cmath>
 
 namespace GameCore {
@@ -153,10 +154,7 @@ Religious::Religious()
 // Linux XP2 RVA 0x2172c20
 Religious::~Religious() = default;
 
-// Linux XP2 RVA 0x2127fa0
-GameCore::FixedPoint Religious::YieldBonus(GameCore::YieldTypes yield) const {
-    return m_yieldPriorityBoost.get()[static_cast<int>(yield)];
-}
+
 
 // Linux XP2 RVA 0x2171d60
 bool Religious::Initialize(GameCore::Player::Instance* player) {
@@ -585,16 +583,7 @@ bool Religious::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     return true;
 }
 
-// Linux XP2 RVA 0x2174c30
-bool Religious::ClaimedHeroes(GameCore::UnitTypes unit) {
-    const Game::HeroesManager& heroes = Game::HeroesManager::Get();
-    const GameCore::HeroClassTypes heroType =
-        static_cast<GameCore::HeroClassTypes>(Game::HeroesManager::GetUnitHeroClassType(unit));
-    if (heroType != static_cast<GameCore::HeroClassTypes>(-1)) {
-        if (heroes.GetHeroClaimPlayer(heroType) == m_player->GetID()) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2174cc0
 GameCore::AI::OffTurnProcessingStatus Religious::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
@@ -937,21 +926,11 @@ void Religious::LogBeliefAnalyzers() {
     }
 }
 
-// Linux XP2 RVA 0x21761c0
-void Religious::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
-    InitializeArchive();
-    m_player = owner;
-}
 
-// Linux XP2 RVA 0x2183460
-FAutoArchive & Religious::GetAutoArchive() {
-    return m_syncArchive;
-}
 
-// Linux XP2 RVA 0x2b624c0
-void Religious::ChoosePantheon() {
-    m_mustFoundPantheon = true;
-}
+
+
+
 
 // Linux XP2 RVA 0x2ca03e0
 void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
@@ -960,20 +939,13 @@ void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x21d6410
-bool GameCore::AI::Religious::IsReligionComplete() const { return m_isReligionComplete.get(); }
 
-// Linux XP2 RVA 0x20ddec0
-GameCore::ReligionTypes GameCore::AI::Religious::GetFavoredReligion() const { return m_favoredReligion.get(); }
+
+
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2172c40
-void Religious::InitializeArchive() {
-    m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_RELIGION}.GetBits()
-        : UINT32_MAX);
-}
+
 
 // Linux XP2 RVA 0x21738a0
 GameCore::PlayerTypes Religious::GetOwner() const {

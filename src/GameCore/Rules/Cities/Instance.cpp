@@ -63,6 +63,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Cities/Instance.cpp.h"
 
 // Linux XP2 RVA 0x2bd4320
 void GameCore::Rules::Cities::Instance::InitializePostLoad() {

@@ -2,6 +2,7 @@
 #include "GameCore/UTF8TextReader.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "String/Buffer.inl"
+#include "au/GameCore/Serializer/DatabaseLoader.cpp.h"
 
 namespace Path {
 void GetFileExtension(const wchar_t*, wchar_t*, std::size_t);
@@ -36,10 +37,6 @@ bool DatabaseLoader::LoadDatabaseXML(const Types::IOPath* path) {
                                                            static_cast<std::size_t>(-1), m_QueryCache)) == 0;
 }
 
-// Linux XP2 RVA 0x2d325a0
-bool DatabaseLoader::LoadDatabaseSQL(const Types::IOPath* path) {
-    if (!m_TextReader.Open(path)) return false;
-    return m_Connection.ExecuteMultiple(m_TextReader.GetText(), -1);
-}
+
 
 } // namespace GameCore::Serializer

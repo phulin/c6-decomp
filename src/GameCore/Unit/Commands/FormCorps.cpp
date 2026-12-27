@@ -32,6 +32,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Commands/FormCorps.cpp.h"
 
 #include <EASTL/fixed_vector.h>
 #include <algorithm>

@@ -12,13 +12,11 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.cpp.h"
 
 namespace GameCore::Game::History::OnPlotTriggerGoodyHut {
 
-// Linux XP2 RVA 0x29e2f20
-Message::Handle SubscribeToSignal() {
-    return Game::GetInstance().GetSignals().OnPlotTriggerGoodyHut.Subscribe(&HandleSignal);
-}
+
 
 // Linux XP2 RVA 0x29e2f90
 void HandleSignal(const Map::Plot::Instance* pkPlot, GoodyHutTypes eGoodyHutType) {

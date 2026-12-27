@@ -33,6 +33,7 @@
 #include "Platform/Memory.hpp"
 #include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
+#include "au/GameEffects/ModifierSystem.cpp.h"
 
 namespace GameEffects {
 
@@ -41,14 +42,11 @@ ModifierSystem::~ModifierSystem() = default;
 
 } // namespace GameEffects
 
-// Linux XP2 RVA 0x232f070
-int GameEffects::ModifierSystem::GetNextModifierId() const { return m_nextModifierId; }
 
-// Linux XP2 RVA 0x232f080
-void GameEffects::ModifierSystem::SetNextModifierId(int value) { this->m_nextModifierId = value; }
 
-// Linux XP2 RVA 0x232f090
-GameEffects::ModifierLibrary & GameEffects::ModifierSystem::GetLibrary() { return m_ModifierLibrary; }
+
+
+
 
 // Linux XP2 RVA 0x2331500
 int GameEffects::ModifierSystem::GetModifierAffectedByCount(
@@ -75,16 +73,9 @@ void GameEffects::ModifierSystem::ClearAllModifiers() {
     modifiers.clear();
 }
 
-// Linux XP2 RVA 0x23289b0
-void GameEffects::ModifierSystem::ClearAllModifierDefinitions() {
-    m_ModifierDefinitions.clear();
-}
 
-// Linux XP2 RVA 0x2328cf0
-void GameEffects::ModifierSystem::Initialize() {
-    m_ModifierLibrary.Initialize();
-    m_CollectionOwnerTypeId = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
-}
+
+
 
 // Linux XP2 RVA 0x232efd0
 GameEffects::ModifierSystem::ModifierSystem(GameEffects::Instance& gameEffects)

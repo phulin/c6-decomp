@@ -15,6 +15,7 @@
 #include "Platform/Functions.hpp"
 #include "Serialization/Functions.hpp"
 #include "Serialization/Sequence.inl"
+#include "au/GameCore/ObjectPairing/Manager.cpp.h"
 
 namespace GameCore::ObjectPairing {
 

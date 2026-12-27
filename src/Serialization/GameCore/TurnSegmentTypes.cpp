@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/TurnSegmentTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/TurnSegmentTypes.cpp.h"
 
 namespace Serialization {
 

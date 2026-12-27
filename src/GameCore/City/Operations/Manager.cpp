@@ -11,6 +11,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/City/Operations/Manager.cpp.h"
 
 // Linux XP2 RVA 0x2822b30
 const GameCore::City::Operations::Manager& GameCore::City::Operations::Manager::Get() {

@@ -4,6 +4,7 @@
 #include "GameCore/Definition/LeaderCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Leader.hpp"
+#include "au/GameCore/Definition/LeaderCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -31,15 +32,8 @@ GameCore::Definition::Leader * LeaderCollectionBuilder::BuildDefinition(::Databa
     return row;
 }
 
-// Linux XP2 RVA 0x2201640
-const char * LeaderCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Leaders";
-}
 
-// Linux XP2 RVA 0x2201650
-const char * LeaderCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, InheritFrom, IsBarbarianLeader, LeaderType, Name, OperationList, SameSexPercentage, "
-           "SceneLayers, Sex FROM Leaders ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

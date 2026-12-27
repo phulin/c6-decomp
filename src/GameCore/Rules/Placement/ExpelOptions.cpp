@@ -9,6 +9,7 @@
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Rules/Placement/ExpelOptions.cpp.h"
 
 namespace GameCore::Rules::Placement {
 
@@ -23,10 +24,8 @@ void ExpelOptions::Clear() {
     kExpellee.Reset();
 }
 
-// Linux XP2 RVA 0x2bf1080
-void ExpelOptions::SetExpeller(Player::ComponentID id) { kExpeller = id; }
 
-// Linux XP2 RVA 0x2bf1090
-void ExpelOptions::SetFailureAction(FailureAction action) { eOnFailureAction = action; }
+
+
 
 } // namespace GameCore::Rules::Placement

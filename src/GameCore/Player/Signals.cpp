@@ -6,6 +6,7 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Player/Signals.cpp.h"
 
 namespace GameCore::Player {
 

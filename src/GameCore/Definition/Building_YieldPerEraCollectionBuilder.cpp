@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Building_YieldPerEraCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building_YieldPerEra.hpp"
+#include "au/GameCore/Definition/Building_YieldPerEraCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::Building_YieldPerEra * Building_YieldPerEraCollectionBuild
     return row;
 }
 
-// Linux XP2 RVA 0x21eeba0
-const char * Building_YieldPerEraCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Building_YieldsPerEra";
-}
 
-// Linux XP2 RVA 0x21eebb0
-const char * Building_YieldPerEraCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BuildingType, YieldChange, YieldType FROM Building_YieldsPerEra ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

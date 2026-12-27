@@ -36,16 +36,14 @@
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
+#include "au/GameCore/Lua/IUnit.cpp.h"
 
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ce2ee0
 void IUnit::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2ce2f20
-int32 IUnit::lIsHero(lua_State * L) {
-    return BasicLuaMethod(L, &Unit::Instance::IsHero);
-}
+
 
 // Linux XP2 RVA 0x2ce1050
 void IUnit::PushMethods(lua_State* L, int t) {
@@ -249,15 +247,9 @@ int32 IUnit::lChangeMovesRemaining(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Instance::ChangeMovesRemaining);
 }
 
-// Linux XP2 RVA 0x2ce2f00
-int32 IUnit::lSetActionCharges(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Instance::SetActionCharges);
-}
 
-// Linux XP2 RVA 0x2ce2f10
-int32 IUnit::lChangeActionCharges(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Instance::ChangeActionCharges);
-}
+
+
 
 // Linux XP2 RVA 0x2ce1c70
 int32 IUnit::lGetID(lua_State* L) {
@@ -433,11 +425,7 @@ int32 IUnit::lGetParkCharges(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2ce2680
-int32 IUnit::lGetActionCharges(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetActionCharges());
-    return 1;
-}
+
 
 // Linux XP2 RVA 0x2ce26f0
 int32 IUnit::lGetMilitaryFormation(lua_State* L) {
@@ -537,11 +525,7 @@ int32 IUnit::lGetExtraMoves(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2ce26b0
-int32 IUnit::lGetHeroClassType(lua_State* L) {
-    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetHero().GetClass()));
-    return 1;
-}
+
 
 // Linux XP2 RVA 0x2ce2150
 int32 IUnit::lGetUpgradeCost(lua_State* L) {
@@ -678,7 +662,7 @@ int32 IUnit::lSetProperty(lua_State* L) {
     uint key;
     const auto result = Utility::SetProperty(L, 2, instance->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
-        Reporting::Event::Send(Reporting::Event::Type(0xbba42db5u), instance->GetComponentID(), int(key));
+        Reporting::Event::Send(0xbba42db5u, instance->GetComponentID(), int(key));
     return 0;
 }
 

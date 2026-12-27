@@ -74,6 +74,7 @@
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Rules/Combat/Instance.cpp.h"
 
 namespace GameCore::Rules::Combat {
 
@@ -895,27 +896,7 @@ bool Instance::CanAttackPlayer(PlayerTypes eAttackingPlayer,
 }
 
 
-// Linux XP2 RVA 0x2bde0b0
-FixedPoint Instance::GetMiscellaneousAttackBonus(
-    const Unit::Instance* pkUnit, PlayerTypes, ::GameCore::Combat::Results* pkResults) {
-    FixedPoint xReturnValue(0);
-    const int iPerLuxuryAttackModifier =
-        pkUnit->GetCombatModifiers().GetPerLuxuryAttackModifier();
-    if (iPerLuxuryAttackModifier > 0) {
-        const int iOwnedLuxuryCount = Context::Globals::GetPlayer(pkUnit->GetOwner())
-            .GetResources().GetNumOwnedLuxuries();
-        xReturnValue = pkUnit->GetCombatModifiers().GetPerLuxuryAttackModifier() *
-            iOwnedLuxuryCount;
-        if (pkResults) {
-            Localization::String szString = Localization::Lookup(
-                "LOC_COMBAT_PREVIEW_LUXURY_ATTACK_BONUS_DESC");
-            szString << xReturnValue.AsInt();
-            pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                                      ::GameCore::Combat::Member::ASSIST, szString);
-        }
-    }
-    return xReturnValue;
-}
+
 
 // Linux XP2 RVA 0x2bda540
 FixedPoint Instance::GetBonusesVsOpponent(
@@ -1267,36 +1248,7 @@ FixedPoint Instance::GetReligiousSupportBonus(
     return xReturnValue;
 }
 
-// Linux XP2 RVA 0x2bdbbd0
-FixedPoint Instance::GetDiplomaticCombatBonus(
-    const Unit::Instance* pkCombatUnit,
-    CombatTypes eCombatType,
-    bool bAttacker,
-    ::GameCore::Combat::Results* pkResults) {
-    FixedPoint xReturnValue(0);
-    if (pkCombatUnit) {
-        const PlayerTypes eOwner = pkCombatUnit->GetOwner();
-        if (eOwner != PlayerTypes::NO_PLAYER) {
-            Player::Instance& kPlayer = Context::Globals::EditPlayer(eOwner);
-            Player::Diplomacy& kDiplomacy = kPlayer.EditDiplomacy();
-            xReturnValue = kDiplomacy.GetCurrentDiplomaticCombatModifier(
-                eCombatType == CombatTypes::COMBAT_RELIGIOUS);
-            if (xReturnValue != FixedPoint(0) && pkResults) {
-                Localization::String szString = Localization::Lookup(
-                    "LOC_COMBAT_PREVIEW_ESPIONAGE_BONUS");
-                szString << xReturnValue.AsInt();
-                if (bAttacker) {
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                        ::GameCore::Combat::Member::MODIFIER, szString);
-                } else {
-                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-                        ::GameCore::Combat::Member::MODIFIER, szString);
-                }
-            }
-        }
-    }
-    return xReturnValue;
-}
+
 
 // Linux XP2 RVA 0x2bdbce0
 FixedPoint Instance::GetEspionageCombatBonus(
@@ -2458,24 +2410,7 @@ FixedPoint Instance::GetAttackStrengthModifier(
     return xBonus + xPenalty;
 }
 
-// Linux XP2 RVA 0x2bde350
-FixedPoint Instance::GetGovernorAgainstDistrictCombatBonus(
-    const Unit::Instance* pkCombatant, CombatTypes, ::GameCore::Combat::Results* pkResults) {
-    if (pkCombatant->GetReligion().GetReligiousStrength() > 0) return FixedPoint(0);
-    if (!pkCombatant) return FixedPoint(0);
-    if (pkCombatant->GetCombatModifiers().GetCombatBonusAgainstDistrict() <= 0) {
-        return FixedPoint(0);
-    }
-    int iCombat = pkCombatant->GetCombatModifiers().GetCombatBonusAgainstDistrict();
-    Localization::String szString = Localization::Lookup(
-        "LOC_COMBAT_PREVIEW_CITY_GOVERNOR_ATTACK_DISTRICT_COMBAT_BONUS");
-    szString << iCombat;
-    if (pkResults) {
-        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                                  ::GameCore::Combat::Member::MODIFIER, szString);
-    }
-    return FixedPoint(iCombat);
-}
+
 
 // Linux XP2 RVA 0x2bde220
 FixedPoint Instance::GetAmphibiousAttackPenalty(

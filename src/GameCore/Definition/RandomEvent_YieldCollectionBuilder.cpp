@@ -2,19 +2,13 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomEvent_YieldCollectionBuilder.hpp"
 #include "GameCore/Definition/RandomEvent_Yield.hpp"
+#include "au/GameCore/Definition/RandomEvent_YieldCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x2209ed0
-const char * RandomEvent_YieldCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomEvent_Yields";
-}
 
-// Linux XP2 RVA 0x2209ee0
-const char * RandomEvent_YieldCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Amount, FeatureType, Percentage, RandomEventType, ReplaceFeature, Turn, YieldType FROM"
-           " RandomEvent_Yields ORDER BY rowid";
-}
+
+
 
 // Linux XP2 RVA 0x2209d40
 RandomEvent_Yield * RandomEvent_YieldCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {

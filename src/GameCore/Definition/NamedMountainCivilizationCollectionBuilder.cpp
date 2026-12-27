@@ -1,6 +1,7 @@
 #include "GameCore/Definition/NamedMountainCivilizationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedMountainCivilization.hpp"
+#include "au/GameCore/Definition/NamedMountainCivilizationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::NamedMountainCivilization * NamedMountainCivilizationColle
     return row;
 }
 
-// Linux XP2 RVA 0x2203e00
-const char * NamedMountainCivilizationCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from NamedMountainCivilizations";
-}
 
-// Linux XP2 RVA 0x2203e10
-const char * NamedMountainCivilizationCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationType, NamedMountainType FROM NamedMountainCivilizations ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

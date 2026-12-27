@@ -21,6 +21,7 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Unit/FormationAccess.inl"
+#include "au/GameCore/Player/Diplomacy.cpp.h"
 
 namespace GameCore::Player {
 
@@ -350,7 +351,7 @@ void Diplomacy::Initialize(GameCore::Player::Instance * pPlayer,
     m_aDynamicBonuses.edit().clear();
     m_heldMessages.edit().clear();
     Reset(kParams);
-    Reporting::Event::Send(Reporting::Event::Type(0x52e2805cu),
+    Reporting::Event::Send(0x52e2805cu,
                            static_cast<int>(GetPlayer().GetID()), 1);
 }
 
@@ -455,25 +456,13 @@ void Diplomacy::Reset(const PlayerDiploInitParameters& kParams) {
     m_abUnitsBlockedEntry.edit().resize(iUnitCount, false);
 }
 
-// Linux XP2 RVA 0x2421780
-void Diplomacy::SetNoOccupationPenalties(bool value) {
-    m_bNoOccupationPenalties = value;
-}
 
-// Linux XP2 RVA 0x2429200
-void Diplomacy::SetAllianceTourismMultiplier(int rate) { m_AllianceTourismMultiplier = rate; }
 
-// Linux XP2 RVA 0x281a2f0
-void Diplomacy::ChangeNumCitiesLiberated(GameCore::PlayerTypes other, int delta) {
-    auto& count = m_iCitiesLiberated.edit()[static_cast<long long>(other)];
-    count = int(unsigned(count) + unsigned(delta));
-}
 
-// Linux XP2 RVA 0x281a3d0
-void Diplomacy::ChangeNumCitiesRazed(GameCore::PlayerTypes other, int delta) {
-    auto& count = m_iCitiesRazed.edit()[static_cast<long long>(other)];
-    count = int(unsigned(count) + unsigned(delta));
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2aac210
 void Diplomacy::SetOccupyingOriginalCity(GameCore::PlayerTypes other, bool value) {
@@ -488,215 +477,89 @@ GameCore::AI::DiplomaticStates Diplomacy::GetDiplomaticState(GameCore::PlayerTyp
 // Linux XP2 RVA 0x2aa0a90
 Diplomacy::~Diplomacy() = default;
 
-// Linux XP2 RVA 0x206dec0
-GameCore::DiplomaticVisibilityTypes Diplomacy::GetVisibilityOn(GameCore::PlayerTypes player) const {
-    return m_diplomaticVisibility.get()[static_cast<size_t>(player)];
-}
 
-// Linux XP2 RVA 0x206df80
-int Diplomacy::NukesUsedAgainstMe(GameCore::PlayerTypes ePlayer) const {
-    return m_iNukesUsedAgainstYou.get()[static_cast<size_t>(ePlayer)];
-}
 
-// Linux XP2 RVA 0x2421510
-void Diplomacy::ChangeAlliedWarWarmongerDiscount(int iDelta) {
-    m_iAlliedWarWarmongerDiscount = m_iAlliedWarWarmongerDiscount.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x24216e0
-void Diplomacy::ChangeJointWarExperienceRange(int iDelta) {
-    m_iJointWarExperienceRange = m_iJointWarExperienceRange.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x2421710
-void Diplomacy::ChangeJointWarPlunderMultiplier(int iDelta) {
-    m_iJointWarPlunderMultiplier = m_iJointWarPlunderMultiplier.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x2421750
-void Diplomacy::SetMaxWarmongerPercent(int iValue) {
-    m_iMaxWarmongerPercent = iValue;
-}
 
-// Linux XP2 RVA 0x2423240
-void Diplomacy::ChangeEnemyWarWearinessMultiplier(int iDelta) {
-    m_iEnemyWarWearinessMultiplier = m_iEnemyWarWearinessMultiplier.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x2423260
-void Diplomacy::ChangeDomesticWarWearinessMultiplier(int iDelta) {
-    m_iDomesticWarWearinessMultiplier = m_iDomesticWarWearinessMultiplier.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x2423280
-void Diplomacy::ChangeOverallWarWearinessMultiplier(int iDelta) {
-    m_iOverallWarWearinessMultiplier = m_iOverallWarWearinessMultiplier.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x2423670
-int Diplomacy::GetNumSurpriseWarsDeclared() const {
-    return m_iNumSurpriseWarsDeclared.get();
-}
 
-// Linux XP2 RVA 0x2423680
-int Diplomacy::GetTurnLastSurpriseWarInitiated() const {
-    return m_iTurnLastSurpriseWarInitiated.get();
-}
 
-// Linux XP2 RVA 0x2425080
-int Diplomacy::GetNumTilesCultureBombed(GameCore::PlayerTypes ePlayer) const {
-    return m_iTilesCultureBombed.get()[static_cast<size_t>(ePlayer)];
-}
 
-// Linux XP2 RVA 0x2426310
-int Diplomacy::GetWarmongerModifierWith(GameCore::PlayerTypes ePlayer) const {
-    return GetGrievancesFromPlayer(ePlayer);
-}
 
-// Linux XP2 RVA 0x24289f0
-void Diplomacy::ChangeAlliancePointsForCommonEnemyModifier(int iChange) {
-    m_iAlliancePointsForCommonEnemyModifier = m_iAlliancePointsForCommonEnemyModifier.get() + iChange;
-}
 
-// Linux XP2 RVA 0x2428a20
-void Diplomacy::ChangeAlliancePointsModifier(int iChange) {
-    m_iAlliancePointsForModifier = m_iAlliancePointsForModifier.get() + iChange;
-}
 
-// Linux XP2 RVA 0x2428a50
-void Diplomacy::ChangeAlliancePointsForTradeModifier(int iChange) {
-    m_iAlliancePointsForTradeModifier = m_iAlliancePointsForTradeModifier.get() + iChange;
-}
 
-// Linux XP2 RVA 0x2428a80
-void Diplomacy::SetAlliancesProvideSharedVis(bool bNewValue) {
-    m_bAllAlliancesProvideSharedVis = bNewValue;
-}
 
-// Linux XP2 RVA 0x2429110
-void Diplomacy::SetAllianceCultureMultiplier(int multiplier) {
-    m_AllianceCultureMultiplier = multiplier;
-}
 
-// Linux XP2 RVA 0x2429140
-void Diplomacy::SetAllianceEnvoysIncrease(int multiplier) {
-    m_AllianceEnvoysMultiplier = multiplier;
-}
 
-// Linux XP2 RVA 0x2429170
-void Diplomacy::SetAllianceReligiousPressureIncrease(int multiplier) {
-    m_AllianceReligiousPressureMultiplier = multiplier;
-}
 
-// Linux XP2 RVA 0x24291a0
-void Diplomacy::SetAllianceResearchTurns(int turns) {
-    m_AllianceResearchTurns = turns;
-}
 
-// Linux XP2 RVA 0x24291d0
-void Diplomacy::SetAllianceScienceMultiplier(int multiplier) {
-    m_AllianceScienceMultiplier = multiplier;
-}
 
-// Linux XP2 RVA 0x2429230
-void Diplomacy::SetAllianceFaithFromCitizens(int multiplier) {
-    m_AllianceFaithPerCitizen = multiplier;
-}
 
-// Linux XP2 RVA 0x2429320
-int Diplomacy::GetNumWarsDeclared() const {
-    return m_iNumWarsDeclared.get();
-}
 
-// Linux XP2 RVA 0x2429330
-int Diplomacy::GetTurnLastWarInitiated() const {
-    return m_iTurnLastWarInitiated.get();
-}
 
-// Linux XP2 RVA 0x2429340
-int Diplomacy::GetTurnLastWarReceived() const {
-    return m_iTurnLastWarReceived.get();
-}
 
-// Linux XP2 RVA 0x2429b10
-int Diplomacy::GetNumCitiesLiberated(GameCore::PlayerTypes ePlayer) const {
-    return m_iCitiesLiberated.get()[static_cast<size_t>(ePlayer)];
-}
 
-// Linux XP2 RVA 0x2429bc0
-int Diplomacy::GetNumCitiesRazed(GameCore::PlayerTypes ePlayer) const {
-    return m_iCitiesRazed.get()[static_cast<size_t>(ePlayer)];
-}
 
-// Linux XP2 RVA 0x242bd80
-void Diplomacy::ChangeGrievanceDecayModifier(int iDelta) {
-    m_iGrievanceDecayModifier = m_iGrievanceDecayModifier.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x242bdb0
-void Diplomacy::ChangeGrievanceGenerationModifier(int iDelta) {
-    m_iGrievanceGenerationModifier = m_iGrievanceGenerationModifier.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x242d3e0
-void Diplomacy::SetGrievanceDecayDisabled(bool bNewValue) {
-    m_bGrievanceDecayDisabled = bNewValue;
-}
 
-// Linux XP2 RVA 0x242d6e0
-void Diplomacy::ChangeFavorPerDelegation(int iNewValue) {
-    m_iFavorPerDelegation = m_iFavorPerDelegation.get() + iNewValue;
-}
 
-// Linux XP2 RVA 0x242d710
-void Diplomacy::ChangeFavorPerEmbassy(int iNewValue) {
-    m_iFavorPerEmbassy = m_iFavorPerEmbassy.get() + iNewValue;
-}
 
-// Linux XP2 RVA 0x289be70
-bool Diplomacy::IsNoOccupationPenalties() const {
-    return m_bNoOccupationPenalties.get();
-}
 
-// Linux XP2 RVA 0x28e1290
-int Diplomacy::GetOverallWarWearinessMultiplier() const {
-    return m_iOverallWarWearinessMultiplier.get();
-}
 
-// Linux XP2 RVA 0x28e12a0
-int Diplomacy::GetEnemyWarWearinessMultiplier() const {
-    return m_iEnemyWarWearinessMultiplier.get();
-}
 
-// Linux XP2 RVA 0x28e12b0
-int Diplomacy::GetDomesticWarWearinessMultiplier() const {
-    return m_iDomesticWarWearinessMultiplier.get();
-}
 
-// Linux XP2 RVA 0x2988100
-int Diplomacy::GetAllianceResearchTurns() const {
-    return m_AllianceResearchTurns.get();
-}
 
-// Linux XP2 RVA 0x2988420
-bool Diplomacy::IsAlliancesProvideSharedVis() const {
-    return m_bAllAlliancesProvideSharedVis.get();
-}
 
-// Linux XP2 RVA 0x2988790
-int Diplomacy::GetAlliancePointsForTradeModifier() const {
-    return m_iAlliancePointsForTradeModifier.get();
-}
 
-// Linux XP2 RVA 0x29887a0
-int Diplomacy::GetAlliancePointsForCommonEnemyModifier() const {
-    return m_iAlliancePointsForCommonEnemyModifier.get();
-}
 
-// Linux XP2 RVA 0x29887c0
-int Diplomacy::GetAlliancePointsModifier() const {
-    return m_iAlliancePointsForModifier.get();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2aa73f0
 bool Diplomacy::HasCityConvertedBy(GameCore::PlayerTypes ePlayer) const {
@@ -758,15 +621,9 @@ int Diplomacy::GetFavorPerEmbassy() const {
     return m_iFavorPerEmbassy.get();
 }
 
-// Linux XP2 RVA 0x2be5b50
-void Diplomacy::ChangeNumTilesCultureBombed(GameCore::PlayerTypes ePlayer, int iDelta) {
-    m_iTilesCultureBombed.edit()[static_cast<size_t>(ePlayer)] += iDelta;
-}
 
-// Linux XP2 RVA 0x2428e40
-void Diplomacy::SetWarmongerScalingMultiplier(GameCore::FixedPoint xNewValue) {
-    m_xWarmongerScalingMultiplier = xNewValue;
-}
+
+
 
 // Linux XP2 RVA 0x2aa7290
 bool Diplomacy::HasDenounced(GameCore::PlayerTypes ePlayer) const {
@@ -965,8 +822,7 @@ void Diplomacy::AddBannedDiploActionsSpecificCivilizations(GameCore::AI::Diploma
 
 } // namespace GameCore::Player
 
-// Linux XP2 RVA 0x2166c40
-bool GameCore::Player::Diplomacy::CanEnforceBorders() const { return m_bCanEnforceBorders.get(); }
+
 
 namespace GameCore::Player {
 
@@ -1026,7 +882,7 @@ void Diplomacy::ApplyGrievancesFromPlayer(PlayerTypes ePlayer, int iDelta,
 
     Game::DiplomaticRelations::Edit().ChangeGrievanceAndTension(
         GetPlayer().GetID(), ePlayer, adjustedDelta);
-    Reporting::Event::Send(Reporting::Event::Type(0x7989583fu),
+    Reporting::Event::Send(0x7989583fu,
                            static_cast<int>(GetPlayer().GetID()),
                            static_cast<int>(ePlayer));
 
@@ -1158,7 +1014,7 @@ void Diplomacy::SetHasOpenBordersFrom(PlayerTypes player, bool value) {
             &Manager::GetInstance().GetPlayer(player));
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x52e2805cu), static_cast<int>(GetPlayer().GetID()), value);
+    Reporting::Event::Send(0x52e2805cu, static_cast<int>(GetPlayer().GetID()), value);
 }
 
 // Linux XP2 RVA 0x2aa7240
@@ -1517,7 +1373,7 @@ void Diplomacy::IndividualMakePeaceWith(PlayerTypes eRecipient, bool isTeamPeace
             Reporting::Value(0x876d1a64u, static_cast<int>(eRecipient)));
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x41d2c9c0u),
+    Reporting::Event::Send(0x41d2c9c0u,
                           static_cast<int>(GetPlayer().GetID()), static_cast<int>(eRecipient));
 }
 
@@ -1683,10 +1539,7 @@ void Diplomacy::SetBlockedEntry(UnitTypes eUnit, bool bNewValue) {
     }
 }
 
-// Linux XP2 RVA 0x242b0a0
-void Diplomacy::ChangeBannedDiploActions(AI::DiplomaticActions eAction, int iChange) {
-    m_aiBannedDiploActions.edit()[unsigned(eAction)] += iChange;
-}
+
 
 // Linux XP2 RVA 0x2aa72f0
 bool Diplomacy::GetBannedDiploActions(AI::DiplomaticActions eAction) const {
@@ -2051,12 +1904,7 @@ void Diplomacy::SetHasMet(PlayerTypes ePlayer) {
     Game::DiplomaticRelations::Edit().SetHasMet(GetPlayer().GetID(), ePlayer);
 }
 
-// Linux XP2 RVA 0x2aafcc0
-void Diplomacy::ChangeYieldPerEmbassy(int iAmount, YieldTypes eYield) {
-    if (int(eYield) == -1) return;
-    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
-    m_aYieldPerEmbassy.edit()[index] = iAmount;
-}
+
 
 // Linux XP2 RVA 0x2aafbd0
 int Diplomacy::CalculateYieldPerEmbassy(YieldTypes eYield) const {
@@ -2088,12 +1936,7 @@ int Diplomacy::CalculateFavorPerEmbassy() const {
     return count * rate;
 }
 
-// Linux XP2 RVA 0x2aafb30
-void Diplomacy::ChangeYieldPerDelegation(int iAmount, YieldTypes eYield) {
-    if (int(eYield) == -1) return;
-    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
-    m_aYieldPerDelegation.edit()[index] = iAmount;
-}
+
 
 // Linux XP2 RVA 0x2aafa40
 int Diplomacy::CalculateYieldPerDelegation(YieldTypes eYield) const {
@@ -2183,7 +2026,7 @@ void Diplomacy::SetCanEnforceBorders(bool value) {
             Reporting::Notification::Send(pkPlayer->GetID(), Reporting::Notification::Type(0x84ad28f0u), kExpelPlot, szMessage, szSummary);
         }
     }
-    Reporting::Event::Send(Reporting::Event::Type(0x52e2805cu), static_cast<int>(GetPlayer().GetID()), !value);
+    Reporting::Event::Send(0x52e2805cu, static_cast<int>(GetPlayer().GetID()), !value);
 }
 
 // Linux XP2 RVA 0x2aaa300
@@ -2638,7 +2481,7 @@ void Diplomacy::SetVisibilityOn(PlayerTypes player, DiplomaticVisibilityTypes ne
     if (newVisibility >= DiplomaticVisibilityTypes(5)) newVisibility = DiplomaticVisibilityTypes(4);
     if (m_diplomaticVisibility.get()[static_cast<size_t>(player)] == newVisibility) return;
     m_diplomaticVisibility.edit()[static_cast<size_t>(player)] = newVisibility;
-    Reporting::Event::Send(Reporting::Event::Type(0x3b09d4beu), static_cast<int>(GetPlayer().GetID()), static_cast<int>(player));
+    Reporting::Event::Send(0x3b09d4beu, static_cast<int>(GetPlayer().GetID()), static_cast<int>(player));
 }
 
 // Linux XP2 RVA 0x2aa61d0
@@ -4706,7 +4549,7 @@ void Diplomacy::IndividualDeclareWarOn(GameCore::PlayerTypes eRecipient,
             Reporting::Value(0x876d1a64u, static_cast<int>(eRecipient)));
     }
 
-    Reporting::Event::Send(Reporting::Event::Type(0x7dddaff1u),
+    Reporting::Event::Send(0x7dddaff1u,
                            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eRecipient));
 }
 

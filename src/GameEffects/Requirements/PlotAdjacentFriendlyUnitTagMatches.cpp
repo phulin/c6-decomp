@@ -28,6 +28,7 @@
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameEffects/Requirements/PlotAdjacentFriendlyUnitTagMatches.cpp.h"
 
 namespace GameEffects::Requirements {
 

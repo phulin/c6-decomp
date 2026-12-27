@@ -132,6 +132,7 @@
 #include "GameCore/AI/BehaviorTree/NodeTypes.hpp"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "au/GameCore/AI/BehaviorTree/BehaviorTree.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -714,10 +715,7 @@ unsigned int BehaviorTree::ParentUpdate(unsigned int index) {
     return 0;
 }
 
-// Linux XP2 RVA 0x1fcce50
-void BehaviorTree::AssignTrigger(const GameModifierAnalysis& trigger) {
-    m_trigger = trigger;
-}
+
 
 // Linux XP2 RVA 0x1fcce60
 IDType BehaviorTree::GetControlId() const {
@@ -729,37 +727,20 @@ IDType BehaviorTree::GetTreeId() const {
     return m_parent ? m_parent->GetTreeId() : m_treeId.get();
 }
 
-// Linux XP2 RVA 0x1fe4d20
-void BehaviorTree::ChangeOwnerName(const ::String::Basic& name) {
-    m_ownerName = name;
-}
 
-// Linux XP2 RVA 0x1fe4d30
-void BehaviorTree::SetPresentValue(GameCore::FixedPoint value) {
-    m_presentValue = value;
-}
 
-// Linux XP2 RVA 0x214eeb0
-Control::ControlPriority BehaviorTree::GetRecruitPriority() const {
-    if (m_recruitPriority != Control::ControlPriority::CP_INVALID_PRIORITY)
-        return m_recruitPriority.get();
-    return GetRequestPriority();
-}
+
+
+
 
 // Linux XP2 RVA 0x214f930
 Control::ControlPriority BehaviorTree::GetRequestPriority() const {
     return m_parent ? m_parent->GetRequestPriority() : m_requestPriority.get();
 }
 
-// Linux XP2 RVA 0x1fe4d40
-void BehaviorTree::SetRecruitPriority(GameCore::AI::Control::ControlPriority priority) {
-    m_recruitPriority = priority;
-}
 
-// Linux XP2 RVA 0x1fe5980
-void BehaviorTree::MarkForDestroy() {
-    m_markForDestroy = true;
-}
+
+
 
 // Linux XP2 RVA 0x26b5c90
 BehaviorTree::~BehaviorTree() {
@@ -896,20 +877,11 @@ void BehaviorTree::RemoveContract(IDType id) {
         m_managedContracts.edit().end());
 }
 
-// Linux XP2 RVA 0x26b7760
-const ::String::Basic& BehaviorTree::GetTreeName() const {
-    return m_name.get();
-}
 
-// Linux XP2 RVA 0x26d72c0
-GameCore::FixedPoint BehaviorTree::GetPresentValue() const {
-    return m_presentValue.get();
-}
 
-// Linux XP2 RVA 0x26e5860
-bool BehaviorTree::IsInitialized() const {
-    return m_numNodes.get() != 0;
-}
+
+
+
 
 // Linux XP2 RVA 0x26b7460
 void BehaviorTree::SyncDefsToBlackboard() {
@@ -923,27 +895,14 @@ unsigned int BehaviorTree::DefaultNextIndexFunction(unsigned int index, const Ga
     return index + 1;
 }
 
-// Linux XP2 RVA 0x26dc9a0
-void BehaviorTree::Activate() {
-    m_isActive = true;
-}
 
-// Linux XP2 RVA 0x26ddac0
-void BehaviorTree::SetAllowRecruiting(bool allow) {
-    m_allowRecruiting = allow;
-}
 
-// Linux XP2 RVA 0x26e5970
-void BehaviorTree::MakeTemporary() {
-    m_isTemporary = true;
-}
 
-// Linux XP2 RVA 0x26e5c20
-FAutoArchive & BehaviorTree::GetAutoArchive() {
-    return m_syncArchive;
-}
+
+
+
+
 
 } // namespace GameCore::AI::BehaviorTree
 
-// Linux XP2 RVA 0x1fe5970
-const GameCore::AI::GameModifierAnalysis & GameCore::AI::BehaviorTree::BehaviorTree::GetTrigger() const { return m_trigger.get(); }
+

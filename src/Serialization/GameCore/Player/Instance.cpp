@@ -37,6 +37,7 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/Functions.hpp"
+#include "au/Serialization/GameCore/Player/Instance.cpp.h"
 
 namespace Serialization {
 

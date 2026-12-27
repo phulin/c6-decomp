@@ -3,6 +3,7 @@
 #include "GameCore/Definition/EmergencyRewardCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/EmergencyReward.hpp"
+#include "au/GameCore/Definition/EmergencyRewardCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,15 +26,8 @@ GameCore::Definition::EmergencyReward * EmergencyRewardCollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x21f6e80
-const char * EmergencyRewardCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from EmergencyRewards";
-}
 
-// Linux XP2 RVA 0x21f6e90
-const char * EmergencyRewardCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BottomTier, Description, EmergencyType, FirstPlace, ModifierID, OnSuccess, TopTier "
-           "FROM EmergencyRewards ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

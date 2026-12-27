@@ -1,12 +1,12 @@
 #include "GameCore/AI/Planning/UnitPlanningJob.inl"
 #include "GameCore/AI/Planning/Instance.hpp"
+#include "au/GameCore/AI/Planning/UnitPlanningJob.cpp.h"
 
 __forceinline int C6Cas(volatile int* d, int e, int c) { return ::_InterlockedCompareExchange(reinterpret_cast<volatile long*>(d), e, c); }
 
 namespace GameCore::AI::Planning {
 
-// Linux XP2 RVA 0x21bc630
-UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlanners(nullptr) {}
+
 
 // Linux XP2 RVA 0x21bc710
 void UnitPlanningJob::Execute(const uint32) {

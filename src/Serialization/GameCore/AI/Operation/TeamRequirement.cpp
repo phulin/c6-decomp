@@ -1,5 +1,6 @@
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/Operation/TeamRequirement.cpp.h"
 
 namespace Serialization {
 

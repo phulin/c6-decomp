@@ -74,6 +74,7 @@
 #include "GameEffects/Instance.hpp"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/AI/Espionage.cpp.h"
 
 #include <algorithm>
 
@@ -265,10 +266,7 @@ GameCore::AI::OffTurnProcessingStatus Espionage::DoOffTurn(GameCore::AI::ShouldC
     return shouldContinue();
 }
 
-// Linux XP2 RVA 0x20b9ef0
-FAutoArchive & Espionage::GetAutoArchive() {
-    return m_syncArchive;
-}
+
 
 } // namespace GameCore::AI
 
@@ -282,19 +280,9 @@ GameCore::PlayerTypes Espionage::GetOwner() const {
     return m_player->GetID();
 }
 
-// Linux XP2 RVA 0x20aff30
-void Espionage::InitArchive() {
-    m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_ESPIONAGE}.GetBits()
-        : UINT32_MAX);
-}
 
-// Linux XP2 RVA 0x20b2ef0
-void Espionage::OnSpyMissionCompleted(GameCore::AI::EspionageAct spyMission, GameCore::PlayerTypes player, GameCore::City::Instance * city, bool detected) {
-    if (!detected || city->GetOwner() != m_player->GetID()) return;
-    auto& count = m_spyMissionsAgainstMe.edit()[static_cast<unsigned>(spyMission)];
-    count = int(unsigned(count) + 1u);
-}
+
+
 
 // Linux XP2 RVA 0x20b13b0
 GameCore::UnitOperationTypes Espionage::GetUnitOperationOperationType(

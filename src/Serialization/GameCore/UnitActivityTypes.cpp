@@ -1,5 +1,6 @@
 #include "GameCore/UnitActivityTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/UnitActivityTypes.cpp.h"
 
 namespace Serialization {
 

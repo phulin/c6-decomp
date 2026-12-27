@@ -21,20 +21,13 @@
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroDestroyDevelopment.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d85800
-void HeroDestroyDevelopment::Register() {
-    Manager{}.Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2d85880
-HeroDestroyDevelopment* HeroDestroyDevelopment::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_DestroyDevelopment.cpp",
-        36, 51, 0) HeroDestroyDevelopment();
-}
+
+
 
 // Linux XP2 RVA 0x2d858f0
 HeroDestroyDevelopment::HeroDestroyDevelopment() {
@@ -126,7 +119,7 @@ void HeroDestroyDevelopment::Start(GameCore::Unit::Instance* pkUnit, const Comma
     city->EditDistricts().SetPillaged(district->GetType(), district->GetLocation(), true,
                                       pkUnit->GetOwner(), static_cast<GameCore::CityTransferTypes>(-1));
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x4d091d3d), pkUnit->GetComponentID(),
+        0x4d091d3d, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
     HeroBaseHandler::Start(pkUnit, kCommand);
 }

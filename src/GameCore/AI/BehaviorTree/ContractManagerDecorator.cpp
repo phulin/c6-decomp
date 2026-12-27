@@ -10,6 +10,7 @@
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/ContractManagerDecorator.cpp.h"
 
 #include <algorithm>
 

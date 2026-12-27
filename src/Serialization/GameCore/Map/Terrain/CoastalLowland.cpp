@@ -1,6 +1,7 @@
 #include "GameCore/Map/Terrain/CoastalLowland.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Map/Terrain/CoastalLowland.cpp.h"
 
 namespace Serialization {
 

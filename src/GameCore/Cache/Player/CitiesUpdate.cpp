@@ -6,6 +6,7 @@
 #include "GameCore/Cache/Player/Cities.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "Localization/String.hpp"
+#include "au/GameCore/Cache/Player/CitiesUpdate.cpp.h"
 
 namespace GameCore::Cache::Player {
 

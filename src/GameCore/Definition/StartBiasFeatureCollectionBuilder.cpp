@@ -1,6 +1,7 @@
 #include "GameCore/Definition/StartBiasFeatureCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/StartBiasFeature.hpp"
+#include "au/GameCore/Definition/StartBiasFeatureCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::StartBiasFeature * StartBiasFeatureCollectionBuilder::Buil
     return row;
 }
 
-// Linux XP2 RVA 0x2217d20
-const char * StartBiasFeatureCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from StartBiasFeatures";
-}
 
-// Linux XP2 RVA 0x2217d30
-const char * StartBiasFeatureCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationType, FeatureType, Tier FROM StartBiasFeatures ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

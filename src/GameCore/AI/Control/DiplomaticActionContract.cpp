@@ -18,6 +18,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/AI/Control/DiplomaticActionContract.cpp.h"
 
 namespace GameCore::AI {
 extern DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;

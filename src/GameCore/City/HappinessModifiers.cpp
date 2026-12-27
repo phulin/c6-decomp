@@ -1,5 +1,6 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/HappinessModifiers.hpp"
+#include "au/GameCore/City/HappinessModifiers.cpp.h"
 
 namespace GameCore::City {
 

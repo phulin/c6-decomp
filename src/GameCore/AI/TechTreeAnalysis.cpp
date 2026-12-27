@@ -18,18 +18,13 @@
 #include "GameCore/Game/Techs.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Techs.hpp"
+#include "au/GameCore/AI/TechTreeAnalysis.cpp.h"
 
 extern template FixedPointT<8>::FixedPointT(int);
 
-// Linux XP2 RVA 0x2189f60
-bool GameCore::AI::TechTreeAnalysis::HasTech() const {
-    return m_hasTech;
-}
 
-// Linux XP2 RVA 0x218a5f0
-bool GameCore::AI::TechTreeAnalysis::IsLeaf() const {
-    return m_isLeaf;
-}
+
+
 
 namespace GameCore::AI {
 
@@ -82,15 +77,9 @@ void TechTreeAnalysis::Initialize(GameCore::TechTypes tech,
     }
 }
 
-// Linux XP2 RVA 0x2189d20
-GameCore::FixedPoint TechTreeAnalysis::Value() const {
-    return m_fullValue;
-}
 
-// Linux XP2 RVA 0x2190b00
-GameCore::FixedPoint TechTreeAnalysis::SoloValue() const {
-    return m_value;
-}
+
+
 
 // Linux XP2 RVA 0x2184770
 void TechTreeAnalysis::CalculateFullValue(
@@ -129,11 +118,7 @@ void TechTreeAnalysis::CalculateFullValue(
     if (isFavored) m_fullValue *= GameCore::FixedPoint(1.5f);
 }
 
-// Linux XP2 RVA 0x2184100
-TechTreeAnalysis::TechTreeAnalysis()
-    : m_tech(static_cast<decltype(m_tech)>(-1)), m_nextTech(static_cast<decltype(m_nextTech)>(-1)), m_player(nullptr),
-      m_value(0), m_fullValue(0), m_hasTech(false), m_hasBoost(false),
-      m_turnsToResearch(-1) {}
+
 
 // Linux XP2 RVA 0x21843d0
 void TechTreeAnalysis::Evaluate() {
@@ -209,30 +194,19 @@ void TechTreeAnalysis::Reset() {
     m_buildings.clear();
 }
 
-// Linux XP2 RVA 0x2189d70
-GameCore::TechTypes TechTreeAnalysis::NextTech() const { return m_nextTech; }
 
-// Linux XP2 RVA 0x2189fb0
-int TechTreeAnalysis::GetNumUnits() const { return static_cast<int>(m_units.size()); }
 
-// Linux XP2 RVA 0x2189fc0
-GameCore::UnitTypes TechTreeAnalysis::GetUnit(int i) const { return m_units[i]; }
+
+
+
 
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2184170
-TechTreeAnalysis::~TechTreeAnalysis() = default;
 
-// Linux XP2 RVA 0x2184070
-AutoVariableString TechTreeAnalysis::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text.sprintf("Goal: %d, Next: %d, Value: %3.1f, Full Value: %3.1f, Turns: %d",
-        m_tech, m_nextTech, m_value.AsFloat(), m_fullValue.AsFloat(), m_turnsToResearch);
-    return text;
-}
+
+
 
 } // namespace GameCore::AI
 

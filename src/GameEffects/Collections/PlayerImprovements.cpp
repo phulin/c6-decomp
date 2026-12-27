@@ -19,6 +19,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/PlayerImprovements.cpp.h"
 
 namespace GameEffects::Collections {
 
@@ -28,15 +29,7 @@ const char* PlayerImprovements::GetTypeName() { return "COLLECTION_PLAYER_IMPROV
 // Linux XP2 RVA 0x23418b0
 void PlayerImprovements::GetTypeInfo(TypeInfo&) {}
 
-// Linux XP2 RVA 0x2341790
-// Linux XP2 RVA 0x2341880
-PlayerImprovements::~PlayerImprovements() {
-    OnImprovementConstructedEventHandle.Unsubscribe();
-    OnImprovementPillagedEventHandle.Unsubscribe();
-    OnImprovementRepairedEventHandle.Unsubscribe();
-    OnImprovementDestroyedEventHandle.Unsubscribe();
-    OnTileAnnexedEventHandle.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x23418c0
 bool PlayerImprovements::GetItems(ModifierObjectReferenceList& items) {

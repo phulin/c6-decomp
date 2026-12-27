@@ -33,6 +33,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/YieldMonitor/Functions.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
+#include "au/GameCore/Cache/Game/Instance.cpp.h"
 
 namespace GameCore::Cache::Game {
 
@@ -69,25 +70,13 @@ void Instance::CreateComponents() {
     m_pkMap->CreateComponents();
 }
 
-// Linux XP2 RVA 0x27226c0
-const GameCore::Cache::Map::Instance & Instance::GetMap() const {
-    return *m_pkMap;
-}
 
-// Linux XP2 RVA 0x27226e0
-const GameCore::Cache::Player::Manager & Instance::GetPlayerManager() const {
-    return m_kPlayerManager;
-}
 
-// Linux XP2 RVA 0x2722740
-GameCore::Cache::Map::Instance & Instance::EditMap() {
-    return *m_pkMap;
-}
 
-// Linux XP2 RVA 0x2722780
-GameCore::Cache::Player::Manager & Instance::EditPlayerManager() {
-    return m_kPlayerManager;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x27247d0
 int Instance::GetCurrentGameTurn() const {

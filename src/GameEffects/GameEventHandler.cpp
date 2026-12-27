@@ -88,6 +88,7 @@
 #include "String/BasicT.inl"
 
 #include "Types/Vector.inl"
+#include "au/GameEffects/GameEventHandler.cpp.h"
 
 #include <sstream>
 #include <utility>

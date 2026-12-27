@@ -7,6 +7,7 @@
 #include "GameCore/Cache/CityCitizens/EventStream/Entry.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Cache/City/Citizens.cpp.h"
 
 namespace GameCore::Cache::City {
 

@@ -10,6 +10,7 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticInstance.inl"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Lua/IGameConfiguration.cpp.h"
 
 namespace GameCore::Lua {
 

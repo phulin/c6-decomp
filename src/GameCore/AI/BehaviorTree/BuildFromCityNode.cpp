@@ -22,6 +22,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/AI/BehaviorTree/BuildFromCityNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

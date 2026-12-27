@@ -13,6 +13,7 @@
 #include "String/Buffer.inl"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
+#include "au/GameCore/WorldBuilder/Mod/Manager.cpp.h"
 
 namespace Platform {
 int strcmp(const char*, const char*);
@@ -36,10 +37,7 @@ namespace GameCore::WorldBuilder::Mod {
 CommonData::CommonData()
     : m_bDirty(false) {}
 
-// Linux XP2 RVA 0x2d681b0
-inline void CommonData::SetDirty(bool bState) {
-    m_bDirty = bState;
-}
+
 
 // Linux XP2 RVA 0x2d67340
 static bool SetStringIfChanged(::String::BasicU8& kDest, const char* pszSource) {
@@ -73,11 +71,7 @@ uint GameCore::WorldBuilder::Mod::MetaData::GetVersion() const {
 
 namespace GameCore::WorldBuilder::Mod {
 
-// Linux XP2 RVA 0x2d67390
-MetaData::MetaData()
-    : m_uiVersion(1) {
-    Clear();
-}
+
 
 // Linux XP2 RVA 0x2d67460
 void MetaData::Clear() {
@@ -197,10 +191,7 @@ void MapSettings::Clear() {
     m_szDescription.Empty();
 }
 
-// Linux XP2 RVA 0x2d69b60
-const ::String::BasicU8& MapSettings::GetID() const {
-    return m_szID;
-}
+
 
 // Linux XP2 RVA 0x2d67650
 LocalizationPair::LocalizationPair() = default;

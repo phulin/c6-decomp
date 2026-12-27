@@ -135,6 +135,7 @@
 #include "FixedPointT.inl"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/Rules/Improvements/Instance.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD, YIELD_FAITH; }
 
@@ -169,16 +170,9 @@ Instance::Instance() : m_uiLastReadVersion(0) {}
 // Linux XP2 RVA 0x2bea930
 void GameCore::Rules::Improvements::Instance::Write(::Serialization::OStream &) {}
 
-// Linux XP2 RVA 0x2bebea0
-void GameCore::Rules::Improvements::Instance::HandleImprovementVisResets(GameCore::PlayerTypes) {}
 
-// Linux XP2 RVA 0x2bea990
-void GameCore::Rules::Improvements::Instance::UnitMoved(
-    GameCore::Unit::Instance * pkUnit, GameCore::PlotCoord kPreviousLocation) {
-    const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
-    UnitActivateImprovement(pkUnit, pkPlot);
-    UnitTakeMovementDamage(pkUnit, kPreviousLocation);
-}
+
+
 
 // Linux XP2 RVA 0x2bea9e0
 bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
@@ -217,7 +211,7 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
         if (!bCanRemove) return false;
 
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xf391d7b3), pkPlot->GetLocation(), 0);
+            0xf391d7b3, pkPlot->GetLocation(), 0);
         if (pkPlot->IsGoodyHut() ||
             (modifiedGoody != GameCore::ImprovementTypes(-1) &&
              GameCore::Definitions::GetImprovementDefinitions().At(static_cast<uint>(modifiedGoody))->IsGoody())) {
@@ -306,7 +300,7 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
         if (!kPlayer.IsMajor()) return false;
     }
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xf391d7b3), pkPlot->GetLocation(), 0);
+        0xf391d7b3, pkPlot->GetLocation(), 0);
     if (pkPlot->IsGoodyHut() ||
         (modifiedGoody != GameCore::ImprovementTypes(-1) &&
         GameCore::Definitions::GetImprovementDefinitions().At(static_cast<uint>(modifiedGoody))->IsGoody())) {

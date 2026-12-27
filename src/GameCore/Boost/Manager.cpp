@@ -73,6 +73,7 @@
 #include "GameCore/Definition/GameSpeed.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "Telemetry/TagData.inl"
+#include "au/GameCore/Boost/Manager.cpp.h"
 
 #include <algorithm>
 #include <cstring>
@@ -970,18 +971,9 @@ void Manager::CheckGoldAndUnit(PlayerTypes ePlayer, const GameCore::Definition::
     if (player.GetUnits().GetNumUnitsOfType(build) > 0) TriggerBoost(kBoost, &player);
 }
 
-// Linux XP2 RVA 0x2843100
-void Manager::CheckGoldProfit(PlayerTypes ePlayer, const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(ePlayer);
-    if (player.GetTreasury().GetLastIncome().AsInt() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
-}
 
-// Linux XP2 RVA 0x2843160
-void Manager::CheckGreatPersonCount(const GameCore::Unit::Instance* pkUnit,
-                                    const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (player.GetStats().GetNumGreatPeopleEarned() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
-}
+
+
 
 // Linux XP2 RVA 0x28431c0
 void Manager::CheckKillSpecificUnit(const GameCore::Combat::Results& results,
@@ -1109,13 +1101,7 @@ void Manager::CheckDistrictMinAppeal(const GameCore::District::Instance* distric
     if (district->GetPlot()->GetAppeal() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
 }
 
-// Linux XP2 RVA 0x2843810
-void Manager::CheckNumCities(const GameCore::District::Instance* district,
-                             const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(district->GetOwner());
-    if (static_cast<int>(player.GetCities().GetList().Size()) >= kBoost->GetNumItems())
-        TriggerBoost(kBoost, &player);
-}
+
 
 // Linux XP2 RVA 0x2843880
 void Manager::CheckNumDistricts(const GameCore::District::Instance* district,
@@ -1138,12 +1124,7 @@ void Manager::CheckNumImprovements(GameCore::Map::Plot::Instance* plot, Improvem
     if (player.GetStats().GetNumImprovedTiles() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
 }
 
-// Linux XP2 RVA 0x28439b0
-void Manager::CheckNumLandUnits(const GameCore::Unit::Instance* unit,
-                                const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(unit->GetOwner());
-    if (player.GetStats().GetNumLandUnits() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
-}
+
 
 // Linux XP2 RVA 0x2843a10
 void Manager::CheckNumArmies(const GameCore::Unit::Instance* unit,
@@ -1153,12 +1134,7 @@ void Manager::CheckNumArmies(const GameCore::Unit::Instance* unit,
     if (iNumArmies >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
 }
 
-// Linux XP2 RVA 0x2843a90
-void Manager::CheckNumCorps(const GameCore::Unit::Instance* unit,
-                            const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(unit->GetOwner());
-    if (player.GetStats().GetNumCorps() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
-}
+
 
 // Linux XP2 RVA 0x2843af0
 void Manager::CheckNumPolicies(GameCore::Player::Instance* player,

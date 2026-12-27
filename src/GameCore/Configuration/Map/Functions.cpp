@@ -1,6 +1,7 @@
 #include "GameCore/Configuration/Map/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
+#include "au/GameCore/Configuration/Map/Functions.cpp.h"
 
 namespace GameCore::Configuration::Map {
 

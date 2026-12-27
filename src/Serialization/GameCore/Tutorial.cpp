@@ -1,5 +1,6 @@
 #include "GameCore/Tutorial/Instance.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/Tutorial.cpp.h"
 
 namespace Serialization {
 

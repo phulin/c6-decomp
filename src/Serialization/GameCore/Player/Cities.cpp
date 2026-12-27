@@ -6,6 +6,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/Player/Cities.cpp.h"
 
 namespace Serialization {
 

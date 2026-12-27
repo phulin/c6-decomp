@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GreatPersonClassTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/GreatPersonClassTypes.cpp.h"
 
 namespace Serialization {
 

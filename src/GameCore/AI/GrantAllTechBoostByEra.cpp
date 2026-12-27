@@ -13,6 +13,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/GrantAllTechBoostByEra.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_SCIENCE;

@@ -11,16 +11,11 @@
 #include "Platform/Math.inl"
 
 #include "ASL/StdLib/Lower_bound.inl"
+#include "au/TrackedValue.cpp.h"
 
 #include <utility>
 
-// Linux XP2 RVA 0x1fe7290
-FixedPointT<8> TrackedValue::Value() const {
-    auto result = m_Value;
-    if (m_MaximumValue.IsValid()) result = Platform::Min(result, m_MaximumValue.Get());
-    if (m_MinimumValue.IsValid()) result = Platform::Max(result, m_MinimumValue.Get());
-    return result;
-}
+
 
 // Linux XP2 RVA 0x2424640
 FixedPointT<8> TrackedValue::DeleteSteps(TrackedValueId id, bool recursive) {
@@ -94,22 +89,16 @@ void TrackedValue::AddStep(unsigned int id, int priority, Localization::String&&
 TrackedValue::TrackedValue(bool includeSteps, FixedPointT<8> value)
     : m_Value(value), m_IncludeSteps(includeSteps) {}
 
-// Linux XP2 RVA 0x1fe5470
-void TrackedValue::SetMinValue(const FixedPointT<8>& value) { m_MinimumValue = value; }
 
-// Linux XP2 RVA 0x1fe5480
-void TrackedValue::SetMaxValue(const FixedPointT<8>& value) { m_MaximumValue = value; }
+
+
 
 // Linux XP2 RVA 0x289cfe0
 bool TrackedValue::IncludeSteps() const { return m_IncludeSteps; }
 
-// Linux XP2 RVA 0x271c0f0
-const TrackedValue::TrackedSteps& TrackedValue::Steps() const { return m_Steps; }
 
-// Linux XP2 RVA 0x289c040
-void TrackedValue::ReserveSteps(unsigned int count) {
-    if (IncludeSteps()) m_Steps.reserve(count);
-}
+
+
 
 // Linux XP2 RVA 0x2128eb0
 bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, const int& priority) const {

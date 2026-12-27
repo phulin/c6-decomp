@@ -30,6 +30,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Player/Operations/InciteClan.cpp.h"
 
 namespace GameCore::Player::Operations {
 
@@ -55,12 +56,7 @@ bool InciteClan::Read(::Serialization::IStream & loadFrom) {
     return true;
 }
 
-// Linux XP2 RVA 0x26a6100
-BaseHandler * InciteClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.cpp",
-        265, 51, 0) InciteClan();
-}
+
 
 // Linux XP2 RVA 0x26a5980
 bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
@@ -126,24 +122,7 @@ bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
     return true;
 }
 
-// Linux XP2 RVA 0x26a5cc0
-PlayerTypes InciteClan::GetAgainstPlayer(const Barbarian::Instance & kTribe) const {
-    const auto *const pkOtherPlayerParam = m_kParameters.FindVariant(0xba2f6c9fu);
-    if (pkOtherPlayerParam) {
-        return static_cast<PlayerTypes>(static_cast<int>(*pkOtherPlayerParam));
-    } else {
-        InciteClanDirectives eDirective = InciteClanDirectives::NO_DIRECTIVE;
-        const auto *const pkFlagParam = m_kParameters.FindVariant(0xc65a8ea6u);
-        if (pkFlagParam) {
-            eDirective = static_cast<InciteClanDirectives>(static_cast<int>(*pkFlagParam));
-        }
 
-        const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
-        bool bAutoTarget = eDirective == InciteClanDirectives::AUTO_TARGET || kPlayer.IsAI();
-        if (bAutoTarget) return kTribe.SelectInciteTarget(m_ePlayer);
-    }
-    return static_cast<PlayerTypes>(-1);
-}
 
 // Linux XP2 RVA 0x26a5d60
 void InciteClan::Start() {
@@ -177,7 +156,7 @@ void InciteClan::Start() {
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeIncited.Dispatch(
         pkTribe, m_ePlayer, eAgainstPlayer);
-    Reporting::Event::Send(Reporting::Event::Type(0xeb93226eu), kLocation,
+    Reporting::Event::Send(0xeb93226eu, kLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eAgainstPlayer));
 }
 

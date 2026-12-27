@@ -13,6 +13,7 @@
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
+#include "au/GameCore/Cache/City/Growth.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_FOOD; }
 
@@ -145,10 +146,7 @@ int Growth::GetHousingFromStartingEra() const {
     return m_kValues.m_kVariants.m_iHousingFromStartingEra;
 }
 
-// Linux XP2 RVA 0x271a080
-int Growth::GetHousingFromGreatWorks() const {
-    return m_kValues.m_kVariants.m_iHousingFromGreatWorks;
-}
+
 
 // Linux XP2 RVA 0x271a090
 int Growth::GetAmenitiesNeeded() const {

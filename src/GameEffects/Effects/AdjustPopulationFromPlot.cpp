@@ -20,6 +20,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/City/CManager.hpp"
+#include "au/GameEffects/Effects/AdjustPopulationFromPlot.cpp.h"
 
 // Linux XP2 RVA 0x2353690
 bool GameEffects::Effects::AdjustPopulationFromPlot::SupportsRemove() const {

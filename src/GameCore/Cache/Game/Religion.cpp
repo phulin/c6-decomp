@@ -3,6 +3,7 @@
 #include "GameCore/Cache/Game/Religion.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/ReligionData.hpp"
+#include "au/GameCore/Cache/Game/Religion.cpp.h"
 
 namespace GameCore::Cache::Game {
 

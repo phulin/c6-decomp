@@ -29,6 +29,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "au/GameCore/AI/DiplomaticSupport.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 

@@ -15,6 +15,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameEffects/Requirements/PlayerMeetsScoreThreshold.cpp.h"
 
 #include <algorithm>
 #include <cstdint>

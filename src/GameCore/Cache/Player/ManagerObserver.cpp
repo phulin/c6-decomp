@@ -1,10 +1,8 @@
 #include "GameCore/Cache/Player/Manager.hpp"
+#include "au/GameCore/Cache/Player/ManagerObserver.cpp.h"
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27228b0
-bool Manager::ObserverCanSeePlayer(PlayerTypes ePlayer) const {
-    return GetLocalObserver() == ePlayer || GetLocalObserver() == static_cast<PlayerTypes>(1000);
-}
+
 
 } // namespace GameCore::Cache::Player

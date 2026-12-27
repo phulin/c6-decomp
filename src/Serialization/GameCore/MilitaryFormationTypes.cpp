@@ -1,5 +1,6 @@
 #include "GameCore/MilitaryFormationTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/MilitaryFormationTypes.cpp.h"
 
 namespace Serialization {
 

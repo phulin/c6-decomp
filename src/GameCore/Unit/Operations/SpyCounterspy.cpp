@@ -39,6 +39,7 @@
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Operations/SpyCounterspy.cpp.h"
 
 namespace GameCore::Unit::Operations {
 

@@ -7,6 +7,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "Hex/EnumerateNeighborhood.inl"
+#include "au/GameCore/AI/PlotAdjacentToResourceRequirement.cpp.h"
 
 #include <cstring>
 

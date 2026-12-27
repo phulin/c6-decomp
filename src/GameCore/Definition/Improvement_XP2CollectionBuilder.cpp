@@ -2,6 +2,7 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Improvement_XP2.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "au/GameCore/Definition/Improvement_XP2CollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,15 +19,8 @@ GameCore::Definition::Improvement_XP2 * Improvement_XP2CollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x2201030
-const char * Improvement_XP2CollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Improvements_XP2";
-}
 
-// Linux XP2 RVA 0x2201040
-const char * Improvement_XP2CollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AllowImpassableMovement, BuildOnAdjacentPlot, DisasterResistant, ImprovementType, "
-           "PreventsDrought FROM Improvements_XP2 ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

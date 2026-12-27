@@ -1,6 +1,7 @@
 #include "String/BasicT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Climate/Drought.hpp"
+#include "au/GameCore/Game/Climate/Drought.cpp.h"
 
 namespace GameCore::Game::Climate {
 
@@ -35,30 +36,16 @@ Drought & Drought::operator=(Drought&& rhs) {
 // Linux XP2 RVA 0x2733880
 Drought::Drought(Drought&&) = default;
 
-// Linux XP2 RVA 0x27338f0
-Drought::Drought()
-    : m_eDroughtType(GameCore::RandomEventTypes::NO_RANDOM_EVENT),
-      m_iStartTurn(0),
-      m_bActive(true),
-      m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)) {}
+
 
 // Linux XP2 RVA 0x273b950
 Drought::Drought(const Drought&) = default;
 
-// Linux XP2 RVA 0x2974040
-int Drought::GetTurnEndPlot() const {
-    return m_aTurnEndPlots.size() ? m_aTurnEndPlots[m_aTurnEndPlots.size() - 1] : -1;
-}
 
-// Linux XP2 RVA 0x2974c50
-int Drought::GetEndTurn() const {
-    return m_iEndTurn;
-}
 
-// Linux XP2 RVA 0x2974c30
-int Drought::GetCurrentPlot() const {
-    return m_iCurrentPlot;
-}
+
+
+
 
 // Linux XP2 RVA 0x2975140
 AutoVariableString Drought::toString() const {

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/ExclusiveAgendaCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ExclusiveAgenda.hpp"
+#include "au/GameCore/Definition/ExclusiveAgendaCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::ExclusiveAgenda * ExclusiveAgendaCollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x21f8700
-const char * ExclusiveAgendaCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ExclusiveAgendas";
-}
 
-// Linux XP2 RVA 0x21f8710
-const char * ExclusiveAgendaCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, AgendaOne, AgendaTwo FROM ExclusiveAgendas ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

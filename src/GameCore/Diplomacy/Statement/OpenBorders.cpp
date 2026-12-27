@@ -2,6 +2,7 @@
 #include "GameCore/Diplomacy/Action/SetOpenBorders.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Diplomacy/Statement/OpenBorders.cpp.h"
 
 namespace GameCore::Diplomacy::Statement {
 

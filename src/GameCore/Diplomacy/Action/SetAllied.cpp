@@ -2,6 +2,7 @@
 #include "GameCore/Diplomacy/Action/SetAllied.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Diplomacy/Action/SetAllied.cpp.h"
 
 namespace GameCore::Diplomacy::Action {
 

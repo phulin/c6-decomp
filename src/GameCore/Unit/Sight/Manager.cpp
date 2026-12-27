@@ -37,6 +37,7 @@
 #include "GameCore/Unit/SightAccess.inl"
 #include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Unit/SightModifiers.hpp"
+#include "au/GameCore/Unit/Sight/Manager.cpp.h"
 
 #include <algorithm>
 #include <cstddef>

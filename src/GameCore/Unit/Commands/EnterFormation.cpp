@@ -22,6 +22,7 @@
 #include "GameCore/UnitActivityTypes.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Commands/EnterFormation.cpp.h"
 
 #include <EASTL/fixed_vector.h>
 

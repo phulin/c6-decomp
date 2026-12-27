@@ -8,6 +8,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Lua/API.hpp"
 #include "MSVC2012.inl"
+#include "au/GameCore/WorldBuilder/ChangedObjects.cpp.h"
 
 #include <utility>
 
@@ -252,11 +253,7 @@ const ChangedObjectEntry* ChangedObjects::Find(GameCore::Player::ComponentID kID
     return it == m_kEntries.end() ? nullptr : &it->second;
 }
 
-// Linux XP2 RVA 0x2d75590
-ChangedObjectEntry* ChangedObjects::Edit(GameCore::Player::ComponentID kID) {
-    const auto it = m_kEntries.find(kID.GetBits());
-    return it == m_kEntries.end() ? nullptr : &it->second;
-}
+
 
 // Linux XP2 RVA 0x2d755d0
 void ChangedObjects::Remove(GameCore::Player::ComponentID kID) {

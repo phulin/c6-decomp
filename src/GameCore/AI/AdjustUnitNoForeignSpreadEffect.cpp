@@ -10,6 +10,7 @@
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "au/GameCore/AI/AdjustUnitNoForeignSpreadEffect.cpp.h"
 
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_RELIGIOUS;

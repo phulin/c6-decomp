@@ -11,6 +11,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustAllianceYieldFromReligionEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;

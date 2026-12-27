@@ -22,6 +22,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/Wake.cpp.h"
 
 namespace GameCore::Unit::Commands {
 

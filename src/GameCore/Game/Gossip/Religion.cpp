@@ -13,6 +13,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "au/GameCore/Game/Gossip/Religion.cpp.h"
 
 // Each kind of gossip listens for one signal and tells the gossip manager.
 namespace GameCore::Game::Gossip {

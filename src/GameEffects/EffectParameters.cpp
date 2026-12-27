@@ -1,5 +1,6 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Instance.hpp"
+#include "au/GameEffects/EffectParameters.cpp.h"
 
 namespace GameEffects {
 

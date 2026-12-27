@@ -31,6 +31,7 @@
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
 #include "GameCore/Messages/BaseMessage.inl"
+#include "au/GameCore/Messages/PlayerSwap.cpp.h"
 
 // Linux XP2 RVA 0x2d27a70
 bool GameCore::Messages::PlayerSwap::GetUnreadiesTurn() const {

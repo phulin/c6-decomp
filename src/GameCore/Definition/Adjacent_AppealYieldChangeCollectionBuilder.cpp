@@ -1,6 +1,7 @@
 #include "GameCore/Definition/Adjacent_AppealYieldChangeCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Adjacent_AppealYieldChange.hpp"
+#include "au/GameCore/Definition/Adjacent_AppealYieldChangeCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -20,15 +21,8 @@ GameCore::Definition::Adjacent_AppealYieldChange * Adjacent_AppealYieldChangeCol
     return row;
 }
 
-// Linux XP2 RVA 0x21e7f50
-const char * Adjacent_AppealYieldChangeCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Adjacent_AppealYieldChanges";
-}
 
-// Linux XP2 RVA 0x21e7f60
-const char * Adjacent_AppealYieldChangeCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, BuildingType, Description, DistrictType, MaximumValue, MinimumValue, Unimproved, "
-           "YieldChange, YieldType FROM Adjacent_AppealYieldChanges ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

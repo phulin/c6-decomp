@@ -9,6 +9,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Map/CityAttributeCache.hpp"
 #include "Types/SparseVector.inl"
+#include "au/GameCore/Cache/Map/CityPlots.cpp.h"
 
 namespace GameCore::Cache::Map {
 

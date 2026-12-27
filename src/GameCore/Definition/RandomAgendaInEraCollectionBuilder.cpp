@@ -3,6 +3,7 @@
 #include "GameCore/Definition/RandomAgendaInEraCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/RandomAgendaInEra.hpp"
+#include "au/GameCore/Definition/RandomAgendaInEraCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -17,14 +18,8 @@ GameCore::Definition::RandomAgendaInEra * RandomAgendaInEraCollectionBuilder::Bu
     return row;
 }
 
-// Linux XP2 RVA 0x2208360
-const char * RandomAgendaInEraCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from RandomAgendasInEra";
-}
 
-// Linux XP2 RVA 0x2208370
-const char * RandomAgendaInEraCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, EraType, NumAgendas, VisibilityType FROM RandomAgendasInEra ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

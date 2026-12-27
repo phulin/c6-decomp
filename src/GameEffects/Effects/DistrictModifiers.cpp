@@ -3,6 +3,7 @@
 #include "GameEffects/Effects/AdjustDistrictAmenity.hpp"
 #include "GameEffects/Effects/AdjustDistrictAttackRange.hpp"
 #include "GameEffects/Effects/AdjustDistrictHousing.hpp"
+#include "au/GameEffects/Effects/DistrictModifiers.cpp.h"
 
 namespace GameEffects::Effects {
 

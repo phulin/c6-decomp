@@ -4,6 +4,7 @@
 #include "GameCore/Definition/DiplomaticActionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
+#include "au/GameCore/Definition/DiplomaticActionCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -86,22 +87,8 @@ GameCore::Definition::DiplomaticAction * DiplomaticActionCollectionBuilder::Buil
     return row;
 }
 
-// Linux XP2 RVA 0x21f2cc0
-const char * DiplomaticActionCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from DiplomaticActions";
-}
 
-// Linux XP2 RVA 0x21f2cd0
-const char * DiplomaticActionCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Agreement, CaptureWarmongerPercent, CivilopediaKey, Cost, DenouncementTurnsRequired, "
-           "Description, DiplomaticActionType, Duration, InitiatorObsoleteCivic, InitiatorPrereqCivic, "
-           "InitiatorPrereqTech, Name, NoCurrentDefensivePact, NoCurrentDelegation, NoCurrentDenunciation, "
-           "NoCurrentDOF, NoCurrentEmbassy, NoCurrentOpenBorders, NoCurrentResearchAgreement, "
-           "RazeWarmongerPercent, RequiresAdjacentEmpires, RequiresAlliance, RequiresArchaeologyIntrusion, "
-           "RequiresCapitalPath, RequiresConvertedCity, RequiresEspionageIntrusion, RequiresLeadXEras, "
-           "RequiresOccupiedCity, RequiresOccupiedFriendlyCity, RequiresTeamMembership, "
-           "RequiresWarOnAlliedCityState, TargetPrereqCivic, TargetPrereqTech, UIGroup, WarmongerPercent FROM "
-           "DiplomaticActions ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

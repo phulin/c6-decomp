@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/EraTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/EraTypes.cpp.h"
 
 namespace Serialization {
 

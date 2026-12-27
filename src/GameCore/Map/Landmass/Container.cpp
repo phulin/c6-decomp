@@ -3,6 +3,7 @@
 #include "RecycledIDContainer.inl"
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/Map/Landmass/Container.inl"
+#include "au/GameCore/Map/Landmass/Container.cpp.h"
 
 namespace GameCore::Map {
 

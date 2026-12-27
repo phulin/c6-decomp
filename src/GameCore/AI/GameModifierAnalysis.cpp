@@ -7,6 +7,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/AI/GameModifierAnalysis.cpp.h"
 
 namespace GameCore::AI {
 

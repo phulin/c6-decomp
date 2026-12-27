@@ -44,31 +44,18 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/AI/CityEvaluationJob.hpp"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "au/GameCore/AI/CityEvaluationJob.cpp.h"
 
-// Linux XP2 RVA 0x1fd0a50
-void GameCore::AI::CityEvaluationJob::ResetTurn() {
-    this->m_isUpdated = false;
-}
 
-// Linux XP2 RVA 0x1fd10a0
-bool GameCore::AI::CityEvaluationJob::IsUpdated() const {
-    return m_isUpdated;
-}
 
-// Linux XP2 RVA 0x1fe6430
-void GameCore::AI::CityEvaluationJob::MarkUpdated() {
-    this->m_isUpdated = true;
-}
+
+
+
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1fd3bb0
-CityEvaluationJob::CityEvaluationJob() : m_evaluations(nullptr), m_isUpdated(false) {}
 
-// Linux XP2 RVA 0x1fd3be0
-void CityEvaluationJob::Initialize(
-    ::Types::Vector<CityPlotEvaluation, ::Types::LinearAlloc::Default<1, 0>> & evaluations) {
-    m_evaluations = &evaluations;
-}
+
+
 
 } // namespace GameCore::AI

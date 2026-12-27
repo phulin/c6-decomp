@@ -9,6 +9,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/GovernorIncreaseEnvoysEffect.cpp.h"
 
 namespace GameCore::AI {
 

@@ -2,6 +2,7 @@
 #include "GameCore/AI/BehaviorTree/DecisionState.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
+#include "au/GameCore/AI/BehaviorTree/ConcurrentNode.cpp.h"
 
 #include <algorithm>
 

@@ -11,6 +11,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/GrantFreeResourceExtractionEffect.cpp.h"
 
 namespace GameCore::AI {
 

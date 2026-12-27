@@ -3,6 +3,7 @@
 #include "GameCore/Definition/GoodyHutCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GoodyHut.hpp"
+#include "au/GameCore/Definition/GoodyHutCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -18,14 +19,8 @@ GameCore::Definition::GoodyHut * GoodyHutCollectionBuilder::BuildDefinition(::Da
     return row;
 }
 
-// Linux XP2 RVA 0x21fa220
-const char * GoodyHutCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GoodyHuts";
-}
 
-// Linux XP2 RVA 0x21fa230
-const char * GoodyHutCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GoodyHutType, ImprovementType, ShowMoment, Weight FROM GoodyHuts ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

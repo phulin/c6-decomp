@@ -27,6 +27,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Unit/Commands/HeroKillWeakerUnit.cpp.h"
 
 namespace GameCore::Unit::Commands {
 
@@ -35,10 +36,7 @@ GameCore::Unit::Commands::HeroKillWeakerUnit::ClassParameters * HeroKillWeakerUn
     return static_cast<ClassParameters*>(parameters.get());
 }
 
-// Linux XP2 RVA 0x2d87420
-void HeroKillWeakerUnit::Register() {
-    Manager{}.Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x2d874a0
 HeroKillWeakerUnit* HeroKillWeakerUnit::Create() {
@@ -54,23 +52,9 @@ SharedParameters::InstanceRef HeroKillWeakerUnit::MakeParameters() const {
         196, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d87ec0
-const HeroKillWeakerUnit::ClassParameters* HeroKillWeakerUnit::GetParameters(const SharedParameters::InstanceRef pkParameters) {
-    return static_cast<const ClassParameters*>(pkParameters.get());
-}
 
-// Linux XP2 RVA 0x2d87510
-HeroKillWeakerUnit::HeroKillWeakerUnit() : m_iRange(1) {
-    m_uiCommandTypeHash = Types::KILL_WEAKER_UNIT;
-    m_bEndsTurn = false;
-    m_bOneUsePerTurn = true;
-    m_iMovesCost = 1;
-    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
-    if (command) {
-        m_iRange = static_cast<int>(command->GetProperty(0x9b2c6706u));
-    }
-    Initialize();
-}
+
+
 
 // Linux XP2 RVA 0x2d875a0
 bool HeroKillWeakerUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
@@ -197,12 +181,12 @@ void HeroKillWeakerUnit::Start(GameCore::Unit::Instance* pkUnit, const Command& 
     if (!target) return;
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x58692e31u), target->GetLocation(),
+        0x58692e31u, target->GetLocation(),
         pkUnit->GetX(), pkUnit->GetY());
     player.EditUnits().DelayedDestroy(target);
 
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        0x81748a58u, pkUnit->GetComponentID(),
         pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
 
     HeroBaseHandler::Start(pkUnit, kCommand);

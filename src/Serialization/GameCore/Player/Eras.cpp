@@ -1,5 +1,6 @@
 #include "GameCore/Player/Eras.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/Eras.cpp.h"
 
 namespace Serialization {
 

@@ -1,0 +1,30 @@
+#if AU < 2
+#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
+#include "GameCore/AI/BehaviorTree/BehaviorTreePriority.inl"
+#include "GameCore/IndexList.inl"
+#include "GameCore/IndexListDestructor.inl"
+#include "GameEffects/Memory/Allocator.inl"
+#include "RecycledIDContainer.inl"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#endif
+#if AU < 1
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "String/Buffer.inl"
+#include "String/TempT.inl"
+#include "Types/StaticArray.inl"
+#include "Types/StaticArrayIterators.inl"
+#include "Types/VectorAt.inl"
+#include "Types/VectorCapacity.inl"
+#include "Types/pair.inl"
+#endif
+#if AU < 3
+#include "auto/GameCore/Player/OldPromiseData_Do_Not_Use.inl"
+#include "auto/GameCore/Player/PromiseData.inl"
+#include "auto/Serialization/Functions.inl"
+#include "auto/Serialization/IStream.inl"
+#include "auto/Serialization/OStream.inl"
+#include "auto/fastdelegate/DelegateMemento.inl"
+#endif

@@ -10,6 +10,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/GrantBuildingEffect.cpp.h"
 
 namespace GameCore::AI {
 

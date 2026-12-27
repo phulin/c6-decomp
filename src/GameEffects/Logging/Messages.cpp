@@ -11,6 +11,7 @@
 #include "GameEffects/IRequirementSet.hpp"
 #include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameEffects/Logging/Functions.hpp"
+#include "au/GameEffects/Logging/Messages.cpp.h"
 
 #include <sstream>
 

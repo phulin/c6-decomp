@@ -44,6 +44,7 @@
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "FixedPointT.inl"
+#include "au/GameCore/Game/NationalParks.cpp.h"
 #include <EASTL/sort.h>
 
 
@@ -191,7 +192,7 @@ bool NationalParks::RestoreVisualState(const ParkData * pkPark) {
     if (kBaseTile.IsValid()) {
         const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
         if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-            Reporting::Event::Send(Reporting::Event::Type(0xbe698d56),
+            Reporting::Event::Send(0xbe698d56,
                 Reporting::Value(0x8c468e3c, kBaseTile),
                 Reporting::Value(0xf06a2af2, static_cast<int>(pkPark->m_eFounder)),
                 Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
@@ -213,7 +214,7 @@ void NationalParks::RemoveParks(City::Instance * pkCity) {
         int iFirstPlot = kPark.m_aPlotIndices[0];
         const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
         if (pkPlot->GetCityAttributes().GetOwningCity() == pkCity->GetComponentID()) {
-            Reporting::Event::Send(Reporting::Event::Type(0x83aca6da),
+            Reporting::Event::Send(0x83aca6da,
                 Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
                 Reporting::Value(0xf06a2af2, static_cast<int>(pkCity->GetOwner())),
                 Reporting::Value(0x1c6a0a9e, kPark.GetID()));
@@ -237,7 +238,7 @@ void NationalParks::RemoveParks(City::Instance * pkCity) {
         const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
         PlayerTypes eOwner = pkPlot->GetOwner();
         PlotCoord kLocation = pkPlot->GetLocation();
-        Reporting::Event::Send(Reporting::Event::Type(0x6359a82c),
+        Reporting::Event::Send(0x6359a82c,
             Reporting::Value(0x8c468e3c, kLocation),
             Reporting::Value(0xf06a2af2, static_cast<int>(eOwner)),
             Reporting::Value(0x1c6a0a9e, kPark.GetID()));
@@ -253,7 +254,7 @@ void NationalParks::RemovePark(int iPlot) {
         for (int pkPlotIndex : kPark.m_aPlotIndices) {
             if (pkPlotIndex == iPlot) {
                 const Map::Plot::Instance * pPlot = pkMap->GetPlot(iPlot);
-                Reporting::Event::Send(Reporting::Event::Type(0x83aca6da),
+                Reporting::Event::Send(0x83aca6da,
                     Reporting::Value(0x8c468e3c, pPlot->GetLocation()),
                     Reporting::Value(0xf06a2af2, static_cast<int>(pPlot->GetOwner())),
                     Reporting::Value(0x1c6a0a9e, kPark.GetID()));
@@ -286,7 +287,7 @@ void NationalParks::RemovePark(int iPlot) {
         const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
         PlayerTypes eOwner = pkPlot->GetOwner();
         PlotCoord kLocation = pkPlot->GetLocation();
-        Reporting::Event::Send(Reporting::Event::Type(0x6359a82c),
+        Reporting::Event::Send(0x6359a82c,
             Reporting::Value(0x8c468e3c, kLocation),
             Reporting::Value(0xf06a2af2, static_cast<int>(eOwner)),
             Reporting::Value(0x1c6a0a9e, kPark.GetID()));
@@ -567,7 +568,7 @@ bool NationalParks::RestoreVisibility(const ParkData * pkPark) {
     const Map::Player::Visibility::Instance & kPlayerVis = kVisManager.GetVisibility(ePlayer);
     for (int plotIndex : pkPark->m_aPlotIndices) {
         const PlotCoord kLocation = Map::GetInstance().GetPlotXY(plotIndex);
-        Reporting::Event::Send(Reporting::Event::Type(0xd5243371),
+        Reporting::Event::Send(0xd5243371,
             Reporting::Value(0xf36f4928, static_cast<int>(kPlayerVis.GetRevealedState(kLocation))),
             Reporting::Value(0x8c468e3c, kLocation),
             Reporting::Value(0x1c6a0a9e, kID));

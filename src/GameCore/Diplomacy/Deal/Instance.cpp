@@ -22,6 +22,7 @@
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "String/BasicT.inl"
+#include "au/GameCore/Diplomacy/Deal/Instance.cpp.h"
 #include <algorithm>
 
 namespace Serialization {
@@ -34,8 +35,7 @@ namespace GameCore::Diplomacy::Deal {
 // Linux XP2 RVA 0x2c682c0
 uint Instance::GetID() const { return m_id; }
 
-// Linux XP2 RVA 0x2ca9930
-ItemArray& Instance::EditItems() { return m_Items; }
+
 
 // Linux XP2 RVA 0x2c69e80
 void Instance::SetID(uint uiID) { m_id = uiID; }
@@ -72,8 +72,7 @@ PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return m_ePlay
 // Linux XP2 RVA 0x2c67ec0
 Item::Instance* Instance::AddItem(ItemRef& rItem) { return rItem ? AddItem(rItem.release()) : nullptr; }
 
-// Linux XP2 RVA 0x208ea60
-uint Instance::GetItemCount() const { return m_Items.size(); }
+
 
 // Linux XP2 RVA 0x2c67ea0
 void Instance::ClearItems() {
@@ -124,18 +123,9 @@ bool Instance::IsExpired() const {
     return true;
 }
 
-// Linux XP2 RVA 0x2c69710
-void Instance::SetUnacceptableItem(int index) { if (index >= 0 && index < static_cast<int>(m_Items.size())) m_Items[index]->SetUnacceptable(true); }
 
-// Linux XP2 RVA 0x2c69760
-void Instance::SetUnacceptableItemByID(uint uiID) {
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        if ((*it)->GetID() == uiID) {
-            (*it)->SetUnacceptable(true);
-            break;
-        }
-    }
-}
+
+
 
 // Linux XP2 RVA 0x2c697c0
 void Instance::SetUnacceptableItems(const Instance::IndexArray& indices) {
@@ -343,16 +333,7 @@ bool Instance::RemoveItem(Item::Instance* item) {
     return false;
 }
 
-// Linux XP2 RVA 0x2c68700
-bool Instance::FindAssociatedItems(const Item::Instance& item, ItemPtrArray& associated) {
-    associated.clear();
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
-        Item::Instance* candidate = it->get();
-        if (candidate && candidate != &item && item.IsAssociatedWith(*candidate))
-            associated.push_back(candidate);
-    }
-    return associated.size() != 0;
-}
+
 
 // Linux XP2 RVA 0x2c687a0
 bool Instance::RemoveItemIndex(uint index) {

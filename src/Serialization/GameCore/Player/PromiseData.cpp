@@ -1,5 +1,6 @@
 #include "GameCore/Player/PromiseData.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/PromiseData.cpp.h"
 
 namespace Serialization {
 

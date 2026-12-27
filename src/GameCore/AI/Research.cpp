@@ -53,6 +53,7 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameCore/AI/Research.cpp.h"
 
 // Linux XP2 RVA 0x2185920
 bool GameCore::AI::Research::IsInitialized() const {
@@ -61,10 +62,7 @@ bool GameCore::AI::Research::IsInitialized() const {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1fe50b0
-bool Research::HasAnalyzedTechTree() const {
-    return m_treeAnalyzer.IsUpdated() && m_doneOffTurn.get();
-}
+
 
 // Linux XP2 RVA 0x2186dd0
 TechTypes Research::GetBestResearchAgreementTech(PlayerTypes partner) const {
@@ -596,10 +594,7 @@ void Research::SetResearchTarget(GameCore::TechTypes tech) {
     m_researchTarget = tech;
 }
 
-// Linux XP2 RVA 0x21d6250
-bool Research::IsFavoredTech(GameCore::TechTypes tech) const {
-    return m_favoredTechs.get()[static_cast<int>(tech)];
-}
+
 
 // Linux XP2 RVA 0x2187100
 void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
@@ -613,10 +608,7 @@ void Research::InitializePostLoad() {
     for (auto& contract : m_managedContracts.edit()) contract.InitializePostLoad();
 }
 
-// Linux XP2 RVA 0x2189660
-const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0> >, ::Types::LinearAlloc::Default<1, 0> > & Research::GetTechModifierAnalyzers() const {
-    return m_techModifiers;
-}
+
 
 } // namespace GameCore::AI
 

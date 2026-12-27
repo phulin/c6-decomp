@@ -5,6 +5,7 @@
 #include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Congress/Resolution.cpp.h"
 
 namespace Serialization {
 

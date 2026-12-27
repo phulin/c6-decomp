@@ -12,14 +12,13 @@
 #include "GameCore/Player/Heroes.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameCore/Cache/Game/HeroesManager.cpp.h"
 
 namespace GameCore::Cache::Game {
 
-// Linux XP2 RVA 0x275aab0
-HeroesManager::HeroesManager() {}
 
-// Linux XP2 RVA 0x275aac0
-HeroesManager::~HeroesManager() = default;
+
+
 
 // Linux XP2 RVA 0x275aad0
 void HeroesManager::Initialize(const GameCore::Game::HeroesManager* pkGameHeroesManager) {
@@ -63,8 +62,7 @@ void HeroesManager::Fill(const GameCore::Game::HeroesManager* pkGameHeroesManage
     }
 }
 
-// Linux XP2 RVA 0x275ad20
-void HeroesManager::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x275ad30
 void HeroesManager::Update(const GameCore::Game::HeroesManager* pkGameHeroesManager, bool, bool bSyncCheck) {

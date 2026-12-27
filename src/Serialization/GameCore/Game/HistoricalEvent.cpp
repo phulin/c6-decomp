@@ -1,6 +1,7 @@
 #include "String/BasicT.inl"
 #include "GameCore/Game/HistoricalEvent.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/HistoricalEvent.cpp.h"
 
 namespace Serialization {
 

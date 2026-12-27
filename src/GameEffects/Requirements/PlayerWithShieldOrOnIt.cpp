@@ -17,6 +17,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "FixedPointT.inl"
+#include "au/GameEffects/Requirements/PlayerWithShieldOrOnIt.cpp.h"
 
 namespace GameEffects::Requirements {
 

@@ -131,6 +131,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/OStream.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
+#include "au/GameCore/AI/Homeland.cpp.h"
 #include <algorithm>
 #include <utility>
 
@@ -204,12 +205,7 @@ void Homeland::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     m_prioritizedMoves.edit().Update();
 }
 
-// Linux XP2 RVA 0x21351c0
-void Homeland::InitArchive() {
-    m_syncArchive.SetID(m_pPlayer->IsParticipant()
-        ? Player::ComponentID{m_pPlayer->GetID(), 0, Player::ComponentID::AI_HOMELAND}.GetBits()
-        : UINT32_MAX);
-}
+
 
 // Linux XP2 RVA 0x2134910
 void Homeland::Read(Serialization::IStream & stream) {

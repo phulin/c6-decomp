@@ -29,6 +29,7 @@
 #include "Serialization/OStream.hpp"
 #include "Serialization/Enum.inl"
 #include "GameCore/Messages/BaseMessage.inl"
+#include "au/GameCore/Messages/PlayerSnapshotStatus.cpp.h"
 
 // Linux XP2 RVA 0x2d27760
 bool GameCore::Messages::PlayerSnapshotStatus::GetUnreadiesTurn() const {
@@ -47,15 +48,7 @@ PlayerSnapshotStatus::PlayerSnapshotStatus()
       m_snapShotType(GameCore::SnapshotTypes::SNAPSHOTREASON_NONE),
       m_isHost(false) {}
 
-// Linux XP2 RVA 0x2d27160
-PlayerSnapshotStatus::PlayerSnapshotStatus(
-    GameCore::PlayerTypes ePlayer, bool snapshotProcessed,
-    GameCore::SnapshotTypes snapshotType, bool isHost)
-    : BaseMessage(HashValue, GetInstanceName()),
-      m_ePlayer(ePlayer),
-      m_snapShotProcessed(snapshotProcessed),
-      m_snapShotType(snapshotType),
-      m_isHost(isHost) {}
+
 
 // Linux XP2 RVA 0x2d271c0
 void PlayerSnapshotStatus::Execute() const {

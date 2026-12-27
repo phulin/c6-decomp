@@ -17,6 +17,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/Player/WMDs.cpp.h"
 
 namespace GameCore::Player {
 
@@ -69,15 +70,9 @@ WMDs::~WMDs() = default;
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x27f6370
-int WMDs::GetWMDListSize() const {
-    return m_aiWMDs.get().size();
-}
 
-// Linux XP2 RVA 0x242b860
-::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > WMDs::GetWMDs() const {
-    return m_aiWMDs.get();
-}
+
+
 
 // Linux XP2 RVA 0x2bc6170
 void WMDs::Initialize(GameCore::Player::Instance * pkPlayer) {
@@ -94,7 +89,7 @@ void WMDs::ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta) {
     auto& count = m_aiWMDs.edit()[index];
     count = int(unsigned(count) + unsigned(iDelta));
     Context::Globals::GetGame()->GetSignals().OnWMDCountChanged.Dispatch(m_pkParent, index, iDelta);
-    Reporting::Event::Send(Reporting::Event::Type(0x23f12549u),
+    Reporting::Event::Send(0x23f12549u,
         int(m_pkParent->GetID()), index);
 }
 
@@ -103,7 +98,7 @@ void WMDs::SetWeaponCount(GameCore::WMDTypes eWMD, int iValue) {
     const int index = int(eWMD);
     if (index == -1) return;
     m_aiWMDs.edit()[index] = iValue;
-    Reporting::Event::Send(Reporting::Event::Type(0x23f12549u),
+    Reporting::Event::Send(0x23f12549u,
         int(m_pkParent->GetID()), index);
 }
 

@@ -1,6 +1,7 @@
 #include "GameCore/Definition/NamedSeaCivilizationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/NamedSeaCivilization.hpp"
+#include "au/GameCore/Definition/NamedSeaCivilizationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::NamedSeaCivilization * NamedSeaCivilizationCollectionBuild
     return row;
 }
 
-// Linux XP2 RVA 0x22044f0
-const char * NamedSeaCivilizationCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from NamedSeaCivilizations";
-}
 
-// Linux XP2 RVA 0x2204500
-const char * NamedSeaCivilizationCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivilizationType, NamedSeaType FROM NamedSeaCivilizations ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

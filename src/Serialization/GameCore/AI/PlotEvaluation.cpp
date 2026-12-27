@@ -15,6 +15,7 @@
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "au/Serialization/GameCore/AI/PlotEvaluation.cpp.h"
 
 namespace Serialization {
 

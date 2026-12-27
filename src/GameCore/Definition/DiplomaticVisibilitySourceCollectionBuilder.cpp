@@ -3,6 +3,7 @@
 #include "GameCore/Definition/DiplomaticVisibilitySourceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
+#include "au/GameCore/Definition/DiplomaticVisibilitySourceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -39,16 +40,8 @@ GameCore::Definition::DiplomaticVisibilitySource * DiplomaticVisibilitySourceCol
     return row;
 }
 
-// Linux XP2 RVA 0x21f43d0
-const char * DiplomaticVisibilitySourceCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from DiplomaticVisibilitySources";
-}
 
-// Linux XP2 RVA 0x21f43e0
-const char * DiplomaticVisibilitySourceCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ActionDescription, Ally, Delegate, Description, FromCitizen, GossipString, "
-           "GreatPersonIndividualType, LevelRequired, PrereqTech, Spy, Trader, TraitType, VisibilitySourceType "
-           "FROM DiplomaticVisibilitySources ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

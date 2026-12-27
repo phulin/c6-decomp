@@ -1,6 +1,7 @@
 #include "GameCore/AI/Operation/OperationTarget.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/AI/Operation/OperationTarget.cpp.h"
 
 namespace Serialization {
 

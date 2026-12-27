@@ -1,5 +1,6 @@
 #include "GameCore/GreatWorkListIndex.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/GreatWorkListIndex.cpp.h"
 
 namespace Serialization {
 

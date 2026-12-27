@@ -2,12 +2,6 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "AutoVariableString.hpp"
 namespace GameCore::Player {
-inline ComponentID::ComponentID(uint64 newBits)
-{
-    std::memcpy(this, &newBits, sizeof(newBits));
-}
-}
-namespace GameCore::Player {
 inline uint64 ComponentID::GetBits() const {
     return (std::uint64_t{m_nID} << 32) | (std::uint32_t{static_cast<std::uint16_t>(m_eType)} << 16)
         | static_cast<std::uint16_t>(m_eOwner);

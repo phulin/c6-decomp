@@ -1,5 +1,6 @@
 #include "GameCore/Game/NameManager.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/NameManager.cpp.h"
 
 namespace Serialization {
 

@@ -11,6 +11,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "au/GameCore/AI/AdjustMoveAndAttackEffect.cpp.h"
 
 namespace GameCore {
 extern YieldTypes YIELD_PRODUCTION;

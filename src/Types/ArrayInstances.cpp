@@ -13,6 +13,7 @@
 #include "Types/StaticArrayIterators.inl"
 #include "Types/Vector.inl"
 #include "Types/pair.inl"
+#include "au/Types/ArrayInstances.cpp.h"
 
 namespace Types {
 

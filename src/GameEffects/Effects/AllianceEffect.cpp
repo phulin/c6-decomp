@@ -2,6 +2,7 @@
 #include "GameEffects/Effects/AllianceEffect.hpp"
 #include "GameEffects/IAllianceInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "au/GameEffects/Effects/AllianceEffect.cpp.h"
 
 namespace GameEffects::Effects {
 

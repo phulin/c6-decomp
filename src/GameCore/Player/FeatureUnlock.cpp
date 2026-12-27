@@ -1,11 +1,10 @@
 #include "GameCore/Player/FeatureUnlock.hpp"
 #include "AutoVariableString.hpp"
+#include "au/GameCore/Player/FeatureUnlock.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2a812a0
-FeatureUnlock::FeatureUnlock()
-    : m_eFeature(FeatureTypes(-1)), m_eCivic(CivicTypes(-1)) {}
+
 
 // Linux XP2 RVA 0x2a81be0
 AutoVariableString FeatureUnlock::toString() const {

@@ -29,6 +29,7 @@
 #include "GameCore/Unit/Operations/Operation.hpp"
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 #include "Localization/Functions.hpp"
+#include "au/GameCore/Unit/Operations/XP2/RestRepair.cpp.h"
 
 namespace GameCore::Unit::Operations::XP2 {
 

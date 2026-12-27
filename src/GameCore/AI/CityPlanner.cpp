@@ -38,16 +38,11 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "String/Basic.hpp"
+#include "au/GameCore/AI/CityPlanner.cpp.h"
 
-// Linux XP2 RVA 0x2127bd0
-int GameCore::AI::CityPlanner::GetExpansionScore() const {
-    return m_expansionScore;
-}
 
-// Linux XP2 RVA 0x21d6600
-int GameCore::AI::CityPlanner::GetTurnsSinceLastCityFounding() const {
-    return m_turnsSinceCityFounding;
-}
+
+
 
 namespace GameCore::AI {
 
@@ -81,48 +76,19 @@ void CityPlanner::Initialize(GameCore::Player::Instance * player) {
     m_expansionScore = 0;
 }
 
-// Linux XP2 RVA 0x1fe2510
-GameCore::AI::BuildingPreference CityPlanner::GetDistrictPreference(GameCore::DistrictTypes district) const {
-    if (m_districtPreferences[static_cast<unsigned long long>(district)] > 0)
-        return BuildingPreference::FAVORED;
-    return static_cast<BuildingPreference>(m_districtPreferences[static_cast<unsigned long long>(district)] >> 31);
-}
 
-// Linux XP2 RVA 0x1fe5030
-GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::BuildingTypes wonder) const {
-    if (m_wonderPreferences[static_cast<unsigned long long>(wonder)] > 0)
-        return BuildingPreference::FAVORED;
-    return static_cast<BuildingPreference>(m_wonderPreferences[static_cast<unsigned long long>(wonder)] >> 31);
-}
 
-// Linux XP2 RVA 0x21127e0
-::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & CityPlanner::EditDistrictPreferences() {
-    return m_districtPreferences;
-}
 
-// Linux XP2 RVA 0x211ee60
-CityPlanner::CityPlanner()
-    : m_player(nullptr) {}
 
-// Linux XP2 RVA 0x211eee0
-CityPlanner::~CityPlanner() {
-    Uninitialize();
-}
 
-// Linux XP2 RVA 0x211ef20
-void CityPlanner::Uninitialize() {
-    m_settlePreferences.clear();
-}
 
-// Linux XP2 RVA 0x211f030
-void CityPlanner::DoTurnActivate(int turnLimit, int settlementDecrement) {
-    const int previous = m_turnsSinceCityFounding;
-    m_turnsSinceCityFounding = int(unsigned(previous) + 1);
-    if (previous >= turnLimit) {
-        m_expansionScore = std::max(int(unsigned(m_expansionScore) - settlementDecrement), settlementDecrement);
-        m_turnsSinceCityFounding = 0;
-    }
-}
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x211f220
 bool CityPlanner::EvaluateSettleLocation(
@@ -392,40 +358,19 @@ GameAttribute CityPlanner::ScorePlot(
     return score;
 }
 
-// Linux XP2 RVA 0x2127bc0
-void CityPlanner::SetBaseExpansionScore(int baseScore) {
-    m_expansionScore = std::min(baseScore, m_expansionScore);
-}
 
-// Linux XP2 RVA 0x211fdf0
-void CityPlanner::ResetExpansionScore(int baseScore, int perCity) {
-    m_expansionScore = m_player->GetCities().GetCount() * perCity + baseScore;
-    m_turnsSinceCityFounding = 0;
-}
 
-// Linux XP2 RVA 0x2127d70
-void CityPlanner::ChangeExpansionScore(int delta) {
-    m_expansionScore = static_cast<int>(unsigned(m_expansionScore) + unsigned(delta));
-}
+
+
+
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x21135a0
-GameCore::AI::CityPlanner::CityEvaluation & GameCore::AI::CityPlanner::GetSettlePreferences() { return m_settlePreferences; }
+
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x211ef30
-void CityPlanner::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    auto& wondersHandler = Context::Globals::GetGame()->GetGlobalAi().GetWondersHandler();
-    auto& districtsHandler = Context::Globals::GetGame()->GetGlobalAi().GetDistrictsHandler();
-    auto& citySpecializationHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySpecializationHandler();
-    auto& citySiteHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySiteHandler();
-    wondersHandler.ExecuteAgendaQuery(m_wonderPreferences, agenda, m_player->GetHandicap());
-    districtsHandler.ExecuteAgendaQuery(m_districtPreferences, agenda, m_player->GetHandicap());
-    citySpecializationHandler.ExecuteAgendaQuery(m_defaultCitySpecializationOffsets, agenda, m_player->GetHandicap());
-    citySiteHandler.ExecuteAgendaQuery(m_settlePreferences, agenda, m_player->GetHandicap());
-}
+
 
 // Linux XP2 RVA 0x211ecc0
 AutoVariableString CityPlanner::toString() const {

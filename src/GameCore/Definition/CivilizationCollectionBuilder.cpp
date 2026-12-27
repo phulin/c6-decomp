@@ -4,6 +4,7 @@
 #include "GameCore/Definition/CivilizationCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civilization.hpp"
+#include "au/GameCore/Definition/CivilizationCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -30,15 +31,8 @@ GameCore::Definition::Civilization * CivilizationCollectionBuilder::BuildDefinit
     return row;
 }
 
-// Linux XP2 RVA 0x21efbf0
-const char * CivilizationCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from Civilizations";
-}
 
-// Linux XP2 RVA 0x21efc00
-const char * CivilizationCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, Adjective, CivilizationType, Description, Ethnicity, Name, RandomCityNameDepth, "
-           "StartingCivilizationLevelType FROM Civilizations ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

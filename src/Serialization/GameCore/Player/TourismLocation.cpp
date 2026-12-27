@@ -1,5 +1,6 @@
 #include "GameCore/Player/TourismLocation.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/TourismLocation.cpp.h"
 
 namespace Serialization {
 

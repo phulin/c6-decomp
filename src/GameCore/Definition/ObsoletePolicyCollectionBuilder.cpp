@@ -3,6 +3,7 @@
 #include "GameCore/Definition/ObsoletePolicyCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/ObsoletePolicy.hpp"
+#include "au/GameCore/Definition/ObsoletePolicyCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -25,15 +26,8 @@ GameCore::Definition::ObsoletePolicy * ObsoletePolicyCollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x2205060
-const char * ObsoletePolicyCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from ObsoletePolicies";
-}
 
-// Linux XP2 RVA 0x2205070
-const char * ObsoletePolicyCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, ObsoletePolicy, PolicyType, RequiresAvailableGreatPersonClass FROM ObsoletePolicies "
-           "ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

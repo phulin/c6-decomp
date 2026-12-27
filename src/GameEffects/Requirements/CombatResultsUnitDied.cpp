@@ -7,6 +7,7 @@
 #include "GameEffects/ICombatResultsInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "au/GameEffects/Requirements/CombatResultsUnitDied.cpp.h"
 
 namespace GameEffects::Requirements {
 

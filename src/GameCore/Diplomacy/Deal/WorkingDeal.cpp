@@ -1,12 +1,11 @@
 #include "GameCore/Diplomacy/Deal/WorkingDeal.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "au/GameCore/Diplomacy/Deal/WorkingDeal.cpp.h"
 
 namespace GameCore::Diplomacy::Deal {
 
-// Linux XP2 RVA 0x2c76320
-WorkingDeal::WorkingDeal()
-    : m_eOtherPlayer(PlayerTypes::NO_PLAYER) {}
+
 
 // Linux XP2 RVA 0x2c76ab0
 WorkingDeal::WorkingDeal(WorkingDeal && rhs)

@@ -41,6 +41,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "RecycledIDContainer.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Player/Governors.cpp.h"
 
 // Linux XP2 RVA 0x2b099e0
 void GameCore::Player::Governors::Uninitialize() {
@@ -71,50 +72,23 @@ bool Governors::IsGovernorEstablished(GameCore::Governor::Instance * governor) {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x211e090
-GameCore::Player::Governors::const_iterator Governors::begin() const {
-    return m_aPlayerGovernors.begin();
-}
 
-// Linux XP2 RVA 0x211e0a0
-GameCore::Player::Governors::const_iterator Governors::end() const {
-    return m_aPlayerGovernors.end();
-}
 
-// Linux XP2 RVA 0x2428070
-const GameCore::Player::GovernorList & Governors::GetGovernors() const {
-    return m_aPlayerGovernors;
-}
 
-// Linux XP2 RVA 0x242bd00
-void Governors::SetTargetGovernor(GameCore::GovernorTypes eGovernor) {
-    m_eFavoredGovernor = eGovernor;
-}
 
-// Linux XP2 RVA 0x242bd30
-void Governors::ChangeDiplomaticFavor(int iDelta) {
-    m_iDiplomaticFavor = m_iDiplomaticFavor.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x27d80d0
-const int Governors::GetGovernorPoints() const {
-    return m_iGovernorPoints.get();
-}
 
-// Linux XP2 RVA 0x27d8170
-bool Governors::HasTitleBeenConsidered() const {
-    return m_bTitleConsidered.get();
-}
 
-// Linux XP2 RVA 0x29077a0
-const int Governors::GetNumGovernors() const {
-    return m_aPlayerGovernors.Size();
-}
 
-// Linux XP2 RVA 0x2a37f80
-bool Governors::GetNeutralizedIndefinitely() const {
-    return m_iNeutralizedIndefinitely.get() > 0;
-}
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2b0d860
 GameCore::GovernorTypes Governors::GetTargetGovernor() {
@@ -177,7 +151,7 @@ void Governors::ChangeGovernorPoints(int iDelta) {
             m_iGovernorPoints = m_iMaxGovernorTitles;
         HandleGovernorTitleMessaging();
     }
-    Reporting::Event::Send(Reporting::Event::Type(0xda3ef23du),
+    Reporting::Event::Send(0xda3ef23du,
         static_cast<int>(m_pPlayer->GetID()), iDelta);
 }
 
@@ -248,15 +222,7 @@ bool Governors::HaveIdleGovernors() const {
     return false;
 }
 
-// Linux XP2 RVA 0x2b0cbe0
-void Governors::ChangeNeutralizedIndefinitely(int delta) {
-    auto& count = m_iNeutralizedIndefinitely.edit();
-    count = static_cast<int>(static_cast<unsigned>(count) + delta);
-    for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr) {
-        Reporting::Event::Send(Reporting::Event::Type(0xcb6c9e05u),
-            static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()));
-    }
-}
+
 
 } // namespace GameCore::Player
 
@@ -347,7 +313,7 @@ void Governors::DoTurn() {
                     szMessage, szSummary, Data::TypedVariantVectorMap(nullptr));
             }
         }
-        Reporting::Event::Send(Reporting::Event::Type(0xcb6c9e05u),
+        Reporting::Event::Send(0xcb6c9e05u,
             static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()));
     }
 }
@@ -553,7 +519,7 @@ bool Governors::AppointGovernor(GameCore::GovernorTypes eGovernor) {
     if (pkGovernor->GetType() == GetTargetGovernor() && GetDiplomaticFavor() != 0)
         Congress::Edit(m_pPlayer->GetID()).ChangeDiplomaticFavor(GetDiplomaticFavor(), GameCore::FavorChangeReason::RESOLUTION);
 
-    Reporting::Event::Send(Reporting::Event::Type(0x69356374u),
+    Reporting::Event::Send(0x69356374u,
         static_cast<int>(m_pPlayer->GetID()), static_cast<int>(eGovernor));
     GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
     auto & governorAppointedEvent = pGame->GetSignals().OnGovernorAppointed;
@@ -582,7 +548,7 @@ bool Governors::PromoteGovernor(GameCore::GovernorTypes eGovernor, GameCore::Gov
         GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
         auto & promotionEarnedEvent = pGame->GetSignals().OnGovernorPromoted;
         promotionEarnedEvent.Dispatch(&*itr, ePromotion);
-        Reporting::Event::Send(Reporting::Event::Type(0x8c6b2399u),
+        Reporting::Event::Send(0x8c6b2399u,
             static_cast<int>(m_pPlayer->GetID()), static_cast<int>(itr->GetType()), static_cast<int>(ePromotion));
         HandleLogging(::String::Basic("Governor Promoted"), &*itr, nullptr);
         return true;
@@ -784,7 +750,7 @@ void Governors::AssignGovernor(GameCore::Governor::Instance * pkGovernor, GameCo
     GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
     auto & governorAssignedEvent = pGame->GetSignals().OnGovernorAssignedToCity;
     governorAssignedEvent.Dispatch(pkGovernor, pkCity);
-    Reporting::Event::Send(Reporting::Event::Type(0xcf9c73f1u), pkCity->GetComponentID(),
+    Reporting::Event::Send(0xcf9c73f1u, pkCity->GetComponentID(),
         static_cast<int>(pkGovernor->GetOwner()), static_cast<int>(pkGovernor->GetType()));
     HandleLogging(::String::Basic("Governor Assigned"), pkGovernor, pkCity);
 }
@@ -807,7 +773,7 @@ void Governors::UnassignGovernor(GameCore::Governor::Instance * pkGovernor, bool
             szSummary << Localization::Lookup(pkGovernor->GetName().c_str());
             szSummary << Localization::Lookup(pFormerCity->GetName());
             if (bIsForced) {
-                Reporting::Event::Send(Reporting::Event::Type(0xfcfe6900u), pFormerCity->GetComponentID(),
+                Reporting::Event::Send(0xfcfe6900u, pFormerCity->GetComponentID(),
                     static_cast<int>(m_pPlayer->GetID()), static_cast<int>(pkGovernor->GetType()));
                 Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0x8713648fu),
                     pFormerCity->GetLocation(), szMessage, szSummary);
@@ -825,7 +791,7 @@ void Governors::UnassignGovernor(GameCore::Governor::Instance * pkGovernor, bool
     Reporting::Notification::Send(m_pPlayer->GetID(), Reporting::Notification::Type(0x22508f03u),
         szMessage, szSummary, kVarMap);
     SetTitleConsidered(false);
-    Reporting::Event::Send(Reporting::Event::Type(0xcb6c9e05u),
+    Reporting::Event::Send(0xcb6c9e05u,
         static_cast<int>(m_pPlayer->GetID()), static_cast<int>(pkGovernor->GetType()));
 }
 

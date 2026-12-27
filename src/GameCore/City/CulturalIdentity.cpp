@@ -83,15 +83,13 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
+#include "au/GameCore/City/CulturalIdentity.cpp.h"
 
 template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::City::Instance>::get() const;
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x2713020
-const GameCore::City::Instance & CulturalIdentity::GetCity() const {
-    return *m_pCity;
-}
+
 
 // Linux XP2 RVA 0x2872f00
 void CulturalIdentity::DoCityCreated() {
@@ -113,50 +111,26 @@ void CulturalIdentity::DoGovernorChanged() {
     RecalculateConversionTrends();
 }
 
-// Linux XP2 RVA 0x2002a90
-GameCore::FixedPoint CulturalIdentity::GetLoyalty() const {
-    return m_xLoyalty.get();
-}
 
-// Linux XP2 RVA 0x1fe5bf0
-GameCore::FixedPoint CulturalIdentity::GetLastLoyaltyChnage() const {
-    return m_xLastLoyaltyChange.get();
-}
 
-// Linux XP2 RVA 0x2878fd0
-GameCore::FixedPoint CulturalIdentity::GetExtraIdentityPerTurnPerCitizen() const {
-    return m_xExtraIdentityPerTurnPerCitizen.get();
-}
 
-// Linux XP2 RVA 0x2713270
-GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromModifiers() const {
-    return m_xIdentityPerTurnFromModifiers.get();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2878da0
 bool CulturalIdentity::IsMartialLaw() const {
     return GetMartialLawTarget() != PlayerTypes::NO_PLAYER;
 }
 
-// Linux XP2 RVA 0x2713290
-GameCore::PlayerTypes CulturalIdentity::GetMartialLawTarget() const {
-    return m_eMartialLawTarget.get();
-}
 
-// Linux XP2 RVA 0x29077b0
-GameCore::PlayerTypes CulturalIdentity::GetTransferPlayer() const {
-    return m_eTransferTo.get();
-}
 
-// Linux XP2 RVA 0x20a12f0
-const GameCore::IdentityConversionOutcome CulturalIdentity::GetConversionOutcome() const {
-    return m_eConversionOutcome;
-}
 
-// Linux XP2 RVA 0x27132a0
-const int CulturalIdentity::GetTurnsToConversion() const {
-    return m_iTurnsToConversion;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2876320
 void CulturalIdentity::ChangeExtraIdentityPerTurnPerCitizen(GameCore::FixedPoint xDelta) {
@@ -333,7 +307,7 @@ void CulturalIdentity::RecalculateConversionTrends() {
     if ((eOldConversionOutcome != m_eConversionOutcome || iOldTurnsToConversion != m_iTurnsToConversion) &&
         GetLoyalty() > FixedPoint(0)) {
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x0242e68c), GetCity().GetComponentID(),
+            0x0242e68c, GetCity().GetComponentID(),
             static_cast<int>(m_eConversionOutcome));
     }
 }
@@ -342,7 +316,7 @@ void CulturalIdentity::RecalculateConversionTrends() {
 void CulturalIdentity::ChangeIdentityPerTurnFromModifiers(GameCore::FixedPoint xDelta) {
     m_xIdentityPerTurnFromModifiers = m_xIdentityPerTurnFromModifiers.get() + xDelta;
     GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x312df0f6), GetCity().GetComponentID(),
+        0x312df0f6, GetCity().GetComponentID(),
         static_cast<int>(m_eConversionOutcome));
 }
 
@@ -720,7 +694,7 @@ void CulturalIdentity::ChangeLoyalty(GameCore::FixedPoint xLoyaltyChange) {
         if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
             pkGame->GetSignals().OnCityLoyaltyScoreChanged.Dispatch(m_pCity);
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x89de2474), m_pCity->GetComponentID());
+            0x89de2474, m_pCity->GetComponentID());
         RecalculateConversionTrends();
     }
 }
@@ -1397,14 +1371,7 @@ void CulturalIdentity::ChangeAccumulatedIdentity(GameCore::PlayerTypes ePlayer, 
     }
 }
 
-// Linux XP2 RVA 0x2877ce0
-bool CulturalIdentity::HasBeenRejectedByPlayer(GameCore::PlayerTypes ePlayer) const {
-    const auto it = eastl::find_if(m_aIdentitiesPresent.get().begin(), m_aIdentitiesPresent.get().end(),
-        [ePlayer](const PlayerIdentityPresence& identity) {
-        return identity.ePlayer == ePlayer;
-    });
-    return it && it != m_aIdentitiesPresent.get().end() && it->bRejectedCity;
-}
+
 
 // Linux XP2 RVA 0x2877d90
 void CulturalIdentity::DoRejectedByPlayer(GameCore::PlayerTypes ePlayer) {

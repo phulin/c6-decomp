@@ -8,6 +8,7 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "au/GameEffects/Collections/PlayerTrainedUnits.cpp.h"
 
 namespace GameEffects::Collections {
 

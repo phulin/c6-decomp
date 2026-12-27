@@ -14,6 +14,7 @@
 #include "GameCore/PlotCoordOperations.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Player/Espionage.cpp.h"
 
 namespace GameCore::Player {
 
@@ -79,55 +80,28 @@ GameCore::Player::Instance & Espionage::EditPlayer() {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x21d63a0
-int Espionage::GetNumSpiesOffMap() const {
-    return m_OffMapSpies.get().size();
-}
 
-// Linux XP2 RVA 0x2421980
-void Espionage::ChangeGlobalOffenseBonus(int iDelta) {
-    m_iGlobalOffenseBonus = m_iGlobalOffenseBonus.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x24219a0
-void Espionage::ChangeGlobalDefenseBonus(int iDelta) {
-    m_iGlobalDefenseBonus = m_iGlobalDefenseBonus.get() + iDelta;
-}
 
-// Linux XP2 RVA 0x24219d0
-void Espionage::ChangeExtraStealTechBoosts(int iDelta) {
-    m_iExtraStealTechBoosts = m_iExtraStealTechBoosts.get() + iDelta;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x27cf250
 const GameCore::Player::MissionHistoryList & Espionage::GetMissionHistories() const {
     return m_MissionHistories.get();
 }
 
-// Linux XP2 RVA 0x2bea380
-int Espionage::GetGlobalOffenseBonus() const {
-    return m_iGlobalOffenseBonus.get();
-}
 
-// Linux XP2 RVA 0x2bea3c0
-int Espionage::GetGlobalDefenseBonus() const {
-    return m_iGlobalDefenseBonus.get();
-}
 
-// Linux XP2 RVA 0x2db58c0
-int Espionage::GetExtraStealTechBoosts() const {
-    return m_iExtraStealTechBoosts.get();
-}
 
-// Linux XP2 RVA 0x2704950
-const GameCore::Player::OffMapSpy * Espionage::GetNthOffMapSpy(int iIndex) const {
-    return &m_OffMapSpies.get()[iIndex];
-}
 
-// Linux XP2 RVA 0x21d6390
-int Espionage::GetSpyCapacity() const {
-    return m_iSpyCapacity.get();
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2af1f30
 void Espionage::ChangeSpyCapacity(int iDelta) {
@@ -138,12 +112,7 @@ void Espionage::ChangeSpyCapacity(int iDelta) {
     }
 }
 
-// Linux XP2 RVA 0x2af3060
-void Espionage::AddCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int iAmount,
-                                                 int iPerXAmount) {
-    const CounterSpyYieldAward entry{eYield, iAmount, iPerXAmount};
-    m_aCounterSpyYieldAward.edit().push_back(entry);
-}
+
 
 // Linux XP2 RVA 0x2af0700
 Espionage::Espionage()
@@ -276,17 +245,7 @@ void Espionage::OnPlayerDestroyed(GameCore::Player::Instance * destroyedPlayer) 
     m_CapturedSpies.edit().erase(newEnd, m_CapturedSpies.edit().end());
 }
 
-// Linux XP2 RVA 0x2af18f0
-void Espionage::OnSpySuccessful(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, bool) {
-    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1) || ePlayer != GetPlayer().GetID() || !pkCity) return;
-    const auto & yields = m_aTargetCitySpyYieldPercent.get();
-    for (const GameCore::Player::TargetCitySpyYieldPercent & entry : yields) {
-        const GameCore::FixedPoint base = pkCity->GetYield(entry.m_eYieldType);
-        const GameCore::FixedPoint amount =
-            base.ScaleByPercentage(GameCore::FixedPoint(entry.m_iPercent), nullptr);
-        EditPlayer().GrantYield(entry.m_eYieldType, amount);
-    }
-}
+
 
 // Linux XP2 RVA 0x2af1ad0
 void Espionage::DoTurn() {
@@ -502,21 +461,14 @@ void Espionage::RemoveCapturedSpy(GameCore::PlayerTypes eOwner, int iNameIndex) 
     }
 }
 
-// Linux XP2 RVA 0x2c6e4a0
-const GameCore::Player::CapturedSpyList & Espionage::GetCapturedSpies() const {
-    return m_CapturedSpies.get();
-}
+
 
 // Linux XP2 RVA 0x27cf200
 int Espionage::GetNumSpiesCaptured() const {
     return m_CapturedSpies.get().size();
 }
 
-// Linux XP2 RVA 0x27cf210
-const GameCore::Player::CapturedSpy * Espionage::GetNthCapturedSpy(int iIndex) const {
-    if (iIndex < 0 || iIndex >= GetNumSpiesCaptured()) return nullptr;
-    return &m_CapturedSpies.get()[iIndex];
-}
+
 
 // Linux XP2 RVA 0x2af2cc0
 const GameCore::Player::CapturedSpy * Espionage::GetCapturedSpy(GameCore::PlayerTypes eOwner,
@@ -596,17 +548,7 @@ void Espionage::RemoveCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, 
     }
 }
 
-// Linux XP2 RVA 0x2af3190
-GameCore::FixedPoint Espionage::GetCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield) const {
-    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
-    GameCore::FixedPoint result(0);
-    for (auto it = m_aCounterSpyYieldAward.get().begin();
-         it != m_aCounterSpyYieldAward.get().end(); ++it) {
-        if (it->m_eYieldType != yield || it->m_iPerXLevel <= 0) continue;
-        result += GameCore::FixedPoint(it->m_iAmount) / GameCore::FixedPoint(it->m_iPerXLevel);
-    }
-    return result;
-}
+
 
 // Linux XP2 RVA 0x2af3260
 void Espionage::ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes eYield, int iPercent) {

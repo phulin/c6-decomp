@@ -7,6 +7,7 @@
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Rules/Players/Shared/Instance.cpp.h"
 
 namespace GameCore::Rules::Players::Shared {
 

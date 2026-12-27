@@ -53,6 +53,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/AI/Control/UnitRequestContract.cpp.h"
 
 namespace GameCore::AI::Control {
 
@@ -221,14 +222,11 @@ bool UnitRequestContract::Validate(const GameCore::AI::Religious& controller) co
 
 } // namespace GameCore::AI::Control
 
-// Linux XP2 RVA 0x1fe4c10
-GameCore::UnitTypes GameCore::AI::Control::UnitRequestContract::GetUnit() const { return m_desiredUnit.get(); }
 
-// Linux XP2 RVA 0x1fe4c40
-GameCore::BuildingTypes GameCore::AI::Control::UnitRequestContract::GetBuilding() const { return m_desiredBuilding.get(); }
 
-// Linux XP2 RVA 0x1fe4c60
-GameCore::DistrictTypes GameCore::AI::Control::UnitRequestContract::GetDistrict() const { return m_desiredDistrict.get(); }
+
+
+
 
 namespace GameCore::AI::Control {
 

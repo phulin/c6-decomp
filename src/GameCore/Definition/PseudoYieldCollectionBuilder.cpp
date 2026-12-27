@@ -1,6 +1,7 @@
 #include "GameCore/Definition/PseudoYieldCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
+#include "au/GameCore/Definition/PseudoYieldCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::PseudoYield * PseudoYieldCollectionBuilder::BuildDefinitio
     return row;
 }
 
-// Linux XP2 RVA 0x22079a0
-const char * PseudoYieldCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from PseudoYields";
-}
 
-// Linux XP2 RVA 0x22079b0
-const char * PseudoYieldCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, DefaultValue, PseudoYieldType FROM PseudoYields ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

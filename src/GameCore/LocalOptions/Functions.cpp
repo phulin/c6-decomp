@@ -2,6 +2,7 @@
 #include "GameCore/LocalOptions/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "au/GameCore/LocalOptions/Functions.cpp.h"
 
 namespace GameCore::LocalOptions {
 

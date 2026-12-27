@@ -17,6 +17,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/GrantFreeEnvoysHere.cpp.h"
 
 // Linux XP2 RVA 0x236ab30
 bool GameEffects::Effects::GrantFreeEnvoysHere::SupportsRemove() const {

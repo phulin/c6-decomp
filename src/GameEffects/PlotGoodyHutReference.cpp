@@ -1,5 +1,6 @@
 #include "GameEffects/PlotGoodyHutReference.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "au/GameEffects/PlotGoodyHutReference.cpp.h"
 
 namespace GameEffects {
 

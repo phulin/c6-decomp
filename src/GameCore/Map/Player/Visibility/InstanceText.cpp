@@ -2,6 +2,7 @@
 #include "AutoVariable/ToString.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "au/GameCore/Map/Player/Visibility/InstanceText.cpp.h"
 
 namespace GameCore::Map::Player::Visibility {
 

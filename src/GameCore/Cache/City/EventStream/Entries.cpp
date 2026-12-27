@@ -12,6 +12,7 @@
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/EventStream/EventEntryVector.hpp"
 #include "GameCore/Cache/City/EventStream/Type.hpp"
+#include "au/GameCore/Cache/City/EventStream/Entries.cpp.h"
 
 namespace GameCore::Cache::City::EventStream {
 

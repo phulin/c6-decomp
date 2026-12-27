@@ -2,6 +2,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/KeepPromiseDontSpyEvaluator.hpp"
+#include "au/GameCore/AI/KeepPromiseDontSpyEvaluator.cpp.h"
 
 namespace GameCore::AI {
 

@@ -5,6 +5,7 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "Platform/Memory.hpp"
+#include "au/GameCore/Reporting/Notification/GovernorIdleNotification.cpp.h"
 
 namespace GameCore::Reporting::Notification {
 
@@ -28,10 +29,7 @@ void GovernorIdleNotification::Initialize(Notifications::Types eType, PlayerType
     m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_GOVERNOR_IDLE;
 }
 
-// Linux XP2 RVA 0x2d2d120
-void GovernorIdleNotification::Register() {
-    Manager::Edit().Register(Notifications::Types::NOTIFICATION_GOVERNOR_IDLE, &Create);
-}
+
 
 // Linux XP2 RVA 0x2d2d150
 void GovernorIdleNotification::Unregister() {

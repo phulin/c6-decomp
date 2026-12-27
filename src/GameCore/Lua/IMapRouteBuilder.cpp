@@ -1,6 +1,7 @@
 #include "GameCore/Lua/IMapRouteBuilder.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "lua_State.hpp"
+#include "au/GameCore/Lua/IMapRouteBuilder.cpp.h"
 
 namespace GameCore::Lua {
 

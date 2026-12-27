@@ -44,6 +44,7 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "au/GameCore/Unit/Commands/Upgrade.cpp.h"
 
 #include <vector>
 
@@ -151,7 +152,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
         upgraded->SetProcessedTurn(true);
         Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(upgraded, nullptr);
         player->EditStats().UnitUpgraded(upgraded);
-        Reporting::Event::Send(Reporting::Event::Type(0x4b7440e9u), upgraded->GetComponentID(), static_cast<int>(upgraded->GetType()));
+        Reporting::Event::Send(0x4b7440e9u, upgraded->GetComponentID(), static_cast<int>(upgraded->GetType()));
         BaseHandler::Start(pkUnit, kCommand);
     }
 }
@@ -176,9 +177,6 @@ bool Upgrade::MakeRequests(const GameCore::PlotCoord& kLocation, Request* reques
     return true;
 }
 
-// Linux XP2 RVA 0x2d92030
-Upgrade::ClassParameters* Upgrade::EditParameters(SharedParameters::InstanceRef pkParameters) {
-    return static_cast<ClassParameters*>(pkParameters.get());
-}
+
 
 } // namespace GameCore::Unit::Commands

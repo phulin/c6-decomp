@@ -2,6 +2,7 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "au/GameCore/Tutorial/Instance.cpp.h"
 
 namespace GameCore::Tutorial {
 

@@ -12,6 +12,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Game/History/IHistoricMomentDispatcher.inl"
+#include "au/GameCore/Game/History/ProjectCompletedMomentDispatcher.cpp.h"
 #include <array>
 
 namespace GameCore::Game::History {

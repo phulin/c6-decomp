@@ -25,6 +25,7 @@
 #include "GameEffects/Effects/GrantProductionInCity.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "au/GameEffects/Effects/CityModifiers.cpp.h"
 
 namespace GameEffects::Effects {
 

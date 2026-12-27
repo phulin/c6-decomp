@@ -11,6 +11,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/AdjustUnitPromoteNoFinishMoves.cpp.h"
 
 // Linux XP2 RVA 0x235a920
 bool GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::SupportsRemove() const {

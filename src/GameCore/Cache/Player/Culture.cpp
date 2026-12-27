@@ -13,6 +13,7 @@
 #include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
 #include "Localization/String.hpp"
 #include "FixedPointT.inl"
+#include "au/GameCore/Cache/Player/Culture.cpp.h"
 
 namespace GameCore::Cache::Player {
 

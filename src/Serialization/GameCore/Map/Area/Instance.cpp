@@ -7,6 +7,7 @@
 #include "GameCore/Map/Area/Instance.hpp"
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Map/Area/Instance.cpp.h"
 
 namespace Serialization {
 

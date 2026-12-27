@@ -3,6 +3,7 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "au/GameCore/AI/MinorPlayersAnalyzer.cpp.h"
 
 namespace GameCore::AI {
 

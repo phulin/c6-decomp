@@ -16,6 +16,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Cache/Unit/Manager.hpp"
+#include "au/GameCore/Cache/Unit/Manager.cpp.h"
 
 namespace GameCore::Cache::Unit {
 

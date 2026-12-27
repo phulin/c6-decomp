@@ -6,6 +6,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/GameCore/Exports/PlayerVisibility.cpp.h"
 
 namespace GameCore::Exports {
 

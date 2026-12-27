@@ -22,6 +22,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "au/GameEffects/Effects/DiplomacyThirdPartyWarmonger.cpp.h"
 
 // Linux XP2 RVA 0x23dc6b0
 bool GameEffects::Effects::DiplomacyThirdPartyWarmonger::SupportsRemove() const {
@@ -45,19 +46,7 @@ bool DiplomacyThirdPartyWarmonger::Apply(const GameEffects::PlayerReference & ob
     return true;
 }
 
-// Linux XP2 RVA 0x23dc600
-int DiplomacyThirdPartyWarmonger::GetTotalGrievancesAgainst(GameCore::PlayerTypes target,
-                                                              GameCore::PlayerTypes skippedPlayer) {
-    int grievances = 0;
-    const auto & aliveMajors = GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMajors();
-    auto player = aliveMajors.begin();
-    const auto end = aliveMajors.end();
-    for (; player != end; ++player) {
-        if ((*player)->GetID() != target && (*player)->GetID() != skippedPlayer)
-            grievances += (*player)->GetDiplomacy().GetGrievancesFromPlayer(target);
-    }
-    return grievances < 0 ? 0 : grievances;
-}
+
 
 // Linux XP2 RVA 0x23dc6a0
 bool DiplomacyThirdPartyWarmonger::Remove(const GameEffects::PlayerReference & object, int modifierId) {

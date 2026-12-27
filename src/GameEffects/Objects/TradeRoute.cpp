@@ -15,6 +15,7 @@
 #include "GameCore/Trade/Route.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include "au/GameEffects/Objects/TradeRoute.cpp.h"
 
 #include <string>
 #include <sstream>

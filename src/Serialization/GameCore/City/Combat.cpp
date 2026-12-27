@@ -1,6 +1,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/City/Combat.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/City/Combat.cpp.h"
 
 namespace Serialization {
 

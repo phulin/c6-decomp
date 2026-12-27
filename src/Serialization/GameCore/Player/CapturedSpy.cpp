@@ -1,5 +1,6 @@
 #include "GameCore/Player/CapturedSpy.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Player/CapturedSpy.cpp.h"
 
 namespace Serialization {
 

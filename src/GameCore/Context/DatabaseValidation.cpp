@@ -1,5 +1,6 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameplayDatabase_t.hpp"
+#include "au/GameCore/Context/DatabaseValidation.cpp.h"
 
 #include <vector>
 

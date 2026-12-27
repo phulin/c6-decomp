@@ -2,11 +2,11 @@
 #include "GameCore/Map/Feature/Instance.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantKeyedContainer.hpp"
+#include "au/GameCore/Map/Feature/Instance.cpp.h"
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2bcae60
-Feature::Instance::Instance(GameCore::Map::Plot::Instance * pkOwner) : m_pkOwner(pkOwner) {}
+
 
 // Linux XP2 RVA 0x2c8af80
 bool Feature::Instance::IsValid() const {

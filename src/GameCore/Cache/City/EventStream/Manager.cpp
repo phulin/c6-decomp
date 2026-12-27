@@ -37,6 +37,7 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "au/GameCore/Cache/City/EventStream/Manager.cpp.h"
 
 // Linux XP2 RVA 0x2715d30
 void GameCore::Cache::City::EventStream::Manager::Initialize() {
@@ -99,13 +100,7 @@ static void PublishPlayerCityCacheUpdate(uint event, PlayerTypes player) {
         PublishCityCacheUpdate(event, city.GetComponentID());
 }
 
-// Linux XP2 RVA 0x2717590
-void Manager::PublishDestroy(uint event, const GameCore::Player::ComponentID& id) {
-    const auto* city = GameCore::City::CManager::GetCity(id);
-    const auto idInStream = Manager::Add(Command::DESTROY, city, false);
-    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
-        event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
-}
+
 
 // Linux XP2 RVA 0x2715d80
 void Manager::RegisterEvents() {

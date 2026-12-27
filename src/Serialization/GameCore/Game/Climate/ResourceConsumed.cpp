@@ -1,6 +1,7 @@
 #include "GameCore/Game/Climate/ResourceConsumed.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Game/Climate/ResourceConsumed.cpp.h"
 
 namespace Serialization {
 

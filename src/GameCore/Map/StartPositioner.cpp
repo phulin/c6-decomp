@@ -34,6 +34,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/StartPosInfo.hpp"
+#include "au/GameCore/Map/StartPositioner.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -182,25 +183,13 @@ StartPositioner::~StartPositioner() = default;
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2ccd700
-int StartPositioner::GetOceanStartTile(int iIndex) const {
-    return m_aOceanStartTiles[iIndex];
-}
 
-// Linux XP2 RVA 0x2ccd690
-GameCore::Map::StartRegion::StartRegionVector & StartPositioner::GetMajorStartRegions() {
-    return m_MajorStartRegions;
-}
 
-// Linux XP2 RVA 0x2ccd6c0
-GameCore::Map::StartRegion::StartRegionVector & StartPositioner::GetMinorStartRegions() {
-    return m_MinorStartRegions;
-}
 
-// Linux XP2 RVA 0x29fb750
-const GameCore::Map::StartPositioner::StartPosMap & StartPositioner::GetStartPositions() const {
-    return m_StartPositions;
-}
+
+
+
+
 
 } // namespace GameCore::Map
 
@@ -685,17 +674,7 @@ void StartPositioner::CreateMajorRegions(unsigned int uiMinMajorCivFertility, un
     }
 }
 
-// Linux XP2 RVA 0x2d0d540
-void StartPositioner::ComputeNumMajorDivisionsNeeded(int iMajorRegionsNeeded) {
-    while (!m_MajorStartRegions.empty() && GetNumDivisionsPlanned(true) < iMajorRegionsNeeded) {
-        // Linux XP2 RVA 0x2d12040
-        eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
-            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
-                   b.GetFertility() / (b.GetNumDivisions() + 1u);
-        });
-        m_MajorStartRegions[0].ChangeNumDivisions(1);
-    }
-}
+
 
 // Linux XP2 RVA 0x2d0d5c0
 void StartPositioner::DivideMajorRegions() {
@@ -719,17 +698,7 @@ void StartPositioner::DivideMapIntoMajorRegions(int iNumMajorCivs, unsigned int 
     });
 }
 
-// Linux XP2 RVA 0x2d0d900
-void StartPositioner::ComputeNumMinorDivisionsNeeded(int iMinorRegionsNeeded) {
-    while (!m_MinorStartRegions.empty() && GetNumDivisionsPlanned(false) < iMinorRegionsNeeded) {
-        // Linux XP2 RVA 0x2d12940
-        eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
-            return a.GetFertility() / (a.GetNumDivisions() + 1u) >
-                   b.GetFertility() / (b.GetNumDivisions() + 1u);
-        });
-        m_MinorStartRegions[0].ChangeNumDivisions(1);
-    }
-}
+
 
 // Linux XP2 RVA 0x2d0d980
 void StartPositioner::DivideMinorRegions() {

@@ -3,6 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GovernmentTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/GovernmentTypes.cpp.h"
 
 namespace Serialization {
 

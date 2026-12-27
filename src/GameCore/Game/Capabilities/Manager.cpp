@@ -13,6 +13,7 @@
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "au/GameCore/Game/Capabilities/Manager.cpp.h"
 
 namespace GameCore::Game::Capabilities {
 
@@ -64,8 +65,7 @@ void Manager::IntializePlayerAllowances() {
     }
 }
 
-// Linux XP2 RVA 0x290deb0
-Manager::~Manager() = default;
+
 
 // Linux XP2 RVA 0x2965520
 void Manager::Initialize(Game::IInstance*) {
@@ -118,10 +118,6 @@ const Manager& Manager::GetInstance() {
     return Get();
 }
 
-// Linux XP2 RVA 0x29658f0
-bool Manager::HasInstance() {
-    auto* context = Context::Globals::GetContext();
-    return context && context->GetCapabilities();
-}
+
 
 } // namespace GameCore::Game::Capabilities

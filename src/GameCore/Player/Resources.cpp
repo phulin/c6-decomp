@@ -92,6 +92,7 @@
 #include "AutoVariableString.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
+#include "au/GameCore/Player/Resources.cpp.h"
 
 // XP2 reads the city ID without an exception edge while visiting purchased plots.
 template const uint& FAutoVariable<uint, GameCore::City::IInstance>::get() const;
@@ -390,10 +391,7 @@ void Resources::GetBonusResourcesPerTurn(::Types::Vector<int, ::Types::LinearAll
     }
 }
 
-// Linux XP2 RVA 0x2bcd360
-bool Resources::IsPreventHarvestResource() const {
-    return m_iPreventHarvestResource.get() > 0;
-}
+
 
 // Linux XP2 RVA 0x2b6c6c0
 bool Resources::IsResourceVisible(ResourceTypes resource) const {
@@ -501,26 +499,10 @@ void Resources::ChangeResourceAmount(ResourceTypes resource, ResourceOwnershipTy
         GameCore::Game::Signals & kGameSignals = pkGame->GetSignals();
         kGameSignals.OnPlayerResourcesChanged.Dispatch(m_pPlayer.edit(), resource, ownership, amount);
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(GetPlayer().GetID()), index);
+    GameCore::Reporting::Event::Send(0x1153df52, static_cast<int>(GetPlayer().GetID()), index);
 }
 
-// Linux XP2 RVA 0x2b70200
-bool Resources::IsObsolete(ResourceTypes resource) const {
-    if (resource != ResourceTypes(-1)) {
-        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
-        if (pkResourceInfo != nullptr) {
-            const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
-            if (pkConsumption != nullptr) {
-                const GameCore::Definition::Technology * const pkTechInfo = pkConsumption->GetTechnologyReference();
-                if (pkTechInfo != nullptr) {
-                    const TechTypes eTech = static_cast<TechTypes>(pkTechInfo->GetCollectionIndex());
-                    (void)m_pPlayer->GetTechs().HasTech(eTech);
-                }
-            }
-        }
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2b70290
 void Resources::DoTurnDeactivate() {
@@ -670,7 +652,7 @@ void Resources::IncrementAccumulatedResources() {
     }
     GameCore::Reporting::Event::EndBlock(0x1153df52u);
     if (eSendResource != ResourceTypes(-1)) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1153df52u),
+        GameCore::Reporting::Event::Send(0x1153df52u,
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eSendResource));
     }
 }
@@ -769,13 +751,13 @@ void Resources::SupplementCityPowerWithResources() {
                 szString << resourceIcon.c_str();
                 szString << xUsedPower.AsInt();
                 GameCore::Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x45b517d6u), kCity.GetComponentID(), pkPlotDistrict->GetLocation(), szString);
+                    0x45b517d6u, kCity.GetComponentID(), pkPlotDistrict->GetLocation(), szString);
             }
         }
     }
     GameCore::Reporting::Event::EndBlock(0x1153df52u);
     if (vPowerResources.size() > 0) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x37fae0c3u), static_cast<int>(vPowerResources[0].first));
+        GameCore::Reporting::Event::Send(0x37fae0c3u, static_cast<int>(vPowerResources[0].first));
     }
     for (auto & kCity : EditPlayer().EditCities()) kCity.EditPower().CheckNotifications();
 }
@@ -866,7 +848,7 @@ void Resources::AllocateLuxuries() {
         });
     }
 
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x3f5e7f8du), static_cast<int>(GetPlayer().GetID()));
+    GameCore::Reporting::Event::Send(0x3f5e7f8du, static_cast<int>(GetPlayer().GetID()));
 }
 // Linux XP2 RVA 0x2b6fac0
 Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity(
@@ -1006,14 +988,7 @@ void Resources::OnImprovementPillaged(GameCore::Map::Plot::Instance * plot, Impr
     HandleResourceChangeOnTile(plot, oldResource, newResource);
 }
 
-// Linux XP2 RVA 0x2b70ac0
-void Resources::OnImprovementDestroyed(GameCore::Map::Plot::Instance * plot, GameCore::PlayerTypes previousOwner, ImprovementTypes improvement, bool wasPillaged) {
-    (void)previousOwner;
-    if (plot == nullptr || plot->GetOwner() != GetPlayer().GetID() || wasPillaged) return;
-    const ResourceTypes newResource = GetResourceExtractableAt(plot, ImprovementTypes(-1));
-    const ResourceTypes oldResource = GetResourceExtractableAt(plot, improvement);
-    HandleResourceChangeOnTile(plot, oldResource, newResource);
-}
+
 
 // Linux XP2 RVA 0x2b70b40
 void Resources::OnDistrictConstructed(const GameCore::District::Instance * district) {
@@ -1187,20 +1162,11 @@ Resources::~Resources() { Uninitialize(); }
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2421670
-void Resources::SetFullAccessOneStrategic(bool bNewValue) {
-    m_bFullAccessOneStrategic = bNewValue;
-}
 
-// Linux XP2 RVA 0x242c590
-void Resources::ChangePreventHarvestResource(int iChange) {
-    m_iPreventHarvestResource = m_iPreventHarvestResource.get() + iChange;
-}
 
-// Linux XP2 RVA 0x27e84a0
-const GameCore::Player::CityResourceAllocationArray & Resources::GetCityResourceAllocation() const {
-    return m_aLuxuryAllocations.get();
-}
+
+
+
 
 // Linux XP2 RVA 0x2b6c640
 void Resources::Uninitialize() {
@@ -1222,20 +1188,11 @@ int Resources::GetExtraAmenitiesPerOwnedBonusResource() const {
     return m_iExtraAmenitiesPerOwnedBonusResource.get();
 }
 
-// Linux XP2 RVA 0x2bcd3c0
-int Resources::IsFullAccessOneStrategic() const {
-    return m_bFullAccessOneStrategic.get();
-}
 
-// Linux XP2 RVA 0x20a12c0
-GameCore::FixedPoint Resources::GetResourceAccumulationPerTurn(GameCore::ResourceTypes resource) const {
-    return m_aAccumulatedResourcePerTurn.get()[static_cast<int>(resource)];
-}
 
-// Linux XP2 RVA 0x21c1450
-GameCore::FixedPoint Resources::GetPowerResourceDemandPerTurn(GameCore::ResourceTypes resource) const {
-    return m_aPowerResourceDemandPerTurn.get()[static_cast<int>(resource)];
-}
+
+
+
 
 // Linux XP2 RVA 0x2b6cf50
 bool Resources::HasResource(GameCore::ResourceTypes resource, GameCore::ResourceOwnershipTypes ownership) const {
@@ -1292,13 +1249,7 @@ int Resources::GetAvailableResourceAmount(ResourceTypes resource, bool bSubtract
     return owned;
 }
 
-// Linux XP2 RVA 0x2b6d090
-void Resources::ChangeAccumulatedResourcesPerTurn(ResourceTypes eResource, int iDelta) {
-    if (eResource == ResourceTypes(-1)) return;
-    const int index = static_cast<int>(eResource);
-    if (index >= static_cast<int>(Definitions::GetResourceDefinitions().GetCount())) return;
-    m_aAccumulatedResourcePerTurn.edit()[index] += FixedPoint(iDelta);
-}
+
 
 // Linux XP2 RVA 0x2b6d5a0
 FixedPoint Resources::GetUnitResourceDemandPerTurn(ResourceTypes resource) const {
@@ -1434,13 +1385,7 @@ void Resources::ChangeBannedResource(ResourceTypes eResource, int iDelta) {
     value = static_cast<int>(static_cast<uint>(value) + iDelta);
 }
 
-// Linux XP2 RVA 0x2b6ffc0
-int Resources::IsNoCapResource(ResourceTypes eResource) const {
-    const int index = static_cast<int>(eResource);
-    if (index < 0) return 0;
-    const auto& resources = m_aiNoCapResources.get();
-    return static_cast<uint>(index) < resources.size() ? resources[index] > 0 : 0;
-}
+
 
 // Linux XP2 RVA 0x2b71190
 void Resources::ChangeNoCapResource(ResourceTypes eResource, int iDelta) {
@@ -1506,19 +1451,7 @@ ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * pl
     return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
 }
 
-// Linux XP2 RVA 0x2b71320
-int Resources::CalculateExcessLuxuries() const {
-    int excess = 0;
-    const auto& resources = Definitions::GetResourceDefinitions();
-    for (auto it = resources.begin(); it != resources.end(); ++it) {
-        const auto type = static_cast<ResourceTypes>((*it)->GetCollectionIndex());
-        if (Definition::Utility::IsResourceLuxury(type) &&
-            Map::Resource::Manager::CanAccessResourceForAmenities(GetPlayer(), type) &&
-            GetAvailableResourceAmount(type, true) >= 2)
-            excess += GetAvailableResourceAmount(type, true) - 1;
-    }
-    return excess < 0 ? 0 : excess;
-}
+
 
 // Linux XP2 RVA 0x2b703c0
 int Resources::GetNumOwnedLuxuries() const {

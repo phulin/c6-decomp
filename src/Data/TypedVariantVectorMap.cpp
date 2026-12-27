@@ -1,5 +1,6 @@
 #include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "au/Data/TypedVariantVectorMap.cpp.h"
 
 namespace Data {
 

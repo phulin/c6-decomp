@@ -1,6 +1,7 @@
 #include "GameCore/Definition/DistrictReplaceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DistrictReplace.hpp"
+#include "au/GameCore/Definition/DistrictReplaceCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -14,14 +15,8 @@ GameCore::Definition::DistrictReplace * DistrictReplaceCollectionBuilder::BuildD
     return row;
 }
 
-// Linux XP2 RVA 0x21f5420
-const char * DistrictReplaceCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from DistrictReplaces";
-}
 
-// Linux XP2 RVA 0x21f5430
-const char * DistrictReplaceCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, CivUniqueDistrictType, ReplacesDistrictType FROM DistrictReplaces ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

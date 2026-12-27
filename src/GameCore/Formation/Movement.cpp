@@ -76,6 +76,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Placement.hpp"
+#include "au/GameCore/Formation/Movement.cpp.h"
 #include <functional>
 
 namespace GameCore::Formation {
@@ -845,19 +846,7 @@ int Movement::BreadthFirstPathDest(int, int, const void *, GameCore::Pathfinder:
 // Linux XP2 RVA 0x2949730
 int Movement::BreadthFirstPathHeuristic(int, int, int, int, GameCore::FixedPoint) { return 0; }
 
-// Linux XP2 RVA 0x2949850
-void Movement::ApplyMovementRules(GameCore::Formation::MovementCost::Values & values) {
-    auto & rules = Rules::Movement::Get();
-    rules.ToPlotCity(values);
-    rules.ToPlotTerrain(values);
-    rules.ToPlotFeature(values);
-    rules.ToPlotImprovement(values);
-    rules.AlongRoute(values);
-    rules.CrossingRiver(values);
-    rules.CrossingPortal(values);
-    rules.Embarking(values);
-    rules.Disembarking(values);
-}
+
 
 namespace {
 
@@ -976,10 +965,7 @@ void Movement::SetMaxPathFinders(uint maxPathFinders) {
     m_uiMaxPathFinders = maxPathFinders > 1 ? maxPathFinders : 1;
 }
 
-// Linux XP2 RVA 0x2947620
-void Movement::Uninitialize() {
-    m_kPathFinders.clear();
-}
+
 
 // Linux XP2 RVA 0x2947500
 void Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}

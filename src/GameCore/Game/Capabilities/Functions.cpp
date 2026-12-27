@@ -1,5 +1,6 @@
 #include "GameCore/Game/Capabilities/Functions.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
+#include "au/GameCore/Game/Capabilities/Functions.cpp.h"
 
 namespace GameCore::Game::Capabilities {
 

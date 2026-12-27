@@ -3,6 +3,7 @@
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "au/GameCore/AI/BehaviorTree/WillUseNukesNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 

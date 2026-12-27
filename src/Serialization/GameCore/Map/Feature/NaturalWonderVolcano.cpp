@@ -1,5 +1,6 @@
 #include "GameCore/Map/Feature/NaturalWonderVolcano.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "au/Serialization/GameCore/Map/Feature/NaturalWonderVolcano.cpp.h"
 
 namespace Serialization {
 

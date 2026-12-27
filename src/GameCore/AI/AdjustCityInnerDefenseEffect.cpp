@@ -12,6 +12,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustCityInnerDefenseEffect.cpp.h"
 
 namespace GameCore::AI {
 

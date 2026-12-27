@@ -7,6 +7,7 @@
 #include "GameCore/City/Resources.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "au/GameCore/AI/AdjustCityExtraAmenityForLuxuryDiversityEffect.cpp.h"
 
 namespace GameCore::AI {
 

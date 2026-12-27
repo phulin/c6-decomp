@@ -2,6 +2,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP1/ICity.cpp.h"
 
 namespace GameCore::Cache::Lua::XP1 {
 

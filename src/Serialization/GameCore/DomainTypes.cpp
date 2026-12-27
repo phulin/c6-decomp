@@ -1,5 +1,6 @@
 #include "GameCore/DomainTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/DomainTypes.cpp.h"
 
 namespace Serialization {
 

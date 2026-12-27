@@ -13,6 +13,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "au/GameCore/Map/MergeRegion.cpp.h"
 
 namespace GameCore::Map {
 extern CircumCircleFuncPtr CircumCircleFunc;
@@ -535,21 +536,7 @@ void MergeRegion::CreateDualGraph(GameCore::Map::RegionGraph & graph) {
     }
 }
 
-// Linux XP2 RVA 0x2cf4be0
-bool MergeRegion::GetVerts(uint tri, GameCore::PlotCoord & endPointA,
-                           GameCore::PlotCoord & endPointB, GameCore::PlotCoord & endPointC) {
-    if (m_triangles.size() >= tri) {
-        const int a = m_edges[m_triangles[tri].edges[0]].verts[0];
-        const int b = m_edges[m_triangles[tri].edges[0]].verts[1];
-        int c = m_edges[m_triangles[tri].edges[1]].verts[0];
-        if (c == a || c == b) c = m_edges[m_triangles[tri].edges[1]].verts[1];
-        endPointA = m_pVerts->at(m_vertIndices[a]);
-        endPointB = m_pVerts->at(m_vertIndices[b]);
-        endPointC = m_pVerts->at(m_vertIndices[c]);
-        return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2cf4440
 uint MergeRegion::FindTriangleContainingPoint(const FloatCoord & point,

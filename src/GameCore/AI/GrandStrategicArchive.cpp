@@ -47,6 +47,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "String/BasicT.hpp"
+#include "au/GameCore/AI/GrandStrategicArchive.cpp.h"
 #include <algorithm>
 #include <functional>
 #include <utility>

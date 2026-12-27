@@ -1,6 +1,7 @@
 #include "GameCore/Definition/GameSpeed_TurnCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GameSpeed_Turn.hpp"
+#include "au/GameCore/Definition/GameSpeed_TurnCollectionBuilder.cpp.h"
 
 namespace GameCore::Definition {
 
@@ -15,14 +16,8 @@ GameCore::Definition::GameSpeed_Turn * GameSpeed_TurnCollectionBuilder::BuildDef
     return row;
 }
 
-// Linux XP2 RVA 0x21fa0b0
-const char * GameSpeed_TurnCollectionBuilder::GetBuilderCountSql() {
-    return "SELECT count(*) from GameSpeed_Turns";
-}
 
-// Linux XP2 RVA 0x21fa0c0
-const char * GameSpeed_TurnCollectionBuilder::GetBuilderSql() {
-    return "SELECT rowid, GameSpeedType, MonthIncrement, TurnsPerIncrement FROM GameSpeed_Turns ORDER BY rowid";
-}
+
+
 
 } // namespace GameCore::Definition

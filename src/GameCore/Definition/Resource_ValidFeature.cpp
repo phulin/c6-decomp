@@ -116,46 +116,24 @@
 #include "GameEffects/PlotYieldData.hpp"
 #include "Hex/GridPolicy_Base.hpp"
 #include "RecycledIDContainer.hpp"
+#include "au/GameCore/Definition/Resource_ValidFeature.cpp.h"
 
-// Linux XP2 RVA 0x226cf80
-void GameCore::Definition::Resource_ValidFeature::SetDatabaseRowId(int32 rowId) {
-    this->m_DatabaseRowId = rowId;
-}
 
-// Linux XP2 RVA 0x22ff3f0
-void GameCore::Definition::Resource_ValidFeature::SetCollectionIndex(uint32 index) {
-    this->m_CollectionIndex = index;
-}
+
+
 
 namespace GameCore::Definition {
 
-// Linux XP2 RVA 0x231df80
-void Resource_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
-// Linux XP2 RVA 0x227ff30
-// Linux XP2 RVA 0x227ff60
-Resource_ValidFeature::~Resource_ValidFeature() = default;
 
-// Linux XP2 RVA 0x2d0cc70
-const char * Resource_ValidFeature::GetFeatureType() const {
-    return m_FeatureType.c_str();
-}
 
-// Linux XP2 RVA 0x2216620
-void Resource_ValidFeature::SetFeatureType(const char * featureType) {
-    if (featureType) m_FeatureType = featureType;
-    else m_FeatureType.Empty();
-}
 
-// Linux XP2 RVA 0x2d0cc60
-const char * Resource_ValidFeature::GetResourceType() const {
-    return m_ResourceType.c_str();
-}
 
-// Linux XP2 RVA 0x2216640
-void Resource_ValidFeature::SetResourceType(const char * resourceType) {
-    if (resourceType) m_ResourceType = resourceType;
-    else m_ResourceType.Empty();
-}
+
+
+
+
+
+
 
 } // namespace GameCore::Definition

@@ -15,6 +15,7 @@
 #include "RecycledIDContainer.inl"
 #include "Serialization/RecycledIDStreams.inl"
 #include "Serialization/Sequence.inl"
+#include "au/Serialization/MapContainerInstances.cpp.h"
 
 // Streams of whole containers. The element operators live beside their types.
 namespace Serialization {

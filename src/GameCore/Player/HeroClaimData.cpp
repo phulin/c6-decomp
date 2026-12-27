@@ -1,12 +1,10 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/HeroClaimData.hpp"
+#include "au/GameCore/Player/HeroClaimData.cpp.h"
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x269ee50
-HeroClaimData::HeroClaimData()
-    : m_eHeroClass(HeroClassTypes::NO_HERO_CLASS), m_eClaimEra(EraTypes::NO_ERA),
-      m_iClaimTurn(-1), m_eLastAppearanceEra(EraTypes::NO_ERA) {}
+
 
 // Linux XP2 RVA 0x269df60
 AutoVariableString HeroClaimData::toString() const {

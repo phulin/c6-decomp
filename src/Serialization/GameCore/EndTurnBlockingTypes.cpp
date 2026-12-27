@@ -1,5 +1,6 @@
 #include "GameCore/EndTurnBlockingTypes.hpp"
 #include "Serialization/Array.inl"
+#include "au/Serialization/GameCore/EndTurnBlockingTypes.cpp.h"
 
 namespace Serialization {
 

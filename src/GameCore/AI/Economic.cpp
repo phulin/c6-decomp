@@ -107,6 +107,7 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "au/GameCore/AI/Economic.cpp.h"
 
 #include <algorithm>
 
@@ -586,12 +587,7 @@ GameCore::PlayerTypes Economic::GetOwner() const {
     return m_player->GetID();
 }
 
-// Linux XP2 RVA 0x20a3f70
-void Economic::InitArchive() {
-    m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_ECONOMIC}.GetBits()
-        : UINT32_MAX);
-}
+
 
 } // namespace GameCore::AI
 
@@ -602,10 +598,7 @@ void Economic::UnlockNewTradeRoute(GameCore::RouteTypes route) {
     m_tradeManager.edit().UnlockNewRoute(route);
 }
 
-// Linux XP2 RVA 0x2127f70
-GameCore::FixedPoint Economic::YieldBonus(GameCore::YieldTypes yield) const {
-    return m_yieldPriorityBoost.get()[static_cast<int>(yield)];
-}
+
 
 // Linux XP2 RVA 0x20a5920
 void Economic::Spend(GameCore::FixedPoint cost, SAVINGS_TYPE savings) {

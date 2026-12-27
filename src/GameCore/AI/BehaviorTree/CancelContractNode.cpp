@@ -4,6 +4,7 @@
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/Control/Handle.inl"
+#include "au/GameCore/AI/BehaviorTree/CancelContractNode.cpp.h"
 
 namespace GameCore::AI::BehaviorTree {
 
