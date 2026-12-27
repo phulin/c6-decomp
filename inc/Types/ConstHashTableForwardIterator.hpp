@@ -27,18 +27,18 @@ public:
     // XP2 declaration 0x2bfcbb0
     // XP2 declaration 0x2bfd8c0
     // XP2 declaration 0x2c2cce0
-    ConstHashTableForwardIterator::THIS_TYPE & operator++();
-    ConstHashTableForwardIterator::THIS_TYPE & operator--();
-    ConstHashTableForwardIterator::THIS_TYPE operator++(int);
-    ConstHashTableForwardIterator::THIS_TYPE operator--(int);
+    THIS_TYPE & operator++();
+    THIS_TYPE & operator--();
+    THIS_TYPE operator++(int);
+    THIS_TYPE operator--(int);
     // XP2 declaration 0x2bfe000
     // XP2 declaration 0x2c04130
     // XP2 declaration 0x2c2cdb0
-    bool operator==(const ConstHashTableForwardIterator::THIS_TYPE & it) const;
+    bool operator==(const THIS_TYPE & it) const;
     // XP2 declaration 0x2bfcb20
     // XP2 declaration 0x2bfd890
     // XP2 declaration 0x2c2cca0
-    bool operator!=(const ConstHashTableForwardIterator::THIS_TYPE & it) const;
+    bool operator!=(const THIS_TYPE & it) const;
     uint GetIndex();
 protected:
     // XP2 declaration 0x2bfdfb0

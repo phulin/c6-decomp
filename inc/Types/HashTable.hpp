@@ -43,7 +43,7 @@ public:
     VALUE_T* Set(uint nHash, VALUE_T kVal);
     // XP2 declaration 0x28e8c20
     // XP2 declaration 0x2c2c6a0
-    HashTable::EmplaceResult Emplace(uint nHash, VALUE_T kVal);
+    EmplaceResult Emplace(uint nHash, VALUE_T kVal);
     // XP2 declaration 0x28e9510
     // XP2 declaration 0x2bfe560
     // XP2 declaration 0x2c2ce50

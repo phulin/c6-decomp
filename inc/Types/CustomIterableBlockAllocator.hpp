@@ -14,15 +14,15 @@ class CustomIterableBlockAllocator : public ::Types::CustomBlockAllocator<T, BLO
     class const_iterator_base;
     using value_type = T;
     using Node = typename ::Types::CustomBlockAllocator<T, BLOCK_BYTES, mem_hook, T_ALIGN>::Node;
-    using iterator = CustomIterableBlockAllocator::iterator_mixin<typename CustomIterableBlockAllocator::iterator_base>;
-    using const_iterator = CustomIterableBlockAllocator::iterator_mixin<typename CustomIterableBlockAllocator::const_iterator_base>;
+    using iterator = iterator_mixin<iterator_base>;
+    using const_iterator = iterator_mixin<const_iterator_base>;
 public:
     static unsigned int BlockSizeInBytes();
     static unsigned int ElementsPerBlock();
-    CustomIterableBlockAllocator::iterator begin();
-    CustomIterableBlockAllocator::const_iterator begin() const;
-    CustomIterableBlockAllocator::iterator end();
-    CustomIterableBlockAllocator::const_iterator end() const;
+    iterator begin();
+    const_iterator begin() const;
+    iterator end();
+    const_iterator end() const;
     // XP2 declaration 0x2707110
     // XP2 declaration 0x270c850
     // XP2 declaration 0x270f010
@@ -84,7 +84,7 @@ public:
     CustomIterableBlockAllocator(mem_hook kMemHook);
     void SetMemHook(mem_hook);
     ~CustomIterableBlockAllocator();
-    CustomIterableBlockAllocator::value_type * Alloc(const CustomIterableBlockAllocator::value_type &);
+    value_type * Alloc(const value_type &);
     // XP2 declaration 0x2707240
     // XP2 declaration 0x270c920
     // XP2 declaration 0x270f0e0
@@ -116,7 +116,7 @@ public:
     // XP2 declaration 0x2803c70
     // XP2 declaration 0x2808940
     // XP2 declaration 0x280a410
-    CustomIterableBlockAllocator::value_type * Alloc();
+    value_type * Alloc();
     // XP2 declaration 0x2726900
     // XP2 declaration 0x2729a80
     // XP2 declaration 0x272a220
@@ -144,7 +144,7 @@ public:
     // XP2 declaration 0x27f6af0
     // XP2 declaration 0x27fff00
     // XP2 declaration 0x2815fe0
-    CustomIterableBlockAllocator::value_type * Alloc(CustomIterableBlockAllocator::value_type && kDefault);
+    value_type * Alloc(value_type && kDefault);
     // XP2 declaration 0x27072c0
     // XP2 declaration 0x270c9a0
     // XP2 declaration 0x270f160
@@ -203,7 +203,7 @@ public:
     // XP2 declaration 0x28089c0
     // XP2 declaration 0x280a490
     // XP2 declaration 0x2816070
-    CustomIterableBlockAllocator::value_type * AllocRaw();
+    value_type * AllocRaw();
     // XP2 declaration 0x2707ce0
     // XP2 declaration 0x270d390
     // XP2 declaration 0x270fb50
@@ -262,8 +262,8 @@ public:
     // XP2 declaration 0x28093b0
     // XP2 declaration 0x280ae80
     // XP2 declaration 0x2816a40
-    void Free(CustomIterableBlockAllocator::value_type * pVal);
-    void FreeRaw(CustomIterableBlockAllocator::value_type *);
+    void Free(value_type * pVal);
+    void FreeRaw(value_type *);
     // XP2 declaration 0x2707eb0
     // XP2 declaration 0x270d670
     // XP2 declaration 0x270fd20

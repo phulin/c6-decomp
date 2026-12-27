@@ -22,7 +22,7 @@ class List : protected ::Types::CustomList<::Types::ListNodePolicy<T>, ::Types::
     public:
         const_iterator();
         // XP2 declaration 0x2d57180
-        const_iterator(unsigned int uiPos, const List::TYPE * pVec);
+        const_iterator(unsigned int uiPos, const TYPE * pVec);
         ~const_iterator();
         // XP2 declaration 0x2d56bc0
         const T & operator*() const;
@@ -33,7 +33,7 @@ class List : protected ::Types::CustomList<::Types::ListNodePolicy<T>, ::Types::
         iterator();
         // XP2 declaration 0x2d4dae0
         // XP2 declaration 0x2d56f00
-        iterator(unsigned int uiPos, List::TYPE * pVec);
+        iterator(unsigned int uiPos, TYPE * pVec);
         ~iterator();
         // XP2 declaration 0x2d4d720
         // XP2 declaration 0x2d56b00
@@ -46,8 +46,8 @@ public:
     List();
     List(unsigned int);
     List(const List &);
-    const List::TYPE & operator=(const List::TYPE &);
-    unsigned int insert(List::iterator, const T &);
+    const TYPE & operator=(const TYPE &);
+    unsigned int insert(iterator, const T &);
     unsigned int push_front(const T &);
     // XP2 declaration 0x2d4d780
     // XP2 declaration 0x2d56c10
@@ -65,30 +65,30 @@ public:
     void clear();
     // XP2 declaration 0x2d4d6c0
     // XP2 declaration 0x2d56ab0
-    List::iterator begin();
+    iterator begin();
     // XP2 declaration 0x2d4d6f0
     // XP2 declaration 0x2d56ae0
-    List::iterator end();
+    iterator end();
     // XP2 declaration 0x2d56b60
-    List::const_iterator begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x2d56b90
-    List::const_iterator end() const;
-    List::const_iterator begin_const() const;
-    List::const_iterator end_const() const;
-    List::iterator get_iterator(unsigned int);
-    List::const_iterator get_iterator_const(unsigned int) const;
-    List::iterator erase(unsigned int);
+    const_iterator end() const;
+    const_iterator begin_const() const;
+    const_iterator end_const() const;
+    iterator get_iterator(unsigned int);
+    const_iterator get_iterator_const(unsigned int) const;
+    iterator erase(unsigned int);
     // XP2 declaration 0x2d4d830
     // XP2 declaration 0x2d56cb0
-    List::iterator erase(List::iterator it);
-    List::iterator erase(List::iterator, List::iterator);
+    iterator erase(iterator it);
+    iterator erase(iterator, iterator);
     void pop_front();
     void pop_back();
     bool is_element_valid(unsigned int) const;
     T & get_element(unsigned int);
     const T & get_element(unsigned int) const;
-    const List::ALLOC_TYPE & get_allocator() const;
-    List::ALLOC_TYPE & get_allocator();
+    const ALLOC_TYPE & get_allocator() const;
+    ALLOC_TYPE & get_allocator();
 };
 
 } // namespace Types

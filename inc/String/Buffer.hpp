@@ -30,9 +30,9 @@ class Buffer : public ::String::Base<TEncoding> {
         // XP2 declaration 0x2d40a20
         // XP2 declaration 0x2d45670
         // XP2 declaration 0x2d683c0
-        operator Buffer::CharType *();
+        operator CharType *();
         // XP2 declaration 0x2a46bd0
-        Buffer::CharType * GetBuffer();
+        CharType * GetBuffer();
         // XP2 declaration 0x2781490
         // XP2 declaration 0x28e8b40
         // XP2 declaration 0x2c6a3e0
@@ -53,7 +53,7 @@ class Buffer : public ::String::Base<TEncoding> {
     };
 protected:
     uint32 m_uiLength;
-    Buffer::CharType m_szBuffer[SIZE];
+    CharType m_szBuffer[SIZE];
 public:
     // XP2 declaration 0x2694840
     // XP2 declaration 0x2792c10
@@ -73,40 +73,40 @@ public:
     Buffer(const Buffer & sRhs);
     // XP2 declaration 0x29079a0
     // XP2 declaration 0x2915610
-    Buffer(const Buffer::CharType * szRhs);
-    Buffer(const Buffer::CharType *, const size_t);
+    Buffer(const CharType * szRhs);
+    Buffer(const CharType *, const size_t);
     // XP2 declaration 0x2d69e40
-    Buffer(::String::CtorType, const Buffer::CharType * szFormat, ...);
+    Buffer(::String::CtorType, const CharType * szFormat, ...);
 protected:
     // XP2 declaration 0x2d6a370
-    void FormatCtorBodyV(const Buffer::CharType * szFormat, va_list  vaArgs);
+    void FormatCtorBodyV(const CharType * szFormat, va_list  vaArgs);
 public:
     // XP2 declaration 0x2907360
     const bool operator==(const Buffer & sRhs) const;
     const bool operator!=(const Buffer &) const;
-    const bool operator==(const Buffer::Base &) const;
-    const bool operator!=(const Buffer::Base &) const;
+    const bool operator==(const Base &) const;
+    const bool operator!=(const Base &) const;
     // XP2 declaration 0x2907480
-    const bool operator==(const Buffer::CharType * szRhs) const;
-    const bool operator!=(const Buffer::CharType *) const;
+    const bool operator==(const CharType * szRhs) const;
+    const bool operator!=(const CharType *) const;
     // XP2 declaration 0x2915890
     // XP2 declaration 0x2d4d9c0
     const Buffer & operator=(const Buffer & sRhs);
     // XP2 declaration 0x2694800
-    const Buffer & operator=(const Buffer::CharType * sz);
+    const Buffer & operator=(const CharType * sz);
     // XP2 declaration 0x29fb970
-    const Buffer & operator+=(const Buffer::CharType * sz);
-    const Buffer & operator+=(Buffer::CharType);
+    const Buffer & operator+=(const CharType * sz);
+    const Buffer & operator+=(CharType);
     // XP2 declaration 0x2694860
     // XP2 declaration 0x29079e0
-    const bool Assign(const Buffer::CharType * sz);
+    const bool Assign(const CharType * sz);
     // XP2 declaration 0x2694a50
     // XP2 declaration 0x2907b60
     // XP2 declaration 0x2d45b00
     // XP2 declaration 0x2d45c30
     // XP2 declaration 0x2d45c90
     // XP2 declaration 0x2d45e90
-    const bool Assign(const Buffer::CharType * sz, size_t uiLength);
+    const bool Assign(const CharType * sz, size_t uiLength);
     // XP2 declaration 0x2694ab0
     // XP2 declaration 0x2795420
     // XP2 declaration 0x2cfbf80
@@ -121,36 +121,36 @@ public:
     const size_t GetBufferSize() const;
     const uint32 Hash() const;
     void Empty();
-    void Resize(uint, Buffer::CharType);
-    const Buffer::CharType * Substring(uint) const;
+    void Resize(uint, CharType);
+    const CharType * Substring(uint) const;
     ::String::TempT<TEncoding> Substring(uint, uint) const;
-    Buffer::CharType & operator[](uint);
-    Buffer::CharType & operator[](int);
-    const Buffer::CharType operator[](uint) const;
-    const Buffer::CharType operator[](int) const;
+    CharType & operator[](uint);
+    CharType & operator[](int);
+    const CharType operator[](uint) const;
+    const CharType operator[](int) const;
     // XP2 declaration 0x27953a0
-    const bool Append(const Buffer::CharType * szAppend, size_t uiLength);
-    void AppendF(const Buffer::CharType *, ...);
-    const bool Append(const Buffer::CharType *);
-    const bool Append(Buffer::CharType);
-    const bool Prepend(const Buffer::CharType *, size_t);
-    const bool Prepend(const Buffer::CharType *);
-    const bool Prepend(Buffer::CharType);
-    const bool Insert(uint, const Buffer::CharType *);
-    void Replace(Buffer::CharType, Buffer::CharType);
+    const bool Append(const CharType * szAppend, size_t uiLength);
+    void AppendF(const CharType *, ...);
+    const bool Append(const CharType *);
+    const bool Append(CharType);
+    const bool Prepend(const CharType *, size_t);
+    const bool Prepend(const CharType *);
+    const bool Prepend(CharType);
+    const bool Insert(uint, const CharType *);
+    void Replace(CharType, CharType);
     // XP2 declaration 0x2915850
-    const bool Replace(const Buffer::CharType * szOld, const Buffer::CharType * szNew);
+    const bool Replace(const CharType * szOld, const CharType * szNew);
     // XP2 declaration 0x29158d0
     // XP2 declaration 0x29650b0
     // XP2 declaration 0x2c72a60
     // XP2 declaration 0x2cfbee0
-    const bool Format(const Buffer::CharType * szFormat, ...);
+    const bool Format(const CharType * szFormat, ...);
     // XP2 declaration 0x2915960
     // XP2 declaration 0x2965240
     // XP2 declaration 0x2c72b20
     // XP2 declaration 0x2cfe860
     // XP2 declaration 0x2d6a390
-    const bool FormatV(const Buffer::CharType * szFormat, va_list  vaArgs);
+    const bool FormatV(const CharType * szFormat, va_list  vaArgs);
     void Trim();
     void TrimStart();
     void TrimEnd();
@@ -163,7 +163,7 @@ public:
     // XP2 declaration 0x2d40a10
     // XP2 declaration 0x2d45660
     // XP2 declaration 0x2d683b0
-    Buffer::Writer GetBufferWriter();
+    Writer GetBufferWriter();
     // XP2 declaration 0x2795340
     // XP2 declaration 0x28e8e20
     // XP2 declaration 0x28eac30
@@ -192,7 +192,7 @@ public:
     // XP2 declaration 0x2792a10
     // XP2 declaration 0x2792a50
     template<unsigned int Count>
-    const bool AppendLiteral(const Buffer::CharType (& sz)[Count]);
+    const bool AppendLiteral(const CharType (& sz)[Count]);
     // XP2 declaration 0x2792a70
     template<::String::Encoding OtherEncoding>
     ::Platform::ConvertStringResult TranslateTo(typename ::String::EncodingTraits<OtherEncoding>::CharacterType * szTo, size_t uiBufferCharCount, size_t * puiConvertedStrLen) const;

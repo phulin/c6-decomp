@@ -19,10 +19,10 @@ public:
     TValue * FindValue(const char *, uint);
     const char * GetPaletteedString(const char *);
     const char * GetPaletteedString(const char *, uint);
-    PaletteMap::PaletteType & GetStringPalette();
-    const PaletteMap::PaletteType & GetStringPalette() const;
-    PaletteMap::Iterator Begin();
-    PaletteMap::Iterator End();
+    PaletteType & GetStringPalette();
+    const PaletteType & GetStringPalette() const;
+    Iterator Begin();
+    Iterator End();
 };
 
 } // namespace String

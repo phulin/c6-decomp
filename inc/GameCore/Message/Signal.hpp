@@ -198,7 +198,7 @@ struct Signal : public GameCore::Message::SignalBase::ProtoSignal<SignalSignatur
     // XP2 declaration 0x2b3a280
     // XP2 declaration 0x2b3a2e0
     // XP2 declaration 0x2b3a340
-    Signal(const Signal::CallbackFunction & method = {});
+    Signal(const CallbackFunction & method = {});
 };
 
 } // namespace GameCore::Message

@@ -18,15 +18,15 @@ struct HashMap : protected ::Types::HashTable_Base<::Types::_HashMapValueType<KE
     class ConstHashMapForwardIterator;
     using INTERNAL_VALUE_T = ::Types::_HashMapValueType<KEY_T, VALUE_T>;
     using BASE_TYPE = ::Types::HashTable_Base<::Types::_HashMapValueType<KEY_T, VALUE_T> >;
-    using iterator = HashMap::HashMapForwardIterator;
-    using const_iterator = HashMap::ConstHashMapForwardIterator;
+    using iterator = HashMapForwardIterator;
+    using const_iterator = ConstHashMapForwardIterator;
     class KEY_SELECTOR {
     public:
         const KEY_T m_kKey;
         // XP2 declaration 0x2bfeb10
         KEY_SELECTOR(const KEY_T kKey);
         // XP2 declaration 0x2bfefa0
-        bool operator()(const HashMap::INTERNAL_VALUE_T kInternalValue);
+        bool operator()(const INTERNAL_VALUE_T kInternalValue);
     };
     class ConstHashMapForwardIterator : public ::Types::ConstHashTableForwardIterator<::Types::_HashMapValueType<KEY_T, VALUE_T> > {
         ConstHashMapForwardIterator();
@@ -53,15 +53,15 @@ public:
     // XP2 declaration 0x2c041a0
     ~HashMap();
     HashMap & operator=(const HashMap &);
-    HashMap::iterator begin();
+    iterator begin();
     // XP2 declaration 0x2bfcae0
-    HashMap::const_iterator begin() const;
-    HashMap::iterator end();
+    const_iterator begin() const;
+    iterator end();
     // XP2 declaration 0x2bfcb40
-    HashMap::const_iterator end() const;
+    const_iterator end() const;
     // XP2 declaration 0x2bfcc90
     VALUE_T* Set(const KEY_T & kKey, VALUE_T kVal);
-    HashMap::EmplaceResult Emplace(const KEY_T &, VALUE_T);
+    EmplaceResult Emplace(const KEY_T &, VALUE_T);
     // XP2 declaration 0x2bfe9a0
     bool CanSet();
     // XP2 declaration 0x2bfd5e0
@@ -72,7 +72,7 @@ public:
     // XP2 declaration 0x2bfdb20
     bool Erase(const KEY_T & kKey);
     bool Erase(const KEY_T &, VALUE_T*);
-    HashMap::iterator Erase(HashMap::iterator);
+    iterator Erase(iterator);
     void Free();
     void Reserve(uint);
     void Trim();

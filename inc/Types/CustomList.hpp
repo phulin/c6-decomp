@@ -15,8 +15,8 @@ public:
     // XP2 declaration 0x2d56e20
     CustomList();
     CustomList(unsigned int);
-    CustomList(const CustomList::TYPE &);
-    const CustomList::TYPE & operator=(const CustomList::TYPE &);
+    CustomList(const TYPE &);
+    const TYPE & operator=(const TYPE &);
 };
 
 } // namespace Types

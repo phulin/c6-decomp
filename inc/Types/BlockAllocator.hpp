@@ -20,16 +20,16 @@ public:
     BlockAllocator(mem_hook kMemHook);
     void SetMemHook(mem_hook);
     ~BlockAllocator();
-    BlockAllocator::value_type * Alloc(const BlockAllocator::value_type &);
+    value_type * Alloc(const value_type &);
     // XP2 declaration 0x2a4ecc0
     // XP2 declaration 0x2bfcc20
-    BlockAllocator::value_type * Alloc();
-    BlockAllocator::value_type * AllocRaw();
+    value_type * Alloc();
+    value_type * AllocRaw();
     // XP2 declaration 0x2a4ec90
     // XP2 declaration 0x2bfdb60
-    void Free(BlockAllocator::value_type * pVal);
-    void FreeRaw(BlockAllocator::value_type *);
-    void Delete(BlockAllocator::value_type *);
+    void Free(value_type * pVal);
+    void FreeRaw(value_type *);
+    void Delete(value_type *);
     // XP2 declaration 0x2bfde60
     unsigned int size() const;
     void Clear();

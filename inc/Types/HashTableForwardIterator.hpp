@@ -25,16 +25,16 @@ public:
     const uint key() const;
     // XP2 declaration 0x28e8d80
     // XP2 declaration 0x2bfd7d0
-    HashTableForwardIterator::THIS_TYPE & operator++();
-    HashTableForwardIterator::THIS_TYPE & operator--();
-    HashTableForwardIterator::THIS_TYPE operator++(int);
-    HashTableForwardIterator::THIS_TYPE operator--(int);
+    THIS_TYPE & operator++();
+    THIS_TYPE & operator--();
+    THIS_TYPE operator++(int);
+    THIS_TYPE operator--(int);
     // XP2 declaration 0x28e9750
     // XP2 declaration 0x2c03b90
-    bool operator==(const HashTableForwardIterator::THIS_TYPE & it) const;
+    bool operator==(const THIS_TYPE & it) const;
     // XP2 declaration 0x28e8d00
     // XP2 declaration 0x2bfd720
-    bool operator!=(const HashTableForwardIterator::THIS_TYPE & it) const;
+    bool operator!=(const THIS_TYPE & it) const;
     uint GetIndex();
 protected:
     // XP2 declaration 0x28e96d0
