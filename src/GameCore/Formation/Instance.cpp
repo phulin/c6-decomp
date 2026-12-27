@@ -42,6 +42,7 @@
 #include "GameCore/Unit/FormationAccess.inl"
 #include "GameEffects/Validation.hpp"
 #include "RecycledIDContainer.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Formation/Instance.cpp.h"
 
 namespace GameCore::Formation {

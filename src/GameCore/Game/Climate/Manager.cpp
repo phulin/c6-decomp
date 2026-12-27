@@ -114,6 +114,7 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "fastdelegate/MakeDelegate.inl"
 #include "Platform/Memory.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/Climate/Manager.cpp.h"
 
 // Linux XP2 RVA 0x296b100

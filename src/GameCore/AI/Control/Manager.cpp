@@ -84,6 +84,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "ASL/StdLib/Sort.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Control/Manager.cpp.h"
 
 #include <algorithm>

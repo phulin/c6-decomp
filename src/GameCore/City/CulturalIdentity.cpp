@@ -83,6 +83,7 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/City/CulturalIdentity.cpp.h"
 
 template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::City::Instance>::get() const;

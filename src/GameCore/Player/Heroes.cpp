@@ -58,6 +58,9 @@
 #include <EASTL/sort.h>
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Heroes.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Player/Heroes.cpp.h"
 
 namespace GameCore::Player {

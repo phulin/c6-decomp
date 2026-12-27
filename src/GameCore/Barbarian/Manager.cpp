@@ -109,6 +109,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Barbarian/Manager.cpp.h"
 
 extern template FixedPointT<8>::FixedPointT(int);

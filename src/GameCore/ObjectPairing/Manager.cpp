@@ -15,6 +15,9 @@
 #include "Platform/Functions.hpp"
 #include "Serialization/Functions.hpp"
 #include "Serialization/Sequence.inl"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "au/GameCore/ObjectPairing/Manager.cpp.h"
 
 namespace GameCore::ObjectPairing {

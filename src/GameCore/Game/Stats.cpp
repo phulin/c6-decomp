@@ -23,6 +23,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Platform/Memory.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/Stats.cpp.h"
 
 // Linux XP2 RVA 0x2a1c010

@@ -13,6 +13,12 @@
 #include "GameCore/Player/Culture.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/AI/Control/CivicResearchContract.cpp.h"
 
 namespace GameCore::AI::Control {

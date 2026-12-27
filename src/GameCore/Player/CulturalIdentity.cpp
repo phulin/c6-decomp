@@ -12,6 +12,7 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Player/CulturalIdentity.cpp.h"
 
 namespace GameCore::Player {

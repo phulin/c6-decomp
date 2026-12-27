@@ -22,6 +22,7 @@
 #include "GameCore/Player/Techs.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Control/TechResearchContract.cpp.h"
 
 namespace GameCore::AI::Control {

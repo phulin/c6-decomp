@@ -4,6 +4,7 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Districts.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Districts.cpp.h"
 
 namespace GameCore::Player {

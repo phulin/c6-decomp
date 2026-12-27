@@ -13,6 +13,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Cities.inl"
 #include "GameCore/Player/CitiesOwner.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Cities.cpp.h"
 
 namespace GameCore::Player {

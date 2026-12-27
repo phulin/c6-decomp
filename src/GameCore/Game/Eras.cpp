@@ -90,6 +90,9 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "Types/Vector.inl"
 #include "String/Basic.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Game/Eras.cpp.h"
 
 namespace GameCore { extern YieldTypes YIELD_SCIENCE; }

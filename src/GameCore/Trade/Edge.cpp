@@ -34,6 +34,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Trade/Edge.cpp.h"
 
 namespace GameCore::Trade {

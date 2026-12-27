@@ -40,6 +40,7 @@
 namespace String { static bool IsNullOrEmpty(const char * text); }
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/NameManager.cpp.h"
 
 #include <algorithm>

@@ -5,6 +5,9 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "AutoVariableString.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "au/GameCore/Unit/CInstance.cpp.h"
 
 namespace GameCore::Unit {

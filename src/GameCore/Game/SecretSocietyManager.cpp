@@ -55,6 +55,7 @@
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/SecretSocietyManager.cpp.h"
 
 namespace GameCore::Game {

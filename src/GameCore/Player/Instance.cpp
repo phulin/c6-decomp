@@ -42,6 +42,7 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Instance.cpp.h"
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).

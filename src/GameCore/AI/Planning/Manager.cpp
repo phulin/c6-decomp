@@ -49,6 +49,7 @@
 #include <algorithm>
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/AI/Planning/Manager.cpp.h"
 
 // XP2 sees these before their callers, which then need no unwind path.
