@@ -149,8 +149,8 @@ public:
 };
 
 // Override/unordered_map and Override/unordered_set, DIEs 0x6f434 and 0x6e3bc93.
-static_assert(sizeof(unordered_map<unsigned, void*, hash<unsigned>, std::equal_to<unsigned>,
+C6_ASSERT(sizeof(unordered_map<unsigned, void*, hash<unsigned>, std::equal_to<unsigned>,
                                    std::allocator<std::pair<const unsigned, void*>>>) == 72);
-static_assert(sizeof(unordered_set<int, hash<int>, std::equal_to<int>, std::allocator<int>>) == 72);
+C6_ASSERT(sizeof(unordered_set<int, hash<int>, std::equal_to<int>, std::allocator<int>>) == 72);
 
 } // namespace std::MSVC2012

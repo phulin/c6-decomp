@@ -43,7 +43,7 @@ public:
     TypedVariant& CreateVariantVectorMap(TypedVariant&);
 };
 
-static_assert(sizeof(TypedVariantManager) == 0x80);
+C6_ASSERT(sizeof(TypedVariantManager) == 0x80);
 
 } // namespace Data
 

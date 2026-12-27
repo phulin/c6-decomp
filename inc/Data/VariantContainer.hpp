@@ -50,7 +50,7 @@ protected:
     VariantManager* manager;
 };
 
-static_assert(sizeof(VariantContainer) == 0x28);
+C6_ASSERT(sizeof(VariantContainer) == 0x28);
 
 } // namespace Data
 

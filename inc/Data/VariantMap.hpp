@@ -58,7 +58,7 @@ private:
     eastl::map<unsigned int, ArrayVariant> arrays;   // 0x58
 };
 
-static_assert(sizeof(VariantMap) == 0x88);
+C6_ASSERT(sizeof(VariantMap) == 0x88);
 
 } // namespace Data
 

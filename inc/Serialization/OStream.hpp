@@ -80,7 +80,7 @@ protected:
     void WriteObject(const double& value);
 };
 
-static_assert(sizeof(OStream) == 0x8);
+C6_ASSERT(sizeof(OStream) == 0x8);
 
 } // namespace Serialization
 

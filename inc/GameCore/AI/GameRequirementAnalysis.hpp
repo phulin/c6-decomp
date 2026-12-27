@@ -38,7 +38,7 @@ public:
     virtual DataPtr clone(DataPtr data) const;
 };
 
-static_assert(sizeof(GameRequirementAnalysis::AnalysisData) == 8);
+C6_ASSERT(sizeof(GameRequirementAnalysis::AnalysisData) == 8);
 
 } // namespace GameCore::AI
 

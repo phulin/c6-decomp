@@ -32,7 +32,7 @@ Allocator<T>::Allocator(const Allocator<U>&) {}
 // Linux XP2 template Allocator.allocate
 template<class T>
 typename Allocator<T>::pointer Allocator<T>::allocate(size_type n, const void*) {
-    static_assert(alignof(T) <= alignof(std::max_align_t));
+    C6_ASSERT(alignof(T) <= alignof(std::max_align_t));
     return static_cast<pointer>(Platform::Malloc(n * sizeof(T),
         "../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_Memory.h",
         57, 51, 0x7ad33f55));

@@ -46,7 +46,7 @@ private:
     String::PaletteAllocator<16384, Platform::StaticHeapAllocator<5, 0>> allocator;
 };
 
-static_assert(sizeof(VariantManager) == 0x80);
+C6_ASSERT(sizeof(VariantManager) == 0x80);
 
 } // namespace Data
 

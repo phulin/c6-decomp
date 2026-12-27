@@ -37,7 +37,7 @@ protected:
     Platform::MemoryBuffer m_kBuffer;
 };
 
-static_assert(sizeof(MemoryOStream) == 0x28);
+C6_ASSERT(sizeof(MemoryOStream) == 0x28);
 
 } // namespace Serialization
 

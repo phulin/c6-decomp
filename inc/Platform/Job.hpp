@@ -31,7 +31,7 @@ private:
     JobID id;
 };
 
-static_assert(sizeof(Job) == 0x28);
+C6_ASSERT(sizeof(Job) == 0x28);
 
 } // namespace Platform
 

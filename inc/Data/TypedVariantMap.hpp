@@ -129,7 +129,7 @@ private:
     eastl::map<unsigned int, TypedVariant> variants; // 0x28, inferred name and access
 };
 
-static_assert(sizeof(TypedVariantMap) == 0x58);
+C6_ASSERT(sizeof(TypedVariantMap) == 0x58);
 
 } // namespace Data
 

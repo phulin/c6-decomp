@@ -34,7 +34,7 @@ private:
     eastl::vector<Variant> entries;
 };
 
-static_assert(sizeof(VariantVector) == 0x48);
+C6_ASSERT(sizeof(VariantVector) == 0x48);
 
 } // namespace Data
 

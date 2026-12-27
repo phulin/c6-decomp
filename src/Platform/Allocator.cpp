@@ -19,7 +19,7 @@ namespace {
 // null for zero bytes, which the first empty map asks for.
 // Pair each allocation with the corresponding ordinary C++ delete here.
 std::size_t roundedSize(std::size_t bytes) {
-    static_assert(__STDCPP_DEFAULT_NEW_ALIGNMENT__ >= 16);
+    C6_ASSERT(__STDCPP_DEFAULT_NEW_ALIGNMENT__ >= 16);
     return (bytes + 15) & ~std::size_t(15);
 }
 }

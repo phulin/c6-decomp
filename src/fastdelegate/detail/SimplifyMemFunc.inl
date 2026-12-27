@@ -8,7 +8,7 @@ namespace fastdelegate::detail {
 template<int N>
 template<class C, class M, class Bound>
 GenericClass* SimplifyMemFunc<N>::Convert(C* object, M method, Bound& bound) {
-    static_assert(sizeof(M) == sizeof(Bound));
+    C6_ASSERT(sizeof(M) == sizeof(Bound));
     bound = reinterpret_cast<Bound>(method);
     return reinterpret_cast<GenericClass*>(object);
 }

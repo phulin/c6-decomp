@@ -103,7 +103,7 @@ private:
     eastl::vector<KeyedTypedVariant> entries; // 0x28, inferred name and access
 };
 
-static_assert(sizeof(TypedVariantVectorMap) == 0x48);
+C6_ASSERT(sizeof(TypedVariantVectorMap) == 0x48);
 
 } // namespace Data
 

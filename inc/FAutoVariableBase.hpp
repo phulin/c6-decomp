@@ -46,5 +46,5 @@ public:
     virtual void SetDeltaDesyncCallback(desyncCallbackFunction) = 0;
 };
 
-static_assert(sizeof(FAutoVariableBase) == 0x08);
+C6_ASSERT(sizeof(FAutoVariableBase) == 0x08);
 

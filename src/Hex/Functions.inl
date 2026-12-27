@@ -45,7 +45,7 @@ void ReleaseHexGridData(Grid* grid, Allocator alloc) {
 template<class Grid>
 void InitializeHexGridData(Grid* grid, FGXInt2 dims, const typename Grid::DATA_T& value,
                            typename Grid::DATA_T* data) {
-    static_assert(std::is_trivially_copyable_v<typename Grid::DATA_T>);
+    C6_ASSERT(std::is_trivially_copyable_v<typename Grid::DATA_T>);
     grid->m_i2Dims = dims;
     grid->m_pData = data;
     const int count = dims.i * dims.j;

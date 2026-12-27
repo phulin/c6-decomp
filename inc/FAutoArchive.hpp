@@ -69,5 +69,5 @@ private:
     FAutoArchiveHeader header;                                               // 0x60
 };
 
-static_assert(sizeof(FAutoArchive) == 0x90);
+C6_ASSERT(sizeof(FAutoArchive) == 0x90);
 

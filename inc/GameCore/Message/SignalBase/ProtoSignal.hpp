@@ -20,9 +20,9 @@ public:
 private:
     using CollectorResult = typename Arg1::CollectorResult;
     struct SignalLink {
-        ProtoSignal::SignalLink * Next;
-        ProtoSignal::SignalLink * Prev;
-        ProtoSignal::CallbackFunction Function;
+        SignalLink * Next;
+        SignalLink * Prev;
+        CallbackFunction Function;
         int RefCount;
         // XP2 declaration 0x1fd1370
         // XP2 declaration 0x1fd16a0
@@ -213,7 +213,7 @@ private:
         // XP2 declaration 0x283ba00
         // XP2 declaration 0x2b02a20
         // XP2 declaration 0x2b037b0
-        SignalLink(const ProtoSignal::CallbackFunction & cbf);
+        SignalLink(const CallbackFunction & cbf);
         // XP2 declaration 0x1fd2240
         // XP2 declaration 0x1fd22f0
         // XP2 declaration 0x1fd23a0
@@ -1158,10 +1158,10 @@ private:
         // XP2 declaration 0x2c9f280
         // XP2 declaration 0x2c9f330
         // XP2 declaration 0x2d1e000
-        size_t AddBefore(const ProtoSignal::CallbackFunction & callback);
+        size_t AddBefore(const CallbackFunction & callback);
         bool RemoveSibling(size_t);
     };
-    ProtoSignal::SignalLink * m_callbackRing;
+    SignalLink * m_callbackRing;
     uint m_count;
     // XP2 declaration 0x1fd1210
     // XP2 declaration 0x1fd1540
@@ -1543,7 +1543,7 @@ public:
     // XP2 declaration 0x2b3ccb0
     // XP2 declaration 0x2b3cf10
     // XP2 declaration 0x2b3d130
-    ProtoSignal(const ProtoSignal::CallbackFunction method);
+    ProtoSignal(const CallbackFunction method);
     ProtoSignal(const ProtoSignal &);
     ProtoSignal(ProtoSignal &&);
     ProtoSignal & operator=(const ProtoSignal &);
@@ -1922,7 +1922,7 @@ public:
     // XP2 declaration 0x2c9f130
     // XP2 declaration 0x2c9f170
     // XP2 declaration 0x2d1bf40
-    GameCore::Message::Handle Subscribe(const ProtoSignal::CallbackFunction cb);
+    GameCore::Message::Handle Subscribe(const CallbackFunction cb);
     // XP2 declaration 0x1fd05c0
     // XP2 declaration 0x1fd0600
     // XP2 declaration 0x1fd0640
@@ -2300,7 +2300,7 @@ public:
     // XP2 declaration 0x2dea0d0
     // XP2 declaration 0x2df2100
     // XP2 declaration 0x2df2220
-    ProtoSignal::CollectorResult Dispatch(Args...);
+    CollectorResult Dispatch(Args...);
 };
 
 } // namespace GameCore::Message::SignalBase

@@ -27,7 +27,7 @@ class Document {
         void Clear();
         ~ParseResult();
     };
-    static_assert(sizeof(ParseResult) == 0x18);
+    C6_ASSERT(sizeof(ParseResult) == 0x18);
 
     Platform::MemoryBuffer m_kBuffer;           // 0x08
     rapidxml::xml_document<char>* m_pDocument;  // 0x28
@@ -44,7 +44,7 @@ public:
     bool Parse(char*, int);
 };
 
-static_assert(sizeof(Document) == 0x50);
+C6_ASSERT(sizeof(Document) == 0x50);
 
 } // namespace XML
 

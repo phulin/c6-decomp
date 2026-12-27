@@ -34,7 +34,7 @@ public:
     virtual bool AnalyzeDefault(GameModifierAnalysis& analysis, const AnalysisData* data) const;
 };
 
-static_assert(sizeof(GameEffectAnalysis::AnalysisData) == 8);
+C6_ASSERT(sizeof(GameEffectAnalysis::AnalysisData) == 8);
 
 } // namespace GameCore::AI
 

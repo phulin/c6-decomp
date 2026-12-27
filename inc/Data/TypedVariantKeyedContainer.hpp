@@ -94,7 +94,7 @@ public:
                                  VariantSerializationOptions) const;
 };
 
-static_assert(sizeof(TypedVariantKeyedContainer) == 0x28);
+C6_ASSERT(sizeof(TypedVariantKeyedContainer) == 0x28);
 
 } // namespace Data
 

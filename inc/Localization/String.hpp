@@ -29,7 +29,7 @@ private:
     unsigned int length;
 };
 
-static_assert(sizeof(SharedString) == 0x20);
+C6_ASSERT(sizeof(SharedString) == 0x20);
 
 // Civ6 VA 0x3be0160 constructs both shared values. The cleanups at
 // 0x3be0800 identify both vector types. GetLanguage at 0x3be0b30
@@ -82,7 +82,7 @@ private:
     Language* language;                        // 0x78
 };
 
-static_assert(sizeof(String) == 0x80);
+C6_ASSERT(sizeof(String) == 0x80);
 
 } // namespace Localization
 

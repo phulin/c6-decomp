@@ -263,8 +263,8 @@ PlayerReference& IPlayer::GetPlayerReference(PlayerTypes ePlayer) {
     if (ePlayer == PlayerTypes::OBSERVER_ID) return ms_kObserverReference;
 
     // XP2 uses the live ID slot itself as the Lua handle, even when the slot is empty.
-    static_assert(sizeof(PlayerReference) == sizeof(PlayerTypes));
-    static_assert(alignof(PlayerReference) == alignof(PlayerTypes));
+    C6_ASSERT(sizeof(PlayerReference) == sizeof(PlayerTypes));
+    C6_ASSERT(alignof(PlayerReference) == alignof(PlayerTypes));
     const auto* ids = Player::Manager::GetInstance().GetPlayerToID();
     auto& id = const_cast<PlayerTypes&>(ids[static_cast<int>(ePlayer)]);
     return reinterpret_cast<PlayerReference&>(id);
