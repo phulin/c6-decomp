@@ -1,8 +1,10 @@
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
+#include "Types/VectorLifetime.inl"
 #include "Types/guid_t.hpp"
 #include "GameCore/Exports/Unit.hpp"
 #include "Data/TypedVariantMap.hpp"
+#include "GameCore/Cache/Unit/Ability.inl"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Interfaces/IUnitExperience1.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -70,6 +72,15 @@ void * Unit::QueryInterface(::Types::GUID guidInterface) {
         return static_cast<Interfaces::IUnit2*>(this);
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2c93b40
+void Unit::GetAbilities(::Types::Vector<GameCore::UnitAbilityTypes, ::Types::LinearAlloc::Default<1, 0> > & aAbilities) const {
+    if (m_pkUnit) {
+        aAbilities = m_pkUnit->GetAbilities();
+    } else {
+        aAbilities = m_pkCacheUnit->GetAbility().GetAbilities();
+    }
 }
 
 } // namespace GameCore::Exports

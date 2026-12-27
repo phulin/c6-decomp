@@ -1,4 +1,8 @@
 // Messages for GameEffects.log about definitions, modifiers and requirements.
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IModifierObject.hpp"
@@ -11,6 +15,26 @@
 #include <sstream>
 
 namespace GameEffects::Logging {
+
+static const char* const TypeNameQuery = "select Type from Types where Hash = ? LIMIT 1";
+
+// Linux XP2 RVA 0x2329320
+void LogTypeInfo(int typeId) {
+    if (GetLogPriority() < LogPriority::Diagnostic) return;
+    if (auto* pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase()) {
+        Database::QueryPtr pQuery(pDB->Query(TypeNameQuery, -1));
+        if (!pQuery) return;
+        pQuery->Bind(1, typeId);
+        if (pQuery->Step()) {
+            std::stringstream message;
+            message << "\tType - " << pQuery->GetText(0);
+            LogMessage(message.str());
+        } else {
+            LogMessage("\tCould not find modifier in Database Types table!");
+        }
+        pQuery->Reset();
+    }
+}
 
 // Linux XP2 RVA 0x2329600
 void TypeNotInTypesTable(const std::string& type) {
@@ -216,6 +240,33 @@ void DetachingModifier(const std::string& modifier, const std::string& object) {
     }
 }
 
+// Linux XP2 RVA 0x232bb80
+void ActivatingModifier(const std::string& modifier) {
+    if (GetLogPriority() >= LogPriority::Normal) {
+        std::stringstream message;
+        message << "Activating Modifier <" << modifier << ">.";
+        LogMessage(message.str());
+    }
+}
+
+// Linux XP2 RVA 0x232bd10
+void DeactivatingModifier(const std::string& modifier) {
+    if (GetLogPriority() >= LogPriority::Normal) {
+        std::stringstream message;
+        message << "Deactivating Modifier <" << modifier << ">.";
+        LogMessage(message.str());
+    }
+}
+
+// Linux XP2 RVA 0x232bea0
+void ModifierItems(const std::string& modifier, int total, int met) {
+    if (GetLogPriority() >= LogPriority::Detailed) {
+        std::stringstream message;
+        message << "Modifier <" << modifier << "> Collection Count (met/total): " << met << "/" << total << ".";
+        LogMessage(message.str());
+    }
+}
+
 // Linux XP2 RVA 0x232c070
 void ApplyingEffect(const std::string& modifier, const std::string& object) {
     if (GetLogPriority() >= LogPriority::Detailed) {
@@ -230,6 +281,24 @@ void FailedToApplyEffect(const std::string& modifier, const std::string& object)
     if (GetLogPriority() >= LogPriority::Detailed) {
         std::stringstream message;
         message << "Failed to apply effect from <" << modifier << "> to <" << object << ">.";
+        LogMessage(message.str());
+    }
+}
+
+// Linux XP2 RVA 0x232c5f0
+void ApplyingEffectToFailedSubject(const std::string& modifier, const std::string& object) {
+    if (GetLogPriority() >= LogPriority::Detailed) {
+        std::stringstream message;
+        message << "Applying effect from <" << modifier << "> to failed subject <" << object << ">.";
+        LogMessage(message.str());
+    }
+}
+
+// Linux XP2 RVA 0x232c7a0
+void FailedToApplyEffectToFailedSubject(const std::string& modifier, const std::string& object) {
+    if (GetLogPriority() >= LogPriority::Detailed) {
+        std::stringstream message;
+        message << "Failed to apply effect from <" << modifier << "> to failed subject <" << object << ">.";
         LogMessage(message.str());
     }
 }
@@ -249,6 +318,24 @@ void FailedToRemoveEffect(const std::string& modifier, const std::string& object
         std::stringstream message;
         message << "Failed to remove effect of <" << modifier << "> from <" << object << ">.";
         LogMessage(message.str());
+    }
+}
+
+// Linux XP2 RVA 0x232ccb0
+void SavedModifierDiffersFromMostRecent(const std::string& modifier) {
+    if (GetLogPriority() > LogPriority::Quiet) {
+        std::stringstream message;
+        message << "A saved modifier <" << modifier << "> differs from the most recent.";
+        LogWarning(message.str());
+    }
+}
+
+// Linux XP2 RVA 0x232ce40
+void SavedModifierNoLongerExists(const std::string& modifier) {
+    if (GetLogPriority() > LogPriority::Quiet) {
+        std::stringstream message;
+        message << "A saved modifier <" << modifier << "> no longer exists!";
+        LogWarning(message.str());
     }
 }
 
@@ -274,12 +361,114 @@ void CreatedRequirement(const IRequirement* requirement, const IModifierObject* 
     }
 }
 
+// Linux XP2 RVA 0x232d490
+void RegisteringCollection(CollectionTypeId collectionId) {
+    if (GetLogPriority() >= LogPriority::Detailed) {
+        std::stringstream message;
+        message << "Registering Collection <" << collectionId << ">.";
+        LogMessage(message.str());
+        LogTypeInfo(collectionId);
+    }
+}
+
+// Linux XP2 RVA 0x232d620
+void RegisteringEffect(EffectTypeId effectId) {
+    if (GetLogPriority() >= LogPriority::Detailed) {
+        std::stringstream message;
+        message << "Registering Effect <" << effectId << ">.";
+        LogMessage(message.str());
+        LogTypeInfo(effectId);
+    }
+}
+
+// Linux XP2 RVA 0x232d7b0
+void RegisteringModifier(ModifierTypeId modifierTypeId) {
+    if (GetLogPriority() >= LogPriority::Detailed) {
+        std::stringstream message;
+        message << "Registering Modifier <" << modifierTypeId << ">.";
+        LogMessage(message.str());
+        LogTypeInfo(modifierTypeId);
+    }
+}
+
+// Linux XP2 RVA 0x232d940
+void RegisteringRequirement(RequirementTypeId typeId) {
+    if (GetLogPriority() >= LogPriority::Detailed) {
+        std::stringstream message;
+        message << "Registering Requirement <" << typeId << ">.";
+        LogMessage(message.str());
+        LogTypeInfo(typeId);
+    }
+}
+
+// Linux XP2 RVA 0x232dad0
+void RegisteringRequirementSet(RequirementSetTypeId typeId) {
+    if (GetLogPriority() >= LogPriority::Detailed) {
+        std::stringstream message;
+        message << "Registering RequirementSet <" << typeId << ">.";
+        LogMessage(message.str());
+        LogTypeInfo(typeId);
+    }
+}
+
 // Linux XP2 RVA 0x232dc60
 void DuplicateRequirementDefinition(IRequirementDefinition* a, IRequirementDefinition* b) {
     if (GetLogPriority() >= LogPriority::Normal) {
         std::stringstream message;
         message << "Requirement <" << a->GetId() << "> is a duplicate of <" << b->GetId() << ">.";
         LogMessage(message.str());
+    }
+}
+
+// Linux XP2 RVA 0x232de30
+void DuplicateRequirementSetDefinition(IRequirementSetDefinition* a, IRequirementSetDefinition* b) {
+    if (GetLogPriority() >= LogPriority::Normal) {
+        std::stringstream message;
+        message << "Requirement Set <" << a->GetId() << "> is a duplicate of <" << b->GetId() << ">.";
+        LogMessage(message.str());
+    }
+}
+
+// Linux XP2 RVA 0x232e000
+void FailedToRegisterDynamicModifier(ModifierTypeId modifierTypeId, CollectionTypeId collectionTypeId,
+                                     EffectTypeId effectTypeId) {
+    if (GetLogPriority() < LogPriority::Normal) return;
+
+    std::stringstream message;
+    message << "Could not register dynamic modifier <" << modifierTypeId << ">.";
+    LogWarning(message.str());
+
+    if (GetLogPriority() < LogPriority::Diagnostic) return;
+    if (auto* pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase()) {
+        Database::QueryPtr pQuery(pDB->Query(TypeNameQuery, -1));
+        if (!pQuery) return;
+        LogMessage("\t-- Details -- ");
+
+        pQuery->Bind(1, static_cast<int>(modifierTypeId));
+        if (pQuery->Step()) {
+            std::stringstream detail;
+            detail << "\t\tModifierType - " << pQuery->GetText(0) << "(" << modifierTypeId << ")";
+            LogMessage(detail.str());
+        }
+        pQuery->Reset();
+
+        pQuery->Bind(1, static_cast<int>(collectionTypeId));
+        if (pQuery->Step()) {
+            std::stringstream detail;
+            detail << "\t\tCollectionType - " << pQuery->GetText(0) << "(" << collectionTypeId << ")";
+            LogMessage(detail.str());
+        }
+        pQuery->Reset();
+
+        pQuery->Bind(1, static_cast<int>(effectTypeId));
+        if (pQuery->Step()) {
+            std::stringstream detail;
+            detail << "\t\tEffectType - " << pQuery->GetText(0) << "(" << effectTypeId << ")";
+            LogMessage(detail.str());
+        }
+        pQuery->Reset();
+
+        LogMessage("\t-- End Details -- ");
     }
 }
 

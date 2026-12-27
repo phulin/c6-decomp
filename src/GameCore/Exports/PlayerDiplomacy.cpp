@@ -3,9 +3,14 @@
 #include "Types/guid_t.hpp"
 #include "GameCore/Exports/PlayerDiplomacy.hpp"
 #include "GameCore/Cache/Player/Diplomacy.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/PlayerDiplomacy/Reflection/Variants1.hpp"
+#include "Platform/Functions.hpp"
+#include "Platform/Math.inl"
 
 namespace GameCore::Exports {
 
@@ -60,6 +65,49 @@ void * PlayerDiplomacy::QueryInterface(::Types::GUID guidInterface) {
         return static_cast<Interfaces::IPlayerDiplomacy2*>(this);
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2c8ee40
+int PlayerDiplomacy::GetMinAllianceLevel() const {
+    if (!m_pkPlayerDiplomacy) return 0;
+    int lowest = 0;
+    const auto player = m_pkPlayerDiplomacy->GetPlayer().GetID();
+    for (auto* const& other : GameCore::Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        if (!other || other->GetID() == player) continue;
+        const int level = m_pkPlayerDiplomacy->GetAllianceLevelWithPlayer(other->GetID());
+        if (level == 0) continue;
+        lowest = lowest == 0 ? level : Platform::Min(lowest, level);
+    }
+    return lowest;
+}
+
+// Linux XP2 RVA 0x2c8ef30
+int PlayerDiplomacy::GetMaxAllianceLevel() const {
+    if (!m_pkPlayerDiplomacy) return 0;
+    int highest = 0;
+    const auto player = m_pkPlayerDiplomacy->GetPlayer().GetID();
+    for (auto* const& other : GameCore::Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        if (!other || other->GetID() == player) continue;
+        const int level = m_pkPlayerDiplomacy->GetAllianceLevelWithPlayer(other->GetID());
+        if (level == 0) continue;
+        highest = highest == 0 ? level : Platform::Max(highest, level);
+    }
+    return highest;
+}
+
+// Linux XP2 RVA 0x2c8f020
+float PlayerDiplomacy::GetAverageAllianceLevel() const {
+    if (!m_pkPlayerDiplomacy) return 0.0f;
+    float alliances = 0.0f;
+    int total = 0;
+    const auto player = m_pkPlayerDiplomacy->GetPlayer().GetID();
+    for (auto* const& other : GameCore::Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        if (!other || other->GetID() == player) continue;
+        const int level = m_pkPlayerDiplomacy->GetAllianceLevelWithPlayer(other->GetID());
+        if (level != 0) alliances += 1.0f;
+        total += level;
+    }
+    return alliances == 0.0f ? 0.0f : total / alliances;
 }
 
 } // namespace GameCore::Exports

@@ -45,9 +45,25 @@ void AttachingModifierWithStatePostReconcile(const std::string& modifier,
     }
 }
 
+// Linux XP2 RVA 0x232ea20
+void LogError(const std::string& error) {
+#ifdef C6_HEADLESS
+    std::fprintf(stderr, "GameEffects: %s\n", error.c_str());
+    return;
+#endif
+    if (GetLogPriority() < LogPriority::Detailed) return;
+    if (auto* log = GameCore::Context::Globals::GetLogging()->GetLogFile(0xc95e0bc4u))
+        log->Message("[Turn: %i] Error: %s", GetCurrentGameTurn(), error.c_str());
+}
+
 // Linux XP2 RVA 0x232ea90
 void SetLogPriority(LogPriority priority) {
     s_LogPriority = priority;
+}
+
+// Linux XP2 RVA 0x232eaa0
+bool IsEnabled() {
+    return GetLogPriority() != LogPriority::Quiet;
 }
 
 } // namespace GameEffects::Logging
