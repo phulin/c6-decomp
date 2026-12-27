@@ -5,11 +5,13 @@
 #include "GameCore/Exports/Unit.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Cache/Unit/Ability.inl"
+#include "GameCore/Cache/Unit/Experience.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Interfaces/IUnitExperience1.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Reflection/Constants1.hpp"
 #include "GameCore/Unit/Reflection/Variants1.hpp"
@@ -72,6 +74,15 @@ void * Unit::QueryInterface(::Types::GUID guidInterface) {
         return static_cast<Interfaces::IUnit2*>(this);
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2c93a90
+void Unit::GetPromotions(::Types::Vector<GameCore::UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0> > & aPromotions) const {
+    if (m_pkUnit) {
+        aPromotions = m_pkUnit->GetExperience().GetPromotions();
+    } else {
+        m_pkCacheUnit->GetExperience().GetPromotions(aPromotions);
+    }
 }
 
 // Linux XP2 RVA 0x2c93b40
