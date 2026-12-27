@@ -1,4 +1,6 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "c6elems.hpp"
+#include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableArithmetic.inl"

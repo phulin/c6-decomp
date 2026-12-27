@@ -18,7 +18,6 @@ namespace {
 // Before C++17, noexcept was not part of the function pointer type.
 // Keep XP2's potentially throwing comparator type for delimiter searches.
 struct DelimiterTraits : std::char_traits<char> {
-    static constexpr bool (*eq)(char, char) = std::char_traits<char>::eq;
 };
 
 } // namespace

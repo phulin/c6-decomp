@@ -1,4 +1,8 @@
 #include "String/Base.inl"
+#include "c6elems.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameCore/Player/CityResource.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Definition/ImprovementHash.inl"
 #include "GameCore/Game/Signals.inl"
 #include "GameCore/Definition/GreatWorkIndex.inl"

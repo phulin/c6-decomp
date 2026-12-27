@@ -10,7 +10,7 @@ namespace String {
 template<Encoding E>
 class TempT : public BasicT<Platform::StaticTempAllocator<5, 0>, E> {
 public:
-    explicit TempT(const typename Base<E>::CharType*);
+    explicit TempT(const typename ::String::Base<E>::CharType*);
 };
 
 Temp Format(const char*, ...);

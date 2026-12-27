@@ -1,4 +1,6 @@
 #include "FAutoVariableAccess.inl"
+#include "GameCore/Player/PromiseData.hpp"
+#include "c6elems.hpp"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Player/Improvements.hpp"

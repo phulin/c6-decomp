@@ -1,3 +1,6 @@
+#include "GameEffects/Memory/Allocator.inl"
+#include "c6ops.hpp"
+#include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "AutoVariable/Functions.hpp"
 #include "Data/TypedVariantVectorMap.hpp"

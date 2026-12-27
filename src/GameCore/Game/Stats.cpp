@@ -1,4 +1,6 @@
 #include "GameCore/Definitions/Functions.hpp"
+#include "c6elems.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/Signals.hpp"

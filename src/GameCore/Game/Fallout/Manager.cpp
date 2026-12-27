@@ -1,4 +1,7 @@
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "c6elems.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "GameCore/Player/AliveIDs.inl"
 #include "Types/VectorLifetime.inl"
 #include <algorithm>

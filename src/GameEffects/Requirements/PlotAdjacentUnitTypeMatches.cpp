@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/PlotAdjacentUnitTypeMatches.hpp"
+#include "c6elems.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"

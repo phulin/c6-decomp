@@ -1,4 +1,8 @@
 #include "GameCore/Unit/IInstanceComponentID.inl"
+#include "c6elems.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/MessageData.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Definition/UnitTypeHash.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"

@@ -21,7 +21,7 @@ template<int N>
 template<class C, class M, class Bound>
 GenericClass* SimplifyMemFunc<N>::Convert(C* object, M method, Bound& bound) {
     C6_ASSERT(sizeof(M) == sizeof(Bound));
-    return C6Convert(std::integral_constant<int, sizeof(M)>(), object, method, bound);
+    return C6Convert(std::integral_constant<int, (sizeof(M) > 8 ? 16 : 8)>(), object, method, bound);
 }
 
 } // namespace fastdelegate::detail

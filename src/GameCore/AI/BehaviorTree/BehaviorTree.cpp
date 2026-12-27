@@ -1,4 +1,11 @@
 #include "FAutoArchivePriority.inl"
+#include "c6elems.hpp"
+#include "GameCore/AI/CityPlotReservationInfo.hpp"
+#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Operation/TeamDefinition.hpp"
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Unit/FormationAccess.inl"
 #include <algorithm>
 #include <cstring>

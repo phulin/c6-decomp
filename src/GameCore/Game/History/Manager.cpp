@@ -1,4 +1,7 @@
 #include "FAutoVariableAccess.inl"
+#include "c6elems.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/MessageData.hpp"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"

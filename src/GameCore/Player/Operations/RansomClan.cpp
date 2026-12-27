@@ -1,4 +1,6 @@
 #include "GameCore/Player/Operations/RansomClan.hpp"
+#include "c6elems.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "Types/Vector.inl"

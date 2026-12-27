@@ -148,13 +148,13 @@ const size_t Buffer<N, E>::GetBufferSize() const { return N; }
 // Linux XP2 RVA 0x2907360
 template<unsigned N, Encoding E>
 const bool Buffer<N, E>::operator==(const Buffer& other) const {
-    return Equals(this->m_sz, other.m_sz);
+    return ::String::Equals(this->m_sz, other.m_sz);
 }
 
 // Linux XP2 RVA 0x2907480
 template<unsigned N, Encoding E>
 const bool Buffer<N, E>::operator==(const CharType* text) const {
-    return text && Equals(this->m_sz, text);
+    return text && ::String::Equals(this->m_sz, text);
 }
 
 } // namespace String

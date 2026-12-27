@@ -1,4 +1,5 @@
 #include "GameCore/GameEras/Reflection/PlayerThresholds1.hpp"
+#include "uint.hpp"
 
 namespace GameCore::GameEras::Reflection {
 

@@ -1,4 +1,6 @@
 #include "GameCore/OneOffID.inl"
+#include "c6elems.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "GameCore/DroughtID.inl"
 #include "FAutoVariableArithmetic.inl"
 #include "GameCore/Game/Climate/NotificationData.inl"

@@ -1,4 +1,13 @@
+#include "GameEffects/Memory/Allocator.inl"
+#include "c6ops.hpp"
+#include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/Control/ControlPriority.hpp"
+#include "GameCore/AI/CitySiteEvaluation.hpp"
+#include "c6elems.hpp"
+#include "Serialization/GameContainers.inl"
+namespace Data { class TypedVariantMap; class VariantMap; Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&); Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&); Serialization::IStream& operator>>(Serialization::IStream&, VariantMap&); Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&); }
+namespace Serialization { class IStream; class OStream; OStream& operator<<(OStream&, const GameCore::AI::Control::ControlPriority&); IStream& operator>>(IStream&, GameCore::AI::Control::ControlPriority&); }
 #include "FAutoVariable.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/PlotCoordOperations.inl"

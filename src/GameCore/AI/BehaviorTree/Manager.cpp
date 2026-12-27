@@ -1,3 +1,6 @@
+#include "GameEffects/Memory/Allocator.inl"
+#include "c6ops.hpp"
+#include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "FAutoArchivePriority.inl"
 #include "c6elems.hpp"
 #include "Serialization/GameContainers.inl"

@@ -1,4 +1,6 @@
 #include "GameCore/Definition/Feature.inl"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "c6elems.hpp"
 #include "GameCore/Definition/Feature_XP2.inl"
 #include "GameCore/Definition/RealismSetting.inl"
 #include "GameCore/Definition/RandomEvent_Damage.inl"

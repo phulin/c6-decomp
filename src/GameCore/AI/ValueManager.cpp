@@ -3409,19 +3409,23 @@ GameCore::FixedPoint ValueManager::WarValue(
     }
 
     if (opponentPlayer.IsMajor()) {
-        for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs())
+        for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
             if (other != opponent && player.GetDiplomacy().IsAtWarWith(other))
-                value *= GameCore::FixedPoint{0.5f};
-        for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMinorIDs())
+                value *= GameCore::FixedPoint(0.5f);
+        }
+        for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
             if (other != opponent && player.GetDiplomacy().IsAtWarWith(other))
                 value *= GameCore::FixedPoint{0.8f};
+        }
     } else if (!opponentPlayer.IsBarbarian()) {
-        for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs())
+        for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
             if (other != opponent && player.GetDiplomacy().IsAtWarWith(other))
                 value *= GameCore::FixedPoint{0.75f};
-        for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMinorIDs())
+        }
+        for (const auto & other : GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
             if (other != opponent && player.GetDiplomacy().IsAtWarWith(other))
                 value *= GameCore::FixedPoint{0.9f};
+        }
     }
     for (const auto & other : GameCore::Player::Manager::GetInstance().GetAlive()) {
         if (other->GetID() == player.GetID() || !opponentPlayer.GetDiplomacy().IsAtWarWith(other->GetID())) continue;

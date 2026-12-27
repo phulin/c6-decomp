@@ -1,4 +1,7 @@
 #include "Serialization/HeapMemoryOStream.inl"
+#include "c6elems.hpp"
+#include "GameCore/Congress/Discussion.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
 #include "Serialization/MemoryIStream.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "FAutoArchiveClassContainer.inl"

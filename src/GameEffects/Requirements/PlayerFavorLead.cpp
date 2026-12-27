@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/PlayerFavorLead.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "c6elems.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Culture.hpp"

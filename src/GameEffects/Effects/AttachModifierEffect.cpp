@@ -1,3 +1,4 @@
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/Effects/AttachModifierEffect.hpp"
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

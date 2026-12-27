@@ -1,4 +1,6 @@
 #include "HEXVecConstructors.inl"
+#include "c6elems.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/Requirements/NearCultureBorder.hpp"
 #include "GameCore/AI/ArmyKnowledge.hpp"
 #include "GameCore/AI/CivKnowledge.hpp"

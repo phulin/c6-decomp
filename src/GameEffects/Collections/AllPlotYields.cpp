@@ -1,3 +1,4 @@
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/Collections/AllPlotYields.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/CollectionParameters.hpp"

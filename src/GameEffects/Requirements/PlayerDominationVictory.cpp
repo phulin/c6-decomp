@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/PlayerDominationVictory.hpp"
+#include "GameEffects/Instance.hpp"
+#include "c6elems.hpp"
 #include "GameCore/City/CInstance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"

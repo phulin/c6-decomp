@@ -97,7 +97,7 @@ template GameCore::AI::BoostManager::BoostManagement* Vector<GameCore::AI::Boost
 // Linux XP2 RVA 0x2d06d30
 template ArrayWrapper<GameCore::Map::Region::AreaContinentPair> Vector<GameCore::Map::Region::AreaContinentPair, Default<1, 0>>::to_array();
 // Linux XP2 RVA 0x2a13440
-template unsigned Vector<int, Default<1, 0>>::emplace_back(int&);
+template unsigned Vector<int, Default<1, 0>>::emplace_back<int&>(int&);
 // Linux XP2 RVA 0x2d7f960
 template bool Vector<GameCore::Player::ComponentID, DefaultInline<GameCore::Player::ComponentID, 8, 1, 51>>::empty() const;
 // Linux XP2 RVA 0x2b9cab0

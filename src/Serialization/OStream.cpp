@@ -65,6 +65,6 @@ template OStream& OStream::operator<<(const char&);
 template OStream& OStream::operator<<(const int64&);
 template OStream& OStream::operator<<(const double&);
 template OStream& OStream::operator<<(const GameCore::City::Operations::Types::TypeHash&);
-template OStream& OStream::operator<<(const GameCore::Shared::GameSummaryRepository::CollectionType&);
+
 
 } // namespace Serialization

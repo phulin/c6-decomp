@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/EspionageIntrusionDetected.hpp"
+#include "c6elems.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"

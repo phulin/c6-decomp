@@ -1,3 +1,4 @@
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/Effects/AttachModifierToAdjacentPlotUnits.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"

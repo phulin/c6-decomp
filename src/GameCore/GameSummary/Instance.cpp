@@ -1,4 +1,5 @@
 #include "GameCore/Optional.inl"
+#include "c6elems.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "MSVC2012.inl"
 #include "String/Base.inl"
@@ -421,7 +422,7 @@ void Instance::TransferDataToHallofFame() {
             pHallofFame->SetRulesetType(szRuleset, szDifficulty, "KIND_DIFFICULTY", Types::GetDisplayName(eDifficulty), nullptr);
 
             int iPlayerObject = pHallofFame->CreateObject(iGame, 0, "Player", nullptr, -1, nullptr, nullptr);
-            playerIds.emplace(pPlayer->GetID(), iPlayerObject);
+            playerIds.emplace(int(pPlayer->GetID()), iPlayerObject);
 
             Localization::String playerName = Localization::Lookup(playerConfiguration.GetPlayerName());
             Localization::String civilizationName = Localization::Lookup(playerConfiguration.GetCivilizationShortDescription());
