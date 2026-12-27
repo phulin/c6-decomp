@@ -41,7 +41,6 @@ namespace GameCore::Definition {
 inline void Boost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Boost::~Boost() = default;
 }
 namespace GameCore::Definition {
 inline void Boost::SetBoostClass(const char * boostClass) {

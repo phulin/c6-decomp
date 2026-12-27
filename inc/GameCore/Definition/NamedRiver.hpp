@@ -26,7 +26,6 @@ public:
     NamedRiver() = default;
     // XP2 declaration 0x227e4e0
     // XP2 declaration 0x227e520
-    virtual ~NamedRiver();
     NamedRiver(const GameCore::Definition::NamedRiver &);
     NamedRiver(GameCore::Definition::NamedRiver &&);
     GameCore::Definition::NamedRiver & operator=(const GameCore::Definition::NamedRiver &);

@@ -31,5 +31,4 @@ namespace GameCore::Definition {
 inline void TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }
 }
 namespace GameCore::Definition {
-inline TechnologyRandomCost::~TechnologyRandomCost() = default;
 }

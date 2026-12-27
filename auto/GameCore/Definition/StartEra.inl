@@ -50,7 +50,6 @@ inline void StartEra::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline StartEra::~StartEra() = default;
 }
 namespace GameCore::Definition {
 inline int32 StartEra::GetDatabaseRowId() const noexcept {

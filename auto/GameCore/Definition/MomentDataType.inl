@@ -30,7 +30,6 @@ inline void MomentDataType::ResolveProperties(::Database::IDatabaseQuery1 * quer
 }
 }
 namespace GameCore::Definition {
-inline MomentDataType::~MomentDataType() = default;
 }
 namespace GameCore::Definition {
 inline void MomentDataType::SetName(const GameCore::Optional<int> & name) {

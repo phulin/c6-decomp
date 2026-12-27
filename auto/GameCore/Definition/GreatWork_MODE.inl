@@ -40,5 +40,4 @@ inline void GreatWork_MODE::ResolveProperties(::Database::IDatabaseQuery1 * quer
 }
 }
 namespace GameCore::Definition {
-inline GreatWork_MODE::~GreatWork_MODE() = default;
 }

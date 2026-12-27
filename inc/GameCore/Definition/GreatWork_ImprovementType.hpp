@@ -28,7 +28,6 @@ public:
     GreatWork_ImprovementType() = default;
     // XP2 declaration 0x227cf90
     // XP2 declaration 0x227cfd0
-    virtual ~GreatWork_ImprovementType();
     GreatWork_ImprovementType(const GameCore::Definition::GreatWork_ImprovementType &);
     GreatWork_ImprovementType(GameCore::Definition::GreatWork_ImprovementType &&);
     GameCore::Definition::GreatWork_ImprovementType & operator=(const GameCore::Definition::GreatWork_ImprovementType &);

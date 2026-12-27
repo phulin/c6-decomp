@@ -41,5 +41,4 @@ namespace GameCore::Definition {
 inline const char * Continent::GetDescription() const { return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Continent::~Continent() = default;
 }

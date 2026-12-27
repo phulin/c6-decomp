@@ -119,5 +119,4 @@ inline const char * GoodyHutSubType::GetDescription() const {
 }
 }
 namespace GameCore::Definition {
-inline GoodyHutSubType::~GoodyHutSubType() = default;
 }

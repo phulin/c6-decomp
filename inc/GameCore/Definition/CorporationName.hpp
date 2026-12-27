@@ -23,7 +23,6 @@ public:
     CorporationName() = default;
     // XP2 declaration 0x227a420
     // XP2 declaration 0x227a450
-    virtual ~CorporationName();
     CorporationName(const GameCore::Definition::CorporationName &);
     CorporationName(GameCore::Definition::CorporationName &&);
     GameCore::Definition::CorporationName & operator=(const GameCore::Definition::CorporationName &);

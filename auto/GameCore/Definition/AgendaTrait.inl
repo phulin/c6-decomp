@@ -29,5 +29,4 @@ namespace GameCore::Definition {
 inline void AgendaTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline AgendaTrait::~AgendaTrait() = default;
 }

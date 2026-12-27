@@ -27,7 +27,6 @@ public:
     Route_ResourceCost() = default;
     // XP2 declaration 0x2280080
     // XP2 declaration 0x22800b0
-    virtual ~Route_ResourceCost();
     Route_ResourceCost(const GameCore::Definition::Route_ResourceCost &);
     Route_ResourceCost(GameCore::Definition::Route_ResourceCost &&);
     GameCore::Definition::Route_ResourceCost & operator=(const GameCore::Definition::Route_ResourceCost &);

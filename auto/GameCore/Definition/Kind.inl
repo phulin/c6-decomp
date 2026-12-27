@@ -23,5 +23,4 @@ namespace GameCore::Definition {
 inline void Kind::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Kind::~Kind() = default;
 }

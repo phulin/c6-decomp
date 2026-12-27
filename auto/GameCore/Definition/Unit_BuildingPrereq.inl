@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Unit_BuildingPrereq::GetPrereqBuildingReference() const { return m_PrereqBuildingReference; }
 }
 namespace GameCore::Definition {
-inline Unit_BuildingPrereq::~Unit_BuildingPrereq() = default;
 }

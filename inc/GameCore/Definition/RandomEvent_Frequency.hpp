@@ -25,7 +25,6 @@ public:
     RandomEvent_Frequency() = default;
     // XP2 declaration 0x227f680
     // XP2 declaration 0x227f6b0
-    virtual ~RandomEvent_Frequency();
     RandomEvent_Frequency(const GameCore::Definition::RandomEvent_Frequency &);
     RandomEvent_Frequency(GameCore::Definition::RandomEvent_Frequency &&);
     GameCore::Definition::RandomEvent_Frequency & operator=(const GameCore::Definition::RandomEvent_Frequency &);

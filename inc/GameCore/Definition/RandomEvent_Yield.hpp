@@ -31,7 +31,6 @@ public:
     RandomEvent_Yield() = default;
     // XP2 declaration 0x227f8c0
     // XP2 declaration 0x227f900
-    virtual ~RandomEvent_Yield();
     RandomEvent_Yield(const GameCore::Definition::RandomEvent_Yield &);
     RandomEvent_Yield(GameCore::Definition::RandomEvent_Yield &&);
     GameCore::Definition::RandomEvent_Yield & operator=(const GameCore::Definition::RandomEvent_Yield &);

@@ -23,7 +23,6 @@ public:
     Month() = default;
     // XP2 declaration 0x227e130
     // XP2 declaration 0x227e160
-    virtual ~Month();
     Month(const GameCore::Definition::Month &);
     Month(GameCore::Definition::Month &&);
     GameCore::Definition::Month & operator=(const GameCore::Definition::Month &);

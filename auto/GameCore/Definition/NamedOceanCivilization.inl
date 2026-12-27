@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline const char * NamedOceanCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedOceanCivilization::~NamedOceanCivilization() = default;
 }

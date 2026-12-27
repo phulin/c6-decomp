@@ -46,5 +46,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Route * Route_ValidBuildUnit::GetRouteReference() const { return m_RouteReference; }
 }
 namespace GameCore::Definition {
-inline Route_ValidBuildUnit::~Route_ValidBuildUnit() = default;
 }

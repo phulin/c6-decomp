@@ -57,5 +57,4 @@ namespace GameCore::Definition {
 inline void Resource_Harvest::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 }
 namespace GameCore::Definition {
-inline Resource_Harvest::~Resource_Harvest() = default;
 }

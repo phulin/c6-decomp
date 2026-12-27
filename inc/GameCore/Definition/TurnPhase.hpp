@@ -35,7 +35,6 @@ public:
     TurnPhase() = default;
     // XP2 declaration 0x2281020
     // XP2 declaration 0x2281060
-    virtual ~TurnPhase();
     TurnPhase(const GameCore::Definition::TurnPhase &);
     TurnPhase(GameCore::Definition::TurnPhase &&);
     GameCore::Definition::TurnPhase & operator=(const GameCore::Definition::TurnPhase &);

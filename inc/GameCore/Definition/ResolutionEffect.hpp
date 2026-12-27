@@ -24,7 +24,6 @@ public:
     ResolutionEffect() = default;
     // XP2 declaration 0x227fad0
     // XP2 declaration 0x227fb00
-    virtual ~ResolutionEffect();
     ResolutionEffect(const GameCore::Definition::ResolutionEffect &);
     ResolutionEffect(GameCore::Definition::ResolutionEffect &&);
     GameCore::Definition::ResolutionEffect & operator=(const GameCore::Definition::ResolutionEffect &);

@@ -25,7 +25,6 @@ public:
     BarbarianTribe_ExtraUnit() = default;
     // XP2 declaration 0x22789c0
     // XP2 declaration 0x22789f0
-    virtual ~BarbarianTribe_ExtraUnit();
     BarbarianTribe_ExtraUnit(const GameCore::Definition::BarbarianTribe_ExtraUnit &);
     BarbarianTribe_ExtraUnit(GameCore::Definition::BarbarianTribe_ExtraUnit &&);
     GameCore::Definition::BarbarianTribe_ExtraUnit & operator=(const GameCore::Definition::BarbarianTribe_ExtraUnit &);

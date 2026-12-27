@@ -63,7 +63,6 @@ inline const char * GoodyHut::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline GoodyHut::~GoodyHut() = default;
 }
 namespace GameCore::Definition {
 inline void GoodyHut::SetSubTypeGoodyHutCollection(GoodyHutSubTypeReferenceCollection && subTypeGoodyHutCollection) {

@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Unit * UnitUpgrade::GetUpgradeUnitReference() const { return m_UpgradeUnitReference; }
 }
 namespace GameCore::Definition {
-inline UnitUpgrade::~UnitUpgrade() = default;
 }

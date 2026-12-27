@@ -42,5 +42,4 @@ inline const char * TargetType::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline TargetType::~TargetType() = default;
 }

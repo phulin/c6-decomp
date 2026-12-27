@@ -58,7 +58,6 @@ inline const char * UnitAbility::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline UnitAbility::~UnitAbility() = default;
 }
 namespace GameCore::Definition {
 inline void UnitAbility::SetUnitAbilityModifierCollection(UnitAbilityModifierReferenceCollection && unitAbilityModifierCollection) {

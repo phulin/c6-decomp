@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Building * BuildingReplace::GetReplacementBuildingReference() const { return m_ReplacementBuildingReference; }
 }
 namespace GameCore::Definition {
-inline BuildingReplace::~BuildingReplace() = default;
 }

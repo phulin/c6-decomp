@@ -43,5 +43,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Civic * StartingCivic::GetCivicReference() const { return m_CivicReference; }
 }
 namespace GameCore::Definition {
-inline StartingCivic::~StartingCivic() = default;
 }

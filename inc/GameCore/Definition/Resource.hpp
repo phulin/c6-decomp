@@ -62,7 +62,6 @@ public:
     Resource() = default;
     // XP2 declaration 0x227fb50
     // XP2 declaration 0x227fc10
-    virtual ~Resource();
     Resource(const GameCore::Definition::Resource &);
     Resource(GameCore::Definition::Resource &&);
     GameCore::Definition::Resource & operator=(const GameCore::Definition::Resource &);

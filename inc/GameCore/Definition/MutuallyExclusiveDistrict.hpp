@@ -25,7 +25,6 @@ public:
     MutuallyExclusiveDistrict() = default;
     // XP2 declaration 0x227e1d0
     // XP2 declaration 0x227e200
-    virtual ~MutuallyExclusiveDistrict();
     MutuallyExclusiveDistrict(const GameCore::Definition::MutuallyExclusiveDistrict &);
     MutuallyExclusiveDistrict(GameCore::Definition::MutuallyExclusiveDistrict &&);
     GameCore::Definition::MutuallyExclusiveDistrict & operator=(const GameCore::Definition::MutuallyExclusiveDistrict &);

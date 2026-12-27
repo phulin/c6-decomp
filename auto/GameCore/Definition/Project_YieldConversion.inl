@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Project_YieldConversion::GetYieldReference() const { return m_YieldReference; }
 }
 namespace GameCore::Definition {
-inline Project_YieldConversion::~Project_YieldConversion() = default;
 }

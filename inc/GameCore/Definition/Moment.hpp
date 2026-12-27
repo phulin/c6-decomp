@@ -43,7 +43,6 @@ public:
     Moment() = default;
     // XP2 declaration 0x227df80
     // XP2 declaration 0x227e010
-    virtual ~Moment();
     Moment(const GameCore::Definition::Moment &);
     Moment(GameCore::Definition::Moment &&);
     GameCore::Definition::Moment & operator=(const GameCore::Definition::Moment &);

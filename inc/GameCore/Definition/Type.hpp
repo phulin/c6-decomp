@@ -24,7 +24,6 @@ public:
     Type() = default;
     // XP2 declaration 0x2281140
     // XP2 declaration 0x2281170
-    virtual ~Type();
     Type(const GameCore::Definition::Type &);
     Type(GameCore::Definition::Type &&);
     GameCore::Definition::Type & operator=(const GameCore::Definition::Type &);

@@ -57,5 +57,4 @@ namespace GameCore::Definition {
 inline const char * DistrictReplace::GetReplacesDistrictType() const { return m_ReplacesDistrictType.c_str(); }
 }
 namespace GameCore::Definition {
-inline DistrictReplace::~DistrictReplace() = default;
 }

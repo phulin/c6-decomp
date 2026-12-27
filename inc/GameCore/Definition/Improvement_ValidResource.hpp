@@ -27,7 +27,6 @@ public:
     Improvement_ValidResource() = default;
     // XP2 declaration 0x227d920
     // XP2 declaration 0x227d950
-    virtual ~Improvement_ValidResource();
     Improvement_ValidResource(const GameCore::Definition::Improvement_ValidResource &);
     Improvement_ValidResource(GameCore::Definition::Improvement_ValidResource &&);
     GameCore::Definition::Improvement_ValidResource & operator=(const GameCore::Definition::Improvement_ValidResource &);

@@ -53,5 +53,4 @@ inline void BeliefClass::ResolveProperties(::Database::IDatabaseQuery1 * query) 
 }
 }
 namespace GameCore::Definition {
-inline BeliefClass::~BeliefClass() = default;
 }

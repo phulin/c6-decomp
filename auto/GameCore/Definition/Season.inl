@@ -38,5 +38,4 @@ inline void Season::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Season::~Season() = default;
 }

@@ -24,7 +24,6 @@ public:
     CivicRandomCost() = default;
     // XP2 declaration 0x2279c80
     // XP2 declaration 0x2279cb0
-    virtual ~CivicRandomCost();
     CivicRandomCost(const GameCore::Definition::CivicRandomCost &);
     CivicRandomCost(GameCore::Definition::CivicRandomCost &&);
     GameCore::Definition::CivicRandomCost & operator=(const GameCore::Definition::CivicRandomCost &);

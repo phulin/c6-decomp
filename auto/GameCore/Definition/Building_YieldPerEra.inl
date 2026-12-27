@@ -50,5 +50,4 @@ namespace GameCore::Definition {
 inline void Building_YieldPerEra::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Building_YieldPerEra::~Building_YieldPerEra() = default;
 }

@@ -142,5 +142,4 @@ namespace GameCore::Definition {
 inline const char * EmergencyScoreSource::GetFromDistrict() const { return m_FromDistrict.IsValid() ? m_FromDistrict.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline EmergencyScoreSource::~EmergencyScoreSource() = default;
 }

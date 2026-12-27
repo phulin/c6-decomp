@@ -39,5 +39,4 @@ inline void BuildingCondition::ResolveProperties(::Database::IDatabaseQuery1 * q
 }
 }
 namespace GameCore::Definition {
-inline BuildingCondition::~BuildingCondition() = default;
 }

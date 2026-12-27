@@ -104,7 +104,6 @@ const char * BarbarianTribe::GetTypeName() const {
 
 // Linux XP2 RVA 0x2278790
 // Linux XP2 RVA 0x2278840
-BarbarianTribe::~BarbarianTribe() = default;
 
 
 

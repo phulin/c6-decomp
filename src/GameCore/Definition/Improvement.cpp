@@ -228,7 +228,6 @@ void Improvement::SetYieldFromAppeal(const char * yieldFromAppeal) {
 
 // Linux XP2 RVA 0x227d350
 // Linux XP2 RVA 0x227d480
-Improvement::~Improvement() = default;
 
 
 

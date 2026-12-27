@@ -28,7 +28,6 @@ public:
     Map_GreatPersonClass() = default;
     // XP2 declaration 0x227de90
     // XP2 declaration 0x227dec0
-    virtual ~Map_GreatPersonClass();
     Map_GreatPersonClass(const GameCore::Definition::Map_GreatPersonClass &);
     Map_GreatPersonClass(GameCore::Definition::Map_GreatPersonClass &&);
     GameCore::Definition::Map_GreatPersonClass & operator=(const GameCore::Definition::Map_GreatPersonClass &);

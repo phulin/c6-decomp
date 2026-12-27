@@ -40,7 +40,6 @@ inline void RandomAgenda::ResolveProperties(::Database::IDatabaseQuery1 * query)
 }
 }
 namespace GameCore::Definition {
-inline RandomAgenda::~RandomAgenda() = default;
 }
 namespace GameCore::Definition {
 inline void RandomAgenda::SetLeaderCollection(LeaderReferenceCollection && leaderCollection) {

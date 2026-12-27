@@ -35,7 +35,6 @@ public:
     Agenda() = default;
     // XP2 declaration 0x2278180
     // XP2 declaration 0x22781f0
-    virtual ~Agenda();
     Agenda(const GameCore::Definition::Agenda &);
     Agenda(GameCore::Definition::Agenda &&);
     GameCore::Definition::Agenda & operator=(const GameCore::Definition::Agenda &);

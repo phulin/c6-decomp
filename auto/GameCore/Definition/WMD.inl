@@ -86,5 +86,4 @@ inline const char * WMD::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline WMD::~WMD() = default;
 }

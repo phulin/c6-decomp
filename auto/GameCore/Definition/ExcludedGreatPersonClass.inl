@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Trait * ExcludedGreatPersonClass::GetTraitReference() const { return m_TraitReference; }
 }
 namespace GameCore::Definition {
-inline ExcludedGreatPersonClass::~ExcludedGreatPersonClass() = default;
 }

@@ -25,7 +25,6 @@ public:
     BeliefClass() = default;
     // XP2 declaration 0x2278c20
     // XP2 declaration 0x2278c50
-    virtual ~BeliefClass();
     BeliefClass(const GameCore::Definition::BeliefClass &);
     BeliefClass(GameCore::Definition::BeliefClass &&);
     GameCore::Definition::BeliefClass & operator=(const GameCore::Definition::BeliefClass &);

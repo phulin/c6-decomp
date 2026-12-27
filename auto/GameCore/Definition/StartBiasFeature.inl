@@ -47,5 +47,4 @@ namespace GameCore::Definition {
 inline void StartBiasFeature::SetFeatureReference(const GameCore::Definition::Feature * featureReference) { m_FeatureReference = featureReference; }
 }
 namespace GameCore::Definition {
-inline StartBiasFeature::~StartBiasFeature() = default;
 }

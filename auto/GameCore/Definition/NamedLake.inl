@@ -45,7 +45,6 @@ namespace GameCore::Definition {
 inline const char * NamedLake::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedLake::~NamedLake() = default;
 }
 namespace GameCore::Definition {
 inline void NamedLake::SetLakeCivilizations(CivilizationReferenceCollection && lakeCivilizations) {

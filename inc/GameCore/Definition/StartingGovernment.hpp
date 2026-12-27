@@ -27,7 +27,6 @@ public:
     StartingGovernment() = default;
     // XP2 declaration 0x2280780
     // XP2 declaration 0x22807b0
-    virtual ~StartingGovernment();
     StartingGovernment(const GameCore::Definition::StartingGovernment &);
     StartingGovernment(GameCore::Definition::StartingGovernment &&);
     GameCore::Definition::StartingGovernment & operator=(const GameCore::Definition::StartingGovernment &);

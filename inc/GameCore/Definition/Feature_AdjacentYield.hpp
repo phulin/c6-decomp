@@ -25,7 +25,6 @@ public:
     Feature_AdjacentYield() = default;
     // XP2 declaration 0x227beb0
     // XP2 declaration 0x227bee0
-    virtual ~Feature_AdjacentYield();
     Feature_AdjacentYield(const GameCore::Definition::Feature_AdjacentYield &);
     Feature_AdjacentYield(GameCore::Definition::Feature_AdjacentYield &&);
     GameCore::Definition::Feature_AdjacentYield & operator=(const GameCore::Definition::Feature_AdjacentYield &);

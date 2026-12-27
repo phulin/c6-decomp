@@ -22,7 +22,6 @@ public:
     GovernmentBonusName() = default;
     // XP2 declaration 0x227c5b0
     // XP2 declaration 0x227c5e0
-    virtual ~GovernmentBonusName();
     GovernmentBonusName(const GameCore::Definition::GovernmentBonusName &);
     GovernmentBonusName(GameCore::Definition::GovernmentBonusName &&);
     GameCore::Definition::GovernmentBonusName & operator=(const GameCore::Definition::GovernmentBonusName &);

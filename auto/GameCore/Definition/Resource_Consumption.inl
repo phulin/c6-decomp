@@ -23,7 +23,6 @@ inline void Resource_Consumption::ResolveProperties(::Database::IDatabaseQuery1 
 }
 }
 namespace GameCore::Definition {
-inline Resource_Consumption::~Resource_Consumption() = default;
 }
 namespace GameCore::Definition {
 inline int32 Resource_Consumption::GetDatabaseRowId() const noexcept {

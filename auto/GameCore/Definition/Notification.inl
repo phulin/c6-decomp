@@ -86,5 +86,4 @@ namespace GameCore::Definition {
 inline const char * Notification::GetSummary() const { return m_Summary.IsValid() ? m_Summary.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Notification::~Notification() = default;
 }

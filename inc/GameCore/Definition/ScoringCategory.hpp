@@ -27,7 +27,6 @@ public:
     ScoringCategory() = default;
     // XP2 declaration 0x2280230
     // XP2 declaration 0x2280270
-    virtual ~ScoringCategory();
     ScoringCategory(const GameCore::Definition::ScoringCategory &);
     ScoringCategory(GameCore::Definition::ScoringCategory &&);
     GameCore::Definition::ScoringCategory & operator=(const GameCore::Definition::ScoringCategory &);

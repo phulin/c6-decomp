@@ -34,7 +34,6 @@ public:
     BoostHandler() = default;
     // XP2 declaration 0x2278dc0
     // XP2 declaration 0x2278e20
-    virtual ~BoostHandler();
     BoostHandler(const GameCore::Definition::BoostHandler &);
     BoostHandler(GameCore::Definition::BoostHandler &&);
     GameCore::Definition::BoostHandler & operator=(const GameCore::Definition::BoostHandler &);

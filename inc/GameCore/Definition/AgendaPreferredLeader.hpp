@@ -27,7 +27,6 @@ public:
     AgendaPreferredLeader() = default;
     // XP2 declaration 0x22782a0
     // XP2 declaration 0x22782d0
-    virtual ~AgendaPreferredLeader();
     AgendaPreferredLeader(const GameCore::Definition::AgendaPreferredLeader &);
     AgendaPreferredLeader(GameCore::Definition::AgendaPreferredLeader &&);
     GameCore::Definition::AgendaPreferredLeader & operator=(const GameCore::Definition::AgendaPreferredLeader &);

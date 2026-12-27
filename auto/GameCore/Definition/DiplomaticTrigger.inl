@@ -36,7 +36,6 @@ inline void DiplomaticTrigger::ResolveProperties(::Database::IDatabaseQuery1 * q
 }
 }
 namespace GameCore::Definition {
-inline DiplomaticTrigger::~DiplomaticTrigger() = default;
 }
 namespace GameCore::Definition {
 inline const DiplomaticStateReferenceCollection & DiplomaticTrigger::GetRequiredStateCollection() const {

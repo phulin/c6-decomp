@@ -35,5 +35,4 @@ inline void Unit_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Unit_MODE::~Unit_MODE() = default;
 }

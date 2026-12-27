@@ -39,5 +39,4 @@ inline void Civic_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Civic_XP2::~Civic_XP2() = default;
 }

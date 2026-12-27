@@ -32,7 +32,6 @@ public:
     TurnSegment() = default;
     // XP2 declaration 0x2281080
     // XP2 declaration 0x22810c0
-    virtual ~TurnSegment();
     TurnSegment(const GameCore::Definition::TurnSegment &);
     TurnSegment(GameCore::Definition::TurnSegment &&);
     GameCore::Definition::TurnSegment & operator=(const GameCore::Definition::TurnSegment &);

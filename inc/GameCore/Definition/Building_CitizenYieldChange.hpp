@@ -27,7 +27,6 @@ public:
     Building_CitizenYieldChange() = default;
     // XP2 declaration 0x22794f0
     // XP2 declaration 0x2279520
-    virtual ~Building_CitizenYieldChange();
     Building_CitizenYieldChange(const GameCore::Definition::Building_CitizenYieldChange &);
     Building_CitizenYieldChange(GameCore::Definition::Building_CitizenYieldChange &&);
     GameCore::Definition::Building_CitizenYieldChange & operator=(const GameCore::Definition::Building_CitizenYieldChange &);

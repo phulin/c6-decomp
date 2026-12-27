@@ -55,7 +55,6 @@ void Civilization::SetEthnicity(const char * ethnicity) {
 
 // Linux XP2 RVA 0x2279d90
 // Linux XP2 RVA 0x2279e40
-Civilization::~Civilization() = default;
 
 
 

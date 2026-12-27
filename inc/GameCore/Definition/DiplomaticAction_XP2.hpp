@@ -32,7 +32,6 @@ public:
     DiplomaticAction_XP2() = default;
     // XP2 declaration 0x227a780
     // XP2 declaration 0x227a7c0
-    virtual ~DiplomaticAction_XP2();
     DiplomaticAction_XP2(const GameCore::Definition::DiplomaticAction_XP2 &);
     DiplomaticAction_XP2(GameCore::Definition::DiplomaticAction_XP2 &&);
     GameCore::Definition::DiplomaticAction_XP2 & operator=(const GameCore::Definition::DiplomaticAction_XP2 &);

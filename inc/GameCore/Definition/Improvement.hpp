@@ -107,7 +107,6 @@ public:
     Improvement() = default;
     // XP2 declaration 0x227d350
     // XP2 declaration 0x227d480
-    virtual ~Improvement();
     Improvement(const GameCore::Definition::Improvement &);
     Improvement(GameCore::Definition::Improvement &&);
     GameCore::Definition::Improvement & operator=(const GameCore::Definition::Improvement &);

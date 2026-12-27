@@ -29,7 +29,6 @@ public:
     ProposalType() = default;
     // XP2 declaration 0x227efa0
     // XP2 declaration 0x227efe0
-    virtual ~ProposalType();
     ProposalType(const GameCore::Definition::ProposalType &);
     ProposalType(GameCore::Definition::ProposalType &&);
     GameCore::Definition::ProposalType & operator=(const GameCore::Definition::ProposalType &);

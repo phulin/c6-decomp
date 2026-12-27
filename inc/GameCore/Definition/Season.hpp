@@ -23,7 +23,6 @@ public:
     Season() = default;
     // XP2 declaration 0x2280320
     // XP2 declaration 0x2280350
-    virtual ~Season();
     Season(const GameCore::Definition::Season &);
     Season(GameCore::Definition::Season &&);
     GameCore::Definition::Season & operator=(const GameCore::Definition::Season &);

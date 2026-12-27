@@ -47,5 +47,4 @@ inline const char * ResourceCorporation::GetResourceEffectTExt() const {
 }
 }
 namespace GameCore::Definition {
-inline ResourceCorporation::~ResourceCorporation() = default;
 }

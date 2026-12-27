@@ -22,7 +22,6 @@ public:
     CommemorationModifiers() = default;
     // XP2 declaration 0x227a1b0
     // XP2 declaration 0x227a1e0
-    virtual ~CommemorationModifiers();
     CommemorationModifiers(const GameCore::Definition::CommemorationModifiers &);
     CommemorationModifiers(GameCore::Definition::CommemorationModifiers &&);
     GameCore::Definition::CommemorationModifiers & operator=(const GameCore::Definition::CommemorationModifiers &);

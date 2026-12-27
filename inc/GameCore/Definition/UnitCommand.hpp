@@ -41,7 +41,6 @@ public:
     UnitCommand() = default;
     // XP2 declaration 0x2281620
     // XP2 declaration 0x22816b0
-    virtual ~UnitCommand();
     UnitCommand(const GameCore::Definition::UnitCommand &);
     UnitCommand(GameCore::Definition::UnitCommand &&);
     GameCore::Definition::UnitCommand & operator=(const GameCore::Definition::UnitCommand &);

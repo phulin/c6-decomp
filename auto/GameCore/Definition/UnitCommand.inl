@@ -96,5 +96,4 @@ namespace GameCore::Definition {
 inline const char * UnitCommand::GetHelp() const { return m_Help.IsValid() ? m_Help.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline UnitCommand::~UnitCommand() = default;
 }

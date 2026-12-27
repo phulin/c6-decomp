@@ -40,7 +40,6 @@ public:
     Building_XP2() = default;
     // XP2 declaration 0x22796d0
     // XP2 declaration 0x2279700
-    virtual ~Building_XP2();
     Building_XP2(const GameCore::Definition::Building_XP2 &);
     Building_XP2(GameCore::Definition::Building_XP2 &&);
     GameCore::Definition::Building_XP2 & operator=(const GameCore::Definition::Building_XP2 &);

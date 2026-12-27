@@ -27,7 +27,6 @@ public:
     DeforestationEffect() = default;
     // XP2 declaration 0x227a530
     // XP2 declaration 0x227a560
-    virtual ~DeforestationEffect();
     DeforestationEffect(const GameCore::Definition::DeforestationEffect &);
     DeforestationEffect(GameCore::Definition::DeforestationEffect &&);
     GameCore::Definition::DeforestationEffect & operator=(const GameCore::Definition::DeforestationEffect &);

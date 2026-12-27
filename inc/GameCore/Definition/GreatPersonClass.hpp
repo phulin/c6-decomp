@@ -43,7 +43,6 @@ public:
     GreatPersonClass() = default;
     // XP2 declaration 0x227cb90
     // XP2 declaration 0x227cc00
-    virtual ~GreatPersonClass();
     GreatPersonClass(const GameCore::Definition::GreatPersonClass &);
     GreatPersonClass(GameCore::Definition::GreatPersonClass &&);
     GameCore::Definition::GreatPersonClass & operator=(const GameCore::Definition::GreatPersonClass &);

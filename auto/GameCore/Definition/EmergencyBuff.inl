@@ -51,5 +51,4 @@ namespace GameCore::Definition {
 inline const char * EmergencyBuff::GetModifierID() const { return m_ModifierID.c_str(); }
 }
 namespace GameCore::Definition {
-inline EmergencyBuff::~EmergencyBuff() = default;
 }

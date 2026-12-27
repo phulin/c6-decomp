@@ -41,5 +41,4 @@ inline void GoodyHutSubType_XP2::ResolveProperties(::Database::IDatabaseQuery1 *
 }
 }
 namespace GameCore::Definition {
-inline GoodyHutSubType_XP2::~GoodyHutSubType_XP2() = default;
 }

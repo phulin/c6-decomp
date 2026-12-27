@@ -40,7 +40,6 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2281e60
 // Linux XP2 RVA 0x2281ec0
-Yield::~Yield() = default;
 
 
 

@@ -68,7 +68,6 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Project_XP2::GetRequiredBuildingReference() const { return m_RequiredBuildingReference; }
 }
 namespace GameCore::Definition {
-inline Project_XP2::~Project_XP2() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<bool> Project_XP2::IsFullyPoweredWhileActive() const {

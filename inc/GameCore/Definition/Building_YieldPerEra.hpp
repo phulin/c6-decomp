@@ -25,7 +25,6 @@ public:
     Building_YieldPerEra() = default;
     // XP2 declaration 0x2279820
     // XP2 declaration 0x2279850
-    virtual ~Building_YieldPerEra();
     Building_YieldPerEra(const GameCore::Definition::Building_YieldPerEra &);
     Building_YieldPerEra(GameCore::Definition::Building_YieldPerEra &&);
     GameCore::Definition::Building_YieldPerEra & operator=(const GameCore::Definition::Building_YieldPerEra &);

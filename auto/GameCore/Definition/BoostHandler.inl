@@ -44,5 +44,4 @@ namespace GameCore::Definition {
 inline void BoostHandler::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline BoostHandler::~BoostHandler() = default;
 }

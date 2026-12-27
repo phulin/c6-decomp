@@ -50,5 +50,4 @@ namespace GameCore::Definition {
 inline void Project_BuildingCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Project_BuildingCost::~Project_BuildingCost() = default;
 }

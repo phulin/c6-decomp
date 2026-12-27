@@ -22,7 +22,6 @@ public:
     GovernorPromotionSet() = default;
     // XP2 declaration 0x227ca90
     // XP2 declaration 0x227cac0
-    virtual ~GovernorPromotionSet();
     GovernorPromotionSet(const GameCore::Definition::GovernorPromotionSet &);
     GovernorPromotionSet(GameCore::Definition::GovernorPromotionSet &&);
     GameCore::Definition::GovernorPromotionSet & operator=(const GameCore::Definition::GovernorPromotionSet &);

@@ -25,7 +25,6 @@ public:
     Building_TourismBomb_XP2() = default;
     // XP2 declaration 0x2279680
     // XP2 declaration 0x22796b0
-    virtual ~Building_TourismBomb_XP2();
     Building_TourismBomb_XP2(const GameCore::Definition::Building_TourismBomb_XP2 &);
     Building_TourismBomb_XP2(GameCore::Definition::Building_TourismBomb_XP2 &&);
     GameCore::Definition::Building_TourismBomb_XP2 & operator=(const GameCore::Definition::Building_TourismBomb_XP2 &);

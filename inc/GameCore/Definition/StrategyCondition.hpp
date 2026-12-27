@@ -31,7 +31,6 @@ public:
     StrategyCondition() = default;
     // XP2 declaration 0x2280900
     // XP2 declaration 0x2280940
-    virtual ~StrategyCondition();
     StrategyCondition(const GameCore::Definition::StrategyCondition &);
     StrategyCondition(GameCore::Definition::StrategyCondition &&);
     GameCore::Definition::StrategyCondition & operator=(const GameCore::Definition::StrategyCondition &);

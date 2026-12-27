@@ -29,5 +29,4 @@ namespace GameCore::Definition {
 inline void RandomAgendaEraTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline RandomAgendaEraTag::~RandomAgendaEraTag() = default;
 }

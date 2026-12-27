@@ -32,7 +32,6 @@ inline void Building_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query)
 }
 }
 namespace GameCore::Definition {
-inline Building_XP2::~Building_XP2() = default;
 }
 namespace GameCore::Definition {
 inline int32 Building_XP2::GetDatabaseRowId() const noexcept {

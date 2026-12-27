@@ -52,7 +52,6 @@ public:
     EmergencyAlliance() = default;
     // XP2 declaration 0x227b340
     // XP2 declaration 0x227b3c0
-    virtual ~EmergencyAlliance();
     EmergencyAlliance(const GameCore::Definition::EmergencyAlliance &);
     EmergencyAlliance(GameCore::Definition::EmergencyAlliance &&);
     GameCore::Definition::EmergencyAlliance & operator=(const GameCore::Definition::EmergencyAlliance &);

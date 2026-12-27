@@ -49,7 +49,6 @@ inline void RandomAgenda_XP2::ResolveProperties(::Database::IDatabaseQuery1 * qu
 }
 }
 namespace GameCore::Definition {
-inline RandomAgenda_XP2::~RandomAgenda_XP2() = default;
 }
 namespace GameCore::Definition {
 inline void RandomAgenda_XP2::SetRandomAgendaCollection(RandomAgendaReferenceCollection && randomAgendaCollection) {

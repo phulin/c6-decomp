@@ -28,7 +28,6 @@ public:
     District_CitizenYieldChange() = default;
     // XP2 declaration 0x227b1e0
     // XP2 declaration 0x227b210
-    virtual ~District_CitizenYieldChange();
     District_CitizenYieldChange(const GameCore::Definition::District_CitizenYieldChange &);
     District_CitizenYieldChange(GameCore::Definition::District_CitizenYieldChange &&);
     GameCore::Definition::District_CitizenYieldChange & operator=(const GameCore::Definition::District_CitizenYieldChange &);

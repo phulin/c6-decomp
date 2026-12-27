@@ -57,5 +57,4 @@ namespace GameCore::Definition {
 inline void Feature_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Feature_YieldChange::~Feature_YieldChange() = default;
 }

@@ -42,5 +42,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::District * MutuallyExclusiveDistrict::GetMutuallyExclusiveDistrictReference() const { return m_MutuallyExclusiveDistrictReference; }
 }
 namespace GameCore::Definition {
-inline MutuallyExclusiveDistrict::~MutuallyExclusiveDistrict() = default;
 }

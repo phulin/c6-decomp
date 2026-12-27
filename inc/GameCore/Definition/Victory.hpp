@@ -33,7 +33,6 @@ public:
     Victory() = default;
     // XP2 declaration 0x2281c30
     // XP2 declaration 0x2281c90
-    virtual ~Victory();
     Victory(const GameCore::Definition::Victory &);
     Victory(GameCore::Definition::Victory &&);
     GameCore::Definition::Victory & operator=(const GameCore::Definition::Victory &);

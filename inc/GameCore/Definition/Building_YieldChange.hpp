@@ -26,7 +26,6 @@ public:
     Building_YieldChange() = default;
     // XP2 declaration 0x2279720
     // XP2 declaration 0x2279750
-    virtual ~Building_YieldChange();
     Building_YieldChange(const GameCore::Definition::Building_YieldChange &);
     Building_YieldChange(GameCore::Definition::Building_YieldChange &&);
     GameCore::Definition::Building_YieldChange & operator=(const GameCore::Definition::Building_YieldChange &);

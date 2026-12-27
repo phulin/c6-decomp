@@ -62,7 +62,6 @@ inline void GameSpeed_Scaling::ResolveProperties(::Database::IDatabaseQuery1 * q
 }
 }
 namespace GameCore::Definition {
-inline GameSpeed_Scaling::~GameSpeed_Scaling() = default;
 }
 namespace GameCore::Definition {
 inline const GameSpeed_DurationReferenceCollection & GameSpeed_Scaling::GetGameSpeedDurationCollection() const {

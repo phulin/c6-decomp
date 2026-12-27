@@ -44,5 +44,4 @@ inline const char * PseudoYield::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline PseudoYield::~PseudoYield() = default;
 }

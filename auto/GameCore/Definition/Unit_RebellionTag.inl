@@ -38,5 +38,4 @@ namespace GameCore::Definition {
 inline const char * Unit_RebellionTag::GetForbiddenTag() const { return m_ForbiddenTag.IsValid() ? m_ForbiddenTag.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Unit_RebellionTag::~Unit_RebellionTag() = default;
 }

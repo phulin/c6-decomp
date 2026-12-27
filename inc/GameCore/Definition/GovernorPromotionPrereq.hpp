@@ -22,7 +22,6 @@ public:
     GovernorPromotionPrereq() = default;
     // XP2 declaration 0x227ca40
     // XP2 declaration 0x227ca70
-    virtual ~GovernorPromotionPrereq();
     GovernorPromotionPrereq(const GameCore::Definition::GovernorPromotionPrereq &);
     GovernorPromotionPrereq(GameCore::Definition::GovernorPromotionPrereq &&);
     GameCore::Definition::GovernorPromotionPrereq & operator=(const GameCore::Definition::GovernorPromotionPrereq &);

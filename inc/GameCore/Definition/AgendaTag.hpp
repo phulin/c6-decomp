@@ -25,7 +25,6 @@ public:
     AgendaTag() = default;
     // XP2 declaration 0x22782f0
     // XP2 declaration 0x2278320
-    virtual ~AgendaTag();
     AgendaTag(const GameCore::Definition::AgendaTag &);
     AgendaTag(GameCore::Definition::AgendaTag &&);
     GameCore::Definition::AgendaTag & operator=(const GameCore::Definition::AgendaTag &);

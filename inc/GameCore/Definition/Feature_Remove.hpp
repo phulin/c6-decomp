@@ -27,7 +27,6 @@ public:
     Feature_Remove() = default;
     // XP2 declaration 0x227bf50
     // XP2 declaration 0x227bf80
-    virtual ~Feature_Remove();
     Feature_Remove(const GameCore::Definition::Feature_Remove &);
     Feature_Remove(GameCore::Definition::Feature_Remove &&);
     GameCore::Definition::Feature_Remove & operator=(const GameCore::Definition::Feature_Remove &);

@@ -22,7 +22,6 @@ public:
     AiScoutUse() = default;
     // XP2 declaration 0x2278510
     // XP2 declaration 0x2278540
-    virtual ~AiScoutUse();
     AiScoutUse(const GameCore::Definition::AiScoutUse &);
     AiScoutUse(GameCore::Definition::AiScoutUse &&);
     GameCore::Definition::AiScoutUse & operator=(const GameCore::Definition::AiScoutUse &);

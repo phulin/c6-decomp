@@ -28,7 +28,6 @@ public:
     Map_XP2() = default;
     // XP2 declaration 0x227dee0
     // XP2 declaration 0x227df10
-    virtual ~Map_XP2();
     Map_XP2(const GameCore::Definition::Map_XP2 &);
     Map_XP2(GameCore::Definition::Map_XP2 &&);
     GameCore::Definition::Map_XP2 & operator=(const GameCore::Definition::Map_XP2 &);

@@ -30,7 +30,6 @@ public:
     HeroClassUnitCommand() = default;
     // XP2 declaration 0x227d280
     // XP2 declaration 0x227d2b0
-    virtual ~HeroClassUnitCommand();
     HeroClassUnitCommand(const GameCore::Definition::HeroClassUnitCommand &);
     HeroClassUnitCommand(GameCore::Definition::HeroClassUnitCommand &&);
     GameCore::Definition::HeroClassUnitCommand & operator=(const GameCore::Definition::HeroClassUnitCommand &);

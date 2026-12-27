@@ -62,5 +62,4 @@ namespace GameCore::Definition {
 inline const char * DiplomaticAction_XP1::GetAllianceType() const { return m_AllianceType.IsValid() ? m_AllianceType.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline DiplomaticAction_XP1::~DiplomaticAction_XP1() = default;
 }

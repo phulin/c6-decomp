@@ -47,5 +47,4 @@ inline void Project_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query)
 }
 }
 namespace GameCore::Definition {
-inline Project_MODE::~Project_MODE() = default;
 }

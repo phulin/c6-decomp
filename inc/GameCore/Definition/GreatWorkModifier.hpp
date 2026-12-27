@@ -22,7 +22,6 @@ public:
     GreatWorkModifier() = default;
     // XP2 declaration 0x227ce80
     // XP2 declaration 0x227ceb0
-    virtual ~GreatWorkModifier();
     GreatWorkModifier(const GameCore::Definition::GreatWorkModifier &);
     GreatWorkModifier(GameCore::Definition::GreatWorkModifier &&);
     GameCore::Definition::GreatWorkModifier & operator=(const GameCore::Definition::GreatWorkModifier &);

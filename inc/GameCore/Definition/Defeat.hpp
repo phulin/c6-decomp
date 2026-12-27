@@ -29,7 +29,6 @@ public:
     Defeat() = default;
     // XP2 declaration 0x227a4d0
     // XP2 declaration 0x227a510
-    virtual ~Defeat();
     Defeat(const GameCore::Definition::Defeat &);
     Defeat(GameCore::Definition::Defeat &&);
     GameCore::Definition::Defeat & operator=(const GameCore::Definition::Defeat &);

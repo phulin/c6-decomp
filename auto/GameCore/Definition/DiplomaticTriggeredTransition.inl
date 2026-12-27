@@ -82,5 +82,4 @@ namespace GameCore::Definition {
 inline void DiplomaticTriggeredTransition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition() = default;
 }

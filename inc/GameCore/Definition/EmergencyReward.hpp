@@ -31,7 +31,6 @@ public:
     EmergencyReward() = default;
     // XP2 declaration 0x227b610
     // XP2 declaration 0x227b650
-    virtual ~EmergencyReward();
     EmergencyReward(const GameCore::Definition::EmergencyReward &);
     EmergencyReward(GameCore::Definition::EmergencyReward &&);
     GameCore::Definition::EmergencyReward & operator=(const GameCore::Definition::EmergencyReward &);

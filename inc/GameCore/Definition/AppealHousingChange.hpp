@@ -24,7 +24,6 @@ public:
     AppealHousingChange() = default;
     // XP2 declaration 0x22786a0
     // XP2 declaration 0x22786d0
-    virtual ~AppealHousingChange();
     AppealHousingChange(const GameCore::Definition::AppealHousingChange &);
     AppealHousingChange(GameCore::Definition::AppealHousingChange &&);
     GameCore::Definition::AppealHousingChange & operator=(const GameCore::Definition::AppealHousingChange &);

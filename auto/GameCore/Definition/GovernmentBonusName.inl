@@ -37,5 +37,4 @@ inline const char * GovernmentBonusName::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline GovernmentBonusName::~GovernmentBonusName() = default;
 }

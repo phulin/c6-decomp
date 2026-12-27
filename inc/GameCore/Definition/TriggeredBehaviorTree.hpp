@@ -33,7 +33,6 @@ public:
     TriggeredBehaviorTree() = default;
     // XP2 declaration 0x2280fc0
     // XP2 declaration 0x2281000
-    virtual ~TriggeredBehaviorTree();
     TriggeredBehaviorTree(const GameCore::Definition::TriggeredBehaviorTree &);
     TriggeredBehaviorTree(GameCore::Definition::TriggeredBehaviorTree &&);
     GameCore::Definition::TriggeredBehaviorTree & operator=(const GameCore::Definition::TriggeredBehaviorTree &);

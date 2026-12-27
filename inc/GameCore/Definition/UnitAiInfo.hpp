@@ -25,7 +25,6 @@ public:
     UnitAiInfo() = default;
     // XP2 declaration 0x2281530
     // XP2 declaration 0x2281560
-    virtual ~UnitAiInfo();
     UnitAiInfo(const GameCore::Definition::UnitAiInfo &);
     UnitAiInfo(GameCore::Definition::UnitAiInfo &&);
     GameCore::Definition::UnitAiInfo & operator=(const GameCore::Definition::UnitAiInfo &);

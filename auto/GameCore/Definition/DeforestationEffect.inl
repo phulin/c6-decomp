@@ -55,5 +55,4 @@ inline const char * DeforestationEffect::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline DeforestationEffect::~DeforestationEffect() = default;
 }

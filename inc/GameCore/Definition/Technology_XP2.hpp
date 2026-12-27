@@ -24,7 +24,6 @@ public:
     Technology_XP2() = default;
     // XP2 declaration 0x2280c80
     // XP2 declaration 0x2280cb0
-    virtual ~Technology_XP2();
     Technology_XP2(const GameCore::Definition::Technology_XP2 &);
     Technology_XP2(GameCore::Definition::Technology_XP2 &&);
     GameCore::Definition::Technology_XP2 & operator=(const GameCore::Definition::Technology_XP2 &);

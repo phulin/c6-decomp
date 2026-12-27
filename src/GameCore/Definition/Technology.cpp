@@ -60,7 +60,6 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2280a80
 // Linux XP2 RVA 0x2280b60
-Technology::~Technology() = default;
 
 
 

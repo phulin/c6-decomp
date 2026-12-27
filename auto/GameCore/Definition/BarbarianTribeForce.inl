@@ -20,5 +20,4 @@ namespace GameCore::Definition {
 inline void BarbarianTribeForce::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline BarbarianTribeForce::~BarbarianTribeForce() = default;
 }

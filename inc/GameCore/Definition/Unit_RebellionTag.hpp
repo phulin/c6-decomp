@@ -26,7 +26,6 @@ public:
     Unit_RebellionTag() = default;
     // XP2 declaration 0x2281b30
     // XP2 declaration 0x2281b60
-    virtual ~Unit_RebellionTag();
     Unit_RebellionTag(const GameCore::Definition::Unit_RebellionTag &);
     Unit_RebellionTag(GameCore::Definition::Unit_RebellionTag &&);
     GameCore::Definition::Unit_RebellionTag & operator=(const GameCore::Definition::Unit_RebellionTag &);

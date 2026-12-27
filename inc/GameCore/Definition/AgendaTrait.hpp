@@ -22,7 +22,6 @@ public:
     AgendaTrait() = default;
     // XP2 declaration 0x2278340
     // XP2 declaration 0x2278370
-    virtual ~AgendaTrait();
     AgendaTrait(const GameCore::Definition::AgendaTrait &);
     AgendaTrait(GameCore::Definition::AgendaTrait &&);
     GameCore::Definition::AgendaTrait & operator=(const GameCore::Definition::AgendaTrait &);

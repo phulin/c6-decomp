@@ -44,5 +44,4 @@ namespace GameCore::Definition {
 inline void AppealHousingChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline AppealHousingChange::~AppealHousingChange() = default;
 }

@@ -43,5 +43,4 @@ namespace GameCore::Definition {
 inline void Feature_Remove::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Feature_Remove::~Feature_Remove() = default;
 }

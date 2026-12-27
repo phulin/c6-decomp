@@ -24,7 +24,6 @@ public:
     TechnologyRandomCost() = default;
     // XP2 declaration 0x2280c30
     // XP2 declaration 0x2280c60
-    virtual ~TechnologyRandomCost();
     TechnologyRandomCost(const GameCore::Definition::TechnologyRandomCost &);
     TechnologyRandomCost(GameCore::Definition::TechnologyRandomCost &&);
     GameCore::Definition::TechnologyRandomCost & operator=(const GameCore::Definition::TechnologyRandomCost &);

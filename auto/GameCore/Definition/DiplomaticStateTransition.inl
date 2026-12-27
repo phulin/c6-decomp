@@ -71,7 +71,6 @@ namespace GameCore::Definition {
 inline void DiplomaticStateTransition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline DiplomaticStateTransition::~DiplomaticStateTransition() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> DiplomaticStateTransition::GetAllowTransitionMax() const {

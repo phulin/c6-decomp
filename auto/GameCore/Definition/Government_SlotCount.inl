@@ -53,5 +53,4 @@ namespace GameCore::Definition {
 inline void Government_SlotCount::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Government_SlotCount::~Government_SlotCount() = default;
 }

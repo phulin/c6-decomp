@@ -55,5 +55,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Building_ResourceCost::GetBuildingReference() const { return m_BuildingReference; }
 }
 namespace GameCore::Definition {
-inline Building_ResourceCost::~Building_ResourceCost() = default;
 }

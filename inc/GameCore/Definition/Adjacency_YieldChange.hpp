@@ -59,7 +59,6 @@ public:
     Adjacency_YieldChange() = default;
     // XP2 declaration 0x2278030
     // XP2 declaration 0x22780d0
-    virtual ~Adjacency_YieldChange();
     Adjacency_YieldChange(const GameCore::Definition::Adjacency_YieldChange &);
     Adjacency_YieldChange(GameCore::Definition::Adjacency_YieldChange &&);
     GameCore::Definition::Adjacency_YieldChange & operator=(const GameCore::Definition::Adjacency_YieldChange &);

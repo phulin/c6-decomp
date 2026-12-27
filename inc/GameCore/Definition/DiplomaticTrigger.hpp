@@ -25,7 +25,6 @@ public:
     DiplomaticTrigger() = default;
     // XP2 declaration 0x227a9e0
     // XP2 declaration 0x227aa10
-    virtual ~DiplomaticTrigger();
     DiplomaticTrigger(const GameCore::Definition::DiplomaticTrigger &);
     DiplomaticTrigger(GameCore::Definition::DiplomaticTrigger &&);
     GameCore::Definition::DiplomaticTrigger & operator=(const GameCore::Definition::DiplomaticTrigger &);

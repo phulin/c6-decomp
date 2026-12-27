@@ -132,5 +132,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Era * HeroClass::GetDiscoveryMinEraReference() const { return m_DiscoveryMinEraReference; }
 }
 namespace GameCore::Definition {
-inline HeroClass::~HeroClass() = default;
 }

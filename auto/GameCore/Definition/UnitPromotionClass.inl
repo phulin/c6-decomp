@@ -57,7 +57,6 @@ namespace GameCore::Definition {
 inline const char * UnitPromotionClass::GetPromotionClassType() const { return m_PromotionClassType.c_str(); }
 }
 namespace GameCore::Definition {
-inline UnitPromotionClass::~UnitPromotionClass() = default;
 }
 namespace GameCore::Definition {
 inline void UnitPromotionClass::SetPromotionCollection(UnitPromotionReferenceCollection && promotionCollection) {

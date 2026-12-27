@@ -32,5 +32,4 @@ namespace GameCore::Definition {
 inline void CorporationName::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline CorporationName::~CorporationName() = default;
 }

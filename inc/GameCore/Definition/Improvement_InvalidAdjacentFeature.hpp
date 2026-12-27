@@ -26,7 +26,6 @@ public:
     Improvement_InvalidAdjacentFeature() = default;
     // XP2 declaration 0x227d6d0
     // XP2 declaration 0x227d700
-    virtual ~Improvement_InvalidAdjacentFeature();
     Improvement_InvalidAdjacentFeature(const GameCore::Definition::Improvement_InvalidAdjacentFeature &);
     Improvement_InvalidAdjacentFeature(GameCore::Definition::Improvement_InvalidAdjacentFeature &&);
     GameCore::Definition::Improvement_InvalidAdjacentFeature & operator=(const GameCore::Definition::Improvement_InvalidAdjacentFeature &);

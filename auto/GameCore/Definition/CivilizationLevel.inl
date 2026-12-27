@@ -104,7 +104,6 @@ namespace GameCore::Definition {
 inline bool CivilizationLevel::IsCanReceiveInfluence() const { return m_CanReceiveInfluence; }
 }
 namespace GameCore::Definition {
-inline CivilizationLevel::~CivilizationLevel() = default;
 }
 namespace GameCore::Definition {
 inline const DiplomaticStartStateReferenceCollection & CivilizationLevel::GetDiplomaticStartCollection() const {

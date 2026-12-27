@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline void Improvement_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Improvement_ValidBuildUnit::~Improvement_ValidBuildUnit() = default;
 }

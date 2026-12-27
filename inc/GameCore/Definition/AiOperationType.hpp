@@ -23,7 +23,6 @@ public:
     AiOperationType() = default;
     // XP2 declaration 0x22784c0
     // XP2 declaration 0x22784f0
-    virtual ~AiOperationType();
     AiOperationType(const GameCore::Definition::AiOperationType &);
     AiOperationType(GameCore::Definition::AiOperationType &&);
     GameCore::Definition::AiOperationType & operator=(const GameCore::Definition::AiOperationType &);

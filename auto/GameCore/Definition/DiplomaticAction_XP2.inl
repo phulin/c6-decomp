@@ -60,5 +60,4 @@ namespace GameCore::Definition {
 inline const char * DiplomaticAction_XP2::GetRequiredPromise() const { return m_RequiredPromise.IsValid() ? m_RequiredPromise.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline DiplomaticAction_XP2::~DiplomaticAction_XP2() = default;
 }

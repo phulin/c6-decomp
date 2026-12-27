@@ -31,7 +31,6 @@ public:
     Policy_XP1() = default;
     // XP2 declaration 0x227e9e0
     // XP2 declaration 0x227ea20
-    virtual ~Policy_XP1();
     Policy_XP1(const GameCore::Definition::Policy_XP1 &);
     Policy_XP1(GameCore::Definition::Policy_XP1 &&);
     GameCore::Definition::Policy_XP1 & operator=(const GameCore::Definition::Policy_XP1 &);

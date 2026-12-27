@@ -26,7 +26,6 @@ public:
     NamedVolcano() = default;
     // XP2 declaration 0x227e640
     // XP2 declaration 0x227e680
-    virtual ~NamedVolcano();
     NamedVolcano(const GameCore::Definition::NamedVolcano &);
     NamedVolcano(GameCore::Definition::NamedVolcano &&);
     GameCore::Definition::NamedVolcano & operator=(const GameCore::Definition::NamedVolcano &);

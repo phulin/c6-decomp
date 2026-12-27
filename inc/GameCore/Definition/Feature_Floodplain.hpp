@@ -22,7 +22,6 @@ public:
     Feature_Floodplain() = default;
     // XP2 declaration 0x227bf00
     // XP2 declaration 0x227bf30
-    virtual ~Feature_Floodplain();
     Feature_Floodplain(const GameCore::Definition::Feature_Floodplain &);
     Feature_Floodplain(GameCore::Definition::Feature_Floodplain &&);
     GameCore::Definition::Feature_Floodplain & operator=(const GameCore::Definition::Feature_Floodplain &);

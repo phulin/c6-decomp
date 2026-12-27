@@ -23,7 +23,6 @@ public:
     District_BuildChargeProduction() = default;
     // XP2 declaration 0x227b140
     // XP2 declaration 0x227b170
-    virtual ~District_BuildChargeProduction();
     District_BuildChargeProduction(const GameCore::Definition::District_BuildChargeProduction &);
     District_BuildChargeProduction(GameCore::Definition::District_BuildChargeProduction &&);
     GameCore::Definition::District_BuildChargeProduction & operator=(const GameCore::Definition::District_BuildChargeProduction &);

@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline void District_Adjacency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline District_Adjacency::~District_Adjacency() = default;
 }

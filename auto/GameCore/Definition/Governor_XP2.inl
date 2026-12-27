@@ -35,5 +35,4 @@ inline void Governor_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query)
 }
 }
 namespace GameCore::Definition {
-inline Governor_XP2::~Governor_XP2() = default;
 }

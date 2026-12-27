@@ -49,7 +49,6 @@ public:
     EmergencyScoreSource() = default;
     // XP2 declaration 0x227b670
     // XP2 declaration 0x227b6d0
-    virtual ~EmergencyScoreSource();
     EmergencyScoreSource(const GameCore::Definition::EmergencyScoreSource &);
     EmergencyScoreSource(GameCore::Definition::EmergencyScoreSource &&);
     GameCore::Definition::EmergencyScoreSource & operator=(const GameCore::Definition::EmergencyScoreSource &);

@@ -63,5 +63,4 @@ inline const char * PlotEvalCondition::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline PlotEvalCondition::~PlotEvalCondition() = default;
 }

@@ -52,5 +52,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * District_CitizenGreatPersonPoint::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 }
 namespace GameCore::Definition {
-inline District_CitizenGreatPersonPoint::~District_CitizenGreatPersonPoint() = default;
 }

@@ -51,5 +51,4 @@ inline void GovernmentSlot::ResolveProperties(::Database::IDatabaseQuery1 * quer
 }
 }
 namespace GameCore::Definition {
-inline GovernmentSlot::~GovernmentSlot() = default;
 }

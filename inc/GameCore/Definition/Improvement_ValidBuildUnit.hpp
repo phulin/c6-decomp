@@ -26,7 +26,6 @@ public:
     Improvement_ValidBuildUnit() = default;
     // XP2 declaration 0x227d870
     // XP2 declaration 0x227d8a0
-    virtual ~Improvement_ValidBuildUnit();
     Improvement_ValidBuildUnit(const GameCore::Definition::Improvement_ValidBuildUnit &);
     Improvement_ValidBuildUnit(GameCore::Definition::Improvement_ValidBuildUnit &&);
     GameCore::Definition::Improvement_ValidBuildUnit & operator=(const GameCore::Definition::Improvement_ValidBuildUnit &);

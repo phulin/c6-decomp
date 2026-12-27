@@ -31,7 +31,6 @@ public:
     Route_XP2() = default;
     // XP2 declaration 0x2280120
     // XP2 declaration 0x2280150
-    virtual ~Route_XP2();
     Route_XP2(const GameCore::Definition::Route_XP2 &);
     Route_XP2(GameCore::Definition::Route_XP2 &&);
     GameCore::Definition::Route_XP2 & operator=(const GameCore::Definition::Route_XP2 &);

@@ -24,7 +24,6 @@ public:
     ExcludedGreatPersonClass() = default;
     // XP2 declaration 0x227bba0
     // XP2 declaration 0x227bbd0
-    virtual ~ExcludedGreatPersonClass();
     ExcludedGreatPersonClass(const GameCore::Definition::ExcludedGreatPersonClass &);
     ExcludedGreatPersonClass(GameCore::Definition::ExcludedGreatPersonClass &&);
     GameCore::Definition::ExcludedGreatPersonClass & operator=(const GameCore::Definition::ExcludedGreatPersonClass &);

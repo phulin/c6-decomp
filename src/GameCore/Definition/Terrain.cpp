@@ -128,7 +128,6 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2280d00
 // Linux XP2 RVA 0x2280d70
-Terrain::~Terrain() = default;
 
 
 

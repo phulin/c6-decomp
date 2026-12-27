@@ -22,7 +22,6 @@ public:
     AiEvent() = default;
     // XP2 declaration 0x22783f0
     // XP2 declaration 0x2278420
-    virtual ~AiEvent();
     AiEvent(const GameCore::Definition::AiEvent &);
     AiEvent(GameCore::Definition::AiEvent &&);
     GameCore::Definition::AiEvent & operator=(const GameCore::Definition::AiEvent &);

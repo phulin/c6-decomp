@@ -70,7 +70,6 @@ inline const char * DiplomaticState::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline DiplomaticState::~DiplomaticState() = default;
 }
 namespace GameCore::Definition {
 inline void DiplomaticState::SetTransitionActionCollection(DiplomaticStateActionReferenceCollection && transitionActionCollection) {

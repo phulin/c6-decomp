@@ -22,7 +22,6 @@ inline void Route_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Route_XP2::~Route_XP2() = default;
 }
 namespace GameCore::Definition {
 inline int32 Route_XP2::GetDatabaseRowId() const noexcept {

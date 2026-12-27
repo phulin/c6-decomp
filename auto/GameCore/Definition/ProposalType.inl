@@ -41,7 +41,6 @@ inline void ProposalType::ResolveProperties(::Database::IDatabaseQuery1 * query)
 }
 }
 namespace GameCore::Definition {
-inline ProposalType::~ProposalType() = default;
 }
 namespace GameCore::Definition {
 inline void ProposalType::SetIcon(const GameCore::Optional<int> & icon) {

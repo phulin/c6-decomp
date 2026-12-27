@@ -116,7 +116,6 @@ inline const char * GreatPersonClass::GetIconString() const {
 }
 }
 namespace GameCore::Definition {
-inline GreatPersonClass::~GreatPersonClass() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> GreatPersonClass::GetMaxPlayerInstances() const {

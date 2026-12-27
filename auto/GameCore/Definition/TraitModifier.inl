@@ -36,5 +36,4 @@ namespace GameCore::Definition {
 inline void TraitModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline TraitModifier::~TraitModifier() = default;
 }

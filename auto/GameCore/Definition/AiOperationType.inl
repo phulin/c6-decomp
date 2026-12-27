@@ -36,5 +36,4 @@ inline void AiOperationType::ResolveProperties(::Database::IDatabaseQuery1 * que
 }
 }
 namespace GameCore::Definition {
-inline AiOperationType::~AiOperationType() = default;
 }

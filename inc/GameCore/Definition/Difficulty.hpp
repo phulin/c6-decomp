@@ -23,7 +23,6 @@ public:
     Difficulty() = default;
     // XP2 declaration 0x227a5e0
     // XP2 declaration 0x227a610
-    virtual ~Difficulty();
     Difficulty(const GameCore::Definition::Difficulty &);
     Difficulty(GameCore::Definition::Difficulty &&);
     GameCore::Definition::Difficulty & operator=(const GameCore::Definition::Difficulty &);

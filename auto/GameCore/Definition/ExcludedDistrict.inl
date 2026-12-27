@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Trait * ExcludedDistrict::GetTraitReference() const { return m_TraitReference; }
 }
 namespace GameCore::Definition {
-inline ExcludedDistrict::~ExcludedDistrict() = default;
 }

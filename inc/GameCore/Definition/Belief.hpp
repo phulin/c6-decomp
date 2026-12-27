@@ -28,7 +28,6 @@ public:
     Belief() = default;
     // XP2 declaration 0x2278bc0
     // XP2 declaration 0x2278c00
-    virtual ~Belief();
     Belief(const GameCore::Definition::Belief &);
     Belief(GameCore::Definition::Belief &&);
     GameCore::Definition::Belief & operator=(const GameCore::Definition::Belief &);

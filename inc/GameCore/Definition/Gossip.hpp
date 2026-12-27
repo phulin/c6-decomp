@@ -32,7 +32,6 @@ public:
     Gossip() = default;
     // XP2 declaration 0x227c460
     // XP2 declaration 0x227c4a0
-    virtual ~Gossip();
     Gossip(const GameCore::Definition::Gossip &);
     Gossip(GameCore::Definition::Gossip &&);
     GameCore::Definition::Gossip & operator=(const GameCore::Definition::Gossip &);

@@ -28,7 +28,6 @@ public:
     StartBiasTerrain() = default;
     // XP2 declaration 0x2280540
     // XP2 declaration 0x2280570
-    virtual ~StartBiasTerrain();
     StartBiasTerrain(const GameCore::Definition::StartBiasTerrain &);
     StartBiasTerrain(GameCore::Definition::StartBiasTerrain &&);
     GameCore::Definition::StartBiasTerrain & operator=(const GameCore::Definition::StartBiasTerrain &);

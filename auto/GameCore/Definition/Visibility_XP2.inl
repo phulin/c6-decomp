@@ -35,5 +35,4 @@ inline void Visibility_XP2::ResolveProperties(::Database::IDatabaseQuery1 * quer
 }
 }
 namespace GameCore::Definition {
-inline Visibility_XP2::~Visibility_XP2() = default;
 }

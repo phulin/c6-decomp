@@ -56,7 +56,6 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22799e0
 // Linux XP2 RVA 0x2279ac0
-Civic::~Civic() = default;
 
 
 

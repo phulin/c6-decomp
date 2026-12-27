@@ -30,7 +30,6 @@ public:
     EmergencyText() = default;
     // XP2 declaration 0x227b6f0
     // XP2 declaration 0x227b750
-    virtual ~EmergencyText();
     EmergencyText(const GameCore::Definition::EmergencyText &);
     EmergencyText(GameCore::Definition::EmergencyText &&);
     GameCore::Definition::EmergencyText & operator=(const GameCore::Definition::EmergencyText &);

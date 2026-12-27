@@ -84,5 +84,4 @@ inline const char * Quest::GetInstanceDescription() const {
 }
 }
 namespace GameCore::Definition {
-inline Quest::~Quest() = default;
 }

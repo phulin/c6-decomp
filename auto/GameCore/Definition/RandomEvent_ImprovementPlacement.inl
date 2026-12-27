@@ -36,5 +36,4 @@ namespace GameCore::Definition {
 inline void RandomEvent_ImprovementPlacement::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline RandomEvent_ImprovementPlacement::~RandomEvent_ImprovementPlacement() = default;
 }

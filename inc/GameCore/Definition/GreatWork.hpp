@@ -44,7 +44,6 @@ public:
     GreatWork() = default;
     // XP2 declaration 0x227cdb0
     // XP2 declaration 0x227ce30
-    virtual ~GreatWork();
     GreatWork(const GameCore::Definition::GreatWork &);
     GreatWork(GameCore::Definition::GreatWork &&);
     GameCore::Definition::GreatWork & operator=(const GameCore::Definition::GreatWork &);

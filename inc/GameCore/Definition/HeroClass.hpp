@@ -40,7 +40,6 @@ public:
     HeroClass() = default;
     // XP2 declaration 0x227d1a0
     // XP2 declaration 0x227d210
-    virtual ~HeroClass();
     HeroClass(const GameCore::Definition::HeroClass &);
     HeroClass(GameCore::Definition::HeroClass &&);
     GameCore::Definition::HeroClass & operator=(const GameCore::Definition::HeroClass &);

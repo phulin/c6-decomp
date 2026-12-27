@@ -43,7 +43,6 @@ public:
     Resolution() = default;
     // XP2 declaration 0x227f9e0
     // XP2 declaration 0x227fa80
-    virtual ~Resolution();
     Resolution(const GameCore::Definition::Resolution &);
     Resolution(GameCore::Definition::Resolution &&);
     GameCore::Definition::Resolution & operator=(const GameCore::Definition::Resolution &);

@@ -46,7 +46,6 @@ inline const char * Alliance::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline Alliance::~Alliance() = default;
 }
 namespace GameCore::Definition {
 inline void Alliance::SetActionCollection(DiplomaticActionReferenceCollection && actionCollection) {

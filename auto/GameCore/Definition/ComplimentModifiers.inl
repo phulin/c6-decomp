@@ -32,5 +32,4 @@ namespace GameCore::Definition {
 inline void ComplimentModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline ComplimentModifiers::~ComplimentModifiers() = default;
 }

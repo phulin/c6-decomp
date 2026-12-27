@@ -25,7 +25,6 @@ public:
     VotingBlocker() = default;
     // XP2 declaration 0x2281d50
     // XP2 declaration 0x2281d80
-    virtual ~VotingBlocker();
     VotingBlocker(const GameCore::Definition::VotingBlocker &);
     VotingBlocker(GameCore::Definition::VotingBlocker &&);
     GameCore::Definition::VotingBlocker & operator=(const GameCore::Definition::VotingBlocker &);

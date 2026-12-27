@@ -25,7 +25,6 @@ public:
     BuildingCondition() = default;
     // XP2 declaration 0x22793b0
     // XP2 declaration 0x22793e0
-    virtual ~BuildingCondition();
     BuildingCondition(const GameCore::Definition::BuildingCondition &);
     BuildingCondition(GameCore::Definition::BuildingCondition &&);
     GameCore::Definition::BuildingCondition & operator=(const GameCore::Definition::BuildingCondition &);

@@ -45,5 +45,4 @@ inline void GreatWork_ImprovementType::ResolveProperties(::Database::IDatabaseQu
 }
 }
 namespace GameCore::Definition {
-inline GreatWork_ImprovementType::~GreatWork_ImprovementType() = default;
 }

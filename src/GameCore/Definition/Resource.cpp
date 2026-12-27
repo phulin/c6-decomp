@@ -132,7 +132,6 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x227fb50
 // Linux XP2 RVA 0x227fc10
-Resource::~Resource() = default;
 
 
 

@@ -24,7 +24,6 @@ public:
     RandomEvent_Feature() = default;
     // XP2 declaration 0x227f630
     // XP2 declaration 0x227f660
-    virtual ~RandomEvent_Feature();
     RandomEvent_Feature(const GameCore::Definition::RandomEvent_Feature &);
     RandomEvent_Feature(GameCore::Definition::RandomEvent_Feature &&);
     GameCore::Definition::RandomEvent_Feature & operator=(const GameCore::Definition::RandomEvent_Feature &);

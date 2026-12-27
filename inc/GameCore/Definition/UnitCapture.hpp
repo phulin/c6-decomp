@@ -24,7 +24,6 @@ public:
     UnitCapture() = default;
     // XP2 declaration 0x22815d0
     // XP2 declaration 0x2281600
-    virtual ~UnitCapture();
     UnitCapture(const GameCore::Definition::UnitCapture &);
     UnitCapture(GameCore::Definition::UnitCapture &&);
     GameCore::Definition::UnitCapture & operator=(const GameCore::Definition::UnitCapture &);

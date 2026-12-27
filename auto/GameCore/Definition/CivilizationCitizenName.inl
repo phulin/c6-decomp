@@ -41,5 +41,4 @@ namespace GameCore::Definition {
 inline const char * CivilizationCitizenName::GetCitizenName() const { return m_CitizenName.c_str(); }
 }
 namespace GameCore::Definition {
-inline CivilizationCitizenName::~CivilizationCitizenName() = default;
 }

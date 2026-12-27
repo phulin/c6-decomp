@@ -22,7 +22,6 @@ public:
     RandomEvent_PillagedImprovement() = default;
     // XP2 declaration 0x227f820
     // XP2 declaration 0x227f850
-    virtual ~RandomEvent_PillagedImprovement();
     RandomEvent_PillagedImprovement(const GameCore::Definition::RandomEvent_PillagedImprovement &);
     RandomEvent_PillagedImprovement(GameCore::Definition::RandomEvent_PillagedImprovement &&);
     GameCore::Definition::RandomEvent_PillagedImprovement & operator=(const GameCore::Definition::RandomEvent_PillagedImprovement &);

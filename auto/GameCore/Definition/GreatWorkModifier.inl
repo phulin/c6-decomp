@@ -29,5 +29,4 @@ namespace GameCore::Definition {
 inline void GreatWorkModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline GreatWorkModifier::~GreatWorkModifier() = default;
 }

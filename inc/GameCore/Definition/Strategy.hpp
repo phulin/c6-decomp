@@ -35,7 +35,6 @@ public:
     Strategy() = default;
     // XP2 declaration 0x2280800
     // XP2 declaration 0x2280850
-    virtual ~Strategy();
     Strategy(const GameCore::Definition::Strategy &);
     Strategy(GameCore::Definition::Strategy &&);
     GameCore::Definition::Strategy & operator=(const GameCore::Definition::Strategy &);

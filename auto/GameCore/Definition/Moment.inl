@@ -99,7 +99,6 @@ namespace GameCore::Definition {
 inline const char * Moment::GetDescription() const { return m_Description.c_str(); }
 }
 namespace GameCore::Definition {
-inline Moment::~Moment() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> Moment::GetEraScore() const {

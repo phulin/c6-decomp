@@ -46,7 +46,6 @@ public:
     ScoringLineItem() = default;
     // XP2 declaration 0x22802c0
     // XP2 declaration 0x2280300
-    virtual ~ScoringLineItem();
     ScoringLineItem(const GameCore::Definition::ScoringLineItem &);
     ScoringLineItem(GameCore::Definition::ScoringLineItem &&);
     GameCore::Definition::ScoringLineItem & operator=(const GameCore::Definition::ScoringLineItem &);

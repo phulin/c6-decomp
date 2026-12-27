@@ -83,7 +83,6 @@ namespace GameCore::Definition {
 inline const char * Victory::GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
 }
 namespace GameCore::Definition {
-inline Victory::~Victory() = default;
 }
 namespace GameCore::Definition {
 inline void Victory::SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn) {

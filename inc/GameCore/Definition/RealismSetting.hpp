@@ -26,7 +26,6 @@ public:
     RealismSetting() = default;
     // XP2 declaration 0x227f920
     // XP2 declaration 0x227f950
-    virtual ~RealismSetting();
     RealismSetting(const GameCore::Definition::RealismSetting &);
     RealismSetting(GameCore::Definition::RealismSetting &&);
     GameCore::Definition::RealismSetting & operator=(const GameCore::Definition::RealismSetting &);

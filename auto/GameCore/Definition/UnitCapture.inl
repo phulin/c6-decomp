@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline void UnitCapture::SetBecomeUnitReference(const GameCore::Definition::Unit * becomeUnitReference) { m_BecomeUnitReference = becomeUnitReference; }
 }
 namespace GameCore::Definition {
-inline UnitCapture::~UnitCapture() = default;
 }

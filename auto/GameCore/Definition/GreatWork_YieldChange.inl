@@ -40,5 +40,4 @@ namespace GameCore::Definition {
 inline void GreatWork_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline GreatWork_YieldChange::~GreatWork_YieldChange() = default;
 }

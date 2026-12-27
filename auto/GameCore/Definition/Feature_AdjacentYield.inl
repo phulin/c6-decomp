@@ -45,5 +45,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Feature_AdjacentYield::GetYieldReference() const { return m_YieldReference; }
 }
 namespace GameCore::Definition {
-inline Feature_AdjacentYield::~Feature_AdjacentYield() = default;
 }

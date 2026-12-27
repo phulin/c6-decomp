@@ -92,7 +92,6 @@ inline const char * Policy::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline Policy::~Policy() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<bool> Policy::IsRequiresGovernmentUnlock() const {

@@ -22,7 +22,6 @@ public:
     Flavor() = default;
     // XP2 declaration 0x227c090
     // XP2 declaration 0x227c0c0
-    virtual ~Flavor();
     Flavor(const GameCore::Definition::Flavor &);
     Flavor(GameCore::Definition::Flavor &&);
     GameCore::Definition::Flavor & operator=(const GameCore::Definition::Flavor &);

@@ -366,7 +366,6 @@ const char * Unit::GetTraitType() const {
 
 // Linux XP2 RVA 0x22811d0
 // Linux XP2 RVA 0x2281360
-Unit::~Unit() = default;
 
 
 

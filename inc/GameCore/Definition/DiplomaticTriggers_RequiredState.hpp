@@ -24,7 +24,6 @@ public:
     DiplomaticTriggers_RequiredState() = default;
     // XP2 declaration 0x227aa90
     // XP2 declaration 0x227aac0
-    virtual ~DiplomaticTriggers_RequiredState();
     DiplomaticTriggers_RequiredState(const GameCore::Definition::DiplomaticTriggers_RequiredState &);
     DiplomaticTriggers_RequiredState(GameCore::Definition::DiplomaticTriggers_RequiredState &&);
     GameCore::Definition::DiplomaticTriggers_RequiredState & operator=(const GameCore::Definition::DiplomaticTriggers_RequiredState &);

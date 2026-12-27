@@ -22,7 +22,6 @@ public:
     PolicyModifier() = default;
     // XP2 declaration 0x227e940
     // XP2 declaration 0x227e970
-    virtual ~PolicyModifier();
     PolicyModifier(const GameCore::Definition::PolicyModifier &);
     PolicyModifier(GameCore::Definition::PolicyModifier &&);
     GameCore::Definition::PolicyModifier & operator=(const GameCore::Definition::PolicyModifier &);

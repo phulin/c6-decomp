@@ -23,7 +23,6 @@ public:
     TraitModifier() = default;
     // XP2 declaration 0x2280f70
     // XP2 declaration 0x2280fa0
-    virtual ~TraitModifier();
     TraitModifier(const GameCore::Definition::TraitModifier &);
     TraitModifier(GameCore::Definition::TraitModifier &&);
     GameCore::Definition::TraitModifier & operator=(const GameCore::Definition::TraitModifier &);

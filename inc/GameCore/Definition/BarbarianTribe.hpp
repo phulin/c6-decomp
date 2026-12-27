@@ -48,7 +48,6 @@ public:
     BarbarianTribe() = default;
     // XP2 declaration 0x2278790
     // XP2 declaration 0x2278840
-    virtual ~BarbarianTribe();
     BarbarianTribe(const GameCore::Definition::BarbarianTribe &);
     BarbarianTribe(GameCore::Definition::BarbarianTribe &&);
     GameCore::Definition::BarbarianTribe & operator=(const GameCore::Definition::BarbarianTribe &);

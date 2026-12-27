@@ -33,7 +33,6 @@ public:
     WMD() = default;
     // XP2 declaration 0x2281da0
     // XP2 declaration 0x2281dd0
-    virtual ~WMD();
     WMD(const GameCore::Definition::WMD &);
     WMD(GameCore::Definition::WMD &&);
     GameCore::Definition::WMD & operator=(const GameCore::Definition::WMD &);

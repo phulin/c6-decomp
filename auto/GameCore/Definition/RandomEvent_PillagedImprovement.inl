@@ -35,5 +35,4 @@ namespace GameCore::Definition {
 inline const char * RandomEvent_PillagedImprovement::GetImprovementType() const { return m_ImprovementType.c_str(); }
 }
 namespace GameCore::Definition {
-inline RandomEvent_PillagedImprovement::~RandomEvent_PillagedImprovement() = default;
 }

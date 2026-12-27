@@ -80,5 +80,4 @@ namespace GameCore::Definition {
 inline void TriggeredBehaviorTree::SetTreeReference(const GameCore::Definition::BehaviorTree * treeReference) { m_TreeReference = treeReference; }
 }
 namespace GameCore::Definition {
-inline TriggeredBehaviorTree::~TriggeredBehaviorTree() = default;
 }

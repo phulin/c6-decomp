@@ -63,7 +63,6 @@ public:
     RandomEvent() = default;
     // XP2 declaration 0x227f3c0
     // XP2 declaration 0x227f480
-    virtual ~RandomEvent();
     RandomEvent(const GameCore::Definition::RandomEvent &);
     RandomEvent(GameCore::Definition::RandomEvent &&);
     GameCore::Definition::RandomEvent & operator=(const GameCore::Definition::RandomEvent &);

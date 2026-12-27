@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline const char * NamedDesertCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedDesertCivilization::~NamedDesertCivilization() = default;
 }

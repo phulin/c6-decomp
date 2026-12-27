@@ -57,5 +57,4 @@ namespace GameCore::Definition {
 inline void AiBuildSpecialization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline AiBuildSpecialization::~AiBuildSpecialization() = default;
 }

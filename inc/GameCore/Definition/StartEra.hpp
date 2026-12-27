@@ -44,7 +44,6 @@ public:
     StartEra() = default;
     // XP2 declaration 0x2280590
     // XP2 declaration 0x22805c0
-    virtual ~StartEra();
     StartEra(const GameCore::Definition::StartEra &);
     StartEra(GameCore::Definition::StartEra &&);
     GameCore::Definition::StartEra & operator=(const GameCore::Definition::StartEra &);

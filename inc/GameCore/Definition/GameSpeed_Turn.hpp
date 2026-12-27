@@ -25,7 +25,6 @@ public:
     GameSpeed_Turn() = default;
     // XP2 declaration 0x227c2c0
     // XP2 declaration 0x227c2f0
-    virtual ~GameSpeed_Turn();
     GameSpeed_Turn(const GameCore::Definition::GameSpeed_Turn &);
     GameSpeed_Turn(GameCore::Definition::GameSpeed_Turn &&);
     GameCore::Definition::GameSpeed_Turn & operator=(const GameCore::Definition::GameSpeed_Turn &);

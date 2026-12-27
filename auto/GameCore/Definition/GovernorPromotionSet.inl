@@ -29,5 +29,4 @@ namespace GameCore::Definition {
 inline void GovernorPromotionSet::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline GovernorPromotionSet::~GovernorPromotionSet() = default;
 }

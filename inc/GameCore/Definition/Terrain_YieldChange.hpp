@@ -27,7 +27,6 @@ public:
     Terrain_YieldChange() = default;
     // XP2 declaration 0x2280e80
     // XP2 declaration 0x2280eb0
-    virtual ~Terrain_YieldChange();
     Terrain_YieldChange(const GameCore::Definition::Terrain_YieldChange &);
     Terrain_YieldChange(GameCore::Definition::Terrain_YieldChange &&);
     GameCore::Definition::Terrain_YieldChange & operator=(const GameCore::Definition::Terrain_YieldChange &);

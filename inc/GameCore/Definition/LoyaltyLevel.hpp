@@ -31,7 +31,6 @@ public:
     LoyaltyLevel() = default;
     // XP2 declaration 0x227dcd0
     // XP2 declaration 0x227dd10
-    virtual ~LoyaltyLevel();
     LoyaltyLevel(const GameCore::Definition::LoyaltyLevel &);
     LoyaltyLevel(GameCore::Definition::LoyaltyLevel &&);
     GameCore::Definition::LoyaltyLevel & operator=(const GameCore::Definition::LoyaltyLevel &);

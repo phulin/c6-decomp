@@ -47,5 +47,4 @@ namespace GameCore::Definition {
 inline void RandomEvent_Frequency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline RandomEvent_Frequency::~RandomEvent_Frequency() = default;
 }

@@ -31,7 +31,6 @@ public:
     Resource_Harvest() = default;
     // XP2 declaration 0x227fe40
     // XP2 declaration 0x227fe80
-    virtual ~Resource_Harvest();
     Resource_Harvest(const GameCore::Definition::Resource_Harvest &);
     Resource_Harvest(GameCore::Definition::Resource_Harvest &&);
     GameCore::Definition::Resource_Harvest & operator=(const GameCore::Definition::Resource_Harvest &);

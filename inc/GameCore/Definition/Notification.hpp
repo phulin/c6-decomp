@@ -39,7 +39,6 @@ public:
     Notification() = default;
     // XP2 declaration 0x227e740
     // XP2 declaration 0x227e7a0
-    virtual ~Notification();
     Notification(const GameCore::Definition::Notification &);
     Notification(GameCore::Definition::Notification &&);
     GameCore::Definition::Notification & operator=(const GameCore::Definition::Notification &);

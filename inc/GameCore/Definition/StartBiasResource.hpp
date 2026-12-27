@@ -28,7 +28,6 @@ public:
     StartBiasResource() = default;
     // XP2 declaration 0x22804a0
     // XP2 declaration 0x22804d0
-    virtual ~StartBiasResource();
     StartBiasResource(const GameCore::Definition::StartBiasResource &);
     StartBiasResource(GameCore::Definition::StartBiasResource &&);
     GameCore::Definition::StartBiasResource & operator=(const GameCore::Definition::StartBiasResource &);

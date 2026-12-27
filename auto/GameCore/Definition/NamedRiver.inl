@@ -51,7 +51,6 @@ namespace GameCore::Definition {
 inline const char * NamedRiver::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedRiver::~NamedRiver() = default;
 }
 namespace GameCore::Definition {
 inline void NamedRiver::SetRiverCivilizations(CivilizationReferenceCollection && riverCivilizations) {

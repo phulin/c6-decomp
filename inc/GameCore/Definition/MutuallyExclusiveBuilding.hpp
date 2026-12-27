@@ -25,7 +25,6 @@ public:
     MutuallyExclusiveBuilding() = default;
     // XP2 declaration 0x227e180
     // XP2 declaration 0x227e1b0
-    virtual ~MutuallyExclusiveBuilding();
     MutuallyExclusiveBuilding(const GameCore::Definition::MutuallyExclusiveBuilding &);
     MutuallyExclusiveBuilding(GameCore::Definition::MutuallyExclusiveBuilding &&);
     GameCore::Definition::MutuallyExclusiveBuilding & operator=(const GameCore::Definition::MutuallyExclusiveBuilding &);

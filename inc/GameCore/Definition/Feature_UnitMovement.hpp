@@ -24,7 +24,6 @@ public:
     Feature_UnitMovement() = default;
     // XP2 declaration 0x227bfa0
     // XP2 declaration 0x227bfd0
-    virtual ~Feature_UnitMovement();
     Feature_UnitMovement(const GameCore::Definition::Feature_UnitMovement &);
     Feature_UnitMovement(GameCore::Definition::Feature_UnitMovement &&);
     GameCore::Definition::Feature_UnitMovement & operator=(const GameCore::Definition::Feature_UnitMovement &);

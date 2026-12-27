@@ -30,7 +30,6 @@ public:
     GoodyHut() = default;
     // XP2 declaration 0x227c320
     // XP2 declaration 0x227c360
-    virtual ~GoodyHut();
     GoodyHut(const GameCore::Definition::GoodyHut &);
     GoodyHut(GameCore::Definition::GoodyHut &&);
     GameCore::Definition::GoodyHut & operator=(const GameCore::Definition::GoodyHut &);

@@ -45,7 +45,6 @@ namespace GameCore::Definition {
 inline const char * NamedOcean::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedOcean::~NamedOcean() = default;
 }
 namespace GameCore::Definition {
 inline void NamedOcean::SetOceanCivilizations(CivilizationReferenceCollection && oceanCivilizations) {

@@ -24,7 +24,6 @@ public:
     Project_XP1() = default;
     // XP2 declaration 0x227ee00
     // XP2 declaration 0x227ee30
-    virtual ~Project_XP1();
     Project_XP1(const GameCore::Definition::Project_XP1 &);
     Project_XP1(GameCore::Definition::Project_XP1 &&);
     GameCore::Definition::Project_XP1 & operator=(const GameCore::Definition::Project_XP1 &);

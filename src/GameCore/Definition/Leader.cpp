@@ -65,7 +65,6 @@ void Leader::SetOperationList(const char * operationList) {
 
 // Linux XP2 RVA 0x227db30
 // Linux XP2 RVA 0x227dbb0
-Leader::~Leader() = default;
 
 
 

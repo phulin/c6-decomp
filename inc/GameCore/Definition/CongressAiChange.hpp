@@ -34,7 +34,6 @@ public:
     CongressAiChange() = default;
     // XP2 declaration 0x227a370
     // XP2 declaration 0x227a3b0
-    virtual ~CongressAiChange();
     CongressAiChange(const GameCore::Definition::CongressAiChange &);
     CongressAiChange(GameCore::Definition::CongressAiChange &&);
     GameCore::Definition::CongressAiChange & operator=(const GameCore::Definition::CongressAiChange &);

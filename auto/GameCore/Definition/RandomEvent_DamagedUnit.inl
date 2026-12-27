@@ -36,5 +36,4 @@ namespace GameCore::Definition {
 inline void RandomEvent_DamagedUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline RandomEvent_DamagedUnit::~RandomEvent_DamagedUnit() = default;
 }

@@ -45,5 +45,4 @@ namespace GameCore::Definition {
 inline const char * ResourceIndustry::GetResourceEffectTExt() const { return m_ResourceEffectTExt.IsValid() ? m_ResourceEffectTExt.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline ResourceIndustry::~ResourceIndustry() = default;
 }

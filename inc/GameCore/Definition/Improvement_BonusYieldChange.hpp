@@ -36,7 +36,6 @@ public:
     Improvement_BonusYieldChange() = default;
     // XP2 declaration 0x227d670
     // XP2 declaration 0x227d6b0
-    virtual ~Improvement_BonusYieldChange();
     Improvement_BonusYieldChange(const GameCore::Definition::Improvement_BonusYieldChange &);
     Improvement_BonusYieldChange(GameCore::Definition::Improvement_BonusYieldChange &&);
     GameCore::Definition::Improvement_BonusYieldChange & operator=(const GameCore::Definition::Improvement_BonusYieldChange &);

@@ -24,7 +24,6 @@ public:
     AllianceEffect() = default;
     // XP2 declaration 0x2278600
     // XP2 declaration 0x2278630
-    virtual ~AllianceEffect();
     AllianceEffect(const GameCore::Definition::AllianceEffect &);
     AllianceEffect(GameCore::Definition::AllianceEffect &&);
     GameCore::Definition::AllianceEffect & operator=(const GameCore::Definition::AllianceEffect &);

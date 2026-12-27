@@ -25,7 +25,6 @@ public:
     FavoredReligion() = default;
     // XP2 declaration 0x227bc40
     // XP2 declaration 0x227bc80
-    virtual ~FavoredReligion();
     FavoredReligion(const GameCore::Definition::FavoredReligion &);
     FavoredReligion(GameCore::Definition::FavoredReligion &&);
     GameCore::Definition::FavoredReligion & operator=(const GameCore::Definition::FavoredReligion &);

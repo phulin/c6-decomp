@@ -41,5 +41,4 @@ namespace GameCore::Definition {
 inline const char * Building_BuildChargeProduction::GetUnitType() const { return m_UnitType.c_str(); }
 }
 namespace GameCore::Definition {
-inline Building_BuildChargeProduction::~Building_BuildChargeProduction() = default;
 }

@@ -23,7 +23,6 @@ public:
     MinorCivBonus() = default;
     // XP2 declaration 0x227df30
     // XP2 declaration 0x227df60
-    virtual ~MinorCivBonus();
     MinorCivBonus(const GameCore::Definition::MinorCivBonus &);
     MinorCivBonus(GameCore::Definition::MinorCivBonus &&);
     GameCore::Definition::MinorCivBonus & operator=(const GameCore::Definition::MinorCivBonus &);

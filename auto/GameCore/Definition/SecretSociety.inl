@@ -119,5 +119,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Governor * SecretSociety::GetGovernorReference() const { return m_GovernorReference; }
 }
 namespace GameCore::Definition {
-inline SecretSociety::~SecretSociety() = default;
 }

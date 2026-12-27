@@ -132,7 +132,6 @@ public:
     Unit() = default;
     // XP2 declaration 0x22811d0
     // XP2 declaration 0x2281360
-    virtual ~Unit();
     Unit(const GameCore::Definition::Unit &);
     Unit(GameCore::Definition::Unit &&);
     GameCore::Definition::Unit & operator=(const GameCore::Definition::Unit &);

@@ -71,5 +71,4 @@ namespace GameCore::Definition {
 inline void Project_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Project_GreatPersonPoint::~Project_GreatPersonPoint() = default;
 }

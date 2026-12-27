@@ -243,7 +243,6 @@ void Building::SetTraitType(const char * traitType) {
 
 // Linux XP2 RVA 0x2278f70
 // Linux XP2 RVA 0x2279110
-Building::~Building() = default;
 
 
 

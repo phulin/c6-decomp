@@ -35,5 +35,4 @@ inline void Happiness_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query
 }
 }
 namespace GameCore::Definition {
-inline Happiness_XP1::~Happiness_XP1() = default;
 }

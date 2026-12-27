@@ -28,7 +28,6 @@ public:
     StartBiasFeature() = default;
     // XP2 declaration 0x2280450
     // XP2 declaration 0x2280480
-    virtual ~StartBiasFeature();
     StartBiasFeature(const GameCore::Definition::StartBiasFeature &);
     StartBiasFeature(GameCore::Definition::StartBiasFeature &&);
     GameCore::Definition::StartBiasFeature & operator=(const GameCore::Definition::StartBiasFeature &);

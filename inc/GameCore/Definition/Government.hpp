@@ -45,7 +45,6 @@ public:
     Government() = default;
     // XP2 declaration 0x227c4d0
     // XP2 declaration 0x227c560
-    virtual ~Government();
     Government(const GameCore::Definition::Government &);
     Government(GameCore::Definition::Government &&);
     GameCore::Definition::Government & operator=(const GameCore::Definition::Government &);

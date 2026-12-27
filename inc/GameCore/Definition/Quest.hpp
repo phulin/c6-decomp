@@ -31,7 +31,6 @@ public:
     Quest() = default;
     // XP2 declaration 0x227f050
     // XP2 declaration 0x227f0c0
-    virtual ~Quest();
     Quest(const GameCore::Definition::Quest &);
     Quest(GameCore::Definition::Quest &&);
     GameCore::Definition::Quest & operator=(const GameCore::Definition::Quest &);

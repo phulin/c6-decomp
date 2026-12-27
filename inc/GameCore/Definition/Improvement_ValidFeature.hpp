@@ -32,7 +32,6 @@ public:
     Improvement_ValidFeature() = default;
     // XP2 declaration 0x227d8c0
     // XP2 declaration 0x227d900
-    virtual ~Improvement_ValidFeature();
     Improvement_ValidFeature(const GameCore::Definition::Improvement_ValidFeature &);
     Improvement_ValidFeature(GameCore::Definition::Improvement_ValidFeature &&);
     GameCore::Definition::Improvement_ValidFeature & operator=(const GameCore::Definition::Improvement_ValidFeature &);

@@ -28,7 +28,6 @@ public:
     Building_ResourceCost() = default;
     // XP2 declaration 0x2279630
     // XP2 declaration 0x2279660
-    virtual ~Building_ResourceCost();
     Building_ResourceCost(const GameCore::Definition::Building_ResourceCost &);
     Building_ResourceCost(GameCore::Definition::Building_ResourceCost &&);
     GameCore::Definition::Building_ResourceCost & operator=(const GameCore::Definition::Building_ResourceCost &);

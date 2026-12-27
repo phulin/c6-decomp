@@ -46,5 +46,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::District * District_GreatPersonPoint::GetDistrictReference() const { return m_DistrictReference; }
 }
 namespace GameCore::Definition {
-inline District_GreatPersonPoint::~District_GreatPersonPoint() = default;
 }

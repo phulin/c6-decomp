@@ -48,7 +48,6 @@ inline void MapTemperature::ResolveProperties(::Database::IDatabaseQuery1 * quer
 }
 }
 namespace GameCore::Definition {
-inline MapTemperature::~MapTemperature() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<float> MapTemperature::GetAverageStartingTemperature() const {

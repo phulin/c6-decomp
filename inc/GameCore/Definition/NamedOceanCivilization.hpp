@@ -24,7 +24,6 @@ public:
     NamedOceanCivilization() = default;
     // XP2 declaration 0x227e490
     // XP2 declaration 0x227e4c0
-    virtual ~NamedOceanCivilization();
     NamedOceanCivilization(const GameCore::Definition::NamedOceanCivilization &);
     NamedOceanCivilization(GameCore::Definition::NamedOceanCivilization &&);
     GameCore::Definition::NamedOceanCivilization & operator=(const GameCore::Definition::NamedOceanCivilization &);

@@ -45,5 +45,4 @@ namespace GameCore::Definition {
 inline void Resource_Condition::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 }
 namespace GameCore::Definition {
-inline Resource_Condition::~Resource_Condition() = default;
 }

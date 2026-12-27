@@ -22,7 +22,6 @@ public:
     Resource_ValidFeature() = default;
     // XP2 declaration 0x227ff30
     // XP2 declaration 0x227ff60
-    virtual ~Resource_ValidFeature();
     Resource_ValidFeature(const GameCore::Definition::Resource_ValidFeature &);
     Resource_ValidFeature(GameCore::Definition::Resource_ValidFeature &&);
     GameCore::Definition::Resource_ValidFeature & operator=(const GameCore::Definition::Resource_ValidFeature &);

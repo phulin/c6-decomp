@@ -29,7 +29,6 @@ public:
     EmergencyBuff() = default;
     // XP2 declaration 0x227b530
     // XP2 declaration 0x227b570
-    virtual ~EmergencyBuff();
     EmergencyBuff(const GameCore::Definition::EmergencyBuff &);
     EmergencyBuff(GameCore::Definition::EmergencyBuff &&);
     GameCore::Definition::EmergencyBuff & operator=(const GameCore::Definition::EmergencyBuff &);

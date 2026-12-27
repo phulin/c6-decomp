@@ -31,7 +31,6 @@ public:
     GreatWorkObjectType() = default;
     // XP2 declaration 0x227ced0
     // XP2 declaration 0x227cf20
-    virtual ~GreatWorkObjectType();
     GreatWorkObjectType(const GameCore::Definition::GreatWorkObjectType &);
     GreatWorkObjectType(GameCore::Definition::GreatWorkObjectType &&);
     GameCore::Definition::GreatWorkObjectType & operator=(const GameCore::Definition::GreatWorkObjectType &);

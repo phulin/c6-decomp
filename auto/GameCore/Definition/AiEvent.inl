@@ -45,5 +45,4 @@ inline const char * AiEvent::GetEventType() const {
 }
 }
 namespace GameCore::Definition {
-inline AiEvent::~AiEvent() = default;
 }

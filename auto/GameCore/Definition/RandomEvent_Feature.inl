@@ -41,5 +41,4 @@ namespace GameCore::Definition {
 inline void RandomEvent_Feature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline RandomEvent_Feature::~RandomEvent_Feature() = default;
 }

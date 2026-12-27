@@ -94,5 +94,4 @@ inline const char * Unit_RockbandResult_XP2::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline Unit_RockbandResult_XP2::~Unit_RockbandResult_XP2() = default;
 }

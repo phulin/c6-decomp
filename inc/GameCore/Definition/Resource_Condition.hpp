@@ -25,7 +25,6 @@ public:
     Resource_Condition() = default;
     // XP2 declaration 0x227fd80
     // XP2 declaration 0x227fdb0
-    virtual ~Resource_Condition();
     Resource_Condition(const GameCore::Definition::Resource_Condition &);
     Resource_Condition(GameCore::Definition::Resource_Condition &&);
     GameCore::Definition::Resource_Condition & operator=(const GameCore::Definition::Resource_Condition &);

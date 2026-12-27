@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline void StartBiasRiver::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) { m_CivilizationReference = civilizationReference; }
 }
 namespace GameCore::Definition {
-inline StartBiasRiver::~StartBiasRiver() = default;
 }

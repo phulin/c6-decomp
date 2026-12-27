@@ -26,7 +26,6 @@ public:
     DistrictReplace() = default;
     // XP2 declaration 0x227b0a0
     // XP2 declaration 0x227b0d0
-    virtual ~DistrictReplace();
     DistrictReplace(const GameCore::Definition::DistrictReplace &);
     DistrictReplace(GameCore::Definition::DistrictReplace &&);
     GameCore::Definition::DistrictReplace & operator=(const GameCore::Definition::DistrictReplace &);

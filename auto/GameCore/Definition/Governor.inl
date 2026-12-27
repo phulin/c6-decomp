@@ -35,7 +35,6 @@ inline void Governor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Governor::~Governor() = default;
 }
 namespace GameCore::Definition {
 inline int32 Governor::GetDatabaseRowId() const noexcept {

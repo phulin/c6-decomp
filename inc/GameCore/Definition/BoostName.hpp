@@ -23,7 +23,6 @@ public:
     BoostName() = default;
     // XP2 declaration 0x2278e40
     // XP2 declaration 0x2278e70
-    virtual ~BoostName();
     BoostName(const GameCore::Definition::BoostName &);
     BoostName(GameCore::Definition::BoostName &&);
     GameCore::Definition::BoostName & operator=(const GameCore::Definition::BoostName &);

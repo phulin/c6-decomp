@@ -28,7 +28,6 @@ public:
     GovernorPromotionCondition() = default;
     // XP2 declaration 0x227c9a0
     // XP2 declaration 0x227c9d0
-    virtual ~GovernorPromotionCondition();
     GovernorPromotionCondition(const GameCore::Definition::GovernorPromotionCondition &);
     GovernorPromotionCondition(GameCore::Definition::GovernorPromotionCondition &&);
     GameCore::Definition::GovernorPromotionCondition & operator=(const GameCore::Definition::GovernorPromotionCondition &);

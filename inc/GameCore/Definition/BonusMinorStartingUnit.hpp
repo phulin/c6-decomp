@@ -36,7 +36,6 @@ public:
     BonusMinorStartingUnit() = default;
     // XP2 declaration 0x2278c70
     // XP2 declaration 0x2278cb0
-    virtual ~BonusMinorStartingUnit();
     BonusMinorStartingUnit(const GameCore::Definition::BonusMinorStartingUnit &);
     BonusMinorStartingUnit(GameCore::Definition::BonusMinorStartingUnit &&);
     GameCore::Definition::BonusMinorStartingUnit & operator=(const GameCore::Definition::BonusMinorStartingUnit &);

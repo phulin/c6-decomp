@@ -30,5 +30,4 @@ inline void Calendar::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Calendar::~Calendar() = default;
 }

@@ -26,7 +26,6 @@ public:
     ResourceCorporation() = default;
     // XP2 declaration 0x227fcc0
     // XP2 declaration 0x227fd00
-    virtual ~ResourceCorporation();
     ResourceCorporation(const GameCore::Definition::ResourceCorporation &);
     ResourceCorporation(GameCore::Definition::ResourceCorporation &&);
     GameCore::Definition::ResourceCorporation & operator=(const GameCore::Definition::ResourceCorporation &);

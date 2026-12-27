@@ -39,7 +39,6 @@ inline const char * BehaviorTree::GetTreeName() const {
 }
 }
 namespace GameCore::Definition {
-inline BehaviorTree::~BehaviorTree() = default;
 }
 namespace GameCore::Definition {
 inline void BehaviorTree::SetTriggerCollection(TriggeredBehaviorTreeReferenceCollection && triggerCollection) {

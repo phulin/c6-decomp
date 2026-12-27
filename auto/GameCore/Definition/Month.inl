@@ -38,5 +38,4 @@ inline void Month::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Month::~Month() = default;
 }

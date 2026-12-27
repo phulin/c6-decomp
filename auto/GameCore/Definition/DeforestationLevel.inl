@@ -72,5 +72,4 @@ inline const char * DeforestationLevel::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline DeforestationLevel::~DeforestationLevel() = default;
 }

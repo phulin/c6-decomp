@@ -46,5 +46,4 @@ namespace GameCore::Definition {
 inline void Building_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Building_CitizenYieldChange::~Building_CitizenYieldChange() = default;
 }

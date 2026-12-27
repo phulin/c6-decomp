@@ -77,5 +77,4 @@ inline const char * Gossip::GetDescription() const {
 }
 }
 namespace GameCore::Definition {
-inline Gossip::~Gossip() = default;
 }

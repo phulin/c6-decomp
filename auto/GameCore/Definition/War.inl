@@ -39,5 +39,4 @@ inline const char * War::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline War::~War() = default;
 }

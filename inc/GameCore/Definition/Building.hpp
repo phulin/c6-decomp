@@ -118,7 +118,6 @@ public:
     Building() = default;
     // XP2 declaration 0x2278f70
     // XP2 declaration 0x2279110
-    virtual ~Building();
     Building(const GameCore::Definition::Building &);
     Building(GameCore::Definition::Building &&);
     GameCore::Definition::Building & operator=(const GameCore::Definition::Building &);

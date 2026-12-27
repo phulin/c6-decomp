@@ -24,7 +24,6 @@ public:
     NamedVolcanoCivilization() = default;
     // XP2 declaration 0x227e6a0
     // XP2 declaration 0x227e6d0
-    virtual ~NamedVolcanoCivilization();
     NamedVolcanoCivilization(const GameCore::Definition::NamedVolcanoCivilization &);
     NamedVolcanoCivilization(GameCore::Definition::NamedVolcanoCivilization &&);
     GameCore::Definition::NamedVolcanoCivilization & operator=(const GameCore::Definition::NamedVolcanoCivilization &);

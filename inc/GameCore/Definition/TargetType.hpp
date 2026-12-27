@@ -22,7 +22,6 @@ public:
     TargetType() = default;
     // XP2 declaration 0x2280a10
     // XP2 declaration 0x2280a40
-    virtual ~TargetType();
     TargetType(const GameCore::Definition::TargetType &);
     TargetType(GameCore::Definition::TargetType &&);
     GameCore::Definition::TargetType & operator=(const GameCore::Definition::TargetType &);

@@ -50,7 +50,6 @@ namespace GameCore::Definition {
 inline const char * NamedDesert::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedDesert::~NamedDesert() = default;
 }
 namespace GameCore::Definition {
 inline void NamedDesert::SetDesertCivilizations(CivilizationReferenceCollection && desertCivilizations) {

@@ -30,7 +30,6 @@ public:
     HeroClassProgression() = default;
     // XP2 declaration 0x227d230
     // XP2 declaration 0x227d260
-    virtual ~HeroClassProgression();
     HeroClassProgression(const GameCore::Definition::HeroClassProgression &);
     HeroClassProgression(GameCore::Definition::HeroClassProgression &&);
     GameCore::Definition::HeroClassProgression & operator=(const GameCore::Definition::HeroClassProgression &);

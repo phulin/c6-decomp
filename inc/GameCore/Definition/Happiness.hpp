@@ -29,7 +29,6 @@ public:
     Happiness() = default;
     // XP2 declaration 0x227d0f0
     // XP2 declaration 0x227d120
-    virtual ~Happiness();
     Happiness(const GameCore::Definition::Happiness &);
     Happiness(GameCore::Definition::Happiness &&);
     GameCore::Definition::Happiness & operator=(const GameCore::Definition::Happiness &);

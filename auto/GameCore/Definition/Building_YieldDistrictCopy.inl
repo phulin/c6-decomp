@@ -58,5 +58,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetNewYieldTypeReference() const { return m_NewYieldTypeReference; }
 }
 namespace GameCore::Definition {
-inline Building_YieldDistrictCopy::~Building_YieldDistrictCopy() = default;
 }

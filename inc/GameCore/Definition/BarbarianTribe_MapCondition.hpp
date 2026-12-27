@@ -34,7 +34,6 @@ public:
     BarbarianTribe_MapCondition() = default;
     // XP2 declaration 0x2278a10
     // XP2 declaration 0x2278a50
-    virtual ~BarbarianTribe_MapCondition();
     BarbarianTribe_MapCondition(const GameCore::Definition::BarbarianTribe_MapCondition &);
     BarbarianTribe_MapCondition(GameCore::Definition::BarbarianTribe_MapCondition &&);
     GameCore::Definition::BarbarianTribe_MapCondition & operator=(const GameCore::Definition::BarbarianTribe_MapCondition &);

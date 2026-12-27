@@ -39,5 +39,4 @@ inline void Technology_XP2::ResolveProperties(::Database::IDatabaseQuery1 * quer
 }
 }
 namespace GameCore::Definition {
-inline Technology_XP2::~Technology_XP2() = default;
 }

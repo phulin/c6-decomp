@@ -33,7 +33,6 @@ public:
     AiBuildSpecialization() = default;
     // XP2 declaration 0x2278390
     // XP2 declaration 0x22783d0
-    virtual ~AiBuildSpecialization();
     AiBuildSpecialization(const GameCore::Definition::AiBuildSpecialization &);
     AiBuildSpecialization(GameCore::Definition::AiBuildSpecialization &&);
     GameCore::Definition::AiBuildSpecialization & operator=(const GameCore::Definition::AiBuildSpecialization &);

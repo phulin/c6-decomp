@@ -27,7 +27,6 @@ inline const char * GameSpeed::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline GameSpeed::~GameSpeed() = default;
 }
 namespace GameCore::Definition {
 inline int32 GameSpeed::GetDatabaseRowId() const noexcept {

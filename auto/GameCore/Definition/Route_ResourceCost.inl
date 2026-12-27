@@ -7,7 +7,6 @@ namespace GameCore::Definition {
 inline void Route_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Route_ResourceCost::~Route_ResourceCost() = default;
 }
 namespace GameCore::Definition {
 inline int32 Route_ResourceCost::GetDatabaseRowId() const noexcept {

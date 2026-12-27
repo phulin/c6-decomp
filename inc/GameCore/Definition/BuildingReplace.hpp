@@ -26,7 +26,6 @@ public:
     BuildingReplace() = default;
     // XP2 declaration 0x2279450
     // XP2 declaration 0x2279480
-    virtual ~BuildingReplace();
     BuildingReplace(const GameCore::Definition::BuildingReplace &);
     BuildingReplace(GameCore::Definition::BuildingReplace &&);
     GameCore::Definition::BuildingReplace & operator=(const GameCore::Definition::BuildingReplace &);

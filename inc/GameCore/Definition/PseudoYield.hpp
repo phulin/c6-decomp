@@ -23,7 +23,6 @@ public:
     PseudoYield() = default;
     // XP2 declaration 0x227f000
     // XP2 declaration 0x227f030
-    virtual ~PseudoYield();
     PseudoYield(const GameCore::Definition::PseudoYield &);
     PseudoYield(GameCore::Definition::PseudoYield &&);
     GameCore::Definition::PseudoYield & operator=(const GameCore::Definition::PseudoYield &);

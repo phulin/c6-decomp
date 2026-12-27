@@ -64,5 +64,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::District * District_TradeRouteYield::GetDistrictReference() const { return m_DistrictReference; }
 }
 namespace GameCore::Definition {
-inline District_TradeRouteYield::~District_TradeRouteYield() = default;
 }

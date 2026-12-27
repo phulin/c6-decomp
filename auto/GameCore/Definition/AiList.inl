@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline void AiList::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline AiList::~AiList() = default;
 }

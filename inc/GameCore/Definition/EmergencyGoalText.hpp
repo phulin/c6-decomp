@@ -30,7 +30,6 @@ public:
     EmergencyGoalText() = default;
     // XP2 declaration 0x227b590
     // XP2 declaration 0x227b5f0
-    virtual ~EmergencyGoalText();
     EmergencyGoalText(const GameCore::Definition::EmergencyGoalText &);
     EmergencyGoalText(GameCore::Definition::EmergencyGoalText &&);
     GameCore::Definition::EmergencyGoalText & operator=(const GameCore::Definition::EmergencyGoalText &);

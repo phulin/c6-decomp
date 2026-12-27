@@ -29,5 +29,4 @@ inline void MomentIllustrationType::ResolveProperties(::Database::IDatabaseQuery
 }
 }
 namespace GameCore::Definition {
-inline MomentIllustrationType::~MomentIllustrationType() = default;
 }

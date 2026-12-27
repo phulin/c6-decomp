@@ -70,5 +70,4 @@ inline void BarbarianTribe_MapConditionSet::ResolveProperties(::Database::IDatab
 }
 }
 namespace GameCore::Definition {
-inline BarbarianTribe_MapConditionSet::~BarbarianTribe_MapConditionSet() = default;
 }

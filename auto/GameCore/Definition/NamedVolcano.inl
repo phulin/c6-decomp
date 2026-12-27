@@ -50,7 +50,6 @@ namespace GameCore::Definition {
 inline const char * NamedVolcano::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedVolcano::~NamedVolcano() = default;
 }
 namespace GameCore::Definition {
 inline void NamedVolcano::SetVolcanoCivilizations(CivilizationReferenceCollection && volcanoCivilizations) {

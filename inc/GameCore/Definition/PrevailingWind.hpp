@@ -24,7 +24,6 @@ public:
     PrevailingWind() = default;
     // XP2 declaration 0x227ea40
     // XP2 declaration 0x227ea70
-    virtual ~PrevailingWind();
     PrevailingWind(const GameCore::Definition::PrevailingWind &);
     PrevailingWind(GameCore::Definition::PrevailingWind &&);
     GameCore::Definition::PrevailingWind & operator=(const GameCore::Definition::PrevailingWind &);

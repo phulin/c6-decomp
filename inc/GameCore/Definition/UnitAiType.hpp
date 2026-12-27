@@ -25,7 +25,6 @@ public:
     UnitAiType() = default;
     // XP2 declaration 0x2281580
     // XP2 declaration 0x22815b0
-    virtual ~UnitAiType();
     UnitAiType(const GameCore::Definition::UnitAiType &);
     UnitAiType(GameCore::Definition::UnitAiType &&);
     GameCore::Definition::UnitAiType & operator=(const GameCore::Definition::UnitAiType &);

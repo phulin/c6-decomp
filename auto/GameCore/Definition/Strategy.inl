@@ -55,7 +55,6 @@ namespace GameCore::Definition {
 inline void Strategy::SetVictoryReference(const GameCore::Definition::Victory * victoryReference) { m_VictoryReference = victoryReference; }
 }
 namespace GameCore::Definition {
-inline Strategy::~Strategy() = default;
 }
 namespace GameCore::Definition {
 inline const StrategyConditionReferenceCollection & Strategy::GetConditionCollection() const {

@@ -60,7 +60,6 @@ namespace GameCore::Definition {
 inline void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline RandomEvent_Yield::~RandomEvent_Yield() = default;
 }
 namespace GameCore::Definition {
 inline void RandomEvent_Yield::SetTurn(const GameCore::Optional<int> & turn) {

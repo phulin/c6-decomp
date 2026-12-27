@@ -26,7 +26,6 @@ public:
     DeforestationLevel() = default;
     // XP2 declaration 0x227a580
     // XP2 declaration 0x227a5c0
-    virtual ~DeforestationLevel();
     DeforestationLevel(const GameCore::Definition::DeforestationLevel &);
     DeforestationLevel(GameCore::Definition::DeforestationLevel &&);
     GameCore::Definition::DeforestationLevel & operator=(const GameCore::Definition::DeforestationLevel &);

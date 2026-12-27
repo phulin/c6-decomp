@@ -26,7 +26,6 @@ public:
     Improvement_ValidAdjacentTerrain() = default;
     // XP2 declaration 0x227d820
     // XP2 declaration 0x227d850
-    virtual ~Improvement_ValidAdjacentTerrain();
     Improvement_ValidAdjacentTerrain(const GameCore::Definition::Improvement_ValidAdjacentTerrain &);
     Improvement_ValidAdjacentTerrain(GameCore::Definition::Improvement_ValidAdjacentTerrain &&);
     GameCore::Definition::Improvement_ValidAdjacentTerrain & operator=(const GameCore::Definition::Improvement_ValidAdjacentTerrain &);

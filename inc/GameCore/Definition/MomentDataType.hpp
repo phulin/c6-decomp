@@ -24,7 +24,6 @@ public:
     MomentDataType() = default;
     // XP2 declaration 0x227e030
     // XP2 declaration 0x227e060
-    virtual ~MomentDataType();
     MomentDataType(const GameCore::Definition::MomentDataType &);
     MomentDataType(GameCore::Definition::MomentDataType &&);
     GameCore::Definition::MomentDataType & operator=(const GameCore::Definition::MomentDataType &);

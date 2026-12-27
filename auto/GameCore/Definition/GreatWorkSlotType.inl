@@ -40,5 +40,4 @@ inline const char * GreatWorkSlotType::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline GreatWorkSlotType::~GreatWorkSlotType() = default;
 }

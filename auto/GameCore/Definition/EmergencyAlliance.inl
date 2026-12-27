@@ -147,7 +147,6 @@ namespace GameCore::Definition {
 inline const char * EmergencyAlliance::GetMemberRequirementSet() const { return m_MemberRequirementSet.IsValid() ? m_MemberRequirementSet.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline EmergencyAlliance::~EmergencyAlliance() = default;
 }
 namespace GameCore::Definition {
 inline void EmergencyAlliance::SetEffects(EmergencyBuffReferenceCollection && effects) {

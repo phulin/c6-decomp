@@ -35,7 +35,6 @@ public:
     Resource_Consumption() = default;
     // XP2 declaration 0x227fdd0
     // XP2 declaration 0x227fe00
-    virtual ~Resource_Consumption();
     Resource_Consumption(const GameCore::Definition::Resource_Consumption &);
     Resource_Consumption(GameCore::Definition::Resource_Consumption &&);
     GameCore::Definition::Resource_Consumption & operator=(const GameCore::Definition::Resource_Consumption &);

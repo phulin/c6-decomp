@@ -52,5 +52,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Building_YieldChangeBonusWithPower::GetYieldReference() const { return m_YieldReference; }
 }
 namespace GameCore::Definition {
-inline Building_YieldChangeBonusWithPower::~Building_YieldChangeBonusWithPower() = default;
 }

@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline void MutuallyExclusiveBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline MutuallyExclusiveBuilding::~MutuallyExclusiveBuilding() = default;
 }

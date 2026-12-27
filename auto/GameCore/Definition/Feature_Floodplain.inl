@@ -29,5 +29,4 @@ inline void Feature_Floodplain::ResolveProperties(::Database::IDatabaseQuery1 * 
 }
 }
 namespace GameCore::Definition {
-inline Feature_Floodplain::~Feature_Floodplain() = default;
 }

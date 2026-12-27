@@ -30,7 +30,6 @@ public:
     UnitRetreat_XP1() = default;
     // XP2 declaration 0x22819e0
     // XP2 declaration 0x2281a20
-    virtual ~UnitRetreat_XP1();
     UnitRetreat_XP1(const GameCore::Definition::UnitRetreat_XP1 &);
     UnitRetreat_XP1(GameCore::Definition::UnitRetreat_XP1 &&);
     GameCore::Definition::UnitRetreat_XP1 & operator=(const GameCore::Definition::UnitRetreat_XP1 &);

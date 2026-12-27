@@ -40,5 +40,4 @@ namespace GameCore::Definition {
 inline void TechnologyPrereq::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }
 }
 namespace GameCore::Definition {
-inline TechnologyPrereq::~TechnologyPrereq() = default;
 }

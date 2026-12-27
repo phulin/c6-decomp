@@ -26,7 +26,6 @@ public:
     StartingBoostedTechnology() = default;
     // XP2 declaration 0x2280680
     // XP2 declaration 0x22806b0
-    virtual ~StartingBoostedTechnology();
     StartingBoostedTechnology(const GameCore::Definition::StartingBoostedTechnology &);
     StartingBoostedTechnology(GameCore::Definition::StartingBoostedTechnology &&);
     GameCore::Definition::StartingBoostedTechnology & operator=(const GameCore::Definition::StartingBoostedTechnology &);

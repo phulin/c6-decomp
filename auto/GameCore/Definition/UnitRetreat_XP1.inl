@@ -63,5 +63,4 @@ namespace GameCore::Definition {
 inline const char * UnitRetreat_XP1::GetImprovementType() const { return m_ImprovementType.IsValid() ? m_ImprovementType.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline UnitRetreat_XP1::~UnitRetreat_XP1() = default;
 }

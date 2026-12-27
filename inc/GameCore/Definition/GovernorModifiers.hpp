@@ -22,7 +22,6 @@ public:
     GovernorModifiers() = default;
     // XP2 declaration 0x227c8a0
     // XP2 declaration 0x227c8d0
-    virtual ~GovernorModifiers();
     GovernorModifiers(const GameCore::Definition::GovernorModifiers &);
     GovernorModifiers(GameCore::Definition::GovernorModifiers &&);
     GameCore::Definition::GovernorModifiers & operator=(const GameCore::Definition::GovernorModifiers &);

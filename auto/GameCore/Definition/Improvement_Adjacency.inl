@@ -40,5 +40,4 @@ namespace GameCore::Definition {
 inline const char * Improvement_Adjacency::GetYieldChangeId() const { return m_YieldChangeId.c_str(); }
 }
 namespace GameCore::Definition {
-inline Improvement_Adjacency::~Improvement_Adjacency() = default;
 }

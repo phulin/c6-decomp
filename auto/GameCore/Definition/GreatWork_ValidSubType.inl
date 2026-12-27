@@ -58,5 +58,4 @@ namespace GameCore::Definition {
 inline void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline GreatWork_ValidSubType::~GreatWork_ValidSubType() = default;
 }

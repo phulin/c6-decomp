@@ -26,7 +26,6 @@ public:
     GovernmentTier() = default;
     // XP2 declaration 0x227c650
     // XP2 declaration 0x227c680
-    virtual ~GovernmentTier();
     GovernmentTier(const GameCore::Definition::GovernmentTier &);
     GovernmentTier(GameCore::Definition::GovernmentTier &&);
     GameCore::Definition::GovernmentTier & operator=(const GameCore::Definition::GovernmentTier &);

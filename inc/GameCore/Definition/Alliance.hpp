@@ -29,7 +29,6 @@ public:
     Alliance() = default;
     // XP2 declaration 0x2278570
     // XP2 declaration 0x22785b0
-    virtual ~Alliance();
     Alliance(const GameCore::Definition::Alliance &);
     Alliance(GameCore::Definition::Alliance &&);
     GameCore::Definition::Alliance & operator=(const GameCore::Definition::Alliance &);

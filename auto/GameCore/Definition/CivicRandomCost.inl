@@ -31,5 +31,4 @@ namespace GameCore::Definition {
 inline void CivicRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline CivicRandomCost::~CivicRandomCost() = default;
 }

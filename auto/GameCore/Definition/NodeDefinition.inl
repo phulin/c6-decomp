@@ -57,5 +57,4 @@ inline const char * NodeDefinition::GetNodeType() const {
 }
 }
 namespace GameCore::Definition {
-inline NodeDefinition::~NodeDefinition() = default;
 }

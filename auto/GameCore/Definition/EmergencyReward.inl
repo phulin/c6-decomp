@@ -60,5 +60,4 @@ namespace GameCore::Definition {
 inline const char * EmergencyReward::GetModifierID() const { return m_ModifierID.c_str(); }
 }
 namespace GameCore::Definition {
-inline EmergencyReward::~EmergencyReward() = default;
 }

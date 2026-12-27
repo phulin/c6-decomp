@@ -54,5 +54,4 @@ inline void Feature_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) 
 }
 }
 namespace GameCore::Definition {
-inline Feature_XP2::~Feature_XP2() = default;
 }

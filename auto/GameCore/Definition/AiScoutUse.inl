@@ -37,5 +37,4 @@ inline const char * AiScoutUse::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline AiScoutUse::~AiScoutUse() = default;
 }

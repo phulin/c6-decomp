@@ -27,7 +27,6 @@ public:
     Project_YieldConversion() = default;
     // XP2 declaration 0x227ef00
     // XP2 declaration 0x227ef30
-    virtual ~Project_YieldConversion();
     Project_YieldConversion(const GameCore::Definition::Project_YieldConversion &);
     Project_YieldConversion(GameCore::Definition::Project_YieldConversion &&);
     GameCore::Definition::Project_YieldConversion & operator=(const GameCore::Definition::Project_YieldConversion &);

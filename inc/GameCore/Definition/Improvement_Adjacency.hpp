@@ -24,7 +24,6 @@ public:
     Improvement_Adjacency() = default;
     // XP2 declaration 0x227d620
     // XP2 declaration 0x227d650
-    virtual ~Improvement_Adjacency();
     Improvement_Adjacency(const GameCore::Definition::Improvement_Adjacency &);
     Improvement_Adjacency(GameCore::Definition::Improvement_Adjacency &&);
     GameCore::Definition::Improvement_Adjacency & operator=(const GameCore::Definition::Improvement_Adjacency &);

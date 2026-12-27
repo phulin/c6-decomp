@@ -63,5 +63,4 @@ inline const char * DealItem::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline DealItem::~DealItem() = default;
 }

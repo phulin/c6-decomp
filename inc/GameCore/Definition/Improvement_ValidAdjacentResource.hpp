@@ -26,7 +26,6 @@ public:
     Improvement_ValidAdjacentResource() = default;
     // XP2 declaration 0x227d7d0
     // XP2 declaration 0x227d800
-    virtual ~Improvement_ValidAdjacentResource();
     Improvement_ValidAdjacentResource(const GameCore::Definition::Improvement_ValidAdjacentResource &);
     Improvement_ValidAdjacentResource(GameCore::Definition::Improvement_ValidAdjacentResource &&);
     GameCore::Definition::Improvement_ValidAdjacentResource & operator=(const GameCore::Definition::Improvement_ValidAdjacentResource &);

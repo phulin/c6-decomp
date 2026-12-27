@@ -45,5 +45,4 @@ namespace GameCore::Definition {
 inline void Resource_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 }
 namespace GameCore::Definition {
-inline Resource_YieldChange::~Resource_YieldChange() = default;
 }

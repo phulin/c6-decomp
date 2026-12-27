@@ -23,7 +23,6 @@ public:
     CivilizationLeader() = default;
     // XP2 declaration 0x227a000
     // XP2 declaration 0x227a040
-    virtual ~CivilizationLeader();
     CivilizationLeader(const GameCore::Definition::CivilizationLeader &);
     CivilizationLeader(GameCore::Definition::CivilizationLeader &&);
     GameCore::Definition::CivilizationLeader & operator=(const GameCore::Definition::CivilizationLeader &);

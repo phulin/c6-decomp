@@ -25,7 +25,6 @@ public:
     Resource_YieldChange() = default;
     // XP2 declaration 0x227ff80
     // XP2 declaration 0x227ffb0
-    virtual ~Resource_YieldChange();
     Resource_YieldChange(const GameCore::Definition::Resource_YieldChange &);
     Resource_YieldChange(GameCore::Definition::Resource_YieldChange &&);
     GameCore::Definition::Resource_YieldChange & operator=(const GameCore::Definition::Resource_YieldChange &);

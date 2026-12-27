@@ -83,7 +83,6 @@ inline const char * GovernorPromotion::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline GovernorPromotion::~GovernorPromotion() = default;
 }
 namespace GameCore::Definition {
 inline const GovernorReferenceCollection & GovernorPromotion::GetGovernorCollection() const {

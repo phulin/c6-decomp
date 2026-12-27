@@ -29,5 +29,4 @@ inline void Flavor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Flavor::~Flavor() = default;
 }

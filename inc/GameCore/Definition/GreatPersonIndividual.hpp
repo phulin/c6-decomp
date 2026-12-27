@@ -88,7 +88,6 @@ public:
     GreatPersonIndividual() = default;
     // XP2 declaration 0x227cc60
     // XP2 declaration 0x227cd50
-    virtual ~GreatPersonIndividual();
     GreatPersonIndividual(const GameCore::Definition::GreatPersonIndividual &);
     GreatPersonIndividual(GameCore::Definition::GreatPersonIndividual &&);
     GameCore::Definition::GreatPersonIndividual & operator=(const GameCore::Definition::GreatPersonIndividual &);

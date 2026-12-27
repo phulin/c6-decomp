@@ -58,7 +58,6 @@ inline const char * Happiness::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline Happiness::~Happiness() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<float> Happiness::GetGrowthModifier() const {

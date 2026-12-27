@@ -65,5 +65,4 @@ inline void Map_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Map_XP2::~Map_XP2() = default;
 }

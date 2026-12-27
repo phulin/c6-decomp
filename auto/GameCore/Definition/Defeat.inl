@@ -69,7 +69,6 @@ namespace GameCore::Definition {
 inline const char * Defeat::GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
 }
 namespace GameCore::Definition {
-inline Defeat::~Defeat() = default;
 }
 namespace GameCore::Definition {
 inline void Defeat::SetIsOneMoreTurn(const GameCore::Optional<bool> & oneMoreTurn) {

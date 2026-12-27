@@ -27,7 +27,6 @@ public:
     Religion() = default;
     // XP2 declaration 0x227f970
     // XP2 declaration 0x227f9b0
-    virtual ~Religion();
     Religion(const GameCore::Definition::Religion &);
     Religion(GameCore::Definition::Religion &&);
     GameCore::Definition::Religion & operator=(const GameCore::Definition::Religion &);

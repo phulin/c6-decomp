@@ -25,7 +25,6 @@ public:
     Continent() = default;
     // XP2 declaration 0x227a3d0
     // XP2 declaration 0x227a400
-    virtual ~Continent();
     Continent(const GameCore::Definition::Continent &);
     Continent(GameCore::Definition::Continent &&);
     GameCore::Definition::Continent & operator=(const GameCore::Definition::Continent &);

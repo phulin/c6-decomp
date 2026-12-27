@@ -24,7 +24,6 @@ public:
     NamedMountainCivilization() = default;
     // XP2 declaration 0x227e3e0
     // XP2 declaration 0x227e410
-    virtual ~NamedMountainCivilization();
     NamedMountainCivilization(const GameCore::Definition::NamedMountainCivilization &);
     NamedMountainCivilization(GameCore::Definition::NamedMountainCivilization &&);
     GameCore::Definition::NamedMountainCivilization & operator=(const GameCore::Definition::NamedMountainCivilization &);

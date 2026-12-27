@@ -24,7 +24,6 @@ public:
     CivilizationTrait() = default;
     // XP2 declaration 0x227a0f0
     // XP2 declaration 0x227a120
-    virtual ~CivilizationTrait();
     CivilizationTrait(const GameCore::Definition::CivilizationTrait &);
     CivilizationTrait(GameCore::Definition::CivilizationTrait &&);
     GameCore::Definition::CivilizationTrait & operator=(const GameCore::Definition::CivilizationTrait &);

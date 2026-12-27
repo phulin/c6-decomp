@@ -47,5 +47,4 @@ namespace GameCore::Definition {
 inline const char * BarbarianTribe_ExtraUnit::GetUnitType() const { return m_UnitType.c_str(); }
 }
 namespace GameCore::Definition {
-inline BarbarianTribe_ExtraUnit::~BarbarianTribe_ExtraUnit() = default;
 }

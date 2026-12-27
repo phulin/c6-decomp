@@ -22,7 +22,6 @@ public:
     CityEvent() = default;
     // XP2 declaration 0x22798c0
     // XP2 declaration 0x22798f0
-    virtual ~CityEvent();
     CityEvent(const GameCore::Definition::CityEvent &);
     CityEvent(GameCore::Definition::CityEvent &&);
     GameCore::Definition::CityEvent & operator=(const GameCore::Definition::CityEvent &);

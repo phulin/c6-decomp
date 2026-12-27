@@ -23,7 +23,6 @@ public:
     Unit_MODE() = default;
     // XP2 declaration 0x2281ae0
     // XP2 declaration 0x2281b10
-    virtual ~Unit_MODE();
     Unit_MODE(const GameCore::Definition::Unit_MODE &);
     Unit_MODE(GameCore::Definition::Unit_MODE &&);
     GameCore::Definition::Unit_MODE & operator=(const GameCore::Definition::Unit_MODE &);

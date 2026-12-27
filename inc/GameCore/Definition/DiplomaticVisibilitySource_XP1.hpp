@@ -27,7 +27,6 @@ public:
     DiplomaticVisibilitySource_XP1() = default;
     // XP2 declaration 0x227ab60
     // XP2 declaration 0x227ab90
-    virtual ~DiplomaticVisibilitySource_XP1();
     DiplomaticVisibilitySource_XP1(const GameCore::Definition::DiplomaticVisibilitySource_XP1 &);
     DiplomaticVisibilitySource_XP1(GameCore::Definition::DiplomaticVisibilitySource_XP1 &&);
     GameCore::Definition::DiplomaticVisibilitySource_XP1 & operator=(const GameCore::Definition::DiplomaticVisibilitySource_XP1 &);

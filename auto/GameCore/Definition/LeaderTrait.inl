@@ -29,5 +29,4 @@ namespace GameCore::Definition {
 inline void LeaderTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline LeaderTrait::~LeaderTrait() = default;
 }

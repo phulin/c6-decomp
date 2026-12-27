@@ -132,7 +132,6 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x227bce0
 // Linux XP2 RVA 0x227bdd0
-Feature::~Feature() = default;
 
 
 

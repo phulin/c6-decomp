@@ -25,7 +25,6 @@ public:
     DealItem() = default;
     // XP2 declaration 0x227a470
     // XP2 declaration 0x227a4b0
-    virtual ~DealItem();
     DealItem(const GameCore::Definition::DealItem &);
     DealItem(GameCore::Definition::DealItem &&);
     GameCore::Definition::DealItem & operator=(const GameCore::Definition::DealItem &);

@@ -49,7 +49,6 @@ namespace GameCore::Definition {
 inline void HeroClassProgression::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline HeroClassProgression::~HeroClassProgression() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> HeroClassProgression::GetAbilityCharges() const {

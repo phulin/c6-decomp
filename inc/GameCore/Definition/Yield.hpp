@@ -35,7 +35,6 @@ public:
     Yield() = default;
     // XP2 declaration 0x2281e60
     // XP2 declaration 0x2281ec0
-    virtual ~Yield();
     Yield(const GameCore::Definition::Yield &);
     Yield(GameCore::Definition::Yield &&);
     GameCore::Definition::Yield & operator=(const GameCore::Definition::Yield &);

@@ -54,7 +54,6 @@ namespace GameCore::Definition {
 inline const char * ScoringCategory::GetCategoryType() const { return m_CategoryType.c_str(); }
 }
 namespace GameCore::Definition {
-inline ScoringCategory::~ScoringCategory() = default;
 }
 namespace GameCore::Definition {
 inline const ScoringLineItemReferenceCollection & ScoringCategory::GetScoringLineItemCollection() const {

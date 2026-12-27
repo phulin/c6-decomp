@@ -41,5 +41,4 @@ namespace GameCore::Definition {
 inline void RandomEvent_PillagedBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline RandomEvent_PillagedBuilding::~RandomEvent_PillagedBuilding() = default;
 }

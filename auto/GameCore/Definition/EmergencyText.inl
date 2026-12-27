@@ -58,5 +58,4 @@ inline const char * EmergencyText::GetExtraRewards() const {
 }
 }
 namespace GameCore::Definition {
-inline EmergencyText::~EmergencyText() = default;
 }

@@ -20,5 +20,4 @@ namespace GameCore::Definition {
 inline void FavoredReligion::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline FavoredReligion::~FavoredReligion() = default;
 }

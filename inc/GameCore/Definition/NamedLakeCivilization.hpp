@@ -24,7 +24,6 @@ public:
     NamedLakeCivilization() = default;
     // XP2 declaration 0x227e330
     // XP2 declaration 0x227e360
-    virtual ~NamedLakeCivilization();
     NamedLakeCivilization(const GameCore::Definition::NamedLakeCivilization &);
     NamedLakeCivilization(GameCore::Definition::NamedLakeCivilization &&);
     GameCore::Definition::NamedLakeCivilization & operator=(const GameCore::Definition::NamedLakeCivilization &);

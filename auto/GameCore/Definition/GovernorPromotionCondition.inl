@@ -52,5 +52,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Era * GovernorPromotionCondition::GetEarliestGameEraReference() const { return m_EarliestGameEraReference; }
 }
 namespace GameCore::Definition {
-inline GovernorPromotionCondition::~GovernorPromotionCondition() = default;
 }

@@ -29,7 +29,6 @@ public:
     Strategy_YieldPriority() = default;
     // XP2 declaration 0x22809b0
     // XP2 declaration 0x22809f0
-    virtual ~Strategy_YieldPriority();
     Strategy_YieldPriority(const GameCore::Definition::Strategy_YieldPriority &);
     Strategy_YieldPriority(GameCore::Definition::Strategy_YieldPriority &&);
     GameCore::Definition::Strategy_YieldPriority & operator=(const GameCore::Definition::Strategy_YieldPriority &);

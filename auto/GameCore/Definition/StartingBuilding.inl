@@ -63,5 +63,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * StartingBuilding::GetDifficultyReference() const { return m_DifficultyReference; }
 }
 namespace GameCore::Definition {
-inline StartingBuilding::~StartingBuilding() = default;
 }

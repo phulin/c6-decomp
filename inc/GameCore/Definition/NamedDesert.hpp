@@ -26,7 +26,6 @@ public:
     NamedDesert() = default;
     // XP2 declaration 0x227e220
     // XP2 declaration 0x227e260
-    virtual ~NamedDesert();
     NamedDesert(const GameCore::Definition::NamedDesert &);
     NamedDesert(GameCore::Definition::NamedDesert &&);
     GameCore::Definition::NamedDesert & operator=(const GameCore::Definition::NamedDesert &);

@@ -24,7 +24,6 @@ public:
     Improvement_MODE() = default;
     // XP2 declaration 0x227d720
     // XP2 declaration 0x227d750
-    virtual ~Improvement_MODE();
     Improvement_MODE(const GameCore::Definition::Improvement_MODE &);
     Improvement_MODE(GameCore::Definition::Improvement_MODE &&);
     GameCore::Definition::Improvement_MODE & operator=(const GameCore::Definition::Improvement_MODE &);

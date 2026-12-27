@@ -31,7 +31,6 @@ public:
     Adjacent_AppealYieldChange() = default;
     // XP2 declaration 0x22780f0
     // XP2 declaration 0x2278130
-    virtual ~Adjacent_AppealYieldChange();
     Adjacent_AppealYieldChange(const GameCore::Definition::Adjacent_AppealYieldChange &);
     Adjacent_AppealYieldChange(GameCore::Definition::Adjacent_AppealYieldChange &&);
     GameCore::Definition::Adjacent_AppealYieldChange & operator=(const GameCore::Definition::Adjacent_AppealYieldChange &);

@@ -63,5 +63,4 @@ inline const char * BarbarianTribe_UnitCondition::GetReplacesUnitType() const {
 }
 }
 namespace GameCore::Definition {
-inline BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() = default;
 }

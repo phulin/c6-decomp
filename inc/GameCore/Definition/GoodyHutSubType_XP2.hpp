@@ -24,7 +24,6 @@ public:
     GoodyHutSubType_XP2() = default;
     // XP2 declaration 0x227c410
     // XP2 declaration 0x227c440
-    virtual ~GoodyHutSubType_XP2();
     GoodyHutSubType_XP2(const GameCore::Definition::GoodyHutSubType_XP2 &);
     GoodyHutSubType_XP2(GameCore::Definition::GoodyHutSubType_XP2 &&);
     GameCore::Definition::GoodyHutSubType_XP2 & operator=(const GameCore::Definition::GoodyHutSubType_XP2 &);

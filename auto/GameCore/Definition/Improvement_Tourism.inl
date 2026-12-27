@@ -65,5 +65,4 @@ inline void Improvement_Tourism::ResolveProperties(::Database::IDatabaseQuery1 *
 }
 }
 namespace GameCore::Definition {
-inline Improvement_Tourism::~Improvement_Tourism() = default;
 }

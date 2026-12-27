@@ -37,5 +37,4 @@ namespace GameCore::Definition {
 inline void UnitAbilityModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline UnitAbilityModifier::~UnitAbilityModifier() = default;
 }

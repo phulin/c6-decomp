@@ -24,7 +24,6 @@ public:
     RandomEvent_DamagedUnit() = default;
     // XP2 declaration 0x227f5e0
     // XP2 declaration 0x227f610
-    virtual ~RandomEvent_DamagedUnit();
     RandomEvent_DamagedUnit(const GameCore::Definition::RandomEvent_DamagedUnit &);
     RandomEvent_DamagedUnit(GameCore::Definition::RandomEvent_DamagedUnit &&);
     GameCore::Definition::RandomEvent_DamagedUnit & operator=(const GameCore::Definition::RandomEvent_DamagedUnit &);

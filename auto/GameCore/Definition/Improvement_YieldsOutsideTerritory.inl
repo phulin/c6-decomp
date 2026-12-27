@@ -32,5 +32,4 @@ inline void Improvement_YieldsOutsideTerritory::ResolveProperties(::Database::ID
 }
 }
 namespace GameCore::Definition {
-inline Improvement_YieldsOutsideTerritory::~Improvement_YieldsOutsideTerritory() = default;
 }

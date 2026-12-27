@@ -22,7 +22,6 @@ public:
     RandomAgendaEraTag() = default;
     // XP2 declaration 0x227f1c0
     // XP2 declaration 0x227f1f0
-    virtual ~RandomAgendaEraTag();
     RandomAgendaEraTag(const GameCore::Definition::RandomAgendaEraTag &);
     RandomAgendaEraTag(GameCore::Definition::RandomAgendaEraTag &&);
     GameCore::Definition::RandomAgendaEraTag & operator=(const GameCore::Definition::RandomAgendaEraTag &);

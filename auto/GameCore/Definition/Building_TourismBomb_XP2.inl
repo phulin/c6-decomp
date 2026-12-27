@@ -42,5 +42,4 @@ inline void Building_TourismBomb_XP2::ResolveProperties(::Database::IDatabaseQue
 }
 }
 namespace GameCore::Definition {
-inline Building_TourismBomb_XP2::~Building_TourismBomb_XP2() = default;
 }

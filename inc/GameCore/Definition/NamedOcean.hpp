@@ -26,7 +26,6 @@ public:
     NamedOcean() = default;
     // XP2 declaration 0x227e430
     // XP2 declaration 0x227e470
-    virtual ~NamedOcean();
     NamedOcean(const GameCore::Definition::NamedOcean &);
     NamedOcean(GameCore::Definition::NamedOcean &&);
     GameCore::Definition::NamedOcean & operator=(const GameCore::Definition::NamedOcean &);

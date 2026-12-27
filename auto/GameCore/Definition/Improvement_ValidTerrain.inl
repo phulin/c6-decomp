@@ -66,5 +66,4 @@ namespace GameCore::Definition {
 inline const char * Improvement_ValidTerrain::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Improvement_ValidTerrain::~Improvement_ValidTerrain() = default;
 }

@@ -47,5 +47,4 @@ namespace GameCore::Definition {
 inline void StartBiasTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) { m_TerrainReference = terrainReference; }
 }
 namespace GameCore::Definition {
-inline StartBiasTerrain::~StartBiasTerrain() = default;
 }

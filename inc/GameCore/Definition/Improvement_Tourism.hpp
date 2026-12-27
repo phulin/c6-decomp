@@ -35,7 +35,6 @@ public:
     Improvement_Tourism() = default;
     // XP2 declaration 0x227d770
     // XP2 declaration 0x227d7b0
-    virtual ~Improvement_Tourism();
     Improvement_Tourism(const GameCore::Definition::Improvement_Tourism &);
     Improvement_Tourism(GameCore::Definition::Improvement_Tourism &&);
     GameCore::Definition::Improvement_Tourism & operator=(const GameCore::Definition::Improvement_Tourism &);

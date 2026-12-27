@@ -40,5 +40,4 @@ namespace GameCore::Definition {
 inline const char * NamedRiverCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedRiverCivilization::~NamedRiverCivilization() = default;
 }

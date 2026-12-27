@@ -26,7 +26,6 @@ public:
     NamedMountain() = default;
     // XP2 declaration 0x227e380
     // XP2 declaration 0x227e3c0
-    virtual ~NamedMountain();
     NamedMountain(const GameCore::Definition::NamedMountain &);
     NamedMountain(GameCore::Definition::NamedMountain &&);
     GameCore::Definition::NamedMountain & operator=(const GameCore::Definition::NamedMountain &);

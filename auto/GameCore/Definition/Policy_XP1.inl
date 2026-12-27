@@ -58,5 +58,4 @@ namespace GameCore::Definition {
 inline const char * Policy_XP1::GetMaximumGameEra() const { return m_MaximumGameEra.IsValid() ? m_MaximumGameEra.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Policy_XP1::~Policy_XP1() = default;
 }

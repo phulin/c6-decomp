@@ -24,7 +24,6 @@ public:
     RandomEvent_ImprovementPlacement() = default;
     // XP2 declaration 0x227f6d0
     // XP2 declaration 0x227f700
-    virtual ~RandomEvent_ImprovementPlacement();
     RandomEvent_ImprovementPlacement(const GameCore::Definition::RandomEvent_ImprovementPlacement &);
     RandomEvent_ImprovementPlacement(GameCore::Definition::RandomEvent_ImprovementPlacement &&);
     GameCore::Definition::RandomEvent_ImprovementPlacement & operator=(const GameCore::Definition::RandomEvent_ImprovementPlacement &);

@@ -54,5 +54,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Unit * UnitReplace::GetBaseUnitReference() const { return m_BaseUnitReference; }
 }
 namespace GameCore::Definition {
-inline UnitReplace::~UnitReplace() = default;
 }

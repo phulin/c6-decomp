@@ -43,5 +43,4 @@ namespace GameCore::Definition {
 inline void AgendaPreferredLeader::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline AgendaPreferredLeader::~AgendaPreferredLeader() = default;
 }

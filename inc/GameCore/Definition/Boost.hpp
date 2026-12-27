@@ -64,7 +64,6 @@ public:
     Boost() = default;
     // XP2 declaration 0x2278cd0
     // XP2 declaration 0x2278da0
-    virtual ~Boost();
     Boost(const GameCore::Definition::Boost &);
     Boost(GameCore::Definition::Boost &&);
     GameCore::Definition::Boost & operator=(const GameCore::Definition::Boost &);

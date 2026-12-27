@@ -31,7 +31,6 @@ public:
     RandomAgendaInEra() = default;
     // XP2 declaration 0x227f2b0
     // XP2 declaration 0x227f2f0
-    virtual ~RandomAgendaInEra();
     RandomAgendaInEra(const GameCore::Definition::RandomAgendaInEra &);
     RandomAgendaInEra(GameCore::Definition::RandomAgendaInEra &&);
     GameCore::Definition::RandomAgendaInEra & operator=(const GameCore::Definition::RandomAgendaInEra &);

@@ -43,7 +43,6 @@ void Agenda::SetOperationList(const char * operationList) {
 
 // Linux XP2 RVA 0x2278180
 // Linux XP2 RVA 0x22781f0
-Agenda::~Agenda() = default;
 
 
 

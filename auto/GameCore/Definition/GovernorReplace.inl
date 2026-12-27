@@ -45,5 +45,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Governor * GovernorReplace::GetBaseGovernorReference() const { return m_BaseGovernorReference; }
 }
 namespace GameCore::Definition {
-inline GovernorReplace::~GovernorReplace() = default;
 }

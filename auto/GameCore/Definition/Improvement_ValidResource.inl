@@ -43,5 +43,4 @@ namespace GameCore::Definition {
 inline void Improvement_ValidResource::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Improvement_ValidResource::~Improvement_ValidResource() = default;
 }

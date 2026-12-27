@@ -26,7 +26,6 @@ public:
     ProjectPrereq() = default;
     // XP2 declaration 0x227ec50
     // XP2 declaration 0x227ec80
-    virtual ~ProjectPrereq();
     ProjectPrereq(const GameCore::Definition::ProjectPrereq &);
     ProjectPrereq(GameCore::Definition::ProjectPrereq &&);
     GameCore::Definition::ProjectPrereq & operator=(const GameCore::Definition::ProjectPrereq &);

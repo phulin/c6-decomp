@@ -35,7 +35,6 @@ public:
     RandomEvent_Damage() = default;
     // XP2 declaration 0x227f590
     // XP2 declaration 0x227f5c0
-    virtual ~RandomEvent_Damage();
     RandomEvent_Damage(const GameCore::Definition::RandomEvent_Damage &);
     RandomEvent_Damage(GameCore::Definition::RandomEvent_Damage &&);
     GameCore::Definition::RandomEvent_Damage & operator=(const GameCore::Definition::RandomEvent_Damage &);

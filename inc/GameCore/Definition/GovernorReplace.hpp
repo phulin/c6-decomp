@@ -25,7 +25,6 @@ public:
     GovernorReplace() = default;
     // XP2 declaration 0x227cae0
     // XP2 declaration 0x227cb10
-    virtual ~GovernorReplace();
     GovernorReplace(const GameCore::Definition::GovernorReplace &);
     GovernorReplace(GameCore::Definition::GovernorReplace &&);
     GameCore::Definition::GovernorReplace & operator=(const GameCore::Definition::GovernorReplace &);

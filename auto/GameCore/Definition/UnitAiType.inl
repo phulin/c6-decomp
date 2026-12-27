@@ -33,7 +33,6 @@ inline void UnitAiType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline UnitAiType::~UnitAiType() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<bool> UnitAiType::IsPriority() const {

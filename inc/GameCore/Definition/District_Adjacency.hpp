@@ -24,7 +24,6 @@ public:
     District_Adjacency() = default;
     // XP2 declaration 0x227b0f0
     // XP2 declaration 0x227b120
-    virtual ~District_Adjacency();
     District_Adjacency(const GameCore::Definition::District_Adjacency &);
     District_Adjacency(GameCore::Definition::District_Adjacency &&);
     GameCore::Definition::District_Adjacency & operator=(const GameCore::Definition::District_Adjacency &);

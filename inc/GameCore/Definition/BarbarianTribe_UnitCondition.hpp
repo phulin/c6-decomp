@@ -29,7 +29,6 @@ public:
     BarbarianTribe_UnitCondition() = default;
     // XP2 declaration 0x2278ad0
     // XP2 declaration 0x2278b10
-    virtual ~BarbarianTribe_UnitCondition();
     BarbarianTribe_UnitCondition(const GameCore::Definition::BarbarianTribe_UnitCondition &);
     BarbarianTribe_UnitCondition(GameCore::Definition::BarbarianTribe_UnitCondition &&);
     GameCore::Definition::BarbarianTribe_UnitCondition & operator=(const GameCore::Definition::BarbarianTribe_UnitCondition &);

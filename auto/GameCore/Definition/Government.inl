@@ -16,7 +16,6 @@ inline void Government::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Government::~Government() = default;
 }
 namespace GameCore::Definition {
 inline int32 Government::GetDatabaseRowId() const noexcept {

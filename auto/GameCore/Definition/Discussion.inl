@@ -88,7 +88,6 @@ inline const char * Discussion::GetDiscussionType() const {
 }
 }
 namespace GameCore::Definition {
-inline Discussion::~Discussion() = default;
 }
 namespace GameCore::Definition {
 inline const CongressAiChangeReferenceCollection & Discussion::GetAiChangeCollectionReference() const {

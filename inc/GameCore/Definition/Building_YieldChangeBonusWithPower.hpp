@@ -26,7 +26,6 @@ public:
     Building_YieldChangeBonusWithPower() = default;
     // XP2 declaration 0x2279770
     // XP2 declaration 0x22797a0
-    virtual ~Building_YieldChangeBonusWithPower();
     Building_YieldChangeBonusWithPower(const GameCore::Definition::Building_YieldChangeBonusWithPower &);
     Building_YieldChangeBonusWithPower(GameCore::Definition::Building_YieldChangeBonusWithPower &&);
     GameCore::Definition::Building_YieldChangeBonusWithPower & operator=(const GameCore::Definition::Building_YieldChangeBonusWithPower &);

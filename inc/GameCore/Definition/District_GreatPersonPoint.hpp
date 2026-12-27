@@ -27,7 +27,6 @@ public:
     District_GreatPersonPoint() = default;
     // XP2 declaration 0x227b230
     // XP2 declaration 0x227b260
-    virtual ~District_GreatPersonPoint();
     District_GreatPersonPoint(const GameCore::Definition::District_GreatPersonPoint &);
     District_GreatPersonPoint(GameCore::Definition::District_GreatPersonPoint &&);
     GameCore::Definition::District_GreatPersonPoint & operator=(const GameCore::Definition::District_GreatPersonPoint &);

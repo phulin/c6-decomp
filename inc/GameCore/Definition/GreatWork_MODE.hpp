@@ -26,7 +26,6 @@ public:
     GreatWork_MODE() = default;
     // XP2 declaration 0x227cff0
     // XP2 declaration 0x227d020
-    virtual ~GreatWork_MODE();
     GreatWork_MODE(const GameCore::Definition::GreatWork_MODE &);
     GreatWork_MODE(GameCore::Definition::GreatWork_MODE &&);
     GameCore::Definition::GreatWork_MODE & operator=(const GameCore::Definition::GreatWork_MODE &);

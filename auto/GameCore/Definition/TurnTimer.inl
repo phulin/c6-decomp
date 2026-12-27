@@ -57,5 +57,4 @@ inline const char * TurnTimer::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline TurnTimer::~TurnTimer() = default;
 }

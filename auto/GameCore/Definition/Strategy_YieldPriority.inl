@@ -34,5 +34,4 @@ namespace GameCore::Definition {
 inline void Strategy_YieldPriority::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 }
 namespace GameCore::Definition {
-inline Strategy_YieldPriority::~Strategy_YieldPriority() = default;
 }

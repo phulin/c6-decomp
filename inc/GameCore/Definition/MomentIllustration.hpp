@@ -24,7 +24,6 @@ public:
     MomentIllustration() = default;
     // XP2 declaration 0x227e080
     // XP2 declaration 0x227e0c0
-    virtual ~MomentIllustration();
     MomentIllustration(const GameCore::Definition::MomentIllustration &);
     MomentIllustration(GameCore::Definition::MomentIllustration &&);
     GameCore::Definition::MomentIllustration & operator=(const GameCore::Definition::MomentIllustration &);

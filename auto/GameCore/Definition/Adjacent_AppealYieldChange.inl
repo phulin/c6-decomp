@@ -88,5 +88,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Yield * Adjacent_AppealYieldChange::GetYieldReference() const { return m_YieldReference; }
 }
 namespace GameCore::Definition {
-inline Adjacent_AppealYieldChange::~Adjacent_AppealYieldChange() = default;
 }

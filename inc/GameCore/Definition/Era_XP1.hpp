@@ -26,7 +26,6 @@ public:
     Era_XP1() = default;
     // XP2 declaration 0x227ba60
     // XP2 declaration 0x227ba90
-    virtual ~Era_XP1();
     Era_XP1(const GameCore::Definition::Era_XP1 &);
     Era_XP1(GameCore::Definition::Era_XP1 &&);
     GameCore::Definition::Era_XP1 & operator=(const GameCore::Definition::Era_XP1 &);

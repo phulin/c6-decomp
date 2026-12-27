@@ -23,7 +23,6 @@ public:
     ProposalBlocker() = default;
     // XP2 declaration 0x227ef50
     // XP2 declaration 0x227ef80
-    virtual ~ProposalBlocker();
     ProposalBlocker(const GameCore::Definition::ProposalBlocker &);
     ProposalBlocker(GameCore::Definition::ProposalBlocker &&);
     GameCore::Definition::ProposalBlocker & operator=(const GameCore::Definition::ProposalBlocker &);

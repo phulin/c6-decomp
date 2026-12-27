@@ -121,7 +121,6 @@ inline const char * Map::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline Map::~Map() = default;
 }
 namespace GameCore::Definition {
 inline const Map_GreatPersonClassReferenceCollection & Map::GetGreatPersonClassesReference() const {

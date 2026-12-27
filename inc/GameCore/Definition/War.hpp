@@ -26,7 +26,6 @@ public:
     War() = default;
     // XP2 declaration 0x2281df0
     // XP2 declaration 0x2281e30
-    virtual ~War();
     War(const GameCore::Definition::War &);
     War(GameCore::Definition::War &&);
     GameCore::Definition::War & operator=(const GameCore::Definition::War &);

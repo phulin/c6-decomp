@@ -25,7 +25,6 @@ public:
     GreatWork_YieldChange() = default;
     // XP2 declaration 0x227d090
     // XP2 declaration 0x227d0c0
-    virtual ~GreatWork_YieldChange();
     GreatWork_YieldChange(const GameCore::Definition::GreatWork_YieldChange &);
     GreatWork_YieldChange(GameCore::Definition::GreatWork_YieldChange &&);
     GameCore::Definition::GreatWork_YieldChange & operator=(const GameCore::Definition::GreatWork_YieldChange &);

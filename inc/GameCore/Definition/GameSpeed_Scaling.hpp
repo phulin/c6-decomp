@@ -29,7 +29,6 @@ public:
     GameSpeed_Scaling() = default;
     // XP2 declaration 0x227c230
     // XP2 declaration 0x227c270
-    virtual ~GameSpeed_Scaling();
     GameSpeed_Scaling(const GameCore::Definition::GameSpeed_Scaling &);
     GameSpeed_Scaling(GameCore::Definition::GameSpeed_Scaling &&);
     GameCore::Definition::GameSpeed_Scaling & operator=(const GameCore::Definition::GameSpeed_Scaling &);

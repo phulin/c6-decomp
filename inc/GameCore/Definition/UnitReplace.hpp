@@ -26,7 +26,6 @@ public:
     UnitReplace() = default;
     // XP2 declaration 0x2281990
     // XP2 declaration 0x22819c0
-    virtual ~UnitReplace();
     UnitReplace(const GameCore::Definition::UnitReplace &);
     UnitReplace(GameCore::Definition::UnitReplace &&);
     GameCore::Definition::UnitReplace & operator=(const GameCore::Definition::UnitReplace &);

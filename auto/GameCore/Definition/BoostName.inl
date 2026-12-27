@@ -38,5 +38,4 @@ inline void BoostName::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline BoostName::~BoostName() = default;
 }

@@ -92,5 +92,4 @@ inline const char * BarbarianTribe_MapCondition::GetResourceType() const {
 }
 }
 namespace GameCore::Definition {
-inline BarbarianTribe_MapCondition::~BarbarianTribe_MapCondition() = default;
 }

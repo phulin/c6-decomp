@@ -25,7 +25,6 @@ public:
     TechnologyPrereq() = default;
     // XP2 declaration 0x2280be0
     // XP2 declaration 0x2280c10
-    virtual ~TechnologyPrereq();
     TechnologyPrereq(const GameCore::Definition::TechnologyPrereq &);
     TechnologyPrereq(GameCore::Definition::TechnologyPrereq &&);
     GameCore::Definition::TechnologyPrereq & operator=(const GameCore::Definition::TechnologyPrereq &);

@@ -26,7 +26,6 @@ public:
     StartingBoostedCivic() = default;
     // XP2 declaration 0x2280630
     // XP2 declaration 0x2280660
-    virtual ~StartingBoostedCivic();
     StartingBoostedCivic(const GameCore::Definition::StartingBoostedCivic &);
     StartingBoostedCivic(GameCore::Definition::StartingBoostedCivic &&);
     GameCore::Definition::StartingBoostedCivic & operator=(const GameCore::Definition::StartingBoostedCivic &);

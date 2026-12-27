@@ -36,5 +36,4 @@ namespace GameCore::Definition {
 inline void DiplomaticTriggers_RequiredState::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline DiplomaticTriggers_RequiredState::~DiplomaticTriggers_RequiredState() = default;
 }

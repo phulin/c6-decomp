@@ -11,7 +11,6 @@ namespace GameCore::Definition {
 inline void Resource_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Resource_ValidFeature::~Resource_ValidFeature() = default;
 }
 namespace GameCore::Definition {
 inline const char * Resource_ValidFeature::GetFeatureType() const {

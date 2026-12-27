@@ -30,7 +30,6 @@ public:
     Trait() = default;
     // XP2 declaration 0x2280ee0
     // XP2 declaration 0x2280f20
-    virtual ~Trait();
     Trait(const GameCore::Definition::Trait &);
     Trait(GameCore::Definition::Trait &&);
     GameCore::Definition::Trait & operator=(const GameCore::Definition::Trait &);

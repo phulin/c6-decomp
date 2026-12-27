@@ -38,7 +38,6 @@ public:
     Building_GreatWork() = default;
     // XP2 declaration 0x22795a0
     // XP2 declaration 0x22795e0
-    virtual ~Building_GreatWork();
     Building_GreatWork(const GameCore::Definition::Building_GreatWork &);
     Building_GreatWork(GameCore::Definition::Building_GreatWork &&);
     GameCore::Definition::Building_GreatWork & operator=(const GameCore::Definition::Building_GreatWork &);

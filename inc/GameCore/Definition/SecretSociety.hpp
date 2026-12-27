@@ -37,7 +37,6 @@ public:
     SecretSociety() = default;
     // XP2 declaration 0x2280370
     // XP2 declaration 0x22803e0
-    virtual ~SecretSociety();
     SecretSociety(const GameCore::Definition::SecretSociety &);
     SecretSociety(GameCore::Definition::SecretSociety &&);
     GameCore::Definition::SecretSociety & operator=(const GameCore::Definition::SecretSociety &);

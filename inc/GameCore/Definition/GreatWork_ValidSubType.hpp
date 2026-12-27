@@ -28,7 +28,6 @@ public:
     GreatWork_ValidSubType() = default;
     // XP2 declaration 0x227d040
     // XP2 declaration 0x227d070
-    virtual ~GreatWork_ValidSubType();
     GreatWork_ValidSubType(const GameCore::Definition::GreatWork_ValidSubType &);
     GreatWork_ValidSubType(GameCore::Definition::GreatWork_ValidSubType &&);
     GameCore::Definition::GreatWork_ValidSubType & operator=(const GameCore::Definition::GreatWork_ValidSubType &);

@@ -25,7 +25,6 @@ public:
     BehaviorTree() = default;
     // XP2 declaration 0x2278b40
     // XP2 declaration 0x2278b70
-    virtual ~BehaviorTree();
     BehaviorTree(const GameCore::Definition::BehaviorTree &);
     BehaviorTree(GameCore::Definition::BehaviorTree &&);
     GameCore::Definition::BehaviorTree & operator=(const GameCore::Definition::BehaviorTree &);

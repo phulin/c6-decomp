@@ -54,5 +54,4 @@ namespace GameCore::Definition {
 inline void Terrain_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 }
 namespace GameCore::Definition {
-inline Terrain_YieldChange::~Terrain_YieldChange() = default;
 }

@@ -27,7 +27,6 @@ public:
     Project_ResourceCost() = default;
     // XP2 declaration 0x227edb0
     // XP2 declaration 0x227ede0
-    virtual ~Project_ResourceCost();
     Project_ResourceCost(const GameCore::Definition::Project_ResourceCost &);
     Project_ResourceCost(GameCore::Definition::Project_ResourceCost &&);
     GameCore::Definition::Project_ResourceCost & operator=(const GameCore::Definition::Project_ResourceCost &);

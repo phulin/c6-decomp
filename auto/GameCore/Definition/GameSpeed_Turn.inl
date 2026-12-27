@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline void GameSpeed_Turn::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline GameSpeed_Turn::~GameSpeed_Turn() = default;
 }

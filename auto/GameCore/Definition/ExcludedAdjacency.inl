@@ -42,5 +42,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Trait * ExcludedAdjacency::GetTraitReference() const { return m_TraitReference; }
 }
 namespace GameCore::Definition {
-inline ExcludedAdjacency::~ExcludedAdjacency() = default;
 }

@@ -29,5 +29,4 @@ namespace GameCore::Definition {
 inline void ScenarioSpecificCommand::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline ScenarioSpecificCommand::~ScenarioSpecificCommand() = default;
 }

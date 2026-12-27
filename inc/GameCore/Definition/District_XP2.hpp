@@ -27,7 +27,6 @@ public:
     District_XP2() = default;
     // XP2 declaration 0x227b2d0
     // XP2 declaration 0x227b300
-    virtual ~District_XP2();
     District_XP2(const GameCore::Definition::District_XP2 &);
     District_XP2(GameCore::Definition::District_XP2 &&);
     GameCore::Definition::District_XP2 & operator=(const GameCore::Definition::District_XP2 &);

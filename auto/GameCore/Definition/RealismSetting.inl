@@ -67,5 +67,4 @@ inline const char * RealismSetting::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline RealismSetting::~RealismSetting() = default;
 }

@@ -91,5 +91,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * MajorStartingUnit::GetDifficultyReference() const { return m_DifficultyReference; }
 }
 namespace GameCore::Definition {
-inline MajorStartingUnit::~MajorStartingUnit() = default;
 }

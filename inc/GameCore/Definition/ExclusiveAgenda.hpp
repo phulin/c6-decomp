@@ -25,7 +25,6 @@ public:
     ExclusiveAgenda() = default;
     // XP2 declaration 0x227bbf0
     // XP2 declaration 0x227bc20
-    virtual ~ExclusiveAgenda();
     ExclusiveAgenda(const GameCore::Definition::ExclusiveAgenda &);
     ExclusiveAgenda(GameCore::Definition::ExclusiveAgenda &&);
     GameCore::Definition::ExclusiveAgenda & operator=(const GameCore::Definition::ExclusiveAgenda &);

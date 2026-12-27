@@ -25,7 +25,6 @@ public:
     NodeDefinition() = default;
     // XP2 declaration 0x227e6f0
     // XP2 declaration 0x227e720
-    virtual ~NodeDefinition();
     NodeDefinition(const GameCore::Definition::NodeDefinition &);
     NodeDefinition(GameCore::Definition::NodeDefinition &&);
     GameCore::Definition::NodeDefinition & operator=(const GameCore::Definition::NodeDefinition &);

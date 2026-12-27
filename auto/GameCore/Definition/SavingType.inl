@@ -32,5 +32,4 @@ inline void SavingType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline SavingType::~SavingType() = default;
 }

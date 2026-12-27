@@ -25,7 +25,6 @@ public:
     Resource_TradeRouteYield() = default;
     // XP2 declaration 0x227fee0
     // XP2 declaration 0x227ff10
-    virtual ~Resource_TradeRouteYield();
     Resource_TradeRouteYield(const GameCore::Definition::Resource_TradeRouteYield &);
     Resource_TradeRouteYield(GameCore::Definition::Resource_TradeRouteYield &&);
     GameCore::Definition::Resource_TradeRouteYield & operator=(const GameCore::Definition::Resource_TradeRouteYield &);

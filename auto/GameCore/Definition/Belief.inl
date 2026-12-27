@@ -83,5 +83,4 @@ namespace GameCore::Definition {
 inline const char * Belief::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline Belief::~Belief() = default;
 }

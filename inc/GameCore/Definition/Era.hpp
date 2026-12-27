@@ -57,7 +57,6 @@ public:
     Era() = default;
     // XP2 declaration 0x227b7f0
     // XP2 declaration 0x227b8c0
-    virtual ~Era();
     Era(const GameCore::Definition::Era &);
     Era(GameCore::Definition::Era &&);
     GameCore::Definition::Era & operator=(const GameCore::Definition::Era &);

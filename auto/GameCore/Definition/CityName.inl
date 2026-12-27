@@ -27,7 +27,6 @@ namespace GameCore::Definition {
 inline void CityName::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline CityName::~CityName() = default;
 }
 namespace GameCore::Definition {
 inline void CityName::SetID(const GameCore::Optional<int> & iD) {

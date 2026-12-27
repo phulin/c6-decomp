@@ -28,7 +28,6 @@ public:
     Building_YieldDistrictCopy() = default;
     // XP2 declaration 0x22797c0
     // XP2 declaration 0x2279800
-    virtual ~Building_YieldDistrictCopy();
     Building_YieldDistrictCopy(const GameCore::Definition::Building_YieldDistrictCopy &);
     Building_YieldDistrictCopy(GameCore::Definition::Building_YieldDistrictCopy &&);
     GameCore::Definition::Building_YieldDistrictCopy & operator=(const GameCore::Definition::Building_YieldDistrictCopy &);

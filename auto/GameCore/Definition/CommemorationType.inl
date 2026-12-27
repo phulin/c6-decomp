@@ -50,7 +50,6 @@ inline const char * CommemorationType::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline CommemorationType::~CommemorationType() = default;
 }
 namespace GameCore::Definition {
 inline void CommemorationType::SetCommemorationCollection(CommemorationModifiersReferenceCollection && commemorationCollection) {

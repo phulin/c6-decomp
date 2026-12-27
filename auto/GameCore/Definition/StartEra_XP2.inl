@@ -19,5 +19,4 @@ inline void StartEra_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query)
 }
 }
 namespace GameCore::Definition {
-inline StartEra_XP2::~StartEra_XP2() = default;
 }

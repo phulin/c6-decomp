@@ -23,7 +23,6 @@ public:
     Building_BuildChargeProduction() = default;
     // XP2 declaration 0x22794a0
     // XP2 declaration 0x22794d0
-    virtual ~Building_BuildChargeProduction();
     Building_BuildChargeProduction(const GameCore::Definition::Building_BuildChargeProduction &);
     Building_BuildChargeProduction(GameCore::Definition::Building_BuildChargeProduction &&);
     GameCore::Definition::Building_BuildChargeProduction & operator=(const GameCore::Definition::Building_BuildChargeProduction &);

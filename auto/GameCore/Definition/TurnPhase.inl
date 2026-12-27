@@ -48,7 +48,6 @@ namespace GameCore::Definition {
 inline void TurnPhase::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline TurnPhase::~TurnPhase() = default;
 }
 namespace GameCore::Definition {
 inline int32 TurnPhase::GetDatabaseRowId() const noexcept {

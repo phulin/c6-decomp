@@ -25,7 +25,6 @@ public:
     Calendar() = default;
     // XP2 declaration 0x2279870
     // XP2 declaration 0x22798a0
-    virtual ~Calendar();
     Calendar(const GameCore::Definition::Calendar &);
     Calendar(GameCore::Definition::Calendar &&);
     GameCore::Definition::Calendar & operator=(const GameCore::Definition::Calendar &);

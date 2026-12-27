@@ -38,5 +38,4 @@ namespace GameCore::Definition {
 inline void CivilizationLeader::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline CivilizationLeader::~CivilizationLeader() = default;
 }

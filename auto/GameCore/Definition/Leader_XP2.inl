@@ -36,5 +36,4 @@ namespace GameCore::Definition {
 inline const char * Leader_XP2::GetMinorCivBonusType() const { return m_MinorCivBonusType.IsValid() ? m_MinorCivBonusType.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Leader_XP2::~Leader_XP2() = default;
 }

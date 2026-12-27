@@ -28,7 +28,6 @@ public:
     CityName() = default;
     // XP2 declaration 0x2279910
     // XP2 declaration 0x2279950
-    virtual ~CityName();
     CityName(const GameCore::Definition::CityName &);
     CityName(GameCore::Definition::CityName &&);
     GameCore::Definition::CityName & operator=(const GameCore::Definition::CityName &);

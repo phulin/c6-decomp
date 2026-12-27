@@ -86,7 +86,6 @@ namespace GameCore::Definition {
 inline const char * GreatWorkObjectType::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
 }
 namespace GameCore::Definition {
-inline GreatWorkObjectType::~GreatWorkObjectType() = default;
 }
 namespace GameCore::Definition {
 inline const BuildingReferenceCollection & GreatWorkObjectType::GetBuildingCollection() const {

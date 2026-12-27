@@ -17,5 +17,4 @@ namespace GameCore::Definition {
 inline const char * Policy_GovernmentExclusive_XP2::GetGovernmentType() const { return m_GovernmentType.IsValid() ? m_GovernmentType.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Policy_GovernmentExclusive_XP2::~Policy_GovernmentExclusive_XP2() = default;
 }

@@ -27,7 +27,6 @@ public:
     MapTemperature() = default;
     // XP2 declaration 0x227de30
     // XP2 declaration 0x227de70
-    virtual ~MapTemperature();
     MapTemperature(const GameCore::Definition::MapTemperature &);
     MapTemperature(GameCore::Definition::MapTemperature &&);
     GameCore::Definition::MapTemperature & operator=(const GameCore::Definition::MapTemperature &);

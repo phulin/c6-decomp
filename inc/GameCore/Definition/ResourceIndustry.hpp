@@ -26,7 +26,6 @@ public:
     ResourceIndustry() = default;
     // XP2 declaration 0x227fd20
     // XP2 declaration 0x227fd60
-    virtual ~ResourceIndustry();
     ResourceIndustry(const GameCore::Definition::ResourceIndustry &);
     ResourceIndustry(GameCore::Definition::ResourceIndustry &&);
     GameCore::Definition::ResourceIndustry & operator=(const GameCore::Definition::ResourceIndustry &);

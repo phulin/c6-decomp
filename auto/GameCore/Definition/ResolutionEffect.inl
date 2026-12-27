@@ -42,5 +42,4 @@ namespace GameCore::Definition {
 inline const char * ResolutionEffect::GetModifierId() const { return m_ModifierId.c_str(); }
 }
 namespace GameCore::Definition {
-inline ResolutionEffect::~ResolutionEffect() = default;
 }

@@ -28,7 +28,6 @@ public:
     Government_SlotCount() = default;
     // XP2 declaration 0x227c6a0
     // XP2 declaration 0x227c6d0
-    virtual ~Government_SlotCount();
     Government_SlotCount(const GameCore::Definition::Government_SlotCount &);
     Government_SlotCount(GameCore::Definition::Government_SlotCount &&);
     GameCore::Definition::Government_SlotCount & operator=(const GameCore::Definition::Government_SlotCount &);

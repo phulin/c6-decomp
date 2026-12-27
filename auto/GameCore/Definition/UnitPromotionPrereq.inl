@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline void UnitPromotionPrereq::SetUnitPromotionReference(const GameCore::Definition::UnitPromotion * unitPromotionReference) { m_UnitPromotionReference = unitPromotionReference; }
 }
 namespace GameCore::Definition {
-inline UnitPromotionPrereq::~UnitPromotionPrereq() = default;
 }

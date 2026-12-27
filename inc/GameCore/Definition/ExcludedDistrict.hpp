@@ -24,7 +24,6 @@ public:
     ExcludedDistrict() = default;
     // XP2 declaration 0x227bb50
     // XP2 declaration 0x227bb80
-    virtual ~ExcludedDistrict();
     ExcludedDistrict(const GameCore::Definition::ExcludedDistrict &);
     ExcludedDistrict(GameCore::Definition::ExcludedDistrict &&);
     GameCore::Definition::ExcludedDistrict & operator=(const GameCore::Definition::ExcludedDistrict &);

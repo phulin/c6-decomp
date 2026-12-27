@@ -76,7 +76,6 @@ void Era::SetWarmongerLevelDescription(const char * warmongerLevelDescription) {
 
 // Linux XP2 RVA 0x227b7f0
 // Linux XP2 RVA 0x227b8c0
-Era::~Era() = default;
 
 
 

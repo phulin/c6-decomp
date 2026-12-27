@@ -27,7 +27,6 @@ public:
     TerrainClass() = default;
     // XP2 declaration 0x2280e20
     // XP2 declaration 0x2280e60
-    virtual ~TerrainClass();
     TerrainClass(const GameCore::Definition::TerrainClass &);
     TerrainClass(GameCore::Definition::TerrainClass &&);
     GameCore::Definition::TerrainClass & operator=(const GameCore::Definition::TerrainClass &);

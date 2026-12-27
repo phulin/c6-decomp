@@ -43,5 +43,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Feature * Improvement_InvalidAdjacentFeature::GetFeatureReference() const { return m_FeatureReference; }
 }
 namespace GameCore::Definition {
-inline Improvement_InvalidAdjacentFeature::~Improvement_InvalidAdjacentFeature() = default;
 }

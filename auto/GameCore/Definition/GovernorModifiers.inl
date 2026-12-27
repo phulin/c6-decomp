@@ -29,5 +29,4 @@ namespace GameCore::Definition {
 inline void GovernorModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline GovernorModifiers::~GovernorModifiers() = default;
 }

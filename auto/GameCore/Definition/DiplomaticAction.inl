@@ -215,7 +215,6 @@ namespace GameCore::Definition {
 inline bool DiplomaticAction::IsAgreement() const { return m_Agreement; }
 }
 namespace GameCore::Definition {
-inline DiplomaticAction::~DiplomaticAction() = default;
 }
 namespace GameCore::Definition {
 inline const DiplomaticStateReferenceCollection & DiplomaticAction::GetValidStates() const {

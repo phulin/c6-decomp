@@ -29,7 +29,6 @@ inline void Improvement_XP2::ResolveProperties(::Database::IDatabaseQuery1 * que
 }
 }
 namespace GameCore::Definition {
-inline Improvement_XP2::~Improvement_XP2() = default;
 }
 namespace GameCore::Definition {
 inline void Improvement_XP2::SetDatabaseRowId(int32 rowId) {

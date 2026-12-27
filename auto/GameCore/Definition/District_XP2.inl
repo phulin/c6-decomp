@@ -57,5 +57,4 @@ inline void District_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query)
 }
 }
 namespace GameCore::Definition {
-inline District_XP2::~District_XP2() = default;
 }

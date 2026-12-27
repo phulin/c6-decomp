@@ -31,7 +31,6 @@ public:
     DiplomaticState() = default;
     // XP2 declaration 0x227a860
     // XP2 declaration 0x227a8b0
-    virtual ~DiplomaticState();
     DiplomaticState(const GameCore::Definition::DiplomaticState &);
     DiplomaticState(GameCore::Definition::DiplomaticState &&);
     GameCore::Definition::DiplomaticState & operator=(const GameCore::Definition::DiplomaticState &);

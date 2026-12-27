@@ -41,5 +41,4 @@ inline void Project_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) 
 }
 }
 namespace GameCore::Definition {
-inline Project_XP1::~Project_XP1() = default;
 }

@@ -24,7 +24,6 @@ public:
     UnitOperation_XP2() = default;
     // XP2 declaration 0x2281790
     // XP2 declaration 0x22817c0
-    virtual ~UnitOperation_XP2();
     UnitOperation_XP2(const GameCore::Definition::UnitOperation_XP2 &);
     UnitOperation_XP2(GameCore::Definition::UnitOperation_XP2 &&);
     GameCore::Definition::UnitOperation_XP2 & operator=(const GameCore::Definition::UnitOperation_XP2 &);

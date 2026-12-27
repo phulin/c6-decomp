@@ -66,7 +66,6 @@ namespace GameCore::Definition {
 inline void Building_GreatWork::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Building_GreatWork::~Building_GreatWork() = default;
 }
 namespace GameCore::Definition {
 inline const GreatWorkObjectTypeReferenceCollection & Building_GreatWork::GetValidObjectTypes() const {

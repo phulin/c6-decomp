@@ -45,5 +45,4 @@ inline void VotingBlocker::ResolveProperties(::Database::IDatabaseQuery1 * query
 }
 }
 namespace GameCore::Definition {
-inline VotingBlocker::~VotingBlocker() = default;
 }

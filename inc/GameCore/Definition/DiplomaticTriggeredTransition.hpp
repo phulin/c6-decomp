@@ -31,7 +31,6 @@ public:
     DiplomaticTriggeredTransition() = default;
     // XP2 declaration 0x227aa30
     // XP2 declaration 0x227aa70
-    virtual ~DiplomaticTriggeredTransition();
     DiplomaticTriggeredTransition(const GameCore::Definition::DiplomaticTriggeredTransition &);
     DiplomaticTriggeredTransition(GameCore::Definition::DiplomaticTriggeredTransition &&);
     GameCore::Definition::DiplomaticTriggeredTransition & operator=(const GameCore::Definition::DiplomaticTriggeredTransition &);

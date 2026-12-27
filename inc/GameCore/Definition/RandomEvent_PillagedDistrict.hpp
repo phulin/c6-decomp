@@ -24,7 +24,6 @@ public:
     RandomEvent_PillagedDistrict() = default;
     // XP2 declaration 0x227f7d0
     // XP2 declaration 0x227f800
-    virtual ~RandomEvent_PillagedDistrict();
     RandomEvent_PillagedDistrict(const GameCore::Definition::RandomEvent_PillagedDistrict &);
     RandomEvent_PillagedDistrict(GameCore::Definition::RandomEvent_PillagedDistrict &&);
     GameCore::Definition::RandomEvent_PillagedDistrict & operator=(const GameCore::Definition::RandomEvent_PillagedDistrict &);

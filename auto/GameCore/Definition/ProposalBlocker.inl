@@ -38,5 +38,4 @@ inline void ProposalBlocker::ResolveProperties(::Database::IDatabaseQuery1 * que
 }
 }
 namespace GameCore::Definition {
-inline ProposalBlocker::~ProposalBlocker() = default;
 }

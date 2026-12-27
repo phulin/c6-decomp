@@ -41,7 +41,6 @@ public:
     Leader() = default;
     // XP2 declaration 0x227db30
     // XP2 declaration 0x227dbb0
-    virtual ~Leader();
     Leader(const GameCore::Definition::Leader &);
     Leader(GameCore::Definition::Leader &&);
     GameCore::Definition::Leader & operator=(const GameCore::Definition::Leader &);

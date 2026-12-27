@@ -32,5 +32,4 @@ namespace GameCore::Definition {
 inline const char * PrevailingWind::GetDirectionType() const { return m_DirectionType.c_str(); }
 }
 namespace GameCore::Definition {
-inline PrevailingWind::~PrevailingWind() = default;
 }

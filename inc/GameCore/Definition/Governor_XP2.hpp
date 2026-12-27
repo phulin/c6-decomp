@@ -23,7 +23,6 @@ public:
     Governor_XP2() = default;
     // XP2 declaration 0x227cb30
     // XP2 declaration 0x227cb60
-    virtual ~Governor_XP2();
     Governor_XP2(const GameCore::Definition::Governor_XP2 &);
     Governor_XP2(GameCore::Definition::Governor_XP2 &&);
     GameCore::Definition::Governor_XP2 & operator=(const GameCore::Definition::Governor_XP2 &);

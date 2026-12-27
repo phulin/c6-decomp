@@ -24,7 +24,6 @@ public:
     TurnTimer() = default;
     // XP2 declaration 0x22810e0
     // XP2 declaration 0x2281120
-    virtual ~TurnTimer();
     TurnTimer(const GameCore::Definition::TurnTimer &);
     TurnTimer(GameCore::Definition::TurnTimer &&);
     GameCore::Definition::TurnTimer & operator=(const GameCore::Definition::TurnTimer &);

@@ -24,7 +24,6 @@ public:
     ExcludedAdjacency() = default;
     // XP2 declaration 0x227bb00
     // XP2 declaration 0x227bb30
-    virtual ~ExcludedAdjacency();
     ExcludedAdjacency(const GameCore::Definition::ExcludedAdjacency &);
     ExcludedAdjacency(GameCore::Definition::ExcludedAdjacency &&);
     GameCore::Definition::ExcludedAdjacency & operator=(const GameCore::Definition::ExcludedAdjacency &);

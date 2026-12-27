@@ -46,5 +46,4 @@ inline const char * AllowedMove::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline AllowedMove::~AllowedMove() = default;
 }

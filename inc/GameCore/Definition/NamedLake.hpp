@@ -26,7 +26,6 @@ public:
     NamedLake() = default;
     // XP2 declaration 0x227e2d0
     // XP2 declaration 0x227e310
-    virtual ~NamedLake();
     NamedLake(const GameCore::Definition::NamedLake &);
     NamedLake(GameCore::Definition::NamedLake &&);
     GameCore::Definition::NamedLake & operator=(const GameCore::Definition::NamedLake &);

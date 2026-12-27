@@ -85,5 +85,4 @@ namespace GameCore::Definition {
 inline const char * Unit_XP2::GetResourceMaintenanceType() const { return m_ResourceMaintenanceType.IsValid() ? m_ResourceMaintenanceType.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Unit_XP2::~Unit_XP2() = default;
 }

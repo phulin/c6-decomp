@@ -35,7 +35,6 @@ public:
     CivilizationLevel() = default;
     // XP2 declaration 0x227a070
     // XP2 declaration 0x227a0a0
-    virtual ~CivilizationLevel();
     CivilizationLevel(const GameCore::Definition::CivilizationLevel &);
     CivilizationLevel(GameCore::Definition::CivilizationLevel &&);
     GameCore::Definition::CivilizationLevel & operator=(const GameCore::Definition::CivilizationLevel &);

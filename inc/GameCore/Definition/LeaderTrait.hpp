@@ -22,7 +22,6 @@ public:
     LeaderTrait() = default;
     // XP2 declaration 0x227dc30
     // XP2 declaration 0x227dc60
-    virtual ~LeaderTrait();
     LeaderTrait(const GameCore::Definition::LeaderTrait &);
     LeaderTrait(GameCore::Definition::LeaderTrait &&);
     GameCore::Definition::LeaderTrait & operator=(const GameCore::Definition::LeaderTrait &);

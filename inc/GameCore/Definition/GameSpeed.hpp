@@ -35,7 +35,6 @@ public:
     GameSpeed() = default;
     // XP2 declaration 0x227c100
     // XP2 declaration 0x227c150
-    virtual ~GameSpeed();
     GameSpeed(const GameCore::Definition::GameSpeed &);
     GameSpeed(GameCore::Definition::GameSpeed &&);
     GameCore::Definition::GameSpeed & operator=(const GameCore::Definition::GameSpeed &);

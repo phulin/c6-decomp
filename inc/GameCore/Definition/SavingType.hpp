@@ -22,7 +22,6 @@ public:
     SavingType() = default;
     // XP2 declaration 0x2280170
     // XP2 declaration 0x22801a0
-    virtual ~SavingType();
     SavingType(const GameCore::Definition::SavingType &);
     SavingType(GameCore::Definition::SavingType &&);
     GameCore::Definition::SavingType & operator=(const GameCore::Definition::SavingType &);

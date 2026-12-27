@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Project * Project_ResourceCost::GetProjectReference() const { return m_ProjectReference; }
 }
 namespace GameCore::Definition {
-inline Project_ResourceCost::~Project_ResourceCost() = default;
 }

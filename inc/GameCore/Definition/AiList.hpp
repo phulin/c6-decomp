@@ -31,7 +31,6 @@ public:
     AiList() = default;
     // XP2 declaration 0x2278440
     // XP2 declaration 0x22784a0
-    virtual ~AiList();
     AiList(const GameCore::Definition::AiList &);
     AiList(GameCore::Definition::AiList &&);
     GameCore::Definition::AiList & operator=(const GameCore::Definition::AiList &);

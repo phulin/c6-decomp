@@ -44,7 +44,6 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * Map_GreatPersonClass::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 }
 namespace GameCore::Definition {
-inline Map_GreatPersonClass::~Map_GreatPersonClass() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> Map_GreatPersonClass::GetMaxWorldInstances() const {

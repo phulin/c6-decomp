@@ -48,7 +48,6 @@ inline const char * TurnSegment::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline TurnSegment::~TurnSegment() = default;
 }
 namespace GameCore::Definition {
 inline int32 TurnSegment::GetDatabaseRowId() const noexcept {

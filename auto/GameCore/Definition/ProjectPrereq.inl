@@ -51,5 +51,4 @@ namespace GameCore::Definition {
 inline void ProjectPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline ProjectPrereq::~ProjectPrereq() = default;
 }

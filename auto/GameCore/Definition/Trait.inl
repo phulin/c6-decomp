@@ -48,7 +48,6 @@ namespace GameCore::Definition {
 inline const char * Trait::GetName() const { return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline Trait::~Trait() = default;
 }
 namespace GameCore::Definition {
 inline void Trait::SetModifierCollection(TraitModifierReferenceCollection && modifierCollection) {

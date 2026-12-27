@@ -77,7 +77,6 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::RandomEvent * RandomEvent_Damage::GetRandomEventReference() const { return m_RandomEventReference; }
 }
 namespace GameCore::Definition {
-inline RandomEvent_Damage::~RandomEvent_Damage() = default;
 }
 namespace GameCore::Definition {
 inline void RandomEvent_Damage::SetCoastalLowlandPercentage(const GameCore::Optional<int> & coastalLowlandPercentage) {

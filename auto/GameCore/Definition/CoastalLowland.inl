@@ -68,5 +68,4 @@ namespace GameCore::Definition {
 inline const char * CoastalLowland::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline CoastalLowland::~CoastalLowland() = default;
 }

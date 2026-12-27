@@ -77,5 +77,4 @@ namespace GameCore::Definition {
 inline const char * LoyaltyLevel::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline LoyaltyLevel::~LoyaltyLevel() = default;
 }

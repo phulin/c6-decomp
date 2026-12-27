@@ -22,7 +22,6 @@ public:
     Strategy_Priority() = default;
     // XP2 declaration 0x2280960
     // XP2 declaration 0x2280990
-    virtual ~Strategy_Priority();
     Strategy_Priority(const GameCore::Definition::Strategy_Priority &);
     Strategy_Priority(GameCore::Definition::Strategy_Priority &&);
     GameCore::Definition::Strategy_Priority & operator=(const GameCore::Definition::Strategy_Priority &);

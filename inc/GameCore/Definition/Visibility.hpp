@@ -24,7 +24,6 @@ public:
     Visibility() = default;
     // XP2 declaration 0x2281cb0
     // XP2 declaration 0x2281ce0
-    virtual ~Visibility();
     Visibility(const GameCore::Definition::Visibility &);
     Visibility(GameCore::Definition::Visibility &&);
     GameCore::Definition::Visibility & operator=(const GameCore::Definition::Visibility &);

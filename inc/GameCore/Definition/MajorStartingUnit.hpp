@@ -38,7 +38,6 @@ public:
     MajorStartingUnit() = default;
     // XP2 declaration 0x227dd30
     // XP2 declaration 0x227dd70
-    virtual ~MajorStartingUnit();
     MajorStartingUnit(const GameCore::Definition::MajorStartingUnit &);
     MajorStartingUnit(GameCore::Definition::MajorStartingUnit &&);
     GameCore::Definition::MajorStartingUnit & operator=(const GameCore::Definition::MajorStartingUnit &);

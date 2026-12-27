@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline void Improvement_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Improvement_YieldChange::~Improvement_YieldChange() = default;
 }

@@ -28,7 +28,6 @@ public:
     Project_BuildingCost() = default;
     // XP2 declaration 0x227eca0
     // XP2 declaration 0x227ecd0
-    virtual ~Project_BuildingCost();
     Project_BuildingCost(const GameCore::Definition::Project_BuildingCost &);
     Project_BuildingCost(GameCore::Definition::Project_BuildingCost &&);
     GameCore::Definition::Project_BuildingCost & operator=(const GameCore::Definition::Project_BuildingCost &);

@@ -34,7 +34,6 @@ public:
     Improvement_ValidTerrain() = default;
     // XP2 declaration 0x227d970
     // XP2 declaration 0x227d9b0
-    virtual ~Improvement_ValidTerrain();
     Improvement_ValidTerrain(const GameCore::Definition::Improvement_ValidTerrain &);
     Improvement_ValidTerrain(GameCore::Definition::Improvement_ValidTerrain &&);
     GameCore::Definition::Improvement_ValidTerrain & operator=(const GameCore::Definition::Improvement_ValidTerrain &);

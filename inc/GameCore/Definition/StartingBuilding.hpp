@@ -35,7 +35,6 @@ public:
     StartingBuilding() = default;
     // XP2 declaration 0x22806d0
     // XP2 declaration 0x2280710
-    virtual ~StartingBuilding();
     StartingBuilding(const GameCore::Definition::StartingBuilding &);
     StartingBuilding(GameCore::Definition::StartingBuilding &&);
     GameCore::Definition::StartingBuilding & operator=(const GameCore::Definition::StartingBuilding &);

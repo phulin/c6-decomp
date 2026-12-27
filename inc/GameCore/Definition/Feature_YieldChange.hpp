@@ -27,7 +27,6 @@ public:
     Feature_YieldChange() = default;
     // XP2 declaration 0x227c040
     // XP2 declaration 0x227c070
-    virtual ~Feature_YieldChange();
     Feature_YieldChange(const GameCore::Definition::Feature_YieldChange &);
     Feature_YieldChange(GameCore::Definition::Feature_YieldChange &&);
     GameCore::Definition::Feature_YieldChange & operator=(const GameCore::Definition::Feature_YieldChange &);

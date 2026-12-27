@@ -23,7 +23,6 @@ public:
     SettlementPreference() = default;
     // XP2 declaration 0x2280400
     // XP2 declaration 0x2280430
-    virtual ~SettlementPreference();
     SettlementPreference(const GameCore::Definition::SettlementPreference &);
     SettlementPreference(GameCore::Definition::SettlementPreference &&);
     GameCore::Definition::SettlementPreference & operator=(const GameCore::Definition::SettlementPreference &);

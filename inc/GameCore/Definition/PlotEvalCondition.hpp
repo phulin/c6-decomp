@@ -29,7 +29,6 @@ public:
     PlotEvalCondition() = default;
     // XP2 declaration 0x227e820
     // XP2 declaration 0x227e860
-    virtual ~PlotEvalCondition();
     PlotEvalCondition(const GameCore::Definition::PlotEvalCondition &);
     PlotEvalCondition(GameCore::Definition::PlotEvalCondition &&);
     GameCore::Definition::PlotEvalCondition & operator=(const GameCore::Definition::PlotEvalCondition &);

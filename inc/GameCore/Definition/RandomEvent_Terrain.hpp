@@ -24,7 +24,6 @@ public:
     RandomEvent_Terrain() = default;
     // XP2 declaration 0x227f870
     // XP2 declaration 0x227f8a0
-    virtual ~RandomEvent_Terrain();
     RandomEvent_Terrain(const GameCore::Definition::RandomEvent_Terrain &);
     RandomEvent_Terrain(GameCore::Definition::RandomEvent_Terrain &&);
     GameCore::Definition::RandomEvent_Terrain & operator=(const GameCore::Definition::RandomEvent_Terrain &);

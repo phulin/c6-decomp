@@ -40,5 +40,4 @@ namespace GameCore::Definition {
 inline void CivicPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline CivicPrereq::~CivicPrereq() = default;
 }

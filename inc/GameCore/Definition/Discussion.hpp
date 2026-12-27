@@ -35,7 +35,6 @@ public:
     Discussion() = default;
     // XP2 declaration 0x227abc0
     // XP2 declaration 0x227ac20
-    virtual ~Discussion();
     Discussion(const GameCore::Definition::Discussion &);
     Discussion(GameCore::Definition::Discussion &&);
     GameCore::Definition::Discussion & operator=(const GameCore::Definition::Discussion &);

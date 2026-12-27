@@ -24,7 +24,6 @@ public:
     CivilizationCitizenName() = default;
     // XP2 declaration 0x2279fb0
     // XP2 declaration 0x2279fe0
-    virtual ~CivilizationCitizenName();
     CivilizationCitizenName(const GameCore::Definition::CivilizationCitizenName &);
     CivilizationCitizenName(GameCore::Definition::CivilizationCitizenName &&);
     GameCore::Definition::CivilizationCitizenName & operator=(const GameCore::Definition::CivilizationCitizenName &);

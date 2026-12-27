@@ -23,7 +23,6 @@ public:
     GameSpeed_Duration() = default;
     // XP2 declaration 0x227c1d0
     // XP2 declaration 0x227c200
-    virtual ~GameSpeed_Duration();
     GameSpeed_Duration(const GameCore::Definition::GameSpeed_Duration &);
     GameSpeed_Duration(GameCore::Definition::GameSpeed_Duration &&);
     GameCore::Definition::GameSpeed_Duration & operator=(const GameCore::Definition::GameSpeed_Duration &);

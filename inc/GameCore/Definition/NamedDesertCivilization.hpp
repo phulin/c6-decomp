@@ -24,7 +24,6 @@ public:
     NamedDesertCivilization() = default;
     // XP2 declaration 0x227e280
     // XP2 declaration 0x227e2b0
-    virtual ~NamedDesertCivilization();
     NamedDesertCivilization(const GameCore::Definition::NamedDesertCivilization &);
     NamedDesertCivilization(GameCore::Definition::NamedDesertCivilization &&);
     GameCore::Definition::NamedDesertCivilization & operator=(const GameCore::Definition::NamedDesertCivilization &);

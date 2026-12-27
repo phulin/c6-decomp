@@ -38,7 +38,6 @@ inline void Feature_UnitMovement::ResolveProperties(::Database::IDatabaseQuery1 
 }
 }
 namespace GameCore::Definition {
-inline Feature_UnitMovement::~Feature_UnitMovement() = default;
 }
 namespace GameCore::Definition {
 inline bool Feature_UnitMovement::IsAllowDestination() const {

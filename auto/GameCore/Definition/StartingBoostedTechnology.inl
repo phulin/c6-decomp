@@ -43,5 +43,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Technology * StartingBoostedTechnology::GetTechnologyReference() const { return m_TechnologyReference; }
 }
 namespace GameCore::Definition {
-inline StartingBoostedTechnology::~StartingBoostedTechnology() = default;
 }

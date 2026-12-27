@@ -32,7 +32,6 @@ public:
     GovernorPromotion() = default;
     // XP2 declaration 0x227c900
     // XP2 declaration 0x227c950
-    virtual ~GovernorPromotion();
     GovernorPromotion(const GameCore::Definition::GovernorPromotion &);
     GovernorPromotion(GameCore::Definition::GovernorPromotion &&);
     GameCore::Definition::GovernorPromotion & operator=(const GameCore::Definition::GovernorPromotion &);

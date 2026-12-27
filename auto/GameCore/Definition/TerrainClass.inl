@@ -55,7 +55,6 @@ inline const char * TerrainClass::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline TerrainClass::~TerrainClass() = default;
 }
 namespace GameCore::Definition {
 inline void TerrainClass::SetTerrains(TerrainReferenceCollection && terrains) {

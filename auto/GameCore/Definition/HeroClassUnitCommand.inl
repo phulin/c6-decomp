@@ -53,7 +53,6 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassReference() const { return m_HeroClassReference; }
 }
 namespace GameCore::Definition {
-inline HeroClassUnitCommand::~HeroClassUnitCommand() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<bool> HeroClassUnitCommand::IsPassive() const {

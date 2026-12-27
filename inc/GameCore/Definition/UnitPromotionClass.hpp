@@ -28,7 +28,6 @@ public:
     UnitPromotionClass() = default;
     // XP2 declaration 0x22818b0
     // XP2 declaration 0x22818f0
-    virtual ~UnitPromotionClass();
     UnitPromotionClass(const GameCore::Definition::UnitPromotionClass &);
     UnitPromotionClass(GameCore::Definition::UnitPromotionClass &&);
     GameCore::Definition::UnitPromotionClass & operator=(const GameCore::Definition::UnitPromotionClass &);

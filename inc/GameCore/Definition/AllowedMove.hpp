@@ -25,7 +25,6 @@ public:
     AllowedMove() = default;
     // XP2 declaration 0x2278650
     // XP2 declaration 0x2278680
-    virtual ~AllowedMove();
     AllowedMove(const GameCore::Definition::AllowedMove &);
     AllowedMove(GameCore::Definition::AllowedMove &&);
     GameCore::Definition::AllowedMove & operator=(const GameCore::Definition::AllowedMove &);

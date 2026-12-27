@@ -120,5 +120,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonIndividual * DiplomaticVisibilitySource::GetGreatPersonIndividualReference() const { return m_GreatPersonIndividualReference; }
 }
 namespace GameCore::Definition {
-inline DiplomaticVisibilitySource::~DiplomaticVisibilitySource() = default;
 }

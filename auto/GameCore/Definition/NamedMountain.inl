@@ -50,7 +50,6 @@ namespace GameCore::Definition {
 inline const char * NamedMountain::GetName() const { return m_Name.c_str(); }
 }
 namespace GameCore::Definition {
-inline NamedMountain::~NamedMountain() = default;
 }
 namespace GameCore::Definition {
 inline void NamedMountain::SetMountainCivilizations(CivilizationReferenceCollection && mountainCivilizations) {

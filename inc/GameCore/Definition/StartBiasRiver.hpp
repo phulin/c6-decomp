@@ -25,7 +25,6 @@ public:
     StartBiasRiver() = default;
     // XP2 declaration 0x22804f0
     // XP2 declaration 0x2280520
-    virtual ~StartBiasRiver();
     StartBiasRiver(const GameCore::Definition::StartBiasRiver &);
     StartBiasRiver(GameCore::Definition::StartBiasRiver &&);
     GameCore::Definition::StartBiasRiver & operator=(const GameCore::Definition::StartBiasRiver &);

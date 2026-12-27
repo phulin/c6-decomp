@@ -31,7 +31,6 @@ public:
     Unit_RockbandResult_XP2() = default;
     // XP2 declaration 0x2281b80
     // XP2 declaration 0x2281bc0
-    virtual ~Unit_RockbandResult_XP2();
     Unit_RockbandResult_XP2(const GameCore::Definition::Unit_RockbandResult_XP2 &);
     Unit_RockbandResult_XP2(GameCore::Definition::Unit_RockbandResult_XP2 &&);
     GameCore::Definition::Unit_RockbandResult_XP2 & operator=(const GameCore::Definition::Unit_RockbandResult_XP2 &);

@@ -47,5 +47,4 @@ namespace GameCore::Definition {
 inline void StartBiasResource::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 }
 namespace GameCore::Definition {
-inline StartBiasResource::~StartBiasResource() = default;
 }

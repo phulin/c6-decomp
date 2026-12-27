@@ -27,7 +27,6 @@ public:
     Building_GreatPersonPoint() = default;
     // XP2 declaration 0x2279540
     // XP2 declaration 0x2279570
-    virtual ~Building_GreatPersonPoint();
     Building_GreatPersonPoint(const GameCore::Definition::Building_GreatPersonPoint &);
     Building_GreatPersonPoint(GameCore::Definition::Building_GreatPersonPoint &&);
     GameCore::Definition::Building_GreatPersonPoint & operator=(const GameCore::Definition::Building_GreatPersonPoint &);

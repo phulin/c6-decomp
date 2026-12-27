@@ -55,5 +55,4 @@ namespace GameCore::Definition {
 inline const char * MinorCivBonus::GetMinorCivBonusType() const { return m_MinorCivBonusType.c_str(); }
 }
 namespace GameCore::Definition {
-inline MinorCivBonus::~MinorCivBonus() = default;
 }

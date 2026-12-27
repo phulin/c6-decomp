@@ -43,5 +43,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Terrain * Improvement_ValidAdjacentTerrain::GetTerrainReference() const { return m_TerrainReference; }
 }
 namespace GameCore::Definition {
-inline Improvement_ValidAdjacentTerrain::~Improvement_ValidAdjacentTerrain() = default;
 }

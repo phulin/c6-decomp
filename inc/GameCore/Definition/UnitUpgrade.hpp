@@ -26,7 +26,6 @@ public:
     UnitUpgrade() = default;
     // XP2 declaration 0x2281a40
     // XP2 declaration 0x2281a70
-    virtual ~UnitUpgrade();
     UnitUpgrade(const GameCore::Definition::UnitUpgrade &);
     UnitUpgrade(GameCore::Definition::UnitUpgrade &&);
     GameCore::Definition::UnitUpgrade & operator=(const GameCore::Definition::UnitUpgrade &);

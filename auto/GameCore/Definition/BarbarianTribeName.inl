@@ -69,7 +69,6 @@ inline const char * BarbarianTribeName::GetRaidingBehaviorTree() const {
 }
 }
 namespace GameCore::Definition {
-inline BarbarianTribeName::~BarbarianTribeName() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> BarbarianTribeName::GetNumMilitary() const {

@@ -22,7 +22,6 @@ public:
     RandomAgendaCivicTag() = default;
     // XP2 declaration 0x227f170
     // XP2 declaration 0x227f1a0
-    virtual ~RandomAgendaCivicTag();
     RandomAgendaCivicTag(const GameCore::Definition::RandomAgendaCivicTag &);
     RandomAgendaCivicTag(GameCore::Definition::RandomAgendaCivicTag &&);
     GameCore::Definition::RandomAgendaCivicTag & operator=(const GameCore::Definition::RandomAgendaCivicTag &);

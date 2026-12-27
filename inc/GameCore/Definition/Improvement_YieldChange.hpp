@@ -27,7 +27,6 @@ public:
     Improvement_YieldChange() = default;
     // XP2 declaration 0x227da20
     // XP2 declaration 0x227da50
-    virtual ~Improvement_YieldChange();
     Improvement_YieldChange(const GameCore::Definition::Improvement_YieldChange &);
     Improvement_YieldChange(GameCore::Definition::Improvement_YieldChange &&);
     GameCore::Definition::Improvement_YieldChange & operator=(const GameCore::Definition::Improvement_YieldChange &);

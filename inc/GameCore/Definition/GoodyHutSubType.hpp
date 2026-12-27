@@ -36,7 +36,6 @@ public:
     GoodyHutSubType() = default;
     // XP2 declaration 0x227c3b0
     // XP2 declaration 0x227c3f0
-    virtual ~GoodyHutSubType();
     GoodyHutSubType(const GameCore::Definition::GoodyHutSubType &);
     GoodyHutSubType(GameCore::Definition::GoodyHutSubType &&);
     GameCore::Definition::GoodyHutSubType & operator=(const GameCore::Definition::GoodyHutSubType &);

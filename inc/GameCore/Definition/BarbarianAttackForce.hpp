@@ -39,7 +39,6 @@ public:
     BarbarianAttackForce() = default;
     // XP2 declaration 0x22786f0
     // XP2 declaration 0x2278750
-    virtual ~BarbarianAttackForce();
     BarbarianAttackForce(const GameCore::Definition::BarbarianAttackForce &);
     BarbarianAttackForce(GameCore::Definition::BarbarianAttackForce &&);
     GameCore::Definition::BarbarianAttackForce & operator=(const GameCore::Definition::BarbarianAttackForce &);

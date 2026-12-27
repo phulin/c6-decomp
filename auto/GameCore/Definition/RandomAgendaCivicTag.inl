@@ -29,5 +29,4 @@ namespace GameCore::Definition {
 inline void RandomAgendaCivicTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline RandomAgendaCivicTag::~RandomAgendaCivicTag() = default;
 }

@@ -47,7 +47,6 @@ public:
     Civilization() = default;
     // XP2 declaration 0x2279d90
     // XP2 declaration 0x2279e40
-    virtual ~Civilization();
     Civilization(const GameCore::Definition::Civilization &);
     Civilization(GameCore::Definition::Civilization &&);
     GameCore::Definition::Civilization & operator=(const GameCore::Definition::Civilization &);

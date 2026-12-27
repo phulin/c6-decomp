@@ -36,5 +36,4 @@ inline void Improvement_MODE::ResolveProperties(::Database::IDatabaseQuery1 * qu
 }
 }
 namespace GameCore::Definition {
-inline Improvement_MODE::~Improvement_MODE() = default;
 }

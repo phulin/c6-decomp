@@ -40,5 +40,4 @@ namespace GameCore::Definition {
 inline const char * GovernorPromotionModifier::GetModifierId() const { return m_ModifierId.c_str(); }
 }
 namespace GameCore::Definition {
-inline GovernorPromotionModifier::~GovernorPromotionModifier() = default;
 }

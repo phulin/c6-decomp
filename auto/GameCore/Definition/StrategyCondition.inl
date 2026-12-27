@@ -50,5 +50,4 @@ namespace GameCore::Definition {
 inline void StrategyCondition::SetStrategyReference(const GameCore::Definition::Strategy * strategyReference) { m_StrategyReference = strategyReference; }
 }
 namespace GameCore::Definition {
-inline StrategyCondition::~StrategyCondition() = default;
 }

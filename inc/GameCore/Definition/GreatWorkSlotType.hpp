@@ -22,7 +22,6 @@ public:
     GreatWorkSlotType() = default;
     // XP2 declaration 0x227cf40
     // XP2 declaration 0x227cf70
-    virtual ~GreatWorkSlotType();
     GreatWorkSlotType(const GameCore::Definition::GreatWorkSlotType &);
     GreatWorkSlotType(GameCore::Definition::GreatWorkSlotType &&);
     GameCore::Definition::GreatWorkSlotType & operator=(const GameCore::Definition::GreatWorkSlotType &);

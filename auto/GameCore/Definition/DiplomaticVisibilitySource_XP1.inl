@@ -37,5 +37,4 @@ inline void DiplomaticVisibilitySource_XP1::ResolveProperties(::Database::IDatab
 }
 }
 namespace GameCore::Definition {
-inline DiplomaticVisibilitySource_XP1::~DiplomaticVisibilitySource_XP1() = default;
 }

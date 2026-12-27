@@ -28,7 +28,6 @@ public:
     CoastalLowland() = default;
     // XP2 declaration 0x227a140
     // XP2 declaration 0x227a190
-    virtual ~CoastalLowland();
     CoastalLowland(const GameCore::Definition::CoastalLowland &);
     CoastalLowland(GameCore::Definition::CoastalLowland &&);
     GameCore::Definition::CoastalLowland & operator=(const GameCore::Definition::CoastalLowland &);

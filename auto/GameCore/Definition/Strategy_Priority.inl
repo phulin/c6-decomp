@@ -37,5 +37,4 @@ namespace GameCore::Definition {
 inline void Strategy_Priority::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline Strategy_Priority::~Strategy_Priority() = default;
 }

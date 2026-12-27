@@ -36,7 +36,6 @@ inline void Era_XP1::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Era_XP1::~Era_XP1() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> Era_XP1::GetGameEraMaximumTurns() const {

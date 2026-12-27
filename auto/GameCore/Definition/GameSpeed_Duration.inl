@@ -35,5 +35,4 @@ namespace GameCore::Definition {
 inline void GameSpeed_Duration::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline GameSpeed_Duration::~GameSpeed_Duration() = default;
 }

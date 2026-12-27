@@ -36,7 +36,6 @@ public:
     DiplomaticStateTransition() = default;
     // XP2 declaration 0x227a980
     // XP2 declaration 0x227a9c0
-    virtual ~DiplomaticStateTransition();
     DiplomaticStateTransition(const GameCore::Definition::DiplomaticStateTransition &);
     DiplomaticStateTransition(GameCore::Definition::DiplomaticStateTransition &&);
     GameCore::Definition::DiplomaticStateTransition & operator=(const GameCore::Definition::DiplomaticStateTransition &);

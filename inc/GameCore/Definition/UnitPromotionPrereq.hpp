@@ -25,7 +25,6 @@ public:
     UnitPromotionPrereq() = default;
     // XP2 declaration 0x2281940
     // XP2 declaration 0x2281970
-    virtual ~UnitPromotionPrereq();
     UnitPromotionPrereq(const GameCore::Definition::UnitPromotionPrereq &);
     UnitPromotionPrereq(GameCore::Definition::UnitPromotionPrereq &&);
     GameCore::Definition::UnitPromotionPrereq & operator=(const GameCore::Definition::UnitPromotionPrereq &);

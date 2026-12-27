@@ -27,7 +27,6 @@ public:
     Feature_XP2() = default;
     // XP2 declaration 0x227bff0
     // XP2 declaration 0x227c020
-    virtual ~Feature_XP2();
     Feature_XP2(const GameCore::Definition::Feature_XP2 &);
     Feature_XP2(GameCore::Definition::Feature_XP2 &&);
     GameCore::Definition::Feature_XP2 & operator=(const GameCore::Definition::Feature_XP2 &);

@@ -32,5 +32,4 @@ namespace GameCore::Definition {
 inline void CommemorationModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline CommemorationModifiers::~CommemorationModifiers() = default;
 }

@@ -32,7 +32,6 @@ public:
     UnitAbility() = default;
     // XP2 declaration 0x2281450
     // XP2 declaration 0x2281490
-    virtual ~UnitAbility();
     UnitAbility(const GameCore::Definition::UnitAbility &);
     UnitAbility(GameCore::Definition::UnitAbility &&);
     GameCore::Definition::UnitAbility & operator=(const GameCore::Definition::UnitAbility &);

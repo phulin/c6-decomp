@@ -66,5 +66,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Civic * Improvement_BonusYieldChange::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
 }
 namespace GameCore::Definition {
-inline Improvement_BonusYieldChange::~Improvement_BonusYieldChange() = default;
 }

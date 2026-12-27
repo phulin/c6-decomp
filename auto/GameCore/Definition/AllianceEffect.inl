@@ -14,5 +14,4 @@ namespace GameCore::Definition {
 inline void AllianceEffect::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline AllianceEffect::~AllianceEffect() = default;
 }

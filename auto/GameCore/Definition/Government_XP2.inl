@@ -32,5 +32,4 @@ inline void Government_XP2::ResolveProperties(::Database::IDatabaseQuery1 * quer
 }
 }
 namespace GameCore::Definition {
-inline Government_XP2::~Government_XP2() = default;
 }

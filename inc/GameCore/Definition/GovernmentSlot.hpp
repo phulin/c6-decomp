@@ -24,7 +24,6 @@ public:
     GovernmentSlot() = default;
     // XP2 declaration 0x227c600
     // XP2 declaration 0x227c630
-    virtual ~GovernmentSlot();
     GovernmentSlot(const GameCore::Definition::GovernmentSlot &);
     GovernmentSlot(GameCore::Definition::GovernmentSlot &&);
     GameCore::Definition::GovernmentSlot & operator=(const GameCore::Definition::GovernmentSlot &);

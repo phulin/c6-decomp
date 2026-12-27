@@ -48,5 +48,4 @@ inline const char * UnitAiInfo::GetUnitType() const {
 }
 }
 namespace GameCore::Definition {
-inline UnitAiInfo::~UnitAiInfo() = default;
 }

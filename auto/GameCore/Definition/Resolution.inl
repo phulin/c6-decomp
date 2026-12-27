@@ -6,7 +6,6 @@
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
 namespace GameCore::Definition {
-inline Resolution::~Resolution() = default;
 }
 namespace GameCore::Definition {
 inline int32 Resolution::GetDatabaseRowId() const noexcept {

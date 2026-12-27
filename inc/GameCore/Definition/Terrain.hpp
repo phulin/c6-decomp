@@ -46,7 +46,6 @@ public:
     Terrain() = default;
     // XP2 declaration 0x2280d00
     // XP2 declaration 0x2280d70
-    virtual ~Terrain();
     Terrain(const GameCore::Definition::Terrain &);
     Terrain(GameCore::Definition::Terrain &&);
     GameCore::Definition::Terrain & operator=(const GameCore::Definition::Terrain &);

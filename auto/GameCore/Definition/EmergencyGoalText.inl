@@ -63,5 +63,4 @@ inline const char * EmergencyGoalText::GetTargetListGoal() const {
 }
 }
 namespace GameCore::Definition {
-inline EmergencyGoalText::~EmergencyGoalText() = default;
 }

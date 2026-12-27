@@ -38,7 +38,6 @@ public:
     CommemorationType() = default;
     // XP2 declaration 0x227a220
     // XP2 declaration 0x227a2a0
-    virtual ~CommemorationType();
     CommemorationType(const GameCore::Definition::CommemorationType &);
     CommemorationType(GameCore::Definition::CommemorationType &&);
     GameCore::Definition::CommemorationType & operator=(const GameCore::Definition::CommemorationType &);

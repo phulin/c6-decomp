@@ -45,7 +45,6 @@ inline void GovernmentTier::ResolveProperties(::Database::IDatabaseQuery1 * quer
 }
 }
 namespace GameCore::Definition {
-inline GovernmentTier::~GovernmentTier() = default;
 }
 namespace GameCore::Definition {
 inline const GovernmentReferenceCollection & GovernmentTier::GetGovernmentsOfTier() const {

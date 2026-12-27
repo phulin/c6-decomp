@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::GreatPersonClass * ObsoletePolicy::GetRequiresAvailableGreatPersonClassReference() const { return m_RequiresAvailableGreatPersonClassReference; }
 }
 namespace GameCore::Definition {
-inline ObsoletePolicy::~ObsoletePolicy() = default;
 }

@@ -80,7 +80,6 @@ namespace GameCore::Definition {
 inline const char * UnitPromotion::GetPromotionClass() const { return m_PromotionClass.IsValid() ? m_PromotionClass.Get().c_str() : nullptr; }
 }
 namespace GameCore::Definition {
-inline UnitPromotion::~UnitPromotion() = default;
 }
 namespace GameCore::Definition {
 inline void UnitPromotion::SetPrereqUnitPromotionCollection(UnitPromotionPrereqReferenceCollection && prereqUnitPromotionCollection) {

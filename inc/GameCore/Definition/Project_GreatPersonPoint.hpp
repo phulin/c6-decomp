@@ -30,7 +30,6 @@ public:
     Project_GreatPersonPoint() = default;
     // XP2 declaration 0x227ecf0
     // XP2 declaration 0x227ed30
-    virtual ~Project_GreatPersonPoint();
     Project_GreatPersonPoint(const GameCore::Definition::Project_GreatPersonPoint &);
     Project_GreatPersonPoint(GameCore::Definition::Project_GreatPersonPoint &&);
     GameCore::Definition::Project_GreatPersonPoint & operator=(const GameCore::Definition::Project_GreatPersonPoint &);

@@ -52,5 +52,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Building * Building_GreatPersonPoint::GetBuildingReference() const { return m_BuildingReference; }
 }
 namespace GameCore::Definition {
-inline Building_GreatPersonPoint::~Building_GreatPersonPoint() = default;
 }

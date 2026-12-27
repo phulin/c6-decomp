@@ -69,5 +69,4 @@ namespace GameCore::Definition {
 inline const char * Religion::GetReligionType() const { return m_ReligionType.c_str(); }
 }
 namespace GameCore::Definition {
-inline Religion::~Religion() = default;
 }

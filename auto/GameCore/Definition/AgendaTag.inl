@@ -33,7 +33,6 @@ inline void AgendaTag::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline AgendaTag::~AgendaTag() = default;
 }
 namespace GameCore::Definition {
 inline void AgendaTag::SetRandomAgendaCollection(AgendaReferenceCollection && randomAgendaCollection) {

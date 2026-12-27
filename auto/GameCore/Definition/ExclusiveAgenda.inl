@@ -39,5 +39,4 @@ namespace GameCore::Definition {
 inline void ExclusiveAgenda::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline ExclusiveAgenda::~ExclusiveAgenda() = default;
 }

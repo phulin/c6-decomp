@@ -127,7 +127,6 @@ void RandomEvent::SetNaturalWonder(const char * naturalWonder) {
 
 // Linux XP2 RVA 0x227f3c0
 // Linux XP2 RVA 0x227f480
-RandomEvent::~RandomEvent() = default;
 
 
 

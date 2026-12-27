@@ -25,7 +25,6 @@ public:
     BuildingPrereq() = default;
     // XP2 declaration 0x2279400
     // XP2 declaration 0x2279430
-    virtual ~BuildingPrereq();
     BuildingPrereq(const GameCore::Definition::BuildingPrereq &);
     BuildingPrereq(GameCore::Definition::BuildingPrereq &&);
     GameCore::Definition::BuildingPrereq & operator=(const GameCore::Definition::BuildingPrereq &);

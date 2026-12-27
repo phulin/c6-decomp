@@ -102,5 +102,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Difficulty * BarbarianAttackForce::GetMaxDifficultyReference() const { return m_MaxDifficultyReference; }
 }
 namespace GameCore::Definition {
-inline BarbarianAttackForce::~BarbarianAttackForce() = default;
 }

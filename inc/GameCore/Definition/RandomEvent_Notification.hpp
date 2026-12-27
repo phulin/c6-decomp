@@ -30,7 +30,6 @@ public:
     RandomEvent_Notification() = default;
     // XP2 declaration 0x227f720
     // XP2 declaration 0x227f760
-    virtual ~RandomEvent_Notification();
     RandomEvent_Notification(const GameCore::Definition::RandomEvent_Notification &);
     RandomEvent_Notification(GameCore::Definition::RandomEvent_Notification &&);
     GameCore::Definition::RandomEvent_Notification & operator=(const GameCore::Definition::RandomEvent_Notification &);

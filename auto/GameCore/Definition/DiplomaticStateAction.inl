@@ -50,5 +50,4 @@ namespace GameCore::Definition {
 inline void DiplomaticStateAction::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 }
 namespace GameCore::Definition {
-inline DiplomaticStateAction::~DiplomaticStateAction() = default;
 }

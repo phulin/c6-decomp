@@ -83,7 +83,6 @@ public:
     Feature() = default;
     // XP2 declaration 0x227bce0
     // XP2 declaration 0x227bdd0
-    virtual ~Feature();
     Feature(const GameCore::Definition::Feature &);
     Feature(GameCore::Definition::Feature &&);
     GameCore::Definition::Feature & operator=(const GameCore::Definition::Feature &);

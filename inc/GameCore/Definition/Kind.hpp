@@ -22,7 +22,6 @@ public:
     Kind() = default;
     // XP2 declaration 0x227dac0
     // XP2 declaration 0x227daf0
-    virtual ~Kind();
     Kind(const GameCore::Definition::Kind &);
     Kind(GameCore::Definition::Kind &&);
     GameCore::Definition::Kind & operator=(const GameCore::Definition::Kind &);

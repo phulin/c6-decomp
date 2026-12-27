@@ -40,7 +40,6 @@ inline void UnitOperation::ResolveProperties(::Database::IDatabaseQuery1 * query
 }
 }
 namespace GameCore::Definition {
-inline UnitOperation::~UnitOperation() = default;
 }
 namespace GameCore::Definition {
 inline int32 UnitOperation::GetDatabaseRowId() const noexcept {

@@ -23,7 +23,6 @@ public:
     GovernorCannotAssign() = default;
     // XP2 declaration 0x227c850
     // XP2 declaration 0x227c880
-    virtual ~GovernorCannotAssign();
     GovernorCannotAssign(const GameCore::Definition::GovernorCannotAssign &);
     GovernorCannotAssign(GameCore::Definition::GovernorCannotAssign &&);
     GameCore::Definition::GovernorCannotAssign & operator=(const GameCore::Definition::GovernorCannotAssign &);

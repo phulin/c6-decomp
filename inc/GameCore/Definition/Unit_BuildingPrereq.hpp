@@ -27,7 +27,6 @@ public:
     Unit_BuildingPrereq() = default;
     // XP2 declaration 0x2281a90
     // XP2 declaration 0x2281ac0
-    virtual ~Unit_BuildingPrereq();
     Unit_BuildingPrereq(const GameCore::Definition::Unit_BuildingPrereq &);
     Unit_BuildingPrereq(GameCore::Definition::Unit_BuildingPrereq &&);
     GameCore::Definition::Unit_BuildingPrereq & operator=(const GameCore::Definition::Unit_BuildingPrereq &);

@@ -13,7 +13,6 @@ inline void ScoringLineItem::ResolveProperties(::Database::IDatabaseQuery1 * que
 }
 }
 namespace GameCore::Definition {
-inline ScoringLineItem::~ScoringLineItem() = default;
 }
 namespace GameCore::Definition {
 inline int32 ScoringLineItem::GetDatabaseRowId() const noexcept {

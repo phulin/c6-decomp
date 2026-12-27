@@ -26,7 +26,6 @@ public:
     ScenarioSpecificCommand() = default;
     // XP2 declaration 0x22801c0
     // XP2 declaration 0x2280200
-    virtual ~ScenarioSpecificCommand();
     ScenarioSpecificCommand(const GameCore::Definition::ScenarioSpecificCommand &);
     ScenarioSpecificCommand(GameCore::Definition::ScenarioSpecificCommand &&);
     GameCore::Definition::ScenarioSpecificCommand & operator=(const GameCore::Definition::ScenarioSpecificCommand &);

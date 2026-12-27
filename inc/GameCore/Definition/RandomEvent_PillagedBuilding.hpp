@@ -24,7 +24,6 @@ public:
     RandomEvent_PillagedBuilding() = default;
     // XP2 declaration 0x227f780
     // XP2 declaration 0x227f7b0
-    virtual ~RandomEvent_PillagedBuilding();
     RandomEvent_PillagedBuilding(const GameCore::Definition::RandomEvent_PillagedBuilding &);
     RandomEvent_PillagedBuilding(GameCore::Definition::RandomEvent_PillagedBuilding &&);
     GameCore::Definition::RandomEvent_PillagedBuilding & operator=(const GameCore::Definition::RandomEvent_PillagedBuilding &);

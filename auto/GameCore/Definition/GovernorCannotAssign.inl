@@ -33,7 +33,6 @@ inline void GovernorCannotAssign::ResolveProperties(::Database::IDatabaseQuery1 
 }
 }
 namespace GameCore::Definition {
-inline GovernorCannotAssign::~GovernorCannotAssign() = default;
 }
 namespace GameCore::Definition {
 inline uint32 GovernorCannotAssign::GetTypeHash() const {

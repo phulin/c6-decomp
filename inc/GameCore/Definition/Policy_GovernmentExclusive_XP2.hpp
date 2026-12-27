@@ -23,7 +23,6 @@ public:
     Policy_GovernmentExclusive_XP2() = default;
     // XP2 declaration 0x227e990
     // XP2 declaration 0x227e9c0
-    virtual ~Policy_GovernmentExclusive_XP2();
     Policy_GovernmentExclusive_XP2(const GameCore::Definition::Policy_GovernmentExclusive_XP2 &);
     Policy_GovernmentExclusive_XP2(GameCore::Definition::Policy_GovernmentExclusive_XP2 &&);
     GameCore::Definition::Policy_GovernmentExclusive_XP2 & operator=(const GameCore::Definition::Policy_GovernmentExclusive_XP2 &);

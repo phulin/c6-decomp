@@ -26,7 +26,6 @@ public:
     Route_ValidBuildUnit() = default;
     // XP2 declaration 0x22800d0
     // XP2 declaration 0x2280100
-    virtual ~Route_ValidBuildUnit();
     Route_ValidBuildUnit(const GameCore::Definition::Route_ValidBuildUnit &);
     Route_ValidBuildUnit(GameCore::Definition::Route_ValidBuildUnit &&);
     GameCore::Definition::Route_ValidBuildUnit & operator=(const GameCore::Definition::Route_ValidBuildUnit &);

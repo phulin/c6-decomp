@@ -41,5 +41,4 @@ inline void Type::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 }
 namespace GameCore::Definition {
-inline Type::~Type() = default;
 }

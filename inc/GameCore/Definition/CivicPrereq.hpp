@@ -25,7 +25,6 @@ public:
     CivicPrereq() = default;
     // XP2 declaration 0x2279c30
     // XP2 declaration 0x2279c60
-    virtual ~CivicPrereq();
     CivicPrereq(const GameCore::Definition::CivicPrereq &);
     CivicPrereq(GameCore::Definition::CivicPrereq &&);
     GameCore::Definition::CivicPrereq & operator=(const GameCore::Definition::CivicPrereq &);

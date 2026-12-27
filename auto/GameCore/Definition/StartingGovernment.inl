@@ -49,5 +49,4 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Government * StartingGovernment::GetGovernmentReference() const { return m_GovernmentReference; }
 }
 namespace GameCore::Definition {
-inline StartingGovernment::~StartingGovernment() = default;
 }

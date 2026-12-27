@@ -57,5 +57,4 @@ inline const char * Difficulty::GetName() const {
 }
 }
 namespace GameCore::Definition {
-inline Difficulty::~Difficulty() = default;
 }

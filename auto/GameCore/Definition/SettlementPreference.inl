@@ -24,5 +24,4 @@ inline const char * SettlementPreference::GetTypeName() const {
 }
 }
 namespace GameCore::Definition {
-inline SettlementPreference::~SettlementPreference() = default;
 }

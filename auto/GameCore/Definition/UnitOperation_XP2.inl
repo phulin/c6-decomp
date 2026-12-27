@@ -41,5 +41,4 @@ inline void UnitOperation_XP2::ResolveProperties(::Database::IDatabaseQuery1 * q
 }
 }
 namespace GameCore::Definition {
-inline UnitOperation_XP2::~UnitOperation_XP2() = default;
 }

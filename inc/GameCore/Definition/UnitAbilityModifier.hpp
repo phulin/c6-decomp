@@ -22,7 +22,6 @@ public:
     UnitAbilityModifier() = default;
     // XP2 declaration 0x22814e0
     // XP2 declaration 0x2281510
-    virtual ~UnitAbilityModifier();
     UnitAbilityModifier(const GameCore::Definition::UnitAbilityModifier &);
     UnitAbilityModifier(GameCore::Definition::UnitAbilityModifier &&);
     GameCore::Definition::UnitAbilityModifier & operator=(const GameCore::Definition::UnitAbilityModifier &);

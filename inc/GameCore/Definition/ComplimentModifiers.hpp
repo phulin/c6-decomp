@@ -22,7 +22,6 @@ public:
     ComplimentModifiers() = default;
     // XP2 declaration 0x227a320
     // XP2 declaration 0x227a350
-    virtual ~ComplimentModifiers();
     ComplimentModifiers(const GameCore::Definition::ComplimentModifiers &);
     ComplimentModifiers(GameCore::Definition::ComplimentModifiers &&);
     GameCore::Definition::ComplimentModifiers & operator=(const GameCore::Definition::ComplimentModifiers &);

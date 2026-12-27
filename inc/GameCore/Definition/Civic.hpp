@@ -57,7 +57,6 @@ public:
     Civic() = default;
     // XP2 declaration 0x22799e0
     // XP2 declaration 0x2279ac0
-    virtual ~Civic();
     Civic(const GameCore::Definition::Civic &);
     Civic(GameCore::Definition::Civic &&);
     GameCore::Definition::Civic & operator=(const GameCore::Definition::Civic &);

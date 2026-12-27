@@ -29,7 +29,6 @@ public:
     District_TradeRouteYield() = default;
     // XP2 declaration 0x227b280
     // XP2 declaration 0x227b2b0
-    virtual ~District_TradeRouteYield();
     District_TradeRouteYield(const GameCore::Definition::District_TradeRouteYield &);
     District_TradeRouteYield(GameCore::Definition::District_TradeRouteYield &&);
     GameCore::Definition::District_TradeRouteYield & operator=(const GameCore::Definition::District_TradeRouteYield &);

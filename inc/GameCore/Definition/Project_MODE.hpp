@@ -28,7 +28,6 @@ public:
     Project_MODE() = default;
     // XP2 declaration 0x227ed50
     // XP2 declaration 0x227ed90
-    virtual ~Project_MODE();
     Project_MODE(const GameCore::Definition::Project_MODE &);
     Project_MODE(GameCore::Definition::Project_MODE &&);
     GameCore::Definition::Project_MODE & operator=(const GameCore::Definition::Project_MODE &);

@@ -62,7 +62,6 @@ namespace GameCore::Definition {
 inline const GameCore::Definition::Visibility * RandomAgendaForCivic::GetVisibilityReference() const { return m_VisibilityReference; }
 }
 namespace GameCore::Definition {
-inline RandomAgendaForCivic::~RandomAgendaForCivic() = default;
 }
 namespace GameCore::Definition {
 inline const AgendaTagReferenceCollection & RandomAgendaForCivic::GetAgendaTagCollection() const {

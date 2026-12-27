@@ -22,7 +22,6 @@ public:
     Improvement_YieldsOutsideTerritory() = default;
     // XP2 declaration 0x227da70
     // XP2 declaration 0x227daa0
-    virtual ~Improvement_YieldsOutsideTerritory();
     Improvement_YieldsOutsideTerritory(const GameCore::Definition::Improvement_YieldsOutsideTerritory &);
     Improvement_YieldsOutsideTerritory(GameCore::Definition::Improvement_YieldsOutsideTerritory &&);
     GameCore::Definition::Improvement_YieldsOutsideTerritory & operator=(const GameCore::Definition::Improvement_YieldsOutsideTerritory &);

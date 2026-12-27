@@ -51,5 +51,4 @@ inline const char * CivilizationTrait::GetCivilizationType() const {
 }
 }
 namespace GameCore::Definition {
-inline CivilizationTrait::~CivilizationTrait() = default;
 }

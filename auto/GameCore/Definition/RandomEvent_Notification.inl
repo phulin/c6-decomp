@@ -64,7 +64,6 @@ namespace GameCore::Definition {
 inline const char * RandomEvent_Notification::GetSummary() const { return m_Summary.c_str(); }
 }
 namespace GameCore::Definition {
-inline RandomEvent_Notification::~RandomEvent_Notification() = default;
 }
 namespace GameCore::Definition {
 inline GameCore::Optional<int> RandomEvent_Notification::GetCompilationRadius() const {

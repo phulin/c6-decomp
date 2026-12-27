@@ -30,7 +30,6 @@ public:
     ObsoletePolicy() = default;
     // XP2 declaration 0x227e7c0
     // XP2 declaration 0x227e800
-    virtual ~ObsoletePolicy();
     ObsoletePolicy(const GameCore::Definition::ObsoletePolicy &);
     ObsoletePolicy(GameCore::Definition::ObsoletePolicy &&);
     GameCore::Definition::ObsoletePolicy & operator=(const GameCore::Definition::ObsoletePolicy &);
