@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/Context/Globals.hpp"

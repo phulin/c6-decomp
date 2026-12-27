@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Trade.hpp"

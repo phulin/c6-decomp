@@ -49,7 +49,7 @@ void Vector<T, A>::deallocate() {
 template<class T, class A>
 void Vector<T, A>::push_back_rvalue(T* elements, unsigned count) {
     const unsigned total = m_nCurrSize + count;
-    if (m_kBlock.nElements < total) RequestLinearBlock(total, false);
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
     for (unsigned i = m_nCurrSize; i < total; ++i)
         ::new (m_kBlock.pBlock + i) T(std::move(*elements++));
     m_nCurrSize = total;
@@ -65,7 +65,7 @@ void Vector<T, A>::clear() {
 // Linux XP2 RVA 0x26c8110
 template<class T, class A>
 void Vector<T, A>::reserve(size_t count) {
-    if (m_kBlock.nElements < count) RequestLinearBlock(static_cast<unsigned>(count), true);
+    if (count > m_kBlock.nElements) RequestLinearBlock(static_cast<unsigned>(count), true);
 }
 
 // Linux XP2 RVA 0x26c8130
@@ -112,7 +112,7 @@ unsigned Vector<T, A>::emplace_back(Args&&... args) {
 template<class T, class A>
 void Vector<T, A>::push_back(const T* elements, unsigned count) {
     const unsigned total = m_nCurrSize + count;
-    if (m_kBlock.nElements < total) RequestLinearBlock(total, false);
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
     for (unsigned i = m_nCurrSize; i < total; ++i)
         ::new (m_kBlock.pBlock + i) T(*elements++);
     m_nCurrSize = total;
@@ -122,7 +122,7 @@ void Vector<T, A>::push_back(const T* elements, unsigned count) {
 template<class T, class A>
 void Vector<T, A>::push_back_copy(const T& value, unsigned count) {
     const unsigned total = m_nCurrSize + count;
-    if (m_kBlock.nElements < total) RequestLinearBlock(total, false);
+    if (total > m_kBlock.nElements) RequestLinearBlock(total, false);
     for (unsigned i = m_nCurrSize; i < total; ++i)
         ::new (m_kBlock.pBlock + i) T(value);
     m_nCurrSize = total;
@@ -245,7 +245,7 @@ T* Vector<T, A>::erase(T* pos) {
 // Linux XP2 RVA 0x20599d0
 template<class T, class A>
 void Vector<T, A>::resize(size_t count) {
-    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
+    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
     const unsigned size = static_cast<unsigned>(count);
     if (size < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - size);
     for (unsigned i = m_nCurrSize; i < size; ++i) ::new (m_kBlock.pBlock + i) T;
@@ -255,7 +255,7 @@ void Vector<T, A>::resize(size_t count) {
 // Linux XP2 RVA 0x2052860
 template<class T, class A>
 void Vector<T, A>::resize(unsigned count, const T& value) {
-    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
+    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
     if (count < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
     for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T(value);
     m_nCurrSize = count;
@@ -264,7 +264,7 @@ void Vector<T, A>::resize(unsigned count, const T& value) {
 // Linux XP2 RVA 0x1fe3f40
 template<class T, class A>
 void Vector<T, A>::assign(unsigned count, const T& value) {
-    if (m_kBlock.nElements < count) RequestLinearBlock(count, false);
+    if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
     if (count < m_nCurrSize) {
         Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
     }

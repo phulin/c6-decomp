@@ -10,6 +10,7 @@
 #include <new>
 #include <utility>
 
+namespace Platform { void* memcpy(void*, const void*, std::size_t); }
 namespace String {
 
 // Linux Civ6 VA 0x3c789d6
