@@ -53,7 +53,7 @@ public:
     // XP2 declaration 0x2126580
     // XP2 declaration 0x21274d0
     // XP2 declaration 0x26e5c30
-    void ExecuteLeaderQuery(Handler::LIST & list, const char * leaderName, GameCore::CivilizationTypes civ, GameCore::HandicapTypes handicap);
+    void ExecuteLeaderQuery(LIST & list, const char * leaderName, GameCore::CivilizationTypes civ, GameCore::HandicapTypes handicap);
     // XP2 declaration 0x1fcc660
     // XP2 declaration 0x1fe4530
     // XP2 declaration 0x203b170
@@ -62,7 +62,7 @@ public:
     // XP2 declaration 0x2126830
     // XP2 declaration 0x2127350
     // XP2 declaration 0x26e5fe0
-    void ExecuteAgendaQuery(Handler::LIST & list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap);
+    void ExecuteAgendaQuery(LIST & list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap);
     // XP2 declaration 0x21dd620
     // XP2 declaration 0x21dd7b0
     // XP2 declaration 0x21dd940
@@ -90,10 +90,10 @@ public:
     // XP2 declaration 0x21039b0
     // XP2 declaration 0x2103b60
     template<class MethodT0>
-    void Initialize(const char * itemTable, const char * itemColumn, const T && defaultVal, const MethodT0 & repository, Handler::LISTFUNC && list);
+    void Initialize(const char * itemTable, const char * itemColumn, const T && defaultVal, const MethodT0 & repository, LISTFUNC && list);
     // XP2 declaration 0x2103100
     template<class MethodT0>
-    void Initialize(const char * itemTable, const char * itemColumn, const char * systemName, const T && defaultVal, const MethodT0 & repository, Handler::LISTFUNC && list);
+    void Initialize(const char * itemTable, const char * itemColumn, const char * systemName, const T && defaultVal, const MethodT0 & repository, LISTFUNC && list);
     // XP2 declaration 0x20f7eb0
     // XP2 declaration 0x20f8080
     // XP2 declaration 0x20f8250
@@ -109,7 +109,7 @@ public:
     // XP2 declaration 0x20f9620
     // XP2 declaration 0x20f9800
     template<class MethodT0, class MethodT1, class MethodT2, class MethodT3>
-    void Initialize(const char * itemTable, const char * itemColumn, const char * systemName, const T && defaultVal, MethodT0 && countFunction, MethodT1 && indexFunction, MethodT2 && initilizationFunction, MethodT3 && modValueFunction, Handler::LISTFUNC list);
+    void Initialize(const char * itemTable, const char * itemColumn, const char * systemName, const T && defaultVal, MethodT0 && countFunction, MethodT1 && indexFunction, MethodT2 && initilizationFunction, MethodT3 && modValueFunction, LISTFUNC list);
 };
 
 } // namespace GameCore::AI::Lists

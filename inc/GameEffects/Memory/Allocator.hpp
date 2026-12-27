@@ -5967,7 +5967,7 @@ struct Allocator {
     // XP2 declaration 0x26345b0
     // XP2 declaration 0x2634dd0
     // XP2 declaration 0x2642950
-    Allocator::pointer allocate(size_type n, const void * hint = nullptr);
+    pointer allocate(size_type n, const void * hint = nullptr);
     // XP2 declaration 0x203bd30
     // XP2 declaration 0x206fc70
     // XP2 declaration 0x2438eb0

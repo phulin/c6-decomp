@@ -27,7 +27,7 @@ struct HashTable_Base {
     // XP2 declaration 0x2c41170
     const bool Find(uint nHash) const;
     VALUE_T* Set(uint, VALUE_T);
-    HashTable_Base::iterator Erase(HashTable_Base::iterator);
+    iterator Erase(iterator);
     bool Erase(uint, VALUE_T*);
     // XP2 declaration 0x28e93b0
     // XP2 declaration 0x2c04890
@@ -57,16 +57,16 @@ struct HashTable_Base {
     uint CalculateMaxProbeLength() const;
     // XP2 declaration 0x28e8cc0
     // XP2 declaration 0x2bfd6a0
-    HashTable_Base::iterator begin();
+    iterator begin();
     // XP2 declaration 0x2bfd810
     // XP2 declaration 0x2c2cc60
-    HashTable_Base::const_iterator begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x28e8d20
     // XP2 declaration 0x2bfd6e0
-    HashTable_Base::iterator end();
+    iterator end();
     // XP2 declaration 0x2bfd850
     // XP2 declaration 0x2c2cc20
-    HashTable_Base::const_iterator end() const;
+    const_iterator end() const;
     // XP2 declaration 0x28e96b0
     // XP2 declaration 0x2bfdf30
     // XP2 declaration 0x2c03af0

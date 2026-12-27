@@ -9,7 +9,7 @@ class StaticRegistry {
     using Types = std::vector<std::unique_ptr<BaseTypeT, std::default_delete<BaseTypeT> >, std::allocator<std::unique_ptr<BaseTypeT, std::default_delete<BaseTypeT> > > >;
 public:
     // XP2 declaration 0x29dbaa0
-    static StaticRegistry::Types & GetTypes();
+    static Types & GetTypes();
     // XP2 declaration 0x29ee3c0
     // XP2 declaration 0x29ee8a0
     // XP2 declaration 0x29eeb10

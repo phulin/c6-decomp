@@ -31,11 +31,11 @@ public:
     class iterator;
 private:
     enum Bits { IndexBitsMask = 65535, IDCycleBits = IndexBitsTotal, InvalidID = -1, };
-    using BlockArray = eastl::vector<RecycledIDContainer::BlockHeader *, eastl::allocator>;
+    using BlockArray = eastl::vector<BlockHeader *, eastl::allocator>;
 public:
     class const_iterator {
     protected:
-        const RecycledIDContainer::BlockEntry * m_pkBlock;
+        const BlockEntry * m_pkBlock;
     public:
         // XP2 declaration 0x2a5ccf0
         // XP2 declaration 0x2bab1a0
@@ -51,7 +51,7 @@ public:
         // XP2 declaration 0x2cf0770
         // XP2 declaration 0x2d09530
         // XP2 declaration 0x2d20030
-        const_iterator(const RecycledIDContainer::BlockEntry * pkBlock);
+        const_iterator(const BlockEntry * pkBlock);
         // XP2 declaration 0x1fd0a00
         // XP2 declaration 0x1fe2890
         // XP2 declaration 0x2036bd0
@@ -72,7 +72,7 @@ public:
         const T * operator->() const;
         // XP2 declaration 0x2a5cd00
         // XP2 declaration 0x2bab1b0
-        RecycledIDContainer::const_iterator & operator=(const RecycledIDContainer::const_iterator & rhs);
+        const_iterator & operator=(const const_iterator & rhs);
         // XP2 declaration 0x1fcd0a0
         // XP2 declaration 0x1fd09f0
         // XP2 declaration 0x2021460
@@ -84,14 +84,14 @@ public:
         // XP2 declaration 0x2cefa80
         // XP2 declaration 0x2d06440
         // XP2 declaration 0x2d1f400
-        bool operator!=(const RecycledIDContainer::const_iterator & rhs);
+        bool operator!=(const const_iterator & rhs);
         // XP2 declaration 0x21d5cb0
-        bool operator==(const RecycledIDContainer::const_iterator & rhs);
+        bool operator==(const const_iterator & rhs);
         // XP2 declaration 0x20e0740
         // XP2 declaration 0x24236b0
         // XP2 declaration 0x2428080
         // XP2 declaration 0x2ae46f0
-        const RecycledIDContainer::const_iterator operator++(int notused);
+        const const_iterator operator++(int notused);
         // XP2 declaration 0x1fcd0e0
         // XP2 declaration 0x1fd0a30
         // XP2 declaration 0x20214a0
@@ -103,32 +103,32 @@ public:
         // XP2 declaration 0x2cefae0
         // XP2 declaration 0x2d064c0
         // XP2 declaration 0x2d1f440
-        RecycledIDContainer::const_iterator & operator++();
+        const_iterator & operator++();
         // XP2 declaration 0x2c0d7f0
         // XP2 declaration 0x2c8f5f0
         // XP2 declaration 0x2c914b0
-        const RecycledIDContainer::BlockEntry * data() const;
+        const BlockEntry * data() const;
     };
 private:
     struct BlockEntry {
         struct Link;
         T * m_pObject;
         struct Link {
-            RecycledIDContainer::BlockEntry * m_pPrev;
-            RecycledIDContainer::BlockEntry * m_pNext;
+            BlockEntry * m_pPrev;
+            BlockEntry * m_pNext;
         };
         union {
-            RecycledIDContainer::BlockEntry::Link m_kLink;
+            BlockEntry::Link m_kLink;
             uint m_uiPrev;
         };
     };
     struct BlockHeader {
-        RecycledIDContainer::BlockEntry m_aEntries[InstancesPerBlock];
+        BlockEntry m_aEntries[InstancesPerBlock];
     };
 public:
     class iterator {
     protected:
-        RecycledIDContainer::BlockEntry * m_pkBlock;
+        BlockEntry * m_pkBlock;
     public:
         // XP2 declaration 0x2a17a80
         // XP2 declaration 0x2ba1810
@@ -146,7 +146,7 @@ public:
         // XP2 declaration 0x2d07220
         // XP2 declaration 0x2d09800
         // XP2 declaration 0x2d20570
-        iterator(RecycledIDContainer::BlockEntry * pkBlock);
+        iterator(BlockEntry * pkBlock);
         // XP2 declaration 0x1fd05a0
         // XP2 declaration 0x1fe4dd0
         // XP2 declaration 0x20a8cf0
@@ -170,7 +170,7 @@ public:
         // XP2 declaration 0x2020e70
         // XP2 declaration 0x2a17a90
         // XP2 declaration 0x2ba1820
-        RecycledIDContainer::iterator & operator=(const RecycledIDContainer::iterator & rhs);
+        iterator & operator=(const iterator & rhs);
         // XP2 declaration 0x1fd0590
         // XP2 declaration 0x1fe4dc0
         // XP2 declaration 0x2020d90
@@ -184,12 +184,12 @@ public:
         // XP2 declaration 0x2d06490
         // XP2 declaration 0x2d071b0
         // XP2 declaration 0x2d1f9c0
-        bool operator!=(const RecycledIDContainer::iterator & rhs);
-        bool operator==(const RecycledIDContainer::iterator &);
+        bool operator!=(const iterator & rhs);
+        bool operator==(const iterator &);
         // XP2 declaration 0x2a17b40
         // XP2 declaration 0x2ae46d0
         // XP2 declaration 0x2ba1830
-        const RecycledIDContainer::iterator operator++(int notused);
+        const iterator operator++(int notused);
         // XP2 declaration 0x1fd05b0
         // XP2 declaration 0x1fe4ea0
         // XP2 declaration 0x2020de0
@@ -203,22 +203,22 @@ public:
         // XP2 declaration 0x2d064b0
         // XP2 declaration 0x2d071f0
         // XP2 declaration 0x2d1f9e0
-        RecycledIDContainer::iterator & operator++();
+        iterator & operator++();
         // XP2 declaration 0x2026ed0
         // XP2 declaration 0x2bac8f0
         // XP2 declaration 0x2c8d7a0
         // XP2 declaration 0x2c8f5a0
-        RecycledIDContainer::BlockEntry * data() const;
+        BlockEntry * data() const;
     };
 protected:
-    RecycledIDContainer::BlockArray m_kBlocks;
+    BlockArray m_kBlocks;
     uint m_uiCount;
     uint m_uiLastIndex;
     uint m_uiCurrentIDBits;
     uint m_uiHeadFreeEntry;
     uint m_uiTailFreeEntry;
-    RecycledIDContainer::BlockEntry * m_pHeadAllocatedEntry;
-    RecycledIDContainer::BlockEntry * m_pTailAllocatedEntry;
+    BlockEntry * m_pHeadAllocatedEntry;
+    BlockEntry * m_pTailAllocatedEntry;
 public:
     // XP2 declaration 0x1fd0130
     // XP2 declaration 0x201fb80
@@ -313,7 +313,7 @@ public:
     // XP2 declaration 0x2d0b050
     // XP2 declaration 0x2d0b430
     // XP2 declaration 0x2d20160
-    RecycledIDContainer::BlockEntry & GetBlockEntry(GameCore::IDType id);
+    BlockEntry & GetBlockEntry(GameCore::IDType id);
     // XP2 declaration 0x1fd0710
     // XP2 declaration 0x2020ab0
     // XP2 declaration 0x214ebd0
@@ -361,7 +361,7 @@ public:
     // XP2 declaration 0x2d0a4e0
     // XP2 declaration 0x2d0a7a0
     // XP2 declaration 0x2d1f6c0
-    RecycledIDContainer::BlockEntry * Remove(GameCore::IDType id);
+    BlockEntry * Remove(GameCore::IDType id);
     // XP2 declaration 0x1fd0190
     // XP2 declaration 0x201fe90
     // XP2 declaration 0x214e920
@@ -380,7 +380,7 @@ public:
     void Clear();
     // XP2 declaration 0x2026ee0
     // XP2 declaration 0x2bac900
-    uint GetIndex(const RecycledIDContainer::BlockEntry * pkEntry);
+    uint GetIndex(const BlockEntry * pkEntry);
     // XP2 declaration 0x1fd10e0
     // XP2 declaration 0x2023e00
     // XP2 declaration 0x2150a00
@@ -479,7 +479,7 @@ public:
     void AddBlock();
     // XP2 declaration 0x2020e10
     // XP2 declaration 0x2ba9780
-    RecycledIDContainer::iterator Remove(RecycledIDContainer::iterator & itr);
+    iterator Remove(iterator & itr);
     // XP2 declaration 0x1fd2150
     // XP2 declaration 0x1fe70c0
     // XP2 declaration 0x2020a10
@@ -493,7 +493,7 @@ public:
     // XP2 declaration 0x2d07200
     // XP2 declaration 0x2d097e0
     // XP2 declaration 0x2d20550
-    RecycledIDContainer::iterator Begin();
+    iterator Begin();
     // XP2 declaration 0x1fd0570
     // XP2 declaration 0x1fe70b0
     // XP2 declaration 0x20a9110
@@ -503,7 +503,7 @@ public:
     // XP2 declaration 0x2d07190
     // XP2 declaration 0x2d0a2b0
     // XP2 declaration 0x2d1f9a0
-    RecycledIDContainer::iterator begin();
+    iterator begin();
     // XP2 declaration 0x1fcda50
     // XP2 declaration 0x1fd2a90
     // XP2 declaration 0x2021b30
@@ -515,7 +515,7 @@ public:
     // XP2 declaration 0x2cf0750
     // XP2 declaration 0x2d09510
     // XP2 declaration 0x2d1f3e0
-    RecycledIDContainer::const_iterator Begin() const;
+    const_iterator Begin() const;
     // XP2 declaration 0x1fd09d0
     // XP2 declaration 0x1fe6cc0
     // XP2 declaration 0x203bcc0
@@ -527,9 +527,9 @@ public:
     // XP2 declaration 0x2d06420
     // XP2 declaration 0x2d0a2d0
     // XP2 declaration 0x2d1f450
-    RecycledIDContainer::const_iterator begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x294d2f0
-    RecycledIDContainer::const_iterator cbegin() const;
+    const_iterator cbegin() const;
     // XP2 declaration 0x1fd2180
     // XP2 declaration 0x1fe7100
     // XP2 declaration 0x2020da0
@@ -543,7 +543,7 @@ public:
     // XP2 declaration 0x2d07230
     // XP2 declaration 0x2d09810
     // XP2 declaration 0x2d20580
-    RecycledIDContainer::iterator End();
+    iterator End();
     // XP2 declaration 0x1fd0580
     // XP2 declaration 0x1fe70f0
     // XP2 declaration 0x20a9150
@@ -553,7 +553,7 @@ public:
     // XP2 declaration 0x2d071a0
     // XP2 declaration 0x2d0a2c0
     // XP2 declaration 0x2d1f9b0
-    RecycledIDContainer::iterator end();
+    iterator end();
     // XP2 declaration 0x1fcda80
     // XP2 declaration 0x1fd2ac0
     // XP2 declaration 0x2021b60
@@ -565,7 +565,7 @@ public:
     // XP2 declaration 0x2cf0780
     // XP2 declaration 0x2d09540
     // XP2 declaration 0x2d1f410
-    RecycledIDContainer::const_iterator End() const;
+    const_iterator End() const;
     // XP2 declaration 0x1fd09e0
     // XP2 declaration 0x1fe6cd0
     // XP2 declaration 0x203bcd0
@@ -577,8 +577,8 @@ public:
     // XP2 declaration 0x2d06430
     // XP2 declaration 0x2d0a2e0
     // XP2 declaration 0x2d1f460
-    RecycledIDContainer::const_iterator end() const;
-    RecycledIDContainer::const_iterator cend() const;
+    const_iterator end() const;
+    const_iterator cend() const;
     // XP2 declaration 0x2cedaf0
     // XP2 declaration 0x2cefe20
     // XP2 declaration 0x2d1f800

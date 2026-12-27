@@ -15,7 +15,7 @@ class Queue {
     using NodeArray = ::Types::Vector<T, ::Types::LinearAlloc::DefaultInline<T, InlineNodeCount, 51, 0> >;
     using NodeArrayIterator = typename ::Types::Vector<T, ::Types::LinearAlloc::DefaultInline<T, InlineNodeCount, 51, 0> >::const_iterator;
 protected:
-    Queue::NodeArray m_kNodes;
+    NodeArray m_kNodes;
 public:
     // XP2 declaration 0x21dfdf0
     // XP2 declaration 0x21e5dc0
@@ -32,7 +32,7 @@ public:
     const T * GetAt(uint uiIndex) const;
     // XP2 declaration 0x2a9a1e0
     // XP2 declaration 0x2b925d0
-    Queue::NodeArrayIterator Find(const T & cmp) const;
+    NodeArrayIterator Find(const T & cmp) const;
     // XP2 declaration 0x2a80530
     // XP2 declaration 0x2b8e330
     bool Contains(const T & cmp) const;
@@ -61,12 +61,12 @@ public:
     // XP2 declaration 0x28606c0
     // XP2 declaration 0x2a8a850
     // XP2 declaration 0x2b8f6f0
-    Queue::NodeArrayIterator Begin() const;
+    NodeArrayIterator Begin() const;
     // XP2 declaration 0x20e0730
     // XP2 declaration 0x28606d0
     // XP2 declaration 0x2a8a860
     // XP2 declaration 0x2b8f700
-    Queue::NodeArrayIterator End() const;
+    NodeArrayIterator End() const;
     // XP2 declaration 0x21a3a70
     // XP2 declaration 0x285f500
     // XP2 declaration 0x2a80190

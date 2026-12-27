@@ -16,7 +16,7 @@ class NodeVector : public LINEAR_ALLOCATOR {
     using THIS_TYPE = NodeVector;
     using iterator = T *;
 protected:
-    NodeVector::INLINE_LINEAR_BLOCK m_kBlock;
+    INLINE_LINEAR_BLOCK m_kBlock;
 public:
     // XP2 declaration 0x2a527a0
     NodeVector();
@@ -25,13 +25,13 @@ public:
     NodeVector(unsigned int, const LINEAR_ALLOCATOR &);
     NodeVector(unsigned int, const T &);
     NodeVector(unsigned int, const T &, const LINEAR_ALLOCATOR &);
-    NodeVector(const NodeVector::THIS_TYPE &);
-    NodeVector(NodeVector::THIS_TYPE &&);
-    NodeVector(const NodeVector::THIS_TYPE &, const LINEAR_ALLOCATOR &);
+    NodeVector(const THIS_TYPE &);
+    NodeVector(THIS_TYPE &&);
+    NodeVector(const THIS_TYPE &, const LINEAR_ALLOCATOR &);
     // XP2 declaration 0x2a54610
     ~NodeVector();
-    NodeVector::THIS_TYPE & operator=(const NodeVector::THIS_TYPE &);
-    NodeVector::THIS_TYPE & operator=(NodeVector::THIS_TYPE &&);
+    THIS_TYPE & operator=(const THIS_TYPE &);
+    THIS_TYPE & operator=(THIS_TYPE &&);
     ::Types::ArrayWrapper<T> to_array();
     ::Types::ArrayWrapper<const T> to_array() const;
     ::Types::ArrayWrapper<const T> to_carray() const;
@@ -54,8 +54,8 @@ public:
     void clear();
     void deallocate();
     T & emplace_back();
-    NodeVector::iterator erase(NodeVector::iterator);
-    NodeVector::iterator erase(NodeVector::iterator, NodeVector::iterator);
+    iterator erase(iterator);
+    iterator erase(iterator, iterator);
     const T & operator[](size_t) const;
     // XP2 declaration 0x2a52590
     T & operator[](size_t i);

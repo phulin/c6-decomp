@@ -160,7 +160,7 @@ public:
     // XP2 declaration 0x2df9740
     // XP2 declaration 0x2df9b20
     // XP2 declaration 0x2df9f00
-    DefaultInlineStatic::LINEAR_BLOCK AllocLinearBlock(const DefaultInlineStatic::LINEAR_BLOCK & kOldBlock, const unsigned int nRequested, bool bExactAmount);
+    LINEAR_BLOCK AllocLinearBlock(const LINEAR_BLOCK & kOldBlock, const unsigned int nRequested, bool bExactAmount);
     // XP2 declaration 0x1ff86f0
     // XP2 declaration 0x1ffa730
     // XP2 declaration 0x20535f0
@@ -234,7 +234,7 @@ public:
     // XP2 declaration 0x2df9560
     // XP2 declaration 0x2df9940
     // XP2 declaration 0x2df9d20
-    void FreeLinearBlock(const DefaultInlineStatic::LINEAR_BLOCK & kOldBlock);
+    void FreeLinearBlock(const LINEAR_BLOCK & kOldBlock);
     // XP2 declaration 0x1ffb260
     // XP2 declaration 0x2074b10
     // XP2 declaration 0x2075890
@@ -326,7 +326,7 @@ private:
     // XP2 declaration 0x2df95a0
     // XP2 declaration 0x2df9980
     // XP2 declaration 0x2df9d60
-    DefaultInlineStatic::type * GetAlignedBuffer();
+    type * GetAlignedBuffer();
 };
 
 } // namespace Types::LinearAlloc

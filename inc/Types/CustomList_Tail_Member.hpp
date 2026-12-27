@@ -13,11 +13,11 @@ protected:
     // XP2 declaration 0x2d56e50
     CustomList_Tail_Member();
     CustomList_Tail_Member(unsigned int);
-    CustomList_Tail_Member(const CustomList_Tail_Member::TYPE &);
+    CustomList_Tail_Member(const TYPE &);
     // XP2 declaration 0x2d4d690
     // XP2 declaration 0x2d56a80
     ~CustomList_Tail_Member();
-    const CustomList_Tail_Member::TYPE & operator=(const CustomList_Tail_Member::TYPE &);
+    const TYPE & operator=(const TYPE &);
 public:
     // XP2 declaration 0x2d571d0
     const T_ALLOCATOR & get_allocator() const;

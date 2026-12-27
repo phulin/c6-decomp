@@ -17,7 +17,7 @@ class FastDelegate1 {
     using StaticFunctionPtr = DesiredRetType (*)(Param1);
     using ClosureType = fastdelegate::detail::ClosurePtr<RetType (fastdelegate::detail::GenericClass::*)(Param1), RetType (*)(Param1), RetType (*)(Param1)>;
     using unspecified_bool_type = StaticFunctionPtr FastDelegate1::SafeBoolStruct::*;
-    FastDelegate1::ClosureType m_Closure;
+    ClosureType m_Closure;
 public:
     // XP2 declaration 0x1fcdb40
     FastDelegate1();
@@ -46,9 +46,9 @@ public:
     // XP2 declaration 0x2724790
     // XP2 declaration 0x2d25240
     RetType operator()(Param1 p1) const;
-    operator FastDelegate1::unspecified_bool_type() const;
-    bool operator==(FastDelegate1::StaticFunctionPtr);
-    bool operator!=(FastDelegate1::StaticFunctionPtr);
+    operator unspecified_bool_type() const;
+    bool operator==(StaticFunctionPtr);
+    bool operator!=(StaticFunctionPtr);
     bool operator!() const;
     // XP2 declaration 0x2724780
     bool empty() const;

@@ -26,8 +26,8 @@ class RegionEvaluator : public ::Platform::Job {
     using EvalFcn = std::function<bool (const GameCore::Map::Plot::Instance *, T &, U &)>;
     GameCore::PlayerTypes m_playerId;
     GameCore::IDType m_regionId;
-    RegionEvaluator::EvalVector m_evaluations;
-    RegionEvaluator::EvalFcn m_evaluator;
+    EvalVector m_evaluations;
+    EvalFcn m_evaluator;
     U m_intermediateData;
     bool m_hasPositiveEval;
     bool m_hasCompleted;
@@ -37,9 +37,9 @@ public:
     RegionEvaluator();
     // XP2 declaration 0x2127af0
     // XP2 declaration 0x2832ad0
-    void Initialize(GameCore::PlayerTypes player, GameCore::IDType region, RegionEvaluator::EvalFcn evaluator, RegionEvaluator::InitFcn initializor);
+    void Initialize(GameCore::PlayerTypes player, GameCore::IDType region, EvalFcn evaluator, InitFcn initializor);
     // XP2 declaration 0x2128950
-    void InitializeFromLoad(RegionEvaluator::EvalFcn evaluator);
+    void InitializeFromLoad(EvalFcn evaluator);
     // XP2 declaration 0x21279e0
     void Reset();
     // XP2 declaration 0x212cc50
@@ -53,13 +53,13 @@ public:
     // XP2 declaration 0x2832db0
     bool HasLocation() const;
     // XP2 declaration 0x2832e10
-    RegionEvaluator::iterator begin();
+    iterator begin();
     // XP2 declaration 0x2127cf0
-    RegionEvaluator::const_iterator begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x2832e00
-    RegionEvaluator::iterator end();
+    iterator end();
     // XP2 declaration 0x2127d00
-    RegionEvaluator::const_iterator end() const;
+    const_iterator end() const;
     // XP2 declaration 0x2832df0
     T & back();
     // XP2 declaration 0x2832dc0

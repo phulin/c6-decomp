@@ -13,20 +13,20 @@ class EASTL_LocalBlockAllocator {
     struct alloc {
         union {
             byte mem[TAllocSize];
-            EASTL_LocalBlockAllocator::alloc * mpNext;
+            alloc * mpNext;
         };
     };
     struct block {
-        EASTL_LocalBlockAllocator::block * mpNext;
-        EASTL_LocalBlockAllocator::alloc maAllocs[TBlockSize];
+        block * mpNext;
+        alloc maAllocs[TBlockSize];
         // XP2 declaration 0x290da90
         block();
         // XP2 declaration 0x290daa0
-        EASTL_LocalBlockAllocator::alloc * InitFreeList();
+        alloc * InitFreeList();
     };
 protected:
-    EASTL_LocalBlockAllocator::block mHeadBlock;
-    EASTL_LocalBlockAllocator::alloc * mpFree;
+    block mHeadBlock;
+    alloc * mpFree;
     TMemHook mAllocator;
 public:
     // XP2 declaration 0x290d9e0

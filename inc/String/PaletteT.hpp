@@ -13,14 +13,14 @@ template<class TAlloc, class TUserData>
 class PaletteT {
     struct StringNode;
     using Allocator = TAlloc;
-    using HashToNodeMap = eastl::map<unsigned int, PaletteT::StringNode *, eastl::less<unsigned int>, ::Types::EASTL_LocalBlockAllocator<48, 64, ::Platform::StaticHeapAllocator<5, 0> > >;
+    using HashToNodeMap = eastl::map<unsigned int, StringNode *, eastl::less<unsigned int>, ::Types::EASTL_LocalBlockAllocator<48, 64, ::Platform::StaticHeapAllocator<5, 0> > >;
     struct StringNode : public TUserData {
-        PaletteT::StringNode * pNext;
+        StringNode * pNext;
         char * GetStr() const;
     };
 protected:
-    PaletteT::HashToNodeMap m_Map;
-    PaletteT::Allocator m_Allocator;
+    HashToNodeMap m_Map;
+    Allocator m_Allocator;
     ::Platform::ReadWriteLock m_Lock;
 public:
     // XP2 declaration 0x290d970
@@ -36,8 +36,8 @@ public:
     TUserData * FindUserData(const char *, size_t);
     const char * GetStringFromHash(uint) const;
 protected:
-    const PaletteT::StringNode * FindNode(const char *, size_t);
-    const PaletteT::StringNode * GetNode(const char *, size_t);
+    const StringNode * FindNode(const char *, size_t);
+    const StringNode * GetNode(const char *, size_t);
 };
 
 } // namespace String

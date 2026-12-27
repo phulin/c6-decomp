@@ -18,11 +18,11 @@ private:
     class base_iterator_tail_const;
     using TYPE = CustomList_Core;
 public:
-    class const_iterator : public CustomList_Core::base_iterator<CustomList_Core::base_iterator_tail_const> {
+    class const_iterator : public base_iterator<base_iterator_tail_const> {
     public:
         const_iterator();
         // XP2 declaration 0x2d57190
-        const_iterator(unsigned int uiPos, const CustomList_Core::TYPE * pVec);
+        const_iterator(unsigned int uiPos, const TYPE * pVec);
         ~const_iterator();
         // XP2 declaration 0x2d57210
         const T & operator*() const;
@@ -31,10 +31,10 @@ public:
 private:
     class base_iterator_tail {
     public:
-        CustomList_Core::TYPE * m_pFastList;
+        TYPE * m_pFastList;
         // XP2 declaration 0x2d4db10
         // XP2 declaration 0x2d56f30
-        base_iterator_tail(CustomList_Core::TYPE * pFastList);
+        base_iterator_tail(TYPE * pFastList);
     };
     template<class ITERATOR_TAIL>
     class base_iterator : public ITERATOR_TAIL {
@@ -44,9 +44,9 @@ private:
         base_iterator();
         // XP2 declaration 0x2d4daf0
         // XP2 declaration 0x2d56f10
-        base_iterator(unsigned int uiPos, CustomList_Core::TYPE * pVec);
+        base_iterator(unsigned int uiPos, TYPE * pVec);
         // XP2 declaration 0x2d571a0
-        base_iterator(unsigned int uiPos, const CustomList_Core::TYPE * pVec);
+        base_iterator(unsigned int uiPos, const TYPE * pVec);
         // XP2 declaration 0x2d4d710
         // XP2 declaration 0x2d56bb0
         // XP2 declaration 0x2d57740
@@ -70,12 +70,12 @@ private:
         unsigned int get_index() const;
     };
 public:
-    class iterator : public CustomList_Core::base_iterator<CustomList_Core::base_iterator_tail> {
+    class iterator : public base_iterator<base_iterator_tail> {
     public:
         iterator();
         // XP2 declaration 0x2d4e330
         // XP2 declaration 0x2d57750
-        iterator(unsigned int uiPos, CustomList_Core::TYPE * pVec);
+        iterator(unsigned int uiPos, TYPE * pVec);
         ~iterator();
         // XP2 declaration 0x2d4db70
         // XP2 declaration 0x2d56f80
@@ -89,9 +89,9 @@ protected:
 private:
     class base_iterator_tail_const {
     public:
-        const CustomList_Core::TYPE * m_pFastList;
+        const TYPE * m_pFastList;
         // XP2 declaration 0x2d571c0
-        base_iterator_tail_const(const CustomList_Core::TYPE * pFastList);
+        base_iterator_tail_const(const TYPE * pFastList);
     };
 protected:
     // XP2 declaration 0x2d4da10
@@ -99,11 +99,11 @@ protected:
     CustomList_Core();
     CustomList_Core(unsigned int);
     CustomList_Core(T_ALLOCATOR *);
-    CustomList_Core(const CustomList_Core::TYPE &);
+    CustomList_Core(const TYPE &);
 public:
-    const CustomList_Core::TYPE & operator=(const CustomList_Core::TYPE &);
-    unsigned int insert(CustomList_Core::iterator, const T &);
-    void insert_existing(CustomList_Core::iterator, unsigned int);
+    const TYPE & operator=(const TYPE &);
+    unsigned int insert(iterator, const T &);
+    void insert_existing(iterator, unsigned int);
     unsigned int push_front(const T &);
     void push_front_existing(unsigned int);
     // XP2 declaration 0x2d4de10
@@ -125,19 +125,19 @@ public:
     // XP2 declaration 0x2d4db90
     // XP2 declaration 0x2d56fa0
     void clear();
-    CustomList_Core::iterator begin();
-    CustomList_Core::iterator end();
-    CustomList_Core::const_iterator begin() const;
-    CustomList_Core::const_iterator end() const;
-    CustomList_Core::const_iterator begin_const() const;
-    CustomList_Core::const_iterator end_const() const;
-    CustomList_Core::iterator get_iterator(unsigned int);
-    CustomList_Core::const_iterator get_iterator_const(unsigned int) const;
-    CustomList_Core::iterator erase(unsigned int);
+    iterator begin();
+    iterator end();
+    const_iterator begin() const;
+    const_iterator end() const;
+    const_iterator begin_const() const;
+    const_iterator end_const() const;
+    iterator get_iterator(unsigned int);
+    const_iterator get_iterator_const(unsigned int) const;
+    iterator erase(unsigned int);
     // XP2 declaration 0x2d4e2b0
     // XP2 declaration 0x2d576c0
-    CustomList_Core::iterator erase(CustomList_Core::iterator it);
-    CustomList_Core::iterator erase(CustomList_Core::iterator, CustomList_Core::iterator);
+    iterator erase(iterator it);
+    iterator erase(iterator, iterator);
     void pop_front();
     void pop_back();
     bool is_element_valid(unsigned int) const;

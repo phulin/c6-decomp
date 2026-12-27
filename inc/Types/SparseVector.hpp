@@ -14,7 +14,7 @@ class SparseVector {
 protected:
     unsigned int m_uiFirstEmpty;
     unsigned int m_uiSize;
-    SparseVector::VectorType m_vec;
+    VectorType m_vec;
 public:
     // XP2 declaration 0x27bb690
     // XP2 declaration 0x2d4da40

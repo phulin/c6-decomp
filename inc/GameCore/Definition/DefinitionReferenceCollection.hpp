@@ -523,7 +523,7 @@ public:
     // XP2 declaration 0x2325300
     // XP2 declaration 0x2325900
     void push_back(const ReferenceType * ref);
-    DefinitionReferenceCollection::iterator begin();
+    iterator begin();
     // XP2 declaration 0x1fe26b0
     // XP2 declaration 0x1fe2900
     // XP2 declaration 0x1fe5300
@@ -628,9 +628,9 @@ public:
     // XP2 declaration 0x2bf6af0
     // XP2 declaration 0x2c190c0
     // XP2 declaration 0x2d19c50
-    DefinitionReferenceCollection::const_iterator begin() const;
-    DefinitionReferenceCollection::const_iterator cbegin() const;
-    DefinitionReferenceCollection::iterator end();
+    const_iterator begin() const;
+    const_iterator cbegin() const;
+    iterator end();
     // XP2 declaration 0x1fe26c0
     // XP2 declaration 0x1fe2910
     // XP2 declaration 0x1fe5310
@@ -735,8 +735,8 @@ public:
     // XP2 declaration 0x2bf6b00
     // XP2 declaration 0x2c190d0
     // XP2 declaration 0x2d19c60
-    DefinitionReferenceCollection::const_iterator end() const;
-    DefinitionReferenceCollection::const_iterator cend() const;
+    const_iterator end() const;
+    const_iterator cend() const;
     // XP2 declaration 0x1fcca10
     // XP2 declaration 0x206f220
     // XP2 declaration 0x20dd940

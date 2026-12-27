@@ -16,7 +16,7 @@ namespace GameCore::Game::Gossip {
 template<class T, GameCore::GossipTypes idTypeT>
 struct OccurrenceInstance : public GameCore::Game::Gossip::Occurrence {
     using DataType = T;
-    OccurrenceInstance::DataType data;
+    DataType data;
     GameCore::PlayerTypes m_eOtherPlayer;
     // XP2 declaration 0x29c8010
     // XP2 declaration 0x29c80e0

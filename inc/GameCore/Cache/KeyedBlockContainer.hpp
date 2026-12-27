@@ -19,8 +19,8 @@ class KeyedBlockContainer {
 public:
     static const uint INVALID_KEY = 4294967295;
 protected:
-    KeyedBlockContainer::ITERABLE_ALLOCATOR m_kAllocator;
-    KeyedBlockContainer::XREF_CONTAINER m_kXRef;
+    ITERABLE_ALLOCATOR m_kAllocator;
+    XREF_CONTAINER m_kXRef;
     KeyType m_kNextKey;
     uint m_uiMaxAllocated;
 public:
@@ -84,7 +84,7 @@ public:
     // XP2 declaration 0x2815b90
     KeyedBlockContainer();
     void Reserve(uint);
-    KeyedBlockContainer::KeyType Alloc(const T &);
+    KeyType Alloc(const T &);
     // XP2 declaration 0x27264d0
     // XP2 declaration 0x27290f0
     // XP2 declaration 0x2729160
@@ -112,7 +112,7 @@ public:
     // XP2 declaration 0x27f6790
     // XP2 declaration 0x27ffb20
     // XP2 declaration 0x2815c80
-    KeyedBlockContainer::KeyType Alloc(T && x);
+    KeyType Alloc(T && x);
     // XP2 declaration 0x2706e20
     // XP2 declaration 0x270c5f0
     // XP2 declaration 0x270edb0
@@ -680,7 +680,7 @@ public:
     void Free(KeyType key);
     const T * Find(KeyType) const;
     T * Find(KeyType);
-    void operator=(const KeyedBlockContainer::THIS_TYPE &);
+    void operator=(const THIS_TYPE &);
     // XP2 declaration 0x2706e70
     // XP2 declaration 0x270c640
     // XP2 declaration 0x270ee00

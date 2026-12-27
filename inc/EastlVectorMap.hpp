@@ -12,7 +12,7 @@ namespace detail {
 template<class Pair, class Compare>
 struct compare_impl;
 
-// Stream operator declarations use vector_map::value_type with a forward
+// Stream operator declarations use value_type with a forward
 // declared mapped type. Deduce the key without instantiating the pair.
 template<class Key, class Value, class Compare>
 struct compare_impl<eastl::pair<Key, Value>, Compare> {

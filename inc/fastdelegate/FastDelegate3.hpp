@@ -17,7 +17,7 @@ class FastDelegate3 {
     using StaticFunctionPtr = DesiredRetType (*)(Param1, Param2, Param3);
     using ClosureType = fastdelegate::detail::ClosurePtr<RetType(fastdelegate::detail::GenericClass::*)(Param1, Param2, Param3), RetType(*)(Param1, Param2, Param3), RetType(*)(Param1, Param2, Param3)>;
     using unspecified_bool_type = StaticFunctionPtr FastDelegate3::SafeBoolStruct::*;
-    FastDelegate3::ClosureType m_Closure;
+    ClosureType m_Closure;
 public:
     FastDelegate3();
     // XP2 declaration 0x2724570
@@ -35,9 +35,9 @@ public:
     void bind(DesiredRetType (* function_to_bind)(Param1, Param2, Param3));
     // XP2 declaration 0x2724730
     RetType operator()(Param1 p1, Param2 p2, Param3 p3) const;
-    operator FastDelegate3::unspecified_bool_type() const;
-    bool operator==(FastDelegate3::StaticFunctionPtr);
-    bool operator!=(FastDelegate3::StaticFunctionPtr);
+    operator unspecified_bool_type() const;
+    bool operator==(StaticFunctionPtr);
+    bool operator!=(StaticFunctionPtr);
     bool operator!() const;
     // XP2 declaration 0x2724720
     bool empty() const;

@@ -931,7 +931,7 @@ public:
     // XP2 declaration 0x231f150
     // XP2 declaration 0x231f1e0
     // XP2 declaration 0x231f210
-    DefinitionCollection::iterator begin();
+    iterator begin();
     // XP2 declaration 0x205add0
     // XP2 declaration 0x20971f0
     // XP2 declaration 0x21dd5e0
@@ -987,8 +987,8 @@ public:
     // XP2 declaration 0x2df2cb0
     // XP2 declaration 0x2df2df0
     // XP2 declaration 0x2df2f30
-    DefinitionCollection::const_iterator begin() const;
-    DefinitionCollection::const_iterator cbegin() const;
+    const_iterator begin() const;
+    const_iterator cbegin() const;
     // XP2 declaration 0x2281f30
     // XP2 declaration 0x2282230
     // XP2 declaration 0x2282d00
@@ -1141,7 +1141,7 @@ public:
     // XP2 declaration 0x231f160
     // XP2 declaration 0x231f1f0
     // XP2 declaration 0x231f220
-    DefinitionCollection::iterator end();
+    iterator end();
     // XP2 declaration 0x205ade0
     // XP2 declaration 0x2097200
     // XP2 declaration 0x21dd5f0
@@ -1197,8 +1197,8 @@ public:
     // XP2 declaration 0x2df2cc0
     // XP2 declaration 0x2df2e00
     // XP2 declaration 0x2df2f40
-    DefinitionCollection::const_iterator end() const;
-    DefinitionCollection::const_iterator cend() const;
+    const_iterator end() const;
+    const_iterator cend() const;
     // XP2 declaration 0x2096a70
     // XP2 declaration 0x2702bc0
     // XP2 declaration 0x2974f70

@@ -38,11 +38,11 @@ public:
     // XP2 declaration 0x2a52910
     bool has_external_allocation() const;
     // XP2 declaration 0x2a52e80
-    void set_external_allocation(InlinedLinearBlock::ALLOCATOR_BLOCK kExternalBlock);
+    void set_external_allocation(ALLOCATOR_BLOCK kExternalBlock);
     // XP2 declaration 0x2a52840
-    InlinedLinearBlock::ALLOCATOR_BLOCK get_external_allocation_block();
+    ALLOCATOR_BLOCK get_external_allocation_block();
     // XP2 declaration 0x2a52e90
-    InlinedLinearBlock::ALLOCATOR_BLOCK get_internal_allocation_block();
+    ALLOCATOR_BLOCK get_internal_allocation_block();
 };
 
 } // namespace Types::LinearAlloc

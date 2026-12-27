@@ -14,86 +14,86 @@ public:
     class const_iterator;
 private:
     enum Bits { IndexBitsMask = 65535, IDCycleBits = IndexBitsTotal, InvalidID = -1, };
-    using BlockArray = eastl::vector<ReflectedIDContainer::BlockHeader *, eastl::allocator>;
+    using BlockArray = eastl::vector<BlockHeader *, eastl::allocator>;
     struct BlockEntry {
         struct Link;
         T * m_pObject;
         struct Link {
-            ReflectedIDContainer::BlockEntry * m_pPrev;
-            ReflectedIDContainer::BlockEntry * m_pNext;
+            BlockEntry * m_pPrev;
+            BlockEntry * m_pNext;
         };
         union {
-            ReflectedIDContainer::BlockEntry::Link m_kLink;
+            BlockEntry::Link m_kLink;
             uint m_uiPrev;
         };
     };
     struct BlockHeader {
-        ReflectedIDContainer::BlockEntry m_aEntries[InstancesPerBlock];
+        BlockEntry m_aEntries[InstancesPerBlock];
     };
 public:
     class iterator {
     protected:
-        ReflectedIDContainer::BlockEntry * m_pkBlock;
+        BlockEntry * m_pkBlock;
     public:
         iterator();
         // XP2 declaration 0x27c7100
         // XP2 declaration 0x27f48a0
         // XP2 declaration 0x2c8f630
-        iterator(ReflectedIDContainer::BlockEntry * pkBlock);
+        iterator(BlockEntry * pkBlock);
         // XP2 declaration 0x27c6df0
         // XP2 declaration 0x27f3dd0
         // XP2 declaration 0x2c8f640
         T & operator*();
         T * operator->();
-        ReflectedIDContainer::iterator & operator=(const ReflectedIDContainer::iterator &);
+        iterator & operator=(const iterator &);
         // XP2 declaration 0x27c6de0
         // XP2 declaration 0x27f3da0
-        bool operator!=(const ReflectedIDContainer::iterator & rhs);
-        bool operator==(const ReflectedIDContainer::iterator &);
-        const ReflectedIDContainer::iterator operator++(int);
+        bool operator!=(const iterator & rhs);
+        bool operator==(const iterator &);
+        const iterator operator++(int);
         // XP2 declaration 0x27c6e00
         // XP2 declaration 0x27f3e70
-        ReflectedIDContainer::iterator & operator++();
-        ReflectedIDContainer::BlockEntry * data() const;
+        iterator & operator++();
+        BlockEntry * data() const;
     };
     class const_iterator {
     protected:
-        const ReflectedIDContainer::BlockEntry * m_pkBlock;
+        const BlockEntry * m_pkBlock;
     public:
         // XP2 declaration 0x27c99e0
         const_iterator();
         // XP2 declaration 0x278b080
         // XP2 declaration 0x27c9a30
         // XP2 declaration 0x2c8f600
-        const_iterator(const ReflectedIDContainer::BlockEntry * pkBlock);
+        const_iterator(const BlockEntry * pkBlock);
         // XP2 declaration 0x278a470
         // XP2 declaration 0x27c99c0
         T & operator*();
         // XP2 declaration 0x27c99b0
         T * operator->();
         // XP2 declaration 0x27c99f0
-        ReflectedIDContainer::const_iterator & operator=(const ReflectedIDContainer::const_iterator & rhs);
+        const_iterator & operator=(const const_iterator & rhs);
         // XP2 declaration 0x278a460
         // XP2 declaration 0x27c99a0
-        bool operator!=(const ReflectedIDContainer::const_iterator & rhs);
-        bool operator==(const ReflectedIDContainer::const_iterator &);
+        bool operator!=(const const_iterator & rhs);
+        bool operator==(const const_iterator &);
         // XP2 declaration 0x27c9a00
-        const ReflectedIDContainer::const_iterator operator++(int notused);
+        const const_iterator operator++(int notused);
         // XP2 declaration 0x278a590
         // XP2 declaration 0x27c99d0
         // XP2 declaration 0x2c8f610
-        ReflectedIDContainer::const_iterator & operator++();
+        const_iterator & operator++();
         // XP2 declaration 0x2c8d7b0
         // XP2 declaration 0x2c8f5c0
         // XP2 declaration 0x2c914a0
-        const ReflectedIDContainer::BlockEntry * data() const;
+        const BlockEntry * data() const;
     };
 protected:
-    ReflectedIDContainer::BlockArray m_kBlocks;
+    BlockArray m_kBlocks;
     uint m_uiCount;
     uint m_uiLastIndex;
-    ReflectedIDContainer::BlockEntry * m_pHeadAllocatedEntry;
-    ReflectedIDContainer::BlockEntry * m_pTailAllocatedEntry;
+    BlockEntry * m_pHeadAllocatedEntry;
+    BlockEntry * m_pTailAllocatedEntry;
 public:
     // XP2 declaration 0x27c9690
     // XP2 declaration 0x27d1600
@@ -149,18 +149,18 @@ public:
     void AddBlock();
     // XP2 declaration 0x27c70e0
     // XP2 declaration 0x27f3d80
-    ReflectedIDContainer::iterator Begin();
+    iterator Begin();
     // XP2 declaration 0x278b060
     // XP2 declaration 0x27c9a40
     // XP2 declaration 0x2c8f650
-    ReflectedIDContainer::const_iterator Begin() const;
+    const_iterator Begin() const;
     // XP2 declaration 0x27c7110
     // XP2 declaration 0x27f3db0
-    ReflectedIDContainer::iterator End();
+    iterator End();
     // XP2 declaration 0x278b0a0
     // XP2 declaration 0x27c9a10
     // XP2 declaration 0x2c8f670
-    ReflectedIDContainer::const_iterator End() const;
+    const_iterator End() const;
     T * BeginIndex(int *);
     T * NextIndex(int *);
     T * EndIndex(int *);

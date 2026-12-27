@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x21c0fd0
     void SetBit(uint n);
     void ClearBit(uint);
-    void UnionWith(const DynamicBitField::THIS_t &);
+    void UnionWith(const THIS_t &);
     void SetAll();
     void ClearAll();
     uint CountBitsSet() const;

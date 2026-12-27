@@ -1052,7 +1052,7 @@ public:
     // XP2 declaration 0x231f3c0
     // XP2 declaration 0x231f420
     // XP2 declaration 0x231f470
-    DefinitionCollectionWithTypeIndex::iterator begin();
+    iterator begin();
     // XP2 declaration 0x1fe24d0
     // XP2 declaration 0x1fe2600
     // XP2 declaration 0x1fe2660
@@ -1142,8 +1142,8 @@ public:
     // XP2 declaration 0x2df2d50
     // XP2 declaration 0x2df2e90
     // XP2 declaration 0x2df2fd0
-    DefinitionCollectionWithTypeIndex::const_iterator begin() const;
-    DefinitionCollectionWithTypeIndex::const_iterator cbegin() const;
+    const_iterator begin() const;
+    const_iterator cbegin() const;
     // XP2 declaration 0x2282290
     // XP2 declaration 0x2282df0
     // XP2 declaration 0x2282fc0
@@ -1316,7 +1316,7 @@ public:
     // XP2 declaration 0x231f3d0
     // XP2 declaration 0x231f430
     // XP2 declaration 0x231f480
-    DefinitionCollectionWithTypeIndex::iterator end();
+    iterator end();
     // XP2 declaration 0x1fe24e0
     // XP2 declaration 0x1fe2610
     // XP2 declaration 0x1fe2670
@@ -1406,8 +1406,8 @@ public:
     // XP2 declaration 0x2df2d60
     // XP2 declaration 0x2df2ea0
     // XP2 declaration 0x2df2fe0
-    DefinitionCollectionWithTypeIndex::const_iterator end() const;
-    DefinitionCollectionWithTypeIndex::const_iterator cend() const;
+    const_iterator end() const;
+    const_iterator cend() const;
     // XP2 declaration 0x1fcc2f0
     // XP2 declaration 0x1fcc9d0
     // XP2 declaration 0x1fcca30

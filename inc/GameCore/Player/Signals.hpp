@@ -61,12 +61,12 @@ private:
     struct CollectorVector {
         using CollectorResult = T;
     private:
-        CollectorVector::CollectorResult m_result;
+        CollectorResult m_result;
     public:
         // XP2 declaration 0x2027340
         CollectorVector();
         // XP2 declaration 0x2027350
-        const CollectorVector::CollectorResult & Result();
+        const CollectorResult & Result();
         // XP2 declaration 0x2027470
         bool operator()(T res);
     };
@@ -89,19 +89,19 @@ private:
         T m_result;
     public:
         CollectorSum();
-        const CollectorSum::CollectorResult & Result();
+        const CollectorResult & Result();
         bool operator()(T);
     };
     template<class T>
     struct CollectorFirstValid {
         using CollectorResult = T;
     private:
-        CollectorFirstValid::CollectorResult m_result;
+        CollectorResult m_result;
     public:
         // XP2 declaration 0x21a6dc0
         CollectorFirstValid();
         // XP2 declaration 0x21a6dd0
-        const CollectorFirstValid::CollectorResult & Result();
+        const CollectorResult & Result();
         // XP2 declaration 0x21a6e50
         bool operator()(T res);
     };

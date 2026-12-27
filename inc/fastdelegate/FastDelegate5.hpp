@@ -19,9 +19,9 @@ class FastDelegate5 {
     using unspecified_bool_type = StaticFunctionPtr FastDelegate5::SafeBoolStruct::*;
     struct SafeBoolStruct {
         Param2 a_data_pointer_to_this_is_0_on_buggy_compilers;
-        FastDelegate5::StaticFunctionPtr m_nonzero;
+        StaticFunctionPtr m_nonzero;
     };
-    FastDelegate5::ClosureType m_Closure;
+    ClosureType m_Closure;
 public:
     // XP2 declaration 0x2949c40
     // XP2 declaration 0x2a51f40
@@ -61,10 +61,10 @@ public:
     // XP2 declaration 0x2a52a20
     RetType operator()(Param1 p1, Param2 p2, Param3 p3, Param4 p4, Param5 p5) const;
     // XP2 declaration 0x2a52440
-    operator FastDelegate5::unspecified_bool_type() const;
+    operator unspecified_bool_type() const;
     // XP2 declaration 0x2a522a0
-    bool operator==(FastDelegate5::StaticFunctionPtr funcptr);
-    bool operator!=(FastDelegate5::StaticFunctionPtr);
+    bool operator==(StaticFunctionPtr funcptr);
+    bool operator!=(StaticFunctionPtr);
     bool operator!() const;
     // XP2 declaration 0x2a52980
     // XP2 declaration 0x2a52a10

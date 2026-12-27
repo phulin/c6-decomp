@@ -18,7 +18,7 @@ public:
     using value_type = T;
     using const_iterator = const T *;
 protected:
-    Vector::LINEAR_BLOCK m_kBlock;
+    LINEAR_BLOCK m_kBlock;
     unsigned int m_nCurrSize;
     unsigned int m_nPadding;
 public:
@@ -423,7 +423,7 @@ public:
     // XP2 declaration 0x2c4f4d0
     // XP2 declaration 0x2c4fb90
     // XP2 declaration 0x2d21fe0
-    Vector(const Vector::THIS_TYPE & kRHS);
+    Vector(const THIS_TYPE & kRHS);
     // XP2 declaration 0x1ffb140
     // XP2 declaration 0x20058a0
     // XP2 declaration 0x2007b20
@@ -461,8 +461,8 @@ public:
     // XP2 declaration 0x2af7310
     // XP2 declaration 0x2c50a70
     // XP2 declaration 0x2c50df0
-    Vector(Vector::THIS_TYPE && kRHS);
-    Vector(const Vector::THIS_TYPE &, const LINEAR_ALLOCATOR &);
+    Vector(THIS_TYPE && kRHS);
+    Vector(const THIS_TYPE &, const LINEAR_ALLOCATOR &);
     // XP2 declaration 0x1fcc2c0
     // XP2 declaration 0x1fcc940
     // XP2 declaration 0x1fcda10
@@ -913,7 +913,7 @@ public:
     // XP2 declaration 0x2d95ca0
     // XP2 declaration 0x2de1f60
     // XP2 declaration 0x2de2800
-    Vector::THIS_TYPE & operator=(const Vector::THIS_TYPE & kRHS);
+    THIS_TYPE & operator=(const THIS_TYPE & kRHS);
     // XP2 declaration 0x1feddc0
     // XP2 declaration 0x1ff0110
     // XP2 declaration 0x1ff1200
@@ -1034,7 +1034,7 @@ public:
     // XP2 declaration 0x2c52a30
     // XP2 declaration 0x2ddbcf0
     // XP2 declaration 0x2ddfe30
-    Vector::THIS_TYPE & operator=(Vector::THIS_TYPE && kRHS);
+    THIS_TYPE & operator=(THIS_TYPE && kRHS);
     // XP2 declaration 0x2d06d30
     ::Types::ArrayWrapper<T> to_array();
     ::Types::ArrayWrapper<T> to_array(uint, uint);
@@ -2395,7 +2395,7 @@ public:
     // XP2 declaration 0x2c98bb0
     // XP2 declaration 0x2c9a830
     // XP2 declaration 0x2d31d40
-    Vector::iterator erase(Vector::iterator kIter);
+    iterator erase(iterator kIter);
     // XP2 declaration 0x1fccaa0
     // XP2 declaration 0x1fe4910
     // XP2 declaration 0x20043b0
@@ -2408,7 +2408,7 @@ public:
     // XP2 declaration 0x2833040
     // XP2 declaration 0x2a02380
     // XP2 declaration 0x2b9cab0
-    Vector::iterator erase(Vector::iterator kIterBegin, Vector::iterator kIterEnd);
+    iterator erase(iterator kIterBegin, iterator kIterEnd);
     // XP2 declaration 0x1fcd220
     // XP2 declaration 0x1fcd2a0
     // XP2 declaration 0x1fcd2c0

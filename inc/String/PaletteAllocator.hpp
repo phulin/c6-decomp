@@ -20,7 +20,7 @@ private:
     enum  { BinSize = TBinSize, };
     class Bin {
     public:
-        PaletteAllocator::Bin * pNext;
+        Bin * pNext;
     private:
         uint uiAlignment;
         uint uiCurrentOffset;
@@ -36,18 +36,18 @@ private:
         void * Alloc(const uint uiBytes);
     };
     struct Allocation {
-        PaletteAllocator::Allocation * pNext;
+        Allocation * pNext;
         // XP2 declaration 0x2724d90
         void * GetAlloc();
     };
-    PaletteAllocator::Bin * m_pBins;
-    PaletteAllocator::Allocation * m_pAllocs;
-    PaletteAllocator::BaseAllocator m_BaseAllocator;
+    Bin * m_pBins;
+    Allocation * m_pAllocs;
+    BaseAllocator m_BaseAllocator;
 public:
     // XP2 declaration 0x27240d0
     // XP2 declaration 0x290da20
     PaletteAllocator();
-    PaletteAllocator(const PaletteAllocator::BaseAllocator &);
+    PaletteAllocator(const BaseAllocator &);
     // XP2 declaration 0x27240e0
     // XP2 declaration 0x290da40
     ~PaletteAllocator();

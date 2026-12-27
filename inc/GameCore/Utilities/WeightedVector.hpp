@@ -17,9 +17,9 @@ namespace GameCore::Utilities {
 template<class T, int Nui>
 class WeightedVector {
     struct WeightedElement;
-    using ItemVectorType = ::Types::Vector<WeightedVector::WeightedElement, ::Types::LinearAlloc::DefaultInline<WeightedVector::WeightedElement, Nui, 1, 0> >;
-    using iterator = WeightedVector::WeightedElement *;
-    using const_iterator = const WeightedVector::WeightedElement *;
+    using ItemVectorType = ::Types::Vector<WeightedElement, ::Types::LinearAlloc::DefaultInline<WeightedElement, Nui, 1, 0> >;
+    using iterator = WeightedElement *;
+    using const_iterator = const WeightedElement *;
     struct WeightedElement {
         // Linux XP2 RVA 0x282a330
         friend ::Serialization::OStream& operator<<(::Serialization::OStream& out, const WeightedElement& item) {
@@ -104,7 +104,7 @@ class WeightedVector {
         // XP2 declaration 0x2df9730
         // XP2 declaration 0x2df9b10
         // XP2 declaration 0x2df9ef0
-        WeightedElement(const WeightedVector::WeightedElement & source);
+        WeightedElement(const WeightedElement & source);
         // XP2 declaration 0x282b7c0
         void Read(::Serialization::IStream & loadFrom);
         // XP2 declaration 0x282a350
@@ -112,9 +112,9 @@ class WeightedVector {
         AutoVariableString toString() const;
         // XP2 declaration 0x282cbc0
         // XP2 declaration 0x29debc0
-        bool operator<(const WeightedVector::WeightedElement & b2) const;
+        bool operator<(const WeightedElement & b2) const;
     };
-    WeightedVector::ItemVectorType m_pItems;
+    ItemVectorType m_pItems;
 public:
     // XP2 declaration 0x1fe5810
     // XP2 declaration 0x203b990
@@ -299,16 +299,16 @@ public:
     // XP2 declaration 0x2829c00
     // XP2 declaration 0x2832f10
     // XP2 declaration 0x29fbc90
-    WeightedVector::iterator begin();
+    iterator begin();
     // XP2 declaration 0x2708f60
-    WeightedVector::const_iterator begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x2829c10
     // XP2 declaration 0x2832f20
     // XP2 declaration 0x29fbca0
-    WeightedVector::iterator end();
+    iterator end();
     // XP2 declaration 0x2708f70
-    WeightedVector::const_iterator end() const;
-    WeightedVector::iterator erase(WeightedVector::iterator);
+    const_iterator end() const;
+    iterator erase(iterator);
     void SortItems();
     // XP2 declaration 0x2829c60
     // XP2 declaration 0x29db9b0

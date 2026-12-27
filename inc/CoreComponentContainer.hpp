@@ -8,14 +8,14 @@
 template<class IChildComponent>
 class CoreComponentContainer {
     struct ComponentEntry;
-    using ComponentArray = std::vector<CoreComponentContainer::ComponentEntry, std::allocator<CoreComponentContainer::ComponentEntry> >;
+    using ComponentArray = std::vector<ComponentEntry, std::allocator<ComponentEntry> >;
     struct ComponentEntry {
         std::unique_ptr<IChildComponent, std::default_delete<IChildComponent> > m_pkPtr;
         uint m_uiID;
         ::String::Buffer<256, ::String::ASCII> m_szName;
     };
 protected:
-    CoreComponentContainer::ComponentArray m_kComponents;
+    ComponentArray m_kComponents;
 public:
     // XP2 declaration 0x264c060
     // XP2 declaration 0x2815000

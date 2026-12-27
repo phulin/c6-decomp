@@ -13,19 +13,19 @@ struct CustomBlockAllocator {
     struct Node;
     using value_type = T;
     struct Node : public ::Types::StaticArray<T, (BLOCK_BYTES - 8) / sizeof(T)> {
-        CustomBlockAllocator::Node * pNextNode;
+        Node * pNextNode;
     };
 protected:
     unsigned int m_nElements;
     unsigned int m_nCapacityInBlocks;
-    CustomBlockAllocator::Node * m_pHead;
-    CustomBlockAllocator::value_type * m_pEmptyListHead;
+    Node * m_pHead;
+    value_type * m_pEmptyListHead;
     mem_hook m_kMemHook;
 public:
     static void TEMPFN_Invalid_BLOCK_BYTES();
 protected:
     static void TEMPFN_Invalid_NodeSize();
-    bool ValidatePointer(CustomBlockAllocator::value_type *);
+    bool ValidatePointer(value_type *);
     // XP2 declaration 0x27073a0
     // XP2 declaration 0x270ca80
     // XP2 declaration 0x270f240
@@ -331,8 +331,8 @@ public:
     // XP2 declaration 0x280a3f0
     // XP2 declaration 0x2815fc0
     uint Capacity() const;
-    CustomBlockAllocator::value_type * Alloc(const CustomBlockAllocator::value_type &);
-    CustomBlockAllocator::value_type * Alloc();
+    value_type * Alloc(const value_type &);
+    value_type * Alloc();
     // XP2 declaration 0x2707330
     // XP2 declaration 0x270ca10
     // XP2 declaration 0x270f1d0
@@ -393,7 +393,7 @@ public:
     // XP2 declaration 0x28160d0
     // XP2 declaration 0x2a4f2d0
     // XP2 declaration 0x2bfe470
-    CustomBlockAllocator::value_type * AllocRaw();
+    value_type * AllocRaw();
     // XP2 declaration 0x2707db0
     // XP2 declaration 0x270d460
     // XP2 declaration 0x270fc20
@@ -452,7 +452,7 @@ public:
     // XP2 declaration 0x2809480
     // XP2 declaration 0x280af50
     // XP2 declaration 0x2816b10
-    void Free(CustomBlockAllocator::value_type * pVal);
+    void Free(value_type * pVal);
     // XP2 declaration 0x2707df0
     // XP2 declaration 0x270d4a0
     // XP2 declaration 0x270fc60
@@ -513,7 +513,7 @@ public:
     // XP2 declaration 0x2816b20
     // XP2 declaration 0x2a4f290
     // XP2 declaration 0x2c049f0
-    void FreeRaw(CustomBlockAllocator::value_type * pVal);
+    void FreeRaw(value_type * pVal);
     // XP2 declaration 0x2707210
     // XP2 declaration 0x270c8f0
     // XP2 declaration 0x270f0b0

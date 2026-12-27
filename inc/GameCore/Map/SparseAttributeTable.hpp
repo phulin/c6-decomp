@@ -21,7 +21,7 @@ protected:
     uint m_iWidth;
     uint m_iHeight;
     IndexContainer m_aIndices;
-    SparseAttributeTable::TypeInstanceContainer m_kAttributes;
+    TypeInstanceContainer m_kAttributes;
 public:
     // XP2 declaration 0x2bcffd0
     SparseAttributeTable();
@@ -61,13 +61,13 @@ public:
     // XP2 declaration 0x2bd07a0
     void RemoveAt(const GameCore::PlotCoord & kLocation);
     // XP2 declaration 0x2bd08b0
-    SparseAttributeTable::iterator begin();
+    iterator begin();
     // XP2 declaration 0x2bd08c0
-    SparseAttributeTable::iterator end();
+    iterator end();
     // XP2 declaration 0x2bd0400
-    SparseAttributeTable::const_iterator begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x2bd0410
-    SparseAttributeTable::const_iterator end() const;
+    const_iterator end() const;
 };
 
 } // namespace

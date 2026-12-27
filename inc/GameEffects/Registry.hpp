@@ -13,7 +13,7 @@ public:
     // XP2 declaration 0x241b5f0
     // XP2 declaration 0x241b650
     // XP2 declaration 0x241b6b0
-    static Registry::Types & GetTypes();
+    static Types & GetTypes();
     // XP2 declaration 0x243de00
     // XP2 declaration 0x243f760
     // XP2 declaration 0x244cd30

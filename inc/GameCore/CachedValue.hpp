@@ -16,8 +16,8 @@ public:
     bool IsCached() const;
     // XP2 declaration 0x289c3f0
     const T & Get() const;
-    const T & Get(CachedValue::IntitializerFunction) const;
-    const T & Get(CachedValue::IntitializerFunction, bool) const;
+    const T & Get(IntitializerFunction) const;
+    const T & Get(IntitializerFunction, bool) const;
     operator const T &() const;
     // XP2 declaration 0x289bdf0
     void Reset();
