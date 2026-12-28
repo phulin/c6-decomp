@@ -9,10 +9,10 @@
 namespace GameCore::WorldBuilder::District {
 
 // Linux XP2 RVA 0x2d5deb0
-bool PillagedHandler::Validate(const Player::ComponentID&, uint uiType) { return uiType == 0x6e76f86bu; }
+bool PillagedHandler::Validate(const ::GameCore::Player::ComponentID&, uint uiType) { return uiType == 0x6e76f86bu; }
 
 // Linux XP2 RVA 0x2d5dec0
-bool PillagedHandler::SetOriginal(const Player::ComponentID& kID, ValueEntry& kEntry) {
+bool PillagedHandler::SetOriginal(const ::GameCore::Player::ComponentID& kID, ValueEntry& kEntry) {
     const auto* district = GameCore::City::CManager::EditDistrict(kID);
     if (!district) return false;
     kEntry.SetValue(Data::TypedVariant(district->IsPillaged()));
@@ -20,7 +20,7 @@ bool PillagedHandler::SetOriginal(const Player::ComponentID& kID, ValueEntry& kE
 }
 
 // Linux XP2 RVA 0x2d5df30
-bool PillagedHandler::SetTarget(const Player::ComponentID& kID, const ValueEntry& kEntry) {
+bool PillagedHandler::SetTarget(const ::GameCore::Player::ComponentID& kID, const ValueEntry& kEntry) {
     auto* district = GameCore::City::CManager::EditDistrict(kID);
     if (!district) return false;
     const bool pillaged = static_cast<bool>(kEntry.GetValue());

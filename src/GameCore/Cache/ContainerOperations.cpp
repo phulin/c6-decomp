@@ -54,4 +54,4 @@ template GameCore::Cache::BlockAllocatorEventStreamNodePolicy<PlayerAiEntry>::Bl
     const PlayerAiEntry&);
 
 // Linux XP2 RVA 0x272e820
-template void Types::Vector<EmergencyInfo, Types::LinearAlloc::Default<1, 0>>::resize(size_t);
+template void ::Types::Vector<EmergencyInfo, ::Types::LinearAlloc::Default<1, 0>>::resize(size_t);

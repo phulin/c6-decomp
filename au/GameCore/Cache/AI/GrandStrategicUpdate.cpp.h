@@ -1,3 +1,7 @@
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
+// types
 #if AU < 3
 #include "Data/KeyedTypedVariant.hpp"
 #include "GameCore/AI/AiMapChange.hpp"

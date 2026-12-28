@@ -18,9 +18,9 @@ namespace GameCore::AI { struct PlotEvaluation; }
 namespace Serialization {
 
 template<class T, class A>
-OStream& operator<<(OStream&, const Types::Vector<T, A>&);
+OStream& operator<<(OStream&, const ::Types::Vector<T, A>&);
 template<class T, class A>
-IStream& operator>>(IStream&, Types::Vector<T, A>&);
+IStream& operator>>(IStream&, ::Types::Vector<T, A>&);
 OStream& operator<<(OStream&, const GameCore::PlayerTypes&);
 IStream& operator>>(IStream&, GameCore::PlayerTypes&);
 OStream& operator<<(OStream&, const GameCore::AI::PlotEvaluation&);
@@ -29,7 +29,7 @@ IStream& operator>>(IStream&, GameCore::AI::PlotEvaluation&);
 } // namespace Serialization
 
 template<class T, class A>
-AutoVariableString& operator<<(AutoVariableString&, const Types::Vector<T, A>&);
+AutoVariableString& operator<<(AutoVariableString&, const ::Types::Vector<T, A>&);
 AutoVariableString& operator<<(AutoVariableString&, const GameCore::AI::PlotEvaluation&);
 
 namespace GameCore::AI {

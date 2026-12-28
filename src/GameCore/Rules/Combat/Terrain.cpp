@@ -164,7 +164,7 @@ FixedPoint Instance::GetTerrainBonus(
                     }
                 }
             } else {
-                Types::Vector<BuildingTypes, Types::LinearAlloc::Default<1u, 0u>> kBuildingList;
+                ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1u, 0u>> kBuildingList;
                 const City::Instance* pkCity = City::CManager::GetCity(
                     pkDefensePlot->GetCityAttributes().GetOwningCity());
                 if (pkCity) {

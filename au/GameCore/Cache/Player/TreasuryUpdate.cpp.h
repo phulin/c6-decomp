@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+// types
 #if AU < 3
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/IncursionData.hpp"

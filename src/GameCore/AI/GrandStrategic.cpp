@@ -105,9 +105,9 @@
 
 // (conversion instantiation removed)
 template const GameCore::AI::CitySettleSiteEvaluation*
-Types::Vector<GameCore::AI::CitySettleSiteEvaluation, Types::LinearAlloc::Default<1, 0>>::begin() const;
+::Types::Vector<GameCore::AI::CitySettleSiteEvaluation, ::Types::LinearAlloc::Default<1, 0>>::begin() const;
 template const GameCore::AI::CitySettleSiteEvaluation*
-Types::Vector<GameCore::AI::CitySettleSiteEvaluation, Types::LinearAlloc::Default<1, 0>>::end() const;
+::Types::Vector<GameCore::AI::CitySettleSiteEvaluation, ::Types::LinearAlloc::Default<1, 0>>::end() const;
 
 namespace GameCore::AI {
 extern CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED;

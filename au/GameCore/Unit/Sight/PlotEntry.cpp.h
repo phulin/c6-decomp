@@ -1,3 +1,5 @@
+#include "GameCore/Barbarian/Instance.hpp"
+// types
 #if AU < 3
 #include "GameAttribute.hpp"
 #include "GameCore/AI/AiTarget.hpp"

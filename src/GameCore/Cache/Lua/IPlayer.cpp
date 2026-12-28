@@ -191,7 +191,7 @@ int32 IPlayer::lCanUnreadyTurn(lua_State * L) {
 
 // Linux XP2 RVA 0x279b2a0
 int32 IPlayer::lGetAgendaTypes(lua_State * L) {
-    Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u>> vector(GetPlayerInstance(L)->GetAgendas());
+    ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1u, 0u>> vector(GetPlayerInstance(L)->GetAgendas());
     lua_createtable(L, vector.size(), 0);
     GameCore::Cache::Player::Manager::GetInstance();
     auto* begin2 = vector.begin();

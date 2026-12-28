@@ -148,7 +148,7 @@ GameCore::FixedPoint JointWarEvaluator::EvaluateDeal(
         return value * GameCore::FixedPoint(-1);
     }
     if (secondData == static_cast<uint>(GameCore::WarTypes::NO_WAR)) {
-        Types::Vector<GameCore::AI::DiplomaticActions, Types::LinearAlloc::Default<1, 0>> actions;
+        ::Types::Vector<GameCore::AI::DiplomaticActions, ::Types::LinearAlloc::Default<1, 0>> actions;
         actions.reserve(20);
         actions.push_back(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR);
         actions.push_back(INDEX_DIPLOACTION_DECLARE_HOLY_WAR);

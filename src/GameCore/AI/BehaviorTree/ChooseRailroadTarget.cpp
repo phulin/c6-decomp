@@ -34,9 +34,9 @@ ACTION_STATE ChooseRailroadTarget::Update(NodeData & data, ACTION_STATE, bool, c
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
     if (myUnits.size() == 0) return ACTION_STATE::BT_FAILURE;
 
-    const Trade::Manager & trade = Trade::Manager::Get();
+    const ::GameCore::Trade::Manager & trade = ::GameCore::Trade::Manager::Get();
     const Map::Instance * map = Context::Globals::GetMap();
-    const Trade::PlotIndexArray * path =
+    const ::GameCore::Trade::PlotIndexArray * path =
         trade.GetExistingPath(Player::CityID(owner.GetID(), myData.OriginCity),
                               Player::CityID(owner.GetID(), myData.DestinationCity));
     if (!path) return ACTION_STATE::BT_FAILURE;

@@ -20,7 +20,7 @@ bool Signals::CollectorFirstValid<T>::operator()(T res) {
     return true;
 }
 
-// The implicit destructor releases the Types::Vector member.
+// The implicit destructor releases the ::Types::Vector member.
 // Linux XP2 RVA 0x2027460
 // Linux XP2 RVA 0x2027340
 template<class T>

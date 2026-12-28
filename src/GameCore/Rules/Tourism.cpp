@@ -122,7 +122,7 @@ bool Tourism::CanTourismBomb(const Map::Plot::Instance * pkPlot, const Unit::Ins
         return false;
     }
 
-    Types::Vector<BuildingTypes, Types::LinearAlloc::Default<1, 0>> kBuildingList;
+    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>> kBuildingList;
     const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
     if (!pkCity) {
         res.NeedsLocation = true;
@@ -193,7 +193,7 @@ int Tourism::GetTourismBombValue(const Map::Plot::Instance * pkPlot, const Unit:
     if (!pUnitXP2 || !pUnitXP2->IsTourismBombPossible()) return iReturnValue;
     iReturnValue = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash())->GetTourismBomb();
 
-    Types::Vector<BuildingTypes, Types::LinearAlloc::Default<1, 0>> kBuildingList;
+    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>> kBuildingList;
     const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
     if (pkCity) {
         pkCity->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), kBuildingList);

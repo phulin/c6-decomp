@@ -159,7 +159,7 @@
 using TacticalUnitPtr = const GameCore::Unit::Instance*;
 // (conversion instantiation removed)
 template const TacticalUnitPtr*
-Types::Vector<TacticalUnitPtr, Types::LinearAlloc::Default<1, 0>>::begin() const;
+::Types::Vector<TacticalUnitPtr, ::Types::LinearAlloc::Default<1, 0>>::begin() const;
 
 // The second local vector in PlanCombatMoves can unwind through the first.
 // PlotInfo releases its attack vector through the separately compiled default heap.

@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definition/GovernorPromotion.hpp"
+// types
 #if AU < 3
 #include "GameCore/AI/Control/Instance.hpp"
 #include "GameCore/Map/Region/Chokepoint.hpp"

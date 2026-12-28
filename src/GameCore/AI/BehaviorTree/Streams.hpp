@@ -19,9 +19,9 @@ namespace Serialization {
 
 // Borrowed XP2 namespace overloads absent from the generated class headers.
 template<class T, class A>
-OStream& operator<<(OStream&, const Types::Vector<T, A>&);
+OStream& operator<<(OStream&, const ::Types::Vector<T, A>&);
 template<class T, class A>
-IStream& operator>>(IStream&, Types::Vector<T, A>&);
+IStream& operator>>(IStream&, ::Types::Vector<T, A>&);
 template<class A, String::Encoding E>
 OStream& operator<<(OStream&, const String::BasicT<A, E>&);
 template<class A, String::Encoding E>

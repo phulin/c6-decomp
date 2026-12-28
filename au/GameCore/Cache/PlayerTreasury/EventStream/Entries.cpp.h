@@ -1,3 +1,10 @@
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
+#include "GameCore/Player/MessageData.hpp"
+// types
 #if AU < 3
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/AiTarget.hpp"

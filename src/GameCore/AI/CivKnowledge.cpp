@@ -68,7 +68,7 @@ const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
 #include <cmath>
 
 template const GameCore::AI::CityKnowledge *
-Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1, 0>>::begin() const;
+::Types::Vector<GameCore::AI::CityKnowledge, ::Types::LinearAlloc::Default<1, 0>>::begin() const;
 
 namespace GameCore::AI {
 

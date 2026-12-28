@@ -32,7 +32,7 @@ void IUnitAbility::PushMethods(lua_State* L, int t) {
 // Linux XP2 RVA 0x27af800
 int32 IUnitAbility::lGetAbilities(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    Types::Vector<UnitAbilityTypes, Types::LinearAlloc::Default<1, 0>> values;
+    ::Types::Vector<UnitAbilityTypes, ::Types::LinearAlloc::Default<1, 0>> values;
     values = unit->GetAbilities();
     lua_createtable(L, values.size(), 0);
     int index = 1;

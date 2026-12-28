@@ -90,7 +90,7 @@
 #include <algorithm>
 
 // (conversion instantiation removed)
-template void Types::Vector<unsigned, Types::LinearAlloc::Default<1, 0>>::Destroy(unsigned*, unsigned);
+template void ::Types::Vector<unsigned, ::Types::LinearAlloc::Default<1, 0>>::Destroy(unsigned*, unsigned);
 
 namespace GameCore::AI::Control {
 

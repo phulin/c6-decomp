@@ -1,3 +1,6 @@
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+// types
 #if AU < 3
 #include "Localization/ParameterArgument.hpp"
 #endif

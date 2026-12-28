@@ -1,3 +1,8 @@
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/MessageData.hpp"
+// types
 #if AU < 3
 #include "GameAttribute.hpp"
 #include "GameCore/City/BuildingYieldModifier.hpp"

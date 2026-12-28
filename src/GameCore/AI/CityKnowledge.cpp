@@ -44,7 +44,7 @@
 #include <numeric>
 #include <algorithm>
 
-template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
+template bool& ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
 
 
 

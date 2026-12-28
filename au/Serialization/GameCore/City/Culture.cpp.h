@@ -1,3 +1,8 @@
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/MessageData.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+// types
 #if AU < 3
 #include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

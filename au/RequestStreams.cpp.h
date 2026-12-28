@@ -1,3 +1,5 @@
+#include "AutoVariableString.hpp"
+// types
 #if AU < 2
 #include "CoreComponent.inl"
 #include "Data/VariantValue.inl"

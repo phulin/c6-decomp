@@ -1,3 +1,6 @@
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+// types
 #if AU < 3
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/GameRequirementSetAnalyzer.hpp"

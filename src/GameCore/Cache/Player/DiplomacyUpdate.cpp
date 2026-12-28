@@ -43,7 +43,7 @@ void Diplomacy::Fill(const GameCore::Player::Diplomacy* pkDiplomacy, GameCore::P
         pkVariants->m_bIsEnforcingBorders[i] = pkDiplomacy->IsEnforcingBorders(eOther);
         pkVariants->m_diplomaticVisibility[i] = pkDiplomacy->GetVisibilityOn(eOther);
 
-        const auto* pkParameters = Context::Globals::GetParameters();
+        const auto* pkParameters = ::GameCore::Context::Globals::GetParameters();
         pkVariants->m_iAllianceLevel[i] = pkDiplomacy->GetAllianceLevelWithPlayer(eOther);
         int iPointsForLastLevel = 0;
         int iPointsForLevel = 0;

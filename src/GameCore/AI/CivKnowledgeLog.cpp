@@ -25,9 +25,9 @@ template const Yield* DefinitionCollectionWithTypeIndex<Yield>::Find(uint32_t) c
 // (conversion instantiation removed)
 // (conversion instantiation removed)
 // (conversion instantiation removed)
-template const GameCore::AI::BarbarianKnowledge* Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1, 0>>::begin() const;
-template const GameCore::AI::WarKnowledge* Types::Vector<GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1, 0>>::begin() const;
-template const FixedPointT<8>& Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
+template const GameCore::AI::BarbarianKnowledge* ::Types::Vector<GameCore::AI::BarbarianKnowledge, ::Types::LinearAlloc::Default<1, 0>>::begin() const;
+template const GameCore::AI::WarKnowledge* ::Types::Vector<GameCore::AI::WarKnowledge, ::Types::LinearAlloc::Default<1, 0>>::begin() const;
+template const FixedPointT<8>& ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
 
 namespace GameCore::AI {
 

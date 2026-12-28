@@ -1,3 +1,9 @@
+#include "GameCore/AI/CityPlotReservationInfo.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
+// types
 #if AU < 3
 #include "GameAttribute.hpp"
 #include "GameCore/AI/AiMapChange.hpp"

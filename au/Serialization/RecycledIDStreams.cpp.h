@@ -1,3 +1,13 @@
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/FreeCities/Instance.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Rules/Espionage/Shared/Instance.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+// types
 #if AU < 3
 #include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

@@ -98,7 +98,7 @@
 #include <cstring>
 
 template GameCore::AI::Operation::OperationTeam *
-Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1, 0>>::begin();
+::Types::Vector<GameCore::AI::Operation::OperationTeam, ::Types::LinearAlloc::Default<1, 0>>::begin();
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_MY_CITY;

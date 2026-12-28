@@ -81,7 +81,7 @@ template const int& FAutoVariable<int, GameCore::Player::Diplomacy>::get() const
 using WarRelationship = GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>;
 // (conversion instantiation removed)
 template const WarRelationship&
-Types::Vector<WarRelationship, Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
+::Types::Vector<WarRelationship, ::Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
 
 namespace GameCore::Game {
 

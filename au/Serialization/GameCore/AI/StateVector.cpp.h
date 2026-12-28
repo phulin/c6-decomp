@@ -1,3 +1,5 @@
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+// types
 #if AU < 3
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/Control/Handle.hpp"

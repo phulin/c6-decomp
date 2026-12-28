@@ -1,3 +1,4 @@
+#include "String/Buffer.inl"
 #include "GameCore/Cache/Game/Economic/EventStream/Manager.hpp"
 #include "GameCore/Cache/GameHeroesManager/EventStream/Manager.hpp"
 #include "GameCore/Cache/UnitAbility/EventStream/Manager.hpp"
@@ -73,13 +74,8 @@ int strcmp(const char * left, const char * right);
 }
 
 namespace String {
-static std::size_t Length(const char * text);
 static char * Copy(char * destination, const char * source);
 static int Compare(const char * left, const char * right);
-
-static std::size_t Length(const char * text) {
-    return std::strlen(text);
-}
 
 static char * Copy(char * destination, const char * source) {
     return Platform::strcpy(destination, source);

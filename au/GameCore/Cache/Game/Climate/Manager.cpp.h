@@ -1,3 +1,11 @@
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+// types
 #if AU < 3
 #include "GameCore/AI/PlotEvaluation.hpp"
 #include "GameCore/Cache/Game/Gossip/VisibleOccurrencEntry.hpp"

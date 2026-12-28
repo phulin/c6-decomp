@@ -214,7 +214,7 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
     String::Buffer<260, String::UTF8> strUTF8BaseName;
     strUTF8BaseName.TranslateFrom<String::WIDE_CHAR>(szScriptName.c_str());
 
-    Types::HashTable<unsigned int, 1, 0> startPositionsByPlotIndex;
+    ::Types::HashTable<unsigned int, 1, 0> startPositionsByPlotIndex;
     startPositionsByPlotIndex.Reserve(kCivs.size());
 
     Database::IDatabaseConnection1* pkDatabase = kWorldBuilder.GetSerializationDatabase();

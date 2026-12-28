@@ -76,7 +76,7 @@ int32 IUnitExperience::lHasPromotion(lua_State* L) {
 // Linux XP2 RVA 0x27b07d0
 int32 IUnitExperience::lGetPromotions(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    Types::Vector<UnitPromotionTypes, Types::LinearAlloc::Default<1, 0>> values;
+    ::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> values;
     unit->GetPromotions(values);
     lua_createtable(L, values.size(), 0);
     int index = 1;

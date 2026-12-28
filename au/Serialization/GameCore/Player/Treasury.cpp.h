@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+// types
 #if AU < 3
 #include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

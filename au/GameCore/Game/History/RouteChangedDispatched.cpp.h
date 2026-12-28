@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Route.hpp"
+// types
 #if AU < 3
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/CityPlotEvaluation.hpp"

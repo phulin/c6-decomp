@@ -1,3 +1,5 @@
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+// types
 #if AU < 3
 #include "GameCore/City/CityReligiousPressure.hpp"
 #include "GameCore/Game/Economic/ResourceMonopolySummary.hpp"

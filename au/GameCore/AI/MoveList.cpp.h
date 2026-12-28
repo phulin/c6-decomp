@@ -1,3 +1,5 @@
+#include "GameCore/AI/CitySettleSiteEvaluation.hpp"
+// types
 #if AU < 3
 #include "GameAttribute.hpp"
 #include "GameCore/AI/AiMapChange.hpp"

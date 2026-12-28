@@ -8,7 +8,7 @@
 #include "au/GameCore/Emergency/Instance.cpp.h"
 #include <tuple>
 
-template const GameCore::PlayerTypes* Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1, 0>>::end() const;
+template const GameCore::PlayerTypes* ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1, 0>>::end() const;
 
 
 

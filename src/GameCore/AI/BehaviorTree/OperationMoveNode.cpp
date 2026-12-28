@@ -126,7 +126,7 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
         }
 
         bool hasLeader = myData.LeaderAiType == UnitAITypes::NO_UNIT_AI;
-        using UnitVector = Types::Vector<const Unit::Instance *, Types::LinearAlloc::Default<1, 0>>;
+        using UnitVector = ::Types::Vector<const Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>>;
         UnitVector units;
         units.reserve(team.size());
         for (unsigned int unitId : team) {
@@ -234,7 +234,7 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
                 }
             }
         } else if (nonVerifyingUnits.size()) {
-            Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0>> nonVerUnits;
+            ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>> nonVerUnits;
             for (auto it = nonVerifyingUnits.begin(); it != nonVerifyingUnits.end(); ++it) {
                 Unit::Instance * unit = owner.GetUnits().Find(*it);
                 if (unit) nonVerUnits.push_back(unit);
@@ -365,7 +365,7 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
         IdList nonMovingUnits;
         if (myData.RequestId)
             nonMovingUnits = team.GetUnitList(static_cast<uint>(myData.RequestId));
-        using UnitVector = Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0>>;
+        using UnitVector = ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>>;
         UnitVector mobileUnits;
         for (unsigned int unitId : team) {
             Unit::Instance * unit = player.GetUnits().Find(unitId);
