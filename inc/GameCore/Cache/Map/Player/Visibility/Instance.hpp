@@ -141,3 +141,22 @@ protected:
 };
 
 } // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x2799700
+inline GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType Instance::Layer::GetCount(uint uiPlotIndex) const {
+    return m_pCount[uiPlotIndex];
+}
+
+// Linux XP2 RVA 0x27f5e70
+inline uint Instance::Layer::GetIndex() const {
+    return m_uiIndex;
+}
+
+// Linux XP2 RVA 0x27bdad0
+inline void Instance::Layer::SetCount(uint uiPlotIndex, GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType eValue) {
+    m_pCount[uiPlotIndex] = eValue;
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility

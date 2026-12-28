@@ -59,14 +59,6 @@ ImprovementReference::ImprovementReference(const GameCore::Map::Plot::Instance *
     }
 }
 
-// Linux XP2 RVA 0x23de010
-ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer)
-    : CityId(owner), PlotIndex(-1), eImprovement(improvement), ePlayerId(ePlayer) {
-    if (plot) {
-        PlotIndex = plot->GetIndex();
-    }
-}
-
 // Linux XP2 RVA 0x242ea20
 GameEffects::ImprovementReference ImprovementReference::Create(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & kParams) {
     return ImprovementReference(plot, kParams.m_eType);

@@ -119,3 +119,38 @@ public:
 };
 
 } // namespace GameCore::City::Operations
+
+namespace GameCore::City::Operations {
+
+// Linux XP2 RVA 0x28229b0
+inline Build::ClassParameters::ClassParameters()
+    : eUnitType(static_cast<GameCore::UnitTypes>(-1)),
+      eBuildingType(static_cast<GameCore::BuildingTypes>(-1)),
+      eDistrictType(static_cast<GameCore::DistrictTypes>(-1)),
+      eProjectType(static_cast<GameCore::ProjectTypes>(-1)),
+      eMilitaryFormationType(static_cast<GameCore::MilitaryFormationTypes>(-1)),
+      uiModifiers(0) {}
+
+// Linux XP2 RVA 0x2822960
+inline void Build::ClassParameters::SetBuildingType(GameCore::BuildingTypes value) { eBuildingType = value; }
+
+// Linux XP2 RVA 0x2822990
+inline void Build::ClassParameters::SetDistrictType(GameCore::DistrictTypes value) { eDistrictType = value; }
+
+// Linux XP2 RVA 0x1fe57c0
+inline void Build::ClassParameters::SetLocation(const GameCore::PlotCoord & kTheLocation) {
+    kLocation = kTheLocation;
+}
+
+// Linux XP2 RVA 0x2822980
+inline void Build::ClassParameters::SetMilitaryFormationType(GameCore::MilitaryFormationTypes value) {
+    eMilitaryFormationType = value;
+}
+
+// Linux XP2 RVA 0x28229a0
+inline void Build::ClassParameters::SetProjectType(GameCore::ProjectTypes value) { eProjectType = value; }
+
+// Linux XP2 RVA 0x2822970
+inline void Build::ClassParameters::SetUnitType(GameCore::UnitTypes value) { eUnitType = value; }
+
+} // namespace GameCore::City::Operations

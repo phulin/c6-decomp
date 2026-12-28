@@ -250,3 +250,12 @@ namespace Serialization {
 ::Serialization::IStream & operator>>(::Serialization::IStream & loadFrom, GameCore::Barbarian::Instance::ClanPlayerStats & writeTo);
 
 } // namespace Serialization
+
+
+// Linux XP2 RVA 0x28326f0
+inline GameCore::PlayerTypes GameCore::Barbarian::Instance::GetRampageTarget() const { return m_rampageTarget; }
+
+namespace GameCore::Barbarian {
+
+} // namespace GameCore::Barbarian
+

@@ -103,15 +103,25 @@ namespace GameCore { extern YieldTypes YIELD_FOOD; }
 
 namespace GameCore::Barbarian {
 
+// Linux XP2 RVA 0x2825de0
+inline void Instance::RecalculateLocalFoodYield() {
+    m_iLocalFoodYield = 0;
+    Context::Globals::GetMap()->IterateNeighbors(m_campLocation, 1,
+        // Linux XP2 RVA 0x2828f20
+        [this](const Map::Plot::Instance* plot) {
+            if (plot && plot->GetOwner() == PlayerTypes::NO_PLAYER)
+                m_iLocalFoodYield += plot->GetYield(YIELD_FOOD);
+        });
+    m_iLocalFoodYield = m_iLocalFoodYield > 0 ? m_iLocalFoodYield : 1;
+}
+
+
 
 } // namespace GameCore::Barbarian
 
 
 
 
-
-// Linux XP2 RVA 0x28326f0
-GameCore::PlayerTypes GameCore::Barbarian::Instance::GetRampageTarget() const { return m_rampageTarget; }
 
 namespace GameCore::Barbarian {
 
@@ -267,18 +277,6 @@ void Instance::ClanPlayerStats::AddHiredUnit(UnitTypes eUnitType) {
     for (auto type : m_aUnitTypesHired)
         if (type == eUnitType) return;
     m_aUnitTypesHired.push_back(eUnitType);
-}
-
-// Linux XP2 RVA 0x2825de0
-void Instance::RecalculateLocalFoodYield() {
-    m_iLocalFoodYield = 0;
-    Context::Globals::GetMap()->IterateNeighbors(m_campLocation, 1,
-        // Linux XP2 RVA 0x2828f20
-        [this](const Map::Plot::Instance* plot) {
-            if (plot && plot->GetOwner() == PlayerTypes::NO_PLAYER)
-                m_iLocalFoodYield += plot->GetYield(YIELD_FOOD);
-        });
-    m_iLocalFoodYield = m_iLocalFoodYield > 0 ? m_iLocalFoodYield : 1;
 }
 
 // Linux XP2 RVA 0x2825bc0

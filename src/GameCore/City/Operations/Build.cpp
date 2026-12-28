@@ -34,30 +34,8 @@ static const int CurrentVersion_GameCore_City_Operations_Build = 2;
 
 
 
-// Linux XP2 RVA 0x1fe57c0
-void Build::ClassParameters::SetLocation(const GameCore::PlotCoord & kTheLocation) {
-    kLocation = kTheLocation;
-}
-
-// Linux XP2 RVA 0x2822970
-void Build::ClassParameters::SetUnitType(GameCore::UnitTypes value) { eUnitType = value; }
-
-// Linux XP2 RVA 0x2822960
-void Build::ClassParameters::SetBuildingType(GameCore::BuildingTypes value) { eBuildingType = value; }
-
-// Linux XP2 RVA 0x2822990
-void Build::ClassParameters::SetDistrictType(GameCore::DistrictTypes value) { eDistrictType = value; }
-
-// Linux XP2 RVA 0x28229a0
-void Build::ClassParameters::SetProjectType(GameCore::ProjectTypes value) { eProjectType = value; }
-
 // Linux XP2 RVA 0x2822950
 void Build::ClassParameters::SetModifiers(uint value) { uiModifiers = value; }
-
-// Linux XP2 RVA 0x2822980
-void Build::ClassParameters::SetMilitaryFormationType(GameCore::MilitaryFormationTypes value) {
-    eMilitaryFormationType = value;
-}
 
 // Linux XP2 RVA 0x28216f0
 bool Build::ClassParameters::Read(::Serialization::IStream & loadFrom) {
@@ -501,18 +479,5 @@ GameCore::SharedParameters::InstanceRef Build::MakeParameters() const {
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.cpp",
         645, 51, 0) ClassParameters());
 }
-
-// Linux XP2 RVA 0x28229b0
-Build::ClassParameters::ClassParameters()
-    : eUnitType(static_cast<GameCore::UnitTypes>(-1)),
-      eBuildingType(static_cast<GameCore::BuildingTypes>(-1)),
-      eDistrictType(static_cast<GameCore::DistrictTypes>(-1)),
-      eProjectType(static_cast<GameCore::ProjectTypes>(-1)),
-      eMilitaryFormationType(static_cast<GameCore::MilitaryFormationTypes>(-1)),
-      uiModifiers(0) {}
-
-
-
-
 
 } // namespace GameCore::City::Operations

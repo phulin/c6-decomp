@@ -118,13 +118,6 @@ bool Purchase::ClassParameters::Read(const Data::TypedVariantMap& kParameters) {
 
 
 
-// Linux XP2 RVA 0x281dbc0
-Purchase::ClassParameters::ClassParameters()
-    : eDirective(0), eUnitType(UnitTypes::NO_UNIT),
-      eMilitaryFormationType(MilitaryFormationTypes::NO_MILITARY_FORMATION), eYieldType(YieldTypes::NO_YIELD) {}
-
-
-
 // Linux XP2 RVA 0x281c970
 Purchase::Purchase() {
     m_uiCommandTypeHash = Types::PURCHASE;

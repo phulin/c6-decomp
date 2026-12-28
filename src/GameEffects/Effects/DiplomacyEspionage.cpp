@@ -32,15 +32,6 @@ bool GameEffects::Effects::DiplomacyEspionage::SupportsRemove() const {
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2366ca0
-bool DiplomacyEspionage::HasNewIncursions(GameCore::PlayerTypes otherPlayer, uint sinceTurn) const {
-    const auto owner = GetOwner();
-    const GameCore::PlayerTypes ownerPlayer = owner->GetID();
-    const auto & diplomacy = GameCore::Context::Globals::GetPlayer(ownerPlayer).GetDiplomacy();
-    return diplomacy.GetIncursionsSince(otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_SPY_ON_ME,
-                                        sinceTurn, nullptr) > 0;
-}
-
 // Linux XP2 RVA 0x2366cf0
 bool DiplomacyEspionage::CanSendStatement(GameCore::PlayerTypes otherPlayer, int modifierId) {
     const int currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();

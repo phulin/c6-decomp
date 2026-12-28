@@ -238,12 +238,6 @@ const char* Instance::GetLeaderName() const {
     return GetCivilizationShortDescription();
 }
 
-// Linux XP2 RVA 0x28ebcb0
-LeaderRandomPoolTypes Instance::GetLeaderRandomPoolID() const {
-    const auto* value = m_pkVariants->FindVariant(Key_LeaderRandomPoolID);
-    return LeaderRandomPoolTypes(value ? int(*value) : 0);
-}
-
 // Linux XP2 RVA 0x28eb9d0
 void Instance::SetColor(PlayerColorTypes eColor) {
     m_pkVariants->SetVariant(Key_PlayerColorType, int(eColor));

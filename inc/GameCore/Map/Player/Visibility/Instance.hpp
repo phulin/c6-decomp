@@ -276,3 +276,42 @@ protected:
 };
 
 } // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2bbc610
+inline GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility::Instance::Layer::ChangeCount(uint uiPlotIndex, int iDelta) {
+    return m_pCount[uiPlotIndex] += iDelta;
+}
+
+// Linux XP2 RVA 0x2005450
+inline GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility::Instance::Layer::GetCount(uint uiPlotIndex) const {
+    return uiPlotIndex < m_uiCount ? m_pCount[uiPlotIndex] : 0;
+}
+
+// Linux XP2 RVA 0x2bc59e0
+inline GameCore::Map::Player::Visibility::Instance::Layer::EntryType * Player::Visibility::Instance::Layer::GetEntry(uint uiPlotIndex) {
+    return m_pCount + uiPlotIndex;
+}
+
+// Linux XP2 RVA 0x2bc5970
+inline uint Player::Visibility::Instance::Layer::GetIndex() const {
+    return m_uiIndex;
+}
+
+// Linux XP2 RVA 0x27f5110
+inline uint Player::Visibility::Instance::Layer::GetSize() const {
+    return m_uiCount;
+}
+
+// Linux XP2 RVA 0x27be1c0
+inline bool Player::Visibility::Instance::Layer::IsInitialized() const {
+    return m_pCount != nullptr;
+}
+
+// Linux XP2 RVA 0x2bbc5a0
+inline void Player::Visibility::Instance::Layer::SetCount(uint uiPlotIndex, int iCount) {
+    m_pCount[uiPlotIndex] = iCount;
+}
+
+} // namespace GameCore::Map

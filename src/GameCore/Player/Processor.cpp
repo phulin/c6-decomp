@@ -73,11 +73,6 @@ static bool ms_humanFirstActivated;
 static PlayerTypes ms_ePlayerProcessingAutomation;
 static const int CurrentVersion_GameCore_Player_Processor = 2;
 
-// Linux XP2 RVA 0x27a9f20
-Processor::UnitCounts::UnitCounts() {
-    m_uiTotalUnits = m_uiCanMoveCount = m_uiAutomatedMoveCount = m_uiNeedsAttentionCount = 0;
-}
-
 // Linux XP2 RVA 0x2b5a7b0
 void Processor::Initialize(Game::Instance * pkGame) {
     ms_uiActiveCount = 0;

@@ -90,41 +90,6 @@ Player::Visibility::Instance::Layer::Layer() : m_id(~0u), m_uiIndex(~0u), m_uiCo
 // Linux XP2 RVA 0x2bbc0d0
 Player::Visibility::Instance::Layer::Layer(uint id, uint index) : m_id(id), m_uiIndex(index), m_uiCount(0), m_uiGridWidth(0), m_pCount(nullptr) {}
 
-// Linux XP2 RVA 0x27be1c0
-bool Player::Visibility::Instance::Layer::IsInitialized() const {
-    return m_pCount != nullptr;
-}
-
-// Linux XP2 RVA 0x2bc5970
-uint Player::Visibility::Instance::Layer::GetIndex() const {
-    return m_uiIndex;
-}
-
-// Linux XP2 RVA 0x2005450
-GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility::Instance::Layer::GetCount(uint uiPlotIndex) const {
-    return uiPlotIndex < m_uiCount ? m_pCount[uiPlotIndex] : 0;
-}
-
-// Linux XP2 RVA 0x27f5110
-uint Player::Visibility::Instance::Layer::GetSize() const {
-    return m_uiCount;
-}
-
-// Linux XP2 RVA 0x2bbc610
-GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility::Instance::Layer::ChangeCount(uint uiPlotIndex, int iDelta) {
-    return m_pCount[uiPlotIndex] += iDelta;
-}
-
-// Linux XP2 RVA 0x2bbc5a0
-void Player::Visibility::Instance::Layer::SetCount(uint uiPlotIndex, int iCount) {
-    m_pCount[uiPlotIndex] = iCount;
-}
-
-// Linux XP2 RVA 0x2bc59e0
-GameCore::Map::Player::Visibility::Instance::Layer::EntryType * Player::Visibility::Instance::Layer::GetEntry(uint uiPlotIndex) {
-    return m_pCount + uiPlotIndex;
-}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map {

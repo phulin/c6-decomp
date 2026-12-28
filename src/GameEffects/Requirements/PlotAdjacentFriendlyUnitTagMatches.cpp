@@ -142,13 +142,6 @@ RequirementState PlotAdjacentFriendlyUnitTagMatches::Test() {
     return RequirementState::NotMet;
 }
 
-// Linux XP2 RVA 0x238abd0
-bool PlotAdjacentFriendlyUnitTagMatches::IsFriendlyUnit(
-        GameCore::PlayerTypes observer, const GameCore::Player::Instance& other) const {
-    return other.GetID() == observer || other.GetInfluence().GetSuzerain() == observer ||
-           other.GetDiplomacy().HasAllied(observer);
-}
-
 // Linux XP2 RVA 0x238ac20
 void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(
         GameCore::Unit::Instance* unit,

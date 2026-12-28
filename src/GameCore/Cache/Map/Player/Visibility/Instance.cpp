@@ -102,15 +102,6 @@ const GameCore::Cache::Map::Player::Visibility::Instance::Layer * Instance::Find
 Instance::Layer::Layer(uint id)
     : m_id(id), m_uiIndex(UINT32_MAX), m_uiCount(0), m_pCount(nullptr) {}
 
-// Linux XP2 RVA 0x27f5e70
-uint Instance::Layer::GetIndex() const {
-    return m_uiIndex;
-}
-
-
-
-
-
 } // namespace GameCore::Cache::Map::Player::Visibility
 
 namespace GameCore::Cache::Map::Player::Visibility {
@@ -118,16 +109,6 @@ namespace GameCore::Cache::Map::Player::Visibility {
 
 
 
-
-// Linux XP2 RVA 0x2799700
-GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType Instance::Layer::GetCount(uint uiPlotIndex) const {
-    return m_pCount[uiPlotIndex];
-}
-
-// Linux XP2 RVA 0x27bdad0
-void Instance::Layer::SetCount(uint uiPlotIndex, GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType eValue) {
-    m_pCount[uiPlotIndex] = eValue;
-}
 
 // Linux XP2 RVA 0x27aa900
 const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * Instance::Layer::GetEntry(uint uiPlotIndex) const {

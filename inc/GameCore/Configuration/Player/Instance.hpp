@@ -164,3 +164,15 @@ public:
 };
 
 } // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Player {
+
+extern Data::VariantKey Key_LeaderRandomPoolID;
+
+// Linux XP2 RVA 0x28ebcb0
+inline LeaderRandomPoolTypes Instance::GetLeaderRandomPoolID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_LeaderRandomPoolID);
+    return LeaderRandomPoolTypes(value ? int(*value) : 0);
+}
+
+} // namespace GameCore::Configuration::Player

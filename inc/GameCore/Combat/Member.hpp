@@ -140,3 +140,11 @@ struct Member {
 };
 
 } // namespace GameCore::Combat
+
+namespace GameCore::Combat {
+
+// Linux XP2 RVA 0x26aceb0
+inline Member::PreviewText::PreviewText(GameCore::Combat::Member::PreviewTextType eTypeIn)
+    : eType(eTypeIn) {}
+
+} // namespace GameCore::Combat

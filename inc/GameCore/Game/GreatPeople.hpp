@@ -276,3 +276,12 @@ namespace Serialization {
 ::Serialization::IStream & operator>>(::Serialization::IStream & kLoadFrom, GameCore::Game::GreatPeople::RejectionEntry & kWriteTo);
 
 } // namespace Serialization
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29d3b60
+inline GreatPeople::NewPersonInitializationParameters::NewPersonInitializationParameters()
+    : bDepleteMovement(false), bBypassPresentTimeline(false),
+      ePatronageYield(GameCore::YieldTypes::NO_YIELD), iPatronagePercent(0) {}
+
+} // namespace GameCore::Game

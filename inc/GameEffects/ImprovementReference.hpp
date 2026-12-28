@@ -36,3 +36,15 @@ struct ImprovementReference {
 };
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x23de010
+inline ImprovementReference::ImprovementReference(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer)
+    : CityId(owner), PlotIndex(-1), eImprovement(improvement), ePlayerId(ePlayer) {
+    if (plot) {
+        PlotIndex = plot->GetIndex();
+    }
+}
+
+} // namespace GameEffects

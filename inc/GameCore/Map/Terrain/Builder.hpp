@@ -190,3 +190,22 @@ private:
 };
 
 } // namespace GameCore::Map::Terrain
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cce690
+inline Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions()
+    : eCheckMultiTiled(decltype(CheckMultiTiled::bValue)::True),
+      eIgnoreExistingFeature(decltype(IgnoreExistingFeature::bValue)::False) {}
+
+// Linux XP2 RVA 0x2d73af0
+inline Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions(CheckMultiTiled checkMultiTiled)
+    : eCheckMultiTiled(checkMultiTiled), eIgnoreExistingFeature(decltype(IgnoreExistingFeature::bValue)::False) {}
+
+// Linux XP2 RVA 0x2cce650
+inline Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature) : eFeature(feature), eDirection(DirectionTypes::NO_DIRECTION) {}
+
+// Linux XP2 RVA 0x2cce680
+inline Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature, GameCore::DirectionTypes direction) : eFeature(feature), eDirection(direction) {}
+
+} // namespace GameCore::Map

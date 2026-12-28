@@ -160,21 +160,6 @@ GameCore::Random & Terrain::Builder::GetRandom() {
     return Generator::GetRandom();
 }
 
-// Linux XP2 RVA 0x2cce690
-Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions()
-    : eCheckMultiTiled(decltype(CheckMultiTiled::bValue)::True),
-      eIgnoreExistingFeature(decltype(IgnoreExistingFeature::bValue)::False) {}
-
-// Linux XP2 RVA 0x2d73af0
-Terrain::Builder::FeatureCheckOptions::FeatureCheckOptions(CheckMultiTiled checkMultiTiled)
-    : eCheckMultiTiled(checkMultiTiled), eIgnoreExistingFeature(decltype(IgnoreExistingFeature::bValue)::False) {}
-
-// Linux XP2 RVA 0x2cce650
-Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature) : eFeature(feature), eDirection(DirectionTypes::NO_DIRECTION) {}
-
-// Linux XP2 RVA 0x2cce680
-Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature, GameCore::DirectionTypes direction) : eFeature(feature), eDirection(direction) {}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map::Terrain {

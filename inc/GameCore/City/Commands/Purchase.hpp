@@ -90,3 +90,12 @@ public:
 };
 
 } // namespace GameCore::City::Commands
+
+namespace GameCore::City::Commands {
+
+// Linux XP2 RVA 0x281dbc0
+inline Purchase::ClassParameters::ClassParameters()
+    : eDirective(0), eUnitType(UnitTypes::NO_UNIT),
+      eMilitaryFormationType(MilitaryFormationTypes::NO_MILITARY_FORMATION), eYieldType(YieldTypes::NO_YIELD) {}
+
+} // namespace GameCore::City::Commands

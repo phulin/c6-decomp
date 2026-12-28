@@ -52,3 +52,10 @@ public:
 };
 
 } // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28bcf00
+inline Placement::Parameters::Parameters(const PlotCoord& kWhere) : m_kWhere(kWhere) {}
+
+} // namespace GameCore::City
