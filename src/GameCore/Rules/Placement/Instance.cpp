@@ -66,9 +66,8 @@ static const uint CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2bef0f0
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xf3e6941e) return true;
-    if (type) return false;
-    return true;
+    if (type == 0 || type == 0xf3e6941e) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bef110

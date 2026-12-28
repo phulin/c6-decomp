@@ -565,7 +565,7 @@ void Manager::DeleteNode(GameCore::Unit::Instance* pkUnit, const Node* pkNode) {
 // Linux XP2 RVA 0x2da2710
 void Manager::Clear(GameCore::Unit::Instance* pkUnit) {
     const auto& queue = pkUnit->m_kOperations.get();
-    if (queue.GetSize() == 0) {
+    if (queue.GetSize() <= 0) {
         return;
     }
     Deactivate(pkUnit);

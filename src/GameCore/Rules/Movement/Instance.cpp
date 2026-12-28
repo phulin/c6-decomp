@@ -67,9 +67,8 @@ namespace GameCore::Rules::Movement {
 
 // Linux XP2 RVA 0x2bece70
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xcd11f644) return true;
-    if (type) return false;
-    return true;
+    if (type == 0 || type == 0xcd11f644) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bece90

@@ -80,8 +80,7 @@ namespace GameCore::Rules::Combat {
 
 // Linux XP2 RVA 0x2bd88b0
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0x8256dbe1) return true;
-    if (!type) return true;
+    if (type == 0 || type == 0x8256dbe1) return true;
     return false;
 }
 

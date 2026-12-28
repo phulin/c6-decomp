@@ -139,8 +139,7 @@ namespace GameCore::Rules::Yields {
 
 // Linux XP2 RVA 0x2bf5a00
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0x83626bbf) return true;
-    if (!type) return true;
+    if (type == 0 || type == 0x83626bbf) return true;
     return false;
 }
 

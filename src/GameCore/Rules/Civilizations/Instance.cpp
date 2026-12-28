@@ -13,8 +13,7 @@ namespace GameCore::Rules::Civilizations {
 
 // Linux XP2 RVA 0x2bd8720
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0x2ea66215) return true;
-    if (!type) return true;
+    if (type == 0 || type == 0x2ea66215) return true;
     return false;
 }
 

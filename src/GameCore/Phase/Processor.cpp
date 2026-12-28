@@ -287,9 +287,11 @@ bool Processor::IsAllowTacticalCommands(GameCore::PlayerTypes) {
 // Linux XP2 RVA 0x2a54f60
 GameCore::TurnSegmentTypes Processor::GetCurrentTurnSegment() {
     const auto* phase = GetCurrentPhaseDefinition();
-    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
-    return segment ? static_cast<GameCore::TurnSegmentTypes>(segment->GetTurnSegmentTypeHash())
-                   : static_cast<GameCore::TurnSegmentTypes>(-1);
+    if (phase) {
+        if (const auto* segment = phase->GetActiveSegment())
+            return static_cast<GameCore::TurnSegmentTypes>(segment->GetTurnSegmentTypeHash());
+    }
+    return static_cast<GameCore::TurnSegmentTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2a54f90

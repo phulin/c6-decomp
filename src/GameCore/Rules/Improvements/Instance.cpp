@@ -147,9 +147,8 @@ namespace GameCore::Rules::Improvements {
 
 // Linux XP2 RVA 0x2bea8c0
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xd23c514a) return true;
-    if (type) return false;
-    return true;
+    if (type == 0 || type == 0xd23c514a) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bea8e0

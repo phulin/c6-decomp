@@ -71,9 +71,8 @@ namespace GameCore::Rules::Espionage {
 
 // Linux XP2 RVA 0x2be6280
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0x34668093) return true;
-    if (type) return false;
-    return true;
+    if (type == 0 || type == 0x34668093) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2be62a0

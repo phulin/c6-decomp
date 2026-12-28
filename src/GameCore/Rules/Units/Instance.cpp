@@ -134,8 +134,7 @@ namespace GameCore::Rules::Units {
 
 // Linux XP2 RVA 0x2bf3fb0
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xe11b4906) return true;
-    if (!type) return true;
+    if (type == 0 || type == 0xe11b4906) return true;
     return false;
 }
 

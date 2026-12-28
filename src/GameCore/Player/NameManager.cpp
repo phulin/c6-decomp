@@ -101,7 +101,8 @@ void NameManager::Initialize() {
 void NameManager::PadNameUsageCount() {
     const auto& config = Context::Globals::GetContext()->GetConfiguration();
     const auto type = config.GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
-    const auto* civ = Definitions::GetCivilizationDefinitions().Find(uint(type));
+    const auto& defs = Definitions::GetCivilizationDefinitions();
+    const auto* civ = defs.Find(uint(type));
     if (!civ || !m_pPlayer->IsMajor()) return;
     const uint count = civ->GetCitizenNameCollection().GetCount();
     const uint used = m_aiCitizenNameUsageCount.get().size();
@@ -119,7 +120,8 @@ const char* NameManager::GetNextCitizenName(Random::RandomNumberDelegate* rndFcn
 const char * NameManager::GetCitizenNameFromIndex(int iIndex) const {
     const auto& config = Context::Globals::GetContext()->GetConfiguration();
     const auto type = config.GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
-    const auto* civ = Definitions::GetCivilizationDefinitions().Find(uint(type));
+    const auto& defs = Definitions::GetCivilizationDefinitions();
+    const auto* civ = defs.Find(uint(type));
     const auto& names = civ->GetCitizenNameCollection();
     if (iIndex < 0 || iIndex >= int(names.GetCount())) return "";
     return names.At(iIndex)->GetCitizenName();

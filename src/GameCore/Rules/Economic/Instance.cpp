@@ -117,9 +117,8 @@ void Instance::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2be2de0
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xe2d56ff4) return true;
-    if (type) return false;
-    return true;
+    if (type == 0 || type == 0xe2d56ff4) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2be2e00

@@ -73,9 +73,8 @@ namespace GameCore::Rules::Cities {
 
 // Linux XP2 RVA 0x2bd40e0
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xd65a8912) return true;
-    if (type) return false;
-    return true;
+    if (type == 0 || type == 0xd65a8912) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bd4100

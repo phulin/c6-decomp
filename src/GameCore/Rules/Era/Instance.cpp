@@ -18,9 +18,8 @@ namespace GameCore::Rules::Era {
 
 // Linux XP2 RVA 0x2be60f0
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xffb92716) return true;
-    if (type) return false;
-    return true;
+    if (type == 0 || type == 0xffb92716) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2be6110

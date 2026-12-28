@@ -81,8 +81,7 @@ Instance& Get() { return *ms_pkInstance; }
 
 // Linux XP2 RVA 0x2bf1380
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xe6f44243) return true;
-    if (!type) return true;
+    if (type == 0 || type == 0xe6f44243) return true;
     return false;
 }
 

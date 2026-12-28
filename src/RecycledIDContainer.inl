@@ -302,7 +302,7 @@ void RecycledIDContainer<T, N, B>::Clear() {
     if (m_kBlocks.size()) {
         m_uiHeadFreeEntry = 0;
         uint index = 0;
-        for (auto it = m_kBlocks.begin(); it != m_kBlocks.end(); ++it, index += N) {
+        for (auto it = m_kBlocks.begin(); it != m_kBlocks.end(); index += N, ++it) {
             for (uint i = 0; i < N; ++i) {
                 auto& entry = (*it)->m_aEntries[i];
                 if (entry.m_pObject) {

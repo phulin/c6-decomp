@@ -41,9 +41,8 @@ namespace GameCore::Rules::Diplomacy {
 
 // Linux XP2 RVA 0x2be2680
 bool Instance::IsKindOf(uint type) const {
-    if (type == 0xfc731e25) return true;
-    if (type) return false;
-    return true;
+    if (type == 0 || type == 0xfc731e25) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2be26a0

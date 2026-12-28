@@ -439,7 +439,7 @@ int32 IPlayer::lIsHuman(lua_State* L) {
 // Linux XP2 RVA 0x2cd2a30
 int32 IPlayer::lIsBarbarian(lua_State* L) {
     auto* player = GetPlayerInstance(L);
-    lua_pushboolean(L, player && player->IsBarbarian());
+    lua_pushboolean(L, player ? player->IsBarbarian() : false);
     return 1;
 }
 

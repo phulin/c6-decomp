@@ -473,8 +473,8 @@ void EndBlock(uint hEvent) {
 
 // Linux XP2 RVA 0x2d4b230
 bool IsInBlock(uint hEvent) {
-    for (uint uiBlock : ms_kInBlock)
-        if (uiBlock == hEvent) return true;
+    for (const uint& uiBlock : ms_kInBlock)
+        if (hEvent == uiBlock) return true;
     return false;
 }
 
