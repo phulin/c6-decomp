@@ -1,4 +1,20 @@
+#include "GameCore/TechTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Player/CommandSetTech.hpp"
+
+namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d6d410
+const char * CommandSetTech::GetName() const {
+    return "Set Player Tech";
+}
+
+// Linux XP2 RVA 0x2d6e940
+uint CommandSetTech::GetType() const {
+    return 0xc85771f4;
+}
+
+} // namespace GameCore::WorldBuilder::Player
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -10,16 +26,6 @@ bool CommandSetTech::CanRedo() const {
 // Linux XP2 RVA 0x2d6d520
 bool CommandSetTech::CanUndo() const {
     return IsValidPlayerID();
-}
-
-// Linux XP2 RVA 0x2d6d410
-const char * CommandSetTech::GetName() const {
-    return "Set Player Tech";
-}
-
-// Linux XP2 RVA 0x2d6e940
-uint CommandSetTech::GetType() const {
-    return 0xc85771f4;
 }
 
 // Linux XP2 RVA 0x2d6d570

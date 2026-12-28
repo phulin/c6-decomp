@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Game/Fallout/NuclearReactors.hpp"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "EASTL/vector.h"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/Fallout/Manager.hpp"
@@ -54,6 +57,19 @@ Manager::~Manager() = default;
 
 namespace GameCore::Cache::Game::Fallout {
 
+// Linux XP2 RVA 0x2752190
+void Manager::UpdateFallout(const GameCore::Cache::Game::Fallout::EventStream::FalloutEntry & kEventEntry) {
+    if (kEventEntry.m_iPlotID < m_kValues.m_Plots.size()) {
+        m_kValues.m_Plots[kEventEntry.m_iPlotID].iTurnsRemaining = kEventEntry.m_iFalloutTurnsRemaining;
+        m_kValues.m_Plots[kEventEntry.m_iPlotID].bPreventWork = kEventEntry.m_bPreventWork;
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::Game::Fallout
+
+namespace GameCore::Cache::Game::Fallout {
+
 // Linux XP2 RVA 0x2752290
 bool Manager::GetFalloutPreventsWork(int iPlotID) {
     if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].bPreventWork;
@@ -70,15 +86,6 @@ int Manager::GetFalloutTurnsRemaining(int iPlotID) {
 bool Manager::HasFallout(int iPlotID) {
     if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].iTurnsRemaining > 0;
     return false;
-}
-
-// Linux XP2 RVA 0x2752190
-void Manager::UpdateFallout(const GameCore::Cache::Game::Fallout::EventStream::FalloutEntry & kEventEntry) {
-    if (kEventEntry.m_iPlotID < m_kValues.m_Plots.size()) {
-        m_kValues.m_Plots[kEventEntry.m_iPlotID].iTurnsRemaining = kEventEntry.m_iFalloutTurnsRemaining;
-        m_kValues.m_Plots[kEventEntry.m_iPlotID].bPreventWork = kEventEntry.m_bPreventWork;
-        return;
-    }
 }
 
 } // namespace GameCore::Cache::Game::Fallout

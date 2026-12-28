@@ -1,3 +1,5 @@
+#include "GameCore/WorldBuilder/IDatabasePtr.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/Map/Serializer.hpp"
 #include "GameCore/WorldBuilder/Map/Functions.hpp"
@@ -123,6 +125,10 @@ void Serializer::ReadCityDependentAttributes(IDatabasePtr pkDatabase) {
         }
     }
 }
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
 
 } // namespace GameCore::WorldBuilder::Map
 

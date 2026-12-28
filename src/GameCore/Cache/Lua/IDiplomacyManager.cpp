@@ -1,3 +1,12 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/Diplomacy/Session/CommandTypes/Type.hpp"
+#include "GameCore/Diplomacy/Session/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Diplomacy/SessionID.hpp"
+#include "String/Buffer.hpp"
+#include "String/Functions.hpp"
+#include "String/Encoding.hpp"
+#include "GameCore/Diplomacy/AI/AiReasonTypes/Type.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Cache/Lua/IDiplomacyManager.hpp"
 #include "Platform/Memory.hpp"
@@ -48,19 +57,6 @@ int32 IDiplomacyManager::lCloseSession(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2781220
-int32 IDiplomacyManager::lFindOpenSessionID(lua_State * L) {
-    if (lua_gettop(L) >= 2) {
-        const auto openSessionID = GameCore::Cache::Diplomacy::Manager::FindOpenSessionID(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
-        if (openSessionID != static_cast<GameCore::Diplomacy::SessionID>(-1)) {
-            lua_pushinteger(L, openSessionID);
-            return 1;
-        }
-        return 0;
-    }
-    return 0;
-}
-
 // Linux XP2 RVA 0x2780a60
 int32 IDiplomacyManager::lGetKeyName(lua_State * L) {
     lua_pushstring(L, GameCore::Cache::Diplomacy::Manager::GetKeyName(lua_tointeger(L, 1)));
@@ -70,6 +66,46 @@ int32 IDiplomacyManager::lGetKeyName(lua_State * L) {
 // Linux XP2 RVA 0x2781380
 int32 IDiplomacyManager::lHasQueuedSession(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::HasQueuedSession(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2780e40
+int32 IDiplomacyManager::lAddCommand(lua_State * L) {
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddCommand(lua_tointeger(L, 1), static_cast<GameCore::Diplomacy::Session::CommandTypes::Type>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>((lua_gettop(L) >= 3 ? lua_tointeger(L, 3) : -1)), nullptr));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2781220
+int32 IDiplomacyManager::lFindOpenSessionID(lua_State * L) {
+    if (lua_gettop(L) >= 2) {
+        const auto openSessionID = GameCore::Cache::Diplomacy::Manager::FindOpenSessionID(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+        if (openSessionID != static_cast<GameCore::Diplomacy::SessionID>(-1)) {
+            lua_pushinteger(L, static_cast<int>(openSessionID));
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2780ca0
+int32 IDiplomacyManager::lFindReasonAgendaTextKey(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    const auto value4 = lua_tointeger(L, 4);
+    String::Buffer<256u, (String::Encoding)0> buffer;
+    auto reasonAgendaTextKey = GameCore::Cache::Diplomacy::Manager::FindReasonAgendaTextKey(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::AI::AiReasonTypes::Type>(value3), value4);
+    if (reasonAgendaTextKey.IsEmpty()) {
+        lua_pushstring(L, nullptr);
+        return 1;
+    }
+    buffer = reasonAgendaTextKey.toUTF8();
+    lua_pushstring(L, buffer.c_str());
     return 1;
 }
 

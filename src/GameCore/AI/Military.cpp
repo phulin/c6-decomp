@@ -1,3 +1,5 @@
+#include "GameCore/IDType.hpp"
+#include "GameCore/Functions.hpp"
 #include "FAutoArchivePriority.inl"
 #include "c6elems.hpp"
 #include "GameCore/AI/BehaviorTree/DecisionState.hpp"
@@ -1424,6 +1426,15 @@ Military::~Military() = default;
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x214d150
+void Military::ScriptForceUpdateTargets() {
+    m_player->EditTargets().CollectTargets();
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x214d100
 void Military::AddUnitToScriptedOperation(GameCore::IDType operationId, GameCore::IDType unitId) {
     auto* value = m_activeOperations.Find(operationId);
@@ -1435,11 +1446,6 @@ void Military::AddUnitToScriptedOperation(GameCore::IDType operationId, GameCore
         }
         return;
     }
-}
-
-// Linux XP2 RVA 0x214d150
-void Military::ScriptForceUpdateTargets() {
-    m_player->EditTargets().CollectTargets();
 }
 
 // Linux XP2 RVA 0x214d0e0

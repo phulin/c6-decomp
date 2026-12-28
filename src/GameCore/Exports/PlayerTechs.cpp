@@ -1,3 +1,4 @@
+#include "auto/GameCore/Player/Techs.inl"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -86,12 +87,6 @@ int PlayerTechs::GetResearchCost(GameCore::TechTypes eTech) const {
     return m_pkCachePlayerTechs->GetResearchCost(eTech);
 }
 
-// Linux XP2 RVA 0x2c90760
-uint PlayerTechs::GetResearchQueueSize() const {
-    if (m_pkPlayerTechs) return m_pkPlayerTechs->GetResearchQueue().GetSize();
-    return m_pkCachePlayerTechs->GetResearchQueue().size();
-}
-
 // Linux XP2 RVA 0x2c906f0
 int PlayerTechs::GetTurnsLeft(GameCore::TechTypes eTech) const {
     if (m_pkPlayerTechs) return m_pkPlayerTechs->GetTurnsLeft(eTech);
@@ -102,6 +97,16 @@ int PlayerTechs::GetTurnsLeft(GameCore::TechTypes eTech) const {
 bool PlayerTechs::HasTech(GameCore::TechTypes eType) const {
     if (m_pkPlayerTechs) return m_pkPlayerTechs->HasTech(eType);
     return m_pkCachePlayerTechs->HasTech(eType);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90760
+uint PlayerTechs::GetResearchQueueSize() const {
+    if (m_pkPlayerTechs) return m_pkPlayerTechs->GetResearchQueue().GetSize();
+    return m_pkCachePlayerTechs->GetResearchQueue().size();
 }
 
 } // namespace GameCore::Exports

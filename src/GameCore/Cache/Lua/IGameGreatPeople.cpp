@@ -1,3 +1,6 @@
+#include "GameCore/GreatPersonClassTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Cache/Lua/IGameGreatPeople.hpp"
 #include "Platform/Memory.hpp"
 #include "lua_State.hpp"
@@ -84,12 +87,6 @@ int32 IGameGreatPeople::lGetRejectCost(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x278f2b0
-int32 IGameGreatPeople::lCountPeopleReceivedByPlayer(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->CountPeopleReceivedByPlayer(static_cast<GameCore::GreatPersonClassTypes>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3))));
-    return 1;
-}
-
 // Linux XP2 RVA 0x278f380
 int32 IGameGreatPeople::lGetPastTimeline(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -105,6 +102,17 @@ int32 IGameGreatPeople::lGetTimeline(lua_State * L) {
     eastl::vector<GameCore::GameGreatPeople::Reflection::TimelineEntry1, eastl::allocator> vector;
     instance->GetTimeline(vector);
     lTimelineHelper(L, vector);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x278f2b0
+int32 IGameGreatPeople::lCountPeopleReceivedByPlayer(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->CountPeopleReceivedByPlayer(static_cast<GameCore::GreatPersonClassTypes>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3))));
     return 1;
 }
 

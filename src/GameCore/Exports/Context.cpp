@@ -1,3 +1,31 @@
+#include "GameCore/Cache/Dispatcher.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Exports/Game.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Exports/Map.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Exports/Player.hpp"
+#include "GameCore/Exports/PlayerVisibilityManager.hpp"
+#include "GameCore/Exports/CityCommands.hpp"
+#include "GameCore/Exports/CityOperations.hpp"
+#include "auto/GameCore/Context/Instance.inl"
+#include "GameCore/Exports/GameAsynch.hpp"
+#include "GameCore/Exports/GameCapabilities.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Game/InstancePlayers.inl"
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Exports/UnitCommands.hpp"
+#include "GameCore/Exports/UnitOperations.hpp"
+#include "GameCore/Exports/WorldBuilder.hpp"
+#include "auto/GameCore/Game/Instance.inl"
+#include "GameCore/Exports/YieldManager.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Configuration/Game/Functions.hpp"
+#include "GameCore/Configuration/Game/Instance.inl"
+#include "Data/VariantValue.inl"
+#include "GameCore/Stopwatch.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Events/Functions.hpp"
 #include "GameCore/Game/Initializer.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Data/TypedVariant.hpp"
@@ -397,16 +425,6 @@ GameCore::Interfaces::ContextUpdateResult Context::Update(bool bIsRunning) {
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c7c870
-void Context::Destroy() {
-
-}
-
-// Linux XP2 RVA 0x2c7d090
-const ::Data::TypedVariantMap & Context::GetConfiguration() const {
-    return m_pkContext->GetConfiguration().GetRootValues();
-}
-
 // Linux XP2 RVA 0x2c7cab0
 GameCore::PlayerTypes Context::GetLocalObserver() const {
     auto* game = m_pkContext->GetGame();
@@ -469,6 +487,163 @@ bool Context::IsInitialied() {
     return false;
 }
 
+// Linux XP2 RVA 0x2c7d290
+void Context::OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, ::Data::TypedVariantKeyedContainer * pkValues) {
+    GameCore::Messages::Manager::OnSaveComplete(eResult, eType, eStateType, bIsAutosave, pkValues);
+}
+
+// Linux XP2 RVA 0x2c7d230
+GameCore::Serializer::Result Context::Save(::Serialization::OStream & saveStream) {
+    return m_pkContext->Write(saveStream);
+}
+
+// Linux XP2 RVA 0x2c7d080
+void Context::SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig) {
+    m_pkContext->SetConfiguration(kSourceConfig);
+}
+
+// Linux XP2 RVA 0x2c7c9f0
+void Context::SetEngineInterface(GameCore::Interfaces::IEngineUtility1 * pkInterface) {
+    GameCore::Context::Globals::SetEngineUtility(pkInterface);
+}
+
+// Linux XP2 RVA 0x2c7c9e0
+bool Context::ValidateDatabase(::Database::IDatabaseConnection1 * db) const {
+    return m_pkContext->ValidateDatabase(db);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7d410
+void Context::CachingEventPlaybackComplete() {
+    GameCore::Cache::Dispatcher::CachingEventPlaybackComplete();
+}
+
+// Linux XP2 RVA 0x2c7c870
+void Context::Destroy() {
+
+}
+
+// Linux XP2 RVA 0x2c7d280
+bool Context::EnableCacheUpdates(bool bState) {
+    return GameCore::Cache::Dispatcher::EnableUpdates(bState);
+}
+
+// Linux XP2 RVA 0x2c7cb90
+const GameCore::Interfaces::IGame1 * Context::GetCacheGame() const {
+    return new GameCore::Exports::Game(&GameCore::Cache::Context::GetGame());
+}
+
+// Linux XP2 RVA 0x2c7cc40
+const GameCore::Interfaces::IMap1 * Context::GetCacheMap() const {
+    return new GameCore::Exports::Map(&GameCore::Cache::Context::GetMap());
+}
+
+// Linux XP2 RVA 0x2c7cd00
+const GameCore::Interfaces::IPlayer1 * Context::GetCachePlayer(GameCore::PlayerTypes ePlayer) const {
+    auto* validPlayer = GameCore::Cache::Context::GetValidPlayer(ePlayer);
+    if (validPlayer) return new GameCore::Exports::Player(validPlayer);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c7cdc0
+const GameCore::Interfaces::IPlayerVisibilityManager1 * Context::GetCachePlayerVisibilityManager() const {
+    return new GameCore::Exports::PlayerVisibilityManager(&GameCore::Cache::Context::GetPlayerVisibility());
+}
+
+// Linux XP2 RVA 0x2c7ce90
+GameCore::Interfaces::ICityCommands1 * Context::GetCityCommands() {
+    return new GameCore::Exports::CityCommands();
+}
+
+// Linux XP2 RVA 0x2c7ced0
+GameCore::Interfaces::ICityOperations1 * Context::GetCityOperations() {
+    return new GameCore::Exports::CityOperations();
+}
+
+// Linux XP2 RVA 0x2c7d090
+const ::Data::TypedVariantMap & Context::GetConfiguration() const {
+    return m_pkContext->GetConfiguration().GetRootValues();
+}
+
+// Linux XP2 RVA 0x2c7cae0
+GameCore::Interfaces::IGame1 * Context::GetGame() {
+    auto* game = m_pkContext->GetGame();
+    if (game) {
+        if (game->IsInitialized()) return new GameCore::Exports::Game(game);
+        return nullptr;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c7cb40
+GameCore::Interfaces::IGameAsynch1 * Context::GetGameAsynch() {
+    auto* game = m_pkContext->GetGame();
+    if (game) return new GameCore::Exports::GameAsynch(game);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c7d030
+GameCore::Interfaces::IGameCapabilities1 * Context::GetGameCapabilities() {
+    return new GameCore::Exports::GameCapabilities(m_pkContext->GetCapabilities());
+}
+
+// Linux XP2 RVA 0x2c7cbd0
+GameCore::Interfaces::IMap1 * Context::GetMap() {
+    auto* game = m_pkContext->GetGame();
+    if (game) {
+        if (game->IsInitialized()) return new GameCore::Exports::Map(&game->GetMap());
+        return nullptr;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c7cc80
+GameCore::Interfaces::IPlayer1 * Context::GetPlayer(GameCore::PlayerTypes ePlayer) {
+    auto* game = m_pkContext->GetGame();
+    if (game) {
+        if (game->IsInitialized()) {
+            auto* validPlayer = game->GetPlayerManager().EditValidPlayer(ePlayer);
+            if (validPlayer) return new GameCore::Exports::Player(validPlayer);
+            return nullptr;
+        }
+        return nullptr;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c7cd50
+GameCore::Interfaces::IPlayerVisibilityManager1 * Context::GetPlayerVisibilityManager() {
+    auto* game = m_pkContext->GetGame();
+    if (game) {
+        if (game->IsInitialized()) return new GameCore::Exports::PlayerVisibilityManager(&game->GetMap().GetPlayerVisibility());
+        return nullptr;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c7ce50
+GameCore::Interfaces::IUnitCommands1 * Context::GetUnitCommands() {
+    return new GameCore::Exports::UnitCommands();
+}
+
+// Linux XP2 RVA 0x2c7ce10
+GameCore::Interfaces::IUnitOperations1 * Context::GetUnitOperations() {
+    return new GameCore::Exports::UnitOperations();
+}
+
+// Linux XP2 RVA 0x2c7d440
+GameCore::Interfaces::IWorldBuilder1 * Context::GetWorldBuilder() {
+    return new GameCore::Exports::WorldBuilder(&m_pkContext->GetWorldBuilder());
+}
+
+// Linux XP2 RVA 0x2c7cfd0
+GameCore::Interfaces::IYieldManager1 * Context::GetYieldManager() {
+    return new GameCore::Exports::YieldManager(&m_pkContext->GetGame()->EditMap().GetImprovementYields());
+}
+
 // Linux XP2 RVA 0x2c7e3f0
 bool Context::IsTunerStateLoaded(const ::Types::IOPath * pszPath) {
     return m_pkContext->GetTuner().IsStateLoaded(pszPath);
@@ -477,11 +652,6 @@ bool Context::IsTunerStateLoaded(const ::Types::IOPath * pszPath) {
 // Linux XP2 RVA 0x2c7e410
 void Context::LoadTunerState(const ::Types::IOPath * pszPath) {
     m_pkContext->GetTuner().LoadState(pszPath);
-}
-
-// Linux XP2 RVA 0x2c7d290
-void Context::OnSaveComplete(int eResult, int eType, int eStateType, bool bIsAutosave, ::Data::TypedVariantKeyedContainer * pkValues) {
-    GameCore::Messages::Manager::OnSaveComplete(eResult, eType, eStateType, bIsAutosave, pkValues);
 }
 
 // Linux XP2 RVA 0x2c7d170
@@ -499,19 +669,21 @@ bool Context::ResolveScriptedValues(::Data::TypedVariantMap * pkConfig) {
     return GameCore::Game::Initializer::ResolveScriptedValues(GameCore::Configuration::Game::Instance(pkConfig, false));
 }
 
-// Linux XP2 RVA 0x2c7d230
-GameCore::Serializer::Result Context::Save(::Serialization::OStream & saveStream) {
-    return m_pkContext->Write(saveStream);
+// Linux XP2 RVA 0x2c7d1c0
+bool Context::SetCivilizationDefaults(::Data::TypedVariantMap * pkConfig, GameCore::PlayerTypes ePlayer) {
+    return GameCore::Configuration::Game::Instance(pkConfig, false).EditPlayerConfiguration(static_cast<unsigned int>(ePlayer)).SetCivilizationDefaults();
 }
 
-// Linux XP2 RVA 0x2c7d080
-void Context::SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig) {
-    m_pkContext->SetConfiguration(kSourceConfig);
-}
-
-// Linux XP2 RVA 0x2c7c9f0
-void Context::SetEngineInterface(GameCore::Interfaces::IEngineUtility1 * pkInterface) {
-    GameCore::Context::Globals::SetEngineUtility(pkInterface);
+// Linux XP2 RVA 0x2c7e4a0
+void Context::SetProfileParameter(uint uiParameter, const ::Data::TypedVariant & kValue) {
+    if (uiParameter != 0x8654a066) {
+        if (uiParameter == 0xe30f371e) {
+            GameCore::Stopwatch::SetGlobalEnabled(static_cast<bool>(kValue));
+            return;
+        }
+        return;
+    }
+    GameCore::Stopwatch::SetLoggingDepth(static_cast<int>(kValue));
 }
 
 // Linux XP2 RVA 0x2c7d300
@@ -538,9 +710,14 @@ void Context::UnloadTunerState(const ::Types::IOPath * pszPath) {
     m_pkContext->GetTuner().UnloadState(pszPath);
 }
 
-// Linux XP2 RVA 0x2c7c9e0
-bool Context::ValidateDatabase(::Database::IDatabaseConnection1 * db) const {
-    return m_pkContext->ValidateDatabase(db);
+// Linux XP2 RVA 0x2c7d3e0
+void Context::UpdateCache(const GameCore::Player::ComponentID & kID, bool bUpdateChildren) {
+    GameCore::Cache::Context::EditInstance().UpdateCache(kID, bUpdateChildren);
+}
+
+// Linux XP2 RVA 0x2c7d3d0
+void Context::UpdateCache(const GameCore::Events::CacheEventData & kEvent) {
+    GameCore::Cache::Dispatcher::Receive(kEvent);
 }
 
 // Linux XP2 RVA 0x2c7e480

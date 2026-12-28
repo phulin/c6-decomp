@@ -1,3 +1,26 @@
+#include "auto/GameCore/Map/Feature/Instance.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Exports/MapFeature.hpp"
+#include "GameCore/Map/Feature/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Exports/FeatureLayout.hpp"
+#include "auto/GameCore/Map/Improvement/Instance.inl"
+#include "GameCore/Exports/MapImprovement.hpp"
+#include "GameCore/Map/Improvement/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "auto/GameCore/Definition/Improvement.inl"
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/Definitions/GetImprovementDefinitions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/Map/Plot/RiverAccess.inl"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -152,17 +175,6 @@ int Plot::GetIndex() const {
     return m_pkCachePlot->GetIndex();
 }
 
-// Linux XP2 RVA 0x2c920c0
-GameCore::PlotCoord Plot::GetLocation() const {
-    return GameCore::PlotCoord((m_pkPlot ? m_pkPlot->GetX() : m_pkCachePlot->GetX()), (m_pkPlot ? m_pkPlot : m_pkCachePlot)->GetY());
-}
-
-// Linux XP2 RVA 0x2c92130
-GameCore::PlayerTypes Plot::GetOwner() const {
-    if (m_pkPlot) return m_pkPlot->GetOwner();
-    return m_pkCachePlot->GetOwner();
-}
-
 // Linux XP2 RVA 0x2c92170
 GameCore::ResourceTypes Plot::GetResourceType() const {
     if (m_pkPlot) return m_pkPlot->GetResourceType();
@@ -295,12 +307,6 @@ bool Plot::IsRiver() const {
     return m_pkCachePlot->IsRiver();
 }
 
-// Linux XP2 RVA 0x2c92700
-bool Plot::IsRiverCrossing(GameCore::DirectionTypes eIndex) const {
-    if (m_pkPlot) return m_pkPlot->IsRiverCrossing(eIndex);
-    return m_pkCachePlot->IsRiverCrossing(eIndex);
-}
-
 // Linux XP2 RVA 0x2c925e0
 bool Plot::IsRoute() const {
     if (m_pkPlot) return m_pkPlot->IsRoute();
@@ -335,6 +341,41 @@ bool Plot::IsWOfRiver() const {
 bool Plot::IsWater() const {
     if (m_pkPlot) return m_pkPlot->IsWater();
     return m_pkCachePlot->IsWater();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c920c0
+GameCore::PlotCoord Plot::GetLocation() const {
+    return GameCore::PlotCoord((m_pkPlot ? m_pkPlot->GetX() : m_pkCachePlot->GetX()), (m_pkPlot ? m_pkPlot : m_pkCachePlot)->GetY());
+}
+
+// Linux XP2 RVA 0x2c92130
+GameCore::PlayerTypes Plot::GetOwner() const {
+    if (m_pkPlot) return m_pkPlot->GetOwner();
+    return m_pkCachePlot->GetOwner();
+}
+
+// Linux XP2 RVA 0x2c92520
+bool Plot::HasValidImprovement() const {
+    if ((m_pkPlot ? m_pkPlot->GetImprovementType() : m_pkCachePlot->GetImprovementType()) != static_cast<GameCore::ImprovementTypes>(-1)) {
+        if (!((m_pkPlot ? m_pkPlot->IsImprovementPillaged() : m_pkCachePlot->IsImprovementPillaged()))) {
+            auto& improvementDefinitions = GameCore::Definitions::GetImprovementDefinitions();
+            auto* value = improvementDefinitions.Find(static_cast<unsigned int>((m_pkPlot ? m_pkPlot->GetImprovementType() : m_pkCachePlot->GetImprovementType())));
+            if (value) return (!value->IsBarbarianCamp()) & ((m_pkPlot ? m_pkPlot->GetCityAttributes().GetDistrictType() : m_pkCachePlot->GetDistrictType()) == static_cast<GameCore::DistrictTypes>(-1));
+            return false;
+        }
+        return false;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c92700
+bool Plot::IsRiverCrossing(GameCore::DirectionTypes eIndex) const {
+    if (m_pkPlot) return m_pkPlot->IsRiverCrossing(eIndex);
+    return m_pkCachePlot->IsRiverCrossing(eIndex);
 }
 
 } // namespace GameCore::Exports

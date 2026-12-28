@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Game/Fallout/Manager.hpp"
 #include "GameCore/Cache/Lua/XP2/IGameFalloutManager.hpp"
 #include "Platform/Memory.hpp"
@@ -35,6 +37,34 @@ namespace GameCore::Cache::Lua::XP2 {
 // Linux XP2 RVA 0x2812650
 int32 IGameFalloutManager::lGetReactorCount(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Game::Fallout::Manager::GetReactorCount);
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2812380
+int32 IGameFalloutManager::lGetReactorAccidentThreshold(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, true);
+    if (instance2) {
+        lua_pushinteger(L, instance->GetReactorAccidentThreshold(instance2));
+        return 1;
+    }
+    lua_pushnil(L);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2812320
+int32 IGameFalloutManager::lGetReactorAge(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, true);
+    if (instance2) {
+        lua_pushinteger(L, instance->GetReactorAge(instance2));
+        return 1;
+    }
+    lua_pushnil(L);
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua::XP2

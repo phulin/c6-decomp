@@ -4,11 +4,6 @@
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c87f90
-void GameCulture::Destroy() {
-    DecrementReference();
-}
-
 // Linux XP2 RVA 0x2c88000
 int GameCulture::GetCivicCost(GameCore::CivicTypes eCivic) const {
     if (m_pkGameCulture) return m_pkGameCulture->GetCivicCost(eCivic, true);
@@ -28,6 +23,15 @@ bool GameCulture::HasCivic(GameCore::CivicTypes eCivic) const {
     if (m_pkGameCulture) return m_pkGameCulture->HasCivic(eCivic);
     if (m_pkCacheGameCulture) return m_pkCacheGameCulture->HasCivic(eCivic);
     return false;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c87f90
+void GameCulture::Destroy() {
+    DecrementReference();
 }
 
 } // namespace GameCore::Exports

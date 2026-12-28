@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Lua/IDistrict.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Lua/IPlayerDistricts.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Districts.hpp"
@@ -37,6 +39,17 @@ void IPlayerDistricts::PushMethods(lua_State* L, int t) {
 } // namespace GameCore::Cache::Lua
 
 namespace GameCore::Cache::Lua {
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a3750
+int32 IPlayerDistricts::lFindID(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::Cache::Lua::IDistrict::Push(L, instance->Find(lua_tointeger(L, 2)));
+    return 1;
+}
 
 // Linux XP2 RVA 0x27a3710
 int32 IPlayerDistricts::lGetCount(lua_State * L) {

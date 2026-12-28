@@ -1,3 +1,12 @@
+#include "GameCore/Lua/IAiDiplomacy.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "auto/GameCore/Player/Instance.inl"
+#include "GameCore/Player/BoostSupportAccess.inl"
+#include "GameCore/Lua/IAiMilitary.hpp"
+#include "GameCore/Lua/IAiReligious.hpp"
+#include "GameCore/Lua/IPlayerWMDs.hpp"
+#include "GameCore/WMDTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/Religious.hpp"
@@ -619,6 +628,63 @@ int32 IPlayer::lSetProperty(lua_State* L) {
         Reporting::Event::Send(0x153e72c2u,
             Reporting::Value(0xf06a2af2u, int(player->GetID())),
             Reporting::Value(0xd6fcf3e4u, key));
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd2870
+int32 IPlayer::lGetAi_Diplomacy(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IAiDiplomacy::Push(L, &playerInstance->GetDiplomaticAI());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd28a0
+int32 IPlayer::lGetAi_Military(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IAiMilitary::Push(L, &playerInstance->GetMilitaryAI());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd28d0
+int32 IPlayer::lGetAi_Religion(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IAiReligious::Push(L, &playerInstance->GetReligiousAI());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd2c60
+int32 IPlayer::lGetWMDs(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IPlayerWMDs::Push(L, &playerInstance->EditWMDs());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd2c10
+int32 IPlayer::lGrantWMDs(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    const auto value = lua_tointeger(L, 2);
+    const auto value2 = lua_tointeger(L, 3);
+    if (value != -1) {
+        auto& wMDs = playerInstance->EditWMDs();
+        wMDs.ChangeWeaponCount(static_cast<GameCore::WMDTypes>(value), value2);
+        return 0;
     }
     return 0;
 }

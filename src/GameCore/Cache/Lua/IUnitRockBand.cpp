@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Lua/IUnitRockBand.hpp"
 #include "GameCore/Cache/Unit/RockBand.hpp"
 #include "lua_State.hpp"
@@ -53,6 +55,16 @@ int32 IUnitRockBand::lIsMaxLevel(lua_State * L) {
 // Linux XP2 RVA 0x27b4740
 int32 IUnitRockBand::lIsMaxPromotions(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Unit::RockBand::IsMaxPromotions);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b4500
+int32 IUnitRockBand::lGetUnit(lua_State * L) {
+    GameCore::Cache::Lua::IUnit::Push(L, GetInstance(L, 1, true)->GetUnit());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

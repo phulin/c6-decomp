@@ -1,3 +1,10 @@
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Player/ScoringAccess.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Player/Congress.inl"
+#include "GameCore/Player/Congress.hpp"
+#include "auto/GameCore/Cache/Player/Instance.inl"
 #include "GameCore/Player/Scoring.hpp"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Player/Manager.hpp"
@@ -358,10 +365,17 @@ void Instance::Update(const GameCore::Cache::Player::EventStream::PlayerEntry & 
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27e2fe0
 int Instance::GetCategoryScore(int eCategory) const {
     auto* at = GameCore::Definitions::GetScoringCategoryDefinitions().At(eCategory);
-    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).GetScoring().GetCategoryScore(at);
+    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) {
+        auto& scoring = GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).GetScoring();
+        return scoring.GetCategoryScore(at);
+    }
     return 0;
 }
 

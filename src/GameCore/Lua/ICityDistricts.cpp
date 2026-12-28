@@ -1,3 +1,15 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Lua/IDistrict.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "auto/GameCore/District/Instance.inl"
+#include "auto/GameCore/Lua/IDistrict.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/CityTransferTypes.hpp"
 #include "GameCore/Lua/ICityDistricts.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "lua_State.hpp"
@@ -72,6 +84,90 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2ca49e0
 int32 ICityDistricts::lGetDistrict(lua_State * L) {
     return lGetDistrictByType(L);
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca4b20
+int32 ICityDistricts::lGetDistrictAtLocation(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+        GameCore::Lua::IDistrict::Push(L, instance->EditDistrictAt(plotCoord));
+        return 1;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca4ad0
+int32 ICityDistricts::lGetDistrictByID(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::Lua::IDistrict::Push(L, instance->EditDistrictByID(lua_tointeger(L, 2)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca4a80
+int32 ICityDistricts::lGetDistrictByIndex(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::Lua::IDistrict::Push(L, instance->EditDistrictByIndex(lua_tointeger(L, 2)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca49f0
+int32 ICityDistricts::lGetDistrictByType(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_gettop(L);
+    if (value >= 2) {
+        auto* next = instance->EditNext(static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)), (value != 2 ? lua_tointeger(L, 3) : 0));
+        if (next) {
+            GameCore::Lua::IDistrict::Push(L, next);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca4940
+int32 ICityDistricts::lGetDistrictLocation(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_gettop(L);
+    if (value >= 2) {
+        auto* next = instance->GetNext(static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)), (value != 2 ? lua_tointeger(L, 3) : 0));
+        if (next) {
+            lua_pushinteger(L, next->GetX());
+            lua_pushinteger(L, next->GetY());
+            return 2;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca4b90
+int32 ICityDistricts::lRemoveDistrict(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (GameCore::Lua::CheckScopedInstanceType(L, 2, GameCore::Lua::IDistrict::GetTypeName())) {
+        instance->RemoveDistrict(GameCore::Lua::IDistrict::GetInstance(L, 2, true)->GetType());
+        return 0;
+    }
+    if (lua_isnumber(L, 2) != 0) {
+        instance->RemoveDistrict(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 2)));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca4c10
+int32 ICityDistricts::lSetDistrictPillaged(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (GameCore::Lua::CheckScopedInstanceType(L, 2, GameCore::Lua::IDistrict::GetTypeName())) {
+        instance->SetPillaged(GameCore::Lua::IDistrict::GetInstance(L, 2, true), lua_toboolean(L, 3), static_cast<GameCore::PlayerTypes>(-1), static_cast<GameCore::CityTransferTypes>(-1));
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

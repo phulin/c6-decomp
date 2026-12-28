@@ -1,3 +1,6 @@
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Lua/IGameEras.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -31,6 +34,22 @@ void IGameEras::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetCurrentEra");
     hks_pushnamedcclosure(L, lChangePlayerEraScore, 0, "lChangePlayerEraScore", 0);
     lua_setfield(L, t, "ChangePlayerEraScore");
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cbd170
+int32 IGameEras::lChangePlayerEraScore(lua_State * L) {
+    const auto value = luaL_checkinteger(L, 2);
+    const auto value2 = luaL_checkinteger(L, 3);
+    if (GameCore::Game::IsInstanced()) {
+        auto& value3 = GameCore::Game::Eras::Edit();
+        value3.ChangeEraScore(static_cast<GameCore::PlayerTypes>(value), value2, static_cast<GameCore::Game::Eras::EraScoreTypes>(0));
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

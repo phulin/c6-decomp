@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Lua/IPlayerUnits.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Units.hpp"
@@ -44,9 +46,32 @@ void IPlayerUnits::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a9ba0
+int32 IPlayerUnits::lFindID(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::Cache::Lua::IUnit::Push(L, instance->Find(lua_tointeger(L, 2)));
+    return 1;
+}
+
 // Linux XP2 RVA 0x27a9b60
 int32 IPlayerUnits::lGetCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a9bf0
+int32 IPlayerUnits::lGetFirstReadyUnit(lua_State * L) {
+    GameCore::Cache::Lua::IUnit::Push(L, GetInstance(L, 1, true)->GetFirstReadyUnit());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a9c20
+int32 IPlayerUnits::lGetNextExtractingArchaeologist(lua_State * L) {
+    GameCore::Cache::Lua::IUnit::Push(L, GetInstance(L, 1, true)->GetNextExtractingArchaeologist());
     return 1;
 }
 

@@ -1,3 +1,9 @@
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "auto/GameCore/Reporting/Notification/Instance.inl"
+#include "auto/GameCore/Definition/Notification.inl"
+#include "GameCore/Reporting/Notification/Instance.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Lua/INotificationInstance.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "lua_State.hpp"
@@ -154,6 +160,20 @@ int32 INotificationInstance::lGetLocation(lua_State * L) {
     return 2;
 }
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccfe70
+int32 INotificationInstance::lActivate(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        instance->Activate((lua_gettop(L) >= 2 ? lua_toboolean(L, 2) : 0));
+        return 0;
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x2ccfd10
 int32 INotificationInstance::lGetMessage(lua_State * L) {
     lua_pushstring(L, GetInstance(L, 1, true)->GetMessageA().toUTF8());
@@ -164,6 +184,29 @@ int32 INotificationInstance::lGetMessage(lua_State * L) {
 int32 INotificationInstance::lGetSummary(lua_State * L) {
     lua_pushstring(L, GetInstance(L, 1, true)->GetSummary().toUTF8());
     return 1;
+}
+
+// Linux XP2 RVA 0x2ccfd90
+int32 INotificationInstance::lGetTarget(lua_State * L) {
+    auto& target = GetInstance(L, 1, true)->GetTarget();
+    if (target.IsValid()) {
+        lua_pushinteger(L, static_cast<int>(target.GetPlayer()));
+        lua_pushinteger(L, target.GetID());
+        lua_pushinteger(L, static_cast<int>(target.GetType()));
+        return 3;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ccfe10
+int32 INotificationInstance::lGetTypeName(lua_State * L) {
+    auto& notificationDefinitions = GameCore::Definitions::GetNotificationDefinitions();
+    auto* value = notificationDefinitions.Find(static_cast<unsigned int>(GetInstance(L, 1, true)->GetType()));
+    if (value) {
+        lua_pushstring(L, value->GetTypeName());
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

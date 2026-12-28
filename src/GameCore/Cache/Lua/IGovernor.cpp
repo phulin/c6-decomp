@@ -1,3 +1,9 @@
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "GameCore/Cache/Lua/IGovernor.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Governor/Instance.hpp"
@@ -105,6 +111,23 @@ int32 IGovernor::lIsEstablished(lua_State * L) {
 // Linux XP2 RVA 0x2797350
 int32 IGovernor::lIsGovernCityState(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::IsGovernCityState);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2797230
+int32 IGovernor::lGetAssignedCity(lua_State * L) {
+    GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetAssignedCity());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2797260
+int32 IGovernor::lHasPromotion(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->HasPromotion(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

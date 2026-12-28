@@ -2,11 +2,6 @@
 
 namespace GameCore::WorldBuilder::City {
 
-// Linux XP2 RVA 0x2d59130
-bool CommandRemoveBuilding::CanUndo() const {
-    return IsValidPlayer();
-}
-
 // Linux XP2 RVA 0x2d59020
 const char * CommandRemoveBuilding::GetName() const {
     return "City Remove Building";
@@ -25,6 +20,15 @@ bool CommandRemoveBuilding::Redo() {
 // Linux XP2 RVA 0x2d59140
 bool CommandRemoveBuilding::Undo() {
     return Apply(static_cast<GameCore::WorldBuilder::Command::ApplyTypes>(0));
+}
+
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d59130
+bool CommandRemoveBuilding::CanUndo() const {
+    return IsValidPlayer();
 }
 
 } // namespace GameCore::WorldBuilder::City

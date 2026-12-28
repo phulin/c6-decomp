@@ -1,5 +1,26 @@
+#include "GameCore/Map/Plot/ImprovementOwner.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetImprovement.hpp"
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5f1e0
+const char * CommandSetImprovement::GetName() const {
+    return "Change Improvement";
+}
+
+// Linux XP2 RVA 0x2d62210
+uint CommandSetImprovement::GetType() const {
+    return 0xa4f6b604;
+}
+
+} // namespace GameCore::WorldBuilder::Map
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -13,14 +34,19 @@ bool CommandSetImprovement::CanUndo() const {
     return IsValidPlot();
 }
 
-// Linux XP2 RVA 0x2d5f1e0
-const char * CommandSetImprovement::GetName() const {
-    return "Change Improvement";
-}
-
-// Linux XP2 RVA 0x2d62210
-uint CommandSetImprovement::GetType() const {
-    return 0xa4f6b604;
+// Linux XP2 RVA 0x2d5f220
+bool CommandSetImprovement::Undo() {
+    auto* plot = GetPlot();
+    if (plot) {
+        const auto improvementType = plot->GetImprovementType();
+        const auto improvementOwner = plot->GetImprovementOwner();
+        auto& improvementBuilder = GameCore::Map::EditInstance().GetImprovementBuilder();
+        improvementBuilder.SetImprovementType(plot, m_eImprovementType, m_eOwner, static_cast<GameCore::DirectionTypes>(-1), false);
+        m_eImprovementType = improvementType;
+        m_eOwner = improvementOwner;
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::WorldBuilder::Map

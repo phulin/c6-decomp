@@ -1,3 +1,5 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
 #include "GameCore/WorldBuilder/Configuration/Manager.hpp"
 #include "Data/TypedVariant.hpp"
@@ -65,3 +67,12 @@ Manager::Manager() = default;
 namespace GameCore::WorldBuilder::Configuration {
 Manager::~Manager() = default;
 }
+
+namespace GameCore::WorldBuilder::Configuration {
+
+// Linux XP2 RVA 0x2d5dc60
+GameCore::WorldBuilder::Configuration::Manager & Manager::GetInstance() {
+    return GameCore::WorldBuilder::Manager::GetInstance().GetConfigurationManager();
+}
+
+} // namespace GameCore::WorldBuilder::Configuration

@@ -33,9 +33,14 @@ void IInfluenceMap::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27977b0
 int32 IInfluenceMap::lFind(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->Find(lua_tointeger(L, 2)));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->Find(lua_tointeger(L, 2)));
     return 1;
 }
 

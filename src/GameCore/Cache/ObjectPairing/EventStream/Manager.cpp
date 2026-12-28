@@ -1,3 +1,7 @@
+#include "GameCore/Player/ComponentIDAssignment.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Cache/ObjectPairing/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -44,6 +48,10 @@ void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
         return;
     }
 }
+
+} // namespace GameCore::Cache::ObjectPairing::EventStream
+
+namespace GameCore::Cache::ObjectPairing::EventStream {
 
 // Linux XP2 RVA 0x27c4e20
 void Manager::OnObjectPairingEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {

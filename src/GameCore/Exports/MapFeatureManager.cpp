@@ -1,3 +1,7 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/NamedVolcanoTypes.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -71,13 +75,6 @@ MapFeatureManager::~MapFeatureManager() = default;
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c8b3a0
-bool MapFeatureManager::CanSufferEruption(int iPlotIndex) const {
-    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetNumEruptions();
-    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetNumEruptions();
-    return false;
-}
-
 // Linux XP2 RVA 0x2c8b2d0
 int MapFeatureManager::GetNumActiveVolcanoes() const {
     if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetPercentVolcanoesActive();
@@ -85,24 +82,10 @@ int MapFeatureManager::GetNumActiveVolcanoes() const {
     return 0;
 }
 
-// Linux XP2 RVA 0x2c8b370
-int MapFeatureManager::GetNumEruptions() const {
-    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetNumNormalVolcanoes(false);
-    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetNumNormalVolcanoes(false);
-    return 0;
-}
-
 // Linux XP2 RVA 0x2c8b330
 int MapFeatureManager::GetNumNormalVolcanoes(bool bMustBeNamed) const {
     if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetTotalVolcanoes();
     if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetTotalVolcanoes();
-    return 0;
-}
-
-// Linux XP2 RVA 0x2c8b0e0
-uint MapFeatureManager::GetNumVolcanoes() const {
-    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->IsVolcano(0);
-    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->IsVolcano(0);
     return 0;
 }
 
@@ -127,13 +110,6 @@ GameCore::NamedVolcanoTypes MapFeatureManager::GetVolcanoType(int iPlotIndex) co
     return static_cast<GameCore::NamedVolcanoTypes>(-1);
 }
 
-// Linux XP2 RVA 0x2c8b110
-GameCore::NamedVolcanoTypes MapFeatureManager::GetVolcanoTypeAtIndex(uint uiIndex) const {
-    if (m_pkMapFeatureManager) return static_cast<GameCore::NamedVolcanoTypes>(m_pkMapFeatureManager->GetNumVolcanoes());
-    if (m_pkCacheMapFeatureManager) return static_cast<GameCore::NamedVolcanoTypes>(m_pkCacheMapFeatureManager->GetNumNaturalWonderVolcanoes());
-    return static_cast<GameCore::NamedVolcanoTypes>(-1);
-}
-
 // Linux XP2 RVA 0x2c8b3d0
 bool MapFeatureManager::IsActive(int iPlotIndex) const {
     if (m_pkMapFeatureManager) return m_pkMapFeatureManager->CanSufferEruption(iPlotIndex);
@@ -153,6 +129,38 @@ bool MapFeatureManager::IsErupting(int iPlotIndex, GameCore::RandomEventSeverity
     if (m_pkMapFeatureManager) return m_pkMapFeatureManager->IsActive(iPlotIndex);
     if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->IsActive(iPlotIndex);
     return false;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8b3a0
+bool MapFeatureManager::CanSufferEruption(int iPlotIndex) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetNumEruptions();
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetNumEruptions();
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8b370
+int MapFeatureManager::GetNumEruptions() const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetNumNormalVolcanoes(false);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetNumNormalVolcanoes(false);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c8b0e0
+uint MapFeatureManager::GetNumVolcanoes() const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->IsVolcano(0);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->IsVolcano(0);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c8b110
+GameCore::NamedVolcanoTypes MapFeatureManager::GetVolcanoTypeAtIndex(uint uiIndex) const {
+    if (m_pkMapFeatureManager) return static_cast<GameCore::NamedVolcanoTypes>(m_pkMapFeatureManager->GetNumVolcanoes());
+    if (m_pkCacheMapFeatureManager) return static_cast<GameCore::NamedVolcanoTypes>(m_pkCacheMapFeatureManager->GetNumNaturalWonderVolcanoes());
+    return static_cast<GameCore::NamedVolcanoTypes>(-1);
 }
 
 } // namespace GameCore::Exports

@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/Cache/Player/Cities.hpp"
 #include "GameCore/Cache/Lua/XP1/IPlayerCities.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -19,6 +22,16 @@ void IPlayerCities::PushMethods(lua_State* L, int t) {
     GameCore::Cache::Lua::IPlayerCities::PushMethods(L, t);
     hks_pushnamedcclosure(L, lGetNextRebelledCity, 0, "lGetNextRebelledCity", 0);
     lua_setfield(L, t, "GetNextRebelledCity");
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280f120
+int32 IPlayerCities::lGetNextRebelledCity(lua_State * L) {
+    GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetNextRebelledCity());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua::XP1

@@ -1,3 +1,7 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -45,6 +49,10 @@ void Manager::OnUnitRockBandCacheUpdate(const GameCore::Events::CacheEventData &
         return;
     }
 }
+
+} // namespace GameCore::Cache::UnitRockBand::EventStream
+
+namespace GameCore::Cache::UnitRockBand::EventStream {
 
 // Linux XP2 RVA 0x28084f0
 void Manager::OnUnitRockBandChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {

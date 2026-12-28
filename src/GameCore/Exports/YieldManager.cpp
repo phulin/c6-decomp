@@ -1,3 +1,9 @@
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -61,3 +67,19 @@ void * YieldManager::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 YieldManager::~YieldManager() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c948f0
+int YieldManager::GetYieldFrom(GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield, uint uiPlotIndex) {
+    if (m_pkYieldManager) return m_pkYieldManager->GetYieldFrom(eImprovement, eYield, GameCore::Map::GetInstance().GetPlot(uiPlotIndex), nullptr);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c94890
+int YieldManager::GetYieldFrom(GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield, uint uiPlotIndex) {
+    if (m_pkYieldManager) return m_pkYieldManager->GetYieldFrom(eDistrict, eYield, GameCore::Map::GetInstance().GetPlot(uiPlotIndex), nullptr);
+    return 0;
+}
+
+} // namespace GameCore::Exports

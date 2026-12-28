@@ -1,3 +1,7 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/FastDelegate3.inl"
@@ -91,6 +95,10 @@ void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
     GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
         hEvent, GameCore::Events::CacheEventStreamID(0xcdf04e2f, id));
 }
+
+} // namespace GameCore::Cache::PlayerTreasury::EventStream
+
+namespace GameCore::Cache::PlayerTreasury::EventStream {
 
 } // namespace GameCore::Cache::PlayerTreasury::EventStream
 

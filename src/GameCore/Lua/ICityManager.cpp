@@ -1,3 +1,8 @@
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/CityTransferTypes.hpp"
 #include "GameCore/Lua/ICityManager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -117,6 +122,24 @@ int32 ICityManager::lGetDistrictAt(lua_State* L) {
         if (!instance) return 0;
         IDistrict::Push(L, instance);
         return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca5b30
+int32 ICityManager::lTransferCity(lua_State * L) {
+    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
+    if (instance) {
+        const auto value = lua_tointeger(L, 2);
+        if (value != -1) {
+            GameCore::City::Manager::Transfer(instance, static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CityTransferTypes>((lua_isnil(L, 3) == 0 ? lua_tointeger(L, 3) : -1821839791)));
+            return 0;
+        }
+        return 0;
     }
     return 0;
 }

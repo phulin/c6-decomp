@@ -1,3 +1,22 @@
+#include "GameCore/Cache/Unit/InstanceID.inl"
+#include "auto/GameCore/Cache/City/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Cache/Unit/InstanceOwner.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "Localization/String.hpp"
+#include "GameCore/UnitOperationTypes.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Unit/Functions.hpp"
+#include "GameCore/UnitTypes.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -161,13 +180,64 @@ void Manager::RequestCommandImmediate(const GameCore::Player::ComponentID& kUnit
 
 namespace GameCore::Cache::Unit {
 
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x2807920
+int Manager::GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
+    auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
+    auto* value = units.Find(pkUnit->GetID());
+    auto& cities = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()).GetCities();
+    auto* value2 = cities.Find(pkCity->GetID());
+    if (value) {
+        if (value2) {
+            auto& value3 = GameCore::Rules::Espionage::Get();
+            return value3.GetEstablishInCityTime(value, value2);
+        }
+        return 0;
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x28077d0
 Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot) {
-    auto* value = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits().Find(pkUnit->GetID());
+    auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
+    auto* value = units.Find(pkUnit->GetID());
     auto* map = GameCore::Context::Globals::GetMap();
     auto& value2 = GameCore::Unit::Operations::Manager::Get();
     map->GetPlot(pkPlot->GetLocation());
     return value2.GetOperationConfirmationText(eOperation, value);
+}
+
+// Linux XP2 RVA 0x2807890
+int Manager::GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
+    auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
+    auto* value = units.Find(pkUnit->GetID());
+    auto& cities = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()).GetCities();
+    auto* value2 = cities.Find(pkCity->GetID());
+    if (value) {
+        if (value2) {
+            auto& value3 = GameCore::Rules::Espionage::Get();
+            return value3.GetTravelTime(value, value2);
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x28068c0
+const char * Manager::GetTypeName(GameCore::UnitTypes eType) {
+    return GameCore::Types::GetName(eType);
+}
+
+// Linux XP2 RVA 0x2805fd0
+const GameCore::Cache::Unit::Instance * Manager::GetUnit(const GameCore::Player::ComponentID & kUnitID) {
+    if (kUnitID.IsValid()) {
+        auto& units = GameCore::Cache::Context::GetPlayer(kUnitID.GetOwner()).GetUnits();
+        return units.Find(kUnitID.GetID());
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Cache::Unit

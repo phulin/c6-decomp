@@ -1,3 +1,11 @@
+#include "GameCore/Cache/Map/Player/Visibility/Manager.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Exports/PlayerVisibility.hpp"
+#include "GameCore/VisibilityLayerTypes.hpp"
+#include "auto/GameCore/Map/Player/Visibility/Instance.inl"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
@@ -84,6 +92,28 @@ uint PlayerVisibilityManager::GetLayerIndexID(uint uiIndex) const {
     return m_pkCachePlayerVisibilityManager->GetLayerIndexID(uiIndex);
 }
 
+// Linux XP2 RVA 0x2c91bf0
+bool PlayerVisibilityManager::IsVisibleToAnyHuman(int iX, int iY) const {
+    if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->IsVisibleToAnyHuman(iX, iY);
+    return m_pkCachePlayerVisibilityManager->IsVisibleToAnyHuman(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c91c10
+bool PlayerVisibilityManager::IsVisibleToAnyPlayer(int iX, int iY) const {
+    if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->IsVisibleToAnyPlayer(iX, iY);
+    return m_pkCachePlayerVisibilityManager->IsVisibleToAnyPlayer(iX, iY);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c91ba0
+bool PlayerVisibilityManager::IsLayerVisible(GameCore::PlayerTypes ePlayer, int iX, int iY, GameCore::VisibilityLayerTypes eLayer) const {
+    if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->GetVisibility(ePlayer).IsLayerVisible(iX, iY, static_cast<unsigned int>(eLayer));
+    return m_pkCachePlayerVisibilityManager->GetVisibility(ePlayer).IsLayerVisible(iX, iY, static_cast<unsigned int>(eLayer));
+}
+
 // Linux XP2 RVA 0x2c91b00
 bool PlayerVisibilityManager::IsRevealed(GameCore::PlayerTypes ePlayer, int iX, int iY) const {
     if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->GetVisibility(ePlayer).IsRevealed(iX, iY);
@@ -112,18 +142,6 @@ bool PlayerVisibilityManager::IsValid(uint uiPlotIndex) const {
 bool PlayerVisibilityManager::IsVisible(GameCore::PlayerTypes ePlayer, int iX, int iY) const {
     if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->GetVisibility(ePlayer).IsVisible(iX, iY);
     return m_pkCachePlayerVisibilityManager->GetVisibility(ePlayer).IsVisible(iX, iY);
-}
-
-// Linux XP2 RVA 0x2c91bf0
-bool PlayerVisibilityManager::IsVisibleToAnyHuman(int iX, int iY) const {
-    if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->IsVisibleToAnyHuman(iX, iY);
-    return m_pkCachePlayerVisibilityManager->IsVisibleToAnyHuman(iX, iY);
-}
-
-// Linux XP2 RVA 0x2c91c10
-bool PlayerVisibilityManager::IsVisibleToAnyPlayer(int iX, int iY) const {
-    if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->IsVisibleToAnyPlayer(iX, iY);
-    return m_pkCachePlayerVisibilityManager->IsVisibleToAnyPlayer(iX, iY);
 }
 
 } // namespace GameCore::Exports

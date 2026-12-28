@@ -1,3 +1,7 @@
+#include "GameCore/Cache/Lua/IWorldCongress.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/Cache/Congress/Manager.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Lua/XP2/IGame.hpp"
 #include "Platform/Memory.hpp"
 #include "lua_State.hpp"
@@ -21,6 +25,19 @@ void IGame::Register(lua_State* L) {
             20, 51, 0) IGame());
     }
     RegisterMethods(L);
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2812700
+int32 IGame::lGetWorldCongress(lua_State * L) {
+    if (GetInstance(L, 0)) {
+        GameCore::Cache::Lua::IWorldCongress::Push(L, &GameCore::Cache::Congress::Manager::Edit());
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua::XP2

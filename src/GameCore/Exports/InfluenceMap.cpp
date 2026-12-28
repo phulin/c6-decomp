@@ -15,11 +15,6 @@ InfluenceMap::~InfluenceMap() = default;
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c89750
-void InfluenceMap::Destroy() {
-    DecrementReference();
-}
-
 // Linux XP2 RVA 0x2c89860
 int InfluenceMap::Find(int plot) const {
     if (m_pkInfluenceMap) return m_pkInfluenceMap->GetInfluence(plot);
@@ -36,6 +31,15 @@ int InfluenceMap::Find(GameCore::PlotCoord plot) const {
 int InfluenceMap::NumCells() const {
     if (m_pkInfluenceMap) return m_pkInfluenceMap->NumCells();
     return m_pkCacheInfluenceMap->NumCells();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c89750
+void InfluenceMap::Destroy() {
+    DecrementReference();
 }
 
 } // namespace GameCore::Exports

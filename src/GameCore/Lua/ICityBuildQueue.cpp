@@ -1,3 +1,11 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "auto/GameCore/Lua/IDistrict.inl"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/Lua/ICityBuildQueue.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "lua_State.hpp"
@@ -68,12 +76,6 @@ int32 ICityBuildQueue::lCreateDistrict(lua_State* L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca3b50
-int32 ICityBuildQueue::lAddProgress(lua_State * L) {
-    GetInstance(L, 1, true)->AddProgress(FixedPointT<8u>(lua_tointeger(L, 2)));
-    return 0;
-}
-
 // Linux XP2 RVA 0x2ca3bd0
 int32 ICityBuildQueue::lCheckActiveProduction(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -94,33 +96,88 @@ int32 ICityBuildQueue::lFinishProgress(lua_State * L) {
     return 0;
 }
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca3b50
+int32 ICityBuildQueue::lAddProgress(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    instance->AddProgress(FixedPointT<8u>(lua_tointeger(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca3750
+int32 ICityBuildQueue::lCreateBuilding(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    GameCore::PlotCoord plotCoord;
+    GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 0, nullptr);
+    lua_pushboolean(L, instance->CreateBuilding(static_cast<GameCore::BuildingTypes>(value), plotCoord, 100, false, false));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca37d0
+int32 ICityBuildQueue::lCreateIncompleteBuilding(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    GameCore::PlotCoord plotCoord;
+    int intValue;
+    GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 1, &intValue);
+    lua_pushboolean(L, instance->CreateBuilding(static_cast<GameCore::BuildingTypes>(value), plotCoord, (intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100), false, false));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca3900
+int32 ICityBuildQueue::lCreateIncompleteDistrict(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    GameCore::PlotCoord plotCoord;
+    int intValue;
+    GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 1, &intValue);
+    lua_pushboolean(L, instance->CreateDistrict(static_cast<GameCore::DistrictTypes>(value), plotCoord, (intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100)));
+    return 1;
+}
+
 // Linux XP2 RVA 0x2ca36b0
 int32 ICityBuildQueue::lHasBuildingBeenPlaced(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 1, true)->HasBeenPlaced(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->HasBeenPlaced(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 2))));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ca3530
 int32 ICityBuildQueue::lHasBuildingProductionProgress(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 1, true)->HasProductionProgress(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 3))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->HasProductionProgress(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 3))));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ca3700
 int32 ICityBuildQueue::lHasDistrictBeenPlaced(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 1, true)->HasBeenPlaced(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->HasBeenPlaced(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 2))));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ca3580
 int32 ICityBuildQueue::lHasDistrictProductionProgress(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 1, true)->HasProductionProgress(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 3))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->HasProductionProgress(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 3))));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ca39b0
 int32 ICityBuildQueue::lRemoveBuilding(lua_State * L) {
-    GetInstance(L, 1, true)->RemoveBuilding(static_cast<GameCore::BuildingTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)));
+    auto* instance = GetInstance(L, 1, true);
+    instance->RemoveBuilding(static_cast<GameCore::BuildingTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca39f0
+int32 ICityBuildQueue::lRemoveDistrict(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    instance->RemoveDistrict((GameCore::Lua::CheckScopedInstanceType(L, 2, GameCore::Lua::IDistrict::GetTypeName()) ? GameCore::Lua::IDistrict::GetInstance(L, 2, true)->GetType() : static_cast<GameCore::DistrictTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2))));
     return 0;
 }
 

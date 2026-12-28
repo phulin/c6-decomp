@@ -1,12 +1,10 @@
+#include "auto/GameCore/Requirements/Results.inl"
+#include "GameCore/WorldBuilder/Command/ApplyTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Requirements/Results.hpp"
 #include "GameCore/WorldBuilder/City/CommandCreateDistrict.hpp"
 
 namespace GameCore::WorldBuilder::City {
-
-// Linux XP2 RVA 0x2d59310
-bool CommandCreateDistrict::CanUndo() const {
-    return IsValidPlayer();
-}
 
 // Linux XP2 RVA 0x2d591f0
 const char * CommandCreateDistrict::GetName() const {
@@ -16,6 +14,15 @@ const char * CommandCreateDistrict::GetName() const {
 // Linux XP2 RVA 0x2d5a930
 uint CommandCreateDistrict::GetType() const {
     return 0x8d82feb7;
+}
+
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d59310
+bool CommandCreateDistrict::CanUndo() const {
+    return IsValidPlayer();
 }
 
 // Linux XP2 RVA 0x2d59210

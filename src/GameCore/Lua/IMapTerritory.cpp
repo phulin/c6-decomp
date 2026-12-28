@@ -1,3 +1,8 @@
+#include "auto/GameCore/Map/Territory/Instance.inl"
+#include "GameCore/FeatureTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Lua/IMapTerritory.hpp"
 #include "GameCore/Map/Territory/Instance.inl"
 #include "GameCore/Scripting/Manager.hpp"
@@ -52,16 +57,6 @@ void IMapTerritory::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ccf420
-int32 IMapTerritory::lGetBoundaries(lua_State * L) {
-    auto& boundaries = GetInstance(L, 1, true)->GetBoundaries();
-    lua_pushinteger(L, boundaries.m_iNorthEdge);
-    lua_pushinteger(L, boundaries.m_iEastEdge);
-    lua_pushinteger(L, boundaries.m_iSouthEdge);
-    lua_pushinteger(L, boundaries.m_iWestEdge);
-    return 4;
-}
-
 // Linux XP2 RVA 0x2ccf250
 int32 IMapTerritory::lGetID(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetID());
@@ -112,6 +107,44 @@ int32 IMapTerritory::lIsLake(lua_State * L) {
 int32 IMapTerritory::lIsSea(lua_State * L) {
     lua_pushboolean(L, GetInstance(L, 1, true)->IsSea());
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccf420
+int32 IMapTerritory::lGetBoundaries(lua_State * L) {
+    auto& boundaries = GetInstance(L, 1, true)->GetBoundaries();
+    lua_pushinteger(L, boundaries.m_iNorthEdge);
+    lua_pushinteger(L, boundaries.m_iEastEdge);
+    lua_pushinteger(L, boundaries.m_iSouthEdge);
+    lua_pushinteger(L, boundaries.m_iWestEdge);
+    return 4;
+}
+
+// Linux XP2 RVA 0x2ccf2e0
+int32 IMapTerritory::lGetFeatureCount(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetFeatureCount(static_cast<GameCore::FeatureTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 1))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccf280
+int32 IMapTerritory::lGetTerrainClass(lua_State * L) {
+    lua_pushinteger(L, static_cast<int>(GetInstance(L, 1, true)->GetPrimaryTerrainClass()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccf570
+int32 IMapTerritory::lSetName(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tostring(L, 1);
+    if (value) {
+        instance->SetName(Localization::String(value));
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

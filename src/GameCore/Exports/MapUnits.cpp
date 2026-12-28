@@ -1,3 +1,5 @@
+#include "GameCore/Map/UnitContainer.inl"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -106,6 +108,10 @@ uint MapUnits::GetUnitLayer(const GameCore::Player::ComponentID & kID, int iX, i
     if (m_pkMapUnits) return m_pkMapUnits->GetUnitLayerID(kID, iX, iY);
     return m_pkCacheMapUnits->GetUnitLayerID(kID, iX, iY);
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8c1b0
 const GameCore::Map::ComponentIDFixedVector & MapUnits::GetUnits(int iX, int iY, uint uiLayerID) const {

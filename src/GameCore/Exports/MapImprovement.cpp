@@ -1,4 +1,13 @@
+#include "GameCore/Map/Improvement/Instance.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/DirectionTypes.hpp"
 #include "GameCore/Exports/MapImprovement.hpp"
+
+namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
 
 namespace GameCore::Exports {
 

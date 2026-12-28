@@ -1,3 +1,9 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/PlayerInfluence/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -43,6 +49,18 @@ void Manager::OnDiplomacyPairUpdated(uint hEvent, const GameCore::Events::EventD
     PublishInfluenceCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData2));
 }
 
+// Linux XP2 RVA 0x27e07e0
+void Manager::OnPlayerInfluenceCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x2c0ff2f9) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerInfluence::EventStream
+
+namespace GameCore::Cache::PlayerInfluence::EventStream {
+
 // Linux XP2 RVA 0x27e0830
 void Manager::OnInfluenceChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventData->kCity1.IsValid()) {
@@ -59,14 +77,6 @@ void Manager::OnLevyCounterChanged(uint hEvent, const GameCore::Events::EventDat
 // Linux XP2 RVA 0x27e07d0
 void Manager::OnInfluenceChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishInfluenceCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
-}
-
-// Linux XP2 RVA 0x27e07e0
-void Manager::OnPlayerInfluenceCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
-    if (kEvent.kStreamID.hType == 0x2c0ff2f9) {
-        Process(kEvent.kStreamID.uiID);
-        return;
-    }
 }
 
 } // namespace GameCore::Cache::PlayerInfluence::EventStream

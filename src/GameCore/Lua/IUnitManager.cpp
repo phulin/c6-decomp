@@ -1,3 +1,21 @@
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/DomainTypes.hpp"
+#include "GameCore/MilitaryFormationTypes.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "auto/GameCore/Unit/Instance.inl"
+#include "GameCore/UnitOperationTypes.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "Lua/Details/Functions.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Functions.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/UnitAutomateTypes.hpp"
 #include "GameCore/Lua/IUnitManager.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IUnit.hpp"
@@ -184,9 +202,40 @@ int32 IUnitManager::lRestoreUnitAttacks(lua_State * L) {
     return 0;
 }
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ce5440
+int32 IUnitManager::lCanFormMilitaryFormation(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    const auto value4 = lua_isnil(L, 4);
+    auto& value5 = GameCore::Rules::Units::Get();
+    lua_pushboolean(L, value5.CanFormMilitaryFormation(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::DomainTypes>(value2), static_cast<GameCore::MilitaryFormationTypes>(value3), (value4 != 0 ? nullptr : GameCore::Lua::IUnit::GetInstance(L, 4, true))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce5000
+int32 IUnitManager::lGetOperationTypeName(lua_State * L) {
+    HksInteger result;
+    auto* instance = GameCore::Lua::IUnit::GetInstance(L, 1, false);
+    if (instance) {
+        auto& operationQueue = instance->GetOperationQueue();
+        result = static_cast<HksInteger>((operationQueue.GetSize() != 0 ? operationQueue.Front()->eOperation : static_cast<GameCore::UnitOperationTypes>(-1)));
+    } else {
+        result = lua_tointeger(L, 1);
+    }
+    lua_pushstring(L, GameCore::Types::GetName(static_cast<GameCore::UnitOperationTypes>(result)));
+    return 1;
+}
+
 // Linux XP2 RVA 0x2ce4d60
 int32 IUnitManager::lWakeUnit(lua_State * L) {
-    GameCore::Unit::Operations::Manager::Edit().SetAutomateType(GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(L, 1, true), static_cast<GameCore::UnitAutomateTypes>(1797587246));
+    auto* instance = GameCore::Lua::IUnit::GetInstance(L, 1, true);
+    auto& value = GameCore::Unit::Operations::Manager::Edit();
+    value.SetAutomateType(instance, static_cast<GameCore::UnitAutomateTypes>(1797587246));
     return 0;
 }
 

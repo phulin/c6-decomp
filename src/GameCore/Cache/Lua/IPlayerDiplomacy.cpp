@@ -1,3 +1,13 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/WarTypes.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/PromiseTypes.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Cache/Lua/IPlayerDiplomacy.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Diplomacy.hpp"
@@ -238,6 +248,54 @@ int32 IPlayerDiplomacy::lIsFightingJointWarAgainst(lua_State * L) {
 // Linux XP2 RVA 0x27a2ed0
 int32 IPlayerDiplomacy::lIsVisibilitySourceActive(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::IsVisibilitySourceActive);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a26c0
+int32 IPlayerDiplomacy::lComputeDOWWarmongerPoints(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->ComputeDOWWarmongerPoints(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::WarTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a2a60
+int32 IPlayerDiplomacy::lGetDiplomaticActionCost(lua_State * L) {
+    GetInstance(L, 1, true);
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    auto& value = GameCore::Rules::Economic::Get();
+    lua_pushinteger(L, value.GetDiplomaticActionCost(numberOrHash));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a2b80
+int32 IPlayerDiplomacy::lGetMission(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    auto* nthSpyMission = instance->GetNthSpyMission(lua_tointeger(L, 3));
+    if (nthSpyMission) {
+        PushMissionToLua(L, static_cast<GameCore::PlayerTypes>(value), nthSpyMission);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27a29e0
+int32 IPlayerDiplomacy::lGetWarmongerLevel(lua_State * L) {
+    GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    auto& value2 = GameCore::Rules::Players::Get();
+    lua_pushstring(L, value2.GetWarmongerLevel(value).toUTF8());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a2bf0
+int32 IPlayerDiplomacy::lIsPromiseMade(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsPromiseMade(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::PromiseTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3))));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

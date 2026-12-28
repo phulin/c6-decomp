@@ -1,3 +1,6 @@
+#include "GameCore/Context/Configuration.inl"
+#include "auto/GameCore/Definition/Notification.inl"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Reporting/Notification/Instance.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -451,3 +454,28 @@ bool Instance::Write(Serialization::OStream& writeTo) const {
 namespace GameCore::Reporting::Notification {
 Instance::~Instance() = default;
 }
+
+namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2d2e550
+bool Instance::IsIconDisplayable() const {
+    auto* variant = m_kParameters.FindVariant(0xaf9f0e98);
+    if (variant) return static_cast<bool>(*variant);
+    if (!GameCore::Context::Globals::GetConfiguration()->IsNetworkMultiplayer()) {
+        auto* value = GameCore::Definitions::GetNotificationDefinitions().Find(static_cast<unsigned int>(m_eType));
+        if (value) return value->IsShowIconSinglePlayer();
+        return true;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2d2e500
+bool Instance::IsVisibleInUI() const {
+    auto* variant = m_kParameters.FindVariant(0x7c60c60f);
+    if (variant) return static_cast<bool>(*variant);
+    auto* value = GameCore::Definitions::GetNotificationDefinitions().Find(static_cast<unsigned int>(m_eType));
+    if (value) return value->IsVisibleInUI();
+    return true;
+}
+
+} // namespace GameCore::Reporting::Notification

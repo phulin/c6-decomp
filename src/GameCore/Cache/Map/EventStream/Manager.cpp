@@ -1,3 +1,12 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Cache/Map/EventStream/Functions.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Map/EventStream/Command.hpp"
+#include "GameCore/VisibilityLayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Cache/Map/EventStream/PlotAppealEntry.hpp"
@@ -132,6 +141,52 @@ void Manager::OnResourceAddedToMap(uint hEvent, const GameCore::Events::EventDat
 void Manager::OnRouteChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventData->hSubType == 0xa5eea1c0) return;
     PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(15), pkEventData->kLocation);
+}
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream {
+
+// Linux XP2 RVA 0x27bcca0
+void Manager::OnImprovementVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventVariantMap) {
+        const auto playerOrLocalObserver = GameCore::Cache::Map::EventStream::GetPlayerOrLocalObserver(pkEventVariantMap);
+        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) {
+            PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(-140290353));
+            return;
+        }
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27bccf0
+void Manager::OnPlotVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventVariantMap) {
+        const auto playerOrLocalObserver = GameCore::Cache::Map::EventStream::GetPlayerOrLocalObserver(pkEventVariantMap);
+        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) {
+            PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(288690214));
+            return;
+        }
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27bcb40
+void Manager::OnResourceRemovedFromMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(1), pkEventData->kLocation);
+    PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, GameCore::Cache::Context::GetLocalObserver(), static_cast<GameCore::VisibilityLayerTypes>(-780130161));
+}
+
+// Linux XP2 RVA 0x27bcb90
+void Manager::OnResourceVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventVariantMap) {
+        const auto playerOrLocalObserver = GameCore::Cache::Map::EventStream::GetPlayerOrLocalObserver(pkEventVariantMap);
+        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) {
+            PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(-780130161));
+            return;
+        }
+        return;
+    }
 }
 
 // Linux XP2 RVA 0x27bceb0

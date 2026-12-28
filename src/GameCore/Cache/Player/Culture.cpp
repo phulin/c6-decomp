@@ -1,3 +1,6 @@
+#include "GameCore/PolicyTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/GovernmentSlotTypes.hpp"
 #include "GameCore/Optional.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Culture.hpp"
@@ -412,18 +415,6 @@ int Culture::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetPolicyToUnlock(eBuilding);
 }
 
-// Linux XP2 RVA 0x27ca920
-GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
-    if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;
-    return static_cast<GameCore::PolicyTypes>(-1);
-}
-
-// Linux XP2 RVA 0x27ca8e0
-GameCore::GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
-    if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_eSlotType;
-    return static_cast<GameCore::GovernmentSlotTypes>(-1);
-}
-
 // Linux XP2 RVA 0x27cb0c0
 int Culture::GetTourismAt(int iPlotIndex) const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTourismAt(iPlotIndex, nullptr);
@@ -462,6 +453,22 @@ int Culture::GetTurnsUntilVictory() const {
 // Linux XP2 RVA 0x27cb150
 bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsEverAutoThemable(eBuilding);
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ca920
+GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
+    if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;
+    return static_cast<GameCore::PolicyTypes>(-1);
+}
+
+// Linux XP2 RVA 0x27ca8e0
+GameCore::GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
+    if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_eSlotType;
+    return static_cast<GameCore::GovernmentSlotTypes>(-1);
 }
 
 } // namespace GameCore::Cache::Player

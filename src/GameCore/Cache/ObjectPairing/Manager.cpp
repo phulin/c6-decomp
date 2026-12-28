@@ -1,3 +1,8 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDNotEqual.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Cache/ObjectPairing/EventStream/Entry.hpp"
 #include "EASTL/map.h"
 #include "EASTL/vector.h"
@@ -23,12 +28,6 @@ void Manager::Initialize(const GameCore::ObjectPairing::Manager* pkPairingManage
     Update(pkPairingManager, false, false);
 }
 
-// Linux XP2 RVA 0x27c46c0
-void Manager::Update(const GameCore::ObjectPairing::Manager* pkPairingManager, bool, bool) {
-    m_ChildLists = pkPairingManager->m_ChildLists.get();
-    m_Parents = pkPairingManager->m_Parents.get();
-}
-
 // Linux XP2 RVA 0x27c4700
 void Manager::Uninitialize() {}
 
@@ -44,6 +43,10 @@ const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent
     static const IDArray kEmpty;
     return kEmpty;
 }
+
+} // namespace GameCore::Cache::ObjectPairing
+
+namespace GameCore::Cache::ObjectPairing {
 
 } // namespace GameCore::Cache::ObjectPairing
 

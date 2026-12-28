@@ -1,3 +1,6 @@
+#include "GameCore/WorldBuilder/Command/Manager.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/Command/Manager.inl"
 #include "GameCore/WorldBuilder/Map/CommandEditCliff.hpp"
 #include "GameCore/WorldBuilder/Map/CommandEditRiver.hpp"
@@ -91,5 +94,14 @@ template bool Manager::Do<Map::CommandSetRevealed, bool&, PlayerTypes&, PlotCoor
     bool&, PlayerTypes&, PlotCoord&&);
 template bool Manager::Do<Player::CommandSetStartPos, const PlotCoord&, GameCore::Map::StartPosInfo>(
     const PlotCoord&, GameCore::Map::StartPosInfo&&);
+
+} // namespace GameCore::WorldBuilder::Command
+
+namespace GameCore::WorldBuilder::Command {
+
+// Linux XP2 RVA 0x2d5d430
+GameCore::WorldBuilder::Command::Manager & Manager::GetInstance() {
+    return GameCore::WorldBuilder::Manager::GetInstance().GetCommandManager();
+}
 
 } // namespace GameCore::WorldBuilder::Command

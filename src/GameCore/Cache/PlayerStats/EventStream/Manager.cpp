@@ -1,3 +1,10 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Cache/PlayerStats/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
@@ -44,6 +51,15 @@ void Manager::OnPlayerStatsCacheUpdate(const GameCore::Events::CacheEventData & 
         Process(kEvent.kStreamID.uiID);
         return;
     }
+}
+
+} // namespace GameCore::Cache::PlayerStats::EventStream
+
+namespace GameCore::Cache::PlayerStats::EventStream {
+
+// Linux XP2 RVA 0x27eac70
+void Manager::OnLocalPlayerStatsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishStatsCacheUpdate(hEvent, GameCore::Context::Globals::GetLocalPlayer());
 }
 
 // Linux XP2 RVA 0x27eacc0

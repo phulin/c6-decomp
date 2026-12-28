@@ -39,35 +39,12 @@ void Manager::Uninitialize() {
 
 namespace GameCore::Cache::PlayerResources::EventStream {
 
-// Linux XP2 RVA 0x27e8ce0
-void Manager::OnCityProductionChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishUpdate(hEvent, pkEventData->kCity1.GetPlayer());
-}
-
-// Linux XP2 RVA 0x27e8d00
-void Manager::OnGreatPersonActivated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    const auto owner = pkEventData->kUnit1.GetOwner();
-    const auto valid = GameCore::Player::Manager::GetInstance().IsValid(owner);
-    if (owner != static_cast<GameCore::PlayerTypes>(-1)) {
-        if (valid) {
-            PublishUpdate(hEvent, owner);
-            return;
-        }
-        return;
-    }
-}
-
 // Linux XP2 RVA 0x27e8cc0
 void Manager::OnPlayerResourceCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
     if (kEvent.kStreamID.hType == 0x8b1a1d66) {
         Process(kEvent.kStreamID.uiID);
         return;
     }
-}
-
-// Linux XP2 RVA 0x27e8cb0
-void Manager::OnPlayerResourceChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
 }
 
 } // namespace GameCore::Cache::PlayerResources::EventStream

@@ -3,6 +3,10 @@
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c88d20
 void GameStats::Destroy() {
     DecrementReference();

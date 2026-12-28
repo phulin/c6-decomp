@@ -1,3 +1,5 @@
+#include "GameCore/Lua/IDistrict.hpp"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Lua/IPlayerDistricts.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Player/Districts.hpp"
@@ -40,6 +42,17 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2cd9990
 int32 IPlayerDistricts::lGetCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
+    return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd99d0
+int32 IPlayerDistricts::lFindID(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::Lua::IDistrict::Push(L, instance->Find(lua_tointeger(L, 2)));
     return 1;
 }
 

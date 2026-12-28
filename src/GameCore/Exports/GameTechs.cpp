@@ -4,11 +4,6 @@
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c89410
-void GameTechs::Destroy() {
-    DecrementReference();
-}
-
 // Linux XP2 RVA 0x2c89450
 uint GameTechs::GetNumTechs() const {
     if (m_pkGameTechs) return m_pkGameTechs->GetNumTechs();
@@ -28,6 +23,15 @@ bool GameTechs::HasTech(GameCore::TechTypes eTech) const {
     if (m_pkGameTechs) return m_pkGameTechs->HasTech(eTech);
     if (m_pkCacheGameTechs) return m_pkCacheGameTechs->HasTech(eTech);
     return false;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c89410
+void GameTechs::Destroy() {
+    DecrementReference();
 }
 
 } // namespace GameCore::Exports

@@ -1,3 +1,5 @@
+#include "GameCore/TechTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "EASTL/vector.h"
 #include "GameCore/Cache/Game/Techs.hpp"
 #include "GameCore/Game/TechNode.hpp"
@@ -56,6 +58,10 @@ namespace GameCore::Cache::Game {
 int Techs::GetTechCost(GameCore::TechTypes eTech) const {
     return GameCore::Game::Techs::Get().GetTechCost(eTech, true);
 }
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
 
 // Linux XP2 RVA 0x276a070
 bool Techs::HasTech(GameCore::TechTypes eTech) const {

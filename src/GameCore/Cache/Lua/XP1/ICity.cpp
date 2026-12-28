@@ -1,3 +1,11 @@
+#include "auto/GameCore/Cache/Player/Manager.inl"
+#include "auto/GameCore/Cache/City/Instance.inl"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Cache/Lua/IGovernor.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/Cache/Lua/ICityCulturalIdentity.hpp"
+#include "GameCore/Cache/Player/Governors.hpp"
 #include "GameCore/Cache/Lua/XP1/ICity.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -26,6 +34,16 @@ void ICity::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetAssignedGovernor");
     hks_pushnamedcclosure(L, lGetAllAssignedGovernors, 0, "lGetAllAssignedGovernors", 0);
     lua_setfield(L, t, "GetAllAssignedGovernors");
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280d940
+int32 ICity::lGetCulturalIdentity(lua_State * L) {
+    GameCore::Cache::Lua::ICityCulturalIdentity::Push(L, &GetInstance(L, 1, true)->EditCulturalIdentity());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua::XP1

@@ -1,3 +1,18 @@
+#include "GameCore/Cache/Lua/IGameFalloutManager.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/Cache/Lua/IGameDiplomacy.hpp"
+#include "GameCore/Cache/Lua/IGameGossipManager.hpp"
+#include "GameCore/Cache/Lua/IGameGreatPeople.hpp"
+#include "auto/GameCore/Game/Culture.inl"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/GreatWorkTypes.hpp"
+#include "GameCore/Cache/Lua/IGameNationalParks.hpp"
+#include "GameCore/Cache/Lua/IQuestsManager.hpp"
+#include "GameCore/Cache/Lua/IGameReligion.hpp"
+#include "GameCore/Cache/Lua/ITradeManager.hpp"
 #include "GameCore/Cache/Lua/IGame.hpp"
 #include "Platform/Memory.hpp"
 #include "Platform/Time.hpp"
@@ -186,6 +201,38 @@ int32 IGame::lGetPhaseSound(lua_State * L) {
         return 1;
     }
     return 0;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2787900
+int32 IGame::lGetGreatWorkPlayer(lua_State * L) {
+    int result;
+    const auto value = lua_tointeger(L, 1);
+    auto& value2 = GameCore::Game::Culture::Get();
+    if (value >= 0) {
+        result = static_cast<int>((value < value2.GetGreatWorks().size() ? value2.GetGreatWorks()[value].m_ePlayer : static_cast<GameCore::PlayerTypes>(-1)));
+    } else {
+        result = -1;
+    }
+    lua_pushinteger(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2787890
+int32 IGame::lGetGreatWorkType(lua_State * L) {
+    int result;
+    const auto value = lua_tointeger(L, 1);
+    auto& value2 = GameCore::Game::Culture::Get();
+    if (value >= 0) {
+        result = static_cast<int>((value < value2.GetGreatWorks().size() ? value2.GetGreatWorks()[value].m_eType : static_cast<GameCore::GreatWorkTypes>(-1)));
+    } else {
+        result = -1;
+    }
+    lua_pushinteger(L, result);
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

@@ -3,16 +3,6 @@
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c90410
-void PlayerStats::Destroy() {
-    DecrementReference();
-}
-
-// Linux XP2 RVA 0x2c90480
-int PlayerStats::GetFertilityAddedByDroughts() const {
-    return m_Stats.GetFertilityAddedByDroughts();
-}
-
 // Linux XP2 RVA 0x2c904c0
 int PlayerStats::GetFertilityAddedByFloods() const {
     return m_Stats.GetFertilityAddedByFloods();
@@ -116,6 +106,20 @@ int PlayerStats::GetUnitsKilledByStorms() const {
 // Linux XP2 RVA 0x2c90570
 int PlayerStats::GetUnitsKilledByVolcanos() const {
     return m_Stats.GetUnitsKilledByVolcanos();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90410
+void PlayerStats::Destroy() {
+    DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c90480
+int PlayerStats::GetFertilityAddedByDroughts() const {
+    return m_Stats.GetFertilityAddedByDroughts();
 }
 
 } // namespace GameCore::Exports

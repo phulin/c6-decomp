@@ -1,3 +1,6 @@
+#include "GameCore/Map/IInstanceIsPlot.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Lua/IMap.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -250,12 +253,6 @@ int32 IMap::lGetPlotIndex(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cc39c0
-int32 IMap::lIsPlot(lua_State * L) {
-    lua_pushboolean(L, GameCore::Context::Globals::GetMap()->IsPlot(lua_tointeger(L, 1), lua_tointeger(L, 2)));
-    return 1;
-}
-
 // Linux XP2 RVA 0x2cc3a10
 int32 IMap::lIsWrapX(lua_State * L) {
     lua_pushboolean(L, GameCore::Context::Globals::GetMap()->IsWrapX());
@@ -265,6 +262,19 @@ int32 IMap::lIsWrapX(lua_State * L) {
 // Linux XP2 RVA 0x2cc3a40
 int32 IMap::lIsWrapY(lua_State * L) {
     lua_pushboolean(L, GameCore::Context::Globals::GetMap()->IsWrapY());
+    return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc39c0
+int32 IMap::lIsPlot(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    auto* map = GameCore::Context::Globals::GetMap();
+    lua_pushboolean(L, map->IsPlot(value, value2));
     return 1;
 }
 

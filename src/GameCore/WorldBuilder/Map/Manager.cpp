@@ -1,3 +1,16 @@
+#include "GameCore/Map/IInstanceIsPlot.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/FeatureTypes.hpp"
+#include "GameCore/WorldBuilder/Command/Manager.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetFeature.hpp"
+#include "GameCore/WorldBuilder/Map/Functions.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/ResourceTypes.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetResource.hpp"
 #include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
 #include "GameCore/WorldBuilder/Map/Manager.hpp"
 #include "Data/TypedVariant.hpp"
@@ -90,3 +103,46 @@ Manager::Manager() = default;
 namespace GameCore::WorldBuilder::Map {
 Manager::~Manager() = default;
 }
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d60920
+bool Manager::DoesPlotBorderRiver(const GameCore::PlotCoord & kLocation) {
+    auto& instance = GameCore::Map::EditInstance();
+    if (instance.IsPlot(kLocation)) {
+        auto* plot = instance.EditPlot(kLocation);
+        const auto nEOfRiver = plot->IsNEOfRiver();
+        const auto wOfRiver = plot->IsWOfRiver();
+        const auto nWOfRiver = plot->IsNWOfRiver();
+        auto adjacentPlotLocation = instance.GetAdjacentPlotLocation(kLocation, static_cast<GameCore::DirectionTypes>(0));
+        const auto plot2 = instance.IsPlot(adjacentPlotLocation);
+        auto adjacentPlotLocation2 = instance.GetAdjacentPlotLocation(kLocation, static_cast<GameCore::DirectionTypes>(4));
+        const auto plot3 = instance.IsPlot(adjacentPlotLocation2);
+        auto adjacentPlotLocation3 = instance.GetAdjacentPlotLocation(kLocation, static_cast<GameCore::DirectionTypes>(5));
+        if (instance.IsPlot(adjacentPlotLocation3)) return (plot3 ? (plot2 ? (nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation)->IsNEOfRiver() : nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation2)->IsWOfRiver() : (plot2 ? (nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation)->IsNEOfRiver() : nWOfRiver | (wOfRiver | nEOfRiver))) | instance.EditPlot(adjacentPlotLocation3)->IsNWOfRiver();
+        return (plot3 ? (plot2 ? (nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation)->IsNEOfRiver() : nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation2)->IsWOfRiver() : (plot2 ? (nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation)->IsNEOfRiver() : nWOfRiver | (wOfRiver | nEOfRiver)));
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d606f0
+bool Manager::SetFeature(GameCore::FeatureTypes eFeatureType, GameCore::DirectionTypes eFeatureDirection, const GameCore::PlotCoord & kLocation) {
+    auto* plot = GameCore::Map::EditInstance().EditPlot(kLocation);
+    if (plot) {
+        auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
+        return instance.Do<GameCore::WorldBuilder::Map::CommandSetFeature, GameCore::FeatureTypes&, GameCore::DirectionTypes&, GameCore::Map::Plot::Instance*&>(eFeatureType, eFeatureDirection, plot);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d60830
+bool Manager::SetResource(GameCore::ResourceTypes eResourceType, int iAmount, const GameCore::PlotCoord & kLocation) {
+    auto* plot = GameCore::Map::EditInstance().EditPlot(kLocation);
+    if (plot) {
+        auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
+        return instance.Do<GameCore::WorldBuilder::Map::CommandSetResource, GameCore::ResourceTypes&, int&, GameCore::Map::Plot::Instance*&>(eResourceType, iAmount, plot);
+    }
+    return false;
+}
+
+} // namespace GameCore::WorldBuilder::Map

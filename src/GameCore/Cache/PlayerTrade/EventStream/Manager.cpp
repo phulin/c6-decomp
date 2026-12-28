@@ -1,3 +1,8 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/PlayerTrade/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -44,6 +49,10 @@ void Manager::OnPlayerTradeCacheUpdate(const GameCore::Events::CacheEventData & 
         return;
     }
 }
+
+} // namespace GameCore::Cache::PlayerTrade::EventStream
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
 
 // Linux XP2 RVA 0x27ef320
 void Manager::OnTradeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {

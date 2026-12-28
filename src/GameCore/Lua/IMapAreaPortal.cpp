@@ -1,3 +1,5 @@
+#include "GameCore/Map/Route/Portal/Instance.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/IMapAreaPortal.hpp"
 #include "GameCore/Map/Route/Portal/AreaInstance.hpp"
 #include "GameCore/Scripting/Manager.hpp"
@@ -33,13 +35,6 @@ void IMapAreaPortal::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cca8d0
-int32 IMapAreaPortal::lGetEntrancePlotIndex(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, (instance ? instance->GetEntrancePlotIndex() : -1));
-    return 1;
-}
-
 // Linux XP2 RVA 0x2cca980
 int32 IMapAreaPortal::lGetExitCount(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -47,10 +42,49 @@ int32 IMapAreaPortal::lGetExitCount(lua_State * L) {
     return 1;
 }
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cca8d0
+int32 IMapAreaPortal::lGetEntrancePlotIndex(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, (instance ? instance->GetEntrancePlotIndex() : -1));
+    return 1;
+}
+
 // Linux XP2 RVA 0x2cca9c0
 int32 IMapAreaPortal::lGetExitPlotIndex(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushinteger(L, (instance ? instance->GetExitPlotIndex(lua_tointeger(L, 2)) : -1));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cca910
+int32 IMapAreaPortal::lHasEntranceAt(lua_State * L) {
+    int result;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        int intValue;
+        result = GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr) && instance->GetEntrancePlotIndex() == intValue;
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccaa20
+int32 IMapAreaPortal::lHasExitAt(lua_State * L) {
+    int result;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        int intValue;
+        result = GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 2, 0, nullptr) && instance->HasExitAt(intValue);
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 

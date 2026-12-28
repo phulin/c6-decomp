@@ -1,3 +1,11 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/Player/EventStream/PlayerInitializationEntry.hpp"
 #include "GameCore/Cache/Player/EventStream/PlayerManagerEntry.hpp"
 #include "GameCore/Cache/Player/EventStream/PlayerEntry.hpp"
@@ -45,14 +53,33 @@ void Manager::Uninitialize() {
 
 namespace GameCore::Cache::Player::EventStream {
 
+// Linux XP2 RVA 0x27d2840
+void Manager::OnPlayerCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    Process(static_cast<GameCore::Cache::Player::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
+}
+
+} // namespace GameCore::Cache::Player::EventStream
+
+namespace GameCore::Cache::Player::EventStream {
+
 // Linux XP2 RVA 0x27d28d0
 void Manager::OnLocalPlayerChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishManagerCacheUpdate(hEvent);
 }
 
-// Linux XP2 RVA 0x27d2840
-void Manager::OnPlayerCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
-    Process(static_cast<GameCore::Cache::Player::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
+// Linux XP2 RVA 0x27d2850
+void Manager::OnLocalPlayerTurnBegin(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishCacheUpdate(hEvent, GameCore::Context::Globals::GetLocalPlayer());
+}
+
+// Linux XP2 RVA 0x27d2870
+void Manager::OnLocalPlayerTurnEnd(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishCacheUpdate(hEvent, GameCore::Context::Globals::GetLocalPlayer());
+}
+
+// Linux XP2 RVA 0x27d28b0
+void Manager::OnLocalEndTurnBlockingChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishCacheUpdate(hEvent, GameCore::Context::Globals::GetLocalPlayer());
 }
 
 // Linux XP2 RVA 0x27d29c0
@@ -89,6 +116,14 @@ void Manager::OnPlayerTurnActivated(uint hEvent, const GameCore::Events::EventDa
 void Manager::OnPlayerDefeated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
     PublishManagerCacheUpdate(hEvent);
+}
+
+// Linux XP2 RVA 0x27d28f0
+void Manager::OnPlayerInitialized(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (GameCore::Cache::Player::Manager::GetInstance().IsInitialized()) {
+        PublishInitializationCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1), true);
+        return;
+    }
 }
 
 // Linux XP2 RVA 0x27d2930

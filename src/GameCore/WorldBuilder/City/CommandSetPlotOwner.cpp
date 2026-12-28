@@ -2,11 +2,6 @@
 
 namespace GameCore::WorldBuilder::City {
 
-// Linux XP2 RVA 0x2d58cd0
-bool CommandSetPlotOwner::CanUndo() const {
-    return IsValidPlayer();
-}
-
 // Linux XP2 RVA 0x2d58b90
 const char * CommandSetPlotOwner::GetName() const {
     return "City Plot Owner";
@@ -25,6 +20,15 @@ bool CommandSetPlotOwner::Redo() {
 // Linux XP2 RVA 0x2d58ce0
 bool CommandSetPlotOwner::Undo() {
     return Apply(static_cast<GameCore::WorldBuilder::Command::ApplyTypes>(0));
+}
+
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d58cd0
+bool CommandSetPlotOwner::CanUndo() const {
+    return IsValidPlayer();
 }
 
 } // namespace GameCore::WorldBuilder::City

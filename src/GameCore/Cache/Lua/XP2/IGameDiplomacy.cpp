@@ -1,3 +1,5 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Game/DiplomaticRelations.hpp"
 #include "GameCore/Cache/Lua/XP2/IGameDiplomacy.hpp"
 #include "Platform/Memory.hpp"
@@ -30,9 +32,14 @@ void IGameDiplomacy::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
 // Linux XP2 RVA 0x2812e30
 int32 IGameDiplomacy::lGetGrievanceChangePerTurn(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetGrievanceChangePerTurn(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetGrievanceChangePerTurn(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3))));
     return 1;
 }
 

@@ -1,3 +1,5 @@
+#include "GameCore/WMDTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Lua/IPlayerWMDs.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/WMDs.hpp"
@@ -35,9 +37,23 @@ void IPlayerWMDs::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27aacc0
+int32 IPlayerWMDs::lCanDeployWMD(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    lua_pushinteger(L, instance->GetWeaponCount(static_cast<GameCore::WMDTypes>(value)));
+    lua_pushboolean(L, instance->CanDeployWMD(static_cast<GameCore::WMDTypes>(value)));
+    return 1;
+}
+
 // Linux XP2 RVA 0x27aac70
 int32 IPlayerWMDs::lGetWeaponCount(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetWeaponCount(static_cast<GameCore::WMDTypes>(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetWeaponCount(static_cast<GameCore::WMDTypes>(lua_tointeger(L, 2))));
     return 1;
 }
 

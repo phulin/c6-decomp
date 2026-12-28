@@ -1,3 +1,14 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Context/EditGame.inl"
+#include "auto/GameCore/Configuration/Game/Instance.inl"
+#include "auto/GameCore/Reporting/ConfigurationEvent/Type.inl"
+#include "auto/GameCore/Context/Globals.inl"
+#include "GameCore/WorldBuilder/IDatabasePtr.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Initializer.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "Database/IDatabaseConnection1.hpp"
@@ -268,6 +279,15 @@ PlayerTypes Serializer::SerializedIDToPlayerID(int id) {
 } // namespace GameCore::WorldBuilder::Player
 
 namespace GameCore::WorldBuilder::Player {
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d708c0
+int Serializer::PlayerIDToSerializedID(GameCore::PlayerTypes ePlayer) {
+    return static_cast<int>(ePlayer);
+}
 
 // Linux XP2 RVA 0x2d6fe60
 bool Serializer::Read(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {

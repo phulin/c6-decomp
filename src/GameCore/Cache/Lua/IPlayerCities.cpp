@@ -1,3 +1,9 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Cache/Lua/IPlayerCities.hpp"
 #include "Platform/Memory.hpp"
@@ -49,10 +55,51 @@ void IPlayerCities::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279ef50
+int32 IPlayerCities::lFindID(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::Cache::Lua::ICity::Push(L, instance->Find(lua_tointeger(L, 2)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279efa0
+int32 IPlayerCities::lGetCapitalCity(lua_State * L) {
+    GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetCapitalCity());
+    return 1;
+}
+
 // Linux XP2 RVA 0x279ef10
 int32 IPlayerCities::lGetCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
     return 1;
+}
+
+// Linux XP2 RVA 0x279f000
+int32 IPlayerCities::lGetFirstRangedAttackCity(lua_State * L) {
+    GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetFirstRangedAttackCity());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279efd0
+int32 IPlayerCities::lGetNextCapturedCity(lua_State * L) {
+    GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetNextCapturedCity());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279f0d0
+int32 IPlayerCities::lIsCityWithinRange(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    int intValue;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 1, &intValue)) {
+        lua_pushboolean(L, instance->IsCityWithinRange(plotCoord, lua_tointeger(L, intValue)));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

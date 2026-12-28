@@ -73,6 +73,10 @@ void CityCommands::Request(
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c7b300
 void CityCommands::Destroy() {
     DecrementReference();

@@ -1,4 +1,13 @@
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Interfaces/IFeatureLayout1.hpp"
+#include "GameCore/Exports/FeatureLayout.hpp"
+#include "GameCore/FeatureTypes.hpp"
 #include "GameCore/Exports/MapFeature.hpp"
+
+namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
 
 namespace GameCore::Exports {
 

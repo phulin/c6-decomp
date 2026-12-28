@@ -1,3 +1,7 @@
+#include "GameCore/City/Instance.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/CityTransferTypes.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -158,6 +162,26 @@ int32 IDistrict::lGetLocation(lua_State * L) {
     lua_pushinteger(L, instance->GetX());
     lua_pushinteger(L, instance->GetY());
     return 2;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cabd90
+int32 IDistrict::lSetPillaged(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        const auto value = lua_toboolean(L, 2);
+        auto* city = instance->EditCity();
+        if (city) {
+            auto& districts = city->EditDistricts();
+            districts.SetPillaged(instance, value, static_cast<GameCore::PlayerTypes>(-1), static_cast<GameCore::CityTransferTypes>(-1));
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

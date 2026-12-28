@@ -1,3 +1,7 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/UnitExperience/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -45,6 +49,10 @@ void Manager::OnUnitExperienceCacheUpdate(const GameCore::Events::CacheEventData
         return;
     }
 }
+
+} // namespace GameCore::Cache::UnitExperience::EventStream
+
+namespace GameCore::Cache::UnitExperience::EventStream {
 
 // Linux XP2 RVA 0x2801a10
 void Manager::OnUnitExperienceChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {

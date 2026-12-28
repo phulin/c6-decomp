@@ -1,3 +1,8 @@
+#include "auto/GameCore/Cache/Player/Manager.inl"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
 #include "GameCore/Cache/Player/EventStream/PlayerInitializationEntry.hpp"
 #include "GameCore/Cache/Player/EventStream/PlayerManagerEntry.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -104,6 +109,31 @@ bool Manager::IsMajor(GameCore::PlayerTypes ePlayer) const {
 void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntry & kEventData, bool bUpdateChildObjects) {
     m_eLocalPlayer = kEventData.m_eLocalPlayer;
     m_eLocalObserver = kEventData.m_eLocalObserver;
+    UpdateLists();
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e4120
+void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerInitializationEntry & kEventData, bool bUpdateChildObjects) {
+    auto& instance = GameCore::Player::Manager::GetInstance();
+    if (kEventData.m_bState) {
+        auto& player = instance.GetPlayer(kEventData.m_ePlayer);
+        auto* validPlayer = EditValidPlayer(kEventData.m_ePlayer);
+        (!validPlayer ? AllocateInstance(kEventData.m_ePlayer) : validPlayer)->Initialize(&player, bUpdateChildObjects);
+        GameCore::Cache::Map::Player::Visibility::Manager::GetInstance().InitializePlayer(kEventData.m_ePlayer, true);
+    } else {
+        if (IsValid(kEventData.m_ePlayer)) {
+            GameCore::Cache::Map::Player::Visibility::Manager::GetInstance().UninitializePlayer(kEventData.m_ePlayer);
+            auto* validPlayer2 = EditValidPlayer(kEventData.m_ePlayer);
+            if (validPlayer2) {
+                validPlayer2->Uninitialize();
+                DeallocateInstance(kEventData.m_ePlayer, validPlayer2);
+            }
+        }
+    }
     UpdateLists();
 }
 

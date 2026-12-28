@@ -1,3 +1,6 @@
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Lua/IMapImprovementBuilder.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -43,9 +46,16 @@ int32 IMapImprovementBuilder::lCanHaveImprovement(lua_State* L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cc6ad0
 int32 IMapImprovementBuilder::lSetImprovementPillaged(lua_State * L) {
-    GameCore::Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(L, 1, true), lua_toboolean(L, 2), static_cast<GameCore::PlayerTypes>(-1));
+    auto* instance = GameCore::Lua::IMapPlot::GetInstance(L, 1, true);
+    const auto value = lua_toboolean(L, 2);
+    auto& improvementBuilder = GameCore::Context::Globals::EditMap()->GetImprovementBuilder();
+    improvementBuilder.SetImprovementPillaged(instance, value, static_cast<GameCore::PlayerTypes>(-1));
     return 0;
 }
 

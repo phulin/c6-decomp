@@ -1,3 +1,10 @@
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/Player/DiplomacyPlayerAccess.inl"
+#include "GameCore/Player/Congress.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/FavorChangeReason.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Player/Congress.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Lua/XP2/IPlayerDiplomacy.hpp"
 #include "Platform/Memory.hpp"
@@ -36,6 +43,29 @@ namespace GameCore::Lua::XP2 {
 // Linux XP2 RVA 0x2ceb990
 int32 IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Player::Diplomacy::CalcFavorPerTurnFromAlliances);
+}
+
+} // namespace GameCore::Lua::XP2
+
+namespace GameCore::Lua::XP2 {
+
+// Linux XP2 RVA 0x2ceb870
+int32 IPlayerDiplomacy::lChangeFavor(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        const auto value = luaL_optinteger(L, 2, 0);
+        auto& value2 = GameCore::Player::Congress::Edit(instance->GetPlayer().GetID());
+        value2.ChangeDiplomaticFavor(value, static_cast<GameCore::FavorChangeReason>(-1));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ceb820
+int32 IPlayerDiplomacy::lGetFavor(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, (instance ? GameCore::Player::Congress::Get(instance->GetPlayer().GetID()).GetDiplomaticFavor() : 0));
+    return 1;
 }
 
 } // namespace GameCore::Lua::XP2

@@ -1,3 +1,9 @@
+#include "GameCore/City/Buildings.inl"
+#include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Lua/ICityBuildings.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "lua_State.hpp"
@@ -67,6 +73,31 @@ int32 ICityBuildings::lRemoveBuilding(lua_State * L) {
 // Linux XP2 RVA 0x2ca4130
 int32 ICityBuildings::lSetPillaged(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::City::Buildings::SetPillaged);
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca3f90
+int32 ICityBuildings::lGetCity(lua_State * L) {
+    GameCore::Lua::ICity::Push(L, &GetInstance(L, 1, true)->EditCity());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca3fc0
+int32 ICityBuildings::lSetBuildingLocation(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        const auto value = lua_tointeger(L, 2);
+        int intValue;
+        if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 3, 0, nullptr)) {
+            instance->SetBuildingLocation(static_cast<GameCore::BuildingTypes>(value), intValue);
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

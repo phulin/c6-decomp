@@ -1,3 +1,8 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/Unit/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -38,30 +43,6 @@ void Manager::Uninitialize() {
 
 namespace GameCore::Cache::Unit::EventStream {
 
-// Linux XP2 RVA 0x27ff800
-void Manager::OnBarbarianSpottedCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->kUnit1.IsValid()) {
-        PublishUpdate(hEvent, pkEventData->kUnit1);
-        return;
-    }
-}
-
-// Linux XP2 RVA 0x27ff7d0
-void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->kUnit1.IsValid()) {
-        PublishUpdate(hEvent, pkEventData->kUnit1);
-        return;
-    }
-}
-
-// Linux XP2 RVA 0x27ff830
-void Manager::OnUnitAbilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->kUnit1.IsValid()) {
-        PublishUpdate(hEvent, pkEventData->kUnit1);
-        return;
-    }
-}
-
 // Linux XP2 RVA 0x27ff7c0
 void Manager::OnPlayerDarkAgeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     OnPlayerUnitsUpdateEvent(hEvent, pkEventData, pkEventVariantMap);
@@ -93,6 +74,34 @@ void Manager::OnUnitCacheUpdate(const GameCore::Events::CacheEventData & kEvent)
 // Linux XP2 RVA 0x27ff460
 void Manager::OnUnitCreateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishCreate(hEvent, pkEventData->kUnit1, pkEventData->iData1);
+}
+
+} // namespace GameCore::Cache::Unit::EventStream
+
+namespace GameCore::Cache::Unit::EventStream {
+
+// Linux XP2 RVA 0x27ff800
+void Manager::OnBarbarianSpottedCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData->kUnit1.IsValid()) {
+        PublishUpdate(hEvent, pkEventData->kUnit1);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27ff7d0
+void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData->kUnit1.IsValid()) {
+        PublishUpdate(hEvent, pkEventData->kUnit1);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27ff830
+void Manager::OnUnitAbilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData->kUnit1.IsValid()) {
+        PublishUpdate(hEvent, pkEventData->kUnit1);
+        return;
+    }
 }
 
 // Linux XP2 RVA 0x27ff470

@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Lua/IPlayerVisibility.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/Cache/Lua/IPlayer.hpp"
 #include "GameCore/Cache/Lua/IPlayerVisibilityManager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
@@ -22,6 +25,16 @@ void IPlayerVisibilityManager::Register(lua_State* L) {
             29, 51, 0) IPlayerVisibilityManager());
     }
     RegisterMethods(L);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27aa9e0
+int32 IPlayerVisibilityManager::lGetPlayerVisibility(lua_State * L) {
+    GameCore::Cache::Lua::IPlayerVisibility::Push(L, &GameCore::Cache::Lua::IPlayer::GetPlayerReference(GameCore::Cache::Lua::IPlayer::GetPlayerID(L, 1)));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

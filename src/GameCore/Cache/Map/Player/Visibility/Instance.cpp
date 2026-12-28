@@ -1,3 +1,4 @@
+#include "GameCore/Functions.hpp"
 #include "Types/Vector.inl"
 #include <cstring>
 #include "FAutoVariableAccess.inl"
@@ -9,11 +10,6 @@
 #include "au/GameCore/Cache/Map/Player/Visibility/Instance.cpp.h"
 
 namespace GameCore::Cache::Map::Player::Visibility {
-
-// Linux XP2 RVA 0x2799f20
-bool Instance::IsVisible(uint uiPlotIndex) const {
-    return m_pkPlotVisibilityLayer->GetCount(uiPlotIndex) > 0;
-}
 
 // Linux XP2 RVA 0x2799f40
 bool Instance::IsRevealed(uint uiPlotIndex) const {
@@ -194,6 +190,10 @@ const Instance::Layer::EntryType* Instance::GetLayerEntry(uint uiPlotIndex, uint
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
+} // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
 // Linux XP2 RVA 0x27f4ea0
 bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
     auto* layer = FindLayer(uiLayerID);
@@ -214,6 +214,11 @@ bool Instance::IsVisible(const GameCore::PlotCoord & kCoord) const {
 // Linux XP2 RVA 0x2799370
 bool Instance::IsVisible(int iX, int iY) const {
     return m_pkPlotVisibilityLayer->GetCount(iX + (iY * m_uiGridWidth)) > 0;
+}
+
+// Linux XP2 RVA 0x2799f20
+bool Instance::IsVisible(uint uiPlotIndex) const {
+    return m_pkPlotVisibilityLayer->GetCount(uiPlotIndex) > 0;
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility

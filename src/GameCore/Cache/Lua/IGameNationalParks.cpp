@@ -1,3 +1,8 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Cache/Lua/IGameNationalParks.hpp"
 #include "Platform/Memory.hpp"
@@ -49,6 +54,18 @@ namespace GameCore::Cache::Lua {
 // Linux XP2 RVA 0x27957a0
 int32 IGameNationalParks::lGetCount(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetCount());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2795640
+int32 IGameNationalParks::lIsNationalPark(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    lua_pushboolean(L, GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr) && instance->IsNationalPark(plotCoord));
     return 1;
 }
 

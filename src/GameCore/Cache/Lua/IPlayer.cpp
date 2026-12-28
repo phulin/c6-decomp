@@ -1,3 +1,27 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/IPlayerCities.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/Cache/Lua/IPlayerCulture.hpp"
+#include "GameCore/Cache/Lua/IPlayerDiplomacy.hpp"
+#include "GameCore/Cache/Lua/IAiDiplomacy.hpp"
+#include "GameCore/Cache/Lua/IPlayerDistricts.hpp"
+#include "GameCore/EraTypes.hpp"
+#include "GameCore/Cache/Lua/IAiGrandStrategic.hpp"
+#include "GameCore/Cache/Lua/IPlayerGreatPeoplePoints.hpp"
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Cache/Lua/IPlayerImprovements.hpp"
+#include "GameCore/Cache/Lua/IPlayerInfluence.hpp"
+#include "GameCore/Cache/Lua/IInfluenceMap.hpp"
+#include "GameCore/Cache/Lua/IPlayerReligion.hpp"
+#include "GameCore/Cache/Lua/IPlayerResources.hpp"
+#include "GameCore/Cache/Lua/IPlayerStats.hpp"
+#include "GameCore/TeamTypes.hpp"
+#include "GameCore/Cache/Lua/IPlayerTechs.hpp"
+#include "GameCore/Cache/Lua/IPlayerTrade.hpp"
+#include "GameCore/Cache/Lua/IPlayerTreasury.hpp"
+#include "GameCore/Cache/Lua/IPlayerUnits.hpp"
+#include "GameCore/Cache/Lua/IPlayerWMDs.hpp"
 #include "GameCore/Cache/Lua/IPlayer.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Lua/PlayerReference.hpp"
@@ -96,6 +120,17 @@ void IPlayer::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x279acb0
+int32 IPlayer::lGetScore(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushinteger(L, (playerInstance ? playerInstance->GetScore() : 0));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x279b400
 void IPlayer::PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer) {
     Push(L, &GetPlayerReference(ePlayer));
@@ -115,10 +150,24 @@ int32 IPlayer::lGetCategoryScore(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x279acb0
-int32 IPlayer::lGetScore(lua_State * L) {
+// Linux XP2 RVA 0x279ad30
+int32 IPlayer::lGetEra(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushinteger(L, (playerInstance ? playerInstance->GetScore() : 0));
+    lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetEra() : static_cast<GameCore::EraTypes>(-1))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ac10
+int32 IPlayer::lGetID(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetID() : static_cast<GameCore::PlayerTypes>(-1))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ac80
+int32 IPlayer::lGetTeam(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetTeam() : static_cast<GameCore::TeamTypes>(-1))));
     return 1;
 }
 

@@ -1,3 +1,5 @@
+#include "auto/GameCore/Game/Culture.inl"
+#include "GameCore/Game/Functions.hpp"
 #include "EASTL/vector.h"
 #include "GameCore/Cache/Game/Culture.hpp"
 #include "GameCore/Game/CivicNode.hpp"
@@ -57,14 +59,18 @@ int Culture::GetCivicCost(GameCore::CivicTypes eCivic) const {
     return GameCore::Game::Culture::Get().GetCivicCost(eCivic, true);
 }
 
-// Linux XP2 RVA 0x27465d0
-uint Culture::GetNumCivics() const {
-    return GameCore::Game::Culture::Get().GetNumCivics();
-}
-
 // Linux XP2 RVA 0x27465b0
 bool Culture::HasCivic(GameCore::CivicTypes eCivic) const {
     return GameCore::Game::Culture::Get().HasCivic(eCivic);
+}
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x27465d0
+uint Culture::GetNumCivics() const {
+    return GameCore::Game::Culture::Get().GetNumCivics();
 }
 
 } // namespace GameCore::Cache::Game

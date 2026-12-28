@@ -1,3 +1,11 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "auto/GameCore/Cache/City/Instance.inl"
 #include "GameCore/Cache/Lua/IMapCityPlots.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
@@ -37,6 +45,42 @@ void IMapCityPlots::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPurchasedPlots");
     hks_pushnamedcclosure(L, lGetVisiblePurchasedPlots, 0, "lGetVisiblePurchasedPlots", 0);
     lua_setfield(L, t, "GetVisiblePurchasedPlots");
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2799b00
+int32 IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+        auto* purchasedByCity = instance->GetPurchasedByCity(plotCoord);
+        if (purchasedByCity) {
+            lua_pushinteger(L, static_cast<int>(purchasedByCity->GetOwner()));
+            lua_pushinteger(L, purchasedByCity->GetID());
+            return 2;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27999f0
+int32 IMapCityPlots::lGetWorkingCityID(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+        auto* workingCity = instance->GetWorkingCity(plotCoord);
+        if (workingCity) {
+            lua_pushinteger(L, static_cast<int>(workingCity->GetOwner()));
+            lua_pushinteger(L, workingCity->GetID());
+            return 2;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

@@ -1,3 +1,10 @@
+#include "GameCore/Lua/ICityBuildings.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/ICityDistricts.hpp"
+#include "GameCore/Lua/ICityGrowth.hpp"
+#include "auto/GameCore/City/IInstance.inl"
+#include "Lua/Details/Functions.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/City/Instance.inl"
@@ -267,6 +274,38 @@ int32 ICity::lGetName(lua_State * L) {
             return 1;
         }
         return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca1b30
+int32 ICity::lGetBuildings(lua_State * L) {
+    GameCore::Lua::ICityBuildings::Push(L, &GetInstance(L, 1, true)->EditBuildings());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1bf0
+int32 ICity::lGetDistricts(lua_State * L) {
+    GameCore::Lua::ICityDistricts::Push(L, &GetInstance(L, 1, true)->EditDistricts());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1b90
+int32 ICity::lGetGrowth(lua_State * L) {
+    GameCore::Lua::ICityGrowth::Push(L, &GetInstance(L, 1, true)->EditGrowth());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1aa0
+int32 ICity::lGetOriginalOwner(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        lua_pushinteger(L, static_cast<int>(instance->GetOriginalOwner()));
+        return 1;
     }
     return 0;
 }

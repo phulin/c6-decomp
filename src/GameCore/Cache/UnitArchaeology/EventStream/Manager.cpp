@@ -1,3 +1,7 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/UnitArchaeology/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -45,6 +49,10 @@ void Manager::OnUnitArchaeologyCacheUpdate(const GameCore::Events::CacheEventDat
         return;
     }
 }
+
+} // namespace GameCore::Cache::UnitArchaeology::EventStream
+
+namespace GameCore::Cache::UnitArchaeology::EventStream {
 
 // Linux XP2 RVA 0x27fd150
 void Manager::OnUnitArchaeologyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {

@@ -1,3 +1,7 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/City/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -233,12 +237,6 @@ const char * CManager::GetOwnerCivilizationAdjective(const GameCore::District::I
     return "Unknown Owner";
 }
 
-// Linux XP2 RVA 0x286e620
-const char * CManager::GetName(const GameCore::City::Instance * pkCity) {
-    if (pkCity && pkCity->GetName()) return pkCity->GetName();
-    return "Unknown City";
-}
-
 // Linux XP2 RVA 0x286e480
 GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(int x, int y) {
     return EditAttributes(Map::Get().GetPlotIndex(x, y));
@@ -253,9 +251,22 @@ GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(const GameCore::P
 
 namespace GameCore::City {
 
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x286e650
 const char * CManager::GetName(const GameCore::Player::ComponentID & kID) {
     if (kID.GetType() == static_cast<GameCore::Player::ComponentID::Type>(2)) return GetName(GetCity(kID));
+    return "Unknown City";
+}
+
+// Linux XP2 RVA 0x286e620
+const char * CManager::GetName(const GameCore::City::Instance * pkCity) {
+    if (pkCity) {
+        if (pkCity->GetName()) return pkCity->GetName();
+        return "Unknown City";
+    }
     return "Unknown City";
 }
 

@@ -1,3 +1,7 @@
+#include "auto/GameCore/Context/Globals.inl"
+#include "Platform/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Context/Achievements.hpp"
 #include "GameCore/Lua/IGame.hpp"
 #include "Platform/Memory.hpp"
@@ -484,6 +488,29 @@ int32 IGame::lGetProperties(lua_State* L) {
 } // namespace GameCore::Lua
 
 namespace GameCore::Lua {
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cb3bf0
+int32 IGame::lUnlockAchievement(lua_State * L) {
+    const auto value = luaL_checkinteger(L, 1);
+    const auto value2 = luaL_checklstring(L, 2, nullptr);
+    if (Platform::strcmp(value2, "DLC3_ACHIEVEMENT_10") == 0) {
+        auto* context = GameCore::Context::Globals::EditContext();
+        if (context) {
+            auto* achievements = context->EditAchievements();
+            if (achievements) {
+                achievements->UnlockAchievement(static_cast<GameCore::PlayerTypes>(value), value2);
+                return 0;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
 
 // Linux XP2 RVA 0x2cb35c0
 int32 IGame::lWriteHistoryLog(lua_State * L) {

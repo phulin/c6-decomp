@@ -1,3 +1,7 @@
+#include "GameCore/Cache/Game/Gossip/OccurrenceStringList.hpp"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include <memory>
 #include "EASTL/list.h"
 #include "EASTL/vector.h"
@@ -60,6 +64,10 @@ void Manager::Uninitialize() {
 namespace GameCore::Cache::Game::Gossip {
 Manager::~Manager() = default;
 }
+
+namespace GameCore::Cache::Game::Gossip {
+
+} // namespace GameCore::Cache::Game::Gossip
 
 namespace GameCore::Cache::Game::Gossip {
 

@@ -1,3 +1,9 @@
+#include "auto/GameCore/Player/CityID.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/ResourceTypes.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -67,6 +73,20 @@ TradeManager::~TradeManager() = default;
 
 namespace GameCore::Exports {
 
+// Linux XP2 RVA 0x2c935b0
+uint64 TradeManager::GetPlotRouteConnectivity(GameCore::PlotCoord plotLocation) const {
+    return m_pkTradeManager->GetPlotRouteConnectivity(plotLocation);
+}
+
+// Linux XP2 RVA 0x2c93580
+bool TradeManager::HasActiveRoute(GameCore::PlotCoord plotLocation) const {
+    return m_pkTradeManager->HasActiveRoute(plotLocation);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c92f20
 bool TradeManager::CanStartRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID) const {
     GameCore::Player::CityID cityID(originCityPlayer, originCityID);
@@ -79,16 +99,6 @@ bool TradeManager::CanStartRouteWithResource(GameCore::PlayerTypes originCityPla
     GameCore::Player::CityID cityID(originCityPlayer, originCityID);
     GameCore::Player::CityID cityID2(destinationCityPlayer, destinationCityID);
     return m_pkTradeManager->CanStartRouteWithResource(cityID, cityID2, resourceType);
-}
-
-// Linux XP2 RVA 0x2c935b0
-uint64 TradeManager::GetPlotRouteConnectivity(GameCore::PlotCoord plotLocation) const {
-    return m_pkTradeManager->GetPlotRouteConnectivity(plotLocation);
-}
-
-// Linux XP2 RVA 0x2c93580
-bool TradeManager::HasActiveRoute(GameCore::PlotCoord plotLocation) const {
-    return m_pkTradeManager->HasActiveRoute(plotLocation);
 }
 
 } // namespace GameCore::Exports

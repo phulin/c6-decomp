@@ -1,3 +1,9 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Player/Visibility/VisibilityMask.hpp"
+#include "GameCore/Map/Player/Visibility/Functions.hpp"
+#include "GameCore/WorldBuilder/Rivers/Functions.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/WorldBuilder/City/Serializer.hpp"
 #include "GameCore/WorldBuilder/Map/Serializer.hpp"
@@ -209,6 +215,25 @@ void Manager::SetVisibilityPreviewPlayer(GameCore::PlayerTypes ePlayer) {
         GameCore::Player::Manager::GetInstance().SetLocalObserverTo((ePlayer != static_cast<GameCore::PlayerTypes>(-1) ? ePlayer : static_cast<GameCore::PlayerTypes>(1000)));
         return;
     }
+}
+
+} // namespace GameCore::WorldBuilder
+
+namespace GameCore::WorldBuilder {
+
+// Linux XP2 RVA 0x2d5ea90
+void Manager::OnVisibilityChanged(GameCore::PlayerTypes ePlayer, int iPlot, bool bRevealed) {
+    if (m_eVisibilityPreviewPlayer == ePlayer) {
+        auto& playerVisibility = GameCore::Map::EditInstance().GetPlayerVisibility();
+        playerVisibility.RefreshVisibility(m_eVisibilityPreviewPlayer, iPlot, playerVisibility.GetVisibility(m_eVisibilityPreviewPlayer).GetRevealedState(iPlot), static_cast<GameCore::Map::Player::Visibility::VisibilityMask>(255));
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2d5ea20
+void Manager::PreSave() {
+    GameCore::WorldBuilder::Rivers::FixupRiverFlow(GameCore::Map::EditInstance());
+    GameCore::WorldBuilder::Rivers::FixupRiverPlotOrdering(GameCore::Map::EditInstance());
 }
 
 } // namespace GameCore::WorldBuilder

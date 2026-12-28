@@ -1,3 +1,5 @@
+#include "GameCore/Game/CapabilityTypes/Types.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -67,6 +69,16 @@ namespace GameCore::Exports {
 // Linux XP2 RVA 0x293b290
 bool GameCapabilities::HasCapability(const char * pszCapability) const {
     if (m_pkGameCapabilities) return m_pkGameCapabilities->HasCapability(pszCapability);
+    return false;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x293b2b0
+bool GameCapabilities::HasCapability(GameCore::Game::CapabilityTypes::Types eType) const {
+    if (m_pkGameCapabilities) return m_pkGameCapabilities->HasCapability(static_cast<unsigned int>(eType));
     return false;
 }
 

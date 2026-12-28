@@ -1,3 +1,12 @@
+#include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "Localization/String.hpp"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Cache/Game/Instance.hpp"
+#include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Map/Plot/RiverAccess.inl"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
@@ -898,6 +907,10 @@ int32 IMapPlot::lIsShallowWater(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cc8640
 int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -909,6 +922,36 @@ int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
 int32 IMapPlot::lGetMovementCost(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushinteger(L, (instance ? instance->GetMovementCost() : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8e60
+int32 IMapPlot::lGetNationalParkName(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    Localization::String string;
+    if (instance) {
+        if (instance->IsFinalKindOf(0x49ec56a8)) {
+            auto& nationalParks = GameCore::Cache::Game::GetInstance().GetNationalParks();
+            string = nationalParks.GetNationalParkName(instance->GetLocation());
+        } else {
+            auto& value = GameCore::Game::NationalParks::Get();
+            string = value.GetNationalParkName(instance->GetLocation());
+        }
+    }
+    lua_pushstring(L, string.toUTF8());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8db0
+int32 IMapPlot::lIsNationalPark(lua_State * L) {
+    int result;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        result = (instance->IsFinalKindOf(0x49ec56a8) ? GameCore::Cache::Game::GetInstance().GetNationalParks().IsNationalPark(instance->GetLocation()) : GameCore::Game::NationalParks::Get().IsNationalPark(instance->GetLocation()));
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 

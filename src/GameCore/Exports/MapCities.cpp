@@ -1,3 +1,4 @@
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -67,6 +68,10 @@ void * MapCities::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 MapCities::~MapCities() = default;
 }
+
+namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
 
 namespace GameCore::Exports {
 

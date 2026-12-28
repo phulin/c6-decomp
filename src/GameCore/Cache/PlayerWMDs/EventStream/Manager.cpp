@@ -1,3 +1,6 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/PlayerWMDs/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -44,6 +47,10 @@ void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
         return;
     }
 }
+
+} // namespace GameCore::Cache::PlayerWMDs::EventStream
+
+namespace GameCore::Cache::PlayerWMDs::EventStream {
 
 // Linux XP2 RVA 0x27f6600
 void Manager::OnWMDCountChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {

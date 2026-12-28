@@ -1,3 +1,11 @@
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IHallofFame.hpp"
 #include "GameCore/GameSummary/Instance.hpp"
 #include "lua_State.hpp"
@@ -31,5 +39,89 @@ void IHallofFame::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x2ce95e0
 const char * IHallofFame::GetInstanceName() { return "GameSummary"; }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc2f50
+int32 IHallofFame::lAdjustDataSetValue(lua_State * L) {
+    const auto value = luaL_checkinteger(L, 1);
+    const auto value2 = luaL_checkinteger(L, 2);
+    const auto value3 = luaL_checkinteger(L, 3);
+    auto& repository = EditInstance()->GetRepository();
+    auto* dataSet = repository.GetDataSet(value);
+    if (dataSet) {
+        lua_pushinteger(L, dataSet->AdjustValue(value2, value3));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cc1e60
+int32 IHallofFame::lGetCityObject(lua_State * L) {
+    auto* instance = EditInstance();
+    const auto value = lua_gettop(L);
+    if (value != 1) {
+        if (value == 2) {
+            const auto value2 = luaL_checkinteger(L, 1);
+            const auto value3 = luaL_checkinteger(L, 2);
+            auto& playerManager = GameCore::Context::Globals::GetPlayerManager();
+            auto* validPlayer = playerManager.GetValidPlayer(static_cast<GameCore::PlayerTypes>(value2));
+            if (validPlayer) {
+                auto& cities = validPlayer->GetCities();
+                auto* value4 = cities.Find(value3);
+                if (!value4) return 0;
+                const auto cityObjectId = instance->GetCityObjectId(*value4);
+                if (cityObjectId != 0) {
+                    lua_pushinteger(L, cityObjectId);
+                    return 1;
+                }
+                return 0;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    auto* instance2 = GameCore::Lua::ICity::GetInstance(L, 1, true);
+    if (instance2) {
+        const auto cityObjectId2 = instance->GetCityObjectId(*instance2);
+        if (cityObjectId2 != 0) {
+            lua_pushinteger(L, cityObjectId2);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cc1f20
+int32 IHallofFame::lGetPlayerObject(lua_State * L) {
+    const auto playerID = GameCore::Lua::IPlayer::GetPlayerID(L, 1);
+    auto* instance = EditInstance();
+    if (playerID != static_cast<GameCore::PlayerTypes>(-1)) {
+        const auto playerObjectId = instance->GetPlayerObjectId(playerID);
+        if (playerObjectId != 0) {
+            lua_pushinteger(L, playerObjectId);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cc2ee0
+int32 IHallofFame::lSetDataSetValue(lua_State * L) {
+    const auto value = luaL_checkinteger(L, 1);
+    const auto value2 = luaL_checkinteger(L, 2);
+    const auto value3 = luaL_checkinteger(L, 3);
+    auto& repository = EditInstance()->GetRepository();
+    auto* dataSet = repository.GetDataSet(value);
+    if (dataSet) {
+        dataSet->SetValue(value2, value3);
+        return 0;
+    }
+    return 0;
+}
 
 } // namespace GameCore::Lua

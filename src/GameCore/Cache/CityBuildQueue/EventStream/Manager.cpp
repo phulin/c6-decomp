@@ -1,3 +1,7 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp"
@@ -45,17 +49,21 @@ void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & k
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
 
-// Linux XP2 RVA 0x270c470
-void Manager::OnBuildQueueChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishUpdate(hEvent, pkEventData->kCity1);
-}
-
 // Linux XP2 RVA 0x270c480
 void Manager::OnCityBuildQueueCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
     if (kEvent.kStreamID.hType == 0x5253e6ee) {
         Process(kEvent.kStreamID.uiID);
         return;
     }
+}
+
+} // namespace GameCore::Cache::CityBuildQueue::EventStream
+
+namespace GameCore::Cache::CityBuildQueue::EventStream {
+
+// Linux XP2 RVA 0x270c470
+void Manager::OnBuildQueueChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, pkEventData->kCity1);
 }
 
 } // namespace GameCore::Cache::CityBuildQueue::EventStream

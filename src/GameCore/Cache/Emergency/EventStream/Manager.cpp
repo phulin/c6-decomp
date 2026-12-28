@@ -1,3 +1,8 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Cache/Emergency/EventStream/Type.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/Emergency/EventStream/ManagerEntry.hpp"
 #include "GameCore/Cache/Emergency/EventStream/InstanceEntry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
@@ -36,6 +41,10 @@ void Manager::Uninitialize() {
     ms_aInstanceEventInstances.destroy();
     ms_aManagerEventInstances.destroy();
 }
+
+} // namespace GameCore::Cache::Emergency::EventStream
+
+namespace GameCore::Cache::Emergency::EventStream {
 
 } // namespace GameCore::Cache::Emergency::EventStream
 

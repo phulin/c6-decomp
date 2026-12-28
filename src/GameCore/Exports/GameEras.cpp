@@ -3,11 +3,6 @@
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c88270
-void GameEras::Destroy() {
-    DecrementReference();
-}
-
 // Linux XP2 RVA 0x2c88280
 int GameEras::GetPlayerCurrentScore(GameCore::PlayerTypes ePlayer) const {
     return m_Eras.GetPlayerCurrentScore(ePlayer);
@@ -21,6 +16,15 @@ bool GameEras::HasDarkAge(GameCore::PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2c88290
 bool GameEras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
     return m_Eras.HasGoldenAge(ePlayer);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88270
+void GameEras::Destroy() {
+    DecrementReference();
 }
 
 } // namespace GameCore::Exports

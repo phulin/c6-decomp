@@ -1,3 +1,10 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Cache/PlayerReligion/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
@@ -38,9 +45,45 @@ void Manager::Uninitialize() {
 
 namespace GameCore::Cache::PlayerReligion::EventStream {
 
+// Linux XP2 RVA 0x27e6350
+void Manager::OnPlayerReligionCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x8618ce6) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerReligion::EventStream
+
+namespace GameCore::Cache::PlayerReligion::EventStream {
+
 // Linux XP2 RVA 0x27e6370
 void Manager::OnDistrictChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishReligionCacheUpdate(hEvent, pkEventData->kDistrict1.GetPlayer());
+}
+
+// Linux XP2 RVA 0x27e6310
+void Manager::OnFaithChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
+        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
+        PublishReligionCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27e63d0
+void Manager::OnFaithChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
+        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
+        PublishReligionCacheUpdate(hEvent, pkEventData->kCity1.GetPlayer());
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27e6390
+void Manager::OnFaithChangedByUnit(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (GameCore::Reporting::Event::IsInBlock(0xe05ec908)) return;
+    PublishReligionCacheUpdate(hEvent, pkEventData->kUnit1.GetPlayer());
 }
 
 // Linux XP2 RVA 0x27e6420
@@ -55,14 +98,6 @@ void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 *
         return;
     }
     PublishReligionCacheUpdate(hEvent, player);
-}
-
-// Linux XP2 RVA 0x27e6350
-void Manager::OnPlayerReligionCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
-    if (kEvent.kStreamID.hType == 0x8618ce6) {
-        Process(kEvent.kStreamID.uiID);
-        return;
-    }
 }
 
 } // namespace GameCore::Cache::PlayerReligion::EventStream

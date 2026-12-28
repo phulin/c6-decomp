@@ -1,3 +1,5 @@
+#include "GameCore/GameSummary/DataSetType.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -61,6 +63,10 @@ void * GameSummary::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 GameSummary::~GameSummary() = default;
 }
+
+namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
 
 namespace GameCore::Exports {
 

@@ -1,3 +1,10 @@
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/CivicTypes.hpp"
 #include "GameCore/Cache/Lua/IPlayerCulture.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
@@ -353,15 +360,113 @@ int32 IPlayerCulture::lGetTurnsLeft(lua_State * L) {
     return 1;
 }
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a0590
+int32 IPlayerCulture::lCanChangeGovernment(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->CanChangeGovernment(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a04c0
+int32 IPlayerCulture::lCanSlotPolicy(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto typeHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 2);
+    lua_pushboolean(L, instance->CanSlotPolicy(GameCore::HashID(typeHash), lua_tointeger(L, 3)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a0460
+int32 IPlayerCulture::lGetEnactPolicyCost(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetEnactPolicyCost(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ff60
+int32 IPlayerCulture::lGetSlotPolicy(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, static_cast<int>(instance->GetSlotPolicy(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ff10
+int32 IPlayerCulture::lGetSlotType(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, static_cast<int>(instance->GetSlotType(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a0980
+int32 IPlayerCulture::lGetTourismTooltipAt(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    Localization::String string;
+    string = instance->GetTourismTooltipAt(value);
+    lua_pushstring(L, string.toUTF8());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279fe50
+int32 IPlayerCulture::lGetTouristsFromTooltip(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    Localization::String string;
+    string = instance->GetTouristsFromTooltip(static_cast<GameCore::PlayerTypes>(value));
+    lua_pushstring(L, string.toUTF8());
+    return 1;
+}
+
 // Linux XP2 RVA 0x27a06e0
 int32 IPlayerCulture::lGetTurnsToProgressCivic(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft(static_cast<GameCore::CivicTypes>(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetTurnsLeft(static_cast<GameCore::CivicTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a0530
+int32 IPlayerCulture::lIsGovernmentUnlocked(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsGovernmentUnlocked(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a0010
+int32 IPlayerCulture::lIsPolicyObsolete(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsPolicyObsolete(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ffb0
+int32 IPlayerCulture::lIsPolicyUnlocked(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsPolicyUnlocked(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a0620
+int32 IPlayerCulture::lRequestChangeGovernment(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->RequestChangeGovernment(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
     return 1;
 }
 
 // Linux XP2 RVA 0x27a0410
 int32 IPlayerCulture::lRequestClearSlot(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 1, true)->RequestClearSlot(lua_tointeger(L, 2)));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->RequestClearSlot(lua_tointeger(L, 2)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a00d0
+int32 IPlayerCulture::lRequestEnactPolicy(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto typeHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 2);
+    lua_pushboolean(L, instance->RequestEnactPolicy(GameCore::HashID(typeHash), lua_tointeger(L, 3)));
     return 1;
 }
 

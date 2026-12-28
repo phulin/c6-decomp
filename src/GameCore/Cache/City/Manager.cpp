@@ -1,3 +1,13 @@
+#include "GameCore/Map/PlotIndex.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Cache/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Cache/Player/Manager.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
 #include "GameCore/Cache/District/Instance.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/Player/Districts.hpp"
@@ -126,16 +136,6 @@ const GameCore::Cache::District::Instance * Manager::GetDistrictAt(const GameCor
 
 namespace GameCore::Cache::City {
 
-// Linux XP2 RVA 0x271c3f0
-const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(const GameCore::PlotCoord & kLocation) {
-    return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(kLocation));
-}
-
-// Linux XP2 RVA 0x271c3c0
-const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(int x, int y) {
-    return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(x, y));
-}
-
 // Linux XP2 RVA 0x271c170
 const GameCore::Cache::City::Instance * Manager::GetCityAt(const GameCore::PlotCoord & kLocation) {
     if (kLocation.IsValid()) {
@@ -146,10 +146,28 @@ const GameCore::Cache::City::Instance * Manager::GetCityAt(const GameCore::PlotC
     return nullptr;
 }
 
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x271c3f0
+const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(const GameCore::PlotCoord & kLocation) {
+    return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(kLocation));
+}
+
+// Linux XP2 RVA 0x271c3c0
+const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(int x, int y) {
+    return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(x, y));
+}
+
 // Linux XP2 RVA 0x271c1f0
 const GameCore::Cache::District::Instance * Manager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {
     if (kDistrictID.IsValid()) {
-        if (GameCore::Cache::Player::Manager::GetInstance().IsValid(kDistrictID.GetOwner())) return GameCore::Cache::Context::GetPlayer(kDistrictID.GetOwner()).GetDistricts().Find(kDistrictID.GetID());
+        auto& instance = GameCore::Cache::Player::Manager::GetInstance();
+        if (instance.IsValid(kDistrictID.GetOwner())) {
+            auto& districts = GameCore::Cache::Context::GetPlayer(kDistrictID.GetOwner()).GetDistricts();
+            return districts.Find(kDistrictID.GetID());
+        }
         return nullptr;
     }
     return nullptr;

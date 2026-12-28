@@ -1,3 +1,5 @@
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Player/Functions.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Cache/Governor/Instance.hpp"
@@ -79,6 +81,10 @@ namespace GameCore::Cache::Player {
 bool Governors::HasTitleBeenConsidered() const {
     return GameCore::Player::Governors::Get(m_pkPlayer->GetID()).HasTitleBeenConsidered();
 }
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27d7f20
 void Governors::SetTitleConsidered(bool bConsidered) {

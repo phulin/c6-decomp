@@ -1,3 +1,12 @@
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/PlotCoordOperations.inl"
+#include "auto/GameCore/Cache/Unit/Instance.inl"
+#include "GameCore/Cache/Unit/EventStream/Command.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Cache/Player/Units.hpp"
 #include "ReflectedIDContainer.inl"
@@ -126,3 +135,12 @@ GameCore::Cache::Unit::Instance * Units::GetFirstReadyUnit() const {
 namespace GameCore::Cache::Player {
 Units::~Units() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f3ad0
+GameCore::Cache::Unit::Instance * Units::GetNextExtractingArchaeologist() const {
+    return Find(GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetUnits().GetNextExtractingArchaeologistID());
+}
+
+} // namespace GameCore::Cache::Player

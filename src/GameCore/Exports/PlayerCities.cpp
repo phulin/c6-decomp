@@ -1,3 +1,4 @@
+#include "GameCore/Player/Cities.inl"
 #include "GameCore/Exports/City.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
@@ -82,6 +83,10 @@ GameCore::Interfaces::ICity1 * PlayerCities::Find(GameCore::IDType id) const {
     if (value2) return new GameCore::Exports::City(value2);
     return nullptr;
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8d580
 uint PlayerCities::GetSize() const {

@@ -1,3 +1,24 @@
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/UnitOperationTypes.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "Lua/Details/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Definition/UnitMaintenance.inl"
+#include "GameCore/Game/TreasuryParameters.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "auto/GameCore/Cache/Lua/IUnit.inl"
+#include "GameCore/Lua/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Cache/Lua/IUnitManager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Unit/Manager.hpp"
@@ -50,6 +71,88 @@ void IUnitManager::Register(lua_State* L) {
             44, 51, 0) IUnitManager());
     }
     RegisterMethods(L);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b2270
+int32 IUnitManager::lGetActivityType(lua_State * L) {
+    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
+    if (instance) {
+        lua_pushinteger(L, instance->GetActivityType());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27b3710
+int32 IUnitManager::lGetEstablishInCityTime(lua_State * L) {
+    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, true);
+    if (instance) {
+        lua_pushinteger(L, GameCore::Cache::Unit::Manager::GetEstablishInCityTime(instance, instance2));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27b3550
+int32 IUnitManager::lGetOperationConfirmationText(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 2, true);
+    if (instance) {
+        lua_pushstring(L, GameCore::Cache::Unit::Manager::GetOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(value), instance).toUTF8());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27b34f0
+int32 IUnitManager::lGetTimeToComplete(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 2, true);
+    if (instance) {
+        lua_pushinteger(L, GameCore::Cache::Unit::Manager::GetTimeToComplete(static_cast<GameCore::UnitOperationTypes>(value), instance));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27b36b0
+int32 IUnitManager::lGetTravelTime(lua_State * L) {
+    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, true);
+    if (instance) {
+        if (instance2) {
+            lua_pushinteger(L, GameCore::Cache::Unit::Manager::GetTravelTime(instance, instance2));
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27b22b0
+int32 IUnitManager::lGetUnitMaintenance(lua_State * L) {
+    int result;
+    const auto typeHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 1);
+    if (typeHash != 0xffffffff) {
+        auto& unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+        auto* value = unitDefinitions.Find(typeHash);
+        result = (value ? value->GetMaintenance() : 0);
+    } else {
+        result = 0;
+    }
+    lua_pushinteger(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27b3770
+int32 IUnitManager::lIsUnit(lua_State * L) {
+    lua_pushboolean(L, lua_gettop(L) > 0 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Cache::Lua::IUnit::GetTypeName()));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

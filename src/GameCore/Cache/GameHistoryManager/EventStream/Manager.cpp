@@ -1,3 +1,6 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Cache/GameHistoryManager/EventStream/Type.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/GameHistoryManager/EventStream/MomentEntry.hpp"
 #include "GameCore/Cache/GameHistoryManager/EventStream/RebuildEntry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
@@ -36,6 +39,10 @@ void Manager::Uninitialize() {
     ms_aRebuildEventInstances.destroy();
     ms_aMomentEventInstances.destroy();
 }
+
+} // namespace GameCore::Cache::GameHistoryManager::EventStream
+
+namespace GameCore::Cache::GameHistoryManager::EventStream {
 
 } // namespace GameCore::Cache::GameHistoryManager::EventStream
 

@@ -1,3 +1,10 @@
+#include "GameCore/Map/River/Manager.inl"
+#include "GameCore/Cache/Map/River/Manager.inl"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/NamedRiverTypes.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -72,6 +79,17 @@ MapRiverManager::~MapRiverManager() = default;
 
 namespace GameCore::Exports {
 
+// Linux XP2 RVA 0x2c8bb50
+int MapRiverManager::GetNumFloods() const {
+    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetNumFloods();
+    if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetNumFloods();
+    return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8bbe0
 bool MapRiverManager::CanBeFlooded(int iPlotIndex) const {
     if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().CanBeFlooded(iPlotIndex);
@@ -90,13 +108,6 @@ GameCore::PlotCoord MapRiverManager::GetFloodplainLocation(GameCore::NamedRiverT
 int MapRiverManager::GetNumFloodableRivers() const {
     if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().GetNumFloodableRivers();
     if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetNumFloodableRivers();
-    return 0;
-}
-
-// Linux XP2 RVA 0x2c8bb50
-int MapRiverManager::GetNumFloods() const {
-    if (m_pkMapRiverManager) return m_pkMapRiverManager->GetNumFloods();
-    if (m_pkCacheMapRiverManager) return m_pkCacheMapRiverManager->GetRiverModel().GetNumFloods();
     return 0;
 }
 

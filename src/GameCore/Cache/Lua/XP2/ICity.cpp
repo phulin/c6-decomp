@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Lua/ICityPower.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/Lua/XP2/ICity.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -22,6 +25,16 @@ void ICity::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPower");
     hks_pushnamedcclosure(L, lGetPowerAdvice, 0, "lGetPowerAdvice", 0);
     lua_setfield(L, t, "GetPowerAdvice");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x280f7b0
+int32 ICity::lGetPower(lua_State * L) {
+    GameCore::Cache::Lua::ICityPower::Push(L, &GetInstance(L, 1, true)->EditPower());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua::XP2

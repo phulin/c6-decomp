@@ -1,3 +1,6 @@
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -37,17 +40,21 @@ void Manager::Uninitialize() {
 
 namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
 
-// Linux XP2 RVA 0x27db280
-void Manager::OnGreatPeoplePointsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishGreatPeoplePointsCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
-}
-
 // Linux XP2 RVA 0x27db290
 void Manager::OnPlayerGreatPeoplePointsCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
     if (kEvent.kStreamID.hType == 0xd8e21d4e) {
         Process(kEvent.kStreamID.uiID);
         return;
     }
+}
+
+} // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream
+
+namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
+
+// Linux XP2 RVA 0x27db280
+void Manager::OnGreatPeoplePointsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishGreatPeoplePointsCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
 }
 
 } // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream

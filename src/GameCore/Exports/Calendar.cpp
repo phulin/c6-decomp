@@ -1,3 +1,9 @@
+#include "GameCore/CalendarTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/GameSpeedTypes.hpp"
+#include "GameCore/EraTypes.hpp"
+#include "GameCore/Game/Calendar.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -61,3 +67,17 @@ void * Calendar::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 Calendar::~Calendar() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c78870
+int Calendar::GetTurnMonthForGame(int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra) {
+    return GameCore::Game::Calendar::GetTurnMonthForGame(iGameTurn, eCalendar, eSpeed, eStartEra);
+}
+
+// Linux XP2 RVA 0x2c78860
+int Calendar::GetTurnYearForGame(int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra) {
+    return GameCore::Game::Calendar::GetTurnYearForGame(iGameTurn, eCalendar, eSpeed, eStartEra);
+}
+
+} // namespace GameCore::Exports

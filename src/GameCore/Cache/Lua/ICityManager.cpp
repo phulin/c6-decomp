@@ -1,3 +1,20 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "Lua/Details/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/Cache/Lua/IDistrict.hpp"
+#include "auto/GameCore/Cache/Lua/ICity.inl"
+#include "GameCore/Lua/Functions.hpp"
+#include "auto/GameCore/Cache/Lua/IDistrict.inl"
 #include "GameCore/Cache/Lua/ICityManager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/City/Manager.hpp"
@@ -31,6 +48,22 @@ void ICityManager::Register(lua_State* L) {
             38, 51, 0) ICityManager());
     }
     RegisterMethods(L);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x277c5a0
+int32 ICityManager::lIsCity(lua_State * L) {
+    lua_pushboolean(L, lua_gettop(L) > 0 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Cache::Lua::ICity::GetTypeName()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x277c5e0
+int32 ICityManager::lIsDistrict(lua_State * L) {
+    lua_pushboolean(L, lua_gettop(L) > 0 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Cache::Lua::IDistrict::GetTypeName()));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

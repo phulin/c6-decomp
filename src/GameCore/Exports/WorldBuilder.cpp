@@ -1,3 +1,5 @@
+#include "GameCore/WorldBuilder/SerializationDatabase.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/Exports/WorldBuilder.hpp"
 
@@ -6,17 +8,6 @@ namespace GameCore::Exports {
 // Linux XP2 RVA 0x2c94730
 void WorldBuilder::CloseSerializationDatabase() {
     m_pkManager->CloseSerializationDatabase();
-}
-
-// Linux XP2 RVA 0x2c946c0
-::Database::IDatabaseConnection1 * WorldBuilder::CreateSerializationDatabase(const ::Types::IOPath * pszPath) {
-    GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;
-    return m_pkManager->CreateSerializationDatabase(pszPath, &errorCode);
-}
-
-// Linux XP2 RVA 0x2c94680
-void WorldBuilder::Destroy() {
-    DecrementReference();
 }
 
 // Linux XP2 RVA 0x2c94690
@@ -34,12 +25,6 @@ bool WorldBuilder::IsUnserializing() const {
     return m_pkManager->IsUnserializing();
 }
 
-// Linux XP2 RVA 0x2c946e0
-::Database::IDatabaseConnection1 * WorldBuilder::OpenSerializationDatabase(const ::Types::IOPath * pszPath) {
-    GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;
-    return m_pkManager->OpenSerializationDatabase(pszPath, &errorCode);
-}
-
 // Linux XP2 RVA 0x2c94700
 bool WorldBuilder::ReadFromSerializationDatabase() {
     return m_pkManager->ReadFromSerializationDatabase();
@@ -49,6 +34,27 @@ bool WorldBuilder::ReadFromSerializationDatabase() {
 bool WorldBuilder::WriteToSerializationDatabase() {
     m_pkManager->PreSave();
     return m_pkManager->WriteToSerializationDatabase();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c946c0
+::Database::IDatabaseConnection1 * WorldBuilder::CreateSerializationDatabase(const ::Types::IOPath * pszPath) {
+    GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;
+    return m_pkManager->CreateSerializationDatabase(pszPath, &errorCode);
+}
+
+// Linux XP2 RVA 0x2c94680
+void WorldBuilder::Destroy() {
+    DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c946e0
+::Database::IDatabaseConnection1 * WorldBuilder::OpenSerializationDatabase(const ::Types::IOPath * pszPath) {
+    GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;
+    return m_pkManager->OpenSerializationDatabase(pszPath, &errorCode);
 }
 
 } // namespace GameCore::Exports

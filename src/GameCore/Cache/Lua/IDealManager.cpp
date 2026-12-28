@@ -1,3 +1,7 @@
+#include "GameCore/Lua/IDealManager.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Cache/Lua/IDealManager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Diplomacy/Deal/Manager.hpp"
@@ -31,6 +35,10 @@ void IDealManager::Register(lua_State* L) {
     }
     RegisterMethods(L);
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

@@ -2,11 +2,6 @@
 
 namespace GameCore::WorldBuilder::City {
 
-// Linux XP2 RVA 0x2d59570
-bool CommandRemoveDistrict::CanUndo() const {
-    return IsValidPlayer();
-}
-
 // Linux XP2 RVA 0x2d59470
 const char * CommandRemoveDistrict::GetName() const {
     return "City Remove District";
@@ -25,6 +20,15 @@ bool CommandRemoveDistrict::Redo() {
 // Linux XP2 RVA 0x2d59580
 bool CommandRemoveDistrict::Undo() {
     return Apply(static_cast<GameCore::WorldBuilder::Command::ApplyTypes>(0));
+}
+
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d59570
+bool CommandRemoveDistrict::CanUndo() const {
+    return IsValidPlayer();
 }
 
 } // namespace GameCore::WorldBuilder::City

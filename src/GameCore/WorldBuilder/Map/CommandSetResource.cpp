@@ -1,5 +1,23 @@
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetResource.hpp"
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5f2d0
+const char * CommandSetResource::GetName() const {
+    return "Change Resource";
+}
+
+// Linux XP2 RVA 0x2d62240
+uint CommandSetResource::GetType() const {
+    return 0x2ebae274;
+}
+
+} // namespace GameCore::WorldBuilder::Map
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -13,14 +31,19 @@ bool CommandSetResource::CanUndo() const {
     return IsValidPlot();
 }
 
-// Linux XP2 RVA 0x2d5f2d0
-const char * CommandSetResource::GetName() const {
-    return "Change Resource";
-}
-
-// Linux XP2 RVA 0x2d62240
-uint CommandSetResource::GetType() const {
-    return 0x2ebae274;
+// Linux XP2 RVA 0x2d5f310
+bool CommandSetResource::Undo() {
+    auto* plot = GetPlot();
+    if (plot) {
+        const auto resourceType = plot->GetResourceType();
+        const auto resourceCount = plot->GetResourceCount();
+        auto& resourceBuilder = GameCore::Map::EditInstance().GetResourceBuilder();
+        resourceBuilder.SetResourceType(plot, m_eResourceType, m_iAmount);
+        m_eResourceType = resourceType;
+        m_iAmount = resourceCount;
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::WorldBuilder::Map

@@ -1,3 +1,8 @@
+#include "String/BasicT.hpp"
+#include "String/Functions.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "Platform/Functions.hpp"
+#include "String/Encoding.hpp"
 #include "GameCore/Lua/IUnitExperience.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "lua_State.hpp"
@@ -83,6 +88,10 @@ int32 IUnitExperience::lGetVeteranName(lua_State * L) {
     lua_pushstring(L, GetInstance(L, 1, true)->GetVeteranName().c_str());
     return 1;
 }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ce41d0
 int32 IUnitExperience::lSetVeteranName(lua_State * L) {

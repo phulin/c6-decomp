@@ -1,3 +1,13 @@
+#include "GameCore/Map/PlotIndex.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Cache/Game/Fallout/EventStream/ReactorEntry.hpp"
@@ -48,6 +58,20 @@ void Manager::OnReactorCacheUpdate(const GameCore::Events::CacheEventData & kEve
         ProcessReactor(kEvent.kStreamID.uiID);
         return;
     }
+}
+
+} // namespace GameCore::Cache::Game::Fallout::EventStream
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+
+// Linux XP2 RVA 0x27531e0
+void Manager::OnFalloutChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishFalloutUpdate(hEvent, GameCore::Map::GetInstance().GetPlotIndex(pkEventData->kLocation), pkEventData->iData1, pkEventData->iData2 > 0);
+}
+
+// Linux XP2 RVA 0x2753240
+void Manager::OnReactorChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishReactorUpdate(hEvent, GameCore::Map::GetInstance().GetPlotIndex(pkEventData->kLocation));
 }
 
 } // namespace GameCore::Cache::Game::Fallout::EventStream

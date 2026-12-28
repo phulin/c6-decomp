@@ -12,11 +12,6 @@
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c86370
-void Game::Destroy() {
-    DecrementReference();
-}
-
 // Linux XP2 RVA 0x2c86a20
 void Game::FillCache(GameCore::Game::Reflection::Constants1 * pkData) const {
     pkData->m_eLocalPlayer = m_pkGame->GetLocalPlayer();
@@ -85,11 +80,6 @@ bool Game::NeedsUpdate() const {
     return GameCore::Game::Processor::NeedsUpdate();
 }
 
-// Linux XP2 RVA 0x2c863a0
-bool Game::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
-    return GameCore::Player::Manager::GetInstance().ObserverCanSeePlayer(ePlayer);
-}
-
 // Linux XP2 RVA 0x2c85ff0
 void Game::Uninitialize() {
     m_pkGame->Uninitialize();
@@ -98,12 +88,6 @@ void Game::Uninitialize() {
 // Linux XP2 RVA 0x2c862e0
 void Game::Update() {
     m_pkGame->Update();
-}
-
-// Linux XP2 RVA 0x2c868b0
-int Game::GetCurrentTurn() const {
-    if (m_pkGame) return m_pkGame->GetCurrentGameTurn();
-    return m_pkCacheGame->GetCurrentGameTurn();
 }
 
 // Linux XP2 RVA 0x2c86a00

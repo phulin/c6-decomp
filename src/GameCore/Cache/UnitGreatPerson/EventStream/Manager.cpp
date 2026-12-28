@@ -1,3 +1,4 @@
+#include "GameCore/Events/Functions.hpp"
 #include "GameCore/Cache/UnitGreatPerson/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -45,6 +46,10 @@ void Manager::OnUnitGreatPersonCacheUpdate(const GameCore::Events::CacheEventDat
         return;
     }
 }
+
+} // namespace GameCore::Cache::UnitGreatPerson::EventStream
+
+namespace GameCore::Cache::UnitGreatPerson::EventStream {
 
 // Linux XP2 RVA 0x2803820
 void Manager::OnUnitGreatPersonChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {

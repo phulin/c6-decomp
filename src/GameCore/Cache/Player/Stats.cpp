@@ -1,3 +1,9 @@
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "auto/GameCore/Player/Stats.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Optional.inl"
 #include "Types/VectorLifetime.inl"
@@ -86,12 +92,6 @@ const TrackedValue & Stats::GetDiplomaticVictoryPoints() const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetDiplomaticVictoryPoints();
 }
 
-// Linux XP2 RVA 0x27ea670
-bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const {
-    if (otherPlayer <= static_cast<GameCore::PlayerTypes>(63)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetHasRevivedPlayer(otherPlayer);
-    return false;
-}
-
 // Linux XP2 RVA 0x27ea720
 int Stats::GetNumBuildingsOfType(GameCore::BuildingTypes eBuilding) const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetNumBuildingsOfType(eBuilding);
@@ -100,6 +100,16 @@ int Stats::GetNumBuildingsOfType(GameCore::BuildingTypes eBuilding) const {
 // Linux XP2 RVA 0x27ea700
 std::string Stats::GetTourismToolTip() const {
     return m_Variants.m_xTourism.GenerateToolTip();
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ea670
+bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const {
+    if (otherPlayer <= static_cast<GameCore::PlayerTypes>(63)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetHasRevivedPlayer(otherPlayer);
+    return false;
 }
 
 } // namespace GameCore::Cache::Player

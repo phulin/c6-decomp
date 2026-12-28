@@ -1,3 +1,7 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/District/EventStream/Command.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Cache/Player/Districts.hpp"
@@ -53,3 +57,36 @@ const GameCore::Cache::Player::Districts::DistrictList & Districts::GetList() co
 namespace GameCore::Cache::Player {
 Districts::~Districts() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d1560
+void Districts::Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    if (kEventEntry.m_eCommand != static_cast<GameCore::Cache::District::EventStream::Command>(2)) {
+        if (kEventEntry.m_eCommand != static_cast<GameCore::Cache::District::EventStream::Command>(1)) {
+            if (kEventEntry.m_eCommand == static_cast<GameCore::Cache::District::EventStream::Command>(0)) {
+                m_kDistricts.AddAt(kEventEntry.m_kConstants.m_id)->Update(kEventEntry, bUpdateChildObjects);
+                GameCore::Cache::Context::EditMap().Update(kEventEntry);
+                return;
+            }
+            return;
+        }
+        m_kDistricts.Remove(kEventEntry.m_kConstants.m_id);
+        GameCore::Cache::Context::EditMap().Update(kEventEntry);
+        return;
+    }
+    auto* value = m_kDistricts.Find(kEventEntry.m_kConstants.m_id);
+    if (!value) {
+        auto* addAt = m_kDistricts.AddAt(kEventEntry.m_kConstants.m_id);
+        if (addAt) {
+            addAt->Update(kEventEntry, bUpdateChildObjects);
+            GameCore::Cache::Context::EditMap().Update(kEventEntry);
+            return;
+        }
+        return;
+    }
+    value->Update(kEventEntry, bUpdateChildObjects);
+    GameCore::Cache::Context::EditMap().Update(kEventEntry);
+}
+
+} // namespace GameCore::Cache::Player

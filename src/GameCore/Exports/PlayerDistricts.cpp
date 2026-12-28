@@ -1,3 +1,7 @@
+#include "GameCore/Player/Districts.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/IDType.hpp"
+#include "GameCore/Exports/District.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -70,10 +74,26 @@ PlayerDistricts::~PlayerDistricts() = default;
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8f300
 uint PlayerDistricts::GetSize() const {
     if (m_pkPlayerDistricts) return m_pkPlayerDistricts->GetList().Size();
     return m_pkCachePlayerDistricts->GetList().Size();
+}
+
+// Linux XP2 RVA 0x2c8f330
+GameCore::Interfaces::IDistrict1 * PlayerDistricts::Find(GameCore::IDType id) const {
+    if (m_pkPlayerDistricts) {
+        auto* value = m_pkPlayerDistricts->Find(id);
+        if (value) return new GameCore::Exports::District(value);
+        return nullptr;
+    }
+    auto* value2 = m_pkCachePlayerDistricts->Find(id);
+    if (value2) return new GameCore::Exports::District(value2);
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

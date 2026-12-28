@@ -1,3 +1,5 @@
+#include "GameCore/GreatPersonClassTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Lua/IPlayerGreatPeoplePoints.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "lua_State.hpp"
@@ -42,9 +44,14 @@ int32 IPlayerGreatPeoplePoints::lGetPointsTotal(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cda220
 int32 IPlayerGreatPeoplePoints::lChangePointsTotal(lua_State * L) {
-    GetInstance(L, 1, true)->ChangePointsTotal(static_cast<GameCore::GreatPersonClassTypes>(lua_tointeger(L, 2)), FixedPointT<8u>(lua_tointeger(L, 3)));
+    auto* instance = GetInstance(L, 1, true);
+    instance->ChangePointsTotal(static_cast<GameCore::GreatPersonClassTypes>(lua_tointeger(L, 2)), FixedPointT<8u>(lua_tointeger(L, 3)));
     return 0;
 }
 

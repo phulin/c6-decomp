@@ -1,3 +1,5 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Lua/ITradeManager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Trade/Manager.hpp"
@@ -142,6 +144,24 @@ int32 ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State * L) {
 // Linux XP2 RVA 0x27ac5c0
 int32 ITradeManager::lCanStartRouteWithResource(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CanStartRouteWithResource);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27ab7f0
+int32 ITradeManager::lCanStartRoute(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->CanStartRoute(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), lua_tointeger(L, 3), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 4)), lua_tointeger(L, 5), GameCore::luaL_optbool(L, 6, false)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27ab8a0
+int32 ITradeManager::lIsRouteAllowed(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsRouteAllowed(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), lua_tointeger(L, 3), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 4)), lua_tointeger(L, 5), GameCore::luaL_optbool(L, 6, false)));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

@@ -1,3 +1,8 @@
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Functions.hpp"
+#include "auto/GameCore/Cache/Player/Manager.inl"
+#include "GameCore/Cache/Player/Manager.inl"
+#include "auto/GameCore/Cache/Game/Instance.inl"
 #include "GameCore/Cache/Player/Units.hpp"
 #include "GameCore/Cache/Game/Component/IInstance.hpp"
 #include "Platform/Memory.hpp"
@@ -362,6 +367,15 @@ uint Instance::RegisterComponent(const char* pszComponentName, GameCore::Game::C
 } // namespace GameCore::Cache::Game
 
 namespace GameCore::Cache::Game {
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2763910
+const char * Instance::GetCurrentTurnPhaseSound() const {
+    return GameCore::Phase::Processor::GetPhaseSound();
+}
 
 // Linux XP2 RVA 0x2763840
 void Instance::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kEntry) {

@@ -1,3 +1,5 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/City/EventStream/Command.hpp"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Utilities/Queue.inl"
 #include "Types/Vector.inl"
@@ -86,27 +88,6 @@ const GameCore::Cache::Player::Cities::CityList & Cities::GetList() const {
     return m_kCities;
 }
 
-// Linux XP2 RVA 0x27c91c0
-void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    using Command = City::EventStream::Command;
-    const auto& common = kEventEntry.m_kCommon;
-    const auto& id = common.m_kValues.m_kConstants.m_id;
-    switch (common.m_eCommand) {
-    case Command::CREATE:
-        m_kCities.AddAt(id)->Update(kEventEntry, bUpdateChildObjects);
-        break;
-    case Command::UPDATE:
-        if (auto* city = m_kCities.Find(id)) city->Update(kEventEntry, bUpdateChildObjects);
-        break;
-    case Command::DESTROY:
-        m_kCities.Remove(id);
-        break;
-    default:
-        return;
-    }
-    Context::EditMap().Update(kEventEntry);
-}
-
 } // namespace GameCore::Cache::Player
 
 namespace GameCore::Cache::Player {
@@ -134,6 +115,30 @@ GameCore::Cache::City::Instance * Cities::GetNextRebelledCity() const {
     const auto nextRebelledCityID = GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetCities().GetNextRebelledCityID();
     if (nextRebelledCityID != static_cast<GameCore::IDType>(-1)) return Find(nextRebelledCityID);
     return nullptr;
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27c91c0
+void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    if (kEventEntry.m_kCommon.m_eCommand != static_cast<GameCore::Cache::City::EventStream::Command>(3)) {
+        if (kEventEntry.m_kCommon.m_eCommand != static_cast<GameCore::Cache::City::EventStream::Command>(2)) {
+            if (kEventEntry.m_kCommon.m_eCommand == static_cast<GameCore::Cache::City::EventStream::Command>(1)) {
+                m_kCities.AddAt(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id)->Update(kEventEntry, bUpdateChildObjects);
+                GameCore::Cache::Context::EditMap().Update(kEventEntry);
+                return;
+            }
+            return;
+        }
+        m_kCities.Remove(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
+        GameCore::Cache::Context::EditMap().Update(kEventEntry);
+        return;
+    }
+    auto* value = m_kCities.Find(kEventEntry.m_kCommon.m_kValues.m_kConstants.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
+    GameCore::Cache::Context::EditMap().Update(kEventEntry);
 }
 
 // Linux XP2 RVA 0x27c9240

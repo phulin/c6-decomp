@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/MilitaryFormationTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Lua/IPlayerTreasury.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Treasury.hpp"
@@ -101,6 +104,17 @@ int32 IPlayerTreasury::lGetUnitMaintenance(lua_State * L) {
 // Linux XP2 RVA 0x27a96c0
 int32 IPlayerTreasury::lGetWMDMaintenance(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetWMDMaintenance);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a9580
+int32 IPlayerTreasury::lCanAfford(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->CanAfford(lua_tointeger(L, 2), GameCore::Cache::Lua::Utility::GetTypeHash(L, 3), static_cast<GameCore::MilitaryFormationTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : 0))));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

@@ -1,3 +1,9 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/GreatPersonIndividualTypes.hpp"
 #include "GameCore/Lua/IGameGreatPeople.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -107,9 +113,27 @@ int32 IGameGreatPeople::lGetRejectCost(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cbd6e0
+int32 IGameGreatPeople::lCreatePerson(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 4, 0, nullptr)) {
+        instance->CreatePerson(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::GreatPersonIndividualTypes>(numberOrHash), plotCoord);
+        return 0;
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x2cbd690
 int32 IGameGreatPeople::lRecruitPerson(lua_State * L) {
-    GetInstance(L, 1, true)->RecruitPerson(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::GreatPersonIndividualTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3)));
+    auto* instance = GetInstance(L, 1, true);
+    instance->RecruitPerson(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::GreatPersonIndividualTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3)));
     return 0;
 }
 

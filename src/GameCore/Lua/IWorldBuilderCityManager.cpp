@@ -1,3 +1,13 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Lua/IWorldBuilderCityManager.hpp"
 #include "GameCore/Requirements/Results.hpp"
 #include "GameCore/WorldBuilder/City/Manager.hpp"
@@ -57,6 +67,29 @@ int32 IWorldBuilderCityManager::lRemoveAll(lua_State * L) {
     GetInstance(L, 1, true);
     if (lua_gettop(L) >= 2) {
         GameCore::WorldBuilder::City::Manager::GetInstance().RemoveAll(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d3ef70
+int32 IWorldBuilderCityManager::lGetCity(lua_State * L) {
+    if (lua_gettop(L) == 3) {
+        GameCore::Player::ComponentID componentID;
+        componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+        componentID.SetID(lua_tointeger(L, 3));
+        if (componentID.IsValid()) {
+            auto* city = GameCore::City::CManager::EditCity(componentID);
+            if (city) {
+                GameCore::Lua::ICity::Push(L, city);
+                return 1;
+            }
+            return 0;
+        }
         return 0;
     }
     return 0;

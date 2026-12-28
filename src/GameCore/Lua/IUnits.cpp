@@ -1,3 +1,10 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Lua/IUnits.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "lua_State.hpp"
@@ -18,5 +25,23 @@ void IUnits::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x2ce9460
 const char * IUnits::GetInstanceName() { return "Units"; }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ce6910
+int32 IUnits::lAreUnitsInPlot(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    lua_pushboolean(L, GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr) && GameCore::Context::Globals::GetMap()->GetUnits().GetUnitCount(plotCoord) > 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce6a60
+int32 IUnits::lGetUnitCountInPlot(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    lua_pushinteger(L, (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr) ? GameCore::Context::Globals::GetMap()->GetUnits().GetUnitCount(plotCoord) : 0));
+    return 1;
+}
 
 } // namespace GameCore::Lua

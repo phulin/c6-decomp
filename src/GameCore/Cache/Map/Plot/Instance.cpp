@@ -1,3 +1,18 @@
+#include "GameCore/Map/Plot/Instance.inl"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/GeographyAccess.inl"
+#include "GameCore/Map/Plot/Reflection/CacheVariants1.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Map/Plot/CityAttributesWonder.inl"
+#include "GameCore/Map/Plot/PackedDistrictType.hpp"
+#include "GameCore/Map/Plot/PackedBuildingType.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Map/EventStream/Functions.hpp"
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#include "auto/GameCore/Map/Plot/Reflection/CityAttributes1.inl"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Cache/Map/Functions.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
@@ -240,96 +255,9 @@ void Instance::Initialize(const GameCore::Map::Plot::Instance* plot, bool) {
     m_pkCachedProperties = nullptr;
 }
 
-// Linux XP2 RVA 0x27f7f40
-void Instance::Fill(const GameCore::Map::Plot::Instance* plot, GameCore::Map::Plot::Reflection::Constants1* data) {
-    const auto& source = plot->m_kConstants;
-    data->m_iX = source.m_iX;
-    data->m_iY = source.m_iY;
-    data->m_eTerrainType = source.m_eTerrainType;
-    data->m_eContinentType = source.m_eContinentType;
-    data->m_eRiverEFlowDirection = source.m_eRiverEFlowDirection;
-    data->m_eRiverSEFlowDirection = source.m_eRiverSEFlowDirection;
-    data->m_eRiverSWFlowDirection = source.m_eRiverSWFlowDirection;
-    data->m_iRiverCrossingCount = source.m_iRiverCrossingCount;
-    data->m_cRiverCrossing = source.m_cRiverCrossing;
-    data->m_bNEOfRiver = source.m_bNEOfRiver;
-    data->m_bWOfRiver = source.m_bWOfRiver;
-    data->m_bNWOfRiver = source.m_bNWOfRiver;
-    data->m_bNEOfCliff = source.m_bNEOfCliff;
-    data->m_bWOfCliff = source.m_bWOfCliff;
-    data->m_bNWOfCliff = source.m_bNWOfCliff;
-    data->m_bHills = source.m_bHills;
-    data->m_bRoughFeature = source.m_bRoughFeature;
-    data->m_bIsAdjacentToLand = source.m_bIsAdjacentToLand;
-    data->m_bIsImpassable = source.m_bIsImpassable;
-}
-
-// Linux XP2 RVA 0x27f8040
-void Instance::Fill(const GameCore::Map::Plot::Instance* plot, GameCore::Map::Plot::Reflection::Variants1* data, bool) {
-    const auto& source = plot->m_kVariants;
-    data->m_cUnitCount = source.m_cUnitCount;
-    data->m_eFeatureType = source.m_eFeatureType;
-    data->m_uiFeatureLayoutIndex = source.m_uiFeatureLayoutIndex;
-    data->m_eResourceType = source.m_eResourceType;
-    data->m_iResourceNum = source.m_iResourceNum;
-    data->m_eImprovementType = source.m_eImprovementType;
-    data->m_eImprovementOwner = source.m_eImprovementOwner;
-    data->m_eRouteType = source.m_eRouteType;
-    data->m_eRouteEra = source.m_eRouteEra;
-    data->m_iPlotAppeal = source.m_iPlotAppeal;
-    data->m_bImprovementPillaged = source.m_bImprovementPillaged;
-    data->m_bRoutePillaged = source.m_bRoutePillaged;
-    data->m_bRouteIsBridgey = source.m_bRouteIsBridgey;
-    data->m_bStartingPlot = source.m_bStartingPlot;
-    data->m_bFeatureAdded = source.m_bFeatureAdded;
-    data->m_bIsFeatureVolatile = source.m_bIsFeatureVolatile;
-    data->m_iPlotAppeal = plot->GetAppeal();
-}
-
-// Linux XP2 RVA 0x27f80f0
-void Instance::Fill(const GameCore::Map::Plot::Instance* plot, GameCore::Map::Plot::Reflection::CacheVariants1* data) {
-    data->m_iMovementCost = plot->GetMovementCost();
-    data->m_bChokepoint = plot->GetRegion() && plot->GetRegion()->IsChokepoint(plot->GetLocation());
-    data->m_cWorkerCount = plot->GetWorkerCount();
-    data->m_iDefenseModifier = plot->GetDefenseModifier();
-    const int x = plot->GetX();
-    const int y = plot->GetY();
-    data->m_bValidFoundLocation = GameCore::City::Placement::IsValidFoundLocation(PlayerTypes::NO_PLAYER, x, y) == 1;
-    data->m_bWorkedOverride = plot->IsForcedWorkedState();
-}
-
-// Linux XP2 RVA 0x27f81c0
-void Instance::Update(const GameCore::Map::Plot::Instance* plot, bool) {
-    m_pkArea = plot->m_pkArea;
-    m_pkLandmass = plot->m_pkLandmass;
-    m_pkRegion = plot->m_pkRegion;
-    Fill(plot, &m_kConstants);
-    Fill(plot, &m_kVariants, false);
-    Fill(plot, &m_kCacheVariants);
-    const auto& city = plot->GetCityAttributes();
-    if (city.IsValid()) EditCityAttributes().Update(city.m_kValues);
-    else ClearCityAttributes();
-}
-
-// Linux XP2 RVA 0x27f8250
-void Instance::Update(const EventStream::PlotEntry& event, bool) {
-    GameCore::Cache::Context::EditMap().Update(event, *this);
-    m_kConstants = event.m_kConstants;
-    m_kVariants = event.m_kVariants;
-    m_kCacheVariants = event.m_kCacheVariants;
-    if (event.m_kCityAttributes.IsValid()) EditCityAttributes().Update(event.m_kCityAttributes);
-    else ClearCityAttributes();
-}
-
 // Linux XP2 RVA 0x27f8440
 void Instance::ClearCachedProperties(uint key) {
     if (m_pkCachedProperties) m_pkCachedProperties->RemoveVariant(key);
-}
-
-// Linux XP2 RVA 0x27f8670
-void Instance::Fill(const GameCore::Map::Plot::Instance* plot,
-                    GameCore::Map::Plot::Reflection::CityAttributes1* data, bool) {
-    *data = plot->GetCityAttributes().m_kValues;
 }
 
 // Linux XP2 RVA 0x27f8b90
@@ -349,22 +277,26 @@ GameCore::Map::IInstance & Instance::EditMap() {
 
 namespace GameCore::Cache::Map::Plot {
 
+} // namespace GameCore::Cache::Map::Plot
+
+namespace GameCore::Cache::Map::Plot {
+
 // Linux XP2 RVA 0x27f8690
 void Instance::Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const {
     pkData->m_iX = m_kConstants.m_iX;
     pkData->m_iY = m_kConstants.m_iY;
-    pkData->m_eTerrainType = m_kConstants.m_eTerrainType;
-    pkData->m_eFeatureType = m_kVariants.m_eFeatureType;
+    pkData->m_eTerrainType = static_cast<int16>(m_kConstants.m_eTerrainType);
+    pkData->m_eFeatureType = static_cast<int16>(m_kVariants.m_eFeatureType);
     pkData->m_uiFeatureLayoutIndex = m_kVariants.m_uiFeatureLayoutIndex;
     pkData->m_eContinentType = m_kConstants.m_eContinentType;
-    pkData->m_eResourceType = m_kVariants.m_eResourceType;
+    pkData->m_eResourceType = static_cast<int16>(m_kVariants.m_eResourceType);
     pkData->m_iResourceNum = m_kVariants.m_iResourceNum;
     pkData->m_iMovementCost = GetMovementCost();
     pkData->m_iDefenseModifier = GetDefenseModifier();
-    pkData->m_eImprovementType = m_kVariants.m_eImprovementType;
+    pkData->m_eImprovementType = static_cast<int16>(m_kVariants.m_eImprovementType);
     pkData->m_eDistrictType = static_cast<GameCore::Map::Plot::PackedDistrictType>(GetCityAttributes().GetDistrictType());
     pkData->m_eWonderType = static_cast<GameCore::Map::Plot::PackedBuildingType>(GetCityAttributes().GetWonderType());
-    pkData->m_eRouteType = m_kVariants.m_eRouteType;
+    pkData->m_eRouteType = static_cast<char>(m_kVariants.m_eRouteType);
     pkData->m_eRiverEFlowDirection = m_kConstants.m_eRiverEFlowDirection;
     pkData->m_eRiverSEFlowDirection = m_kConstants.m_eRiverSEFlowDirection;
     pkData->m_eRiverSWFlowDirection = m_kConstants.m_eRiverSWFlowDirection;
@@ -384,6 +316,50 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const
     pkData->m_bWOfCliff = (((((((((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((m_kConstants.m_bNEOfCliff & true) << true);
     pkData->m_bWOfCliff = (((((((((((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -4097) | ((m_kVariants.m_bIsFeatureVolatile >> true) << true);
     pkData->m_bWOfCliff = (((((((((((((((((((((((((((pkData->m_bWOfCliff & true) | m_kVariants.m_bIsFeatureVolatile) & true) | (m_kVariants.m_bIsFeatureVolatile & true)) & true) + m_kConstants.m_bNEOfCliff * 4) & -9) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -17) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -33) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -65) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -129) | ((m_kConstants.m_bNEOfCliff >> true) & true)) & -257) | ((m_kConstants.m_bNEOfCliff >> true) & false)) & -513) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -1025) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -2049) | ((m_kConstants.m_bNEOfCliff & true) << true)) & -4097) | ((m_kVariants.m_bIsFeatureVolatile >> true) << true)) & -8193) | ((m_kVariants.m_bIsFeatureVolatile >> true) << true);
+}
+
+// Linux XP2 RVA 0x27f8040
+void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) {
+    pkData->m_cUnitCount = pkPlot->m_kVariants.m_cUnitCount;
+    pkData->m_eFeatureType = pkPlot->m_kVariants.m_eFeatureType;
+    pkData->m_uiFeatureLayoutIndex = pkPlot->m_kVariants.m_uiFeatureLayoutIndex;
+    pkData->m_eResourceType = pkPlot->m_kVariants.m_eResourceType;
+    pkData->m_iResourceNum = pkPlot->m_kVariants.m_iResourceNum;
+    pkData->m_eImprovementType = pkPlot->m_kVariants.m_eImprovementType;
+    pkData->m_eImprovementOwner = pkPlot->m_kVariants.m_eImprovementOwner;
+    pkData->m_eRouteType = pkPlot->m_kVariants.m_eRouteType;
+    pkData->m_eRouteEra = pkPlot->m_kVariants.m_eRouteEra;
+    pkData->m_iPlotAppeal = pkPlot->m_kVariants.m_iPlotAppeal;
+    pkData->m_bIsFeatureVolatile = (pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile;
+    pkData->m_bIsFeatureVolatile = (((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
+    pkData->m_bIsFeatureVolatile = (((((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
+    pkData->m_bIsFeatureVolatile = (((((((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
+    pkData->m_bIsFeatureVolatile = (((((((((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
+    pkData->m_bIsFeatureVolatile = (((((((((((pkData->m_bIsFeatureVolatile & true) | pkPlot->m_kVariants.m_bIsFeatureVolatile) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true)) & true) | (pkPlot->m_kVariants.m_bIsFeatureVolatile & true);
+    pkData->m_iPlotAppeal = pkPlot->GetAppeal();
+}
+
+// Linux XP2 RVA 0x27f7f40
+void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Constants1 * pkData) {
+    pkData->m_iX = pkPlot->m_kConstants.m_iX;
+    pkData->m_iY = pkPlot->m_kConstants.m_iY;
+    pkData->m_eTerrainType = pkPlot->m_kConstants.m_eTerrainType;
+    pkData->m_eContinentType = pkPlot->m_kConstants.m_eContinentType;
+    pkData->m_eRiverEFlowDirection = pkPlot->m_kConstants.m_eRiverEFlowDirection;
+    pkData->m_eRiverSEFlowDirection = pkPlot->m_kConstants.m_eRiverSEFlowDirection;
+    pkData->m_eRiverSWFlowDirection = pkPlot->m_kConstants.m_eRiverSWFlowDirection;
+    pkData->m_iRiverCrossingCount = pkPlot->m_kConstants.m_iRiverCrossingCount;
+    pkData->m_cRiverCrossing = pkPlot->m_kConstants.m_cRiverCrossing;
+    pkData->m_bNEOfCliff = (pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
+    pkData->m_bNEOfCliff = (((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
+    pkData->m_bNEOfCliff = (((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
+    pkData->m_bNEOfCliff = (((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
+    pkData->m_bNEOfCliff = (((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false);
+    pkData->m_bNEOfCliff = (((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false);
+    pkData->m_bNEOfCliff = (((((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | pkPlot->m_kConstants.m_bNEOfCliff;
+    pkData->m_bNEOfCliff = (((((((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | pkPlot->m_kConstants.m_bNEOfCliff) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
+    pkData->m_bNEOfCliff = (((((((((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | pkPlot->m_kConstants.m_bNEOfCliff) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
+    pkData->m_bNEOfCliff = (((((((((((((((((((pkData->m_bNEOfCliff & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & false)) & true) | pkPlot->m_kConstants.m_bNEOfCliff) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true)) & true) | (pkPlot->m_kConstants.m_bNEOfCliff & true);
 }
 
 // Linux XP2 RVA 0x27f8990
@@ -407,22 +383,29 @@ void Instance::Fill(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bO
     pkData->m_iPlotAppeal = GetAppeal();
 }
 
+// Linux XP2 RVA 0x27f8670
+void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) {
+    auto& cityAttributes = pkPlot->GetCityAttributes();
+    pkData->m_idWorkingCity = cityAttributes.m_kValues.m_idWorkingCity;
+    pkData->m_uiPlotYieldEffect = cityAttributes.m_kValues.m_uiPlotYieldEffect;
+}
+
 // Linux XP2 RVA 0x27f8470
 void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) {
     pkData->m_iX = pkPlot->m_kConstants.m_iX;
     pkData->m_iY = pkPlot->m_kConstants.m_iY;
-    pkData->m_eTerrainType = pkPlot->m_kConstants.m_eTerrainType;
-    pkData->m_eFeatureType = pkPlot->m_kVariants.m_eFeatureType;
+    pkData->m_eTerrainType = static_cast<int16>(pkPlot->m_kConstants.m_eTerrainType);
+    pkData->m_eFeatureType = static_cast<int16>(pkPlot->m_kVariants.m_eFeatureType);
     pkData->m_uiFeatureLayoutIndex = pkPlot->m_kVariants.m_uiFeatureLayoutIndex;
     pkData->m_eContinentType = pkPlot->m_kConstants.m_eContinentType;
-    pkData->m_eResourceType = pkPlot->m_kVariants.m_eResourceType;
+    pkData->m_eResourceType = static_cast<int16>(pkPlot->m_kVariants.m_eResourceType);
     pkData->m_iResourceNum = pkPlot->m_kVariants.m_iResourceNum;
     pkData->m_iMovementCost = pkPlot->GetMovementCost();
     pkData->m_iDefenseModifier = pkPlot->GetDefenseModifier();
-    pkData->m_eImprovementType = pkPlot->m_kVariants.m_eImprovementType;
+    pkData->m_eImprovementType = static_cast<int16>(pkPlot->m_kVariants.m_eImprovementType);
     pkData->m_eDistrictType = static_cast<GameCore::Map::Plot::PackedDistrictType>(pkPlot->GetCityAttributes().GetDistrictType());
     pkData->m_eWonderType = static_cast<GameCore::Map::Plot::PackedBuildingType>(pkPlot->GetCityAttributes().GetWonderType());
-    pkData->m_eRouteType = pkPlot->m_kVariants.m_eRouteType;
+    pkData->m_eRouteType = static_cast<char>(pkPlot->m_kVariants.m_eRouteType);
     pkData->m_eRiverEFlowDirection = pkPlot->m_kConstants.m_eRiverEFlowDirection;
     pkData->m_eRiverSEFlowDirection = pkPlot->m_kConstants.m_eRiverSEFlowDirection;
     pkData->m_eRiverSWFlowDirection = pkPlot->m_kConstants.m_eRiverSWFlowDirection;
@@ -477,6 +460,38 @@ void Instance::Update(const GameCore::Cache::Map::EventStream::PlotPropertiesEnt
         ClearCachedProperties(kEventData.m_hKey);
         return;
     }
+}
+
+// Linux XP2 RVA 0x27f81c0
+void Instance::Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdateChildObjects) {
+    m_pkArea = pkPlot->m_pkArea;
+    m_pkLandmass = pkPlot->m_pkLandmass;
+    m_pkRegion = pkPlot->m_pkRegion;
+    Fill(pkPlot, &m_kConstants);
+    Fill(pkPlot, &m_kVariants, false);
+    Fill(pkPlot, &m_kCacheVariants);
+    auto& cityAttributes = pkPlot->GetCityAttributes();
+    if (cityAttributes.IsValid()) {
+        auto& cityAttributes2 = EditCityAttributes();
+        cityAttributes2.Update(cityAttributes.m_kValues);
+        return;
+    }
+    ClearCityAttributes();
+}
+
+// Linux XP2 RVA 0x27f8250
+void Instance::Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, bool bUpdateChildObjects) {
+    GameCore::Cache::Context::EditMap().Update(kEventData, *this);
+    m_kConstants.m_cRiverCrossing = kEventData.m_kConstants.m_cRiverCrossing;
+    m_kConstants.m_iX = kEventData.m_kConstants.m_iX;
+    m_kVariants.m_cUnitCount = kEventData.m_kVariants.m_cUnitCount;
+    m_kVariants.m_eFeatureType = kEventData.m_kVariants.m_eFeatureType;
+    m_kCacheVariants = kEventData.m_kCacheVariants;
+    if (kEventData.m_kCityAttributes.IsValid()) {
+        EditCityAttributes().Update(kEventData.m_kCityAttributes);
+        return;
+    }
+    ClearCityAttributes();
 }
 
 // Linux XP2 RVA 0x27f8460

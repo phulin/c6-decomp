@@ -1,3 +1,9 @@
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/BuildingTypes.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/Cache/Lua/XP2/IPlayerCulture.hpp"
 #include "Platform/Memory.hpp"
@@ -45,21 +51,41 @@ int32 IPlayerCulture::lIsEverAutoThemable(lua_State * L) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// Linux XP2 RVA 0x2813660
-int32 IPlayerCulture::lGetTurnsUntilDominant(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsUntilDominant(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2))));
-    return 1;
-}
-
 // Linux XP2 RVA 0x28136b0
 int32 IPlayerCulture::lGetTurnsUntilVictory(lua_State * L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsUntilVictory());
     return 1;
 }
 
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x28136e0
+int32 IPlayerCulture::lCanPolicyBeSlotted(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->CanPolicyBeSlotted(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813660
+int32 IPlayerCulture::lGetTurnsUntilDominant(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetTurnsUntilDominant(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
 // Linux XP2 RVA 0x28137a0
 int32 IPlayerCulture::lIsAutoThemedEligible(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 1, true)->IsEverAutoThemable(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 2))));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsEverAutoThemable(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813740
+int32 IPlayerCulture::lIsPolicyBanned(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsPolicyBanned(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
     return 1;
 }
 

@@ -1,3 +1,27 @@
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Exports/PlayerCities.hpp"
+#include "GameCore/Player/CultureAccess.inl"
+#include "GameCore/Exports/PlayerCulture.hpp"
+#include "GameCore/Player/InstanceEditDiplomacy.inl"
+#include "GameCore/Exports/PlayerDiplomacy.hpp"
+#include "GameCore/Exports/PlayerDistricts.hpp"
+#include "auto/GameCore/Player/Instance.inl"
+#include "GameCore/Exports/PlayerGreatPeoplePoints.hpp"
+#include "GameCore/Exports/PlayerInfluence.hpp"
+#include "GameCore/Exports/InfluenceMap.hpp"
+#include "GameCore/Player/InstanceEditReligion.inl"
+#include "GameCore/Exports/PlayerReligion.hpp"
+#include "GameCore/Exports/PlayerTechs.hpp"
+#include "GameCore/Exports/PlayerTrade.hpp"
+#include "GameCore/Player/InstanceEditTreasury.inl"
+#include "GameCore/Exports/PlayerTreasury.hpp"
+#include "GameCore/Exports/PlayerUnits.hpp"
+#include "GameCore/Player/ReligionAccess.inl"
+#include "GameCore/Player/TreasuryAccess.inl"
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Cache/Lua/IPlayer.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
@@ -53,11 +77,6 @@ GameCore::PlayerTypes Player::GetID() const {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-
-// Linux XP2 RVA 0x2c8c550
-void Player::Destroy() {
-    DecrementReference();
-}
 
 // Linux XP2 RVA 0x2c8d110
 void Player::FillCache(GameCore::Player::Reflection::Constants1 * pkData) const {
@@ -157,6 +176,75 @@ bool Player::PreviouslyActiveThisTurn() const {
 bool Player::WasEverAlive() const {
     if (m_pkPlayer) return m_pkPlayer->WasEverAlive();
     return m_pkCachePlayer->WasEverAlive();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8c550
+void Player::Destroy() {
+    DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c8cd50
+GameCore::Interfaces::IPlayerCities1 * Player::EditCities() {
+    return new GameCore::Exports::PlayerCities(&m_pkPlayer->EditCities());
+}
+
+// Linux XP2 RVA 0x2c8c8d0
+GameCore::Interfaces::IPlayerCulture1 * Player::EditCulture() {
+    return new GameCore::Exports::PlayerCulture(&m_pkPlayer->EditCulture());
+}
+
+// Linux XP2 RVA 0x2c8c990
+GameCore::Interfaces::IPlayerDiplomacy1 * Player::EditDiplomacy() {
+    return new GameCore::Exports::PlayerDiplomacy(&m_pkPlayer->EditDiplomacy());
+}
+
+// Linux XP2 RVA 0x2c8ce10
+GameCore::Interfaces::IPlayerDistricts1 * Player::EditDistricts() {
+    return new GameCore::Exports::PlayerDistricts(&m_pkPlayer->EditDistricts());
+}
+
+// Linux XP2 RVA 0x2c8ced0
+GameCore::Interfaces::IPlayerGreatPeoplePoints1 * Player::EditGreatPeoplePoints() {
+    return new GameCore::Exports::PlayerGreatPeoplePoints(&m_pkPlayer->EditGreatPeoplePoints());
+}
+
+// Linux XP2 RVA 0x2c8cf90
+GameCore::Interfaces::IPlayerInfluence1 * Player::EditInfluence() {
+    return new GameCore::Exports::PlayerInfluence(&m_pkPlayer->EditInfluence());
+}
+
+// Linux XP2 RVA 0x2c8cbd0
+GameCore::Interfaces::IPlayerReligion1 * Player::EditReligion() {
+    return new GameCore::Exports::PlayerReligion(&m_pkPlayer->EditReligion());
+}
+
+// Linux XP2 RVA 0x2c8c810
+GameCore::Interfaces::IPlayerTechs1 * Player::EditTechs() {
+    return new GameCore::Exports::PlayerTechs(&m_pkPlayer->EditTechs());
+}
+
+// Linux XP2 RVA 0x2c8ca50
+GameCore::Interfaces::IPlayerTrade1 * Player::EditTrade() {
+    return new GameCore::Exports::PlayerTrade(&m_pkPlayer->EditTrade());
+}
+
+// Linux XP2 RVA 0x2c8cb10
+GameCore::Interfaces::IPlayerTreasury1 * Player::EditTreasury() {
+    return new GameCore::Exports::PlayerTreasury(&m_pkPlayer->EditTreasury());
+}
+
+// Linux XP2 RVA 0x2c8cc90
+GameCore::Interfaces::IPlayerUnits1 * Player::EditUnits() {
+    return new GameCore::Exports::PlayerUnits(&m_pkPlayer->EditUnits());
+}
+
+// Linux XP2 RVA 0x2c8d130
+void Player::Push(lua_State * L) const {
+    GameCore::Cache::Lua::IPlayer::PushPlayer(L, m_pkCachePlayer->GetID());
 }
 
 } // namespace GameCore::Exports

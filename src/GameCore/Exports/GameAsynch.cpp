@@ -1,3 +1,6 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Game/Processor.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Exports/Context.hpp"
@@ -118,12 +121,6 @@ uint32 GameAsynch::GetBasePhaseTimeLimit() const {
     return 0;
 }
 
-// Linux XP2 RVA 0x2c86df0
-int GameAsynch::GetCurrentTurn() const {
-    if (m_pkGame) return m_pkGame->GetCurrentGameTurn();
-    return m_pkCacheGame->GetCurrentGameTurn();
-}
-
 // Linux XP2 RVA 0x2c86dc0
 GameCore::PlayerTypes GameAsynch::GetFirstTurnActiveHuman() const {
     if (m_pkGame) return m_pkGame->GetPlayerManager().GetFirstTurnActiveHuman();
@@ -136,11 +133,6 @@ uint32 GameAsynch::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bo
     return 0;
 }
 
-// Linux XP2 RVA 0x2c86de0
-GameCore::PlayerTypes GameAsynch::GetPlayerProcessingAutomation() const {
-    return GameCore::Player::Processor::GetPlayerProcessingAutomation();
-}
-
 // Linux XP2 RVA 0x2c86d40
 bool GameAsynch::IsHumanFirstActivated() const {
     if (m_pkGame) return m_pkGame->IsHumanFirstActivated();
@@ -151,6 +143,21 @@ bool GameAsynch::IsHumanFirstActivated() const {
 bool GameAsynch::IsTurnProcessing() const {
     if (m_pkGame) return m_pkGame->IsTurnProcessing();
     return false;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c86df0
+int GameAsynch::GetCurrentTurn() const {
+    if (m_pkGame) return m_pkGame->GetCurrentGameTurn();
+    return m_pkCacheGame->GetCurrentGameTurn();
+}
+
+// Linux XP2 RVA 0x2c86de0
+GameCore::PlayerTypes GameAsynch::GetPlayerProcessingAutomation() const {
+    return GameCore::Player::Processor::GetPlayerProcessingAutomation();
 }
 
 } // namespace GameCore::Exports
