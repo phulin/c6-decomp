@@ -196,8 +196,8 @@ static GameCore::UnitTypes GetNextUpgrade(
     const GameCore::Definition::UnitReference& pkUnit,
     const GameCore::Player::Instance* pkPlayer) {
     const auto& kUpgrades = pkUnit->GetUpgradeUnitCollection();
-    auto kUpgrade = kUpgrades.begin();
     const auto kEnd = kUpgrades.end();
+    auto kUpgrade = kUpgrades.begin();
     GameCore::UnitTypes eUpgrade = static_cast<GameCore::UnitTypes>(-1);
     for (; kUpgrade != kEnd; ++kUpgrade) {
         const auto* pkUpgradeUnit = (*kUpgrade)->GetUpgradeUnitReference();
@@ -229,7 +229,7 @@ static bool CheckForUnitUpgradeCycle(
     GameCore::UnitTypes eFast = GetNextUpgrade(eSlow, pkPlayer);
     while (eSlow != static_cast<GameCore::UnitTypes>(-1) &&
            eFast != static_cast<GameCore::UnitTypes>(-1)) {
-        if (eSlow == eFast) return true;
+        if (eFast == eSlow) return true;
         eSlow = GetNextUpgrade(eSlow, pkPlayer);
         eFast = GetNextUpgrade(GetNextUpgrade(eFast, pkPlayer), pkPlayer);
     }
@@ -281,7 +281,8 @@ int Instance::GetUpgradeCost(GameCore::UnitTypes eCurrentUnit, GameCore::UnitTyp
                              const GameCore::Player::Instance* pkPlayer, int iDiscount,
                              GameCore::MilitaryFormationTypes eMilitaryFormation,
                              const GameCore::Unit::Instance* pkReferenceUnit) {
-    if (pkPlayer->IsBarbarian() || eUpgradeUnit == static_cast<GameCore::UnitTypes>(-1)) return 0;
+    if (pkPlayer->IsBarbarian()) return 0;
+    if (eUpgradeUnit == static_cast<GameCore::UnitTypes>(-1)) return 0;
 
     GameCore::FixedPoint xUpgradeCost(
         GameCore::Context::Globals::GetParameters()->UPGRADE_BASE_COST());
@@ -372,37 +373,38 @@ GameCore::UnitTypes Instance::HasAvailableReplacementForUnit(
     GameCore::UnitTypes eUnit, const GameCore::Player::Instance& kPlayer) {
     const auto* pkUnit = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
     const auto& kReplacements = pkUnit->GetReplacedByCollection();
-    if (kReplacements.GetCount() == 0) return static_cast<GameCore::UnitTypes>(-1);
+    if (kReplacements.GetCount() != 0) {
+        auto kReplacement = kReplacements.begin();
+        const auto kEnd = kReplacements.end();
+        for (; kReplacement != kEnd; ++kReplacement) {
+            const auto* pkReplacement = *kReplacement;
+            if (!pkReplacement) continue;
+            const auto* pkReplacementUnit = pkReplacement->GetReplacementUnitReference();
+            const GameCore::UnitTypes eReplacement =
+                static_cast<GameCore::UnitTypes>(pkReplacementUnit->GetCollectionIndex());
+            const auto* pkReplacementDefinition =
+                GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eReplacement));
+            const bool bCanEverTrain = kPlayer.GetUnits().CanEverTrain(eReplacement);
+            if (!pkReplacementDefinition || !bCanEverTrain) continue;
 
-    auto kReplacement = kReplacements.begin();
-    const auto kEnd = kReplacements.end();
-    for (; kReplacement != kEnd; ++kReplacement) {
-        const auto* pkReplacement = *kReplacement;
-        if (!pkReplacement) continue;
-        const auto* pkReplacementUnit = pkReplacement->GetReplacementUnitReference();
-        const GameCore::UnitTypes eReplacement =
-            static_cast<GameCore::UnitTypes>(pkReplacementUnit->GetCollectionIndex());
-        const auto* pkReplacementDefinition =
-            GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eReplacement));
-        const bool bCanEverTrain = kPlayer.GetUnits().CanEverTrain(eReplacement);
-        if (!pkReplacementDefinition || !bCanEverTrain) continue;
-
-        const auto* pkTechnology = pkReplacementDefinition->GetPrereqTechReference();
-        if (pkTechnology) {
-            const GameCore::TechTypes eTechnology =
-                static_cast<GameCore::TechTypes>(pkTechnology->GetCollectionIndex());
-            if (!kPlayer.GetTechs().HasTech(eTechnology))
-                return static_cast<GameCore::UnitTypes>(-1);
+            const auto* pkTechnology = pkReplacementDefinition->GetPrereqTechReference();
+            if (pkTechnology) {
+                const GameCore::TechTypes eTechnology =
+                    static_cast<GameCore::TechTypes>(pkTechnology->GetCollectionIndex());
+                if (!kPlayer.GetTechs().HasTech(eTechnology))
+                    return static_cast<GameCore::UnitTypes>(-1);
+            }
+            const auto* pkCivic = pkReplacementDefinition->GetPrereqCivicReference();
+            if (pkCivic) {
+                const GameCore::CivicTypes eCivic =
+                    static_cast<GameCore::CivicTypes>(pkCivic->GetCollectionIndex());
+                if (!kPlayer.GetCulture().HasCivic(eCivic))
+                    return static_cast<GameCore::UnitTypes>(-1);
+            }
+            return static_cast<GameCore::UnitTypes>(
+                pkReplacementDefinition->GetCollectionIndex());
         }
-        const auto* pkCivic = pkReplacementDefinition->GetPrereqCivicReference();
-        if (pkCivic) {
-            const GameCore::CivicTypes eCivic =
-                static_cast<GameCore::CivicTypes>(pkCivic->GetCollectionIndex());
-            if (!kPlayer.GetCulture().HasCivic(eCivic))
-                return static_cast<GameCore::UnitTypes>(-1);
-        }
-        return static_cast<GameCore::UnitTypes>(
-            pkReplacementDefinition->GetCollectionIndex());
+        return static_cast<GameCore::UnitTypes>(-1);
     }
     return static_cast<GameCore::UnitTypes>(-1);
 }
@@ -502,10 +504,9 @@ void Instance::UnitMoved(const GameCore::Unit::Instance* pkUnit,
     const GameCore::PlotCoord kLocation = pkUnit->GetLocation();
     if (!kLocation.IsValid()) return;
 
-    const GameCore::PlayerTypes eOwner = pkUnit->GetOwner();
     const auto& kAlive = GameCore::Player::Manager::GetInstance().GetAlive();
     for (const auto* pkPlayer : kAlive) {
-        if (pkPlayer->GetID() == eOwner) continue;
+        if (pkPlayer->GetID() == pkUnit->GetOwner()) continue;
         if (GameCore::Context::Globals::GetPlayerVisibility(pkPlayer->GetID()).IsVisible(kLocation))
             ViewUnit(pkPlayer->GetID(), pkUnit);
 
@@ -651,53 +652,54 @@ GameCore::UnitTypes Instance::GetUpgradeUnitTypeForGoodyHut(
         return static_cast<GameCore::UnitTypes>(-1);
 
     const auto* pkUnitDefinition = pkUnit->GetDefinition();
-    if (!pkUnitDefinition) return static_cast<GameCore::UnitTypes>(-1);
+    if (pkUnitDefinition) {
+        for (const GameCore::Definition::UnitUpgrade* it :
+             pkUnitDefinition->GetUpgradeUnitCollection()) {
+            const GameCore::Definition::UnitReference& pkUpgradeUnit =
+                it->GetUpgradeUnitReference();
+            GameCore::UnitTypes eUpgradeUnit =
+                static_cast<GameCore::UnitTypes>(pkUpgradeUnit->GetCollectionIndex());
 
-    for (const GameCore::Definition::UnitUpgrade* it :
-         pkUnitDefinition->GetUpgradeUnitCollection()) {
-        const GameCore::Definition::UnitReference& pkUpgradeUnit =
-            it->GetUpgradeUnitReference();
-        GameCore::UnitTypes eUpgradeUnit =
-            static_cast<GameCore::UnitTypes>(pkUpgradeUnit->GetCollectionIndex());
+            const GameCore::Player::Instance* pkPlayer =
+                &GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+            const auto* pkCurrentPlayerEra = GameCore::Definitions::GetEraDefinitions().At(
+                static_cast<uint>(pkPlayer->GetEra()));
+            const auto* pkUpgradeDefinition =
+                GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
+            const auto& kEras = GameCore::Definitions::GetEraDefinitions();
+            int iUpgradeUnitEra = 0;
 
-        const GameCore::Player::Instance* pkPlayer =
-            &GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-        const auto* pkCurrentPlayerEra = GameCore::Definitions::GetEraDefinitions().At(
-            static_cast<uint>(pkPlayer->GetEra()));
-        const auto* pkUpgradeDefinition =
-            GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
-        const auto& kEras = GameCore::Definitions::GetEraDefinitions();
-        int iUpgradeUnitEra = 0;
+            if (const auto* pkTechnologyReference =
+                    pkUpgradeDefinition->GetPrereqTechReference()) {
+                const auto& pkRequiredTech = *pkTechnologyReference;
+                const GameCore::TechTypes eTech =
+                    static_cast<GameCore::TechTypes>(pkRequiredTech.GetCollectionIndex());
+                const auto* prereqTech = GameCore::Definitions::GetTechnologyDefinitions().At(
+                    static_cast<uint>(eTech));
+                const uint eraHash = GameCore::Utilities::MakeHash(prereqTech->GetEraType());
+                const auto* pkEra = kEras.Find(eraHash);
+                const int iChronologyIndex = pkEra->GetChronologyIndex();
+                iUpgradeUnitEra = iChronologyIndex;
+            }
+            if (const auto* pkCivicReference =
+                    pkUpgradeDefinition->GetPrereqCivicReference()) {
+                const auto& pkRequiredCivic = *pkCivicReference;
+                const GameCore::CivicTypes eCivic =
+                    static_cast<GameCore::CivicTypes>(pkRequiredCivic.GetCollectionIndex());
+                const auto* prereqCivic = GameCore::Definitions::GetCivicDefinitions().At(
+                    static_cast<uint>(eCivic));
+                const uint eraHash = GameCore::Utilities::MakeHash(prereqCivic->GetEraType());
+                const auto* pkEra = kEras.Find(eraHash);
+                const int iChronologyIndex = pkEra->GetChronologyIndex();
+                iUpgradeUnitEra = iChronologyIndex;
+            }
 
-        if (const auto* pkTechnologyReference =
-                pkUpgradeDefinition->GetPrereqTechReference()) {
-            const auto& pkRequiredTech = *pkTechnologyReference;
-            const GameCore::TechTypes eTech =
-                static_cast<GameCore::TechTypes>(pkRequiredTech.GetCollectionIndex());
-            const auto* prereqTech = GameCore::Definitions::GetTechnologyDefinitions().At(
-                static_cast<uint>(eTech));
-            const uint eraHash = GameCore::Utilities::MakeHash(prereqTech->GetEraType());
-            const auto* pkEra = kEras.Find(eraHash);
-            const int iChronologyIndex = pkEra->GetChronologyIndex();
-            iUpgradeUnitEra = iChronologyIndex;
+            if (eUpgradeUnit != static_cast<GameCore::UnitTypes>(-1)) {
+                iUpgradeUnitEra -= pkCurrentPlayerEra->GetChronologyIndex();
+                if (iUpgradeUnitEra < 2) return eUpgradeUnit;
+            }
         }
-        if (const auto* pkCivicReference =
-                pkUpgradeDefinition->GetPrereqCivicReference()) {
-            const auto& pkRequiredCivic = *pkCivicReference;
-            const GameCore::CivicTypes eCivic =
-                static_cast<GameCore::CivicTypes>(pkRequiredCivic.GetCollectionIndex());
-            const auto* prereqCivic = GameCore::Definitions::GetCivicDefinitions().At(
-                static_cast<uint>(eCivic));
-            const uint eraHash = GameCore::Utilities::MakeHash(prereqCivic->GetEraType());
-            const auto* pkEra = kEras.Find(eraHash);
-            const int iChronologyIndex = pkEra->GetChronologyIndex();
-            iUpgradeUnitEra = iChronologyIndex;
-        }
-
-        if (eUpgradeUnit != static_cast<GameCore::UnitTypes>(-1)) {
-            iUpgradeUnitEra -= pkCurrentPlayerEra->GetChronologyIndex();
-            if (iUpgradeUnitEra < 2) return eUpgradeUnit;
-        }
+        return static_cast<GameCore::UnitTypes>(-1);
     }
     return static_cast<GameCore::UnitTypes>(-1);
 }

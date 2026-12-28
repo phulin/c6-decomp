@@ -121,8 +121,7 @@ bool ReadMapConfiguration(GameCore::WorldBuilder::IDatabasePtr pkDatabase,
         "SELECT Name, Value from MapAttributes", -1));
     while (pQuery && pQuery->Step()) {
         int i = 0;
-        const char* name = pQuery->GetText(i++);
-        ApplyMapAttribute(kConfig, name, pQuery->GetText(i++));
+        ApplyMapAttribute(kConfig, pQuery->GetText(i++), pQuery->GetText(i++));
     }
     return bSuccess;
 }
@@ -162,8 +161,7 @@ bool ReadMap(IDatabasePtr pkDatabase, GameCore::Map::Instance* pkMap) {
     if (pQuery) {
         while (pQuery->Step()) {
             int i = 0;
-            const char* name = pQuery->GetText(i++);
-            ApplyMapAttribute(pkMap, name, pQuery->GetText(i++));
+            ApplyMapAttribute(pkMap, pQuery->GetText(i++), pQuery->GetText(i++));
         }
     }
     return bSuccess;

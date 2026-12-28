@@ -41,8 +41,8 @@ static GameCore::SlotStatus GetSlotType(const char* text) {
     if (!Platform::_stricmp(text, "AI")) return GameCore::SlotStatus(1);
     if (!Platform::_stricmp(text, "Closed")) return GameCore::SlotStatus(2);
     if (!Platform::_stricmp(text, "Human")) return GameCore::SlotStatus(3);
-    if (Platform::_stricmp(text, "Taken")) return GameCore::SlotStatus(3);
-    return GameCore::SlotStatus(!Platform::_stricmp(text, "Observer") ? 4 : 0);
+    if (!Platform::_stricmp(text, "Taken")) return GameCore::SlotStatus(!Platform::_stricmp(text, "Observer") ? 4 : 0);
+    return GameCore::SlotStatus(3);
 }
 
 // Linux XP2 RVA 0x2d70290

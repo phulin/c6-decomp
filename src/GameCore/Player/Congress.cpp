@@ -325,7 +325,7 @@ int Congress::GetResolutionEffectRefundPercent(ResolutionTypes resolution, int e
     uint total = 0;
     for (const auto& row : m_vResolutionEffectRefunds.get())
         if (row.eResolution == resolution && row.iWhichEffect == effect) total += row.iRefundPercent;
-    return std::min(100, std::max(0, static_cast<int>(total)));
+    return (100 > std::max(0, static_cast<int>(total)) ? std::max(0, static_cast<int>(total)) : 100);
 }
 
 // Linux XP2 RVA 0x2a66ed0

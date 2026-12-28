@@ -138,13 +138,11 @@ bool FormArmy::CanStart(const GameCore::Unit::Instance* pkUnit,
                 eastl::fixed_vector_allocator<8, 32, 8, 0, true, eastl::allocator>>;
             eastl::fixed_vector<GameCore::Player::ComponentID, 32, true, eastl::allocator>
                 candidates;
-            const GameCore::Map::Instance* pMap = GameCore::Context::Globals::GetMap();
-            const auto& location = pkUnit->GetLocation();
             const auto& unitContainer = GameCore::Context::Globals::GetMap()->GetUnits();
             const uint layer = pkUnit->GetLocationLayer();
             for (int direction = 0; direction < 6; ++direction) {
-                const GameCore::Map::Plot::Instance* pPlot = pMap->GetAdjacentPlot(
-                    location, static_cast<GameCore::DirectionTypes>(direction));
+                const GameCore::Map::Plot::Instance* pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
+                    pkUnit->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
                 if (!pPlot) continue;
 
                 const auto& units = unitContainer.GetUnits(pPlot->GetLocation(), layer);

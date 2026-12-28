@@ -27,10 +27,9 @@ void AdjustBuildingPurchaseCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2345420
 bool AdjustBuildingPurchaseCost::Initialize(const GameEffects::EffectParameters & parameters) {
-    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
     ArgumentProcessor args(parameters);
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
-    m_eBuildingType = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
+    m_eBuildingType = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
     return true;
 }
 

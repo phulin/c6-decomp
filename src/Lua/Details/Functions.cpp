@@ -51,20 +51,22 @@ GameCore::Player::ComponentID Get<GameCore::Player::ComponentID>(lua_State* L, i
 
 // Linux XP2 RVA 0x2ce7790
 bool Get(lua_State* L, GameCore::Player::ComponentID* value, int index) {
-    if (!lua_istable(L, index)) return false;
-    lua_getfield(L, index, "player");
-    const auto player = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, -1));
-    lua_pop(L, 1);
-    lua_getfield(L, index, "type");
-    const auto type = static_cast<GameCore::Player::ComponentID::Type>(lua_tointeger(L, -1));
-    lua_pop(L, 1);
-    lua_getfield(L, index, "id");
-    const auto id = lua_tointeger(L, -1);
-    lua_pop(L, 1);
-    value->SetPlayer(player);
-    value->SetID(id);
-    value->SetType(type);
-    return true;
+    if (lua_istable(L, index)) {
+        lua_getfield(L, index, "player");
+        const auto player = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, -1));
+        lua_pop(L, 1);
+        lua_getfield(L, index, "type");
+        const auto type = static_cast<GameCore::Player::ComponentID::Type>(lua_tointeger(L, -1));
+        lua_pop(L, 1);
+        lua_getfield(L, index, "id");
+        const auto id = lua_tointeger(L, -1);
+        lua_pop(L, 1);
+        value->SetPlayer(player);
+        value->SetID(id);
+        value->SetType(type);
+        return true;
+    }
+    return false;
 }
 
 } // namespace Lua::Details

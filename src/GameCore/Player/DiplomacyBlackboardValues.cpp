@@ -152,7 +152,7 @@ GameCore::FixedPoint DiplomacyBlackboard::GetDiplomaticModifierFrom(GameCore::Pl
     GameCore::FixedPoint mod(0);
     const auto & modifiers = m_diplomaticModifiers[static_cast<size_t>(opponent)];
     for (const auto & modifier : modifiers) {
-        if (modifier.first == modifierId && (vis == GameCore::DiplomaticVisibilityTypes(-1) || modifier.second.Visibility() <= vis)) {
+        if (modifierId == modifier.first && (vis == GameCore::DiplomaticVisibilityTypes(-1) || modifier.second.Visibility() <= vis)) {
             mod += modifier.second.Value();
         }
     }

@@ -126,12 +126,10 @@ void TrackedValue::save(Serialization::OStream& saveTo) const {
     saveTo << static_cast<int>(m_Steps.size());
     for (const TrackedStep& rStep : m_Steps) {
         {
-            TrackedValuePriority priority = std::get<3>(rStep);
-            saveTo << priority;
+            saveTo << std::get<3>(rStep);
         }
         {
-            TrackedValueId id = std::get<2>(rStep);
-            saveTo << id;
+            saveTo << std::get<2>(rStep);
         }
         {
             Localization::String savedString(std::get<1>(rStep));

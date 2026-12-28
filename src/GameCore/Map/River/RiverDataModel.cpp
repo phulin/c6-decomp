@@ -125,8 +125,7 @@ Localization::String RiverDataModel::GetRiverName(NamedRiverTypes eRiver) const 
                 const auto & kRivers = GameCore::Definitions::GetNamedRiverDefinitions();
                 const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
                 if (pkRiverDef) {
-                    Localization::String szTemp = Localization::Lookup(pkRiverDef->GetName());
-                    szReturnValue = szTemp;
+                    szReturnValue = Localization::Lookup(pkRiverDef->GetName());
                 }
             }
         }
@@ -405,7 +404,7 @@ Instance * RiverDataModel::EditRiverAtEdge(int iPlotIndex, DirectionTypes eEdgeD
 // Linux XP2 RVA 0x2de5ab0
 int RiverDataModel::GetNumFloodableRivers() const {
     uint count = 0;
-    for (auto* river : m_aRivers) count += river->IsFloodable();
+    for (auto* river : m_aRivers) if (river->IsFloodable()) ++count;
     return static_cast<int>(count);
 }
 

@@ -387,22 +387,19 @@ void Movement::MoveTo(GameCore::Formation::Instance * pkFormation, const GameCor
     GameCore::Unit::Placement::Set(pkFormation, kLocation, 2, 0);
     pkFormation->FinishMoves();
     if (Context::Globals::GetParameters()->TRADE_ROUTE_PLACES_ROADS()) {
-        auto & pkRouteBuilder = pMap->GetRouteBuilder();
-        const auto eRouteType = pkRouteBuilder.GetBestRouteToBuild(
+        const auto eRouteType = pMap->GetRouteBuilder().GetBestRouteToBuild(
             pLocation, pkFormation->GetOwner(), static_cast<UnitTypes>(-1));
         if (eRouteType != static_cast<RouteTypes>(-1) &&
             pMap->GetRouteBuilder().CanHaveRoute(pLocation, eRouteType)) {
             if (pLocation->GetRouteType() != eRouteType || pLocation->IsRoutePillaged()) {
                 auto * pkEditMap = Context::Globals::EditMap();
-                auto & pkBuilder = pkEditMap->GetRouteBuilder();
                 auto * pkEditMapForPlot = Context::Globals::EditMap();
                 auto * pkEditPlot = pkEditMapForPlot->EditPlot(pLocation->GetIndex());
-                pkBuilder.SetRouteType(pkEditPlot, eRouteType, pkFormation->GetOwner());
+                pkEditMap->GetRouteBuilder().SetRouteType(pkEditPlot, eRouteType, pkFormation->GetOwner());
             }
         }
         if (pLocation->IsRoute()) {
-            auto & pkBuilder = GameCore::Map::EditInstance().GetRouteBuilder();
-            auto nConnectivityMask = pkBuilder.CalculateRouteConnectivity(pLocation, 0x3f);
+            auto nConnectivityMask = GameCore::Map::EditInstance().GetRouteBuilder().CalculateRouteConnectivity(pLocation, 0x3f);
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pLocation->GetLocation(),
                 nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
@@ -452,15 +449,18 @@ MovementPathFinder * Movement::AcquirePathFinder() {
 // Linux XP2 RVA 0x2c10620
 bool Movement::TestPath(PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
     auto* finder = ms_kInstance.AcquirePathFinder();
-    if (!finder) return false;
-    const bool result = TestPath(finder, ePlayer, kFromLocation, kToLocation, uiModifiers, pkPath);
-    finder->ReleaseLock();
-    return result;
+    if (finder) {
+        const bool result = TestPath(finder, ePlayer, kFromLocation, kToLocation, uiModifiers, pkPath);
+        finder->ReleaseLock();
+        return result;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c10690
 bool Movement::TestPath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
-    return pkPathFinder && ms_kInstance.GeneratePath(pkPathFinder, ePlayer, kFromLocation, kToLocation, uiModifiers, pkPath);
+    if (pkPathFinder) return ms_kInstance.GeneratePath(pkPathFinder, ePlayer, kFromLocation, kToLocation, uiModifiers, pkPath);
+    return false;
 }
 
 // Linux XP2 RVA 0x2c106c0
@@ -494,17 +494,17 @@ int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, FixedPoi
 // Linux XP2 RVA 0x2c10b00
 bool Movement::IsOnlyWaterPlot(const Map::Plot::Instance * pkPlot) {
     if (!pkPlot) return false;
-    if (!pkPlot->HasCityAttributes()) return pkPlot->IsWater();
-    return !pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_LAND) &&
+    if (pkPlot->HasCityAttributes()) return !pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_LAND) &&
            pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_SEA);
+    return pkPlot->IsWater();
 }
 
 // Linux XP2 RVA 0x2c10b60
 bool Movement::IsOnlyLandPlot(const Map::Plot::Instance * pkPlot) {
     if (!pkPlot) return false;
-    if (!pkPlot->HasCityAttributes()) return !pkPlot->IsWater();
-    return pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_LAND) &&
+    if (pkPlot->HasCityAttributes()) return pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_LAND) &&
            !pkPlot->GetCityAttributes().IsDomainValid(DomainTypes::DOMAIN_SEA);
+    return !pkPlot->IsWater();
 }
 
 // Linux XP2 RVA 0x2c10aa0
@@ -524,7 +524,7 @@ int Movement::PathNodeExtraChildrenCount(Pathfinder::WorkingNode * pkNode, Pathf
 // Linux XP2 RVA 0x2c10110
 int Movement::PathNodeGetExtraChildren(Pathfinder::WorkingNode * pkNode, int iIndex, int & x, int & y, Pathfinder::Instance * pkFinder) {
     const auto* portal = Map::Route::Manager::Get().GetPortalAtPlot(pkNode->m_iX, pkNode->m_iY);
-    if (!portal || static_cast<int>(portal->GetExitCount()) <= iIndex) return 0;
+    if (!portal || iIndex >= static_cast<int>(portal->GetExitCount())) return 0;
     const auto location = portal->GetExitPlotLocation(iIndex);
     x = location.x;
     y = location.y;

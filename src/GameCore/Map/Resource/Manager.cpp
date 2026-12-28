@@ -146,7 +146,9 @@ bool GameCore::Map::Resource::Manager::CanPlayerHarvestResource(
 bool GameCore::Map::Resource::Manager::CanUnitHarvestResource(
     const GameCore::Map::Plot::Instance* pkPlot, const GameCore::Unit::Instance* pkUnit,
     bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType* pkResults) {
-    if (!pkPlot || !pkUnit || pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+    if (!pkPlot) return false;
+    if (!pkUnit) return false;
+    if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
     return CanPlayerHarvestResource(pkPlot, GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()),
         bIsExclusionTest, false, pkResults);
 }

@@ -34,7 +34,7 @@ void Instance::Layer::Destroy() {
 
 // Linux XP2 RVA 0x27f4c30
 void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
-    if (uiPlotCount != m_uiCount) Destroy();
+    if (m_uiCount != uiPlotCount) Destroy();
     m_uiCount = uiPlotCount;
     m_uiGridWidth = uiGridWidth;
     if (!uiPlotCount) return;

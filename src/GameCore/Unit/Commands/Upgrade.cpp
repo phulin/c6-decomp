@@ -76,7 +76,6 @@ bool Upgrade::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
 // Linux XP2 RVA 0x2d918f0
 void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     GameCore::Player::Instance* player = &Context::Globals::GetPlayer(pkUnit->GetOwner());
-    GameCore::UnitTypes upgradeType = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit);
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()), pkUnit->GetComponentID(), 0);
 
@@ -88,7 +87,6 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     int level = pkUnit->GetExperience().GetLevel();
     bool canPromote = pkUnit->GetExperience().CanPromote();
     GameCore::PlotCoord location = pkUnit->GetLocation();
-    bool levied = pkUnit->IsLevied();
     GameCore::UnitActivityTypes activity = pkUnit->GetActivityType();
     GameCore::PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
     ObjectPairing::Manager& objectPairing = ObjectPairing::Manager::GetInstance();
@@ -99,7 +97,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     abilities = pkUnit->GetAbilities();
 
     GameCore::Unit::Manager::Edit().Kill(pkUnit, true, GameCore::PlayerTypes(-1));
-    GameCore::Unit::Instance* upgraded = GameCore::Unit::Manager::Edit().InitUnit(player, upgradeType, location);
+    GameCore::Unit::Instance* upgraded = GameCore::Unit::Manager::Edit().InitUnit(player, GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit), location);
     if (upgraded) {
 
         player->EditTreasury().ChangeGoldBalance(FixedPoint(-upgradeCost));
@@ -118,7 +116,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
         if (experienceModifier > FixedPoint(0))
             upgraded->EditExperience().ChangeGeneralExperienceModifier(experienceModifier.AsInt());
 
-        upgraded->SetLevied(levied);
+        upgraded->SetLevied(pkUnit->IsLevied());
         upgraded->SetOriginalOwner(originalOwner);
         if (canPromote)
             upgraded->EditExperience().ResetCanPromote(canPromote);

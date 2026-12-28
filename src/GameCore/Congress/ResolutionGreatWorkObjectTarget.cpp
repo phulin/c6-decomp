@@ -14,13 +14,15 @@ const char * ResolutionGreatWorkObjectTarget::GetResolutionTypeString() const { 
 // Linux XP2 RVA 0x2c5bb80
 ::String::Basic ResolutionGreatWorkObjectTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetGreatWorkObjectTypeDefinitions().Find(static_cast<uint>(m_greatWorkObject));
-    return row ? String::Basic(row->GetGreatWorkObjectType()) : String::Basic();
+    if (row) return String::Basic(row->GetGreatWorkObjectType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5bbd0
 ::String::Basic ResolutionGreatWorkObjectTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetGreatWorkObjectTypeDefinitions().Find(static_cast<uint>(m_greatWorkObject));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5bc20

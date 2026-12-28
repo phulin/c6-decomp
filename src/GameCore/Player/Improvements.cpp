@@ -80,7 +80,7 @@ void Improvements::AddImprovement(int iPlotID) {
     if (iPlotID < 0) return;
     const auto& plots = m_aiImprovements.get();
     bool found = false;
-    for (size_t i = 0; i < plots.size(); ++i) {
+    for (int i = 0; i < plots.size(); ++i) {
         if (plots[i] == iPlotID) found = true;
     }
     if (!found) m_aiImprovements.edit().push_back(iPlotID);
@@ -120,7 +120,7 @@ void Improvements::GetImprovementPlots(int * pkBuffer, uint uiBufferSize) const 
 // Linux XP2 RVA 0x2b1d1d0
 bool Improvements::IsOccupiedByEnemy(int iPlotID) const {
     const auto& plots = m_aiImprovements.get();
-    for (size_t i = 0; i < plots.size(); ++i) {
+    for (uint i = 0; i < plots.size(); ++i) {
         if (plots[i] == iPlotID)
             return GameCore::Rules::Movement::Get().IsOccupiedByEnemy(m_pPlayer->GetID(), iPlotID, true);
     }

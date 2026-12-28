@@ -53,8 +53,7 @@ void Instance::InitializePlotYields() {
     if (plotCount <= 0) return;
 
     const auto* yieldCount = &NUM_YIELD_TYPES;
-    const std::size_t plotCountSize = static_cast<unsigned int>(plotCount);
-    for (std::size_t plotIndex = 0; plotIndex != plotCountSize; ++plotIndex) {
+    for (int plotIndex = 0; plotIndex != static_cast<unsigned int>(plotCount); ++plotIndex) {
         auto& yields = m_PlotYields[plotIndex];
         const auto* plot = map.GetPlot(static_cast<int>(plotIndex));
         yields.Reset(0);

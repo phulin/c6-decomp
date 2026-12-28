@@ -122,8 +122,8 @@ bool BoostSupportFunctions::CannotDeployUnit(const GameCore::Definition::Boost &
         GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint32_t>(unitNeeded));
     if (std::strcmp(unitDef->GetDomain(), "DOMAIN_AIR") != 0) return true;
     for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city)
-        if (city->GetPlot()->IsCoastalLand(-1)) return true;
-    return false;
+        if (!city->GetPlot()->IsCoastalLand(-1)) return false;
+        return true;
 }
 
 // Linux XP2 RVA 0x1fcb000
@@ -175,7 +175,8 @@ bool BoostSupportFunctions::HasAnyUnit(const GameCore::Definition::Boost & boost
             hasCityThatCanBuildUnit = true;
         }
     }
-    return !hasCityThatCanBuildUnit || numOwned >= numNeeded;
+    if (!hasCityThatCanBuildUnit) return true;
+    return numOwned >= numNeeded;
 }
 
 // Linux XP2 RVA 0x1fcace0
@@ -196,7 +197,8 @@ bool BoostSupportFunctions::HasUnit(const GameCore::Definition::Boost & boost, c
             hasCityThatCanBuildUnit = true;
         }
     }
-    return !hasCityThatCanBuildUnit || numOwned >= numNeeded;
+    if (!hasCityThatCanBuildUnit) return true;
+    return numOwned >= numNeeded;
 }
 
 } // namespace GameCore::AI

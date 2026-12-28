@@ -99,9 +99,11 @@ int ArmyKnowledge::UnitsAt(uint index, const GameCore::PlotCoord& loc, uint rang
 
 // Linux XP2 RVA 0x1ffef20
 GameCore::IDType ArmyKnowledge::GetUnit(uint unitType, uint index) const {
-    if (unitType >= m_armySize.size()) return static_cast<GameCore::IDType>(-1);
-    if (index >= m_armySize[unitType].size()) return static_cast<GameCore::IDType>(-1);
-    return m_armySize[unitType][index].UnitId;
+    if (unitType < m_armySize.size()) {
+        if (index < m_armySize[unitType].size()) return m_armySize[unitType][index].UnitId;
+        return static_cast<GameCore::IDType>(-1);
+    }
+    return static_cast<GameCore::IDType>(-1);
 }
 
 // Linux XP2 RVA 0x1fff100

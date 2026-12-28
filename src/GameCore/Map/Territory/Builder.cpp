@@ -196,16 +196,7 @@ void Builder::Calculate() {
         if (!pLoopPlot) continue;
 
         GameCore::Map::Territory::Instance * pTerritory = kTerritoryContainer.EditAtPlot(iI);
-        if (pTerritory) {
-            GameCore::Map::Territory::Boundaries boundaries = pTerritory->GetBoundaries();
-            const int iX = pLoopPlot->GetX();
-            const int iY = pLoopPlot->GetY();
-            if (iX < boundaries.m_iWestEdge) boundaries.m_iWestEdge = iX;
-            else if (iX > boundaries.m_iEastEdge) boundaries.m_iEastEdge = iX;
-            else if (iY < boundaries.m_iSouthEdge) boundaries.m_iSouthEdge = iY;
-            else if (iY > boundaries.m_iNorthEdge) boundaries.m_iNorthEdge = iY;
-            pTerritory->SetBoundaries(boundaries);
-        } else {
+        if (!pTerritory) {
             pTerritory = kTerritoryContainer.Add();
             pTerritory->Initialize(pTerritory->GetID(), pLoopPlot->GetTerrainClassType());
             kTerritoryContainer.SetAtPlot(iI, pTerritory);
@@ -216,6 +207,15 @@ void Builder::Calculate() {
             boundaries.m_iWestEdge = pLoopPlot->GetX();
             boundaries.m_iNorthEdge = pLoopPlot->GetY();
             boundaries.m_iSouthEdge = pLoopPlot->GetY();
+            pTerritory->SetBoundaries(boundaries);
+        } else {
+            GameCore::Map::Territory::Boundaries boundaries = pTerritory->GetBoundaries();
+            const int iX = pLoopPlot->GetX();
+            const int iY = pLoopPlot->GetY();
+            if (iX < boundaries.m_iWestEdge) boundaries.m_iWestEdge = iX;
+            else if (iX > boundaries.m_iEastEdge) boundaries.m_iEastEdge = iX;
+            else if (iY < boundaries.m_iSouthEdge) boundaries.m_iSouthEdge = iY;
+            else if (iY > boundaries.m_iNorthEdge) boundaries.m_iNorthEdge = iY;
             pTerritory->SetBoundaries(boundaries);
         }
     }

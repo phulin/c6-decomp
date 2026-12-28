@@ -60,19 +60,21 @@ bool BuildingProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1) && plot->GetOwner() != pkUnit->GetOwner())
         return false;
 
-    if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1) ||
-        !plot->GetCityAttributes().IsDistrictComplete()) return false;
-    if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
-            plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
+    if (plot->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1) ||
+        !plot->GetCityAttributes().IsDistrictComplete()) {
+        if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
+                plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
 
-    const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
-    const auto& queue = city->GetBuildQueue();
-    if (queue.GetCurrentProductionBuilding() == static_cast<GameCore::BuildingTypes>(-1)) return false;
-    if (queue.GetConstructionPlot(queue.GetCurrentProductionBuilding()) != pkUnit->GetPlot()->GetIndex())
-        return false;
+        const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+        const auto& queue = city->GetBuildQueue();
+        if (queue.GetCurrentProductionBuilding() == static_cast<GameCore::BuildingTypes>(-1)) return false;
+        if (queue.GetConstructionPlot(queue.GetCurrentProductionBuilding()) != pkUnit->GetPlot()->GetIndex())
+            return false;
 
-    int percent = 0;
-    return CanAddProduction(pkUnit, queue.GetCurrentProductionBuilding(), percent);
+        int percent = 0;
+        return CanAddProduction(pkUnit, queue.GetCurrentProductionBuilding(), percent);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d7ebd0
@@ -81,8 +83,7 @@ bool BuildingProduction::CanAddProduction(const GameCore::Unit::Instance* pkUnit
                                           int& iPercentAdded) {
     const auto& productions = GameCore::Definitions::GetBuilding_BuildChargeProductionDefinitions();
     auto production = productions.begin();
-    const auto end = productions.end();
-    for (; production != end; ++production) {
+    for (; production != productions.end(); ++production) {
         const auto* chargeProduction = *production;
         const auto* building = GameCore::Definitions::GetBuildingDefinitions().Find(
             chargeProduction->GetBuildingType());
@@ -124,12 +125,12 @@ void BuildingProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& 
     }
 
     pkUnit->ChangeBuildCharges(-1);
-    if (pkUnit->GetBuildCharges() > 0) {
-        pkUnit->FinishMoves();
-    } else {
+    if (pkUnit->GetBuildCharges() <= 0) {
         GameCore::Reporting::Event::Send(
             0xc1300ee7u, pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
     BaseHandler::Start(pkUnit, kCommand);
 }

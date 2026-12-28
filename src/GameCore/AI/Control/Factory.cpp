@@ -85,15 +85,16 @@ Contract * Factory::CreateRawContract(ContractType contractType) {
     GameCore::Player::ComponentID contractId(archiveHeader.GetID());
     GameCore::Player::Instance & kPlayer =
         GameCore::Context::Globals::GetPlayer(contractId.GetPlayer());
-    GameCore::IDType contractType = contractId.GetID() >> 16;
     GameCore::Game::Instance * game = GameCore::Context::Globals::GetGame();
     GameCore::AI::GlobalAi & globalAi = game->GetGlobalAi();
     Factory & factory = globalAi.GetControlFactory();
-    Contract * contract = factory.CreateRawContract(static_cast<ContractType>(contractType));
-    if (!contract) return nullptr;
-    contract->GetAutoArchive().load(archiveData);
-    kPlayer.GetAiControlManager().DirectlyAddContract(contract);
-    return &contract->GetAutoArchive();
+    Contract * contract = factory.CreateRawContract(static_cast<ContractType>(contractId.GetID() >> 16));
+    if (contract) {
+        contract->GetAutoArchive().load(archiveData);
+        kPlayer.GetAiControlManager().DirectlyAddContract(contract);
+        return &contract->GetAutoArchive();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x201ccb0

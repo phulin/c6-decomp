@@ -41,15 +41,16 @@ uint GameSummaryRepository::AddDataSet(std::string name, std::string locName, st
 
 // Linux XP2 RVA 0x2d3ba40
 bool GameSummaryRepository::UpdateDataSetDisplayInfo(uint index, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
-    if (index >= m_DataSets.size()) return false;
-
-    auto displayInfo = std::make_tuple(locName, locDescription, visible, dataCollectionType);
-    auto& current = std::get<1>(m_DataSets[index]);
-    std::get<0>(current) = std::get<0>(displayInfo);
-    std::get<1>(current) = std::get<1>(displayInfo);
-    std::get<2>(current) = std::get<2>(displayInfo);
-    std::get<3>(current) = std::get<3>(displayInfo);
-    return true;
+    if (index < m_DataSets.size()) {
+        auto displayInfo = std::make_tuple(locName, locDescription, visible, dataCollectionType);
+        auto& current = std::get<1>(m_DataSets[index]);
+        std::get<0>(current) = std::get<0>(displayInfo);
+        std::get<1>(current) = std::get<1>(displayInfo);
+        std::get<2>(current) = std::get<2>(displayInfo);
+        std::get<3>(current) = std::get<3>(displayInfo);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d3be80
@@ -75,60 +76,67 @@ GameCore::Shared::GameSummaryRepository::DataSet GameSummaryRepository::GetDataS
 
 // Linux XP2 RVA 0x2d3c0b0
 bool GameSummaryRepository::HasDataSetValues(uint index) const {
-    return index < m_DataSets.size() && std::get<2>(m_DataSets[index]).size() != 0;
+    if (index < m_DataSets.size()) return std::get<2>(m_DataSets[index]).size() != 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d3c490
 bool GameSummaryRepository::GetDataSetValue(uint index, uint player, uint turn, GameCore::FixedPoint & value) const {
-    if (index >= m_DataSets.size()) return false;
-    const auto& values = std::get<2>(m_DataSets[index]);
-    unsigned previous = 0;
-    bool found = false;
-    for (auto it = values.rbegin(); it != values.rend(); ++it) {
-        const auto& c6b5 = *it; auto& owner = std::get<0>(c6b5); (void)owner; auto& time = std::get<1>(c6b5); (void)time; auto& sample = std::get<2>(c6b5); (void)sample;
-        if (owner == player) {
-            if (time == turn) {
-                value = sample;
-                return true;
-            }
-            if (time > previous && time < turn) {
-                previous = time;
-                value = sample;
-                found = true;
+    if (index < m_DataSets.size()) {
+        const auto& values = std::get<2>(m_DataSets[index]);
+        unsigned previous = 0;
+        bool found = false;
+        for (auto it = values.rbegin(); it != values.rend(); ++it) {
+            const auto& c6b5 = *it; auto& owner = std::get<0>(c6b5); (void)owner; auto& time = std::get<1>(c6b5); (void)time; auto& sample = std::get<2>(c6b5); (void)sample;
+            if (owner == player) {
+                if (time == turn) {
+                    value = sample;
+                    return true;
+                }
+                if (time > previous && time < turn) {
+                    previous = time;
+                    value = sample;
+                    found = true;
+                }
             }
         }
+        return found;
     }
-    return found;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d3c550
 bool GameSummaryRepository::SetDataSetValue(uint index, uint player, uint turn, GameCore::FixedPoint value) {
-    if (index >= m_DataSets.size()) return false;
-    std::get<2>(m_DataSets[index]).emplace_back(player, turn, value);
-    return true;
+    if (index < m_DataSets.size()) {
+        std::get<2>(m_DataSets[index]).emplace_back(player, turn, value);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d3c5e0
 bool GameSummaryRepository::AddValueToDataSet(uint index, uint player, uint turn, GameCore::FixedPoint value) {
-    if (index >= m_DataSets.size()) return false;
-    auto& values = std::get<2>(m_DataSets[index]);
-    unsigned previous = 0;
-    auto position = values.cend();
-    for (auto it = values.rbegin(); it != values.rend(); ++it) {
-        auto& c6b6 = *it; auto& owner = std::get<0>(c6b6); (void)owner; auto& time = std::get<1>(c6b6); (void)time; auto& sample = std::get<2>(c6b6); (void)sample;
-        if (owner == player) {
-            if (time == turn) {
-                sample += value;
-                return true;
-            }
-            if (time > previous && time < turn) {
-                previous = time;
-                position = it.base();
+    if (index < m_DataSets.size()) {
+        auto& values = std::get<2>(m_DataSets[index]);
+        unsigned previous = 0;
+        auto position = values.cend();
+        for (auto it = values.rbegin(); it != values.rend(); ++it) {
+            auto& c6b6 = *it; auto& owner = std::get<0>(c6b6); (void)owner; auto& time = std::get<1>(c6b6); (void)time; auto& sample = std::get<2>(c6b6); (void)sample;
+            if (owner == player) {
+                if (time == turn) {
+                    sample += value;
+                    return true;
+                }
+                if (time > previous && time < turn) {
+                    previous = time;
+                    position = it.base();
+                }
             }
         }
+        values.emplace(position, player, turn, value);
+        return true;
     }
-    values.emplace(position, player, turn, value);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d3c6a0

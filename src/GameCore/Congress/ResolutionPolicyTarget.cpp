@@ -14,13 +14,15 @@ const char * ResolutionPolicyTarget::GetResolutionTypeString() const { return "P
 // Linux XP2 RVA 0x2c5a6b0
 ::String::Basic ResolutionPolicyTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetPolicyDefinitions().Find(static_cast<uint>(m_policy));
-    return row ? String::Basic(row->GetPolicyType()) : String::Basic();
+    if (row) return String::Basic(row->GetPolicyType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5a700
 ::String::Basic ResolutionPolicyTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetPolicyDefinitions().Find(static_cast<uint>(m_policy));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5a750

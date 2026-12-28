@@ -80,50 +80,51 @@ SpyGreatWorkHeist::SpyGreatWorkHeist() {
 bool SpyGreatWorkHeist::CanStart(const Unit::Instance * pkUnit, const Operation &,
         const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
     bool bCanStart = false;
-    if (!pkUnit) return bCanStart;
+    if (pkUnit) {
+        const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return bCanStart;
+        if (!pkUnit->GetLocation().IsValid()) return bCanStart;
+        if (!pkPlot->GetLocation().IsValid()) return bCanStart;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return bCanStart;
+        if (!pkPlot->IsCity()) return bCanStart;
+        bCanStart = !Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+            pkUnit->GetOwner());
+        if (!bCanStart || bIsExclusionTest) return bCanStart;
 
-    const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return bCanStart;
-    if (!pkUnit->GetLocation().IsValid()) return bCanStart;
-    if (!pkPlot->GetLocation().IsValid()) return bCanStart;
-    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return bCanStart;
-    if (!pkPlot->IsCity()) return bCanStart;
-    bCanStart = !Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-        pkUnit->GetOwner());
-    if (!bCanStart || bIsExclusionTest) return bCanStart;
-
-    {
-        using DestinationFixedArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray destinations;
-        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
-        const auto * rOperationDef = kOperations.Find(GetHash());
-        const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-        const auto * pkCity = City::CManager::GetCity(
-            pkPlot->GetCityAttributes().GetOwningCity());
-        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(
-            static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
-        if (!pkDistrict) return false;
-        if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
-                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) {
+        {
+            using DestinationFixedArray = ::Types::Vector<unsigned int,
+                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+            DestinationFixedArray destinations;
+            const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+            const auto * rOperationDef = kOperations.Find(GetHash());
+            const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+            const auto * pkCity = City::CManager::GetCity(
+                pkPlot->GetCityAttributes().GetOwningCity());
+            const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(
+                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+            if (!pkDistrict) return false;
+            if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+                    static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) {
+                bCanStart = false;
+                goto finish_destinations;
+            }
+            if (pkResults) {
+                destinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
+                pkResults->SetVariant(0x7341ab55u, destinations.begin(), destinations.size());
+            }
+            bCanStart = HasGreatWorkToSteal(pkUnit, pkCity) !=
+                static_cast<GreatWorkListIndex>(-1);
+            if (bCanStart) goto finish_destinations;
+            if (pkResults) {
+                const auto text = Localization::Lookup("LOC_ESPIONAGE_NO_GREAT_WORK_TO_STEAL");
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
             bCanStart = false;
-            goto finish_destinations;
+    finish_destinations:
+            ;
         }
-        if (pkResults) {
-            destinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
-            pkResults->SetVariant(0x7341ab55u, destinations.begin(), destinations.size());
-        }
-        bCanStart = HasGreatWorkToSteal(pkUnit, pkCity) !=
-            static_cast<GreatWorkListIndex>(-1);
-        if (bCanStart) goto finish_destinations;
-        if (pkResults) {
-            const auto text = Localization::Lookup("LOC_ESPIONAGE_NO_GREAT_WORK_TO_STEAL");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
-        }
-        bCanStart = false;
-finish_destinations:
-        ;
+        return bCanStart;
     }
     return bCanStart;
 }
@@ -143,8 +144,7 @@ void SpyGreatWorkHeist::Start(Unit::Instance *pkUnit, const Node &kNode, StartDa
     pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
     Rules::Espionage::Get().JumpToDistrict(pkUnit, static_cast<DistrictTypes>(district->GetCollectionIndex()));
     pkUnit->FinishMoves();
-    auto &diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
-    diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
     kCallerData.bAction = true;
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 }
@@ -166,7 +166,8 @@ bool SpyGreatWorkHeist::CheckComplete(Unit::Instance * pkUnit, const Node & kNod
 bool SpyGreatWorkHeist::TurnStartCheck(Unit::Instance * pkUnit) {
     auto * pkCity = City::CManager::GetCity(
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-    if (!pkUnit || !pkCity) return false;
+    if (!pkUnit) return false;
+    if (!pkCity) return false;
 
     if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner()) ||
             HasGreatWorkToSteal(pkUnit, pkCity) == static_cast<GreatWorkListIndex>(-1)) {

@@ -72,7 +72,8 @@ int CityGold::GetPurchaseCost(GameCore::YieldTypes ePurchaseYield, unsigned int 
 
 // Linux XP2 RVA 0x2c7bb90
 int CityGold::GetPlotPurchaseCost(GameCore::PlotCoord kCoord) {
-    return m_pkGold ? m_pkGold->GetPlotPurchaseCost(kCoord, false) : m_pkCacheGold->GetPlotPurchaseCost(kCoord);
+    if (m_pkGold) return m_pkGold->GetPlotPurchaseCost(kCoord, false);
+    return m_pkCacheGold->GetPlotPurchaseCost(kCoord);
 }
 
 // Linux XP2 RVA 0x2c7bbe0

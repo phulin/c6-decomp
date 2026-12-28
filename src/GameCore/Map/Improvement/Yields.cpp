@@ -120,42 +120,41 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::IDType ci
     }
     const auto & owner = Context::Globals::GetPlayer(player);
     const auto * city = owner.GetCities().Find(cityID);
-    if (!city) {
+    if (city) {
+        const auto pkCity = city;
+        auto dynamicBonuses = pkCity->GetDynamicAdjacencyBonuses(district, yield);
+        for (const auto & bonus : dynamicBonuses) {
+            int thisBonus = 0;
+            if (bonus.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
+                && bonus.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
+                && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
+                thisBonus += GetYieldFrom(bonus.m_eTerrainType, bonus.m_iAmount, plot);
+            }
+            if (bonus.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
+                && bonus.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
+                && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
+                thisBonus += GetYieldFrom(bonus.m_eFeatureType, bonus.m_iAmount, plot);
+            }
+            if (bonus.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
+                && bonus.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
+                && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
+                thisBonus += GetYieldFrom(bonus.m_eImprovementType, bonus.m_iAmount, plot);
+            }
+            if (plot->GetCityAttributes().GetPlayer() == player && bonus.m_bAdjacentDistrict) {
+                thisBonus += GetYieldFromAdjacentDistrict(bonus.m_iAmount, plot, changes);
+            }
+            if (bonus.m_iAppeal >= 0 && plot->GetAppeal() >= bonus.m_iAppeal) {
+                thisBonus += bonus.m_iAmount;
+            }
+            if (bonus.m_bRiver && plot->IsRiver()) {
+                thisBonus += bonus.m_iAmount;
+            }
+            if (bonus.m_iTilesRequired >= 2) {
+                thisBonus /= bonus.m_iTilesRequired;
+            }
+            currentBonus += thisBonus;
+        }
         return currentBonus;
-    }
-
-    const auto pkCity = city;
-    auto dynamicBonuses = pkCity->GetDynamicAdjacencyBonuses(district, yield);
-    for (const auto & bonus : dynamicBonuses) {
-        int thisBonus = 0;
-        if (bonus.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
-            && bonus.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
-            && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
-            thisBonus += GetYieldFrom(bonus.m_eTerrainType, bonus.m_iAmount, plot);
-        }
-        if (bonus.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
-            && bonus.m_eImprovementType == static_cast<GameCore::ImprovementTypes>(-1)
-            && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
-            thisBonus += GetYieldFrom(bonus.m_eFeatureType, bonus.m_iAmount, plot);
-        }
-        if (bonus.m_eTerrainType == static_cast<GameCore::TerrainTypes>(-1)
-            && bonus.m_eFeatureType == static_cast<GameCore::FeatureTypes>(-1)
-            && !bonus.m_bAdjacentDistrict && bonus.m_iAppeal < 0 && !bonus.m_bRiver) {
-            thisBonus += GetYieldFrom(bonus.m_eImprovementType, bonus.m_iAmount, plot);
-        }
-        if (plot->GetCityAttributes().GetPlayer() == player && bonus.m_bAdjacentDistrict) {
-            thisBonus += GetYieldFromAdjacentDistrict(bonus.m_iAmount, plot, changes);
-        }
-        if (bonus.m_iAppeal >= 0 && plot->GetAppeal() >= bonus.m_iAppeal) {
-            thisBonus += bonus.m_iAmount;
-        }
-        if (bonus.m_bRiver && plot->IsRiver()) {
-            thisBonus += bonus.m_iAmount;
-        }
-        if (bonus.m_iTilesRequired >= 2) {
-            thisBonus /= bonus.m_iTilesRequired;
-        }
-        currentBonus += thisBonus;
     }
     return currentBonus;
 }
@@ -348,7 +347,8 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Def
             if (changes && changes->size() != 0) {
                 // Linux XP2 RVA 0x2a41090
                 const auto change = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & row) {
-                    return row.PlotIndex == adjacent->GetIndex();
+                    if (row.PlotIndex == adjacent->GetIndex()) return true;
+                    return false;
                 });
                 if (change != changes->end() && change->AddedDistrict == static_cast<GameCore::DistrictTypes>(
                         yieldChange->GetDistrictReference()->GetCollectionIndex())) {
@@ -483,9 +483,9 @@ GameCore::FixedPoint Yields::GetPlayerBonusTechYieldFrom(GameCore::PlayerTypes p
         return total;
     }
     const auto & changes = definition->GetBonusYieldChanges();
-    auto it = changes.begin();
     const auto end = changes.end();
-    for (; it != end; ++it) {
+    auto it = changes.begin();
+    for (; end != it; ++it) {
         if (!*it) {
             continue;
         }
@@ -519,9 +519,9 @@ GameCore::FixedPoint Yields::GetPlayerBonusCivicYieldFrom(GameCore::PlayerTypes 
         return total;
     }
     const auto & changes = definition->GetBonusYieldChanges();
-    auto it = changes.begin();
     const auto end = changes.end();
-    for (; it != end; ++it) {
+    auto it = changes.begin();
+    for (; end != it; ++it) {
         if (!*it) {
             continue;
         }

@@ -135,14 +135,14 @@ namespace GameCore::Rules::Players {
 // Linux XP2 RVA 0x2bf1580
 bool Instance::CanSetOriginalCapital(const GameCore::Player::Instance* pkPlayer,
                                      const GameCore::City::Instance*) {
-    if (!pkPlayer) return false;
-    return pkPlayer->GetCities().GetOriginalCapitalCity() == nullptr;
+    if (pkPlayer) return pkPlayer->GetCities().GetOriginalCapitalCity() == nullptr;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bf15b0
 void Instance::PlayerDefeated(GameCore::Player::Instance* pkPlayer, GameCore::PlayerTypes player,
                               GameCore::DefeatTypes) {
-    if (pkPlayer->GetID() != player) return;
+    if (player != pkPlayer->GetID()) return;
 
     pkPlayer->SetAlive(false);
     {

@@ -86,8 +86,7 @@ Request SpreadReligion::MakeRequest() {
 bool SpreadReligion::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
     bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const {
-    if (pkUnit->GetReligion().GetSpreadCharges() <= 0) return false;
-    if (pkUnit->GetReligion().GetReligionType() == static_cast<GameCore::ReligionTypes>(-1)) return false;
+    if (pkUnit->GetReligion().GetSpreadCharges() <= 0 || pkUnit->GetReligion().GetReligionType() == static_cast<GameCore::ReligionTypes>(-1)) return false;
 
     const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
         static_cast<uint>(pkUnit->GetType()));
@@ -127,9 +126,8 @@ bool SpreadReligion::CanStart(const GameCore::Unit::Instance * pkUnit,
         Localization::String szStringMajority;
         if (eMajorityResult == static_cast<GameCore::ReligionTypes>(-1)) {
             {
-                const auto noMajorityText = Localization::Lookup(
+                szStringMajority = Localization::Lookup(
                     "LOC_OPERATION_SIMULATE_SPREAD_RELIGION_NO_MAJORITY");
-                szStringMajority = noMajorityText;
             }
         } else {
             {
@@ -246,31 +244,31 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
 // Linux XP2 RVA 0x2dad800
 GameCore::City::Instance * SpreadReligion::GetEligibleTargetCity(
     const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const {
-    if (!pkPlot) return nullptr;
-
-    if (pkPlot->GetCityAttributes().IsCity()) {
-        if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
-            auto * pkCity = GameCore::City::CManager::EditCityAt(pkPlot->GetLocation());
-            if (pkCity) {
-                if (!pkUnit->GetReligion().IsNoForeignSpread() ||
-                    pkCity->GetOwner() == pkUnit->GetOwner()) return pkCity;
-            }
-        }
-    }
-
-    for (int iI = 0; iI < 6; ++iI) {
-        auto * pkMap = GameCore::Context::Globals::GetMap();
-        const auto * pAdjacentPlot = pkMap->GetAdjacentPlot(
-            pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(iI));
-        if (pAdjacentPlot) {
-            if (pAdjacentPlot->GetCityAttributes().IsCity()) {
-                auto * pkCity = GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation());
+    if (pkPlot) {
+        if (pkPlot->GetCityAttributes().IsCity()) {
+            if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
+                auto * pkCity = GameCore::City::CManager::EditCityAt(pkPlot->GetLocation());
                 if (pkCity) {
                     if (!pkUnit->GetReligion().IsNoForeignSpread() ||
                         pkCity->GetOwner() == pkUnit->GetOwner()) return pkCity;
                 }
             }
         }
+
+        for (int iI = 0; iI < 6; ++iI) {
+            const auto * pAdjacentPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
+                pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(iI));
+            if (pAdjacentPlot) {
+                if (pAdjacentPlot->GetCityAttributes().IsCity()) {
+                    auto * pkCity = GameCore::City::CManager::EditCityAt(pAdjacentPlot->GetLocation());
+                    if (pkCity) {
+                        if (!pkUnit->GetReligion().IsNoForeignSpread() ||
+                            pkCity->GetOwner() == pkUnit->GetOwner()) return pkCity;
+                    }
+                }
+            }
+        }
+        return nullptr;
     }
     return nullptr;
 }

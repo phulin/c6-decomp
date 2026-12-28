@@ -284,7 +284,8 @@ bool OperationTeam::ChooseForRecruiting(RecruitVector & possibleUnits, GameCore:
     possibleUnits = desired;
     for (auto * unit : desired) AssignToTeam(unit);
     if (desired.size()) UpdateUnits(GameCore::IDType{0xffffffffu}, enemyStrength, enemy, true, false);
-    return desired.size() != 0;
+    if (desired.size() != 0) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x215f340
@@ -834,7 +835,7 @@ AutoVariableString OperationTeam::toString() const {
     text.sprintf("%s ready, %s at mins, need %d, %s enemies near, %d enemy Str, %d my Str,  ",
         (m_isReady ? "is" : "not"), (m_isAtMinimums ? "is" : "not"), m_neededUnit,
         (m_hasEnemiesNear ? "are" : "no"), m_localEnemyStrength, m_localTeamStrength);
-    for (size_t i = 0; i < 6; ++i) text.append_sprintf("pos %d=%d,%d, ", static_cast<int>(i), m_opPositions[i].x, m_opPositions[i].y);
+    for (int i = 0; i < 6; ++i) text.append_sprintf("pos %d=%d,%d, ", static_cast<int>(i), m_opPositions[i].x, m_opPositions[i].y);
     text.append_sprintf("%d team members: ", m_teamMembers.size());
     text << m_teamMembers;
     text.append_sprintf("Endangered: ");

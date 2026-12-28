@@ -271,7 +271,7 @@ GameCore::PlayerTypes Instance::GetFirstNotInUsePlayer() const {
 // Linux XP2 RVA 0x28e5170
 uint Instance::GetHiddenPlayerCount() const {
     uint count = 0;
-    for (const auto& player : m_aPlayerConfigurations) count += player.IsHidden();
+    for (const auto& player : m_aPlayerConfigurations) if (player.IsHidden()) ++count;
     return count;
 }
 
@@ -357,7 +357,8 @@ bool Instance::IsQuickMovement() const {
 // Linux XP2 RVA 0x28e4cf0
 bool Instance::IsAnyMultiplayer() const {
     const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
-    return mode != GameModeTypes::SINGLEPLAYER;
+    if (mode != GameModeTypes::SINGLEPLAYER) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28e48b0
@@ -370,7 +371,8 @@ bool Instance::IsNetworkMultiplayer() const {
 // Linux XP2 RVA 0x28e4d70
 bool Instance::IsHotseat() const {
     const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
-    return mode == GameModeTypes::HOTSEAT;
+    if (mode == GameModeTypes::HOTSEAT) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28e4d20
@@ -382,7 +384,8 @@ bool Instance::IsLAN() const {
 // Linux XP2 RVA 0x28e4da0
 bool Instance::IsPlayByCloud() const {
     const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
-    return mode == GameModeTypes::PLAYBYCLOUD;
+    if (mode == GameModeTypes::PLAYBYCLOUD) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28e4e60

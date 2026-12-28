@@ -115,9 +115,11 @@ unsigned int CityBuildings::GetBuildingLocationList(short * pkBuffer, unsigned i
         uiCount = static_cast<unsigned int>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size()) > uiBufferSize
             ? uiBufferSize : static_cast<unsigned int>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size());
     }
-    if (!uiCount) return 0;
-    std::memcpy(pkBuffer, pkSource, uiCount * sizeof(short));
-    return uiCount;
+    if (uiCount) {
+        std::memcpy(pkBuffer, pkSource, uiCount * sizeof(short));
+        return uiCount;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c7af20
@@ -128,7 +130,7 @@ unsigned int CityBuildings::GetWonderCount() const {
     definitions.GetCount();
     unsigned int uiCount = 0;
     for (const auto & definition : definitions) {
-        if (aiLocations[definition->GetCollectionIndex()] >= 0) uiCount += definition->IsIsWonder();
+        if (aiLocations[definition->GetCollectionIndex()] >= 0) if (definition->IsIsWonder()) ++uiCount;
     }
     return uiCount;
 }

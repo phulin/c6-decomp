@@ -126,7 +126,7 @@ void RockBand::AddConcertPlot(int iPlotIndex) {
 bool RockBand::GetRockBandPlayedAtPlot(int iPlotIndex) const {
     auto plots = m_aiConcertPlots;
     for (int plot : plots) {
-        if (plot == iPlotIndex) return true;
+        if (iPlotIndex == plot) return true;
     }
     return false;
 }
@@ -144,11 +144,10 @@ void RockBand::GetActivationPlots(Movement::PlotList & plotList, int range) cons
         if (!Rules::Tourism::CanTourismBomb(plot, m_pUnit.get(), results)) return;
         plotList.push_back(Movement::PlotEntry(plot->GetIndex()));
     };
-    if (range != -1) {
-        map.IterateNeighbors(m_pUnit->GetPlot(), range, visit);
+    if (range == -1) {
+        for (int i = 0, n_end = map.GetPlotCount(); i < n_end; ++i) visit(map.GetPlot(i));
     } else {
-        const int plotCount = map.GetPlotCount();
-        for (int i = 0; i < plotCount; ++i) visit(map.GetPlot(i));
+        map.IterateNeighbors(m_pUnit->GetPlot(), range, visit);
     }
 }
 

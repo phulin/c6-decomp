@@ -137,7 +137,8 @@ void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::Plot
 
 // Linux XP2 RVA 0x295fe40
 bool Archaeology::ClearWithinOneHex(int iPlotIndex) const {
-    return !HavePlot(iPlotIndex) && !HaveAdjacentPlot(iPlotIndex);
+    if (HavePlot(iPlotIndex)) return false;
+    return !HaveAdjacentPlot(iPlotIndex);
 }
 
 // Linux XP2 RVA 0x295fe70
@@ -194,10 +195,7 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
         const GameCore::MomentTypes eMomentType = kMoment.GetType();
         if (bWater) {
             if (eMomentType != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
-        } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e)) {
-            continue;
-        }
-        if (!kMoment.GetActionPlot().IsValid()) continue;
+        } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e) || !kMoment.GetActionPlot().IsValid()) continue;
         const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(kMoment.GetActionPlot());
         if (!pkPlot) continue;
 
@@ -299,8 +297,8 @@ GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
     }
 
     int iEra1Chronology = static_cast<int>(kEras.GetCount()) - 1;
-    int iEra2Chronology = static_cast<int>(kEras.GetCount()) - 1;
     GameCore::EraTypes eEra1 = m_vkArchaeologyList.get()[iItemIndex].m_eActingPlayerEra;
+    int iEra2Chronology = static_cast<int>(kEras.GetCount()) - 1;
     GameCore::EraTypes eEra2 = m_vkArchaeologyList.get()[iItemIndex].m_eTargetPlayerEra;
     GameCore::Definition::EraReference eraRef =
         GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eEra1));
@@ -411,8 +409,8 @@ void Archaeology::TrackPlayerUsage(GameCore::Game::ArchaeologySiteList & kList, 
     m_aPlayerCounts.clear();
     const int zero = 0;
     m_aPlayerCounts.resize(64, zero);
-    GameCore::Game::ArchaeologySiteList::iterator it = kList.begin();
     const GameCore::Game::ArchaeologySiteList::iterator end = kList.end();
+    GameCore::Game::ArchaeologySiteList::iterator it = kList.begin();
     if (it == end) return;
     ++it;
     int iSitesExamined = 1;
@@ -431,9 +429,8 @@ void Archaeology::TrackPlayerUsage(GameCore::Game::ArchaeologySiteList & kList, 
         }
         if (iSitesExamined >= iTargetNumber) return;
         ++iSitesExamined;
-        const bool bHasMoreSites = it != end;
         ++it;
-        if (!bHasMoreSites) return;
+        if (!(it != end)) return;
     }
 }
 
@@ -445,8 +442,8 @@ void Archaeology::RecordSite(GameCore::Game::TempVectorRecord & kRec,
     const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
     GameCore::Map::Instance * pkMap = Context::Globals::EditMap();
     GameCore::Map::Resource::Builder & kBuilder = pkMap->GetResourceBuilder();
-    GameCore::PlotCoord kLocation = pkMap->GetPlot(kRec.m_iMapIndex)->GetLocation();
     GameCore::Game::ArtifactType eArtifactType = GameCore::Game::ArtifactType::NO_TYPE;
+    GameCore::PlotCoord kLocation = pkMap->GetPlot(kRec.m_iMapIndex)->GetLocation();
     GameCore::PlayerTypes eActingPlayerID = GameCore::PlayerTypes::NO_PLAYER;
     GameCore::PlayerTypes eTargetPlayerID = GameCore::PlayerTypes::NO_PLAYER;
     GameCore::EraTypes eActingPlayerEra = GameCore::EraTypes::NO_ERA;
@@ -518,8 +515,6 @@ GameCore::PlayerTypes Archaeology::GetBestFakePlayer(int iPlotIndex,
 
 // Linux XP2 RVA 0x2960390
 GameCore::EraTypes Archaeology::GetRandomEra(GameCore::EraTypes eCurrentEra) const {
-    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
     const GameCore::Definition::EraCollection & kEras = GameCore::Definitions::GetEraDefinitions();
     const GameCore::Definition::EraReference eraRef =
         GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eCurrentEra));
@@ -528,7 +523,8 @@ GameCore::EraTypes Archaeology::GetRandomEra(GameCore::EraTypes eCurrentEra) con
     for (int iEra = 0; iEra < iCurrentEraIndex; ++iEra) {
         for (int iI = iEra - 1; iI < iCurrentEraIndex; ++iI) aCandidates.push_back(iEra, 1);
     }
-    return static_cast<GameCore::EraTypes>(aCandidates.ChooseAtRandom(&fcn, "Random Era for Antiquity Site"));
+    return static_cast<GameCore::EraTypes>(aCandidates.ChooseAtRandom(&fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum), "Random Era for Antiquity Site"));
 }
 
 // Linux XP2 RVA 0x29604f0

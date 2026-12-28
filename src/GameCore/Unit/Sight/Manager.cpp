@@ -101,8 +101,8 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
     int iSourceCenter = pkMap->GetPlotIndex(kLoc);
     const GameCore::Map::Player::Visibility::Instance& kPlayerVisibility =
         kPlayerVisibilityManager.GetVisibility(eOwner);
-    const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(eOwner);
     GameCore::DomainTypes eDomain = pkInstance->GetDomain();
+    const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(eOwner);
     GameCore::Player::UnitID kUnitID = pkInstance->GetComponentID();
 
     for (PlotArray::const_iterator itr = kSightPlotsArray.begin(); itr != kSightPlotsArray.end(); ++itr) {
@@ -387,47 +387,45 @@ void Manager::PolulateSight(GameCore::Unit::Instance* pkInstance, const GameCore
     if (pkInstance->m_kSightPlots.get().size() != 0) return;
 
     pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
-    GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
-    const int iCenterX = kLoc.x;
-    const int iCenterY = kLoc.y;
     const bool bSeeThroughFeatures = pkInstance->CanSeeThroughFeatures();
     const bool bSeeThroughTerrain = pkInstance->CanSeeThroughTerrain();
-    GetSightPlots(eOwner, iSightRange, iCenterX, iCenterY,
+    GetSightPlots(pkInstance->GetOwner(), iSightRange, kLoc.x, kLoc.y,
                   bSeeThroughFeatures, bSeeThroughTerrain, pkInstance->m_kSightPlots.edit());
 }
 
 // Linux XP2 RVA 0x2c46bb0
 int Manager::GetSightDistanceModifier(PlayerTypes ePlayer, int iPlotX, int iPlotY) {
     const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
-    if (!plot) return 0;
-    int modifier = 0;
-    if (plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-        const auto& terrains = Definitions::GetTerrainDefinitions();
-        modifier = terrains.At(static_cast<uint>(plot->GetTerrainType()))->GetSightModifier();
+    if (plot) {
+        int modifier = 0;
+        if (plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+            modifier = Definitions::GetTerrainDefinitions().At(static_cast<uint>(plot->GetTerrainType()))->GetSightModifier();
+        }
+        const auto* district = City::CManager::GetDistrictAt(plot->GetIndex());
+        if (district) {
+            const bool bDefensible = district->IsDefensible();
+            modifier = bDefensible ? 1 : modifier;
+        }
+        return modifier;
     }
-    const auto* district = City::CManager::GetDistrictAt(plot->GetIndex());
-    if (district) {
-        const bool bDefensible = district->IsDefensible();
-        modifier = bDefensible ? 1 : modifier;
-    }
-    return modifier;
+    return 0;
 }
 
 
 // Linux XP2 RVA 0x2c46c40
 int Manager::GetSightThroughDistanceModifer(int iPlotX, int iPlotY, bool bIncludeFeatures, bool bIncludeTerrain) {
     const auto* plot = Context::Globals::GetMap()->GetPlot(iPlotX, iPlotY);
-    if (!plot) return 0;
-    int modifier = 0;
-    if (bIncludeTerrain && plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
-        const auto& terrains = Definitions::GetTerrainDefinitions();
-        modifier = terrains.At(static_cast<uint>(plot->GetTerrainType()))->GetSightThroughModifier();
+    if (plot) {
+        int modifier = 0;
+        if (bIncludeTerrain && plot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
+            modifier = Definitions::GetTerrainDefinitions().At(static_cast<uint>(plot->GetTerrainType()))->GetSightThroughModifier();
+        }
+        if (bIncludeFeatures && plot->GetFeatureType() != FeatureTypes::NO_FEATURE) {
+            modifier += Definitions::GetFeatureDefinitions().At(static_cast<uint>(plot->GetFeatureType()))->GetSightThroughModifier();
+        }
+        return modifier;
     }
-    if (bIncludeFeatures && plot->GetFeatureType() != FeatureTypes::NO_FEATURE) {
-        const auto& features = Definitions::GetFeatureDefinitions();
-        modifier += features.At(static_cast<uint>(plot->GetFeatureType()))->GetSightThroughModifier();
-    }
-    return modifier;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c46cf0
@@ -679,7 +677,7 @@ bool Manager::CanSeePlot(const GameCore::Unit::Instance* pkUnit, GameCore::Playe
     const int desiredPlot = pkDestination->GetIndex();
 
     if (pkUnit) {
-        if (pkUnit->GetLocation() == origin && pkUnit->GetSightRange() >= iRange) {
+        if (pkUnit->GetLocation() == origin && iRange <= pkUnit->GetSightRange()) {
             const PlotArray& sightPlots = pkUnit->GetSightPlots();
             const auto itr = std::find_if(sightPlots.begin(), sightPlots.end(),
                 [desiredPlot](const GameCore::Unit::Sight::PlotEntry& kEntry) {

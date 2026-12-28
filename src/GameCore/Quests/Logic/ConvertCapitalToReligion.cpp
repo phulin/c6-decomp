@@ -55,7 +55,9 @@ bool ConvertCapitalToReligion::IsValidToStartQuest_Impl(PlayerTypes eClient, Pla
     const auto religion = actor.GetReligion().GetReligionTypeCreated();
     if (int(religion) == -1) return false;
     const auto* capital = client.GetCities().GetCapitalCity();
-    return capital && capital->GetReligion().GetMajorityReligion() != religion;
+    if (!capital) return false;
+    if (capital->GetReligion().GetMajorityReligion() != religion) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c96770

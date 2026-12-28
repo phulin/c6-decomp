@@ -16,13 +16,15 @@ const char * ResolutionReligionTarget::GetResolutionTypeString() const { return 
 // Linux XP2 RVA 0x2c58b30
 ::String::Basic ResolutionReligionTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetReligionDefinitions().Find(static_cast<uint>(m_religion));
-    return row ? String::Basic(row->GetReligionType()) : String::Basic();
+    if (row) return String::Basic(row->GetReligionType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c58b80
 ::String::Basic ResolutionReligionTarget::GetTargetStringForUI() const {
     const auto* religion = Game::Religion::Get().GetReligion(m_religion);
-    return religion ? religion->GetName() : String::Basic();
+    if (religion) return religion->GetName();
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c58bc0

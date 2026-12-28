@@ -64,7 +64,7 @@ uint GameCore::Map::Territory::OceanSplitter::AppendFloodfillSeedLocationsFromMa
         for (; position.i < dimensions.i; ++position.i) {
             if (kGrid.GetValue(position).mMark != mFirstMark) continue;
             HEXVec_i hex = kGrid.ToHexFromGrid(position);
-            for (int direction = 0; direction < 6; ++direction) {
+            for (uint direction = 0; direction < 6; ++direction) {
                 const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[direction];
                 HEXVec_i neighbor(hex.i + translation.i, hex.j + translation.j,
                                   hex.k + translation.k);
@@ -121,7 +121,7 @@ uint GameCore::Map::Territory::OceanSplitter::CountMark(const MarkGrid& kGrid, u
     for (; position.j < dimensions.j; ++position.j) {
         position.i = 0;
         for (; position.i < dimensions.i; ++position.i) {
-            count += kGrid.GetValue(position).mMark == mMark;
+            if (kGrid.GetValue(position).mMark == mMark) ++count;
         }
     }
     return count;

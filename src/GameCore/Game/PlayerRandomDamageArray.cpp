@@ -28,8 +28,8 @@ int PlayerRandomDamageArray::GetAffectedTilesCount(GameCore::PlayerTypes iPlayer
 
 // Linux XP2 RVA 0x2a12ff0
 int PlayerRandomDamageArray::GetKilledPopCount(GameCore::PlayerTypes iPlayer) const {
-    if (static_cast<unsigned int>(iPlayer) > 63u) return 0;
-    return vValues[static_cast<std::size_t>(iPlayer)][6];
+    if (static_cast<unsigned int>(iPlayer) <= 63u) return vValues[static_cast<std::size_t>(iPlayer)][6];
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a13020
@@ -46,8 +46,8 @@ void PlayerRandomDamageArray::AdjustFertility(GameCore::PlayerTypes iPlayer, int
 
 // Linux XP2 RVA 0x2a130e0
 int PlayerRandomDamageArray::GetFertilityAdded(GameCore::PlayerTypes iPlayer) const {
-    if (static_cast<unsigned int>(iPlayer) > 63u) return 0;
-    return vValues[static_cast<std::size_t>(iPlayer)][13];
+    if (static_cast<unsigned int>(iPlayer) <= 63u) return vValues[static_cast<std::size_t>(iPlayer)][13];
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a13110

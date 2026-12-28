@@ -184,17 +184,16 @@ bool Manager::HandleSendTurnUnready(
     GameCore::Messages::messageSendFunction sendFunction) {
     if (!msg.GetUnreadiesTurn()) return false;
     GameCore::PlayerTypes localPlayerID = GameCore::Context::Globals::GetLocalPlayer();
-    if (localPlayerID == GameCore::PlayerTypes::NO_PLAYER) return false;
-    GameCore::Player::Instance& localPlayer =
-        GameCore::Context::Globals::GetPlayer(localPlayerID);
-    if (!localPlayer.CanUnreadyTurn()) return false;
-    if (!GameCore::Player::Processor::RequestTurnUnready(
-            localPlayer, GameCore::Events::TurnRequest::RequestSubTypes::APP_UI)) {
-        return false;
+    if (localPlayerID != GameCore::PlayerTypes::NO_PLAYER) {
+        GameCore::Player::Instance& localPlayer =
+            GameCore::Context::Globals::GetPlayer(localPlayerID);
+        if (!localPlayer.CanUnreadyTurn() || !GameCore::Player::Processor::RequestTurnUnready(
+                localPlayer, GameCore::Events::TurnRequest::RequestSubTypes::APP_UI)) return false;
+        GameCore::Messages::PlayerTurnUnready unreadyMsg(localPlayerID);
+        sendFunction(unreadyMsg);
+        return true;
     }
-    GameCore::Messages::PlayerTurnUnready unreadyMsg(localPlayerID);
-    sendFunction(unreadyMsg);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d24120
@@ -381,7 +380,8 @@ void Manager::ProcessMessages() {
 // Linux XP2 RVA 0x2d24980
 bool Manager::HasPendingMessages() {
     if (ms_kMessageQueue.size()) return true;
-    return ms_bPlayback && ms_kMessageRecordQueue.size();
+    if (ms_bPlayback) return ms_kMessageRecordQueue.size();
+    return false;
 }
 
 // Linux XP2 RVA 0x2d249c0
@@ -417,21 +417,24 @@ bool Manager::IsPlayback() {
 
 // Linux XP2 RVA 0x2d24a40
 bool Manager::SetPlayback(bool bState) {
-    if (bState == ms_bPlayback) return false;
-    ms_bPlayback = bState;
-    if (ms_bPlayback) {
-        ms_kMessageQueue.insert(ms_kMessageQueue.end(),
-                                ms_kMessageRecordQueue.begin(),
-                                ms_kMessageRecordQueue.end());
-        ms_kMessageRecordQueue.clear();
+    if (bState != ms_bPlayback) {
+        ms_bPlayback = bState;
+        if (ms_bPlayback) {
+            ms_kMessageQueue.insert(ms_kMessageQueue.end(),
+                                    ms_kMessageRecordQueue.begin(),
+                                    ms_kMessageRecordQueue.end());
+            ms_kMessageRecordQueue.clear();
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d24ae0
 bool Manager::HasPlayback() {
     if (!ms_bRecordQueueCanPlayback) return false;
-    return ms_kMessageRecordQueue.size() != 0;
+    if (ms_kMessageRecordQueue.size() != 0) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d24b10

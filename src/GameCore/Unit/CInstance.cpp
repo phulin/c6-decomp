@@ -54,15 +54,16 @@ void CInstance::InitializeDomain() {
 
 // Linux XP2 RVA 0x2c12c50
 bool CInstance::IsImmobile() const {
-    return GetDomain() == DomainTypes::DOMAIN_IMMOBILE || m_bImmobile.get();
+    if (GetDomain() == DomainTypes::DOMAIN_IMMOBILE) return true;
+    return m_bImmobile.get();
 }
 
 // Linux XP2 RVA 0x2c12c70
 FormationClassTypes CInstance::GetFormationClass() const {
     const auto definition = GetDefinition();
-    if (!definition) return FormationClassTypes::NO_FORMATION_CLASS;
-    return Definition::Utility::NameToFormationClassType(
+    if (definition) return Definition::Utility::NameToFormationClassType(
         static_cast<int>(definition->GetFormationClassHash()));
+    return FormationClassTypes::NO_FORMATION_CLASS;
 }
 
 // Linux XP2 RVA 0x2c12cc0
@@ -87,7 +88,8 @@ void CInstance::InitializePostLoad() {
 
 // Linux XP2 RVA 0x2c12ca0
 bool CInstance::IsEmbarked() const {
-    return GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT && m_bEmbarked.get();
+    if (GetActivityType() == UnitActivityTypes::ACTIVITY_INTERCEPT) return false;
+    return m_bEmbarked.get();
 }
 
 

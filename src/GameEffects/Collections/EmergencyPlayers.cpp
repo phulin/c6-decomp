@@ -36,15 +36,17 @@ bool EmergencyPlayers::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return true;
     auto* emergency = manager.EditEmergency(owner->GetEmergency());
-    if (!emergency) return true;
-    items.reserve(emergency->GetNumMembers() + 1);
-    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
-        auto* player = players.EditValidPlayer(emergency->GetTarget());
-        if (player) items.emplace_back(MakeObject(player));
-    }
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
-        auto* player = players.EditValidPlayer(*it);
-        if (player) items.emplace_back(MakeObject(player));
+    if (emergency) {
+        items.reserve(emergency->GetNumMembers() + 1);
+        if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
+            auto* player = players.EditValidPlayer(emergency->GetTarget());
+            if (player) items.emplace_back(MakeObject(player));
+        }
+        for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+            auto* player = players.EditValidPlayer(*it);
+            if (player) items.emplace_back(MakeObject(player));
+        }
+        return true;
     }
     return true;
 }

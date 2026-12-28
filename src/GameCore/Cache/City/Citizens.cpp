@@ -50,15 +50,15 @@ int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
 // Linux XP2 RVA 0x2710650
 bool Citizens::IsFavoredYield(GameCore::YieldTypes yield) const {
     const int index = static_cast<int>(yield);
-    return index < static_cast<int>(m_kValues.m_abFavoredYields.size())
-        && m_kValues.m_abFavoredYields[index];
+    if (index < static_cast<int>(m_kValues.m_abFavoredYields.size())) return m_kValues.m_abFavoredYields[index];
+    return false;
 }
 
 // Linux XP2 RVA 0x2710690
 bool Citizens::IsDisfavoredYield(GameCore::YieldTypes yield) const {
     const int index = static_cast<int>(yield);
-    return index < static_cast<int>(m_kValues.m_abDisfavoredYields.size())
-        && m_kValues.m_abDisfavoredYields[index];
+    if (index < static_cast<int>(m_kValues.m_abDisfavoredYields.size())) return m_kValues.m_abDisfavoredYields[index];
+    return false;
 }
 
 } // namespace GameCore::Cache::City

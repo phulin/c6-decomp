@@ -238,7 +238,7 @@ int Manager::GetNumChildren(const GameCore::Player::ComponentID& kParent) const 
     if (kParent != GameCore::Player::ComponentID(nullptr)) {
         const auto& childLists = m_ChildLists.get();
         auto childList = childLists.find(kParent);
-        if (childList != childLists.end()) return childList->second.size();
+        if (childLists.end() != childList) return childList->second.size();
     }
     return 0;
 }

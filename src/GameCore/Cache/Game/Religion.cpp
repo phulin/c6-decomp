@@ -10,7 +10,7 @@ namespace GameCore::Cache::Game {
 
 
 // Linux XP2 RVA 0x2766d00
-void Religion::Initialize(const GameCore::Game::Religion* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+void Religion::Initialize(const GameCore::Game::Religion* pkGame, bool) { Fill(pkGame, m_kValues, true); }
 
 // Linux XP2 RVA 0x2766d10
 void Religion::Fill(const GameCore::Game::Religion* pkGame, Values& kValues, bool) {
@@ -35,13 +35,13 @@ void Religion::Uninitialize() {}
 // Linux XP2 RVA 0x2766e00
 void Religion::Update(const GameCore::Game::Religion* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, false);
+    Fill(pkGame, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x2766e30
 void Religion::Check(const GameCore::Game::Religion* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, false);
+    Fill(pkGame, kValues, true);
 }
 
 // Linux XP2 RVA 0x2766e80

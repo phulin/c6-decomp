@@ -189,8 +189,8 @@ bool Gold::CanPlaceUnitByHash(GameCore::HashID hID) const {
         return unit->GetTypeHash() == hID.ID;
     };
     const auto unit = std::find_if(units.begin(), units.end(), matches);
-    if (unit == units.end()) return false;
-    return CanPlaceUnit(GameCore::UnitTypes((*unit)->GetCollectionIndex()));
+    if (unit != units.end()) return CanPlaceUnit(GameCore::UnitTypes((*unit)->GetCollectionIndex()));
+    return false;
 }
 
 // Linux XP2 RVA 0x2888e90
@@ -279,9 +279,8 @@ int Gold::GetUnitPurchaseCost(GameCore::YieldTypes ePurchaseYield,
         iProductionCost, ePurchaseYield);
 
     int iDiscount = GetUnitCostModifier(eUnit);
-    const auto eGoldYield = YIELD_GOLD;
     const auto& kBonuses = Player::Bonuses::Get(GetCity().GetOwner());
-    const GameCore::GovernmentBonusTypes eBonus = ePurchaseYield == eGoldYield
+    const GameCore::GovernmentBonusTypes eBonus = ePurchaseYield == YIELD_GOLD
         ? GameCore::GovernmentBonusTypes(0x7530bd65u)
         : GameCore::GovernmentBonusTypes(0xc25143f9u);
     iDiscount += kBonuses.GetTotalBonus(eBonus);
@@ -321,15 +320,13 @@ int Gold::GetBuildingPurchaseCost(GameCore::YieldTypes ePurchaseYield,
         building->GetCost(), ePurchaseYield);
     cost = Rules::Economic::Get().AdjustForGameSpeed(cost);
 
-    const int iDiscount = GetBuildingCostModifier(eBuilding);
-    const auto goldYield = YIELD_GOLD;
     int iTotalDiscount;
     const auto& bonuses = Player::Bonuses::Get(GetCity().GetOwner());
-    if (ePurchaseYield == goldYield)
+    if (ePurchaseYield == YIELD_GOLD)
         iTotalDiscount = bonuses.GetTotalBonus(GameCore::GovernmentBonusTypes(0x7530bd65u));
     else
         iTotalDiscount = bonuses.GetTotalBonus(GameCore::GovernmentBonusTypes(0xc25143f9u));
-    iTotalDiscount += iDiscount;
+    iTotalDiscount += GetBuildingCostModifier(eBuilding);
 
     const auto majorityReligion = GetCity().GetReligion().GetMajorityReligion();
     if (static_cast<int>(majorityReligion) > 0) {
@@ -516,8 +513,7 @@ int Gold::GetPlotPurchaseCost(GameCore::PlotCoord kCoord, bool ignoreAdjacency) 
     const auto* plot = map->GetPlot(kCoord);
     if (!plot->GetLocation().IsValid()) return -1;
 
-    const int maxRange = Context::Globals::GetParameters()->CITY_MAX_BUY_PLOT_RANGE();
-    if (map->GetPlotDistance(plot->GetLocation(), GetCity().GetLocation()) > maxRange) return -1;
+    if (map->GetPlotDistance(plot->GetLocation(), GetCity().GetLocation()) > Context::Globals::GetParameters()->CITY_MAX_BUY_PLOT_RANGE()) return -1;
     if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) return -1;
 
     int direction = 0;

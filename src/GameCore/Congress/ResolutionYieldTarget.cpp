@@ -14,13 +14,15 @@ const char * ResolutionYieldTarget::GetResolutionTypeString() const { return "Yi
 // Linux XP2 RVA 0x2c5d740
 ::String::Basic ResolutionYieldTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetYieldDefinitions().Find(static_cast<uint>(m_yield));
-    return row ? String::Basic(row->GetYieldType()) : String::Basic();
+    if (row) return String::Basic(row->GetYieldType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5d790
 ::String::Basic ResolutionYieldTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetYieldDefinitions().Find(static_cast<uint>(m_yield));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5d7e0

@@ -342,8 +342,7 @@ void Instance::InitializeExistingGame() {
     const auto& player = players.GetPlayer(eLocalPlayer);
     bool bAlive = true;
     if (player.IsParticipant() && player.WasEverAlive()) bAlive = player.IsAlive();
-    const auto eWinner = m_pkParent->GetVictoryManager().GetWinningTeam();
-    if (bAlive && eWinner == TeamTypes::NO_TEAM) return;
+    if (bAlive && m_pkParent->GetVictoryManager().GetWinningTeam() == TeamTypes::NO_TEAM) return;
     TransferDataToHallofFame();
 }
 

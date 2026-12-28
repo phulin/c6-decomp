@@ -191,11 +191,13 @@ void Destroy::SetParameters(Destroy::DirectiveTypes directive, SharedParameters:
 // Linux XP2 RVA 0x281a200
 bool Destroy::MakeRequest(Destroy::DirectiveTypes directive, Request* pkRequest) {
     const auto* handler = static_cast<const Destroy*>(Manager::Get().GetHandlerFromHash(Types::DESTROY));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(directive, pkRequest->pkParameters.get());
-    return true;
+    if (handler) {
+        pkRequest->eCommand = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->SetParameters(directive, pkRequest->pkParameters.get());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2819c60

@@ -95,17 +95,20 @@ PlayerTypes DiplomacySession::GetToPlayer() const {
 // Linux XP2 RVA 0x2d2bb90
 PlayerTypes DiplomacySession::GetOtherPlayer() const {
     const auto to = GetToPlayer();
-    return to == GetPlayerID() ? GetFromPlayer() : to;
+    if (to == GetPlayerID()) return GetFromPlayer();
+    return to;
 }
 
 // Linux XP2 RVA 0x2d2bed0
 std::unique_ptr<Diplomacy::Statement::Instance> DiplomacySession::CreateStatement() const {
     const auto* value = m_kParameters.FindVariant(0xbaef29be);
-    if (!value) return {};
-    auto* statement = Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(uint(*value)));
-    if (!statement) return {};
-    statement->FromVariants(m_kParameters);
-    return std::unique_ptr<Diplomacy::Statement::Instance>(statement);
+    if (value) {
+        auto* statement = Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(uint(*value)));
+        if (!statement) return {};
+        statement->FromVariants(m_kParameters);
+        return std::unique_ptr<Diplomacy::Statement::Instance>(statement);
+    }
+    return {};
 }
 
 // Linux XP2 RVA 0x2d2be40
@@ -123,7 +126,7 @@ bool DiplomacySession::IsNeeded() const {
 
 // Linux XP2 RVA 0x2d2bf40
 void DiplomacySession::ExpireIfSupersededBy(const Instance& entry) {
-    if (entry.GetType() != Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) return;
+    if (Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION != entry.GetType()) return;
     const auto& other = static_cast<const DiplomacySession&>(entry);
     const auto statement = other.GetStatementType();
     if (other.GetFromPlayer() != GetFromPlayer()) return;
@@ -192,7 +195,7 @@ bool DiplomacySession::IsExpired() const {
         const auto& toPlayer = players.GetPlayer(GetToPlayer());
         if (toPlayer.GetDiplomacy().IsAtWarWith(GetFromPlayer())) {
             const auto turn = Game::DiplomaticRelations::Get().GetWarChangedTurn(GetFromPlayer(), GetToPlayer());
-            if (m_iAddedOnTurn < turn) return true;
+            if (turn > m_iAddedOnTurn) return true;
             if (m_iAddedOnTurn == turn && !Diplomacy::Manager::IsStatementTypeInGroup(
                     type, Diplomacy::Statement::Groups::Group(0x54a5044))) return true;
         }

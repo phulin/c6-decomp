@@ -59,7 +59,7 @@ bool ClearBarbarianCamp::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTyp
 // Linux XP2 RVA 0x2c95ef0
 void ClearBarbarianCamp::OnImprovementDestroyedByUnit(ImprovementTypes eImprovement, const Unit::Instance * pUnit) {
     const auto camp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
-    if (int(camp) == -1 || camp != eImprovement) return;
+    if (int(camp) == -1 || eImprovement != camp) return;
     const auto location = pUnit->GetLocation();
     if (!location.IsValid()) return;
     for (auto& q : Manager::Edit().GetCurrentQuestData()) {

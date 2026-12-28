@@ -303,7 +303,6 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLo
     auto* map = GameCore::Context::Globals::GetMap();
     const auto* plot = map->GetPlot(location);
     const bool mustUseAlternate = options & VALIDATE_FIND_ALTERNATE;
-    const bool allowAlternate = options & VALIDATE_ALLOW_ALTERNATE;
     const bool allowSeaOnLand = options & VALIDATE_LAND_SEA_FORMATION;
     const bool ignoreStacking = options & VALIDATE_IGNORE_STACKING;
     bool invalid = plot == nullptr;
@@ -383,7 +382,7 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLo
         }
     }
 
-    if (!mustUseAlternate && !allowAlternate && invalid) return INVALID_LOCATION;
+    if (!mustUseAlternate && !(options & VALIDATE_ALLOW_ALTERNATE) && invalid) return INVALID_LOCATION;
     if (mustUseAlternate || invalid) {
         if (range == static_cast<int>(PLACEMENT_RANGES::NO_RANGE_LIMIT)) range = 10;
         plot = FindAlternateLocation(unit, location, range, true, check);
@@ -470,9 +469,8 @@ const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLoc
     if (!initialPlot) return nullptr;
     int favorAreaID = initialPlot->GetArea()->GetID();
     if (unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA && !initialPlot->IsWater()) {
-        const auto closestWater = map->GetTerrainBuilder().GetClosestWater(center,
-            GameCore::Map::Terrain::Builder::WaterSearchOptions::AnyWaterAnyDepthFavorOcean, -1);
-        const auto* waterPlot = map->GetPlot(closestWater);
+        const auto* waterPlot = map->GetPlot(map->GetTerrainBuilder().GetClosestWater(center,
+            GameCore::Map::Terrain::Builder::WaterSearchOptions::AnyWaterAnyDepthFavorOcean, -1));
         if (waterPlot) favorAreaID = waterPlot->GetAreaID();
     }
     const GameCore::Map::Plot::Instance* bestPlot = nullptr;
@@ -564,12 +562,11 @@ uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
     const GameCore::Formation::Instance* formation, const GameCore::Map::ComponentIDFixedVector& units,
     bool pretendEmbarked) {
     const auto owner = formation->GetOwner();
-    auto& player = GameCore::Context::Globals::GetPlayer(owner);
     const uint count = formation->GetUnitCount();
     uint best = 0;
     for (uint index = 0; index < count; ++index) {
         const uint unitID = formation->GetUnitID(index);
-        const auto* unit = player.GetUnits().Find(unitID);
+        const auto* unit = GameCore::Context::Globals::GetPlayer(owner).GetUnits().Find(unitID);
         if (unit && !unit->IsDelayedDeath()) {
             const uint current = GetFriendlyUnitsOfTypeCount(unit, units, pretendEmbarked);
             if (current > best) best = current;
@@ -676,8 +673,8 @@ bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
 // Linux XP2 RVA 0x2c438f0
 void GameCore::Unit::Placement::CompleteMovement(GameCore::Formation::Instance* formation) {
     const auto owner = formation->GetOwner();
-    auto& player = GameCore::Context::Globals::GetPlayer(owner);
     const uint count = formation->GetUnitCount();
+    auto& player = GameCore::Context::Globals::GetPlayer(owner);
     for (uint index = 0; index < count; ++index) {
         auto* unit = player.GetUnits().Find(formation->GetUnitID(index));
         if (unit) CompleteMovement(unit);

@@ -144,7 +144,8 @@ namespace GameCore::Cache::Map::Plot {
 
 // Linux XP2 RVA 0x27f7e70
 bool Instance::IsKindOf(uint uiType) const {
-    return uiType == 0x49ec56a8 || GameCore::Map::Plot::Instance::IsKindOf(uiType);
+    if (uiType == 0x49ec56a8) return true;
+    return GameCore::Map::Plot::Instance::IsKindOf(uiType);
 }
 
 // Linux XP2 RVA 0x27f7e80
@@ -230,7 +231,7 @@ void Instance::Initialize(const GameCore::Map::Plot::Instance* plot, bool) {
     m_pkLandmass = plot->m_pkLandmass;
     m_pkRegion = plot->m_pkRegion;
     Fill(plot, &m_kConstants);
-    Fill(plot, &m_kVariants, false);
+    Fill(plot, &m_kVariants, true);
     Fill(plot, &m_kCacheVariants);
     InitializeCityAttributes();
     const auto& city = plot->GetCityAttributes();
@@ -303,7 +304,7 @@ void Instance::Update(const GameCore::Map::Plot::Instance* plot, bool) {
     m_pkLandmass = plot->m_pkLandmass;
     m_pkRegion = plot->m_pkRegion;
     Fill(plot, &m_kConstants);
-    Fill(plot, &m_kVariants, false);
+    Fill(plot, &m_kVariants, true);
     Fill(plot, &m_kCacheVariants);
     const auto& city = plot->GetCityAttributes();
     if (city.IsValid()) EditCityAttributes().Update(city.m_kValues);

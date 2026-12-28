@@ -38,25 +38,27 @@ bool EmergencyCities::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return true;
     auto* emergency = manager.EditEmergency(owner->GetEmergency());
-    if (!emergency) return true;
-    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
-        auto* player = players.EditValidPlayer(emergency->GetTarget());
-        if (player) {
+    if (emergency) {
+        if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
+            auto* player = players.EditValidPlayer(emergency->GetTarget());
+            if (player) {
+                const auto& roster = player->GetCities();
+                for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                    const auto& city = *it;
+                    if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
+                }
+            }
+        }
+        for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+            auto* player = players.EditValidPlayer(*it);
+            if (!player) continue;
             const auto& roster = player->GetCities();
-            for (auto it = roster.Begin(); it != roster.End(); ++it) {
-                const auto& city = *it;
+            for (auto cityIt = roster.Begin(); cityIt != roster.End(); ++cityIt) {
+                const auto& city = *cityIt;
                 if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
             }
         }
-    }
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
-        auto* player = players.EditValidPlayer(*it);
-        if (!player) continue;
-        const auto& roster = player->GetCities();
-        for (auto cityIt = roster.Begin(); cityIt != roster.End(); ++cityIt) {
-            const auto& city = *cityIt;
-            if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
-        }
+        return true;
     }
     return true;
 }

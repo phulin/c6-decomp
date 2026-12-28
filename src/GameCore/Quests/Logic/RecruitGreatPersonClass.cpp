@@ -124,8 +124,7 @@ bool RecruitGreatPersonClass::IsClassValid(PlayerTypes eActor, GreatPersonClassT
             const GameCore::EraTypes era = GameCore::Context::Globals::GetPlayer(eActor).GetEra();
             const GameCore::EraTypes available = people.GetAvailablePersonEraByClass(eClass);
             if (int(era) != -1 && int(available) != -1) {
-                if (GameCore::Rules::Era::Get().GetMaxEra(era, available) == era) return true;
-                if (GameCore::Rules::Era::Get().GetNextEra(era) == available) return true;
+                if (GameCore::Rules::Era::Get().GetMaxEra(era, available) == era || GameCore::Rules::Era::Get().GetNextEra(era) == available) return true;
             }
         }
     }

@@ -130,15 +130,16 @@ bool ManageCitizen::MakeRequest(const GameCore::PlotCoord& kLocation, Request* p
 // Linux XP2 RVA 0x281a9d0
 void ManageCitizen::Start(GameCore::City::Instance* city, District::Instance* district, const Command& request) {
     const auto* parameters = GetParameters(request.pkParameters.get());
-    if (!parameters || parameters->eDirective != 5) return;
-    const auto* map = Context::Globals::GetMap();
-    const auto location = parameters->AsLocation();
-    city->EditCitizens().ForceWorkerToPlot(map->GetPlot(location));
-    const Reporting::Event::Type event(0xc2f385c0u, 0x15d11e18u);
-    const auto id = city->GetComponentID();
-    const auto& cityLocation = city->GetLocation();
-    Reporting::Event::Send(event, id, cityLocation);
-    BaseHandler::Start(city, district, request);
+    if (parameters && parameters->eDirective == 5) {
+        const auto* map = Context::Globals::GetMap();
+        const auto location = parameters->AsLocation();
+        city->EditCitizens().ForceWorkerToPlot(map->GetPlot(location));
+        const Reporting::Event::Type event(0xc2f385c0u, 0x15d11e18u);
+        const auto id = city->GetComponentID();
+        const auto& cityLocation = city->GetLocation();
+        Reporting::Event::Send(event, id, cityLocation);
+        BaseHandler::Start(city, district, request);
+    }
 }
 
 // Linux XP2 RVA 0x281a8c0

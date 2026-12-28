@@ -173,13 +173,13 @@ void Espionage::RemoveEspionageTimeReduction(UnitOperationTypes eOperation, int 
     m_aEspionageTimeReductions.clear();
     for (auto it = previous.begin(); it != previous.end(); ++it) {
         const auto& entry = *it;
-        if (entry.m_eOperationType == operation) {
+        if (entry.m_eOperationType != operation) {
+            m_aEspionageTimeReductions.push_back(entry);
+        } else {
             const auto reduction = entry.m_iReductionPercent - iReductionPercent;
             if (!reduction) continue;
             const EspionageTimeReduction updated{operation, reduction};
             m_aEspionageTimeReductions.push_back(updated);
-        } else {
-            m_aEspionageTimeReductions.push_back(entry);
         }
     }
 }
@@ -218,8 +218,7 @@ Localization::String GameCore::Unit::Espionage::GetLootName() const {
 
     if (GetSiphonedGold() > 0) {
         {
-            auto goldLoot = Localization::Lookup("LOC_ESPIONAGEOVERVIEW_MISSIONOUTCOME_GOLD");
-            result = goldLoot;
+            result = Localization::Lookup("LOC_ESPIONAGEOVERVIEW_MISSIONOUTCOME_GOLD");
         }
         result << GetSiphonedGold();
         return result;
@@ -227,8 +226,7 @@ Localization::String GameCore::Unit::Espionage::GetLootName() const {
 
     if (GetStolenBoost() != -1) {
         {
-            auto boostLoot = Localization::Lookup("LOC_ESPIONAGE_ESCAPE_BOOST_LOOT");
-            result = boostLoot;
+            result = Localization::Lookup("LOC_ESPIONAGE_ESCAPE_BOOST_LOOT");
         }
         result << technologyDefinitions.At(static_cast<uint32_t>(GetStolenBoost()))->GetName();
         return result;

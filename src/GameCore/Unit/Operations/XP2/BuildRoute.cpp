@@ -74,8 +74,7 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
     const auto routeType = routeBuilder.GetBestRouteToBuild(unitPlot, pkUnit->GetOwner(), pkUnit->GetType());
 
     if (!bIsExclusionTest) {
-        if (routeType == static_cast<RouteTypes>(-1)) return false;
-        if (routeType == pkPlot->GetRouteType()) return false;
+        if (routeType == static_cast<RouteTypes>(-1) || routeType == pkPlot->GetRouteType()) return false;
         if (!routeBuilder.CanHaveRoute(pkPlot, routeType)) return false;
     }
 
@@ -168,8 +167,7 @@ void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCalle
     const auto routeType = routes.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), pkUnit->GetType());
     if (routeType != static_cast<RouteTypes>(-1)) {
         auto & editRouteBuilder = Context::Globals::EditMap()->GetRouteBuilder();
-        auto * editPlot = Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation());
-        editRouteBuilder.SetRouteType(editPlot, routeType, pkUnit->GetOwner());
+        editRouteBuilder.SetRouteType(Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation()), routeType, pkUnit->GetOwner());
 
         Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
             pkUnit->GetComponentID(), static_cast<int>(routeType));
@@ -199,8 +197,7 @@ void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCalle
 
             player.EditResources().ChangeResourceAmount(
                 resourceType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -cost);
-            auto & climate = Game::Climate::Manager::Edit();
-            climate.ConsumeResource(player.GetID(), resourceType, cost, ResourceUsageType::RESOURCE_USAGE_ROUTE);
+            Game::Climate::Manager::Edit().ConsumeResource(player.GetID(), resourceType, cost, ResourceUsageType::RESOURCE_USAGE_ROUTE);
         }
 
         int chargeCost = 0;
@@ -227,10 +224,12 @@ void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCalle
 // Linux XP2 RVA 0x2dc5c90
 bool BuildRoute::MakeRequest(Request * pkRequest) {
     const auto *handler = static_cast<const BuildRoute *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations::XP2

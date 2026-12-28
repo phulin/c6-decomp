@@ -135,8 +135,7 @@ void SpyCounterspy::Start(Unit::Instance * pkUnit, const Node & kNode, StartData
     pkUnit->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(GetHash()));
     pkUnit->EditEspionage().SetOperationEndTurn(
         Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
-    auto & diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
-    diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
     kCallerData.bAction = true;
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
                            pkUnit->GetComponentID(), 0);
@@ -194,17 +193,18 @@ void SpyCounterspy::ResolveOperation(Unit::Instance * pkUnit) {
 
 // Linux XP2 RVA 0x2dae370
 bool SpyCounterspy::TurnStartCheck(Unit::Instance * pkUnit) {
-    if (pkUnit->GetEspionage().GetOperationEndTurn() >
-        Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
-    ResolveOperation(pkUnit);
-    return true;
+    if (!pkUnit->GetEspionage().GetOperationEndTurn() >
+        Context::Globals::GetGame()->GetCurrentGameTurn()) {
+        ResolveOperation(pkUnit);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dae3f0
 bool SpyCounterspy::IsValidTeleportDestination(const Unit::Instance * pkUnit,
         const PlotCoord kDestination) const {
-    if (!pkUnit) return false;
-    if (!kDestination.IsValid()) return false;
+    if (!pkUnit || !kDestination.IsValid()) return false;
     const auto * pkDistrict = City::CManager::GetDistrictAt(kDestination);
     if (!pkDistrict) return false;
     if (pkDistrict->GetCityID() != pkUnit->GetPlot()->GetCityAttributes().GetOwningCity().GetID())

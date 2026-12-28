@@ -41,7 +41,7 @@ void ResolutionPlayerTarget::GetPossibleResolutionTargetStrings(PlayerTypes play
     const auto& targets = m_possibleTargets[static_cast<size_t>(player)];
     auto value = targets.begin();
     const auto targetsEnd = targets.end();
-    for (; value != targetsEnd; ++value)
+    for (; targetsEnd != value; ++value)
         output.push_back(String::Basic(Player::Manager::GetInstance().GetCivilizationName(*value)));
 }
 

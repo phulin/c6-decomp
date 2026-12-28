@@ -148,7 +148,8 @@ void Results::ClearSupportMembers() {
 // Linux XP2 RVA 0x28e3a70
 PlotCoord Results::GetLocation(CombatMemberTypes memberType) const {
     const auto* member = GetCombatMember(memberType);
-    return member ? member->GetLocation() : PlotCoord();
+    if (member) return member->GetLocation();
+    return PlotCoord();
 }
 
 // Linux XP2 RVA 0x28e3df0

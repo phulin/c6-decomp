@@ -142,8 +142,8 @@ int32 IPlayerVisibility::lRevealAllPlots(lua_State* L) {
 
 // Linux XP2 RVA 0x2cded30
 int32 IPlayerVisibility::lAddOutgoingVisibility(lua_State* L) {
-    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     bool changed = false;
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     if (view && view->GetPlayerID() != PlayerTypes::NO_PLAYER) {
         const auto other = Utility::GetPlayerID(L, 2);
         if (other != PlayerTypes::NO_PLAYER)
@@ -155,8 +155,8 @@ int32 IPlayerVisibility::lAddOutgoingVisibility(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdedc0
 int32 IPlayerVisibility::lRemoveOutgoingVisibility(lua_State* L) {
-    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     bool changed = false;
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
     if (view && view->GetPlayerID() != PlayerTypes::NO_PLAYER) {
         const auto other = Utility::GetPlayerID(L, 2);
         if (other != PlayerTypes::NO_PLAYER)

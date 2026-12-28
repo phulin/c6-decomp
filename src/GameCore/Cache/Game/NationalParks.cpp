@@ -11,7 +11,7 @@ namespace GameCore::Cache::Game {
 
 
 // Linux XP2 RVA 0x2764210
-void NationalParks::Initialize(const GameCore::Game::NationalParks* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+void NationalParks::Initialize(const GameCore::Game::NationalParks* pkGame, bool) { Fill(pkGame, m_kValues, true); }
 
 // Linux XP2 RVA 0x2764220
 void NationalParks::Fill(const GameCore::Game::NationalParks* pkGame, Values& kValues, bool) {
@@ -20,7 +20,7 @@ void NationalParks::Fill(const GameCore::Game::NationalParks* pkGame, Values& kV
     kValues.m_kParks.resize(uiCount);
     auto* pkEntry = kValues.m_kParks.data();
     for (uint i = 0; i < uiCount; ++i) {
-        Fill(&vParks[i], *pkEntry, false);
+        Fill(&vParks[i], *pkEntry, true);
         ++pkEntry;
     }
 }
@@ -31,13 +31,13 @@ void NationalParks::Uninitialize() {}
 // Linux XP2 RVA 0x27642a0
 void NationalParks::Update(const GameCore::Game::NationalParks* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, false);
+    Fill(pkGame, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x27642d0
 void NationalParks::Check(const GameCore::Game::NationalParks* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, false);
+    Fill(pkGame, kValues, true);
 }
 
 // Linux XP2 RVA 0x2764320

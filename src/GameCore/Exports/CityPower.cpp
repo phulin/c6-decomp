@@ -73,7 +73,8 @@ GameCore::FixedPoint CityPower::GetTemporaryPower() const {
 
 // Linux XP2 RVA 0x2c7c2f0
 GameCore::FixedPoint CityPower::GetRequiredPower() const {
-    return m_pkPower ? m_pkPower->GetRequiredPower() : m_pkCachePower->GetRequiredPower();
+    if (m_pkPower) return m_pkPower->GetRequiredPower();
+    return m_pkCachePower->GetRequiredPower();
 }
 
 // Linux XP2 RVA 0x2c7c320

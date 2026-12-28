@@ -472,11 +472,13 @@ bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef ite
     civilization = viewed->GetName();
     const auto& player = Context::Globals::GetPlayer(visibility.GetViewedPlayer());
     Localization::String description;
-    if (!item->GetDescription(description, player, civilization)) return false;
-    result = Localization::Lookup("LOC_GOSSIP_FULL_STRING");
-    result << source;
-    result << description;
-    return true;
+    if (item->GetDescription(description, player, civilization)) {
+        result = Localization::Lookup("LOC_GOSSIP_FULL_STRING");
+        result << source;
+        result << description;
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Game::Gossip

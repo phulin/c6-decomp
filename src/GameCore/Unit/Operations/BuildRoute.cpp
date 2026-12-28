@@ -97,12 +97,10 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &, cons
     if (!map || !pkUnit->GetLocation().IsValid()) return false;
 
     const auto & routeBuilder = map->GetRouteBuilder();
-    const auto * unitPlot = pkUnit->GetPlot();
-    const auto type = routeBuilder.GetBestRouteToBuild(unitPlot, pkUnit->GetOwner(), static_cast<UnitTypes>(-1));
+    const auto type = routeBuilder.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), static_cast<UnitTypes>(-1));
 
     if (!bIsExclusionTest) {
-        if (type == static_cast<RouteTypes>(-1)) return false;
-        if (type == pkPlot->GetRouteType()) return false;
+        if (type == static_cast<RouteTypes>(-1) || type == pkPlot->GetRouteType()) return false;
         if (!routeBuilder.CanHaveRoute(pkPlot, type)) return false;
     }
 
@@ -155,7 +153,8 @@ void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCalle
 // Linux XP2 RVA 0x2d991c0
 RouteTypes BuildRoute::GetRequestRouteType(const SharedParameters::InstanceRef pkOperationRequest) const {
     const auto *parameters = static_cast<const ClassParameters *>(pkOperationRequest.get());
-    return parameters ? parameters->eRouteType : RouteTypes::NO_ROUTE;
+    if (!parameters) return RouteTypes::NO_ROUTE;
+    return parameters->eRouteType;
 }
 
 // Linux XP2 RVA 0x2d991e0

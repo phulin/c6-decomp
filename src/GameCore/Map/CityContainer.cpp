@@ -95,8 +95,8 @@ GameCore::Player::ComponentID CityContainer::GetDistrict(const PlotCoord& locati
 // Linux XP2 RVA 0x2a417d0
 const GameCore::Map::Plot::CityAttributes& CityContainer::GetCityAttributes(const PlotCoord& location) const {
     const auto* plot = m_pkParent->GetPlot(location);
-    if (!plot) return ms_kEmptyCityAttributes;
-    return plot->GetCityAttributes();
+    if (plot) return plot->GetCityAttributes();
+    return ms_kEmptyCityAttributes;
 }
 
 } // namespace GameCore::Map

@@ -35,7 +35,8 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityAttacksEffect::Initia
 // Linux XP2 RVA 0x20bfd50
 bool AdjustCityAttacksEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData || !analysis.Player) return false;
+    if (!baseData) return false;
+    if (!analysis.Player) return false;
     if (!analysis.City) return true;
 
     const auto* cityKnowledge = analysis.Player->GetTargets().GetKnowledgeBase().GetKnownCity(

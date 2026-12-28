@@ -466,8 +466,7 @@ bool Religious::DoTurn(Control::ControlPriority priority) {
         m_religiousUnitContract =
             Context::Globals::GetGame()->GetGlobalAi().GetControlFactory().CreateContract(
                 Control::ContractType::CreateUnit);
-        auto* unitRequest = m_religiousUnitContract.edit().As<Control::UnitRequestContract>();
-        m_religiousUnitContract = unitRequest->Initialize(
+        m_religiousUnitContract = m_religiousUnitContract.edit().As<Control::UnitRequestContract>()->Initialize(
             bestReligiousUnit, m_player->GetID(), static_cast<unsigned>(m_player->GetID()),
             m_priority.get(), bestPresentValue.AsInt(), UINT32_MAX, false);
         m_player->GetAiControlManager().SubmitContract(m_religiousUnitContract.edit());
@@ -575,10 +574,12 @@ void Religious::OnReligiousBeliefAdded() {
 
 // Linux XP2 RVA 0x2174bb0
 bool Religious::ReceiveContract(GameCore::AI::Control::Handle & contract) {
-    if (!contract->Validate(*this)) return false;
-    m_managedContracts.edit().push_back(contract);
-    contract->LogContract<Religious>(Context::Globals::GetLogging()->GetLogFile(0xcbf885ac), *this);
-    return true;
+    if (contract->Validate(*this)) {
+        m_managedContracts.edit().push_back(contract);
+        contract->LogContract<Religious>(Context::Globals::GetLogging()->GetLogFile(0xcbf885ac), *this);
+        return true;
+    }
+    return false;
 }
 
 
@@ -966,7 +967,7 @@ GameCore::PlotCoord Religious::GetBestCityForMissionary(
 
 // Linux XP2 RVA 0x2174c80
 void Religious::OnReligionFounded(GameCore::PlayerTypes founder, GameCore::ReligionTypes religion) {
-    if (founder == m_player->GetID()) m_favoredReligion = religion;
+    if (m_player->GetID() == founder) m_favoredReligion = religion;
 }
 
 } // namespace GameCore::AI

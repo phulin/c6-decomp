@@ -35,14 +35,13 @@ PlayerCityStateUnits::~PlayerCityStateUnits() {
 
 // Linux XP2 RVA 0x239ef70
 bool PlayerCityStateUnits::GetItems(ModifierObjectReferenceList& items) {
-    const auto& minors = GameCore::Player::Manager::GetInstance().GetAliveMinors();
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
+    const auto& minors = GameCore::Player::Manager::GetInstance().GetAliveMinors();
     if (!owner) return true;
-    const auto* suzerain = owner->GetPlayer();
-    auto player = minors.begin();
     const auto end = minors.end();
+    auto player = minors.begin();
     for (; player != end; ++player) {
-        if ((*player)->GetInfluence().GetSuzerain() != suzerain->GetID()) continue;
+        if (owner->GetPlayer()->GetID() != (*player)->GetInfluence().GetSuzerain()) continue;
         const auto& roster = (*player)->GetUnits();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& unit = *it;

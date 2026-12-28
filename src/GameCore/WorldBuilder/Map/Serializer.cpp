@@ -71,8 +71,8 @@ void Serializer::ReadCityOwnership(IDatabasePtr pkDatabase) {
 
 // Linux XP2 RVA 0x2d66650
 void Serializer::ReadCityDependentAttributes(IDatabasePtr pkDatabase) {
-    auto* map = Context::Globals::EditMap();
     const auto* config = Context::Globals::GetConfiguration();
+    auto* map = Context::Globals::EditMap();
     const auto* keys = config->GetGameValues().GetManager();
     const bool noBarbarians = config->GetGameValues().GetVariant(keys->CreateKey("GAME_NO_BARBARIANS"));
     const bool noGoodyHuts = config->GetGameValues().GetVariant(keys->CreateKey("GAME_NO_GOODY_HUTS"));

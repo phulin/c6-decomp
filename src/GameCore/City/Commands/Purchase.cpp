@@ -80,11 +80,11 @@ bool Purchase::ClassParameters::Read(Serialization::IStream& loadFrom) {
     loadFrom >> version;
     loadFrom >> uiModifiers;
     loadFrom >> eDirective;
-    if (eDirective != 0) {
-        if (eDirective == 1) Serialization::EnumFromStream(loadFrom, eBuildingType);
-    } else {
+    if (eDirective == 0) {
         Serialization::EnumFromStream(loadFrom, eUnitType);
         Serialization::EnumFromStream(loadFrom, eMilitaryFormationType);
+    } else {
+        if (eDirective == 1) Serialization::EnumFromStream(loadFrom, eBuildingType);
     }
     Serialization::EnumFromStream(loadFrom, eYieldType);
     Serialization::operator>>(loadFrom, kLocation0);
@@ -200,7 +200,9 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity, const GameCore::
                 bCanPurchase = false;
             }
             const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
-            if (pUnitInfo) {
+            if (!pUnitInfo) {
+                bCanPurchase = false;
+            } else {
                 if (const auto* const pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
                     GameCore::DomainTypes eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
                     const auto eRequiredResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
@@ -208,8 +210,6 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity, const GameCore::
                             *pkCity, eDomain, eRequiredResource, pkResults))
                         bCanPurchase = false;
                 }
-            } else {
-                bCanPurchase = false;
             }
 
             const auto ePurchaseYield = pkParameters->eYieldType;
@@ -366,11 +366,13 @@ bool Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, Request* pkReq
 // Linux XP2 RVA 0x281d7c0
 bool Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, const GameCore::PlotCoord& kLocation, GameCore::YieldTypes yieldNeeded, Request* pkRequest) {
     const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(eBuildingType, kLocation, yieldNeeded, pkRequest->pkParameters.get());
-    return true;
+    if (handler) {
+        pkRequest->eCommand = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->SetParameters(eBuildingType, kLocation, yieldNeeded, pkRequest->pkParameters.get());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x281d880
@@ -386,11 +388,13 @@ bool Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryForm
 // Linux XP2 RVA 0x281d930
 bool Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, const GameCore::PlotCoord& kLocation, GameCore::YieldTypes yieldNeeded, Request* pkRequest) {
     const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(eUnitType, eMilitaryFormation, kLocation, yieldNeeded, pkRequest->pkParameters.get());
-    return true;
+    if (handler) {
+        pkRequest->eCommand = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->SetParameters(eUnitType, eMilitaryFormation, kLocation, yieldNeeded, pkRequest->pkParameters.get());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x281d9f0

@@ -42,9 +42,8 @@ bool AddDiploVisibility::Initialize(const GameEffects::EffectParameters & parame
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
     m_eSource = static_cast<GameCore::DiplomaticVisibilitySources>(
         args.GetDefinitionIndex("Source", GameCore::Definitions::GetDiplomaticVisibilitySourceDefinitions(), UINT32_MAX));
-    const auto name = args.GetStringValue("SourceType", "");
     m_eSourceType = GameCore::Definition::Utility::NameToDiplomaticSourceType(
-        GameCore::Utilities::MakeHash(name.c_str()));
+        GameCore::Utilities::MakeHash(args.GetStringValue("SourceType", "").c_str()));
     return true;
 }
 

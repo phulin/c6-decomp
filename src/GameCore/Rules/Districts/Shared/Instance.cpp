@@ -50,7 +50,7 @@ bool Instance::AreSameOrReplacement(DistrictTypes first, DistrictTypes second) {
         for (const auto* link : firstRow->GetReplacedByCollection()) {
             if (!link) continue;
             const auto* replacement = link->GetReplacementDistrictReference();
-            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(second))
+            if (replacement && static_cast<uint>(second) == replacement->GetCollectionIndex())
                 return true;
         }
     }
@@ -60,7 +60,7 @@ bool Instance::AreSameOrReplacement(DistrictTypes first, DistrictTypes second) {
         for (const auto* link : secondRow->GetReplacedByCollection()) {
             if (!link) continue;
             const auto* replacement = link->GetReplacementDistrictReference();
-            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(first))
+            if (replacement && static_cast<uint>(first) == replacement->GetCollectionIndex())
                 return true;
         }
     }

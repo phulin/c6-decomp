@@ -16,7 +16,7 @@ namespace Reflection = GameCore::GameEras::Reflection;
 
 // Linux XP2 RVA 0x274a220
 void Eras::Initialize(const GameCore::Game::Eras * pkEras, bool bInitializeChildObjects) {
-    Fill(pkEras, m_kValues, false);
+    Fill(pkEras, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x274a230
@@ -35,7 +35,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const uint numGoldenAges = v.m_abCurrentGoldenAges.size();
     const auto& currentGoldenAges = pkEras->m_vCurrentGoldenAges.get();
     const auto numSourceGoldenAges = currentGoldenAges.size();
-    for (i = 0; i < numGoldenAges; ++i) {
+    for (i = 0; numGoldenAges > i; ++i) {
         bool bGoldenAge = false;
         if (numSourceGoldenAges > i) bGoldenAge = currentGoldenAges[i];
         v.m_abCurrentGoldenAges[i] = bGoldenAge;
@@ -48,7 +48,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const uint numDarkAges = v.m_abCurrentDarkAges.size();
     const auto& currentDarkAges = pkEras->m_vCurrentDarkAges.get();
     const auto numSourceDarkAges = currentDarkAges.size();
-    for (i = 0; i < numDarkAges; ++i) {
+    for (i = 0; numDarkAges > i; ++i) {
         bool bDarkAge = false;
         if (numSourceDarkAges > i) bDarkAge = currentDarkAges[i];
         v.m_abCurrentDarkAges[i] = bDarkAge;
@@ -215,13 +215,13 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
 // Linux XP2 RVA 0x274aae0
 void Eras::Update(const GameCore::Game::Eras * pkEras, bool bUpdateChildObjects, bool bSyncCheck) {
     if (bSyncCheck) Check(pkEras, m_kValues);
-    Fill(pkEras, m_kValues, false);
+    Fill(pkEras, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x274ab10
 void Eras::Check(const GameCore::Game::Eras * pkEras, const GameCore::Cache::Game::Eras::Values & kValues) {
     Values scratch;
-    Fill(pkEras, scratch, false);
+    Fill(pkEras, scratch, true);
 }
 
 // Linux XP2 RVA 0x274ab70

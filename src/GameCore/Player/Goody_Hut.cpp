@@ -148,7 +148,6 @@ GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
     int iNumGoodies = Definitions::GetGoodyHutDefinitions().GetCount();
     const GameCore::Definition::GoodyHutCollection & kGoodyTypes = Definitions::GetGoodyHutDefinitions();
     const GameCore::Definition::ImprovementCollection & kImprovementTypes = Definitions::GetImprovementDefinitions();
-    const int EXPECTED_NUM_GOODIES = iNumGoodies;
     GameCore::Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
         Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
     GameCore::Utilities::WeightedVector<int, 20> aHuts;
@@ -160,7 +159,7 @@ GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
             continue;
         }
 
-        FixedPointT<8> xWeight = FixedPointT<8>(EXPECTED_NUM_GOODIES) *
+        FixedPointT<8> xWeight = FixedPointT<8>(iNumGoodies) *
             FixedPointT<8>(kGoodyTypes.At(iI)->GetWeight());
         int iValid = 0;
         int iNumSubGoodies = kGoodyTypes.At(iI)->GetSubTypeGoodyHutCollection().GetCount();
@@ -279,27 +278,29 @@ bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & k
         return true;
     }
 
-    if (!pkPlot) return false;
-    if (pkPlot->GetOwner() == GameCore::PlayerTypes(-1)) return false;
-    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
-    GameCore::Game::Instance * pGame = Context::Globals::GetGame();
-    const GameCore::Configuration::Game::Instance * const pconfig = Context::Globals::GetConfiguration();
-    bool bIgnore = Initializer::GetIgnoreGoodyHutTurn(*pconfig);
-    if (kSubType->IsRequiresUnit()) return false;
-    if (!bIgnore && kSubType->GetTurn() > 0 &&
-        pGame->GetCurrentGameTurn() < Rules::Economic::Get().AdjustForGameSpeed(kSubType->GetTurn())) return false;
-    if (kSubType->IsMinOneCity() && kPlayer.GetStats().GetNumCities() <= 0) return false;
-    GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-    GameCore::BuildingTypes eNearestBuilding;
-    int iNearestSlot;
-    if (kSubType->IsRelic() &&
-        !m_pkParent->GetReligion().GetNearestRelicSlot(kLocation, eNearestBuilding, iNearestSlot)) return false;
-    if (kSubType->IsTrader()) {
-        int routesAllowed = m_pkParent->GetTrade().GetOutgoingRouteCapacity();
-        int routesUsed = GameCore::Trade::Manager::Get().CountOutgoingRoutes(m_pkParent->GetID());
-        if (routesAllowed <= routesUsed) return false;
+    if (pkPlot) {
+        if (pkPlot->GetOwner() == GameCore::PlayerTypes(-1)) return false;
+        GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
+        GameCore::Game::Instance * pGame = Context::Globals::GetGame();
+        const GameCore::Configuration::Game::Instance * const pconfig = Context::Globals::GetConfiguration();
+        bool bIgnore = Initializer::GetIgnoreGoodyHutTurn(*pconfig);
+        if (kSubType->IsRequiresUnit()) return false;
+        if (!bIgnore && kSubType->GetTurn() > 0 &&
+            pGame->GetCurrentGameTurn() < Rules::Economic::Get().AdjustForGameSpeed(kSubType->GetTurn())) return false;
+        if (kSubType->IsMinOneCity() && kPlayer.GetStats().GetNumCities() <= 0) return false;
+        GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+        GameCore::BuildingTypes eNearestBuilding;
+        int iNearestSlot;
+        if (kSubType->IsRelic() &&
+            !m_pkParent->GetReligion().GetNearestRelicSlot(kLocation, eNearestBuilding, iNearestSlot)) return false;
+        if (kSubType->IsTrader()) {
+            int routesAllowed = m_pkParent->GetTrade().GetOutgoingRouteCapacity();
+            int routesUsed = GameCore::Trade::Manager::Get().CountOutgoingRoutes(m_pkParent->GetID());
+            if (routesAllowed <= routesUsed) return false;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2b07300

@@ -14,13 +14,15 @@ const char * ResolutionDistrictTarget::GetResolutionTypeString() const { return 
 // Linux XP2 RVA 0x2c59fc0
 ::String::Basic ResolutionDistrictTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(m_district));
-    return row ? String::Basic(row->GetDistrictType()) : String::Basic();
+    if (row) return String::Basic(row->GetDistrictType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5a010
 ::String::Basic ResolutionDistrictTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(m_district));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5a060
@@ -95,7 +97,7 @@ void ResolutionDistrictTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes
 // Linux XP2 RVA 0x2c5a4a0
 void ResolutionDistrictTarget::GetChosenTargetNames(::Types::StaticArray<String::Basic, 64>& output) const {
     const auto& definitions = Definitions::GetDistrictDefinitions();
-    for (uint i = 0; i < m_chosenTargets.size(); ++i) {
+    for (uint i = 0; m_chosenTargets.size() > i; ++i) {
         const auto* row = static_cast<uint>(m_chosenTargets[i]) == UINT32_MAX ? nullptr
             : definitions.At(static_cast<uint>(m_chosenTargets[i]));
         if (row) output[i] = row->GetName();

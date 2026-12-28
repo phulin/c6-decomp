@@ -134,24 +134,26 @@ static void LogPathGeneration(const GameCore::Formation::Instance* formation, co
 bool TwoLayer::GeneratePath(const GameCore::Formation::Instance* pkFormation,
                             int iXstart, int iYstart, int iXdest, int iYdest,
                             int iInfo, bool bReuse) {
-    if (!pkFormation) return false;
-    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
-    if (engineUtility->IsAppThread() && engineUtility->IsGameCoreExecuting()) return false;
-    Instance::SetData(pkFormation);
-    const bool result = Instance::GeneratePath(iXstart, iYstart, iXdest, iYdest, iInfo, bReuse);
-    if (GameCore::Context::Globals::GetLogging()->IsEnabled()
-        && GameCore::Context::Globals::GetLogging()->IsEnabled(0xfb86ecbfu)) {
-        uint checksum = GameCore::Utilities::GetChecksumSeed();
-        for (const auto* node = GetLastNode(); node; node = node->m_pParent) {
-            checksum = GameCore::Utilities::MakeChecksum(&node->m_iX, 2, checksum);
-            checksum = GameCore::Utilities::MakeChecksum(&node->m_iY, 2, checksum);
+    if (pkFormation) {
+        auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+        if (engineUtility->IsAppThread() && engineUtility->IsGameCoreExecuting()) return false;
+        Instance::SetData(pkFormation);
+        const bool result = Instance::GeneratePath(iXstart, iYstart, iXdest, iYdest, iInfo, bReuse);
+        if (GameCore::Context::Globals::GetLogging()->IsEnabled()
+            && GameCore::Context::Globals::GetLogging()->IsEnabled(0xfb86ecbfu)) {
+            uint checksum = GameCore::Utilities::GetChecksumSeed();
+            for (const auto* node = GetLastNode(); node; node = node->m_pParent) {
+                checksum = GameCore::Utilities::MakeChecksum(&node->m_iX, 2, checksum);
+                checksum = GameCore::Utilities::MakeChecksum(&node->m_iY, 2, checksum);
+            }
+            String::Buffer<256, String::ASCII> buffer;
+            buffer.Format("%d, %d, %d, %d, %d, %8x", iXstart, iYstart, iXdest, iYdest,
+                          iInfo, checksum);
+            LogPathGeneration(pkFormation, buffer.c_str());
         }
-        String::Buffer<256, String::ASCII> buffer;
-        buffer.Format("%d, %d, %d, %d, %d, %8x", iXstart, iYstart, iXdest, iYdest,
-                      iInfo, checksum);
-        LogPathGeneration(pkFormation, buffer.c_str());
+        return result;
     }
-    return result;
+    return false;
 }
 
 

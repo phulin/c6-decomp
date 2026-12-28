@@ -172,11 +172,13 @@ void Repair::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDat
 // Linux XP2 RVA 0x2daa590
 bool Repair::MakeRequest(ImprovementTypes improvement, Request * pkRequest) {
     const auto *handler = static_cast<const Repair *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->eImprovementType = improvement;
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->eImprovementType = improvement;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2daa660

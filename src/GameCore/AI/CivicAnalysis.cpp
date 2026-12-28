@@ -162,7 +162,7 @@ void CivicAnalysis::Execute(const uint32) {
         }
 
         if (neededCivics.size() == 0) {
-            m_turnsToUnlock = estimatedTurns < 0 ? 0 : estimatedTurns;
+            m_turnsToUnlock = std::max(0, estimatedTurns);
             const FixedPoint discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
             m_soloValue = ValueManager::Value(m_civic, discountRate, m_turnsToUnlock,
                 GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(

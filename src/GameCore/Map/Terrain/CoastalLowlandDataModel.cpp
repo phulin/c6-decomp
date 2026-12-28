@@ -80,19 +80,22 @@ CoastalLowlandTypes CoastalLowlandDataModel::GetCoastalLowlandType(int iPlotInde
 // Linux XP2 RVA 0x2dedde0
 bool CoastalLowlandDataModel::IsFlooded(int iPlotIndex) const {
     const auto* plot = GetCoastalLowLand(iPlotIndex);
-    return plot && plot->m_bFlooded;
+    if (plot) return plot->m_bFlooded;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dede00
 bool CoastalLowlandDataModel::IsSubmerged(int iPlotIndex) const {
     const auto* plot = GetCoastalLowLand(iPlotIndex);
-    return plot && plot->m_bSubmerged;
+    if (plot) return plot->m_bSubmerged;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dede20
 bool CoastalLowlandDataModel::IsProtected(int iPlotIndex) const {
     const auto* plot = GetCoastalLowLand(iPlotIndex);
-    return plot && plot->m_bProtected;
+    if (plot) return plot->m_bProtected;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dede40
@@ -116,32 +119,34 @@ bool CoastalLowlandDataModel::HasFloodProtection(const GameCore::Player::CityID&
                                                   GameCore::BuildingTypes* protectingBuilding,
                                                   int* progress) const {
     auto city = GameCore::City::CManager::GetCity(GetParent(), cityID);
-    if (!city) return false;
+    if (city) {
+        std::unique_ptr<const GameCore::Interfaces::ICityBuildings1> buildings(city->GetBuildings());
+        std::unique_ptr<const GameCore::Interfaces::ICityBuildQueue1> queue(city->GetBuildQueue());
+        int bestProgress = 0;
+        GameCore::BuildingTypes bestBuilding = GameCore::BuildingTypes(-1);
 
-    std::unique_ptr<const GameCore::Interfaces::ICityBuildings1> buildings(city->GetBuildings());
-    std::unique_ptr<const GameCore::Interfaces::ICityBuildQueue1> queue(city->GetBuildQueue());
-    int bestProgress = 0;
-    GameCore::BuildingTypes bestBuilding = GameCore::BuildingTypes(-1);
+        for (const auto building : m_aFloodProtectionBuildingTypes) {
+            if (buildings->HasBuilding(building)) {
+                if (protectingBuilding) *protectingBuilding = building;
+                if (progress) *progress = 100;
+                return true;
+            }
 
-    for (const auto building : m_aFloodProtectionBuildingTypes) {
-        if (buildings->HasBuilding(building)) {
-            if (protectingBuilding) *protectingBuilding = building;
-            if (progress) *progress = 100;
-            return true;
+            if (!queue->HasBeenPlaced(building)) continue;
+            const int currentProgress = queue->GetProgress(building);
+            if (bestBuilding == GameCore::BuildingTypes(-1) || currentProgress > bestProgress) {
+                bestBuilding = building;
+                bestProgress = currentProgress;
+            }
         }
 
-        if (!queue->HasBeenPlaced(building)) continue;
-        const int currentProgress = queue->GetProgress(building);
-        if (bestBuilding == GameCore::BuildingTypes(-1) || currentProgress > bestProgress) {
-            bestBuilding = building;
-            bestProgress = currentProgress;
-        }
+        if (!progress) return false;
+        if (protectingBuilding) *protectingBuilding = bestBuilding;
+        *progress = bestProgress;
+        if (bestBuilding != GameCore::BuildingTypes(-1)) return true;
+        return false;
     }
-
-    if (!progress) return false;
-    if (protectingBuilding) *protectingBuilding = bestBuilding;
-    *progress = bestProgress;
-    return bestBuilding != GameCore::BuildingTypes(-1);
+    return false;
 }
 
 // Linux XP2 RVA 0x2dee130
@@ -154,20 +159,20 @@ bool CoastalLowlandDataModel::HasFloodProtectionAt(const GameCore::Player::CityI
     if (!lowland || lowland->m_bSubmerged || !HasFloodProtection(cityID, protectingBuilding, progress)) return false;
 
     const auto* plot = GetParent().GetPlot(location);
-    if (!plot) return false;
-    return plot->GetCityAttributes().GetOwningCity() == cityID;
+    if (plot) return plot->GetCityAttributes().GetOwningCity() == cityID;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dee1e0
 void CoastalLowlandDataModel::EnumerateCityCoastalLowlands(
     const GameCore::Player::CityID& cityID, CityLowlandsEnumerator enumerator) const {
-    if (!GameCore::City::CManager::GetCity(cityID)) return;
-
-    const auto& parent = GetParent();
-    for (const auto& lowland : m_aCoastalLowlands.get()) {
-        const auto* plot = parent.GetPlotUnchecked(lowland.m_iPlotIndex);
-        if (plot->GetCityAttributes().GetOwningCity() == cityID)
-            enumerator(parent.GetPlotXY(lowland.m_iPlotIndex));
+    if (GameCore::City::CManager::GetCity(cityID)) {
+        const auto& parent = GetParent();
+        for (const auto& lowland : m_aCoastalLowlands.get()) {
+            const auto* plot = parent.GetPlotUnchecked(lowland.m_iPlotIndex);
+            if (plot->GetCityAttributes().GetOwningCity() == cityID)
+                enumerator(parent.GetPlotXY(lowland.m_iPlotIndex));
+        }
     }
 }
 

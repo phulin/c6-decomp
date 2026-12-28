@@ -188,7 +188,7 @@ bool Manager::DestroyUnit(Instance* unit, bool delayDeletion) {
 
     const auto layer = unit->GetLocationLayer();
     const auto& map = Map::GetInstance();
-    for (int direction = 0; direction < 6; ++direction) {
+    for (int direction = 0; 6 > direction; ++direction) {
         const auto* adjacent = map.GetAdjacentPlot(unit->GetLocation(), static_cast<DirectionTypes>(direction));
         if (!adjacent) continue;
         const auto& occupants = map.GetUnits().GetUnits(adjacent->GetLocation(), layer);
@@ -234,9 +234,11 @@ void Manager::ChangeDamage(Instance* unit, int delta, PlayerTypes damagedBy) {
 
 // Linux XP2 RVA 0x26af300
 bool Manager::DoDelayedDeath(Instance* unit) {
-    if (!unit->IsDelayedDeath()) return false;
-    Kill(unit, false, PlayerTypes::NO_PLAYER);
-    return true;
+    if (unit->IsDelayedDeath()) {
+        Kill(unit, false, PlayerTypes::NO_PLAYER);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x26af340
@@ -349,7 +351,7 @@ bool Manager::AreTheSameType(UnitTypes firstType, UnitTypes secondType) const {
     if (first->GetCombat() <= 0) bUnit1Combat = first->GetRange() > 0;
     bool bUnit2Combat = true;
     if (second->GetCombat() <= 0) bUnit2Combat = second->GetRange() > 0;
-    if (bUnit1Combat == bUnit2Combat && AreSameFormationClass(first, second)) return true;
+    if (bUnit2Combat == bUnit1Combat && AreSameFormationClass(first, second)) return true;
     return false;
 }
 
@@ -490,8 +492,7 @@ bool Manager::TryReBase(Instance* unit, const Map::Plot::Instance* currentBasePl
     Rules::Movement::Get().GetReBaseLocations(unit, currentBasePlot, locations);
     if (locations.size() == 0) return false;
     const auto* destination = Map::GetInstance().GetPlot(static_cast<int>(locations.front()));
-    if (!destination) return false;
-    return ReBaseUnit(unit, currentBasePlot->GetLocation(), destination->GetLocation(), forced);
+    return !destination ? false : ReBaseUnit(unit, currentBasePlot->GetLocation(), destination->GetLocation(), forced);
 }
 
 // Linux XP2 RVA 0x26b05c0
@@ -590,11 +591,13 @@ bool Manager::PlaceUnit(Instance* unit, const PlotCoord& location) {
 FAutoArchive* Manager::CreateUnit(FAutoArchiveHeader& archiveHeader, ::Serialization::IStream& archiveData) {
     const Player::ComponentID id(archiveHeader.GetID());
     auto* unit = Context::Globals::EditPlayer(id.GetPlayer()).EditUnits().CreateAt(id.GetID());
-    if (!unit) return nullptr;
-    unit->GetAutoArchive().load(archiveData);
-    unit->PostAutoArchiveCreate();
-    unit->RestoreVisualState();
-    return &unit->GetAutoArchive();
+    if (unit) {
+        unit->GetAutoArchive().load(archiveData);
+        unit->PostAutoArchiveCreate();
+        unit->RestoreVisualState();
+        return &unit->GetAutoArchive();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x26afe20
@@ -610,10 +613,12 @@ bool Manager::DestroyUnit(FAutoArchiveHeader& destroyArchive) {
 FAutoArchive* Manager::CreateFormation(FAutoArchiveHeader& archiveHeader, ::Serialization::IStream& archiveData) {
     const Player::ComponentID id(archiveHeader.GetID());
     auto* formation = Context::Globals::EditPlayer(id.GetPlayer()).EditFormations().CreateAt(id.GetID());
-    if (!formation) return nullptr;
-    formation->GetAutoArchive().load(archiveData);
-    formation->PostAutoArchiveCreate();
-    return &formation->GetAutoArchive();
+    if (formation) {
+        formation->GetAutoArchive().load(archiveData);
+        formation->PostAutoArchiveCreate();
+        return &formation->GetAutoArchive();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x26aff10
@@ -621,9 +626,11 @@ bool Manager::DestroyFormation(FAutoArchiveHeader& destroyArchive) {
     const Player::ComponentID id(destroyArchive.GetID());
     auto& formations = Context::Globals::EditPlayer(id.GetPlayer()).EditFormations();
     auto* formation = formations.Find(id.GetID());
-    if (!formation) return false;
-    formations.Destroy(formation);
-    return true;
+    if (formation) {
+        formations.Destroy(formation);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x26afa70

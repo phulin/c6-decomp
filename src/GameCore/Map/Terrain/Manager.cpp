@@ -634,11 +634,13 @@ static bool IsNamedTerritoryInList(
 
 // Linux XP2 RVA 0x2df1450
 bool Manager::FillCache(int plot, Reflection::CoastalLowLand1* out) const {
-    if (!out) return false;
-    const auto* lowland = GetCoastalLowlands().GetCoastalLowLand(plot);
-    if (!lowland) return false;
-    *out = *lowland;
-    return true;
+    if (out) {
+        const auto* lowland = GetCoastalLowlands().GetCoastalLowLand(plot);
+        if (!lowland) return false;
+        *out = *lowland;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2df02b0

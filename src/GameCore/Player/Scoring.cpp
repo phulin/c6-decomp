@@ -108,7 +108,6 @@ int Scoring::GetScore() const {
 int Scoring::GetRawScore(
     const GameCore::Definition::ScoringLineItemReference& lineItemReference) const {
     GameCore::Context::Globals::GetGame();
-    const auto& eras = GameCore::Game::Eras::Get();
     if (lineItemReference->IsCities()) return m_pPlayer->GetStats().GetNumCities();
     if (lineItemReference->IsCivics()) return m_pPlayer->GetCulture().GetNumCivicsCompleted(true);
     if (lineItemReference->IsDistricts()) return m_pPlayer->GetStats().GetNumDistrictsCompleted(true, true);
@@ -128,7 +127,7 @@ int Scoring::GetRawScore(
     if (lineItemReference->IsScoringScenario2()) return m_pPlayer->GetScoringScenario2();
     if (lineItemReference->IsScoringScenario3()) return m_pPlayer->GetScoringScenario3();
     if (lineItemReference->IsEraScore() && m_pPlayer->IsMajor())
-        return eras.GetPlayerCurrentScore(m_pPlayer->GetID());
+        return GameCore::Game::Eras::Get().GetPlayerCurrentScore(m_pPlayer->GetID());
     if (lineItemReference->IsBuildings()) return m_pPlayer->GetStats().GetNumBuildingsCompleted();
     if (lineItemReference->IsConverted()) return m_pPlayer->GetStats().GetNumForeignCitiesFollowingReligion(true);
     return 0;

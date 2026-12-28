@@ -44,14 +44,16 @@ int Volcano::GetEruptions(RandomEventSeverityTypes eSeverity) const {
 
 // Linux XP2 RVA 0x2dd2670
 bool Volcano::IsErupting(RandomEventSeverityTypes * pSeverityOut, int * piRemainingTurns) const {
-    if (m_aEruptions.empty()) return false;
-    const int turn = Game::GetInstance().GetCurrentGameTurn();
-    const auto& event = m_aEruptions.back();
-    const int end = event.m_iTurn + event.m_iDuration;
-    if (end <= turn) return false;
-    if (pSeverityOut) *pSeverityOut = event.m_eSeverity;
-    if (piRemainingTurns) *piRemainingTurns = event.m_iTurn - turn + event.m_iDuration;
-    return true;
+    if (!m_aEruptions.empty()) {
+        const int turn = Game::GetInstance().GetCurrentGameTurn();
+        const auto& event = m_aEruptions.back();
+        const int end = event.m_iTurn + event.m_iDuration;
+        if (end <= turn) return false;
+        if (pSeverityOut) *pSeverityOut = event.m_eSeverity;
+        if (piRemainingTurns) *piRemainingTurns = event.m_iTurn - turn + event.m_iDuration;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dd1e90
@@ -68,9 +70,9 @@ void Volcano::StoreVolcanoData() {
     const FixedPointT<8> expectedTurns(randomEvents.GetExpectedGameTurns());
     const auto realism = Context::Globals::GetConfiguration()->GetRealism();
     const auto& definitions = Definitions::GetRandomEventDefinitions();
-    auto it = definitions.begin();
     const auto end = definitions.end();
-    for (; it != end; ++it) {
+    auto it = definitions.begin();
+    for (; end != it; ++it) {
         if (!*it || (*it)->GetEffectOperatorTypeHash() != 0x31fbdf53u) continue;
         const int severity = (*it)->GetSeverity();
         while (severity >= static_cast<int>(m_eruptionPeriodsBySeverity.size())) {

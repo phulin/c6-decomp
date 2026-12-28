@@ -216,9 +216,11 @@ void Instance::ChangePlotCount(int iChange) {
 
 // Linux XP2 RVA 0x2d04330
 int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
-    if (eFeature == static_cast<GameCore::FeatureTypes>(-1)) return 0;
-    const uint iIndex = static_cast<uint>(GameCore::Types::GetIndex(eFeature));
-    if (iIndex < m_aFeatureCounts.size()) return m_aFeatureCounts[iIndex];
+    if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
+        const uint iIndex = static_cast<uint>(GameCore::Types::GetIndex(eFeature));
+        if (iIndex < m_aFeatureCounts.size()) return m_aFeatureCounts[iIndex];
+        return 0;
+    }
     return 0;
 }
 

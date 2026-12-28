@@ -15,17 +15,17 @@ namespace GameCore::Cache::Game {
 
 
 // Linux XP2 RVA 0x2747190
-void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+void DiplomaticRelations::Initialize(const GameCore::Game::DiplomaticRelations* pkGame, bool) { Fill(pkGame, m_kValues, true); }
 
 // Linux XP2 RVA 0x27471a0
 void DiplomaticRelations::Fill(const GameCore::Game::DiplomaticRelations* pkGame, Values& kValues, bool) {
     constexpr auto SCALING = static_cast<GameSpeed_ScalingTypes>(0xafc894aa);
     kValues.m_vkGameSpeedCache.m_iMin_War_or_Peace =
-        Rules::Economic::Get().AdjustForGameSpeed(Context::Globals::GetParameters()->DIPLOMACY_PEACE_MIN_TURNS(), SCALING);
+        Rules::Economic::Get().AdjustForGameSpeed(GameCore::Context::Globals::GetParameters()->DIPLOMACY_PEACE_MIN_TURNS(), SCALING);
     kValues.m_vkGameSpeedCache.m_iDenounce =
-        Rules::Economic::Get().AdjustForGameSpeed(Context::Globals::GetParameters()->DIPLOMACY_DENOUNCE_TIME_LIMIT(), SCALING);
+        Rules::Economic::Get().AdjustForGameSpeed(GameCore::Context::Globals::GetParameters()->DIPLOMACY_DENOUNCE_TIME_LIMIT(), SCALING);
 
-    const uint uiLevels = Context::Globals::GetParameters()->ALLIANCE_LEVEL_COUNT();
+    const uint uiLevels = GameCore::Context::Globals::GetParameters()->ALLIANCE_LEVEL_COUNT();
     const uint uiCount = Definitions::GetAllianceDefinitions().GetCount() * uiLevels;
     kValues.m_vkCurrentCache.resize(uiCount);
     auto* pkEntry = kValues.m_vkCurrentCache.data();
@@ -43,13 +43,13 @@ void DiplomaticRelations::Uninitialize() {}
 // Linux XP2 RVA 0x27472c0
 void DiplomaticRelations::Update(const GameCore::Game::DiplomaticRelations* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, false);
+    Fill(pkGame, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x27472f0
 void DiplomaticRelations::Check(const GameCore::Game::DiplomaticRelations* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, false);
+    Fill(pkGame, kValues, true);
 }
 
 } // namespace GameCore::Cache::Game

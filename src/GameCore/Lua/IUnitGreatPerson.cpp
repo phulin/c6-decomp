@@ -46,8 +46,7 @@ int32 IUnitGreatPerson::lGetActionCharges(lua_State* L) {
 int32 IUnitGreatPerson::lGetIndividualHash(lua_State* L) {
     const auto* person = GetInstance(L, 1, true);
     if (person->IsGreatPerson()) {
-        const auto& definitions = Definitions::GetGreatPersonIndividualDefinitions();
-        lua_pushinteger(L, static_cast<int>(definitions.Find(static_cast<unsigned>(person->GetIndividual()))->GetTypeHash()));
+        lua_pushinteger(L, static_cast<int>(Definitions::GetGreatPersonIndividualDefinitions().Find(static_cast<unsigned>(person->GetIndividual()))->GetTypeHash()));
     } else {
         lua_pushinteger(L, -1);
     }

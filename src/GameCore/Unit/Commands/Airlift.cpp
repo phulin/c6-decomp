@@ -241,8 +241,7 @@ void Airlift::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     const auto* map = Context::Globals::GetMap();
     const auto& units = map->GetUnits().GetUnits(target, pkUnit->GetLocationLayer());
     const auto* formation = pkUnit->GetFormation();
-    const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
-    if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
+    if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()),
                           pkUnit->GetComponentID(), 0);

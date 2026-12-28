@@ -54,9 +54,8 @@ void Instance::GetCityBuildingPotentialYields(
     const uint uiNumBuildingTypes = Definitions::GetBuildingDefinitions().GetCount();
     rOut.clear();
     rOut.reserve(uiNumBuildingTypes);
-    const GameCore::City::Districts& thisCityDistricts = m_kDistricts.get();
     const GameCore::City::Buildings& thisCityBuildings = m_kBuildings.get();
-    for (uint uiBuildingType = 0; uiBuildingType < uiNumBuildingTypes; ++uiBuildingType) {
+    for (uint uiBuildingType = 0; uiNumBuildingTypes > uiBuildingType; ++uiBuildingType) {
         rOut.emplace_back();
         GameCore::City::Instance::BuildingYields& rBuildingYields = rOut.back();
         const GameCore::BuildingTypes eBuildingType = GameCore::BuildingTypes(uiBuildingType);
@@ -73,7 +72,7 @@ void Instance::GetCityBuildingPotentialYields(
             if (pkDistrictType) {
                 const GameCore::DistrictTypes eDistrictType =
                     GameCore::DistrictTypes(pkDistrictType->GetCollectionIndex());
-                pkRegionalYieldDistrict = thisCityDistricts.GetDistrict(eDistrictType, false);
+                pkRegionalYieldDistrict = m_kDistricts.get().GetDistrict(eDistrictType, false);
             }
         }
         if (pkRegionalYieldDistrict) {
@@ -95,9 +94,8 @@ void Instance::GetCityBuildingPotentialYields(
                 if (bWithCityPower) iPowerYield = GetYieldChangesBonusWithPowerModifier(eYield);
                 const FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
                     pkBuildingType, eYield, bWithCityPower, iPowerYield);
-                const FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
+                rBuildingYields.m_axYields[uiYield] = GameCore::City::ApplyYieldModifiers(
                     xBaseYield, eYield, eBuildingType, thisCityBuildings);
-                rBuildingYields.m_axYields[uiYield] = xBuildingYield;
             }
         }
     }
@@ -140,10 +138,9 @@ GameCore::FixedPoint Instance::CalculateYieldFromOwnedBuilding(
         !m_kBuildings.get().IsPillaged(eBuildingType)) {
         const auto* const pkBuildingType = Definitions::GetBuildingDefinitions().At(unsigned(eBuildingType));
         if (pkBuildingType) {
-            const bool bPowered = GetPower().IsFullyPowered();
             const int iPowerYield = GetYieldChangesBonusWithPowerModifier(eYield);
             FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
-                pkBuildingType, eYield, bPowered, iPowerYield);
+                pkBuildingType, eYield, GetPower().IsFullyPowered(), iPowerYield);
             const GameCore::City::Buildings& thisCityBuildings = GetBuildings();
             int iErasSinceConstruction = int(GameCore::Game::Eras::Get().GetCurrentEra()) -
                 int(thisCityBuildings.GetEraCreated(eBuildingType));

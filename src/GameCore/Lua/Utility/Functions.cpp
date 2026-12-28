@@ -106,9 +106,11 @@ int GetProperty(lua_State* L, int index, const PropertyMap& properties) {
     }
 
     const Data::TypedVariant* value = properties.FindVariant(key);
-    if (!value) return 0;
-    Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
-    return 1;
+    if (value) {
+        Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c9b200
@@ -368,24 +370,26 @@ int GetNumberOrHash(lua_State* L, int index) {
 
 // Linux XP2 RVA 0x2ce83b0
 bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
-    if (!lua_istable(L, index)) return false;
-    lua_rawgeti(L, index, 1);
-    int type = lua_type(L, -1);
-    for (int i = 2; ; ++i) {
-        if (type == 3) {
-            out.push_back(lua_tointeger(L, -1));
-        } else if (type == 4) {
-            if (const char* name = lua_tostring(L, -1))
-                out.push_back(static_cast<int>(GameCore::Utilities::MakeHash(name)));
-        } else if (type == 0) {
-            break;
+    if (lua_istable(L, index)) {
+        lua_rawgeti(L, index, 1);
+        int type = lua_type(L, -1);
+        for (int i = 2; ; ++i) {
+            if (type == 3) {
+                out.push_back(lua_tointeger(L, -1));
+            } else if (type == 4) {
+                if (const char* name = lua_tostring(L, -1))
+                    out.push_back(static_cast<int>(GameCore::Utilities::MakeHash(name)));
+            } else if (type == 0) {
+                break;
+            }
+            lua_pop(L, 1);
+            lua_rawgeti(L, index, i);
+            type = lua_type(L, -1);
         }
         lua_pop(L, 1);
-        lua_rawgeti(L, index, i);
-        type = lua_type(L, -1);
+        return true;
     }
-    lua_pop(L, 1);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2ce8520

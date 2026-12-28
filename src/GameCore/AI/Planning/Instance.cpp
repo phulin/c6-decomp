@@ -127,7 +127,8 @@ void Instance::DoCombatSimulations() {
         if (targetInfo.TargetType >= GameCore::AI::TARGET_CIVILIAN &&
             targetInfo.TargetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT) {
             GameCore::Unit::Instance * defendingUnit = GameCore::Unit::CManager::EditUnit(targetInfo.TargetId);
-            if (!defendingUnit || defendingUnit->IsDelayedDeath()) continue;
+            if (!defendingUnit) continue;
+            if (defendingUnit->IsDelayedDeath()) continue;
             simulatedCombat.SetUnit(GameCore::Combat::MEMBER_DEFENDER, defendingUnit);
             hitPointsToKill = defendingUnit->GetMaxDamage() - defendingUnit->GetDamage();
         } else if (targetInfo.TargetType == GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT) {

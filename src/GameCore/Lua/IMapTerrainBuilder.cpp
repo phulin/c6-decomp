@@ -159,9 +159,8 @@ int32 IMapTerrainBuilder::lSetTerrainType(lua_State* L) {
 int32 IMapTerrainBuilder::lSetFeatureType(lua_State* L) {
     auto* plot = IMapPlot::GetInstance(L, 1, true);
     const auto feature = FeatureTypes(luaL_checkinteger(L, 2));
-    const bool result = Context::Globals::EditMap()->GetTerrainBuilder().SetFeatureType(
-        plot, feature, DirectionTypes(-1));
-    lua_pushboolean(L, result);
+    lua_pushboolean(L, Context::Globals::EditMap()->GetTerrainBuilder().SetFeatureType(
+        plot, feature, DirectionTypes(-1)));
     return 1;
 }
 
@@ -195,9 +194,8 @@ int32 IMapTerrainBuilder::lCanHaveFeature(lua_State* L) {
     if (!GetFeatureParameters(L, 3, feature, options)) {
         options.eCheckMultiTiled = !GameCore::luaL_optbool(L, 3, true);
     }
-    const bool result = Context::Globals::GetMap()->GetTerrainBuilder().CanHaveFeature(
-        plot, feature, options);
-    lua_pushboolean(L, result);
+    lua_pushboolean(L, Context::Globals::GetMap()->GetTerrainBuilder().CanHaveFeature(
+        plot, feature, options));
     return 1;
 }
 
@@ -239,7 +237,7 @@ int32 IMapTerrainBuilder::lGetAdjacentFeatureCount(lua_State* L) {
             const auto location = plot->GetLocation();
             const auto* adjacent = map->GetAdjacentPlot(location, DirectionTypes(direction));
             if (adjacent && adjacent->GetFeatureType() != FeatureTypes(-1)) {
-                count += feature == adjacent->GetFeatureType();
+                if (feature == adjacent->GetFeatureType()) ++count;
             }
         }
     }

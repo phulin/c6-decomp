@@ -82,7 +82,7 @@ void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {
     const auto& triggerDefinitions = Definitions::GetDiplomaticTriggeredTransitionDefinitions();
     auto triggerIt = triggerDefinitions.begin();
     const auto triggerEnd = triggerDefinitions.end();
-    for (; triggerIt != triggerEnd; ++triggerIt) {
+    for (; triggerEnd != triggerIt; ++triggerIt) {
         if ((*triggerIt)->GetCivLevelReference()->GetCivilizationLevelTypeHash() != static_cast<uint32_t>(civLevel) ||
             (*triggerIt)->GetOpponentCivLevelReference()->GetCivilizationLevelTypeHash() != static_cast<uint32_t>(opponentCivLevel))
             continue;

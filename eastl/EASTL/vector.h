@@ -866,12 +866,9 @@ namespace eastl
 	inline void vector<T, Allocator>::resize(size_type n, const value_type& value)
 	{
 		if(n > (size_type)(mpEnd - mpBegin))  // We expect that more often than not, resizes will be upsizes.
-			DoInsertValuesEnd(n - ((size_type)(mpEnd - mpBegin)), value);
+			insert(mpEnd, n - ((size_type)(mpEnd - mpBegin)), value);
 		else
-		{
-			eastl::destruct(mpBegin + n, mpEnd);
-			mpEnd = mpBegin + n;
-		}
+			erase(mpBegin + n, mpEnd);
 	}
 
 

@@ -62,11 +62,13 @@ ReBase::ReBase() {
 // Linux XP2 RVA 0x2da8100
 bool ReBase::MakeRequest(const PlotCoord & kLocation, Request * pkRequest) {
     const auto *handler = static_cast<const ReBase *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kLocation);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kLocation);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2da81c0

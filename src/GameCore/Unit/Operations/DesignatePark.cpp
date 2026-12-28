@@ -76,9 +76,7 @@ bool DesignatePark::CanStart(const GameCore::Unit::Instance * pkUnit,
 
     auto possibleParkTiles = GameCore::Game::NationalParks::Get().GetPossibleParkTiles(
         pkUnit->GetOwner());
-    const auto first = possibleParkTiles.begin();
-    const auto last = possibleParkTiles.end();
-    if (eastl::find(first, last, pkUnit->GetPlot()->GetIndex()) ==
+    if (eastl::find(possibleParkTiles.begin(), possibleParkTiles.end(), pkUnit->GetPlot()->GetIndex()) ==
         possibleParkTiles.end()) {
         if (pkResults) {
             auto text = Localization::Lookup("LOC_UNITOPERATION_CANNOT_DESIGNATE_PARK");

@@ -135,9 +135,7 @@ bool RandomCityStates(GameCore::Configuration::Game::Instance& kConfig) {
                 GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE &&
             (kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::CIVILIZATION_RANDOM ||
              kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::NO_CIVILIZATION)) {
-            if (uiIndex >= static_cast<unsigned int>(kCityStates.size())) {
-                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_CLOSED);
-            } else {
+            if (uiIndex < static_cast<unsigned int>(kCityStates.size())) {
                 const auto& kCivs = GameCore::Definitions::GetCivilizationDefinitions();
                 const GameCore::Definition::Civilization* pCiv = kCivs.At(kCityStates[uiIndex]);
                 kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_COMPUTER);
@@ -153,6 +151,8 @@ bool RandomCityStates(GameCore::Configuration::Game::Instance& kConfig) {
                     log->Message("Player %i: Civilization - %s (%i)", kPlayerConfig.GetID(),
                                  kPlayerConfig.GetCivilizationTypeName(false), kPlayerConfig.GetCivilizationTypeID());
                 }
+            } else {
+                kPlayerConfig.SetSlotStatus(GameCore::SlotStatus::SS_CLOSED);
             }
         }
     }

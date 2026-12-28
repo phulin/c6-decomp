@@ -72,13 +72,13 @@ bool Manager::CanStart(const GameCore::City::Instance* city,
                        const Command& command, bool isExclusionTest,
                        ResultsType* results) {
     const auto& player = Context::Globals::GetPlayer(city->GetOwner());
-    if (isExclusionTest) {
-        Game::GetInstance();
-    } else {
+    if (!isExclusionTest) {
         if (!player.IsTurnActive() ||
             !Phase::Processor::IsAllowStrategicCommands(city->GetOwner())) return false;
         auto* game = &Game::GetInstance();
         if (player.IsHuman() && game->IsPaused()) return false;
+    } else {
+        Game::GetInstance();
     }
     auto* handler = GetHandler(command.eCommand);
     return handler && handler->CanStart(city, district, command, isExclusionTest, results);
@@ -93,14 +93,14 @@ void Manager::Initialize(GameCore::Game::IInstance* pkParent) {
 
 // Linux XP2 RVA 0x281b030
 BaseHandler* Manager::GetHandler(GameCore::CityCommandTypes eCommand) {
-    if (eCommand == CityCommandTypes::NO_CITY_COMMAND) return nullptr;
-    return m_aHandlers[static_cast<uint>(eCommand)];
+    if (eCommand != CityCommandTypes::NO_CITY_COMMAND) return m_aHandlers[static_cast<uint>(eCommand)];
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x281b050
 const BaseHandler* Manager::GetHandler(GameCore::CityCommandTypes eCommand) const {
-    if (eCommand == CityCommandTypes::NO_CITY_COMMAND) return nullptr;
-    return m_aHandlers[static_cast<uint>(eCommand)];
+    if (eCommand != CityCommandTypes::NO_CITY_COMMAND) return m_aHandlers[static_cast<uint>(eCommand)];
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x281b070
@@ -118,7 +118,8 @@ const BaseHandler* Manager::GetHandlerFromHash(Types::TypeHash hCommand) const {
 // Linux XP2 RVA 0x281b0d0
 GameCore::CityCommandTypes Manager::GetHandlerIDFromHash(Types::TypeHash hCommand) const {
     const auto found = m_kHandlerMap.find(hCommand);
-    return found != m_kHandlerMap.end() ? (*found).second : CityCommandTypes::NO_CITY_COMMAND;
+    if (found != m_kHandlerMap.end()) return (*found).second;
+    return CityCommandTypes::NO_CITY_COMMAND;
 }
 
 // Linux XP2 RVA 0x281b130
@@ -132,19 +133,24 @@ Types::TypeHash Manager::GetHash(GameCore::CityCommandTypes eCommand) const {
 // Linux XP2 RVA 0x281b310
 bool Manager::MakeRequest(Types::TypeHash hCommand, const ::Data::TypedVariantMap& kParameters, Request* pkRequest) const {
     pkRequest->eCommand = GetHandlerIDFromHash(hCommand);
-    if (pkRequest->eCommand == CityCommandTypes::NO_CITY_COMMAND) return false;
-    const auto* handler = GetHandler(pkRequest->eCommand);
-    return handler && handler->MakeRequest(kParameters, pkRequest);
+    if (pkRequest->eCommand != CityCommandTypes::NO_CITY_COMMAND) {
+        const auto* handler = GetHandler(pkRequest->eCommand);
+        if (handler) return handler->MakeRequest(kParameters, pkRequest);
+        return false;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x281b360
 bool Manager::MakeParameters(GameCore::CityCommandTypes eCommandType, Request* pkRequest) const {
-    if (eCommandType == CityCommandTypes::NO_CITY_COMMAND) return false;
-    const auto* handler = GetHandler(pkRequest->eCommand);
-    if (!handler) return false;
-    pkRequest->eCommand = eCommandType;
-    pkRequest->pkParameters = handler->MakeParameters();
-    return true;
+    if (eCommandType != CityCommandTypes::NO_CITY_COMMAND) {
+        const auto* handler = GetHandler(pkRequest->eCommand);
+        if (!handler) return false;
+        pkRequest->eCommand = eCommandType;
+        pkRequest->pkParameters = handler->MakeParameters();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x281afd0

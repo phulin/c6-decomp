@@ -56,17 +56,19 @@ bool EmergencyCombats::ObjectRelevant(const ModifierObjectReference& object) con
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return false;
     auto* emergency = GameCore::Emergency::Manager::Edit().EditEmergency(owner->GetEmergency());
-    if (!emergency) return false;
-    auto* proposal = object->QueryInterface<IProposedCombatInterface>();
-    if (!proposal) return false;
-    const auto* combat = proposal->GetCombat();
-    if (combat->AttackingUnit && emergency->ContainsPlayerID(combat->AttackingUnit->GetOwner())) goto relevant;
-    if (combat->AttackingDistrict && emergency->ContainsPlayerID(combat->AttackingDistrict->GetOwner())) goto relevant;
-    if (combat->DefendingUnit && emergency->ContainsPlayerID(combat->DefendingUnit->GetOwner())) goto relevant;
-    if (combat->DefendingDistrict && emergency->ContainsPlayerID(combat->DefendingDistrict->GetOwner())) goto relevant;
+    if (emergency) {
+        auto* proposal = object->QueryInterface<IProposedCombatInterface>();
+        if (!proposal) return false;
+        const auto* combat = proposal->GetCombat();
+        if (combat->AttackingUnit && emergency->ContainsPlayerID(combat->AttackingUnit->GetOwner())) goto relevant;
+        if (combat->AttackingDistrict && emergency->ContainsPlayerID(combat->AttackingDistrict->GetOwner())) goto relevant;
+        if (combat->DefendingUnit && emergency->ContainsPlayerID(combat->DefendingUnit->GetOwner())) goto relevant;
+        if (combat->DefendingDistrict && emergency->ContainsPlayerID(combat->DefendingDistrict->GetOwner())) goto relevant;
+        return false;
+    relevant:
+        return true;
+    }
     return false;
-relevant:
-    return true;
 }
 
 // Linux XP2 RVA 0x239c540

@@ -14,7 +14,7 @@ namespace GameCore::Cache::Governor {
 // Linux XP2 RVA 0x276cca0
 void Instance::Initialize(const GameCore::Governor::Instance* pkGovernor, bool) {
     Fill(pkGovernor, &m_kConstants);
-    Fill(pkGovernor, &m_kVariants, false);
+    Fill(pkGovernor, &m_kVariants, true);
     FillPromotions(pkGovernor);
 }
 

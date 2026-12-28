@@ -120,7 +120,7 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
     if (kPlayer.IsTurnActive() && kCounts.m_uiAutomatedMoveCount != 0) return;
 
     ms_aiLastTurnInitialAIProcessed[playerIndex] = iCurrentTurn;
-    if (ePlayer == Context::Globals::GetLocalPlayer()) {
+    if (Context::Globals::GetLocalPlayer() == ePlayer) {
         Context::Globals::GetEngineUtility()->SendMessage(0x91d5ac36u);
     }
 }
@@ -233,10 +233,8 @@ void Processor::SetAIProcessed() {
 void Processor::ActivatePlayersAtTurnStart() {
     const auto & alivePlayers = Player::Manager::GetInstance().GetAlive();
     for (const Player::Instance * pkPlayer : alivePlayers) {
-        const PlayerTypes ePlayer = pkPlayer->GetID();
-        const bool simultaneous = !pkPlayer->IsHuman() ||
-            !pkPlayer->GetDiplomacy().IsAtWarWithHumans();
-        Player::Processor::SetSimultaneousTurns(ePlayer, simultaneous);
+        Player::Processor::SetSimultaneousTurns(pkPlayer->GetID(), (!pkPlayer->IsHuman() ||
+            !pkPlayer->GetDiplomacy().IsAtWarWithHumans()));
     }
     ActivateNextPlayer();
 }

@@ -107,12 +107,12 @@ int32 IFractal::lGetHeight(lua_State* L) {
     const int top = lua_gettop(L);
     if (top == 2) {
         lua_pushinteger(L, fractal->GetHeightFromPercent(lua_tointeger(L, 2)));
-    } else if (top == 3) {
+    } else if (top != 3) {
+        luaL_error(L, "Invalid number of arguments.");
+    } else {
         const int x = lua_tointeger(L, 2);
         const int y = lua_tointeger(L, 3);
         lua_pushinteger(L, fractal->GetHeight(x, y));
-    } else {
-        luaL_error(L, "Invalid number of arguments.");
     }
     return 1;
 }

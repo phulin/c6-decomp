@@ -153,7 +153,7 @@ uint Instance::GetQueuedStatementCount(PlayerTypes ePlayer, DiplomacyDirection e
 
 // Linux XP2 RVA 0x2917030
 bool Instance::HasPendingStatement(PlayerTypes ePlayer, DiplomacyDirection eDirection) const {
-    if (eDirection == ANY_DIRECTION) return m_kPendingStatements.size() != 0;
+    if (eDirection == ANY_DIRECTION) { return m_kPendingStatements.size() != 0 ? true : false; }
     if (eDirection == OUTGOING) {
         for (const auto* statement : m_kPendingStatements) {
             if (statement->GetFromPlayer() == ePlayer) return true;

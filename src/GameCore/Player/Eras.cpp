@@ -112,8 +112,8 @@ void Eras::SetStartingEra(GameCore::EraTypes eEra) {
 // Linux XP2 RVA 0x2aeea00
 bool Eras::HasDarkAge() const {
     if (!Context::Globals::GetGame()) return false;
-    if (!(m_pkPlayer != nullptr)) return false;
-    return Game::Eras::Get().HasDarkAge(m_pkPlayer->GetID());
+    if ((m_pkPlayer != nullptr)) return Game::Eras::Get().HasDarkAge(m_pkPlayer->GetID());
+    return false;
 }
 
 // Linux XP2 RVA 0x2aeea80
@@ -124,9 +124,8 @@ void Eras::DoTurnActivate() {
 
 // Linux XP2 RVA 0x2aeead0
 GameCore::EraTypes Eras::CalculateEra() {
-    const bool hasPlayer = m_pkPlayer != nullptr;
     auto techEra = Rules::Era::Get().GetFirstEra();
-    if (!hasPlayer) return techEra;
+    if (!(m_pkPlayer != nullptr)) return techEra;
 
     int highestTechChronology = INT_MIN;
     for (const auto* technology : Definitions::GetTechnologyDefinitions()) {

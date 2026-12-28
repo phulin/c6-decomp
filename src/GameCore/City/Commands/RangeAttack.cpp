@@ -97,12 +97,14 @@ void RangeAttack::SetParameters(const GameCore::PlotCoord& kLocation, SharedPara
 // Linux XP2 RVA 0x281e510
 bool RangeAttack::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
     const auto* handler = static_cast<const RangeAttack*>(Manager::Get().GetHandlerFromHash(Types::RANGE_ATTACK));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    pkRequest->iFlags = 0;
-    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
-    return true;
+    if (handler) {
+        pkRequest->eCommand = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        pkRequest->iFlags = 0;
+        handler->SetParameters(kLocation, pkRequest->pkParameters.get());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x281deb0

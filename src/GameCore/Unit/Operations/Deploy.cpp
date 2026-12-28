@@ -77,11 +77,13 @@ SharedParameters::InstanceRef Deploy::MakeParameters() const {
 // Linux XP2 RVA 0x2d9c1d0
 bool Deploy::MakeRequest(PlotCoord location, Request * pkRequest) {
     const auto *handler = static_cast<const Deploy *>(Manager::Get().GetHandlerFromHash(Types::DEPLOY));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(location);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(location);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d9c460
@@ -179,8 +181,7 @@ bool Deploy::CanDeployInPlot(const Unit::Instance * pkUnit,
             static_cast<unsigned int>(eFeature));
         if (pkFeature && pkFeature->GetUnitMovements().GetCount() != 0) {
             const auto * pkMovement = pkFeature->GetUnitMovements().At(0);
-            if (!pkMovement->IsAllowPassthrough()) return false;
-            if (!pkMovement->IsAllowDestination()) return false;
+            if (!pkMovement->IsAllowPassthrough() || !pkMovement->IsAllowDestination()) return false;
         }
     }
 

@@ -177,11 +177,13 @@ bool RangeAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kReq
 // Linux XP2 RVA 0x2da7470
 bool RangeAttack::MakeRequest(const PlotCoord & kLocation, Request * pkRequest) {
     const auto *handler = static_cast<const RangeAttack *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kLocation);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kLocation);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2da7530

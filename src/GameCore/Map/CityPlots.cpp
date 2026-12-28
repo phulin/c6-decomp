@@ -34,12 +34,14 @@ CityPlots::~CityPlots() {
 // Linux XP2 RVA 0x2a41890
 const GameEffects::PlotYieldData* CityPlots::GetPlotYieldData(int index) const {
     const auto* plot = m_pkParent->GetPlot(index);
-    if (!plot) return nullptr;
-    auto* game = Context::Globals::GetGame();
-    if (!game->GetGameEffects()) return nullptr;
-    const auto& yields = game->GetGameEffects()->GetPlotYields();
-    const auto handle = plot->GetCityAttributes().GetPlotYieldEffect();
-    return handle ? yields.GetPlotYields(handle) : nullptr;
+    if (plot) {
+        auto* game = Context::Globals::GetGame();
+        if (!game->GetGameEffects()) return nullptr;
+        const auto& yields = game->GetGameEffects()->GetPlotYields();
+        const auto handle = plot->GetCityAttributes().GetPlotYieldEffect();
+        return handle ? yields.GetPlotYields(handle) : nullptr;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a41900
@@ -114,17 +116,19 @@ void CityPlots::SetWorkingCity(PlotCoord location, const GameCore::Player::CityI
 // Linux XP2 RVA 0x2a41d20
 const City::Instance* CityPlots::GetWorkingCity(PlotCoord location) const {
     const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (!plot) return nullptr;
-    const auto id = plot->GetCityAttributes().GetWorkingCity();
-    if (!id.IsValid()) return nullptr;
-    return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+    if (plot) {
+        const auto id = plot->GetCityAttributes().GetWorkingCity();
+        if (!id.IsValid()) return nullptr;
+        return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a41e20
 GameCore::Player::CityID CityPlots::GetWorkingCityID(PlotCoord location) const {
     const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (!plot) return m_kEmpty;
-    return plot->GetCityAttributes().GetWorkingCity();
+    if (plot) return plot->GetCityAttributes().GetWorkingCity();
+    return m_kEmpty;
 }
 
 // Linux XP2 RVA 0x2a41e70
@@ -154,17 +158,19 @@ void CityPlots::SetPurchasedByCity(PlotCoord location, const GameCore::Player::C
 // Linux XP2 RVA 0x2a41fc0
 const City::Instance* CityPlots::GetPurchasedByCity(PlotCoord location) const {
     const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (!plot) return nullptr;
-    const auto id = plot->GetCityAttributes().GetOwningCity();
-    if (!id.IsValid()) return nullptr;
-    return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+    if (plot) {
+        const auto id = plot->GetCityAttributes().GetOwningCity();
+        if (!id.IsValid()) return nullptr;
+        return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a420c0
 GameCore::Player::CityID CityPlots::GetPurchasedByCityID(PlotCoord location) const {
     const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (!plot) return m_kEmpty;
-    return plot->GetCityAttributes().GetOwningCity();
+    if (plot) return plot->GetCityAttributes().GetOwningCity();
+    return m_kEmpty;
 }
 
 // Linux XP2 RVA 0x2a42110

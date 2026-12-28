@@ -76,46 +76,46 @@ SpyStealTechBoost::SpyStealTechBoost() {
 // Linux XP2 RVA 0x2db46b0
 bool SpyStealTechBoost::CanStart(const Unit::Instance * pkUnit, const Operation &,
         const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
-    if (!pkUnit) return false;
+    if (pkUnit) {
+        const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
 
-    const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
-    if (!pkUnit->GetLocation().IsValid()) return false;
-    if (!pkPlot->GetLocation().IsValid()) return false;
-    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-    if (!pkPlot->IsCity()) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-            pkUnit->GetOwner())) return false;
+        const auto & pkPlayer = Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner());
+        const bool bHasTechToSteal = pkPlayer.GetTechs().GetNumTechsResearched(false) != pkPlayer.GetTechs().NumTechs();
+        if (!bHasTechToSteal) return false;
+        if (bIsExclusionTest) return bHasTechToSteal;
 
-    const auto & pkPlayer = Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner());
-    const int iNumTechsResearched = pkPlayer.GetTechs().GetNumTechsResearched(false);
-    const bool bHasTechToSteal = iNumTechsResearched != pkPlayer.GetTechs().NumTechs();
-    if (!bHasTechToSteal) return false;
-    if (bIsExclusionTest) return bHasTechToSteal;
+        const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        const auto & kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto * pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
+        if (!pDistrict) return false;
+        const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+        if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true)) return false;
+        if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) return false;
 
-    const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-    const auto & kOperations = Definitions::GetUnitOperationDefinitions();
-    const auto * pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
-    if (!pDistrict) return false;
-    const auto eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
-    if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true)) return false;
-    if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) return false;
+        if (pkResults) {
+            using DestinationFixedArray = ::Types::Vector<unsigned int,
+                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+            DestinationFixedArray kDestinations;
+            const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
+            kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+        }
+        if (_FindBestBoostToSteal(pkUnit->GetOwner(), pkPlot->GetOwner()) !=
+                static_cast<TechTypes>(-1)) return true;
+        if (!pkResults) return false;
 
-    if (pkResults) {
-        using DestinationFixedArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray kDestinations;
-        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
-        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
-        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+        const auto szString = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
     }
-    if (_FindBestBoostToSteal(pkUnit->GetOwner(), pkPlot->GetOwner()) !=
-            static_cast<TechTypes>(-1)) return true;
-    if (!pkResults) return false;
-
-    const auto szString = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
-    Reporting::AddString(*pkResults, 0x87150719u, szString);
     return false;
 }
 
@@ -134,8 +134,7 @@ void SpyStealTechBoost::Start(Unit::Instance *pkUnit, const Node &kNode, StartDa
     pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
     Rules::Espionage::Get().JumpToDistrict(pkUnit, static_cast<DistrictTypes>(district->GetCollectionIndex()));
     pkUnit->FinishMoves();
-    auto &diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
-    diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
     kCallerData.bAction = true;
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 }
@@ -259,8 +258,8 @@ TechTypes SpyStealTechBoost::FindBestBoostToSteal(PlayerTypes eSpyingPlayer,
         PlayerTypes eTargetedPlayer) {
     const auto * pkHandler = static_cast<const SpyStealTechBoost *>(
         Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!pkHandler) return static_cast<TechTypes>(-1);
-    return pkHandler->_FindBestBoostToSteal(eSpyingPlayer, eTargetedPlayer);
+    if (pkHandler) return pkHandler->_FindBestBoostToSteal(eSpyingPlayer, eTargetedPlayer);
+    return static_cast<TechTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2db5340
@@ -288,12 +287,12 @@ TechTypes SpyStealTechBoost::_FindBestBoostToSteal(PlayerTypes eSpyingPlayer,
         }
     }
 
-    if (aCriticalBoostsToSteal.size() == 0) {
+    if (aCriticalBoostsToSteal.size() != 0) {
+        eReturnValue = aCriticalBoostsToSteal[aCriticalBoostsToSteal.size() - 1];
+    } else {
         if (aNormalBoostsToSteal.size() != 0) {
             eReturnValue = aNormalBoostsToSteal[aNormalBoostsToSteal.size() - 1];
         }
-    } else {
-        eReturnValue = aCriticalBoostsToSteal[aCriticalBoostsToSteal.size() - 1];
     }
     return eReturnValue;
 }

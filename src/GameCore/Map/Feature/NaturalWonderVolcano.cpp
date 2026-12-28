@@ -35,14 +35,16 @@ int NaturalWonderVolcano::GetEruptions(RandomEventSeverityTypes eSeverity) const
 
 // Linux XP2 RVA 0x2dd29e0
 bool NaturalWonderVolcano::IsErupting(RandomEventSeverityTypes * pSeverityOut, int * piRemainingTurns) const {
-    if (m_aEruptions.empty()) return false;
-    const int turn = Game::GetInstance().GetCurrentGameTurn();
-    const auto& event = m_aEruptions.back();
-    const int end = static_cast<int>(static_cast<uint>(event.m_iTurn) + event.m_iDuration);
-    if (end <= turn) return false;
-    if (pSeverityOut) *pSeverityOut = event.m_eSeverity;
-    if (piRemainingTurns) *piRemainingTurns = event.m_iTurn - turn + event.m_iDuration;
-    return true;
+    if (!m_aEruptions.empty()) {
+        const int turn = Game::GetInstance().GetCurrentGameTurn();
+        const auto& event = m_aEruptions.back();
+        const int end = static_cast<int>(static_cast<uint>(event.m_iTurn) + event.m_iDuration);
+        if (end <= turn) return false;
+        if (pSeverityOut) *pSeverityOut = event.m_eSeverity;
+        if (piRemainingTurns) *piRemainingTurns = event.m_iTurn - turn + event.m_iDuration;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dd2730

@@ -19,7 +19,7 @@ void Resources::Update(const GameCore::Player::Resources* pkResources, bool bUpd
 // Linux XP2 RVA 0x27e7cc0
 void Resources::Check(const GameCore::Player::Resources* pkResources, const Values&) {
     Values kValues;
-    Fill(pkResources, kValues, false);
+    Fill(pkResources, kValues, true);
 }
 
 // Linux XP2 RVA 0x27e7d20

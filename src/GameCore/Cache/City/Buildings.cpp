@@ -126,8 +126,8 @@ GameCore::GreatWorkSlotTypes Buildings::GetGreatWorkSlotType(GameCore::BuildingT
 
 // Linux XP2 RVA 0x270e160
 GameCore::GreatWorkTypes Buildings::GetGreatWorkTypeFromIndex(GameCore::GreatWorkListIndex iIndex) const {
-    if (iIndex == static_cast<GameCore::GreatWorkListIndex>(-1)) return static_cast<GameCore::GreatWorkTypes>(-1);
-    return GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<int>(iIndex)].m_eType;
+    if (iIndex != static_cast<GameCore::GreatWorkListIndex>(-1)) return GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<int>(iIndex)].m_eType;
+    return static_cast<GameCore::GreatWorkTypes>(-1);
 }
 
 // Linux XP2 RVA 0x270e190

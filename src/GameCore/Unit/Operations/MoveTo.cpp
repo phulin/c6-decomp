@@ -190,8 +190,7 @@ bool MoveTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData 
 
     const PlotCoord kLocation = pkUnit->GetLocation();
     if (kLocation.IsValid()) {
-        const auto & kPlotUnits = Map::GetInstance().GetUnits().GetUnits(pkUnit->GetLayeredLocation());
-        const bool bStacked = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) >
+        const bool bStacked = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, Map::GetInstance().GetUnits().GetUnits(pkUnit->GetLayeredLocation()), false) >
             Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
         if ((!bStacked && Unit::Placement::IsValidLocation(pkUnit, kLocation, 0, nullptr, INT_MAX, {})) ||
             kCallerData.bTeleported) {
@@ -224,18 +223,13 @@ int MoveTo::CalculateTimer(Unit::Instance * pkUnit, const Node & kNode, int iBas
     if (pkTargetPlot && pkUnit->GetLocation() == pkTargetPlot->GetLocation())
         iBaseTime += iSteps;
     else
-        iBaseTime = iBaseTime > 2 ? 2 : iBaseTime;
+        iBaseTime = std::min(2, iBaseTime);
     return iBaseTime;
 }
 
 // Linux XP2 RVA 0x2da4a50
 bool MoveTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType *) const {
-    if (!pkPlot) {
-        return false;
-    }
-    if (pkUnit->IsImmobile() && pkUnit->GetDomain() != DomainTypes::DOMAIN_AIR) {
-        return false;
-    }
+    if (!pkPlot || pkUnit->IsImmobile() && pkUnit->GetDomain() != DomainTypes::DOMAIN_AIR) return false;
     const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
     if (pkUnitDefinition && (pkUnitDefinition->IsSpy() || pkUnitDefinition->IsMakeTradeRoute())) {
         return false;
@@ -277,13 +271,13 @@ Request MoveTo::MakeRequest(int iX, int iY, int iFlags) {
 // Linux XP2 RVA 0x2da4c70
 bool MoveTo::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
     const auto * pkHandler = static_cast<const MoveTo *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!pkHandler) {
-        return false;
+    if (pkHandler) {
+        pkRequest->eOperation = GetOperationType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        pkHandler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
+        return true;
     }
-    pkRequest->eOperation = GetOperationType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    pkHandler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d9cb60

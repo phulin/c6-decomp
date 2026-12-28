@@ -93,7 +93,8 @@ int Manager::GetUpgradeCost(const Instance* pkUnit) const {
 
 // Linux XP2 RVA 0x2c48ce0
 bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::ResultsType* pkResults) const {
-    if (!pkUnit || pkUnit->IsBarbarian()) return false;
+    if (!pkUnit) return false;
+    if (pkUnit->IsBarbarian()) return false;
 
     const UnitTypes eUpgradeType = GetUpgradeUnitType(pkUnit);
     if (eUpgradeType == UnitTypes::NO_UNIT) return false;
@@ -148,7 +149,7 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
                                     static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex()),
                                     static_cast<GameCore::ResourceOwnershipTypes>(0), true);
                                 const int iResourceCost = GetUpgradeResourceCost(pkUnit);
-                                if (iResourceCost > iAvailableResource) {
+                                if (iAvailableResource < iResourceCost) {
                                     if (pkResults) {
                                         Localization::String kMessage;
                                         if (iAvailableResource > 0) {
@@ -184,47 +185,49 @@ bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::R
 int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
     const GameCore::Definition::Unit* pkSourceDefinition = pkUnit->GetDefinition();
     int iCost = 0;
-    if (!pkSourceDefinition) return iCost;
+    if (pkSourceDefinition) {
+        const UnitTypes eUpgradeType = GetUpgradeUnitType(pkUnit);
+        const GameCore::Definition::Unit* pkUpgradeDefinition =
+            GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeType));
+        if (!pkUpgradeDefinition) return iCost;
 
-    const UnitTypes eUpgradeType = GetUpgradeUnitType(pkUnit);
-    const GameCore::Definition::Unit* pkUpgradeDefinition =
-        GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeType));
-    if (!pkUpgradeDefinition) return iCost;
+        const GameCore::Definition::Resource* pkUpgradeResource =
+            pkUpgradeDefinition->GetStrategicResourceReference();
+        if (!pkUpgradeResource) return iCost;
 
-    const GameCore::Definition::Resource* pkUpgradeResource =
-        pkUpgradeDefinition->GetStrategicResourceReference();
-    if (!pkUpgradeResource) return iCost;
+        const uint iUpgradeResourceIndex = pkUpgradeResource->GetCollectionIndex();
+        GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+        const GameCore::Player::Units& kPlayerUnits = kPlayer.GetUnits();
 
-    const uint iUpgradeResourceIndex = pkUpgradeResource->GetCollectionIndex();
-    GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const GameCore::Player::Units& kPlayerUnits = kPlayer.GetUnits();
-
-    if (pkSourceDefinition->GetStrategicResourceReference() &&
-        iUpgradeResourceIndex == pkSourceDefinition->GetStrategicResourceReference()->GetCollectionIndex()) {
-        iCost = 0;
-    } else {
-        iCost = kPlayerUnits.GetResourceCost(eUpgradeType, pkUnit->GetMilitaryFormation());
-    }
-
-    if (pkUnit->IsLevied()) {
-        GameCore::FixedPoint xCost(iCost);
-        const int iDiscount = kPlayer.GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
-        xCost -= xCost * GameCore::FixedPoint(static_cast<float>(iDiscount) / 100.0f);
-
-        const int iMinimumCost = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
-        if (xCost < GameCore::FixedPoint(iMinimumCost)) {
-            const int iAdjustedMinimum = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMinimumCost);
-            xCost = iAdjustedMinimum;
+        if (pkSourceDefinition->GetStrategicResourceReference() &&
+            iUpgradeResourceIndex != pkSourceDefinition->GetStrategicResourceReference()->GetCollectionIndex()) {
+            iCost = kPlayerUnits.GetResourceCost(eUpgradeType, pkUnit->GetMilitaryFormation());
+        } else {
+            iCost = 0;
         }
-        iCost = xCost.AsInt();
+
+        if (pkUnit->IsLevied()) {
+            GameCore::FixedPoint xCost(iCost);
+            const int iDiscount = kPlayer.GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
+            xCost -= xCost * GameCore::FixedPoint(static_cast<float>(iDiscount) / 100.0f);
+
+            const int iMinimumCost = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
+            if (xCost < GameCore::FixedPoint(iMinimumCost)) {
+                const int iAdjustedMinimum = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMinimumCost);
+                xCost = iAdjustedMinimum;
+            }
+            iCost = xCost.AsInt();
+        }
+
+        if (iCost <= 0) return 0;
+
+        const GameCore::FixedPoint xCostDiscount = kPlayerUnits.GetUpgradeCostModifier() *
+                                                    GameCore::FixedPoint(iCost);
+        const int iFinalCost = iCost - xCostDiscount.AsInt();
+        if (iFinalCost <= 1) return 1;
+        return iFinalCost;
     }
-
-    if (iCost <= 0) return 0;
-
-    const GameCore::FixedPoint xCostDiscount = kPlayerUnits.GetUpgradeCostModifier() *
-                                                GameCore::FixedPoint(iCost);
-    const int iFinalCost = iCost - xCostDiscount.AsInt();
-    return iFinalCost > 1 ? iFinalCost : 1;
+    return iCost;
 }
 
 // Linux XP2 RVA 0x2c49380
@@ -274,11 +277,14 @@ Instance* Manager::GoodyHutUpgradeUnit(Instance* pkUnit) {
 
 // Linux XP2 RVA 0x2c49340
 ResourceTypes Manager::ResourceForUpgrade(const Instance* pkUnit) const {
-    if (!pkUnit) return ResourceTypes::NO_RESOURCE;
-    const auto upgrade = GetUpgradeUnitType(pkUnit);
-    if (upgrade == UnitTypes::NO_UNIT) return ResourceTypes::NO_RESOURCE;
-    const auto* resource = Definitions::GetUnitDefinitions().At(static_cast<uint>(upgrade))->GetStrategicResourceReference();
-    return resource ? static_cast<ResourceTypes>(resource->GetCollectionIndex()) : ResourceTypes::NO_RESOURCE;
+    if (pkUnit) {
+        const auto upgrade = GetUpgradeUnitType(pkUnit);
+        if (upgrade == UnitTypes::NO_UNIT) return ResourceTypes::NO_RESOURCE;
+        const auto* resource = Definitions::GetUnitDefinitions().At(static_cast<uint>(upgrade))->GetStrategicResourceReference();
+        if (resource) return static_cast<ResourceTypes>(resource->GetCollectionIndex());
+        return ResourceTypes::NO_RESOURCE;
+    }
+    return ResourceTypes::NO_RESOURCE;
 }
 
 // Linux XP2 RVA 0x2c48a20

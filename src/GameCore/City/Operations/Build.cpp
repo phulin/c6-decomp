@@ -172,35 +172,36 @@ void Build::Start(GameCore::City::Instance * pkCity, const Request & kOperation)
 bool Build::CanStart(const GameCore::City::Instance * pkCity, const Operation & kRequest,
     bool bIsExclusionTest, ResultsType * pkResults) const {
     const auto *pkParameters = GetParameters(kRequest);
-    if (!pkParameters) return false;
-
-    const auto & kQueue = pkCity->GetBuildQueue();
-    bool bCanStart = false;
-    switch (kRequest.eDirective) {
-    case 0:
-        bCanStart = kQueue.CanTrain(pkParameters->GetUnitType(), bIsExclusionTest, pkResults,
-            GameCore::MilitaryFormationTypes(0), false, false);
-        break;
-    case 1:
-        bCanStart = kQueue.CanConstruct(pkParameters->GetBuildingType(), bIsExclusionTest,
-            pkParameters->GetLocation(), pkResults, false, false, false, false, false);
-        break;
-    case 2:
-        bCanStart = kQueue.CanZone(pkParameters->GetDistrictType(), bIsExclusionTest,
-            pkParameters->GetLocation(), pkResults);
-        break;
-    case 3:
-        bCanStart = kQueue.CanAdvance(pkParameters->GetProjectType(), bIsExclusionTest, pkResults, false);
-        break;
-    case 7:
-    case 8:
-    case 9:
-        bCanStart = true;
-        break;
-    default:
-        return false;
+    if (pkParameters) {
+        const auto & kQueue = pkCity->GetBuildQueue();
+        bool bCanStart = false;
+        switch (kRequest.eDirective) {
+        case 0:
+            bCanStart = kQueue.CanTrain(pkParameters->GetUnitType(), bIsExclusionTest, pkResults,
+                GameCore::MilitaryFormationTypes(0), false, false);
+            break;
+        case 1:
+            bCanStart = kQueue.CanConstruct(pkParameters->GetBuildingType(), bIsExclusionTest,
+                pkParameters->GetLocation(), pkResults, false, false, false, false, false);
+            break;
+        case 2:
+            bCanStart = kQueue.CanZone(pkParameters->GetDistrictType(), bIsExclusionTest,
+                pkParameters->GetLocation(), pkResults);
+            break;
+        case 3:
+            bCanStart = kQueue.CanAdvance(pkParameters->GetProjectType(), bIsExclusionTest, pkResults, false);
+            break;
+        case 7:
+        case 8:
+        case 9:
+            bCanStart = true;
+            break;
+        default:
+            return false;
+        }
+        return bCanStart;
     }
-    return bCanStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2821c80
@@ -221,7 +222,7 @@ bool Build::MakeRequest(const ::Data::TypedVariantMap & kParameters, Request * p
 
     pkVariant = GameCore::Utilities::FindVariant(kParameters, 0xac2fdc09u);
     if (pkVariant) {
-        if (static_cast<int>(*pkVariant) == 0x1609071a) {
+        if (0x1609071a == static_cast<int>(*pkVariant)) {
             pkRequest->eInsertMode = Request::APPEND;
         } else if (static_cast<int>(*pkVariant) == 0x39d9fbb1) {
             pkRequest->eInsertMode = Request::PREPEND;
@@ -345,63 +346,73 @@ bool Build::MakeRequest(const ::Data::TypedVariantMap & kParameters, Request * p
 // Linux XP2 RVA 0x2822180
 bool Build::MakeRequest(GameCore::BuildingTypes eBuildingType, Request * pkRequest) {
     const auto *pkHandler = static_cast<const Build *>(Manager::Get().GetHandlerFromHash(static_cast<Types::TypeHash>(0x2c0f4a46u)));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    EditParameters(*pkRequest)->SetBuildingType(eBuildingType);
-    pkRequest->eDirective = 1;
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = pkHandler->GetType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        EditParameters(*pkRequest)->SetBuildingType(eBuildingType);
+        pkRequest->eDirective = 1;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2822230
 bool Build::MakeRequest(GameCore::BuildingTypes eBuildingType, const GameCore::PlotCoord & kLocation,
     Request * pkRequest) {
     const auto *pkHandler = static_cast<const Build *>(Manager::Get().GetHandlerFromHash(static_cast<Types::TypeHash>(0x2c0f4a46u)));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    EditParameters(*pkRequest)->SetBuildingType(eBuildingType);
-    EditParameters(*pkRequest)->SetLocation(kLocation);
-    pkRequest->eDirective = 1;
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = pkHandler->GetType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        EditParameters(*pkRequest)->SetBuildingType(eBuildingType);
+        EditParameters(*pkRequest)->SetLocation(kLocation);
+        pkRequest->eDirective = 1;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2822300
 bool Build::MakeRequest(GameCore::UnitTypes eUnitType, Request * pkRequest) {
     const auto *pkHandler = static_cast<const Build *>(Manager::Get().GetHandlerFromHash(static_cast<Types::TypeHash>(0x2c0f4a46u)));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    EditParameters(*pkRequest)->SetUnitType(eUnitType);
-    EditParameters(*pkRequest)->SetMilitaryFormationType(static_cast<GameCore::MilitaryFormationTypes>(0));
-    pkRequest->eDirective = 0;
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = pkHandler->GetType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        EditParameters(*pkRequest)->SetUnitType(eUnitType);
+        EditParameters(*pkRequest)->SetMilitaryFormationType(static_cast<GameCore::MilitaryFormationTypes>(0));
+        pkRequest->eDirective = 0;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28223d0
 bool Build::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eFormation,
     Request * pkRequest) {
     const auto *pkHandler = static_cast<const Build *>(Manager::Get().GetHandlerFromHash(static_cast<Types::TypeHash>(0x2c0f4a46u)));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    EditParameters(*pkRequest)->SetUnitType(eUnitType);
-    EditParameters(*pkRequest)->SetMilitaryFormationType(eFormation);
-    pkRequest->eDirective = 0;
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = pkHandler->GetType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        EditParameters(*pkRequest)->SetUnitType(eUnitType);
+        EditParameters(*pkRequest)->SetMilitaryFormationType(eFormation);
+        pkRequest->eDirective = 0;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28224a0
 bool Build::MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation,
     Request * pkRequest) {
     const auto *pkHandler = static_cast<const Build *>(Manager::Get().GetHandlerFromHash(static_cast<Types::TypeHash>(0x2c0f4a46u)));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    EditParameters(*pkRequest)->SetDistrictType(eDistrictType);
-    EditParameters(*pkRequest)->SetLocation(kLocation);
-    pkRequest->eDirective = 2;
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = pkHandler->GetType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        EditParameters(*pkRequest)->SetDistrictType(eDistrictType);
+        EditParameters(*pkRequest)->SetLocation(kLocation);
+        pkRequest->eDirective = 2;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2822570

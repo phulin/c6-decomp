@@ -77,8 +77,7 @@ void SpyFabricateScandal::Start(Unit::Instance *pkUnit, const Node &kNode, Start
     const int turns = Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit);
     pkUnit->EditEspionage().SetOperation(operation);
     pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
-    auto &diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
-    diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
     kCallerData.bAction = true;
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 }
@@ -104,20 +103,21 @@ int SpyFabricateScandal::GetTimeToComplete(Unit::Instance * pkUnit) const {
 
 // Linux XP2 RVA 0x2dbaf70
 bool SpyFabricateScandal::CanStart(const Unit::Instance *pkUnit, const Operation &, const Map::Plot::Instance *pkPlot, bool, ResultsType *) const {
-    if (!pkUnit) return false;
+    if (pkUnit) {
+        const auto *unitDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
+        if (unitDefinition && !unitDefinition->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() != CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
 
-    const auto *unitDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
-    if (unitDefinition && !unitDefinition->IsSpy()) return false;
-    if (!pkUnit->GetLocation().IsValid()) return false;
-    if (!pkPlot->GetLocation().IsValid()) return false;
-    if (!pkPlot->IsCity()) return false;
-    if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
-    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() != CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
-
-    const auto *city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (!HasEnvoysToRemove(pkUnit, city)) return false;
-    return !Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(pkUnit->GetOwner(), GetOperationType(), pkPlot->GetLocation());
+        const auto *city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (!HasEnvoysToRemove(pkUnit, city)) return false;
+        return !Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(pkUnit->GetOwner(), GetOperationType(), pkPlot->GetLocation());
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dbb200
@@ -128,15 +128,17 @@ bool SpyFabricateScandal::TurnStartCheck(Unit::Instance *pkUnit) {
         Rules::Espionage::Get().AbortMission(operation, pkUnit);
         return true;
     }
-    if (pkUnit->GetEspionage().GetOperationEndTurn() > Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
-    ResolveOperation(pkUnit);
-    return true;
+    if (pkUnit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn()) {
+        ResolveOperation(pkUnit);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dbbe70
 bool SpyFabricateScandal::HasEnvoysToRemove(const Unit::Instance *pkUnit, const City::Instance *pkCity) const {
-    if (!pkCity) return false;
-    return Context::Globals::EditPlayer(pkCity->GetOwner()).GetInfluence().GetEnemyNonVirtualTokensReceived(pkUnit->GetOwner()) > 0;
+    if (pkCity) return Context::Globals::EditPlayer(pkCity->GetOwner()).GetInfluence().GetEnemyNonVirtualTokensReceived(pkUnit->GetOwner()) > 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dbbec0
@@ -393,9 +395,8 @@ void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
 
     int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner())
                          .GetNameManager().GetIndexFromCitizenName(pkUnit->GetName());
-    int iLevel = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
-        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, iLevel, -1);
+        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, (pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote()), -1);
 }
 
 // Linux XP2 RVA 0x2dbc800

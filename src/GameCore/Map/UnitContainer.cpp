@@ -233,7 +233,8 @@ bool UnitContainer::ChangeUnitLayer(const GameCore::Player::ComponentID & id, co
 bool UnitContainer::IsUnitAt(const GameCore::Player::ComponentID & id, int x, int y, uint layer) const {
     if (layer != UINT32_MAX) {
         const auto* grid = FindLayer(layer);
-        return grid && grid->Contains(id, x, y);
+        if (grid) return grid->Contains(id, x, y);
+        return false;
     }
     auto entry = m_aLayers.begin();
     while (entry != m_aLayers.end()) {

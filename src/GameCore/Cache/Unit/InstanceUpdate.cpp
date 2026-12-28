@@ -18,7 +18,7 @@ namespace GameCore::Cache::Unit {
 // Linux XP2 RVA 0x2804fe0
 void Instance::Initialize(const GameCore::Unit::Instance* pkUnit, bool bInitializeChildObjects) {
     Fill(pkUnit, &m_kConstants);
-    Fill(pkUnit, &m_kVariants, false);
+    Fill(pkUnit, &m_kVariants, true);
     if (bInitializeChildObjects) {
         m_kArchaeology.Initialize(&pkUnit->GetArchaeology(), true);
         m_kExperience.Initialize(&pkUnit->GetExperience(), true);
@@ -105,10 +105,10 @@ void Instance::Update(const GameCore::Unit::Instance* pkUnit, bool bUpdateChildO
         GameCore::Unit::Reflection::Constants1 kConstants{};
         GameCore::Unit::Reflection::Variants1 kVariants;
         Fill(pkUnit, &kConstants);
-        Fill(pkUnit, &kVariants, false);
+        Fill(pkUnit, &kVariants, true);
     }
     Fill(pkUnit, &m_kConstants);
-    Fill(pkUnit, &m_kVariants, false);
+    Fill(pkUnit, &m_kVariants, true);
     if (bUpdateChildObjects) {
         m_kArchaeology.Update(&pkUnit->GetArchaeology(), true, bSyncCheck);
         m_kExperience.Update(&pkUnit->GetExperience(), true, bSyncCheck);

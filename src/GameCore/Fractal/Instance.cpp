@@ -73,7 +73,6 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
     int iMinExp = m_iFracXExp < m_iFracYExp ? m_iFracXExp : m_iFracYExp;
     int iSmooth = std::min(iMinExp, std::max(0, iMinExp - iGrain));
     int iHintsWidth = (1 << (m_iFracXExp - iSmooth)) + !(m_iFlags & 1);
-    int iHintsHeight = (1 << (m_iFracYExp - iSmooth)) + !(m_iFlags & 2);
 
     for (int iPass = iSmooth; iPass >= 0; --iPass) {
         int iScreen = 0;
@@ -129,7 +128,7 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
                         m_aaiFrac[iX << iPass][iY << iPass] = random.Get(256, "Fractal Gen");
                     } else {
                         int iXX = iX % iHintsWidth;
-                        int iYY = iY % iHintsHeight;
+                        int iYY = iY % ((1 << (m_iFracYExp - iSmooth)) + !(m_iFlags & 2));
                         int iHintsI = iYY * iHintsWidth + iXX;
                         m_aaiFrac[iX << iPass][iY << iPass] = pbyHints[iHintsI];
                     }
@@ -215,8 +214,8 @@ int Instance::GetHeight(int iX, int iY) {
     if (iLowY >= m_iFracY) iLowY = m_iFracY - 1;
     if (static_cast<unsigned int>(iLowX | iLowY) > 255) return 0;
 
-    int iErrX = iScaledX - iLowX * 1000;
     int iErrY = iScaledY - iLowY * 1000;
+    int iErrX = iScaledX - iLowX * 1000;
     int iSum = (1000 - iErrX) * (1000 - iErrY) * m_aaiFrac[iLowX][iLowY];
     iSum += iErrX * (1000 - iErrY) * m_aaiFrac[iLowX + 1][iLowY];
     iSum += (1000 - iErrX) * iErrY * m_aaiFrac[iLowX][iLowY + 1];

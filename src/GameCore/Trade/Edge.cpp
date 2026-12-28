@@ -162,7 +162,7 @@ int Edge::AdvancePathToNextPlot() {
         m_bPathTraversalGoingForward = false;
     if (!m_iPathTraversalIndex.get()) m_bPathTraversalGoingForward = true;
     const int pathDelta = m_bPathTraversalGoingForward.get() ? 1 : -1;
-    m_iPathTraversalIndex = m_iPathTraversalIndex.get() + pathDelta;
+    m_iPathTraversalIndex += pathDelta;
     return path.at(m_iPathTraversalIndex.get());
 }
 
@@ -186,8 +186,7 @@ Edge& Edge::Assign(const Edge& rhs) {
     Serialization::HeapMemoryOStream<Platform::c_eMPoolGameCore, 0, 1024> out;
     rhs.Write(out);
     Serialization::MemoryIStream in;
-    const auto* bytes = out.GetBytes();
-    in.Open(bytes, out.GetOffset());
+    in.Open(out.GetBytes(), out.GetOffset());
     Read(in);
     return *this;
 }

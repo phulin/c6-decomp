@@ -348,7 +348,8 @@ GameCore::FixedPoint DiplomaticActionEvaluators::EvaluateDeal(
 bool DiplomaticActionEvaluators::IsReady(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, bool isPrep) const {
     if (action == static_cast<DiplomaticActions>(-1)) return false;
     const auto ready = m_isReadies[static_cast<unsigned>(action)];
-    return ready ? ready(a, b, isPrep) : false;
+    if (ready) return ready(a, b, isPrep);
+    return false;
 }
 
 // Linux XP2 RVA 0x208e6f0

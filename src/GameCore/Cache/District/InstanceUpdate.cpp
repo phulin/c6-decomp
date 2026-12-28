@@ -12,7 +12,7 @@ namespace GameCore::Cache::District {
 // Linux XP2 RVA 0x2728120
 void Instance::Initialize(const GameCore::District::Instance* pkDistrict, bool) {
     Fill(pkDistrict, &m_kConstants);
-    Fill(pkDistrict, &m_kVariants, false);
+    Fill(pkDistrict, &m_kVariants, true);
 }
 
 // Linux XP2 RVA 0x2728150
@@ -50,10 +50,10 @@ void Instance::Update(const GameCore::District::Instance* pkDistrict, bool, bool
         GameCore::District::Reflection::Constants1 kConstants;
         GameCore::District::Reflection::Variants1 kVariants;
         Fill(pkDistrict, &kConstants);
-        Fill(pkDistrict, &kVariants, false);
+        Fill(pkDistrict, &kVariants, true);
     }
     Fill(pkDistrict, &m_kConstants);
-    Fill(pkDistrict, &m_kVariants, false);
+    Fill(pkDistrict, &m_kVariants, true);
 }
 
 } // namespace GameCore::Cache::District

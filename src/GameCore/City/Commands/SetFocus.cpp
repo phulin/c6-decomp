@@ -120,11 +120,13 @@ void SetFocus::SetParameters(GameCore::YieldTypes eYieldType, bool favor, Shared
 // Linux XP2 RVA 0x2819790
 bool SetFocus::MakeRequest(GameCore::YieldTypes eYieldType, bool favor, Request* pkRequest) {
     const auto* handler = static_cast<const SetFocus*>(Manager::Get().GetHandlerFromHash(Types::SET_FOCUS));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(eYieldType, favor, pkRequest->pkParameters.get());
-    return true;
+    if (handler) {
+        pkRequest->eCommand = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->SetParameters(eYieldType, favor, pkRequest->pkParameters.get());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28196d0

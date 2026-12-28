@@ -74,19 +74,20 @@ GameCore::BeliefTypes CityReligion::GetActivePantheon() const {
 
 // Linux XP2 RVA 0x2c7c540
 GameCore::FixedPoint CityReligion::GetPressureFromCity() const {
-    return m_pkInstance ? m_pkInstance->GetPressureFromCity() : m_pkCacheInstance->GetPressureFromCity();
+    if (m_pkInstance) return m_pkInstance->GetPressureFromCity();
+    return m_pkCacheInstance->GetPressureFromCity();
 }
 
 // Linux XP2 RVA 0x2c7c570
 GameCore::FixedPoint CityReligion::GetTotalPressureOnCity(GameCore::ReligionTypes eReligion) const {
-    return m_pkInstance ? m_pkInstance->GetTotalPressureOnCity(eReligion)
-        : m_pkCacheInstance->GetTotalPressureOnCity(eReligion);
+    if (m_pkInstance) return m_pkInstance->GetTotalPressureOnCity(eReligion);
+    return m_pkCacheInstance->GetTotalPressureOnCity(eReligion);
 }
 
 // Linux XP2 RVA 0x2c7c5a0
 GameCore::FixedPoint CityReligion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const {
-    return m_pkInstance ? m_pkInstance->GetAdjacentCityReligiousPressure(eReligion, kSourceCityID)
-        : m_pkCacheInstance->GetAdjacentCityReligiousPressure(eReligion, kSourceCityID);
+    if (m_pkInstance) return m_pkInstance->GetAdjacentCityReligiousPressure(eReligion, kSourceCityID);
+    return m_pkCacheInstance->GetAdjacentCityReligiousPressure(eReligion, kSourceCityID);
 }
 
 // Linux XP2 RVA 0x2c7c5d0

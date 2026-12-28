@@ -43,8 +43,7 @@ bool AddMountainPortal::Apply(const ModifierObjectReference & object, int) {
         auto & routes = GameCore::Map::Route::Manager::Edit();
         routes.AddPortalAtPlot(plot->GetLocation(), source);
     };
-    const auto center = plot->GetPlotLocation();
-    map.IterateNeighbors(center, 1, visit);
+    map.IterateNeighbors(plot->GetPlotLocation(), 1, visit);
     return false;
 }
 
@@ -63,8 +62,7 @@ bool AddMountainPortal::Remove(const ModifierObjectReference & object, int) {
         auto & routes = GameCore::Map::Route::Manager::Edit();
         routes.RemovePortalAtPlot(plot->GetLocation(), source);
     };
-    const auto center = plot->GetPlotLocation();
-    map.IterateNeighbors(center, 1, visit);
+    map.IterateNeighbors(plot->GetPlotLocation(), 1, visit);
     return false;
 }
 

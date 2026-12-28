@@ -47,8 +47,8 @@ void WMDs::Reset() {
 // Linux XP2 RVA 0x2bc6300
 int WMDs::GetWeaponCount(GameCore::WMDTypes eWMD) const {
     const int index = int(Types::GetIndex(eWMD));
-    if (index == -1) return -1;
-    return m_aiWMDs.get()[index];
+    if (index != -1) return m_aiWMDs.get()[index];
+    return -1;
 }
 
 // Linux XP2 RVA 0x2bc6260

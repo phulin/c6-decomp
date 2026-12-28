@@ -49,12 +49,10 @@ bool SetDenounced::IsValid() const {
         return false;
     if (from->GetID() == to->GetID())
         return false;
-    if (!m_bState)
-        return true;
-
-    return from->GetDiplomacy().IsDiplomaticActionValid(
+    if (m_bState) return from->GetDiplomacy().IsDiplomaticActionValid(
         GameCore::AI::DiplomaticActions::DIPLOACTION_DENOUNCE, to->GetID(),
         false, false, false, nullptr, true);
+    return true;
 }
 
 // Linux XP2 RVA 0x290f220

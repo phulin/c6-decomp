@@ -65,13 +65,15 @@ int32 IPlayerUnits::lSetBuildDisabled(lua_State* L) {
 // Linux XP2 RVA 0x2cde210
 int32 IPlayerUnits::lMembersAux(lua_State* L) {
     auto* collection = GetInstance(L, 1, true);
-    int index = lua_tointeger(L, 2);
     const auto& list = collection->GetList();
+    int index = lua_tointeger(L, 2);
     const auto* member = index ? list.NextIndex(&index) : list.BeginIndex(&index);
-    if (!member) return 0;
-    lua_pushinteger(L, index);
-    IUnit::Push(L, const_cast<Unit::Instance*>(member));
-    return 2;
+    if (member) {
+        lua_pushinteger(L, index);
+        IUnit::Push(L, const_cast<Unit::Instance*>(member));
+        return 2;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cde2d0

@@ -31,8 +31,8 @@ AllianceDistricts::~AllianceDistricts() {
 
 // Linux XP2 RVA 0x2399ad0
 bool AllianceDistricts::GetItems(ModifierObjectReferenceList& items) {
-    auto& players = GameCore::Player::Manager::GetInstance();
     auto* owner = GetOwner()->QueryInterface<IAllianceInterface>();
+    auto& players = GameCore::Player::Manager::GetInstance();
     if (!owner) return true;
     const auto alliance = owner->GetAlliance();
     auto* first = players.EditValidPlayer(std::get<0>(alliance));

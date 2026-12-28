@@ -72,15 +72,17 @@ const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(int x, 
 
 // Linux XP2 RVA 0x2a4e040
 bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, uint index) {
-    if (index >= m_uiMaxIndex) return false;
-    auto* cell = m_paEntries[index];
-    if (!cell) {
-        cell = m_pkAllocator->Alloc();
-        m_paEntries[index] = cell;
-        ++m_uiNumAllocated;
+    if (index < m_uiMaxIndex) {
+        auto* cell = m_paEntries[index];
+        if (!cell) {
+            cell = m_pkAllocator->Alloc();
+            m_paEntries[index] = cell;
+            ++m_uiNumAllocated;
+        }
+        if (!cell->Find(id)) cell->push_back(id);
+        return true;
     }
-    if (!cell->Find(id)) cell->push_back(id);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a4e0b0
@@ -91,36 +93,43 @@ bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, int x,
 // Linux XP2 RVA 0x2a4e0c0
 GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Add(int x, int y) {
     const unsigned index = y * m_uiWidth + x;
-    if (index >= m_uiMaxIndex) return nullptr;
-    auto* cell = m_paEntries[index];
-    // The raw-cell overload leaves m_uiNumAllocated unchanged.
-    if (!cell) {
-        cell = m_pkAllocator->Alloc();
-        m_paEntries[index] = cell;
+    if (index < m_uiMaxIndex) {
+        auto* cell = m_paEntries[index];
+        // The raw-cell overload leaves m_uiNumAllocated unchanged.
+        if (!cell) {
+            cell = m_pkAllocator->Alloc();
+            m_paEntries[index] = cell;
+        }
+        return cell;
     }
-    return cell;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a4e100
 bool SparseComponentIDGrid::Remove(const GameCore::Player::ComponentID & id, int x, int y) {
     const unsigned index = y * m_uiWidth + x;
-    if (index >= m_uiMaxIndex) return false;
-    auto* cell = m_paEntries[index];
-    if (!cell || !cell->Remove(id)) return false;
-    if (cell->size() == 0) {
-        m_pkAllocator->Free(cell);
-        m_paEntries[index] = nullptr;
-        --m_uiNumAllocated;
+    if (index < m_uiMaxIndex) {
+        auto* cell = m_paEntries[index];
+        if (!cell || !cell->Remove(id)) return false;
+        if (cell->size() == 0) {
+            m_pkAllocator->Free(cell);
+            m_paEntries[index] = nullptr;
+            --m_uiNumAllocated;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a4e170
 bool SparseComponentIDGrid::Contains(const GameCore::Player::ComponentID & id, int x, int y) const {
     const unsigned index = y * m_uiWidth + x;
-    if (index >= m_uiMaxIndex) return false;
-    const auto* cell = m_paEntries[index];
-    return cell && cell->Find(id);
+    if (index < m_uiMaxIndex) {
+        const auto* cell = m_paEntries[index];
+        if (cell) return cell->Find(id);
+        return false;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a4e1a0

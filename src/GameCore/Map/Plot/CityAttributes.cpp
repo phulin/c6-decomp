@@ -66,14 +66,14 @@ bool Plot::CityAttributes::Read(::Serialization::IStream & loadFrom, int) {
 bool Plot::CityAttributes::IsWonderComplete() const {
     if (GetWonderType() == BuildingTypes::NO_BUILDING) return false;
     const auto * city = GetCity(GetOwningCity());
-    return city && city->GetBuildings().HasBuilding(GetWonderType());
+    if (city) return city->GetBuildings().HasBuilding(GetWonderType());
+    return false;
 }
 
 // Linux XP2 RVA 0x2bc8170
 bool Plot::CityAttributes::IsCity() const {
     const auto district = GetDistrictType();
-    if (district == DistrictTypes::NO_DISTRICT) return false;
-    return Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district))->GetTypeHash() == 0x8a32007d;
+    return district != DistrictTypes::NO_DISTRICT ? Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district))->GetTypeHash() == 0x8a32007d : false;
 }
 
 // Linux XP2 RVA 0x2bc81b0
@@ -85,20 +85,22 @@ GameCore::DistrictTypes Plot::CityAttributes::GetDistrictType() const {
 // Linux XP2 RVA 0x2bc8200
 bool Plot::CityAttributes::IsDistrictComplete() const {
     const auto * district = GetDistrict(GetDistrict());
-    return district && district->IsComplete();
+    if (district) return district->IsComplete();
+    return false;
 }
 
 // Linux XP2 RVA 0x2bc8250
 bool Plot::CityAttributes::IsDistrictPillaged() const {
     const auto * district = GetDistrict(GetDistrict());
-    return district && district->IsPillaged();
+    if (district) return district->IsPillaged();
+    return false;
 }
 
 // Linux XP2 RVA 0x2bc82a0
 bool Plot::CityAttributes::IsInternalOnlyDistrict() const {
     const auto * district = GetDistrict(GetDistrict());
-    if (!district) return false;
-    return Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district->GetType()))->IsInternalOnly();
+    if (district) return Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(district->GetType()))->IsInternalOnly();
+    return false;
 }
 
 // Linux XP2 RVA 0x2bc80f0

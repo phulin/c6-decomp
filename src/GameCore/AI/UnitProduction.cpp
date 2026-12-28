@@ -118,9 +118,7 @@ bool UnitProduction::OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a,
     if (a.CanBuild != b.CanBuild) return a.CanBuild;
     if (a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies)
         return a.EfficiencyAgainstAllEnemies > b.EfficiencyAgainstAllEnemies;
-    if (a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone)
-        return a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone;
-    return a.MainCombatStrength > b.MainCombatStrength;
+    return a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone ? a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone : a.MainCombatStrength > b.MainCombatStrength;
 }
 
 // Linux XP2 RVA 0x21bdf00
@@ -463,7 +461,8 @@ bool UnitProduction::IsObsoleteUnitOfConcern(GameCore::UnitTypes unit) const {
     const auto* row = std::find_if(m_offenseUnits.begin(), m_offenseUnits.end(),
         // Linux XP2 RVA 0x21c0eb0
         [unit](const UnitEfficiencyInfo& entry) { return entry.UnitType == unit; });
-    return row != m_offenseUnits.end() && row->IsObsolete;
+    if (row != m_offenseUnits.end()) return row->IsObsolete;
+    return false;
 }
 
 // Linux XP2 RVA 0x21bf970
@@ -492,7 +491,7 @@ void UnitProduction::CalculateBestUnitsInCity(const GameCore::City::Instance * c
 GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
     if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return static_cast<UnitAITypes>(-1);
     const auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager();
-    for (int role = 3; role >= 0; --role)
+    for (uint role = 3; role >= 0; --role)
         if (manager.HasAiType(unit, UnitAITypes(role))) return UnitAITypes(role);
     return static_cast<UnitAITypes>(-1);
 }

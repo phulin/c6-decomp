@@ -139,13 +139,9 @@ void Religion::RemoveOtherReligionsFromList(GameCore::ReligionTypes eReligion, i
     GameCore::City::ReligionInCityList oldReligions(cityReligions);
     cityReligions.clear();
 
-    const int iOtherReligionPercent = 100 - iRemovalPercent;
     for (auto it = oldReligions.begin(); it != oldReligions.end(); ++it) {
-        int iPercent = iOtherReligionPercent;
-        if (it->m_eReligion == eReligion)
-            iPercent = 100;
-        if (it->m_eReligion == GameCore::ReligionTypes::NO_RELIGION)
-            iPercent = 100;
+        int iPercent = (100 - iRemovalPercent);
+        if (it->m_eReligion == eReligion || it->m_eReligion == GameCore::ReligionTypes::NO_RELIGION) iPercent = 100;
 
         if (iPercent > 0) {
             it->m_xPressure = it->m_xPressure * GameCore::FixedPoint(iPercent) / GameCore::FixedPoint(100);
@@ -372,47 +368,48 @@ GameCore::FixedPoint Religion::PressureNeededForMajority(GameCore::ReligionTypes
 GameCore::FixedPoint Religion::GetPressureFromCity() const {
     FixedPoint xPressure(0);
     GameCore::ReligionTypes eReligion = m_pCity->GetReligion().GetMajorityReligion();
-    if (eReligion == GameCore::ReligionTypes(-1))
-        return xPressure;
-    const GameCore::Game::ReligionData * pReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
-    if (!pReligion)
-        return xPressure;
+    if (eReligion != GameCore::ReligionTypes(-1)) {
+        const GameCore::Game::ReligionData * pReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
+        if (pReligion) {
+            xPressure = Context::Globals::GetParameters()->RELIGION_SPREAD_ADJACENT_PER_TURN_PRESSURE();
+            const GameCore::Player::Instance & rPlayer = Context::Globals::GetPlayer(m_pCity->GetOwner());
+            bool bHolyCity = m_pCity->GetLocation() == pReligion->m_kHolyCityCoord;
+            if (!bHolyCity) {
+                if (rPlayer.GetInfluence().HasSuzerain() && rPlayer.GetReligion().TreatAllyCapitalAsHolyCity()) {
+                    const GameCore::PlayerTypes allyPlayerType = rPlayer.GetInfluence().GetSuzerain();
+                    const GameCore::Player::Instance & rAllyPlayer = Context::Globals::GetPlayer(allyPlayerType);
+                    if (rAllyPlayer.GetReligion().GetReligionTypeCreated() == eReligion)
+                        bHolyCity = true;
+                }
+                if (rPlayer.GetReligion().TreatHolySitesAsHolyCities()) {
+                    if (m_pCity->GetReligion().HasHolySite())
+                        bHolyCity = true;
+                }
+            }
+            if (bHolyCity)
+                xPressure = xPressure * FixedPoint(Context::Globals::GetParameters()->RELIGION_SPREAD_HOLY_CITY_PRESSURE_MULTIPLIER());
+            else if (m_pCity->GetReligion().HasHolySite())
+                xPressure = xPressure * FixedPoint(Context::Globals::GetParameters()->RELIGION_SPREAD_HOLY_SITE_PRESSURE_MULTIPLIER());
 
-    xPressure = Context::Globals::GetParameters()->RELIGION_SPREAD_ADJACENT_PER_TURN_PRESSURE();
-    const GameCore::Player::Instance & rPlayer = Context::Globals::GetPlayer(m_pCity->GetOwner());
-    bool bHolyCity = m_pCity->GetLocation() == pReligion->m_kHolyCityCoord;
-    if (!bHolyCity) {
-        if (rPlayer.GetInfluence().HasSuzerain() && rPlayer.GetReligion().TreatAllyCapitalAsHolyCity()) {
-            const GameCore::PlayerTypes allyPlayerType = rPlayer.GetInfluence().GetSuzerain();
-            const GameCore::Player::Instance & rAllyPlayer = Context::Globals::GetPlayer(allyPlayerType);
-            if (rAllyPlayer.GetReligion().GetReligionTypeCreated() == eReligion)
-                bHolyCity = true;
+            int iModifier = rPlayer.GetReligion().GetSpreadModifier() + m_iPressureModifier;
+            GameCore::ProjectTypes eProductionProject = GetCity().GetBuildQueue().GetCurrentProductionProject();
+            if (eProductionProject != GameCore::ProjectTypes(-1)) {
+                const GameCore::Definition::Project * const pkProjectInfo =
+                    Definitions::GetProjectDefinitions().Find(static_cast<unsigned int>(eProductionProject));
+                if (pkProjectInfo) {
+                    const GameCore::Definition::Project_XP2 * const pkProjectInfoXP2 =
+                        Definitions::GetProject_XP2Definitions().Find(pkProjectInfo->GetProjectTypeHash());
+                    if (pkProjectInfoXP2 && pkProjectInfoXP2->GetReligiousPressureModifier())
+                        iModifier += pkProjectInfoXP2->GetReligiousPressureModifier();
+                }
+            }
+            iModifier += 100;
+            xPressure = xPressure * FixedPoint(iModifier) / FixedPoint(100);
+            xPressure = Rules::Economic::Get().AdjustForGameSpeedInverted(xPressure);
+            return xPressure;
         }
-        if (rPlayer.GetReligion().TreatHolySitesAsHolyCities()) {
-            if (m_pCity->GetReligion().HasHolySite())
-                bHolyCity = true;
-        }
+        return xPressure;
     }
-    if (bHolyCity)
-        xPressure = xPressure * FixedPoint(Context::Globals::GetParameters()->RELIGION_SPREAD_HOLY_CITY_PRESSURE_MULTIPLIER());
-    else if (m_pCity->GetReligion().HasHolySite())
-        xPressure = xPressure * FixedPoint(Context::Globals::GetParameters()->RELIGION_SPREAD_HOLY_SITE_PRESSURE_MULTIPLIER());
-
-    int iModifier = rPlayer.GetReligion().GetSpreadModifier() + m_iPressureModifier;
-    GameCore::ProjectTypes eProductionProject = GetCity().GetBuildQueue().GetCurrentProductionProject();
-    if (eProductionProject != GameCore::ProjectTypes(-1)) {
-        const GameCore::Definition::Project * const pkProjectInfo =
-            Definitions::GetProjectDefinitions().Find(static_cast<unsigned int>(eProductionProject));
-        if (pkProjectInfo) {
-            const GameCore::Definition::Project_XP2 * const pkProjectInfoXP2 =
-                Definitions::GetProject_XP2Definitions().Find(pkProjectInfo->GetProjectTypeHash());
-            if (pkProjectInfoXP2 && pkProjectInfoXP2->GetReligiousPressureModifier())
-                iModifier += pkProjectInfoXP2->GetReligiousPressureModifier();
-        }
-    }
-    iModifier += 100;
-    xPressure = xPressure * FixedPoint(iModifier) / FixedPoint(100);
-    xPressure = Rules::Economic::Get().AdjustForGameSpeedInverted(xPressure);
     return xPressure;
 }
 
@@ -437,9 +434,8 @@ GameCore::FixedPoint Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eR
 // Linux XP2 RVA 0x28c3ef0
 GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion,
                                                                  const GameCore::Player::ComponentID & kSourceCityID) const {
-    const GameCore::PlayerTypes eSourceOwner = kSourceCityID.GetOwner();
-    const GameCore::Player::Instance & rPlayer = Player::Manager::GetInstance().GetPlayer(eSourceOwner);
     const GameCore::City::Instance * pSourceCity = CManager::GetCity(kSourceCityID);
+    const GameCore::Player::Instance & rPlayer = Player::Manager::GetInstance().GetPlayer(kSourceCityID.GetOwner());
     const GameCore::City::Instance * pDestCity = CManager::GetCity(GetCity().GetComponentID());
     return rPlayer.GetReligion().GetAdjacentCityReligiousPressure(eReligion, pSourceCity, pDestCity) *
         (FixedPoint(1) + rPlayer.GetDiplomacy().GetReligiousPressureIncreaseFromAlliances(
@@ -474,7 +470,8 @@ bool Religion::HasBeenInitiated(GameCore::ReligionTypes eReligion) const {
     auto it = eastl::find_if(m_ReligionStatus.begin(), m_ReligionStatus.end(), [&eReligion](const GameCore::City::ReligionInCity & religion) {
         return religion.m_eReligion == eReligion;
     });
-    return it != m_ReligionStatus.end() && it->m_bInitiationBonusPaid;
+    if (it != m_ReligionStatus.end()) return it->m_bInitiationBonusPaid;
+    return false;
 }
 
 // Linux XP2 RVA 0x28c42b0
@@ -679,7 +676,7 @@ void Religion::RecomputeNextReligion() {
     if (xDiff > FixedPoint(0)) {
         GameCore::City::ReligionInCity * it = m_ReligionStatus.begin();
         const GameCore::City::ReligionInCity * end = m_ReligionStatus.end();
-        for (; it != end; ++it) {
+        for (; end != it; ++it) {
             aLifetimePressureByReligion[static_cast<unsigned int>(it->m_eReligion) + 1] = it->m_xPressure;
             xTotalLifetimePressure += it->m_xPressure;
         }

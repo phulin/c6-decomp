@@ -332,10 +332,9 @@ void Cities::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) const {
     if (GetSubType() == 1) return;
 
     Player::Instance& kPlayer = Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
-    const Player::Resources& kPlayerResources = kPlayer.GetResources();
     {
         Player::ResourceSourceSummaryArray kResources;
-        kPlayerResources.GetResourcesExtractedByCity(GetCityID(), kResources);
+        kPlayer.GetResources().GetResourcesExtractedByCity(GetCityID(), kResources);
         if (kResources.size()) {
             for (Player::ResourceSourceSummary& kResource : kResources) {
                 if (Resources::CanTrade(kResource.m_eResource)) {
@@ -405,9 +404,11 @@ bool Cities::IsEquivalent(const Instance& other) const {
 
 // Linux XP2 RVA 0x2c6fe00
 bool Cities::ValidateAssociated(Instance& child) const {
-    if (child.GetParentID() != GetID()) return false;
-    child.SetLocked(true);
-    return true;
+    if (child.GetParentID() == GetID()) {
+        child.SetLocked(true);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c6e970
@@ -425,35 +426,39 @@ const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const 
 
 // Linux XP2 RVA 0x2c6f800
 const char* Cities::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    Platform::strcpy_s(pszBuffer, uiBufferSize, "CITY");
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "CITY");
+        return pszBuffer;
+    }
     return pszBuffer;
 }
 
 // Linux XP2 RVA 0x2c6f830
 const char* Cities::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    if ((GetSubType() == 0 || GetSubType() == 2) &&
-        Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
-        if (const auto* city = GetCity()) {
-            if (city->IsOccupied(true)) {
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        if ((GetSubType() == 0 || GetSubType() == 2) &&
+            Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+            if (const auto* city = GetCity()) {
+                if (city->IsOccupied(true)) {
+                    Localization::String szTypeName;
+                    szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY");
+                    szTypeName << city->GetName();
+                    Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
+                } else {
+                    Platform::strcpy_s(pszBuffer, uiBufferSize, city->GetName());
+                }
+            }
+        } else if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer)) {
+            if (const auto* city = GetCity()) {
                 Localization::String szTypeName;
-                szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_RETURN_CITY");
+                szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY");
                 szTypeName << city->GetName();
                 Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
-            } else {
-                Platform::strcpy_s(pszBuffer, uiBufferSize, city->GetName());
             }
         }
-    } else if (GetSubType() == 1 && Player::Manager::GetInstance().IsValid(m_eToPlayer)) {
-        if (const auto* city = GetCity()) {
-            Localization::String szTypeName;
-            szTypeName = Localization::Lookup("LOC_DIPLOMACY_DEAL_CEDE_CITY");
-            szTypeName << city->GetName();
-            Platform::strcpy_s(pszBuffer, uiBufferSize, szTypeName.toUTF8());
-        }
+        return pszBuffer;
     }
     return pszBuffer;
 }

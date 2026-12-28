@@ -44,18 +44,24 @@ GameCore::GameSummary::Object * Repository::FindObject(int objectId) {
 GameCore::GameSummary::DataPoint * Repository::GetDataPoint(int lookupId) {
     if (lookupId < 0) return nullptr;
     const auto index = static_cast<std::size_t>(lookupId);
-    if (index >= m_DataPoints.size()) return nullptr;
-    auto& slot = m_DataPoints[index];
-    return slot.IsValid() ? &slot.Get() : nullptr;
+    if (index < m_DataPoints.size()) {
+        auto& slot = m_DataPoints[index];
+        if (slot.IsValid()) return &slot.Get();
+        return nullptr;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d36440
 GameCore::GameSummary::DataSet * Repository::GetDataSet(int lookupId) {
     if (lookupId < 0) return nullptr;
     const auto index = static_cast<std::size_t>(lookupId);
-    if (index >= m_DataSets.size()) return nullptr;
-    auto& slot = m_DataSets[index];
-    return slot.IsValid() ? &slot.Get() : nullptr;
+    if (index < m_DataSets.size()) {
+        auto& slot = m_DataSets[index];
+        if (slot.IsValid()) return &slot.Get();
+        return nullptr;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d36740

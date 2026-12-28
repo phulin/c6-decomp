@@ -85,8 +85,7 @@ void Instance::InitializePostLoad() {
     GameCore::Map::UnitContainer& kMapUnits = kMap.EditUnits();
     const int iFromLayerIndex = kMapUnits.GetLayerIDIndex(0);
     if (iFromLayerIndex < 0) return;
-    const uint uiPlotCount = kMap.GetPlotCount();
-    for (uint uiPlotIndex = 0; uiPlotIndex < uiPlotCount; ++uiPlotIndex) {
+    for (uint uiPlotIndex = 0; uiPlotIndex < kMap.GetPlotCount(); ++uiPlotIndex) {
         const GameCore::PlotCoord kLocation = kMap.GetPlotXY(uiPlotIndex);
         const GameCore::Map::LayerUnitIDVector& kUnits =
             kMapUnits.GetUnitsByIndex(kLocation, iFromLayerIndex);
@@ -105,8 +104,8 @@ void Instance::InitializePostLoad() {
 
 // Linux XP2 RVA 0x2bef360
 uint Instance::GetDefaultMapLayer(const GameCore::Unit::Instance* pkUnit) {
-    if (!pkUnit) return 0;
-    return GetDefaultMapLayer(pkUnit->GetType());
+    if (pkUnit) return GetDefaultMapLayer(pkUnit->GetType());
+    return 0;
 }
 
 // Linux XP2 RVA 0x2bef3a0
@@ -138,13 +137,12 @@ void Instance::AwardPostMoveBonuses(GameCore::Unit::Instance* pkInstance, const 
 void Instance::NotifyBarbarianApproach(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kWhere) {
     if (!pkInstance->IsBarbarian()) return;
     int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    const GameCore::Map::Instance& kMap = GameCore::Map::Get();
     const eastl::fixed_vector<GameCore::Player::Instance*, 64, true, eastl::allocator>& players =
         GameCore::Player::Manager::GetInstance().EditAlive();
     for (GameCore::Player::Instance* pkPlayer : players) {
         GameCore::Player::Cities& kPlayerCities = pkPlayer->EditCities();
         for (auto pCity = kPlayerCities.Begin(); pCity != kPlayerCities.End(); ++pCity) {
-            if (kMap.GetPlotDistance(kWhere, pCity->GetLocation()) <= 2) {
+            if (GameCore::Map::Get().GetPlotDistance(kWhere, pCity->GetLocation()) <= 2) {
                 if (pCity->GetLastBarbarianInvasionTurn() != -1 &&
                     iTurn < pCity->GetLastBarbarianInvasionTurn() + 10) continue;
                 pCity->SetLastBarbarianInvasionTurn(iTurn);
@@ -471,15 +469,15 @@ void Instance::ExpelFromCity(ExpelOptions* pkOptions) {
     if (!pkOptions || !pkOptions->kExpeller.IsValid()) return;
     if (!pkOptions->ExpelTerrioryCheckHandler) GetExpelCityTerritoryCheckFunction(pkOptions);
     const GameCore::City::Instance* pkCity = GameCore::City::CManager::GetCity(pkOptions->kExpeller);
-    if (!pkCity) return;
-    const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
-    GameCore::Map::CityPlotArray kPlots;
-    const GameCore::Map::CityPlots& kCityPlots = kMap.GetCityPlots();
-    const GameCore::Player::CityID kCityID = pkCity->GetComponentID();
-    kCityPlots.GetPurchasedPlots(kCityID, kPlots);
-    if (kPlots.size()) {
-        for (int iPlotIndex : kPlots) {
-            ExpelFromPlot(kMap.GetPlotXY(iPlotIndex), pkOptions);
+    if (pkCity) {
+        const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
+        GameCore::Map::CityPlotArray kPlots;
+        const GameCore::Player::CityID kCityID = pkCity->GetComponentID();
+        kMap.GetCityPlots().GetPurchasedPlots(kCityID, kPlots);
+        if (kPlots.size()) {
+            for (int iPlotIndex : kPlots) {
+                ExpelFromPlot(kMap.GetPlotXY(iPlotIndex), pkOptions);
+            }
         }
     }
 }

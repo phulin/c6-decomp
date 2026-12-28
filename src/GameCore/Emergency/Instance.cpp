@@ -108,7 +108,8 @@ bool Instance::IsPlayerInBottomScoreBracket(PlayerTypes playerID) const {
 
 // Linux XP2 RVA 0x2933880
 int Instance::GetPlayerTier(PlayerTypes playerID) const {
-    if (!ContainsPlayerID(playerID) || !m_PlayerScores[static_cast<long long>(playerID)]) return -1;
+    if (!ContainsPlayerID(playerID)) return -1;
+    if (!m_PlayerScores[static_cast<long long>(playerID)]) return -1;
     if (IsPlayerInFirstPlace(playerID)) return 1;
     if (IsPlayerInTopScoreBracket(playerID)) return 2;
     return IsPlayerInBottomScoreBracket(playerID) ? 3 : 0;

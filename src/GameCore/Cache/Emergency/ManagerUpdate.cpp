@@ -52,7 +52,7 @@ Manager::~Manager() {}
 
 // Linux XP2 RVA 0x272ccd0
 void Manager::Initialize(const GameCore::Emergency::Manager* pkEmergencyManager, bool) {
-    Fill(pkEmergencyManager, m_kValues, false);
+    Fill(pkEmergencyManager, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x272cce0
@@ -138,7 +138,7 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
             auto kTargetShortGoal = Localization::Lookup(pkDefinition->GetGoalTextBlock()->GetShortTargetGoalDescription());
 
             if (pkEmergency->eTarget != static_cast<PlayerTypes>(-1)) {
-                const char* pszName = Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetName();
+                const char* pszName = GameCore::Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetName();
                 kDescription << pszName;
                 kDescription.NameArgument(kDescription.GetArgumentCount(), "TargetName");
                 kDescriptionShort << pszName;
@@ -202,9 +202,9 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
                     kTargetShortGoal.NameArgument(kTargetShortGoal.GetArgumentCount(), "CityName");
                     pkCache->typeCache.m_sCityName = pkCity->GetName();
                     const auto* pkReligion =
-                        Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetReligion().GetReligionCreated();
+                        GameCore::Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetReligion().GetReligionCreated();
                     if (pkReligion) {
-                        const auto sReligion = Context::Globals::GetGame()
+                        const auto sReligion = GameCore::Context::Globals::GetGame()
                                                    ->GetPlayer(pkEmergency->eTarget)
                                                    .GetReligion()
                                                    .GetReligionCreated()
@@ -261,7 +261,7 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
             bChanged = true;
         }
 
-        const auto iTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        const auto iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         if (bChanged || pkEmergency->iStartingTurn == iTurn - 1) {
             pkCache->dynamicsCache.m_bStarted = pkEmergency->iEndingTurn != -1;
             pkCache->dynamicsCache.m_eMembers.clear();
@@ -286,9 +286,9 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
                     kListGoal << pkCity->GetName();
                     kTargetListGoal << pkCity->GetName();
                     const auto* pkReligion =
-                        Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetReligion().GetReligionCreated();
+                        GameCore::Context::Globals::GetGame()->GetPlayer(pkEmergency->eTarget).GetReligion().GetReligionCreated();
                     if (pkReligion) {
-                        const auto sReligion = Context::Globals::GetGame()
+                        const auto sReligion = GameCore::Context::Globals::GetGame()
                                                    ->GetPlayer(pkEmergency->eTarget)
                                                    .GetReligion()
                                                    .GetReligionCreated()
@@ -342,14 +342,14 @@ void Manager::Fill(const GameCore::Emergency::Manager* pkEmergencyManager, Value
 // Linux XP2 RVA 0x272e720
 void Manager::Update(const GameCore::Emergency::Manager* pkEmergencyManager, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkEmergencyManager, m_kValues);
-    Fill(pkEmergencyManager, m_kValues, false);
+    Fill(pkEmergencyManager, m_kValues, true);
     GameCore::Reporting::Event::Send(0x281d81d2);
 }
 
 // Linux XP2 RVA 0x272e770
 void Manager::Check(const GameCore::Emergency::Manager* pkEmergencyManager, const Values&) {
     Values kValues;
-    Fill(pkEmergencyManager, kValues, false);
+    Fill(pkEmergencyManager, kValues, true);
 }
 
 } // namespace GameCore::Cache::Emergency

@@ -53,8 +53,8 @@ int Instance::GetCombat(bool bIgnoreEmbarked) const {
 int Instance::GetRangedCombat() const {
     const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
     const GameCore::Definition::Unit* pkDefinition = GetDefinition();
-    int iRangedStrength = pkDefinition ? pkDefinition->GetRangedCombat() : 0;
     int iModifier = GetCombatModifiers().GetRangedStrengthModifier();
+    int iRangedStrength = pkDefinition ? pkDefinition->GetRangedCombat() : 0;
     if (iModifier < 0) iModifier = 0;
     iRangedStrength += iModifier;
     if (iRangedStrength > 0) {

@@ -27,7 +27,7 @@ bool AdjustDiplomaticActionPreference::Initialize(const GameEffects::EffectParam
     const auto end = args.GetDefinitionIndices("Action", GameCore::Definitions::GetDiplomaticActionDefinitions(), indices);
     m_actions.clear();
     m_actions.reserve(indices.size());
-    for (auto it = indices.begin(); it != end; ++it)
+    for (auto it = indices.begin(); end != it; ++it)
         m_actions.push_back(static_cast<GameCore::AI::DiplomaticActions>(*it));
     m_favored = args.GetBooleanValue("Favored", false);
     m_owner = parameters.Owner->QueryInterface<IPlayerInterface>()->EditPlayer();

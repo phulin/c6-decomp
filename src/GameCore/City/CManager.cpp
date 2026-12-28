@@ -173,7 +173,8 @@ const GameCore::Map::Plot::CityAttributes & CManager::GetAttributes(int iPlotInd
 
 // Linux XP2 RVA 0x286e710
 GameCore::PlotCoord CManager::GetLocation(const GameCore::City::Instance * pkInstance) {
-    return pkInstance ? pkInstance->GetLocation() : GameCore::PlotCoord();
+    if (pkInstance) return pkInstance->GetLocation();
+    return GameCore::PlotCoord();
 }
 
 // Linux XP2 RVA 0x286e740
@@ -223,11 +224,13 @@ const char * CManager::GetTypeName(const GameCore::District::Instance * pkDistri
 
 // Linux XP2 RVA 0x286e590
 const char * CManager::GetOwnerCivilizationAdjective(const GameCore::District::Instance * pkDistrict) {
-    if (!pkDistrict) return "Unknown Owner";
-    const auto owner = pkDistrict->GetOwner();
-    if (owner == GameCore::PlayerTypes(-1)) return "Unknown Owner";
-    const auto* player = Player::Manager::Get().GetValidPlayer(owner);
-    return player ? player->GetCivilizationAdjective() : "Unknown Owner";
+    if (pkDistrict) {
+        const auto owner = pkDistrict->GetOwner();
+        if (owner == GameCore::PlayerTypes(-1)) return "Unknown Owner";
+        const auto* player = Player::Manager::Get().GetValidPlayer(owner);
+        return player ? player->GetCivilizationAdjective() : "Unknown Owner";
+    }
+    return "Unknown Owner";
 }
 
 // Linux XP2 RVA 0x286e620

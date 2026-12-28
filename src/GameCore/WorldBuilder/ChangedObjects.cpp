@@ -250,7 +250,8 @@ ValueChangedEntry* ChangedObjectEntry::Add(uint uiType) {
 // Linux XP2 RVA 0x2d75550
 const ChangedObjectEntry* ChangedObjects::Find(GameCore::Player::ComponentID kID) const {
     const auto it = m_kEntries.find(kID.GetBits());
-    return it == m_kEntries.end() ? nullptr : &it->second;
+    if (it != m_kEntries.end()) return &it->second;
+    return nullptr;
 }
 
 

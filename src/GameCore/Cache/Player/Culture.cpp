@@ -151,9 +151,8 @@ GameCore::FixedPoint Culture::GetLifetimeCulture() const {
 // Linux XP2 RVA 0x27a1470
 GameCore::FixedPoint Culture::GetCulturalProgress(GameCore::CivicTypes eCivic) const {
     const int index = static_cast<int>(eCivic);
-    if (static_cast<unsigned>(index) >= m_kValues.m_axCulturalProgress.size())
-        return FixedPointT<8>{-1};
-    return m_kValues.m_axCulturalProgress[index];
+    if (static_cast<unsigned>(index) < m_kValues.m_axCulturalProgress.size()) return m_kValues.m_axCulturalProgress[index];
+    return FixedPointT<8>{-1};
 }
 
 } // namespace GameCore::Cache::Player
@@ -253,8 +252,7 @@ bool Culture::IsPolicyObsolete(GameCore::HashID ePolicyHash) const {
 // Linux XP2 RVA 0x27ca960
 bool Culture::RequestEnactPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) const {
     const auto policy = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    if (policy == static_cast<GameCore::PolicyTypes>(-1)) return false;
-    if (!GameCore::Definitions::GetPolicyDefinitions().At(static_cast<unsigned int>(policy))) return false;
+    if (policy == static_cast<GameCore::PolicyTypes>(-1) || !GameCore::Definitions::GetPolicyDefinitions().At(static_cast<unsigned int>(policy))) return false;
     if (!m_pkPlayer->IsTurnActive()) return false;
     GameCore::Messages::CivicsCommand message(
         m_pkPlayer->GetID(), GameCore::Messages::CivicsCommand::ENACT_POLICY,
@@ -265,21 +263,25 @@ bool Culture::RequestEnactPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) c
 
 // Linux XP2 RVA 0x27ca9f0
 bool Culture::RequestPolicyChanges(const Culture::SlotArray & kClear, const Culture::SlotValueArray & kAdd) const {
-    if (!m_pkPlayer->IsTurnActive()) return false;
-    GameCore::Messages::CivicsCommand message(
-        m_pkPlayer->GetID(), GameCore::Messages::CivicsCommand::MULTI_POLICY_CHANGE, kClear, kAdd);
-    GameCore::Messages::Manager::BroadcastMessage(message);
-    return true;
+    if (m_pkPlayer->IsTurnActive()) {
+        GameCore::Messages::CivicsCommand message(
+            m_pkPlayer->GetID(), GameCore::Messages::CivicsCommand::MULTI_POLICY_CHANGE, kClear, kAdd);
+        GameCore::Messages::Manager::BroadcastMessage(message);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27caa70
 bool Culture::RequestClearSlot(int iSlotIndex) const {
     const auto player = m_pkPlayer->GetID();
-    if (!m_pkPlayer->IsTurnActive()) return false;
-    GameCore::Messages::CivicsCommand message(
-        player, GameCore::Messages::CivicsCommand::CLEAR_POLICY_SLOT, iSlotIndex, -1);
-    GameCore::Messages::Manager::BroadcastMessage(message);
-    return true;
+    if (m_pkPlayer->IsTurnActive()) {
+        GameCore::Messages::CivicsCommand message(
+            player, GameCore::Messages::CivicsCommand::CLEAR_POLICY_SLOT, iSlotIndex, -1);
+        GameCore::Messages::Manager::BroadcastMessage(message);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27cab40
@@ -332,8 +334,8 @@ bool Culture::RequestChangeGovernment(GameCore::HashID governmentHash) const {
 
 // Linux XP2 RVA 0x27cae20
 bool Culture::CanProgress(GameCore::CivicTypes eCivic) const {
-    if (eCivic == static_cast<GameCore::CivicTypes>(-1)) return false;
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().CanProgress(eCivic);
+    if (eCivic != static_cast<GameCore::CivicTypes>(-1)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().CanProgress(eCivic);
+    return false;
 }
 
 // Linux XP2 RVA 0x27cae50

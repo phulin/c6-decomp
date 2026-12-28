@@ -105,7 +105,8 @@ void Bonuses::Reset() {
 // Linux XP2 RVA 0x2a568b0
 int Bonuses::GetFlatBonus(GameCore::GovernmentBonusTypes eBonus) const {
     const int index = static_cast<int>(Types::GetIndex(eBonus));
-    if (index == -1 || m_pPlayer->GetCulture().IsInAnarchy()) return 0;
+    if (index == -1) return 0;
+    if (m_pPlayer->GetCulture().IsInAnarchy()) return 0;
     return m_iFlatBonuses.get()[index];
 }
 

@@ -14,13 +14,15 @@ const char * ResolutionGovernmentTarget::GetResolutionTypeString() const { retur
 // Linux XP2 RVA 0x2c5ada0
 ::String::Basic ResolutionGovernmentTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetGovernmentDefinitions().Find(static_cast<uint>(m_government));
-    return row ? String::Basic(row->GetGovernmentType()) : String::Basic();
+    if (row) return String::Basic(row->GetGovernmentType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5adf0
 ::String::Basic ResolutionGovernmentTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetGovernmentDefinitions().Find(static_cast<uint>(m_government));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5ae40

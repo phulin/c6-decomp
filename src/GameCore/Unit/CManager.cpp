@@ -26,9 +26,11 @@ Instance* CManager::EditUnit(const Player::ComponentID& kUnitID) {
 
 // Linux XP2 RVA 0x2c158d0
 const char* CManager::GetTypeName(const Instance* pkUnit) {
-    if (!pkUnit) return "Invalid Unit";
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
-    return unit ? unit->GetName() : "Unknown Unit Type";
+    if (pkUnit) {
+        const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
+        return unit ? unit->GetName() : "Unknown Unit Type";
+    }
+    return "Invalid Unit";
 }
 
 // Linux XP2 RVA 0x2c15a00

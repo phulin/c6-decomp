@@ -226,16 +226,16 @@ void GrandStrategic::InitializeSignals() {
 // Linux XP2 RVA 0x2122f70
 GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(
     GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_unitProduction.IsReady())
-        return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
-
-    auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
-    globalAi.SubmitJob(m_victoryManager.edit(), "Victory Conditions");
-    for (auto& region : m_settleCities.edit())
-        globalAi.SubmitJob(region, "Settle City Evaluation");
-    globalAi.RunJobs();
-    m_unitProduction.CalculateBestUnits();
-    return shouldContinue();
+    if (!m_unitProduction.IsReady()) {
+        auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+        globalAi.SubmitJob(m_victoryManager.edit(), "Victory Conditions");
+        for (auto& region : m_settleCities.edit())
+            globalAi.SubmitJob(region, "Settle City Evaluation");
+        globalAi.RunJobs();
+        m_unitProduction.CalculateBestUnits();
+        return shouldContinue();
+    }
+    return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
 }
 
 // Linux XP2 RVA 0x2123670
@@ -538,7 +538,7 @@ void GrandStrategic::GetBestSettleLocations(
     PlotEvaluation scratchpad;
     scratchpad.Initialize();
     CitySettleSiteEvaluation evaluation;
-    for (size_t i = 0; i < bestScores.size(); ++i) {
+    for (int i = 0; bestScores.size() > i; ++i) {
         const Map::Plot::Instance* plot = map->GetPlot(locations[i]);
         if (!plot) continue;
         m_cityPlanner.get().EvaluateSettleLocation(plot, evaluation, scratchpad);
@@ -688,7 +688,9 @@ void GrandStrategic::OnFoundCity(const GameCore::City::Instance* city) {
     const auto* area = cityPlot->GetArea();
     (void)area;
     const auto* cityRegion = cityPlot->GetRegion();
-    if (cityRegion) {
+    if (!cityRegion) {
+        AddPrimaryRegion(UINT32_MAX);
+    } else {
         AddPrimaryRegion(cityRegion->GetID());
         const int numCityPlots = static_cast<int>(GameCore::City::CityHexspace::GetNumPlots());
         for (int plotIndex = 0; plotIndex < numCityPlots; ++plotIndex) {
@@ -700,8 +702,6 @@ void GrandStrategic::OnFoundCity(const GameCore::City::Instance* city) {
                 }
             }
         }
-    } else {
-        AddPrimaryRegion(UINT32_MAX);
     }
 }
 
@@ -727,9 +727,7 @@ bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
     if (std::find(primaryRegions.begin(), primaryRegions.end(), regionId) != primaryRegions.end()) return true;
 
     m_primaryRegions.edit().push_back(regionId);
-    auto& secondaryRegions = m_expansionRegions.edit();
-    const auto newEnd = std::remove(m_expansionRegions.edit().begin(), m_expansionRegions.edit().end(), regionId);
-    secondaryRegions.erase(newEnd, m_expansionRegions.edit().end());
+    m_expansionRegions.edit().erase(std::remove(m_expansionRegions.edit().begin(), m_expansionRegions.edit().end(), regionId), m_expansionRegions.edit().end());
 
     const auto& regions = Context::Globals::GetMap()->GetRegions();
     const auto* region = regions.Get(regionId);
@@ -768,7 +766,7 @@ void CityPlanner::InitializeCityPriorities(
     }
 
     yieldPreferences.assign(yieldAdvantages.size(), FixedPointT<8>(0));
-    for (uint i = 0; i < yieldAdvantages.size(); ++i) {
+    for (uint i = 0, n_end = yieldAdvantages.size(); i < n_end; ++i) {
         if (yieldPriorityList[i] == 0) {
             yieldPreferences[i] = 0.1f;
         } else if (yieldPriorityList[i] == yieldPriorityList.size() - 1) {

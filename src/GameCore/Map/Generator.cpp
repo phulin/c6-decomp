@@ -101,33 +101,34 @@ static int pGetMapInitData(lua_State * L) {
 // Linux XP2 RVA 0x2d01940
 bool Generator::GetMapInitData(GameCore::Map::InitializationParameters & kData,
                                GameCore::MapSizeTypes eMapSize) {
-    if (!m_pkLuaState) return false;
+    if (m_pkLuaState) {
+        const auto * pkMap = GameCore::Definitions::GetMapDefinitions().Find(
+            static_cast<unsigned int>(eMapSize));
+        GetMapInitDataArgs kArgs;
+        if (pkMap) {
+            kData.m_iGridHeight = pkMap->GetGridHeight();
+            kData.m_iGridWidth = pkMap->GetGridWidth();
+            kData.m_eMapSize = static_cast<GameCore::MapSizeTypes>(pkMap->GetCollectionIndex());
+            kArgs.eMapSize = static_cast<GameCore::MapSizeTypes>(pkMap->GetCollectionIndex());
+        } else {
+            kData.m_iGridWidth = 64;
+            kData.m_iGridHeight = 32;
+            kData.m_eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
+            kArgs.eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
+        }
 
-    const auto * pkMap = GameCore::Definitions::GetMapDefinitions().Find(
-        static_cast<unsigned int>(eMapSize));
-    GetMapInitDataArgs kArgs;
-    if (pkMap) {
-        kData.m_iGridHeight = pkMap->GetGridHeight();
-        kData.m_iGridWidth = pkMap->GetGridWidth();
-        kData.m_eMapSize = static_cast<GameCore::MapSizeTypes>(pkMap->GetCollectionIndex());
-        kArgs.eMapSize = static_cast<GameCore::MapSizeTypes>(pkMap->GetCollectionIndex());
-    } else {
-        kData.m_iGridWidth = 64;
-        kData.m_iGridHeight = 32;
-        kData.m_eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
-        kArgs.eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
+    #ifdef C6_NATIVE_SCRIPTS
+        // Pangaea.lua has no GetMapInitData.
+        if (m_pkLuaState == NativeScript()) return false;
+    #endif
+        auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+        kArgs.pkScriptSystem = pkScriptSystem;
+        kArgs.pkMapInitData = &kData;
+        kArgs.bSuccess = false;
+        pkScriptSystem->CallCFunction(m_pkLuaState, pGetMapInitData, &kArgs);
+        return kArgs.bSuccess;
     }
-
-#ifdef C6_NATIVE_SCRIPTS
-    // Pangaea.lua has no GetMapInitData.
-    if (m_pkLuaState == NativeScript()) return false;
-#endif
-    auto * pkScriptSystem = GameCore::Context::Globals::GetScriptSystem();
-    kArgs.pkScriptSystem = pkScriptSystem;
-    kArgs.pkMapInitData = &kData;
-    kArgs.bSuccess = false;
-    pkScriptSystem->CallCFunction(m_pkLuaState, pGetMapInitData, &kArgs);
-    return kArgs.bSuccess;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d01d30

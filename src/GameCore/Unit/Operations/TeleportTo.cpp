@@ -65,11 +65,13 @@ SharedParameters::InstanceRef TeleportTo::MakeParameters() const {
 // Linux XP2 RVA 0x2db8520
 bool TeleportTo::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
     const auto *handler = static_cast<const TeleportTo *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = GetOperationType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = GetOperationType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2db8610
@@ -117,18 +119,19 @@ bool TeleportTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequ
                           ResultsType *) const {
     if (!pkUnit->GetLocation().IsValid()) return false;
     if (!CanUnitEverTeleport(pkUnit)) return false;
-    if (bIsExclusionTest) return true;
-
-    const Map::Instance * const pkMap = Context::Globals::GetMap();
-    if (pkMap) {
-        auto kTargetLocation = kRequest.pkParameters
-            ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
-        if (kTargetLocation.IsValid()) {
-            const auto * const pkTargetLocation = pkMap->GetPlot(kTargetLocation);
-            if (IsValidTeleportDestination(pkUnit, pkTargetLocation)) return true;
+    if (!bIsExclusionTest) {
+        const Map::Instance * const pkMap = Context::Globals::GetMap();
+        if (pkMap) {
+            auto kTargetLocation = kRequest.pkParameters
+                ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
+            if (kTargetLocation.IsValid()) {
+                const auto * const pkTargetLocation = pkMap->GetPlot(kTargetLocation);
+                if (IsValidTeleportDestination(pkUnit, pkTargetLocation)) return true;
+            }
         }
+        return false;
     }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2db8210

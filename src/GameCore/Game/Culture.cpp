@@ -251,38 +251,42 @@ void Culture::BuildCivics() {
 
 // Linux XP2 RVA 0x2978330
 const CivicNode * Culture::GetCivicNode(CivicTypes eCivic) const {
-    if (eCivic == static_cast<CivicTypes>(-1)) return nullptr;
-    if (static_cast<int>(eCivic) >= 0) {
-        const auto & nodes = m_vCivicNodes.get();
-        if (static_cast<int>(nodes.size()) > static_cast<int>(eCivic)) {
-            const CivicNode * const pkCivicNode = &nodes.at(static_cast<uint>(eCivic));
-            if (pkCivicNode->GetType() == eCivic) return pkCivicNode;
+    if (eCivic != static_cast<CivicTypes>(-1)) {
+        if (static_cast<int>(eCivic) >= 0) {
+            const auto & nodes = m_vCivicNodes.get();
+            if (static_cast<int>(eCivic) < static_cast<int>(nodes.size())) {
+                const CivicNode * const pkCivicNode = &nodes.at(static_cast<uint>(eCivic));
+                if (pkCivicNode->GetType() == eCivic) return pkCivicNode;
+            }
         }
+        const auto * pkNode = eastl::find_if(m_vCivicNodes.get().begin(), m_vCivicNodes.get().end(),
+            // Linux XP2 RVA 0x2979560
+            [eCivic](const CivicNode & node) {
+                return node.GetType() == eCivic;
+            });
+        if (pkNode && pkNode != m_vCivicNodes.get().end()) return pkNode;
+        return nullptr;
     }
-    const auto * pkNode = eastl::find_if(m_vCivicNodes.get().begin(), m_vCivicNodes.get().end(),
-        // Linux XP2 RVA 0x2979560
-        [eCivic](const CivicNode & node) {
-            return node.GetType() == eCivic;
-        });
-    if (pkNode && pkNode != m_vCivicNodes.get().end()) return pkNode;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x29795b0
 CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
-    if (eCivic == static_cast<CivicTypes>(-1)) return nullptr;
-    if (static_cast<int>(eCivic) >= 0) {
-        if (static_cast<int>(m_vCivicNodes.edit().size()) > static_cast<int>(eCivic)) {
-            CivicNode * pkNode = &m_vCivicNodes.edit().at(static_cast<uint>(eCivic));
-            if (pkNode->GetType() == eCivic) return pkNode;
+    if (eCivic != static_cast<CivicTypes>(-1)) {
+        if (static_cast<int>(eCivic) >= 0) {
+            if (static_cast<int>(eCivic) < static_cast<int>(m_vCivicNodes.edit().size())) {
+                CivicNode * pkNode = &m_vCivicNodes.edit().at(static_cast<uint>(eCivic));
+                if (pkNode->GetType() == eCivic) return pkNode;
+            }
         }
+        CivicNode * pkNode = eastl::find_if(m_vCivicNodes.edit().begin(), m_vCivicNodes.edit().end(),
+            // Linux XP2 RVA 0x2979660
+            [eCivic](const CivicNode & node) {
+                return node.GetType() == eCivic;
+            });
+        if (pkNode && pkNode != m_vCivicNodes.edit().end()) return pkNode;
+        return nullptr;
     }
-    CivicNode * pkNode = eastl::find_if(m_vCivicNodes.edit().begin(), m_vCivicNodes.edit().end(),
-        // Linux XP2 RVA 0x2979660
-        [eCivic](const CivicNode & node) {
-            return node.GetType() == eCivic;
-        });
-    if (pkNode && pkNode != m_vCivicNodes.edit().end()) return pkNode;
     return nullptr;
 }
 
@@ -291,7 +295,8 @@ CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
 // Linux XP2 RVA 0x2978310
 bool Culture::HasCivic(CivicTypes eCivic) const {
     const CivicNode * const pkCivicNode = GetCivicNode(eCivic);
-    return pkCivicNode && pkCivicNode->IsActive();
+    if (pkCivicNode) return pkCivicNode->IsActive();
+    return false;
 }
 
 
@@ -400,8 +405,7 @@ void Culture::AddGreatWorkToTile(const Unit::Instance * pkUnit,
     const PlayerTypes ePlayer = kAttrib.GetPlayer();
     if (ePlayer == static_cast<PlayerTypes>(-1)) return;
     if (pkUnit->GetOwner() != ePlayer) return;
-    const Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
-    City::Instance * pkCity = kPlayer.GetCities().Find(kAttrib.GetOwningCity().GetID());
+    City::Instance * pkCity = Context::Globals::GetPlayer(ePlayer).GetCities().Find(kAttrib.GetOwningCity().GetID());
     if (!pkCity) return;
     BuildingTypes eBuilding;
     const GreatWorkTypes eWork = pkCity->EditBuildings().AddGreatWorkToBuilding(
@@ -583,8 +587,7 @@ GreatWorkTypes Culture::GetFreeGreatWorkForSlot(GreatPersonIndividualTypes eGrea
     for (Definition::GreatWork * const & pWork : greatWorks) {
         if (HasGreatWorkBeenCreated(static_cast<GreatWorkTypes>(pWork->GetCollectionIndex()))) continue;
         if (!pWork->GetGreatPersonIndividualType()) continue;
-        const uint uiGreatPersonTypeHash = Utilities::MakeHash(pWork->GetGreatPersonIndividualType());
-        if (uiGreatPersonTypeHash != greatPeople.At(static_cast<uint>(eGreatPerson))
+        if (Utilities::MakeHash(pWork->GetGreatPersonIndividualType()) != greatPeople.At(static_cast<uint>(eGreatPerson))
                 ->GetGreatPersonIndividualTypeHash()) continue;
         const GreatWorkObjectTypes eObjectType = Definition::Utility::NameToGreatWorkObjectType(
             static_cast<int>(pWork->GetGreatWorkObjectTypeHash()));

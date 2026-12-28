@@ -62,9 +62,5 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 
 namespace GameCore::AI {
 TargetList::TargetList() = default;
-}
-
-namespace GameCore::AI {
-TargetList::TargetList() = default;
 TargetList::~TargetList() = default;
 }

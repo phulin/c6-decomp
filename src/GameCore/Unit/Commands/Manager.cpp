@@ -98,24 +98,30 @@ const BaseHandler* Manager::GetHandlerFromHash(Types::TypeHash hCommand) const {
 // Linux XP2 RVA 0x2d8b710
 GameCore::UnitCommandTypes Manager::GetHandlerIDFromHash(Types::TypeHash hCommand) const {
     const auto found = m_kHandlerMap.find(hCommand);
-    return found != m_kHandlerMap.end() ? (*found).second : UnitCommandTypes::NO_COMMAND;
+    if (found != m_kHandlerMap.end()) return (*found).second;
+    return UnitCommandTypes::NO_COMMAND;
 }
 
 // Linux XP2 RVA 0x2d8ba30
 bool Manager::MakeRequest(Types::TypeHash hCommand, const ::Data::TypedVariantMap& kParameters, Request* pkRequest) const {
     pkRequest->eCommand = GetHandlerIDFromHash(hCommand);
-    if (pkRequest->eCommand == UnitCommandTypes::NO_COMMAND) return false;
-    const auto* handler = GetHandler(pkRequest->eCommand);
-    return handler && handler->MakeRequest(kParameters, pkRequest);
+    if (pkRequest->eCommand != UnitCommandTypes::NO_COMMAND) {
+        const auto* handler = GetHandler(pkRequest->eCommand);
+        if (handler) return handler->MakeRequest(kParameters, pkRequest);
+        return false;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8ba80
 bool Manager::MakeParameters(Request* pkRequest) const {
-    if (pkRequest->eCommand == UnitCommandTypes::NO_COMMAND) return false;
-    const auto* handler = GetHandler(pkRequest->eCommand);
-    if (!handler) return false;
-    pkRequest->pkParameters = handler->MakeParameters();
-    return true;
+    if (pkRequest->eCommand != UnitCommandTypes::NO_COMMAND) {
+        const auto* handler = GetHandler(pkRequest->eCommand);
+        if (!handler) return false;
+        pkRequest->pkParameters = handler->MakeParameters();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8b5f0

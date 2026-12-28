@@ -249,9 +249,7 @@ bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
     const auto playerIndex = static_cast<int>(ePlayer);
     if (playerIndex < 0 || playerIndex >= static_cast<int>(m_vbConstructedTradingPosts.size()))
         return false;
-    if (HasActiveTradingPost(ePlayer))
-        return false;
-    return m_vbConstructedTradingPosts[static_cast<unsigned long long>(playerIndex)];
+    return HasActiveTradingPost(ePlayer) ? false : m_vbConstructedTradingPosts[static_cast<unsigned long long>(playerIndex)];
 }
 
 // Linux XP2 RVA 0x28c86d0
@@ -300,14 +298,14 @@ void Trade::IterateIncomingRoutes(const std::function<void (const GameCore::Trad
 
 // Linux XP2 RVA 0x28c7de0
 int Trade::CountOutgoingRoutes() const {
-    if (!Context::Globals::GetGame()) return 0;
-    return GameCore::Trade::Manager::Get().CountOutgoingRoutes(GetCity().GetComponentID());
+    if (Context::Globals::GetGame()) return GameCore::Trade::Manager::Get().CountOutgoingRoutes(GetCity().GetComponentID());
+    return 0;
 }
 
 // Linux XP2 RVA 0x28c7e30
 int Trade::CountIncomingRoutes() const {
-    if (!Context::Globals::GetGame()) return 0;
-    return GameCore::Trade::Manager::Get().CountIncomingRoutes(GetCity().GetComponentID());
+    if (Context::Globals::GetGame()) return GameCore::Trade::Manager::Get().CountIncomingRoutes(GetCity().GetComponentID());
+    return 0;
 }
 
 // Linux XP2 RVA 0x28c8850

@@ -118,11 +118,13 @@ bool Jump::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequ
     };
     map->IterateNeighbors(origin, static_cast<uint>(range), visit);
 
-    if (targetPlots.size() == 0) return false;
-    if (pkResults) {
-        pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+    if (targetPlots.size() != 0) {
+        if (pkResults) {
+            pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8ae40

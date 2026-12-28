@@ -73,7 +73,8 @@ void Power::DoTurnActivate() {
 
 // Linux XP2 RVA 0x28bec20
 bool Power::IsFullyPowered() const {
-    return GetMissingPower() <= GameCore::FixedPoint(0) || IsFullyPoweredByActiveProject();
+    if (GetMissingPower() > GameCore::FixedPoint(0)) return IsFullyPoweredByActiveProject();
+    return true;
 }
 
 

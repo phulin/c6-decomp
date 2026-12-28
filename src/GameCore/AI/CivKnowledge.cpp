@@ -453,11 +453,10 @@ bool CivKnowledge::GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::M
                                  uint turnsSinceSeen) const {
     info.clear();
     uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
-    GameCore::IDType areaId = area ? area->GetID() : -1;
     GameCore::IDType regionId = region ? region->GetID() : -1;
     ::Types::Vector<GameCore::AI::UnitInfo, ::Types::LinearAlloc::Default<1, 0> > unitInfo;
     for (uint i = 0; i < numUnitTypes; ++i) {
-        int num = m_playerArmies[int(player)].UnitsIn(i, areaId, regionId, unitInfo);
+        int num = m_playerArmies[int(player)].UnitsIn(i, (area ? area->GetID() : -1), regionId, unitInfo);
         for (GameCore::AI::UnitInfo unit : unitInfo) {
             if (unit.TurnsSinceObservation > turnsSinceSeen) continue;
             info.push_back(ArmyUnitInfo(GameCore::UnitTypes(int(i)), unit.Location));
@@ -470,8 +469,8 @@ bool CivKnowledge::GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::M
 int CivKnowledge::GetArmyStrength(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area,
                                   const GameCore::Map::Region::Instance * region, uint turnsSinceSeen) const {
     uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
-    int strength = 0;
     GameCore::IDType areaId = area ? area->GetID() : -1;
+    int strength = 0;
     GameCore::IDType regionId = region ? region->GetID() : -1;
     ::Types::Vector<GameCore::AI::UnitInfo, ::Types::LinearAlloc::Default<1, 0> > unitInfo;
     for (uint i = 0; i < numUnitTypes; ++i) {

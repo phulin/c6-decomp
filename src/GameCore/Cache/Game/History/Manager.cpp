@@ -11,7 +11,7 @@ namespace GameCore::Cache::Game::History {
 
 
 // Linux XP2 RVA 0x275dd70
-void Manager::Initialize(const GameCore::Game::History::Manager* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+void Manager::Initialize(const GameCore::Game::History::Manager* pkGame, bool) { Fill(pkGame, m_kValues, true); }
 
 // Linux XP2 RVA 0x275dd80
 void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Values& kValues, bool) {
@@ -32,13 +32,13 @@ void Manager::Uninitialize() {}
 // Linux XP2 RVA 0x275de10
 void Manager::Update(const GameCore::Game::History::Manager* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, false);
+    Fill(pkGame, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x275de40
 void Manager::Check(const GameCore::Game::History::Manager* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, false);
+    Fill(pkGame, kValues, true);
 }
 
 // Linux XP2 RVA 0x275de90

@@ -186,7 +186,7 @@ void OperationEvaluator::Execute(uint32 threadId) {
             float odds = std::pow(0.97f, static_cast<float>(delay)) * base;
 
             if (m_enemy) {
-                if (own < enemy)
+                if (enemy > own)
                     odds = std::min(odds, static_cast<float>(enemy - own) * -0.75f / 25.0f + 1.0f);
                 else
                     odds = std::max(odds, std::min(1.0f, static_cast<float>(own - enemy) * 0.75f / 25.0f));

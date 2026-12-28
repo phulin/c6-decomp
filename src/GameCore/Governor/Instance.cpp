@@ -127,10 +127,9 @@ void Instance::Uninitialize() {
 // Linux XP2 RVA 0x2a375b0
 void Instance::ChangeIdentityPerTitle(int iDelta) {
     m_iIdentityPerTitle += iDelta;
-    Reporting::Event::Type event(0xcb6c9e05u);
     const int owner = static_cast<int>(GetOwner());
     const int type = static_cast<int>(GetType());
-    Reporting::Event::Send(event, owner, type);
+    Reporting::Event::Send(0xcb6c9e05u, owner, type);
 }
 
 } // namespace GameCore::Governor
@@ -183,18 +182,20 @@ void Instance::Initialize() {
 
 // Linux XP2 RVA 0x2a36cf0
 const GameCore::City::Instance* Instance::GetAssignedCity() const {
-    if (m_AssignedCityID.GetOwner() == static_cast<GameCore::PlayerTypes>(-1))
-        return nullptr;
-    const auto& player = GameCore::Context::Globals::GetPlayer(m_AssignedCityID.GetOwner());
-    return player.GetCities().Find(m_AssignedCityID.GetID());
+    if (m_AssignedCityID.GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+        const auto& player = GameCore::Context::Globals::GetPlayer(m_AssignedCityID.GetOwner());
+        return player.GetCities().Find(m_AssignedCityID.GetID());
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a36d50
 GameCore::City::Instance* Instance::EditAssignedCity() {
-    if (m_AssignedCityID.GetOwner() == static_cast<GameCore::PlayerTypes>(-1))
-        return nullptr;
-    auto& player = GameCore::Context::Globals::GetPlayer(m_AssignedCityID.GetOwner());
-    return player.GetCities().Find(m_AssignedCityID.GetID());
+    if (m_AssignedCityID.GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+        auto& player = GameCore::Context::Globals::GetPlayer(m_AssignedCityID.GetOwner());
+        return player.GetCities().Find(m_AssignedCityID.GetID());
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2a36db0
@@ -276,8 +277,7 @@ void Instance::EditTurnsOnSite(const GameCore::Player::CityID cityID, int delta)
             bCityFound = true;
             if (!IsEstablished()) {
                 itr->second += delta;
-                const int turnsOnSite = itr->second;
-                if (turnsOnSite >= kPlayerGovernors.GetTurnsToEstablish(
+                if (itr->second >= kPlayerGovernors.GetTurnsToEstablish(
                                        GameCore::HashID(
                                            GetDefinition()->GetGovernorTypeHash())))
                     SetEstablished(true);

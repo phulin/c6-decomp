@@ -171,10 +171,10 @@ const GameCore::Game::History::MomentList & Manager::GetMomentList() const {
 const GameCore::Game::History::Moment * Manager::GetMomentByID(int iID) const {
     if (iID >= 0 && iID < static_cast<int>(m_vkMomentList.get().size())) {
         auto& moment = m_vkMomentList.get()[iID];
-        if (moment.GetID() == iID) return &moment;
+        if (iID == moment.GetID()) return &moment;
     }
     for (auto& moment : m_vkMomentList.get())
-        if (moment.GetID() == iID) return &moment;
+        if (iID == moment.GetID()) return &moment;
     return nullptr;
 }
 
@@ -287,56 +287,56 @@ void Manager::HandleMoment(GameCore::Game::History::Moment & kMoment) {
         GameCore::Rules::Era::Get().GetMaxEra(eEarliestEra, eGameEra) == eEarliestEra) return;
     if (eLatestEra != GameCore::EraTypes(-1) && eLatestEra != eGameEra &&
         GameCore::Rules::Era::Get().GetMaxEra(eLatestEra, eGameEra) == eGameEra) return;
-    if (eObsoleteEra != GameCore::EraTypes(-1) &&
+    if (eObsoleteEra == GameCore::EraTypes(-1) &&
         (eObsoleteEra == eGameStartEra ||
-         GameCore::Rules::Era::Get().GetMaxEra(eObsoleteEra, eGameStartEra) == eGameStartEra)) return;
-
-    if (pkMomentInfo->GetRepeatTurnCooldown().IsValid()) {
-        int iRepeatTurnCooldown = pkMomentInfo->GetRepeatTurnCooldown().Get();
-        if (iRepeatTurnCooldown > 0) {
-            iRepeatTurnCooldown = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iRepeatTurnCooldown);
-            const auto& moments = m_vkMomentList.get();
-            auto pkPastMoment = moments.rbegin();
-            if (pkPastMoment != moments.rend()) {
-                const int iTurnCutoff = iGameTurn - iRepeatTurnCooldown;
-                do {
-                    if (pkPastMoment->GetTurn() < iTurnCutoff) break;
-                    if (pkPastMoment->GetType() == kMoment.GetType() &&
-                        pkPastMoment->GetActingPlayerID() == kMoment.GetActingPlayerID()) return;
-                    ++pkPastMoment;
-                } while (pkPastMoment != moments.rend());
+         GameCore::Rules::Era::Get().GetMaxEra(eObsoleteEra, eGameStartEra) == eGameStartEra)) {
+        if (pkMomentInfo->GetRepeatTurnCooldown().IsValid()) {
+            int iRepeatTurnCooldown = pkMomentInfo->GetRepeatTurnCooldown().Get();
+            if (iRepeatTurnCooldown > 0) {
+                iRepeatTurnCooldown = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iRepeatTurnCooldown);
+                const auto& moments = m_vkMomentList.get();
+                auto pkPastMoment = moments.rbegin();
+                if (pkPastMoment != moments.rend()) {
+                    const int iTurnCutoff = iGameTurn - iRepeatTurnCooldown;
+                    do {
+                        if (pkPastMoment->GetTurn() < iTurnCutoff) break;
+                        if (pkPastMoment->GetType() == kMoment.GetType() &&
+                            pkPastMoment->GetActingPlayerID() == kMoment.GetActingPlayerID()) return;
+                        ++pkPastMoment;
+                    } while (pkPastMoment != moments.rend());
+                }
             }
         }
-    }
 
-    if (kMoment.GetCityName().IsEmpty()) {
-        if (kMoment.GetActionPlot().IsValid()) {
-            const GameCore::City::Instance *const pkActionCity = GameCore::City::CManager::GetCityAt(kMoment.GetActionPlot());
-            if (pkActionCity)
-                kMoment.SetCityName(GameCore::LocalizationString(pkActionCity->GetName()));
+        if (kMoment.GetCityName().IsEmpty()) {
+            if (kMoment.GetActionPlot().IsValid()) {
+                const GameCore::City::Instance *const pkActionCity = GameCore::City::CManager::GetCityAt(kMoment.GetActionPlot());
+                if (pkActionCity)
+                    kMoment.SetCityName(GameCore::LocalizationString(pkActionCity->GetName()));
+            }
         }
+
+        const int iScore = GetEraScore(kMoment.GetType(), kMoment.GetActingPlayerID());
+        kMoment.SetEraScore(iScore);
+        kMoment.SetGameData(pkGame);
+        kMoment.SetID(++m_iTotalMomentsRecorded - 1);
+        m_vkMomentList.edit().push_back(kMoment);
+        pkGame->GetSignals().OnMomentRecorded.Dispatch(kMoment.GetID(), kMoment.GetType(), kMoment.GetActingPlayerID());
+        GameCore::Reporting::Event::Send(0x4710f1a4, kMoment.GetID(), static_cast<int>(kMoment.GetType()));
+        if (iScore <= 0) return;
+
+        GameCore::Game::Eras::Edit().ChangeEraScore(kMoment.GetActingPlayerID(), iScore,
+            GameCore::Game::Eras::EraScoreTypes::PRIDE_MOMENT);
+        Localization::String szMessage = Localization::Lookup(pkMomentInfo->GetName());
+        Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_PRIDE_MOMENT_RECORDED_SUMMARY");
+        szSummary << kMoment.GenerateInstanceDescription();
+        szSummary << iScore;
+        Data::TypedVariantVectorMap kVariantMap;
+        kVariantMap.SetVariant(0xa63970dd, static_cast<uint32_t>(kMoment.GetType()));
+        kVariantMap.SetVariant(0x68081e66, kMoment.GetID());
+        GameCore::Reporting::Notification::Send(kMoment.GetActingPlayerID(),
+            0xc19b649, szMessage, szSummary, kVariantMap);
     }
-
-    const int iScore = GetEraScore(kMoment.GetType(), kMoment.GetActingPlayerID());
-    kMoment.SetEraScore(iScore);
-    kMoment.SetGameData(pkGame);
-    kMoment.SetID(++m_iTotalMomentsRecorded - 1);
-    m_vkMomentList.edit().push_back(kMoment);
-    pkGame->GetSignals().OnMomentRecorded.Dispatch(kMoment.GetID(), kMoment.GetType(), kMoment.GetActingPlayerID());
-    GameCore::Reporting::Event::Send(0x4710f1a4, kMoment.GetID(), static_cast<int>(kMoment.GetType()));
-    if (iScore <= 0) return;
-
-    GameCore::Game::Eras::Edit().ChangeEraScore(kMoment.GetActingPlayerID(), iScore,
-        GameCore::Game::Eras::EraScoreTypes::PRIDE_MOMENT);
-    Localization::String szMessage = Localization::Lookup(pkMomentInfo->GetName());
-    Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_PRIDE_MOMENT_RECORDED_SUMMARY");
-    szSummary << kMoment.GenerateInstanceDescription();
-    szSummary << iScore;
-    Data::TypedVariantVectorMap kVariantMap;
-    kVariantMap.SetVariant(0xa63970dd, static_cast<uint32_t>(kMoment.GetType()));
-    kVariantMap.SetVariant(0x68081e66, kMoment.GetID());
-    GameCore::Reporting::Notification::Send(kMoment.GetActingPlayerID(),
-        0xc19b649, szMessage, szSummary, kVariantMap);
 }
 
 } // namespace GameCore::Game::History

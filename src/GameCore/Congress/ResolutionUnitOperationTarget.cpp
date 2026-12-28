@@ -15,13 +15,15 @@ const char * ResolutionUnitOperationTarget::GetResolutionTypeString() const { re
 // Linux XP2 RVA 0x2c5ec10
 ::String::Basic ResolutionUnitOperationTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(m_Operation));
-    return row ? String::Basic(row->GetOperationType()) : String::Basic();
+    if (row) return String::Basic(row->GetOperationType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5ec60
 ::String::Basic ResolutionUnitOperationTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(m_Operation));
-    return row ? String::Basic(row->GetDescription()) : String::Basic();
+    if (row) return String::Basic(row->GetDescription());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5ecb0

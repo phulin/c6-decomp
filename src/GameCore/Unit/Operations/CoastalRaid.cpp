@@ -253,7 +253,7 @@ bool CoastalRaid::CanStart(
                     const auto * neighborPlot = pkMap->GetAdjacentPlot(
                         kLocation, static_cast<GameCore::DirectionTypes>(dir));
                     if (neighborPlot) {
-                        if (neighborPlot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+                        if (GameCore::PlayerTypes::NO_PLAYER != neighborPlot->GetOwner()) {
                             if (neighborPlot->GetOwner() != ePlayer) {
                                 if (attackingPlayer.IsAtWarWith(neighborPlot->GetOwner())) {
                                     if (CanRaidPlot(pkUnit, neighborPlot))
@@ -285,9 +285,12 @@ bool CoastalRaid::CanStart(
 // Linux XP2 RVA 0x2d9ab50
 bool CoastalRaid::CanRaidPlot(const GameCore::Unit::Instance * pkUnit,
                               const GameCore::Map::Plot::Instance * pkPlot) {
-    if (!pkPlot || !pkUnit->GetPlot() || pkPlot->IsWater() || pkPlot->IsImpassable() ||
-        !pkUnit->GetPlot()->IsWater() || !pkUnit->GetPlot()->IsAdjacentToLand())
-        return false;
+    if (!pkPlot) return false;
+    if (!pkUnit->GetPlot()) return false;
+    if (pkPlot->IsWater()) return false;
+    if (pkPlot->IsImpassable() ||
+        !pkUnit->GetPlot()->IsWater()) return false;
+    if (!pkUnit->GetPlot()->IsAdjacentToLand()) return false;
 
     const auto * pkMap = GameCore::Context::Globals::GetMap();
     const GameCore::PlotCoord & kLocation = pkPlot->GetLocation();
@@ -339,11 +342,13 @@ SharedParameters::InstanceRef CoastalRaid::MakeParameters() const {
 // Linux XP2 RVA 0x2d9ae70
 bool CoastalRaid::MakeRequest(PlotCoord location, Request * pkRequest) {
     const auto *handler = static_cast<const CoastalRaid *>(Manager::Get().GetHandlerFromHash(Types::COASTAL_RAID));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(location);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(location);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d9b060

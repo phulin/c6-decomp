@@ -79,7 +79,7 @@ static eastl::vector<GameCore::TerrainClassTypes, eastl::allocator> ms_aTerrainT
 bool IsAdjacentPlotCoord(const GameCore::PlotCoord& kCoordFrom, const GameCore::PlotCoord& kCoordTo,
                          int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
     const int iXHex = Hexspace::PlotXToX(kCoordFrom.x, kCoordFrom.y);
-    for (int iDirection = 0; iDirection <= 5; ++iDirection) {
+    for (uint iDirection = 0; iDirection <= 5; ++iDirection) {
         const int iXNextHex = iXHex + Hexspace::Direction::X(static_cast<GameCore::DirectionTypes>(iDirection));
         const int iYNext = kCoordFrom.y + Hexspace::Direction::Y(static_cast<GameCore::DirectionTypes>(iDirection));
         const int iXNext = Hexspace::XToPlotX(iXNextHex, iYNext);
@@ -185,9 +185,11 @@ GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoord,
 
 // Linux XP2 RVA 0x2cf0bc0
 bool VertOrderLeft(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
-    if (a.x != b.x) return a.x < b.x;
-    if (a.y % 2 != b.y % 2) return !(a.y % 2);
-    return a.y < b.y;
+    if (b.x == a.x) {
+        if (a.y % 2 == b.y % 2) return b.y > a.y;
+        return !(a.y % 2);
+    }
+    return a.x < b.x;
 }
 
 
@@ -240,11 +242,7 @@ bool onSegment(const FloatCoord& a, const GameCore::PlotCoord& x, const GameCore
 
 // Linux XP2 RVA 0x2cf14b0
 bool onSegment(const GameCore::PlotCoord& a, const FloatCoord& x, const FloatCoord& y) {
-    if (static_cast<float>(a.x) == x.x.AsFloat() && static_cast<float>(a.y) == x.y.AsFloat())
-        return false;
-    if (static_cast<float>(a.x) == y.y.AsFloat() && static_cast<float>(a.y) == y.y.AsFloat())
-        return false;
-    return static_cast<float>(2 * a.x + a.y) <=
+    return static_cast<float>(a.x) == x.x.AsFloat() && static_cast<float>(a.y) == x.y.AsFloat() || static_cast<float>(a.x) == y.y.AsFloat() && static_cast<float>(a.y) == y.y.AsFloat() ? false : static_cast<float>(2 * a.x + a.y) <=
                (x.x * GameCore::FixedPoint(2) + x.y > y.x * GameCore::FixedPoint(2) + y.y
                     ? x.x * GameCore::FixedPoint(2) + x.y : y.x * GameCore::FixedPoint(2) + y.y).AsFloat() &&
            static_cast<float>(2 * a.x + a.y) >=

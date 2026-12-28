@@ -236,10 +236,7 @@ void Manager::OnCombatOccurred(const GameCore::Combat::Results& combat) {
 
 // Linux XP2 RVA 0x294e7f0
 GameCore::PlotCoord Manager::GetFreeCityLocation(GameCore::PlayerTypes player, int cityNumber) {
-    if (m_player->GetID() != player) return GameCore::PlotCoord();
-    if (cityNumber < 0 || cityNumber >= static_cast<int>(m_freeCities.get().size())) {
-        return GameCore::PlotCoord();
-    }
+    if (player != m_player->GetID() || cityNumber < 0 || cityNumber >= static_cast<int>(m_freeCities.get().size())) return GameCore::PlotCoord();
     return m_freeCities.get()[cityNumber].m_cityLocation;
 }
 

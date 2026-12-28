@@ -17,9 +17,11 @@ namespace GameCore::Map::Route::Portal {
 
 // Linux XP2 RVA 0x2bcf960
 bool AreaInstance::AddSourceAt(int index) {
-    if (!Instance::AddSourceAt(index)) return false;
-    AttachAreas();
-    return true;
+    if (Instance::AddSourceAt(index)) {
+        AttachAreas();
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Map::Route::Portal
@@ -45,10 +47,12 @@ void AreaInstance::AttachAreas() {
 
 // Linux XP2 RVA 0x2bcfa30
 bool AreaInstance::RemoveSourceAt(int index) {
-    if (!Instance::RemoveSourceAt(index)) return false;
-    m_kAreas.clear();
-    AttachAreas();
-    return true;
+    if (Instance::RemoveSourceAt(index)) {
+        m_kAreas.clear();
+        AttachAreas();
+        return true;
+    }
+    return false;
 }
 
 

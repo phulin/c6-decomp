@@ -37,7 +37,7 @@ bool ActivateVolcanoes::Apply(GameEffects::GameReference) {
             manager.SetVolcanoActive(false);
         }
     } else if (target < active) {
-        for (int i = target; i < active; ++i) {
+        for (int i = target; active > i; ++i) {
             manager.SetVolcanoInactive(false);
         }
     }

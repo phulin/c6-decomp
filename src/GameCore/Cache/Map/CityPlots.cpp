@@ -46,13 +46,15 @@ void CityPlots::Uninitialize() {
 // Linux XP2 RVA 0x27bb3f0
 GameCore::Player::CityID CityPlots::GetWorkingCityID(const GameCore::PlotCoord & kLocation) const {
     const auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);
-    return plot ? plot->GetCityAttributes().GetWorkingCity() : m_kEmpty;
+    if (plot) return plot->GetCityAttributes().GetWorkingCity();
+    return m_kEmpty;
 }
 
 // Linux XP2 RVA 0x27bb4c0
 GameCore::Player::CityID CityPlots::GetPurchasedByCityID(const GameCore::PlotCoord & kLocation) const {
     const auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);
-    return plot ? plot->GetCityAttributes().GetOwningCity() : m_kEmpty;
+    if (plot) return plot->GetCityAttributes().GetOwningCity();
+    return m_kEmpty;
 }
 
 // Linux XP2 RVA 0x27bb510

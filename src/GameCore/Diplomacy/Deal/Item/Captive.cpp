@@ -55,19 +55,19 @@ void Captive::Enact(uint dealId) {
     auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
     const auto* spy = from.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
     auto* capital = to.GetCities().GetCapitalCity();
-    if (!spy || !capital) return;
-
-    Player::OffMapSpy returning;
-    returning.m_eUnitTypeHash = spy->m_eUnitTypeHash;
-    returning.m_ePromotions = spy->m_ePromotions;
-    returning.m_iLevel = spy->m_iLevel;
-    returning.m_iNameIndex = spy->m_iNameIndex;
-    returning.m_kReturnLocation = capital->GetLocation();
-    returning.m_aiController = static_cast<uint>(-1);
-    to.EditEspionage().AddReturningSpy(&returning);
-    to.EditEspionage().RemoveOffMapSpy(&returning);
-    from.EditEspionage().RemoveCapturedSpy(m_eToPlayer, spy->m_iNameIndex);
-    SetCapturedSpyIndex(-1);
+    if (spy && capital) {
+        Player::OffMapSpy returning;
+        returning.m_eUnitTypeHash = spy->m_eUnitTypeHash;
+        returning.m_ePromotions = spy->m_ePromotions;
+        returning.m_iLevel = spy->m_iLevel;
+        returning.m_iNameIndex = spy->m_iNameIndex;
+        returning.m_kReturnLocation = capital->GetLocation();
+        returning.m_aiController = static_cast<uint>(-1);
+        to.EditEspionage().AddReturningSpy(&returning);
+        to.EditEspionage().RemoveOffMapSpy(&returning);
+        from.EditEspionage().RemoveCapturedSpy(m_eToPlayer, spy->m_iNameIndex);
+        SetCapturedSpyIndex(-1);
+    }
 }
 
 // Linux XP2 RVA 0x2c6de20
@@ -147,8 +147,7 @@ void Captive::SetPossibleTableItems(lua_State* L, GameCore::PlayerTypes player) 
     lua_setfield(L, -2, "ForType");
 
     if (Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
-        auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
-        const auto* spy = from.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
+        const auto* spy = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer).GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
         if (spy && spy->m_iNameIndex != -1) {
             const int nameIndex = spy->m_iNameIndex;
             const char* name = Player::Manager::GetInstance()
@@ -167,8 +166,7 @@ void Captive::SetPossibleTableItems(lua_State* L, GameCore::PlayerTypes player) 
 
 // Linux XP2 RVA 0x2c6e350
 void Captive::SetValueType(const Instance::ValueType& value) {
-    const uint subtype = GetSubType();
-    const uint valueType = TranslateValueType(subtype, static_cast<int>(value));
+    const uint valueType = TranslateValueType(GetSubType(), static_cast<int>(value));
     m_kParameters.SetVariant(0x234988cfu, static_cast<int>(valueType));
 }
 
@@ -182,17 +180,19 @@ void Captive::SetCapturedSpyIndex(int index) {
 
 // Linux XP2 RVA 0x2c6e390
 const char* Captive::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    if (Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
-        const auto& player = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
-        const auto* spy = player.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
-        const int nameIndex = spy ? spy->m_iNameIndex : -1;
-        if (nameIndex != -1) {
-            const auto& owner = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
-            Platform::strcpy_s(pszBuffer, uiBufferSize,
-                               owner.GetNameManager().GetCitizenNameFromIndex(nameIndex));
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        if (Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+            const auto& player = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+            const auto* spy = player.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
+            const int nameIndex = spy ? spy->m_iNameIndex : -1;
+            if (nameIndex != -1) {
+                const auto& owner = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+                Platform::strcpy_s(pszBuffer, uiBufferSize,
+                                   owner.GetNameManager().GetCitizenNameFromIndex(nameIndex));
+            }
         }
+        return pszBuffer;
     }
     return pszBuffer;
 }
@@ -204,9 +204,11 @@ const char* Captive::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c6e460
 const char* Captive::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    Platform::strcpy_s(pszBuffer, uiBufferSize, "Captive");
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "Captive");
+        return pszBuffer;
+    }
     return pszBuffer;
 }
 

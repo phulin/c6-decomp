@@ -93,8 +93,7 @@ void SpyGainSources::Start(Unit::Instance *pkUnit, const Node &kNode, StartData 
     const int turns = Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit);
     pkUnit->EditEspionage().SetOperation(operation);
     pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
-    auto &diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
-    diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
     kCallerData.bAction = true;
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 }
@@ -123,11 +122,11 @@ bool SpyGainSources::TurnStartCheck(Unit::Instance * pkUnit) {
     if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner())) {
         const auto operation = static_cast<UnitOperationTypes>(GetHash());
         Rules::Espionage::Get().AbortMission(operation, pkUnit);
-    } else if (pkUnit->GetEspionage().GetOperationEndTurn() >
+    } else if (!pkUnit->GetEspionage().GetOperationEndTurn() >
             Context::Globals::GetGame()->GetCurrentGameTurn()) {
-        return false;
-    } else {
         ResolveOperation(pkUnit);
+    } else {
+        return false;
     }
     return true;
 }

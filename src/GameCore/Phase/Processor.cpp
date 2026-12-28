@@ -106,7 +106,7 @@ void Processor::EndTurn() {
 bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
     const TurnPhaseReferenceVec& turnPhases = GetTurnPhases();
     TurnPhaseReferenceVec::const_iterator nextPhaseItr = turnPhases.begin();
-    if (ms_currentPhase != -1) {
+    if (-1 != ms_currentPhase) {
         if (IsAllowTacticalCommands(GameCore::PlayerTypes::NO_PLAYER)) {
             uint64 globalTimestampEnable = 1;
             uint64 globalDisplayAssertEnable = 1;
@@ -280,7 +280,8 @@ const TurnPhaseReferenceVec& Processor::GetTurnPhases() {
 bool Processor::IsAllowTacticalCommands(GameCore::PlayerTypes) {
     const auto* phase = GetCurrentPhaseDefinition();
     const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
-    return !segment || segment->IsAllowTacticalCommands();
+    if (segment) return segment->IsAllowTacticalCommands();
+    return true;
 }
 
 // Linux XP2 RVA 0x2a54f60
@@ -319,7 +320,7 @@ uint32 Processor::CalcPhaseTimeLimit() {
             for (GameCore::Player::Instance* pkLoopPlayer :
                  GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
                 if (pkLoopPlayer->IsHuman()) {
-                    if (pkLoopPlayer->GetCities().GetCount() > maxCities)
+                    if (maxCities < pkLoopPlayer->GetCities().GetCount())
                         maxCities = pkLoopPlayer->GetCities().GetCount();
                     if (pkLoopPlayer->GetUnits().GetCount() > maxUnits)
                         maxUnits = pkLoopPlayer->GetUnits().GetCount();
@@ -360,14 +361,16 @@ const GameCore::Definition::TurnPhaseReference Processor::GetCurrentPhaseDefinit
 bool Processor::IsAllowStrategicCommands(GameCore::PlayerTypes) {
     const auto* phase = GetCurrentPhaseDefinition();
     const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
-    return !segment || segment->IsAllowStrategicCommands();
+    if (segment) return segment->IsAllowStrategicCommands();
+    return true;
 }
 
 // Linux XP2 RVA 0x2a55290
 bool Processor::IsAllowTurnUnready(GameCore::PlayerTypes) {
     const auto* phase = GetCurrentPhaseDefinition();
     const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
-    return !segment || segment->IsAllowTurnUnready();
+    if (segment) return segment->IsAllowTurnUnready();
+    return true;
 }
 
 // Linux XP2 RVA 0x2a552c0

@@ -109,10 +109,12 @@ bool PlayerNotifications::Activate(uint uiID, bool bByUser) {
 
 // Linux XP2 RVA 0x2d30ad0
 bool PlayerNotifications::IsRedundant(const Instance& kEntry) const {
-    if (!kEntry.IsNeeded()) return true;
-    for (auto* entry : m_lstNotifications)
-        if (!entry->IsDismissed() && kEntry.IsDuplicate(*entry)) return true;
-    return false;
+    if (kEntry.IsNeeded()) {
+        for (auto* entry : m_lstNotifications)
+            if (!entry->IsDismissed() && kEntry.IsDuplicate(*entry)) return true;
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d30b90

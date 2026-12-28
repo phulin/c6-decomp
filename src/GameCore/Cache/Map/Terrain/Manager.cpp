@@ -157,10 +157,9 @@ bool Manager::FillCache(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLan
                             pOut->m_eObjectType = GameCore::HashID(static_cast<int>(building));
                             pOut->m_iPercentComplete = progress;
                             pOut->m_kCity = cityID;
-                            const auto& map = Map::GetInstance();
                             const int location = progress == 100 ? city->GetBuildings().GetBuildingLocation(building)
                                                                  : city->GetBuildQueue().GetConstructionPlot(building);
-                            pOut->m_kLocation = map.GetPlotXY(location);
+                            pOut->m_kLocation = Map::GetInstance().GetPlotXY(location);
                         }
                     }
                 }

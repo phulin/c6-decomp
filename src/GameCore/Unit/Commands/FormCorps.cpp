@@ -100,13 +100,9 @@ bool FormCorps::CanStart(const GameCore::Unit::Instance* pkUnit,
                          bool,
                          ResultsType* pkResults) {
     GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (!GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash()))
-        return false;
-
-    if (!GameCore::Rules::Units::Get().CanFormMilitaryFormation(
+    if (!GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash()) || !GameCore::Rules::Units::Get().CanFormMilitaryFormation(
             pkUnit->GetOwner(), pkUnit->GetDomain(),
-            static_cast<GameCore::MilitaryFormationTypes>(1), pkUnit))
-        return false;
+            static_cast<GameCore::MilitaryFormationTypes>(1), pkUnit)) return false;
 
     GameCore::Player::UnitID unitID =
         GetParameters(kRequest.pkParameters)
@@ -134,11 +130,10 @@ bool FormCorps::CanStart(const GameCore::Unit::Instance* pkUnit,
             eastl::fixed_vector_allocator<8, 32, 8, 0, true, eastl::allocator>>;
         eastl::fixed_vector<GameCore::Player::ComponentID, 32, true, eastl::allocator>
             candidates;
-        const GameCore::Map::Instance* pMap = GameCore::Context::Globals::GetMap();
         const auto& location = pkUnit->GetLocation();
         const uint layer = pkUnit->GetLocationLayer();
         for (int direction = 0; direction < 6; ++direction) {
-            const GameCore::Map::Plot::Instance* pPlot = pMap->GetAdjacentPlot(
+            const GameCore::Map::Plot::Instance* pPlot = GameCore::Context::Globals::GetMap()->GetAdjacentPlot(
                 location, static_cast<GameCore::DirectionTypes>(direction));
             if (!pPlot) continue;
 

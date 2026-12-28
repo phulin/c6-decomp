@@ -289,7 +289,7 @@ bool VictorySupportFunctions::TouristsTaken(const GameCore::Player::Instance & p
     const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
     auto aliveMajor = aliveMajors.begin();
     const auto aliveMajorsEnd = aliveMajors.end();
-    for (; aliveMajor != aliveMajorsEnd; ++aliveMajor) {
+    for (; aliveMajorsEnd != aliveMajor; ++aliveMajor) {
         if ((*aliveMajor)->GetID() != player.GetID()) {
             touristsNeeded = std::max(touristsNeeded, (*aliveMajor)->GetCulture().GetStaycationers());
         }
@@ -405,7 +405,7 @@ bool VictorySupportFunctions::FewCityUnderThreat(const GameCore::Player::Instanc
     int numUnderThreat = 0;
     for (const auto & city : player.GetCities()) {
         if (city.GetCityBuildAI().IsUnderThreat()) {
-            if (numUnderThreat >= threshold) return false;
+            if (threshold <= numUnderThreat) return false;
             ++numUnderThreat;
         }
     }
@@ -417,8 +417,8 @@ bool VictorySupportFunctions::AheadInMilitary(const GameCore::Player::Instance &
                                                const char *) {
     int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
     int ranking = numAliveMajors;
-    const int militaryScore = player.GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true);
     const int currentRanking = static_cast<int>(threshold * 0.01f * numAliveMajors + 0.5f);
+    const int militaryScore = player.GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true);
     for (const GameCore::Player::Instance * const & aliveMajor :
          GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
         if (aliveMajor->GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true) > militaryScore &&
@@ -443,10 +443,9 @@ bool VictorySupportFunctions::AheadInScore(const GameCore::Player::Instance & pl
 // Linux XP2 RVA 0x21db520
 bool VictorySupportFunctions::HasTechLead(const GameCore::Player::Instance & player, int threshold,
                                            const char *) {
-    const int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
     int ranking = 0;
+    const int currentRanking = static_cast<int>(threshold * 0.01f * GameCore::Player::Manager::GetInstance().GetAliveMajorsCount() + 0.5f);
     const int numTechs = player.GetStats().GetNumTechsResearched();
-    const int currentRanking = static_cast<int>(threshold * 0.01f * numAliveMajors + 0.5f);
     for (const GameCore::Player::Instance * const & aliveMajor :
          GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
         if (aliveMajor->GetStats().GetNumTechsResearched() > numTechs) {
@@ -460,11 +459,10 @@ bool VictorySupportFunctions::HasTechLead(const GameCore::Player::Instance & pla
 // Linux XP2 RVA 0x21db680
 bool VictorySupportFunctions::BehindInMilitary(const GameCore::Player::Instance & player, int threshold,
                                                 const char *) {
-    const int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
-    int ranking = 1;
     const int militaryScore = player.GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true);
+    int ranking = 1;
     const float rankingFraction = threshold * -0.01f + 1.0f;
-    const int currentRanking = static_cast<int>(rankingFraction * numAliveMajors + 0.5f);
+    const int currentRanking = static_cast<int>(rankingFraction * GameCore::Player::Manager::GetInstance().GetAliveMajorsCount() + 0.5f);
     for (const GameCore::Player::Instance * const & aliveMajor :
          GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
         if (aliveMajor->GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true) > militaryScore &&
@@ -488,8 +486,7 @@ bool VictorySupportFunctions::CannotFoundReligion(const GameCore::Player::Instan
             const auto & timeline = GameCore::Game::GreatPeople::Get();
             const GameCore::GreatPersonClassTypes prophetClass =
                 static_cast<GameCore::GreatPersonClassTypes>((*gpClass)->GetCollectionIndex());
-            if (timeline.IsClassAvailable(prophetClass)) return false;
-            return timeline.CountPeopleReceivedByPlayer(prophetClass, player.GetID()) == 0;
+            return !timeline.IsClassAvailable(prophetClass) && timeline.CountPeopleReceivedByPlayer(prophetClass, player.GetID()) == 0;
         }
     }
     return true;
@@ -498,15 +495,17 @@ bool VictorySupportFunctions::CannotFoundReligion(const GameCore::Player::Instan
 // Linux XP2 RVA 0x21dbb70
 bool VictorySupportFunctions::ReligionDestroyed(const GameCore::Player::Instance & player, int,
                                                   const char *) {
-    if (!player.GetReligion().HasCreatedReligion()) return false;
-    const GameCore::ReligionTypes foundedReligion = player.GetReligion().GetReligionTypeCreated();
-    if (foundedReligion == GameCore::ReligionTypes::NO_RELIGION) return false;
-    for (GameCore::Player::Instance * const & alivePlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
-        for (const auto & city : alivePlayer->GetCities()) {
-            if (city.GetReligion().GetMajorityReligion() == foundedReligion) return false;
+    if (player.GetReligion().HasCreatedReligion()) {
+        const GameCore::ReligionTypes foundedReligion = player.GetReligion().GetReligionTypeCreated();
+        if (foundedReligion == GameCore::ReligionTypes::NO_RELIGION) return false;
+        for (GameCore::Player::Instance * const & alivePlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+            for (const auto & city : alivePlayer->GetCities()) {
+                if (city.GetReligion().GetMajorityReligion() == foundedReligion) return false;
+            }
         }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x21dbcb0

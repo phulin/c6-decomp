@@ -94,18 +94,17 @@ void Archaeology::GetActivationPlots(Movement::PlotList& plotList, int range) co
         if (!GetExtractArtifact(plot)) return;
         plotList.push_back(Movement::PlotEntry(plot->GetIndex()));
     };
-    if (range != -1) {
-        map.IterateNeighbors(m_pUnit->GetPlot(), range, visit);
-    } else {
+    if (range == -1) {
         const int plotCount = map.GetPlotCount();
         for (int i = 0; i < plotCount; ++i) visit(map.GetPlot(i));
+    } else {
+        map.IterateNeighbors(m_pUnit->GetPlot(), range, visit);
     }
 }
 
 // Linux XP2 RVA 0x2c12390
 bool Archaeology::GetExtractArtifact(const Map::Plot::Instance* pkPlot) const {
-    if (pkPlot == nullptr) return false;
-    if (m_pUnit == ParentPtr<Instance>(nullptr)) return false;
+    if (pkPlot == nullptr || m_pUnit == ParentPtr<Instance>(nullptr)) return false;
     const auto* unit = m_pUnit.get();
     const auto location = pkPlot->GetLocation();
     if (!Placement::IsValidLocation(unit, location, 0, nullptr, INT_MAX, {})) return false;

@@ -220,24 +220,27 @@ void Techs::BuildTechs() {
 // Linux XP2 RVA 0x2a2d160
 bool Techs::HasTech(TechTypes eTech) const {
     const TechNode * const pkTechNode = GetTechNode(eTech);
-    return pkTechNode && pkTechNode->IsActive();
+    if (pkTechNode) return pkTechNode->IsActive();
+    return false;
 }
 
 // Linux XP2 RVA 0x2a2d180
 const TechNode * Techs::GetTechNode(TechTypes eTech) const {
-    if (eTech == static_cast<TechTypes>(-1)) return nullptr;
-    if (static_cast<int>(eTech) >= 0) {
-        const auto & nodes = m_vTechNodes.get();
-        if (static_cast<int>(nodes.size()) > static_cast<int>(eTech)) {
-            const TechNode * pkNode = &nodes.at(static_cast<uint>(eTech));
-            if (pkNode->GetType() == eTech) return pkNode;
+    if (eTech != static_cast<TechTypes>(-1)) {
+        if (static_cast<int>(eTech) >= 0) {
+            const auto & nodes = m_vTechNodes.get();
+            if (static_cast<int>(eTech) < static_cast<int>(nodes.size())) {
+                const TechNode * pkNode = &nodes.at(static_cast<uint>(eTech));
+                if (pkNode->GetType() == eTech) return pkNode;
+            }
         }
+        const auto & nodes = m_vTechNodes.get();
+        const TechNode * pkNode = eastl::find_if(nodes.begin(), nodes.end(),
+            // Linux XP2 RVA 0x2a2d740
+            [eTech](const TechNode & kNode) { return kNode.GetType() == eTech; });
+        if (pkNode && pkNode != nodes.end()) return pkNode;
+        return nullptr;
     }
-    const auto & nodes = m_vTechNodes.get();
-    const TechNode * pkNode = eastl::find_if(nodes.begin(), nodes.end(),
-        // Linux XP2 RVA 0x2a2d740
-        [eTech](const TechNode & kNode) { return kNode.GetType() == eTech; });
-    if (pkNode && pkNode != nodes.end()) return pkNode;
     return nullptr;
 }
 
@@ -285,17 +288,19 @@ const TechList & Techs::GetTechPrerequisites(TechTypes eTech) const {
 
 // Linux XP2 RVA 0x2a2d460
 TechNode * Techs::EditTechNode(TechTypes eTech) {
-    if (eTech == static_cast<TechTypes>(-1)) return nullptr;
-    if (static_cast<int>(eTech) >= 0) {
-        if (static_cast<int>(m_vTechNodes.edit().size()) > static_cast<int>(eTech)) {
-            TechNode * pkNode = &m_vTechNodes.edit().at(static_cast<uint>(eTech));
-            if (pkNode->GetType() == eTech) return pkNode;
+    if (eTech != static_cast<TechTypes>(-1)) {
+        if (static_cast<int>(eTech) >= 0) {
+            if (static_cast<int>(eTech) < static_cast<int>(m_vTechNodes.edit().size())) {
+                TechNode * pkNode = &m_vTechNodes.edit().at(static_cast<uint>(eTech));
+                if (pkNode->GetType() == eTech) return pkNode;
+            }
         }
+        TechNode * pkNode = eastl::find_if(m_vTechNodes.edit().begin(), m_vTechNodes.edit().end(),
+            // Linux XP2 RVA 0x2a2d760
+            [eTech](const TechNode & kNode) { return kNode.GetType() == eTech; });
+        if (pkNode && pkNode != m_vTechNodes.get().end()) return pkNode;
+        return nullptr;
     }
-    TechNode * pkNode = eastl::find_if(m_vTechNodes.edit().begin(), m_vTechNodes.edit().end(),
-        // Linux XP2 RVA 0x2a2d760
-        [eTech](const TechNode & kNode) { return kNode.GetType() == eTech; });
-    if (pkNode && pkNode != m_vTechNodes.get().end()) return pkNode;
     return nullptr;
 }
 

@@ -125,14 +125,12 @@ void Instance::ViewUnit(GameCore::PlayerTypes viewer, const GameCore::Unit::Inst
 
     const GameCore::PlayerTypes owner = unit->GetOwner();
     if (Context::Globals::GetPlayer(owner).IsHuman()) {
-        const auto& visibility = Context::Globals::GetPlayerVisibility().GetVisibility(owner);
         if (revealed_from_plot < 0) {
             GameCore::Player::Manager::GetInstance().Meet(
                 owner, viewer, plot, GameCore::Player::ComponentID());
         } else {
-            if (!visibility.IsRevealed(revealed_from_plot)) return;
-            auto& players = GameCore::Player::Manager::GetInstance();
-            players.Meet(owner, viewer, Context::Globals::GetMap()->GetPlot(revealed_from_plot),
+            if (!Context::Globals::GetPlayerVisibility().GetVisibility(owner).IsRevealed(revealed_from_plot)) return;
+            GameCore::Player::Manager::GetInstance().Meet(owner, viewer, Context::Globals::GetMap()->GetPlot(revealed_from_plot),
                          viewing_object);
         }
     } else {
@@ -161,16 +159,14 @@ void Instance::UnitMoved(const GameCore::Unit::Instance* unit, const GameCore::P
 
 // Linux XP2 RVA 0x2be2ae0
 int Instance::GetWorldCongressTurnsBetweenSessions() {
-    auto& economy = Economic::Get();
     const int turns = Context::Globals::GetParameters()->WORLD_CONGRESS_MAX_TIME_BETWEEN_MEETINGS();
-    return economy.AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_HALF);
+    return Economic::Get().AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_HALF);
 }
 
 // Linux XP2 RVA 0x2be2b10
 int Instance::GetWorldCongressTurnsBetweenSpecialSessions() {
-    auto& economy = Economic::Get();
     const int turns = Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS();
-    return economy.AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_HALF);
+    return Economic::Get().AdjustForGameSpeed(turns, GameSpeed_ScalingTypes::SCALING_HALF);
 }
 
 } // namespace GameCore::Rules::Diplomacy

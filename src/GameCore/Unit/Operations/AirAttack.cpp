@@ -69,7 +69,8 @@ bool AirAttack::Update(Unit::Instance * pkUnit, const Node & kNode,
 // Linux XP2 RVA 0x2d94e50
 bool AirAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
     const Map::Plot::Instance *, bool bIsExclusionTest, ResultsType * pkResults) const {
-    if (!pkUnit->IsCombat() || pkUnit->GetDomain() != DomainTypes::DOMAIN_AIR) return false;
+    if (!pkUnit->IsCombat()) return false;
+    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_AIR) return false;
     if (bIsExclusionTest) return true;
 
     const Map::Instance * pkMap = Context::Globals::GetMap();
@@ -147,11 +148,13 @@ SharedParameters::InstanceRef AirAttack::MakeParameters() const {
 // Linux XP2 RVA 0x2d95240
 bool AirAttack::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
     const auto *handler = static_cast<const AirAttack *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d956e0

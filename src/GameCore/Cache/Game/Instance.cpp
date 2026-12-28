@@ -303,7 +303,7 @@ Instance::Instance(GameCore::Cache::Context::Instance * pkParent)
 
 // Linux XP2 RVA 0x2763530
 void Instance::Update(const GameCore::Game::Instance * pkGame, bool bUpdateChildObjects, bool bSyncCheck) {
-    Fill(pkGame, &m_kValues.m_kVariants, false);
+    Fill(pkGame, &m_kValues.m_kVariants, true);
     Fill(pkGame, &m_kValues.m_kConstants);
     if (bUpdateChildObjects) {
         m_kPlayerManager.Update(&pkGame->GetPlayerManager(), bUpdateChildObjects, bSyncCheck);
@@ -334,26 +334,28 @@ void Instance::Update(const GameCore::Game::Instance * pkGame, bool bUpdateChild
 
 // Linux XP2 RVA 0x27639e0
 uint Instance::RegisterComponent(const char* pszComponentName, GameCore::Game::CreateComponentFunc kFunc) {
-    if (!pszComponentName) return UINT32_MAX;
-    const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
-    auto itr = m_kComponentRegistry.begin();
-    uint uiIndex = 0;
-    for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
-        if (itr->m_uiID == uiComponentID) break;
+    if (pszComponentName) {
+        const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
+        auto itr = m_kComponentRegistry.begin();
+        uint uiIndex = 0;
+        for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
+            if (itr->m_uiID == uiComponentID) break;
+        }
+        if (itr != m_kComponentRegistry.end()) {
+            itr->m_uiID = uiComponentID;
+            itr->m_szID = pszComponentName;
+            itr->m_kCreator = kFunc;
+        } else {
+            ComponentEntry kEntry;
+            kEntry.m_uiID = uiComponentID;
+            kEntry.m_szID = pszComponentName;
+            kEntry.m_kCreator = kFunc;
+            uiIndex = m_kComponentRegistry.size();
+            m_kComponentRegistry.push_back(std::move(kEntry));
+        }
+        return uiIndex;
     }
-    if (itr != m_kComponentRegistry.end()) {
-        itr->m_uiID = uiComponentID;
-        itr->m_szID = pszComponentName;
-        itr->m_kCreator = kFunc;
-    } else {
-        ComponentEntry kEntry;
-        kEntry.m_uiID = uiComponentID;
-        kEntry.m_szID = pszComponentName;
-        kEntry.m_kCreator = kFunc;
-        uiIndex = m_kComponentRegistry.size();
-        m_kComponentRegistry.push_back(std::move(kEntry));
-    }
-    return uiIndex;
+    return UINT32_MAX;
 }
 
 } // namespace GameCore::Cache::Game

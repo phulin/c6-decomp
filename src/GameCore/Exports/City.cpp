@@ -107,7 +107,8 @@ unsigned int City::GetID() const {
 
 // Linux XP2 RVA 0x2c79b00
 GameCore::Player::CityID City::GetComponentID() const {
-    return m_pkCity ? m_pkCity->GetComponentID() : m_pkCacheCity->GetComponentID();
+    if (m_pkCity) return m_pkCity->GetComponentID();
+    return m_pkCacheCity->GetComponentID();
 }
 
 // Linux XP2 RVA 0x2c79b30
@@ -122,7 +123,8 @@ GameCore::PlayerTypes City::GetOriginalOwner() const {
 
 // Linux XP2 RVA 0x2c79b70
 GameCore::PlotCoord City::GetLocation() const {
-    return m_pkCity ? m_pkCity->GetLocation() : m_pkCacheCity->GetLocation();
+    if (m_pkCity) return m_pkCity->GetLocation();
+    return m_pkCacheCity->GetLocation();
 }
 
 // Linux XP2 RVA 0x2c79ba0
@@ -142,7 +144,8 @@ int City::GetPopulation() const {
 
 // Linux XP2 RVA 0x2c79c00
 GameCore::FixedPoint City::GetYield(GameCore::YieldTypes eYield) const {
-    return m_pkCity ? m_pkCity->GetYield(eYield) : m_pkCacheCity->GetYield(static_cast<unsigned int>(eYield));
+    if (m_pkCity) return m_pkCity->GetYield(eYield);
+    return m_pkCacheCity->GetYield(static_cast<unsigned int>(eYield));
 }
 
 // Linux XP2 RVA 0x2c79c30

@@ -83,19 +83,22 @@ const BaseHandler * Manager::GetHandler(CityOperationTypes eOperation) const {
 // Linux XP2 RVA 0x2822dd0
 BaseHandler * Manager::GetHandlerFromHash(Types::TypeHash hOperation) {
     const auto type = GetHandlerIDFromHash(hOperation);
-    return type == CityOperationTypes::NO_CITY_OPERATION ? nullptr : GetHandler(type);
+    if (type != CityOperationTypes::NO_CITY_OPERATION) return GetHandler(type);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2822e00
 const BaseHandler * Manager::GetHandlerFromHash(Types::TypeHash hOperation) const {
     const auto type = GetHandlerIDFromHash(hOperation);
-    return type == CityOperationTypes::NO_CITY_OPERATION ? nullptr : GetHandler(type);
+    if (type != CityOperationTypes::NO_CITY_OPERATION) return GetHandler(type);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2822e30
 CityOperationTypes Manager::GetHandlerIDFromHash(Types::TypeHash hOperation) const {
     const auto it = m_kHandlerMap.find(hOperation);
-    return it != m_kHandlerMap.end() ? (*it).second : CityOperationTypes::NO_CITY_OPERATION;
+    if (it != m_kHandlerMap.end()) return (*it).second;
+    return CityOperationTypes::NO_CITY_OPERATION;
 }
 
 // Linux XP2 RVA 0x2822e90
@@ -184,25 +187,32 @@ void Manager::RegisterParameters() {
 // Linux XP2 RVA 0x2823020
 bool Manager::MakeRequest(Types::TypeHash hOperation, const ::Data::TypedVariantMap & kParameters, Request * pkRequest) const {
     pkRequest->eOperation = GetHandlerIDFromHash(hOperation);
-    if (pkRequest->eOperation == CityOperationTypes::NO_CITY_OPERATION) return false;
-    const auto *handler = GetHandler(pkRequest->eOperation);
-    return handler && handler->MakeRequest(kParameters, pkRequest);
+    if (pkRequest->eOperation != CityOperationTypes::NO_CITY_OPERATION) {
+        const auto *handler = GetHandler(pkRequest->eOperation);
+        if (handler) return handler->MakeRequest(kParameters, pkRequest);
+        return false;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2823070
 bool Manager::MakeParameters(Operation * pkOperation) const {
-    if (pkOperation->eOperation == CityOperationTypes::NO_CITY_OPERATION) return false;
-    const auto *handler = GetHandler(pkOperation->eOperation);
-    if (!handler) return false;
-    pkOperation->pkParameters = handler->MakeParameters();
-    return true;
+    if (pkOperation->eOperation != CityOperationTypes::NO_CITY_OPERATION) {
+        const auto *handler = GetHandler(pkOperation->eOperation);
+        if (!handler) return false;
+        pkOperation->pkParameters = handler->MakeParameters();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28230f0
 bool Manager::MakeParameters(CityOperationTypes hOperationType, Operation * pkOperation) const {
-    if (!pkOperation) return false;
-    pkOperation->eOperation = hOperationType;
-    return MakeParameters(pkOperation);
+    if (pkOperation) {
+        pkOperation->eOperation = hOperationType;
+        return MakeParameters(pkOperation);
+    }
+    return false;
 }
 
 } // namespace GameCore::City::Operations

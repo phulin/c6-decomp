@@ -322,38 +322,39 @@ Instance::CreateUnits(const char * tag, const GameCore::PlotCoord & location, in
     int bestCombat = 0;
     GameCore::DomainTypes domain = GameCore::DomainTypes(-1);
     ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > createdUnits;
-    if (!tag) return createdUnits;
+    if (tag) {
+        for (const auto & unitDef : GameCore::Definitions::GetUnitDefinitions()) {
+            GameCore::UnitTypes unit = GameCore::UnitTypes(unitDef->GetCollectionIndex());
+            if (!m_buildableUnits.get()[static_cast<int>(unit)] ||
+                !globalTags->HasTag(unitDef->GetTypeHash(), tag)) continue;
+            if (bestUnit != GameCore::UnitTypes(-1) && unitDef->GetCombat() <= bestCombat) continue;
+            bestUnit = GameCore::UnitTypes(unitDef->GetCollectionIndex());
+            bestCombat = unitDef->GetCombat();
+        }
+        if (bestUnit == GameCore::UnitTypes(-1)) return createdUnits;
 
-    for (const auto & unitDef : GameCore::Definitions::GetUnitDefinitions()) {
-        GameCore::UnitTypes unit = GameCore::UnitTypes(unitDef->GetCollectionIndex());
-        if (!m_buildableUnits.get()[static_cast<int>(unit)] ||
-            !globalTags->HasTag(unitDef->GetTypeHash(), tag)) continue;
-        if (bestUnit != GameCore::UnitTypes(-1) && unitDef->GetCombat() <= bestCombat) continue;
-        bestUnit = GameCore::UnitTypes(unitDef->GetCollectionIndex());
-        bestCombat = unitDef->GetCombat();
+        int numSpawned = 0;
+        int numToSpawn = numUnits;
+        auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this]
+            (const GameCore::Map::Plot::Instance * plot) {
+                if (numSpawned >= numToSpawn || plot->IsImpassable()) return;
+                if (plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes(-1)) return;
+                if (plot->GetUnitCount() != 0) return;
+                if (plot->IsWater() != (domain == GameCore::DomainTypes::DOMAIN_SEA)) return;
+
+                GameCore::Unit::Instance * unit = GameCore::Unit::Manager::Edit().InitUnit(
+                    m_player.edit(), bestUnit, plot->GetLocation());
+                if (!unit->GetLocation().IsValid()) {
+                    GameCore::Unit::Manager::Edit().Kill(unit, true, GameCore::PlayerTypes(-1));
+                    return;
+                }
+                unit->SetBarbarianTribeIndex(m_cityIndex);
+                createdUnits.push_back(unit);
+                ++numSpawned;
+            };
+        GameCore::Context::Globals::GetMap()->IterateNeighbors(location, range, unitPlacer);
+        return createdUnits;
     }
-    if (bestUnit == GameCore::UnitTypes(-1)) return createdUnits;
-
-    int numSpawned = 0;
-    int numToSpawn = numUnits;
-    auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this]
-        (const GameCore::Map::Plot::Instance * plot) {
-            if (numSpawned >= numToSpawn || plot->IsImpassable()) return;
-            if (plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes(-1)) return;
-            if (plot->GetUnitCount() != 0) return;
-            if (plot->IsWater() != (domain == GameCore::DomainTypes::DOMAIN_SEA)) return;
-
-            GameCore::Unit::Instance * unit = GameCore::Unit::Manager::Edit().InitUnit(
-                m_player.edit(), bestUnit, plot->GetLocation());
-            if (!unit->GetLocation().IsValid()) {
-                GameCore::Unit::Manager::Edit().Kill(unit, true, GameCore::PlayerTypes(-1));
-                return;
-            }
-            unit->SetBarbarianTribeIndex(m_cityIndex);
-            createdUnits.push_back(unit);
-            ++numSpawned;
-        };
-    GameCore::Context::Globals::GetMap()->IterateNeighbors(location, range, unitPlacer);
     return createdUnits;
 }
 

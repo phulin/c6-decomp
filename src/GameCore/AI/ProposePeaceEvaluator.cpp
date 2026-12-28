@@ -65,11 +65,9 @@ bool ProposePeaceEvaluator::IsReady(const GameCore::Player::Instance & owner, co
     using GameCore::Diplomacy::Deal::Item::Types;
 
     if (other.IsMajor()) {
-        const int lastTurn = owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID());
         const int delay = Context::Globals::GetParameters()->AI_TURNS_BETWEEN_PEACE_OFFERS();
-        const int nextOfferTurn = lastTurn + delay;
         const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        if (nextOfferTurn > currentTurn) return false;
+        if ((owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) + delay) > currentTurn) return false;
         if (owner.GetDiplomaticAI().IsItemExcluded(other.GetID(),
                                                    static_cast<uint>(Types::AGREEMENTS),
                                                    static_cast<uint>(ActionTypes::MAKE_PEACE)))

@@ -44,11 +44,13 @@ const Entry* Manager::FindSource(uint eWBPlayerID) {
 // Linux XP2 RVA 0x2d6ec60
 bool Manager::ReadFromSerializationDatabase(IDatabasePtr pkDatabase) {
     ClearList();
-    if (!pkDatabase) return true;
-    bool result = Player::Serializer::GetRemappingList(pkDatabase, ms_kRemapList);
-    result &= City::Serializer::GetRemappingList(pkDatabase, ms_kRemapList);
-    result &= Unit::Serializer::GetRemappingList(pkDatabase, ms_kRemapList);
-    return result;
+    if (pkDatabase) {
+        bool result = Player::Serializer::GetRemappingList(pkDatabase, ms_kRemapList);
+        result &= City::Serializer::GetRemappingList(pkDatabase, ms_kRemapList);
+        result &= Unit::Serializer::GetRemappingList(pkDatabase, ms_kRemapList);
+        return result;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d6ecc0

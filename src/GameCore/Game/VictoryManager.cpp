@@ -223,10 +223,9 @@ void VictoryManager::CullRequirements() {
 
 // Linux XP2 RVA 0x2a32420
 bool VictoryManager::InitializePlayer(const GameCore::Player::Instance * player) {
-    if (GameCore::WorldBuilder::Manager::GetInstance().IsActive()
-        || player->IsBarbarian() || player->IsFreeCities()) {
-        return true;
-    }
+    if (GameCore::WorldBuilder::Manager::GetInstance().IsActive()) return true;
+    if (player->IsBarbarian()) return true;
+    if (player->IsFreeCities()) return true;
     if (!player->IsValid()) {
         return false;
     }
@@ -344,7 +343,8 @@ bool VictoryManager::IsDefeatEnabled(GameCore::DefeatTypes defeat) const {
         definitions = GameCore::Definitions::GetDefeatDefinitions();
     const GameCore::Definition::Defeat * const definition =
         definitions.Find(static_cast<unsigned int>(defeat));
-    return definition && m_EnabledDefeats[definition->GetCollectionIndex()];
+    if (definition) return m_EnabledDefeats[definition->GetCollectionIndex()];
+    return false;
 }
 
 // Linux XP2 RVA 0x2a32d90
@@ -353,7 +353,8 @@ bool VictoryManager::IsVictoryEnabled(GameCore::VictoryTypes victory) const {
         definitions = GameCore::Definitions::GetVictoryDefinitions();
     const GameCore::Definition::Victory * const definition =
         definitions.Find(static_cast<unsigned int>(victory));
-    return definition && m_EnabledVictories[definition->GetCollectionIndex()];
+    if (definition) return m_EnabledVictories[definition->GetCollectionIndex()];
+    return false;
 }
 
 // Linux XP2 RVA 0x2a32de0

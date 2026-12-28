@@ -7,7 +7,7 @@ namespace GameCore::Cache::Game {
 
 
 // Linux XP2 RVA 0x276aca0
-void VictoryManager::Initialize(const GameCore::Game::VictoryManager* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+void VictoryManager::Initialize(const GameCore::Game::VictoryManager* pkGame, bool) { Fill(pkGame, m_kValues, true); }
 
 // Linux XP2 RVA 0x276acb0
 void VictoryManager::Fill(const GameCore::Game::VictoryManager* pkGame, Values& kValues, bool) {
@@ -20,13 +20,13 @@ void VictoryManager::Uninitialize() {}
 // Linux XP2 RVA 0x276acd0
 void VictoryManager::Update(const GameCore::Game::VictoryManager* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, false);
+    Fill(pkGame, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x276ad00
 void VictoryManager::Check(const GameCore::Game::VictoryManager* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, false);
+    Fill(pkGame, kValues, true);
 }
 
 // Linux XP2 RVA 0x276ad50

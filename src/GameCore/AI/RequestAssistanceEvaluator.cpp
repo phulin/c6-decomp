@@ -22,12 +22,10 @@ GameCore::FixedPoint RequestAssistanceEvaluator::Desirability(
 
     const int numWars = owner.GetDiplomacy().NumMajorCivWars();
     worth *= GameCore::FixedPoint{numWars} /
-        GameCore::FixedPoint{std::max(
-            1, GameCore::Player::Manager::GetInstance().GetAliveMajorsCount())};
+        GameCore::FixedPoint{std::max(GameCore::Player::Manager::GetInstance().GetAliveMajorsCount(), 1)};
 
-    const int ownerThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID()));
     const int otherThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID()));
-    const int bestThreat = std::min(ownerThreat, otherThreat);
+    const int bestThreat = std::min(diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID())), otherThreat);
     worth += GameCore::FixedPoint{bestThreat * 10 - 10};
     return worth;
 }
@@ -44,24 +42,23 @@ GameCore::FixedPoint RequestAssistanceEvaluator::Cost(
     auto begin = aliveMajorIDs.begin();
     const auto end = aliveMajorIDs.end();
     int numWars;
-    if (begin == end) {
-        numWars = 1;
-    } else {
+    if (begin != end) {
         numWars = 0;
         do {
             const GameCore::PlayerTypes & civId = *begin;
-            numWars += owner.GetDiplomacy().IsAtWarWith(civId);
+            if (owner.GetDiplomacy().IsAtWarWith(civId)) ++numWars;
             ++begin;
         } while (begin != end);
         ++numWars;
+    } else {
+        numWars = 1;
     }
 
     GameCore::FixedPoint warCount{numWars};
     cost *= warCount;
 
-    const int ownerThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID()));
     const int otherThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID()));
-    const int bestThreat = std::min(ownerThreat, otherThreat);
+    const int bestThreat = std::min(diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID())), otherThreat);
     cost -= GameCore::FixedPoint{bestThreat * 10 - 10};
     return cost;
 }

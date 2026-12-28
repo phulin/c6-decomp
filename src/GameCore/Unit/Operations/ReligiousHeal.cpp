@@ -60,9 +60,8 @@ Request ReligiousHeal::MakeRequest() {
 // Linux XP2 RVA 0x2da8370
 bool ReligiousHeal::CanStart(const Unit::Instance * pkUnit, const Operation &,
     const Map::Plot::Instance *, bool bIsExclusionTest, ResultsType *) const {
-    if (pkUnit->GetReligion().GetReligiousHealCharges() <= 0 || !pkUnit->CanMove()) {
-        return false;
-    }
+    if (pkUnit->GetReligion().GetReligiousHealCharges() <= 0) return false;
+    if (!pkUnit->CanMove()) return false;
     if (bIsExclusionTest) return true;
     Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto healTargets = GetHealTargets(pkUnit);

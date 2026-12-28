@@ -284,8 +284,7 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
     GameCore::Map::IInstance& kMap = EditParent();
     GameCore::Map::Plot::Instance* pkPlot = kMap.EditPlot(iPlotIndex);
     GameCore::PlotCoord kPlotLocation = pkPlot->GetLocation();
-    GameCore::Game::Instance& kGame = GameCore::Game::GetInstance();
-    kGame.GetSignals().OnPlotPreSubmergedStateChanged.Dispatch(kPlotLocation, true);
+    GameCore::Game::GetInstance().GetSignals().OnPlotPreSubmergedStateChanged.Dispatch(kPlotLocation, true);
     SetSubmerged(iPlotIndex, true);
     SetFlooded(iPlotIndex, false);
     if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1)) {

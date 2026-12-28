@@ -130,7 +130,7 @@ const GameCore::Map::Area::Instance * Container::FindBiggestArea(bool bWater) co
 
 // Linux XP2 RVA 0x2cec970
 int Container::GetSizeNthSmallest(int n, bool bMustBeLand) {
-    if (static_cast<int>(m_kAreas.Size()) < n) return -1;
+    if (n > static_cast<int>(m_kAreas.Size())) return -1;
 
     eastl::vector<int> aSizes;
     aSizes.reserve(m_kAreas.Size());
@@ -138,7 +138,7 @@ int Container::GetSizeNthSmallest(int n, bool bMustBeLand) {
         if (bMustBeLand && kArea.IsWater()) continue;
         aSizes.push_back(kArea.GetPlotCount());
     }
-    if (static_cast<int>(aSizes.size()) < n) return -1;
+    if (n > static_cast<int>(aSizes.size())) return -1;
 
     ASL::StdLib::Sort::sort(aSizes.begin(), aSizes.end(),
         // Linux XP2 RVA 0x2cecfe0

@@ -12,7 +12,7 @@ namespace GameCore::Cache::Game {
 
 
 // Linux XP2 RVA 0x2757bd0
-void GreatPeople::Initialize(const GameCore::Game::GreatPeople* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+void GreatPeople::Initialize(const GameCore::Game::GreatPeople* pkGame, bool) { Fill(pkGame, m_kValues, true); }
 
 // Linux XP2 RVA 0x2757be0
 void GreatPeople::Fill(const GameCore::Game::GreatPeople* pkGame, Values& kValues, bool) {
@@ -61,13 +61,13 @@ void GreatPeople::Uninitialize() {}
 // Linux XP2 RVA 0x2757e10
 void GreatPeople::Update(const GameCore::Game::GreatPeople* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, false);
+    Fill(pkGame, m_kValues, true);
 }
 
 // Linux XP2 RVA 0x2757e40
 void GreatPeople::Check(const GameCore::Game::GreatPeople* pkGame, const Values&) {
     Values kValues;
-    Fill(pkGame, kValues, false);
+    Fill(pkGame, kValues, true);
 }
 
 // Linux XP2 RVA 0x2757e90

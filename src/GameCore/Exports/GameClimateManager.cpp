@@ -33,7 +33,8 @@ int GameClimateManager::GetTotalForestedTiles() const {
     const auto* model = m_pkInstance
         ? &m_pkInstance->GetAtmosphereModel()
         : m_pkCacheInstance ? &m_pkCacheInstance->GetAtmosphereModel() : nullptr;
-    return model ? model->GetTotalForestedTiles() : 0;
+    if (model) return model->GetTotalForestedTiles();
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c87290
@@ -41,7 +42,8 @@ int GameClimateManager::GetCumulativeDeforestationPoints() const {
     const auto* model = m_pkInstance
         ? &m_pkInstance->GetAtmosphereModel()
         : m_pkCacheInstance ? &m_pkCacheInstance->GetAtmosphereModel() : nullptr;
-    return model ? model->GetCumulativeDeforestationPoints() : 0;
+    if (model) return model->GetCumulativeDeforestationPoints();
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c87830

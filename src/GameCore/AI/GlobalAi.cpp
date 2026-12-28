@@ -991,10 +991,8 @@ GameCore::AgendaTypes GlobalAi::GetHistoricalAgenda(const GameCore::Player::Inst
     }
 
     const auto & agenda = Definitions::GetAgendaDefinitions().Find(static_cast<uint>(eAgendaType));
-    if (!agenda) {
-        return GameCore::AgendaTypes::NO_AGENDUM;
-    }
-    return static_cast<GameCore::AgendaTypes>(agenda->GetCollectionIndex());
+    if (agenda) return static_cast<GameCore::AgendaTypes>(agenda->GetCollectionIndex());
+    return GameCore::AgendaTypes::NO_AGENDUM;
 }
 
 // Linux XP2 RVA 0x20f41d0
@@ -1179,7 +1177,8 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20fb0d0
 bool GlobalAi::HasAiPersonality(const GameCore::Player::Instance * player) {
-    return player->IsBarbarian() || player->WasEverAlive();
+    if (player->IsBarbarian()) return true;
+    return player->WasEverAlive();
 }
 
 

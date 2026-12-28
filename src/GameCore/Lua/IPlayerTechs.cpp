@@ -175,9 +175,11 @@ int32 IPlayerTechs::lResearchQueueAux(lua_State* L) {
     lua_pop(L, 1);
     lua_pushinteger(L, int(index));
     lua_rawseti(L, cursor, 1);
-    if (!tech) return 0;
-    lua_pushinteger(L, int(*tech));
-    return 1;
+    if (tech) {
+        lua_pushinteger(L, int(*tech));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

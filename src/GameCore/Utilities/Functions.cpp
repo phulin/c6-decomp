@@ -30,7 +30,7 @@ uint MakeHash(const wchar_t * pszString) {
 
 // Linux XP2 RVA 0x2d57890
 void MakeShuffledArray(int * piShuffle, int iNum, GameCore::Random & rand_wincompatible) {
-    if (iNum > 0) {
+    if (0 < iNum) {
         for (int i = 0; i < iNum; ++i) piShuffle[i] = i;
     }
     ShuffleArray<int>(piShuffle, iNum, rand_wincompatible);
@@ -138,7 +138,8 @@ uint MakeChecksum(const void * pvData, uint uiSize) {
 // Linux XP2 RVA 0x2d578c0
 int Range(int value, int low, int high) {
     if (value < low) return low;
-    return value <= high ? value : high;
+    if (value > high) return high;
+    return value;
 }
 
 // Linux XP2 RVA 0x2d578d0

@@ -122,10 +122,11 @@ bool Repository::GetTagIndex(const char* szTagName, ContainerIndex& index) const
         [](const char* name, const std::tuple<std::string, unsigned int>& tag) {
             return name < std::get<0>(tag);
         });
-    if (lower == upper)
-        return false;
-    index = static_cast<ContainerIndex>(lower - m_Tags.cbegin());
-    return true;
+    if (lower != upper) {
+        index = static_cast<ContainerIndex>(lower - m_Tags.cbegin());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d52d40

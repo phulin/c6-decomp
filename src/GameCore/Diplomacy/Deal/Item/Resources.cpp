@@ -229,10 +229,12 @@ void Resources::CreatePossible(const GameCore::Diplomacy::Deal::Instance * pkFor
 // Linux XP2 RVA 0x2c73650
 bool Resources::CanTrade(GameCore::ResourceTypes eResource) {
     const int index = static_cast<int>(GameCore::Types::GetIndex(eResource));
-    if (index == -1) return false;
-    const auto * resource = Definitions::GetResourceDefinitions().At(static_cast<uint>(index));
-    const uint resourceClass = resource->GetResourceClassTypeHash();
-    return resourceClass == 0xa9f06a65u || resourceClass == 0xc163880au;
+    if (index != -1) {
+        const auto * resource = Definitions::GetResourceDefinitions().At(static_cast<uint>(index));
+        const uint resourceClass = resource->GetResourceClassTypeHash();
+        return resourceClass == 0xa9f06a65u || resourceClass == 0xc163880au;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c736a0
@@ -289,42 +291,47 @@ int Resources::GetMaxAmount() const {
     if (!consumption || !consumption->IsAccumulate()) return available;
 
     const auto& receiver = Context::Globals::GetPlayer(m_eToPlayer).GetResources();
-    const int cap = receiver.GetResourceStockpileCap(GetResource());
     const int owned = receiver.GetResourceAmount(GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    return eastl::min(available, static_cast<int>(static_cast<uint>(cap) - owned));
+    return eastl::min(available, static_cast<int>(static_cast<uint>(receiver.GetResourceStockpileCap(GetResource())) - owned));
 }
 
 // Linux XP2 RVA 0x2c72f50
 const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    const auto resource = GetResource();
-    const auto* definition = Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
-    if (definition) {
-        Platform::strcpy_s(pszBuffer, uiBufferSize, definition->GetResourceType());
-    } else if (resource == ResourceTypes::NO_RESOURCE) {
-        Platform::strcpy_s(pszBuffer, uiBufferSize, "No Resource");
-    } else {
-        Platform::snprintf(pszBuffer, uiBufferSize, "Invalid Resource (%d)", static_cast<int>(resource));
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        const auto resource = GetResource();
+        const auto* definition = Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
+        if (definition) {
+            Platform::strcpy_s(pszBuffer, uiBufferSize, definition->GetResourceType());
+        } else if (resource == ResourceTypes::NO_RESOURCE) {
+            Platform::strcpy_s(pszBuffer, uiBufferSize, "No Resource");
+        } else {
+            Platform::snprintf(pszBuffer, uiBufferSize, "Invalid Resource (%d)", static_cast<int>(resource));
+        }
+        return pszBuffer;
     }
     return pszBuffer;
 }
 
 // Linux XP2 RVA 0x2c73780
 const char* Resources::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    const char* pszName = GameCore::Types::GetName(GetResource());
-    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        const char* pszName = GameCore::Types::GetName(GetResource());
+        if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+        return pszBuffer;
+    }
     return pszBuffer;
 }
 
 // Linux XP2 RVA 0x2c737c0
 const char* Resources::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    const char* pszName = GameCore::Types::GetDisplayName(GetResource());
-    if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        const char* pszName = GameCore::Types::GetDisplayName(GetResource());
+        if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
+        return pszBuffer;
+    }
     return pszBuffer;
 }
 

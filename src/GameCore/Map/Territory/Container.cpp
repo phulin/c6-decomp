@@ -220,7 +220,8 @@ int Container::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
 const GameCore::Map::Territory::Instance * Container::GetAtPlot(int iPlotIndex) const {
     if (unsigned(iPlotIndex) >= m_kPlotTerritories.size()) return nullptr;
     const auto id = m_kPlotTerritories[iPlotIndex];
-    return id == ~0u ? nullptr : m_kTerritories.Find(id);
+    if (id != ~0u) return m_kTerritories.Find(id);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d1eaa0
@@ -232,7 +233,8 @@ const GameCore::Map::Territory::Instance * Container::GetAtPlot(const GameCore::
 GameCore::Map::Territory::Instance * Container::EditAtPlot(int iPlotIndex) {
     if (unsigned(iPlotIndex) >= m_kPlotTerritories.size()) return nullptr;
     const auto id = m_kPlotTerritories[iPlotIndex];
-    return id == ~0u ? nullptr : m_kTerritories.Find(id);
+    if (id != ~0u) return m_kTerritories.Find(id);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2d1eb20

@@ -225,10 +225,12 @@ FixedPoint Instance::GetHousingSurplusReduction(int surplus) {
 // Linux XP2 RVA 0x2be3500
 FixedPoint Instance::GetHappinessGrowthModifier(HappinessTypes type) {
     const FixedPoint zero(0);
-    if (type == HappinessTypes::NO_HAPPINESS_LEVEL) return zero;
-    const auto* row = Definitions::GetHappinessDefinitions().At(static_cast<uint>(type));
-    if (!row || !row->GetGrowthModifier().IsValid()) return zero;
-    return FixedPoint(row->GetGrowthModifier().Get());
+    if (type != HappinessTypes::NO_HAPPINESS_LEVEL) {
+        const auto* row = Definitions::GetHappinessDefinitions().At(static_cast<uint>(type));
+        if (!row || !row->GetGrowthModifier().IsValid()) return zero;
+        return FixedPoint(row->GetGrowthModifier().Get());
+    }
+    return zero;
 }
 
 // Linux XP2 RVA 0x2be3590
@@ -261,7 +263,8 @@ FixedPoint Instance::GetPowerYieldModifier(YieldTypes, const City::Instance&) { 
 // Linux XP2 RVA 0x2be36c0
 bool Instance::IsSpecialtyDistrict(DistrictTypes type) {
     const auto* row = Definitions::GetDistrictDefinitions().At(static_cast<uint>(type));
-    return row && row->IsRequiresPopulation();
+    if (row) return row->IsRequiresPopulation();
+    return false;
 }
 
 // Linux XP2 RVA 0x2be38f0
@@ -279,9 +282,11 @@ int Instance::GetFavorCostOfVotes(int votes) {
 
 // Linux XP2 RVA 0x2be5280
 int Instance::GetMaxVoteswithFavor(int favor) {
-    if (favor <= 0) return 1;
-    const float scaled = 4.0f * favor / AdjustForGameSpeed(5);
-    return static_cast<int>((std::sqrt(scaled + 1.0f) + 1.0f) * 0.5f);
+    if (favor > 0) {
+        const float scaled = 4.0f * favor / AdjustForGameSpeed(5);
+        return static_cast<int>((std::sqrt(scaled + 1.0f) + 1.0f) * 0.5f);
+    }
+    return 1;
 }
 
 // Linux XP2 RVA 0x2be5300
@@ -489,8 +494,8 @@ int Instance::CalculatePurchaseCostFromProductionCost(int productionCost, GameCo
 // Linux XP2 RVA 0x2be3780
 int Instance::CalculateHarvestYield(int iBaseAmount, const GameCore::Player::Instance* pkPlayer,
                                     const GameCore::Map::Plot::Instance* pkPlot) {
-    int iPercentResearched = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
     const int iPercentCivics = pkPlayer->GetCulture().GetPercentCompleteAllCivics();
+    int iPercentResearched = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
     if (iPercentResearched < iPercentCivics) iPercentResearched = iPercentCivics;
     const int iGameCostEscalation = Context::Globals::GetParameters()->GAME_COST_ESCALATION();
     int iAmount = ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
@@ -544,8 +549,7 @@ void Instance::CalculateTradeRouteOriginYields(
     GameCore::Trade::Manager& rTradeManager = GameCore::Trade::Manager::Edit();
     rTradeManager.CalculateOriginYieldsFromPotentialRoute(originCity, destinationCity, outYields);
     uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
-    auto* storage = static_cast<GameCore::FixedPoint*>(__builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
-    GameCore::FixedPointBufferVector aYields(storage, uiYieldCount);
+    GameCore::FixedPointBufferVector aYields(static_cast<GameCore::FixedPoint*>(__builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount)), uiYieldCount);
     rTradeManager.CalculateOriginYieldsFromAttachingResource(originCity, destinationCity, &aYields, resource);
     GameCore::Rules::Add(outYields, aYields);
     if (!ignorePath) {
@@ -558,13 +562,13 @@ void Instance::CalculateTradeRouteOriginYields(
     const auto& kOriginCityTrade = Context::Globals::GetPlayer(originCity.GetOwner()).GetTrade();
     for (uint yieldType = 0; yieldType < uiYieldCount; ++yieldType) {
         const auto type = static_cast<GameCore::YieldTypes>(yieldType);
-        if (originCity.GetOwner() == destinationCity.GetOwner()) {
-            (*outYields)[yieldType] = (*outYields)[yieldType] *
-                kOriginCityTrade.GetOriginYieldModifier(type);
-        } else {
+        if (originCity.GetOwner() != destinationCity.GetOwner()) {
             (*outYields)[yieldType] = (*outYields)[yieldType] *
                 kOriginCityTrade.GetOriginYieldModifier(type) *
                 kOriginCityTrade.GetInternationalYieldModifier(type);
+        } else {
+            (*outYields)[yieldType] = (*outYields)[yieldType] *
+                kOriginCityTrade.GetOriginYieldModifier(type);
         }
     }
 }
@@ -586,7 +590,7 @@ GameCore::FixedPoint Instance::CalculateTradeRouteDestinationYield(
         originCity, destinationCity, yield, resource, !ignorePath);
     if (originCity != destinationCity) {
         const auto& kDestinationCityTrade = Context::Globals::GetPlayer(destinationCity.GetOwner()).GetTrade();
-        destinationAmount = destinationAmount * kDestinationCityTrade.GetInternationalYieldModifier(yield);
+        destinationAmount *= kDestinationCityTrade.GetInternationalYieldModifier(yield);
     }
     const auto& kDestinationCityTrade = Context::Globals::GetPlayer(destinationCity.GetOwner()).GetTrade();
     destinationAmount = destinationAmount * kDestinationCityTrade.GetDestinationYieldModifier(yield);
@@ -603,8 +607,7 @@ void Instance::CalculateTradeRouteDestinationYields(
     GameCore::Trade::Manager& rTradeManager = GameCore::Trade::Manager::Edit();
     rTradeManager.CalculateDestinationYieldsFromPotentialRoute(originCity, destinationCity, outYields);
     uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
-    auto* storage = static_cast<GameCore::FixedPoint*>(__builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
-    GameCore::FixedPointBufferVector aYields(storage, uiYieldCount);
+    GameCore::FixedPointBufferVector aYields(static_cast<GameCore::FixedPoint*>(__builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount)), uiYieldCount);
     rTradeManager.CalculateDestinationYieldsFromAttachingResource(originCity, destinationCity, &aYields, resource);
     GameCore::Rules::Add(outYields, aYields);
     if (!ignorePath) {
@@ -617,13 +620,13 @@ void Instance::CalculateTradeRouteDestinationYields(
     const auto& kDestinationCityTrade = Context::Globals::GetPlayer(destinationCity.GetOwner()).GetTrade();
     for (uint yieldType = 0; yieldType < uiYieldCount; ++yieldType) {
         const auto type = static_cast<GameCore::YieldTypes>(yieldType);
-        if (originCity.GetOwner() == destinationCity.GetOwner()) {
-            (*outYields)[yieldType] = (*outYields)[yieldType] *
-                kDestinationCityTrade.GetDestinationYieldModifier(type);
-        } else {
+        if (originCity.GetOwner() != destinationCity.GetOwner()) {
             (*outYields)[yieldType] = (*outYields)[yieldType] *
                 kDestinationCityTrade.GetDestinationYieldModifier(type) *
                 kDestinationCityTrade.GetInternationalYieldModifier(type);
+        } else {
+            (*outYields)[yieldType] = (*outYields)[yieldType] *
+                kDestinationCityTrade.GetDestinationYieldModifier(type);
         }
     }
 }

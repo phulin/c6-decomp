@@ -108,39 +108,38 @@ int Area::Builder::JoinArea(GameCore::Pathfinder::WorkingNode *,
                             int data,
                             const void *,
                             GameCore::Pathfinder::Instance *) {
-    if (data != 3) {
+    if (data == 3) {
+        GameCore::Map::Plot::Instance * plot =
+            m_pkParent->EditPlotUnchecked(node->m_iX, node->m_iY);
+        plot->m_pkArea = m_pkBuildArea;
+        m_pkBuildArea->ChangePlotCount(1);
+
+        if (plot->IsCoastalLand(-1)) {
+            m_pkBuildArea->ChangeCoastalPlotCount(1);
+            if (plot->IsHills() || plot->IsMountain()) {
+                m_pkBuildArea->ChangeCoastalHillMountainCount(1);
+            }
+        }
+
+        if (plot->IsNEOfRiver() || plot->IsWOfRiver() || plot->IsNWOfRiver()) {
+            m_pkBuildArea->ChangeRiverEdgeCount(1);
+        }
+
+        const GameCore::ResourceTypes resource = plot->GetResourceType();
+        if (resource != static_cast<GameCore::ResourceTypes>(-1)) {
+            m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
+        }
+        if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
+            m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
+        }
+
+        if (plot->IsNaturalWonder()) {
+            const GameCore::Map::FeatureLayout * layout = plot->GetFeatureLayout();
+            if (layout == nullptr || plot->GetIndex() == layout->GetLowestPlotIndex()) {
+                m_pkBuildArea->ChangeNaturalWonderCount(1);
+            }
+        }
         return 1;
-    }
-
-    GameCore::Map::Plot::Instance * plot =
-        m_pkParent->EditPlotUnchecked(node->m_iX, node->m_iY);
-    plot->m_pkArea = m_pkBuildArea;
-    m_pkBuildArea->ChangePlotCount(1);
-
-    if (plot->IsCoastalLand(-1)) {
-        m_pkBuildArea->ChangeCoastalPlotCount(1);
-        if (plot->IsHills() || plot->IsMountain()) {
-            m_pkBuildArea->ChangeCoastalHillMountainCount(1);
-        }
-    }
-
-    if (plot->IsNEOfRiver() || plot->IsWOfRiver() || plot->IsNWOfRiver()) {
-        m_pkBuildArea->ChangeRiverEdgeCount(1);
-    }
-
-    const GameCore::ResourceTypes resource = plot->GetResourceType();
-    if (resource != static_cast<GameCore::ResourceTypes>(-1)) {
-        m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
-    }
-    if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
-        m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
-    }
-
-    if (plot->IsNaturalWonder()) {
-        const GameCore::Map::FeatureLayout * layout = plot->GetFeatureLayout();
-        if (layout == nullptr || plot->GetIndex() == layout->GetLowestPlotIndex()) {
-            m_pkBuildArea->ChangeNaturalWonderCount(1);
-        }
     }
     return 1;
 }
@@ -168,22 +167,7 @@ void Area::Builder::Calculate() {
             continue;
         }
 
-        if (plot->GetArea() != nullptr) {
-            GameCore::Map::Area::Instance * area = plot->GetArea();
-            GameCore::Map::Area::Boundaries boundaries = area->GetBoundaries();
-            const int x = plot->GetX();
-            const int y = plot->GetY();
-            if (x < boundaries.m_iWestEdge) {
-                boundaries.m_iWestEdge = x;
-            } else if (x > boundaries.m_iEastEdge) {
-                boundaries.m_iEastEdge = x;
-            } else if (y < boundaries.m_iSouthEdge) {
-                boundaries.m_iSouthEdge = y;
-            } else if (y > boundaries.m_iNorthEdge) {
-                boundaries.m_iNorthEdge = y;
-            }
-            area->SetBoundaries(boundaries);
-        } else {
+        if (plot->GetArea() == nullptr) {
             GameCore::Map::Area::Instance * area = m_pkParent->EditAreas().Add();
             const int areaID = area->GetID();
             area->Initialize(areaID, plot->IsWater());
@@ -202,6 +186,21 @@ void Area::Builder::Calculate() {
             boundaries.m_iWestEdge = plot->GetX();
             boundaries.m_iNorthEdge = plot->GetY();
             boundaries.m_iSouthEdge = plot->GetY();
+            area->SetBoundaries(boundaries);
+        } else {
+            GameCore::Map::Area::Instance * area = plot->GetArea();
+            GameCore::Map::Area::Boundaries boundaries = area->GetBoundaries();
+            const int x = plot->GetX();
+            const int y = plot->GetY();
+            if (x < boundaries.m_iWestEdge) {
+                boundaries.m_iWestEdge = x;
+            } else if (x > boundaries.m_iEastEdge) {
+                boundaries.m_iEastEdge = x;
+            } else if (y < boundaries.m_iSouthEdge) {
+                boundaries.m_iSouthEdge = y;
+            } else if (y > boundaries.m_iNorthEdge) {
+                boundaries.m_iNorthEdge = y;
+            }
             area->SetBoundaries(boundaries);
         }
     }

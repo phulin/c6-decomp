@@ -238,25 +238,27 @@ bool Manager::InitializeVisualState(GameCore::Game::Component::VisualStateSequen
 
 // Linux XP2 RVA 0x2647080
 bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence sequence) {
-    if (!IsActive()) return false;
-    if (sequence != GameCore::Game::Component::VisualStateSequence::PostPlayer) return true;
-    const GameCore::Map::Instance & kMap = Map::GetInstance();
-    const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
-    int iResourceCount;
-    unsigned int iResourceHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
-    int i;
-    for (i = 0; i < m_iNumResources; ++i) {
-        iResourceCount = kMap.GetResourceCount(static_cast<GameCore::ResourceTypes>(i));
-        m_aMapResources.edit()[static_cast<unsigned int>(i)] = iResourceCount;
-        if (iResourceCount <= 0) continue;
-        const GameCore::Definition::Resource * resource =
-            kResources.At(static_cast<unsigned int>(i));
-        if (resource->GetResourceClassTypeHash() != iResourceHash) continue;
-        HandleLogging(::String::Basic("Initial Resources"),
-                      static_cast<GameCore::ResourceTypes>(i), iResourceCount,
-                      GameCore::PlayerTypes(-1));
+    if (IsActive()) {
+        if (sequence != GameCore::Game::Component::VisualStateSequence::PostPlayer) return true;
+        const GameCore::Map::Instance & kMap = Map::GetInstance();
+        const GameCore::Definition::ResourceCollection & kResources = Definitions::GetResourceDefinitions();
+        int iResourceCount;
+        unsigned int iResourceHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+        int i;
+        for (i = 0; i < m_iNumResources; ++i) {
+            iResourceCount = kMap.GetResourceCount(static_cast<GameCore::ResourceTypes>(i));
+            m_aMapResources.edit()[static_cast<unsigned int>(i)] = iResourceCount;
+            if (iResourceCount <= 0) continue;
+            const GameCore::Definition::Resource * resource =
+                kResources.At(static_cast<unsigned int>(i));
+            if (resource->GetResourceClassTypeHash() != iResourceHash) continue;
+            HandleLogging(::String::Basic("Initial Resources"),
+                          static_cast<GameCore::ResourceTypes>(i), iResourceCount,
+                          GameCore::PlayerTypes(-1));
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x26472e0

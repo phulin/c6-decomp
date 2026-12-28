@@ -59,36 +59,36 @@ bool RenewAlliance::IsValid() const {
         return false;
     if (from->GetID() == to->GetID())
         return false;
-    if (!m_bState)
-        return true;
+    if (m_bState) {
+        const GameCore::AllianceTypes allianceType =
+            GameCore::Game::DiplomaticRelations::Get().GetAllianceType(
+                from->GetID(), to->GetID());
+        if (allianceType == static_cast<GameCore::AllianceTypes>(-1))
+            return false;
 
-    const GameCore::AllianceTypes allianceType =
-        GameCore::Game::DiplomaticRelations::Get().GetAllianceType(
-            from->GetID(), to->GetID());
-    if (allianceType == static_cast<GameCore::AllianceTypes>(-1))
-        return false;
+        const GameCore::Definition::Alliance* alliance =
+            GameCore::Definitions::GetAllianceDefinitions().At(
+                static_cast<uint32>(allianceType));
+        if (!alliance)
+            return false;
 
-    const GameCore::Definition::Alliance* alliance =
-        GameCore::Definitions::GetAllianceDefinitions().At(
-            static_cast<uint32>(allianceType));
-    if (!alliance)
-        return false;
-
-    const auto& actions = alliance->GetActionCollection();
-    auto action = actions.begin();
-    const auto end = actions.end();
-    while (action != end) {
-        const GameCore::Definition::DiplomaticAction* definition = *action;
-        if (definition) {
-            const auto actionIndex = definition->GetCollectionIndex();
-            const auto& diplomacy = from->GetDiplomacy();
-            return diplomacy.IsDiplomaticActionValid(
-                static_cast<GameCore::AI::DiplomaticActions>(actionIndex),
-                to->GetID(), false, false, false, nullptr, true);
+        const auto& actions = alliance->GetActionCollection();
+        auto action = actions.begin();
+        const auto end = actions.end();
+        while (action != end) {
+            const GameCore::Definition::DiplomaticAction* definition = *action;
+            if (definition) {
+                const auto actionIndex = definition->GetCollectionIndex();
+                const auto& diplomacy = from->GetDiplomacy();
+                return diplomacy.IsDiplomaticActionValid(
+                    static_cast<GameCore::AI::DiplomaticActions>(actionIndex),
+                    to->GetID(), false, false, false, nullptr, true);
+            }
+            ++action;
         }
-        ++action;
+        return false;
     }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x290e770

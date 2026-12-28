@@ -174,9 +174,7 @@ bool GreatPerson::CanActivate(GameCore::PlotCoord loc, GameCore::Requirements::R
         return false;
     }
     const GameCore::Definition::GreatPersonIndividual * individualDef = GetIndividualDefinition();
-    const GameCore::PlayerTypes owner = m_pUnit->GetOwner();
-    const bool isFoundReligion = m_pUnit->GetDefinition()->IsFoundReligion();
-    return CanActivate(individualDef, owner, isFoundReligion, loc, res);
+    return CanActivate(individualDef, m_pUnit->GetOwner(), m_pUnit->GetDefinition()->IsFoundReligion(), loc, res);
 }
 
 // Linux XP2 RVA 0x2c1abf0
@@ -207,12 +205,10 @@ void GreatPerson::GetActivationPlots(GameCore::Unit::Movement::PlotList & plotLi
         plotList.push_back(GameCore::Unit::Movement::PlotEntry(plot->GetIndex()));
     };
     if (range != -1) {
-        const GameCore::Map::Plot::Instance * unitPlot = m_pUnit->GetPlot();
-        map.IterateNeighbors(unitPlot, static_cast<unsigned int>(range), checkPlot);
+        map.IterateNeighbors(m_pUnit->GetPlot(), static_cast<unsigned int>(range), checkPlot);
         return;
     }
-    const int plotCount = map.GetPlotCount();
-    for (int i = 0; i < plotCount; ++i) checkPlot(map.GetPlot(i));
+    for (int i = 0; i < map.GetPlotCount(); ++i) checkPlot(map.GetPlot(i));
 }
 
 // Linux XP2 RVA 0x2c1ae90

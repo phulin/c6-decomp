@@ -196,24 +196,25 @@ GameCore::AI::BehaviorTree::BehaviorTree* Manager::CreateBehaviorTree(
     const ::String::Basic& ownerName,
     GameCore::AI::BehaviorTree::BehaviorTree* parentTree,
     const char* parentTag) {
-    if (parentTree) return nullptr;
-
-    GameCore::AI::BehaviorTree::BehaviorTree* newTree = nullptr;
-    if (!m_player->IsHuman()) {
-        GameCore::IDType treeId = m_behaviorTrees.Add(&newTree);
-        if (newTree) {
-            ::String::Basic dataTag;
-            dataTag.Format("%d", treeId);
-            GameCore::AI::BehaviorTree::Factory::Get().CopyBehaviorTree(
-                *newTree, treeName, ownerName, *this);
-            if (!newTree->IsInitialized()) {
-                m_behaviorTrees.Remove(treeId);
-                newTree = nullptr;
+    if (!parentTree) {
+        GameCore::AI::BehaviorTree::BehaviorTree* newTree = nullptr;
+        if (!m_player->IsHuman()) {
+            GameCore::IDType treeId = m_behaviorTrees.Add(&newTree);
+            if (newTree) {
+                ::String::Basic dataTag;
+                dataTag.Format("%d", treeId);
+                GameCore::AI::BehaviorTree::Factory::Get().CopyBehaviorTree(
+                    *newTree, treeName, ownerName, *this);
+                if (!newTree->IsInitialized()) {
+                    m_behaviorTrees.Remove(treeId);
+                    newTree = nullptr;
+                }
+                if (newTree) newTree->InitializeTreeId(treeId);
             }
-            if (newTree) newTree->InitializeTreeId(treeId);
         }
+        return newTree;
     }
-    return newTree;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x26e4ea0
@@ -251,7 +252,7 @@ void Manager::Reset() {
 // Linux XP2 RVA 0x26e4fc0
 void Manager::OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis* trigger) {
     if (aiEvent == GameCore::AI::AiEvent::NO_AI_EVENT) return;
-    if (static_cast<int>(m_triggeredTrees.size()) <= static_cast<int>(aiEvent)) return;
+    if (static_cast<int>(aiEvent) >= static_cast<int>(m_triggeredTrees.size())) return;
 
     const auto& eventRef =
         GameCore::Definitions::GetAiEventDefinitions().At(static_cast<int>(aiEvent));
@@ -260,10 +261,9 @@ void Manager::OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifie
 
         GameCore::AI::BehaviorTree::BehaviorTree* tree;
         {
-            ::String::Basic treeName(
-                m_triggeredTrees[static_cast<int>(aiEvent)].TreeName.c_str());
             ::String::Basic ownerName(eventRef->GetEventType());
-            tree = CreateOneUseBehaviorTree(treeName, ownerName);
+            tree = CreateOneUseBehaviorTree((
+                m_triggeredTrees[static_cast<int>(aiEvent)].TreeName.c_str()), ownerName);
         }
         if (!tree) return;
         tree->AddToAiControl(

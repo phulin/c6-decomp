@@ -462,7 +462,6 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     m_turnsInEnemyTerritory = 0;
     m_maxNumScouts = 1;
     const auto & tribeDef = Definitions::GetBarbarianTribeNameDefinitions().At(uint(tribeType));
-    const auto & tribeTypeDef = tribeDef->GetTribeTypeReference();
     if (tribeDef->GetNumScouts().IsValid()) m_maxNumScouts = tribeDef->GetNumScouts().Get();
     m_maxStandardMilitaryUnits = 5;
     if (tribeDef->GetNumMilitary().IsValid())
@@ -474,7 +473,7 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     if (tribeDef->GetPercentRangedUnits().IsValid())
         m_percentRangedUnits = tribeDef->GetPercentRangedUnits().Get();
     else
-        m_percentRangedUnits = tribeTypeDef->GetPercentRangedUnits();
+        m_percentRangedUnits = tribeDef->GetTribeTypeReference()->GetPercentRangedUnits();
 
     if (campLocation.IsValid()) {
         auto * configuration = Context::Globals::GetConfiguration();
@@ -562,20 +561,22 @@ bool Instance::StartCityAttackBehaviorTree(const AI::GameModifierAnalysis & trig
     auto & military = m_player->GetMilitaryAI();
     const uint operationHash = Utilities::MakeHash(operation);
     auto * started = military.StartMilitaryOperation(operationHash, trigger.City->GetLocation(), true);
-    if (!started) return false;
-    started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
-    started->SetEnemyPlayer(trigger.City->GetOwner());
-    auto & behaviorManager = m_player->GetBehaviorTreeManager();
-    auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
-    if (behaviorTree) {
-        behaviorTree->AssignTrigger(trigger);
-        String::Basic ownerName;
-        ownerName.Format("Tribe %d", m_tribeIndex);
-        behaviorTree->ChangeOwnerName(ownerName);
-        m_cityAttackBehaviorTree = behaviorTree->GetTreeId();
+    if (started) {
+        started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
+        started->SetEnemyPlayer(trigger.City->GetOwner());
+        auto & behaviorManager = m_player->GetBehaviorTreeManager();
+        auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
+        if (behaviorTree) {
+            behaviorTree->AssignTrigger(trigger);
+            String::Basic ownerName;
+            ownerName.Format("Tribe %d", m_tribeIndex);
+            behaviorTree->ChangeOwnerName(ownerName);
+            m_cityAttackBehaviorTree = behaviorTree->GetTreeId();
+        }
+        Context::Globals::GetGame()->GetSignals().OnBarbarianInvasionStarted.Dispatch(m_tribeName, trigger.City);
+        return true;
     }
-    Context::Globals::GetGame()->GetSignals().OnBarbarianInvasionStarted.Dispatch(m_tribeName, trigger.City);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2826d80
@@ -590,20 +591,22 @@ bool Instance::StartRaidingBehaviorTree(const AI::GameModifierAnalysis & trigger
     auto & military = m_player->GetMilitaryAI();
     const uint treeHash = Utilities::MakeHash(treeName);
     auto * started = military.StartMilitaryOperation(treeHash, trigger.City->GetLocation(), true);
-    if (!started) return false;
-    started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
-    auto & behaviorManager = m_player->GetBehaviorTreeManager();
-    auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
-    if (behaviorTree) {
-        behaviorTree->AssignTrigger(trigger);
-        String::Basic ownerName;
-        ownerName.Format("Tribe %d", m_tribeIndex);
-        behaviorTree->ChangeOwnerName(ownerName);
-        m_raidingBehaviorTree = behaviorTree->GetTreeId();
+    if (started) {
+        started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
+        auto & behaviorManager = m_player->GetBehaviorTreeManager();
+        auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
+        if (behaviorTree) {
+            behaviorTree->AssignTrigger(trigger);
+            String::Basic ownerName;
+            ownerName.Format("Tribe %d", m_tribeIndex);
+            behaviorTree->ChangeOwnerName(ownerName);
+            m_raidingBehaviorTree = behaviorTree->GetTreeId();
+        }
+        ResetRaidScore();
+        Context::Globals::GetGame()->GetSignals().OnBarbarianRaidStarted.Dispatch(m_tribeName, trigger.City);
+        return true;
     }
-    ResetRaidScore();
-    Context::Globals::GetGame()->GetSignals().OnBarbarianRaidStarted.Dispatch(m_tribeName, trigger.City);
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2827970
@@ -654,7 +657,7 @@ void Instance::OnTurnActivate() {
         if (IsConversionEnabled()) {
             const int chance = game->GetParameters().BARBARIAN_CLANS_CIV_CONVERSION_INCREMENT_CHANCE();
             const int roll = game->GetRandNum(100, "[BarbarianTribe_Instance] Conversion Point Chance");
-            if (chance < roll) {
+            if (roll > chance) {
                 const int logPoints = int(::logf(float(m_iConversionPoints)));
                 const int increment = logPoints < 2 ? 1 : int(::logf(float(m_iConversionPoints)));
                 m_iConversionPoints += increment;

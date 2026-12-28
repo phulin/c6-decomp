@@ -193,10 +193,12 @@ FAutoArchive * CityManager::CreateCityBuildAi(
         GameCore::Context::Globals::GetPlayer(cityAiID.GetPlayer());
     GameCore::AI::CityManager & cityAiManager = player.GetCityManager();
     GameCore::AI::CityBuild * cityBuild = cityAiManager.m_cityAis.AddAt(cityAiID.GetID());
-    if (!cityBuild) return nullptr;
-    cityBuild->GetAutoArchive().load(archiveData);
-    cityBuild->PostAutoArchiveCreate();
-    return &cityBuild->GetAutoArchive();
+    if (cityBuild) {
+        cityBuild->GetAutoArchive().load(archiveData);
+        cityBuild->PostAutoArchiveCreate();
+        return &cityBuild->GetAutoArchive();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x1fd00c0
@@ -234,7 +236,7 @@ GameCore::AI::OffTurnProcessingStatus CityManager::DoOffTurn(
         m_cityYieldsCalculated = true;
     }
     for (auto& cityAi : m_cityAis) {
-        status = std::max(status, cityAi.DoOffTurn(shouldContinue));
+        status = std::max(cityAi.DoOffTurn(shouldContinue), status);
     }
     return status;
 }

@@ -225,10 +225,9 @@ void WMDStrike::SetParameters(const GameCore::PlotCoord& kLocation, SharedParame
 bool WMDStrike::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {
     const bool first = SharedParameters::SingleLocation::Read(parameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
     const bool second = SharedParameters::SingleLocation::Read(parameters, 0x24704b93u, 0x3d6b7ad2u, &kLocation1);
-    const bool success = first && second;
     if (const auto* type = parameters.FindVariant(0xa7c79e07u))
         eWMDType = static_cast<WMDTypes>(type->GetValue().m_iValue);
-    return success;
+    return (first && second);
 }
 
 // Linux XP2 RVA 0x281f340

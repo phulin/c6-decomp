@@ -226,15 +226,15 @@ void MayhemTracker::LogDeath(const GameCore::District::Instance * attacker,
 
     GameCore::Interfaces::ILogFile1 * log =
         Context::Globals::GetLogging()->GetLogFile(AI_MAYHEM_TRACKER);
-    if (log) {
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
-            Context::Globals::GetGame()->GetCurrentGameTurn(), "Death",
-            attacker->GetOwner(),
-            Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(attacker->GetType()))->GetDistrictType(),
-            deadUnit->GetOwner(),
-            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(deadUnit->GetType()))->GetUnitType(),
-            newMayhem, m_currentMayhem);
-    }
+    if (!log) return;
+    log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f",
+        Context::Globals::GetGame()->GetCurrentGameTurn(), "Death",
+        attacker->GetOwner(),
+        Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(attacker->GetType()))->GetDistrictType(),
+        deadUnit->GetOwner(),
+        Definitions::GetUnitDefinitions().At(static_cast<unsigned>(deadUnit->GetType()))->GetUnitType(),
+        newMayhem, m_currentMayhem);
+
 }
 
 // Linux XP2 RVA 0x20f4af0

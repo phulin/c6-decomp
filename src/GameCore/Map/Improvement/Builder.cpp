@@ -527,35 +527,35 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
 
 // Linux XP2 RVA 0x2a397f0
 bool Builder::CanEverHave(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer) {
-    if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
-        auto* pkPlayer = &Context::Globals::GetPlayer(ePlayer);
-        const auto* improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
-        if (!improvement) return false;
-        const auto& traitRef = improvement->GetTraitReference();
-        if (traitRef) {
-            auto* context = Context::Globals::GetContext();
-            const auto& configuration = context->GetConfiguration();
-            const auto civilizationType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
-                                              .GetCivilizationTypeID();
-            const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
-                static_cast<unsigned int>(civilizationType));
-            const auto leaderType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
-                                        .GetLeaderTypeID();
-            const GameCore::Definition::LeaderReference leader =
-                Definitions::GetLeaderDefinitions().Find(static_cast<unsigned int>(leaderType));
-            if (!civilization || !leader) return false;
-            if (!civilization->GetTraitCollection().Contains(traitRef) &&
-                !leader->GetTraitCollection().Contains(traitRef)) return false;
-        }
-        return true;
+    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1)) return false;
+    auto* pkPlayer = &Context::Globals::GetPlayer(ePlayer);
+    const auto* improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
+    if (!improvement) return false;
+    const auto& traitRef = improvement->GetTraitReference();
+    if (traitRef) {
+        auto* context = Context::Globals::GetContext();
+        const auto& configuration = context->GetConfiguration();
+        const auto civilizationType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
+                                          .GetCivilizationTypeID();
+        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+            static_cast<unsigned int>(civilizationType));
+        const auto leaderType = configuration.GetPlayerConfiguration(static_cast<unsigned int>(pkPlayer->GetID()))
+                                    .GetLeaderTypeID();
+        const GameCore::Definition::LeaderReference leader =
+            Definitions::GetLeaderDefinitions().Find(static_cast<unsigned int>(leaderType));
+        if (!civilization) return false;
+        if (!leader) return false;
+        if (!civilization->GetTraitCollection().Contains(traitRef) &&
+            !leader->GetTraitCollection().Contains(traitRef)) return false;
     }
-    return false;
+    return true;
+
 }
 
 // Linux XP2 RVA 0x2a3d0b0
 GameCore::ImprovementTypes Builder::GetBarbarianCampImprovement() const {
-    const int count = Definitions::GetImprovementDefinitions().GetCount();
     GameCore::ImprovementTypes result = static_cast<GameCore::ImprovementTypes>(-1);
+    const int count = Definitions::GetImprovementDefinitions().GetCount();
     for (int i = 0; i < count; ++i) {
         if (Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(i))->IsBarbarianCamp()) {
             result = static_cast<GameCore::ImprovementTypes>(i);
@@ -637,9 +637,8 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
         const auto now = visibility.GetRevealedImprovementType(observer, i);
         const auto before = visibility.GetRevealedImprovementType(ePrevPlayer, i);
         if (now == static_cast<GameCore::ImprovementTypes>(-1) && before == static_cast<GameCore::ImprovementTypes>(-1)) continue;
-        const auto oldState = previous.GetRevealedState(static_cast<unsigned int>(i));
         const auto state = current.GetRevealedState(static_cast<unsigned int>(i));
-        if ((now != before || oldState != state) && (now != static_cast<GameCore::ImprovementTypes>(-1) || before != static_cast<GameCore::ImprovementTypes>(-1)))
+        if ((now != before || previous.GetRevealedState(static_cast<unsigned int>(i)) != state) && (now != static_cast<GameCore::ImprovementTypes>(-1) || before != static_cast<GameCore::ImprovementTypes>(-1)))
             Reporting::Event::Send(0xf391d7b3, plot->GetLocation(), static_cast<int>(state));
     }
     return true;
@@ -673,17 +672,19 @@ bool Builder::InvalidAdjacentFeature(const GameCore::Map::Plot::Instance* pkPlot
                                      GameCore::ImprovementTypes eImprovement) const {
     const auto* improvement = Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(eImprovement));
     const auto& invalidAdjacentFeatures = improvement->GetInvalidAdjacentFeature();
-    if (invalidAdjacentFeatures.GetCount() == 0) return false;
-    const auto* map = Context::Globals::GetMap();
-    for (const auto* row : invalidAdjacentFeatures) {
-        if (!row) continue;
-        const auto* feature = row->GetFeatureReference();
-        const auto invalidFeatureType = static_cast<GameCore::FeatureTypes>(feature->GetCollectionIndex());
-        for (int i = 0; i < 6; ++i) {
-            const auto* adjacent = map->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(),
-                                                        static_cast<GameCore::DirectionTypes>(i));
-            if (adjacent && adjacent->GetFeatureType() == invalidFeatureType) return true;
+    if (invalidAdjacentFeatures.GetCount() != 0) {
+        const auto* map = Context::Globals::GetMap();
+        for (const auto* row : invalidAdjacentFeatures) {
+            if (!row) continue;
+            const auto* feature = row->GetFeatureReference();
+            const auto invalidFeatureType = static_cast<GameCore::FeatureTypes>(feature->GetCollectionIndex());
+            for (int i = 0; i < 6; ++i) {
+                const auto* adjacent = map->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(),
+                                                            static_cast<GameCore::DirectionTypes>(i));
+                if (adjacent && adjacent->GetFeatureType() == invalidFeatureType) return true;
+            }
         }
+        return false;
     }
     return false;
 }
@@ -1279,49 +1280,50 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
     const auto oldWonder = attributes.GetWonderType();
     const auto oldImprovement = pkPlot->GetImprovementType();
     bool result = false;
-    if (oldWonder == eNewValue) return result;
-    pkPlot->GetArea();
-    const auto owner = pkPlot->GetOwner();
-    if (oldImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
-        SetImprovementPillaged(pkPlot, false, static_cast<GameCore::PlayerTypes>(-1));
-        SetImprovementType(pkPlot, static_cast<GameCore::ImprovementTypes>(-1), eBuilder,
-                           static_cast<GameCore::DirectionTypes>(-1), false);
-    }
-    const auto owningCity = attributes.GetOwningCity();
-    auto* city = City::CManager::EditCity(owningCity);
-    if (!city) {
-        attributes.SetWonderType(static_cast<GameCore::BuildingTypes>(-1));
-        return false;
-    }
-    if (eNewValue != static_cast<GameCore::BuildingTypes>(-1)) {
-        const auto* building = Definitions::GetBuildingDefinitions().At(static_cast<unsigned int>(eNewValue));
-        if (!building) return false;
-        auto* district = city->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
-        const auto* canal = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
-        if (!district && canal) {
-            city->EditBuildQueue().CreateDistrict(static_cast<GameCore::DistrictTypes>(static_cast<int>(canal->GetCollectionIndex())),
-                                                  pkPlot->GetLocation(), 100);
-            district = city->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
+    if (oldWonder != eNewValue) {
+        pkPlot->GetArea();
+        const auto owner = pkPlot->GetOwner();
+        if (oldImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
+            SetImprovementPillaged(pkPlot, false, static_cast<GameCore::PlayerTypes>(-1));
+            SetImprovementType(pkPlot, static_cast<GameCore::ImprovementTypes>(-1), eBuilder,
+                               static_cast<GameCore::DirectionTypes>(-1), false);
         }
-        if (!district) return false;
-        attributes.SetWonderType(eNewValue);
-        result = true;
-        auto& visibility = Context::Globals::GetPlayerVisibility();
-        if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
-            const auto observer = Context::Globals::GetLocalObserver();
-            if (visibility.GetRevealedResourceType(observer, pkPlot->GetIndex()) != static_cast<GameCore::ResourceTypes>(-1))
-                Reporting::Event::Send(0x9aea8529, pkPlot->GetLocation(), 0);
-        }
-    } else {
-        attributes.SetWonderType(eNewValue);
-        result = true;
         const auto owningCity = attributes.GetOwningCity();
-        auto* owningCityInstance = City::CManager::EditCity(owningCity);
-        if (!owningCityInstance) return true;
-        auto* district = owningCityInstance->EditDistricts().EditDistrictAt(pkPlot->GetIndex());
-        const auto* canal = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
-        if (district && district->GetType() == static_cast<GameCore::DistrictTypes>(static_cast<int>(canal->GetCollectionIndex())))
-            owningCityInstance->EditDistricts().Destroy(district);
+        auto* city = City::CManager::EditCity(owningCity);
+        if (!city) {
+            attributes.SetWonderType(static_cast<GameCore::BuildingTypes>(-1));
+            return false;
+        }
+        if (eNewValue != static_cast<GameCore::BuildingTypes>(-1)) {
+            const auto* building = Definitions::GetBuildingDefinitions().At(static_cast<unsigned int>(eNewValue));
+            if (!building) return false;
+            auto* district = city->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
+            const auto* canal = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
+            if (!district && canal) {
+                city->EditBuildQueue().CreateDistrict(static_cast<GameCore::DistrictTypes>(static_cast<int>(canal->GetCollectionIndex())),
+                                                      pkPlot->GetLocation(), 100);
+                district = city->GetDistricts().GetDistrictAt(pkPlot->GetIndex());
+            }
+            if (!district) return false;
+            attributes.SetWonderType(eNewValue);
+            result = true;
+            auto& visibility = Context::Globals::GetPlayerVisibility();
+            if (!visibility.AreVisibilityUpdateMessagesDisabled()) {
+                if (visibility.GetRevealedResourceType(Context::Globals::GetLocalObserver(), pkPlot->GetIndex()) != static_cast<GameCore::ResourceTypes>(-1))
+                    Reporting::Event::Send(0x9aea8529, pkPlot->GetLocation(), 0);
+            }
+        } else {
+            attributes.SetWonderType(eNewValue);
+            result = true;
+            const auto owningCity = attributes.GetOwningCity();
+            auto* owningCityInstance = City::CManager::EditCity(owningCity);
+            if (!owningCityInstance) return true;
+            auto* district = owningCityInstance->EditDistricts().EditDistrictAt(pkPlot->GetIndex());
+            const auto* canal = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
+            if (district && district->GetType() == static_cast<GameCore::DistrictTypes>(static_cast<int>(canal->GetCollectionIndex())))
+                owningCityInstance->EditDistricts().Destroy(district);
+        }
+        return result;
     }
     return result;
 }
@@ -1329,8 +1331,8 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
 // Linux XP2 RVA 0x2a3b270
 bool Builder::CanBuildImprovement(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer,
                                   GameCore::UnitTypes eUnitType, bool bBuilderExistsOrBuildable) {
-    const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
     const auto& improvement = Definitions::GetImprovementDefinitions().Find(static_cast<unsigned int>(eImprovement));
+    const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
     if (ePlayer != static_cast<GameCore::PlayerTypes>(-1)) {
         const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
         bool bFreePass = player.GetSpecialAllowedImprovement(eImprovement);
@@ -1352,7 +1354,8 @@ bool Builder::CanBuildImprovement(GameCore::ImprovementTypes eImprovement, GameC
                                         .GetLeaderTypeID();
             const GameCore::Definition::LeaderReference leader = Definitions::GetLeaderDefinitions().Find(
                 static_cast<unsigned int>(leaderType));
-            if (!civilization || !leader) return false;
+            if (!civilization) return false;
+            if (!leader) return false;
             if (!civilization->GetTraitCollection().Contains(improvement->GetTraitReference()) &&
                 !leader->GetTraitCollection().Contains(improvement->GetTraitReference())) return false;
         }

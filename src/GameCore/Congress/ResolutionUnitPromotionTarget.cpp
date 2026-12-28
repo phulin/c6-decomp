@@ -14,13 +14,15 @@ const char * ResolutionUnitPromotionTarget::GetResolutionTypeString() const { re
 // Linux XP2 RVA 0x2c598d0
 ::String::Basic ResolutionUnitPromotionTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetUnitPromotionClassDefinitions().Find(static_cast<uint>(m_promotionClass));
-    return row ? String::Basic(row->GetPromotionClassType()) : String::Basic();
+    if (row) return String::Basic(row->GetPromotionClassType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c59920
 ::String::Basic ResolutionUnitPromotionTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetUnitPromotionClassDefinitions().Find(static_cast<uint>(m_promotionClass));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c59970

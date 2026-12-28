@@ -9,7 +9,7 @@ namespace GameCore::Cache::Game {
 
 
 // Linux XP2 RVA 0x2769f00
-void Techs::Initialize(const GameCore::Game::Techs* pkGame, bool) { Fill(pkGame, m_kValues, false); }
+void Techs::Initialize(const GameCore::Game::Techs* pkGame, bool) { Fill(pkGame, m_kValues, true); }
 
 // Linux XP2 RVA 0x2769f10
 void Techs::Fill(const GameCore::Game::Techs* pkGame, Values& kValues, bool) {
@@ -35,7 +35,7 @@ void Techs::Uninitialize() {}
 // Linux XP2 RVA 0x2769ff0
 void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {
     if (bSyncCheck) Check(pkGame, m_kValues);
-    Fill(pkGame, m_kValues, false);
+    Fill(pkGame, m_kValues, true);
 }
 
 

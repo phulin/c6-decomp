@@ -14,13 +14,15 @@ const char * ResolutionMinorCivBonusTarget::GetResolutionTypeString() const { re
 // Linux XP2 RVA 0x2c5c960
 ::String::Basic ResolutionMinorCivBonusTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetMinorCivBonusDefinitions().Find(static_cast<uint>(m_minorCivBonus));
-    return row ? String::Basic(row->GetMinorCivBonusType()) : String::Basic();
+    if (row) return String::Basic(row->GetMinorCivBonusType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5c9b0
 ::String::Basic ResolutionMinorCivBonusTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetMinorCivBonusDefinitions().Find(static_cast<uint>(m_minorCivBonus));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5ca00

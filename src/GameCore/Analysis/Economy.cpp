@@ -52,9 +52,8 @@ FixedPoint Economy::CalculatePlayerYieldNetRate(const Player::Instance * player,
         const auto end = cities.end();
         while (city != end) {
             const auto & cityInstance = *city;
-            auto & economic = Rules::Economic::Get();
             const int population = cityInstance.GetPopulation();
-            total -= FixedPoint{economic.GetFoodConsumption(population)};
+            total -= FixedPoint{Rules::Economic::Get().GetFoodConsumption(population)};
             ++city;
         }
     } else if (yieldType == GameCore::YIELD_GOLD) {
@@ -69,17 +68,20 @@ namespace GameCore::Analysis {
 
 // Linux XP2 RVA 0x21e1840
 int Economy::CountOutgoingTradeRoutes(const GameCore::Player::Instance * player) const {
-    return player ? player->GetTrade().CountOutgoingRoutes() : 0;
+    if (!player) return 0;
+    return player->GetTrade().CountOutgoingRoutes();
 }
 
 // Linux XP2 RVA 0x21e1860
 int Economy::GetOutgoingTradeRouteCapacity(const GameCore::Player::Instance * player) const {
-    return player ? player->GetTrade().GetOutgoingRouteCapacity() : 0;
+    if (!player) return 0;
+    return player->GetTrade().GetOutgoingRouteCapacity();
 }
 
 // Linux XP2 RVA 0x21e1880
 int Economy::CountEnvoysActive(const GameCore::Player::Instance * player) const {
-    return player ? player->GetInfluence().CountTokensGivenToAnyPlayer() : 0;
+    if (!player) return 0;
+    return player->GetInfluence().CountTokensGivenToAnyPlayer();
 }
 
 } // namespace GameCore::Analysis

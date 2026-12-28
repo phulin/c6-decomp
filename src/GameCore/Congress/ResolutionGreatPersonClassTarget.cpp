@@ -14,13 +14,15 @@ const char * ResolutionGreatPersonClassTarget::GetResolutionTypeString() const {
 // Linux XP2 RVA 0x2c5c270
 ::String::Basic ResolutionGreatPersonClassTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetGreatPersonClassDefinitions().Find(static_cast<uint>(m_greatPersonClass));
-    return row ? String::Basic(row->GetGreatPersonClassType()) : String::Basic();
+    if (row) return String::Basic(row->GetGreatPersonClassType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5c2c0
 ::String::Basic ResolutionGreatPersonClassTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetGreatPersonClassDefinitions().Find(static_cast<uint>(m_greatPersonClass));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5c310

@@ -156,7 +156,7 @@ void CulturalIdentity::Uninitialize() {
 
 // Linux XP2 RVA 0x2a6c1d0
 void CulturalIdentity::ChangeExtraCapitalPressureRadius(int iChange) {
-    m_iExtraCapitalPressureRadius = m_iExtraCapitalPressureRadius.get() + iChange;
+    m_iExtraCapitalPressureRadius += iChange;
 }
 
 // Linux XP2 RVA 0x2a6c1f0
@@ -166,14 +166,14 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnForDomesticTradeRouteOr
 
 // Linux XP2 RVA 0x2a6c210
 void CulturalIdentity::ChangeIdentityPerTurnForTradeRouteOrigin(GameCore::FixedPoint xChange) {
-    m_xIdentityPerTurnForDomesticTradeRouteOrigin = m_xIdentityPerTurnForDomesticTradeRouteOrigin.get() + xChange;
+    m_xIdentityPerTurnForDomesticTradeRouteOrigin += xChange;
 }
 
 // Linux XP2 RVA 0x2a6c1b0
 int CulturalIdentity::GetCapitalPressureRadius() const {
     const int radius = Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_TILE_RADIUS_MAXIUMUM_BASE()
         + m_iExtraCapitalPressureRadius.get();
-    return radius < 0 ? 0 : radius;
+    return std::max(0, radius);
 }
 
 // Linux XP2 RVA 0x2a6be70

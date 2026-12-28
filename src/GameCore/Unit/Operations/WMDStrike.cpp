@@ -129,7 +129,8 @@ bool WMDStrike::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingDa
 bool WMDStrike::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
     const Map::Plot::Instance *, bool bIsExclusionTest, ResultsType * pkResults) const {
     Context::Globals::GetGame()->GetSignals();
-    if (!pkUnit || !pkUnit->IsCombat()) return false;
+    if (!pkUnit) return false;
+    if (!pkUnit->IsCombat()) return false;
     if (!Rules::Combat::Get().CanUseWMD(pkUnit, nullptr)) return false;
     if (!bIsExclusionTest) {
         const WMDTypes eWMD = kRequest.pkParameters
@@ -220,12 +221,14 @@ AutoVariableString WMDStrike::ClassParameters::toString() const {
 // Linux XP2 RVA 0x2db9ad0
 bool WMDStrike::MakeRequest(GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kTargetLocation, Request * pkRequest) {
     const auto * pkHandler = static_cast<const WMDStrike *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    pkHandler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kTargetLocation);
-    pkHandler->EditParameters(pkRequest->pkParameters.get())->eWMDType = eWMD;
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = pkHandler->GetType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        pkHandler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kTargetLocation);
+        pkHandler->EditParameters(pkRequest->pkParameters.get())->eWMDType = eWMD;
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations

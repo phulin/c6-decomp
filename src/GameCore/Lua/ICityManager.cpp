@@ -66,11 +66,13 @@ int32 ICityManager::lGetCity(lua_State* L) {
 // Linux XP2 RVA 0x2ca5a00
 int32 ICityManager::lGetCityAt(lua_State* L) {
     PlotCoord location;
-    if (!Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) return 0;
-    auto* instance = City::CManager::EditCityAt(location);
-    if (!instance) return 0;
-    ICity::Push(L, instance);
-    return 1;
+    if (Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) {
+        auto* instance = City::CManager::EditCityAt(location);
+        if (!instance) return 0;
+        ICity::Push(L, instance);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca5c00
@@ -110,11 +112,13 @@ int32 ICityManager::lGetDistrict(lua_State* L) {
 // Linux XP2 RVA 0x2ca5d10
 int32 ICityManager::lGetDistrictAt(lua_State* L) {
     PlotCoord location;
-    if (!Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) return 0;
-    auto* instance = City::CManager::EditDistrictAt(location);
-    if (!instance) return 0;
-    IDistrict::Push(L, instance);
-    return 1;
+    if (Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) {
+        auto* instance = City::CManager::EditDistrictAt(location);
+        if (!instance) return 0;
+        IDistrict::Push(L, instance);
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

@@ -38,19 +38,21 @@ bool Instance::ChangeMovesRemaining(GameCore::FixedPoint xDelta) {
 // Linux XP2 RVA 0x2c27990
 int Instance::GetBaseMoves(GameCore::DomainTypes eMovementDomain) const {
     const GameCore::Definition::Unit* const pkDefinition = GetDefinition();
-    if (!pkDefinition) return 0;
-    const DomainTypes eUnitsBaseDomain = GetDomain();
-    if ((eMovementDomain == DomainTypes::DOMAIN_SEA && CanEmbark()) ||
-        (eMovementDomain == DomainTypes::NO_DOMAIN && eUnitsBaseDomain != DomainTypes::DOMAIN_AIR && IsEmbarked())) {
-        if (GetCombatModifiers().CanFightWhileEmbarked()) return pkDefinition->GetBaseMoves();
-        const int iEmbarkedMovement = Context::Globals::GetParameters()->MOVEMENT_WHILE_EMBARKED_BASE();
-        const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
-        return iEmbarkedMovement + kPlayer.GetUnits().GetEmbarkedMovementModifier();
+    if (pkDefinition) {
+        const DomainTypes eUnitsBaseDomain = GetDomain();
+        if ((eMovementDomain == DomainTypes::DOMAIN_SEA && CanEmbark()) ||
+            (eMovementDomain == DomainTypes::NO_DOMAIN && eUnitsBaseDomain != DomainTypes::DOMAIN_AIR && IsEmbarked())) {
+            if (GetCombatModifiers().CanFightWhileEmbarked()) return pkDefinition->GetBaseMoves();
+            const int iEmbarkedMovement = Context::Globals::GetParameters()->MOVEMENT_WHILE_EMBARKED_BASE();
+            const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
+            return iEmbarkedMovement + kPlayer.GetUnits().GetEmbarkedMovementModifier();
+        }
+        if (eMovementDomain == eUnitsBaseDomain || eMovementDomain == DomainTypes::NO_DOMAIN)
+            return pkDefinition->GetBaseMoves();
+        if (eUnitsBaseDomain == DomainTypes::DOMAIN_HOVER || eUnitsBaseDomain == DomainTypes::DOMAIN_AIR)
+            return pkDefinition->GetBaseMoves();
+        return 0;
     }
-    if (eUnitsBaseDomain == eMovementDomain || eMovementDomain == DomainTypes::NO_DOMAIN)
-        return pkDefinition->GetBaseMoves();
-    if (eUnitsBaseDomain == DomainTypes::DOMAIN_HOVER || eUnitsBaseDomain == DomainTypes::DOMAIN_AIR)
-        return pkDefinition->GetBaseMoves();
     return 0;
 }
 

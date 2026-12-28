@@ -132,7 +132,7 @@ bool TriggerCivicBoost::IsBoostValid(PlayerTypes eActor, CivicTypes eCivic) cons
 // Linux XP2 RVA 0x2c990c0
 void TriggerCivicBoost::OnCivicCulturevated(Player::Instance * pPlayer, CivicTypes eCivic) {
     for (auto& q : Manager::Edit().GetCurrentQuestData()) {
-        if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && q.m_iPrimaryParameter == int(eCivic))
+        if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && int(eCivic) == q.m_iPrimaryParameter)
             CancelQuest(q);
     }
 }
@@ -140,7 +140,7 @@ void TriggerCivicBoost::OnCivicCulturevated(Player::Instance * pPlayer, CivicTyp
 // Linux XP2 RVA 0x2c99150
 void TriggerCivicBoost::OnCivicBoosted(Player::Instance * pPlayer, CivicTypes eCivic) {
     for (auto& q : Manager::Edit().GetCurrentQuestData()) {
-        if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && q.m_iPrimaryParameter == int(eCivic))
+        if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && int(eCivic) == q.m_iPrimaryParameter)
             CompleteQuest(q);
     }
 }

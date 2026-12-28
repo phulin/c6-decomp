@@ -66,8 +66,7 @@ bool Paradrop::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& k
     if (!Definitions::GetUnitCommandDefinitions().Find(GetHash())) return false;
 
     if (!pkUnit->GetMovementModifiers().CanParadrop() || !pkUnit->GetFormation()) return false;
-    if (static_cast<int>(pkUnit->GetDomain()) == 1) return false;
-    if (static_cast<int>(pkUnit->GetDomain()) == 0) return false;
+    if (static_cast<int>(pkUnit->GetDomain()) == 1 || static_cast<int>(pkUnit->GetDomain()) == 0) return false;
     if (pkUnit->GetDefinition()->IsSpy()) return false;
     if (pkUnit->GetDefinition()->IsMakeTradeRoute()) return false;
     if (pkUnit->IsGreatPerson()) return false;

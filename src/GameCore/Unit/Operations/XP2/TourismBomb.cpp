@@ -78,7 +78,8 @@ bool TourismBomb::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation & kRequest,
     const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest,
     GameCore::Unit::Operations::ResultsType * pkResults) const {
-    if (!pkUnit || !GameCore::Rules::Tourism::CanEverTourismBomb(pkUnit)) return false;
+    if (!pkUnit) return false;
+    if (!GameCore::Rules::Tourism::CanEverTourismBomb(pkUnit)) return false;
 
     if (kRequest.pkParameters) {
         const GameCore::PlotCoord location = GetParameters(kRequest.pkParameters.get())->AsLocation();
@@ -91,8 +92,7 @@ bool TourismBomb::CanStart(const GameCore::Unit::Instance * pkUnit,
             pkUnit, pkPlot->GetLocation());
         Localization::String description;
         {
-            const auto descriptionText = Localization::Lookup("LOC_UNITOPERATION_TOURISMBOMB_DESCRIPTION");
-            description = descriptionText;
+            description = Localization::Lookup("LOC_UNITOPERATION_TOURISMBOMB_DESCRIPTION");
         }
         description << GameCore::Rules::Tourism::GetTourismBombValue(pkPlot, pkUnit);
         description << deathProbability;
@@ -100,8 +100,7 @@ bool TourismBomb::CanStart(const GameCore::Unit::Instance * pkUnit,
     }
 
     GameCore::Requirements::Results requirements;
-    if (GameCore::Rules::Tourism::CanTourismBomb(pkPlot, pkUnit, requirements)) return true;
-    if (!requirements.FullFailure && bIsExclusionTest) return true;
+    if (GameCore::Rules::Tourism::CanTourismBomb(pkPlot, pkUnit, requirements) || !requirements.FullFailure && bIsExclusionTest) return true;
     if (!pkResults) return false;
 
     if (requirements.NeedsUnitName) {
@@ -145,8 +144,7 @@ void TourismBomb::Start(GameCore::Unit::Instance * pkUnit,
 
         const GameCore::PlayerTypes target = pkUnit->GetPlot()->GetOwner();
         if (target != static_cast<GameCore::PlayerTypes>(-1)) {
-            const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
-            const auto * unitDefinition = unitDefinitions.Find(static_cast<uint32_t>(pkUnit->GetType()));
+            const auto * unitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(pkUnit->GetType()));
             if (unitDefinition) {
                 GameCore::Definitions::GetUnit_XP2Definitions().Find(unitDefinition->GetTypeHash());
 
@@ -158,7 +156,7 @@ void TourismBomb::Start(GameCore::Unit::Instance * pkUnit,
                     const int albumSales = pkUnit->GetRockBand().GetAlbumSales();
                     int amount = (resultDefinition->GetTourismBomb() + albumSales + 100) * tourism / 100;
 
-                    if (pkUnit->GetPlot()->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+                    if (static_cast<GameCore::PlayerTypes>(-1) != pkUnit->GetPlot()->GetOwner()) {
                         GameCore::Player::Instance & targetPlayer = GameCore::Context::Globals::GetPlayer(
                             pkUnit->GetPlot()->GetOwner());
                         const int peace = pkUnit->GetRockBand().GetModifiedTourismBombValueTargetPeace();

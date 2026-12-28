@@ -103,12 +103,12 @@ void UnitRequestContract::InitializePostLoad() {
 
 // Linux XP2 RVA 0x2009f70
 void UnitRequestContract::BuildingCreated(GameCore::BuildingTypes building, unsigned cityId) {
-    if (m_desiredBuilding.get() == building && m_requiredCity == cityId) CompleteContract();
+    if (building == m_desiredBuilding.get() && m_requiredCity == cityId) CompleteContract();
 }
 
 // Linux XP2 RVA 0x200a0a0
 void UnitRequestContract::DistrictCreated(GameCore::DistrictTypes district, unsigned cityId) {
-    if (m_desiredDistrict.get() == district && m_requiredCity == cityId) CompleteContract();
+    if (district == m_desiredDistrict.get() && m_requiredCity == cityId) CompleteContract();
 }
 
 // Linux XP2 RVA 0x200a210
@@ -190,10 +190,9 @@ bool UnitRequestContract::Validate(const GameCore::AI::Economic & controller) co
         return unit->GetPurchaseYieldHash() == 0xb761634a;
     }
     if (m_desiredBuilding != static_cast<BuildingTypes>(-1)) {
-        if (Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->IsRequiresPlacement())
-            return false;
-        return Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetPurchaseYieldHash() ==
+        if (!Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->IsRequiresPlacement()) return Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetPurchaseYieldHash() ==
                0xb761634a;
+        return false;
     }
     return false;
 }
@@ -281,36 +280,38 @@ bool UnitRequestContract::Execute(GameCore::AI::CityBuild& controller) {
     }
     m_requiredCity = controller.GetCity()->GetID();
     auto* log = Context::Globals::GetLogging()->GetLogFile(0xcbf885ac);
-    if (!log) return true;
-    auto& cityOwner = Context::Globals::GetPlayer(controller.GetCity()->GetOwner());
-    auto* control = cityOwner.GetAiControlManager().Find(GetOwner());
-    if (m_desiredUnit != static_cast<GameCore::UnitTypes>(-1)) {
-        auto& signals = cityOwner.GetSignals();
-        m_unitCreatedHandle = signals.OnUnitCreatedInCity.Subscribe(
-            GameCore::Message::Slot(this, &UnitRequestContract::UnitCreated));
-        log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
-                     Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
-                     controller.GetCity()->GetName(),
-                     Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetUnitType(),
-                     control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
-    } else if (m_desiredBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
-        auto& signals = cityOwner.GetSignals();
-        m_buildingCreatedHandle = signals.OnBuildingCreatedInCity.Subscribe(
-            GameCore::Message::Slot(this, &UnitRequestContract::BuildingCreated));
-        log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
-                     Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
-                     controller.GetCity()->GetName(),
-                     Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetBuildingType(),
-                     control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
-    } else if (m_desiredDistrict != static_cast<GameCore::DistrictTypes>(-1)) {
-        auto& signals = cityOwner.GetSignals();
-        m_districtCreatedHandle = signals.OnDistrictCreatedInCity.Subscribe(
-            GameCore::Message::Slot(this, &UnitRequestContract::DistrictCreated));
-        log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
-                     Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
-                     controller.GetCity()->GetName(),
-                     Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetDistrictType(),
-                     control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
+    if (log) {
+        auto& cityOwner = Context::Globals::GetPlayer(controller.GetCity()->GetOwner());
+        auto* control = cityOwner.GetAiControlManager().Find(GetOwner());
+        if (m_desiredUnit != static_cast<GameCore::UnitTypes>(-1)) {
+            auto& signals = cityOwner.GetSignals();
+            m_unitCreatedHandle = signals.OnUnitCreatedInCity.Subscribe(
+                GameCore::Message::Slot(this, &UnitRequestContract::UnitCreated));
+            log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
+                         controller.GetCity()->GetName(),
+                         Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetUnitType(),
+                         control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
+        } else if (m_desiredBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
+            auto& signals = cityOwner.GetSignals();
+            m_buildingCreatedHandle = signals.OnBuildingCreatedInCity.Subscribe(
+                GameCore::Message::Slot(this, &UnitRequestContract::BuildingCreated));
+            log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
+                         controller.GetCity()->GetName(),
+                         Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetBuildingType(),
+                         control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
+        } else if (m_desiredDistrict != static_cast<GameCore::DistrictTypes>(-1)) {
+            auto& signals = cityOwner.GetSignals();
+            m_districtCreatedHandle = signals.OnDistrictCreatedInCity.Subscribe(
+                GameCore::Message::Slot(this, &UnitRequestContract::DistrictCreated));
+            log->Message("%d, %d, %s, , , %s, %s, CONTRACT %d",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetCity()->GetOwner(),
+                         controller.GetCity()->GetName(),
+                         Definitions::GetDistrictDefinitions().At(unsigned(m_desiredDistrict.get()))->GetDistrictType(),
+                         control ? control->GetCallbacks().GetName().c_str() : "Unknown", GetId());
+        }
+        return true;
     }
     return true;
 }

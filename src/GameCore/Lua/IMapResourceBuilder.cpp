@@ -79,13 +79,11 @@ int32_t IMapResourceBuilder::lChangeResourceCount(lua_State * L) {
 // Linux XP2 RVA 0x2ccadf0
 int32_t IMapResourceBuilder::lCanHaveResource(lua_State * L) {
     auto * plot = IMapPlot::GetInstance(L, 1, true);
-    const auto & resources = GameCore::Definitions::GetResourceDefinitions();
-    const auto * resource = resources.Find(static_cast<unsigned>(luaL_checkinteger(L, 2)));
+    const auto * resource = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<unsigned>(luaL_checkinteger(L, 2)));
     if (resource) {
         const auto index = static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex());
         const auto * map = GameCore::Context::Globals::GetMap();
-        const bool result = map->GetResourceBuilder().CanHaveResource(plot, index, false);
-        lua_pushboolean(L, result);
+        lua_pushboolean(L, map->GetResourceBuilder().CanHaveResource(plot, index, false));
     }
     return 1;
 }

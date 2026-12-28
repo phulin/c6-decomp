@@ -237,25 +237,27 @@ bool Builder::CanHaveRoute(const GameCore::PlotCoord& kLocation,
 bool Builder::CanHaveRoute(const GameCore::Map::Plot::Instance* pkPlot,
                            GameCore::RouteTypes eRoute) const {
     if (!pkPlot) return false;
-    if (eRoute == static_cast<GameCore::RouteTypes>(-1)) return true;
-    if (pkPlot->IsWater()) return false;
+    if (eRoute != static_cast<GameCore::RouteTypes>(-1)) {
+        if (pkPlot->IsWater()) return false;
 
-    const GameCore::Definition::Route* const pkRouteInfo =
-        GameCore::Definitions::GetRouteDefinitions().At(
-            static_cast<unsigned int>(eRoute));
-    if (!pkRouteInfo) return false;
-    if (pkRouteInfo->IsPlacementRequiresRoutePresent() && !pkPlot->IsRoute())
-        return false;
-
-    const GameCore::RouteTypes eExistingRoute = pkPlot->GetRouteType();
-    if (eExistingRoute != static_cast<GameCore::RouteTypes>(-1)) {
-        const GameCore::Definition::Route* const pkExistingRouteInfo =
+        const GameCore::Definition::Route* const pkRouteInfo =
             GameCore::Definitions::GetRouteDefinitions().At(
-                static_cast<unsigned int>(eExistingRoute));
-        if (pkExistingRouteInfo &&
-            pkExistingRouteInfo->GetPlacementValue() >
-                pkRouteInfo->GetPlacementValue())
+                static_cast<unsigned int>(eRoute));
+        if (!pkRouteInfo) return false;
+        if (pkRouteInfo->IsPlacementRequiresRoutePresent() && !pkPlot->IsRoute())
             return false;
+
+        const GameCore::RouteTypes eExistingRoute = pkPlot->GetRouteType();
+        if (eExistingRoute != static_cast<GameCore::RouteTypes>(-1)) {
+            const GameCore::Definition::Route* const pkExistingRouteInfo =
+                GameCore::Definitions::GetRouteDefinitions().At(
+                    static_cast<unsigned int>(eExistingRoute));
+            if (pkExistingRouteInfo &&
+                pkExistingRouteInfo->GetPlacementValue() >
+                    pkRouteInfo->GetPlacementValue())
+                return false;
+        }
+        return true;
     }
     return true;
 }
@@ -273,8 +275,8 @@ GameCore::RouteTypes Builder::GetBestRouteToBuild(
     const GameCore::Map::Plot::Instance* pkPlot, GameCore::PlayerTypes ePlayer,
     GameCore::UnitTypes eBuildUnit) const {
     GameCore::RouteTypes eBestRoute = static_cast<GameCore::RouteTypes>(-1);
-    if (!pkPlot || ePlayer == static_cast<GameCore::PlayerTypes>(-1))
-        return eBestRoute;
+    if (!pkPlot) return eBestRoute;
+    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1)) return eBestRoute;
 
     const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
     int iBestValue = -1;
@@ -399,7 +401,7 @@ void Builder::UpgradePlayerRoutes(GameCore::PlayerTypes ePlayer) {
     GameCore::Map::IInstance* pkMap = Context::Globals::EditMap();
     if (!pkMap) return;
     const int iNumPlots = pkMap->GetPlotCount();
-    if (iNumPlots <= 0) return;
+    if (0 >= iNumPlots) return;
 
     for (int iI = 0; iI < iNumPlots; ++iI) {
         GameCore::Map::Plot::Instance* pkPlot =
@@ -426,7 +428,7 @@ void Builder::UpgradePlayerRoutes(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2bce230
 bool Builder::RestoreVisualState() {
     const GameCore::Map::IInstance* pkMap = Context::Globals::GetMap();
-    for (int iI = 0; iI < pkMap->GetPlotCount(); ++iI)
+    for (int iI = 0, n_end = pkMap->GetPlotCount(); iI < n_end; ++iI)
         RestoreVisualState(pkMap->GetPlotUnchecked(iI), false);
     return true;
 }
@@ -475,7 +477,7 @@ bool Builder::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
         Context::Globals::GetPlayerVisibility(ePlayer);
     const GameCore::Map::Player::Visibility::Instance& kPrevPlayerVis =
         Context::Globals::GetPlayerVisibility(ePrevPlayer);
-    for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
+    for (int iI = 0, n_end = kMap.GetPlotCount(); iI < n_end; ++iI) {
         const GameCore::Map::Plot::Instance* pkPlot =
             kMap.GetPlotUnchecked(iI);
         const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
@@ -527,8 +529,7 @@ bool Builder::FindTwoCitiesConnectedByRoute(
     if (!pkMap) return false;
 
     const GameCore::Map::Plot::Instance* const pkPlot = pkMap->GetPlot(kLocation);
-    if (!pkPlot) return false;
-    if (visited.count(pkPlot->GetIndex())) return false;
+    if (!pkPlot || visited.count(pkPlot->GetIndex())) return false;
     const int iPlotIndex = pkPlot->GetIndex();
     visited.insert(iPlotIndex);
 

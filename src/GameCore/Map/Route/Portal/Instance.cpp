@@ -57,8 +57,8 @@ int Route::Portal::Instance::GetExitPlotIndex(uint uiExitIndex) const {
 
 // Linux XP2 RVA 0x2bcf4b0
 GameCore::PlotCoord Route::Portal::Instance::GetExitPlotLocation(uint uiIndex) const {
-    if (uiIndex >= m_aExitPlots.size()) return PlotCoord();
-    return Map::GetInstance().GetPlotXY(m_aExitPlots[uiIndex]);
+    if (uiIndex < m_aExitPlots.size()) return Map::GetInstance().GetPlotXY(m_aExitPlots[uiIndex]);
+    return PlotCoord();
 }
 
 // Linux XP2 RVA 0x2bcf510

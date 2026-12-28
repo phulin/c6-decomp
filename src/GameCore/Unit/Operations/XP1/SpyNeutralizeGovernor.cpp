@@ -71,21 +71,22 @@ SpyNeutralizeGovernor::SpyNeutralizeGovernor() {
 
 // Linux XP2 RVA 0x2dbe9d0
 bool SpyNeutralizeGovernor::CanStart(const Unit::Instance *pkUnit, const Operation &, const Map::Plot::Instance *pkPlot, bool, ResultsType *) const {
-    if (!pkUnit) return false;
+    if (pkUnit) {
+        const auto *unitDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
+        if (unitDefinition && !unitDefinition->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(pkUnit->GetOwner())) return false;
+        if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
 
-    const auto *unitDefinition = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
-    if (unitDefinition && !unitDefinition->IsSpy()) return false;
-    if (!pkUnit->GetLocation().IsValid()) return false;
-    if (!pkPlot->GetLocation().IsValid()) return false;
-    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-    if (!pkPlot->IsCity()) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(pkUnit->GetOwner())) return false;
-    if (pkUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
-
-    const auto *city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (!GetEnemyGovernor(city) || Rules::Espionage::Get().IsCityCenterContaminated(city)) return false;
-    return !Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(pkUnit->GetOwner(), GetOperationType(), pkPlot->GetLocation());
+        const auto *city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (!GetEnemyGovernor(city) || Rules::Espionage::Get().IsCityCenterContaminated(city)) return false;
+        return !Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(pkUnit->GetOwner(), GetOperationType(), pkPlot->GetLocation());
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dbeb80
@@ -94,8 +95,7 @@ void SpyNeutralizeGovernor::Start(Unit::Instance *pkUnit, const Node &kNode, Sta
     const int turns = Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit);
     pkUnit->EditEspionage().SetOperation(operation);
     pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
-    auto &diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
-    diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
     kCallerData.bAction = true;
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 }
@@ -121,9 +121,11 @@ bool SpyNeutralizeGovernor::TurnStartCheck(Unit::Instance *pkUnit) {
         Rules::Espionage::Get().AbortMission(operation, pkUnit);
         return true;
     }
-    if (pkUnit->GetEspionage().GetOperationEndTurn() > Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
-    ResolveOperation(pkUnit);
-    return true;
+    if (pkUnit->GetEspionage().GetOperationEndTurn() <= Context::Globals::GetGame()->GetCurrentGameTurn()) {
+        ResolveOperation(pkUnit);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dbed50
@@ -227,11 +229,10 @@ void SpyNeutralizeGovernor::ResolveOperation(Unit::Instance *pkUnit) {
     }
     pkUnit->EditEspionage().SetOperationEndTurn(0);
 
-    const int nameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
-        GetIndexFromCitizenName(pkUnit->GetName());
     const int level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
-        nameIndex, operation, city->GetOwner(), plotIndex, city->GetID(), result, level, -1);
+        Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+        GetIndexFromCitizenName(pkUnit->GetName()), operation, city->GetOwner(), plotIndex, city->GetID(), result, level, -1);
 }
 
 // Linux XP2 RVA 0x2dbf830

@@ -87,7 +87,7 @@ bool Instance::CanReach(const GameCore::PlotCoord & location, uint numTurns, boo
     const auto exact = [&location, &numTurns, &movesRemain](const MoveInformation & move) {
         if (!(move.ReachablePosition == location)) return false;
         if (move.NumTurns > numTurns) return false;
-        if (movesRemain) return move.MovesRemaining > GameCore::FixedPoint(0);
+        if (movesRemain) { if (move.MovesRemaining > GameCore::FixedPoint(0)) return true; return false; }
         return true;
     };
     if (!distance) {
@@ -126,10 +126,12 @@ bool Instance::TurnsTo(const GameCore::PlotCoord & location, uint & numTurns,
         return move.ReachablePosition == location;
     };
     const auto move = std::find_if(m_availablePlots.begin(), m_availablePlots.end(), matches);
-    if (move == m_availablePlots.end()) return false;
-    numTurns = move->NumTurns;
-    movesLeft = move->MovesRemaining;
-    return true;
+    if (move != m_availablePlots.end()) {
+        numTurns = move->NumTurns;
+        movesLeft = move->MovesRemaining;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x21b8b00
@@ -139,7 +141,8 @@ const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo
         return target.TargetId == id && (targetType == static_cast<AiTargetType>(-1) || target.TargetType == targetType);
     };
     const auto target = std::find_if(m_availableTargets.begin(), m_availableTargets.end(), matches);
-    return target == m_availableTargets.end() ? nullptr : &*target;
+    if (target != m_availableTargets.end()) return &*target;
+    return nullptr;
 }
 
 } // namespace GameCore::AI::Planning
@@ -252,9 +255,8 @@ void Manager::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bo
     if (!(m_priority == priority) || !m_player) return;
 
     {
-        auto& planners = m_unitPlanners.edit();
         const Instance empty;
-        planners.push_back_copy(empty, m_player->GetUnits().GetList().Size());
+        m_unitPlanners.edit().push_back_copy(empty, m_player->GetUnits().GetList().Size());
     }
 
     auto planner = m_unitPlanners.edit().begin();

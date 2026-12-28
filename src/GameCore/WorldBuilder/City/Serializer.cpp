@@ -43,8 +43,8 @@ bool ApplyCityAttribute(Database::IDatabaseQuery1* pQuery, GameCore::City::Insta
 
 // Linux XP2 RVA 0x2d5c3e0
 bool ReadCityAttributes(IDatabasePtr pkDatabase) {
-    const auto& players = GameCore::Player::Manager::GetInstance();
     const auto& map = GameCore::Map::GetInstance();
+    const auto& players = GameCore::Player::Manager::GetInstance();
     if (SerializationDatabase::ColumnExists(pkDatabase, "CityAttributes", "Type")) {
         Database::QueryPtr pQuery(
             pkDatabase->Query("SELECT ID, Type, Name, Value from CityAttributes order by ID", -1));
@@ -70,8 +70,8 @@ bool ApplyDistrictAttribute(Database::IDatabaseQuery1* pQuery, GameCore::Distric
 
 // Linux XP2 RVA 0x2d5c550
 bool ReadDistrictAttributes(IDatabasePtr pkDatabase) {
-    const auto& players = GameCore::Player::Manager::GetInstance();
     const auto& map = GameCore::Map::GetInstance();
+    const auto& players = GameCore::Player::Manager::GetInstance();
     if (SerializationDatabase::ColumnExists(pkDatabase, "DistrictAttributes", "Type")) {
         Database::QueryPtr pQuery(
             pkDatabase->Query("SELECT ID, Type, Name, Value from DistrictAttributes order by ID", -1));

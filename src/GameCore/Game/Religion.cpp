@@ -381,9 +381,8 @@ bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::Rel
     const auto& classes = GameCore::Definitions::GetBeliefClassDefinitions();
     const auto* belief = GameCore::Definitions::GetBeliefDefinitions().At(std::uint32_t(eBelief));
     if (!belief) return false;
-    const auto count = GetNumBeliefsOfClass(belief->GetBeliefClassTypeHash(), eReligion);
-    const auto index = belief->GetBeliefClassTypeReference()->GetCollectionIndex();
-    return count >= classes.At(index)->GetMaxInReligion();
+    if (GetNumBeliefsOfClass(belief->GetBeliefClassTypeHash(), eReligion) >= classes.At(belief->GetBeliefClassTypeReference()->GetCollectionIndex())->GetMaxInReligion()) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a15c30
@@ -443,8 +442,8 @@ void Religion::DoTurn() {
     m_nextPantheonFounder = -1;
     FixedPoint best(0);
     const auto& players = Player::Manager::GetInstance().GetAliveMajors();
-    auto player = players.begin();
     const auto end = players.end();
+    auto player = players.begin();
     while (player != end) {
         const auto& religion = (*player)->GetReligion();
         if (religion.HasCreatedPantheon() || static_cast<int>((*player)->GetID()) == previous) {
@@ -465,8 +464,8 @@ void Religion::DoTurn() {
 
 // Linux XP2 RVA 0x2a17120
 int Religion::GetNumBeliefsOfClass(unsigned hash, ReligionTypes type) const {
-    const auto& definitions = Definitions::GetBeliefDefinitions();
     int count = 0;
+    const auto& definitions = Definitions::GetBeliefDefinitions();
     auto row = m_kReligions.get().begin();
     while (row != m_kReligions.get().end()) {
         if (row->m_eReligion == type) {

@@ -63,31 +63,32 @@ bool CauseDisaster::CanStart(const GameCore::Unit::Instance * pkUnit,
 
     const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
         static_cast<unsigned>(pkUnit->GetType()));
-    if (!pkUnitDefinition) return false;
+    if (pkUnitDefinition) {
+        const auto * pkUnitXP2Definition = GameCore::Definitions::GetUnit_XP2Definitions().Find(
+            pkUnitDefinition->GetTypeHash());
+        if (!pkUnitXP2Definition) return false;
+        bool canStart = pkUnitXP2Definition->IsCanCauseDisasters();
+        if (!canStart || bIsExclusionTest) return canStart;
 
-    const auto * pkUnitXP2Definition = GameCore::Definitions::GetUnit_XP2Definitions().Find(
-        pkUnitDefinition->GetTypeHash());
-    if (!pkUnitXP2Definition) return false;
-    bool canStart = pkUnitXP2Definition->IsCanCauseDisasters();
-    if (!canStart || bIsExclusionTest) return canStart;
+        const auto & player = GameCore::Player::Manager::Get().GetPlayer(pkUnit->GetOwner());
+        if (pkResults && player.IsValid() &&
+            !player.GetDiplomacy().IsAtWarWith(pkPlot->GetOwner()) &&
+            player.GetID() != pkPlot->GetOwner() &&
+            pkPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+            const auto text = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NOT_VALID_TERRITORY_TILE");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
 
-    const auto & player = GameCore::Player::Manager::Get().GetPlayer(pkUnit->GetOwner());
-    if (pkResults && player.IsValid() &&
-        !player.GetDiplomacy().IsAtWarWith(pkPlot->GetOwner()) &&
-        player.GetID() != pkPlot->GetOwner() &&
-        pkPlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
-        const auto text = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NOT_VALID_TERRITORY_TILE");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+        canStart = GameCore::Game::RandomEvents::Get().IsPossibleToTriggerEventForTile(
+            pkUnit->GetOwner(), pkPlot->GetIndex());
+        if (canStart) return canStart;
+        if (pkResults) {
+            const auto text = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NOT_VALID_DISASTER_TILE");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
+        return canStart;
     }
-
-    canStart = GameCore::Game::RandomEvents::Get().IsPossibleToTriggerEventForTile(
-        pkUnit->GetOwner(), pkPlot->GetIndex());
-    if (canStart) return canStart;
-    if (pkResults) {
-        const auto text = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NOT_VALID_DISASTER_TILE");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-    }
-    return canStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d996b0
@@ -141,10 +142,12 @@ GameCore::Game::PossibleEvent & CauseDisaster::ChooseEvent(
 // Linux XP2 RVA 0x2d99910
 bool CauseDisaster::MakeRequest(GameCore::Player::UnitID kUnitID, GameCore::Unit::Operations::Request * pkRequest) {
     const auto * pkHandler = static_cast<const CauseDisaster *>(Manager::Get().GetHandlerFromHash(Types::TypeHash::CAUSE_DISASTER));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    return true;
+    if (pkHandler) {
+        pkRequest->eOperation = pkHandler->GetType();
+        pkRequest->pkParameters = pkHandler->MakeParameters();
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations::XP3

@@ -67,47 +67,49 @@ bool SpyTravelNewCity::CanStart(const Unit::Instance * pkUnit,
     bool bIsExclusionTest, ResultsType * pkResults) const {
     if (!pkUnit->GetLocation().IsValid()) return false;
     if (!CanUnitEverTeleport(pkUnit)) return false;
-    if (bIsExclusionTest) return true;
-    if (!pkUnit->CanMove()) return false;
-    if (!pkPlot->IsCity()) return false;
+    if (!bIsExclusionTest) {
+        if (!pkUnit->CanMove()) return false;
+        if (!pkPlot->IsCity()) return false;
 
-    const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitInfo && !pkUnitInfo->IsSpy()) {
-        if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
-    }
+        const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitInfo && !pkUnitInfo->IsSpy()) {
+            if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+        }
 
-    auto kTargetLocation = kRequest.pkParameters
-        ? GetParameters(kRequest.pkParameters.get())->AsLocation()
-        : PlotCoord();
-    if (!kTargetLocation.IsValid()) {
-        if (pkResults) {
-            using DestinationFixedArray = ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-            DestinationFixedArray kDestinations;
-            for (auto * pkPlayer : Player::Manager::GetInstance().GetAlive()) {
-                for (const auto & kPlayerCity : pkPlayer->GetCities().GetList()) {
-                    const auto * const pkPlayerCityPlot = kPlayerCity.GetPlot();
-                    if (pkPlayerCityPlot && IsValidTeleportDestination(pkUnit,
-                            pkPlayerCityPlot->GetLocation())) {
-                        kDestinations.push_back(static_cast<unsigned int>(pkPlayerCityPlot->GetIndex()));
+        auto kTargetLocation = kRequest.pkParameters
+            ? GetParameters(kRequest.pkParameters.get())->AsLocation()
+            : PlotCoord();
+        if (!kTargetLocation.IsValid()) {
+            if (pkResults) {
+                using DestinationFixedArray = ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                DestinationFixedArray kDestinations;
+                for (auto * pkPlayer : Player::Manager::GetInstance().GetAlive()) {
+                    for (const auto & kPlayerCity : pkPlayer->GetCities().GetList()) {
+                        const auto * const pkPlayerCityPlot = kPlayerCity.GetPlot();
+                        if (pkPlayerCityPlot && IsValidTeleportDestination(pkUnit,
+                                pkPlayerCityPlot->GetLocation())) {
+                            kDestinations.push_back(static_cast<unsigned int>(pkPlayerCityPlot->GetIndex()));
+                        }
                     }
                 }
-            }
 
-            if (!kDestinations.empty()) {
-                pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
-                return true;
+                if (!kDestinations.empty()) {
+                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                    return true;
+                }
             }
+        } else {
+            const auto & kMap = Map::GetInstance();
+            const auto * pkPlot = kMap.GetPlot(kTargetLocation);
+            if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                    pkUnit->GetOwner())) return false;
+            if (IsValidTeleportDestination(pkUnit, kTargetLocation)) return true;
         }
-    } else {
-        const auto & kMap = Map::GetInstance();
-        const auto * pkPlot = kMap.GetPlot(kTargetLocation);
-        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-                pkUnit->GetOwner())) return false;
-        if (IsValidTeleportDestination(pkUnit, kTargetLocation)) return true;
+        return false;
     }
-    return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2db5d00
@@ -121,9 +123,7 @@ void SpyTravelNewCity::Start(Unit::Instance * pkUnit, const Node & kNode,
     const auto previousOwner = pkUnit->GetPlot()->GetOwner();
     const auto endTime = Rules::Espionage::Get().GetTravelTime(pkUnit, pkCity) +
         Rules::Espionage::Get().GetEstablishInCityTime(pkUnit, pkCity);
-    auto & espionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
-    const auto endTurn = endTime + Context::Globals::GetGame()->GetCurrentGameTurn();
-    espionage.MoveSpyOffMap(pkUnit, endTurn, destination);
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().MoveSpyOffMap(pkUnit, (endTime + Context::Globals::GetGame()->GetCurrentGameTurn()), destination);
 
     Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(
         previousOwner);
@@ -147,15 +147,16 @@ bool SpyTravelNewCity::TurnStartCheck(Unit::Instance * pkUnit) {
         return true;
     }
 
-    if (pkUnit->GetEspionage().GetOperationEndTurn() >
-        Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
-
-    Unit::Placement::Set(pkUnit, pkUnit->GetEspionage().GetOperationEndDestination(), 0, 0);
-    pkUnit->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(-1));
-    pkUnit->EditEspionage().SetOperationEndTurn(0);
-    pkUnit->EditEspionage().SetOperationEndDestination(PlotCoord(-9999, -9999));
-    pkUnit->FinishMoves();
-    return true;
+    if (!pkUnit->GetEspionage().GetOperationEndTurn() >
+        Context::Globals::GetGame()->GetCurrentGameTurn()) {
+        Unit::Placement::Set(pkUnit, pkUnit->GetEspionage().GetOperationEndDestination(), 0, 0);
+        pkUnit->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(-1));
+        pkUnit->EditEspionage().SetOperationEndTurn(0);
+        pkUnit->EditEspionage().SetOperationEndDestination(PlotCoord(-9999, -9999));
+        pkUnit->FinishMoves();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2db6080
@@ -221,11 +222,13 @@ SharedParameters::InstanceRef SpyTravelNewCity::MakeParameters() const {
 // Linux XP2 RVA 0x2db62a0
 bool SpyTravelNewCity::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
     const auto *handler = static_cast<const SpyTravelNewCity *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation(kWhere);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2db6390

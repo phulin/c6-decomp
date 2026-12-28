@@ -356,10 +356,11 @@ bool DiplomaticSupport::CanGoToWar(const Player::Instance& owner, const Player::
         !owner.GetMilitaryAI().HasActiveOperationAgainst(opponent.GetID(), true, PlotCoord(), 5))
         return false;
     const Diplomatic& diplomaticAI = owner.GetDiplomaticAI();
-    return diplomaticAI.GetActionDesirability(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR) !=
+    if (diplomaticAI.GetActionDesirability(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR) !=
                DiplomaticPreference::DISFAVORED &&
            diplomaticAI.DealValue(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent.GetID()) >= FixedPoint(0) &&
-           owner.GetDiplomacy().CanDeclareWarOn(opponent.GetID(), WarTypes::FORMAL_WAR, false, false, -1, nullptr);
+           owner.GetDiplomacy().CanDeclareWarOn(opponent.GetID(), WarTypes::FORMAL_WAR, false, false, -1, nullptr)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x209bac0
@@ -370,8 +371,7 @@ bool DiplomaticSupport::CanDeclareFriendship(const Player::Instance& owner, cons
     if (owner.GetDiplomaticAI().GetPartnerActionClosed(opponent.GetID(), INDEX_DIPLOACTION_DECLARE_FRIENDSHIP))
         return false;
     if (opponent.IsMajor()) {
-        const int lastOffer = owner.GetDiplomacy().GetLastTurnOfferedDeal(opponent.GetID());
-        if (lastOffer + Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() >
+        if (owner.GetDiplomacy().GetLastTurnOfferedDeal(opponent.GetID()) + Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() >
             Context::Globals::GetGame()->GetCurrentGameTurn())
             return false;
     }
@@ -382,8 +382,7 @@ bool DiplomaticSupport::CanDeclareFriendship(const Player::Instance& owner, cons
 // Linux XP2 RVA 0x209bc10
 bool DiplomaticSupport::CanOfferAlliance(const Player::Instance& owner, const Player::Instance& opponent) {
     if (opponent.IsMajor()) {
-        const int lastOffer = owner.GetDiplomacy().GetLastTurnOfferedDeal(opponent.GetID());
-        if (lastOffer + Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() >
+        if (owner.GetDiplomacy().GetLastTurnOfferedDeal(opponent.GetID()) + Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() >
             Context::Globals::GetGame()->GetCurrentGameTurn())
             return false;
     }
@@ -479,8 +478,7 @@ bool DiplomaticSupport::OnDeclareFriendship(
 bool DiplomaticSupport::OnDenouncePlayer(
     GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
     if (!owner.GetDiplomacy().IsDiplomaticActionValid(
-        INDEX_DIPLOACTION_DENOUNCE, other.GetID(), false, false, false, nullptr, true)) return false;
-    if (Diplomacy::Manager::HasPendingSessionStatements(
+        INDEX_DIPLOACTION_DENOUNCE, other.GetID(), false, false, false, nullptr, true) || Diplomacy::Manager::HasPendingSessionStatements(
             owner.GetID(), other.GetID(), static_cast<Diplomacy::DiplomacyDirection>(2))) return false;
     Diplomacy::AI::AiStateInformation info;
     info.iStatementReasonHash = Diplomacy::AI::AiReasonTypes::Type::MODIFIER;

@@ -73,13 +73,15 @@ MakeTradeRoute::MakeTradeRoute() {
 // Linux XP2 RVA 0x2da0ec0
 bool MakeTradeRoute::MakeRequest(const PlotCoord & kStartLocation, const PlotCoord & kGoalLocation, ResourceTypes eResource, Request * pkRequest) {
     const auto *handler = static_cast<const MakeTradeRoute *>(Manager::Get().GetHandlerFromHash(Types::MAKE_TRADE_ROUTE));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kGoalLocation);
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation1(kStartLocation);
-    handler->EditParameters(pkRequest->pkParameters.get())->SetResource(eResource);
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kGoalLocation);
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation1(kStartLocation);
+        handler->EditParameters(pkRequest->pkParameters.get())->SetResource(eResource);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2da0fc0
@@ -226,8 +228,7 @@ bool MakeTradeRoute::Update(Unit::Instance * pkUnit, const Node & kNode, Process
 
     auto * formation = pkUnit->EditFormation();
     if (!formation) return false;
-    auto & graph = ::GameCore::Trade::Manager::Edit().m_kGraph;
-    auto * edge = graph.EditEdge(destinationCity->GetComponentID(), originCity->GetComponentID());
+    auto * edge = ::GameCore::Trade::Manager::Edit().m_kGraph.EditEdge(destinationCity->GetComponentID(), originCity->GetComponentID());
     if (!edge) return false;
 
     const int nextPlot = edge->AdvancePathToNextPlot();

@@ -94,36 +94,37 @@ bool SacrificeUnit::CanStart(const GameCore::Unit::Instance * pkUnit,
         }
         return false;
     }
-    if (!pkResults) return true;
+    if (pkResults) {
+        eastl::fixed_vector<int, 7> aValidPlotIndices;
+        if (IsValidTile(kUnitLocation, pkUnit)) {
+            static_cast<eastl::fixed_vector<int, 7>::base_type &>(aValidPlotIndices)
+                .push_back(pkUnit->GetPlot()->GetIndex());
+        }
+        pkMap->IterateRing(pkMap->GetPlot(kUnitLocation), 1,
+            // Linux XP2 RVA 0x2dac170
+            [pkUnit, &aValidPlotIndices, pkMap, this](const GameCore::Map::Plot::Instance * pkPlot) {
+                if (IsValidTile(pkPlot->GetLocation(), pkUnit)) {
+                    static_cast<eastl::fixed_vector<int, 7>::base_type &>(aValidPlotIndices)
+                        .push_back(pkPlot->GetIndex());
+                }
+            });
 
-    eastl::fixed_vector<int, 7> aValidPlotIndices;
-    if (IsValidTile(kUnitLocation, pkUnit)) {
-        static_cast<eastl::fixed_vector<int, 7>::base_type &>(aValidPlotIndices)
-            .push_back(pkUnit->GetPlot()->GetIndex());
+        eastl::fixed_vector<unsigned int, 7> aPlotFlags;
+        for (int aLocation : aValidPlotIndices) {
+            static_cast<eastl::fixed_vector<unsigned int, 7>::base_type &>(aPlotFlags)
+                .push_back(0x34fec04du);
+        }
+        pkResults->SetVariant(0x7341ab55, &aValidPlotIndices.front(),
+            static_cast<unsigned int>(aValidPlotIndices.size()));
+        pkResults->SetVariant(0x257d8b5f, &aPlotFlags.front(),
+            static_cast<unsigned int>(aPlotFlags.size()));
+        if (aPlotFlags.size() == 0) {
+            auto szString = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NO_ADJACENT_VOLCANO");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719, szString);
+        }
+        return aValidPlotIndices.size() != 0;
     }
-    pkMap->IterateRing(pkMap->GetPlot(kUnitLocation), 1,
-        // Linux XP2 RVA 0x2dac170
-        [pkUnit, &aValidPlotIndices, pkMap, this](const GameCore::Map::Plot::Instance * pkPlot) {
-            if (IsValidTile(pkPlot->GetLocation(), pkUnit)) {
-                static_cast<eastl::fixed_vector<int, 7>::base_type &>(aValidPlotIndices)
-                    .push_back(pkPlot->GetIndex());
-            }
-        });
-
-    eastl::fixed_vector<unsigned int, 7> aPlotFlags;
-    for (int aLocation : aValidPlotIndices) {
-        static_cast<eastl::fixed_vector<unsigned int, 7>::base_type &>(aPlotFlags)
-            .push_back(0x34fec04du);
-    }
-    pkResults->SetVariant(0x7341ab55, &aValidPlotIndices.front(),
-        static_cast<unsigned int>(aValidPlotIndices.size()));
-    pkResults->SetVariant(0x257d8b5f, &aPlotFlags.front(),
-        static_cast<unsigned int>(aPlotFlags.size()));
-    if (aPlotFlags.size() == 0) {
-        auto szString = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NO_ADJACENT_VOLCANO");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719, szString);
-    }
-    return aValidPlotIndices.size() != 0;
+    return true;
 }
 
 // Linux XP2 RVA 0x2dabb40
@@ -136,8 +137,7 @@ bool SacrificeUnit::IsValidTile(GameCore::PlotCoord kTile,
     if (!pkPlot) return false;
     if (!kFeatures.IsTileEruptionSusceptible(pkPlot->GetIndex())) return false;
 
-    const GameCore::Map::UnitContainer & kUnits = pkMap->GetUnits();
-    const auto & aUnits = kUnits.GetUnits(kTile, pkUnit->GetLocationLayer());
+    const auto & aUnits = pkMap->GetUnits().GetUnits(kTile, pkUnit->GetLocationLayer());
     auto it = aUnits.begin();
     const auto end = aUnits.end();
     for (; it != end; ++it) {
@@ -163,8 +163,7 @@ void SacrificeUnit::Start(GameCore::Unit::Instance * pkUnit,
 
     const auto * pkOperationDefinition = GameCore::Definitions::GetUnitOperation_XP2Definitions().Find(
         GetOperationHash());
-    const GameCore::Map::UnitContainer & kUnits = pkMap->GetUnits();
-    const auto & aUnitIDs = kUnits.GetUnits(kLocation, pkUnit->GetLocationLayer());
+    const auto & aUnitIDs = pkMap->GetUnits().GetUnits(kLocation, pkUnit->GetLocationLayer());
     auto it = aUnitIDs.begin();
     const auto end = aUnitIDs.end();
     for (; it != end; ++it) {

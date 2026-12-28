@@ -117,7 +117,7 @@ void Citizens::ReallocateCitizens() {
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> previous(m_aiWorkingPlot);
     RemoveAllCitizenWorkers(false);
     TryAssignAllWorkers(false);
-    for (std::size_t i = 0; i < previous.size(); ++i) {
+    for (int i = 0; i < previous.size(); ++i) {
         SendPlotIndexWorkerChange(static_cast<int>(i), previous[i]);
     }
 }
@@ -125,7 +125,7 @@ void Citizens::ReallocateCitizens() {
 // Linux XP2 RVA 0x286ed80
 void Citizens::RemoveAllCitizenWorkers(bool sendEvents) {
     m_iNumUnassignedCitizens = m_pCity->GetPopulation();
-    for (uint i = 0; i < m_aiForcedWorkingPlot.size(); ++i) {
+    for (int i = 0; i < m_aiForcedWorkingPlot.size(); ++i) {
         if (m_aiForcedWorkingPlot[i] > 0) m_iNumUnassignedCitizens -= m_aiForcedWorkingPlot[i];
     }
     m_iNumCitizensWorkingPlots = 0;
@@ -226,9 +226,11 @@ void Citizens::SendPlotIndexWorkerChange(int index, int previousWorkers) const {
 // Linux XP2 RVA 0x286f4e0
 int Citizens::GetPlotForcedWorkers(const GameCore::Map::Plot::Instance* pPlot) const {
     const int index = CityHexspace::GetCityIndexFromPlot(m_pCity.get(), pPlot);
-    if (index < 0) return 0;
-    if (index >= static_cast<int>(m_aiForcedWorkingPlot.size())) return 0;
-    return m_aiForcedWorkingPlot[index];
+    if (index >= 0) {
+        if (index < static_cast<int>(m_aiForcedWorkingPlot.size())) return m_aiForcedWorkingPlot[index];
+        return 0;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x286f530
@@ -240,7 +242,7 @@ void Citizens::ForceWorkerToPlot(const GameCore::Map::Plot::Instance* pPlot) {
         loopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
         if (loopPlot) {
             int forcedWorkersOnOtherPlot = GetPlotForcedWorkers(loopPlot);
-            if (iIndex == static_cast<int>(i)) forcedWorkersOnOtherPlot = 0;
+            if (static_cast<int>(i) == iIndex) forcedWorkersOnOtherPlot = 0;
             maxPop -= forcedWorkersOnOtherPlot;
         }
     }
@@ -268,13 +270,12 @@ uint Citizens::GetPlotWorkerCapacity(const GameCore::Map::Plot::Instance* pPlot)
         const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pPlot->GetOwner());
         if (!kPlayer.GetTerrainWorkImpassable(pPlot->GetTerrainType())) return capacity;
     }
-    const GameCore::PlayerTypes ePlayer = GetCity().GetOwner();
     const auto& fallout = GameCore::Game::Fallout::Manager::GetInstance();
     if (fallout.HasFallout(pPlot->GetIndex())
         && !GameCore::Rules::Players::Get().IsAllowedToWorkFallout(pPlot->GetOwner(), pPlot->GetIndex())) return capacity;
     bool bHasYield = false;
     for (int i = 0; i < GameCore::NUM_YIELD_TYPES && !bHasYield; ++i) {
-        if (pPlot->GetYield(static_cast<GameCore::YieldTypes>(i), ePlayer, false) > 0) bHasYield = true;
+        if (pPlot->GetYield(static_cast<GameCore::YieldTypes>(i), GetCity().GetOwner(), false) > 0) bHasYield = true;
     }
     if (!bHasYield) return capacity;
     const auto& improvementRef = GameCore::Definitions::GetImprovementDefinitions().Find(

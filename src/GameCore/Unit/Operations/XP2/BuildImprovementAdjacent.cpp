@@ -318,9 +318,10 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
         }
         GameCore::ImprovementTypes eImprovementType =
             static_cast<GameCore::ImprovementTypes>(pkSpecifiedImprovement->GetCollectionIndex());
-        return bUnitCanBuild && kBuilder.CanHaveImprovement(
+        if (bUnitCanBuild) return kBuilder.CanHaveImprovement(
             pkImprovementPlot, eImprovementType,
             pkUnit->GetOwner(), false);
+        return false;
     }
 
     if (!pkResults) return false;
@@ -506,12 +507,14 @@ bool BuildImprovementAdjacent::MakeRequest(ImprovementTypes eImprovement,
     const PlotCoord & kTargetLocation, Request * pkRequest) {
     const auto *handler = static_cast<const BuildImprovementAdjacent *>(
         Manager::Get().GetHandlerFromHash(GetOperationHash()));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kTargetLocation);
-    handler->EditParameters(pkRequest->pkParameters.get())->eImprovementType = eImprovement;
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        handler->EditParameters(pkRequest->pkParameters.get())->SetAsLocation0(kTargetLocation);
+        handler->EditParameters(pkRequest->pkParameters.get())->eImprovementType = eImprovement;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2dc4c60

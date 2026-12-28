@@ -70,39 +70,40 @@ SpySabotageProduction::SpySabotageProduction() {
 // Linux XP2 RVA 0x2db25b0
 bool SpySabotageProduction::CanStart(const Unit::Instance *pkUnit, const Operation &,
         const Map::Plot::Instance *pkPlot, bool, ResultsType *pkResults) const {
-    if (!pkUnit) return false;
+    if (pkUnit) {
+        const auto *unitDefinition = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (unitDefinition && !unitDefinition->IsSpy()) return false;
+        if (!pkUnit->GetLocation().IsValid()) return false;
+        if (!pkPlot->GetLocation().IsValid()) return false;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+        if (!pkPlot->IsCity()) return false;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
 
-    const auto *unitDefinition = Definitions::GetUnitDefinitions().At(
-        static_cast<uint>(pkUnit->GetType()));
-    if (unitDefinition && !unitDefinition->IsSpy()) return false;
-    if (!pkUnit->GetLocation().IsValid()) return false;
-    if (!pkPlot->GetLocation().IsValid()) return false;
-    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
-    if (!pkPlot->IsCity()) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-            pkUnit->GetOwner())) return false;
-
-    const auto *pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (HasBuildingToPillage(pkUnit, pkCity)) {
-        using DestinationFixedArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray kDestinations;
-        const auto &kOperations = Definitions::GetUnitOperationDefinitions();
-        const auto *rOperationDef = kOperations.Find(GetHash());
-        if (rOperationDef) {
-            const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-            const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
-                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
-            if (pkDistrict) {
-                if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
-                        static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) return false;
-                if (pkResults) {
-                    kDestinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
-                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+        const auto *pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (HasBuildingToPillage(pkUnit, pkCity)) {
+            using DestinationFixedArray = ::Types::Vector<unsigned int,
+                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+            DestinationFixedArray kDestinations;
+            const auto &kOperations = Definitions::GetUnitOperationDefinitions();
+            const auto *rOperationDef = kOperations.Find(GetHash());
+            if (rOperationDef) {
+                const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+                const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
+                    static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+                if (pkDistrict) {
+                    if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+                            static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) return false;
+                    if (pkResults) {
+                        kDestinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
+                        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                    }
+                    return true;
                 }
-                return true;
             }
         }
+        return false;
     }
     return false;
 }
@@ -122,8 +123,7 @@ void SpySabotageProduction::Start(Unit::Instance *pkUnit, const Node &kNode, Sta
     pkUnit->EditEspionage().SetOperationEndTurn(Context::Globals::GetGame()->GetCurrentGameTurn() + turns);
     Rules::Espionage::Get().JumpToDistrict(pkUnit, static_cast<DistrictTypes>(district->GetCollectionIndex()));
     pkUnit->FinishMoves();
-    auto &diplomacy = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy();
-    diplomacy.RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(pkUnit->GetPlot()->GetOwner());
     kCallerData.bAction = true;
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 }
@@ -151,7 +151,8 @@ int SpySabotageProduction::GetTimeToComplete(Unit::Instance * pkUnit) const {
 bool SpySabotageProduction::TurnStartCheck(Unit::Instance *pkUnit) {
     const auto *pkCity = City::CManager::GetCity(
         pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
-    if (!pkUnit || !pkCity) return false;
+    if (!pkUnit) return false;
+    if (!pkCity) return false;
 
     if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner()) ||
             !HasBuildingToPillage(pkUnit, pkCity)) {
@@ -317,11 +318,13 @@ bool SpySabotageProduction::HasBuildingToPillage(const Unit::Instance *, const C
 
     const auto *operationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
     const auto *targetDistrict = operationDefinition->GetTargetDistrictReference();
-    if (!targetDistrict) return false;
-    const auto districtType = static_cast<DistrictTypes>(targetDistrict->GetCollectionIndex());
-    if (!city->GetDistricts().HasDistrict(districtType, true, true)) return false;
-    const auto *district = city->GetDistricts().GetDistrict(districtType, true);
-    return district->GetFirstPillagableBuilding() != static_cast<BuildingTypes>(-1);
+    if (targetDistrict) {
+        const auto districtType = static_cast<DistrictTypes>(targetDistrict->GetCollectionIndex());
+        if (!city->GetDistricts().HasDistrict(districtType, true, true)) return false;
+        const auto *district = city->GetDistricts().GetDistrict(districtType, true);
+        return district->GetFirstPillagableBuilding() != static_cast<BuildingTypes>(-1);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2db34b0

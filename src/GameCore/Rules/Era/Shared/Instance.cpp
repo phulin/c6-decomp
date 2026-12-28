@@ -77,7 +77,8 @@ GameCore::EraTypes Instance::GetMaxEra(GameCore::EraTypes a, GameCore::EraTypes 
     const auto* eraA = GameCore::Definitions::GetEraDefinitions().Find(static_cast<std::uint32_t>(a));
     const auto* eraB = GameCore::Definitions::GetEraDefinitions().Find(static_cast<std::uint32_t>(b));
     if (eraA == nullptr || eraB == nullptr) return static_cast<GameCore::EraTypes>(-1);
-    return eraA->GetChronologyIndex() < eraB->GetChronologyIndex() ? b : a;
+    if (eraA->GetChronologyIndex() >= eraB->GetChronologyIndex()) return a;
+    return b;
 }
 
 // Linux XP2 RVA 0x26adee0

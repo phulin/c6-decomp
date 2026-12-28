@@ -79,9 +79,8 @@ void Resources::Initialize(GameCore::City::Instance * city) {
 int Resources::CountLocalResources(GameCore::ResourceClassTypes eResourceClass) const {
     const auto & city = GetCity();
     const auto & player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
-    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
     int count = 0;
-    for (int i = 0; i < numPlots; ++i) {
+    for (int i = 0; i < GameCore::City::CityHexspace::GetNumPlots(); ++i) {
         const auto * plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
         if (plot == nullptr) continue;
 
@@ -114,8 +113,8 @@ int Resources::CountLocalResources(GameCore::ResourceClassTypes eResourceClass) 
 int Resources::CountLocalResourceTypes(GameCore::ResourceTypes eResourceType, bool bImproved) const {
     const auto & city = GetCity();
     const auto & player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
-    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
     int count = 0;
+    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
     for (int i = 0; i < numPlots; ++i) {
         const auto * plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
         if (plot == nullptr) continue;
@@ -185,8 +184,7 @@ int Resources::GetYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
 // Linux XP2 RVA 0x28c6bc0
 int Resources::GetCalculatedResourceYieldByCount(GameCore::YieldTypes eYield) const {
     int total = 0;
-    if (eYield == GameCore::YieldTypes::NO_YIELD) return total;
-    if (GetResourceYieldByCount(eYield) <= 0) return total;
+    if (eYield == GameCore::YieldTypes::NO_YIELD || GetResourceYieldByCount(eYield) <= 0) return total;
 
     const int yield = GetResourceYieldByCount(eYield);
     const auto & resourceDefinitions = GameCore::Definitions::GetResourceDefinitions();

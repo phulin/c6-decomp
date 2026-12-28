@@ -141,10 +141,8 @@ bool Route::Manager::Write(Serialization::OStream & saveTo) const {
 bool Route::Manager::WritePortals(Serialization::OStream & saveTo) const {
     saveTo << PortalManager_CurrentVersion;
 
-    uint uiWidth = m_kMapAreaPortals.GetWidth();
-    saveTo << uiWidth;
-    uint uiHeight = m_kMapAreaPortals.GetHeight();
-    saveTo << uiHeight;
+    saveTo << m_kMapAreaPortals.GetWidth();
+    saveTo << m_kMapAreaPortals.GetHeight();
     saveTo << m_kMapAreaPortals.GetInstanceCount();
     if (m_kMapAreaPortals.GetInstanceCount()) {
         saveTo << AreaPortal_CurrentVersion;
@@ -203,16 +201,16 @@ void Route::Manager::RemovePortalAtPlot(
 // Linux XP2 RVA 0x2bd07b0
 void Route::Manager::RemoveAllPortalsAtPlot(const GameCore::PlotCoord & kLocation) {
     auto * pkPortal = m_kMapAreaPortals.EditAt(kLocation);
-    if (!pkPortal) return;
-
-    GameCore::Map::Route::Portal::Instance::SourcePlotVector aSourcePlots =
-        pkPortal->GetSourcePlots();
-    bool bRemoved = false;
-    for (int iSourcePlot : aSourcePlots) {
-        if (pkPortal->RemoveSourceAt(iSourcePlot)) bRemoved = true;
+    if (pkPortal) {
+        GameCore::Map::Route::Portal::Instance::SourcePlotVector aSourcePlots =
+            pkPortal->GetSourcePlots();
+        bool bRemoved = false;
+        for (int iSourcePlot : aSourcePlots) {
+            if (pkPortal->RemoveSourceAt(iSourcePlot)) bRemoved = true;
+        }
+        if (bRemoved) RemovePortalLinks(pkPortal);
+        if (pkPortal->GetSourcePlots().empty()) m_kMapAreaPortals.RemoveAt(kLocation);
     }
-    if (bRemoved) RemovePortalLinks(pkPortal);
-    if (pkPortal->GetSourcePlots().empty()) m_kMapAreaPortals.RemoveAt(kLocation);
 }
 
 // Linux XP2 RVA 0x2bd0590

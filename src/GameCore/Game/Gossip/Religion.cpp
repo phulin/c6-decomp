@@ -57,8 +57,7 @@ void Handler(City::Instance* city, ReligionTypes, ReligionTypes newReligion) {
     const auto& owner = Context::Globals::GetPlayer(city->GetOwner());
     if (owner.GetReligion().GetReligionInMajorityOfCities() != newReligion) return;
     // Only report the city that made the majority.
-    const int before = owner.GetStats().GetNumMyCitiesFollowingSpecificReligion(newReligion) - 1;
-    if (before > owner.GetStats().GetNumCities() / 2) return;
+    if ((owner.GetStats().GetNumMyCitiesFollowingSpecificReligion(newReligion) - 1) > owner.GetStats().GetNumCities() / 2) return;
     auto* gossip = Item::Create(city->GetOwner());
     gossip->data.eReligion = newReligion;
     Manager::Edit().AddGossipItem(OccurrenceRef(gossip));

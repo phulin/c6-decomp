@@ -35,72 +35,70 @@ namespace GameCore::Map::Resource {
 bool Builder::SetResourceType(GameCore::Map::Plot::Instance * pkPlot,
                               GameCore::ResourceTypes eNewType, int iAmount) {
     const GameCore::ResourceTypes eCurrentResource = pkPlot->GetResourceType();
-    if (eNewType == eCurrentResource)
-        return SetResourceCount(pkPlot, iAmount);
+    if (eCurrentResource != eNewType) {
+        auto & kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
+        if (eCurrentResource != static_cast<GameCore::ResourceTypes>(-1)) {
+            if (pkPlot->GetArea())
+                pkPlot->GetArea()->ChangeResourceCount(eCurrentResource, -1);
+            Context::Globals::EditMap()->ChangeResourceCount(eCurrentResource, -1);
+            if (!pkPlot->IsWater())
+                Context::Globals::EditMap()->ChangeLandResourceCount(eCurrentResource, -1);
+        }
 
-    auto & kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();
-    if (eCurrentResource != static_cast<GameCore::ResourceTypes>(-1)) {
-        if (pkPlot->GetArea())
-            pkPlot->GetArea()->ChangeResourceCount(eCurrentResource, -1);
-        Context::Globals::EditMap()->ChangeResourceCount(eCurrentResource, -1);
-        if (!pkPlot->IsWater())
-            Context::Globals::EditMap()->ChangeLandResourceCount(eCurrentResource, -1);
-    }
+        if (eNewType == static_cast<GameCore::ResourceTypes>(-1) &&
+            !kVisManager.AreVisibilityUpdateMessagesDisabled() &&
+            kVisManager.GetRevealedResourceType(Context::Globals::GetLocalObserver(),
+                                                 pkPlot->GetIndex()) !=
+                static_cast<GameCore::ResourceTypes>(-1)) {
+            Reporting::Event::Send(0x9aea8529,
+                                   pkPlot->GetLocation(), 0);
+            pkPlot->m_kVariants.m_eResourceType =
+                static_cast<GameCore::Map::Plot::PackedResourceType>(eNewType);
+            pkPlot->SetResourceCount(iAmount);
+            Reporting::Event::Send(
+                0x265857f7,
+                Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
+                Reporting::Value(0x74c62f28, static_cast<int>(eCurrentResource)));
+        }
 
-    if (eNewType == static_cast<GameCore::ResourceTypes>(-1) &&
-        !kVisManager.AreVisibilityUpdateMessagesDisabled() &&
-        kVisManager.GetRevealedResourceType(Context::Globals::GetLocalObserver(),
-                                             pkPlot->GetIndex()) !=
-            static_cast<GameCore::ResourceTypes>(-1)) {
-        Reporting::Event::Send(0x9aea8529,
-                               pkPlot->GetLocation(), 0);
         pkPlot->m_kVariants.m_eResourceType =
             static_cast<GameCore::Map::Plot::PackedResourceType>(eNewType);
         pkPlot->SetResourceCount(iAmount);
-        Reporting::Event::Send(
-            0x265857f7,
-            Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
-            Reporting::Value(0x74c62f28, static_cast<int>(eCurrentResource)));
+
+        if (static_cast<GameCore::ResourceTypes>(-1) != eNewType) {
+            if (pkPlot->GetArea())
+                pkPlot->GetArea()->ChangeResourceCount(eNewType, 1);
+            Context::Globals::EditMap()->ChangeResourceCount(eNewType, 1);
+            if (!pkPlot->IsWater())
+                Context::Globals::EditMap()->ChangeLandResourceCount(eNewType, 1);
+        } else {
+            GameCore::Game::Instance * pGame = Context::Globals::GetGame();
+            GameCore::Message::Signal<void (GameCore::Map::Plot::Instance *,
+                                            GameCore::ResourceTypes),
+                                      GameCore::Message::SignalBase::CollectorDefault<void> > &
+                resourceHarvested = pGame->GetSignals().OnResourceHarvested;
+            resourceHarvested.Dispatch(pkPlot, eCurrentResource);
+        }
+
+        for (GameCore::PlayerTypes ePlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveIDs())
+            UpdateRevealedAt(pkPlot, ePlayer);
+        UpdateRevealedAt(pkPlot, GameCore::PlayerTypes::OBSERVER_ID);
+
+        if (eNewType != static_cast<GameCore::ResourceTypes>(-1) &&
+            !kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+            Reporting::Event::Send(0x8c087865,
+                                   pkPlot->GetLocation());
+        }
+
+        kVisManager.RefreshVisibility(
+            Context::Globals::GetLocalObserver(), pkPlot->GetIndex(),
+            kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
+                .GetRevealedState(pkPlot->GetIndex()),
+            GameCore::Map::Player::Visibility::VISIBILITY_MASK_RESOURCES);
+        return true;
     }
-
-    pkPlot->m_kVariants.m_eResourceType =
-        static_cast<GameCore::Map::Plot::PackedResourceType>(eNewType);
-    pkPlot->SetResourceCount(iAmount);
-
-    if (eNewType != static_cast<GameCore::ResourceTypes>(-1)) {
-        if (pkPlot->GetArea())
-            pkPlot->GetArea()->ChangeResourceCount(eNewType, 1);
-        Context::Globals::EditMap()->ChangeResourceCount(eNewType, 1);
-        if (!pkPlot->IsWater())
-            Context::Globals::EditMap()->ChangeLandResourceCount(eNewType, 1);
-    } else {
-        GameCore::Game::Instance * pGame = Context::Globals::GetGame();
-        GameCore::Message::Signal<void (GameCore::Map::Plot::Instance *,
-                                        GameCore::ResourceTypes),
-                                  GameCore::Message::SignalBase::CollectorDefault<void> > &
-            resourceHarvested = pGame->GetSignals().OnResourceHarvested;
-        resourceHarvested.Dispatch(pkPlot, eCurrentResource);
-    }
-
-    for (GameCore::PlayerTypes ePlayer :
-         GameCore::Player::Manager::GetInstance().GetAliveIDs())
-        UpdateRevealedAt(pkPlot, ePlayer);
-    UpdateRevealedAt(pkPlot, GameCore::PlayerTypes::OBSERVER_ID);
-
-    if (eNewType != static_cast<GameCore::ResourceTypes>(-1) &&
-        !kVisManager.AreVisibilityUpdateMessagesDisabled()) {
-        Reporting::Event::Send(0x8c087865,
-                               pkPlot->GetLocation());
-    }
-
-    const GameCore::PlayerTypes eLocalObserver = Context::Globals::GetLocalObserver();
-    const int iPlotIndex = pkPlot->GetIndex();
-    kVisManager.RefreshVisibility(
-        eLocalObserver, iPlotIndex,
-        kVisManager.GetVisibility(Context::Globals::GetLocalObserver())
-            .GetRevealedState(pkPlot->GetIndex()),
-        GameCore::Map::Player::Visibility::VISIBILITY_MASK_RESOURCES);
-    return true;
+    return SetResourceCount(pkPlot, iAmount);
 }
 
 // Linux XP2 RVA 0x2d0c230
@@ -159,17 +157,17 @@ bool Builder::SetResourceCount(GameCore::Map::Plot::Instance * pkPlot,
                                int iAmount) {
     if (pkPlot->GetResourceType() == static_cast<GameCore::ResourceTypes>(-1))
         iAmount = 0;
-    if (pkPlot->GetResourceCount() == iAmount)
-        return false;
+    if (pkPlot->GetResourceCount() != iAmount) {
+        pkPlot->SetResourceCount(iAmount);
+        if (Context::Globals::GetMap()->GetPlayerVisibility()
+                .AreVisibilityUpdateMessagesDisabled())
+            return true;
 
-    pkPlot->SetResourceCount(iAmount);
-    if (Context::Globals::GetMap()->GetPlayerVisibility()
-            .AreVisibilityUpdateMessagesDisabled())
+        Reporting::Event::Send(0x8c087865,
+                               pkPlot->GetLocation());
         return true;
-
-    Reporting::Event::Send(0x8c087865,
-                           pkPlot->GetLocation());
-    return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d0c500

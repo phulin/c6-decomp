@@ -144,21 +144,23 @@ void Research::IncreasePriority(GameCore::TechTypes tech, GameCore::FixedPoint a
 
 // Linux XP2 RVA 0x2186f60
 int Research::EstimatedTurnsToResearch(GameCore::TechTypes tech) const {
-    if (tech == static_cast<GameCore::TechTypes>(-1)) return 0;
-    const auto& kTechAnalysis = m_treeAnalysis.get()[static_cast<int>(tech)];
-    if (kTechAnalysis.HasTech()) return 0;
-    int numTurns = kTechAnalysis.GetNumTurns();
-    if (numTurns > 0) {
-        numTurns = kTechAnalysis.GetNumTurns();
-    } else {
-        numTurns = 500;
+    if (tech != static_cast<GameCore::TechTypes>(-1)) {
+        const auto& kTechAnalysis = m_treeAnalysis.get()[static_cast<int>(tech)];
+        if (kTechAnalysis.HasTech()) return 0;
+        int numTurns = kTechAnalysis.GetNumTurns();
+        if (numTurns > 0) {
+            numTurns = kTechAnalysis.GetNumTurns();
+        } else {
+            numTurns = 500;
+        }
+        GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
+        if (numTurns <= 499 && kTechAnalysis.NextTech() != currentResearch &&
+            kTechAnalysis.GoalTech() != currentResearch) {
+            numTurns += m_turnsRemainingOnCurrentResearch.get();
+        }
+        return numTurns;
     }
-    GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
-    if (numTurns <= 499 && kTechAnalysis.NextTech() != currentResearch &&
-        kTechAnalysis.GoalTech() != currentResearch) {
-        numTurns += m_turnsRemainingOnCurrentResearch.get();
-    }
-    return numTurns;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2186b50
@@ -226,8 +228,6 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
 
     GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
     if (currentResearch != static_cast<GameCore::TechTypes>(-1)) {
-        const int progressBias = static_cast<int>(
-            static_cast<unsigned>(Context::Globals::GetParameters()->AI_CURRENT_TASK_BIAS()) * 10u);
         GameCore::FixedPoint currentScore = m_researchTarget != static_cast<GameCore::TechTypes>(-1)
             ? m_treeAnalysis.get()[static_cast<int>(m_researchTarget.get())].Value()
             : m_treeAnalysis.get()[static_cast<int>(currentResearch)].Value();
@@ -240,7 +240,8 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         if (bestScoringTech != m_treeAnalysis.get().end() &&
             bestScoringTech->NextTech() != currentResearch &&
             bestScoringTech->Value() >
-                currentScore + GameCore::FixedPoint{progressBias} &&
+                currentScore + GameCore::FixedPoint{static_cast<int>(
+            static_cast<unsigned>(Context::Globals::GetParameters()->AI_CURRENT_TASK_BIAS()) * 10u)} &&
             m_pPlayer->GetTechs().CanResearch(bestScoringTech->NextTech()) &&
             bestScoringTech->NextTech() == bestScoringTech->GoalTech()) {
             for (auto& contract : m_managedContracts.edit()) contract->Update(*this);
@@ -483,10 +484,12 @@ void Research::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority)
 // Linux XP2 RVA 0x2186aa0
 GameCore::AI::OffTurnProcessingStatus Research::DoOffTurn(
     GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn.get()) return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
-    m_doneOffTurn = true;
-    AnalyzeMilitaryTech();
-    return shouldContinue();
+    if (!m_doneOffTurn.get()) {
+        m_doneOffTurn = true;
+        AnalyzeMilitaryTech();
+        return shouldContinue();
+    }
+    return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
 }
 
 // Linux XP2 RVA 0x2186f00
@@ -500,8 +503,7 @@ bool Research::ReceiveContract(GameCore::AI::Control::Handle& contract) {
 
 // Linux XP2 RVA 0x2183d20
 void Research::Write(Serialization::OStream& stream) const {
-    uint version = 4;
-    stream << version;
+    stream << 4;
     GameCore::PlayerTypes owner = m_pPlayer->GetID();
     stream << owner;
     Serialization::WriteIndexToHash(

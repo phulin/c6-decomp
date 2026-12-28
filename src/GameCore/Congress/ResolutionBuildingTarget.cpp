@@ -14,13 +14,15 @@ const char * ResolutionBuildingTarget::GetResolutionTypeString() const { return 
 // Linux XP2 RVA 0x2c5de30
 ::String::Basic ResolutionBuildingTarget::GetTargetTypeString() const {
     const auto* row = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(m_building));
-    return row ? String::Basic(row->GetBuildingType()) : String::Basic();
+    if (row) return String::Basic(row->GetBuildingType());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5de80
 ::String::Basic ResolutionBuildingTarget::GetTargetStringForUI() const {
     const auto* row = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(m_building));
-    return row ? String::Basic(row->GetName()) : String::Basic();
+    if (row) return String::Basic(row->GetName());
+    return String::Basic();
 }
 
 // Linux XP2 RVA 0x2c5ded0

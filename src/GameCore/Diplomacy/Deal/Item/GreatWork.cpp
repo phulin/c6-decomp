@@ -226,9 +226,8 @@ void GreatWork::SetPossibleTableItems(lua_State* state, GameCore::PlayerTypes pl
 
 // Linux XP2 RVA 0x2c71b00
 void GreatWork::SetValueType(const Instance::ValueType& value) {
-    const uint subtype = GetSubType();
     const uint valueType = static_cast<uint>(static_cast<int>(value));
-    const auto translated = TranslateValueType(subtype, valueType);
+    const auto translated = TranslateValueType(GetSubType(), valueType);
     m_kParameters.SetVariant(0x234988cfu, static_cast<int>(translated));
 }
 
@@ -262,9 +261,11 @@ const char* GreatWork::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) 
 
 // Linux XP2 RVA 0x2c71c30
 const char* GreatWork::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (!pszBuffer) return pszBuffer;
-    *pszBuffer = '\0';
-    Platform::strcpy_s(pszBuffer, uiBufferSize, "GreatWork");
+    if (pszBuffer) {
+        *pszBuffer = '\0';
+        Platform::strcpy_s(pszBuffer, uiBufferSize, "GreatWork");
+        return pszBuffer;
+    }
     return pszBuffer;
 }
 

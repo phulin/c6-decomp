@@ -196,7 +196,7 @@ GameCore::TurnSegmentTypes Manager::GetDiscussions(::Types::Vector<GameCore::Dis
         && !GameCore::Phase::Processor::IsCurrentTurnSegment(static_cast<GameCore::TurnSegmentTypes>(0x2c2337c1u))) {
         const bool canPropose = GameCore::Congress::Manager::Get().GetDiscussionsToDecideOn(proposals, targets, alreadySuggested, whichPlayer);
         segment = static_cast<GameCore::TurnSegmentTypes>(0x2c2337c1u);
-        for (uint i = 0; i < proposals.size(); ++i) {
+        for (uint i = 0, n_end = proposals.size(); i < n_end; ++i) {
             outputSenders.push_back(whichPlayer);
             outputTargets.push_back(targets[i]);
             iExtraInfo.push_back(static_cast<int>(alreadySuggested[i]));
@@ -325,7 +325,8 @@ Manager::ReviewItemReturn Manager::GetSingleReviewItem(GameCore::ResolutionTypes
 int Manager::GetTurnsUntilSpecialMeeting() const {
     const int turnsBetween = GameCore::Rules::Diplomacy::Get().GetWorldCongressTurnsBetweenSpecialSessions();
     const int turns = GameCore::Congress::Manager::Get().GetLastSpecialCongressTurn() - GameCore::Game::GetInstance().GetCurrentGameTurn() + turnsBetween;
-    return turns < 0 ? 0 : turns;
+    if (turns >= 0) return turns;
+    return 0;
 }
 
 // Linux XP2 RVA 0x280cba0

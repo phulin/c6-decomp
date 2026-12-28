@@ -68,12 +68,12 @@ bool Pillage::ClassParameters::Write(Serialization::OStream & saveTo) const {
 bool Pillage::ClassParameters::Read(Serialization::IStream & loadFrom) {
     int version;
     loadFrom >> version;
-    if (version != 0) {
-        loadFrom >> uiModifiers;
-        loadFrom >> eImprovementType;
-    } else {
+    if (version == 0) {
         uiModifiers = 0;
         eImprovementType = static_cast<ImprovementTypes>(-1);
+    } else {
+        loadFrom >> uiModifiers;
+        loadFrom >> eImprovementType;
     }
     return true;
 }
@@ -136,71 +136,72 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
         }
     }
 
-    if (!pkUnit->CanMove()) return false;
+    if (pkUnit->CanMove()) {
+        const auto improvement = pkPlot->GetImprovementType();
+        if (improvement == static_cast<ImprovementTypes>(-1)) {
+            const auto * district = City::CManager::GetDistrictAt(pkPlot->GetLocation());
+            if (!district) return false;
 
-    const auto improvement = pkPlot->GetImprovementType();
-    if (improvement == static_cast<ImprovementTypes>(-1)) {
-        const auto * district = City::CManager::GetDistrictAt(pkPlot->GetLocation());
-        if (!district) return false;
+            const auto * definition = Definitions::GetDistrictDefinitions().At(
+                static_cast<unsigned>(district->GetType()));
+            if (definition->IsInternalOnly() || !district->IsComplete()) return false;
+            if (district->IsPillaged()) return false;
+        } else {
+            if (pkPlot->IsImprovementPillaged()) return false;
 
-        const auto * definition = Definitions::GetDistrictDefinitions().At(
-            static_cast<unsigned>(district->GetType()));
-        if (definition->IsInternalOnly() || !district->IsComplete()) return false;
-        if (district->IsPillaged()) return false;
-    } else {
-        if (pkPlot->IsImprovementPillaged()) return false;
-
-        if (Barbarian::Manager::Get().GetClansManager().IsActive() &&
-            Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement() == improvement)
-            return false;
-    }
-
-    if (bIsExclusionTest) return true;
-
-    if (pkResults) {
-        const auto plunderType = Combat::Manager::GetPlunderType(pkUnit, pkPlot->GetLocation());
-        if (plunderType != static_cast<PlunderTypes>(-1)) {
-            int amount;
-            if (plunderType == PlunderTypes::PLUNDER_HEAL)
-                amount = Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), false);
-            else
-                amount = Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), true);
-
-            auto text = Localization::Lookup("LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT");
-            text << amount;
-            auto yield = YieldTypes::NO_YIELD;
-            switch (plunderType) {
-            case PlunderTypes::PLUNDER_CULTURE: yield = YIELD_CULTURE; break;
-            case PlunderTypes::PLUNDER_SCIENCE: yield = YIELD_SCIENCE; break;
-            case PlunderTypes::PLUNDER_GOLD: yield = YIELD_GOLD; break;
-            case PlunderTypes::PLUNDER_FAITH: yield = YIELD_FAITH; break;
-            case PlunderTypes::PLUNDER_HEAL:
-                text << "[ICON_Damaged]";
-                text << "LOC_TECH_FILTER_HEALTH";
-                break;
-            default: break;
-            }
-            if (yield != YieldTypes::NO_YIELD) {
-                text << Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetIconString();
-                text << Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetName();
-            }
-            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            if (Barbarian::Manager::Get().GetClansManager().IsActive() &&
+                Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement() == improvement)
+                return false;
         }
-    }
 
-    const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
-    const auto * parameters = Context::Globals::GetParameters();
-    const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
-                                               : parameters->PILLAGE_MOVEMENT_COST();
-    if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
-        pkUnit->GetMovesRemaining() < movementCost) {
+        if (bIsExclusionTest) return true;
+
         if (pkResults) {
-            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
+            const auto plunderType = Combat::Manager::GetPlunderType(pkUnit, pkPlot->GetLocation());
+            if (plunderType != static_cast<PlunderTypes>(-1)) {
+                int amount;
+                if (plunderType == PlunderTypes::PLUNDER_HEAL)
+                    amount = Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), false);
+                else
+                    amount = Combat::Manager::GetPlunderAmount(pkUnit, pkPlot->GetLocation(), true);
+
+                auto text = Localization::Lookup("LOC_OPERATION_HARVEST_YIELDS_RESOURCE_AMOUNT");
+                text << amount;
+                auto yield = YieldTypes::NO_YIELD;
+                switch (plunderType) {
+                case PlunderTypes::PLUNDER_CULTURE: yield = YIELD_CULTURE; break;
+                case PlunderTypes::PLUNDER_SCIENCE: yield = YIELD_SCIENCE; break;
+                case PlunderTypes::PLUNDER_GOLD: yield = YIELD_GOLD; break;
+                case PlunderTypes::PLUNDER_FAITH: yield = YIELD_FAITH; break;
+                case PlunderTypes::PLUNDER_HEAL:
+                    text << "[ICON_Damaged]";
+                    text << "LOC_TECH_FILTER_HEALTH";
+                    break;
+                default: break;
+                }
+                if (yield != YieldTypes::NO_YIELD) {
+                    text << Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetIconString();
+                    text << Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetName();
+                }
+                Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            }
         }
-        return false;
+
+        const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
+        const auto * parameters = Context::Globals::GetParameters();
+        const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
+                                                   : parameters->PILLAGE_MOVEMENT_COST();
+        if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
+            pkUnit->GetMovesRemaining() < movementCost) {
+            if (pkResults) {
+                auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+            return false;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2da5820

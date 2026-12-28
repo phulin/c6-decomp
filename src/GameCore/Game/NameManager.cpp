@@ -58,8 +58,7 @@ uint NameManager::ms_uiComponentID = 0;
 
 // Linux XP2 RVA 0x29ff930
 GameCore::Game::NameManager * NameManager::CreateComponent() {
-    const int memoryBlock = Platform::GetMemBlockType();
-    return new (memoryBlock,
+    return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_NameManager.cpp",
                 0x59, 0x33, 0) NameManager;
 }
@@ -205,8 +204,7 @@ bool NameManager::FindCapitalCityName(Database::IDatabaseConnection1 * db, bool 
             query->Reset();
         }
         if (capital.GetLength() == 0) {
-            const char * sql = "SELECT CapitalName from CivilizationLeaders where CivilizationType = ? LIMIT 1";
-            Database::QueryPtr query(db->Query(sql, -1));
+            Database::QueryPtr query(db->Query(("SELECT CapitalName from CivilizationLeaders where CivilizationType = ? LIMIT 1"), -1));
             if (query) {
                 query->BindText(1, civilization, -1);
                 if (query->Step()) capital = query->GetText(0);
@@ -370,11 +368,13 @@ bool NameManager::GetFirstUnusedCivilizationCityName(Database::IDatabaseConnecti
 
 // Linux XP2 RVA 0x2a00980
 bool NameManager::CityNameWasUsed(const GameCore::LocalizationString & cityName) const {
-    if (cityName.GetLength() == 0) return false;
-    const auto & collection = m_UsedCityNames.get();
-    const auto it = std::find_if(collection.cbegin(), collection.cend(), [&cityName](
-        const GameCore::LocalizationString & name) { return name == cityName; });
-    return it != collection.cend();
+    if (cityName.GetLength() != 0) {
+        const auto & collection = m_UsedCityNames.get();
+        const auto it = std::find_if(collection.cbegin(), collection.cend(), [&cityName](
+            const GameCore::LocalizationString & name) { return name == cityName; });
+        return it != collection.cend();
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a00aa0
@@ -391,19 +391,21 @@ bool NameManager::PickWeightedRandomName(
     const ::Types::Vector<GameCore::LocalizationString, ::Types::LinearAlloc::Default<1, 0>> & collection,
     GameCore::LocalizationString & name) {
     const unsigned int size = collection.size();
-    if (size == 0) return false;
-    GameCore::Random::RandomNumberDelegate rand_function = fastdelegate::MakeDelegate(
-        static_cast<GameCore::Game::Instance *>(m_pkParent),
-        &GameCore::Game::Instance::GetRandNum);
-    GameCore::Utilities::WeightedVector<unsigned int, 25> randomPool;
-    unsigned int weight = size;
-    for (unsigned int index = 0; index < size; ++index) {
-        randomPool.push_back(index, static_cast<int>(weight));
-        --weight;
+    if (size != 0) {
+        GameCore::Random::RandomNumberDelegate rand_function = fastdelegate::MakeDelegate(
+            static_cast<GameCore::Game::Instance *>(m_pkParent),
+            &GameCore::Game::Instance::GetRandNum);
+        GameCore::Utilities::WeightedVector<unsigned int, 25> randomPool;
+        unsigned int weight = size;
+        for (unsigned int index = 0; index < size; ++index) {
+            randomPool.push_back(index, static_cast<int>(weight));
+            --weight;
+        }
+        const unsigned int uiChoice = randomPool.ChooseByWeight(&rand_function, "Choosing a City Name");
+        name = collection[uiChoice];
+        return true;
     }
-    const unsigned int uiChoice = randomPool.ChooseByWeight(&rand_function, "Choosing a City Name");
-    name = collection[uiChoice];
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2a00c30
@@ -411,21 +413,23 @@ bool NameManager::GetUnitNamePart(const GameCore::Unit::Instance & unit, uint pa
                                   GameCore::LocalizationString & out,
                                   GameCore::Random::RandomNumberDelegate rndFcn) {
     GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
-    if (!pGame) return false;
-    using UnitNamePart = std::tuple<uint, GameCore::LocalizationString>;
-    const auto range = std::equal_range(m_UnitNameParts.begin(), m_UnitNameParts.end(),
-        UnitNamePart(part, GameCore::LocalizationString()),
-        [](const UnitNamePart & lhs, const UnitNamePart & rhs) {
-            return std::get<0>(lhs) < std::get<0>(rhs);
-        });
-    const auto bytes = reinterpret_cast<const char *>(range.second._Ptr) -
-                       reinterpret_cast<const char *>(range.first._Ptr);
-    if ((bytes & 0xffff0) == 0) return false;
-    const unsigned short count = static_cast<unsigned short>(bytes >> 4);
-    const unsigned short r = rndFcn(count, "NameManager::GetUnitNamePart");
-    const UnitNamePart & value = range.first[r];
-    out = std::get<1>(value);
-    return true;
+    if (pGame) {
+        using UnitNamePart = std::tuple<uint, GameCore::LocalizationString>;
+        const auto range = std::equal_range(m_UnitNameParts.begin(), m_UnitNameParts.end(),
+            UnitNamePart(part, GameCore::LocalizationString()),
+            [](const UnitNamePart & lhs, const UnitNamePart & rhs) {
+                return std::get<0>(lhs) < std::get<0>(rhs);
+            });
+        const auto bytes = reinterpret_cast<const char *>(range.second._Ptr) -
+                           reinterpret_cast<const char *>(range.first._Ptr);
+        if ((bytes & 0xffff0) == 0) return false;
+        const unsigned short count = static_cast<unsigned short>(bytes >> 4);
+        const unsigned short r = rndFcn(count, "NameManager::GetUnitNamePart");
+        const UnitNamePart & value = range.first[r];
+        out = std::get<1>(value);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a00d20

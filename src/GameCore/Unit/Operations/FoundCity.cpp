@@ -136,10 +136,12 @@ void FoundCity::Start(Unit::Instance * pkUnit, const Node &, StartData & kCaller
 // Linux XP2 RVA 0x2d9e6f0
 bool FoundCity::MakeRequest(const Player::UnitID kWho, Request * pkRequest) {
     const auto *handler = static_cast<const FoundCity *>(Manager::Get().GetHandlerFromHash(Types::FOUND_CITY));
-    if (!handler) return false;
-    pkRequest->eOperation = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    return true;
+    if (handler) {
+        pkRequest->eOperation = handler->GetType();
+        pkRequest->pkParameters = handler->MakeParameters();
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations

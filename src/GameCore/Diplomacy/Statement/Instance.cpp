@@ -66,18 +66,17 @@ InitiatorTypes::Type Instance::GetInitiatorType() const {
 // Linux XP2 RVA 0x29181c0
 void Instance::Process(GameCore::Diplomacy::Session::Instance* pkSession) {
     if (GetResponseType() == ResponseTypes::Type::INITIAL) {
-        auto& players = Player::Manager::GetInstance();
-        if (players.GetPlayer(GetToPlayer()).IsHuman() &&
+        if (Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsHuman() &&
             GetFromPlayer() == GameCore::Context::Globals::GetLocalPlayer()) {
             Manager::CloseSession(GetSessionID());
             return;
         }
     }
-    if (GetToPlayer() != GameCore::Context::Globals::GetLocalPlayer()) return;
-
-    ParameterMap kParameters;
-    ToVariants(kParameters, pkSession);
-    GameCore::Reporting::Event::Send(0xfc731e25u, kParameters);
+    if (GetToPlayer() == GameCore::Context::Globals::GetLocalPlayer()) {
+        ParameterMap kParameters;
+        ToVariants(kParameters, pkSession);
+        GameCore::Reporting::Event::Send(0xfc731e25u, kParameters);
+    }
 }
 
 // Linux XP2 RVA 0x2918290

@@ -23,7 +23,7 @@ void Techs::Update(const GameCore::Player::Techs* pkTechs, bool bUpdateChildObje
 // Linux XP2 RVA 0x27ec6b0
 void Techs::Check(const GameCore::Player::Techs* pkTechs, const Values& kValues) {
     Values kCurrent;
-    Fill(pkTechs, kCurrent, false);
+    Fill(pkTechs, kCurrent, true);
     const auto sOld = kValues.m_ScienceYield.GenerateToolTip();
     const auto sNew = kCurrent.m_ScienceYield.GenerateToolTip();
 }

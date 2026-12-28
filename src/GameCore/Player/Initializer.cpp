@@ -390,7 +390,8 @@ bool Initializer::GetIgnoreGoodyHutTurn(const GameCore::Configuration::Game::Ins
     const GameCore::EraTypes eEra = GameCore::Types::GetIndex(kConfig.GetStartEra());
     const GameCore::Definition::StartEraReference startEraRef =
         GameCore::Definitions::GetStartEraDefinitions().Find(static_cast<uint>(eEra));
-    return startEraRef && startEraRef->IsIgnoreGoodyHutTurn();
+    if (startEraRef) return startEraRef->IsIgnoreGoodyHutTurn();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b2be90

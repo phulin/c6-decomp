@@ -355,8 +355,7 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28809c0
 int Culture::GetTourism() const {
-    const int iReligiousTourism = GetReligiousTourism();
-    return iReligiousTourism + GetNonreligiousTourism();
+    return GetReligiousTourism() + GetNonreligiousTourism();
 }
 
 // Linux XP2 RVA 0x28809e0
@@ -459,7 +458,7 @@ int Culture::GetTourismFromDistricts() const {
         District::Instance* pkDistrict = GetCity().GetDistricts().Find(districtID);
         if (pkDistrict != nullptr) {
             iReturnValue += pkDistrict->GetTourismChange();
-            if (GameCore::NUM_YIELD_TYPES > 0) {
+            if (0 < GameCore::NUM_YIELD_TYPES) {
                 for (int iYieldLoop = 0; iYieldLoop < GameCore::NUM_YIELD_TYPES; ++iYieldLoop)
                     iReturnValue += pkDistrict->CalculateTourismAdjacencyYieldModifier(static_cast<YieldTypes>(iYieldLoop));
             }
@@ -541,13 +540,12 @@ void Culture::RecordTourismFromFeatures() {
     Player::Culture& kPlayerCulture = EditPlayer().EditCulture();
     const auto& city = GetCity();
     if (city.GetCulture().GetTourismPerFeature() <= 0) return;
-    const int iNumPlotsAroundCity = CityHexspace::GetNumPlots();
-    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+    for (int iI = 0; iI < CityHexspace::GetNumPlots(); ++iI) {
         const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
         if (pPlot == nullptr) continue;
         if (pPlot->GetCityAttributes().GetOwningCity().GetOwner() != m_pCity->GetOwner() ||
             pPlot->GetCityAttributes().GetOwningCity().GetID() != city.GetID()) continue;
-        if (pPlot->GetFeatureType() == FeatureTypes(-1)) continue;
+        if (FeatureTypes(-1) == pPlot->GetFeatureType()) continue;
         const int iPlotIndex = pPlot->GetIndex();
         const int iTourism = GetTourismFromFeatureOnPlot(pPlot);
         kPlayerCulture.AddTourismAtPlot(iPlotIndex, iTourism);
@@ -675,8 +673,9 @@ bool Culture::CanSwapPlotFromCity(PlotCoord kLocation) const {
     if (pkPlot == nullptr) return false;
     const Player::CityID kFromCityID = pkPlot->GetCityAttributes().GetOwningCity();
     const City::Instance* pkFromCity = CManager::GetCity(kFromCityID);
-    if (pkFromCity == nullptr || pkFromCity->GetComponentID() == GetCity().GetComponentID()) return false;
-    if (pkFromCity->GetOwner() != GetCity().GetOwner()) return false;
+    if (pkFromCity == nullptr) return false;
+    if (pkFromCity->GetComponentID() == GetCity().GetComponentID()) return false;
+    if (GetCity().GetOwner() != pkFromCity->GetOwner()) return false;
     if (pkFromCity->GetJustConqueredFrom() != PlayerTypes(-1) || pkFromCity->IsOccupied(true)) return false;
     if (CManager::GetDistrictAt(kLocation) != nullptr) return false;
 

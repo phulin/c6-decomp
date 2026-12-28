@@ -46,22 +46,22 @@ void SetWarState::FromVariants(const ::Data::TypedVariantMap & fields) {
 
 // Linux XP2 RVA 0x2910a00
 bool SetWarState::TestProcess(::Data::TypedVariantMap * pkResults) const {
-    if (!pkResults)
-        return false;
-
-    if (m_eWarType != WarTypes::NO_WAR) {
-        {
-            Localization::String text =
-                Localization::Lookup("LOC_NOT_GOING_TO_BE_POPULAR");
-            GameCore::Reporting::AddString(*pkResults, 0x9e3cae9fu, text);
+    if (pkResults) {
+        if (m_eWarType != WarTypes::NO_WAR) {
+            {
+                Localization::String text =
+                    Localization::Lookup("LOC_NOT_GOING_TO_BE_POPULAR");
+                GameCore::Reporting::AddString(*pkResults, 0x9e3cae9fu, text);
+            }
+            {
+                Localization::String text =
+                    Localization::Lookup("LOC_NEVER_LIKED_THEM_ANYWAY");
+                GameCore::Reporting::AddString(*pkResults, 0x90d3d457u, text);
+            }
         }
-        {
-            Localization::String text =
-                Localization::Lookup("LOC_NEVER_LIKED_THEM_ANYWAY");
-            GameCore::Reporting::AddString(*pkResults, 0x90d3d457u, text);
-        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2910aa0

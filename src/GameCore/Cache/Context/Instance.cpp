@@ -125,8 +125,7 @@ GameCore::PlayerTypes Instance::GetLocalObserver() const {
 
 // Linux XP2 RVA 0x2722380
 bool Instance::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
-    if (IsInitialized()) return GetGame().ObserverCanSeePlayer(ePlayer);
-    return false;
+    return IsInitialized() && GetGame().ObserverCanSeePlayer(ePlayer);
 }
 
 // Linux XP2 RVA 0x27223d0
@@ -156,14 +155,14 @@ void Instance::UpdateCache(const GameCore::Player::ComponentID & kID, bool bUpda
     } else if (kID.GetType() == GameCore::Player::ComponentID::PLAYER_VISIBILITY) {
         const GameCore::PlayerTypes ePlayer = kID.GetPlayer();
         GameCore::Cache::Map::Player::Visibility::Manager & kVisibility = EditPlayerVisibility();
-        if (ePlayer != PlayerTypes::NO_PLAYER) {
+        if (ePlayer == PlayerTypes::NO_PLAYER) {
+            kVisibility.Update(GameCore::Map::GetInstance().GetPlayerVisibility(), bUpdateChildren);
+        } else {
             if (kVisibility.IsValid(kID.GetPlayer())
                 && GameCore::Map::GetInstance().GetPlayerVisibility().IsValid(kID.GetPlayer())) {
                 EditPlayerVisibility().EditVisibility(kID.GetPlayer()).Update(
                     &GameCore::Map::GetInstance().GetPlayerVisibility().GetVisibility(kID.GetPlayer()), bUpdateChildren);
             }
-        } else {
-            kVisibility.Update(GameCore::Map::GetInstance().GetPlayerVisibility(), bUpdateChildren);
         }
     }
 }

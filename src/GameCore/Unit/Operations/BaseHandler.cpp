@@ -109,11 +109,8 @@ const SharedParameters::Instance * BaseHandler::GetParameters(const SharedParame
 
 // Linux XP2 RVA 0x2d964c0
 bool BaseHandler::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
-    const Reporting::Event::Type event(0xa60328c5u);
-    const auto componentID = pkUnit->GetComponentID();
-    const int operationType = static_cast<int>(GetHash());
     const int readyToSelect = IsReadyToSelect(pkUnit);
-    Reporting::Event::Send(event, componentID, operationType, readyToSelect);
+    Reporting::Event::Send(0xa60328c5u, pkUnit->GetComponentID(), static_cast<int>(GetHash()), readyToSelect);
     return false;
 }
 

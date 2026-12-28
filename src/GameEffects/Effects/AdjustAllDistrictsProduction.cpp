@@ -48,9 +48,8 @@ bool AdjustAllDistrictsProduction::Apply(GameEffects::CityReference object) {
     while (it != end) {
         const auto* district = *it;
         if (district && (!m_NotSpecialty || !district->IsRequiresPopulation())) {
-            auto& buildQueue = object->EditBuildQueue();
             const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
-            buildQueue.ChangeProductionModifier(districtType, m_Amount);
+            object->EditBuildQueue().ChangeProductionModifier(districtType, m_Amount);
         }
         ++it;
     }
@@ -65,9 +64,8 @@ bool AdjustAllDistrictsProduction::Remove(GameEffects::CityReference object) {
     while (it != end) {
         const auto* district = *it;
         if (district && (!m_NotSpecialty || district->IsRequiresPopulation())) {
-            auto& buildQueue = object->EditBuildQueue();
             const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
-            buildQueue.ChangeProductionModifier(
+            object->EditBuildQueue().ChangeProductionModifier(
                 districtType, static_cast<int>(0u - static_cast<unsigned>(m_Amount)));
         }
         ++it;

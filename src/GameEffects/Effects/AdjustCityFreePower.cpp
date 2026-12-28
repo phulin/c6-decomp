@@ -64,8 +64,7 @@ bool AdjustCityFreePower::Remove(const GameEffects::ModifierObjectReference & ob
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
     if (plotInterface) location = plotInterface->GetPlotLocation();
 
-    auto & power = cityInterface->EditCity()->EditPower();
-    power.ChangeFreePower(
+    cityInterface->EditCity()->EditPower().ChangeFreePower(
         GameCore::FixedPoint(static_cast<int>(
             0u - static_cast<unsigned int>(m_Amount))),
         m_SourceType, location);

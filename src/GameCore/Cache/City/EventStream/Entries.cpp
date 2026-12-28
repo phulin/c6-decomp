@@ -20,33 +20,35 @@ static EventEntryVector ms_aEventInstances;
 
 // Linux XP2 RVA 0x2716a60
 uint Manager::Add(Command eCommand, const GameCore::City::Instance* pkCity, bool bChildObjects) {
-    if (!pkCity) return EventEntryVector::INVALID_KEY;
-    const auto id = ms_aEventInstances.Alloc();
-    auto& entry = ms_aEventInstances[id].data;
-    Instance::Fill(pkCity, entry.m_kCommon.m_kValues);
-    entry.m_kCommon.m_eCommand = eCommand;
-    Growth::Fill(&pkCity->GetGrowth(), entry.m_kGrowth.m_kValues);
-    entry.m_kGrowth.m_eCommand = Command::UPDATE;
-    Culture::Fill(&pkCity->GetCulture(), entry.m_kCulture.m_kValues);
-    entry.m_kCulture.m_eCommand = Command::UPDATE;
-    Gold::Fill(&pkCity->GetGold(), entry.m_kGold.m_kValues);
-    entry.m_kGold.m_eCommand = Command::UPDATE;
-    Religion::Fill(&pkCity->GetReligion(), entry.m_kReligion.m_kValues);
-    entry.m_kReligion.m_eCommand = Command::UPDATE;
-    Districts::Fill(&pkCity->GetDistricts(), entry.m_kDistricts.m_kValues);
-    entry.m_kDistricts.m_eCommand = Command::UPDATE;
-    Trade::Fill(&pkCity->GetTrade(), entry.m_kTrade.m_kValues);
-    entry.m_kTrade.m_eCommand = Command::UPDATE;
-    CulturalIdentity::Fill(&pkCity->GetCulturalIdentity(), entry.m_kCulturalIdentity.m_kValues);
-    entry.m_kCulturalIdentity.m_eCommand = Command::UPDATE;
-    Power::Fill(&pkCity->GetPower(), entry.m_kPower.m_kValues);
-    entry.m_kPower.m_eCommand = Command::UPDATE;
-    if (pkCity->HasCityBuildAI()) {
-        AI::CityBuild::Fill(&pkCity->GetCityBuildAI(), entry.m_kCityAi.m_kValues);
-        entry.m_kCityAi.m_eCommand = Command::UPDATE;
+    if (pkCity) {
+        const auto id = ms_aEventInstances.Alloc();
+        auto& entry = ms_aEventInstances[id].data;
+        Instance::Fill(pkCity, entry.m_kCommon.m_kValues);
+        entry.m_kCommon.m_eCommand = eCommand;
+        Growth::Fill(&pkCity->GetGrowth(), entry.m_kGrowth.m_kValues);
+        entry.m_kGrowth.m_eCommand = Command::UPDATE;
+        Culture::Fill(&pkCity->GetCulture(), entry.m_kCulture.m_kValues);
+        entry.m_kCulture.m_eCommand = Command::UPDATE;
+        Gold::Fill(&pkCity->GetGold(), entry.m_kGold.m_kValues);
+        entry.m_kGold.m_eCommand = Command::UPDATE;
+        Religion::Fill(&pkCity->GetReligion(), entry.m_kReligion.m_kValues);
+        entry.m_kReligion.m_eCommand = Command::UPDATE;
+        Districts::Fill(&pkCity->GetDistricts(), entry.m_kDistricts.m_kValues);
+        entry.m_kDistricts.m_eCommand = Command::UPDATE;
+        Trade::Fill(&pkCity->GetTrade(), entry.m_kTrade.m_kValues);
+        entry.m_kTrade.m_eCommand = Command::UPDATE;
+        CulturalIdentity::Fill(&pkCity->GetCulturalIdentity(), entry.m_kCulturalIdentity.m_kValues);
+        entry.m_kCulturalIdentity.m_eCommand = Command::UPDATE;
+        Power::Fill(&pkCity->GetPower(), entry.m_kPower.m_kValues);
+        entry.m_kPower.m_eCommand = Command::UPDATE;
+        if (pkCity->HasCityBuildAI()) {
+            AI::CityBuild::Fill(&pkCity->GetCityBuildAI(), entry.m_kCityAi.m_kValues);
+            entry.m_kCityAi.m_eCommand = Command::UPDATE;
+        }
+        entry.m_kProperties.Copy(pkCity->GetDynamicProperties(), nullptr, false);
+        return id;
     }
-    entry.m_kProperties.Copy(pkCity->GetDynamicProperties(), nullptr, false);
-    return id;
+    return EventEntryVector::INVALID_KEY;
 }
 
 // Linux XP2 RVA 0x2716c10

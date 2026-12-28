@@ -112,7 +112,7 @@ namespace GameCore::Cache::City {
 // Linux XP2 RVA 0x271a7c0
 void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::City::Instance::Values & kValues) {
     Fill(pkCity, &kValues.m_kConstants);
-    Fill(pkCity, &kValues.m_kVariants, false);
+    Fill(pkCity, &kValues.m_kVariants, true);
     pkCity->GetCityYields(kValues.m_axCityYields);
     pkCity->GetCityBuildingYields(kValues.m_aCityBuildingYields);
     pkCity->GetCityBuildingPotentialYields(kValues.m_aCityBuildingPotentialYieldsWithCityPower, true);

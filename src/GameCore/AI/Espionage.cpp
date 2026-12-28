@@ -92,7 +92,6 @@ void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
                                bool firstActivation) {
     if (priority != m_priority.get() || m_player->IsHuman() || !firstActivation) return;
 
-    GameCore::FixedPoint discount = m_player->GetGrandStrategicAI().GetPlayerDiscount();
     GameEffects::DatabaseUtility & databaseUtility =
         GameCore::Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
     const char * modQuery = databaseUtility.GetUnitPromotionModifiersSql();
@@ -206,7 +205,7 @@ void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
                         const int timeNeeded =
                             GameCore::Rules::Espionage::Get().GetTimeToComplete(operationType, &unit);
                         baseScore = GameCore::AI::ValueManager::DiscountFixedAmount(
-                            baseScore, discount, timeNeeded);
+                            baseScore, m_player->GetGrandStrategicAI().GetPlayerDiscount(), timeNeeded);
                         if (baseScore > bestValue) {
                             bestValue = baseScore;
                             trigger.Plot = city->GetPlot();
@@ -383,8 +382,8 @@ GameCore::UnitOperationTypes Espionage::GetUnitOperationType(
     const GameCore::Definition::UnitOperation * operationDef =
         GameCore::Definitions::GetUnitOperationDefinitions().Find(
             GameCore::Utilities::MakeHash(operationName));
-    if (!operationDef) return static_cast<GameCore::UnitOperationTypes>(-1);
-    return static_cast<GameCore::UnitOperationTypes>(operationDef->GetCollectionIndex());
+    if (operationDef) return static_cast<GameCore::UnitOperationTypes>(operationDef->GetCollectionIndex());
+    return static_cast<GameCore::UnitOperationTypes>(-1);
 }
 
 // Linux XP2 RVA 0x20b1d00
@@ -513,10 +512,9 @@ GameCore::AI::EspionageAct Espionage::GetBestOpFor(
             FixedPoint value = analysis.GetBaseScoreFor(act);
             if (!(value > bestValue)) continue;
             const UnitOperationTypes operation = GetUnitOperationOperationType(act);
-            const FixedPoint mustEscape = Rules::Espionage::Get().GetResultProbability(
+            const FixedPoint probability = Rules::Espionage::Get().GetResultProbability(
                 Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE, operation, spy, nullptr,
-                target->GetLocation());
-            const FixedPoint probability = mustEscape + Rules::Espionage::Get().GetResultProbability(
+                target->GetLocation()) + Rules::Espionage::Get().GetResultProbability(
                 Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED, operation, spy, nullptr,
                 target->GetLocation());
             value *= probability;

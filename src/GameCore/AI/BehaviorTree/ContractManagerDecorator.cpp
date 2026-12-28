@@ -177,7 +177,8 @@ unsigned int ContractManagerDecorator::ParentUpdate(ACTION_STATE & current,
         myData.BlockWhileRunning.Get();
     }
     current = std::max(current, child);
-    return current == ACTION_STATE::BT_READY ? 0 : decision.Jump;
+    if (current != ACTION_STATE::BT_READY) return decision.Jump;
+    return 0;
 }
 
 // Linux XP2 RVA 0x26daff0

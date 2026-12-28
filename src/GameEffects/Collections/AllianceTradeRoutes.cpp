@@ -45,8 +45,8 @@ bool AllianceTradeRoutes::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<IAllianceInterface>();
     if (!owner) return true;
     const auto alliance = owner->GetAlliance();
-    auto* first = players.EditValidPlayer(std::get<0>(alliance));
     auto* second = players.EditValidPlayer(std::get<1>(alliance));
+    auto* first = players.EditValidPlayer(std::get<0>(alliance));
     if (!first || !first->IsAlive() || !second || !second->IsAlive()) return true;
     unsigned int count = static_cast<unsigned int>(first->GetTrade().CountOutgoingRoutes() +
                                                    second->GetTrade().CountOutgoingRoutes());

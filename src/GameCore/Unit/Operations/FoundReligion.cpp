@@ -71,14 +71,12 @@ FoundReligion::FoundReligion() {
 // Linux XP2 RVA 0x2d9e8b0
 bool FoundReligion::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance * pkPlot,
                              bool bIsExclusionTest, ResultsType * pkResults) const {
-    if (pkUnit->IsDelayedDeath()) return false;
-    if (!pkUnit->GetFormation()) return false;
+    if (pkUnit->IsDelayedDeath() || !pkUnit->GetFormation()) return false;
     if (!pkUnit->CanMove()) return false;
     if (!pkUnit->GetDefinition()) return false;
     if (!pkUnit->GetDefinition()->IsFoundReligion()) return false;
 
-    const auto & unitContainer = Context::Globals::GetMap()->GetUnits();
-    const auto & units = unitContainer.GetUnits(pkUnit->GetLayeredLocation());
+    const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
     const auto unitCount = Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false);
     const auto plotUnitLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
     bool canStart = unitCount <= plotUnitLimit;
@@ -157,7 +155,7 @@ void FoundReligion::Start(Unit::Instance * pkUnit, const Node &, StartData & kCa
 
 // Linux XP2 RVA 0x2d9ee10
 City::Instance * FoundReligion::GetEligibleHolyCity(PlayerTypes ePlayer, const Map::Plot::Instance * pkPlot) {
-    if (pkPlot && pkPlot->GetOwner() == ePlayer) {
+    if (pkPlot && ePlayer == pkPlot->GetOwner()) {
         auto * city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
         if (city && city->GetReligion().HasHolySite()) {
             const auto * district = city->GetDistricts().GetDistrictAt(pkPlot->GetLocation());

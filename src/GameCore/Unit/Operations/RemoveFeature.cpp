@@ -179,8 +179,7 @@ int RemoveFeature::ObtainYield(GameCore::Player::Instance * pkPlayer, GameCore::
             if (iValue > 0) {
                 int iPercentResearched = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
                 iPercentResearched = std::max(iPercentResearched, pkPlayer->GetCulture().GetPercentCompleteAllCivics());
-                GameCore::Rules::Economic::Instance & kEconomic = GameCore::Rules::Economic::Get();
-                iValue = kEconomic.ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+                iValue = GameCore::Rules::Economic::Get().ComputeCostEscalation(GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
                     iValue, GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iPercentResearched, pkPlayer);
                 iValue = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iValue);
                 if (pkCity != nullptr) {

@@ -106,13 +106,14 @@ bool DeclareWarEvaluator::IsReady(
     const GameCore::Player::Instance & other,
     bool isPrepped,
     GameCore::WarTypes warType) {
-    if (!owner.GetDiplomacy().CanDeclareWarOn(
-            other.GetID(), warType, false, false, -1, nullptr))
-        return false;
-    if (isPrepped)
-        return owner.GetMilitaryAI().HasOperationAgainst(
-            other.GetID(), true, 0, GameCore::AI::Operation::OP_NO_POSITION);
-    return true;
+    if (owner.GetDiplomacy().CanDeclareWarOn(
+            other.GetID(), warType, false, false, -1, nullptr)) {
+        if (isPrepped)
+            return owner.GetMilitaryAI().HasOperationAgainst(
+                other.GetID(), true, 0, GameCore::AI::Operation::OP_NO_POSITION);
+        return true;
+    }
+    return false;
 }
 
 
@@ -122,8 +123,8 @@ bool DeclareWarEvaluator::IsReady(
 // Linux XP2 RVA 0x2086c40
 void DeclareWarEvaluator::PrepareAction(
     GameCore::Player::Instance & owner, const GameCore::Player::Instance & other) {
-    int warCount = 0;
     const int majorCount = Player::Manager::GetInstance().GetAliveMajorsCount();
+    int warCount = 0;
     for (const PlayerTypes majorId : Player::Manager::GetInstance().GetAliveMajorIDs()) {
         if (majorId != owner.GetID() &&
             (owner.GetDiplomacy().IsAtWarWith(majorId) || owner.GetMilitaryAI().IsPreparingForWarWith(majorId)))

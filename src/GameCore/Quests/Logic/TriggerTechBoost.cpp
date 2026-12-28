@@ -130,7 +130,7 @@ bool TriggerTechBoost::IsBoostValid(PlayerTypes eActor, TechTypes eTech) const {
 // Linux XP2 RVA 0x2c999f0
 void TriggerTechBoost::OnTechnologyResearched(Player::Instance * pPlayer, TechTypes eTech) {
     for (auto& q : Manager::Edit().GetCurrentQuestData()) {
-        if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && q.m_iPrimaryParameter == int(eTech))
+        if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && int(eTech) == q.m_iPrimaryParameter)
             CancelQuest(q);
     }
 }
