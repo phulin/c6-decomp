@@ -41,3 +41,16 @@ void Delegation::Register() { Manager::Register(Types::Type::DIPLOMATIC_DELEGATI
 
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+Delegation::Delegation(Types::Type eType)
+    : ProposeAction(eType) {}
+}
+namespace GameCore::Diplomacy::Statement {
+inline Delegation::Delegation(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : ProposeAction(eType, eFromPlayer, eToPlayer) {
+    m_pkProposedAction = Action::SetDelegation::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+} // namespace GameCore::Diplomacy::Statement

@@ -126,58 +126,10 @@ inline int GameCore::Barbarian::ClansManager::GetConversionPointThreshold() cons
     return m_iConversionPointThreshold;
 }
 namespace GameCore::Barbarian {
-inline void ClansManager::InitializeLogging() {
-    ::String::Basic clanStatsHeader(
-        "Turn, TribeIndex, TribeName, LocalFood, ConversionProgress, NumUnits, NumUniqueUnitClaims, "
-        "RaidCount, HireCount, BribeCount, InciteCount, RansomCount");
-    Context::Globals::GetLogging()->SetLogFileName(
-        0xbd83c46cu, L"Barbarian_ClansMode_ClanStats.csv", 0, clanStatsHeader.c_str());
-    Context::Globals::GetLogging()->SetTypeEnabled(0xbd83c46cu, true);
-
-    ::String::Basic eventsHeader("Turn, TribeIndex, Event");
-    Context::Globals::GetLogging()->SetLogFileName(
-        0xcd7a5a71u, L"Barbarian_ClansMode_Events.csv", 0, eventsHeader.c_str());
-    Context::Globals::GetLogging()->SetTypeEnabled(0xcd7a5a71u, true);
-}
-}
-namespace GameCore::Barbarian {
 }
 namespace GameCore::Barbarian {
 inline bool ClansManager::IsActive() {
     return Game::Capabilities::Manager::Get().HasCapability(0x6e293fccu);
-}
-}
-namespace GameCore::Barbarian {
-inline void ClansManager::UnsubscribeFromSignals() {
-    m_kOnTribeCreated.Unsubscribe();
-    m_kOnTribeDestroyed.Unsubscribe();
-    m_kOnTribeStoleTech.Unsubscribe();
-    m_kOnTribeClaimedUniqueUnit.Unsubscribe();
-    m_kOnTribeConvertedToCiv.Unsubscribe();
-    m_kOnTribeRaided.Unsubscribe();
-    m_kOnTribeHired.Unsubscribe();
-    m_kOnTribeBribed.Unsubscribe();
-    m_kOnTribeBribeExpired.Unsubscribe();
-    m_kOnTribeRansomed.Unsubscribe();
-    m_kOnTribeIncited.Unsubscribe();
-    m_kOnGameTurnEnded.Unsubscribe();
-    m_kOnCityBuilt.Unsubscribe();
-}
-}
-namespace GameCore::Barbarian {
-inline int ClansManager::GetUniqueUnitClaimTribe(UnitTypes eUnitType) const {
-    if (int(eUnitType) != -1)
-        for (const auto& claim : m_aUniqueUnitClaims)
-            if (claim.m_eUnitType == eUnitType) return claim.m_iTribeIndex;
-    return -1;
-}
-}
-namespace GameCore::Barbarian {
-inline bool ClansManager::IsClanExcludeUnitType(UnitTypes eUnitType) const {
-    if (int(eUnitType) == -1) return true;
-    const auto* unit = Definitions::GetUnitDefinitions().At(uint(eUnitType));
-    const auto* property = unit->FindProperty(0x850b3362u);
-    return property && bool(*property);
 }
 }
 inline void GameCore::Barbarian::ClansManager::OnGameStarted() {
@@ -398,72 +350,8 @@ inline void GameCore::Barbarian::ClansManager::OnTribeRaided(
     LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 namespace GameCore::Barbarian {
-inline void ClansManager::Initialize(Manager * pkParent) {
-    m_pBarbarianManager = ParentPtr<Manager>(pkParent);
-    Reset();
-    SubscribeToSignals();
-    InitializeLogging();
-}
-}
-namespace GameCore::Barbarian {
 inline void ClansManager::Uninitialize() {
     UnsubscribeFromSignals();
-}
-}
-namespace GameCore::Barbarian {
-inline int ClansManager::GetTribePriorityForPlot(BarbarianTribeTypes eTribeType, Map::Plot::Instance * pkPlot) const {
-    if (int(eTribeType) == -1 || !pkPlot) return 0;
-    const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(uint(eTribeType));
-    if (!tribe) return 0;
-    Context::Globals::GetMap();
-    const bool coastal = pkPlot->IsCoastalLand(-1);
-    if (tribe->IsIsCoastal() && !coastal) return 0;
-    int priority = 0;
-    bool noConditions = true;
-    for (auto* set : Definitions::GetBarbarianTribe_MapConditionSetDefinitions()) {
-        if (set->GetTribeTypeHash() != tribe->GetTypeHash()) continue;
-        noConditions = false;
-        if (TestBarbarianTribeMapCondition(set, pkPlot) && set->GetPriority() > priority)
-            priority = set->GetPriority();
-    }
-    if (noConditions) priority = 1;
-    return coastal && tribe->IsIsCoastal() ? int(unsigned(priority) * 3u) : priority;
-}
-}
-namespace GameCore::Barbarian {
-inline void ClansManager::DoTurnActivate(bool bFirstActivation) {
-    if (!IsActive() || !bFirstActivation) return;
-    GameCore::Utilities::WeightedVector<int, 1> aWeightedConversionCandidates;
-    for (auto& kTribe : m_pBarbarianManager->EditTribes()) {
-        if (CanTribeConvertToMinorCivNow(&kTribe) && kTribe.GetConversionPercent() >= 100) {
-            aWeightedConversionCandidates.push_back(kTribe.GetTribeIndex(), kTribe.GetConversionPoints());
-        }
-    }
-    if (aWeightedConversionCandidates.size() > 0) {
-        GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-            static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
-            &GameCore::Game::Instance::GetRandNum);
-        const int iSelectedTribeIndex = aWeightedConversionCandidates.ChooseByWeight(
-            &fcn, "[ClansManager::DoTurnActivate] Choosing Tribe to Convert");
-        if (iSelectedTribeIndex >= 0) {
-            auto* pkTribe = m_pBarbarianManager->GetTribe(iSelectedTribeIndex);
-            if (pkTribe) ConvertTribeToMinorCiv(pkTribe);
-        }
-    }
-    int iTurnInterval = GameCore::Context::Globals::GetParameters()
-        ->BARBARIAN_CLANS_UNIQUE_UNIT_CLAIM_INTERVAL_STANDARD();
-    iTurnInterval = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iTurnInterval);
-    ++m_iUniqueUnitClaimCounter;
-    if (m_iUniqueUnitClaimCounter >= iTurnInterval) {
-        const int iTribeIndex = SelectNextTribeToClaimUniqueUnit();
-        if (iTribeIndex >= 0) {
-            auto* pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
-            if (AttemptTribeClaimUniqueUnit(pkTribe)) {
-                m_iUniqueUnitClaimCounter = 0;
-            }
-        }
-    }
-    LogStats();
 }
 }
 namespace GameCore::Barbarian {
@@ -476,14 +364,6 @@ inline void ClansManager::LogEvent(int iTribeIndex, ::String::Basic sEvent) {
     ::String::Basic text("");
     text.Format("%i, %i, %s, %s", gameTurn, iTribeIndex, Localization::Lookup(name).toUTF8(), sEvent.c_str());
     log->MessageV(text.c_str());
-}
-}
-namespace GameCore::Barbarian {
-inline AutoVariableString ClansManager::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_iUniqueUnitClaimCounter = %i", m_iUniqueUnitClaimCounter);
-    return text;
 }
 }
 inline void GameCore::Barbarian::ClansManager::Reset() {

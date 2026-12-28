@@ -153,17 +153,6 @@ inline void GreatPersonIndividual::SetGreatPersonClassType(const char * greatPer
 }
 }
 namespace GameCore::Definition {
-inline void GreatPersonIndividual::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
-    if (greatPersonIndividualType) {
-        m_GreatPersonIndividualType = greatPersonIndividualType;
-        m_GreatPersonIndividualTypeHash = GameCore::Utilities::MakeHash(greatPersonIndividualType);
-    } else {
-        m_GreatPersonIndividualType.Empty();
-        m_GreatPersonIndividualTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
 inline void GreatPersonIndividual::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();

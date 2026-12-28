@@ -95,3 +95,24 @@ ReligiousManager::ReligiousManager() = default;
 namespace GameCore::AI {
 ReligiousManager::~ReligiousManager() = default;
 }
+
+namespace GameCore::AI {
+
+Religious& ReligiousManager::AddReligiousAi(PlayerTypes player) {
+    if (GameCore::Player::Manager::GetInstance().IsValid(player)) {
+        for (const auto& pkReligion : m_aPlayerReligious) {
+            if (pkReligion->GetOwner() == player) return *pkReligion;
+        }
+
+        m_aPlayerReligious.push_back(std::unique_ptr<Religious>(
+            new (Platform::GetMemBlockType(),
+                 "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/ReligiousManager.cpp",
+                 0xab, 0x33, 0) Religious()));
+        m_aPlayerReligious.back()->Initialize(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(player));
+        return *m_aPlayerReligious.back();
+    }
+    return *m_aPlayerReligious[0];
+}
+
+} // namespace GameCore::AI

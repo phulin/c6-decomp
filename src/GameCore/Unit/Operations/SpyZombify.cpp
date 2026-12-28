@@ -284,3 +284,11 @@ void SpyZombify::SpawnSomeZombies(Unit::Instance * pkUnit) {
 
 
 } // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations {
+
+void SpyZombify::Register() {
+    Manager::Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Operations

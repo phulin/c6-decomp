@@ -124,20 +124,6 @@ inline void Eras::ChangePlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTyp
 }
 }
 namespace GameCore::Game {
-inline int Eras::GetPlayerEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerCurrentTech;
-}
-}
-namespace GameCore::Game {
-inline int Eras::GetPlayerEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerCurrentCivic;
-}
-}
-namespace GameCore::Game {
 inline int Eras::GetPlayerPreviousScore(GameCore::PlayerTypes ePlayer) const {
     const int iPlayer = static_cast<int>(ePlayer);
     if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vPreviousScores.get().size())) return 0;

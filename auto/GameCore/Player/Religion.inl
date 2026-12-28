@@ -90,15 +90,6 @@ inline void Religion::ChangeFaithRateChange(GameCore::FixedPoint xDelta) {
 }
 }
 namespace GameCore::Player {
-inline bool Religion::GetEnableWallAttackWholeGameSameReligionPromotionClass(
-    GameCore::UnitPromotionClassTypes ePromotionClass) const {
-    const int iIndex = static_cast<int>(GameCore::Types::GetIndex(ePromotionClass));
-    const int iSize = static_cast<int>(m_aiEnableWallAttackWholeGameSameReligionPromotionClass.get().size());
-    if (iIndex == -1 || iSize <= iIndex) return false;
-    return m_aiEnableWallAttackWholeGameSameReligionPromotionClass.get()[static_cast<uint>(iIndex)] > 0;
-}
-}
-namespace GameCore::Player {
 inline void Religion::CreateRelic(GameCore::PlotCoord kLocation, GameCore::RelicSource eRelicSource) {
     GameCore::BuildingTypes eBuilding = GameCore::BuildingTypes(-1);
     int iSlot = -1;

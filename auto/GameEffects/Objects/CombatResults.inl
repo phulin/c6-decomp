@@ -12,13 +12,4 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
 namespace GameEffects::Objects {
-inline CombatResults::CombatResults(const GameCore::Combat::Results * results)
-    : m_CombatResults(results) {
-    for (int & randomNumber : m_RandNumbers) {
-        randomNumber = GameCore::Context::Globals::GetGame()->GetRandNum(
-            100, "Random value for CombatResults Object");
-    }
-}
-}
-namespace GameEffects::Objects {
 }

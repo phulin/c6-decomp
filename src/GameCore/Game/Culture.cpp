@@ -707,3 +707,19 @@ void Culture::ValidateCivics() {
 namespace GameCore::Game {
 Culture::~Culture() = default;
 }
+
+namespace GameCore::Game {
+
+int Culture::FindOrAddGreatWork(GreatWorkTypes eGreatWorkType) {
+    int i;
+    for (i = 0; i < static_cast<int>(m_kGreatWorks.get().size()); ++i) {
+        if (m_kGreatWorks.get()[static_cast<uint>(i)].m_eType == eGreatWorkType) return i;
+    }
+    GreatWork kWork;
+    kWork.m_eType = eGreatWorkType;
+    kWork.m_iTurnCreated = Game::Instance::Get().GetCurrentGameTurn();
+    m_kGreatWorks.edit().push_back(kWork);
+    return static_cast<int>(m_kGreatWorks.edit().size()) - 1;
+}
+
+} // namespace GameCore::Game

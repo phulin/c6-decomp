@@ -269,3 +269,583 @@ namespace GameCore::Player {
 namespace GameCore::Player {
 
 }
+
+namespace GameCore::Player {
+
+void Heroes::Initialize(GameCore::Player::Instance* pkPlayer) {
+    m_pkParent = pkPlayer;
+    if (pkPlayer->IsParticipant()) {
+        const ComponentID id(pkPlayer->GetID(), 0, ComponentID::PLAYER_HEROES);
+        m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
+    }
+
+    Reset();
+    if (!IsAllowedToUse()) return;
+    SubscribeToSignals();
+    const auto* project = Definitions::GetProjectDefinitions().Find(
+        Utilities::MakeHash("PROJECT_DISCOVER_NEXT_HERO"));
+    if (project) m_eDiscoverHeroProject = static_cast<ProjectTypes>(project->GetCollectionIndex());
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+int Heroes::GetHeroTotalLifespanMod(GameCore::HeroClassTypes eHeroClass) const {
+    int result = static_cast<int>(m_pkParent->GetDynamicProperties().GetVariant(0x625f6199u));
+    const auto origin = Game::HeroesManager::Get().GetHeroOriginCityID(eHeroClass);
+    if (origin.IsValid() && origin.GetOwner() == m_pkParent->GetID()) {
+        const auto* city = m_pkParent->GetCities().Find(origin.GetID());
+        if (city)
+            result += static_cast<int>(city->GetDynamicProperties().GetVariant(0xabe36d13u));
+    }
+    return result;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+GameCore::EraTypes Heroes::GetCurrentEra() const {
+    const GameCore::EraTypes era = Game::Eras::Get().GetCurrentEra();
+    if (era == GameCore::EraTypes::NO_ERA || era == static_cast<GameCore::EraTypes>(0))
+        return Rules::Era::Get().GetFirstEra();
+    return era;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::DiscoverHeroOnEncounter(GameCore::HeroClassTypes eHeroClass) {
+    if (m_pkParent->IsMajor() && !IsHeroDiscovered(eHeroClass)) {
+        GameCore::Player::HeroDiscoverySourceData source;
+        source.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_ENCOUNTER;
+        SetHeroDiscovered(eHeroClass, true, source);
+        Game::HeroesManager::Get().LogEvent(eHeroClass, m_pkParent->GetID(),
+            String::Basic("Discovered by: Encounter"));
+    }
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::RegisterClaimData(GameCore::HeroClassTypes eHeroClassType) {
+    HeroClaimData data;
+    data.m_eHeroClass = eHeroClassType;
+    data.m_iClaimTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    data.m_eClaimEra = GetCurrentEra();
+    data.m_eLastAppearanceEra = data.m_eClaimEra;
+    m_aeHeroClaims.edit().push_back(data);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+bool Heroes::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
+    if (!m_pkParent->IsAI()) return true;
+
+    const auto& claims = m_aeHeroClaims.get();
+    if (claims.size() == 0) return true;
+
+    const GameCore::Player::HeroClaimData& kLastClaimData = claims.back();
+    const GameCore::EraTypes eCurrentEra = GetCurrentEra();
+    if (kLastClaimData.m_eClaimEra != eCurrentEra) {
+        FixedPoint xMinTurns(
+            Context::Globals::GetParameters()->HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD() < 0
+                ? 0
+                : Context::Globals::GetParameters()->HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD());
+        xMinTurns = Rules::Economic::Get().AdjustForGameSpeed(xMinTurns);
+
+        const int iCurrentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        if (iCurrentGameTurn - kLastClaimData.m_iClaimTurn >= xMinTurns.AsInt()) return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::SetHeroLastAppearanceEra(GameCore::HeroClassTypes eHeroClassType,
+                                     GameCore::EraTypes eEraType) {
+    auto& claims = m_aeHeroClaims.edit();
+    for (auto& claim : claims) {
+        if (claim.m_eHeroClass == eHeroClassType) {
+            claim.m_eLastAppearanceEra = eEraType;
+            break;
+        }
+    }
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+GameCore::EraTypes Heroes::GetHeroLastAppearanceEra(GameCore::HeroClassTypes eHeroClassType) const {
+    const auto& claims = m_aeHeroClaims.get();
+    for (const auto& claim : claims) {
+        if (claim.m_eHeroClass == eHeroClassType) return claim.m_eLastAppearanceEra;
+    }
+    return static_cast<GameCore::EraTypes>(-1);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+bool Heroes::IsHeroUnitAlive(GameCore::HeroClassTypes eHeroClassType) const {
+    if (eHeroClassType == static_cast<GameCore::HeroClassTypes>(-1)) return false;
+    for (const auto& unit : m_pkParent->GetUnits()) {
+        if (unit.GetHero().GetClass() == eHeroClassType) return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::OnBuildingConstructed(GameCore::City::Instance* pkCity,
+                                   GameCore::BuildingTypes eBuilding, int, bool) {
+    if (pkCity->GetOwner() != m_pkParent->GetID() ||
+        eBuilding == static_cast<GameCore::BuildingTypes>(-1) ||
+        m_eDiscoverHeroProject == ProjectTypes::NO_PROJECT)
+        return;
+
+    const auto* project = Definitions::GetProjectDefinitions().At(
+        static_cast<unsigned int>(m_eDiscoverHeroProject));
+    if (!project) return;
+    const auto* building = project->GetRequiredBuildingReference();
+    if (!building || building->GetCollectionIndex() != static_cast<unsigned int>(eBuilding)) return;
+    RefreshHeroDiscoveryProject();
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::RefreshHeroDiscoveryProject() {
+    if (m_eDiscoverHeroProject == ProjectTypes::NO_PROJECT) return;
+    if (!CanDiscoverHeroes()) {
+        Context::Globals::EditPlayer(m_pkParent->GetID()).RemoveSpecialAllowedProject(m_eDiscoverHeroProject);
+    } else if (!Context::Globals::GetPlayer(m_pkParent->GetID()).GetSpecialAllowedProject(m_eDiscoverHeroProject)) {
+        Context::Globals::EditPlayer(m_pkParent->GetID()).AddSpecialAllowedProject(m_eDiscoverHeroProject);
+    }
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::Reset() {
+    m_iGoodyHutDiscoveryChance = 0;
+
+    const int heroCount = Definitions::GetHeroClassDefinitions().GetCount();
+    m_abHeroesDiscovered.edit().clear();
+    m_abHeroesDiscovered.edit().resize(heroCount, false);
+    m_aiPlayerInfluenceChances.edit().clear();
+    m_aiPlayerInfluenceChances.edit().resize(64, 0);
+    m_aiPlayerSuzerainCount.edit().clear();
+    m_aiPlayerSuzerainCount.edit().resize(64, 0);
+    m_aeHeroDiscoveryOrder.edit().clear();
+    m_aeHeroClaims.edit().clear();
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+bool Heroes::AIAttemptDiscoverHero() {
+    if (!m_pkParent->IsMajor()) return false;
+
+    GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
+    if (!pkGame) return false;
+
+    FixedPoint xMinTurns(
+        Context::Globals::GetParameters()->HERO_AI_DISCOVERY_MIN_TURN_STANDARD() < 0
+            ? 0
+            : Context::Globals::GetParameters()->HERO_AI_DISCOVERY_MIN_TURN_STANDARD());
+    if (xMinTurns > FixedPoint(0)) {
+        xMinTurns = Rules::Economic::Get().AdjustForGameSpeed(xMinTurns);
+
+        const int iTurn = pkGame->GetCurrentGameTurn();
+        if (iTurn < xMinTurns.AsInt()) return false;
+    }
+
+    FixedPoint xOverallChance(
+        Context::Globals::GetParameters()->HERO_AI_DISCOVERY_OVERALL_CHANCE_STANDARD() < 0
+            ? 0
+            : Context::Globals::GetParameters()->HERO_AI_DISCOVERY_OVERALL_CHANCE_STANDARD());
+    if (xOverallChance > FixedPoint(0)) {
+        const int iRoll = pkGame->GetRandNum(
+            100, "Rolling for AI overall chance to discover Heroes");
+        if (xOverallChance.AsInt() < iRoll) return false;
+    }
+    return true;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+bool Heroes::CouldClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
+    const auto& manager = Game::HeroesManager::Get();
+    if (!manager.IsHeroClassValid(eHeroClassType) ||
+        manager.GetHeroClaimPlayer(eHeroClassType) != GameCore::PlayerTypes::NO_PLAYER)
+        return false;
+
+    const auto* const pkHeroInfo = Definitions::GetHeroClassDefinitions().At(
+        static_cast<unsigned int>(eHeroClassType));
+    if (!pkHeroInfo) return false;
+
+    const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(m_pkParent->GetID());
+    const auto* const pkCreationProjectInfo = Definitions::GetProjectDefinitions().Find(
+        pkHeroInfo->GetCreationProjectTypeHash());
+    if (!pkCreationProjectInfo) return false;
+    const auto* const pkUnitInfo = pkHeroInfo->GetUnitReference();
+    if (!pkUnitInfo) return false;
+
+    const GameCore::DomainTypes eDomain =
+        Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
+    bool bDomainMet = eDomain == GameCore::DomainTypes::DOMAIN_LAND;
+    const auto* const pkDistrictInfo = pkCreationProjectInfo->GetPrereqDistrictReference();
+    bool bDistrictMet = pkDistrictInfo == nullptr;
+    for (const auto& kCity : kPlayer.GetCities()) {
+        if (bDomainMet && bDistrictMet) break;
+        if (pkDistrictInfo && kCity.GetDistricts().HasPrereqDistrict(
+                static_cast<GameCore::DistrictTypes>(pkDistrictInfo->GetCollectionIndex())))
+            bDistrictMet = true;
+        if (eDomain != GameCore::DomainTypes::DOMAIN_LAND && kCity.CanBuildUnitsOfDomain(eDomain))
+            bDomainMet = true;
+    }
+    if (bDomainMet && bDistrictMet) return true;
+    return false;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+GameCore::HeroClassTypes Heroes::GoodyHutAttemptDiscoverHero(bool bForce) {
+    if (!CanDiscoverHeroes()) return static_cast<GameCore::HeroClassTypes>(-1);
+
+    if (m_pkParent->IsAI() && !AIAttemptDiscoverHero())
+        return static_cast<GameCore::HeroClassTypes>(-1);
+
+    GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
+    bool bSuccess = false;
+    if (bForce) {
+        bSuccess = true;
+    } else {
+        FixedPoint iTotalChance(m_iGoodyHutDiscoveryChance.get());
+        FixedPoint iChanceIncrement(
+            Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_GOODY_HUT() < 0
+                ? 0
+                : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_GOODY_HUT());
+        iChanceIncrement = Rules::Economic::Get().AdjustForGameSpeedInverted(iChanceIncrement);
+        iTotalChance += iChanceIncrement;
+        m_iGoodyHutDiscoveryChance = iTotalChance.AsInt();
+
+        if (m_iGoodyHutDiscoveryChance.get() >= 100) {
+            bSuccess = true;
+        } else {
+            const int iRoll = pkGame->GetRandNum(
+                100, "Rolling for chance to discover a Hero via Goody Hut");
+            if (iRoll <= m_iGoodyHutDiscoveryChance.get()) bSuccess = true;
+        }
+    }
+
+    if (!bSuccess) return static_cast<GameCore::HeroClassTypes>(-1);
+    const GameCore::HeroClassTypes eDiscoveredHero = GetNextHeroClassDiscovery();
+    if (eDiscoveredHero == static_cast<GameCore::HeroClassTypes>(-1))
+        return static_cast<GameCore::HeroClassTypes>(-1);
+
+    GameCore::Player::HeroDiscoverySourceData kSourceData;
+    kSourceData.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_GOODY_HUT;
+    SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
+    if (!bForce) m_iGoodyHutDiscoveryChance = 0;
+
+    Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
+        String::Basic("Discovered by: Goody Hut"));
+    return eDiscoveredHero;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+GameCore::HeroClassTypes Heroes::InfluenceCityStateAttemptDiscoverHero(
+    GameCore::Player::Instance* pkToPlayer, bool bForce) {
+    GameCore::HeroClassTypes eDiscoveredHero = static_cast<GameCore::HeroClassTypes>(-1);
+    if (!pkToPlayer) return eDiscoveredHero;
+
+    const GameCore::PlayerTypes eToPlayer = pkToPlayer->GetID();
+    const int iPlayerIDX = static_cast<int>(eToPlayer);
+    if (iPlayerIDX < 0 || iPlayerIDX > 63 || !CanDiscoverHeroes()) return eDiscoveredHero;
+    if (m_pkParent->IsAI() && !AIAttemptDiscoverHero()) return eDiscoveredHero;
+
+    GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
+    bool bSuzerain = pkToPlayer->GetInfluence().GetSuzerain() == m_pkParent->GetID();
+    if (bSuzerain) {
+        const int iSuzerainPlayerIDX = static_cast<int>(pkToPlayer->GetID());
+        if (iSuzerainPlayerIDX >= 0 &&
+            iSuzerainPlayerIDX < static_cast<int>(m_aiPlayerSuzerainCount.get().size())) {
+            int& iSuzerainCount = m_aiPlayerSuzerainCount.edit()[iSuzerainPlayerIDX];
+            ++iSuzerainCount;
+            bSuzerain = m_aiPlayerSuzerainCount.get()[iSuzerainPlayerIDX] == 1;
+        } else {
+            bSuzerain = false;
+        }
+    }
+
+    bool bSuccess = bForce;
+    if (!bForce) {
+        FixedPoint xChance(0);
+        if (bSuzerain) {
+            xChance = Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN() < 0
+                ? 0 : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN();
+            xChance = Rules::Economic::Get().AdjustForGameSpeedInverted(xChance);
+        } else {
+            FixedPoint xChanceIncrement(
+                Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE() < 0
+                    ? 0 : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE());
+            xChanceIncrement = Rules::Economic::Get().AdjustForGameSpeedInverted(xChanceIncrement);
+            FixedPoint xTotalChance(m_aiPlayerInfluenceChances.get()[iPlayerIDX]);
+            xTotalChance += xChanceIncrement;
+            m_aiPlayerInfluenceChances.edit()[iPlayerIDX] = xTotalChance.AsInt();
+            xChance = xTotalChance;
+        }
+
+        if (xChance >= FixedPoint(100)) {
+            bSuccess = true;
+        } else {
+            const int iRoll = pkGame->GetRandNum(
+                100, "Rolling for chance to discover a Hero when adding influence to a City State");
+            bSuccess = xChance.AsInt() >= iRoll;
+        }
+    }
+
+    if (!bSuccess) return eDiscoveredHero;
+    eDiscoveredHero = GetNextHeroClassDiscovery();
+    if (eDiscoveredHero == static_cast<GameCore::HeroClassTypes>(-1)) return eDiscoveredHero;
+
+    GameCore::Player::HeroDiscoverySourceData kSourceData;
+    kSourceData.eSource = bSuzerain
+        ? GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_CITY_STATE_SUZERAIN
+        : GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_CITY_STATE_INFLUENCE;
+    kSourceData.iSourceID = static_cast<int>(pkToPlayer->GetID());
+    SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
+    if (!bSuzerain && !bForce) m_aiPlayerInfluenceChances.edit()[iPlayerIDX] = 0;
+
+    Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
+        String::Basic("Discovered by: Influence City State"));
+    return eDiscoveredHero;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+GameCore::HeroClassTypes Heroes::NewContinentAttemptDiscoverHero(
+    GameCore::ContinentTypes eContinent, bool bForce) {
+    if (!CanDiscoverHeroes())
+        return static_cast<GameCore::HeroClassTypes>(-1);
+    if (m_pkParent->IsAI() && !AIAttemptDiscoverHero())
+        return static_cast<GameCore::HeroClassTypes>(-1);
+
+    GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
+    if (pkGame->GetCurrentGameTurn() < 2) return static_cast<GameCore::HeroClassTypes>(-1);
+
+    bool bSuccess = bForce;
+    if (!bForce) {
+        FixedPoint iChance(Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_NEW_CONTINENT() < 0
+            ? 0 : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_NEW_CONTINENT());
+        iChance = Rules::Economic::Get().AdjustForGameSpeedInverted(iChance);
+        if (iChance >= FixedPoint(100)) {
+            bSuccess = true;
+        } else {
+            const int iRoll = pkGame->GetRandNum(
+                100, "Rolling for chance to discover a Hero via New Continent");
+            bSuccess = iChance.AsInt() >= iRoll;
+        }
+    }
+
+    if (!bSuccess) return static_cast<GameCore::HeroClassTypes>(-1);
+    const GameCore::HeroClassTypes eDiscoveredHero = GetNextHeroClassDiscovery();
+    if (eDiscoveredHero == static_cast<GameCore::HeroClassTypes>(-1))
+        return static_cast<GameCore::HeroClassTypes>(-1);
+
+    GameCore::Player::HeroDiscoverySourceData kSourceData;
+    kSourceData.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_NEW_CONTINENT;
+    kSourceData.iSourceID = static_cast<int>(eContinent);
+    SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
+    Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
+        String::Basic("Discovered by: New Continent"));
+    return eDiscoveredHero;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+GameCore::HeroClassTypes Heroes::NaturalWonderAttemptDiscoverHero(
+    GameCore::FeatureTypes eNaturalWonderFeature, bool bForce) {
+    if (!CanDiscoverHeroes()) return static_cast<GameCore::HeroClassTypes>(-1);
+    if (m_pkParent->IsAI() && !AIAttemptDiscoverHero())
+        return static_cast<GameCore::HeroClassTypes>(-1);
+
+    GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
+    bool bSuccess = bForce;
+    if (!bForce) {
+        FixedPoint iChance(Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_NATURAL_WONDER() < 0
+            ? 0 : Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_NATURAL_WONDER());
+        iChance = Rules::Economic::Get().AdjustForGameSpeedInverted(iChance);
+        if (iChance >= FixedPoint(100)) {
+            bSuccess = true;
+        } else {
+            const int iRoll = pkGame->GetRandNum(
+                100, "Rolling for chance to discover a Hero via Natural Wonder");
+            bSuccess = iChance.AsInt() >= iRoll;
+        }
+    }
+
+    if (!bSuccess) return static_cast<GameCore::HeroClassTypes>(-1);
+    const GameCore::HeroClassTypes eDiscoveredHero = GetNextHeroClassDiscovery();
+    if (eDiscoveredHero == static_cast<GameCore::HeroClassTypes>(-1))
+        return static_cast<GameCore::HeroClassTypes>(-1);
+
+    GameCore::Player::HeroDiscoverySourceData kSourceData;
+    kSourceData.eSource = GameCore::HeroDiscoverySources::DISCOVERY_SOURCE_NATURAL_WONDER;
+    kSourceData.iSourceID = static_cast<int>(eNaturalWonderFeature);
+    SetHeroDiscovered(eDiscoveredHero, true, kSourceData);
+    Game::HeroesManager::Get().LogEvent(eDiscoveredHero, m_pkParent->GetID(),
+        String::Basic("Discovered by: Natural Wonder"));
+    return eDiscoveredHero;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::OnPlayerPropertyChanged(const GameCore::Player::Instance* pkPlayer,
+                                     uint uiKey, int iDelta) {
+    if (pkPlayer->GetID() != m_pkParent->GetID() || uiKey != 0x625f6199u)
+        return;
+
+    for (const auto& kUnit : m_pkParent->GetUnits()) {
+        if (!kUnit.IsHero()) continue;
+
+        const int iBaseLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(kUnit.GetType());
+        const FixedPoint xLifespanDelta = FixedPoint(iBaseLifespan).ScaleByPercentage(
+            FixedPoint(iDelta), nullptr);
+        GameCore::Unit::Instance* pkEditUnit = GameCore::Unit::CManager::EditUnit(kUnit.GetComponentID());
+        const int iCurLifespan = static_cast<int>(pkEditUnit->GetDynamicProperties().GetVariant(0xb16c65f9u));
+        if (iCurLifespan == 0) continue;
+
+        const int iNewLifespan = iCurLifespan + xLifespanDelta.AsInt();
+        pkEditUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iNewLifespan);
+        Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pkEditUnit, 0xb16c65f9u);
+        Reporting::Event::Send(0xbba42db5u, pkEditUnit->GetComponentID(),
+                              static_cast<int>(uiKey));
+    }
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::OnCityPropertyChanged(const GameCore::City::Instance* pkCity,
+                                   uint uiKey, int iDelta) {
+    if (pkCity->GetOwner() != m_pkParent->GetID() || uiKey != 0xabe36d13u)
+        return;
+
+    const GameCore::Game::HeroesManager& kHeroesManager = Game::HeroesManager::Get();
+    for (const auto& kUnit : m_pkParent->GetUnits()) {
+        if (!kUnit.IsHero()) continue;
+
+        const GameCore::HeroClassTypes eHeroClass =
+            Game::HeroesManager::GetUnitHeroClassType(kUnit.GetType());
+        if (eHeroClass == static_cast<GameCore::HeroClassTypes>(-1)) continue;
+        if (kHeroesManager.GetHeroOriginCityID(eHeroClass) != pkCity->GetComponentID()) continue;
+
+        const int iBaseLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(kUnit.GetType());
+        const FixedPoint xLifespanDelta = FixedPoint(iBaseLifespan).ScaleByPercentage(
+            FixedPoint(iDelta), nullptr);
+        GameCore::Unit::Instance* pkEditUnit = GameCore::Unit::CManager::EditUnit(kUnit.GetComponentID());
+        const int iCurLifespan = static_cast<int>(pkEditUnit->GetDynamicProperties().GetVariant(0xb16c65f9u));
+        if (iCurLifespan == 0) continue;
+
+        const int iNewLifespan = iCurLifespan + xLifespanDelta.AsInt();
+        pkEditUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iNewLifespan);
+        Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pkEditUnit, 0xb16c65f9u);
+        Reporting::Event::Send(0xbba42db5u, pkEditUnit->GetComponentID(),
+                              static_cast<int>(uiKey));
+    }
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+bool Heroes::IsAllowedToUse() const {
+    return Game::HeroesManager::Get().IsAllowedToUse(m_pkParent->GetID());
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Heroes::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
+    m_abHeroesDiscovered.edit().clear();
+    m_aiPlayerInfluenceChances.edit().clear();
+    m_aiPlayerSuzerainCount.edit().clear();
+    m_aeHeroDiscoveryOrder.edit().clear();
+    m_aeHeroClaims.edit().clear();
+    UnsubscribeFromSignals();
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+Heroes::~Heroes() = default;
+}
+namespace GameCore::Player {
+inline String::Basic Heroes::DiscoveryOrderToString() const {
+    String::Basic strLogString("Rebuilding Discovery Order");
+    const auto& kHeroInfos = Definitions::GetHeroClassDefinitions();
+    for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
+        const auto* const pkHeroInfo = kHeroInfos.At(static_cast<uint>(entry.m_eHeroClass));
+        const char* strName = pkHeroInfo ? pkHeroInfo->GetName() : "Unknown";
+        String::Basic strTemp("");
+        strTemp.Format(",%s,%i", Localization::Lookup(strName).toUTF8(), entry.m_iWeight);
+        strLogString += strTemp;
+    }
+
+    for (auto* const pkHeroInfo : kHeroInfos) {
+        if (!pkHeroInfo) continue;
+        const auto eHeroClass = static_cast<HeroClassTypes>(pkHeroInfo->GetCollectionIndex());
+        bool bFound = false;
+        for (const auto& entry : m_aeHeroDiscoveryOrder.get()) {
+            if (entry.m_eHeroClass == eHeroClass) {
+                bFound = true;
+                break;
+            }
+        }
+        if (!bFound) {
+            const int iWeight = IsHeroDiscovered(eHeroClass) ? -1 : 0;
+            String::Basic strTemp("");
+            strTemp.Format(",%s,%i", Localization::Lookup(pkHeroInfo->GetName()).toUTF8(), iWeight);
+            strLogString += strTemp;
+        }
+    }
+    return strLogString;
+}
+
+} // namespace GameCore::Player

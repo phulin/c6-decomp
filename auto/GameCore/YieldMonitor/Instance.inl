@@ -6,9 +6,3 @@ namespace GameCore::YieldMonitor {
 }
 namespace GameCore::YieldMonitor {
 }
-namespace GameCore::YieldMonitor {
-inline void Instance::Uninitialize() {
-    m_PlotYields.clear();
-    m_PlotYields.shrink_to_fit();
-}
-}

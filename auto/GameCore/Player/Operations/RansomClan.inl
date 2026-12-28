@@ -37,13 +37,6 @@
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Player::Operations {
-inline BaseHandler * RansomClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_RansomClan.cpp",
-        210, 51, 0) RansomClan();
-}
-}
-namespace GameCore::Player::Operations {
 inline RansomClan::RansomClan() {
     m_eOperationType = Types::TypeHash::RANSOM_CLAN;
 }

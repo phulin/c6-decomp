@@ -1456,3 +1456,11 @@ bool GameCore::City::Instance::RestoreVisibility() {
 }
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::City {
+
+bool Instance::HasDistrict() const {
+    return m_kDistricts.get().GetDistrictAt(m_kLocation.get()) != nullptr;
+}
+
+} // namespace GameCore::City

@@ -10,11 +10,3 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
-namespace GameEffects::Requirements {
-inline void PlayerIsSameSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes) {
-    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
-    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (owner && target && (owner->GetPlayerId() == ePlayer || target->GetPlayerId() == ePlayer))
-        Invalidate();
-}
-}

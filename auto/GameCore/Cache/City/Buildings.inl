@@ -18,13 +18,6 @@
 #include "GameCore/City/Buildings.hpp"
 #include "Localization/String.hpp"
 namespace GameCore::Cache::City {
-inline bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const {
-    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
-        return pkCity->GetBuildings().GetBuildingNameOverride(eBuilding, OutNameLocString);
-    return false;
-}
-}
-namespace GameCore::Cache::City {
 inline int Buildings::GetNumBuildingsAtLocation(int plot) const {
     auto it = m_kValues.m_aiBuildingLoc.begin();
     auto end = m_kValues.m_aiBuildingLoc.end();

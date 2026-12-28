@@ -106,3 +106,16 @@ void CityHasCounterspy::OnUnitMoved(const GameCore::Unit::Instance* unit,
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::CityHasCounterspy>> autoregCityHasCounterspy;
 }
+
+namespace GameEffects::Requirements {
+
+void CityHasCounterspy::OnUnitDestroyed(const GameCore::Unit::Instance* unit) {
+    if (!unit) return;
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city || unit->GetOwner() != city->GetOwner()) return;
+    if (!unit->GetDefinition() || !unit->GetDefinition()->IsSpy()) return;
+    Invalidate();
+}
+
+} // namespace GameEffects::Requirements

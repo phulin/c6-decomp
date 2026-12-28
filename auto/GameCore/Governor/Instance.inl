@@ -141,15 +141,6 @@ inline void Instance::ClearAssignedCityID() {
 }
 }
 namespace GameCore::Governor {
-inline const int Instance::GetNeutralizedTurns() const {
-    auto& player = GameCore::Context::Globals::GetPlayer(m_eOwningPlayer);
-    const auto& governors = GameCore::Player::Governors::Edit(player);
-    if (m_iNeutralizedTurns > 0)
-        return m_iNeutralizedTurns;
-    return governors.GetNeutralizedIndefinitely() ? 99 : 0;
-}
-}
-namespace GameCore::Governor {
 inline void Instance::EditIdentityPressureDomesticOncePerCity(int delta) {
     m_iDomesticIdentityPressureOncePerCity += delta;
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xcb6c9e05u),

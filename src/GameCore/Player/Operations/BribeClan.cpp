@@ -58,3 +58,13 @@ namespace GameCore::Player::Operations {
 
 
 } // namespace GameCore::Player::Operations
+
+namespace GameCore::Player::Operations {
+
+BaseHandler * BribeClan::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.cpp",
+        201, 51, 0) BribeClan();
+}
+
+} // namespace GameCore::Player::Operations

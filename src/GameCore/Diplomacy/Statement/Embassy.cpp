@@ -41,3 +41,16 @@ void Embassy::Register() { Manager::Register(Types::Type::RESIDENT_EMBASSY, &Emb
 
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+Embassy::Embassy(Types::Type eType)
+    : ProposeAction(eType) {}
+}
+namespace GameCore::Diplomacy::Statement {
+inline Embassy::Embassy(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : ProposeAction(eType, eFromPlayer, eToPlayer) {
+    m_pkProposedAction = Action::SetEmbassy::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+} // namespace GameCore::Diplomacy::Statement

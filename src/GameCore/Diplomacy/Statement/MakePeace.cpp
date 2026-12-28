@@ -41,3 +41,16 @@ void MakePeace::Register() { Manager::Register(Types::Type::MAKE_PEACE, &MakePea
 
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+MakePeace::MakePeace(Types::Type eType)
+    : ProposeAction(eType) {}
+}
+namespace GameCore::Diplomacy::Statement {
+inline MakePeace::MakePeace(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : ProposeAction(eType, eFromPlayer, eToPlayer) {
+    m_pkProposedAction = Action::SetWarState::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), WarTypes::NO_WAR, false);
+}
+
+} // namespace GameCore::Diplomacy::Statement

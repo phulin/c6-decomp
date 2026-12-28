@@ -190,3 +190,13 @@ void Buildings::Update(const GameCore::Cache::CityBuildings::EventStream::Entry 
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const {
+    if (const GameCore::City::Instance * pkCity = GameCore::Context::Globals::GetPlayer(m_pkParent->GetOwner()).GetCities().Find(m_pkParent->GetComponentID().GetID()))
+        return pkCity->GetBuildings().GetBuildingNameOverride(eBuilding, OutNameLocString);
+    return false;
+}
+
+} // namespace GameCore::Cache::City

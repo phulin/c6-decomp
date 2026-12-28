@@ -201,17 +201,6 @@ inline void District::SetName(const char * name) {
 }
 }
 namespace GameCore::Definition {
-inline void District::SetPlunderType(const char * plunderType) {
-    if (plunderType) {
-        m_PlunderType = plunderType;
-        m_PlunderTypeHash = GameCore::Utilities::MakeHash(plunderType);
-    } else {
-        m_PlunderType.Empty();
-        m_PlunderTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
 inline void District::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) { m_PrereqCivicReference = prereqCivicReference; }
 }
 namespace GameCore::Definition {

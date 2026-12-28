@@ -22,3 +22,15 @@ namespace GameCore::Game::History {
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::HeroExpired> autoregHeroExpired;
 }
+
+namespace GameCore::Game::History {
+
+bool HeroExpired::Initialize() {
+    if (auto* game = Context::Globals::EditGame()) {
+        Listen(game->GetSignals().OnHeroExpired,
+               Message::Slot(this, &HeroExpired::OnSignal));
+    }
+    return true;
+}
+
+} // namespace GameCore::Game::History

@@ -41,3 +41,16 @@ void OpenBorders::Register() { Manager::Register(Types::Type::OPEN_BORDERS, &Ope
 
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+OpenBorders::OpenBorders(Types::Type eType)
+    : ProposeAction(eType) {}
+}
+namespace GameCore::Diplomacy::Statement {
+inline OpenBorders::OpenBorders(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : ProposeAction(eType, eFromPlayer, eToPlayer) {
+    m_pkProposedAction = Action::SetOpenBorders::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+} // namespace GameCore::Diplomacy::Statement

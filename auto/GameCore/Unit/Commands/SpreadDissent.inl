@@ -33,21 +33,8 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Unit::Commands {
-inline bool SpreadDissent::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
-    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::SPREAD_DISSENT);
-    Manager::Get().MakeParameters(request);
-    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
-    return true;
-}
-}
-namespace GameCore::Unit::Commands {
 inline SpreadDissent::ClassParameters* SpreadDissent::EditParameters(SharedParameters::InstanceRef pkParameters) {
     return static_cast<ClassParameters*>(pkParameters.get());
-}
-}
-namespace GameCore::Unit::Commands {
-inline void SpreadDissent::Register() {
-    Manager{}.Edit().Register(Create());
 }
 }
 namespace GameCore::Unit::Commands {

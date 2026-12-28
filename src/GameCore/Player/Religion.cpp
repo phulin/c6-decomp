@@ -1006,3 +1006,15 @@ void Religion::OnGreatPersonActivated(GameCore::Unit::Instance* unit,
 namespace GameCore::Player {
 Religion::~Religion() = default;
 }
+
+namespace GameCore::Player {
+
+bool Religion::GetEnableWallAttackWholeGameSameReligionPromotionClass(
+    GameCore::UnitPromotionClassTypes ePromotionClass) const {
+    const int iIndex = static_cast<int>(GameCore::Types::GetIndex(ePromotionClass));
+    const int iSize = static_cast<int>(m_aiEnableWallAttackWholeGameSameReligionPromotionClass.get().size());
+    if (iIndex == -1 || iSize <= iIndex) return false;
+    return m_aiEnableWallAttackWholeGameSameReligionPromotionClass.get()[static_cast<uint>(iIndex)] > 0;
+}
+
+} // namespace GameCore::Player

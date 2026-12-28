@@ -230,3 +230,12 @@ const bool Instance::TradeYieldsKey::operator<(const GameCore::YieldMonitor::Ins
 }
 
 } // namespace GameCore::YieldMonitor
+
+namespace GameCore::YieldMonitor {
+
+void Instance::Uninitialize() {
+    m_PlotYields.clear();
+    m_PlotYields.shrink_to_fit();
+}
+
+} // namespace GameCore::YieldMonitor

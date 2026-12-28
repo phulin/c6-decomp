@@ -42,20 +42,6 @@ inline HeroGrantEnvoy::HeroGrantEnvoy() : m_iSuzerainFaith(1) {
 }
 }
 namespace GameCore::Unit::Commands {
-inline HeroBaseHandler::TargetResult HeroGrantEnvoy::AnalyzePlotTarget(const GameCore::Unit::Instance* unit,
-                                                               const Map::Plot::Instance& plot) {
-    if (plot.IsCity()) {
-        const auto& owner = Context::Globals::GetPlayer(plot.GetOwner());
-        if (!owner.IsMinor()) return NO_TARGET;
-        const auto& diplomacy = owner.GetDiplomacy();
-        if (diplomacy.IsAtWarWith(unit->GetOwner())) return INVALID_CITY_AT_WAR;
-        const auto owningCity = plot.GetCityAttributes().GetOwningCity();
-        if (City::CManager::GetCity(owningCity)) return VALID_CITY;
-    }
-    return NO_TARGET;
-}
-}
-namespace GameCore::Unit::Commands {
 inline HeroGrantEnvoy* HeroGrantEnvoy::Create() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_GrantEnvoy.cpp",
@@ -104,14 +90,5 @@ inline bool HeroGrantEnvoy::CanStart(const GameCore::Unit::Instance* pkUnit, con
         }
     }
     return canStart || bIsExclusionTest;
-}
-}
-namespace GameCore::Unit::Commands {
-inline Localization::String HeroGrantEnvoy::GetCommandHelpText(
-    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    const int iFaith = GetCurrentScaledValue(ePlayer, m_iSuzerainFaith, true);
-    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
-    text << iFaith;
-    return text;
 }
 }

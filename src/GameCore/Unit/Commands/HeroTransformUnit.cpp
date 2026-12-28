@@ -59,3 +59,69 @@ namespace GameCore::Unit::Commands {
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void HeroTransformUnit::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void HeroTransformUnit::Start(GameCore::Unit::Instance* pkUnit,
+                              const GameCore::Unit::Commands::Command& kCommand) {
+    if (!pkUnit) return;
+
+    if (!Definitions::GetUnitDefinitions().Find(m_uiTargetUnitTypeHash)) return;
+
+    const GameCore::PlotCoord location = GetParameters(kCommand.pkParameters)->AsLocation();
+    if (!location.IsValid()) return;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return;
+
+    auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    auto& playerUnits = player.EditUnits();
+    auto& unitManager = GameCore::Unit::Manager::Edit();
+    const auto& unitContainer = map->GetUnits();
+    const auto& units = unitContainer.GetUnits(location, pkUnit->GetLocationLayer());
+    auto unitID = units.begin();
+    const auto end = units.end();
+    for (; unitID != end; ++unitID) {
+        auto* target = GameCore::Unit::CManager::EditUnit(*unitID);
+        if (!target) continue;
+
+        const GameCore::PlotCoord targetLocation(target->GetLocation());
+        if (!targetLocation.IsValid()) continue;
+
+        const int damage = target->GetDamage();
+        unitManager.DestroyUnit(target, false);
+
+        GameCore::Unit::InitializationParameters parameters;
+        parameters.m_eUnitTypeHash = m_uiTargetUnitTypeHash;
+        auto* transformed = playerUnits.Create(parameters, targetLocation.x, targetLocation.y, nullptr);
+        transformed->SetDamage(damage);
+        unitManager.RestoreAttacksRemaining(transformed);
+        unitManager.RestoreMovement(transformed->EditFormation());
+        break;
+    }
+
+    Reporting::Event::Send(0x81748a58u, pkUnit->GetComponentID(),
+                           pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+Localization::String HeroTransformUnit::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << m_iTargetUnitLifespan;
+    return text;
+}
+
+} // namespace GameCore::Unit::Commands

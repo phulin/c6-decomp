@@ -356,3 +356,15 @@ int Instance::GetModifiedGrievancePointsCalculated() const {
 namespace GameCore::Governor {
 Instance::~Instance() = default;
 }
+
+namespace GameCore::Governor {
+
+const int Instance::GetNeutralizedTurns() const {
+    auto& player = GameCore::Context::Globals::GetPlayer(m_eOwningPlayer);
+    const auto& governors = GameCore::Player::Governors::Edit(player);
+    if (m_iNeutralizedTurns > 0)
+        return m_iNeutralizedTurns;
+    return governors.GetNeutralizedIndefinitely() ? 99 : 0;
+}
+
+} // namespace GameCore::Governor

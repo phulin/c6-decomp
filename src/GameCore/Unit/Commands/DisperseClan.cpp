@@ -38,3 +38,32 @@ namespace GameCore::Unit::Commands {
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void DisperseClan::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+Request DisperseClan::MakeRequest() {
+    Request request;
+    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::TREAT_WITH_CLAN_DISPERSE);
+    return request;
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+Localization::String DisperseClan::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << static_cast<int>(m_uiXPReward);
+    return text;
+}
+
+} // namespace GameCore::Unit::Commands

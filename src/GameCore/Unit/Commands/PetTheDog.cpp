@@ -102,3 +102,11 @@ bool PetTheDog::CanStart(const GameCore::Unit::Instance* pkUnit,
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void PetTheDog::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Commands

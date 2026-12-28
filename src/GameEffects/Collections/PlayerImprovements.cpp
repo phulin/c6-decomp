@@ -97,3 +97,15 @@ bool PlayerImprovements::OnInitialize(const CollectionParameters& parameters) {
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::PlayerImprovements>> autoregPlayerImprovements;
 }
+
+namespace GameEffects::Collections {
+
+PlayerImprovements::~PlayerImprovements() {
+    OnImprovementConstructedEventHandle.Unsubscribe();
+    OnImprovementPillagedEventHandle.Unsubscribe();
+    OnImprovementRepairedEventHandle.Unsubscribe();
+    OnImprovementDestroyedEventHandle.Unsubscribe();
+    OnTileAnnexedEventHandle.Unsubscribe();
+}
+
+} // namespace GameEffects::Collections

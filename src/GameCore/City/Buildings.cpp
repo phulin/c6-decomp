@@ -1327,3 +1327,31 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Cit
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::City {
+
+int Buildings::GetFreeSlotOfType(GameCore::BuildingTypes eBuilding, GameCore::GreatWorkSlotTypes slotType) const {
+    for (const auto& row : m_aGreatWorkBuildings) {
+        if (row.m_eBuilding != eBuilding) continue;
+        for (int i = 0; i < static_cast<int>(row.m_kSlots.size()); ++i)
+            if (row.m_kSlots[i].m_eGreatWorkIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM &&
+                row.m_kSlots[i].m_eSlotType == slotType) return i;
+    }
+    return -1;
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const {
+    if (eBuilding == BuildingTypes::NO_BUILDING) return false;
+    for (const auto row : m_aBuildingNameOverrides) {
+        if (row.m_eBuilding != eBuilding) continue;
+        OutNameLocString = row.m_sNameLocString;
+        return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::City

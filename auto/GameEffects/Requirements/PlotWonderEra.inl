@@ -23,13 +23,6 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 namespace GameEffects::Requirements {
-inline PlotWonderEra::~PlotWonderEra() {
-    m_OnBuildingConstructedHandle.Unsubscribe();
-    m_OnBuildingDestroyedHandle.Unsubscribe();
-    m_OnBuildingPillagedHandle.Unsubscribe();
-}
-}
-namespace GameEffects::Requirements {
 inline void PlotWonderEra::OnBuildingConstructed(
     const GameCore::City::Instance * city,
     const GameCore::BuildingTypes eBuilding) {

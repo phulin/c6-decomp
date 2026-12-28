@@ -135,31 +135,10 @@ inline int Trade::GetAnyoneTradeToFavor() const {
 }
 }
 namespace GameCore::Player {
-inline FixedPoint Trade::GetFlatYieldBonusForCulturalDominance(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusForCulturalDominance.get().size()) return m_axFlatYieldBonusForCulturalDominance.get()[index];
-    return FixedPoint(0);
-}
-}
-namespace GameCore::Player {
-inline FixedPoint Trade::GetFlatYieldBonusForCityState(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axFlatYieldBonusForCityState.get().size()) return m_axFlatYieldBonusForCityState.get()[index];
-    return FixedPoint(0);
-}
-}
-namespace GameCore::Player {
 inline void Trade::ChangeFlatYieldBonusForCityState(YieldTypes eYield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axFlatYieldBonusForCityState.get().size())
         m_axFlatYieldBonusForCityState.edit()[index] = m_axFlatYieldBonusForCityState.get()[index] + xChange;
-}
-}
-namespace GameCore::Player {
-inline FixedPoint Trade::GetOriginYieldForSuzerainRoute(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axOriginYieldForSuzerainRoute.get().size()) return m_axOriginYieldForSuzerainRoute.get()[index];
-    return FixedPoint(0);
 }
 }
 namespace GameCore::Player {
@@ -170,25 +149,10 @@ inline void Trade::ChangeOriginYieldForSuzerainRoute(YieldTypes eYield, FixedPoi
 }
 }
 namespace GameCore::Player {
-inline FixedPoint Trade::GetDestinationYieldForSuzerainRoute(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axDestinationYieldForSuzerainRoute.get().size()) return m_axDestinationYieldForSuzerainRoute.get()[index];
-    return FixedPoint(0);
-}
-}
-namespace GameCore::Player {
 inline void Trade::ChangeDestinationYieldForSuzerainRoute(YieldTypes eYield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(eYield);
     if (index < m_axDestinationYieldForSuzerainRoute.get().size())
         m_axDestinationYieldForSuzerainRoute.edit()[index] = m_axDestinationYieldForSuzerainRoute.get()[index] + xChange;
-}
-}
-namespace GameCore::Player {
-inline FixedPoint Trade::GetInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement) const {
-    const auto index = static_cast<unsigned>(eYield);
-    const auto row = static_cast<unsigned>(eImprovement);
-    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatInternationalYieldPerImprovementAtOrigin.get()[row][index];
-    return FixedPoint(0);
 }
 }
 namespace GameCore::Player {
@@ -197,13 +161,6 @@ inline void Trade::ChangeInternationalYieldPerImprovementAtOrigin(YieldTypes eYi
     const auto row = static_cast<unsigned>(eImprovement);
     if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount())
         m_axFlatInternationalYieldPerImprovementAtOrigin.edit()[row][index] += xChange;
-}
-}
-namespace GameCore::Player {
-inline FixedPoint Trade::GetYieldPerFollower(YieldTypes eYield) const {
-    const auto index = static_cast<unsigned>(eYield);
-    if (index < m_axYieldBonusPerFollower.get().size()) return m_axYieldBonusPerFollower.get()[index];
-    return FixedPoint(0);
 }
 }
 namespace GameCore::Player {
@@ -218,16 +175,6 @@ inline void Trade::ChangeExtraWaterRangeRefuel(int iChange) {
     if (!iChange) return;
     m_iExtraWaterRangeRefuel = static_cast<int>(static_cast<unsigned>(m_iExtraWaterRangeRefuel.get()) + iChange);
     Reporting::Event::Send(Reporting::Event::Type(0x39a17bf7u), static_cast<int>(GetPlayer().GetID()));
-}
-}
-namespace GameCore::Player {
-inline ReligionTypes Trade::GetYieldPerFollowerReligion() const {
-    const auto& religion = GetPlayer().GetReligion();
-    if (religion.GetReligionTypeCreated() != ReligionTypes::NO_RELIGION)
-        return religion.GetReligionTypeCreated();
-    if (religion.GetReligionInMajorityOfCities() != ReligionTypes::NO_RELIGION)
-        return religion.GetReligionInMajorityOfCities();
-    return ReligionTypes::NO_RELIGION;
 }
 }
 namespace GameCore::Player {

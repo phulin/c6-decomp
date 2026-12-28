@@ -84,3 +84,32 @@ void HeroGrantEnvoy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+HeroBaseHandler::TargetResult HeroGrantEnvoy::AnalyzePlotTarget(const GameCore::Unit::Instance* unit,
+                                                               const Map::Plot::Instance& plot) {
+    if (plot.IsCity()) {
+        const auto& owner = Context::Globals::GetPlayer(plot.GetOwner());
+        if (!owner.IsMinor()) return NO_TARGET;
+        const auto& diplomacy = owner.GetDiplomacy();
+        if (diplomacy.IsAtWarWith(unit->GetOwner())) return INVALID_CITY_AT_WAR;
+        const auto owningCity = plot.GetCityAttributes().GetOwningCity();
+        if (City::CManager::GetCity(owningCity)) return VALID_CITY;
+    }
+    return NO_TARGET;
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+Localization::String HeroGrantEnvoy::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    const int iFaith = GetCurrentScaledValue(ePlayer, m_iSuzerainFaith, true);
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << iFaith;
+    return text;
+}
+
+} // namespace GameCore::Unit::Commands

@@ -81,3 +81,14 @@ void PlayerHasImprovement::OnImprovementConstructedOrDestroyed(const Improvement
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerHasImprovement>> autoregPlayerHasImprovement;
 }
+
+namespace GameEffects::Requirements {
+
+PlayerHasImprovement::~PlayerHasImprovement() {
+    m_ImprovementConstructedEventHandle.Unsubscribe();
+    m_ImprovementDestroyedEventHandle.Unsubscribe();
+    m_ImprovementPillagedEventHandle.Unsubscribe();
+    m_ImprovementRepairedEventHandle.Unsubscribe();
+}
+
+} // namespace GameEffects::Requirements

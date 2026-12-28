@@ -145,3 +145,15 @@ void Stats::Uninitialize() {
 } // namespace GameCore::Game
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+
+void Stats::OnCombatOccuredBeforeSignal(const Combat::Results& result) {
+    if ((result.GetUnit(Combat::MEMBER_ATTACKER) && result.GetUnit(Combat::MEMBER_ATTACKER)->IsDelayedDeath()) ||
+        (result.GetUnit(Combat::MEMBER_DEFENDER) && result.GetUnit(Combat::MEMBER_DEFENDER)->IsDelayedDeath())) {
+        int& killed = m_NumUnitsKilled.edit();
+        killed = static_cast<int>(killed + 1u);
+    }
+}
+
+} // namespace GameCore::Game

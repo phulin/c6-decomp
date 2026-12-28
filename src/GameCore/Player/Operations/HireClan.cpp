@@ -109,3 +109,13 @@ void HireClan::Start() {
 
 
 } // namespace GameCore::Player::Operations
+
+namespace GameCore::Player::Operations {
+
+BaseHandler * HireClan::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.cpp",
+        305, 51, 0) HireClan();
+}
+
+} // namespace GameCore::Player::Operations

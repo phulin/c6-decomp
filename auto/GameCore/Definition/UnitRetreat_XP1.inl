@@ -18,28 +18,6 @@ inline uint32 GameCore::Definition::UnitRetreat_XP1::GetImprovementTypeHash() co
     return m_ImprovementTypeHash;
 }
 namespace GameCore::Definition {
-inline void UnitRetreat_XP1::SetBuildingType(const char * buildingType) {
-    if (buildingType) {
-        m_BuildingType = buildingType;
-        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
-    } else {
-        m_BuildingType.Clear();
-        m_BuildingTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
-inline void UnitRetreat_XP1::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
-    } else {
-        m_ImprovementType.Clear();
-        m_ImprovementTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
 inline void UnitRetreat_XP1::SetUnitRetreatType(const char * unitRetreatType) {
     if (unitRetreatType) {
         m_UnitRetreatType = unitRetreatType;

@@ -33,13 +33,6 @@ inline void RaidClan::Register() {
 }
 }
 namespace GameCore::Unit::Commands {
-inline RaidClan* RaidClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_RaidClan.cpp",
-        32, 51, 0) RaidClan();
-}
-}
-namespace GameCore::Unit::Commands {
 inline Request RaidClan::MakeRequest() {
     Request request;
     request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::TREAT_WITH_CLAN_RAID);

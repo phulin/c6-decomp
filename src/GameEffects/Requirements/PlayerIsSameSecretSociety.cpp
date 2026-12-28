@@ -63,3 +63,14 @@ RequirementState PlayerIsSameSecretSociety::Test() {
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsSameSecretSociety>> autoregPlayerIsSameSecretSociety;
 }
+
+namespace GameEffects::Requirements {
+
+void PlayerIsSameSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes) {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (owner && target && (owner->GetPlayerId() == ePlayer || target->GetPlayerId() == ePlayer))
+        Invalidate();
+}
+
+} // namespace GameEffects::Requirements

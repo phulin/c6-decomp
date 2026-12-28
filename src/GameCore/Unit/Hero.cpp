@@ -99,3 +99,50 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Uni
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Unit {
+
+void Hero::Initialize(Instance* pUnit) {
+    m_pUnit = pUnit;
+    Reset();
+}
+
+} // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
+void Hero::Reset() {
+    m_eClass = HeroClassTypes::NO_HERO_CLASS;
+    m_kOriginCityID = Player::CityID();
+}
+
+} // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
+void Hero::SetOriginCityID(const Player::CityID& kCityID) {
+    if (kCityID.IsValid()) m_kOriginCityID = kCityID;
+}
+
+} // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
+void Hero::Set(HeroClassTypes eHeroClass) {
+    if (m_pUnit != nullptr) {
+        m_eClass = eHeroClass;
+        if (eHeroClass == HeroClassTypes::NO_HERO_CLASS) return;
+        const int charges = Game::HeroesManager::GetHeroClassBaseCharges(eHeroClass);
+        if (charges > 0) m_pUnit->SetActionCharges(charges);
+    }
+}
+
+} // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
+Hero::Hero() : m_pUnit(nullptr), m_eClass(HeroClassTypes::NO_HERO_CLASS) {
+    Reset();
+}
+
+} // namespace GameCore::Unit

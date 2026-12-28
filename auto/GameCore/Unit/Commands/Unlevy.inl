@@ -10,11 +10,6 @@
 #include "Data/TypedVariant.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Unit::Commands {
-inline void Unlevy::Register() {
-    Manager{}.Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Commands {
 inline Unlevy* Unlevy::Create() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Unlevy.cpp",
@@ -41,15 +36,6 @@ inline bool Unlevy::CanStart(const GameCore::Unit::Instance* pkUnit, const Comma
         static_cast<int>(*start) + static_cast<int>(*duration) >
             Context::Globals::GetGame()->GetCurrentGameTurn()) return true;
     return false;
-}
-}
-namespace GameCore::Unit::Commands {
-inline void Unlevy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
-    if (!pkUnit) return;
-
-    GameCore::Unit::Manager::Edit().ChangeOwner(
-        pkUnit, pkUnit->GetOriginalOwner(), false, true, nullptr);
-    BaseHandler::Start(pkUnit, kCommand);
 }
 }
 namespace GameCore::Unit::Commands {

@@ -19,18 +19,6 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Unit::Commands {
-inline void DisperseClan::Register() {
-    Manager{}.Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Commands {
-inline Request DisperseClan::MakeRequest() {
-    Request request;
-    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::TREAT_WITH_CLAN_DISPERSE);
-    return request;
-}
-}
-namespace GameCore::Unit::Commands {
 inline DisperseClan::DisperseClan() {
     m_uiCommandTypeHash = Types::TREAT_WITH_CLAN_DISPERSE;
     m_eBarbCampImprovement = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
@@ -96,13 +84,5 @@ inline void DisperseClan::Start(GameCore::Unit::Instance* pkUnit, const Command&
     pkUnit->FinishMoves();
     Barbarian::Manager::Edit().EditClansManager().ClearCamp(location, pkUnit->GetOwner(), pkUnit);
     BaseHandler::Start(pkUnit, kCommand);
-}
-}
-namespace GameCore::Unit::Commands {
-inline Localization::String DisperseClan::GetCommandHelpText(
-    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
-    text << static_cast<int>(m_uiXPReward);
-    return text;
 }
 }

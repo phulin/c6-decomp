@@ -12,13 +12,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 namespace GameEffects::Collections {
-inline PlayerCapturedCities::~PlayerCapturedCities() {
-    m_OnCityConqueredEventHandle.Unsubscribe();
-    m_OnCityOccupiedEventHandle.Unsubscribe();
-    m_OnLastCityOccupiedEventHandle.Unsubscribe();
-}
-}
-namespace GameEffects::Collections {
 inline void PlayerCapturedCities::OnCityOccupied(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
     const auto id = pCity->GetOwner();
     if (pCity && id == m_PlayerId && !GameCore::Context::Globals::GetPlayer(ePlayer).IsFreeCities())

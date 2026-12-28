@@ -61,11 +61,6 @@ inline void Achievements::OnBarbarianTribeIncited(Barbarian::Instance* pkTribe, 
 }
 }
 namespace GameCore::Context {
-inline void Achievements::OnUnitTakeDefenseDamage(const Unit::Instance*, PlayerTypes ePlayer, int iDamage) {
-    if (CanUnlockAchievements() && iDamage >= 50) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_05");
-}
-}
-namespace GameCore::Context {
 inline void Achievements::OnCityLostToDarkAge(const City::Instance* pkCity) {
     if (!Game::Capabilities::Manager::Get().HasCapability(static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES))) return;
     const auto owner = pkCity->GetOwner();

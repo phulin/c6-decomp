@@ -59,3 +59,24 @@ RequirementState PlayerIsDifferentSecretSociety::Test() {
 namespace {
 GameEffects::AutoRegister<GameEffects::IRequirementFactory, GameEffects::Factories::RequirementFactory<GameEffects::Requirements::PlayerIsDifferentSecretSociety>> autoregPlayerIsDifferentSecretSociety;
 }
+
+namespace GameEffects::Requirements {
+
+PlayerIsDifferentSecretSociety::~PlayerIsDifferentSecretSociety() {
+    m_OnPlayerDiscoveredSecretSocietyHandle.Unsubscribe();
+    m_OnPlayerJoinedSecretSocietyHandle.Unsubscribe();
+    m_OnPlayerLeftSecretSocietyHandle.Unsubscribe();
+}
+
+} // namespace GameEffects::Requirements
+
+namespace GameEffects::Requirements {
+
+void PlayerIsDifferentSecretSociety::OnSecretSocietyChanged(GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes) {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (owner && target && (owner->GetPlayerId() == ePlayer || target->GetPlayerId() == ePlayer))
+        Invalidate();
+}
+
+} // namespace GameEffects::Requirements

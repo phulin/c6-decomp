@@ -9,12 +9,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Unit/Instance.inl"
-namespace GameCore::Rules::Espionage {
-inline void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
-    if (city && ally != PlayerTypes::NO_PLAYER)
-        DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
-}
-}
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "Serialization/OStream.hpp"

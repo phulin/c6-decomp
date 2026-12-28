@@ -57,12 +57,6 @@ inline void SecretSociety::SetDiscoveryText(const char * discoveryText) {
 }
 }
 namespace GameCore::Definition {
-inline void SecretSociety::SetGovernorType(const char * governorType) {
-    if (governorType) m_GovernorType = governorType;
-    else m_GovernorType.Clear();
-}
-}
-namespace GameCore::Definition {
 inline void SecretSociety::SetIconString(const char * iconString) {
     if (iconString) m_IconString = iconString;
     else m_IconString.Empty();
@@ -78,17 +72,6 @@ namespace GameCore::Definition {
 inline void SecretSociety::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();
-}
-}
-namespace GameCore::Definition {
-inline void SecretSociety::SetSecretSocietyType(const char * secretSocietyType) {
-    if (secretSocietyType) {
-        m_SecretSocietyType = secretSocietyType;
-        m_SecretSocietyTypeHash = GameCore::Utilities::MakeHash(secretSocietyType);
-    } else {
-        m_SecretSocietyType.Empty();
-        m_SecretSocietyTypeHash = 0;
-    }
 }
 }
 namespace GameCore::Definition {

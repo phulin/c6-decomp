@@ -78,3 +78,12 @@ HeroesManager::PlayerHeroesCacheData::PlayerHeroesCacheData() : eOriginBuildingT
 
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+void HeroesManager::Update(const GameCore::Game::HeroesManager* pkGameHeroesManager, bool, bool bSyncCheck) {
+    if (bSyncCheck) Check(pkGameHeroesManager, m_kValues);
+    Fill(pkGameHeroesManager, m_kValues);
+}
+
+} // namespace GameCore::Cache::Game

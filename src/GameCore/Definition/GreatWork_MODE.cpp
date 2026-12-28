@@ -29,3 +29,17 @@ const char * GreatWork_MODE::GetTypeName() const {
 
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+void GreatWork_MODE::SetRequiredGovernor(const char * requiredGovernor) {
+    if (requiredGovernor) {
+        m_RequiredGovernor = requiredGovernor;
+        m_RequiredGovernorHash = GameCore::Utilities::MakeHash(requiredGovernor);
+    } else {
+        m_RequiredGovernor.Clear();
+        m_RequiredGovernorHash = 0;
+    }
+}
+
+} // namespace GameCore::Definition

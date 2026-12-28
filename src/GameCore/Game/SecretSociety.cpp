@@ -30,3 +30,19 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Game {
+
+AutoVariableString SecretSociety::toString() const {
+    AutoVariableString text;
+    text.reserve(0x200);
+    text.sprintf("m_eType = %i, m_iLevel = %i, m_iTurnFounded = %d, m_kLocationFounded = (%d,%d)",
+        m_eType, m_iLevel, m_iTurnFounded, m_kLocationFounded.x, m_kLocationFounded.y);
+    text += ", m_vMemberPlayers = ";
+    AutoVariable::toStringVec(text, m_vMemberPlayers);
+    text += ", m_vAwarePlayers = ";
+    AutoVariable::toStringVec(text, m_vAwarePlayers);
+    return text;
+}
+
+} // namespace GameCore::Game

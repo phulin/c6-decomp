@@ -148,11 +148,6 @@ inline GameCore::Map::Plot::PlotID Plot::Instance::GetComponentID() const {
 }
 }
 namespace GameCore::Map {
-inline GameCore::PlotCoord Plot::Instance::GetLocation() const {
-    return PlotCoord(m_kConstants.m_iX, m_kConstants.m_iY);
-}
-}
-namespace GameCore::Map {
 inline bool Plot::Instance::IsDistrict() const {
     return GetCityAttributes().GetDistrictType() != static_cast<DistrictTypes>(-1);
 }

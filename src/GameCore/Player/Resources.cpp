@@ -1434,3 +1434,15 @@ int Resources::GetNumOwnedLuxuries() const {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+
+void Resources::OnImprovementDestroyed(GameCore::Map::Plot::Instance * plot, GameCore::PlayerTypes previousOwner, ImprovementTypes improvement, bool wasPillaged) {
+    (void)previousOwner;
+    if (plot == nullptr || plot->GetOwner() != GetPlayer().GetID() || wasPillaged) return;
+    const ResourceTypes newResource = GetResourceExtractableAt(plot, ImprovementTypes(-1));
+    const ResourceTypes oldResource = GetResourceExtractableAt(plot, improvement);
+    HandleResourceChangeOnTile(plot, oldResource, newResource);
+}
+
+} // namespace GameCore::Player

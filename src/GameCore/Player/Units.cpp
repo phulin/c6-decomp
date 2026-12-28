@@ -1386,3 +1386,26 @@ void Units::DoTechUpdates() {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+
+void Units::AddEmbarkUnitPass(UnitTypes eUnit) {
+    if (eUnit != UnitTypes(-1)) m_aUnitEmbarkationPass.edit().push_back(eUnit);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Units::RemoveEmbarkUnitPass(UnitTypes eUnit) {
+    if (eUnit == UnitTypes(-1)) return;
+    ::Types::Vector<UnitTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
+    bool removed = false;
+    for (auto unit : m_aUnitEmbarkationPass.get()) {
+        if (!removed && unit == eUnit) removed = true;
+        else kept.push_back(unit);
+    }
+    m_aUnitEmbarkationPass.edit() = kept;
+}
+
+} // namespace GameCore::Player

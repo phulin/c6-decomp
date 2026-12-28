@@ -38,30 +38,8 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 namespace GameCore::Lua {
-inline int32 IUnit::lIsHero(lua_State * L) {
-    return BasicLuaMethod(L, &Unit::Instance::IsHero);
-}
-}
-namespace GameCore::Lua {
-inline int32 IUnit::lSetActionCharges(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Instance::SetActionCharges);
-}
-}
-namespace GameCore::Lua {
 inline int32 IUnit::lChangeActionCharges(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Instance::ChangeActionCharges);
-}
-}
-namespace GameCore::Lua {
-inline int32 IUnit::lGetActionCharges(lua_State* L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetActionCharges());
-    return 1;
-}
-}
-namespace GameCore::Lua {
-inline int32 IUnit::lGetHeroClassType(lua_State* L) {
-    lua_pushinteger(L, int(GetInstance(L, 1, true)->GetHero().GetClass()));
-    return 1;
 }
 }
 namespace GameCore::Lua {

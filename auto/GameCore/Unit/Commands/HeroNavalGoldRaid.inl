@@ -46,11 +46,6 @@
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
 namespace GameCore::Unit::Commands {
-inline void HeroNavalGoldRaid::Register() {
-    Manager{}.Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Commands {
 inline const HeroNavalGoldRaid::ClassParameters* HeroNavalGoldRaid::GetParameters(const SharedParameters::InstanceRef pkParameters) {
     return static_cast<const ClassParameters*>(pkParameters.get());
 }
@@ -75,13 +70,6 @@ inline HeroNavalGoldRaid* HeroNavalGoldRaid::Create() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_NavalGoldRaid.cpp",
         38, 51, 0) HeroNavalGoldRaid();
-}
-}
-namespace GameCore::Unit::Commands {
-inline SharedParameters::InstanceRef HeroNavalGoldRaid::MakeParameters() const {
-    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_NavalGoldRaid.cpp",
-        210, 51, 0) ClassParameters());
 }
 }
 namespace GameCore::Unit::Commands {
@@ -115,14 +103,5 @@ inline bool HeroNavalGoldRaid::PlotHasValidTarget(const GameCore::Unit::Instance
         if (ePlotImprovement == eBarbarianImprovementType) return true;
     }
     return false;
-}
-}
-namespace GameCore::Unit::Commands {
-inline Localization::String HeroNavalGoldRaid::GetCommandHelpText(
-    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    const int iGold = GetCurrentScaledValue(ePlayer, m_iBaseRaidGold, true);
-    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
-    text << iGold;
-    return text;
 }
 }

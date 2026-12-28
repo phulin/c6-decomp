@@ -104,3 +104,22 @@ void SpreadDissent::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+bool SpreadDissent::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::SPREAD_DISSENT);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
+    return true;
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void SpreadDissent::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Commands

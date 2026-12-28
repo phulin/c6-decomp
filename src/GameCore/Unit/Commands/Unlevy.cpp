@@ -27,3 +27,23 @@ namespace GameCore::Unit::Commands {
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void Unlevy::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void Unlevy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    GameCore::Unit::Manager::Edit().ChangeOwner(
+        pkUnit, pkUnit->GetOriginalOwner(), false, true, nullptr);
+    BaseHandler::Start(pkUnit, kCommand);
+}
+
+} // namespace GameCore::Unit::Commands

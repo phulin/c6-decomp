@@ -65,3 +65,13 @@ void PlayerCapturedCities::OnCityConquered(GameCore::PlayerTypes ePlayer, const 
 namespace {
 GameEffects::AutoRegister<GameEffects::IModifierCollectionFactory, GameEffects::Factories::CollectionFactory<GameEffects::Collections::PlayerCapturedCities>> autoregPlayerCapturedCities;
 }
+
+namespace GameEffects::Collections {
+
+PlayerCapturedCities::~PlayerCapturedCities() {
+    m_OnCityConqueredEventHandle.Unsubscribe();
+    m_OnCityOccupiedEventHandle.Unsubscribe();
+    m_OnLastCityOccupiedEventHandle.Unsubscribe();
+}
+
+} // namespace GameEffects::Collections

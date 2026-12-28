@@ -34,3 +34,35 @@ namespace GameCore::Unit::Commands {
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void HeroCompleteDistrict::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return;
+
+    auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+    if (!city) return;
+
+    const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+    if (!district) return;
+
+    if (district->GetType() == static_cast<GameCore::DistrictTypes>(-1)) return;
+
+    city->EditBuildQueue().CreateDistrict(district->GetType(), location, 100);
+
+    GameCore::Reporting::Event::Send(
+        0x81748a58u, pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+} // namespace GameCore::Unit::Commands

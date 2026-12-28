@@ -43,3 +43,16 @@ void DeclareFriend::Register() { Manager::Register(Types::Type::DECLARE_FRIEND, 
 
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+DeclareFriend::DeclareFriend(Types::Type eType)
+    : ProposeAction(eType) {}
+}
+namespace GameCore::Diplomacy::Statement {
+inline DeclareFriend::DeclareFriend(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : ProposeAction(eType, eFromPlayer, eToPlayer) {
+    m_pkProposedAction = Action::SetFriend::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true, false);
+}
+
+} // namespace GameCore::Diplomacy::Statement

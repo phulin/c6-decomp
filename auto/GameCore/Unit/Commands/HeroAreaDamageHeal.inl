@@ -26,11 +26,6 @@
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
 namespace GameCore::Unit::Commands {
-inline void HeroAreaDamageHeal::Register() {
-    Manager{}.Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Commands {
 inline HeroAreaDamageHeal::HeroAreaDamageHeal() {
     m_uiCommandTypeHash = Types::AREA_DAMAGE_HEAL;
     const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
@@ -110,13 +105,5 @@ inline bool HeroAreaDamageHeal::PlotHasValidTarget(const GameCore::Unit::Instanc
         if (diplomacy.IsAtWarWith(target->GetOwner()) && !target->IsDead()) return true;
     }
     return false;
-}
-}
-namespace GameCore::Unit::Commands {
-inline Localization::String HeroAreaDamageHeal::GetCommandHelpText(
-    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
-    text << m_iStrength;
-    return text;
 }
 }

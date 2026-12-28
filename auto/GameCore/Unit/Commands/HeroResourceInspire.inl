@@ -31,11 +31,6 @@
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Unit::Commands {
-inline void HeroResourceInspire::Register() {
-    Manager{}.Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Commands {
 inline HeroResourceInspire::HeroResourceInspire() {
     m_uiCommandTypeHash = Types::RESOURCE_INSPIRE;
     const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
@@ -68,16 +63,5 @@ inline bool HeroResourceInspire::CanStart(const GameCore::Unit::Instance* pkUnit
     if (!plot) return false;
 
     return PlotHasValidTarget(pkUnit, *plot, pkResults) || bIsExclusionTest;
-}
-}
-namespace GameCore::Unit::Commands {
-inline Localization::String HeroResourceInspire::GetCommandHelpText(
-    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    const int iScience = GetCurrentScaledValue(ePlayer, m_iRewardScience, true);
-    const int iCulture = GetCurrentScaledValue(ePlayer, m_iRewardCulture, true);
-    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
-    text << iScience;
-    text << iCulture;
-    return text;
 }
 }

@@ -298,11 +298,6 @@ inline FAutoArchive & Instance::GetAutoArchive() {
     return m_syncArchive;
 }
 }
-namespace GameCore::City {
-inline bool Instance::HasDistrict() const {
-    return m_kDistricts.get().GetDistrictAt(m_kLocation.get()) != nullptr;
-}
-}
 inline GameCore::PlayerTypes GameCore::City::Instance::GetOwnerBeforeOccupation() const { return m_eOwnerBeforeOccupation.get(); }
 inline bool GameCore::City::Instance::IsOriginalCapital() const { return m_bOriginalCapital.get(); }
 inline GameCore::CityTransferTypes GameCore::City::Instance::GetLastTransferType() const { return m_eLastTransferType.get(); }

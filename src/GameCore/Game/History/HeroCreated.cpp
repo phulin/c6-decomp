@@ -25,3 +25,15 @@ namespace GameCore::Game::History {
 namespace {
 GameCore::AutoRegister<GameCore::Game::History::IHistoricMomentDispatcher, GameCore::Game::History::HeroCreated> autoregHeroCreated;
 }
+
+namespace GameCore::Game::History {
+
+bool HeroCreated::Initialize() {
+    if (auto* game = Context::Globals::EditGame()) {
+        Listen(game->GetSignals().OnHeroCreated,
+               Message::Slot(this, &HeroCreated::OnSignal));
+    }
+    return true;
+}
+
+} // namespace GameCore::Game::History

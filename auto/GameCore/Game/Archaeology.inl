@@ -64,11 +64,6 @@
 inline void GameCore::Game::Archaeology::DoTurn() {
 }
 namespace GameCore::Game {
-inline void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra) {
-    WriteRecord(eType, kActionPlot, eActingPlayerID, eActingPlayerEra, PlayerTypes::NO_PLAYER, EraTypes::NO_ERA);
-}
-}
-namespace GameCore::Game {
 inline int Archaeology::GetPlayerCount(GameCore::PlayerTypes ePlayer) {
     return m_aPlayerCounts[static_cast<uint>(ePlayer)];
 }

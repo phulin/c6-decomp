@@ -237,3 +237,17 @@ void District::SetTraitType(const char * traitType) {
 
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+void District::SetPlunderType(const char * plunderType) {
+    if (plunderType) {
+        m_PlunderType = plunderType;
+        m_PlunderTypeHash = GameCore::Utilities::MakeHash(plunderType);
+    } else {
+        m_PlunderType.Empty();
+        m_PlunderTypeHash = 0;
+    }
+}
+
+} // namespace GameCore::Definition

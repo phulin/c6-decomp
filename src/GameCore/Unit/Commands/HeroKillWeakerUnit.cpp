@@ -50,3 +50,21 @@ namespace GameCore::Unit::Commands {
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void HeroKillWeakerUnit::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+SharedParameters::InstanceRef HeroKillWeakerUnit::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_KillWeakerUnit.cpp",
+        196, 51, 0) ClassParameters());
+}
+
+} // namespace GameCore::Unit::Commands

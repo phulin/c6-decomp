@@ -38,13 +38,6 @@
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Player::Operations {
-inline BaseHandler * HireClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.cpp",
-        305, 51, 0) HireClan();
-}
-}
-namespace GameCore::Player::Operations {
 inline HireClan::HireClan() {
     m_eOperationType = Types::TypeHash::HIRE_CLAN;
 }

@@ -313,96 +313,6 @@ inline void Culture::ChangeCultureRateChange(FixedPoint xDelta) {
 }
 }
 namespace GameCore::Player {
-inline void Culture::AddCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOwnedTiles) {
-    CultureBombTrigger row;
-    row.m_eBuilding = eBuilding;
-    row.m_bCapturesOwnedTerritory = bCapturesOwnedTiles;
-    m_aCultureBombTriggers.edit().push_back(row);
-}
-}
-namespace GameCore::Player {
-inline bool Culture::IsCultureBombTrigger(BuildingTypes eBuilding, bool * bCapturesOwnedTiles) const {
-    bool bOutput = false;
-    for (const auto& row : m_aCultureBombTriggers.get()) {
-        if (row.m_eBuilding == eBuilding) {
-            if (row.m_bCapturesOwnedTerritory && bCapturesOwnedTiles) {
-                *bCapturesOwnedTiles = row.m_bCapturesOwnedTerritory;
-                return true;
-            } else if (bCapturesOwnedTiles) {
-                bOutput = true;
-            } else {
-                return true;
-            }
-        }
-    }
-    if (bOutput) {
-        *bCapturesOwnedTiles = false;
-        return true;
-    }
-    return false;
-}
-}
-namespace GameCore::Player {
-inline void Culture::AddCultureBombTrigger(DistrictTypes eDistrict, bool bCapturesOwnedTiles) {
-    CultureBombTrigger row;
-    row.m_eDistrict = eDistrict;
-    row.m_bCapturesOwnedTerritory = bCapturesOwnedTiles;
-    m_aCultureBombTriggers.edit().push_back(row);
-}
-}
-namespace GameCore::Player {
-inline bool Culture::IsCultureBombTrigger(DistrictTypes eDistrict, bool * bCapturesOwnedTiles) const {
-    bool bOutput = false;
-    for (const auto& row : m_aCultureBombTriggers.get()) {
-        if (m_pPlayer->GetDistricts().GetBuildDistrict(row.m_eDistrict) == eDistrict) {
-            if (row.m_bCapturesOwnedTerritory && bCapturesOwnedTiles) {
-                *bCapturesOwnedTiles = row.m_bCapturesOwnedTerritory;
-                return true;
-            } else if (bCapturesOwnedTiles) {
-                bOutput = true;
-            } else {
-                return true;
-            }
-        }
-    }
-    if (bOutput) {
-        *bCapturesOwnedTiles = false;
-        return true;
-    }
-    return false;
-}
-}
-namespace GameCore::Player {
-inline void Culture::AddCultureBombTrigger(ImprovementTypes eImprovement, bool bCapturesOwnedTiles) {
-    CultureBombTrigger row;
-    row.m_eImprovement = eImprovement;
-    row.m_bCapturesOwnedTerritory = bCapturesOwnedTiles;
-    m_aCultureBombTriggers.edit().push_back(row);
-}
-}
-namespace GameCore::Player {
-inline bool Culture::IsCultureBombTrigger(ImprovementTypes eImprovement, bool * bCapturesOwnedTiles) const {
-    bool bOutput = false;
-    for (const auto& row : m_aCultureBombTriggers.get()) {
-        if (row.m_eImprovement == eImprovement) {
-            if (row.m_bCapturesOwnedTerritory && bCapturesOwnedTiles) {
-                *bCapturesOwnedTiles = row.m_bCapturesOwnedTerritory;
-                return true;
-            } else if (bCapturesOwnedTiles) {
-                bOutput = true;
-            } else {
-                return true;
-            }
-        }
-    }
-    if (bOutput) {
-        *bCapturesOwnedTiles = false;
-        return true;
-    }
-    return false;
-}
-}
-namespace GameCore::Player {
 inline void Culture::OnBuildingConstructed(GameCore::City::Instance * pCity,
         GameCore::BuildingTypes eBuilding, int, bool bOriginalConstruction) {
     const auto eOwner = pCity->GetOwner();
@@ -522,17 +432,6 @@ inline int Culture::GetNumPoliciesEnacted() const {
 }
 }
 namespace GameCore::Player {
-inline int Culture::GetNumPoliciesEnactedSpecificType(GovernmentSlotTypes eGovernmentSlot) const {
-    int count = 0;
-    for (const auto& slot : m_aActivePolicies.get()) {
-        if (slot.m_ePolicyType == PolicyTypes(-1)) continue;
-        const auto* policy = Definitions::GetPolicyDefinitions().Find(static_cast<uint>(slot.m_ePolicyType));
-        if (policy && GovernmentSlotTypes(policy->GetSlotReference()->GetCollectionIndex()) == eGovernmentSlot) ++count;
-    }
-    return count;
-}
-}
-namespace GameCore::Player {
 inline void Culture::SetPolicyEnacted(PolicyTypes ePolicy) {
     const int index = static_cast<int>(ePolicy);
     if (static_cast<uint>(index) < m_abPolicyHasBeenEnacted.get().size()) m_abPolicyHasBeenEnacted.edit()[index] = true;
@@ -558,16 +457,6 @@ namespace GameCore::Player {
 inline void Culture::RemoveCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOwnedTiles) {
     for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
         if (it->m_eBuilding == eBuilding && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
-            m_aCultureBombTriggers.edit().erase(it);
-            return;
-        }
-    }
-}
-}
-namespace GameCore::Player {
-inline void Culture::RemoveCultureBombTrigger(DistrictTypes eDistrict, bool bCapturesOwnedTiles) {
-    for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
-        if (it->m_eDistrict == eDistrict && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
             m_aCultureBombTriggers.edit().erase(it);
             return;
         }

@@ -22,13 +22,3 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
-namespace GameEffects::Requirements {
-inline void CityHasCounterspy::OnUnitDestroyed(const GameCore::Unit::Instance* unit) {
-    if (!unit) return;
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city || unit->GetOwner() != city->GetOwner()) return;
-    if (!unit->GetDefinition() || !unit->GetDefinition()->IsSpy()) return;
-    Invalidate();
-}
-}

@@ -173,3 +173,33 @@ void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& k
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void HeroNavalGoldRaid::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+SharedParameters::InstanceRef HeroNavalGoldRaid::MakeParameters() const {
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_NavalGoldRaid.cpp",
+        210, 51, 0) ClassParameters());
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+Localization::String HeroNavalGoldRaid::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    const int iGold = GetCurrentScaledValue(ePlayer, m_iBaseRaidGold, true);
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << iGold;
+    return text;
+}
+
+} // namespace GameCore::Unit::Commands

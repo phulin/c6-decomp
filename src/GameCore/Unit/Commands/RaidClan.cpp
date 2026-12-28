@@ -143,3 +143,13 @@ void RaidClan::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+RaidClan* RaidClan::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_RaidClan.cpp",
+        32, 51, 0) RaidClan();
+}
+
+} // namespace GameCore::Unit::Commands

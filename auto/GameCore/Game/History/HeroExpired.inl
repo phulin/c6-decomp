@@ -11,15 +11,6 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/AutoRegister.inl"
 namespace GameCore::Game::History {
-inline bool HeroExpired::Initialize() {
-    if (auto* game = Context::Globals::EditGame()) {
-        Listen(game->GetSignals().OnHeroExpired,
-               Message::Slot(this, &HeroExpired::OnSignal));
-    }
-    return true;
-}
-}
-namespace GameCore::Game::History {
 inline void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
                            GameCore::HeroClassTypes eHeroClass) {
     if (!pkUnit) return;

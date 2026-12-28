@@ -72,17 +72,6 @@ inline void BarbarianTribe_MapCondition::SetResourceType(const char * resourceTy
 }
 }
 namespace GameCore::Definition {
-inline void BarbarianTribe_MapCondition::SetTerrainType(const char * terrainType) {
-    if (terrainType) {
-        m_TerrainType = terrainType;
-        m_TerrainTypeHash = GameCore::Utilities::MakeHash(terrainType);
-    } else {
-        m_TerrainType.Clear();
-        m_TerrainTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
 inline void BarbarianTribe_MapCondition::SetMapConditionSetTypeReference(const GameCore::Definition::BarbarianTribe_MapConditionSet * mapConditionSetTypeReference) { m_MapConditionSetTypeReference = mapConditionSetTypeReference; }
 }
 namespace GameCore::Definition {

@@ -1676,3 +1676,23 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
 } // namespace GameCore::Game
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Game {
+
+int Eras::GetPlayerEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCurrentTech;
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+int Eras::GetPlayerEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer) const {
+    const int index = static_cast<int>(ePlayer);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
+    return m_vCurrentScores.get()[index].iEraScorePerCurrentCivic;
+}
+
+} // namespace GameCore::Game

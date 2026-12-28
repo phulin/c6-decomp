@@ -143,11 +143,6 @@ inline void Influence::SetTokensOnTradeRouteStarted(int value) {
 }
 inline int GameCore::Player::Influence::GetSuzerainChangedCount() const { return m_iSuzerainChangedCount.get(); }
 namespace GameCore::Player {
-inline bool Influence::HasSuzerain() const {
-    return GetSuzerain() != PlayerTypes::NO_PLAYER;
-}
-}
-namespace GameCore::Player {
 inline bool Influence::HasLevyActive() const {
     return GetLevyTurnCounter() >= 0;
 }
@@ -262,18 +257,5 @@ inline void Influence::ManageIndividualLevies() {
         }
     }
     Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
-}
-}
-namespace GameCore::Player {
-inline void Influence::OnTradeRouteStarted(GameCore::Player::CityID origin,
-                                    GameCore::Player::CityID destination) {
-    if (!origin.IsValid() || !destination.IsValid()) return;
-    auto & owner = Manager::Edit().EditPlayer(origin.GetOwner());
-    auto & recipient = Manager::Edit().EditPlayer(destination.GetOwner());
-    if (owner.GetID() != GetPlayer().GetID() || !owner.GetInfluence().CanGiveInfluence() ||
-        !recipient.GetInfluence().CanReceiveInfluenceFrom(owner.GetID())) return;
-    if (owner.GetInfluence().GetTokensOnTradeRouteStarted() < 0) return;
-    for (int i = 0; i < owner.GetInfluence().GetTokensOnTradeRouteStarted(); ++i)
-        owner.EditInfluence().GiveFreeTokenToPlayer(recipient.GetID());
 }
 }

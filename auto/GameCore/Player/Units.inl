@@ -18,11 +18,6 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Rules/Improvements/Instance.hpp"
 namespace GameCore::Player {
-inline void Units::AddEmbarkUnitPass(UnitTypes eUnit) {
-    if (eUnit != UnitTypes(-1)) m_aUnitEmbarkationPass.edit().push_back(eUnit);
-}
-}
-namespace GameCore::Player {
 inline bool Units::FindFreePass(UnitTypes eUnit) const {
     const auto& entries = m_aUnitFreePass.get();
     for (auto it = entries.begin(); it != entries.end(); ++it) {
@@ -326,18 +321,6 @@ inline uint Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
 #include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "AutoVariableBodies.hpp"
-namespace GameCore::Player {
-inline void Units::RemoveEmbarkUnitPass(UnitTypes eUnit) {
-    if (eUnit == UnitTypes(-1)) return;
-    ::Types::Vector<UnitTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
-    bool removed = false;
-    for (auto unit : m_aUnitEmbarkationPass.get()) {
-        if (!removed && unit == eUnit) removed = true;
-        else kept.push_back(unit);
-    }
-    m_aUnitEmbarkationPass.edit() = kept;
-}
-}
 namespace GameCore::Player {
 inline void Units::ChangeFavoredProductionYieldModifier(int iDelta) {
     m_xFavoredProductionModifier += FixedPoint(iDelta * 0.01f);

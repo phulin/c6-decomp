@@ -412,20 +412,6 @@ inline void Diplomacy::ChangeBannedDiploActions(AI::DiplomaticActions eAction, i
 }
 }
 namespace GameCore::Player {
-inline void Diplomacy::ChangeYieldPerEmbassy(int iAmount, YieldTypes eYield) {
-    if (int(eYield) == -1) return;
-    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
-    m_aYieldPerEmbassy.edit()[index] = iAmount;
-}
-}
-namespace GameCore::Player {
-inline void Diplomacy::ChangeYieldPerDelegation(int iAmount, YieldTypes eYield) {
-    if (int(eYield) == -1) return;
-    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
-    m_aYieldPerDelegation.edit()[index] = iAmount;
-}
-}
-namespace GameCore::Player {
 inline int Diplomacy::GetJointWarExperienceRange() const {
     return m_iJointWarExperienceRange.get();
 }

@@ -1347,3 +1347,27 @@ void Influence::LogUnique(PlayerTypes tokenSender, PlayerTypes tokenReceiver, bo
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+
+bool Influence::HasSuzerain() const {
+    return GetSuzerain() != PlayerTypes::NO_PLAYER;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Influence::OnTradeRouteStarted(GameCore::Player::CityID origin,
+                                    GameCore::Player::CityID destination) {
+    if (!origin.IsValid() || !destination.IsValid()) return;
+    auto & owner = Manager::Edit().EditPlayer(origin.GetOwner());
+    auto & recipient = Manager::Edit().EditPlayer(destination.GetOwner());
+    if (owner.GetID() != GetPlayer().GetID() || !owner.GetInfluence().CanGiveInfluence() ||
+        !recipient.GetInfluence().CanReceiveInfluenceFrom(owner.GetID())) return;
+    if (owner.GetInfluence().GetTokensOnTradeRouteStarted() < 0) return;
+    for (int i = 0; i < owner.GetInfluence().GetTokensOnTradeRouteStarted(); ++i)
+        owner.EditInfluence().GiveFreeTokenToPlayer(recipient.GetID());
+}
+
+} // namespace GameCore::Player

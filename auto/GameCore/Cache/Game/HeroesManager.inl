@@ -14,12 +14,6 @@ inline void HeroesManager::Initialize(const GameCore::Game::HeroesManager* pkGam
 }
 }
 namespace GameCore::Cache::Game {
-inline void HeroesManager::Update(const GameCore::Game::HeroesManager* pkGameHeroesManager, bool, bool bSyncCheck) {
-    if (bSyncCheck) Check(pkGameHeroesManager, m_kValues);
-    Fill(pkGameHeroesManager, m_kValues);
-}
-}
-namespace GameCore::Cache::Game {
 inline void HeroesManager::Check(const GameCore::Game::HeroesManager* pkGameHeroesManager, const Values&) {
     Values kValues;
     Fill(pkGameHeroesManager, kValues);

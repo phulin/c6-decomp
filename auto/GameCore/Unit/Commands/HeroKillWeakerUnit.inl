@@ -30,11 +30,6 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Unit::Commands {
-inline void HeroKillWeakerUnit::Register() {
-    Manager{}.Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Commands {
 inline const HeroKillWeakerUnit::ClassParameters* HeroKillWeakerUnit::GetParameters(const SharedParameters::InstanceRef pkParameters) {
     return static_cast<const ClassParameters*>(pkParameters.get());
 }
@@ -62,13 +57,6 @@ inline HeroKillWeakerUnit* HeroKillWeakerUnit::Create() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_KillWeakerUnit.cpp",
         37, 51, 0) HeroKillWeakerUnit();
-}
-}
-namespace GameCore::Unit::Commands {
-inline SharedParameters::InstanceRef HeroKillWeakerUnit::MakeParameters() const {
-    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_KillWeakerUnit.cpp",
-        196, 51, 0) ClassParameters());
 }
 }
 namespace GameCore::Unit::Commands {

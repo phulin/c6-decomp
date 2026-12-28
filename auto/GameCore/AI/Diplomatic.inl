@@ -270,25 +270,6 @@ inline bool Diplomatic::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsign
 }
 }
 namespace GameCore::AI {
-inline GameCore::FixedPoint Diplomatic::GetTradeDiscountValue(GameCore::PlayerTypes opponent) const {
-    FixedPoint baseDiscount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
-    return baseDiscount * std::max(
-        FixedPoint(3) - GetTrustValue(opponent) * FixedPoint(0.05f), FixedPoint(1));
-}
-}
-namespace GameCore::AI {
-inline void Diplomatic::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
-    m_excludedItems.edit().erase(
-        std::remove_if(m_excludedItems.edit().begin(), m_excludedItems.edit().end(),
-                       // Linux XP2 RVA 0x2069920
-                       [=](const TradeItem& item) {
-                           return item.OtherPlayer == otherPlayer && item.ItemType == itemType &&
-                                  item.ItemSubType == itemSubtype;
-                       }),
-        m_excludedItems.edit().end());
-}
-}
-namespace GameCore::AI {
 inline void Diplomatic::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
     InitArchive();
     m_pPlayer = owner;

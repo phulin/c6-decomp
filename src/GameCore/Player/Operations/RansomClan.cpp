@@ -117,3 +117,13 @@ void RansomClan::Start() {
 
 
 } // namespace GameCore::Player::Operations
+
+namespace GameCore::Player::Operations {
+
+BaseHandler * RansomClan::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_RansomClan.cpp",
+        210, 51, 0) RansomClan();
+}
+
+} // namespace GameCore::Player::Operations

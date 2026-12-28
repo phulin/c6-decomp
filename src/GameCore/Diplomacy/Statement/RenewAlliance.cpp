@@ -41,3 +41,16 @@ void RenewAlliance::Register() { Manager::Register(Types::Type::RENEW_ALLIANCE, 
 
 
 } // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Statement {
+
+RenewAlliance::RenewAlliance(Types::Type eType)
+    : ProposeAction(eType) {}
+}
+namespace GameCore::Diplomacy::Statement {
+inline RenewAlliance::RenewAlliance(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
+    : ProposeAction(eType, eFromPlayer, eToPlayer) {
+    m_pkProposedAction = Action::RenewAlliance::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+} // namespace GameCore::Diplomacy::Statement

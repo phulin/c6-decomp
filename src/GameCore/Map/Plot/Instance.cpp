@@ -1088,3 +1088,11 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Map
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+namespace GameCore::Map {
+
+GameCore::PlotCoord Plot::Instance::GetLocation() const {
+    return PlotCoord(m_kConstants.m_iX, m_kConstants.m_iY);
+}
+
+} // namespace GameCore::Map

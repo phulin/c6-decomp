@@ -823,3 +823,77 @@ void Trade::OnTradePostToBeCreated(City::Instance * city, Instance & player) {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+
+FixedPoint Trade::GetFlatYieldBonusForCulturalDominance(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusForCulturalDominance.get().size()) return m_axFlatYieldBonusForCulturalDominance.get()[index];
+    return FixedPoint(0);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+FixedPoint Trade::GetFlatYieldBonusForCityState(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axFlatYieldBonusForCityState.get().size()) return m_axFlatYieldBonusForCityState.get()[index];
+    return FixedPoint(0);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+FixedPoint Trade::GetOriginYieldForSuzerainRoute(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axOriginYieldForSuzerainRoute.get().size()) return m_axOriginYieldForSuzerainRoute.get()[index];
+    return FixedPoint(0);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+FixedPoint Trade::GetDestinationYieldForSuzerainRoute(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axDestinationYieldForSuzerainRoute.get().size()) return m_axDestinationYieldForSuzerainRoute.get()[index];
+    return FixedPoint(0);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+FixedPoint Trade::GetInternationalYieldPerImprovementAtOrigin(YieldTypes eYield, ImprovementTypes eImprovement) const {
+    const auto index = static_cast<unsigned>(eYield);
+    const auto row = static_cast<unsigned>(eImprovement);
+    if (row < m_axFlatInternationalYieldPerImprovementAtOrigin.get().size() && index < Definitions::GetYieldDefinitions().GetCount()) return m_axFlatInternationalYieldPerImprovementAtOrigin.get()[row][index];
+    return FixedPoint(0);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+FixedPoint Trade::GetYieldPerFollower(YieldTypes eYield) const {
+    const auto index = static_cast<unsigned>(eYield);
+    if (index < m_axYieldBonusPerFollower.get().size()) return m_axYieldBonusPerFollower.get()[index];
+    return FixedPoint(0);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+ReligionTypes Trade::GetYieldPerFollowerReligion() const {
+    const auto& religion = GetPlayer().GetReligion();
+    if (religion.GetReligionTypeCreated() != ReligionTypes::NO_RELIGION)
+        return religion.GetReligionTypeCreated();
+    if (religion.GetReligionInMajorityOfCities() != ReligionTypes::NO_RELIGION)
+        return religion.GetReligionInMajorityOfCities();
+    return ReligionTypes::NO_RELIGION;
+}
+
+} // namespace GameCore::Player

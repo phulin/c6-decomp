@@ -228,17 +228,6 @@ inline void Improvement::SetIcon(const char * icon) {
 }
 }
 namespace GameCore::Definition {
-inline void Improvement::SetImprovementType(const char * improvementType) {
-    if (improvementType) {
-        m_ImprovementType = improvementType;
-        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
-    } else {
-        m_ImprovementType.Empty();
-        m_ImprovementTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
 inline void Improvement::SetName(const char * name) {
     if (name) m_Name = name;
     else m_Name.Empty();

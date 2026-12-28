@@ -304,3 +304,17 @@ const char * GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const 
 
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+void GreatPersonIndividual::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
+    if (greatPersonIndividualType) {
+        m_GreatPersonIndividualType = greatPersonIndividualType;
+        m_GreatPersonIndividualTypeHash = GameCore::Utilities::MakeHash(greatPersonIndividualType);
+    } else {
+        m_GreatPersonIndividualType.Empty();
+        m_GreatPersonIndividualTypeHash = 0;
+    }
+}
+
+} // namespace GameCore::Definition

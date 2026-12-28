@@ -150,25 +150,6 @@ inline int GreatPeoplePoints::GetYieldChangePerEarnedGreatPersonClassOnResource(
 }
 }
 namespace GameCore::Player {
-inline int GreatPeoplePoints::CalculateYieldChangePerEarnedGreatPersonClassOnResource(
-    GameCore::YieldTypes eYield, GameCore::ResourceTypes eResource) const {
-    int iReturn = 0;
-    if (Context::Globals::GetGame()) {
-        const GameCore::Definition::GreatPersonClassCollection & greatPersonClasses = Definitions::GetGreatPersonClassDefinitions();
-        for (const auto * it : greatPersonClasses) {
-            const auto eGreatPersonClass = static_cast<GameCore::GreatPersonClassTypes>(it->GetCollectionIndex());
-            const int iValuePerGreatPerson =
-                GetYieldChangePerEarnedGreatPersonClassOnResource(eYield, eGreatPersonClass, eResource);
-            if (iValuePerGreatPerson > 0) {
-                iReturn += iValuePerGreatPerson * Game::GreatPeople::Get().CountPeopleReceivedByPlayer(
-                    eGreatPersonClass, GetPlayer().GetID());
-            }
-        }
-    }
-    return iReturn;
-}
-}
-namespace GameCore::Player {
 inline void GreatPeoplePoints::OnProjectAdvanced(GameCore::ProjectTypes eProject, GameCore::IDType cityID) {
     const GameCore::Definition::Project * const pProjectInfo = Definitions::GetProjectDefinitions().At(static_cast<uint>(eProject));
     if (!pProjectInfo) return;

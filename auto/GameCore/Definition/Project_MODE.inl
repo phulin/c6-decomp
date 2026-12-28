@@ -39,17 +39,6 @@ inline void Project_MODE::SetProjectType(const char * projectType) {
 }
 }
 namespace GameCore::Definition {
-inline void Project_MODE::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
-    } else {
-        m_ResourceType.Clear();
-        m_ResourceTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
 inline void Project_MODE::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }

@@ -34,3 +34,17 @@ namespace GameCore::Definition {
 
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+void BarbarianTribe_UnitCondition::SetReplacesUnitType(const char * replacesUnitType) {
+    if (replacesUnitType) {
+        m_ReplacesUnitType = replacesUnitType;
+        m_ReplacesUnitTypeHash = GameCore::Utilities::MakeHash(replacesUnitType);
+    } else {
+        m_ReplacesUnitType.Clear();
+        m_ReplacesUnitTypeHash = 0;
+    }
+}
+
+} // namespace GameCore::Definition

@@ -92,3 +92,37 @@ bool HeroDestroyDevelopment::CanStart(const GameCore::Unit::Instance* pkUnit,
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void HeroDestroyDevelopment::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return;
+
+    auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+    if (!city) return;
+
+    auto* district = GameCore::City::CManager::EditDistrictAt(plot->GetLocation());
+    if (!district) return;
+
+    GameCore::City::BuildingTypeArray buildings;
+    city->EditBuildings().GetBuildingsAtLocation(plot->GetIndex(), buildings);
+    for (auto building : buildings) city->EditBuildings().RemoveBuilding(building);
+
+    city->EditDistricts().SetPillaged(district->GetType(), district->GetLocation(), true,
+                                      pkUnit->GetOwner(), static_cast<GameCore::CityTransferTypes>(-1));
+    GameCore::Reporting::Event::Send(
+        0x4d091d3d, pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+} // namespace GameCore::Unit::Commands

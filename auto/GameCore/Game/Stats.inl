@@ -34,15 +34,6 @@ inline void Stats::IncrementNumUnitsConstructed(UnitTypes unit) {
 }
 }
 namespace GameCore::Game {
-inline void Stats::OnCombatOccuredBeforeSignal(const Combat::Results& result) {
-    if ((result.GetUnit(Combat::MEMBER_ATTACKER) && result.GetUnit(Combat::MEMBER_ATTACKER)->IsDelayedDeath()) ||
-        (result.GetUnit(Combat::MEMBER_DEFENDER) && result.GetUnit(Combat::MEMBER_DEFENDER)->IsDelayedDeath())) {
-        int& killed = m_NumUnitsKilled.edit();
-        killed = static_cast<int>(killed + 1u);
-    }
-}
-}
-namespace GameCore::Game {
 inline int Stats::GetNumBuildingsBuilt(GameCore::BuildingTypes building) const {
     return m_wondersBuilt.get()[static_cast<int>(building)];
 }

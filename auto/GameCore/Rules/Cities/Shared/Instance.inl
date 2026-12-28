@@ -9,14 +9,6 @@
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Player/Cities.hpp"
 namespace GameCore::Rules::Cities::Shared {
-inline void Instance::TransferCityProperties(const ::Data::TypedVariantMap properties,
-                                      GameCore::City::Instance * city) const {
-    constexpr uint key = 0x64a77ab9;
-    if (const auto * value = properties.FindVariant(key))
-        city->EditDynamicProperties().SetVariant(key, *value);
-}
-}
-namespace GameCore::Rules::Cities::Shared {
 inline void Instance::OnCityBuildingOverrideAdded(GameCore::City::Instance & city,
                                            GameCore::BuildingTypes oldBuilding,
                                            GameCore::BuildingTypes newBuilding) const {

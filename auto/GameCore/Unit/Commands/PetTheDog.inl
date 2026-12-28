@@ -30,11 +30,6 @@ inline GameCore::Unit::Commands::PetTheDog * PetTheDog::Create() {
 }
 }
 namespace GameCore::Unit::Commands {
-inline void PetTheDog::Register() {
-    Manager{}.Edit().Register(Create());
-}
-}
-namespace GameCore::Unit::Commands {
 inline PetTheDog::PetTheDog() {
     m_uiCommandTypeHash = Types::PET_THE_DOG;
     m_eValidUnit = UnitTypes::NO_UNIT;

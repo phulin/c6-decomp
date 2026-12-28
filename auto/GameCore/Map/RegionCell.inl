@@ -1,12 +1,6 @@
 #pragma once
 #include "GameCore/Map/RegionCell.hpp"
 namespace GameCore::Map {
-inline RegionCell::RegionCell(GameCore::Map::RegionCell && other)
-    : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {
-    *this = std::move(other);
-}
-}
-namespace GameCore::Map {
 inline RegionCell::RegionCell()
     : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {}
 }

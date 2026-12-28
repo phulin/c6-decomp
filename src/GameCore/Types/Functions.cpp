@@ -1338,10 +1338,7 @@ uint GetHash(GameCore::HeroClassTypes type) {
     return GetTypeHashT(Definitions::GetHeroClassDefinitions(), type);
 }
 
-// Linux XP2 RVA 0x2953330
-GameCore::HeroClassTypes GetIndex(GameCore::HeroClassTypes type) {
-    return GetTypeIndexT(Definitions::GetHeroClassDefinitions(), type);
-}
+
 
 // Linux XP2 RVA 0x2953350
 const char * GetName(GameCore::HeroClassTypes type) {

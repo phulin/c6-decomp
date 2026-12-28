@@ -30,3 +30,17 @@ const char * GreatWork_ImprovementType::GetTypeName() const {
 
 
 } // namespace GameCore::Definition
+
+namespace GameCore::Definition {
+
+void GreatWork_ImprovementType::SetResourceType(const char * resourceType) {
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Clear();
+        m_ResourceTypeHash = 0;
+    }
+}
+
+} // namespace GameCore::Definition

@@ -30,18 +30,6 @@ inline Player::CityID Hero::GetOriginCityID() const {
 }
 }
 namespace GameCore::Unit {
-inline void Hero::Initialize(Instance* pUnit) {
-    m_pUnit = pUnit;
-    Reset();
-}
-}
-namespace GameCore::Unit {
-inline void Hero::Reset() {
-    m_eClass = HeroClassTypes::NO_HERO_CLASS;
-    m_kOriginCityID = Player::CityID();
-}
-}
-namespace GameCore::Unit {
 inline bool Hero::IsHero() const {
     return m_eClass != HeroClassTypes::NO_HERO_CLASS;
 }
@@ -52,28 +40,8 @@ inline const Instance* Hero::GetUnit() const {
 }
 }
 namespace GameCore::Unit {
-inline void Hero::SetOriginCityID(const Player::CityID& kCityID) {
-    if (kCityID.IsValid()) m_kOriginCityID = kCityID;
-}
-}
-namespace GameCore::Unit {
-inline void Hero::Set(HeroClassTypes eHeroClass) {
-    if (m_pUnit != nullptr) {
-        m_eClass = eHeroClass;
-        if (eHeroClass == HeroClassTypes::NO_HERO_CLASS) return;
-        const int charges = Game::HeroesManager::GetHeroClassBaseCharges(eHeroClass);
-        if (charges > 0) m_pUnit->SetActionCharges(charges);
-    }
-}
-}
-namespace GameCore::Unit {
 inline GameCore::Definition::HeroClassReference Hero::GetClassDefinition() const {
     return GameCore::Definitions::GetHeroClassDefinitions().At(static_cast<uint32_t>(GetClass()));
-}
-}
-namespace GameCore::Unit {
-inline Hero::Hero() : m_pUnit(nullptr), m_eClass(HeroClassTypes::NO_HERO_CLASS) {
-    Reset();
 }
 }
 namespace GameCore::Unit {

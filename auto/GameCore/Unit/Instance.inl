@@ -288,25 +288,8 @@ inline bool Instance::GetCanMoveAfterAttacking() const {
 }
 }
 namespace GameCore::Unit {
-inline void Instance::SetCanMoveAfterAttacking(int delta) {
-    m_iMoveAfterAttacking += delta;
-    if (m_iMoveAfterAttacking.get() < 0) m_iMoveAfterAttacking = 0;
-}
-}
-namespace GameCore::Unit {
 inline void Instance::SetNeedsAttention(bool bState) {
     m_bNeedsAttention.edit() = bState;
-}
-}
-namespace GameCore::Unit {
-inline int Instance::GetBonusPointsPerKillStrength(GameCore::GreatPersonClassTypes eClass) const {
-    const int index = static_cast<int>(eClass);
-    const auto& points = m_aiBonusPointsPerKillStrength.get();
-    int pointsPerKillStrength = 0;
-    if (index >= 0 && index < static_cast<int>(points.size())) {
-        pointsPerKillStrength = points[static_cast<std::size_t>(index)];
-    }
-    return pointsPerKillStrength;
 }
 }
 namespace GameCore::Unit {
@@ -369,14 +352,6 @@ inline void Instance::ChangeActionCharges(int iDelta) {
     m_iActionCharges = Platform::Max<int>(0, iOldCharges + iDelta);
     if (iDelta != 0) {
         Reporting::Event::Send(Reporting::Event::Type(0xb2176dc4u), GetComponentID(), m_iActionCharges.get(), iOldCharges);
-    }
-}
-}
-namespace GameCore::Unit {
-inline void Instance::ChangeBonusPointsPerKillStrength(GreatPersonClassTypes eClass, int iChange) {
-    const int index = static_cast<int>(eClass);
-    if (index >= 0 && index < static_cast<int>(m_aiBonusPointsPerKillStrength.get().size())) {
-        m_aiBonusPointsPerKillStrength.edit()[index] += iChange;
     }
 }
 }

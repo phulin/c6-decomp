@@ -22,27 +22,8 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Definition/Unit.hpp"
 namespace GameCore::Barbarian {
-inline GameCore::Barbarian::Instance * Manager::GetTribe(int index) {
-    return EditTribe(index);
-}
-}
-namespace GameCore::Barbarian {
 inline const TribeInstanceVector & Manager::GetTribes() const {
     return m_tribes.get();
-}
-}
-namespace GameCore::Barbarian {
-inline const Instance * Manager::GetTribe(int iTribeIndex) const {
-    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return nullptr;
-    return &m_tribes.get()[iTribeIndex];
-}
-}
-namespace GameCore::Barbarian {
-inline Instance * Manager::EditTribeByCampLocation(PlotCoord kLocation) {
-    if (!kLocation.IsValid()) return nullptr;
-    for (auto& tribe : m_tribes.edit())
-        if (tribe.GetCampLocation() == kLocation) return &tribe;
-    return nullptr;
 }
 }
 namespace GameCore::Barbarian {
@@ -78,12 +59,6 @@ inline void Manager::OnGameStarted() {
 namespace GameCore::Barbarian {
 inline void Manager::InitializePostLoad() {
     if (GetClansManager().IsActive()) EditClansManager().InitializePostLoad();
-}
-}
-namespace GameCore::Barbarian {
-inline void Manager::OnPillage(const Unit::Instance * unit, ImprovementTypes improvement, BuildingTypes bulding, DistrictTypes district, int plotIndex) {
-    if (unit && unit->GetOwner() == m_player->GetID() && unit->GetBarbarianTribeIndex() >= 0)
-        m_tribes.edit()[unit->GetBarbarianTribeIndex()].m_raidingScore += 5;
 }
 }
 inline const GameCore::Barbarian::ClansManager & GameCore::Barbarian::Manager::GetClansManager() const {
@@ -191,12 +166,6 @@ inline const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) con
     for (auto& tribe : m_tribes.get())
         if (tribe.GetCampLocation() == kLocation) return &tribe;
     return nullptr;
-}
-}
-namespace GameCore::Barbarian {
-inline Instance * Manager::EditTribe(int iTribeIndex) {
-    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return nullptr;
-    return &m_tribes.edit()[iTribeIndex];
 }
 }
 namespace GameCore::Barbarian {

@@ -32,13 +32,6 @@
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Player::Operations {
-inline BaseHandler * InciteClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_InciteClan.cpp",
-        265, 51, 0) InciteClan();
-}
-}
-namespace GameCore::Player::Operations {
 inline PlayerTypes InciteClan::GetAgainstPlayer(const Barbarian::Instance & kTribe) const {
     const auto *const pkOtherPlayerParam = m_kParameters.FindVariant(0xba2f6c9fu);
     if (pkOtherPlayerParam) {
@@ -113,27 +106,5 @@ inline void InciteClan::Start() {
         pkTribe, m_ePlayer, eAgainstPlayer);
     Reporting::Event::Send(0xeb93226eu, kLocation,
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eAgainstPlayer));
-}
-}
-namespace GameCore::Player::Operations {
-inline Localization::String InciteClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const {
-    const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
-    const int iInterval = clans.GetOperationInterval(kTribe, m_eOperationType);
-    const int iPoints = std::abs(clans.GetOperationConversionPointChange(kTribe, m_eOperationType));
-    if (eAgainstPlayer != GameCore::PlayerTypes(-1)) {
-        const int iCost = clans.GetInciteClanGoldCost(kTribe.GetTribeIndex(), m_ePlayer, eAgainstPlayer);
-        const auto & kPlayer = Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(eAgainstPlayer));
-        Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_INCITE_HELP");
-        text << iCost;
-        text << iPoints;
-        text << iInterval;
-        text << kPlayer.GetCivilizationShortDescription();
-        return text;
-    } else {
-        Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_INCITE_HELP_GENERIC");
-        text << iPoints;
-        text << iInterval;
-        return text;
-    }
 }
 }

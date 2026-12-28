@@ -77,3 +77,12 @@ GameEffects::ImprovementReference ImprovementReference::Create(GameCore::Map::Pl
 
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+bool ImprovementReference::operator<(const GameEffects::ImprovementReference & other) const {
+    return std::make_tuple(PlotIndex, eImprovement, CityId, ePlayerId) <
+           std::make_tuple(other.PlotIndex, other.eImprovement, other.CityId, other.ePlayerId);
+}
+
+} // namespace GameEffects

@@ -14,15 +14,6 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/AutoRegister.inl"
 namespace GameCore::Game::History {
-inline bool HeroCreated::Initialize() {
-    if (auto* game = Context::Globals::EditGame()) {
-        Listen(game->GetSignals().OnHeroCreated,
-               Message::Slot(this, &HeroCreated::OnSignal));
-    }
-    return true;
-}
-}
-namespace GameCore::Game::History {
 inline void HeroCreated::OnSignal(GameCore::Unit::Instance* pkUnit,
                            GameCore::HeroClassTypes eHeroClass) {
     if (!pkUnit) return;

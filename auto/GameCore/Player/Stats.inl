@@ -161,19 +161,6 @@ inline bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const 
 }
 inline int GameCore::Player::Stats::GetNumtTilesPillaged() const { return m_iTilesPillaged.get(); }
 namespace GameCore::Player {
-inline bool Stats::IsUnitAffectMaxStrengthStats(GameCore::UnitTypes eUnitType) const {
-    if (int(eUnitType) == -1) return false;
-    const auto * unit = Definitions::GetUnitDefinitions().At(uint32(eUnitType));
-    if (!unit) return false;
-    if (Definition::Utility::NameToDomainType(unit->GetDomainHash()) == GameCore::DomainTypes::DOMAIN_AIR) return false;
-    if (unit->GetProperty(0x36c125c9u)) return false;
-
-    const auto * unitXP2 = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
-    if (unitXP2 && !unitXP2->IsCanFormMilitaryFormation()) return false;
-    return true;
-}
-}
-namespace GameCore::Player {
 inline int Stats::GetMaxBombardStrengthTrained() const {
     return m_iMaxBombardStrengthTrained.get();
 }

@@ -3512,3 +3512,11 @@ void Achievements::OnUnitMoved(Unit::Instance* pUnit, const PlotCoord& before, c
 namespace GameCore::Context {
 Achievements::~Achievements() {}
 }
+
+namespace GameCore::Context {
+
+void Achievements::OnUnitTakeDefenseDamage(const Unit::Instance*, PlayerTypes ePlayer, int iDamage) {
+    if (CanUnlockAchievements() && iDamage >= 50) UnlockAchievement(ePlayer, "STK6_ACHIEVEMENT_05");
+}
+
+} // namespace GameCore::Context

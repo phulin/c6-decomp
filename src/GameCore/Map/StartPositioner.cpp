@@ -846,3 +846,25 @@ bool StartPositioner::RestoreVisualState() {
 namespace GameCore::Map {
 StartPositioner::~StartPositioner() = default;
 }
+
+namespace GameCore::Map {
+
+int StartPositioner::GetRegionEdgePenalty(const GameCore::Map::Plot::Instance* pkPlot,
+                                          int iMajorIndex) const {
+    int iPenalty = 0;
+    if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return iPenalty;
+    GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
+    const int x = (region.GetBoundaries().m_iEastEdge + region.GetBoundaries().m_iWestEdge) / 2;
+    const int y = (region.GetBoundaries().m_iNorthEdge + region.GetBoundaries().m_iSouthEdge) / 2;
+    GameCore::PlotCoord midpoint(x, y);
+    if (midpoint.y == region.GetBoundaries().m_iNorthEdge ||
+        midpoint.x == region.GetBoundaries().m_iEastEdge) return 100;
+    const int dy = (10 * (pkPlot->GetY() - midpoint.y)) /
+                   (region.GetBoundaries().m_iNorthEdge - midpoint.y);
+    const int dx = (10 * (pkPlot->GetX() - midpoint.x)) /
+                   (region.GetBoundaries().m_iEastEdge - midpoint.x);
+    iPenalty = std::abs(dy) + std::abs(dx);
+    return iPenalty;
+}
+
+} // namespace GameCore::Map

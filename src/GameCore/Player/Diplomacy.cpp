@@ -4868,3 +4868,23 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Pla
 namespace GameCore::Player {
 Diplomacy::~Diplomacy() = default;
 }
+
+namespace GameCore::Player {
+
+void Diplomacy::ChangeYieldPerEmbassy(int iAmount, YieldTypes eYield) {
+    if (int(eYield) == -1) return;
+    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
+    m_aYieldPerEmbassy.edit()[index] = iAmount;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+void Diplomacy::ChangeYieldPerDelegation(int iAmount, YieldTypes eYield) {
+    if (int(eYield) == -1) return;
+    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
+    m_aYieldPerDelegation.edit()[index] = iAmount;
+}
+
+} // namespace GameCore::Player

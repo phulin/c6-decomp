@@ -96,3 +96,22 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void HeroAreaDamageHeal::Register() {
+    Manager{}.Edit().Register(Create());
+}
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+Localization::String HeroAreaDamageHeal::GetCommandHelpText(
+    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
+    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
+    text << m_iStrength;
+    return text;
+}
+
+} // namespace GameCore::Unit::Commands

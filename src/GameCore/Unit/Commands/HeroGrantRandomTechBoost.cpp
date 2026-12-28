@@ -93,3 +93,43 @@ bool HeroGrantRandomTechBoost::CanStart(const GameCore::Unit::Instance* pkUnit, 
 
 
 } // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
+void HeroGrantRandomTechBoost::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+    GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    unsigned int count = 0;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto* plot = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
+        if (!plot) continue;
+
+        const auto result = AnalyzePlotTarget(pkUnit, *plot);
+        if (result == HeroBaseHandler::VALID_CITY) {
+            auto owningCity = plot->GetCityAttributes().GetOwningCity();
+            auto* city = City::CManager::EditCity(owningCity);
+            city->EditDynamicProperties().SetVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH, true);
+            ++count;
+        } else if (result == HeroBaseHandler::VALID_IMPROVEMENT) {
+            auto* editPlot = GameCore::Context::Globals::EditMap()->EditPlot(plot->GetIndex());
+            if (editPlot) {
+                editPlot->EditDynamicProperties().SetVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH, true);
+                ++count;
+            }
+        }
+    }
+
+    auto& player = GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner());
+    const auto era = player.GetEra();
+    const auto nextEra = GameCore::Rules::Era::Get().GetNextEra(era);
+    auto& techs = player.EditTechs();
+    techs.GrantRandomBoostsByEra(count, era, nextEra);
+    HeroBaseHandler::Start(pkUnit, kCommand);
+}
+
+} // namespace GameCore::Unit::Commands

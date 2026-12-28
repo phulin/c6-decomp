@@ -66,17 +66,6 @@ inline GameCore::Player::Instance & Districts::EditPlayer() {
 }
 }
 namespace GameCore::City {
-inline bool Districts::AreAnyPillaged(GameCore::DistrictTypes eDistrictType) const {
-    auto& owner = GetOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (district && district->GetCityID() == GetCity().GetID() &&
-            district->GetType() == eDistrictType && district->IsPillaged()) return true;
-    }
-    return false;
-}
-}
-namespace GameCore::City {
 inline const GameCore::City::Instance & Districts::GetCity() const {
     return *m_pCity;
 }

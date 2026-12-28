@@ -938,3 +938,168 @@ bool Manager::GrantRandomProduct(
 namespace GameCore::Game::Economic {
 Manager::~Manager() {}
 }
+
+namespace GameCore::Game::Economic {
+
+void Manager::UnsubscribeFromSignals() {
+    m_kOnImprovementConstructedHandle.Unsubscribe();
+    m_kOnImprovementPillagedHandle.Unsubscribe();
+    m_kOnImprovementRepairedHandle.Unsubscribe();
+    m_kOnImprovementDestroyedHandle.Unsubscribe();
+    m_kOnImprovementDestroyedByUnitHandle.Unsubscribe();
+    m_kOnTechResearchedHandle.Unsubscribe();
+    m_kOnCityTransferredHandle.Unsubscribe();
+    m_kOnResourceVisibilityChanged.Unsubscribe();
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+int Manager::GetNumControlledResources(GameCore::PlayerTypes player,
+                                       GameCore::ResourceTypes resource) const {
+    return m_aPlayerControlledResources.get()[static_cast<unsigned int>(player)]
+        [static_cast<unsigned int>(resource)];
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+void Manager::GetMapResources(eastl::vector<int, eastl::allocator> & buffer) const {
+    for (int i = 0; i < m_iNumResources; ++i) {
+        int resource = m_aMapResources.get()[static_cast<unsigned int>(i)];
+        buffer.push_back(std::move(resource));
+    }
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+void Manager::GetResourceMonopolies(
+    eastl::vector<ResourceMonopolySummary, eastl::allocator> & buffer) const {
+    for (unsigned int i = 0; i < m_aResourceMonopolies.get().size(); ++i)
+        buffer.push_back(m_aResourceMonopolies.get()[i]);
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+GameCore::PlayerTypes Manager::GetCorporationPlayer(GameCore::ResourceTypes resource) {
+    GameCore::PlayerTypes player = GameCore::PlayerTypes::NO_PLAYER;
+    for (PlayerCorporation corporation : m_aPlayerCorporations.get())
+        if (corporation.m_eResource == resource) player = corporation.m_ePlayer;
+    return player;
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+bool Manager::HasIndustryOf(GameCore::PlayerTypes player, GameCore::ResourceTypes resource) const {
+    if (player == GameCore::PlayerTypes::NO_PLAYER) return false;
+    for (const PlayerIndustry & industry : m_aPlayerIndustries.get())
+        if (industry.m_ePlayer == player && industry.m_eResource == resource) return true;
+    return false;
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+void Manager::EstablishIndustry(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
+    const GameCore::Map::Instance * map = Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
+    if (player == GameCore::PlayerTypes::NO_PLAYER || !location.IsValid()) return;
+    const GameCore::ResourceTypes resource = plot->GetResourceType();
+    if (resource != GameCore::ResourceTypes::NO_RESOURCE) {
+        PlayerIndustry industry;
+        industry.m_ePlayer = player;
+        industry.m_eResource = resource;
+        industry.m_bDisabled = false;
+        m_aPlayerIndustries.edit().push_back(industry);
+    }
+    HandleLogging(::String::Basic("Industry Established"), resource, 2, player);
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+void Manager::DeactivateCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
+    const GameCore::Map::Instance * map = Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
+    if (player == GameCore::PlayerTypes::NO_PLAYER || !location.IsValid()) return;
+    const GameCore::ResourceTypes resource = plot->GetResourceType();
+    const GameCore::ImprovementTypes improvement = plot->GetImprovementType();
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
+        improvement == GameCore::ImprovementTypes::NO_IMPROVEMENT) return;
+    for (PlayerCorporation corporation : m_aPlayerCorporations.edit()) {
+        if (corporation.m_ePlayer == player && corporation.m_eResource == resource) {
+            corporation.m_bDisabled = true;
+            return;
+        }
+    }
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+void Manager::ReactivateCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
+    const GameCore::Map::Instance * map = Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
+    if (player == GameCore::PlayerTypes::NO_PLAYER || !location.IsValid()) return;
+    const GameCore::ResourceTypes resource = plot->GetResourceType();
+    const GameCore::ImprovementTypes improvement = plot->GetImprovementType();
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
+        improvement == GameCore::ImprovementTypes::NO_IMPROVEMENT) return;
+    for (PlayerCorporation corporation : m_aPlayerCorporations.edit()) {
+        if (corporation.m_ePlayer == player && corporation.m_eResource == resource) {
+            corporation.m_bDisabled = false;
+            return;
+        }
+    }
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+void Manager::RemoveIndustry(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
+    const GameCore::Map::Instance * map = Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
+    if (player == GameCore::PlayerTypes::NO_PLAYER || !location.IsValid()) return;
+    const GameCore::ResourceTypes resource = plot->GetResourceType();
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return;
+    for (auto iterator = m_aPlayerIndustries.edit().begin();
+         iterator != m_aPlayerIndustries.edit().end(); ++iterator) {
+        if (iterator->m_ePlayer == player && iterator->m_eResource == resource) {
+            m_aPlayerIndustries.edit().erase(iterator);
+            return;
+        }
+    }
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+void Manager::RemoveCorporation(GameCore::PlayerTypes player, GameCore::PlotCoord location) {
+    const GameCore::Map::Instance * map = Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
+    if (player == GameCore::PlayerTypes::NO_PLAYER || !location.IsValid()) return;
+    const GameCore::ResourceTypes resource = plot->GetResourceType();
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return;
+    for (auto iterator = m_aPlayerCorporations.edit().begin();
+         iterator != m_aPlayerCorporations.edit().end(); ++iterator) {
+        if (iterator->m_ePlayer == player && iterator->m_eResource == resource) {
+            m_aPlayerCorporations.edit().erase(iterator);
+            return;
+        }
+    }
+}
+
+} // namespace GameCore::Game::Economic

@@ -3,11 +3,6 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Player/Manager.hpp"
-namespace GameCore::Unit::Operations {
-inline void SpyZombify::Register() {
-    Manager::Edit().Register(Create());
-}
-}
 #include "GameCore/Definition/UnitOperation.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/FormationAccess.inl"

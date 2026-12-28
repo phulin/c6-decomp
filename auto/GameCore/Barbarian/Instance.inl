@@ -96,41 +96,8 @@ inline PlotCoord Instance::GetCampLocation() const {
 }
 }
 namespace GameCore::Barbarian {
-inline const Instance::ClanPlayerStats & Instance::GetStats(PlayerTypes ePlayer) const {
-    return m_aClanPlayerStats[uint(ePlayer)];
-}
-}
-namespace GameCore::Barbarian {
-inline Instance::ClanPlayerStats & Instance::EditStats(PlayerTypes ePlayer) {
-    return m_aClanPlayerStats[uint(ePlayer)];
-}
-}
-namespace GameCore::Barbarian {
 inline void Instance::SetRampageTarget(PlayerTypes ePlayer) {
     if (m_rampageTarget != ePlayer) m_rampageTarget = ePlayer;
-}
-}
-namespace GameCore::Barbarian {
-inline void Instance::Reset() {
-    auto& trees = m_player->GetBehaviorTreeManager();
-    trees.RemoveTree(m_scoutingBehaviorTree);
-    m_scoutingBehaviorTree = IDType(-1);
-    trees.RemoveTree(m_raidingBehaviorTree);
-    m_raidingBehaviorTree = IDType(-1);
-    trees.RemoveTree(m_cityAttackBehaviorTree);
-    m_cityAttackBehaviorTree = IDType(-1);
-    m_aPlayerBribeTurnsRemaining.clear();
-    m_aPlayerBribeTurnsRemaining.resize(64);
-    m_aClanPlayerStats.clear();
-    m_aClanPlayerStats.resize(64);
-    m_aInciteTargets.clear();
-    m_iLocalFoodYield = 0;
-}
-}
-namespace GameCore::Barbarian {
-inline const Definition::BarbarianTribeName * Instance::GetTribeNameReference() const {
-    if (int(m_tribeName) == -1) return nullptr;
-    return Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
 }
 }
 namespace GameCore::Barbarian {
@@ -166,13 +133,6 @@ inline void Instance::SetConversionEnabled(bool bEnable) {
         m_iConversionPoints = -1;
         Reporting::Event::Send(Reporting::Event::Type(0xb0c7744cu), m_campLocation, m_tribeIndex);
     }
-}
-}
-namespace GameCore::Barbarian {
-inline void Instance::ChangeConversionPoints(int iDelta) {
-    if (!IsConversionEnabled()) return;
-    const int next = int(unsigned(m_iConversionPoints) + unsigned(iDelta));
-    SetConversionPoints(next < 0 ? 0 : next);
 }
 }
 namespace GameCore::Barbarian {
@@ -252,26 +212,8 @@ inline const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInc
 }
 }
 namespace GameCore::Barbarian {
-inline PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
-    const auto & kTargetsForPlayer = GetAvailableInciteTargetsForPlayer(eByPlayer);
-    const auto first = kTargetsForPlayer.begin();
-    if (first != kTargetsForPlayer.end()) return first->m_Element;
-    return PlayerTypes::NO_PLAYER;
-}
-}
-namespace GameCore::Barbarian {
 inline const eastl::vector<TechTypes, eastl::allocator> Instance::GetStolenTechs() const {
     return m_clanTechs;
-}
-}
-namespace GameCore::Barbarian {
-inline Unit::Instance * Instance::FindFirstRansomUnit(PlayerTypes ePlayer) const {
-    for (Unit::Instance & unit : m_player->EditUnits()) {
-        if (unit.GetBarbarianTribeIndex() != m_tribeIndex) continue;
-        if (unit.IsDead() || unit.IsDelayedDeath() || unit.IsCombat()) continue;
-        if (unit.GetOriginalOwner() == ePlayer) return &unit;
-    }
-    return nullptr;
 }
 }
 inline void GameCore::Barbarian::Instance::InitializeSignals() {
@@ -360,51 +302,6 @@ inline UnitTypes Instance::FindBestAvailableUnit(const char * pTag) const {
 }
 }
 namespace GameCore::Barbarian {
-inline ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > Instance::CreateUnits(
-    const char * tag, const PlotCoord & location, int range, int numUnits, bool bUnitTypeNotTag) {
-    UnitTypes bestUnit = static_cast<UnitTypes>(-1);
-    DomainTypes domain;
-    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > createdUnits;
-    if (tag) {
-        if (!bUnitTypeNotTag) {
-            bestUnit = FindBestAvailableUnit(tag);
-        } else {
-            const auto * pUnit = Definitions::GetUnitDefinitions().Find(tag);
-            if (pUnit) bestUnit = static_cast<UnitTypes>(pUnit->GetCollectionIndex());
-        }
-        if (int(bestUnit) != -1) {
-            const auto * const pkUnitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
-            domain = Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
-            int numSpawned = 0;
-            int numToSpawn = numUnits;
-            // Linux XP2 RVA 0x2828c30
-            auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this](const Map::Plot::Instance * plot) {
-                if (numSpawned >= numToSpawn || plot->IsImpassable() ||
-                    int(plot->GetCityAttributes().GetDistrictType()) != -1 || plot->GetUnitCount() != 0 ||
-                    plot->IsWater() != (domain == static_cast<DomainTypes>(0))) return;
-                auto * unit = Unit::Manager::Edit().InitUnit(m_player, bestUnit, PlotCoord());
-                if (!unit) return;
-                unit->SetBarbarianTribeIndex(m_tribeIndex);
-                PlotCoord kSpawnLoc;
-                if (!Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &kSpawnLoc, 2, {})) {
-                    Unit::Manager::Edit().Kill(unit, true, PlayerTypes(-1));
-                    return;
-                }
-                Unit::Placement::Set(unit, kSpawnLoc, 1, 0);
-                createdUnits.push_back(unit);
-                ++numSpawned;
-                Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
-                const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-                if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
-                    log->Message("%i, %i, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
-            };
-            Context::Globals::GetMap()->IterateNeighbors(location, uint(range), unitPlacer);
-        }
-    }
-    return createdUnits;
-}
-}
-namespace GameCore::Barbarian {
 inline const City::Instance * Instance::GetNearestPlayerCity(int iMaxDistance, PlayerTypes eOwner) const {
     const City::Instance * nearest = nullptr;
     int bestDistance = iMaxDistance + 1;
@@ -436,29 +333,5 @@ inline const City::Instance * Instance::GetNearestPlayerCity(int iMaxDistance, P
     }
     if (nearest) return nearest;
     return Rules::Cities::Shared::Instance::GetNearestPlayerCity(eOwner, m_campLocation, iMaxDistance);
-}
-}
-namespace GameCore::Barbarian {
-inline void Instance::ExpelTribeUnitsFromPlayerTerritory(PlayerTypes ePlayer) {
-    std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> pFunc = [ePlayer](
-        const Map::Plot::Instance * plot, const Unit::Instance *, const Definition::Unit *) {
-        return plot->GetOwner() == ePlayer;
-    };
-    Manager & kBarbarianManager = Manager::Edit();
-    const ClansManager & kBarbClanManager = Manager::Get().GetClansManager();
-    Player::Instance & kBarbPlayer = Context::Globals::EditPlayer(kBarbarianManager.GetPlayer()->GetID());
-    Player::Units & kBarbUnits = kBarbPlayer.EditUnits();
-    for (Unit::Instance & kUnitID : kBarbUnits) {
-        Unit::Instance * pkUnit = kBarbUnits.Find(kUnitID.GetID());
-        if (pkUnit->GetBarbarianTribeIndex() != m_tribeIndex) continue;
-        if (kBarbClanManager.IsClanExcludeUnitType(pkUnit->GetType())) continue;
-        if (!pkUnit->GetPlot() || pkUnit->GetPlot()->GetOwner() != ePlayer) continue;
-        PlotCoord alternateLocation;
-        if (int(Unit::Placement::IsValidLocation(pkUnit->GetFormation(), pkUnit->GetLocation(),
-                0x20, &alternateLocation, INT_MAX, pFunc)) != 2) continue;
-        Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
-        Unit::Operations::Manager::Edit().Clear(pkUnit);
-        Unit::Operations::Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
-    }
 }
 }

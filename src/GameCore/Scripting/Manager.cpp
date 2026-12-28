@@ -87,3 +87,9 @@ Manager::Manager() = default;
 
 void GameCore::Scripting::Manager::StartupGame() {
 }
+
+namespace GameCore::Scripting {
+
+Manager::~Manager() { Uninitialize(); }
+
+} // namespace GameCore::Scripting

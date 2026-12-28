@@ -107,25 +107,6 @@ inline int Espionage::GetSpyCapacity() const {
 }
 }
 namespace GameCore::Player {
-inline void Espionage::AddCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int iAmount,
-                                                 int iPerXAmount) {
-    const CounterSpyYieldAward entry{eYield, iAmount, iPerXAmount};
-    m_aCounterSpyYieldAward.edit().push_back(entry);
-}
-}
-namespace GameCore::Player {
-inline void Espionage::OnSpySuccessful(GameCore::PlayerTypes ePlayer, GameCore::City::Instance * pkCity, bool) {
-    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1) || ePlayer != GetPlayer().GetID() || !pkCity) return;
-    const auto & yields = m_aTargetCitySpyYieldPercent.get();
-    for (const GameCore::Player::TargetCitySpyYieldPercent & entry : yields) {
-        const GameCore::FixedPoint base = pkCity->GetYield(entry.m_eYieldType);
-        const GameCore::FixedPoint amount =
-            base.ScaleByPercentage(GameCore::FixedPoint(entry.m_iPercent), nullptr);
-        EditPlayer().GrantYield(entry.m_eYieldType, amount);
-    }
-}
-}
-namespace GameCore::Player {
 inline const GameCore::Player::CapturedSpyList & Espionage::GetCapturedSpies() const {
     return m_CapturedSpies.get();
 }
@@ -134,18 +115,6 @@ namespace GameCore::Player {
 inline const GameCore::Player::CapturedSpy * Espionage::GetNthCapturedSpy(int iIndex) const {
     if (iIndex < 0 || iIndex >= GetNumSpiesCaptured()) return nullptr;
     return &m_CapturedSpies.get()[iIndex];
-}
-}
-namespace GameCore::Player {
-inline GameCore::FixedPoint Espionage::GetCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield) const {
-    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
-    GameCore::FixedPoint result(0);
-    for (auto it = m_aCounterSpyYieldAward.get().begin();
-         it != m_aCounterSpyYieldAward.get().end(); ++it) {
-        if (it->m_eYieldType != yield || it->m_iPerXLevel <= 0) continue;
-        result += GameCore::FixedPoint(it->m_iAmount) / GameCore::FixedPoint(it->m_iPerXLevel);
-    }
-    return result;
 }
 }
 namespace GameCore::Player {
@@ -184,27 +153,6 @@ inline void Espionage::RemoveCounterSpyYieldAwardPerLevel(GameCore::YieldTypes e
             m_aCounterSpyYieldAward.edit().push_back(*it);
         }
     }
-}
-}
-namespace GameCore::Player {
-inline void Espionage::ChangeTargetCitySpyYieldPercent(GameCore::YieldTypes eYield, int iPercent) {
-    if (eYield == static_cast<GameCore::YieldTypes>(-1)) return;
-    const GameCore::YieldTypes yield = GameCore::Types::GetIndex(eYield);
-    GameCore::Player::TargetCitySpyYieldPercent * found = eastl::find_if(
-        m_aTargetCitySpyYieldPercent.edit().begin(), m_aTargetCitySpyYieldPercent.edit().end(),
-        [yield](const GameCore::Player::TargetCitySpyYieldPercent & row) {
-            return row.m_eYieldType == yield;
-        });
-    if (found) {
-        if (found != m_aTargetCitySpyYieldPercent.get().end()) {
-            found->m_iPercent += iPercent;
-            return;
-        }
-    }
-    GameCore::Player::TargetCitySpyYieldPercent k;
-    k.m_eYieldType = yield;
-    k.m_iPercent = iPercent;
-    m_aTargetCitySpyYieldPercent.edit().push_back(k);
 }
 }
 namespace GameCore::Player {

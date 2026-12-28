@@ -37,17 +37,6 @@ inline void GreatWork_ImprovementType::SetImprovementType(const char * improveme
 }
 }
 namespace GameCore::Definition {
-inline void GreatWork_ImprovementType::SetResourceType(const char * resourceType) {
-    if (resourceType) {
-        m_ResourceType = resourceType;
-        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
-    } else {
-        m_ResourceType.Clear();
-        m_ResourceTypeHash = 0;
-    }
-}
-}
-namespace GameCore::Definition {
 inline void GreatWork_ImprovementType::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }

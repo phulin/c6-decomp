@@ -39,13 +39,6 @@
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
 namespace GameCore::Player::Operations {
-inline BaseHandler * BribeClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_BribeClan.cpp",
-        201, 51, 0) BribeClan();
-}
-}
-namespace GameCore::Player::Operations {
 inline BribeClan::BribeClan() {
     m_eOperationType = Types::TypeHash::BRIBE_CLAN;
 }

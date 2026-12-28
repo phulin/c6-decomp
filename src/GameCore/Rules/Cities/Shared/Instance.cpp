@@ -88,3 +88,14 @@ namespace GameCore::Rules::Cities::Shared {
 Instance::Instance() = default;
 
 } // namespace GameCore::Rules::Cities::Shared
+
+namespace GameCore::Rules::Cities::Shared {
+
+void Instance::TransferCityProperties(const ::Data::TypedVariantMap properties,
+                                      GameCore::City::Instance * city) const {
+    constexpr uint key = 0x64a77ab9;
+    if (const auto * value = properties.FindVariant(key))
+        city->EditDynamicProperties().SetVariant(key, *value);
+}
+
+} // namespace GameCore::Rules::Cities::Shared

@@ -886,3 +886,12 @@ bool Instance::DoesPlayerHaveMissionUnderwayAt(PlayerTypes playerType, UnitOpera
 }
 
 } // namespace GameCore::Rules::Espionage
+
+namespace GameCore::Rules::Espionage {
+
+void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
+    if (city && ally != PlayerTypes::NO_PLAYER)
+        DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
+}
+
+} // namespace GameCore::Rules::Espionage
