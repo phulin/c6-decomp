@@ -459,6 +459,10 @@ bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27ca920
 GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
     if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;

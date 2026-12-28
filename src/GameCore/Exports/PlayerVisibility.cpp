@@ -134,6 +134,10 @@ bool PlayerVisibility::IsLayerVisible(uint uiPlotIndex, GameCore::VisibilityLaye
     return m_pkCachePlayerVisibility->IsLayerVisible(uiPlotIndex, static_cast<unsigned int>(eLayer));
 }
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c91680
 bool PlayerVisibility::IsRevealed(const GameCore::PlotCoord & kLocation) const {
     if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsRevealed(kLocation);

@@ -1,3 +1,10 @@
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/ResourceTypes.hpp"
+#include "GameCore/ResourceOwnershipTypes.hpp"
 #include "GameCore/Lua/IPlayerResources.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Player/Resources.hpp"
@@ -28,6 +35,26 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetResourceAmount");
     hks_pushnamedcclosure(L, lHasResource, 0, "lHasResource", 0);
     lua_setfield(L, t, "HasResource");
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cdc3d0
+int32 IPlayerResources::lGetResourceAmount(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), static_cast<GameCore::ResourceOwnershipTypes>(0), true));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdc430
+int32 IPlayerResources::lHasResource(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->GetResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID)), static_cast<GameCore::ResourceOwnershipTypes>(0), true) != 0);
+    return 1;
 }
 
 } // namespace GameCore::Lua

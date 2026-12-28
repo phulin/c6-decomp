@@ -51,6 +51,10 @@ void IMapCityPlots::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x2799b00
 int32 IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

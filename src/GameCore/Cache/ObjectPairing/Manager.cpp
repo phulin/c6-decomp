@@ -52,6 +52,10 @@ namespace GameCore::Cache::ObjectPairing {
 
 namespace GameCore::Cache::ObjectPairing {
 
+} // namespace GameCore::Cache::ObjectPairing
+
+namespace GameCore::Cache::ObjectPairing {
+
 // Linux XP2 RVA 0x27c4710
 void Manager::Update(const GameCore::Cache::ObjectPairing::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
     if (kEventData.eType != 0x67872549) {

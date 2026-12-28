@@ -372,6 +372,10 @@ namespace GameCore::Cache::Game {
 
 namespace GameCore::Cache::Game {
 
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
 // Linux XP2 RVA 0x2763910
 const char * Instance::GetCurrentTurnPhaseSound() const {
     return GameCore::Phase::Processor::GetPhaseSound();

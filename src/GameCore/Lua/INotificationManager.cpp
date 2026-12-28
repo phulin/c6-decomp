@@ -1,3 +1,5 @@
+#include "auto/GameCore/Player/NotificationID.inl"
+#include "GameCore/Player/NotificationID.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Lua/INotificationInstance.hpp"
 #include "GameCore/Lua/Functions.hpp"
@@ -54,6 +56,30 @@ int32 INotificationManager::lFindEndTurnBlocking(lua_State * L) {
         return 1;
     }
     return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd08c0
+int32 INotificationManager::lDismiss(lua_State * L) {
+    int result;
+    int result2;
+    const auto value = lua_gettop(L);
+    if (value == 1) {
+        if (GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Lua::INotificationInstance::GetTypeName())) {
+            auto* instance = GameCore::Lua::INotificationInstance::GetInstance(L, 1, true);
+            result = instance && GameCore::Reporting::Notification::Manager::Edit().Activate(instance->GetID());
+        } else {
+            result = 0;
+        }
+        result2 = result;
+    } else {
+        result2 = value >= 2 && GameCore::Reporting::Notification::Manager::Edit().Activate(GameCore::Player::NotificationID(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)), lua_tointeger(L, 2)));
+    }
+    lua_pushboolean(L, result2);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd0cc0

@@ -1,3 +1,12 @@
+#include "GameCore/Lua/Functions.hpp"
+#include "auto/GameCore/Cache/Player/Manager.inl"
+#include "GameCore/Cache/Player/Manager.inl"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "Types/Vector.hpp"
+#include "Types/Functions.hpp"
+#include "GameCore/AgendaTypes.hpp"
+#include "Types/LinearAlloc/Default.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Lua/IPlayerCities.hpp"
@@ -131,6 +140,45 @@ int32 IPlayer::lGetScore(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x279ad30
+int32 IPlayer::lGetEra(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetEra() : static_cast<GameCore::EraTypes>(-1))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ac80
+int32 IPlayer::lGetTeam(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetTeam() : static_cast<GameCore::TeamTypes>(-1))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279b520
+GameCore::PlayerTypes IPlayer::GetPlayerID(lua_State * L, int iIndex) {
+    if (GameCore::Lua::CheckScopedInstanceType(L, iIndex, GetTypeName())) return GetInstance(L, iIndex, true)->m_id;
+    if (lua_isnumber(L, iIndex) != 0) return static_cast<GameCore::PlayerTypes>(lua_tointeger(L, iIndex));
+    return static_cast<GameCore::PlayerTypes>(-1);
+}
+
+// Linux XP2 RVA 0x279b450
+const GameCore::Cache::Player::Instance * IPlayer::GetPlayerInstance(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        auto& instance2 = GameCore::Cache::Player::Manager::GetInstance();
+        if (instance2.IsValid(instance->m_id)) {
+            auto& instance3 = GameCore::Cache::Player::Manager::GetInstance();
+            return &instance3.GetPlayer(instance->m_id);
+        }
+        return nullptr;
+    }
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x279b400
 void IPlayer::PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer) {
     Push(L, &GetPlayerReference(ePlayer));
@@ -143,6 +191,29 @@ int32 IPlayer::lCanUnreadyTurn(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x279b2a0
+int32 IPlayer::lGetAgendaTypes(lua_State * L) {
+    Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u>> vector(GetPlayerInstance(L)->GetAgendas());
+    lua_createtable(L, vector.size(), 0);
+    GameCore::Cache::Player::Manager::GetInstance();
+    auto* begin2 = vector.begin();
+    auto* end2 = vector.end();
+    if (begin2 != end2) {
+        GameCore::AgendaTypes * it2 = begin2;
+        int i2 = 1;
+        do {
+            if (*it2 != static_cast<GameCore::AgendaTypes>(-1)) {
+                lua_pushinteger(L, static_cast<int>(*it2));
+                lua_rawseti(L, -2, i2);
+            }
+            ++it2;
+            i2 = (*it2 != static_cast<GameCore::AgendaTypes>(-1) ? i2 + 1 : i2);
+        } while (end2 != &it2[1]);
+        return 1;
+    }
+    return 1;
+}
+
 // Linux XP2 RVA 0x279ace0
 int32 IPlayer::lGetCategoryScore(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
@@ -150,24 +221,10 @@ int32 IPlayer::lGetCategoryScore(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x279ad30
-int32 IPlayer::lGetEra(lua_State * L) {
-    auto* playerInstance = GetPlayerInstance(L);
-    lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetEra() : static_cast<GameCore::EraTypes>(-1))));
-    return 1;
-}
-
 // Linux XP2 RVA 0x279ac10
 int32 IPlayer::lGetID(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
     lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetID() : static_cast<GameCore::PlayerTypes>(-1))));
-    return 1;
-}
-
-// Linux XP2 RVA 0x279ac80
-int32 IPlayer::lGetTeam(lua_State * L) {
-    auto* playerInstance = GetPlayerInstance(L);
-    lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetTeam() : static_cast<GameCore::TeamTypes>(-1))));
     return 1;
 }
 

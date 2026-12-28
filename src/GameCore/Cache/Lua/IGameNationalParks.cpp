@@ -61,6 +61,10 @@ int32 IGameNationalParks::lGetCount(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x2795640
 int32 IGameNationalParks::lIsNationalPark(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

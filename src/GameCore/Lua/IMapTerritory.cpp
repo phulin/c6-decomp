@@ -1,3 +1,6 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/PlotCoord.hpp"
 #include "auto/GameCore/Map/Territory/Instance.inl"
 #include "GameCore/FeatureTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -113,16 +116,6 @@ int32 IMapTerritory::lIsSea(lua_State * L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ccf420
-int32 IMapTerritory::lGetBoundaries(lua_State * L) {
-    auto& boundaries = GetInstance(L, 1, true)->GetBoundaries();
-    lua_pushinteger(L, boundaries.m_iNorthEdge);
-    lua_pushinteger(L, boundaries.m_iEastEdge);
-    lua_pushinteger(L, boundaries.m_iSouthEdge);
-    lua_pushinteger(L, boundaries.m_iWestEdge);
-    return 4;
-}
-
 // Linux XP2 RVA 0x2ccf2e0
 int32 IMapTerritory::lGetFeatureCount(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -134,6 +127,28 @@ int32 IMapTerritory::lGetFeatureCount(lua_State * L) {
 int32 IMapTerritory::lGetTerrainClass(lua_State * L) {
     lua_pushinteger(L, static_cast<int>(GetInstance(L, 1, true)->GetPrimaryTerrainClass()));
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccf420
+int32 IMapTerritory::lGetBoundaries(lua_State * L) {
+    auto& boundaries = GetInstance(L, 1, true)->GetBoundaries();
+    lua_pushinteger(L, boundaries.m_iNorthEdge);
+    lua_pushinteger(L, boundaries.m_iEastEdge);
+    lua_pushinteger(L, boundaries.m_iSouthEdge);
+    lua_pushinteger(L, boundaries.m_iWestEdge);
+    return 4;
+}
+
+// Linux XP2 RVA 0x2ccf490
+int32 IMapTerritory::lGetCentroid(lua_State * L) {
+    GameCore::PlotCoord plotCoord(GetInstance(L, 1, true)->GetCentroid());
+    lua_pushinteger(L, plotCoord.x);
+    lua_pushinteger(L, plotCoord.y);
+    return 2;
 }
 
 // Linux XP2 RVA 0x2ccf570

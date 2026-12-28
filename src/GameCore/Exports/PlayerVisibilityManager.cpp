@@ -108,6 +108,10 @@ bool PlayerVisibilityManager::IsVisibleToAnyPlayer(int iX, int iY) const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c91ba0
 bool PlayerVisibilityManager::IsLayerVisible(GameCore::PlayerTypes ePlayer, int iX, int iY, GameCore::VisibilityLayerTypes eLayer) const {
     if (m_pkPlayerVisibilityManager) return m_pkPlayerVisibilityManager->GetVisibility(ePlayer).IsLayerVisible(iX, iY, static_cast<unsigned int>(eLayer));

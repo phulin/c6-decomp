@@ -1,3 +1,9 @@
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/FeatureTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetFeature.hpp"
 
 namespace GameCore::WorldBuilder::Map {
@@ -11,6 +17,10 @@ const char * CommandSetFeature::GetName() const {
 uint CommandSetFeature::GetType() const {
     return 0xe925fc8c;
 }
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
 
 } // namespace GameCore::WorldBuilder::Map
 

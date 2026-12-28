@@ -49,6 +49,10 @@ namespace GameCore::Cache::Lua {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27b4d10
 int32 IUnits::lAreUnitsInPlot(lua_State * L) {
     GameCore::PlotCoord plotCoord;

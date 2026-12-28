@@ -26,6 +26,10 @@ bool CommandRemoveDistrict::Undo() {
 
 namespace GameCore::WorldBuilder::City {
 
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
 // Linux XP2 RVA 0x2d59570
 bool CommandRemoveDistrict::CanUndo() const {
     return IsValidPlayer();

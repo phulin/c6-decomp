@@ -255,6 +255,10 @@ namespace GameCore::City {
 
 namespace GameCore::City {
 
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x286e650
 const char * CManager::GetName(const GameCore::Player::ComponentID & kID) {
     if (kID.GetType() == static_cast<GameCore::Player::ComponentID::Type>(2)) return GetName(GetCity(kID));

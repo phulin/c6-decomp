@@ -1,3 +1,6 @@
+#include "GameCore/TechTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Interfaces/TechList.hpp"
 #include "GameCore/Cache/Game/Techs.hpp"
 #include "GameCore/Game/Techs.hpp"
 #include "GameCore/Exports/GameTechs.hpp"
@@ -24,6 +27,10 @@ bool GameTechs::HasTech(GameCore::TechTypes eTech) const {
     if (m_pkCacheGameTechs) return m_pkCacheGameTechs->HasTech(eTech);
     return false;
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
 
 } // namespace GameCore::Exports
 

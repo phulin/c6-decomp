@@ -46,6 +46,10 @@ int32 IMapAreaPortal::lGetExitCount(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cca8d0
 int32 IMapAreaPortal::lGetEntrancePlotIndex(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

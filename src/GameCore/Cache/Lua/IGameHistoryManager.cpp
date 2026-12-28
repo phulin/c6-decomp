@@ -61,6 +61,10 @@ namespace GameCore::Cache::Lua {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27901f0
 int32 IGameHistoryManager::lGetMomentData(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

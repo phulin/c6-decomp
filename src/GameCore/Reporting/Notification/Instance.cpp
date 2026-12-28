@@ -457,6 +457,10 @@ Instance::~Instance() = default;
 
 namespace GameCore::Reporting::Notification {
 
+} // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
 // Linux XP2 RVA 0x2d2e550
 bool Instance::IsIconDisplayable() const {
     auto* variant = m_kParameters.FindVariant(0xaf9f0e98);

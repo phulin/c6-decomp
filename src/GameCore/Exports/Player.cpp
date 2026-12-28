@@ -182,11 +182,6 @@ bool Player::WasEverAlive() const {
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c8c550
-void Player::Destroy() {
-    DecrementReference();
-}
-
 // Linux XP2 RVA 0x2c8cd50
 GameCore::Interfaces::IPlayerCities1 * Player::EditCities() {
     return new GameCore::Exports::PlayerCities(&m_pkPlayer->EditCities());
@@ -245,6 +240,15 @@ GameCore::Interfaces::IPlayerUnits1 * Player::EditUnits() {
 // Linux XP2 RVA 0x2c8d130
 void Player::Push(lua_State * L) const {
     GameCore::Cache::Lua::IPlayer::PushPlayer(L, m_pkCachePlayer->GetID());
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8c550
+void Player::Destroy() {
+    DecrementReference();
 }
 
 } // namespace GameCore::Exports

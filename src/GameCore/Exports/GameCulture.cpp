@@ -1,3 +1,6 @@
+#include "GameCore/CivicTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Interfaces/CivicList.hpp"
 #include "GameCore/Cache/Game/Culture.hpp"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Exports/GameCulture.hpp"
@@ -24,6 +27,10 @@ bool GameCulture::HasCivic(GameCore::CivicTypes eCivic) const {
     if (m_pkCacheGameCulture) return m_pkCacheGameCulture->HasCivic(eCivic);
     return false;
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
 
 } // namespace GameCore::Exports
 

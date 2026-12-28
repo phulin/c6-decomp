@@ -20,6 +20,10 @@ uint CommandCreateDistrict::GetType() const {
 
 namespace GameCore::WorldBuilder::City {
 
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
 // Linux XP2 RVA 0x2d59310
 bool CommandCreateDistrict::CanUndo() const {
     return IsValidPlayer();

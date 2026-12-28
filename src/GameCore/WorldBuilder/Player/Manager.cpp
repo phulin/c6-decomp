@@ -1,3 +1,10 @@
+#include "GameCore/Lua/Args/Handle.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/CivicTypes.hpp"
+#include "GameCore/Lua/Args/Handle.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/TechTypes.hpp"
 #include "auto/GameCore/Map/StartPosInfo.inl"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/PlayerTypes.hpp"
@@ -50,6 +57,21 @@ Manager::~Manager() = default;
 
 namespace GameCore::WorldBuilder::Player {
 
+// Linux XP2 RVA 0x2d6cbf0
+GameCore::WorldBuilder::Player::Manager & Manager::GetInstance() {
+    return GameCore::WorldBuilder::Manager::GetInstance().GetPlayerManager();
+}
+
+// Linux XP2 RVA 0x2d6e060
+bool Manager::SetPlayerSlotStatus(GameCore::PlayerTypes ePlayer, GameCore::SlotStatus eSlotStatus) {
+    GameCore::Configuration::Game::EditInstance().EditPlayerConfiguration(static_cast<unsigned int>(ePlayer)).SetSlotStatus(eSlotStatus);
+    return true;
+}
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6e1b0
 bool Manager::ClearPlayerStartingPosition(GameCore::PlayerTypes ePlayer) {
     auto startingPosition = GameCore::Configuration::Game::EditInstance().GetPlayerConfiguration(static_cast<unsigned int>(ePlayer)).GetStartingPosition();
@@ -66,11 +88,6 @@ bool Manager::ClearStartingPosition(const GameCore::PlotCoord & kLocation) {
     return instance.Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo::None());
 }
 
-// Linux XP2 RVA 0x2d6cbf0
-GameCore::WorldBuilder::Player::Manager & Manager::GetInstance() {
-    return GameCore::WorldBuilder::Manager::GetInstance().GetPlayerManager();
-}
-
 // Linux XP2 RVA 0x2d6e110
 bool Manager::SetCivilizationStartingPosition(GameCore::CivilizationTypes eCiv, const GameCore::PlotCoord & kLocation) {
     auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
@@ -81,12 +98,6 @@ bool Manager::SetCivilizationStartingPosition(GameCore::CivilizationTypes eCiv, 
 bool Manager::SetLeaderStartingPosition(GameCore::LeaderTypes eLeader, const GameCore::PlotCoord & kLocation) {
     auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
     return instance.Do<GameCore::WorldBuilder::Player::CommandSetStartPos, GameCore::PlotCoord const&, GameCore::Map::StartPosInfo>(kLocation, GameCore::Map::StartPosInfo(eLeader));
-}
-
-// Linux XP2 RVA 0x2d6e060
-bool Manager::SetPlayerSlotStatus(GameCore::PlayerTypes ePlayer, GameCore::SlotStatus eSlotStatus) {
-    GameCore::Configuration::Game::EditInstance().EditPlayerConfiguration(static_cast<unsigned int>(ePlayer)).SetSlotStatus(eSlotStatus);
-    return true;
 }
 
 // Linux XP2 RVA 0x2d6e090

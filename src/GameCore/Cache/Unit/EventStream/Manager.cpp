@@ -1,3 +1,10 @@
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/IInstanceComponentID.inl"
+#include "auto/GameCore/Player/Units.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/Functions.hpp"
@@ -75,6 +82,10 @@ void Manager::OnUnitCacheUpdate(const GameCore::Events::CacheEventData & kEvent)
 void Manager::OnUnitCreateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishCreate(hEvent, pkEventData->kUnit1, pkEventData->iData1);
 }
+
+} // namespace GameCore::Cache::Unit::EventStream
+
+namespace GameCore::Cache::Unit::EventStream {
 
 } // namespace GameCore::Cache::Unit::EventStream
 

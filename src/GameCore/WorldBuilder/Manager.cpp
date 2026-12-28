@@ -221,6 +221,16 @@ void Manager::SetVisibilityPreviewPlayer(GameCore::PlayerTypes ePlayer) {
 
 namespace GameCore::WorldBuilder {
 
+// Linux XP2 RVA 0x2d5ea20
+void Manager::PreSave() {
+    GameCore::WorldBuilder::Rivers::FixupRiverFlow(GameCore::Map::EditInstance());
+    GameCore::WorldBuilder::Rivers::FixupRiverPlotOrdering(GameCore::Map::EditInstance());
+}
+
+} // namespace GameCore::WorldBuilder
+
+namespace GameCore::WorldBuilder {
+
 // Linux XP2 RVA 0x2d5ea90
 void Manager::OnVisibilityChanged(GameCore::PlayerTypes ePlayer, int iPlot, bool bRevealed) {
     if (m_eVisibilityPreviewPlayer == ePlayer) {
@@ -228,12 +238,6 @@ void Manager::OnVisibilityChanged(GameCore::PlayerTypes ePlayer, int iPlot, bool
         playerVisibility.RefreshVisibility(m_eVisibilityPreviewPlayer, iPlot, playerVisibility.GetVisibility(m_eVisibilityPreviewPlayer).GetRevealedState(iPlot), static_cast<GameCore::Map::Player::Visibility::VisibilityMask>(255));
         return;
     }
-}
-
-// Linux XP2 RVA 0x2d5ea20
-void Manager::PreSave() {
-    GameCore::WorldBuilder::Rivers::FixupRiverFlow(GameCore::Map::EditInstance());
-    GameCore::WorldBuilder::Rivers::FixupRiverPlotOrdering(GameCore::Map::EditInstance());
 }
 
 } // namespace GameCore::WorldBuilder

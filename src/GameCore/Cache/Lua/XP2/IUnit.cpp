@@ -30,6 +30,10 @@ void IUnit::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
 // Linux XP2 RVA 0x28146a0
 int32 IUnit::lGetUpgradeResourceCost(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

@@ -18,6 +18,10 @@ uint CommandRemove::GetType() const {
 
 namespace GameCore::WorldBuilder::City {
 
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
 // Linux XP2 RVA 0x2d58a20
 bool CommandRemove::CanRedo() const {
     return IsValidPlayer();

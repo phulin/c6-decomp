@@ -25,6 +25,10 @@ uint CommandInitialize::GetType() const {
 
 namespace GameCore::WorldBuilder::Player {
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6cb90
 bool CommandInitialize::CanRedo() const {
     return IsValidPlayerID();

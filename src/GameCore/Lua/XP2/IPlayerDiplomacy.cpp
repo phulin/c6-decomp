@@ -49,6 +49,10 @@ int32 IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(lua_State * L) {
 
 namespace GameCore::Lua::XP2 {
 
+} // namespace GameCore::Lua::XP2
+
+namespace GameCore::Lua::XP2 {
+
 // Linux XP2 RVA 0x2ceb870
 int32 IPlayerDiplomacy::lChangeFavor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

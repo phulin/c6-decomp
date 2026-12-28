@@ -33,6 +33,10 @@ void IPlayerManager::Register(lua_State* L) {
 
 namespace GameCore::Lua::XP1 {
 
+} // namespace GameCore::Lua::XP1
+
+namespace GameCore::Lua::XP1 {
+
 // Linux XP2 RVA 0x2ceacd0
 int32 IPlayerManager::lGetFreeCitiesPlayer(lua_State * L) {
     GameCore::Lua::IPlayer::PushPlayer(L, GameCore::FreeCities::Manager::Get().GetPlayer().GetID());

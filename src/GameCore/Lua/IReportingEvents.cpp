@@ -31,6 +31,10 @@ int IReportingEvents::pRegister(lua_State* L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2d3eb60
 int32 IReportingEvents::lSendLuaEvent(lua_State * L) {
     const auto value = lua_gettop(L);

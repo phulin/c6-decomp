@@ -1,3 +1,6 @@
+#include "GameCore/CommemorationTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Cache/Lua/IGameEras.hpp"
 #include "GameCore/Cache/Game/Eras.hpp"
 #include "lua_State.hpp"
@@ -173,6 +176,91 @@ int32 IGameEras::lHasHeroicGoldenAge(lua_State * L) {
 // Linux XP2 RVA 0x278e890
 int32 IGameEras::lIsPlayerAlwaysAllowedCommemorationQuest(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::IsPlayerAlwaysAllowedCommemorationQuest);
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x278d230
+int32 IGameEras::lGetPlayerActiveCommemorations(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    eastl::vector<GameCore::CommemorationTypes, eastl::allocator> vector;
+    instance->GetPlayerActiveCommemorations(static_cast<GameCore::PlayerTypes>(value), vector);
+    const auto size2 = vector.size();
+    lua_createtable(L, size2, 0);
+    if (size2 > 0) {
+        auto* begin2 = vector.begin();
+        auto* end2 = vector.end();
+        if (begin2 != end2) {
+            GameCore::CommemorationTypes * it2 = begin2;
+            int i2 = 1;
+            do {
+                lua_pushinteger(L, static_cast<int>(*it2));
+                lua_rawseti(L, -2, i2);
+                ++it2;
+                ++i2;
+            } while (end2 != &it2[1]);
+            return 1;
+        }
+        return 1;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x278d050
+int32 IGameEras::lGetPlayerCommemorateChoices(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    eastl::vector<GameCore::CommemorationTypes, eastl::allocator> vector;
+    instance->GetPlayerCommemorateChoices(static_cast<GameCore::PlayerTypes>(value), vector);
+    const auto size2 = vector.size();
+    lua_createtable(L, size2, 0);
+    if (size2 > 0) {
+        auto* begin2 = vector.begin();
+        auto* end2 = vector.end();
+        if (begin2 != end2) {
+            GameCore::CommemorationTypes * it2 = begin2;
+            int i2 = 1;
+            do {
+                lua_pushinteger(L, static_cast<int>(*it2));
+                lua_rawseti(L, -2, i2);
+                ++it2;
+                ++i2;
+            } while (end2 != &it2[1]);
+            return 1;
+        }
+        return 1;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x278d140
+int32 IGameEras::lGetPlayerComplimentChoices(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    eastl::vector<int, eastl::allocator> vector;
+    instance->GetPlayerComplimentChoices(static_cast<GameCore::PlayerTypes>(value), vector);
+    const auto size2 = vector.size();
+    lua_createtable(L, size2, 0);
+    if (size2 > 0) {
+        auto* begin2 = vector.begin();
+        auto* end2 = vector.end();
+        if (begin2 != end2) {
+            int * it2 = begin2;
+            int i2 = 1;
+            do {
+                lua_pushinteger(L, *it2);
+                lua_rawseti(L, -2, i2);
+                ++it2;
+                ++i2;
+            } while (end2 != &it2[1]);
+            return 1;
+        }
+        return 1;
+    }
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

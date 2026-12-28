@@ -109,6 +109,10 @@ int32 IGameGreatPeople::lGetTimeline(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x278f2b0
 int32 IGameGreatPeople::lCountPeopleReceivedByPlayer(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

@@ -1,3 +1,6 @@
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Lua/Functions.hpp"
 #include "GameCore/City/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
@@ -130,6 +133,10 @@ int32 ICityManager::lGetDistrictAt(lua_State* L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ca5b30
 int32 ICityManager::lTransferCity(lua_State * L) {
     auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
@@ -137,6 +144,24 @@ int32 ICityManager::lTransferCity(lua_State * L) {
         const auto value = lua_tointeger(L, 2);
         if (value != -1) {
             GameCore::City::Manager::Transfer(instance, static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CityTransferTypes>((lua_isnil(L, 3) == 0 ? lua_tointeger(L, 3) : -1821839791)));
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca5ba0
+int32 ICityManager::lTransferCityToFreeCities(lua_State * L) {
+    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
+    if (instance) {
+        auto& aliveFreeCityIDs = GameCore::Player::Manager::GetInstance().GetAliveFreeCityIDs();
+        auto* begin2 = aliveFreeCityIDs.begin();
+        if (begin2 != aliveFreeCityIDs.end()) {
+            if (*begin2 != static_cast<GameCore::PlayerTypes>(-1)) {
+                GameCore::City::Manager::Transfer(instance, *begin2, static_cast<GameCore::CityTransferTypes>(-738490196));
+                return 0;
+            }
             return 0;
         }
         return 0;

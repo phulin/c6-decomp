@@ -50,6 +50,10 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cc6ad0
 int32 IMapImprovementBuilder::lSetImprovementPillaged(lua_State * L) {
     auto* instance = GameCore::Lua::IMapPlot::GetInstance(L, 1, true);

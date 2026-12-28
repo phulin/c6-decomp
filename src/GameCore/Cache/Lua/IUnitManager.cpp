@@ -1,3 +1,10 @@
+#include "auto/GameCore/Cache/Unit/Instance.inl"
+#include "Types/Vector.hpp"
+#include "Types/Functions.hpp"
+#include "GameCore/Unit/Movement/PlotEntryWithTurns.hpp"
+#include "GameCore/Unit/Functions.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.hpp"
 #include "GameCore/Cache/Lua/IUnit.hpp"
 #include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Lua/ICity.hpp"
@@ -98,17 +105,6 @@ int32 IUnitManager::lGetEstablishInCityTime(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x27b3550
-int32 IUnitManager::lGetOperationConfirmationText(lua_State * L) {
-    const auto value = lua_tointeger(L, 1);
-    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 2, true);
-    if (instance) {
-        lua_pushstring(L, GameCore::Cache::Unit::Manager::GetOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(value), instance).toUTF8());
-        return 1;
-    }
-    return 0;
-}
-
 // Linux XP2 RVA 0x27b34f0
 int32 IUnitManager::lGetTimeToComplete(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
@@ -132,6 +128,37 @@ int32 IUnitManager::lGetTravelTime(lua_State * L) {
         return 0;
     }
     return 0;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b3550
+int32 IUnitManager::lGetOperationConfirmationText(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 2, true);
+    if (instance) {
+        lua_pushstring(L, GameCore::Cache::Unit::Manager::GetOperationConfirmationText(static_cast<GameCore::UnitOperationTypes>(value), instance).toUTF8());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27b2440
+int32 IUnitManager::lGetQueuedDestination(lua_State * L) {
+    auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
+    if (instance) {
+        const auto queuedDestination = GameCore::Cache::Unit::Manager::GetQueuedDestination(instance->GetComponentID());
+        if (queuedDestination != -1) {
+            lua_pushinteger(L, queuedDestination);
+            return 1;
+        }
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_pushnil(L);
+    return 1;
 }
 
 // Linux XP2 RVA 0x27b22b0

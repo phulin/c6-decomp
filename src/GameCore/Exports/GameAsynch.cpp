@@ -149,6 +149,10 @@ bool GameAsynch::IsTurnProcessing() const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c86df0
 int GameAsynch::GetCurrentTurn() const {
     if (m_pkGame) return m_pkGame->GetCurrentGameTurn();

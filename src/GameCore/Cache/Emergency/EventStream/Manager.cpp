@@ -50,6 +50,10 @@ namespace GameCore::Cache::Emergency::EventStream {
 
 namespace GameCore::Cache::Emergency::EventStream {
 
+} // namespace GameCore::Cache::Emergency::EventStream
+
+namespace GameCore::Cache::Emergency::EventStream {
+
 // Linux XP2 RVA 0x2728e70
 void Manager::OnEmergencyAvailableParticipant(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishManagerCacheUpdate(hEvent);

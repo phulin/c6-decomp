@@ -53,6 +53,10 @@ void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
 
 namespace GameCore::Cache::ObjectPairing::EventStream {
 
+} // namespace GameCore::Cache::ObjectPairing::EventStream
+
+namespace GameCore::Cache::ObjectPairing::EventStream {
+
 // Linux XP2 RVA 0x27c4e20
 void Manager::OnObjectPairingEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     GameCore::Player::ComponentID componentID;

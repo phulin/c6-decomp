@@ -388,6 +388,10 @@ int32 IPlayerManager::lSetLocalObserverTo(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cdb7e0
 int32 IPlayerManager::lSetLocalPlayerAndObserver(lua_State * L) {
     auto& instance = GameCore::Player::Manager::GetInstance();

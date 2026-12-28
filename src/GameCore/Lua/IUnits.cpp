@@ -37,6 +37,10 @@ int32 IUnits::lAreUnitsInPlot(lua_State * L) {
     return 1;
 }
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ce6a60
 int32 IUnits::lGetUnitCountInPlot(lua_State * L) {
     GameCore::PlotCoord plotCoord;

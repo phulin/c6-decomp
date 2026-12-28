@@ -20,6 +20,10 @@ uint CommandCreateBuilding::GetType() const {
 
 namespace GameCore::WorldBuilder::City {
 
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
 // Linux XP2 RVA 0x2d58eb0
 bool CommandCreateBuilding::CanUndo() const {
     return IsValidPlayer();

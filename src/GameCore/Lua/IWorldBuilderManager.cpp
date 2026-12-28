@@ -1,3 +1,5 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "auto/GameCore/WorldBuilder/Manager.inl"
 #include "GameCore/Lua/IWorldBuilderCityManager.hpp"
 #include "GameCore/Lua/Functions.hpp"
@@ -92,33 +94,9 @@ int32 IWorldBuilderManager::lStartUndoBlock(lua_State * L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2d41080
-int32 IWorldBuilderManager::lCanRedo(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().CanRedo());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2d41020
-int32 IWorldBuilderManager::lCanUndo(lua_State * L) {
-    lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().CanUndo());
-    return 1;
-}
-
 // Linux XP2 RVA 0x2d40f30
 int32 IWorldBuilderManager::lCityManager(lua_State * L) {
     GameCore::Lua::IWorldBuilderCityManager::Push(L, &GetInstance(L, 1)->GetCityManager());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2d41120
-int32 IWorldBuilderManager::lClearVisibilityPreviewPlayer(lua_State * L) {
-    GetInstance(L, 1)->ClearVisibilityPreviewPlayer();
-    return 0;
-}
-
-// Linux XP2 RVA 0x2d40fc0
-int32 IWorldBuilderManager::lConfigurationManager(lua_State * L) {
-    GameCore::Lua::IWorldBuilderConfigurationManager::Push(L, &GetInstance(L, 1)->GetConfigurationManager());
     return 1;
 }
 
@@ -134,6 +112,34 @@ int32 IWorldBuilderManager::lModManager(lua_State * L) {
     return 1;
 }
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d41080
+int32 IWorldBuilderManager::lCanRedo(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().CanRedo());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d41020
+int32 IWorldBuilderManager::lCanUndo(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().CanUndo());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d41120
+int32 IWorldBuilderManager::lClearVisibilityPreviewPlayer(lua_State * L) {
+    GetInstance(L, 1)->ClearVisibilityPreviewPlayer();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d40fc0
+int32 IWorldBuilderManager::lConfigurationManager(lua_State * L) {
+    GameCore::Lua::IWorldBuilderConfigurationManager::Push(L, &GetInstance(L, 1)->GetConfigurationManager());
+    return 1;
+}
+
 // Linux XP2 RVA 0x2d40ed0
 int32 IWorldBuilderManager::lPlayerManager(lua_State * L) {
     GameCore::Lua::IWorldBuilderPlayerManager::Push(L, &GetInstance(L, 1)->GetPlayerManager());
@@ -144,6 +150,28 @@ int32 IWorldBuilderManager::lPlayerManager(lua_State * L) {
 int32 IWorldBuilderManager::lRedo(lua_State * L) {
     lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().Redo());
     return 1;
+}
+
+// Linux XP2 RVA 0x2d410f0
+int32 IWorldBuilderManager::lSetVisibilityPreviewPlayer(lua_State * L) {
+    if (lua_gettop(L) == 1) {
+        const auto value = lua_tointeger(L, 1);
+        auto* instance = GetInstance(L, 1);
+        instance->SetVisibilityPreviewPlayer(static_cast<GameCore::PlayerTypes>(value));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d41170
+int32 IWorldBuilderManager::lSetWBAdvancedMode(lua_State * L) {
+    if (lua_gettop(L) == 1) {
+        const auto value = lua_toboolean(L, 1);
+        auto* instance = GetInstance(L, value);
+        instance->SetAdvancedMode(value);
+        return 0;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2d40ff0

@@ -57,11 +57,6 @@ void Manager::OnPlayerReligionCacheUpdate(const GameCore::Events::CacheEventData
 
 namespace GameCore::Cache::PlayerReligion::EventStream {
 
-// Linux XP2 RVA 0x27e6370
-void Manager::OnDistrictChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishReligionCacheUpdate(hEvent, pkEventData->kDistrict1.GetPlayer());
-}
-
 // Linux XP2 RVA 0x27e6310
 void Manager::OnFaithChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
@@ -84,6 +79,15 @@ void Manager::OnFaithChangedByCity(uint hEvent, const GameCore::Events::EventDat
 void Manager::OnFaithChangedByUnit(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (GameCore::Reporting::Event::IsInBlock(0xe05ec908)) return;
     PublishReligionCacheUpdate(hEvent, pkEventData->kUnit1.GetPlayer());
+}
+
+} // namespace GameCore::Cache::PlayerReligion::EventStream
+
+namespace GameCore::Cache::PlayerReligion::EventStream {
+
+// Linux XP2 RVA 0x27e6370
+void Manager::OnDistrictChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishReligionCacheUpdate(hEvent, pkEventData->kDistrict1.GetPlayer());
 }
 
 // Linux XP2 RVA 0x27e6420

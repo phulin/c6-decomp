@@ -39,38 +39,6 @@ int ICalendar::pRegister(lua_State* L) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2770790
-int32 ICalendar::lGetTurnMonthForGame(lua_State * L) {
-    GameCore::EraTypes result;
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = luaL_optinteger(L, 2, static_cast<int>(GameCore::Context::Globals::GetConfiguration()->GetCalendarType()));
-    const auto value3 = luaL_optinteger(L, 3, static_cast<int>(GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType()));
-    const auto startEra = GameCore::Context::Globals::GetConfiguration()->GetStartEra();
-    if (lua_gettop(L) >= 4) {
-        result = static_cast<GameCore::EraTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : static_cast<HksInteger>(startEra)));
-    } else {
-        result = startEra;
-    }
-    lua_pushinteger(L, GameCore::Game::Calendar::GetTurnMonthForGame(value, static_cast<GameCore::CalendarTypes>(value2), static_cast<GameCore::GameSpeedTypes>(value3), result));
-    return 1;
-}
-
-// Linux XP2 RVA 0x27706d0
-int32 ICalendar::lGetTurnYearForGame(lua_State * L) {
-    GameCore::EraTypes result;
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = luaL_optinteger(L, 2, static_cast<int>(GameCore::Context::Globals::GetConfiguration()->GetCalendarType()));
-    const auto value3 = luaL_optinteger(L, 3, static_cast<int>(GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType()));
-    const auto startEra = GameCore::Context::Globals::GetConfiguration()->GetStartEra();
-    if (lua_gettop(L) >= 4) {
-        result = static_cast<GameCore::EraTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : static_cast<HksInteger>(startEra)));
-    } else {
-        result = startEra;
-    }
-    lua_pushinteger(L, GameCore::Game::Calendar::GetTurnYearForGame(value, static_cast<GameCore::CalendarTypes>(value2), static_cast<GameCore::GameSpeedTypes>(value3), result));
-    return 1;
-}
-
 // Linux XP2 RVA 0x27705c0
 int32 ICalendar::lMakeDateStr(lua_State * L) {
     GameCore::EraTypes result;
@@ -104,6 +72,42 @@ int32 ICalendar::lMakeYearStr(lua_State * L) {
     Localization::String string;
     GameCore::Game::Calendar::MakeYearStr(string, value, static_cast<GameCore::CalendarTypes>(value2), static_cast<GameCore::GameSpeedTypes>(value3), result, false);
     lua_pushstring(L, string.toUTF8());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2770790
+int32 ICalendar::lGetTurnMonthForGame(lua_State * L) {
+    GameCore::EraTypes result;
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = luaL_optinteger(L, 2, static_cast<int>(GameCore::Context::Globals::GetConfiguration()->GetCalendarType()));
+    const auto value3 = luaL_optinteger(L, 3, static_cast<int>(GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType()));
+    const auto startEra = GameCore::Context::Globals::GetConfiguration()->GetStartEra();
+    if (lua_gettop(L) >= 4) {
+        result = static_cast<GameCore::EraTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : static_cast<HksInteger>(startEra)));
+    } else {
+        result = startEra;
+    }
+    lua_pushinteger(L, GameCore::Game::Calendar::GetTurnMonthForGame(value, static_cast<GameCore::CalendarTypes>(value2), static_cast<GameCore::GameSpeedTypes>(value3), result));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27706d0
+int32 ICalendar::lGetTurnYearForGame(lua_State * L) {
+    GameCore::EraTypes result;
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = luaL_optinteger(L, 2, static_cast<int>(GameCore::Context::Globals::GetConfiguration()->GetCalendarType()));
+    const auto value3 = luaL_optinteger(L, 3, static_cast<int>(GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType()));
+    const auto startEra = GameCore::Context::Globals::GetConfiguration()->GetStartEra();
+    if (lua_gettop(L) >= 4) {
+        result = static_cast<GameCore::EraTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : static_cast<HksInteger>(startEra)));
+    } else {
+        result = startEra;
+    }
+    lua_pushinteger(L, GameCore::Game::Calendar::GetTurnYearForGame(value, static_cast<GameCore::CalendarTypes>(value2), static_cast<GameCore::GameSpeedTypes>(value3), result));
     return 1;
 }
 

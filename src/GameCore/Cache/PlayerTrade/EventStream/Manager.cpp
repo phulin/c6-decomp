@@ -54,6 +54,10 @@ void Manager::OnPlayerTradeCacheUpdate(const GameCore::Events::CacheEventData & 
 
 namespace GameCore::Cache::PlayerTrade::EventStream {
 
+} // namespace GameCore::Cache::PlayerTrade::EventStream
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
+
 // Linux XP2 RVA 0x27ef320
 void Manager::OnTradeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishTradeCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));

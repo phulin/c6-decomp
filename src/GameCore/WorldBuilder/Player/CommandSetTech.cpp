@@ -18,6 +18,10 @@ uint CommandSetTech::GetType() const {
 
 namespace GameCore::WorldBuilder::Player {
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6d420
 bool CommandSetTech::CanRedo() const {
     return IsValidPlayerID();

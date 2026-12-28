@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/Player/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Context/EditGame.inl"
@@ -289,12 +290,26 @@ int Serializer::PlayerIDToSerializedID(GameCore::PlayerTypes ePlayer) {
     return static_cast<int>(ePlayer);
 }
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6fe60
 bool Serializer::Read(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
     ReadConfiguration(pkDatabase, *GameCore::Context::Globals::EditConfiguration());
     GameCore::Reporting::ConfigurationEvent::Send(GameCore::Reporting::ConfigurationEvent::Type(0xf3dc11e8, 0xcac2606), GameCore::Context::Globals::EditConfiguration()->EditRootValues());
     GameCore::Game::Initializer::InitializePlayers(GameCore::Context::Globals::EditGame(), *GameCore::Context::Globals::EditConfiguration());
     ReadGameStateAttributes(pkDatabase);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d6fcd0
+bool Serializer::Write(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
+    int i2 = 0;
+    do {
+        GameCore::WorldBuilder::Player::WritePlayer(pkDatabase, static_cast<GameCore::PlayerTypes>(i2));
+        ++i2;
+    } while ((i2 + 1) != 64);
     return true;
 }
 

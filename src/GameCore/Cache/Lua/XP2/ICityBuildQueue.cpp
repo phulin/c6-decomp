@@ -31,6 +31,10 @@ void ICityBuildQueue::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
 // Linux XP2 RVA 0x280fb80
 int32 ICityBuildQueue::lGetUnitResourceCost(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

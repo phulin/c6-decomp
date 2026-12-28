@@ -1,3 +1,7 @@
+#include "auto/GameCore/Cache/City/Instance.inl"
+#include "auto/GameCore/Player/Cities.inl"
+#include "GameCore/City/IInstanceID.inl"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Cache/City/EventStream/Command.hpp"
 #include "GameCore/IndexList.inl"
@@ -116,6 +120,10 @@ GameCore::Cache::City::Instance * Cities::GetNextRebelledCity() const {
     if (nextRebelledCityID != static_cast<GameCore::IDType>(-1)) return Find(nextRebelledCityID);
     return nullptr;
 }
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
 
 } // namespace GameCore::Cache::Player
 

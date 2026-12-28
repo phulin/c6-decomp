@@ -1,3 +1,6 @@
+#include "auto/GameCore/Cache/Unit/Instance.inl"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/Unit/Functions.hpp"
 #include "Types/VectorLifetime.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Cache/Unit/Instance.hpp"
@@ -269,6 +272,20 @@ bool Instance::GetAirUnits(eastl::vector<const Instance*, eastl::allocator>* pkU
         if (unit && unit->GetDomain() == static_cast<GameCore::DomainTypes>(1)) pkUnitList->push_back(unit);
     }
     return pkUnitList->size() != 0;
+}
+
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x28057a0
+void Instance::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kEventEntry, bool bUpdateChildObjects) {
+    auto* unit = GameCore::Unit::CManager::GetUnit(GetComponentID());
+    if (unit) {
+        m_kVariants.m_bHasPendingOperations = (m_kVariants.m_bHasPendingOperations & true) | (unit->IsReadyToAutomate() << true);
+        m_kVariants.m_bHasPendingOperations = (m_kVariants.m_bHasPendingOperations & true) | (unit->IsReadyToSelect() << true);
+        return;
+    }
 }
 
 } // namespace GameCore::Cache::Unit

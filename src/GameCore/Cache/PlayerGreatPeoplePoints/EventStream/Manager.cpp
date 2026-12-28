@@ -52,6 +52,10 @@ void Manager::OnPlayerGreatPeoplePointsCacheUpdate(const GameCore::Events::Cache
 
 namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
 
+} // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream
+
+namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
+
 // Linux XP2 RVA 0x27db280
 void Manager::OnGreatPeoplePointsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishGreatPeoplePointsCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));

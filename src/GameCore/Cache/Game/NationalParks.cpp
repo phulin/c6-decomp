@@ -1,3 +1,6 @@
+#include "GameCore/Player/ComponentIDEquality.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/GameNationalParks/Reflection/ParkData1.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
@@ -73,6 +76,10 @@ namespace GameCore::Cache::Game {
 uint NationalParks::GetCount() const {
     return m_kValues.m_kParks.size();
 }
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
 
 } // namespace GameCore::Cache::Game
 

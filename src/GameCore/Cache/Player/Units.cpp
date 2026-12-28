@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Game/Functions.hpp"
 #include "auto/GameCore/Cache/Player/Instance.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Functions.hpp"
@@ -141,6 +142,54 @@ namespace GameCore::Cache::Player {
 // Linux XP2 RVA 0x27f3ad0
 GameCore::Cache::Unit::Instance * Units::GetNextExtractingArchaeologist() const {
     return Find(GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetUnits().GetNextExtractingArchaeologistID());
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f3500
+void Units::Update(const GameCore::Cache::Unit::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    if (kEventEntry.m_eCommand != static_cast<GameCore::Cache::Unit::EventStream::Command>(2)) {
+        if (kEventEntry.m_eCommand != static_cast<GameCore::Cache::Unit::EventStream::Command>(1)) {
+            if (kEventEntry.m_eCommand == static_cast<GameCore::Cache::Unit::EventStream::Command>(0)) {
+                auto* addAt = m_kUnits.AddAt(kEventEntry.m_kConstants.m_id);
+                addAt->Update(kEventEntry, bUpdateChildObjects);
+                if (addAt->GetLocation().IsValid()) {
+                    auto& units = GameCore::Cache::Context::EditMap().EditUnits();
+                    if (kEventEntry.m_uiMapLayer != 0xffffffff) {
+                        units.AddUnit(addAt->GetComponentID(), addAt->GetLocation(), kEventEntry.m_uiMapLayer);
+                        return;
+                    }
+                    return;
+                }
+                return;
+            }
+            return;
+        }
+        auto* value = m_kUnits.Find(kEventEntry.m_kConstants.m_id);
+        if (value && value->GetLocation().IsValid()) {
+            auto& units2 = GameCore::Cache::Context::EditMap().EditUnits();
+            units2.RemoveUnit(value->GetComponentID(), value->GetLocation(), 0xffffffff);
+        }
+        m_kUnits.Remove(kEventEntry.m_kConstants.m_id);
+        return;
+    }
+    auto* value2 = m_kUnits.Find(kEventEntry.m_kConstants.m_id);
+    if (value2) {
+        auto location = value2->GetLocation();
+        value2->Update(kEventEntry, bUpdateChildObjects);
+        if (location != value2->GetLocation()) {
+            auto& units3 = GameCore::Cache::Context::EditMap().EditUnits();
+            const auto removeUnit = units3.RemoveUnit(value2->GetComponentID(), location, 0xffffffff);
+            if (removeUnit != 0xffffffff) {
+                units3.AddUnit(value2->GetComponentID(), value2->GetLocation(), removeUnit);
+                return;
+            }
+            return;
+        }
+        return;
+    }
 }
 
 } // namespace GameCore::Cache::Player

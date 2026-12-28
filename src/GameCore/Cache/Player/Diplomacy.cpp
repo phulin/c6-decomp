@@ -133,6 +133,42 @@ bool Diplomacy::IsVisibilitySourceActive(GameCore::PlayerTypes eTargetPlayer, Ga
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27cf020
+int Diplomacy::ComputeCityWarmongerPoints(GameCore::Player::ComponentID kCityID, GameCore::PlayerTypes ePreviousOwner, bool bRazeCity) {
+    auto* city = GameCore::City::CManager::GetCity(kCityID);
+    auto& diplomacy = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetDiplomacy();
+    return diplomacy.ComputeCityWarmongerPoints(city, ePreviousOwner, static_cast<GameCore::WarTypes>(-1), bRazeCity);
+}
+
+// Linux XP2 RVA 0x27cede0
+uint Diplomacy::GetNextEscapingSpyID() {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNextEscapingSpy()->GetID();
+}
+
+// Linux XP2 RVA 0x27cee10
+uint Diplomacy::GetNextPursuedSpyID() {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNextPursuedSpy()->GetID();
+}
+
+// Linux XP2 RVA 0x27ceed0
+const GameCore::Player::OffMapSpy * Diplomacy::GetNthOffMapSpy(int iIndex) {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNthOffMapSpy(iIndex);
+}
+
+// Linux XP2 RVA 0x27ceea0
+int Diplomacy::GetNumSpiesOffMap() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNumSpiesOffMap();
+}
+
+// Linux XP2 RVA 0x27cef00
+int Diplomacy::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetSourceTurnsRemaining(pkCity);
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27ce720
 bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes ePlayer) const {
     if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanDeclareWarOn[static_cast<unsigned long>(ePlayer)];
@@ -149,13 +185,6 @@ bool Diplomacy::CanLiberateCityTo(GameCore::PlayerTypes ePlayer) const {
 bool Diplomacy::CanMakePeaceWith(GameCore::PlayerTypes ePlayer) const {
     if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanMakePeaceWith[static_cast<unsigned long>(ePlayer)];
     return false;
-}
-
-// Linux XP2 RVA 0x27cf020
-int Diplomacy::ComputeCityWarmongerPoints(GameCore::Player::ComponentID kCityID, GameCore::PlayerTypes ePreviousOwner, bool bRazeCity) {
-    auto* city = GameCore::City::CManager::GetCity(kCityID);
-    auto& diplomacy = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetDiplomacy();
-    return diplomacy.ComputeCityWarmongerPoints(city, ePreviousOwner, static_cast<GameCore::WarTypes>(-1), bRazeCity);
 }
 
 // Linux XP2 RVA 0x27ceb50
@@ -217,24 +246,9 @@ int Diplomacy::GetMetTurn(GameCore::PlayerTypes ePlayer) const {
     return -1;
 }
 
-// Linux XP2 RVA 0x27cede0
-uint Diplomacy::GetNextEscapingSpyID() {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNextEscapingSpy()->GetID();
-}
-
-// Linux XP2 RVA 0x27cee10
-uint Diplomacy::GetNextPursuedSpyID() {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNextPursuedSpy()->GetID();
-}
-
 // Linux XP2 RVA 0x27cee70
 const GameCore::Player::CapturedSpy * Diplomacy::GetNthCapturedSpy(int iIndex) {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNthCapturedSpy(iIndex);
-}
-
-// Linux XP2 RVA 0x27ceed0
-const GameCore::Player::OffMapSpy * Diplomacy::GetNthOffMapSpy(int iIndex) {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNthOffMapSpy(iIndex);
 }
 
 // Linux XP2 RVA 0x27cef70
@@ -246,16 +260,6 @@ const GameCore::Player::MissionHistoryRecord * Diplomacy::GetNthSpyMission(int i
 // Linux XP2 RVA 0x27cee40
 int Diplomacy::GetNumSpiesCaptured() const {
     return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNumSpiesCaptured();
-}
-
-// Linux XP2 RVA 0x27ceea0
-int Diplomacy::GetNumSpiesOffMap() const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetNumSpiesOffMap();
-}
-
-// Linux XP2 RVA 0x27cef00
-int Diplomacy::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetEspionage().GetSourceTurnsRemaining(pkCity);
 }
 
 // Linux XP2 RVA 0x27ced70

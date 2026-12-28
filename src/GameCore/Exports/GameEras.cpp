@@ -22,6 +22,10 @@ bool GameEras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c88270
 void GameEras::Destroy() {
     DecrementReference();

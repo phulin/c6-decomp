@@ -31,6 +31,10 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c94330
 void UnitOperations::Destroy() {
     DecrementReference();

@@ -1,3 +1,8 @@
+#include "auto/GameCore/Player/CityID.inl"
+#include "auto/GameCore/Cache/District/Instance.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Lua/IDistrict.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -119,6 +124,22 @@ bool District::IsComplete() const {
 bool District::IsPillaged() const {
     if (m_pkDistrict) return m_pkDistrict->IsPillaged();
     return m_pkCacheDistrict->IsPillaged();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c858e0
+GameCore::Player::CityID District::GetCityID() const {
+    if (m_pkDistrict) return GameCore::Player::CityID(m_pkDistrict->GetOwner(), static_cast<unsigned int>(m_pkDistrict->GetCityID()));
+    return m_pkCacheDistrict->GetCityID();
+}
+
+// Linux XP2 RVA 0x2c85890
+GameCore::Player::DistrictID District::GetComponentID() const {
+    if (m_pkDistrict) return m_pkDistrict->GetComponentID();
+    return m_pkCacheDistrict->GetComponentID();
 }
 
 } // namespace GameCore::Exports

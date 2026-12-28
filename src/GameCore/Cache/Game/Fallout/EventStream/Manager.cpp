@@ -64,6 +64,10 @@ void Manager::OnReactorCacheUpdate(const GameCore::Events::CacheEventData & kEve
 
 namespace GameCore::Cache::Game::Fallout::EventStream {
 
+} // namespace GameCore::Cache::Game::Fallout::EventStream
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+
 // Linux XP2 RVA 0x27531e0
 void Manager::OnFalloutChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishFalloutUpdate(hEvent, GameCore::Map::GetInstance().GetPlotIndex(pkEventData->kLocation), pkEventData->iData1, pkEventData->iData2 > 0);

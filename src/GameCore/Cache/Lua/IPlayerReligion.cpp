@@ -1,3 +1,4 @@
+#include "Lua/Details/Functions.hpp"
 #include "GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "GameCore/MilitaryFormationTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -107,6 +108,10 @@ int32 IPlayerReligion::lHasLaunchedInquisition(lua_State * L) {
 int32 IPlayerReligion::lHasReligiousFoundingUnit(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Cache::Player::Religion::HasReligiousFoundingUnit);
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

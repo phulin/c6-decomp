@@ -1,3 +1,6 @@
+#include "GameCore/Lua/IMapTerritory.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/IMapTerritories.hpp"
 #include "GameCore/Map/Territory/Container.hpp"
 #include "lua_State.hpp"
@@ -31,6 +34,22 @@ int32 IMapTerritories::lGetCount(lua_State * L) {
 int32 IMapTerritories::lMembers(lua_State * L) {
     hks_pushnamedcclosure(L, GameCore::Lua::IMapTerritories::lMembersAux, 0, "IMapTerritories::lMembersAux", 0);
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccebf0
+int32 IMapTerritories::lGetTerritory(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto* instance = GetInstance(L, 1);
+    auto* value2 = instance->Get(value);
+    if (value2) {
+        GameCore::Lua::IMapTerritory::Push(L, value2);
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

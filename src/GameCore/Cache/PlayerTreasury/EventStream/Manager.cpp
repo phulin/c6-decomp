@@ -104,6 +104,10 @@ namespace GameCore::Cache::PlayerTreasury::EventStream {
 
 namespace GameCore::Cache::PlayerTreasury::EventStream {
 
+} // namespace GameCore::Cache::PlayerTreasury::EventStream
+
+namespace GameCore::Cache::PlayerTreasury::EventStream {
+
 // Linux XP2 RVA 0x27f19e0
 void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     const auto player = pkEventData->kUnit1.GetPlayer();

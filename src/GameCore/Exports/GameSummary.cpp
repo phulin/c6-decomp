@@ -70,6 +70,10 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c88f40
 GameCore::GameSummary::DataSetType GameSummary::GetDataSetCulture() const {
     if (m_pkGameSummary) return m_pkGameSummary->GetDataSetCulture();

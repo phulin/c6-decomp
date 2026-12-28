@@ -106,6 +106,10 @@ std::string Stats::GetTourismToolTip() const {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27ea670
 bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const {
     if (otherPlayer <= static_cast<GameCore::PlayerTypes>(63)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetHasRevivedPlayer(otherPlayer);

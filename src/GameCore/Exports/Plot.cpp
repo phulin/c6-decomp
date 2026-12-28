@@ -347,6 +347,10 @@ bool Plot::IsWater() const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c920c0
 GameCore::PlotCoord Plot::GetLocation() const {
     return GameCore::PlotCoord((m_pkPlot ? m_pkPlot->GetX() : m_pkCachePlot->GetX()), (m_pkPlot ? m_pkPlot : m_pkCachePlot)->GetY());

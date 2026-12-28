@@ -37,6 +37,10 @@ int InfluenceMap::NumCells() const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c89750
 void InfluenceMap::Destroy() {
     DecrementReference();

@@ -11,11 +11,6 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c8b5f0
-void MapImprovement::Destroy() {
-    DecrementReference();
-}
-
 // Linux XP2 RVA 0x2c8b6e0
 uint MapImprovement::GetDirections() const {
     if (m_kImprovement.IsValid()) return m_kImprovement.GetDirections();
@@ -44,6 +39,15 @@ bool MapImprovement::HasDirection(GameCore::DirectionTypes eDirection) const {
 bool MapImprovement::IsPillaged() const {
     if (m_kImprovement.IsValid()) return m_kImprovement.IsPillaged();
     return false;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8b5f0
+void MapImprovement::Destroy() {
+    DecrementReference();
 }
 
 } // namespace GameCore::Exports

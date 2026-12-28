@@ -48,6 +48,10 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cda220
 int32 IPlayerGreatPeoplePoints::lChangePointsTotal(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

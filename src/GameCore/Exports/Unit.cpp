@@ -1,3 +1,6 @@
+#include "auto/GameCore/Cache/Unit/Instance.inl"
+#include "GameCore/Unit/IInstanceComponentID.inl"
+#include "GameCore/Player/Functions.hpp"
 #include "auto/GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 #include "GameCore/Unit/Functions.hpp"
@@ -196,6 +199,16 @@ bool Unit::IsReadyToSelect() const {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c93860
+GameCore::Player::UnitID Unit::GetComponentID() const {
+    if (m_pkUnit) return m_pkUnit->GetComponentID();
+    return m_pkCacheUnit->GetComponentID();
+}
 
 // Linux XP2 RVA 0x2c93be0
 GameCore::Unit::Operations::Types::TypeHash Unit::GetOperationType() const {

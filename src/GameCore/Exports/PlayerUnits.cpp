@@ -1,3 +1,7 @@
+#include "GameCore/Interfaces/IPlayerUnits1.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Functions.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Player/Units.inl"
 #include "GameCore/Functions.hpp"
 #include "GameCore/IDType.hpp"
@@ -78,12 +82,6 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c912a0
-uint PlayerUnits::GetSize() const {
-    if (m_pkPlayerUnits) return m_pkPlayerUnits->GetList().Size();
-    return m_pkCachePlayerUnits->GetList().Size();
-}
-
 // Linux XP2 RVA 0x2c91210
 GameCore::Interfaces::IUnit1 * PlayerUnits::Find(GameCore::IDType id) const {
     if (m_pkPlayerUnits) {
@@ -94,6 +92,16 @@ GameCore::Interfaces::IUnit1 * PlayerUnits::Find(GameCore::IDType id) const {
     auto* value2 = m_pkCachePlayerUnits->Find(id);
     if (value2) return new GameCore::Exports::Unit(value2);
     return nullptr;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c912a0
+uint PlayerUnits::GetSize() const {
+    if (m_pkPlayerUnits) return m_pkPlayerUnits->GetList().Size();
+    return m_pkCachePlayerUnits->GetList().Size();
 }
 
 } // namespace GameCore::Exports

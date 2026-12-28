@@ -83,6 +83,17 @@ int32 IAutoplayManager::lGetReturnAsPlayer(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ca0630
+int32 IAutoplayManager::lSetReturnAsPlayer(lua_State * L) {
+    auto* playerInstance = GameCore::Lua::Utility::GetPlayerInstance(L, 1);
+    GameCore::Game::Autoplay::Manager::SetReturnAsPlayer((playerInstance ? playerInstance->GetID() : static_cast<GameCore::PlayerTypes>(-1)));
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ca0680
 int32 IAutoplayManager::lSetObserveAsPlayer(lua_State * L) {
     GameCore::PlayerTypes result;
@@ -93,13 +104,6 @@ int32 IAutoplayManager::lSetObserveAsPlayer(lua_State * L) {
         result = static_cast<GameCore::PlayerTypes>((lua_tointeger(L, 1) == 1000 ? 1000 : -1));
     }
     GameCore::Game::Autoplay::Manager::SetObserveAsPlayer(result);
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ca0630
-int32 IAutoplayManager::lSetReturnAsPlayer(lua_State * L) {
-    auto* playerInstance = GameCore::Lua::Utility::GetPlayerInstance(L, 1);
-    GameCore::Game::Autoplay::Manager::SetReturnAsPlayer((playerInstance ? playerInstance->GetID() : static_cast<GameCore::PlayerTypes>(-1)));
     return 0;
 }
 

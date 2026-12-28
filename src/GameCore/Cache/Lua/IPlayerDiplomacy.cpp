@@ -1,3 +1,9 @@
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "auto/GameCore/Cache/City/Instance.inl"
+#include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/WarTypes.hpp"
@@ -261,15 +267,6 @@ int32 IPlayerDiplomacy::lComputeDOWWarmongerPoints(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27a2a60
-int32 IPlayerDiplomacy::lGetDiplomaticActionCost(lua_State * L) {
-    GetInstance(L, 1, true);
-    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    auto& value = GameCore::Rules::Economic::Get();
-    lua_pushinteger(L, value.GetDiplomaticActionCost(numberOrHash));
-    return 1;
-}
-
 // Linux XP2 RVA 0x27a2b80
 int32 IPlayerDiplomacy::lGetMission(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -280,6 +277,34 @@ int32 IPlayerDiplomacy::lGetMission(lua_State * L) {
         return 1;
     }
     return 0;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a2610
+int32 IPlayerDiplomacy::lComputeCityWarmongerPoints(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+    lua_pushinteger(L, instance->ComputeCityWarmongerPoints(instance2->GetComponentID(), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3)), lua_toboolean(L, 4)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a2a60
+int32 IPlayerDiplomacy::lGetDiplomaticActionCost(lua_State * L) {
+    GetInstance(L, 1, true);
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    auto& value = GameCore::Rules::Economic::Get();
+    lua_pushinteger(L, value.GetDiplomaticActionCost(numberOrHash));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a2970
+int32 IPlayerDiplomacy::lGetSourceTurnsRemaining(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetSourceTurnsRemaining(GameCore::City::CManager::EditCity(GameCore::Cache::Lua::ICity::GetInstance(L, 2, false)->GetComponentID())));
+    return 1;
 }
 
 // Linux XP2 RVA 0x27a29e0

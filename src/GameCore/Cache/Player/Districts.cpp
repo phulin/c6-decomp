@@ -1,3 +1,6 @@
+#include "auto/GameCore/Player/Districts.inl"
+#include "auto/GameCore/District/Instance.inl"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Cache/District/EventStream/Command.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
@@ -59,6 +62,25 @@ Districts::~Districts() = default;
 }
 
 namespace GameCore::Cache::Player {
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d14a0
+void Districts::Update(const GameCore::Player::Districts * pkPlayerDistricts, bool bUpdateChildObjects, bool bSyncCheck) {
+    auto end = pkPlayerDistricts->End();
+    auto begin = pkPlayerDistricts->Begin();
+    if (begin != end) {
+        do {
+            auto& value = *begin;
+            auto* addAt = m_kDistricts.AddAt(value.GetID());
+            addAt->Update(&value, bUpdateChildObjects, bSyncCheck);
+            ++begin;
+        } while (begin != end);
+        return;
+    }
+}
 
 // Linux XP2 RVA 0x27d1560
 void Districts::Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {

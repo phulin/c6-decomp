@@ -54,6 +54,10 @@ void Manager::OnUnitExperienceCacheUpdate(const GameCore::Events::CacheEventData
 
 namespace GameCore::Cache::UnitExperience::EventStream {
 
+} // namespace GameCore::Cache::UnitExperience::EventStream
+
+namespace GameCore::Cache::UnitExperience::EventStream {
+
 // Linux XP2 RVA 0x2801a10
 void Manager::OnUnitExperienceChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, pkEventData->kUnit1);

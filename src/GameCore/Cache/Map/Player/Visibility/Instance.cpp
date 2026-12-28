@@ -194,6 +194,10 @@ namespace GameCore::Cache::Map::Player::Visibility {
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
+} // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
 // Linux XP2 RVA 0x27f4ea0
 bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
     auto* layer = FindLayer(uiLayerID);

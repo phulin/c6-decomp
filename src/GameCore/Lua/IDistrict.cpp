@@ -168,6 +168,10 @@ int32 IDistrict::lGetLocation(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cabd90
 int32 IDistrict::lSetPillaged(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

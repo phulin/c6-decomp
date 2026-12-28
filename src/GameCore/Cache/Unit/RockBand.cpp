@@ -1,3 +1,9 @@
+#include "auto/GameCore/Cache/Unit/Instance.inl"
+#include "auto/GameCore/Unit/Instance.inl"
+#include "GameCore/Cache/Unit/PlotList.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Functions.hpp"
 #include "GameCore/Cache/Unit/RockBand.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
@@ -39,6 +45,19 @@ bool RockBand::IsMaxPromotions() const {
 // Linux XP2 RVA 0x2808070
 GameCore::Cache::Unit::Instance * RockBand::GetUnit() const {
     return m_pkParent;
+}
+
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x2808020
+void RockBand::GetActivationPlots(GameCore::Cache::Unit::PlotList & kPlots, int range) const {
+    auto* unit = GameCore::Unit::CManager::GetUnit(GetUnit()->GetComponentID());
+    if (unit) {
+        unit->GetRockBand().GetActivationPlots(kPlots, range);
+        return;
+    }
 }
 
 } // namespace GameCore::Cache::Unit

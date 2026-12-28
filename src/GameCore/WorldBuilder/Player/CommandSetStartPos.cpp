@@ -24,6 +24,10 @@ uint CommandSetStartPos::GetType() const {
 
 namespace GameCore::WorldBuilder::Player {
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6db10
 bool CommandSetStartPos::CanRedo() const {
     return GameCore::Map::GetInstance().IsPlot(m_iPlot);

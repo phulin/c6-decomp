@@ -164,28 +164,6 @@ int32 INotificationInstance::lGetLocation(lua_State * L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ccfe70
-int32 INotificationInstance::lActivate(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        instance->Activate((lua_gettop(L) >= 2 ? lua_toboolean(L, 2) : 0));
-        return 0;
-    }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2ccfd10
-int32 INotificationInstance::lGetMessage(lua_State * L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetMessageA().toUTF8());
-    return 1;
-}
-
-// Linux XP2 RVA 0x2ccfd50
-int32 INotificationInstance::lGetSummary(lua_State * L) {
-    lua_pushstring(L, GetInstance(L, 1, true)->GetSummary().toUTF8());
-    return 1;
-}
-
 // Linux XP2 RVA 0x2ccfd90
 int32 INotificationInstance::lGetTarget(lua_State * L) {
     auto& target = GetInstance(L, 1, true)->GetTarget();
@@ -207,6 +185,38 @@ int32 INotificationInstance::lGetTypeName(lua_State * L) {
         return 1;
     }
     return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccfe70
+int32 INotificationInstance::lActivate(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        instance->Activate((lua_gettop(L) >= 2 ? lua_toboolean(L, 2) : 0));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ccfc70
+int32 INotificationInstance::lGetID(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetID().GetID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccfd10
+int32 INotificationInstance::lGetMessage(lua_State * L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetMessageA().toUTF8());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccfd50
+int32 INotificationInstance::lGetSummary(lua_State * L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetSummary().toUTF8());
+    return 1;
 }
 
 } // namespace GameCore::Lua

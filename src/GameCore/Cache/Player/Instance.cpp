@@ -369,6 +369,10 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27e2fe0
 int Instance::GetCategoryScore(int eCategory) const {
     auto* at = GameCore::Definitions::GetScoringCategoryDefinitions().At(eCategory);

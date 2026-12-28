@@ -54,6 +54,10 @@ void Manager::OnPlayerGovernorsCacheUpdate(const GameCore::Events::CacheEventDat
 
 namespace GameCore::Cache::PlayerGovernors::EventStream {
 
+} // namespace GameCore::Cache::PlayerGovernors::EventStream
+
+namespace GameCore::Cache::PlayerGovernors::EventStream {
+
 // Linux XP2 RVA 0x27d9260
 void Manager::OnGovernorPointsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));

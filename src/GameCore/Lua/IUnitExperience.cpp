@@ -93,6 +93,10 @@ int32 IUnitExperience::lGetVeteranName(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ce41d0
 int32 IUnitExperience::lSetVeteranName(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

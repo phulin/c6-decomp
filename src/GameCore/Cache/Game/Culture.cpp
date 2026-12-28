@@ -68,6 +68,10 @@ bool Culture::HasCivic(GameCore::CivicTypes eCivic) const {
 
 namespace GameCore::Cache::Game {
 
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
 // Linux XP2 RVA 0x27465d0
 uint Culture::GetNumCivics() const {
     return GameCore::Game::Culture::Get().GetNumCivics();

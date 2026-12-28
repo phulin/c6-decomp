@@ -73,6 +73,10 @@ int32 IDiplomacyManager::lHasQueuedSession(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x2780e40
 int32 IDiplomacyManager::lAddCommand(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddCommand(lua_tointeger(L, 1), static_cast<GameCore::Diplomacy::Session::CommandTypes::Type>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>((lua_gettop(L) >= 3 ? lua_tointeger(L, 3) : -1)), nullptr));

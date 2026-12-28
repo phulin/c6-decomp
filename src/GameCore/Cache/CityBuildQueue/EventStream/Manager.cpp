@@ -61,6 +61,10 @@ void Manager::OnCityBuildQueueCacheUpdate(const GameCore::Events::CacheEventData
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
 
+} // namespace GameCore::Cache::CityBuildQueue::EventStream
+
+namespace GameCore::Cache::CityBuildQueue::EventStream {
+
 // Linux XP2 RVA 0x270c470
 void Manager::OnBuildQueueChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, pkEventData->kCity1);

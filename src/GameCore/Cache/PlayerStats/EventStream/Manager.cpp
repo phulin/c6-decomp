@@ -62,6 +62,10 @@ void Manager::OnLocalPlayerStatsChanged(uint hEvent, const GameCore::Events::Eve
     PublishStatsCacheUpdate(hEvent, GameCore::Context::Globals::GetLocalPlayer());
 }
 
+} // namespace GameCore::Cache::PlayerStats::EventStream
+
+namespace GameCore::Cache::PlayerStats::EventStream {
+
 // Linux XP2 RVA 0x27eacc0
 void Manager::OnStatsChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventData) {

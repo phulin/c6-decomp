@@ -51,6 +51,10 @@ void Manager::OnUnitTradeCacheUpdate(const GameCore::Events::CacheEventData & kE
 
 namespace GameCore::Cache::UnitTrade::EventStream {
 
+} // namespace GameCore::Cache::UnitTrade::EventStream
+
+namespace GameCore::Cache::UnitTrade::EventStream {
+
 // Linux XP2 RVA 0x2809fc0
 void Manager::OnUnitTradeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, pkEventData->kUnit1);

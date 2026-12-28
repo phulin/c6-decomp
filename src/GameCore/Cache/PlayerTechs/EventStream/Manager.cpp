@@ -57,6 +57,28 @@ void Manager::OnPlayerTechCacheUpdate(const GameCore::Events::CacheEventData & k
 
 namespace GameCore::Cache::PlayerTechs::EventStream {
 
+// Linux XP2 RVA 0x27ed580
+void Manager::OnGovernmentChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
+        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
+        PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27ed5c0
+void Manager::OnResearchYieldChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
+        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
+        PublishUpdate(hEvent, pkEventData->kCity1.GetPlayer());
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerTechs::EventStream
+
+namespace GameCore::Cache::PlayerTechs::EventStream {
+
 // Linux XP2 RVA 0x27ed610
 void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     const auto player = pkEventData->kUnit1.GetPlayer();
@@ -69,15 +91,6 @@ void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 *
         return;
     }
     PublishUpdate(hEvent, player);
-}
-
-// Linux XP2 RVA 0x27ed580
-void Manager::OnGovernmentChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
-        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
-        PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
-        return;
-    }
 }
 
 // Linux XP2 RVA 0x27ed550
@@ -98,15 +111,6 @@ void Manager::OnResearchCompleted(uint hEvent, const GameCore::Events::EventData
 // Linux XP2 RVA 0x27ed560
 void Manager::OnResearchQueueChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
-}
-
-// Linux XP2 RVA 0x27ed5c0
-void Manager::OnResearchYieldChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
-        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
-        PublishUpdate(hEvent, pkEventData->kCity1.GetPlayer());
-        return;
-    }
 }
 
 } // namespace GameCore::Cache::PlayerTechs::EventStream

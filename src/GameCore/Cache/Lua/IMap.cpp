@@ -1,3 +1,5 @@
+#include "GameCore/Map/UnitContainer.inl"
+#include "GameCore/Cache/Lua/IMapPlotUnitList.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/Functions.hpp"
 #include "GameCore/DirectionTypes.hpp"
@@ -138,17 +140,6 @@ int32 IMap::lGetMapSize(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27980f0
-int32 IMap::lGetPlotDistance(lua_State * L) {
-    const auto value = lua_tointeger(L, 1);
-    const auto value2 = lua_tointeger(L, 2);
-    const auto value3 = lua_tointeger(L, 3);
-    const auto value4 = lua_tointeger(L, 4);
-    auto& map = GameCore::Cache::Context::GetMap();
-    lua_pushinteger(L, map.GetPlotDistance(value, value2, value3, value4));
-    return 1;
-}
-
 // Linux XP2 RVA 0x2797f10
 int32 IMap::lGetPlotIndex(lua_State * L) {
     int intValue;
@@ -165,6 +156,32 @@ int32 IMap::lGetResourceCount(lua_State * L) {
     auto& map = GameCore::Cache::Context::GetMap();
     lua_pushinteger(L, map.GetResourceCount(static_cast<GameCore::ResourceTypes>(numberOrHash)));
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27980f0
+int32 IMap::lGetPlotDistance(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    const auto value4 = lua_tointeger(L, 4);
+    auto& map = GameCore::Cache::Context::GetMap();
+    lua_pushinteger(L, map.GetPlotDistance(value, value2, value3, value4));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2797f50
+int32 IMap::lGetPlotLocation(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
+        lua_pushinteger(L, plotCoord.x);
+        lua_pushinteger(L, plotCoord.y);
+        return 2;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2797fe0

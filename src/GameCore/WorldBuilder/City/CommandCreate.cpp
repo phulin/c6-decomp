@@ -18,6 +18,10 @@ uint CommandCreate::GetType() const {
 
 namespace GameCore::WorldBuilder::City {
 
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
 // Linux XP2 RVA 0x2d58800
 bool CommandCreate::CanRedo() const {
     return IsValidPlayer();

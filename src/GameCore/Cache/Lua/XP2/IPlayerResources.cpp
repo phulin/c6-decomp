@@ -1,3 +1,10 @@
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/Utility/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/ResourceTypes.hpp"
+#include "GameCore/Cache/Player/Resources.hpp"
 #include "GameCore/Cache/Lua/XP2/IPlayerResources.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -33,6 +40,74 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPowerResourceDemandPerTurn");
     hks_pushnamedcclosure(L, lGetResourceStockpileCap, 0, "lGetResourceStockpileCap", 0);
     lua_setfield(L, t, "GetResourceStockpileCap");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2813e40
+int32 IPlayerResources::lGetBonusResourcePerTurn(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetBonusResourcePerTurn(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813f00
+int32 IPlayerResources::lGetPowerResourceDemandPerTurn(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetPowerResourceDemandPerTurn(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813cc0
+int32 IPlayerResources::lGetReservedResourceAmount(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetReservedResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813d80
+int32 IPlayerResources::lGetResourceAccumulationPerTurn(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetResourceAccumulationPerTurn(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813de0
+int32 IPlayerResources::lGetResourceImportPerTurn(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetResourceImportPerTurn(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813f60
+int32 IPlayerResources::lGetResourceStockpileCap(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetResourceStockpileCap(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813ea0
+int32 IPlayerResources::lGetUnitResourceDemandPerTurn(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetUnitResourceDemandPerTurn(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2813d20
+int32 IPlayerResources::lIsResourceBanned(lua_State * L) {
+    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsResourceBanned(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua::XP2

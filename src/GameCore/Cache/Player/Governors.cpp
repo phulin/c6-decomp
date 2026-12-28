@@ -1,3 +1,7 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/City/Manager.hpp"
+#include "GameCore/Player/ComponentIDEquality.inl"
+#include "auto/GameCore/Cache/City/Instance.inl"
 #include "auto/GameCore/Cache/Player/Instance.inl"
 #include "GameCore/Player/Functions.hpp"
 #include "Types/Vector.inl"
@@ -85,6 +89,20 @@ bool Governors::HasTitleBeenConsidered() const {
 } // namespace GameCore::Cache::Player
 
 namespace GameCore::Cache::Player {
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d7c90
+const GameCore::Cache::City::Instance * Governors::GetAssignedCity(GameCore::Cache::Governor::Instance * pkGovernor) const {
+    if (pkGovernor) {
+        auto* city = GameCore::Cache::City::Manager::GetCity(pkGovernor->GetAssignedCityID());
+        if (!city) return nullptr;
+        return city;
+    }
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x27d7f20
 void Governors::SetTitleConsidered(bool bConsidered) {

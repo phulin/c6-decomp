@@ -26,6 +26,10 @@ bool CommandSetPlotOwner::Undo() {
 
 namespace GameCore::WorldBuilder::City {
 
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
 // Linux XP2 RVA 0x2d58cd0
 bool CommandSetPlotOwner::CanUndo() const {
     return IsValidPlayer();

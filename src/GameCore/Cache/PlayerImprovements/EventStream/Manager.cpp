@@ -54,6 +54,10 @@ void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
 
 namespace GameCore::Cache::PlayerImprovements::EventStream {
 
+} // namespace GameCore::Cache::PlayerImprovements::EventStream
+
+namespace GameCore::Cache::PlayerImprovements::EventStream {
+
 // Linux XP2 RVA 0x27dcde0
 void Manager::OnImprovementAddedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));

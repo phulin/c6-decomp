@@ -34,6 +34,10 @@ namespace GameCore::Lua::XP2 {
 
 namespace GameCore::Lua::XP2 {
 
+} // namespace GameCore::Lua::XP2
+
+namespace GameCore::Lua::XP2 {
+
 // Linux XP2 RVA 0x2cebaa0
 int32 IPlayerResources::lChangeResourceAmount(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

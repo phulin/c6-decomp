@@ -1,3 +1,11 @@
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Cache/Map/Player/Visibility/Manager.inl"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Cache/Unit/InstanceOwner.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
@@ -151,6 +159,10 @@ void Manager::InitializePlayer(PlayerTypes player, bool initializeChildren) {
         visibility->AddLayer(live.GetLayerIndexID(i));
     visibility->Initialize(&live.GetVisibilityByIndex(index), initializeChildren);
 }
+
+} // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
 
 } // namespace GameCore::Cache::Map::Player::Visibility
 

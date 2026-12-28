@@ -48,6 +48,10 @@ namespace GameCore::Cache::GameHistoryManager::EventStream {
 
 namespace GameCore::Cache::GameHistoryManager::EventStream {
 
+} // namespace GameCore::Cache::GameHistoryManager::EventStream
+
+namespace GameCore::Cache::GameHistoryManager::EventStream {
+
 // Linux XP2 RVA 0x275fdb0
 void Manager::OnGameHistoryCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
     if (kEvent.kStreamID.hType != 0xb40e1b81) {

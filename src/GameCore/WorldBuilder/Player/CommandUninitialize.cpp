@@ -30,6 +30,10 @@ uint CommandUninitialize::GetType() const {
 
 namespace GameCore::WorldBuilder::Player {
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6cf80
 bool CommandUninitialize::CanUndo() const {
     return IsValidPlayerID();

@@ -1,3 +1,15 @@
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Map/PlotIndex.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "auto/GameCore/AI/Planning/PlotsOnly.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Cache/Unit/PlotListWithTurns.hpp"
+#include "GameCore/AI/Planning/PlotsOnly.hpp"
+#include "GameCore/AI/Functions.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/Unit/Movement/PlotEntryWithTurns.hpp"
 #include "GameCore/Cache/Unit/InstanceID.inl"
 #include "auto/GameCore/Cache/City/Instance.inl"
 #include "GameCore/Player/Instance.inl"
@@ -184,6 +196,15 @@ namespace GameCore::Cache::Unit {
 
 namespace GameCore::Cache::Unit {
 
+// Linux XP2 RVA 0x28068c0
+const char * Manager::GetTypeName(GameCore::UnitTypes eType) {
+    return GameCore::Types::GetName(eType);
+}
+
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
 // Linux XP2 RVA 0x2807920
 int Manager::GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
     auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
@@ -224,11 +245,6 @@ int Manager::GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::C
         return 0;
     }
     return 0;
-}
-
-// Linux XP2 RVA 0x28068c0
-const char * Manager::GetTypeName(GameCore::UnitTypes eType) {
-    return GameCore::Types::GetName(eType);
 }
 
 // Linux XP2 RVA 0x2805fd0

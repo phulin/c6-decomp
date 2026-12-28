@@ -52,6 +52,10 @@ void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
 
 namespace GameCore::Cache::PlayerWMDs::EventStream {
 
+} // namespace GameCore::Cache::PlayerWMDs::EventStream
+
+namespace GameCore::Cache::PlayerWMDs::EventStream {
+
 // Linux XP2 RVA 0x27f6600
 void Manager::OnWMDCountChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));

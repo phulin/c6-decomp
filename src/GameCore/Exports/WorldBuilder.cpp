@@ -40,6 +40,10 @@ bool WorldBuilder::WriteToSerializationDatabase() {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c946c0
 ::Database::IDatabaseConnection1 * WorldBuilder::CreateSerializationDatabase(const ::Types::IOPath * pszPath) {
     GameCore::WorldBuilder::SerializationDatabase::ErrorCode errorCode;

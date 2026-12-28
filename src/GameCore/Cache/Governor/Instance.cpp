@@ -91,6 +91,10 @@ Instance::Instance() = default;
 
 namespace GameCore::Cache::Governor {
 
+} // namespace GameCore::Cache::Governor
+
+namespace GameCore::Cache::Governor {
+
 // Linux XP2 RVA 0x276cf80
 GameCore::Cache::City::Instance * Instance::GetAssignedCity() const {
     if (m_kVariants.m_AssignedCityID.GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {

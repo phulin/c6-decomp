@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Governor/Instance.hpp"
 #include "auto/GameCore/HashID.inl"
 #include "GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "GameCore/HashID.hpp"
@@ -119,6 +120,17 @@ int32 IPlayerGovernors::lSetTitleConsidered(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a3e90
+int32 IPlayerGovernors::lHasGovernor(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->HasGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27a4360
 int32 IPlayerGovernors::lCanEarnPromotion(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -132,13 +144,6 @@ int32 IPlayerGovernors::lGetTurnsToEstablish(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     const auto typeHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 2);
     lua_pushinteger(L, (typeHash != 0 ? instance->GetTurnsToEstablish(GameCore::HashID(typeHash)) : -1));
-    return 1;
-}
-
-// Linux XP2 RVA 0x27a3e90
-int32 IPlayerGovernors::lHasGovernor(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->HasGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
     return 1;
 }
 

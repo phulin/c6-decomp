@@ -1,3 +1,13 @@
+#include "GameCore/Lua/Args/Handle.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/ContinentTypes.hpp"
+#include "GameCore/Lua/Args/Handle.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/IInstancePlotXY.inl"
+#include "auto/GameCore/Map/Player/Visibility/Instance.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetRevealed.hpp"
 #include "GameCore/Map/IInstanceIsPlot.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "auto/GameCore/Map/Plot/Instance.inl"
@@ -106,6 +116,10 @@ Manager::~Manager() = default;
 
 namespace GameCore::WorldBuilder::Map {
 
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
 // Linux XP2 RVA 0x2d60920
 bool Manager::DoesPlotBorderRiver(const GameCore::PlotCoord & kLocation) {
     auto& instance = GameCore::Map::EditInstance();
@@ -121,6 +135,43 @@ bool Manager::DoesPlotBorderRiver(const GameCore::PlotCoord & kLocation) {
         auto adjacentPlotLocation3 = instance.GetAdjacentPlotLocation(kLocation, static_cast<GameCore::DirectionTypes>(5));
         if (instance.IsPlot(adjacentPlotLocation3)) return (plot3 ? (plot2 ? (nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation)->IsNEOfRiver() : nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation2)->IsWOfRiver() : (plot2 ? (nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation)->IsNEOfRiver() : nWOfRiver | (wOfRiver | nEOfRiver))) | instance.EditPlot(adjacentPlotLocation3)->IsNWOfRiver();
         return (plot3 ? (plot2 ? (nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation)->IsNEOfRiver() : nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation2)->IsWOfRiver() : (plot2 ? (nWOfRiver | (wOfRiver | nEOfRiver)) | instance.EditPlot(adjacentPlotLocation)->IsNEOfRiver() : nWOfRiver | (wOfRiver | nEOfRiver)));
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d60c00
+bool Manager::SetAllRevealed(bool bRevealed, GameCore::PlayerTypes ePlayer) {
+    int result;
+    int result2;
+    if (ePlayer <= static_cast<GameCore::PlayerTypes>(63)) {
+        auto& instance = GameCore::Map::GetInstance();
+        auto& visibility = instance.GetPlayerVisibility().GetVisibility(ePlayer);
+        const auto plotCount = instance.GetPlotCount();
+        if (plotCount > 0) {
+            int i2 = 0;
+            int i3 = 0;
+            do {
+                if (visibility.GetVisibilityCount(i2) <= 0) {
+                    if (visibility.IsRevealed(i2) != bRevealed) {
+                        if ((i3 & 1) == 0) GameCore::WorldBuilder::Command::Manager::GetInstance().StartBlock();
+                        auto& instance2 = GameCore::WorldBuilder::Command::Manager::GetInstance();
+                        instance2.Do<GameCore::WorldBuilder::Map::CommandSetRevealed, bool&, GameCore::PlayerTypes&, GameCore::PlotCoord>(bRevealed, ePlayer, instance.GetPlotXY(i2));
+                        result = 1;
+                    } else {
+                        result = i3;
+                    }
+                    result2 = result;
+                } else {
+                    result2 = i3;
+                }
+                ++i2;
+                i3 = result2;
+            } while (plotCount != (i2 + 1));
+            if ((i3 & 1) == 0) return false;
+            GameCore::WorldBuilder::Command::Manager::GetInstance().EndBlock();
+            return true;
+        }
+        return false;
     }
     return false;
 }

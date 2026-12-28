@@ -54,6 +54,10 @@ void Manager::OnUnitArchaeologyCacheUpdate(const GameCore::Events::CacheEventDat
 
 namespace GameCore::Cache::UnitArchaeology::EventStream {
 
+} // namespace GameCore::Cache::UnitArchaeology::EventStream
+
+namespace GameCore::Cache::UnitArchaeology::EventStream {
+
 // Linux XP2 RVA 0x27fd150
 void Manager::OnUnitArchaeologyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, pkEventData->kUnit1);

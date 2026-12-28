@@ -1,3 +1,22 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/WorldBuilder/City/Functions.hpp"
+#include "auto/GameCore/Requirements/Results.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/WorldBuilder/ValueEntry.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/WorldBuilder/ValueEntry.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/IInstance.inl"
+#include "auto/Data/TypedVariant.inl"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentID.hpp"
@@ -76,6 +95,73 @@ int32 IWorldBuilderCityManager::lRemoveAll(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d3f000
+int32 IWorldBuilderCityManager::lCreate(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        const auto value = lua_tointeger(L, 2);
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) {
+            auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+            auto create = instance.Create(static_cast<GameCore::PlayerTypes>(value), plotCoord);
+            if (create.IsValid()) {
+                lua_pushinteger(L, static_cast<int>(create.GetPlayer()));
+                lua_pushinteger(L, create.GetID());
+                return 2;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d3f3f0
+int32 IWorldBuilderCityManager::lCreateBuilding(lua_State * L) {
+    bool result;
+    GetInstance(L, 1, true);
+    GameCore::Requirements::Results results;
+    auto cityID = GameCore::Lua::Utility::GetCityID(L, 2, 2, nullptr);
+    if (cityID.IsValid()) {
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        const auto value = lua_tointeger(L, 4);
+        GameCore::PlotCoord plotCoord;
+        if (lua_gettop(L) >= 5) GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 5, 0, nullptr);
+        auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+        result = instance.CreateBuilding(cityID, static_cast<GameCore::BuildingTypes>(numberOrHash), value, plotCoord, &results);
+    } else {
+        result = false;
+    }
+    lua_pushboolean(L, result);
+    PushRequirementsResults(L, &results);
+    return 2;
+}
+
+// Linux XP2 RVA 0x2d3f570
+int32 IWorldBuilderCityManager::lCreateDistrict(lua_State * L) {
+    bool result;
+    GetInstance(L, 1, true);
+    GameCore::Requirements::Results results;
+    auto cityID = GameCore::Lua::Utility::GetCityID(L, 2, 2, nullptr);
+    if (cityID.IsValid()) {
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        const auto value = lua_tointeger(L, 4);
+        GameCore::PlotCoord plotCoord;
+        if (lua_gettop(L) >= 5) GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 5, 0, nullptr);
+        auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+        result = instance.CreateDistrict(cityID, static_cast<GameCore::DistrictTypes>(numberOrHash), value, plotCoord, &results);
+    } else {
+        result = false;
+    }
+    lua_pushboolean(L, result);
+    PushRequirementsResults(L, &results);
+    return 2;
+}
+
 // Linux XP2 RVA 0x2d3ef70
 int32 IWorldBuilderCityManager::lGetCity(lua_State * L) {
     if (lua_gettop(L) == 3) {
@@ -93,6 +179,47 @@ int32 IWorldBuilderCityManager::lGetCity(lua_State * L) {
         return 0;
     }
     return 0;
+}
+
+// Linux XP2 RVA 0x2d3f0d0
+int32 IWorldBuilderCityManager::lRemove(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        auto cityID = GameCore::Lua::Utility::GetCityID(L, 2, 0, nullptr);
+        if (cityID.IsValid()) {
+            auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+            instance.Remove(cityID);
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d3f140
+int32 IWorldBuilderCityManager::lRemoveAt(lua_State * L) {
+    if (lua_gettop(L) >= 2) {
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+            auto* cityAt = GameCore::City::CManager::GetCityAt(plotCoord);
+            if (cityAt) {
+                auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+                instance.Remove(cityAt->GetComponentID());
+                return 0;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d3f4e0
+int32 IWorldBuilderCityManager::lRemoveBuilding(lua_State * L) {
+    GetInstance(L, 1, true);
+    auto cityID = GameCore::Lua::Utility::GetCityID(L, 2, 1, nullptr);
+    lua_pushboolean(L, cityID.IsValid() && GameCore::WorldBuilder::City::Manager::GetInstance().RemoveBuilding(cityID, static_cast<GameCore::BuildingTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3))));
+    return 1;
 }
 
 } // namespace GameCore::Lua

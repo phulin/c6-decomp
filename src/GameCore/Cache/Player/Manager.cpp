@@ -1,3 +1,7 @@
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Player/ManagerLocalPlayer.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "auto/GameCore/Cache/Player/Manager.inl"
 #include "GameCore/Cache/Player/Functions.hpp"
 #include "GameCore/Player/Functions.hpp"
@@ -69,15 +73,6 @@ void Manager::Uninitialize() {
 
 
 
-// Linux XP2 RVA 0x27e3e30
-void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
-    m_eLocalPlayer = pkManager->GetLocalPlayer();
-    m_eLocalObserver = pkManager->GetLocalObserver();
-    for (const PlayerTypes ePlayer : pkManager->GetWasEverAliveIDs())
-        EditPlayer(ePlayer).Update(&pkManager->GetPlayer(ePlayer), bUpdateChildObjects, bSyncCheck);
-    UpdateLists();
-}
-
 } // namespace GameCore::Cache::Player
 
 namespace GameCore::Cache::Player {
@@ -105,12 +100,9 @@ bool Manager::IsMajor(GameCore::PlayerTypes ePlayer) const {
     return false;
 }
 
-// Linux XP2 RVA 0x27e4100
-void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntry & kEventData, bool bUpdateChildObjects) {
-    m_eLocalPlayer = kEventData.m_eLocalPlayer;
-    m_eLocalObserver = kEventData.m_eLocalObserver;
-    UpdateLists();
-}
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
 
 } // namespace GameCore::Cache::Player
 
@@ -134,6 +126,13 @@ void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerInitializ
             }
         }
     }
+    UpdateLists();
+}
+
+// Linux XP2 RVA 0x27e4100
+void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntry & kEventData, bool bUpdateChildObjects) {
+    m_eLocalPlayer = kEventData.m_eLocalPlayer;
+    m_eLocalObserver = kEventData.m_eLocalObserver;
     UpdateLists();
 }
 

@@ -178,6 +178,44 @@ bool PlayerCulture::RequestClearSlot(int iSlotIndex) {
 
 namespace GameCore::Exports {
 
+// Linux XP2 RVA 0x2c8ead0
+int PlayerCulture::GetCultureCost(GameCore::CivicTypes eCivic) const {
+    auto* at = GameCore::Definitions::GetCivicDefinitions().At(static_cast<unsigned int>(eCivic));
+    if (at) {
+        if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetCultureCost(static_cast<GameCore::CivicTypes>(at->GetCollectionIndex()));
+        return m_pkPlayerCulture->GetCultureCost(static_cast<GameCore::CivicTypes>(at->GetCollectionIndex()));
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2c8e3a0
+int PlayerCulture::GetCurrentGovernment() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetCurrentGovernment();
+    return static_cast<int>(m_pkPlayerCulture->GetCurrentGovernment());
+}
+
+// Linux XP2 RVA 0x2c8e890
+int PlayerCulture::GetProgressingCivic() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetProgressingCivic();
+    return static_cast<int>(m_pkPlayerCulture->GetProgressingCivic());
+}
+
+// Linux XP2 RVA 0x2c8e600
+int PlayerCulture::GetSlotPolicy(int iSlotIndex) const {
+    if (m_pkCachePlayerCulture) return static_cast<int>(m_pkCachePlayerCulture->GetSlotPolicy(iSlotIndex));
+    return static_cast<int>(m_pkPlayerCulture->GetSlotPolicy(iSlotIndex));
+}
+
+// Linux XP2 RVA 0x2c8e5e0
+int PlayerCulture::GetSlotType(int iSlotIndex) const {
+    if (m_pkCachePlayerCulture) return static_cast<int>(m_pkCachePlayerCulture->GetSlotType(iSlotIndex));
+    return static_cast<int>(m_pkPlayerCulture->GetSlotType(iSlotIndex));
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8e4b0
 bool PlayerCulture::CanChangeGovernment(GameCore::HashID governmentHash) const {
     auto& governmentDefinitions = GameCore::Definitions::GetGovernmentDefinitions();
@@ -198,22 +236,6 @@ bool PlayerCulture::CanSlotPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) 
     return false;
 }
 
-// Linux XP2 RVA 0x2c8ead0
-int PlayerCulture::GetCultureCost(GameCore::CivicTypes eCivic) const {
-    auto* at = GameCore::Definitions::GetCivicDefinitions().At(static_cast<unsigned int>(eCivic));
-    if (at) {
-        if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetCultureCost(static_cast<GameCore::CivicTypes>(at->GetCollectionIndex()));
-        return m_pkPlayerCulture->GetCultureCost(static_cast<GameCore::CivicTypes>(at->GetCollectionIndex()));
-    }
-    return -1;
-}
-
-// Linux XP2 RVA 0x2c8e3a0
-int PlayerCulture::GetCurrentGovernment() const {
-    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetCurrentGovernment();
-    return static_cast<int>(m_pkPlayerCulture->GetCurrentGovernment());
-}
-
 // Linux XP2 RVA 0x2c8e810
 int PlayerCulture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
     auto& policyDefinitions = GameCore::Definitions::GetPolicyDefinitions();
@@ -223,24 +245,6 @@ int PlayerCulture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
         return m_pkPlayerCulture->GetEnactPolicyCost(static_cast<GameCore::PolicyTypes>(value->GetCollectionIndex()));
     }
     return -1;
-}
-
-// Linux XP2 RVA 0x2c8e890
-int PlayerCulture::GetProgressingCivic() const {
-    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetProgressingCivic();
-    return static_cast<int>(m_pkPlayerCulture->GetProgressingCivic());
-}
-
-// Linux XP2 RVA 0x2c8e600
-int PlayerCulture::GetSlotPolicy(int iSlotIndex) const {
-    if (m_pkCachePlayerCulture) return static_cast<int>(m_pkCachePlayerCulture->GetSlotPolicy(iSlotIndex));
-    return static_cast<int>(m_pkPlayerCulture->GetSlotPolicy(iSlotIndex));
-}
-
-// Linux XP2 RVA 0x2c8e5e0
-int PlayerCulture::GetSlotType(int iSlotIndex) const {
-    if (m_pkCachePlayerCulture) return static_cast<int>(m_pkCachePlayerCulture->GetSlotType(iSlotIndex));
-    return static_cast<int>(m_pkPlayerCulture->GetSlotType(iSlotIndex));
 }
 
 // Linux XP2 RVA 0x2c8e3e0

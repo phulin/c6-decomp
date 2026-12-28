@@ -105,6 +105,38 @@ bool Resources::HasResource(GameCore::ResourceTypes resource) const {
 
 namespace GameCore::Cache::Player {
 
+// Linux XP2 RVA 0x27e8200
+void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceArray & kList) {
+    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().GetResourcesExtractedByCity(cityID, kList);
+}
+
+// Linux XP2 RVA 0x27e8240
+void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceSummaryArray & kList) {
+    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().GetResourcesExtractedByCity(cityID, kList);
+}
+
+// Linux XP2 RVA 0x27e8160
+bool Resources::IsResourceBanned(GameCore::ResourceTypes resource) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().IsBannedResource(resource) != 0;
+}
+
+// Linux XP2 RVA 0x27e8190
+bool Resources::IsResourceExtractableAt(const GameCore::Cache::Map::Plot::Instance * plot) const {
+    auto* map = GameCore::Context::Globals::GetMap();
+    auto* plot2 = map->GetPlot(plot->GetX(), plot->GetY());
+    auto& resources = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources();
+    return resources.IsResourceExtractableAt(plot2);
+}
+
+// Linux XP2 RVA 0x27e8130
+bool Resources::IsResourceVisible(GameCore::ResourceTypes resource) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().IsResourceVisible(resource);
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27e7f50
 int Resources::GetBonusResourcePerTurn(GameCore::ResourceTypes resource) const {
     return m_kValues.m_aBonusResourcePerTurn[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
@@ -141,37 +173,9 @@ int Resources::GetResourceStockpileCap(GameCore::ResourceTypes eResource) const 
     return m_kValues.m_aiResourceStockpileCap[static_cast<unsigned long>(GameCore::Types::GetIndex(eResource))];
 }
 
-// Linux XP2 RVA 0x27e8200
-void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceArray & kList) {
-    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().GetResourcesExtractedByCity(cityID, kList);
-}
-
-// Linux XP2 RVA 0x27e8240
-void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceSummaryArray & kList) {
-    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().GetResourcesExtractedByCity(cityID, kList);
-}
-
 // Linux XP2 RVA 0x27e7f80
 int Resources::GetUnitResourceDemandPerTurn(GameCore::ResourceTypes resource) const {
     return m_kValues.m_aUnitResourceDemandPerTurn[static_cast<unsigned long>(GameCore::Types::GetIndex(resource))];
-}
-
-// Linux XP2 RVA 0x27e8160
-bool Resources::IsResourceBanned(GameCore::ResourceTypes resource) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().IsBannedResource(resource) != 0;
-}
-
-// Linux XP2 RVA 0x27e8190
-bool Resources::IsResourceExtractableAt(const GameCore::Cache::Map::Plot::Instance * plot) const {
-    auto* map = GameCore::Context::Globals::GetMap();
-    auto* plot2 = map->GetPlot(plot->GetX(), plot->GetY());
-    auto& resources = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources();
-    return resources.IsResourceExtractableAt(plot2);
-}
-
-// Linux XP2 RVA 0x27e8130
-bool Resources::IsResourceVisible(GameCore::ResourceTypes resource) const {
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetResources().IsResourceVisible(resource);
 }
 
 } // namespace GameCore::Cache::Player

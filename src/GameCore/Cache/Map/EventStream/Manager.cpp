@@ -1,3 +1,10 @@
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/Cache/Map/EventStream/Functions.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
@@ -147,6 +154,16 @@ void Manager::OnRouteChanged(uint hEvent, const GameCore::Events::EventData1 * p
 
 namespace GameCore::Cache::Map::EventStream {
 
+// Linux XP2 RVA 0x27bcb40
+void Manager::OnResourceRemovedFromMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(1), pkEventData->kLocation);
+    PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, GameCore::Cache::Context::GetLocalObserver(), static_cast<GameCore::VisibilityLayerTypes>(-780130161));
+}
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream {
+
 // Linux XP2 RVA 0x27bcca0
 void Manager::OnImprovementVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventVariantMap) {
@@ -171,12 +188,6 @@ void Manager::OnPlotVisibilityChanged(uint hEvent, const GameCore::Events::Event
     }
 }
 
-// Linux XP2 RVA 0x27bcb40
-void Manager::OnResourceRemovedFromMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(1), pkEventData->kLocation);
-    PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, GameCore::Cache::Context::GetLocalObserver(), static_cast<GameCore::VisibilityLayerTypes>(-780130161));
-}
-
 // Linux XP2 RVA 0x27bcb90
 void Manager::OnResourceVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventVariantMap) {
@@ -197,6 +208,25 @@ void Manager::OnRouteRemovedFromMap(uint hEvent, const GameCore::Events::EventDa
 // Linux XP2 RVA 0x27bcea0
 void Manager::OnRouteAddedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(15), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bd2c0
+void Manager::PublishAdjacentMapPlotImprovementYieldCacheUpdate(uint hEvent, const GameCore::PlotCoord & kLocation) {
+    auto& instance = GameCore::Map::EditInstance();
+    if (instance.GetPlot(kLocation)) {
+        int i2 = 0;
+        do {
+            auto adjacentPlotLocation = instance.GetAdjacentPlotLocation(kLocation, static_cast<GameCore::DirectionTypes>(i2));
+            if (adjacentPlotLocation.IsValid()) {
+                auto* plot = instance.GetPlot(adjacentPlotLocation);
+                if (plot) {
+                    if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) PublishMapPlotImprovementYieldCacheUpdate(hEvent, adjacentPlotLocation, true);
+                }
+            }
+            ++i2;
+        } while ((i2 + 1) != 6);
+        return;
+    }
 }
 
 } // namespace GameCore::Cache::Map::EventStream

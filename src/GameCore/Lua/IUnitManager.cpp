@@ -1,3 +1,10 @@
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Unit/IInstanceComponentID.inl"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Rules/Units/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -206,6 +213,10 @@ int32 IUnitManager::lRestoreUnitAttacks(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ce5440
 int32 IUnitManager::lCanFormMilitaryFormation(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
@@ -229,6 +240,23 @@ int32 IUnitManager::lGetOperationTypeName(lua_State * L) {
     }
     lua_pushstring(L, GameCore::Types::GetName(static_cast<GameCore::UnitOperationTypes>(result)));
     return 1;
+}
+
+// Linux XP2 RVA 0x2ce54e0
+int32 IUnitManager::lReportActivation(lua_State * L) {
+    const auto value = lua_gettop(L);
+    if (value > 0) {
+        auto* instance = GameCore::Lua::IUnit::GetInstance(L, 1, true);
+        if (instance) {
+            GameCore::Reporting::Event::Type typeValue(0x981a9186, (value >= 2 ? GameCore::Lua::Utility::GetNumberOrHash(L, 2) : 0));
+            GameCore::Reporting::Value value2(0xf0548bb7, instance->GetComponentID());
+            auto& localPlayerVisibility = GameCore::Context::Globals::GetLocalPlayerVisibility();
+            GameCore::Reporting::Event::Send(typeValue, value2, GameCore::Reporting::Value(0x6e3a8f43, localPlayerVisibility.IsVisible(instance->GetLocation())));
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ce4d60

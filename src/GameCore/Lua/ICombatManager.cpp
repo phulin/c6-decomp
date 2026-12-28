@@ -47,6 +47,10 @@ int32 ICombatManager::lSimulatePriorityAttackInto(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ca6f30
 int32 ICombatManager::lGetBestInterceptor(lua_State * L) {
     auto* unitInstance = GameCore::Lua::Utility::GetUnitInstance(L, 1);

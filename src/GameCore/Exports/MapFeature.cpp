@@ -11,6 +11,10 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8ae00
 void MapFeature::Destroy() {
     DecrementReference();

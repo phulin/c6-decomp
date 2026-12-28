@@ -1,3 +1,8 @@
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "GameCore/DefinitionTypes/TypeHash.hpp"
 #include "GameCore/Cache/Lua/IDefinitions.hpp"
 #include "GameCore/Lua/API.hpp"
 
@@ -18,6 +23,32 @@ int IDefinitions::pRegister(lua_State* L) {
     hks_pushnamedcclosure(L, lGetTypeName, 0, "lGetTypeName", 0);
     lua_setfield(L, -2, "GetTypeName");
     lua_pop(L, 1);
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2780460
+int32 IDefinitions::lGetTypeHash(lua_State * L) {
+    if (lua_gettop(L) >= 2) {
+        const auto value = lua_tointeger(L, 1);
+        GameCore::HashID hashID(lua_tointeger(L, 2));
+        if (hashID.IsHash()) {
+            lua_pushinteger(L, hashID.ID);
+            return 1;
+        }
+        if (hashID.IsIndex()) {
+            const auto typeHashFromIndex = GameCore::Cache::Lua::GetTypeHashFromIndex(static_cast<GameCore::DefinitionTypes::TypeHash>(value), hashID.ID);
+            if (typeHashFromIndex != 0) {
+                lua_pushinteger(L, typeHashFromIndex);
+                return 1;
+            }
+            return 0;
+        }
+        return 0;
+    }
     return 0;
 }
 

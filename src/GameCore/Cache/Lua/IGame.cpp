@@ -1,3 +1,14 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "auto/GameCore/Cache/District/Instance.inl"
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/Cache/City/Manager.hpp"
+#include "GameCore/Cache/Unit/InstanceOwner.inl"
+#include "GameCore/Cache/Unit/InstanceID.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Cache/Lua/IGameFalloutManager.hpp"
 #include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Lua/IGameDiplomacy.hpp"
@@ -206,6 +217,27 @@ int32 IGame::lGetPhaseSound(lua_State * L) {
 } // namespace GameCore::Cache::Lua
 
 namespace GameCore::Cache::Lua {
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2788550
+const GameCore::Cache::City::Instance * IGame::GetCityCenterAtPlot(const GameCore::PlotCoord & kLocation) {
+    if (kLocation.IsValid()) {
+        auto district = GameCore::Cache::Context::GetMap().GetCities().GetDistrict(kLocation);
+        if (district.IsValid()) {
+            auto* district2 = GameCore::Cache::City::Manager::GetDistrict(district);
+            if (district2) {
+                if (district2->IsCityCenter()) return GameCore::Cache::City::Manager::GetCity(district2->GetCityID());
+                return nullptr;
+            }
+            return nullptr;
+        }
+        return nullptr;
+    }
+    return nullptr;
+}
 
 // Linux XP2 RVA 0x2787900
 int32 IGame::lGetGreatWorkPlayer(lua_State * L) {

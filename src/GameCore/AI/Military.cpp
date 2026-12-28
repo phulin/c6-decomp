@@ -1435,6 +1435,10 @@ void Military::ScriptForceUpdateTargets() {
 
 namespace GameCore::AI {
 
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x214d100
 void Military::AddUnitToScriptedOperation(GameCore::IDType operationId, GameCore::IDType unitId) {
     auto* value = m_activeOperations.Find(operationId);

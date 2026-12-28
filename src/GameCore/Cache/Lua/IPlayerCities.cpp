@@ -72,12 +72,6 @@ int32 IPlayerCities::lGetCapitalCity(lua_State * L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x279ef10
-int32 IPlayerCities::lGetCount(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
-    return 1;
-}
-
 // Linux XP2 RVA 0x279f000
 int32 IPlayerCities::lGetFirstRangedAttackCity(lua_State * L) {
     GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetFirstRangedAttackCity());
@@ -87,6 +81,16 @@ int32 IPlayerCities::lGetFirstRangedAttackCity(lua_State * L) {
 // Linux XP2 RVA 0x279efd0
 int32 IPlayerCities::lGetNextCapturedCity(lua_State * L) {
     GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetNextCapturedCity());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279ef10
+int32 IPlayerCities::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
     return 1;
 }
 

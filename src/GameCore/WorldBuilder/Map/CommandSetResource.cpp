@@ -21,6 +21,10 @@ uint CommandSetResource::GetType() const {
 
 namespace GameCore::WorldBuilder::Map {
 
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
 // Linux XP2 RVA 0x2d5f2e0
 bool CommandSetResource::CanRedo() const {
     return IsValidPlot();

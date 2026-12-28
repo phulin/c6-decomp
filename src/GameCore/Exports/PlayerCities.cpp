@@ -1,3 +1,13 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/Interfaces/IPlayerCities1.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "GameCore/Cache/City/Instance.hpp"
+#include "auto/GameCore/Player/Cities.inl"
+#include "auto/GameCore/Cache/City/Instance.inl"
+#include "auto/GameCore/City/Instance.inl"
+#include "GameCore/AI/CityPlotReservationInfo.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/Player/Cities.inl"
 #include "GameCore/Exports/City.hpp"
 #include "GameCore/Exports/Context.hpp"
@@ -83,6 +93,10 @@ GameCore::Interfaces::ICity1 * PlayerCities::Find(GameCore::IDType id) const {
     if (value2) return new GameCore::Exports::City(value2);
     return nullptr;
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
 
 } // namespace GameCore::Exports
 

@@ -82,20 +82,6 @@ int32 IDealManager::lCopyIncomingToOutgoingWorkingDeal(lua_State * L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cab280
-int32 IDealManager::lEnactWorkingDeal(lua_State * L) {
-    int result;
-    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 1);
-    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
-    if (playerInstance) {
-        result = static_cast<int>((playerInstance2 ? GameCore::Diplomacy::Deal::Manager::EnactWorkingDeal(playerInstance->GetID(), playerInstance2->GetID(), nullptr) : static_cast<GameCore::Diplomacy::Deal::ValidationResult>(0)));
-    } else {
-        result = 0;
-    }
-    lua_pushinteger(L, result);
-    return 1;
-}
-
 // Linux XP2 RVA 0x2cab0f0
 int32 IDealManager::lGetWorkingDeal(lua_State * L) {
     const auto value = lua_tointeger(L, 1);
@@ -113,6 +99,24 @@ int32 IDealManager::lGetWorkingDeal(lua_State * L) {
         return 0;
     }
     return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cab280
+int32 IDealManager::lEnactWorkingDeal(lua_State * L) {
+    int result;
+    auto* playerInstance = GameCore::Lua::IPlayer::GetPlayerInstance(L, 1);
+    auto* playerInstance2 = GameCore::Lua::IPlayer::GetPlayerInstance(L, 2);
+    if (playerInstance) {
+        result = static_cast<int>((playerInstance2 ? GameCore::Diplomacy::Deal::Manager::EnactWorkingDeal(playerInstance->GetID(), playerInstance2->GetID(), nullptr) : static_cast<GameCore::Diplomacy::Deal::ValidationResult>(0)));
+    } else {
+        result = 0;
+    }
+    lua_pushinteger(L, result);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cab3c0

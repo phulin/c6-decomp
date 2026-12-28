@@ -87,6 +87,10 @@ bool TradeManager::HasActiveRoute(GameCore::PlotCoord plotLocation) const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c92f20
 bool TradeManager::CanStartRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID) const {
     GameCore::Player::CityID cityID(originCityPlayer, originCityID);

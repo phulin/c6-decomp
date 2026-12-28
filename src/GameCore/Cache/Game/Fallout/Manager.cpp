@@ -70,6 +70,10 @@ void Manager::UpdateFallout(const GameCore::Cache::Game::Fallout::EventStream::F
 
 namespace GameCore::Cache::Game::Fallout {
 
+} // namespace GameCore::Cache::Game::Fallout
+
+namespace GameCore::Cache::Game::Fallout {
+
 // Linux XP2 RVA 0x2752290
 bool Manager::GetFalloutPreventsWork(int iPlotID) {
     if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].bPreventWork;

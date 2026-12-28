@@ -150,6 +150,10 @@ int32 ITradeManager::lCanStartRouteWithResource(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27ab7f0
 int32 ITradeManager::lCanStartRoute(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

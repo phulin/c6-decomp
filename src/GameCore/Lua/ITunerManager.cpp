@@ -21,6 +21,10 @@ void ITunerManager::RegisterMembers(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2d3ec40
 int32 ITunerManager::lRequestUpdate(lua_State * L) {
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x2b5a0873, (lua_gettop(L) > 0 ? GameCore::Lua::Utility::GetNumberOrHash(L, 1) : 0)));

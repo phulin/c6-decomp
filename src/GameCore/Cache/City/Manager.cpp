@@ -150,6 +150,10 @@ const GameCore::Cache::City::Instance * Manager::GetCityAt(const GameCore::PlotC
 
 namespace GameCore::Cache::City {
 
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
 // Linux XP2 RVA 0x271c3f0
 const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(const GameCore::PlotCoord & kLocation) {
     return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(kLocation));

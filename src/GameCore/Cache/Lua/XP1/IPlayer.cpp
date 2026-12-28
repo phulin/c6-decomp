@@ -26,6 +26,10 @@ namespace GameCore::Cache::Lua::XP1 {
 
 namespace GameCore::Cache::Lua::XP1 {
 
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
 // Linux XP2 RVA 0x280ed20
 int32 IPlayer::lIsFreeCities(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);

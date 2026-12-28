@@ -103,6 +103,10 @@ bool PlayerTechs::HasTech(GameCore::TechTypes eType) const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c90760
 uint PlayerTechs::GetResearchQueueSize() const {
     if (m_pkPlayerTechs) return m_pkPlayerTechs->GetResearchQueue().GetSize();

@@ -93,6 +93,10 @@ void IWorldBuilderMapManager::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2d43470
 int32 IWorldBuilderMapManager::lCanPlaceImprovement(lua_State * L) {
     bool result;

@@ -61,6 +61,10 @@ void Manager::OnPlayerInfluenceCacheUpdate(const GameCore::Events::CacheEventDat
 
 namespace GameCore::Cache::PlayerInfluence::EventStream {
 
+} // namespace GameCore::Cache::PlayerInfluence::EventStream
+
+namespace GameCore::Cache::PlayerInfluence::EventStream {
+
 // Linux XP2 RVA 0x27e0830
 void Manager::OnInfluenceChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventData->kCity1.IsValid()) {

@@ -117,6 +117,17 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+// Linux XP2 RVA 0x2cbd690
+int32 IGameGreatPeople::lRecruitPerson(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    instance->RecruitPerson(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::GreatPersonIndividualTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3)));
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cbd6e0
 int32 IGameGreatPeople::lCreatePerson(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -127,13 +138,6 @@ int32 IGameGreatPeople::lCreatePerson(lua_State * L) {
         instance->CreatePerson(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::GreatPersonIndividualTypes>(numberOrHash), plotCoord);
         return 0;
     }
-    return 0;
-}
-
-// Linux XP2 RVA 0x2cbd690
-int32 IGameGreatPeople::lRecruitPerson(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    instance->RecruitPerson(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::GreatPersonIndividualTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3)));
     return 0;
 }
 

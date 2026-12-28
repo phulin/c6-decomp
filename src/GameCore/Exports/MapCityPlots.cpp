@@ -1,3 +1,8 @@
+#include "auto/GameCore/Player/CityID.inl"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -76,6 +81,24 @@ uint MapCityPlots::GetPurchasedPlots(const GameCore::Player::CityID & kID, GameC
     if (m_pkMapCityPlots) return m_pkMapCityPlots->GetPurchasedPlots(kID, kOutput);
     if (m_pkCacheMapCityPlots) return m_pkCacheMapCityPlots->GetPurchasedPlots(kID, kOutput);
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8ac60
+GameCore::Player::CityID MapCityPlots::GetPurchasedByCityID(const GameCore::PlotCoord & kLocation) const {
+    if (m_pkMapCityPlots) return m_pkMapCityPlots->GetPurchasedByCityID(kLocation);
+    if (m_pkCacheMapCityPlots) return m_pkCacheMapCityPlots->GetPurchasedByCityID(kLocation);
+    return GameCore::Player::CityID();
+}
+
+// Linux XP2 RVA 0x2c8ac00
+GameCore::Player::CityID MapCityPlots::GetWorkingCityID(const GameCore::PlotCoord & kLocation) const {
+    if (m_pkMapCityPlots) return m_pkMapCityPlots->GetWorkingCityID(kLocation);
+    if (m_pkCacheMapCityPlots) return m_pkCacheMapCityPlots->GetWorkingCityID(kLocation);
+    return GameCore::Player::CityID();
 }
 
 } // namespace GameCore::Exports

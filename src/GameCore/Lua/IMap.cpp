@@ -1,3 +1,7 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/Map/UnitContainer.inl"
+#include "GameCore/Lua/IMapPlotUnitList.hpp"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Map/IInstanceIsPlot.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "GameCore/Functions.hpp"
@@ -268,6 +272,21 @@ int32 IMap::lIsWrapY(lua_State * L) {
 } // namespace GameCore::Lua
 
 namespace GameCore::Lua {
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc38c0
+int32 IMap::lGetPlotLocation(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
+        lua_pushinteger(L, plotCoord.x);
+        lua_pushinteger(L, plotCoord.y);
+        return 2;
+    }
+    return 0;
+}
 
 // Linux XP2 RVA 0x2cc39c0
 int32 IMap::lIsPlot(lua_State * L) {

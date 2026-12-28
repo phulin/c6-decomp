@@ -135,6 +135,10 @@ bool MapFeatureManager::IsErupting(int iPlotIndex, GameCore::RandomEventSeverity
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8b3a0
 bool MapFeatureManager::CanSufferEruption(int iPlotIndex) const {
     if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetNumEruptions();

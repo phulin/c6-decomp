@@ -911,6 +911,10 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cc8640
 int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

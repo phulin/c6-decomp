@@ -26,6 +26,10 @@ bool CommandRemoveBuilding::Undo() {
 
 namespace GameCore::WorldBuilder::City {
 
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
 // Linux XP2 RVA 0x2d59130
 bool CommandRemoveBuilding::CanUndo() const {
     return IsValidPlayer();

@@ -58,6 +58,10 @@ int32 IHallofFame::lAdjustDataSetValue(lua_State * L) {
     return 0;
 }
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cc1e60
 int32 IHallofFame::lGetCityObject(lua_State * L) {
     auto* instance = EditInstance();

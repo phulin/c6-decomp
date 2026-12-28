@@ -1,3 +1,10 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Map/Plot/CityAttributes.inl"
 #include "GameCore/Cache/Map/CityPlots.hpp"
@@ -98,3 +105,35 @@ void CityPlots::DeallocateAttributes(uint uiIndex) {
 namespace GameCore::Cache::Map {
 CityPlots::~CityPlots() = default;
 }
+
+namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x27bb440
+const GameCore::Cache::City::Instance * CityPlots::GetPurchasedByCity(const GameCore::PlotCoord & kLocation) const {
+    auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);
+    if (plot) {
+        auto owningCity = plot->GetCityAttributes().GetOwningCity();
+        if (owningCity.IsValid()) {
+            auto& cities = GameCore::Cache::Context::GetPlayer(owningCity.GetOwner()).GetCities();
+            return cities.Find(owningCity.GetID());
+        }
+        return nullptr;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x27bb370
+const GameCore::Cache::City::Instance * CityPlots::GetWorkingCity(const GameCore::PlotCoord & kLocation) const {
+    auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);
+    if (plot) {
+        auto workingCity = plot->GetCityAttributes().GetWorkingCity();
+        if (workingCity.IsValid()) {
+            auto& cities = GameCore::Cache::Context::GetPlayer(workingCity.GetOwner()).GetCities();
+            return cities.Find(workingCity.GetID());
+        }
+        return nullptr;
+    }
+    return nullptr;
+}
+
+} // namespace GameCore::Cache::Map
