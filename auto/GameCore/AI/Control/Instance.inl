@@ -36,6 +36,3 @@ inline void Instance::SetRunPriority(ControlPriority priority) {
 }
 }
 inline GameCore::AI::Control::ControlPriority GameCore::AI::Control::Instance::GetRecruitPriority() const { return m_recruitPriority; }
-namespace GameCore::AI::Control {
-inline Instance::~Instance() = default;
-}

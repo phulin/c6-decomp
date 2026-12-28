@@ -45,3 +45,22 @@ inline int ClampToPositveInt(int64 iNum) {
     return std::numeric_limits<int>::max();
 }
 }
+namespace GameCore::Utilities {
+inline const Data::TypedVariant * FindVariant(const Data::TypedVariantKeyedContainer & kParameters,
+                                       uint uiParamType, uint uiParamTypeAlias) {
+    const Data::TypedVariant * pkVariant = kParameters.FindVariant(uiParamType);
+    if (pkVariant) return pkVariant;
+    return kParameters.FindVariant(uiParamTypeAlias);
+}
+}
+namespace GameCore::Utilities {
+inline uint MakeChecksum(const void * pvData, uint uiSize) {
+    return GetLazyHasher().Calc(pvData, static_cast<std::int32_t>(uiSize), UINT32_MAX);
+}
+}
+namespace GameCore::Utilities {
+inline float Range(float fNum, float fLow, float fHigh) {
+    if (fNum < fLow) return fLow;
+    return fNum > fHigh ? fHigh : fNum;
+}
+}

@@ -40,3 +40,6 @@ GameCore::AI::DiplomaticTrust Diplomatic::GetTrustFrom(GameCore::PlayerTypes ePl
 }
 
 } // namespace GameCore::Cache::AI
+
+void GameCore::Cache::AI::Diplomatic::Uninitialize() {
+}

@@ -32,3 +32,9 @@ inline GameCore::FixedPoint RandomEvents::GetFireClimateIncreasedChance() const 
 }
 inline void GameCore::Game::RandomEvents::Uninitialize() {
 }
+namespace GameCore::Game {
+inline int RandomEvents::DestroyImprovement(int plot) {
+    PlayerTypes owner;
+    return DestroyImprovement(plot, owner);
+}
+}

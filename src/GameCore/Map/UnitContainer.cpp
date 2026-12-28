@@ -19,28 +19,15 @@ namespace GameCore::Map {
 UnitContainer::UnitContainer()
     : m_uiWidth(0), m_uiHeight(0), m_kAllocator(::Platform::StaticHeapAllocator<51, 0>()) {}
 
-// Linux XP2 RVA 0x2167940
-int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p) const { return GetUnitCount(p.x, p.y); }
 
-// Linux XP2 RVA 0x27b5c20
-int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p, uint layer) const {
-    return GetUnitCount(p.x, p.y, layer);
-}
 
-// Linux XP2 RVA 0x27b5c30
-int UnitContainer::GetUnitCountByIndex(const GameCore::PlotCoord & p, int index) const {
-    return GetUnitCountByIndex(p.x, p.y, index);
-}
 
-// Linux XP2 RVA 0x27f3fa0
-void UnitContainer::AddUnit(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p, uint layer) {
-    AddUnit(id, p.x, p.y, layer);
-}
 
-// Linux XP2 RVA 0x27f4010
-uint UnitContainer::RemoveUnit(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p, uint layer) {
-    return RemoveUnit(id, p.x, p.y, layer);
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2a4dd00
 GameCore::Map::SparseComponentIDGrid * UnitContainer::AddLayer(uint layer) {

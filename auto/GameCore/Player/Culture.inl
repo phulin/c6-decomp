@@ -690,3 +690,8 @@ inline GameCore::Player::GovernmentSlot Culture::GetAppropriatePreviousGovernmen
     return kSlot;
 }
 }
+namespace GameCore::Player {
+inline int Culture::GetTurnsLeft(CivicTypes eCivic) const {
+    return GetTurnsLeft(eCivic, GetCultureYield());
+}
+}

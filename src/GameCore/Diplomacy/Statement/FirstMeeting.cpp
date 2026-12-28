@@ -127,13 +127,7 @@ FirstMeeting* FirstMeeting::Create(Types::Type eStatementTypeID, PlayerTypes eFr
     return statement;
 }
 
-// Linux XP2 RVA 0x291a2b0
-FirstMeeting* FirstMeeting::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    auto* statement = static_cast<FirstMeeting*>(Create(Types::Type::GREETING));
-    statement->SetFromPlayer(eFromPlayer);
-    statement->SetToPlayer(eToPlayer);
-    return statement;
-}
+
 
 // Linux XP2 RVA 0x291a2f0
 void FirstMeeting::Register() {

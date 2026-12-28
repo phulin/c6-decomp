@@ -118,3 +118,20 @@ inline int Builder::GetNumImprovements(ImprovementTypes improvement, PlayerTypes
     return count;
 }
 }
+namespace GameCore::Map::Improvement {
+inline bool Builder::SetDistrictType(int iX, int iY, GameCore::DistrictTypes eNewValue,
+                              GameCore::PlayerTypes eBuilder) {
+    return SetDistrictType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eBuilder);
+}
+}
+namespace GameCore::Map::Improvement {
+inline bool Builder::SetWonderType(int iX, int iY, GameCore::BuildingTypes eNewValue,
+                            GameCore::PlayerTypes eBuilder) {
+    return SetWonderType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eBuilder);
+}
+}
+namespace GameCore::Map::Improvement {
+inline void Builder::SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer) {
+    SetImprovementPillaged(Context::Globals::EditMap()->EditPlot(iX, iY), bPillaged, ePillagingPlayer);
+}
+}

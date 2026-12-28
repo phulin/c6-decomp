@@ -55,11 +55,7 @@ GameCore::ResourceTypes GameCore::Map::Resource::Manager::GetVisibleResource(Gam
     return GetVisibleResource(GameCore::Context::Globals::GetPlayer(ePlayer), eResource);
 }
 
-// Linux XP2 RVA 0x2bcba50
-GameCore::ResourceTypes GameCore::Map::Resource::Manager::GetVisibleResource(
-    const GameCore::Player::Instance& kPlayer, GameCore::ResourceTypes eResource) {
-    return kPlayer.GetResources().GetVisibleResource(eResource);
-}
+
 
 // Linux XP2 RVA 0x2bcba70
 bool GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(

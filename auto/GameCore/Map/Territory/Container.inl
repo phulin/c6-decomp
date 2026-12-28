@@ -117,3 +117,8 @@ inline int Container::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
 namespace GameCore::Map::Territory {
 inline Container::~Container() = default;
 }
+namespace GameCore::Map {
+inline const GameCore::Map::Territory::Container & Territory::Container::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Territory::Container*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+}

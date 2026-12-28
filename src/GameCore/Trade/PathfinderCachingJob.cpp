@@ -29,11 +29,6 @@ void PathfinderCachingJob::Execute(const uint32 threadID) {
     (void)threadID;
 }
 
-// Linux XP2 RVA 0x2bf96e0
-void PathfinderCachingJob::Execute(MovementPathFinder * pkPathfinder, PathfinderCachingJob::WorkEntry & kEntry) {
-    if (pkPathfinder && Movement::TestPath(pkPathfinder, kEntry.m_eOriginPlayer, kEntry.m_kOrigin,
-                                           kEntry.m_kDestination, 0, &m_kResults) && kEntry.m_pkEdge)
-        kEntry.m_pkEdge->AddNewPathFromCacheResult(m_kResults);
-}
+
 
 } // namespace GameCore::Trade

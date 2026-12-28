@@ -253,19 +253,9 @@ void Manager::RegisterComponent(const char * pszComponentID, Game::CreateCompone
 
 
 
-// Linux XP2 RVA 0x2831070
-const Instance * Manager::GetTribeByCampLocation(PlotCoord kLocation) const {
-    if (!kLocation.IsValid()) return nullptr;
-    for (auto& tribe : m_tribes.get())
-        if (tribe.GetCampLocation() == kLocation) return &tribe;
-    return nullptr;
-}
 
-// Linux XP2 RVA 0x2831020
-Instance * Manager::EditTribe(int iTribeIndex) {
-    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return nullptr;
-    return &m_tribes.edit()[iTribeIndex];
-}
+
+
 
 
 
@@ -354,11 +344,7 @@ int Manager::GetRaidScoreForTribe(int tribe) const {
     return m_tribes.get()[tribe].GetRaidScore();
 }
 
-// Linux XP2 RVA 0x282eac0
-void Manager::IncrementTurnsInTerritory(int tribe, bool resetToZero) {
-    auto& turns = m_tribes.edit()[tribe].m_turnsInEnemyTerritory;
-    turns = resetToZero ? 0 : int(unsigned(turns) + 1u);
-}
+
 
 // Linux XP2 RVA 0x282eb60
 void Manager::GetRampagingTribes(::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & tribeNumbers) const {
@@ -415,21 +401,7 @@ bool Manager::CreateTribeUnits(int tribe, const char * tag, int number, int plot
     return m_tribes.edit()[tribe].CreateUnits(tag, plot->GetLocation(), range, number, false).size() == uint(number);
 }
 
-// Linux XP2 RVA 0x2830ec0
-void Manager::RemoveTribe(int iTribeIndex) {
-    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return;
-    for (auto& tribe : m_tribes.edit()) {
-        if (tribe.GetTribeIndex() != iTribeIndex) continue;
-        auto* plot = Context::Globals::EditMap()->EditPlot(tribe.m_campLocation);
-        m_managingCampsDirectly = true;
-        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
-            plot, ImprovementTypes(-1), PlayerTypes::NO_PLAYER, DirectionTypes(-1), false);
-        m_numCamps -= 1u;
-        m_managingCampsDirectly = false;
-        tribe.SetAlive(false);
-        break;
-    }
-}
+
 
 // Linux XP2 RVA 0x282f740
 void Manager::OnCitySpotted(const Unit::Instance * unit, const Map::Plot::Instance * plot) {
@@ -450,26 +422,7 @@ void Manager::OnCitySpotted(const Unit::Instance * unit, const Map::Plot::Instan
     m_allowedRaidOnPlayerTurn.edit()[int(plot->GetOwner())] = current + (delay < 0 ? 0 : delay);
 }
 
-// Linux XP2 RVA 0x282eca0
-bool Manager::CanTribeTrainUnitNow(int iTribeIndex, UnitTypes eUnitType) const {
-    if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return false;
-    const auto& tribe = m_tribes.get()[iTribeIndex];
-    if (int(eUnitType) == -1) return false;
-    const auto* unit = Definitions::GetUnitDefinitions().At(uint(eUnitType));
-    if (!unit || !m_player->GetUnits().CanEverTrain(eUnitType)) return false;
-    const auto* expansion = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
-    if (expansion && expansion->IsMajorCivOnly()) return false;
-    if (unit->GetPrereqTechReference()) {
-        const auto tech = TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex());
-        if (!m_player->GetTechs().HasTech(tech) && !(GetClansManager().IsActive() && tribe.HasClanTech(tech)))
-            return false;
-    }
-    if (unit->GetPrereqCivicReference()) {
-        if (!m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex())))
-            return false;
-    }
-    return true;
-}
+
 
 // Linux XP2 RVA 0x28312a0
 bool Manager::EvaluateCampLocation(const Map::Plot::Instance* plot, CampLocationEvaluation& eval) const {
@@ -669,35 +622,7 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
     }
 }
 
-// Linux XP2 RVA 0x282f500
-void Manager::OnImprovementDestroyed(Map::Plot::Instance* plot, PlayerTypes,
-                                     ImprovementTypes improvement, bool) {
-    if (m_managingCampsDirectly.get() || improvement != m_campImprovement.get()) return;
 
-    --m_numCamps;
-    for (auto& tribe : m_tribes.edit()) {
-        if (tribe.m_campLocation == plot->GetLocation()) {
-            tribe.SetAlive(false);
-
-            const auto& unitIDs = Map::GetInstance().GetUnits().GetUnits(plot->GetLocation(), uint(0));
-            for (const auto& unitId : unitIDs) {
-                const auto* const unit = Unit::CManager::GetUnit(unitId);
-                if (unit && unit->GetOwner() != m_player->GetID()) {
-                    tribe.m_rampageTarget = unit->GetOwner();
-                    break;
-                }
-            }
-
-            auto& units = m_player->EditUnits();
-            for (auto& unit : units) {
-                if (unit.GetAIType() == UnitAITypes::UNITAI_DEFENDER &&
-                    unit.GetBarbarianTribeIndex() == tribe.GetTribeIndex())
-                    unit.SetAIType(UnitAITypes::UNITAI_COMBAT);
-            }
-            Context::Globals::GetGame()->GetSignals().OnBarbarianTribeDestroyed.Dispatch(&tribe);
-        }
-    }
-}
 
 // Linux XP2 RVA 0x282fa50
 void Manager::AcquireTechsAndCivics() {

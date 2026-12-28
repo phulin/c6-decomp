@@ -93,14 +93,9 @@
 // XP2 sees the owner variable accessor when generating IInstance::GetOwner.
 template const GameCore::PlayerTypes& FAutoVariable<GameCore::PlayerTypes, GameCore::Unit::IInstance>::get() const;
 
-// Linux XP2 RVA 0x21a8f80
-bool GameCore::AI::Targets::IsInitialized() const {
-    return m_Initialized;
-}
 
-// Linux XP2 RVA 0x21a9150
-void GameCore::AI::Targets::InitializePostLoad() {
-}
+
+
 
 namespace GameCore::AI {
 
@@ -142,10 +137,7 @@ bool Targets::Initialize(GameCore::Player::Instance * player) {
     return true;
 }
 
-// Linux XP2 RVA 0x213ce60
-const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
-    return Definitions::GetTargetTypeDefinitions().At(unsigned(type))->GetTargetType();
-}
+
 
 // Linux XP2 RVA 0x21ab6f0
 GameCore::AI::CivKnowledge & Targets::EditKnowledgeBase() {

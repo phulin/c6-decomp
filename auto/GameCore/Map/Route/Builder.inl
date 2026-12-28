@@ -51,3 +51,20 @@ inline bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance* pkPl
     return true;
 }
 }
+namespace GameCore::Map::Route {
+inline void Builder::SetRouteType(int iX, int iY, GameCore::RouteTypes eNewValue,
+                           GameCore::PlayerTypes eResponsiblePlayer) {
+    SetRouteType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eResponsiblePlayer);
+}
+}
+namespace GameCore::Map::Route {
+inline void Builder::SetRoutePillaged(int iX, int iY, bool bPillaged) {
+    SetRoutePillaged(Context::Globals::EditMap()->EditPlot(iX, iY), bPillaged);
+}
+}
+namespace GameCore::Map::Route {
+inline bool Builder::CanHaveRoute(const GameCore::PlotCoord& kLocation,
+                           GameCore::RouteTypes eRoute) const {
+    return CanHaveRoute(Context::Globals::GetMap()->GetPlot(kLocation), eRoute);
+}
+}

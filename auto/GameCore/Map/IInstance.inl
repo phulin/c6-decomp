@@ -99,15 +99,6 @@ inline GameCore::Map::Plot::Instance * IInstance::EditPlotFromDeltaWithRangeChec
 }
 }
 namespace GameCore::Map {
-inline const GameCore::Map::Plot::Instance * IInstance::GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) const {
-    const int dx = std::abs(iDX);
-    const int dy = std::abs(iDY);
-    const int distance = (iDX ^ iDY) >= 0 ? dx + dy : std::max(dx, dy);
-    if (distance > iRange) return nullptr;
-    return GetPlotFromDelta(kLoc, iDX, iDY);
-}
-}
-namespace GameCore::Map {
 inline GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) {
     if (eDirection != DirectionTypes::NO_DIRECTION) {
         const int start = Hexspace::PlotXToX(iX, iY);
@@ -194,5 +185,11 @@ inline GameCore::DirectionTypes IInstance::GetDirectionToPlot(int iSource, int i
     const auto source = GetPlotXY(iSource);
     const auto dest = GetPlotXY(iDest);
     return GetDirectionToPlot(source, dest);
+}
+}
+namespace GameCore::Map {
+inline void IInstance::IterateRingClockwise(const GameCore::PlotCoord & kLocation, uint iRange,
+                                     std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    IterateRingClockwise(kLocation.x, kLocation.y, iRange, FUNC);
 }
 }

@@ -3,11 +3,6 @@
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/Command/Manager.inl"
 namespace GameCore::WorldBuilder::Command {
-inline void Manager::Initialize() {
-    return;
-}
-}
-namespace GameCore::WorldBuilder::Command {
 inline void Manager::ClearRedo() {
     m_kRedoList.clear();
 }

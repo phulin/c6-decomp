@@ -34,3 +34,9 @@ inline void Manager::Uninitialize() {}
 namespace GameCore::Cache::Map::Terrain {
 inline void Manager::Reset() {}
 }
+#include "GameCore/Cache/Map/Terrain/CoastalLowlandDataHandler.hpp"
+namespace GameCore::Cache::Map::Terrain {
+inline void Manager::FillCacheFromSource(CoastalLowlandDataHandler* pkBuffer) const {
+    if (pkBuffer) pkBuffer->Update(GameCore::Map::Terrain::Manager::Get().GetCoastalLowlands());
+}
+}

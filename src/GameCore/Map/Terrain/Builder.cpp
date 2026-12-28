@@ -179,15 +179,9 @@ Terrain::Builder::FeatureParam::FeatureParam(GameCore::FeatureTypes feature, Gam
 
 namespace GameCore::Map::Terrain {
 
-// Linux XP2 RVA 0x2d146a0
-void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue) {
-    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue);
-}
 
-// Linux XP2 RVA 0x2d15910
-void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
-    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eNewContinentValue);
-}
+
+
 
 // Linux XP2 RVA 0x2d146e0
 void Builder::SetTerrainType(Map::Plot::Instance * pkPlot, TerrainTypes eNewValue) {
@@ -251,10 +245,7 @@ void Builder::SendRiverChangedEvent(const Map::Plot::Instance * pkPlot, Directio
     Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacentX, adjacentY);
 }
 
-// Linux XP2 RVA 0x2d15af0
-bool Builder::SetFeatureType(int iX, int iY, FeatureTypes eNewValue, DirectionTypes eDirection) {
-    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), eNewValue, eDirection);
-}
+
 
 // Linux XP2 RVA 0x2d15b30
 bool Builder::SetFeatureType(Map::Plot::Instance * pkPlot, FeatureTypes eNewValue, DirectionTypes eDirection) {
@@ -262,10 +253,7 @@ bool Builder::SetFeatureType(Map::Plot::Instance * pkPlot, FeatureTypes eNewValu
     return _SetFeatureType(pkPlot, feature, 0);
 }
 
-// Linux XP2 RVA 0x2d15e60
-bool Builder::SetFeatureType(int iX, int iY, Builder::FeatureParam kFeature) {
-    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), kFeature);
-}
+
 
 // Linux XP2 RVA 0x2d161c0
 bool Builder::GetFeaturePlacementPlotList(int iX, int iY, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions, PlotIndexArray & aPlots) const {

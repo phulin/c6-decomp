@@ -70,3 +70,8 @@ inline GameCore::DomainMask Plot::CityAttributes::GetDomainMask(GameCore::Domain
     }
 }
 }
+namespace GameCore::Map {
+inline void Plot::CityAttributes::SetDomainValid(GameCore::DomainTypes eDomain, bool bValid) {
+    SetDomainValid(GetDomainMask(eDomain), bValid);
+}
+}

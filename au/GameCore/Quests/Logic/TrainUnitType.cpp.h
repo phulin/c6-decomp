@@ -257,3 +257,6 @@
 #if AU < 3
 #include "auto/GameCore/Quests/Logic/TrainUnitType.inl"
 #endif
+#if AU < 4
+#include "GameCore/Definition/TechGoalPrerequisites.inl"
+#endif

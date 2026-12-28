@@ -57,14 +57,11 @@ void ArrayVariant::Set(const char* value, uint flags) {
     Platform::memcpy(m_pBuffer, value, count);
 }
 
-// Linux XP2 RVA 0x2724920
-ArrayVariant::operator int() const { return m_iValue; }
 
-// Linux XP2 RVA 0x206f160
-ArrayVariant::operator unsigned int() const { return m_uiValue; }
 
-// Linux XP2 RVA 0x27249d0
-ArrayVariant::operator const char*() const { return m_pchBuffer; }
+
+
+
 
 
 

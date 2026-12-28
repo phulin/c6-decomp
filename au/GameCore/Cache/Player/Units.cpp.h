@@ -105,3 +105,6 @@
 #if AU < 3
 #include "auto/GameCore/Cache/Player/Units.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/UnitContainer.inl"
+#endif

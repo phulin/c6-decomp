@@ -50,3 +50,8 @@ inline bool Instance::IsVisible(uint uiPlotIndex) const {
     return m_pkPlotVisibilityLayer->GetCount(uiPlotIndex) > 0;
 }
 }
+namespace GameCore::Cache::Map::Player::Visibility {
+inline bool Instance::IsLayerVisible(int iX, int iY, uint uiLayerID) const {
+    return IsLayerVisible(iX + (iY * m_uiGridWidth), uiLayerID);
+}
+}

@@ -116,3 +116,9 @@ GameCore::FixedPoint Instance::GetNeighborCombatBonus(
 namespace GameCore::Rules::Combat::Shared {
 
 }
+
+namespace GameCore::Rules::Combat::Shared {
+
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Combat::Shared

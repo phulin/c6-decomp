@@ -18,3 +18,6 @@ inline void HashID::SetInvalid() { ID = UINT32_MAX; }
 namespace GameCore {
 inline bool HashID::IsValid() const { return ID != UINT32_MAX; }
 }
+namespace GameCore {
+inline HashID::operator uint() const { return ID; }
+}

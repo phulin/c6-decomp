@@ -1179,3 +1179,19 @@ bool GlobalAi::HasAiPersonality(const GameCore::Player::Instance * player) {
 namespace GameCore::AI {
 GlobalAi::~GlobalAi() = default;
 }
+
+namespace GameCore::AI {
+
+void GlobalAi::EndAiProcessing() {
+    --m_processingAis;
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+void GlobalAi::ProcessAi() {
+    ++m_processingAis;
+}
+
+} // namespace GameCore::AI

@@ -255,3 +255,11 @@ bool Manager::WriteToSerializationDatabase() {
 }
 
 } // namespace GameCore::WorldBuilder
+
+namespace GameCore::WorldBuilder {
+
+void Manager::StartupGame() {
+    return;
+}
+
+} // namespace GameCore::WorldBuilder

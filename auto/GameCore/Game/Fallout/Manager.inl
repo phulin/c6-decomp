@@ -39,3 +39,11 @@ inline void Manager::SetReactorAccidentTurn(int plot, int turn) {
     }
 }
 }
+namespace GameCore::Game::Fallout {
+inline int Manager::GetReactorAge(int plot) const {
+    if (plot < 0) return 0;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
+        if (it->iPlotIndex == plot) return it->iBuildingAge;
+    return 0;
+}
+}

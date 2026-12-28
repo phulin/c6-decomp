@@ -503,3 +503,6 @@
 #include "auto/GameCore/Barbarian/Instance.inl"
 #include "auto/GameCore/Rules/Units/Instance.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#endif

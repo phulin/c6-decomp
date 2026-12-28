@@ -35,3 +35,6 @@
 #include "auto/GameCore/Map/ComponentIDFixedVector.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/UnitContainer.inl"
+#endif

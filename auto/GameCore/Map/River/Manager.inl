@@ -233,3 +233,27 @@ inline GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) cons
     return static_cast<GameCore::FeatureTypes>(-1);
 }
 }
+namespace GameCore::Map {
+inline void River::Manager::InsertRiverEdge(int iPlotIndex, GameCore::DirectionTypes eDirection, int iRiverID, int iIndex) {
+    InsertRiverEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iRiverID, iIndex);
+}
+}
+namespace GameCore::Map::River {
+inline void Manager::InsertRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID, int iIndex) {
+    const int a = GetParent().GetPlotIndex(kCoordA);
+    const int b = GetParent().GetPlotIndex(kCoordB);
+    InsertRiverEdge(a, b, iRiverID, iIndex);
+}
+}
+namespace GameCore::Map::River {
+inline void Manager::RemoveRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID) {
+    const int a = GetParent().GetPlotIndex(kCoordA);
+    const int b = GetParent().GetPlotIndex(kCoordB);
+    RemoveRiverEdge(a, b, iRiverID);
+}
+}
+namespace GameCore::Map::River {
+inline void Manager::AddRiverEdge(PlotCoord kCoord, DirectionTypes eDirection, int iRiverID) {
+    AddRiverEdge(kCoord, GetParent().GetAdjacentPlotLocation(kCoord, eDirection), iRiverID);
+}
+}

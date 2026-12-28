@@ -3627,11 +3627,7 @@ bool BuildQueue::HasBeenPlaced(GameCore::DistrictTypes eDistrict) const {
     return m_aiZoningPlot[int(eDistrict)] >= 0;
 }
 
-// Linux XP2 RVA 0x28525e0
-bool BuildQueue::Add(const GameCore::City::Operations::Request & kRequest) {
-    return Add(kRequest, kRequest.eInsertMode, kRequest.iQueueDestinationLocation,
-               kRequest.iQueueSourceLocation);
-}
+
 
 // Linux XP2 RVA 0x285a7c0
 bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
@@ -3872,19 +3868,7 @@ int BuildQueue::GetPercentComplete(GameCore::UnitTypes eUnit) const {
     return Utilities::ComputePercentComplete(cost, m_axUnitProgress[int(eUnit)] + m_xProductionOverflow);
 }
 
-// Linux XP2 RVA 0x285a4b0
-int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
-    const auto index = Types::GetIndex(eUnit);
-    if (GetSize() == 0) return 0;
-    uint i = 0;
-    int count = 0;
-    do {
-        const auto* node = GetAt(i);
-        if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
-        ++i;
-    } while (i < GetSize());
-    return count;
-}
+
 
 // Linux XP2 RVA 0x285d310
 void BuildQueue::GetUnitsProgress(int * pkBuffer, uint uiBufferSize) const {
@@ -3996,19 +3980,7 @@ int BuildQueue::GetPercentComplete(GameCore::DistrictTypes eDistrict) const {
     return Utilities::ComputePercentComplete(cost, m_axDistrictProgress[int(eDistrict)] + m_xProductionOverflow);
 }
 
-// Linux XP2 RVA 0x285a5b0
-int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
-    const auto index = Types::GetIndex(eDistrict);
-    if (GetSize() == 0) return 0;
-    uint i = 0;
-    int count = 0;
-    do {
-        const auto* node = GetAt(i);
-        if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
-        ++i;
-    } while (i < GetSize());
-    return count;
-}
+
 
 // Linux XP2 RVA 0x285d710
 void BuildQueue::GetDistrictsProgress(int * pkBuffer, uint uiBufferSize) const {
@@ -4036,19 +4008,7 @@ int BuildQueue::GetPercentComplete(GameCore::ProjectTypes eProject) const {
     return Utilities::ComputePercentComplete(cost, m_axProjectProgress[int(eProject)] + m_xProductionOverflow);
 }
 
-// Linux XP2 RVA 0x285a630
-int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
-    const auto index = Types::GetIndex(eProject);
-    if (GetSize() == 0) return 0;
-    uint i = 0;
-    int count = 0;
-    do {
-        const auto* node = GetAt(i);
-        if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
-        ++i;
-    } while (i < GetSize());
-    return count;
-}
+
 
 // Linux XP2 RVA 0x285d7e0
 void BuildQueue::GetProjectsProgress(int * pkBuffer, uint uiBufferSize) const {
@@ -4064,19 +4024,7 @@ void BuildQueue::GetProjectsCost(int * pkBuffer, uint uiBufferSize) const {
         *pkBuffer++ = GetProjectProductionCost(ProjectTypes(i));
 }
 
-// Linux XP2 RVA 0x285a6b0
-int BuildQueue::NumEntries(GameCore::HashID eProductionHash) const {
-    if (!eProductionHash.IsHash()) return 0;
-    if (const auto* def = Definitions::GetBuildingDefinitions().Find(eProductionHash))
-        return NumEntries(BuildingTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetUnitDefinitions().Find(eProductionHash))
-        return NumEntries(UnitTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetDistrictDefinitions().Find(eProductionHash))
-        return NumEntries(DistrictTypes(def->GetCollectionIndex()));
-    if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
-        return NumEntries(ProjectTypes(def->GetCollectionIndex()));
-    return 0;
-}
+
 
 // Linux XP2 RVA 0x2855a10
 int BuildQueue::GetPercentComplete(GameCore::HashID eProductionHash) const {
@@ -4635,14 +4583,7 @@ bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
     return removed;
 }
 
-// Linux XP2 RVA 0x285cc60
-void BuildQueue::RemoveDistrict(GameCore::District::Instance * pkDistrict) {
-    if (!pkDistrict || pkDistrict->IsComplete()) return;
-    const auto type = pkDistrict->GetType();
-    RemoveDistrictProgress(pkDistrict);
-    EditCity().EditDistricts().Destroy(pkDistrict);
-    JustRemoveDistrict(type);
-}
+
 
 // Linux XP2 RVA 0x285ccc0
 void BuildQueue::OnDistrictRemoved(GameCore::District::Instance * pkDistrict) {

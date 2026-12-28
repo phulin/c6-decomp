@@ -295,13 +295,7 @@ bool Repository::HasTag(const char* szType, TagLookupId tagId) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2d534c0
-bool Repository::HasTag(const char* szType, const char* szTagName) const {
-    TagLookupId tagId = 0;
-    if (GetTagLookupId(szTagName, tagId))
-        return HasTag(szType, tagId);
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2d53510
 bool Repository::HasTag(const char* szType, const std::string& tagName) const {

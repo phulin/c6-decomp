@@ -47,11 +47,7 @@ PlayerTurnComplete::PlayerTurnComplete()
       m_ePlayer(GameCore::PlayerTypes::NO_PLAYER),
       m_eReason(Reason::NONE) {}
 
-// Linux XP2 RVA 0x2d27ac0
-PlayerTurnComplete::PlayerTurnComplete(GameCore::PlayerTypes ePlayer)
-    : BaseMessage(HashValue, GetInstanceName()),
-      m_ePlayer(ePlayer),
-      m_eReason(Reason::NONE) {}
+
 
 // Linux XP2 RVA 0x2d27b00
 PlayerTurnComplete::PlayerTurnComplete(GameCore::PlayerTypes ePlayer, Reason eReason)

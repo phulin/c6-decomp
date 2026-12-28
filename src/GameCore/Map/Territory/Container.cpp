@@ -76,10 +76,7 @@ void Territory::Container::Initialize(GameCore::Map::IInstance * pkParent) {
 
 
 
-// Linux XP2 RVA 0x2d1e1f0
-const GameCore::Map::Territory::Container & Territory::Container::Get(const GameCore::Map::IInstance * pkParent) {
-    return *static_cast<const Territory::Container*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
+
 
 // Linux XP2 RVA 0x2d1e210
 const GameCore::Map::Territory::Container & Territory::Container::Get(const GameCore::Map::IInstance & kParent) {

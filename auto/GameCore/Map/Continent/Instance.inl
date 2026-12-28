@@ -20,6 +20,3 @@ inline void Continent::Instance::Initialize(int iID, bool bWater) {
     m_uiFertility = 0;
 }
 }
-namespace GameCore::Map::Continent {
-inline Instance::~Instance() = default;
-}

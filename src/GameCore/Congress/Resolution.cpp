@@ -83,8 +83,7 @@ void Resolution::Copy(const GameCore::Congress::Resolution & other) {
 
 } // namespace GameCore::Congress
 
-// Linux XP2 RVA 0x280cdf0
-GameCore::PlayerTypes GameCore::Congress::Resolution::GetWinningPlayer() const { return eWinningPlayer; }
+
 
 namespace GameCore::Congress {
 
@@ -152,18 +151,9 @@ bool Resolution::SetPlayerVotes(PlayerTypes voter, int votes) {
     return true;
 }
 
-// Linux XP2 RVA 0x2c56d40
-int Resolution::GetTotalVotes() const {
-    unsigned total = 0;
-    for (int votes : iPlayerVotes) total += static_cast<unsigned>(votes);
-    return static_cast<int>(total);
-}
 
-// Linux XP2 RVA 0x280d040
-int Resolution::GetSelectedOption(PlayerTypes player) const {
-    if (static_cast<uint>(player) >= 64) return -1;
-    return iSelectedOption[static_cast<int>(player)];
-}
+
+
 
 // Linux XP2 RVA 0x2c583c0
 bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
@@ -176,25 +166,16 @@ bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2907860
-const char* Resolution::GetResolutionTypeString() const {
-    return m_target ? m_target->GetResolutionTypeString() : nullptr;
-}
 
-// Linux XP2 RVA 0x2c4f950
-String::Basic Resolution::GetTargetTypeString() const {
-    return m_target ? m_target->GetTargetTypeString() : String::Basic();
-}
+
+
 
 // Linux XP2 RVA 0x2c58340
 bool Resolution::IsVotingAllowed() const {
     return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1);
 }
 
-// Linux XP2 RVA 0x2c58350
-bool Resolution::IsBiddingAllowed() const {
-    return Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
-}
+
 
 // Linux XP2 RVA 0x2c58440
 void Resolution::GetResolutionTargetsForUI(PlayerTypes player, TargetVector<String::Basic>& output) const {

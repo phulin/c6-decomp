@@ -9,3 +9,9 @@ namespace GameCore::Rules::Appeal::Shared {
 namespace GameCore::Rules::Appeal::Shared {
 
 }
+
+namespace GameCore::Rules::Appeal::Shared {
+
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Appeal::Shared

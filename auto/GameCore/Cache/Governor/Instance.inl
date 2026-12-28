@@ -64,3 +64,12 @@ inline bool Instance::CanAssignToMajorCiv() const {
     return m_kVariants.m_bAssignToMajor;
 }
 }
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Player/Instance.hpp"
+namespace GameCore::Cache::Governor {
+inline void Instance::Fill(const GameCore::Governor::Instance* pkGovernor, GameCore::Governor::Reflection::Constants1* pkData) {
+    pkData->m_id = pkGovernor->GetID();
+    pkData->m_eTypeIndex = pkGovernor->GetType();
+    pkData->m_eOriginalOwner = pkGovernor->GetOwner();
+}
+}

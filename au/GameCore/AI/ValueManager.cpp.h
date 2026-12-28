@@ -619,3 +619,6 @@
 #if AU < 3
 #include "auto/GameCore/AI/ValueManager.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Definition/Repository.inl"
+#endif

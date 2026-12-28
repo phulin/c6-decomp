@@ -7,6 +7,3 @@
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
-namespace GameCore::Rules::Espionage::Shared {
-inline Instance::Instance() = default;
-}

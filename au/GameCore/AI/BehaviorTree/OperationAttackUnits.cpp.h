@@ -244,3 +244,6 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#endif

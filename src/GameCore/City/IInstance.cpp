@@ -19,9 +19,7 @@
 #include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/City/IInstance.cpp.h"
 
-// Linux XP2 RVA 0x288cf10
-void GameCore::City::IInstance::InitializePostLoad() {
-}
+
 
 namespace GameCore::City {
 
@@ -51,15 +49,9 @@ void IInstance::Initialize(const IInitializationParameters&) {
 
 
 
-// Linux XP2 RVA 0x288ce90
-bool IInstance::IsHuman() const {
-    return Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
-}
 
-// Linux XP2 RVA 0x288ceb0
-bool IInstance::IsAI() const {
-    return !Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
-}
+
+
 
 // Linux XP2 RVA 0x288cee0
 const GameCore::Map::Plot::Instance * IInstance::GetPlot() const {

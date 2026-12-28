@@ -13,13 +13,7 @@ Instance* MakeDemand::Create(Types::Type eStatementTypeID) {
         32, 51, 0) MakeDemand(eStatementTypeID);
 }
 
-// Linux XP2 RVA 0x291b410
-MakeDemand* MakeDemand::Create(Types::Type eStatementTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    auto* statement = static_cast<MakeDemand*>(Create(eStatementTypeID));
-    statement->SetFromPlayer(eFromPlayer);
-    statement->SetToPlayer(eToPlayer);
-    return statement;
-}
+
 
 // Linux XP2 RVA 0x291b440
 void MakeDemand::Register() { Manager::Register(Types::Type::MAKE_DEMAND, &MakeDemand::Create); }

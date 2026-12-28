@@ -443,3 +443,8 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#include "GameCore/Map/Hexspace/Functions.inl"
+#include "auto/GameCore/Definition/Repository.inl"
+#endif

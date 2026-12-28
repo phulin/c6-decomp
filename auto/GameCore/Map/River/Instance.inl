@@ -132,3 +132,26 @@ inline void Instance::DoTurn(int iCurrentTurn) {
     }
 }
 }
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+namespace GameCore::Map::River {
+inline bool Instance::IsEdgeInRiver(int iPlotIndex, DirectionTypes eDirection) const {
+    return IsEdgeInRiver(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
+}
+}
+namespace GameCore::Map::River {
+inline bool Instance::InsertEdge(int iPlotIndex, DirectionTypes eDirection, int iIndex) {
+    return InsertEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iIndex);
+}
+}
+namespace GameCore::Map::River {
+inline bool Instance::RemoveEdge(int iPlotIndex, DirectionTypes eDirection) {
+    return RemoveEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
+}
+}
+namespace GameCore::Map::River {
+inline bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
+    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
+}
+}

@@ -37,3 +37,8 @@
 #include "auto/Platform/Job.inl"
 #include "auto/Platform/JobID.inl"
 #endif
+#if AU < 4
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceCultureAI.inl"
+#include "auto/GameCore/AI/CultureAi.inl"
+#endif

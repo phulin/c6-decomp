@@ -2,8 +2,6 @@
 #include "GameCore/Cache/AI/GrandStrategic.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/SettleScoreInformation.hpp"
-inline void GameCore::Cache::AI::GrandStrategic::Uninitialize() {
-}
 namespace GameCore::Cache::AI {
 inline const ::Types::Vector<GameCore::AI::SettleScoreInformation, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetRecommendedSettlingScores() const {
     return m_kValues.m_kVariants.BestSettlingScores;

@@ -19,8 +19,6 @@ inline GameCore::Map::Region::Instance::const_iterator Region::Instance::end() c
 }
 inline void GameCore::Map::Region::Instance::Reset() {
 }
-inline void GameCore::Map::Region::Instance::Uninitialize() {
-}
 namespace GameCore::Map {
 inline void Region::Instance::Initialize(GameCore::IDType id) {
     m_id = id;

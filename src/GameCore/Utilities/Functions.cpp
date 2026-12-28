@@ -65,13 +65,7 @@ int ComputePercentComplete(int iProgressRequired, GameCore::FixedPoint xProgress
     return iPercentComplete < 100 ? iPercentComplete : 100;
 }
 
-// Linux XP2 RVA 0x2d57b40
-const Data::TypedVariant * FindVariant(const Data::TypedVariantKeyedContainer & kParameters,
-                                       uint uiParamType, uint uiParamTypeAlias) {
-    const Data::TypedVariant * pkVariant = kParameters.FindVariant(uiParamType);
-    if (pkVariant) return pkVariant;
-    return kParameters.FindVariant(uiParamTypeAlias);
-}
+
 
 // Linux XP2 RVA 0x2d57b70
 const Data::TypedVariant * FindVariant(const Data::TypedVariantKeyedContainer & kParameters,
@@ -116,10 +110,7 @@ uint MakeChecksum(const void * data, uint size, uint seed) {
     return GetLazyHasher().Calc(data, static_cast<std::int32_t>(size), seed);
 }
 
-// Linux XP2 RVA 0x2d57860
-uint MakeChecksum(const void * pvData, uint uiSize) {
-    return GetLazyHasher().Calc(pvData, static_cast<std::int32_t>(uiSize), UINT32_MAX);
-}
+
 
 // Linux XP2 RVA 0x2d578c0
 int Range(int value, int low, int high) {
@@ -128,11 +119,7 @@ int Range(int value, int low, int high) {
     return value;
 }
 
-// Linux XP2 RVA 0x2d578d0
-float Range(float fNum, float fLow, float fHigh) {
-    if (fNum < fLow) return fLow;
-    return fNum > fHigh ? fHigh : fNum;
-}
+
 
 
 

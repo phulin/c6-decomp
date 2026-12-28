@@ -69,3 +69,6 @@
 #include "auto/GameCore/Cache/Map/Plot/Instance.inl"
 #include "auto/GameCore/Exports/Plot.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#endif

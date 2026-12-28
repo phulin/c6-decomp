@@ -1447,10 +1447,7 @@ void Manager::CheckForEndingDroughts() {
     }
 }
 
-// Linux XP2 RVA 0x29712d0
-bool Manager::IsTerrainValid(GameCore::Game::PossibleEvent & kEvent, GameCore::TerrainTypes eTerrain) const {
-    return IsTerrainValid(kEvent.m_eRandomEvent, eTerrain);
-}
+
 
 // Linux XP2 RVA 0x296d790
 bool Manager::IsTerrainValid(GameCore::RandomEventTypes eEventType, GameCore::TerrainTypes eTerrain) const {
@@ -1470,10 +1467,7 @@ bool Manager::IsTerrainValid(GameCore::RandomEventTypes eEventType, GameCore::Te
     return terrainCollection.GetCount() == 0;
 }
 
-// Linux XP2 RVA 0x29718e0
-bool Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const {
-    return IsFeatureValid(kEvent.m_eRandomEvent, eFeature);
-}
+
 
 // Linux XP2 RVA 0x29718f0
 bool Manager::IsFeatureValid(GameCore::RandomEventTypes eEventType, GameCore::FeatureTypes eFeature) const {

@@ -73,19 +73,9 @@ GameCore::City::IInstancePtr CManager::GetCity(const GameCore::Interfaces::ICore
                       : GameCore::City::IInstancePtr();
 }
 
-// Linux XP2 RVA 0x286de80
-GameCore::City::IInstancePtr CManager::GetCityAt(const GameCore::Interfaces::ICore & kParent,
-                                                  const GameCore::PlotCoord & kLocation) {
-    const auto cityID = Map::GetInstance(kParent).GetCities().GetCity(kLocation);
-    return GetCity(kParent, cityID);
-}
 
-// Linux XP2 RVA 0x286dee0
-GameCore::City::IInstancePtr CManager::GetCityAt(const GameCore::Interfaces::ICore & kParent,
-                                                  uint uiPlotIndex) {
-    const auto cityID = Map::GetInstance(kParent).GetCities().GetCity(uiPlotIndex);
-    return GetCity(kParent, cityID);
-}
+
+
 
 // Linux XP2 RVA 0x286df40
 GameCore::City::Instance * CManager::EditCity(GameCore::PlayerTypes ePlayer, uint uiCityID) {
@@ -157,11 +147,7 @@ GameCore::District::Instance * CManager::EditDistrictAt(const GameCore::PlotCoor
     return districtID.IsValid() ? EditDistrict(districtID.GetOwner(), districtID.GetID()) : nullptr;
 }
 
-// Linux XP2 RVA 0x286e340
-GameCore::District::Instance * CManager::EditDistrictAt(uint uiPlotIndex) {
-    const auto districtID = Map::Get().GetCities().GetDistrict(uiPlotIndex);
-    return districtID.IsValid() ? EditDistrict(districtID.GetOwner(), districtID.GetID()) : nullptr;
-}
+
 
 // Linux XP2 RVA 0x286e3b0
 const GameCore::Map::Plot::CityAttributes & CManager::GetAttributes(const GameCore::Map::Plot::Instance * pkPlot) {
@@ -195,15 +181,9 @@ GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(GameCore::Map::Pl
     return pkPlot->EditCityAttributes();
 }
 
-// Linux XP2 RVA 0x286e460
-GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(int iPlotIndex) {
-    return Map::Edit().EditPlot(iPlotIndex)->EditCityAttributes();
-}
 
-// Linux XP2 RVA 0x286e400
-const GameCore::Map::Plot::CityAttributes & CManager::GetAttributes(int x, int y) {
-    return GetAttributes(Map::Get().GetPlotIndex(x, y));
-}
+
+
 
 // Linux XP2 RVA 0x286e430
 const GameCore::Map::Plot::CityAttributes & CManager::GetAttributes(const GameCore::PlotCoord & kLocation) {
@@ -231,10 +211,7 @@ const char * CManager::GetOwnerCivilizationAdjective(const GameCore::District::I
     return "Unknown Owner";
 }
 
-// Linux XP2 RVA 0x286e480
-GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(int x, int y) {
-    return EditAttributes(Map::Get().GetPlotIndex(x, y));
-}
+
 
 // Linux XP2 RVA 0x286e4b0
 GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(const GameCore::PlotCoord & kLocation) {

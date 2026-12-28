@@ -395,3 +395,6 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "GameCore/Definition/TechGoalPrerequisites.inl"
+#endif

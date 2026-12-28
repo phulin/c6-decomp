@@ -124,3 +124,14 @@ inline int Manager::GetFertilityRemovalChance() const {
 namespace GameCore::Game::Climate {
 inline Manager::~Manager() {}
 }
+#include "GameCore/Game/PossibleEvent.inl"
+namespace GameCore::Game::Climate {
+inline bool Manager::IsTerrainValid(GameCore::Game::PossibleEvent & kEvent, GameCore::TerrainTypes eTerrain) const {
+    return IsTerrainValid(kEvent.m_eRandomEvent, eTerrain);
+}
+}
+namespace GameCore::Game::Climate {
+inline bool Manager::IsFeatureValid(GameCore::Game::PossibleEvent & kEvent, GameCore::FeatureTypes eFeature) const {
+    return IsFeatureValid(kEvent.m_eRandomEvent, eFeature);
+}
+}

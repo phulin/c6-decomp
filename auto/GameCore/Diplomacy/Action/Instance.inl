@@ -29,3 +29,8 @@ inline Instance::Instance()
     : m_eType(Types::Type::NO_DIPLOMACY_ACTION_TYPE), m_eSubType(~0u),
       m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_uiOptionFlags(0) {}
 }
+namespace GameCore::Diplomacy::Action {
+inline Instance::Instance(Types::Type eType, uint eSubType)
+    : m_eType(eType), m_eSubType(eSubType),
+      m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_uiOptionFlags(0) {}
+}

@@ -26,3 +26,8 @@ inline const Manager& Manager::GetInstance() {
     return Get();
 }
 }
+namespace GameCore::Game::Capabilities {
+inline AllowanceTypes Manager::GetAllowance(PlayerTypes player, const char* name) const {
+    return name ? GetAllowance(player, Utilities::MakeHash(name)) : AllowanceTypes::None;
+}
+}

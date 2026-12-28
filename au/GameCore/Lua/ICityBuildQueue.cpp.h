@@ -82,3 +82,6 @@
 #include "auto/GameCore/City/Operations/Request.inl"
 #include "auto/GameCore/Lua/ICityBuildQueue.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/District/Instance.inl"
+#endif

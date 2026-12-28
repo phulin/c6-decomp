@@ -65,3 +65,7 @@
 #include "auto/Platform/Job.inl"
 #include "auto/Platform/JobID.inl"
 #endif
+#if AU < 4
+#include "GameCore/Unit/FormationAccess.inl"
+#include "auto/GameCore/Unit/CInstance.inl"
+#endif

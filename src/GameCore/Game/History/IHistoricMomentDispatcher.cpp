@@ -119,3 +119,9 @@ bool IHistoricMomentDispatcher::HasMomentWithActionPlot(
 namespace GameCore::Game::History {
 
 }
+
+namespace GameCore::Game::History {
+
+IHistoricMomentDispatcher::~IHistoricMomentDispatcher() = default;
+
+} // namespace GameCore::Game::History

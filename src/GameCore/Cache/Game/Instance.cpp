@@ -305,3 +305,11 @@ void Instance::Update(const GameCore::Cache::Game::EventStream::GameEntry & kEnt
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+GameCore::Cache::Context::Instance & Instance::EditParent() {
+    return *m_pkParent;
+}
+
+} // namespace GameCore::Cache::Game

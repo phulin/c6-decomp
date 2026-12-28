@@ -36,9 +36,6 @@ inline bool Instance::FindAssociatedItems(const Item::Instance& item, ItemPtrArr
 }
 #include "FAutoVariableAccess.inl"
 namespace GameCore::Diplomacy::Deal {
-inline uint Instance::GetID() const { return m_id; }
-}
-namespace GameCore::Diplomacy::Deal {
 inline void Instance::SetID(uint uiID) { m_id = uiID; }
 }
 namespace GameCore::Diplomacy::Deal {
@@ -115,5 +112,15 @@ inline uint Instance::GetItemIDs(ItemIDArray& ids) const {
     ids.reserve(m_Items.size());
     for (auto it = m_Items.begin(); it != m_Items.end(); ++it) ids.push_back((*it)->GetID());
     return ids.size();
+}
+}
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
+namespace GameCore::Diplomacy::Deal {
+inline Item::Instance* Instance::AddItem(Item::Types type) {
+    ItemRef item = Manager::CreateDealItem(type);
+    Item::Instance* result = item.get();
+    AddItem(item);
+    return result;
 }
 }

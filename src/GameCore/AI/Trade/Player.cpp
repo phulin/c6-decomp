@@ -285,3 +285,9 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 namespace GameCore::AI::Trade {
 
 }
+
+namespace GameCore::AI::Trade {
+
+Player::~Player() = default;
+
+} // namespace GameCore::AI::Trade

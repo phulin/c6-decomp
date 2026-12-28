@@ -18,12 +18,7 @@ void Instance::Initialize(const GameCore::Governor::Instance* pkGovernor, bool) 
     FillPromotions(pkGovernor);
 }
 
-// Linux XP2 RVA 0x276cce0
-void Instance::Fill(const GameCore::Governor::Instance* pkGovernor, GameCore::Governor::Reflection::Constants1* pkData) {
-    pkData->m_id = pkGovernor->GetID();
-    pkData->m_eTypeIndex = pkGovernor->GetType();
-    pkData->m_eOriginalOwner = pkGovernor->GetOwner();
-}
+
 
 // Linux XP2 RVA 0x276cd20
 void Instance::Fill(const GameCore::Governor::Instance* pkGovernor, GameCore::Governor::Reflection::Variants1* pkData, bool) {

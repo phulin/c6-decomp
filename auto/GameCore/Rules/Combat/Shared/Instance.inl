@@ -55,6 +55,3 @@ inline GameCore::FixedPoint Instance::GetNumberMilitaryPoliciesCombatBonus(
     return bonus;
 }
 }
-namespace GameCore::Rules::Combat::Shared {
-inline Instance::Instance() = default;
-}

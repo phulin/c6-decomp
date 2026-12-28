@@ -4,6 +4,3 @@
 namespace GameCore::Game::Autoplay {
 inline bool Manager::IsActive() { return m_bActive; }
 }
-namespace GameCore::Game::Autoplay {
-inline void Manager::Uninitialize() {}
-}

@@ -142,3 +142,8 @@ inline void Techs::NotifyIfTechChange() const {
         GetPlayer().GetID(), 0x592df4c8u);
 }
 }
+namespace GameCore::Player {
+inline int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
+    return GetTurnsLeft(eTech, GetScienceYield());
+}
+}

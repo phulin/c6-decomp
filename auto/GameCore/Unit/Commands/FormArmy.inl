@@ -61,3 +61,11 @@ inline const FormArmy::ClassParameters* FormArmy::GetParameters(const SharedPara
     return static_cast<const ClassParameters*>(pkParameters.get());
 }
 }
+namespace GameCore::Unit::Commands {
+inline bool FormArmy::MakeRequests(const GameCore::Player::UnitID& unitId, Request* request) {
+    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::FORM_ARMY);
+    Manager::Get().MakeParameters(request);
+    EditParameters(request->pkParameters)->SetAsUnitID(unitId);
+    return true;
+}
+}

@@ -23,5 +23,10 @@ inline DistrictTypes Instance::GetGenericEquivalent(DistrictTypes type) {
 }
 }
 namespace GameCore::Rules::Districts::Shared {
-inline Instance::Instance() = default;
+inline bool Instance::DistrictsMatch(const District::Instance* a, const District::Instance* b, bool exact) {
+    if (a == b) return true;
+    const auto first = a ? a->GetType() : DistrictTypes::NO_DISTRICT;
+    const auto second = b ? b->GetType() : DistrictTypes::NO_DISTRICT;
+    return DistrictsMatch(first, second, exact);
+}
 }

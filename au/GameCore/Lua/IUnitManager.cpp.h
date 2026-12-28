@@ -176,3 +176,6 @@
 #if AU < 3
 #include "auto/GameCore/Lua/IUnitManager.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/Player/Visibility/Instance.inl"
+#endif

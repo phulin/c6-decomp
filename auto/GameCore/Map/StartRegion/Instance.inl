@@ -32,14 +32,6 @@ inline void StartRegion::Instance::ChangeNumDivisions(int iDelta) {
     m_iNumDivisions += iDelta;
 }
 }
-inline void GameCore::Map::StartRegion::Instance::SetFertility(unsigned int uiFertility) {
-    this->m_uiFertility = uiFertility;
-}
-namespace GameCore::Map {
-inline GameCore::ContinentTypes StartRegion::Instance::GetContinentType() const {
-    return m_eContinentType;
-}
-}
 namespace GameCore::Map::StartRegion {
 inline void Instance::Initialize(int iID, bool bWater) {
     m_iID = iID;
@@ -49,7 +41,4 @@ inline void Instance::Initialize(int iID, bool bWater) {
     m_uiFertility = m_iNumDivisions = 0;
     m_bUsed = m_bChoppedNorth = m_bChoppedSouth = m_bChoppedEast = m_bChoppedWest = false;
 }
-}
-namespace GameCore::Map::StartRegion {
-inline Instance::~Instance() = default;
 }

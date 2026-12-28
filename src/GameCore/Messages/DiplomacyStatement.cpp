@@ -78,15 +78,7 @@ void DiplomacyStatement::Init(const Diplomacy::Statement::Instance& statement) {
     statement.ToVariants(m_kValues, nullptr);
 }
 
-// Linux XP2 RVA 0x2d22e40
-void DiplomacyStatement::Init(
-    GameCore::PlayerTypes eFromPlayer,
-    GameCore::PlayerTypes eToPlayer,
-    const ::Data::TypedVariantVectorMap& kValues) {
-    m_eFromPlayer = eFromPlayer;
-    m_eToPlayer = eToPlayer;
-    m_kValues = kValues;
-}
+
 
 // Linux XP2 RVA 0x2d22f10
 void DiplomacyStatement::Execute() const {

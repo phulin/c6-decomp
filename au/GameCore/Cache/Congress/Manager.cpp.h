@@ -214,3 +214,6 @@
 #if AU < 3
 #include "auto/GameCore/Cache/Congress/Manager.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Congress/Resolution.inl"
+#endif

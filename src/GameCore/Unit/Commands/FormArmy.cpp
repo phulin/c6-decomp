@@ -57,13 +57,7 @@ SharedParameters::InstanceRef FormArmy::MakeParameters() const {
 
 
 
-// Linux XP2 RVA 0x2d81640
-bool FormArmy::MakeRequests(const GameCore::Player::UnitID& unitId, Request* request) {
-    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::FORM_ARMY);
-    Manager::Get().MakeParameters(request);
-    EditParameters(request->pkParameters)->SetAsUnitID(unitId);
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2d816e0
 bool FormArmy::MakeRequests(const GameCore::PlayerTypes playerId, GameCore::IDType unitId, Request* request) {

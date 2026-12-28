@@ -304,3 +304,6 @@ bool Diplomacy::IsEnforcingBorders(GameCore::PlayerTypes ePlayer) const {
 }
 
 } // namespace GameCore::Cache::Player
+
+void GameCore::Cache::Player::Diplomacy::Uninitialize() {
+}

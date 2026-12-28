@@ -13,10 +13,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x2167550
-const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
-    return m_knownCities[i];
-}
+
 
 
 

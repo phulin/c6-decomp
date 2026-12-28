@@ -1028,11 +1028,7 @@ bool Builder::CanHaveWonder(const GameCore::Map::Plot::Instance* pkPlot,
     return false;
 }
 
-// Linux XP2 RVA 0x2a3b570
-bool Builder::SetDistrictType(int iX, int iY, GameCore::DistrictTypes eNewValue,
-                              GameCore::PlayerTypes eBuilder) {
-    return SetDistrictType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eBuilder);
-}
+
 
 // Linux XP2 RVA 0x2a3b5b0
 bool Builder::SetDistrictType(GameCore::Map::Plot::Instance* pkPlot, GameCore::DistrictTypes eNewValue,
@@ -1253,11 +1249,7 @@ bool Builder::CanHaveDistrict(const GameCore::Map::Plot::Instance* pkPlot,
     return true;
 }
 
-// Linux XP2 RVA 0x2a3c1f0
-bool Builder::SetWonderType(int iX, int iY, GameCore::BuildingTypes eNewValue,
-                            GameCore::PlayerTypes eBuilder) {
-    return SetWonderType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eBuilder);
-}
+
 
 // Linux XP2 RVA 0x2a3c230
 bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::BuildingTypes eNewValue,
@@ -1361,10 +1353,7 @@ bool Builder::CanBuildImprovement(GameCore::ImprovementTypes eImprovement, GameC
     return false;
 }
 
-// Linux XP2 RVA 0x2a39530
-void Builder::SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer) {
-    SetImprovementPillaged(Context::Globals::EditMap()->EditPlot(iX, iY), bPillaged, ePillagingPlayer);
-}
+
 
 } // namespace GameCore::Map::Improvement
 

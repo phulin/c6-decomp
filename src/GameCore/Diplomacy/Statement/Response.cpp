@@ -23,15 +23,7 @@ Instance* Response::Create(Types::Type eStatementTypeID) {
         58, 51, 0) Response(eStatementTypeID);
 }
 
-// Linux XP2 RVA 0x291c120
-Response* Response::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    Response* pResponse = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Response.cpp",
-        66, 51, 0) Response(Types::Type::RESPONSE);
-    pResponse->SetFromPlayer(eFromPlayer);
-    pResponse->SetToPlayer(eToPlayer);
-    return pResponse;
-}
+
 
 // Linux XP2 RVA 0x291c1c0
 void Response::Register() { Manager::Register(Types::Type::RESPONSE, &Response::Create); }

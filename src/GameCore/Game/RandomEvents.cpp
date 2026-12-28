@@ -124,11 +124,7 @@ void RandomEvents::RegisterComponent(const char * pszComponentID, GameCore::Game
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2a125d0
-int RandomEvents::DestroyImprovement(int plot) {
-    PlayerTypes owner;
-    return DestroyImprovement(plot, owner);
-}
+
 
 // Linux XP2 RVA 0x2a125e0
 int RandomEvents::PillageDistrict(int plot) {

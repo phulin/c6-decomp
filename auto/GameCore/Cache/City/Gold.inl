@@ -4,9 +4,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 namespace GameCore::Cache::City {
-inline void Gold::Initialize(const GameCore::City::Gold *, bool) {}
-}
-namespace GameCore::Cache::City {
 inline void Gold::Fill(const GameCore::City::Gold *, GameCore::Cache::City::Gold::Values &) {}
 }
 namespace GameCore::Cache::City {
@@ -16,4 +13,7 @@ namespace GameCore::Cache::City {
 inline GameCore::Cache::City::Instance * Gold::GetCity() const {
     return m_pkParent;
 }
+}
+namespace GameCore::Cache::City {
+inline void Gold::Update(const GameCore::City::Gold *, bool, bool) {}
 }

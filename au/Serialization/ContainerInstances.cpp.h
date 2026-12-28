@@ -57,3 +57,11 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "Serialization/Array.inl"
+#include "Serialization/Associative.inl"
+#include "Serialization/GameContainers.inl"
+#include "Serialization/RecycledIDStreams.inl"
+#include "Serialization/StandardContainers.inl"
+#include "Serialization/StringStreams.inl"
+#endif

@@ -31,19 +31,7 @@ bool SingleUnit::Read(::Serialization::IStream & loadFrom) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d51ed0
-bool SingleUnit::Read(const ::Data::TypedVariantMap & kParameters, uint uiPlayerKey,
-                      uint uiIDKey, GameCore::Player::UnitID * pkOut) {
-    const ::Data::TypedVariant * pkPlayer = kParameters.FindVariant(uiPlayerKey);
-    const ::Data::TypedVariant * pkID = kParameters.FindVariant(uiIDKey);
-    if (pkPlayer && pkID) {
-        pkOut->SetPlayer(static_cast<GameCore::PlayerTypes>(pkPlayer->GetValue().m_iValue));
-        pkOut->SetID(pkID->GetValue().m_uiValue);
-    } else {
-        pkOut->Reset();
-    }
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2d51fb0
 bool SingleUnit::Read(const ::Data::TypedVariantMap & kParameters) {

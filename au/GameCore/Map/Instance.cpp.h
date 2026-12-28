@@ -245,3 +245,6 @@
 #include "auto/GameCore/Map/FeaturePlots.inl"
 #include "auto/GameCore/Map/Landmass/Builder.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/Instance.inl"
+#endif

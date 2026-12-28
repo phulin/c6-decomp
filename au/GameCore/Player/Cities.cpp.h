@@ -766,3 +766,6 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Definition/Repository.inl"
+#endif

@@ -279,14 +279,7 @@ void Manager::Uninitialize() {
     m_vpQuestLogic.edit().clear();
 }
 
-// Linux XP2 RVA 0x26a76c0
-void Manager::UnsubscribeFromSignals() {
-    if (Context::Globals::GetContext()->GetWorldBuilder().IsActive()) return;
-    EditParent();
-    m_onPlayersMet.Unsubscribe();
-    m_onPlayerChangeEra.Unsubscribe();
-    m_onGameEraChanged.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x26a7720
 void Manager::CleanupFinishedQuests() {
@@ -312,14 +305,7 @@ bool Manager::HasActiveQuestFromPlayer(PlayerTypes eActor, PlayerTypes eFromPlay
     return false;
 }
 
-// Linux XP2 RVA 0x26a7850
-int Manager::CountActiveQuestsFromPlayer(PlayerTypes eActor, PlayerTypes eFromPlayer) const {
-    int count = 0;
-    for (const auto& q : m_vCurrentQuestData.get())
-        if (q.m_eState == QuestStates::ACTIVE && q.m_eActor == eActor && q.m_eClient == eFromPlayer)
-            ++count;
-    return count;
-}
+
 
 // Linux XP2 RVA 0x26a7fc0
 void Manager::OnPlayersMet(Player::Instance * pFirstPlayer, Player::Instance * pSecondPlayer) {

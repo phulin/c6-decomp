@@ -64,8 +64,7 @@ void ValueEntry::Copy(const ValueEntry& kSrc) {
     }
 }
 
-// Linux XP2 RVA 0x2d74be0
-ValueChangedEntry::ValueChangedEntry(uint uiType) : m_kType(uiType) {}
+
 
 // Linux XP2 RVA 0x2d74c20
 ValueChangedEntry::ValueChangedEntry(ValueChangedEntry&& rhs)
@@ -180,8 +179,7 @@ void ValueChangeHandler::Set(const GameCore::Player::ComponentID& kID, ValueEntr
     }
 }
 
-// Linux XP2 RVA 0x2d752a0
-ChangedObjectEntry::ChangedObjectEntry(GameCore::Player::ComponentID kID) : m_kID(kID) {}
+
 
 // Linux XP2 RVA 0x2d752c0
 ChangedObjectEntry::ChangedObjectEntry(ChangedObjectEntry&& rhs) : m_kID(rhs.m_kID), m_kValueEdits(std::move(rhs.m_kValueEdits)) {}
@@ -196,23 +194,9 @@ const ValueChangedEntry* ChangedObjectEntry::Find(uint uiType) const {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2d75390
-const ValueChangedEntry* ChangedObjectEntry::Find(uint uiType, const char* pszName) const {
-    if (pszName) {
-        for (auto& entry : m_kValueEdits) {
-            if (entry.GetType() == uiType && Platform::strcmp(entry.GetOriginal().GetName(), pszName) == 0) return &entry;
-        }
-    }
-    return nullptr;
-}
 
-// Linux XP2 RVA 0x2d75410
-ValueChangedEntry* ChangedObjectEntry::Edit(uint uiType) {
-    for (auto& entry : m_kValueEdits) {
-        if (entry.GetType() == uiType) return &entry;
-    }
-    return nullptr;
-}
+
+
 
 // Linux XP2 RVA 0x2d75460
 ValueChangedEntry* ChangedObjectEntry::Edit(uint uiType, const char* pszName) {

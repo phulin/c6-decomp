@@ -1123,14 +1123,7 @@ void Manager::Uninitialize() {
     UnsubscribeFromSignals();
 }
 
-// Linux XP2 RVA 0x2c058e0
-void Manager::UnsubscribeFromSignals() {
-    if (!Context::Globals::EditGame()) return;
-    m_onUnitDestroyed.Unsubscribe();
-    m_onCityDestroyed.Unsubscribe();
-    m_onPlayerDestroyed.Unsubscribe();
-    m_onWarDeclared.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x2c05930
 void Manager::Reset() {
@@ -1223,20 +1216,11 @@ int Manager::CountIncomingRoutes(Player::CityID destinationCity) const {
     return m_kGraph.CountIncomingRoutes(destinationCity);
 }
 
-// Linux XP2 RVA 0x2430020
-Route * Manager::EditRoute(Player::CityID fromCity, Player::CityID toCity) {
-    return m_kGraph.EditRoute(fromCity, toCity);
-}
 
-// Linux XP2 RVA 0x2430070
-const Route * Manager::GetRoute(Player::CityID fromCity, Player::CityID toCity) const {
-    return m_kGraph.GetRoute(fromCity, toCity);
-}
 
-// Linux XP2 RVA 0x2c0bc20
-bool Manager::HasActiveRoute(int plotIndex) const {
-    return m_kGraph.HasActiveRoute(plotIndex);
-}
+
+
+
 
 // Linux XP2 RVA 0x2c0bc60
 uint64 Manager::GetPlotRouteConnectivity(PlotCoord kPlot) const {
@@ -1248,10 +1232,7 @@ const PlotIndexArray * Manager::GetExistingPath(Player::CityID originCity, Playe
     return m_kGraph.GetPathToCity(originCity, destinationCity);
 }
 
-// Linux XP2 RVA 0x2c0bc00
-bool Manager::HasActiveRoute(const Map::Plot::Instance & plot) const {
-    return HasActiveRoute(plot.GetIndex());
-}
+
 
 // Linux XP2 RVA 0x2c0bc30
 bool Manager::HasActiveRoute(PlotCoord plotLocation) const {
@@ -1345,15 +1326,9 @@ bool Manager::IsLandRouteAllowed(PlayerTypes originPlayer, int iX, int iY) const
     return !player.GetTrade().IsForbidLandRouteInternational();
 }
 
-// Linux XP2 RVA 0x2c08580
-int Manager::GetLandTileRange(PlayerTypes originPlayer) const {
-    return Context::Globals::GetPlayer(originPlayer).GetTrade().GetLandRangeRefuel();
-}
 
-// Linux XP2 RVA 0x2c085a0
-int Manager::GetWaterTileRange(PlayerTypes originPlayer) const {
-    return Context::Globals::GetPlayer(originPlayer).GetTrade().GetWaterRangeRefuel();
-}
+
+
 
 // Linux XP2 RVA 0x2c0bf20
 FAutoArchive * Manager::CreateEdge(FAutoArchiveHeader & archiveHeader, ::Serialization::IStream & archiveData) {
@@ -1373,10 +1348,7 @@ void Manager::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
     Edit().m_kGraph.EdgeVertexesChanged(desyncedVariableBase);
 }
 
-// Linux XP2 RVA 0x2c07b10
-void Manager::CleanupRemovedRoutes(const CityRouteInfoArray & removedRoutes, bool relocateTrader, RouteEndedReason reason) {
-    for (const auto& route : removedRoutes) CleanupRemovedRoute(route, relocateTrader, reason);
-}
+
 
 // Linux XP2 RVA 0x2c070d0
 void Manager::CancelRoute(Player::CityID originCity, Player::CityID destinationCity) {
@@ -1564,11 +1536,7 @@ int Manager::GetEarliestEndTurnForRoute(int startTurn) const {
     return end;
 }
 
-// Linux XP2 RVA 0x2c084d0
-UnitTypes Manager::GetTraderUnitType() const {
-    const auto* trader = Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_TRADER"));
-    return trader ? static_cast<UnitTypes>(trader->GetCollectionIndex()) : UnitTypes::NO_UNIT;
-}
+
 
 // Linux XP2 RVA 0x2c0bd40
 int Manager::CheckRoadAlongPath(const PlotIndexArray & pathPlots) const {

@@ -7,8 +7,7 @@ namespace GameCore::Map {
 
 
 
-// Linux XP2 RVA 0x2b35b50
-StartPosInfo::StartPosInfo(GameCore::PlayerTypes ePlayer) : m_eType(StartPosType::PLAYER), m_ePlayer(ePlayer) {}
+
 
 // Linux XP2 RVA 0x2d0f800
 StartPosInfo::StartPosInfo(GameCore::LeaderTypes eLeader) : m_eType(StartPosType::LEADER), m_eLeader(GameCore::Types::GetIndex(eLeader)) {}
@@ -24,7 +23,6 @@ StartPosInfo::StartPosInfo(GameCore::CivilizationTypes eCiv) : m_eType(StartPosT
 
 
 
-// Linux XP2 RVA 0x29fbe20
-StartPosInfo::StartPosInfo(GameCore::Map::StartPosType eType) : m_eType(eType), m_ePlayer(static_cast<PlayerTypes>(-1)) {}
+
 
 } // namespace GameCore::Map

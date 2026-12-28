@@ -19,8 +19,7 @@ Gold::Gold(GameCore::Cache::City::Instance * pkParent)
 
 
 
-// Linux XP2 RVA 0x27198a0
-void Gold::Update(const GameCore::City::Gold *, bool, bool) {}
+
 
 
 
@@ -66,5 +65,11 @@ bool Gold::IsUnitFaithPurchaseEnabled(uint uiTypeHash) const {
         return pkCity->GetGold().IsUnitFaithPurchaseEnabled(GameCore::HashID(uiTypeHash));
     return false;
 }
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+void Gold::Initialize(const GameCore::City::Gold *, bool) {}
 
 } // namespace GameCore::Cache::City

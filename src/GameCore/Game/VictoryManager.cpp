@@ -717,3 +717,11 @@ void VictoryManager::Fill(GameCore::Game::VictoryProgressVector & kProgress) con
 namespace GameCore::Game {
 VictoryManager::~VictoryManager() = default;
 }
+
+namespace GameCore::Game {
+
+GameCore::VictoryTypes VictoryManager::GetWinningVictoryType() const {
+    return m_WinningVictoryType;
+}
+
+} // namespace GameCore::Game

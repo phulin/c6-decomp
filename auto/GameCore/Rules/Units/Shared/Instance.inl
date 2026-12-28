@@ -46,6 +46,3 @@ inline GameCore::EraTypes GameCore::Rules::Units::Shared::Instance::GetUnitEraAv
     if (!era) return GameCore::EraTypes::NO_ERA;
     return static_cast<GameCore::EraTypes>(era->GetCollectionIndex());
 }
-namespace GameCore::Rules::Units::Shared {
-inline Instance::Instance() = default;
-}

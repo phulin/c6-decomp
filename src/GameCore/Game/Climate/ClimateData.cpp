@@ -461,16 +461,7 @@ bool ClimateData::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDr
 
 
 
-// Linux XP2 RVA 0x296a5f0
-bool ClimateData::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
-    if (!IsDroughtActive(kID)) return false;
-    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    GameCore::Game::Climate::PlotIndexVector kPlots;
-    GetDroughtPlots(kID, kPlots);
-    for (int iPlotIndex : kPlots)
-        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
-    return false;
-}
+
 
 // Linux XP2 RVA 0x296a810
 uint ClimateData::GetOneOffPlots(const GameCore::OneOffID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const {

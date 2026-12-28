@@ -40,8 +40,3 @@ inline GameCore::Player::Instance& Experience::EditPlayer() {
     return GameCore::Player::Manager::Edit().EditPlayer(m_pUnit->GetOwner());
 }
 }
-namespace GameCore::Unit {
-inline int Experience::GetExperiencePoints() const {
-    return m_iExperience;
-}
-}

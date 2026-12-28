@@ -104,3 +104,6 @@ std::string Treasury::GetTotalMaintenanceToolTip() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+void GameCore::Cache::Player::Treasury::Uninitialize() {
+}

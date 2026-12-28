@@ -204,3 +204,11 @@ void Area::Builder::Calculate() {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Area {
+
+Builder::~Builder() {
+    delete m_pkAreaFinder;
+}
+
+} // namespace GameCore::Map::Area

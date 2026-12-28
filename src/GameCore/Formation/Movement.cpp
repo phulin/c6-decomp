@@ -186,19 +186,9 @@ int Movement::PathDest(int x, int y, const void *, GameCore::Pathfinder::Instanc
     return 0;
 }
 
-// Linux XP2 RVA 0x21a3bc0
-int Movement::TestMoveTo(Formation::Instance * formation, const Map::Plot::Instance * plot,
-                         uint modifiers) {
-    if (!plot) return 0;
-    return TestMoveTo(formation, plot->GetLocation(), modifiers);
-}
 
-// Linux XP2 RVA 0x26b0db0
-int Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray & outputPathList,
-                         const Formation::Instance * formation, const PlotCoord location,
-                         uint modifiers) {
-    return TestMoveTo(&outputPathList, formation, location, modifiers);
-}
+
+
 
 // Linux XP2 RVA 0x29482c0
 int Movement::TestMoveTo(Formation::Instance * formation, const PlotCoord location,
@@ -871,28 +861,7 @@ GameCore::FixedPoint Movement::MovementCost(
                                        maxMoves, movesRemaining, &modifiers);
 }
 
-// Linux XP2 RVA 0x2949170
-GameCore::FixedPoint Movement::MovementCost(
-    GameCore::Formation::MovementCost::Values & values,
-    const Map::Plot::Instance * finalDestination, uint modifiers) {
-    if (!(modifiers & 0x800) &&
-        (static_cast<int>(values.eInZOC) == 2 ||
-         (static_cast<int>(values.eInZOC) == 0 &&
-          IsSlowedByZOC(values.pFormation, values.pkFromPlot,
-                        values.pkToPlot, finalDestination)))) {
-        const auto & movesRemaining = values.xMovesRemaining;
-        GameCore::FixedPoint zero(0);
-        if (movesRemaining > zero) {
-            values.UpdateHardMinimumCost(values.xMovesRemaining);
-        } else {
-            values.UpdateHardMinimumCost(values.xMaxMoves);
-        }
-    } else {
-        values.UpdateHardMinimumCost(values.xExitMoves);
-    }
-    ApplyMovementRules(values);
-    return values.GetFinalCost();
-}
+
 
 // Linux XP2 RVA 0x2949740
 bool Movement::IsSlowedByZOC(const Formation::Instance * formation,

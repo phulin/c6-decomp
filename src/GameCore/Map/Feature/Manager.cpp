@@ -100,9 +100,7 @@ namespace GameCore::Map::Feature {
 const int Manager_CurrentVersion = 7;
 }
 
-// Linux XP2 RVA 0x2dd2eb0
-void GameCore::Map::Feature::Manager::Uninitialize() {
-}
+
 
 namespace GameCore::Map::Feature {
 
@@ -1320,17 +1318,7 @@ void Manager::MarkEruptedNaturalWonder(GameCore::FeatureTypes eFeature, int iSev
     }
 }
 
-// Linux XP2 RVA 0x2dd5ce0
-void Manager::RemoveBonusResource(int iPlotIndex) {
-    GameCore::Map::Instance & kMap = GameCore::Map::EditInstance();
-    GameCore::Map::Plot::Instance * pkPlot = kMap.EditPlot(iPlotIndex);
-    const GameCore::ResourceTypes eResource = pkPlot->GetResourceType();
-    if (eResource == static_cast<GameCore::ResourceTypes>(-1)) return;
-    const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
-    const auto * resource = kResources.At(static_cast<uint>(eResource));
-    if (resource->GetResourceClassTypeHash() == 0xa3fcd07bu)
-        kMap.GetResourceBuilder().SetResourceType(pkPlot, static_cast<GameCore::ResourceTypes>(-1), 0);
-}
+
 
 // Linux XP2 RVA 0x2dd81f0
 void Manager::MeltIce(GameCore::RandomEventTypes eIceLossEvent) {
@@ -1386,30 +1374,18 @@ const GameCore::Map::Feature::Manager & Feature::Manager::Get() {
     return *static_cast<const Feature::Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2dd2a70
-const GameCore::Map::Feature::Manager & Feature::Manager::Get(const GameCore::Map::IInstance * pkParent) {
-    return *static_cast<const Feature::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2dd2a90
-const GameCore::Map::Feature::Manager & Feature::Manager::Get(const GameCore::Map::IInstance & kParent) {
-    return *static_cast<const Feature::Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2dd2ab0
 GameCore::Map::Feature::Manager & Feature::Manager::Edit() {
     return *static_cast<Feature::Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2dd2ad0
-GameCore::Map::Feature::Manager & Feature::Manager::Edit(GameCore::Map::IInstance * pkParent) {
-    return *static_cast<Feature::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2dd2af0
-GameCore::Map::Feature::Manager & Feature::Manager::Edit(GameCore::Map::IInstance & kParent) {
-    return *static_cast<Feature::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2dd2ea0
 void Feature::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
@@ -1428,15 +1404,9 @@ bool Feature::Manager::IsVolcano(int iPlotIndex) const {
     return GetVolcanoAt(iPlotIndex) != nullptr;
 }
 
-// Linux XP2 RVA 0x2dd9b50
-uint Feature::Manager::GetNumVolcanoes() const {
-    return m_aVolcanoes.get().size();
-}
 
-// Linux XP2 RVA 0x2dd9b60
-uint Feature::Manager::GetNumNaturalWonderVolcanoes() const {
-    return m_aNaturalWonderVolcanoes.get().size();
-}
+
+
 
 
 
@@ -1444,19 +1414,9 @@ uint Feature::Manager::GetNumNaturalWonderVolcanoes() const {
 
 namespace GameCore::Map::Feature {
 
-// Linux XP2 RVA 0x2dd91a0
-const XP2::Map::Instance & Manager::GetParent() const {
-    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
-}
 
-// Linux XP2 RVA 0x2dd5d50
-const Volcano * Manager::GetVolcano(NamedVolcanoTypes volcano) const {
-    const auto& sites = m_aVolcanoes.get();
-    auto it = std::find_if(sites.begin(), sites.end(), [volcano](const Volcano& site) {
-        return site.m_eVolcano == volcano;
-    });
-    return it != sites.end() ? &*it : nullptr;
-}
+
+
 
 // Linux XP2 RVA 0x2dd5e00
 NamedVolcanoTypes Manager::GetVolcanoTypeAtIndex(uint uiIndex) const {
@@ -1560,13 +1520,7 @@ bool Manager::IsErupting(int iPlotIndex, RandomEventSeverityTypes * pSeverityOut
     return false;
 }
 
-// Linux XP2 RVA 0x2dd6c30
-bool Manager::IsVolcanoInGame(NamedVolcanoTypes eVolcano) const {
-    const auto& volcanoes = m_aVolcanoes.get();
-    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it)
-        if (it->m_eVolcano == eVolcano) return true;
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2dd82c0
 RandomEventTypes Manager::GetIceLossEvent(int iPlotIndex) const {

@@ -68,3 +68,24 @@ inline const Purchase::ClassParameters* Purchase::GetParameters(const SharedPara
     return static_cast<const ClassParameters*>(pkParameters);
 }
 }
+#include "FAutoVariableAccess.inl"
+namespace GameCore::City::Commands {
+inline bool Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, Request* pkRequest) {
+    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(eBuildingType, pkRequest->pkParameters.get());
+    return true;
+}
+}
+namespace GameCore::City::Commands {
+inline bool Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, Request* pkRequest) {
+    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
+    if (!handler) return false;
+    pkRequest->eCommand = handler->GetType();
+    pkRequest->pkParameters = handler->MakeParameters();
+    handler->SetParameters(eUnitType, eMilitaryFormation, pkRequest->pkParameters.get());
+    return true;
+}
+}

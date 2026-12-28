@@ -180,3 +180,6 @@
 #include "auto/Serialization/OStream.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Player/CityID.inl"
+#endif

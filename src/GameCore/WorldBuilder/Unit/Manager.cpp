@@ -78,3 +78,25 @@ GameCore::Player::UnitID Manager::Create(GameCore::UnitTypes eUnit, GameCore::Pl
 }
 
 } // namespace GameCore::WorldBuilder::Unit
+
+namespace GameCore::WorldBuilder::Unit {
+
+Manager::Manager() = default;
+
+} // namespace GameCore::WorldBuilder::Unit
+
+namespace GameCore::WorldBuilder::Unit {
+
+void Manager::Initialize() {
+    return;
+}
+
+} // namespace GameCore::WorldBuilder::Unit
+
+namespace GameCore::WorldBuilder::Unit {
+
+void Manager::Uninitialize() {
+    return;
+}
+
+} // namespace GameCore::WorldBuilder::Unit

@@ -76,12 +76,7 @@ bool GameRequirementSetAnalyzer::MeetsRequirements(GameModifierAnalysis& analysi
     return retValue;
 }
 
-// Linux XP2 RVA 0x20e43e0
-GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
-    const GameCore::AI::GameRequirementSetAnalyzer& rhs)
-    : m_setType(TestType::ALL) {
-    *this = rhs;
-}
+
 
 // Linux XP2 RVA 0x20e44c0
 GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(

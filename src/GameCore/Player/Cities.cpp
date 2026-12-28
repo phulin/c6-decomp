@@ -18,9 +18,7 @@
 
 namespace GameCore::Player {
 
-Instance & Cities::EditPlayer() {
-    return *m_pPlayer;
-}
+
 
 } // namespace GameCore::Player
 
@@ -186,17 +184,7 @@ City::Instance * Cities::EditCapitalCity() {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2a5b040
-int Cities::GetNumOriginalCities() const {
-    int count = 0;
-    auto it = m_kCities.begin();
-    const auto end = m_kCities.end();
-    for (; it != end; ++it) {
-        const auto& city = *it;
-        count += city.GetOwner() == city.GetOriginalOwner();
-    }
-    return count;
-}
+
 
 // Linux XP2 RVA 0x2a5b0e0
 int Cities::GetNumOriginalCapitalsCaptured() const {
@@ -914,93 +902,9 @@ void Cities::Destroy(GameCore::City::Instance * pkCity, bool toStayCity) {
     }
 }
 
-// Linux XP2 RVA 0x2a5a9c0
-void Cities::AddBuildingReplacementOverride(GameCore::BuildingTypes eBuildingToReplace,
-                                            GameCore::BuildingTypes eBuildingOverride) {
-    if (eBuildingToReplace == GameCore::BuildingTypes(-1) ||
-        eBuildingOverride == GameCore::BuildingTypes(-1)) return;
-    const auto & overrides = m_buildingBuildOverrides.get();
-    const auto * const pFound = eastl::find_if(
-        overrides.begin(), overrides.end(),
-        // Linux XP2 RVA 0x2a5b820
-        [eBuildingToReplace, eBuildingOverride](const eastl::pair<GameCore::BuildingTypes,
-                                                                     GameCore::BuildingTypes> & kPair) {
-            if (kPair.first == eBuildingToReplace && kPair.second != eBuildingOverride) return true;
-            if (kPair.first != eBuildingToReplace && kPair.second == eBuildingOverride) return true;
-            return false;
-        });
-    if (pFound && pFound != overrides.end()) return;
 
-    const auto k = eastl::make_pair<GameCore::BuildingTypes, GameCore::BuildingTypes>(
-        GameCore::BuildingTypes(eBuildingToReplace), GameCore::BuildingTypes(eBuildingOverride));
-    m_buildingBuildOverrides.edit().push_back(k);
-    GameCore::BuildingTypes eOldBuildBuilding = GetBuildBuilding(eBuildingToReplace);
-    SetCanEverConstruct();
-    GameCore::BuildingTypes eNewBuildBuilding = GetBuildBuilding(eBuildingToReplace);
-    if (eOldBuildBuilding != eNewBuildBuilding) {
-        auto it = Begin();
-        while (it != End()) {
-            auto & kCity = *it;
-            const auto & kCityBuildings = kCity.GetBuildings();
-            if (kCityBuildings.HasBuilding(eOldBuildBuilding)) {
-                eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aGreatWorkIndices;
-                for (int i = 0; i < kCityBuildings.GetNumGreatWorkSlots(eOldBuildBuilding); ++i) {
-                    GameCore::GreatWorkListIndex iW = kCityBuildings.GetGreatWorkInSlot(eOldBuildBuilding, i);
-                    if (iW != GameCore::GreatWorkListIndex(-1)) aGreatWorkIndices.push_back(iW);
-                }
-                kCity.EditBuildings().ReplaceBuilding(eOldBuildBuilding, eNewBuildBuilding);
-                GameCore::Rules::Cities::Get().OnCityBuildingOverrideAdded(
-                    kCity, eOldBuildBuilding, eNewBuildBuilding);
-                GameCore::Rules::Cities::Get().RelocateBuildingGreatWorks(kCity, aGreatWorkIndices);
-            } else {
-                kCity.EditBuildQueue().RemoveBuilding(eOldBuildBuilding);
-            }
-            it++;
-        }
-    }
-    GameCore::Reporting::Event::Send(0xa8dbf775,
-                                     static_cast<int>(m_pPlayer->GetID()));
-}
 
-// Linux XP2 RVA 0x2a5ac80
-void Cities::RemoveBuildingReplacementOverride(GameCore::BuildingTypes eBuildingToReplace,
-                                               GameCore::BuildingTypes eBuildingOverride) {
-    BuildingOverrideList vOldList(m_buildingBuildOverrides.get());
-    m_buildingBuildOverrides.edit().clear();
-    bool bRemoved = false;
-    for (const auto & k : vOldList) {
-        if (!bRemoved && k.first == eBuildingToReplace && k.second == eBuildingOverride) {
-            bRemoved = true;
-        } else {
-            m_buildingBuildOverrides.edit().push_back(k);
-        }
-    }
 
-    GameCore::BuildingTypes eOldBuildBuilding = GetBuildBuilding(eBuildingToReplace);
-    SetCanEverConstruct();
-    GameCore::BuildingTypes eNewBuildBuilding = GetBuildBuilding(eBuildingToReplace);
-    if (eOldBuildBuilding != eNewBuildBuilding) {
-        for (auto it = Begin(); it != End(); it++) {
-            auto & kCity = *it;
-            const auto & kCityBuildings = kCity.GetBuildings();
-            if (kCityBuildings.HasBuilding(eOldBuildBuilding)) {
-                eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aGreatWorkIndices;
-                for (int i = 0; i < kCityBuildings.GetNumGreatWorkSlots(eOldBuildBuilding); ++i) {
-                    GameCore::GreatWorkListIndex iW = kCityBuildings.GetGreatWorkInSlot(eOldBuildBuilding, i);
-                    if (iW != GameCore::GreatWorkListIndex(-1)) aGreatWorkIndices.push_back(iW);
-                }
-                kCity.EditBuildings().ReplaceBuilding(eOldBuildBuilding, eNewBuildBuilding);
-                GameCore::Rules::Cities::Get().OnCityBuildingOverrideRemoved(
-                    kCity, eOldBuildBuilding, eNewBuildBuilding);
-                GameCore::Rules::Cities::Get().RelocateBuildingGreatWorks(kCity, aGreatWorkIndices);
-            } else {
-                kCity.EditBuildQueue().RemoveBuilding(eOldBuildBuilding);
-            }
-        }
-    }
-    GameCore::Reporting::Event::Send(0xa8dbf775,
-                                     static_cast<int>(m_pPlayer->GetID()));
-}
 
 // Linux XP2 RVA 0x2a5b190
 void Cities::DoEndTurn() {
@@ -1012,10 +916,7 @@ void Cities::DoEndTurn() {
     }
 }
 
-// Linux XP2 RVA 0x2a5b250
-void Cities::DoTurnActivate() {
-    GameCore::Rules::Improvements::Get().HandleImprovementVisResets(GetPlayer().GetID());
-}
+
 
 // Linux XP2 RVA 0x2a5b290
 void Cities::CheckUnhandledCityDecisions() {

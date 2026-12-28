@@ -372,3 +372,11 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Uni
 namespace GameCore::Unit {
 Experience::~Experience() = default;
 }
+
+namespace GameCore::Unit {
+
+int Experience::GetExperiencePoints() const {
+    return m_iExperience;
+}
+
+} // namespace GameCore::Unit

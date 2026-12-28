@@ -296,3 +296,6 @@
 #if AU < 3
 #include "auto/GameCore/Map/Improvement/Yields.inl"
 #endif
+#if AU < 4
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#endif

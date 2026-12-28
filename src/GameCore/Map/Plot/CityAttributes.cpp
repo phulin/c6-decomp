@@ -165,10 +165,7 @@ const GameCore::District::Instance * Plot::CityAttributes::GetDistrict(GameCore:
     return City::CManager::GetDistrict(kID);
 }
 
-// Linux XP2 RVA 0x2bc83b0
-void Plot::CityAttributes::SetDomainValid(GameCore::DomainTypes eDomain, bool bValid) {
-    SetDomainValid(GetDomainMask(eDomain), bValid);
-}
+
 
 } // namespace GameCore::Map
 

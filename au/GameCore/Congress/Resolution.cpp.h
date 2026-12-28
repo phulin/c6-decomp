@@ -166,3 +166,6 @@
 #include "auto/Data/TypedVariantMap.inl"
 #include "auto/Data/VariantType.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Congress/Resolution.inl"
+#endif

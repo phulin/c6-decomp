@@ -179,9 +179,6 @@ inline int Stats::GetMaxBombardStrengthTrained() const {
 }
 }
 namespace GameCore::Player {
-inline void Stats::OnPlayerPlacedFeature(GameCore::Map::Plot::Instance * pPlot, GameCore::FeatureTypes placedFeatureType) {}
-}
-namespace GameCore::Player {
 inline const GameCore::Player::Instance & Stats::GetPlayer() const {
     return *m_pPlayer;
 }

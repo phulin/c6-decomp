@@ -159,15 +159,7 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::IDType ci
     return currentBonus;
 }
 
-// Linux XP2 RVA 0x2a3ed30
-int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, int x, int y) const {
-    const auto * map = Context::Globals::GetMap();
-    const auto * plot = map->GetPlot(x, y);
-    if (plot) {
-        return GetYieldFrom(improvement, yield, plot, nullptr);
-    }
-    return 0;
-}
+
 
 // Linux XP2 RVA 0x2a3ed90
 int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::Map::Plot::Instance * plot, GameCore::Map::Improvement::Yields::YieldContributionsList * contributions) const {
@@ -181,12 +173,7 @@ int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::Yield
     return GetPlayerYieldFrom(owner, improvement, yield, plot, contributions);
 }
 
-// Linux XP2 RVA 0x2a3edf0
-int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc) const {
-    const auto * map = Context::Globals::GetMap();
-    const auto * plot = map->GetPlot(loc);
-    return plot > 0 ? GetYieldFrom(improvement, yield, plot, nullptr) : 0;
-}
+
 
 // Linux XP2 RVA 0x2a3ee50
 int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::Map::Plot::Instance * plot, GameCore::Map::Improvement::Yields::YieldContributionsList * contributions) const {

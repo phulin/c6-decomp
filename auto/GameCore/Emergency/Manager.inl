@@ -229,3 +229,11 @@ inline void Manager::ScoreOnSacrificedUnit(const Unit::Instance * pUnit,
         pUnit->GetCombat(true) * kScoreSource->GetScoreAmount());
 }
 }
+namespace GameCore::Emergency {
+inline Instance * Manager::EditEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType, int iStartingTurn) {
+    for (auto& entry : m_Emergencies)
+        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
+            entry.iStartingTurn == iStartingTurn) return &entry;
+    return nullptr;
+}
+}

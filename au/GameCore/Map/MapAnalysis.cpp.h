@@ -127,3 +127,7 @@
 #include "auto/Platform/Allocator.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#include "auto/Hex/Functions.inl"
+#endif

@@ -7,3 +7,6 @@ inline bool Experience::HasPromotion(GameCore::UnitPromotionTypes ePromotion) co
     return index < m_kValues.m_abHasPromotion.size() && m_kValues.m_abHasPromotion[index];
 }
 }
+namespace GameCore::Cache::Unit {
+inline void Experience::Fill(const GameCore::Unit::Experience*, GameCore::UnitExperience::Reflection::Constants1*) {}
+}

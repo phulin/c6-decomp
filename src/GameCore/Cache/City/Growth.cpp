@@ -291,3 +291,27 @@ GameCore::FixedPoint Growth::GetFood() const {
 
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+int Growth::GetAmenitiesFromCityStates() const {
+    return m_kValues.m_kVariants.m_iAmenitiesFromCityStates;
+}
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+int Growth::GetAmenitiesFromGreatPeople() const {
+    return m_kValues.m_kVariants.m_iAmenitiesFromGreatPeople;
+}
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+int Growth::GetAmenitiesFromReligion() const {
+    return m_kValues.m_kVariants.m_iAmenitiesFromReligion;
+}
+
+} // namespace GameCore::Cache::City

@@ -135,3 +135,6 @@ GameCore::FixedPoint Stats::GetScienceVictoryPointsTotalNeeded() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+void GameCore::Cache::Player::Stats::Uninitialize() {
+}

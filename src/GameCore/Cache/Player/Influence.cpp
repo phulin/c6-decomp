@@ -126,3 +126,12 @@ void Influence::SetGivingTokensConsidered(bool bConsidered) {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+Influence::~Influence() = default;
+
+} // namespace GameCore::Cache::Player
+
+void GameCore::Cache::Player::Influence::Uninitialize() {
+}

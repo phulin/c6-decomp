@@ -33,3 +33,6 @@
 #if AU < 3
 #include "auto/GameCore/Exports/UnitExperience.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Cache/Unit/Experience.inl"
+#endif

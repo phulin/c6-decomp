@@ -303,3 +303,6 @@
 #include "auto/GameCore/AI/OpenBordersEvaluator.inl"
 #include "auto/GameCore/AI/ResearchAgreementEvaluator.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Diplomacy/Action/SetFriend.inl"
+#endif

@@ -113,3 +113,162 @@ inline Instance::Layer::EntryType * Instance::EditLayerEntry(VisibilityGroup eGr
     return layer ? layer->GetEntry(uiPlotIndex) : nullptr;
 }
 }
+#include "GameCore/City/FeatureAppealModifier.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "fastdelegate/FastDelegate1.inl"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Types/Functions.hpp"
+#include "Types/Vector.inl"
+#include "Serialization/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "AutoVariableString.hpp"
+#include "FAutoVariableBase.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Discussion.hpp"
+#include "AutoVariableBodies.hpp"
+namespace GameCore::Map {
+inline uint Player::Visibility::Instance::GetAdjacentNonRevealedCount(const GameCore::PlotCoord & kCoord) const {
+    return GetAdjacentNonRevealedCount(kCoord.x, kCoord.y);
+}
+}
+namespace GameCore::Map {
+inline GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility::Instance::GetVisibilityCount(uint uiPlotIndex) const {
+    return m_aPlotVisibilityLayers[1]->GetCount(uiPlotIndex);
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Instance::IsVisible(uint uiPlotIndex) const {
+    return m_aPlotVisibilityLayers[1]->GetCount(uiPlotIndex) > 0;
+}
+}
+namespace GameCore::Map {
+inline GameCore::RevealedState Player::Visibility::Instance::GetRevealedState(int iX, int iY) const {
+    return GetRevealedState(iX + iY * m_uiGridWidth.get());
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Instance::IsLayerVisible(int iX, int iY, uint uiLayerID) const {
+    return IsLayerVisible(iX + iY * m_uiGridWidth.get(), uiLayerID);
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Instance::IsValid(uint uiPlotIndex) const {
+    return uiPlotIndex < m_pbPlayerRevealed.get().size();
+}
+}
+namespace GameCore::Map {
+inline GameCore::RevealedState Player::Visibility::Instance::GetRevealedState(const GameCore::PlotCoord & kCoord) const {
+    return GetRevealedState(kCoord.x + kCoord.y * m_uiGridWidth.get());
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Instance::IsLayerVisible(const GameCore::PlotCoord & kCoord, uint uiLayerID) const {
+    return IsLayerVisible(kCoord.x + kCoord.y * m_uiGridWidth.get(), uiLayerID);
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline bool Instance::IsVisible(const PlotCoord & kCoord) const {
+    return m_aPlotVisibilityLayers[COMBINED]->GetCount(kCoord.x + kCoord.y * m_uiGridWidth.get()) > 0;
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline bool Instance::IsVisible(int iX, int iY) const {
+    return m_aPlotVisibilityLayers[COMBINED]->GetCount(iX + iY * m_uiGridWidth.get()) > 0;
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline Instance::Layer::EntryType Instance::GetVisibilityCount(const PlotCoord & kCoord) const {
+    return m_aPlotVisibilityLayers[COMBINED]->GetCount(kCoord.x + kCoord.y * m_uiGridWidth.get());
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline bool Instance::IsValid(const PlotCoord & kCoord) const {
+    return kCoord.x + kCoord.y * m_uiGridWidth.get() < m_pbPlayerRevealed.get().size();
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline bool Instance::IsValid(int iX, int iY) const {
+    return iX + iY * m_uiGridWidth.get() < m_pbPlayerRevealed.get().size();
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline RevealedState Instance::GetRevealedState(uint uiPlotIndex) const {
+    if (IsVisible(uiPlotIndex)) return RevealedState::VISIBLE;
+    return IsRevealed(uiPlotIndex) ? RevealedState::REVEALED : RevealedState::HIDDEN;
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline Instance::Layer::EntryType Instance::GetVisibilityCount(uint uiPlotIndex, uint uiLayerID) const {
+    auto* layer = FindLayer(COMBINED, uiLayerID);
+    if (!layer || !layer->IsInitialized()) layer = FindLayer(EXPLICIT, uiLayerID);
+    return layer ? layer->GetCount(uiPlotIndex) : 0;
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
+    return IsGroupLayerVisible(COMBINED, uiPlotIndex, uiLayerID);
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline void Instance::SetGroupRevealed(VisibilityGroup eGroup, uint uiPlotIndex, bool bState) {
+    m_pbPlayerRevealed.edit()[uiPlotIndex] = bState;
+    m_bCachedNumRevealedHexesOld = true;
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline void Instance::Uninitialize() {
+    m_syncArchive.SetID(~0u);
+    m_bIsInitialized = false;
+    m_pkParent = nullptr;
+    m_ePlayer = PlayerTypes::NO_PLAYER;
+    m_uiCachedNumRevealedHexes = 0u;
+    m_bCachedNumRevealedHexesOld = false;
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
+    return eGroup == EXPLICIT ? m_aExplicitLayers.edit() : m_aCombinedLayers.edit();
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
+    const auto* layer = GetLayerIndex(eGroup, uiLayerIndex);
+    return layer && layer->GetCount(uiPlotIndex) > 0;
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
+    uint count = 0;
+    for (int i = 0; i < 6; ++i) {
+        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, static_cast<DirectionTypes>(i), m_uiGridWidth.get(),
+                                                     m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
+        if (coord.IsValid() && IsRevealed(coord)) ++count;
+    }
+    return count;
+}
+}
+namespace GameCore::Map::Player::Visibility {
+inline Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta, uint uiLayerID) {
+    auto* layer = FindLayer(eGroup, uiLayerID);
+    return layer ? layer->ChangeCount(uiPlotIndex, iDelta) : 0;
+}
+}

@@ -41,3 +41,13 @@ inline Data::TypedVariantManager * Route::Manager::GetPropertyValueManager() {
     return Map::GetInstance().GetPropertyValueManager();
 }
 }
+namespace GameCore::Map {
+inline const GameCore::Map::Route::Manager & Route::Manager::Get(const GameCore::Map::IInstance * pkParent) {
+    return *static_cast<const Route::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
+}
+}
+namespace GameCore::Map {
+inline const GameCore::Map::Route::Portal::Instance * Route::Manager::GetPortalAtPlot(int iPlotIndex) const {
+    return m_kMapAreaPortals.GetAt(iPlotIndex);
+}
+}

@@ -249,13 +249,7 @@ ItemArray::iterator Instance::RemoveItem(ItemArray::iterator item) {
     return next;
 }
 
-// Linux XP2 RVA 0x2c68350
-Item::Instance* Instance::AddItem(Item::Types type) {
-    ItemRef item = Manager::CreateDealItem(type);
-    Item::Instance* result = item.get();
-    AddItem(item);
-    return result;
-}
+
 
 // Linux XP2 RVA 0x2c683d0
 Item::Instance* Instance::AddItem(Item::Instance* item) {
@@ -526,5 +520,11 @@ void Instance::FromVariants(const ParameterMap& map) {
     Serialization::MemoryIStream stream(bytes, count * elementSize);
     stream >> *this;
 }
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace GameCore::Diplomacy::Deal {
+
+uint Instance::GetID() const { return m_id; }
 
 } // namespace GameCore::Diplomacy::Deal

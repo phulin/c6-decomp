@@ -163,3 +163,14 @@ inline const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByIndex(int
     return &m_aOneOffs.get()[iOneOffIndex];
 }
 }
+namespace GameCore::Game::Climate {
+inline bool ClimateData::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
+    if (!IsDroughtActive(kID)) return false;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector kPlots;
+    GetDroughtPlots(kID, kPlots);
+    for (int iPlotIndex : kPlots)
+        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
+    return false;
+}
+}

@@ -44,3 +44,6 @@
 #include "auto/GameCore/WorldBuilder/ChangedObjectEntry.inl"
 #include "auto/GameCore/WorldBuilder/ValueEntry.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/WorldBuilder/ValueChangedEntry.inl"
+#endif

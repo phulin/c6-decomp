@@ -77,25 +77,16 @@ int Instance::GetFloods(RandomEventSeverityTypes eSeverity) const {
 
 
 
-// Linux XP2 RVA 0x2de4730
-bool Instance::IsEdgeInRiver(int iPlotIndex, DirectionTypes eDirection) const {
-    return IsEdgeInRiver(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
-}
+
 
 // Linux XP2 RVA 0x2de4800
 int Instance::GetRiverEdgeIndex(int iPlotIndex, DirectionTypes eDirection) const {
     return GetRiverEdgeIndex(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
 }
 
-// Linux XP2 RVA 0x2de4920
-bool Instance::InsertEdge(int iPlotIndex, DirectionTypes eDirection, int iIndex) {
-    return InsertEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iIndex);
-}
 
-// Linux XP2 RVA 0x2de4b10
-bool Instance::RemoveEdge(int iPlotIndex, DirectionTypes eDirection) {
-    return RemoveEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection));
-}
+
+
 
 // Linux XP2 RVA 0x2de4760
 bool Instance::IsEdgeInRiver(int iPlotIndex1, int iPlotIndex2) const {

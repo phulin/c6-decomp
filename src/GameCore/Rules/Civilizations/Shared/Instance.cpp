@@ -9,3 +9,9 @@ namespace GameCore::Rules::Civilizations::Shared {
 namespace GameCore::Rules::Civilizations::Shared {
 
 }
+
+namespace GameCore::Rules::Civilizations::Shared {
+
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Civilizations::Shared

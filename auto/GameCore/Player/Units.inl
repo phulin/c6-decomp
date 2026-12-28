@@ -237,3 +237,176 @@ inline uint Units::GetUnitIDs(Units::UnitIDArray & kIDs) const {
     return kIDs.size();
 }
 }
+#include "GameCore/City/FeatureAppealModifier.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
+#include "Types/Vector.inl"
+#include "GameCore/Unit/InitializationParameters.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/HeroAccess.inl"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Player/CityResource.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#include "GameCore/Unit/IInstanceID.inl"
+#include "GameCore/Unit/IInstanceComponentID.inl"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Utilities/WeightedVectorLifetime.inl"
+#include "GameCore/Unit/EnvironmentalResistance.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "FixedPointT.inl"
+#include "AutoVariable/Functions.hpp"
+#include "FAutoVariableArithmetic.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/UnitPromotion.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/BuildQueue.inl"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Formations.hpp"
+#include "GameCore/Player/Initializer.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "Platform/Math.inl"
+#include "GameCore/Unit/Archaeology.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Definition/UnitReplace.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/WaterDamageParameters.inl"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Data/TypedVariant.hpp"
+#include "fastdelegate/MakeDelegate.inl"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Discussion.hpp"
+#include "AutoVariableBodies.hpp"
+namespace GameCore::Player {
+inline void Units::RemoveEmbarkUnitPass(UnitTypes eUnit) {
+    if (eUnit == UnitTypes(-1)) return;
+    ::Types::Vector<UnitTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
+    bool removed = false;
+    for (auto unit : m_aUnitEmbarkationPass.get()) {
+        if (!removed && unit == eUnit) removed = true;
+        else kept.push_back(unit);
+    }
+    m_aUnitEmbarkationPass.edit() = kept;
+}
+}
+namespace GameCore::Player {
+inline void Units::ChangeFavoredProductionYieldModifier(int iDelta) {
+    m_xFavoredProductionModifier += FixedPoint(iDelta * 0.01f);
+}
+}
+namespace GameCore::Player {
+inline void Units::ChangeUpgradeCostModifier(int iDelta) {
+    m_xUpgradeCostModifier += FixedPoint(iDelta * 0.01f);
+}
+}
+namespace GameCore::Player {
+inline void Units::ChangeProductionModifier(UnitTypes eUnit, int iDelta) {
+    m_axUnitProductionMultiplier.edit()[static_cast<int>(eUnit)] += FixedPoint(iDelta * 0.01f);
+}
+}
+namespace GameCore::Player {
+inline bool Units::HasBasePromotion(UnitTypes eUnit, UnitPromotionTypes ePromotion) {
+    for (const auto& row : m_BasePromotions.get()) {
+        if (row.m_eUnit == eUnit && row.m_ePromotion == ePromotion) return true;
+    }
+    return false;
+}
+}
+namespace GameCore::Player {
+inline Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
+                              const Unit::Placement::Parameters& placement) {
+    auto* unit = Create(parameters);
+    if (!unit) return nullptr;
+    if (Unit::Placement::Set(unit, placement.m_kWhere, 1, 0)) return unit;
+    Destroy(unit);
+    return nullptr;
+}
+}
+namespace GameCore::Player {
+inline void Units::ChangeFreePass(UnitTypes eBuildUnit) {
+    m_aUnitFreePass.edit().push_back(eBuildUnit);
+    SetCanEverTrain();
+}
+}
+namespace GameCore::Player {
+inline void Units::SetPromotionSelected(IDType iUnitID, UnitPromotionTypes ePromotion,
+                                 bool bClearProposals) {
+    auto found = eastl::find_if(m_PromotionSelections.edit().begin(),
+                                m_PromotionSelections.edit().end(),
+                                [&ePromotion](const RandomPromotionSelection& selection) {
+                                    return selection.m_ePromotion == ePromotion;
+                                });
+    if (found != m_PromotionSelections.edit().end()) ++found->m_iTimesSelected;
+
+    if (bClearProposals) {
+        eastl::vector<ProposedPromotion, eastl::allocator> proposals = m_ProposedPromotions.get();
+        m_ProposedPromotions.edit().clear();
+        auto it = proposals.begin();
+        const auto end = proposals.end();
+        for (; it != end; ++it) {
+            if (it->m_iUnitID != iUnitID) m_ProposedPromotions.edit().push_back(*it);
+        }
+    }
+}
+}
+namespace GameCore::Player {
+inline eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions(UnitTypes eUnit) {
+    eastl::vector<UnitPromotionTypes, eastl::allocator> result;
+    if (eUnit != UnitTypes(-1) &&
+        Definitions::GetUnitDefinitions().GetCount() > static_cast<uint>(eUnit)) {
+        for (const auto promotion : m_BasePromotions.get()) {
+            if (promotion.m_eUnit == eUnit) result.push_back(promotion.m_ePromotion);
+        }
+    }
+    return result;
+}
+}

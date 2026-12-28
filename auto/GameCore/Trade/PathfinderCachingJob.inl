@@ -11,3 +11,13 @@ inline void PathfinderCachingJob::Initialize(PathfinderCachingJob::WorkEntryArra
     m_pkWorkInUseEntries = pkInUseEntries;
 }
 }
+#include "GameCore/Trade/Edge.hpp"
+#include "GameCore/Trade/Movement.hpp"
+#include "GameCore/Trade/MovementPathFinder.hpp"
+namespace GameCore::Trade {
+inline void PathfinderCachingJob::Execute(MovementPathFinder * pkPathfinder, PathfinderCachingJob::WorkEntry & kEntry) {
+    if (pkPathfinder && Movement::TestPath(pkPathfinder, kEntry.m_eOriginPlayer, kEntry.m_kOrigin,
+                                           kEntry.m_kDestination, 0, &m_kResults) && kEntry.m_pkEdge)
+        kEntry.m_pkEdge->AddNewPathFromCacheResult(m_kResults);
+}
+}

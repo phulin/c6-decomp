@@ -146,3 +146,9 @@ IStream& operator>>(IStream& stream, GameCore::Map::FeaturePlots& value) {
 namespace GameCore::Map {
 
 }
+
+namespace GameCore::Map {
+
+FeaturePlots::~FeaturePlots() = default;
+
+} // namespace GameCore::Map

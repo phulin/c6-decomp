@@ -239,3 +239,14 @@ inline int Resources::GetReservedResourceAmount(ResourceTypes eResource) const {
     return static_cast<uint>(index) < resources.size() ? resources[index] : 0;
 }
 }
+namespace GameCore::Player {
+inline ResourceTypes Resources::GetResourceExtractableAt(const Map::Plot::Instance * plot, DistrictTypes assumedDistrict) const {
+    if (!plot) return ResourceTypes(-1);
+    auto assumedImprovement = ImprovementTypes(-1);
+    // This overload retains only pillaged improvements in XP2.
+    if (plot->GetImprovementType() != ImprovementTypes(-1) && plot->IsImprovementPillaged()) {
+        assumedImprovement = plot->GetImprovementType();
+    }
+    return GetResourceExtractableAt(plot, assumedImprovement, assumedDistrict);
+}
+}

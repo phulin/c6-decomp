@@ -87,15 +87,7 @@ int Manager::GetFalloutTurnsRemaining(int iPlotID) {
     return 0;
 }
 
-// Linux XP2 RVA 0x27522d0
-int Manager::GetReactorAge(int iPlotIndex) {
-    if (iPlotIndex >= 0) {
-        for (auto& m_kValuesm_aNuclearReactor : m_kValues.m_aNuclearReactors) {
-            if (m_kValuesm_aNuclearReactor.iPlotIndex == iPlotIndex) return m_kValuesm_aNuclearReactor.iBuildingAge;
-        }
-    }
-    return 0;
-}
+
 
 // Linux XP2 RVA 0x2752250
 bool Manager::HasFallout(int iPlotID) {

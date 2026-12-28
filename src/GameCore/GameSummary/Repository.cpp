@@ -83,26 +83,11 @@ const std::deque<GameCore::Optional<GameCore::GameSummary::DataSet>, std::alloca
 
 namespace GameCore::GameSummary {
 
-// Linux XP2 RVA 0x2d36860
-bool Repository::AdjustDataSetValue(const char * szDataSet, int objectId, int x, int y_delta, int & y) {
-    auto orCreateDataSet = GetOrCreateDataSet(szDataSet, objectId, nullptr);
-    y = orCreateDataSet.second->AdjustValue(x, y_delta);
-    return true;
-}
 
-// Linux XP2 RVA 0x2d368c0
-bool Repository::AdjustDataSetValue(const char * szDataSet, int objectId, const char * szType, int x, int y_delta) {
-    auto orCreateDataSet = GetOrCreateDataSet(szDataSet, objectId, szType);
-    orCreateDataSet.second->AdjustValue(x, y_delta);
-    return true;
-}
 
-// Linux XP2 RVA 0x2d36950
-bool Repository::AdjustDataSetValue(const char * szDataSet, const char * szType, int x, int y_delta) {
-    auto orCreateDataSet = GetOrCreateDataSet(szDataSet, 0, szType);
-    orCreateDataSet.second->AdjustValue(x, y_delta);
-    return true;
-}
+
+
+
 
 // Linux XP2 RVA 0x2d36830
 bool Repository::AdjustDataSetValue(const char * szDataSet, int objectId, int x, int y_delta) {
@@ -111,18 +96,9 @@ bool Repository::AdjustDataSetValue(const char * szDataSet, int objectId, int x,
     return true;
 }
 
-// Linux XP2 RVA 0x2d36980
-bool Repository::AdjustDataSetValue(const char * szDataSet, const char * szType, int x, int y_delta, int & y) {
-    auto orCreateDataSet = GetOrCreateDataSet(szDataSet, 0, szType);
-    y = orCreateDataSet.second->AdjustValue(x, y_delta);
-    return true;
-}
 
-// Linux XP2 RVA 0x2d36370
-void Repository::SetDataPoint(const char * szDataPoint, int objectId, const char * szType, const char * szValue) {
-    auto orCreateDataPoint = GetOrCreateDataPoint(szDataPoint, objectId, szType);
-    orCreateDataPoint.second->ValueString = PoolString(szValue);
-}
+
+
 
 // Linux XP2 RVA 0x2d36300
 void Repository::SetDataPoint(const char * szDataPoint, int objectId, int value) {
@@ -130,35 +106,15 @@ void Repository::SetDataPoint(const char * szDataPoint, int objectId, int value)
     orCreateDataPoint.second->ValueNumeric = value;
 }
 
-// Linux XP2 RVA 0x2d363d0
-void Repository::SetDataPoint(const char * szDataPoint, const char * szType, const char * szValue) {
-    auto orCreateDataPoint = GetOrCreateDataPoint(szDataPoint, 0, szType);
-    orCreateDataPoint.second->ValueString = PoolString(szValue);
-}
 
-// Linux XP2 RVA 0x2d36320
-void Repository::SetDataPoint(const char * szDataPoint, const char * szType, int value) {
-    auto orCreateDataPoint = GetOrCreateDataPoint(szDataPoint, 0, szType);
-    orCreateDataPoint.second->ValueNumeric = value;
-}
 
-// Linux XP2 RVA 0x2d363a0
-void Repository::SetDataPoint(const char * szDataPoint, int objectId, const char * szValue) {
-    auto orCreateDataPoint = GetOrCreateDataPoint(szDataPoint, objectId);
-    orCreateDataPoint.second->ValueString = PoolString(szValue);
-}
 
-// Linux XP2 RVA 0x2d36350
-void Repository::SetDataPoint(const char * szDataPoint, int value) {
-    auto orCreateDataPoint = GetOrCreateDataPoint(szDataPoint, 0);
-    orCreateDataPoint.second->ValueNumeric = value;
-}
 
-// Linux XP2 RVA 0x2d36400
-void Repository::SetDataPoint(const char * szDataPoint, const char * szValue) {
-    auto orCreateDataPoint = GetOrCreateDataPoint(szDataPoint, 0);
-    orCreateDataPoint.second->ValueString = PoolString(szValue);
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2d362e0
 void Repository::SetDataPoint(const char * szDataPoint, int objectId, const char * szType, int value) {
@@ -166,12 +122,7 @@ void Repository::SetDataPoint(const char * szDataPoint, int objectId, const char
     orCreateDataPoint.second->ValueNumeric = value;
 }
 
-// Linux XP2 RVA 0x2d36890
-bool Repository::SetDataSetValue(const char * szDataSet, int objectId, const char * szType, int x, int y) {
-    auto orCreateDataSet = GetOrCreateDataSet(szDataSet, objectId, szType);
-    orCreateDataSet.second->SetValue(x, y);
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2d36800
 bool Repository::SetDataSetValue(const char * szDataSet, int objectId, int x, int y) {
@@ -180,11 +131,6 @@ bool Repository::SetDataSetValue(const char * szDataSet, int objectId, int x, in
     return true;
 }
 
-// Linux XP2 RVA 0x2d36920
-bool Repository::SetDataSetValue(const char * szDataSet, const char * szType, int x, int y) {
-    auto orCreateDataSet = GetOrCreateDataSet(szDataSet, 0, szType);
-    orCreateDataSet.second->SetValue(x, y);
-    return true;
-}
+
 
 } // namespace GameCore::GameSummary

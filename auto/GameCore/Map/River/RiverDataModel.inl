@@ -41,3 +41,25 @@ inline bool RiverDataModel::IsRiverInGame(NamedRiverTypes eRiver) const {
     return false;
 }
 }
+namespace GameCore::Map::River {
+inline void RiverDataModel::ClearRivers() {
+    auto river = m_aRivers.begin();
+    while (river != m_aRivers.end()) {
+        delete *river;
+        ++river;
+    }
+    m_aRivers.clear();
+}
+}
+namespace GameCore::Map::River {
+inline Instance * RiverDataModel::EditRiverByIndex(uint uiIndex) {
+    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex] : nullptr;
+}
+}
+namespace GameCore::Map::River {
+inline const Instance * RiverDataModel::GetRiverByID(RiverID riverID) const {
+    for (auto* river : m_aRivers)
+        if (river->GetID() == riverID) return river;
+    return nullptr;
+}
+}

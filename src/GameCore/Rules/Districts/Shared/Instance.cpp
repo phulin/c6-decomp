@@ -13,13 +13,7 @@
 namespace GameCore::Rules::Districts::Shared {
 
 
-// Linux XP2 RVA 0x26ad670
-bool Instance::DistrictsMatch(const District::Instance* a, const District::Instance* b, bool exact) {
-    if (a == b) return true;
-    const auto first = a ? a->GetType() : DistrictTypes::NO_DISTRICT;
-    const auto second = b ? b->GetType() : DistrictTypes::NO_DISTRICT;
-    return DistrictsMatch(first, second, exact);
-}
+
 
 // Linux XP2 RVA 0x26ad6e0
 bool Instance::DistrictsMatch(DistrictTypes a, DistrictTypes b, bool exact) {
@@ -88,3 +82,9 @@ done:
 namespace GameCore::Rules::Districts::Shared {
 
 }
+
+namespace GameCore::Rules::Districts::Shared {
+
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Districts::Shared

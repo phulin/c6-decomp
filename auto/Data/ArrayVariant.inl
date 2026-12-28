@@ -79,3 +79,12 @@ inline void ArrayVariant::Set(uint64 value) {
     m_uilValue = value;
 }
 }
+namespace Data {
+inline ArrayVariant::operator int() const { return m_iValue; }
+}
+namespace Data {
+inline ArrayVariant::operator unsigned int() const { return m_uiValue; }
+}
+namespace Data {
+inline ArrayVariant::operator const char*() const { return m_pchBuffer; }
+}

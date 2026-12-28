@@ -201,9 +201,6 @@ bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
     return false;
 }
 
-// Linux XP2 RVA 0x2c91920
-bool Instance::IsLayerVisible(int iX, int iY, uint uiLayerID) const {
-    return IsLayerVisible(iX + (iY * m_uiGridWidth), uiLayerID);
-}
+
 
 } // namespace GameCore::Cache::Map::Player::Visibility

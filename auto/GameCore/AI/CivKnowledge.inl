@@ -127,3 +127,8 @@ inline void CivKnowledge::UnitKilledBy(const GameCore::Unit::Instance * unit, Ga
         m_warKnowledge[int(unit->GetOwner())].KilledEnemyUnit(unit);
 }
 }
+namespace GameCore::AI {
+inline const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
+    return m_knownCities[i];
+}
+}

@@ -195,13 +195,7 @@ Action::Types::Type MakeDeal::GetActionType() const { return Action::Types::Type
 // Linux XP2 RVA 0x291af70
 bool MakeDeal::IsValid() const { return true; }
 
-// Linux XP2 RVA 0x291b200
-MakeDeal* MakeDeal::Create(Types::Type eStatementTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    auto* statement = static_cast<MakeDeal*>(Create(eStatementTypeID));
-    statement->SetFromPlayer(eFromPlayer);
-    statement->SetToPlayer(eToPlayer);
-    return statement;
-}
+
 
 // Linux XP2 RVA 0x291a930
 MakeDeal::MakeDeal(Types::Type eType)

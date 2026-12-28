@@ -226,3 +226,6 @@
 #include "auto/Platform/JobID.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Player/InitializationParameters.inl"
+#endif

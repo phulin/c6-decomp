@@ -375,10 +375,7 @@ Edge * Graph::EditEdge(Player::CityID fromCity, Player::CityID toCity) {
     return EditEdge(Vertex(fromCity), Vertex(toCity));
 }
 
-// Linux XP2 RVA 0x2bfc3d0
-Edge * Graph::AddEdge(Player::CityID fromCity, Player::CityID toCity) {
-    return AddEdge(Vertex(fromCity), Vertex(toCity));
-}
+
 
 // Linux XP2 RVA 0x2bf99c0
 void Graph::Clear() {
@@ -452,12 +449,7 @@ void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
     }
 }
 
-// Linux XP2 RVA 0x2bfc5f0
-Edge * Graph::EditEdge(int iID) {
-    Edge* edge = nullptr;
-    m_kEdgeMap.Find(iID, &edge);
-    return edge;
-}
+
 
 // Linux XP2 RVA 0x2bfc240
 const Edge * Graph::GetEdge(Vertex fromVertex, Vertex toVertex) const {
@@ -470,16 +462,7 @@ const Edge * Graph::GetEdge(Vertex fromVertex, Vertex toVertex) const {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2bfc340
-Edge * Graph::EditEdge(Vertex fromVertex, Vertex toVertex) {
-    auto it = m_kOriginMap.find(fromVertex);
-    if (it != m_kOriginMap.end()) {
-        Edge* edge = nullptr;
-        it->second.Find(toVertex, &edge);
-        return edge;
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2bfb700
 void Graph::AddRoute(Vertex fromVertex, Vertex toVertex, const Route & tradeRoute) {

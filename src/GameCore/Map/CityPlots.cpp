@@ -92,11 +92,7 @@ void CityPlots::SetWorkingCity(PlotCoord location, PlayerTypes player, int cityI
         plot->EditCityAttributes().SetWorkingCity(player, cityID);
 }
 
-// Linux XP2 RVA 0x2a41ce0
-void CityPlots::SetWorkingCity(PlotCoord location, const GameCore::Player::CityID& id) {
-    if (auto* plot = m_pkParent->EditPlot(location.x, location.y))
-        plot->EditCityAttributes().SetWorkingCity(id);
-}
+
 
 // Linux XP2 RVA 0x2a41d20
 const City::Instance* CityPlots::GetWorkingCity(PlotCoord location) const {
@@ -135,10 +131,7 @@ void CityPlots::SetPurchasedByCity(PlotCoord location, PlayerTypes player, int c
     SetValidDomains(plot);
 }
 
-// Linux XP2 RVA 0x2a41f70
-void CityPlots::SetPurchasedByCity(PlotCoord location, const GameCore::Player::CityID& id) {
-    SetPurchasedByCity(location, id.GetOwner(), static_cast<int>(id.GetID()));
-}
+
 
 // Linux XP2 RVA 0x2a41fc0
 const City::Instance* CityPlots::GetPurchasedByCity(PlotCoord location) const {
@@ -258,11 +251,7 @@ void CityPlots::Uninitialize() {
 
 
 
-// Linux XP2 RVA 0x2a42370
-void CityPlots::Clear(int x, int) {
-    if (auto* plot = m_pkParent->EditPlot(x, x))
-        plot->SetOwner(PlayerTypes::NO_PLAYER, ~0u);
-}
+
 
 // Linux XP2 RVA 0x2a423a0
 void CityPlots::Clear(const CityPlotArray& plots) {

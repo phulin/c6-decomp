@@ -691,12 +691,7 @@ void Culture::SwapPlotFromCity(PlotCoord kLocation) {
     if (CanSwapPlotFromCity(kLocation)) AnnexPlot(kLocation);
 }
 
-// Linux XP2 RVA 0x2881db0
-void Culture::AnnexPlot(int plotID) {
-    auto* pkMap = Context::Globals::EditMap();
-    const auto* pkAnnexPlot = pkMap->GetPlot(plotID);
-    AnnexPlot(pkAnnexPlot->GetLocation());
-}
+
 
 // Linux XP2 RVA 0x28805e0
 void Culture::AnnexPlot(PlotCoord kLocation) {

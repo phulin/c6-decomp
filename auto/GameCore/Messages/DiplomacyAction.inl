@@ -73,3 +73,13 @@ inline BaseMessage* DiplomacyAction::CreateMessage() {
                 30, 51, 0) DiplomacyAction();
 }
 }
+namespace GameCore::Messages {
+inline void DiplomacyAction::Init(
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const ::Data::TypedVariantMap& kValues) {
+    m_eFromPlayer = eFromPlayer;
+    m_eToPlayer = eToPlayer;
+    m_kValues = kValues;
+}
+}

@@ -135,3 +135,7 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Ran
     saveTo += readFrom.toString();
     return saveTo;
 }
+
+GameCore::Random::SeedType GameCore::Random::GetSeed() const {
+    return m_ulRandomSeed;
+}

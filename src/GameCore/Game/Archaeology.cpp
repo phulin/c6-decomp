@@ -62,9 +62,7 @@ namespace GameCore {
 extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
 }
 
-// Linux XP2 RVA 0x295f010
-void GameCore::Game::Archaeology::DoTurn() {
-}
+
 
 namespace GameCore::Game {
 
@@ -124,10 +122,7 @@ const GameCore::Game::Archaeology::ArchaeologyList & Archaeology::GetArchaeology
     return m_vkArchaeologyList.get();
 }
 
-// Linux XP2 RVA 0x295f770
-void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra) {
-    WriteRecord(eType, kActionPlot, eActingPlayerID, eActingPlayerEra, PlayerTypes::NO_PLAYER, EraTypes::NO_ERA);
-}
+
 
 // Linux XP2 RVA 0x2960470
 void Archaeology::WriteRecord(GameCore::Game::ArtifactType eType, GameCore::PlotCoord kActionPlot, GameCore::PlayerTypes eActingPlayerID, GameCore::EraTypes eActingPlayerEra, GameCore::PlayerTypes eTargetPlayerID, GameCore::EraTypes eTargetPlayerEra) {
@@ -146,10 +141,7 @@ bool Archaeology::HavePlot(int iPlotIndex) const {
     return m_kTempMap.find(iPlotIndex) != m_kTempMap.end();
 }
 
-// Linux XP2 RVA 0x29614a0
-int Archaeology::GetPlayerCount(GameCore::PlayerTypes ePlayer) {
-    return m_aPlayerCounts[static_cast<uint>(ePlayer)];
-}
+
 
 // Linux XP2 RVA 0x295f020
 void Archaeology::GenerateLandSites() {
@@ -252,23 +244,7 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
     }
 }
 
-// Linux XP2 RVA 0x295f680
-bool Archaeology::CreateCustomAntiquitySite(GameCore::Game::ArtifactType eArtifactType,
-                                            GameCore::PlayerTypes eActingPlayer,
-                                            const GameCore::PlotCoord & kLocation) {
-    if (eArtifactType == GameCore::Game::ArtifactType::NO_TYPE ||
-        eActingPlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
-    GameCore::Map::Instance * map = Context::Globals::EditMap();
-    GameCore::Map::Plot::Instance * plot = map->EditPlot(kLocation);
-    if (!plot) return false;
-    const GameCore::ResourceTypes resource = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(
-        GameCore::Utilities::MakeHash(plot->IsWater() ? "RESOURCE_SHIPWRECK" : "RESOURCE_ANTIQUITY_SITE")));
-    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return false;
-    const GameCore::EraTypes era = Context::Globals::GetPlayer(eActingPlayer).GetEras().GetEra();
-    WriteRecord(eArtifactType, kLocation, eActingPlayer, era);
-    map->GetResourceBuilder().SetResourceType(plot, resource, 1);
-    return true;
-}
+
 
 // Linux XP2 RVA 0x295f7d0
 int Archaeology::GetObjectAtPlot(int iPlotIndex) const {

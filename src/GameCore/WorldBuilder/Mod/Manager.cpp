@@ -326,3 +326,11 @@ Manager::Manager() = default;
 namespace GameCore::WorldBuilder::Mod {
 Manager::~Manager() = default;
 }
+
+namespace GameCore::WorldBuilder::Mod {
+
+void Manager::Uninitialize() {
+    return;
+}
+
+} // namespace GameCore::WorldBuilder::Mod

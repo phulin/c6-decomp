@@ -228,3 +228,6 @@
 #if AU < 3
 #include "auto/GameCore/Unit/Operations/XP2/TourismBomb.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#endif

@@ -135,3 +135,11 @@ inline AutoVariableString Culture::toString() const {
     return text;
 }
 }
+#include "GameCore/Context/Globals.hpp"
+namespace GameCore::City {
+inline void Culture::AnnexPlot(int plotID) {
+    auto* pkMap = Context::Globals::EditMap();
+    const auto* pkAnnexPlot = pkMap->GetPlot(plotID);
+    AnnexPlot(pkAnnexPlot->GetLocation());
+}
+}

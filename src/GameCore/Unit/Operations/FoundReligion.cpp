@@ -95,12 +95,7 @@ bool FoundReligion::CanStart(const Unit::Instance * pkUnit, const Operation &, c
     return canStart;
 }
 
-// Linux XP2 RVA 0x2d9eab0
-City::Instance * FoundReligion::GetEligibleHolyCity(const Unit::Instance * pkUnit,
-                                                    const Map::Plot::Instance * pkPlot) {
-    if (!pkUnit) return nullptr;
-    return GetEligibleHolyCity(pkUnit->GetOwner(), pkPlot);
-}
+
 
 // Linux XP2 RVA 0x2d9ead0
 void FoundReligion::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {

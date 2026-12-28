@@ -86,10 +86,7 @@ bool Manager::HasCapability(uint32_t hash) const {
     return range.first != range.second;
 }
 
-// Linux XP2 RVA 0x2965730
-AllowanceTypes Manager::GetAllowance(PlayerTypes player, const char* name) const {
-    return name ? GetAllowance(player, Utilities::MakeHash(name)) : AllowanceTypes::None;
-}
+
 
 // Linux XP2 RVA 0x2965760
 AllowanceTypes Manager::GetAllowance(PlayerTypes player, uint32_t hash) const {

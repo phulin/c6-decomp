@@ -126,3 +126,8 @@ inline AutoVariableString Districts::toString() const {
     return text;
 }
 }
+namespace GameCore::City {
+inline GameCore::District::Instance * Districts::Create(int iX, int iY, GameCore::DistrictTypes eDistrictType, bool bComplete, bool bOriginalCompletion) {
+    return Create(PlotCoord(iX, iY), eDistrictType, bComplete, bOriginalCompletion);
+}
+}

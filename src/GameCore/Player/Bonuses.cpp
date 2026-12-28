@@ -65,20 +65,14 @@ const GameCore::Player::Bonuses & Bonuses::Get(GameCore::PlayerTypes ePlayer) {
     return *static_cast<const Bonuses *>(Manager::GetInstance().GetPlayer(ePlayer).GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2a56490
-const GameCore::Player::Bonuses & Bonuses::Get(const GameCore::Player::IInstance * pkPlayer) {
-    return *static_cast<const Bonuses *>(pkPlayer->GetComponentByIndex(ms_uiComponentIndex));
-}
+
 
 // Linux XP2 RVA 0x2a564b0
 const GameCore::Player::Bonuses & Bonuses::Get(const GameCore::Player::IInstance & kPlayer) {
     return *static_cast<const Bonuses *>(kPlayer.GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2a564d0
-GameCore::Player::Bonuses & Bonuses::Edit(GameCore::PlayerTypes ePlayer) {
-    return *static_cast<Bonuses *>(Manager::GetInstance().GetPlayer(ePlayer).EditComponentByIndex(ms_uiComponentIndex));
-}
+
 
 // Linux XP2 RVA 0x2a56500
 GameCore::Player::Bonuses & Bonuses::Edit(GameCore::Player::IInstance * pkPlayer) {

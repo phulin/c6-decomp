@@ -57,10 +57,7 @@
 #include "GameCore/Definition/UnitOperation.hpp"
 #include "au/GameCore/AI/Research.cpp.h"
 
-// Linux XP2 RVA 0x2185920
-bool GameCore::AI::Research::IsInitialized() const {
-    return m_Initialized;
-}
+
 
 namespace GameCore::AI {
 
@@ -585,27 +582,13 @@ void Research::Uninitialize() {
     m_pPlayer->GetSignals().NeedsUnitEfficiency.Unsubscribe(m_getEfficiencySignal);
 }
 
-// Linux XP2 RVA 0x2186af0
-void Research::AnalyzeMilitaryTech() {
-    auto& global = Context::Globals::GetGame()->GetGlobalAi();
-    (void)Definitions::GetTechnologyDefinitions().GetCount();
-    global.SubmitJob(m_treeAnalyzer, "Tech Tree Analysis");
-    global.RunJobs();
-}
-
-// Linux XP2 RVA 0x2186d90
-void Research::SetResearchTarget(GameCore::TechTypes tech) {
-    m_researchTarget = tech;
-}
 
 
 
-// Linux XP2 RVA 0x2187100
-void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
-    if (m_favoredTechs.get()[static_cast<int>(tech)] != favored) {
-        m_favoredTechs.edit()[static_cast<int>(tech)] = favored;
-    }
-}
+
+
+
+
 
 // Linux XP2 RVA 0x21871b0
 void Research::InitializePostLoad() {
@@ -641,10 +624,7 @@ bool Research::HasTech(GameCore::TechTypes tech) const {
     return m_pPlayer->GetTechs().HasTech(tech);
 }
 
-// Linux XP2 RVA 0x2187040
-bool Research::HasTechBoostFor(GameCore::TechTypes tech) const {
-    return m_pPlayer->GetTechs().HasBoostBeenTriggered(tech);
-}
+
 
 // Linux XP2 RVA 0x2185100
 void Research::InitArchive() {

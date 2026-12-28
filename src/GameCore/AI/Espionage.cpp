@@ -468,24 +468,7 @@ void Espionage::InitializeSignals() {
         });
 }
 
-// Linux XP2 RVA 0x20b2a90
-void Espionage::NoteCapturedSpy(const GameCore::Player::CityID & cityId,
-                                GameCore::PlayerTypes player) {
-    bool haveCity = false;
-    for (unsigned i = 0; i < m_citySpyMemoryCityId.get().size(); ++i) {
-        if (m_citySpyMemoryCityId.get().at(i) == cityId) {
-            m_citySpyMemoryCaptures.edit()[i] += 1;
-            m_citySpyMemoryTurn.edit()[i] =
-                GameCore::Game::GetInstance().GetCurrentGameTurn();
-            haveCity = true;
-        }
-    }
-    if (haveCity) return;
-    m_citySpyMemoryCityId.edit().push_back(cityId);
-    m_citySpyMemoryCaptures.edit().push_back(1);
-    m_citySpyMemoryTurn.edit().push_back(
-        GameCore::Game::GetInstance().GetCurrentGameTurn());
-}
+
 
 // Linux XP2 RVA 0x20b2bd0
 GameCore::UnitOperationTypes Espionage::GetMostUsedSpyMission() const {

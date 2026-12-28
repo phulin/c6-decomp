@@ -227,3 +227,25 @@ void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
 }
 
 } // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+Manager::Manager() = default;
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+void Manager::Initialize() {
+    return;
+}
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+void Manager::Uninitialize() {
+    return;
+}
+
+} // namespace GameCore::WorldBuilder::Player

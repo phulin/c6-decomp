@@ -18,9 +18,6 @@ inline GameCore::Random::Random(const Random& kSource)
 inline bool GameCore::Random::operator==(const Random& kSource) const {
     return m_ulRandomSeed == kSource.m_ulRandomSeed;
 }
-inline GameCore::Random::SeedType GameCore::Random::GetSeed() const {
-    return m_ulRandomSeed;
-}
 inline const GameCore::Random::SeedHistory& GameCore::Random::GetSeedHistory() const {
     static const SeedHistory empty{};
     return empty;

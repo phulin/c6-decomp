@@ -864,10 +864,7 @@ void CultureAi::InitArchive() {
         Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
-// Linux XP2 RVA 0x202cf40
-GameCore::Player::Culture & CultureAi::GetCulture() {
-    return m_player->EditCulture();
-}
+
 
 // Linux XP2 RVA 0x202cf60
 const GameCore::Player::Culture & CultureAi::GetCulture() const {
@@ -876,17 +873,11 @@ const GameCore::Player::Culture & CultureAi::GetCulture() const {
 
 
 
-// Linux XP2 RVA 0x2038e30
-bool CultureAi::IsDiscussionDisfavored(GameCore::DiscussionTypes res) const {
-    return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) < 0;
-}
 
 
 
-// Linux XP2 RVA 0x2038e10
-bool CultureAi::IsDiscussionFavored(GameCore::DiscussionTypes res) const {
-    return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) > 0;
-}
+
+
 
 
 

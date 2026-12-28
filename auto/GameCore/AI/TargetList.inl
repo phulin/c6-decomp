@@ -51,3 +51,9 @@ inline AutoVariableString TargetList::toString() const {
     return text;
 }
 }
+namespace GameCore::AI {
+inline GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList & rhs) {
+    m_targets.operator=(rhs.m_targets);
+    return *this;
+}
+}

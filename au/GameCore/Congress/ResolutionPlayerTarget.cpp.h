@@ -77,3 +77,7 @@
 #if AU < 3
 #include "auto/GameCore/Congress/ResolutionPlayerTarget.inl"
 #endif
+#if AU < 4
+#include "GameCore/Context/Instance.inl"
+#include "auto/GameCore/Definition/Civilization.inl"
+#endif

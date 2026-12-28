@@ -91,6 +91,3 @@ inline const GameCore::City::Instance * Instance::GetNearestPlayerCity(
     return nearest;
 }
 }
-namespace GameCore::Rules::Cities::Shared {
-inline Instance::Instance() = default;
-}

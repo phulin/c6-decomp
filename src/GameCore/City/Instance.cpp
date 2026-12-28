@@ -119,10 +119,7 @@ namespace GameCore { extern GameCore::YieldTypes YIELD_FOOD; }
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x289c490
-GameCore::FixedPoint Instance::GetExtraYieldPerPopulation(GameCore::YieldTypes eYield) const {
-    return m_aExtraYieldPerPopulation.get()[int(eYield)];
-}
+
 
 // Linux XP2 RVA 0x2896bb0
 GameCore::FixedPoint ApplyYieldModifiers(
@@ -295,10 +292,6 @@ void Instance::SetName(const char* pszName) {
         Reporting::Event::Send(0xd4820ab3, GetComponentID());
 }
 
-// Linux XP2 RVA 0x2894940
-bool Instance::IsStateLocked() const {
-    return Game::GetInstance().IsGameStateLocked();
-}
 
 
 
@@ -310,24 +303,16 @@ bool Instance::IsStateLocked() const {
 
 
 
-// Linux XP2 RVA 0x289c260
-int Instance::GetUnitProductionBonus() const {
-    return m_iProductionUnitChanges.get();
-}
 
 
 
-// Linux XP2 RVA 0x289c2c0
-int Instance::GetBuildingProductionBonus() const {
-    return m_iProductionBuildingChanges.get();
-}
 
 
 
-// Linux XP2 RVA 0x289c290
-int Instance::GetDistrictProductionBonus() const {
-    return m_iProductionDistrictChanges.get();
-}
+
+
+
+
 
 
 
@@ -441,13 +426,7 @@ GameEffects::ModifierObjectReference Instance::GetModifierObject() const {
     return m_ModifierObject;
 }
 
-// Linux XP2 RVA 0x28942c0
-void Instance::UnsubscribeFromSignals() {
-    if (!Context::Globals::GetGame()) return;
-    m_kOnPlayerGaveInfluenceTokenHandle.Unsubscribe();
-    m_kOnGreatPersonActivatedHandle.Unsubscribe();
-    m_kOnBuildingConstructedHandle.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x28992e0
 bool Instance::IsCityState() const {
@@ -626,10 +605,7 @@ GameCore::FixedPoint Instance::GetYieldFromOutgoingTradeRoutes(GameCore::YieldTy
     return GameCore::Trade::Manager::Get().CalculateYieldFromOutgoingRoutes(GetComponentID(), eYield);
 }
 
-// Linux XP2 RVA 0x28962e0
-GameCore::FixedPoint Instance::GetYieldFromIncomingTradeRoutes(GameCore::YieldTypes eYield) const {
-    return GameCore::Trade::Manager::Get().CalculateYieldFromIncomingRoutes(GetComponentID(), eYield);
-}
+
 
 // Linux XP2 RVA 0x2897370
 GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionType) const {
@@ -856,15 +832,9 @@ GameCore::FixedPoint Instance::GetYieldFromDistricts(GameCore::YieldTypes eYield
 
 
 
-// Linux XP2 RVA 0x289bd90
-void Instance::SetTurnCityFounded(int iNewTurn) {
-    m_iTurnCityFounded = iNewTurn;
-}
 
-// Linux XP2 RVA 0x289c200
-GameCore::FixedPoint Instance::GetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield) const {
-    return m_aYieldModifiersPerGovernorTitle.get()[int(eYield)];
-}
+
+
 
 
 
@@ -924,11 +894,7 @@ void Instance::ChangeAllowIncomingRegionalStackingCount(GameCore::YieldTypes eYi
     count = static_cast<int>(unsigned(count) + iDelta);
 }
 
-// Linux XP2 RVA 0x2897460
-void Instance::SetYieldModifier(GameCore::YieldTypes eYield, int iValue) {
-    m_aYieldModifiers.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
+
 
 // Linux XP2 RVA 0x28974c0
 void Instance::ChangeYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
@@ -937,11 +903,7 @@ void Instance::ChangeYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
-// Linux XP2 RVA 0x2897520
-void Instance::SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue) {
-    m_aFollowerYieldModifiers.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
+
 
 // Linux XP2 RVA 0x2897580
 void Instance::ChangeFollowerYieldModifier(GameCore::YieldTypes eYield, int iDelta) {
@@ -950,11 +912,7 @@ void Instance::ChangeFollowerYieldModifier(GameCore::YieldTypes eYield, int iDel
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
-// Linux XP2 RVA 0x28975e0
-void Instance::SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
-    m_aYieldModifiersPerGovernorTitle.edit()[int(eYield)] = xValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
+
 
 // Linux XP2 RVA 0x2897650
 void Instance::ChangeYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xDelta) {
@@ -962,11 +920,7 @@ void Instance::ChangeYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, 
     Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
 }
 
-// Linux XP2 RVA 0x28976c0
-void Instance::SetYieldChange(GameCore::YieldTypes eYield, int iValue) {
-    m_aYieldChanges.edit()[int(eYield)] = iValue;
-    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
-}
+
 
 // Linux XP2 RVA 0x2897720
 void Instance::ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta) {
@@ -1400,17 +1354,7 @@ void Instance::Initialize(const GameCore::City::IInitializationParameters& kPara
     for (int& WarmongerPenalty : m_iLastWarmongerPenalty.edit()) WarmongerPenalty = 0;
 }
 
-// Linux XP2 RVA 0x28968f0
-GameAttribute Instance::CalculateProductionSpecificYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind, bool bIncludeSteps) const {
-    GameAttribute attr(bIncludeSteps, FixedPoint(0), FixedPoint(0));
-    attr.Modifier().SetMinValue(FixedPoint(-100));
-    attr.Base().ReserveSteps(4);
-    attr.Modifier().ReserveSteps(4);
-    AddProductionSpecificYield(attr, eYield, eProductionKind);
-    attr.Base().ShrinkToFit();
-    attr.Modifier().ShrinkToFit();
-    return attr;
-}
+
 
 // Linux XP2 RVA 0x2897270
 GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
@@ -1469,14 +1413,7 @@ void Instance::PostAutoArchiveCreate() {
     if (m_pCityBuildAI) m_pCityBuildAI->m_pCity = this;
 }
 
-// Linux XP2 RVA 0x2894c30
-void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
-    const bool renamed = m_szName.get().GetLength() && m_szName.get() != szName;
-    CopyAssignment(m_szName, szName);
-    if (renamed) Context::Globals::GetGame()->GetSignals().OnCityRenamed.Dispatch(*this);
-    if (GetLocation().IsValid())
-        Reporting::Event::Send(0xd4820ab3, GetComponentID());
-}
+
 
 } // namespace GameCore::City
 

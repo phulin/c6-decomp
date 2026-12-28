@@ -546,10 +546,7 @@ bool Manager::TryForcedRetreat(Unit::Instance* pkAttacker, Unit::Instance* pkDef
 
 
 
-// Linux XP2 RVA 0x28cc530
-bool Manager::TestAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
-    return TestAttackInto(pkUnit, PlotCoord(iX, iY));
-}
+
 
 // Linux XP2 RVA 0x28cc560
 bool Manager::TestAttackInto(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
@@ -558,57 +555,25 @@ bool Manager::TestAttackInto(const Unit::Instance* pkUnit, const Map::Plot::Inst
     return TestAttackInto(pkUnit, x, pkPlot->GetY());
 }
 
-// Linux XP2 RVA 0x28cca30
-bool Manager::RangedAttackInto(Unit::Instance* pkUnit, int iX, int iY) {
-    return RangedAttackInto(pkUnit, PlotCoord(iX, iY));
-}
 
-// Linux XP2 RVA 0x28cca60
-bool Manager::RangedAttackInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
-    return pkPlot && RangedAttackInto(pkUnit, pkPlot->GetLocation());
-}
 
-// Linux XP2 RVA 0x28cd070
-bool Manager::TestRangedAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
-    return TestRangedAttackInto(pkUnit, PlotCoord(iX, iY));
-}
 
-// Linux XP2 RVA 0x28cd0a0
-bool Manager::TestRangedAttackInto(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
-    if (!pkPlot) return false;
-    const int x = pkPlot->GetX();
-    return TestRangedAttackInto(pkUnit, x, pkPlot->GetY());
-}
 
-// Linux XP2 RVA 0x28ce200
-bool Manager::AirAttackInto(Unit::Instance* pkUnit, int iX, int iY) {
-    return AirAttackInto(pkUnit, PlotCoord(iX, iY));
-}
 
-// Linux XP2 RVA 0x28ce230
-bool Manager::AirAttackInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
-    return pkPlot && AirAttackInto(pkUnit, pkPlot->GetLocation());
-}
 
-// Linux XP2 RVA 0x28ce960
-bool Manager::WMDStrikeInto(Unit::Instance* pkUnit, int iX, int iY, WMDTypes eWMD) {
-    return WMDStrikeInto(pkUnit, PlotCoord(iX, iY), eWMD);
-}
 
-// Linux XP2 RVA 0x28ce990
-bool Manager::WMDStrikeInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot, WMDTypes eWMD) {
-    return pkPlot && WMDStrikeInto(pkUnit, pkPlot->GetLocation(), eWMD);
-}
 
-// Linux XP2 RVA 0x28ce3a0
-bool Manager::TestAirAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
-    return TestAirAttackInto(pkUnit, PlotCoord(iX, iY));
-}
 
-// Linux XP2 RVA 0x28ce3d0
-bool Manager::TestAirAttackInto(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
-    return pkPlot && TestAirAttackInto(pkUnit, pkPlot->GetLocation());
-}
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x28c9d30
 Unit::Instance* Manager::GetBestReligiousDefender(const PlotCoord& kLocation, PlayerTypes eDefendingPlayer,
@@ -1261,30 +1226,9 @@ void Manager::SetCombatTypeFromMembers(Results* pkCombatResults) {
     if (pkCombatResults) pkCombatResults->SetType(GetCombatTypeFromMembers(*pkCombatResults));
 }
 
-// Linux XP2 RVA 0x28ca120
-bool Manager::GenerateCombatResults(CombatTypes eType, Unit::Instance* pkAttacker, Unit::Instance* pkDefender,
-        Results* pkCombatResults, uint uiOptions) {
-    if (!pkAttacker || !pkDefender) return false;
-    pkCombatResults->SetUnit(MEMBER_ATTACKER, pkAttacker);
-    pkCombatResults->SetUnit(MEMBER_DEFENDER, pkDefender);
-    if (!pkCombatResults->GetLocation().IsValid())
-        pkCombatResults->SetLocation(pkDefender->GetLocation());
-    pkCombatResults->SetType(eType);
-    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
-    return GenerateCombatResults(pkCombatResults, false, true);
-}
 
-// Linux XP2 RVA 0x28c9dd0
-bool Manager::GenerateCombatResults(CombatTypes eType, Unit::Instance* pkAttacker,
-        District::Instance* pkDefender, Results* pkCombatResults, uint uiOptions) {
-    if (!pkAttacker || !pkDefender) return false;
-    pkCombatResults->SetUnit(MEMBER_ATTACKER, pkAttacker);
-    pkCombatResults->SetDistrict(MEMBER_DEFENDER, pkDefender);
-    pkCombatResults->SetLocation(pkDefender->GetLocation());
-    pkCombatResults->SetType(eType);
-    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
-    return GenerateCombatResults(pkCombatResults, false, true);
-}
+
+
 
 // Linux XP2 RVA 0x28cf1c0
 bool Manager::GenerateMeleeCombatResults(Results* pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
@@ -5208,15 +5152,9 @@ bool Manager::IsEnemyOrZOC(PlayerTypes ePlayer, const PlotCoord& kLocation) {
                                               LayeredPlotCoord(kLocation, 0), nullptr, false);
 }
 
-// Linux XP2 RVA 0x28cea90
-bool Manager::IsEnemyAt(const Unit::Instance* pkUnit, int iX, int iY) { return IsEnemyAt(pkUnit, PlotCoord(iX, iY)); }
 
-// Linux XP2 RVA 0x28ceac0
-bool Manager::IsEnemyAt(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
-    if (!pkPlot) return false;
-    const int x = pkPlot->GetX();
-    return IsEnemyAt(pkUnit, x, pkPlot->GetY());
-}
+
+
 
 // Linux XP2 RVA 0x28ce9d0
 bool Manager::IsEnemyAt(const Unit::Instance* pkAttacker, const PlotCoord& kLocation) {
@@ -5230,27 +5168,13 @@ bool Manager::IsEnemyAt(const Unit::Instance* pkAttacker, const PlotCoord& kLoca
                         (!district->HasMaxDamage() && district->IsComplete() && !district->IsPillaged()));
 }
 
-// Linux XP2 RVA 0x28cca90
-bool Manager::RangedAttackInto(District::Instance* pkDistrict, int iX, int iY) {
-    return RangedAttackInto(pkDistrict, PlotCoord(iX, iY));
-}
 
-// Linux XP2 RVA 0x28ccac0
-bool Manager::RangedAttackInto(District::Instance* pkDistrict, const Map::Plot::Instance* pkPlot) {
-    return pkPlot && RangedAttackInto(pkDistrict, pkPlot->GetLocation());
-}
 
-// Linux XP2 RVA 0x28cd0e0
-bool Manager::TestRangedAttackInto(const District::Instance* pkDistrict, int iX, int iY) {
-    return TestRangedAttackInto(pkDistrict, PlotCoord(iX, iY));
-}
 
-// Linux XP2 RVA 0x28cd110
-bool Manager::TestRangedAttackInto(const District::Instance* pkDistrict, const Map::Plot::Instance* pkPlot) {
-    if (!pkPlot) return false;
-    const int x = pkPlot->GetX();
-    return TestRangedAttackInto(pkDistrict, x, pkPlot->GetY());
-}
+
+
+
+
 
 // Linux XP2 RVA 0x28cd010
 bool Manager::TestRangedAttackInto(const District::Instance* pkAttacker, const PlotCoord& kLocation) {
@@ -5271,17 +5195,7 @@ bool Manager::RangedAttackInto(District::Instance* pkAttacker, const PlotCoord& 
     return true;
 }
 
-// Linux XP2 RVA 0x28cc990
-bool Manager::GenerateCombatResults(CombatTypes eType, District::Instance* pkAttacker,
-        Unit::Instance* pkDefender, Results* pkCombatResults, uint uiOptions) {
-    if (!pkAttacker || !pkDefender) return false;
-    pkCombatResults->SetDistrict(MEMBER_ATTACKER, pkAttacker);
-    pkCombatResults->SetUnit(MEMBER_DEFENDER, pkDefender);
-    pkCombatResults->SetLocation(pkDefender->GetLocation());
-    pkCombatResults->SetType(eType);
-    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
-    return GenerateCombatResults(pkCombatResults, false, true);
-}
+
 
 // Linux XP2 RVA 0x28cf160
 CombatTypes Manager::GetCombatType(const District::Instance* pkAttacker, const Unit::Instance* pkDefender) {
@@ -5472,3 +5386,6 @@ Unit::Instance* Manager::GetBestAntiAir(const PlotCoord& kLocation, const Unit::
 }
 
 } // namespace GameCore::Combat
+
+void GameCore::Combat::Manager::Uninitialize() {
+}

@@ -297,13 +297,3 @@ inline void GameCore::AI::GlobalAi::InitializePostLoad() {
 inline bool GameCore::AI::GlobalAi::AreJobsRunning() const {
     return m_bJobsRunning;
 }
-namespace GameCore::AI {
-inline void GlobalAi::ProcessAi() {
-    ++m_processingAis;
-}
-}
-namespace GameCore::AI {
-inline void GlobalAi::EndAiProcessing() {
-    --m_processingAis;
-}
-}

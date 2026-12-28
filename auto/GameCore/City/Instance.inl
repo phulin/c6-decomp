@@ -355,3 +355,190 @@ inline int Instance::GetLastWarmongerPenalty(GameCore::PlayerTypes ePlayer) cons
     return m_iLastWarmongerPenalty.get()[int(ePlayer)];
 }
 }
+#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "FAutoArchivePriority.inl"
+#include "c6elems.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Optional.inl"
+#include "GameCore/InvalidID.hpp"
+#include "GameCore/AI/CityManager.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/CachedValue.inl"
+#include "Types/Vector.inl"
+#include "Types/StaticArray.inl"
+#include "GameCore/IndexList.inl"
+#include "GameCore/ParentPtr.inl"
+#include "String/BasicT.inl"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Improvements.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/BuildingRegionalRange.inl"
+#include "GameCore/Definition/Building_YieldPerEra.hpp"
+#include "GameCore/Definition/Building_YieldChange.hpp"
+#include "GameCore/Definition/Building_YieldChangeBonusWithPower.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Improvement_YieldsOutsideTerritory.hpp"
+#include "GameCore/Definition/LoyaltyLevel.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.inl"
+#include "GameCore/Definition/BuildingExclusions.inl"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Governor/InstanceEstablished.inl"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/City/InstanceCulturalIdentity.inl"
+#include "GameCore/City/InstanceYieldAccess.inl"
+#include "GameCore/City/InstanceLiberator.inl"
+#include "GameCore/City/Population.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/VariantMap.hpp"
+#include "GameAttribute.inl"
+#include "GameAttributeModifier.inl"
+#include "TrackedValueShrinkToFit.inl"
+#include "GameCore/City/Religion.inl"
+#include "GameCore/Player/ReligionAccess.inl"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/IInitializationParameters.hpp"
+#include "GameCore/City/InitializationParameters.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Operations/FoundCity.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/Validation.hpp"
+#include "TrackedValue.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
+#include "AutoVariableBodies.hpp"
+namespace GameCore::City {
+inline GameCore::FixedPoint Instance::GetExtraYieldPerPopulation(GameCore::YieldTypes eYield) const {
+    return m_aExtraYieldPerPopulation.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline bool Instance::IsStateLocked() const {
+    return Game::GetInstance().IsGameStateLocked();
+}
+}
+namespace GameCore::City {
+inline int Instance::GetUnitProductionBonus() const {
+    return m_iProductionUnitChanges.get();
+}
+}
+namespace GameCore::City {
+inline int Instance::GetBuildingProductionBonus() const {
+    return m_iProductionBuildingChanges.get();
+}
+}
+namespace GameCore::City {
+inline int Instance::GetDistrictProductionBonus() const {
+    return m_iProductionDistrictChanges.get();
+}
+}
+namespace GameCore::City {
+inline void Instance::UnsubscribeFromSignals() {
+    if (!Context::Globals::GetGame()) return;
+    m_kOnPlayerGaveInfluenceTokenHandle.Unsubscribe();
+    m_kOnGreatPersonActivatedHandle.Unsubscribe();
+    m_kOnBuildingConstructedHandle.Unsubscribe();
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint Instance::GetYieldFromIncomingTradeRoutes(GameCore::YieldTypes eYield) const {
+    return GameCore::Trade::Manager::Get().CalculateYieldFromIncomingRoutes(GetComponentID(), eYield);
+}
+}
+namespace GameCore::City {
+inline void Instance::SetTurnCityFounded(int iNewTurn) {
+    m_iTurnCityFounded = iNewTurn;
+}
+}
+namespace GameCore::City {
+inline GameCore::FixedPoint Instance::GetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield) const {
+    return m_aYieldModifiersPerGovernorTitle.get()[int(eYield)];
+}
+}
+namespace GameCore::City {
+inline void Instance::SetYieldModifier(GameCore::YieldTypes eYield, int iValue) {
+    m_aYieldModifiers.edit()[int(eYield)] = iValue;
+    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
+}
+}
+namespace GameCore::City {
+inline void Instance::SetFollowerYieldModifier(GameCore::YieldTypes eYield, int iValue) {
+    m_aFollowerYieldModifiers.edit()[int(eYield)] = iValue;
+    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
+}
+}
+namespace GameCore::City {
+inline void Instance::SetYieldModifierPerGovernorTitle(GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
+    m_aYieldModifiersPerGovernorTitle.edit()[int(eYield)] = xValue;
+    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
+}
+}
+namespace GameCore::City {
+inline void Instance::SetYieldChange(GameCore::YieldTypes eYield, int iValue) {
+    m_aYieldChanges.edit()[int(eYield)] = iValue;
+    Reporting::Event::Send(0xef1e2348, GetComponentID(), int(eYield));
+}
+}
+namespace GameCore::City {
+inline GameAttribute Instance::CalculateProductionSpecificYield(GameCore::YieldTypes eYield, GameCore::City::ProductionKind eProductionKind, bool bIncludeSteps) const {
+    GameAttribute attr(bIncludeSteps, FixedPoint(0), FixedPoint(0));
+    attr.Modifier().SetMinValue(FixedPoint(-100));
+    attr.Base().ReserveSteps(4);
+    attr.Modifier().ReserveSteps(4);
+    AddProductionSpecificYield(attr, eYield, eProductionKind);
+    attr.Base().ShrinkToFit();
+    attr.Modifier().ShrinkToFit();
+    return attr;
+}
+}
+namespace GameCore::City {
+inline void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
+    const bool renamed = m_szName.get().GetLength() && m_szName.get() != szName;
+    CopyAssignment(m_szName, szName);
+    if (renamed) Context::Globals::GetGame()->GetSignals().OnCityRenamed.Dispatch(*this);
+    if (GetLocation().IsValid())
+        Reporting::Event::Send(0xd4820ab3, GetComponentID());
+}
+}

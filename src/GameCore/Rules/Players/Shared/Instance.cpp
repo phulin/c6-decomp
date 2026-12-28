@@ -68,3 +68,9 @@ const char* Instance::GetAgendaName(const char* szAgendaModifierID) {
 namespace GameCore::Rules::Players::Shared {
 
 }
+
+namespace GameCore::Rules::Players::Shared {
+
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Players::Shared

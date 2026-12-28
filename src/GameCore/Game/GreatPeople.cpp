@@ -778,13 +778,7 @@ const GreatPeople::TimelineEntry * GreatPeople::GetAvailablePerson(GameCore::Gre
     return nullptr;
 }
 
-// Linux XP2 RVA 0x29cf9a0
-GreatPeople::TimelineEntry * GreatPeople::EditAvailablePerson(GameCore::GreatPersonIndividualTypes eIndividual) {
-    for (TimelineEntry & kTimelineEntry : m_vPresentTimeline.edit()) {
-        if (kTimelineEntry.m_eIndividual == eIndividual) return &kTimelineEntry;
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x29d0530
 GreatPeople::TimelineEntry * GreatPeople::EditAvailablePerson(GameCore::GreatPersonClassTypes eClass) {
@@ -823,17 +817,7 @@ int GreatPeople::CountPeopleReceivedByPlayer(GameCore::GreatPersonClassTypes eCl
     return iCount;
 }
 
-// Linux XP2 RVA 0x29d0db0
-int GreatPeople::CountPeopleReceivedByPlayer(GameCore::EraTypes eEraFilter,
-                                             GameCore::PlayerTypes eRecipient) const {
-    int iCount = 0;
-    for (const TimelineEntry & kTimelineEntry : m_vPastTimeline.get()) {
-        if ((eEraFilter == GameCore::EraTypes::NO_ERA || kTimelineEntry.m_eEra == eEraFilter) &&
-            kTimelineEntry.m_eClaimant == eRecipient)
-            ++iCount;
-    }
-    return iCount;
-}
+
 
 // Linux XP2 RVA 0x29cecb0
 int GreatPeople::GetNumActiveClaims(GameCore::PlayerTypes ePlayer) const {

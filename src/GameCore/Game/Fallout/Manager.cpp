@@ -177,13 +177,7 @@ void Manager::RemoveNuclearReactor(int plot) {
 
 
 
-// Linux XP2 RVA 0x29a90b0
-int Manager::GetReactorAge(int plot) const {
-    if (plot < 0) return 0;
-    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
-        if (it->iPlotIndex == plot) return it->iBuildingAge;
-    return 0;
-}
+
 
 // Linux XP2 RVA 0x29a9110
 int Manager::GetReactorAge(const City::Instance* city) const {

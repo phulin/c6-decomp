@@ -68,21 +68,9 @@ bool Greeting::ActionRequiresResponse() const { return false; }
 // Linux XP2 RVA 0x291a5b0
 bool Greeting::IsValid() const { return true; }
 
-// Linux XP2 RVA 0x291a680
-Greeting* Greeting::Create(Types::Type eStatementTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    auto* statement = static_cast<Greeting*>(Create(eStatementTypeID));
-    statement->SetFromPlayer(eFromPlayer);
-    statement->SetToPlayer(eToPlayer);
-    return statement;
-}
 
-// Linux XP2 RVA 0x291a640
-Greeting* Greeting::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    auto* statement = static_cast<Greeting*>(Create(Types::Type::GREETING));
-    statement->SetFromPlayer(eFromPlayer);
-    statement->SetToPlayer(eToPlayer);
-    return statement;
-}
+
+
 
 // Linux XP2 RVA 0x291a6b0
 void Greeting::Register() { Manager::Register(Types::Type::GREETING, &Greeting::Create); }

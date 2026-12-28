@@ -104,14 +104,39 @@ inline GameCore::Scripting::Manager& Instance::GetScripting() {
 #include "Types/guid_t.hpp"
 #include "Types/Functions.hpp"
 namespace GameCore::Context {
-inline const GameCore::Tag::Repository * Instance::GetTags() const {
-    return m_pkTags.get();
-}
-}
-namespace GameCore::Context {
 inline GameCore::Tuner::Manager & Instance::GetTuner() {
     return m_kTuner;
 }
 }
 inline void GameCore::Context::Instance::SetLoadingState(bool value) { this->m_bIsLoading = value; }
 inline void GameCore::Context::Instance::RegisterComponents(uint) {}
+#include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
+#include "GameCore/Game/Capabilities/Instance.hpp"
+namespace GameCore::Context {
+inline void Instance::StartupGame() {
+    m_pkDefinitions.reset(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        0x20c, 51, 0) GameCore::Definition::Repository);
+    m_pkCapabilities.reset(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        0x20d, 51, 0) GameCore::Game::Capabilities::Manager(m_pGameplayDatabase.get()));
+    m_pkTags.reset(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        0x20e, 51, 0) GameCore::Tag::Repository(m_pGameplayDatabase.get()));
+    m_pkDefinitions->Initialize(m_pGameplayDatabase.get());
+    GameCore::IndexSerializer::Initialize();
+    if (m_pkGame) return;
+    m_pkGame = CreateGame();
+    Globals::ms_pkCurrentGame = m_pkGame;
+    GameCore::Rules::Manager::Create();
+    m_pkGame->RegisterComponents();
+    m_pkGame->CreateComponents();
+    Globals::ms_pkParameters = &m_pkGame->GetParameters();
+    GetWorldBuilder().Initialize();
+    RegisterAutoArchiveTypes();
+    m_pkTutorial = CreateTutorial();
+    m_pkCacheContext = CreateCacheContext();
+    m_pkCacheContext->Initialize(this);
+    GetTuner().Initialize();
+}
+}

@@ -521,10 +521,7 @@ bool Culture::IsPolicyBanned(PolicyTypes ePolicy) const {
 
 
 
-// Linux XP2 RVA 0x2036610
-int Culture::GetTurnsLeft(CivicTypes eCivic) const {
-    return GetTurnsLeft(eCivic, GetCultureYield());
-}
+
 
 
 

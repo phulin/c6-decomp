@@ -69,3 +69,21 @@ Instance::Instance()
 namespace GameCore::Map::StartRegion {
 
 }
+
+namespace GameCore::Map::StartRegion {
+
+Instance::~Instance() = default;
+
+} // namespace GameCore::Map::StartRegion
+
+namespace GameCore::Map {
+
+GameCore::ContinentTypes StartRegion::Instance::GetContinentType() const {
+    return m_eContinentType;
+}
+
+} // namespace GameCore::Map
+
+void GameCore::Map::StartRegion::Instance::SetFertility(unsigned int uiFertility) {
+    this->m_uiFertility = uiFertility;
+}

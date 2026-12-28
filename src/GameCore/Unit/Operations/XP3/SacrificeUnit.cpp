@@ -177,15 +177,7 @@ GameCore::UnitOperationTypes SacrificeUnit::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
-// Linux XP2 RVA 0x2dabeb0
-bool SacrificeUnit::MakeRequest(GameCore::Player::UnitID kUnitID, GameCore::Unit::Operations::Request * pkRequest) {
-    const auto * pkHandler = static_cast<const SacrificeUnit *>(
-        Manager::Get().GetHandlerFromHash(Types::TypeHash::SOOTHSAYER_SACRIFICE));
-    if (!pkHandler) return false;
-    pkRequest->eOperation = pkHandler->GetType();
-    pkRequest->pkParameters = pkHandler->MakeParameters();
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2dabf50
 bool SacrificeUnit::MakeRequest(const GameCore::PlotCoord & kWhere, GameCore::Unit::Operations::Request * pkRequest) {

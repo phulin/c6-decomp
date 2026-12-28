@@ -28,14 +28,8 @@ void ICityGrowth::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP1 {
 
-// Linux XP2 RVA 0x280dee0
-int32 ICityGrowth::lGetAmenitiesFromGovernors(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::City::Growth::GetAmenitiesFromGovernors);
-}
 
-// Linux XP2 RVA 0x280ded0
-int32 ICityGrowth::lGetLoyaltyGrowthModifier(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::City::Growth::GetLoyaltyGrowthModifier);
-}
+
+
 
 } // namespace GameCore::Cache::Lua::XP1

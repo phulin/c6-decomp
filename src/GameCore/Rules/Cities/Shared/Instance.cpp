@@ -82,3 +82,9 @@ const bool Instance::IsGreatWorkReligious(GameCore::GreatWorkTypes type) {
 namespace GameCore::Rules::Cities::Shared {
 
 }
+
+namespace GameCore::Rules::Cities::Shared {
+
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Cities::Shared

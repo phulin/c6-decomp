@@ -59,11 +59,7 @@ void SparseComponentIDGrid::Destroy() {
     m_paEntries = nullptr;
 }
 
-// Linux XP2 RVA 0x2a4e010
-const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(uint index) const {
-    if (index < m_uiMaxIndex && m_paEntries[index]) return m_paEntries[index];
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2a4e030
 const GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Get(int x, int y) const {
@@ -85,10 +81,7 @@ bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, uint i
     return false;
 }
 
-// Linux XP2 RVA 0x2a4e0b0
-bool SparseComponentIDGrid::Add(const GameCore::Player::ComponentID & id, int x, int y) {
-    return Add(id, y * m_uiWidth + x);
-}
+
 
 // Linux XP2 RVA 0x2a4e0c0
 GameCore::Map::ComponentIDFixedVector * SparseComponentIDGrid::Add(int x, int y) {

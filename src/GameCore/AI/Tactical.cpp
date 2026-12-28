@@ -1399,10 +1399,7 @@ void Tactical::PlotLeaderFormationMoves() {
     if (m_UnitsForMove.size()) ExecuteLeaderFormationMoves();
 }
 
-// Linux XP2 RVA 0x219c9d0
-void Tactical::ExecuteMoveToPlot(PlotCoord kLocation, bool bSaveMoves) {
-    ExecuteMoveToPlot(m_UnitsForMove[0].GetID(), kLocation, bSaveMoves);
-}
+
 
 } // namespace GameCore::AI
 

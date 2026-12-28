@@ -23,3 +23,14 @@ inline void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlaye
     if (pkPlayer) m_knowledgeBase.edit().IntroducePlayer(pkPlayer->GetID());
 }
 }
+#include "GameCore/Definition/TargetType.hpp"
+inline bool GameCore::AI::Targets::IsInitialized() const {
+    return m_Initialized;
+}
+inline void GameCore::AI::Targets::InitializePostLoad() {
+}
+namespace GameCore::AI {
+inline const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
+    return Definitions::GetTargetTypeDefinitions().At(unsigned(type))->GetTargetType();
+}
+}

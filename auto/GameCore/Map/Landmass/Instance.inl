@@ -15,6 +15,3 @@ inline const GameCore::PlotCoord & Landmass::Instance::GetCentroid() const {
     return m_kCentroid;
 }
 }
-namespace GameCore::Map::Landmass {
-inline Instance::~Instance() = default;
-}

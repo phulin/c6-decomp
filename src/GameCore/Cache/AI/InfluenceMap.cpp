@@ -35,3 +35,6 @@ void InfluenceMap::Update(const GameCore::Cache::AI::InfluenceMap::ShortArray & 
 namespace GameCore::Cache::AI {
 InfluenceMap::~InfluenceMap() = default;
 }
+
+void GameCore::Cache::AI::InfluenceMap::Uninitialize() {
+}

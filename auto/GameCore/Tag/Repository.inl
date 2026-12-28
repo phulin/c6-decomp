@@ -103,3 +103,11 @@ inline const char* Repository::GetTagVocabulary(const char* szTagName) const {
 namespace GameCore::Tag {
 inline Repository::~Repository() = default;
 }
+namespace GameCore::Tag {
+inline bool Repository::HasTag(const char* szType, const char* szTagName) const {
+    TagLookupId tagId = 0;
+    if (GetTagLookupId(szTagName, tagId))
+        return HasTag(szType, tagId);
+    return false;
+}
+}

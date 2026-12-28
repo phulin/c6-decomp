@@ -71,3 +71,46 @@ inline FAutoArchive & BehaviorTree::GetAutoArchive() {
 }
 }
 inline const GameCore::AI::GameModifierAnalysis & GameCore::AI::BehaviorTree::BehaviorTree::GetTrigger() const { return m_trigger.get(); }
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/Blackboard.hpp"
+#include "GameCore/AI/BehaviorTree/DecisionState.hpp"
+namespace GameCore::AI::BehaviorTree {
+inline IDType BehaviorTree::GetControlId() const {
+    return m_parent ? m_parent->GetControlId() : m_controlId.get();
+}
+}
+namespace GameCore::AI::BehaviorTree {
+inline IDType BehaviorTree::GetTreeId() const {
+    return m_parent ? m_parent->GetTreeId() : m_treeId.get();
+}
+}
+namespace GameCore::AI::BehaviorTree {
+inline Control::ControlPriority BehaviorTree::GetRequestPriority() const {
+    return m_parent ? m_parent->GetRequestPriority() : m_requestPriority.get();
+}
+}
+namespace GameCore::AI::BehaviorTree {
+inline int BehaviorTree::CreateChildTree(const ::String::Basic & treeName, const char * tags) {
+    return -1;
+}
+}
+namespace GameCore::AI::BehaviorTree {
+inline GameCore::AI::BehaviorTree::BehaviorTree & BehaviorTree::GetNextChild() {
+    return *this;
+}
+}
+namespace GameCore::AI::BehaviorTree {
+inline const Blackboard& BehaviorTree::GetBlackboard() const {
+    return m_treeManager->GetBlackboard();
+}
+}
+namespace GameCore::AI::BehaviorTree {
+inline Blackboard& BehaviorTree::EditBlackboard() {
+    return m_treeManager->EditBlackboard();
+}
+}
+namespace GameCore::AI::BehaviorTree {
+inline unsigned int BehaviorTree::DefaultNextIndexFunction(unsigned int index, const GameCore::AI::BehaviorTree::DecisionState & decision) {
+    return index + 1;
+}
+}

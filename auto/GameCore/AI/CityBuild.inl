@@ -61,3 +61,37 @@ inline void CityBuild::CacheCityPseudoYield(GameCore::FixedPoint amount, GameCor
     m_currentGpps.edit()[static_cast<int>(yield)] = amount;
 }
 }
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/AI/CityPlotEvaluation.inl"
+#include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "GameCore/Context/Globals.hpp"
+inline void GameCore::AI::CityBuild::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {}
+namespace GameCore::AI {
+inline void CityBuild::InitializeArchive() {
+    m_syncArchive.SetID(GetComponentID().GetBits());
+    m_syncArchive.getHeader().SetPriority(6);
+    m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
+}
+}
+namespace GameCore::AI {
+inline GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::ProjectTypes project) const {
+    if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
+    GameCore::FixedPoint value(0);
+    if (project != GameCore::ProjectTypes(-1))
+        value = m_plotEvaluations[0].GetEvaluation().ProjectPresentValue[static_cast<int>(project)];
+    return value;
+}
+}
+namespace GameCore::AI {
+inline bool CityBuild::IsReserved(const GameCore::PlotCoord& location) const {
+    const GameCore::Map::Plot::Instance* plot = Context::Globals::GetMap()->GetPlot(location);
+    if (plot && plot->GetCityAttributes().GetOwningCity().GetID() == m_pCity->GetID()) {
+        for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
+            if (evaluation.GetEvaluation().Location == location)
+                return IsValidReservation(*evaluation.GetEvaluation().Reservation);
+        }
+    }
+    return true;
+}
+}

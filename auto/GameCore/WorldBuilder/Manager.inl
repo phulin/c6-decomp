@@ -23,8 +23,3 @@ inline GameCore::WorldBuilder::Command::Manager & Manager::GetCommandManager() {
     return m_kCommandManager;
 }
 }
-namespace GameCore::WorldBuilder {
-inline void Manager::StartupGame() {
-    return;
-}
-}

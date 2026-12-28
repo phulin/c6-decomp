@@ -82,15 +82,9 @@ const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager:
 
 
 
-// Linux XP2 RVA 0x2c91f20
-bool Player::Visibility::Manager::IsVisibleToAnyHuman(int iX, int iY) const {
-    return IsVisibleToAnyHuman(iX + iY * m_uiGridWidth);
-}
 
-// Linux XP2 RVA 0x2c91f40
-bool Player::Visibility::Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
-    return IsVisibleToAnyPlayer(iX + iY * m_uiGridWidth);
-}
+
+
 
 
 
@@ -108,10 +102,7 @@ bool Player::Visibility::Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2da30f0
-bool Player::Visibility::Manager::IsVisibleToAnyHuman(const GameCore::PlotCoord & kLocation) const {
-    return IsVisibleToAnyHuman(kLocation.x + kLocation.y * m_uiGridWidth);
-}
+
 
 } // namespace GameCore::Map
 

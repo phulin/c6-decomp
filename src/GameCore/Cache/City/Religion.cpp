@@ -124,3 +124,19 @@ GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(GameCore::Religi
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+GameCore::BeliefTypes Religion::GetActivePantheon() const {
+    return m_kValues.m_kVariants.m_eActivePantheon;
+}
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+GameCore::ReligionTypes Religion::GetMajorityReligion() const {
+    return m_kValues.m_kVariants.m_eMajorityReligion;
+}
+
+} // namespace GameCore::Cache::City

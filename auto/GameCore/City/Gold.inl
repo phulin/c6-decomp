@@ -166,3 +166,19 @@ inline AutoVariableString Gold::toString() const {
     return text;
 }
 }
+namespace GameCore::City {
+inline bool Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType) const {
+    if (unitType == UnitTypes::NO_UNIT) return false;
+    const auto* definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
+    const int index = static_cast<int>(definition->GetCollectionIndex());
+    return m_aiUnitFaithPurchaseEnabled[index] > 0;
+}
+}
+namespace GameCore::City {
+inline bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) const {
+    if (buildingType == BuildingTypes::NO_BUILDING) return false;
+    const auto* definition = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
+    const int index = static_cast<int>(definition->GetCollectionIndex());
+    return m_aiBuildingFaithPurchaseEnabled[index] > 0;
+}
+}

@@ -39,3 +39,6 @@ void Improvements::GetImprovementPlots(GameCore::Cache::Player::Improvements::Im
 namespace GameCore::Cache::Player {
 Improvements::~Improvements() = default;
 }
+
+void GameCore::Cache::Player::Improvements::Uninitialize() {
+}

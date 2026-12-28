@@ -73,9 +73,7 @@
 #include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Map/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2a47f30
-void GameCore::Map::Instance::Setup() {
-}
+
 
 namespace GameCore::Map {
 const int CurrentVersion = 4;
@@ -400,11 +398,9 @@ GameCore::Map::Terrain::Builder & Instance::GetTerrainBuilder() { return m_pkVal
 // Linux XP2 RVA 0x2a48810
 const GameCore::Map::Terrain::Builder & Instance::GetTerrainBuilder() const { return m_pkValues->m_kTerrainBuilder; }
 
-// Linux XP2 RVA 0x2a48850
-const GameCore::Map::Area::Builder & Instance::GetAreaBuilder() const { return m_pkValues->m_kAreaBuilder; }
 
-// Linux XP2 RVA 0x2a48870
-const GameCore::Map::Region::Builder & Instance::GetRegionBuilder() const { return m_pkValues->m_kRegionBuilder; }
+
+
 
 // Linux XP2 RVA 0x2a48880
 const GameCore::Map::StartPositioner & Instance::GetStartPositioner() const { return m_pkValues->m_kStartPositioner; }
@@ -425,10 +421,7 @@ bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a49780
-const GameCore::Map::Plot::Instance * Instance::GetPlotUnchecked(int iIndex) const {
-    return &m_aPlots.get()[iIndex];
-}
+
 
 // Linux XP2 RVA 0x2a48740
 const GameCore::Map::Player::Visibility::Instance & Instance::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const {
@@ -485,25 +478,16 @@ GameCore::Map::Region::Container & Instance::EditRegions() {
     return m_pkValues->m_kRegions;
 }
 
-// Linux XP2 RVA 0x2a49790
-int Instance::GetLandPlotCount() const {
-    return m_iLandPlots.get();
-}
 
-// Linux XP2 RVA 0x2a497a0
-int Instance::GetOwnedPlotCount() const {
-    return m_iOwnedPlots.get();
-}
+
+
 
 // Linux XP2 RVA 0x2a497b0
 int Instance::GetNaturalWonderCount() const {
     return m_iNaturalWonderCount.get();
 }
 
-// Linux XP2 RVA 0x2a48960
-GameCore::Game::Instance * Instance::GetGame() const {
-    return static_cast<GameCore::Game::Instance*>(m_pkParent);
-}
+
 
 // Linux XP2 RVA 0x2a48500
 GameCore::Map::Improvement::Builder & Instance::GetImprovementBuilder() {
@@ -540,10 +524,7 @@ GameCore::Map::Landmass::Builder & Instance::GetLandmassBuilder() {
     return m_pkValues->m_kLandmassBuilder;
 }
 
-// Linux XP2 RVA 0x2a48860
-const GameCore::Map::Landmass::Builder & Instance::GetLandmassBuilder() const {
-    return m_pkValues->m_kLandmassBuilder;
-}
+
 
 // Linux XP2 RVA 0x2a488a0
 GameCore::Map::Improvement::Yields & Instance::GetImprovementYields() {
@@ -555,36 +536,19 @@ const GameCore::Map::Improvement::Yields & Instance::GetImprovementYields() cons
     return m_pkValues->m_kImprovementYields;
 }
 
-// Linux XP2 RVA 0x2a48970
-const GameCore::Game::Instance & Instance::GetParent() const {
-    return *static_cast<GameCore::Game::Instance*>(m_pkParent);
-}
 
-// Linux XP2 RVA 0x2a48950
-GameCore::Game::Instance & Instance::EditParent() {
-    return *static_cast<GameCore::Game::Instance*>(m_pkParent);
-}
+
+
 
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a496f0
-GameCore::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
-    if (static_cast<uint>(iIndex) >= m_aPlots.get().size()) return nullptr;
-    return &m_aPlots.edit()[iIndex];
-}
 
-// Linux XP2 RVA 0x2a49730
-const GameCore::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
-    if (static_cast<uint>(iIndex) >= m_aPlots.get().size()) return nullptr;
-    return &m_aPlots.get()[iIndex];
-}
 
-// Linux XP2 RVA 0x2a49760
-GameCore::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
-    return &m_aPlots.edit()[iIndex];
-}
+
+
+
 
 // Linux XP2 RVA 0x2a48980
 GameCore::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
@@ -664,10 +628,7 @@ void Instance::ChangeLandPlotCount(int iChange) {
     m_iLandPlots = m_iLandPlots.get() + iChange;
 }
 
-// Linux XP2 RVA 0x2a48270
-void Instance::ChangeOwnedPlots(int iChange) {
-    m_iOwnedPlots += iChange;
-}
+
 
 // Linux XP2 RVA 0x2a48290
 void Instance::ChangeNaturalWonderCount(int iChange) {

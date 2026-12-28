@@ -70,12 +70,7 @@ namespace GameCore::Rules::Diplomacy { Instance& Get(); }
 namespace GameCore::Rules::Units { Instance& Get(); }
 namespace GameCore::Rules::Players { Instance& Get(); }
 
-// Linux XP2 RVA 0x2baa9e0
-GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
-    GameCore::Unit::Instance* unit, int x, int y, uint options, uint validation) {
-    const GameCore::PlotCoord where(x, y);
-    return Set(unit, where, options, validation);
-}
+
 
 // Linux XP2 RVA 0x2c41520
 GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
@@ -654,16 +649,7 @@ bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
     return false;
 }
 
-// Linux XP2 RVA 0x2c43870
-bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
-    GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units,
-    bool* isCombatUnit) {
-    if (isCombatUnit) *isCombatUnit = false;
-    GameCore::Unit::ConstInstanceArray opposing;
-    if (GetVisibleOpposingUnits(player, units, &opposing) &&
-        GameCore::Rules::Combat::Get().HasEnemyUnit(player, opposing, isCombatUnit)) return true;
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2c438f0
 void GameCore::Unit::Placement::CompleteMovement(GameCore::Formation::Instance* formation) {

@@ -26,15 +26,9 @@ void Districts::Uninitialize() {
     m_kDistricts.Clear();
 }
 
-// Linux XP2 RVA 0x2c8f5b0
-ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator Districts::Begin() const {
-    return m_kDistricts.Begin();
-}
 
-// Linux XP2 RVA 0x2c8f5e0
-ReflectedIDContainer<GameCore::Cache::District::Instance, 8, 16>::const_iterator Districts::End() const {
-    return m_kDistricts.End();
-}
+
+
 
 } // namespace GameCore::Cache::Player
 
@@ -50,10 +44,7 @@ GameCore::Cache::District::Instance * Districts::Find(GameCore::IDType id) const
     return m_kDistricts.Find(id);
 }
 
-// Linux XP2 RVA 0x27a38a0
-const GameCore::Cache::Player::Districts::DistrictList & Districts::GetList() const {
-    return m_kDistricts;
-}
+
 
 } // namespace GameCore::Cache::Player
 

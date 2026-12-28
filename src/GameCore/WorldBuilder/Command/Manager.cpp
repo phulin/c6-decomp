@@ -95,3 +95,11 @@ GameCore::WorldBuilder::Command::Manager & Manager::GetInstance() {
 }
 
 } // namespace GameCore::WorldBuilder::Command
+
+namespace GameCore::WorldBuilder::Command {
+
+void Manager::Initialize() {
+    return;
+}
+
+} // namespace GameCore::WorldBuilder::Command

@@ -407,8 +407,6 @@ namespace GameCore::Player {
 inline const GameCore::AI::Economic & Instance::GetEconomicAI() const { return *m_pkEconomicAI; }
 }
 #include "GameCore/Player/EventManager.hpp"
-inline void GameCore::Player::Instance::InitializeCivilization() {
-}
 namespace GameCore::Player {
 inline GameCore::Player::EventManager & Instance::EditEvents() {
     return *m_pkEventManager;

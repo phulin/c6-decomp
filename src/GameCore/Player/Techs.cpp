@@ -184,10 +184,7 @@ int Techs::EstimateTurnsTo(TechTypes tech) const {
     return static_cast<int>(total);
 }
 
-// Linux XP2 RVA 0x21895d0
-int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
-    return GetTurnsLeft(eTech, GetScienceYield());
-}
+
 
 
 

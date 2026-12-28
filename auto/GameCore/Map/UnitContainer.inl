@@ -34,3 +34,26 @@ inline AutoVariableString UnitContainer::toString() const {
     return text;
 }
 }
+namespace GameCore::Map {
+inline int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p) const { return GetUnitCount(p.x, p.y); }
+}
+namespace GameCore::Map {
+inline int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p, uint layer) const {
+    return GetUnitCount(p.x, p.y, layer);
+}
+}
+namespace GameCore::Map {
+inline int UnitContainer::GetUnitCountByIndex(const GameCore::PlotCoord & p, int index) const {
+    return GetUnitCountByIndex(p.x, p.y, index);
+}
+}
+namespace GameCore::Map {
+inline void UnitContainer::AddUnit(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p, uint layer) {
+    AddUnit(id, p.x, p.y, layer);
+}
+}
+namespace GameCore::Map {
+inline uint UnitContainer::RemoveUnit(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p, uint layer) {
+    return RemoveUnit(id, p.x, p.y, layer);
+}
+}

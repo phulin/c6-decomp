@@ -10,3 +10,6 @@
 #if AU < 3
 #include "auto/GameCore/Diplomacy/Statement/DeclareFriend.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Diplomacy/Action/SetFriend.inl"
+#endif

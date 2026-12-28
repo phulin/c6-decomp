@@ -155,3 +155,23 @@ inline ContinentTypes Builder::FindClosestPrimaryContinent(
     return eClosestContinent;
 }
 }
+namespace GameCore::Map::Terrain {
+inline void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue);
+}
+}
+namespace GameCore::Map::Terrain {
+inline void Builder::SetTerrainType(int iX, int iY, TerrainTypes eNewValue, ContinentTypes eNewContinentValue) {
+    SetTerrainType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eNewContinentValue);
+}
+}
+namespace GameCore::Map::Terrain {
+inline bool Builder::SetFeatureType(int iX, int iY, FeatureTypes eNewValue, DirectionTypes eDirection) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), eNewValue, eDirection);
+}
+}
+namespace GameCore::Map::Terrain {
+inline bool Builder::SetFeatureType(int iX, int iY, Builder::FeatureParam kFeature) {
+    return SetFeatureType(Map::EditInstance().EditPlot(iX, iY), kFeature);
+}
+}

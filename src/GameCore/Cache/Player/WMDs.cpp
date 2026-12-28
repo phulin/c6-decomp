@@ -46,3 +46,6 @@ namespace GameCore::Cache::Player {
 namespace GameCore::Cache::Player {
 WMDs::~WMDs() = default;
 }
+
+void GameCore::Cache::Player::WMDs::Uninitialize() {
+}

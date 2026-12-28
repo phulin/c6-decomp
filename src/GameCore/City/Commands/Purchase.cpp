@@ -339,15 +339,7 @@ void Purchase::SetParameters(const GameCore::PlotCoord& kLocation, SharedParamet
     parameters->SetAsLocation(kLocation);
 }
 
-// Linux XP2 RVA 0x281d710
-bool Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, Request* pkRequest) {
-    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(eBuildingType, pkRequest->pkParameters.get());
-    return true;
-}
+
 
 // Linux XP2 RVA 0x281d7c0
 bool Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, const GameCore::PlotCoord& kLocation, GameCore::YieldTypes yieldNeeded, Request* pkRequest) {
@@ -361,15 +353,7 @@ bool Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, const GameCore
     return false;
 }
 
-// Linux XP2 RVA 0x281d880
-bool Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, Request* pkRequest) {
-    const auto* handler = static_cast<const Purchase*>(Manager::Get().GetHandlerFromHash(Types::PURCHASE));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(eUnitType, eMilitaryFormation, pkRequest->pkParameters.get());
-    return true;
-}
+
 
 // Linux XP2 RVA 0x281d930
 bool Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, const GameCore::PlotCoord& kLocation, GameCore::YieldTypes yieldNeeded, Request* pkRequest) {

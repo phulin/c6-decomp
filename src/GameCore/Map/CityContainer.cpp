@@ -58,15 +58,9 @@ GameCore::Player::ComponentID CityContainer::GetCity(const PlotCoord& location) 
     return plot->GetCityAttributes().GetOwningCity();
 }
 
-// Linux XP2 RVA 0x2c8a870
-GameCore::Player::ComponentID CityContainer::GetCity(int x, int y) const {
-    return GetCity(PlotCoord(x, y));
-}
 
-// Linux XP2 RVA 0x2c8a8b0
-GameCore::Player::ComponentID CityContainer::GetDistrict(int x, int y) const {
-    return GetDistrict(PlotCoord(x, y));
-}
+
+
 
 // Linux XP2 RVA 0x2a41710
 GameCore::Player::ComponentID CityContainer::GetDistrict(uint index) const {
@@ -93,4 +87,13 @@ const GameCore::Map::Plot::CityAttributes& CityContainer::GetCityAttributes(cons
 
 namespace GameCore::Map {
 
+}
+
+namespace GameCore::Map {
+
+CityContainer::~CityContainer() = default;
+
+} // namespace GameCore::Map
+
+void GameCore::Map::CityContainer::Uninitialize() {
 }

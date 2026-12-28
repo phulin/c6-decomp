@@ -137,3 +137,18 @@ inline bool Manager::InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePl
     return false;
 }
 }
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsVisibleToAnyHuman(int iX, int iY) const {
+    return IsVisibleToAnyHuman(iX + iY * m_uiGridWidth);
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
+    return IsVisibleToAnyPlayer(iX + iY * m_uiGridWidth);
+}
+}
+namespace GameCore::Map {
+inline bool Player::Visibility::Manager::IsVisibleToAnyHuman(const GameCore::PlotCoord & kLocation) const {
+    return IsVisibleToAnyHuman(kLocation.x + kLocation.y * m_uiGridWidth);
+}
+}

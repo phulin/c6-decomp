@@ -177,18 +177,7 @@ bool GreatPerson::CanActivate(GameCore::PlotCoord loc, GameCore::Requirements::R
     return CanActivate(individualDef, m_pUnit->GetOwner(), m_pUnit->GetDefinition()->IsFoundReligion(), loc, res);
 }
 
-// Linux XP2 RVA 0x2c1abf0
-void GreatPerson::GetActivationPlots(
-    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & plotIndices,
-    int range) const {
-    GameCore::Unit::Movement::PlotList plotList;
-    GetActivationPlots(plotList, range);
-    plotIndices.clear();
-    for (int i = 0; i < static_cast<int>(plotList.size()); ++i) {
-        unsigned int plotIndex = static_cast<unsigned int>(plotList[i].plotIndex);
-        plotIndices.push_back(std::move(plotIndex));
-    }
-}
+
 
 // Linux XP2 RVA 0x2c1acb0
 void GreatPerson::GetActivationPlots(GameCore::Unit::Movement::PlotList & plotList, int range) const {

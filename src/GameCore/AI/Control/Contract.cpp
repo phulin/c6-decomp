@@ -210,9 +210,7 @@ GameCore::AI::Control::Handle & Handle::operator=(const GameCore::AI::Control::H
 
 } // namespace GameCore::AI::Control
 
-// Linux XP2 RVA 0x200dbd0
-void GameCore::AI::Control::Contract::InitializePostLoad() {
-}
+
 
 namespace GameCore::AI::Control {
 
@@ -226,12 +224,7 @@ namespace GameCore::AI::Control {
 
 
 
-// Linux XP2 RVA 0x2018b80
-void Contract::InitArchive() {
-    const int32 contractId = (static_cast<unsigned int>(m_contractType) << 16) |
-                             (m_id.get() & 0xffffu);
-    m_syncArchive.SetID(Player::ComponentID(m_player.get(), contractId, Player::ComponentID::AI_CONTRACT).GetBits());
-}
+
 
 // Linux XP2 RVA 0x2018ae0
 Handle Contract::InitializeBase(PlayerTypes player, IDType systemOwner, int priority) {
@@ -245,11 +238,9 @@ Handle Contract::InitializeBase(PlayerTypes player, IDType systemOwner, int prio
     return handle;
 }
 
-// Linux XP2 RVA 0x1fe3a90
-void Contract::FailContract() { m_status = ContractProgress::CP_FAILED; }
 
-// Linux XP2 RVA 0x1fe4b80
-void Contract::CancelContract() { m_status = ContractProgress::CP_CANCELLED; }
+
+
 
 
 
@@ -302,10 +293,7 @@ bool Contract::Validate(const GameCore::AI::Research & controller) const {
     return Validate<Research>(controller);
 }
 
-// Linux XP2 RVA 0x200e650
-void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const {
-    LogContract<Research>(log, controller);
-}
+
 
 // Linux XP2 RVA 0x200e6c0
 bool Contract::Execute(GameCore::AI::CityBuild & controller) {
@@ -352,20 +340,11 @@ bool Contract::Validate(const GameCore::AI::Religious & controller) const {
     return Validate<Religious>(controller);
 }
 
-// Linux XP2 RVA 0x200e750
-void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const {
-    LogContract<CityBuild>(log, controller);
-}
 
-// Linux XP2 RVA 0x2018e00
-void Contract::AddHandle() {
-    ++m_numHandles;
-}
 
-// Linux XP2 RVA 0x2018e20
-bool Contract::RemoveHandle() {
-    return --m_numHandles == 0;
-}
+
+
+
 
 
 

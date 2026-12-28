@@ -20,3 +20,6 @@
 #if AU < 3
 #include "auto/GameCore/Exports/MapCities.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/CityContainer.inl"
+#endif

@@ -39,3 +39,21 @@ inline GameCore::FixedPoint CultureAi::BestPolicyValue(GameCore::GovernmentSlotT
     return m_bestSlotPolicyValues.get().at(static_cast<std::size_t>(slotType));
 }
 }
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Player/Culture.inl"
+namespace GameCore::AI {
+inline GameCore::Player::Culture & CultureAi::GetCulture() {
+    return m_player->EditCulture();
+}
+}
+namespace GameCore::AI {
+inline bool CultureAi::IsDiscussionDisfavored(GameCore::DiscussionTypes res) const {
+    return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) < 0;
+}
+}
+namespace GameCore::AI {
+inline bool CultureAi::IsDiscussionFavored(GameCore::DiscussionTypes res) const {
+    return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) > 0;
+}
+}

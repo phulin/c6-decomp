@@ -181,3 +181,115 @@ inline bool Instance::CanWMDStrikePlayer(PlayerTypes eAttackingPlayer, PlayerTyp
     return CanAttackPlayer(eAttackingPlayer, eDefendingPlayer, CombatTypes::NO_COMBAT);
 }
 }
+namespace GameCore::Rules::Combat {
+inline int Instance::CalculateAdditionalPlunder(const Unit::Instance* pkAttacker,
+                                         DistrictTypes eDistrict,
+                                         int iAmount) {
+    if (!Definitions::GetDistrictDefinitions().Find(static_cast<uint32>(eDistrict))) return 0;
+    const Player::Instance* pkPlayer = nullptr;
+    int iProgress = 0;
+    if (pkAttacker && pkAttacker->GetOwner() != PlayerTypes::NO_PLAYER) {
+        pkPlayer = &Context::Globals::GetPlayer(pkAttacker->GetOwner());
+        iProgress = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
+        iProgress = std::max(iProgress, pkPlayer->GetCulture().GetPercentCompleteAllCivics());
+        iAmount = Rules::Economic::Get().ComputeCostEscalation(
+            CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iAmount,
+            Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iProgress, pkPlayer);
+    }
+    return Rules::Economic::Get().AdjustForGameSpeed(iAmount);
+}
+}
+namespace GameCore::Rules::Combat {
+inline bool Instance::HasRivalUnit(const Formation::Instance* pkFormation,
+                            const Map::ComponentIDFixedVector& kCompareList) {
+    Unit::ConstInstanceArray kFormationUnits;
+    if (!pkFormation->GetUnits(&kFormationUnits)) return false;
+    for (const Unit::Instance* const pkFormationUnit : kFormationUnits) {
+        for (const Player::ComponentID& compareID : kCompareList) {
+            const Player::ComponentID kUnitID(compareID);
+            const Unit::Instance* pkCompareUnit = Unit::CManager::GetUnit(kUnitID);
+            if (pkCompareUnit && AreRivalUnits(pkFormationUnit, pkCompareUnit)) return true;
+        }
+    }
+    return false;
+}
+}
+namespace GameCore::Rules::Combat {
+inline bool Instance::HasRivalUnit(const Map::ComponentIDFixedVector& kList1,
+                            const Map::ComponentIDFixedVector& kList2) {
+    for (const Player::ComponentID& firstID : kList1) {
+        const Player::ComponentID kFirstID(firstID);
+        const Unit::Instance* pkFirstUnit = Unit::CManager::GetUnit(kFirstID);
+        if (!pkFirstUnit) continue;
+        for (const Player::ComponentID& secondID : kList2) {
+            const Player::ComponentID kSecondID(secondID);
+            const Unit::Instance* pkSecondUnit = Unit::CManager::GetUnit(kSecondID);
+            if (pkSecondUnit && AreRivalUnits(pkFirstUnit, pkSecondUnit)) return true;
+        }
+    }
+    return false;
+}
+}
+namespace GameCore::Rules::Combat {
+inline FixedPoint Instance::GetDefenseStrengthModifier(
+    const District::Instance* pkDefender,
+    DefenseTypes eDefenseType,
+    const Unit::Instance* pkAttacker,
+    CombatTypes eCombatType,
+    ::GameCore::Combat::Results* pkResults,
+    ::GameCore::Combat::CombatMemberTypes eMemberType) {
+    ::GameCore::Game::Instance* pInstance = Context::Globals::GetGame();
+    GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
+    GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
+    GameEffects::ProposedCombat combat(pkAttacker, pkDefender, nullptr, eCombatType);
+    const unsigned int handle = combatProposals.ProposeCombat(combat);
+    FixedPoint modifier = GetDefenseStrengthModifier(
+        pkDefender, eDefenseType, pkAttacker, eCombatType, handle, pkResults, eMemberType);
+    combatProposals.ForgetCombat(handle);
+    return modifier;
+}
+}
+namespace GameCore::Rules::Combat {
+inline FixedPoint Instance::GetAttackStrengthModifier(
+    const Unit::Instance* pkAttacker,
+    const PlotCoord& kFromLocation,
+    const Unit::Instance* pkDefender,
+    CombatTypes eCombatType,
+    ::GameCore::Combat::Results* pkResults,
+    bool bShowDamage) {
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    GameCore::Game::Instance* pInstance = Context::Globals::GetGame();
+    GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
+    GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
+    GameEffects::ProposedCombat combat(
+        pkAttacker, pkDefender, pkMap->GetPlot(kFromLocation), eCombatType);
+    const unsigned int handle = combatProposals.ProposeCombat(combat);
+    FixedPoint modifier = GetAttackStrengthModifier(
+        pkAttacker, kFromLocation, pkDefender, eCombatType, handle, pkResults, bShowDamage);
+    combatProposals.ForgetCombat(handle);
+    return modifier;
+}
+}
+namespace GameCore::Rules::Combat {
+inline FixedPoint Instance::GetAttackStrengthModifier(
+    const Unit::Instance* pkAttacker,
+    const PlotCoord& kFromLocation,
+    const District::Instance* pkDefender,
+    DefenseTypes eDefenseType,
+    CombatTypes eCombatType,
+    ::GameCore::Combat::Results* pkResults,
+    bool bShowDamage) {
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    GameCore::Game::Instance* pInstance = Context::Globals::GetGame();
+    GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
+    GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
+    GameEffects::ProposedCombat combat(
+        pkAttacker, pkDefender, pkMap->GetPlot(kFromLocation), eCombatType);
+    const unsigned int handle = combatProposals.ProposeCombat(combat);
+    FixedPoint modifier = GetAttackStrengthModifier(
+        pkAttacker, kFromLocation, pkDefender, eDefenseType, eCombatType,
+        handle, pkResults, bShowDamage);
+    combatProposals.ForgetCombat(handle);
+    return modifier;
+}
+}

@@ -218,3 +218,6 @@
 #include "auto/GameCore/Unit/Trade.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "GameCore/Definition/UnitAbility.inl"
+#endif

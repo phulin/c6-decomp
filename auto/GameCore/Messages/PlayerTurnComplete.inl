@@ -47,3 +47,9 @@ inline BaseMessage* PlayerTurnComplete::CreateMessage() {
                 31, 51, 0) PlayerTurnComplete();
 }
 }
+namespace GameCore::Messages {
+inline PlayerTurnComplete::PlayerTurnComplete(GameCore::PlayerTypes ePlayer)
+    : BaseMessage(HashValue, GetInstanceName()),
+      m_ePlayer(ePlayer),
+      m_eReason(Reason::NONE) {}
+}

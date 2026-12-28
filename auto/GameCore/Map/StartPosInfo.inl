@@ -23,3 +23,9 @@ inline bool StartPosInfo::operator==(const GameCore::Map::StartPosInfo & rhs) co
     return m_eType == rhs.m_eType && std::memcmp(&m_ePlayer, &rhs.m_ePlayer, sizeof(m_ePlayer)) == 0;
 }
 }
+namespace GameCore::Map {
+inline StartPosInfo::StartPosInfo(GameCore::PlayerTypes ePlayer) : m_eType(StartPosType::PLAYER), m_ePlayer(ePlayer) {}
+}
+namespace GameCore::Map {
+inline StartPosInfo::StartPosInfo(GameCore::Map::StartPosType eType) : m_eType(eType), m_ePlayer(static_cast<PlayerTypes>(-1)) {}
+}

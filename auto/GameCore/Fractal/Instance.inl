@@ -30,6 +30,3 @@ inline int Instance::YieldX(int iBadX) {
     return iBadX;
 }
 }
-namespace GameCore::Fractal {
-inline Instance::~Instance() = default;
-}

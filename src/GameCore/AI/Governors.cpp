@@ -76,10 +76,7 @@ GameCore::AI::Governors * Governors::Create() {
                 0x186, 0x33, 0) Governors();
 }
 
-// Linux XP2 RVA 0x2116be0
-const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance * player) {
-    return static_cast<const Governors &>(*player->GetAIComponentByIndex(ms_uiComponentIndex));
-}
+
 
 // Linux XP2 RVA 0x2116c50
 GameCore::AI::Governors & Governors::Edit(GameCore::Player::IInstance * player) {
@@ -92,11 +89,7 @@ const GameCore::AI::Governors & Governors::Get(GameCore::PlayerTypes player) {
     return static_cast<const Governors &>(*instance.GetAIComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2116c20
-GameCore::AI::Governors & Governors::Edit(GameCore::PlayerTypes player) {
-    auto & instance = GameCore::Player::Manager::GetInstance().GetPlayer(player);
-    return static_cast<Governors &>(*instance.EditAIComponentByIndex(ms_uiComponentIndex));
-}
+
 
 // Linux XP2 RVA 0x2117060
 void Governors::Initialize(GameCore::Player::IInstance * player) {

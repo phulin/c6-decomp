@@ -62,30 +62,15 @@ namespace GameCore::Map {
 
 
 
-// Linux XP2 RVA 0x294ad30
-uint Player::Visibility::Instance::GetAdjacentNonRevealedCount(const GameCore::PlotCoord & kCoord) const {
-    return GetAdjacentNonRevealedCount(kCoord.x, kCoord.y);
-}
 
-// Linux XP2 RVA 0x2bc5920
-GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility::Instance::GetVisibilityCount(uint uiPlotIndex) const {
-    return m_aPlotVisibilityLayers[1]->GetCount(uiPlotIndex);
-}
 
-// Linux XP2 RVA 0x213d300
-bool Player::Visibility::Instance::IsVisible(uint uiPlotIndex) const {
-    return m_aPlotVisibilityLayers[1]->GetCount(uiPlotIndex) > 0;
-}
 
-// Linux XP2 RVA 0x28bdf50
-GameCore::RevealedState Player::Visibility::Instance::GetRevealedState(int iX, int iY) const {
-    return GetRevealedState(iX + iY * m_uiGridWidth.get());
-}
 
-// Linux XP2 RVA 0x2c91910
-bool Player::Visibility::Instance::IsLayerVisible(int iX, int iY, uint uiLayerID) const {
-    return IsLayerVisible(iX + iY * m_uiGridWidth.get(), uiLayerID);
-}
+
+
+
+
+
 
 
 
@@ -144,20 +129,11 @@ GameCore::Map::Player::Visibility::Instance::Layer::EntryType * Player::Visibili
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2c918e0
-bool Player::Visibility::Instance::IsValid(uint uiPlotIndex) const {
-    return uiPlotIndex < m_pbPlayerRevealed.get().size();
-}
 
-// Linux XP2 RVA 0x26b0ce0
-GameCore::RevealedState Player::Visibility::Instance::GetRevealedState(const GameCore::PlotCoord & kCoord) const {
-    return GetRevealedState(kCoord.x + kCoord.y * m_uiGridWidth.get());
-}
 
-// Linux XP2 RVA 0x28e04a0
-bool Player::Visibility::Instance::IsLayerVisible(const GameCore::PlotCoord & kCoord, uint uiLayerID) const {
-    return IsLayerVisible(kCoord.x + kCoord.y * m_uiGridWidth.get(), uiLayerID);
-}
+
+
+
 
 
 
@@ -173,54 +149,23 @@ namespace GameCore::Map::Player::Visibility {
 
 
 
-// Linux XP2 RVA 0x2004030
-bool Instance::IsVisible(const PlotCoord & kCoord) const {
-    return m_aPlotVisibilityLayers[COMBINED]->GetCount(kCoord.x + kCoord.y * m_uiGridWidth.get()) > 0;
-}
 
-// Linux XP2 RVA 0x294ac50
-bool Instance::IsVisible(int iX, int iY) const {
-    return m_aPlotVisibilityLayers[COMBINED]->GetCount(iX + iY * m_uiGridWidth.get()) > 0;
-}
 
-// Linux XP2 RVA 0x2d61ee0
-Instance::Layer::EntryType Instance::GetVisibilityCount(const PlotCoord & kCoord) const {
-    return m_aPlotVisibilityLayers[COMBINED]->GetCount(kCoord.x + kCoord.y * m_uiGridWidth.get());
-}
 
-// Linux XP2 RVA 0x2c91870
-bool Instance::IsValid(const PlotCoord & kCoord) const {
-    return kCoord.x + kCoord.y * m_uiGridWidth.get() < m_pbPlayerRevealed.get().size();
-}
 
-// Linux XP2 RVA 0x2c918b0
-bool Instance::IsValid(int iX, int iY) const {
-    return iX + iY * m_uiGridWidth.get() < m_pbPlayerRevealed.get().size();
-}
 
-// Linux XP2 RVA 0x26b1230
-RevealedState Instance::GetRevealedState(uint uiPlotIndex) const {
-    if (IsVisible(uiPlotIndex)) return RevealedState::VISIBLE;
-    return IsRevealed(uiPlotIndex) ? RevealedState::REVEALED : RevealedState::HIDDEN;
-}
 
-// Linux XP2 RVA 0x27bd880
-Instance::Layer::EntryType Instance::GetVisibilityCount(uint uiPlotIndex, uint uiLayerID) const {
-    auto* layer = FindLayer(COMBINED, uiLayerID);
-    if (!layer || !layer->IsInitialized()) layer = FindLayer(EXPLICIT, uiLayerID);
-    return layer ? layer->GetCount(uiPlotIndex) : 0;
-}
 
-// Linux XP2 RVA 0x28e1500
-bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
-    return IsGroupLayerVisible(COMBINED, uiPlotIndex, uiLayerID);
-}
 
-// Linux XP2 RVA 0x2a4fea0
-void Instance::SetGroupRevealed(VisibilityGroup eGroup, uint uiPlotIndex, bool bState) {
-    m_pbPlayerRevealed.edit()[uiPlotIndex] = bState;
-    m_bCachedNumRevealedHexesOld = true;
-}
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2bba5a0
 void Instance::InitializeVisibilityLayer() {
@@ -330,15 +275,7 @@ void Instance::Destroy() {
     m_uiPlotCount = 0u;
 }
 
-// Linux XP2 RVA 0x2bbb6d0
-void Instance::Uninitialize() {
-    m_syncArchive.SetID(~0u);
-    m_bIsInitialized = false;
-    m_pkParent = nullptr;
-    m_ePlayer = PlayerTypes::NO_PLAYER;
-    m_uiCachedNumRevealedHexes = 0u;
-    m_bCachedNumRevealedHexesOld = false;
-}
+
 
 // Linux XP2 RVA 0x2bbab70
 Instance::Instance()
@@ -402,10 +339,7 @@ bool Instance::Initialize(GameCore::Map::Player::Visibility::Manager * pkParent,
     return true;
 }
 
-// Linux XP2 RVA 0x2bbb740
-Instance::LayerArray & Instance::EditGroupLayerArray(VisibilityGroup eGroup) {
-    return eGroup == EXPLICIT ? m_aExplicitLayers.edit() : m_aCombinedLayers.edit();
-}
+
 
 // Linux XP2 RVA 0x2bbb510
 Instance::Layer & Instance::EditLayer(VisibilityGroup eGroup, uint uiLayerID) {
@@ -464,26 +398,13 @@ bool Instance::IsGroupLayerVisible(VisibilityGroup eGroup, uint uiPlotIndex, uin
     return layer && layer->GetCount(uiPlotIndex) > 0;
 }
 
-// Linux XP2 RVA 0x2bbb890
-bool Instance::IsGroupLayerIndexVisible(VisibilityGroup eGroup, uint uiPlotIndex, uint uiLayerIndex) const {
-    const auto* layer = GetLayerIndex(eGroup, uiLayerIndex);
-    return layer && layer->GetCount(uiPlotIndex) > 0;
-}
 
 
 
 
 
-// Linux XP2 RVA 0x2bbb8c0
-uint Instance::GetAdjacentRevealedCount(int iX, int iY) const {
-    uint count = 0;
-    for (int i = 0; i < 6; ++i) {
-        const auto coord = Map::GetAdjacentPlotCoord(iX, iY, static_cast<DirectionTypes>(i), m_uiGridWidth.get(),
-                                                     m_uiGridHeight.get(), m_bWrapX.get(), m_bWrapY.get());
-        if (coord.IsValid() && IsRevealed(coord)) ++count;
-    }
-    return count;
-}
+
+
 
 // Linux XP2 RVA 0x2bbb950
 uint Instance::GetAdjacentNonRevealedCount(int iX, int iY) const {
@@ -642,11 +563,7 @@ Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup 
     return m_aPlotVisibilityLayers[eGroup]->ChangeCount(uiPlotIndex, iDelta);
 }
 
-// Linux XP2 RVA 0x2bbb7a0
-Instance::Layer::EntryType Instance::ChangeGroupVisibilityCount(VisibilityGroup eGroup, uint uiPlotIndex, int iDelta, uint uiLayerID) {
-    auto* layer = FindLayer(eGroup, uiLayerID);
-    return layer ? layer->ChangeCount(uiPlotIndex, iDelta) : 0;
-}
+
 
 
 

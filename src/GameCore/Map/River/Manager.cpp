@@ -137,10 +137,7 @@ GameCore::Map::River::Manager & River::Manager::Edit() {
 
 
 
-// Linux XP2 RVA 0x2de6e30
-void River::Manager::InsertRiverEdge(int iPlotIndex, GameCore::DirectionTypes eDirection, int iRiverID, int iIndex) {
-    InsertRiverEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iRiverID, iIndex);
-}
+
 
 // Linux XP2 RVA 0x2de7190
 void River::Manager::RemoveRiverEdge(int iPlotIndex, GameCore::DirectionTypes eDirection, int iRiverID) {
@@ -226,24 +223,11 @@ void Manager::AddRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID) {
     AddRiverEdge(a, b, iRiverID);
 }
 
-// Linux XP2 RVA 0x2de6f40
-void Manager::InsertRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID, int iIndex) {
-    const int a = GetParent().GetPlotIndex(kCoordA);
-    const int b = GetParent().GetPlotIndex(kCoordB);
-    InsertRiverEdge(a, b, iRiverID, iIndex);
-}
 
-// Linux XP2 RVA 0x2de7130
-void Manager::RemoveRiverEdge(PlotCoord kCoordA, PlotCoord kCoordB, int iRiverID) {
-    const int a = GetParent().GetPlotIndex(kCoordA);
-    const int b = GetParent().GetPlotIndex(kCoordB);
-    RemoveRiverEdge(a, b, iRiverID);
-}
 
-// Linux XP2 RVA 0x2de6ed0
-void Manager::AddRiverEdge(PlotCoord kCoord, DirectionTypes eDirection, int iRiverID) {
-    AddRiverEdge(kCoord, GetParent().GetAdjacentPlotLocation(kCoord, eDirection), iRiverID);
-}
+
+
+
 
 // Linux XP2 RVA 0x2de67c0
 void Manager::UpdateFloods() {

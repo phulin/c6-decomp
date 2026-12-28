@@ -762,3 +762,19 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifie
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+int BuildQueue::GetProductionYield() const {
+    return m_kValues.m_iProductionYield;
+}
+
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+uint BuildQueue::GetUnitListSize() const {
+    return m_kValues.m_aiUnitProgress.size();
+}
+
+} // namespace GameCore::Cache::City

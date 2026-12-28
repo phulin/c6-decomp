@@ -91,3 +91,12 @@
 #if AU < 3
 #include "auto/GameCore/AI/BehaviorTree/Blackboard.inl"
 #endif
+#if AU < 4
+#include "Serialization/Array.inl"
+#include "Serialization/Associative.inl"
+#include "Serialization/GameContainers.inl"
+#include "Serialization/RecycledIDStreams.inl"
+#include "Serialization/StandardContainers.inl"
+#include "Serialization/StaticArray.inl"
+#include "Serialization/StringStreams.inl"
+#endif

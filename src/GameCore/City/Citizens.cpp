@@ -336,15 +336,9 @@ bool Citizens::IsPlotWorked(const GameCore::PlotCoord & kLocation) const {
     return GetPlotWorkers(kLocation) > 0;
 }
 
-// Linux XP2 RVA 0x286f440
-bool Citizens::IsPlotWorked(const GameCore::Map::Plot::Instance * pPlot) const {
-    return GetPlotWorkers(pPlot) > 0;
-}
 
-// Linux XP2 RVA 0x286f3f0
-int Citizens::GetPlotWorkers(const GameCore::PlotCoord & kLocation) const {
-    return GetPlotIndexWorkers(CityHexspace::GetCityIndexFromPlot(m_pCity.get(), kLocation));
-}
+
+
 
 // Linux XP2 RVA 0x286f450
 int Citizens::GetPlotWorkers(const GameCore::Map::Plot::Instance * pPlot) const {

@@ -61,3 +61,6 @@ bool GreatPeoplePoints::IsNoPatronageWith(GameCore::YieldTypes eYield) const {
 }
 
 } // namespace GameCore::Cache::Player
+
+void GameCore::Cache::Player::GreatPeoplePoints::Uninitialize() {
+}

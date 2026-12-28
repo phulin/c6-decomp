@@ -16,6 +16,3 @@ inline void IHistoricMomentDispatcher::Shutdown() {
     for (auto& handle : m_Handles) handle.Unsubscribe();
 }
 }
-namespace GameCore::Game::History {
-inline IHistoricMomentDispatcher::~IHistoricMomentDispatcher() = default;
-}

@@ -7,6 +7,3 @@ inline AutoVariableString Player::toString() const {
     return text;
 }
 }
-namespace GameCore::AI::Trade {
-inline Player::~Player() = default;
-}

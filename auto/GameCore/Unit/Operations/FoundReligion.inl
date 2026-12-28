@@ -60,3 +60,10 @@ inline FoundReligion::FoundReligion() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 }
+namespace GameCore::Unit::Operations {
+inline City::Instance * FoundReligion::GetEligibleHolyCity(const Unit::Instance * pkUnit,
+                                                    const Map::Plot::Instance * pkPlot) {
+    if (!pkUnit) return nullptr;
+    return GetEligibleHolyCity(pkUnit->GetOwner(), pkPlot);
+}
+}

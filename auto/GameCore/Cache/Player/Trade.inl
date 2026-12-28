@@ -2,8 +2,6 @@
 #include "GameCore/Cache/Player/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "FixedPointT.inl"
-inline void GameCore::Cache::Player::Trade::Uninitialize() {
-}
 namespace GameCore::Cache::Player {
 inline int Trade::GetNumOutgoingRoutes() const {
     return m_Variants.m_iNumOutgoingRoutes;
@@ -20,7 +18,4 @@ inline GameCore::FixedPoint Trade::GetInternationalYieldModifier(GameCore::Yield
     const auto& modifiers = m_Variants.m_axInternationalYieldMultipliers;
     return index < modifiers.size() ? modifiers[index] : FixedPointT<8>{1};
 }
-}
-namespace GameCore::Cache::Player {
-inline Trade::~Trade() = default;
 }

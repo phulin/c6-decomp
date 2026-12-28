@@ -604,8 +604,7 @@ void CityBuild::QueueNextBuild() {
 
 
 
-// Linux XP2 RVA 0x1fde5b0
-void GameCore::AI::CityBuild::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {}
+
 
 namespace GameCore::AI {
 
@@ -634,12 +633,7 @@ int CityBuild::NumUnimprovedResources(GameCore::ResourceTypes resource) const {
 
 
 
-// Linux XP2 RVA 0x1fd7b60
-void CityBuild::InitializeArchive() {
-    m_syncArchive.SetID(GetComponentID().GetBits());
-    m_syncArchive.getHeader().SetPriority(6);
-    m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
-}
+
 
 // Linux XP2 RVA 0x1fd7ec0
 void CityBuild::ReconsiderDistrictConstruction(GameCore::DistrictTypes district) {
@@ -1383,14 +1377,7 @@ GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::UnitTypes unit) const {
     return value;
 }
 
-// Linux XP2 RVA 0x1fdb5c0
-GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::ProjectTypes project) const {
-    if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
-    GameCore::FixedPoint value(0);
-    if (project != GameCore::ProjectTypes(-1))
-        value = m_plotEvaluations[0].GetEvaluation().ProjectPresentValue[static_cast<int>(project)];
-    return value;
-}
+
 
 // Linux XP2 RVA 0x1fdead0
 GameCore::FixedPoint CityBuild::OddsOfBuilding(GameCore::BuildingTypes building, int) const {
@@ -1427,17 +1414,7 @@ void CityBuild::UpdateWorkingContract() {
     }
 }
 
-// Linux XP2 RVA 0x1fdf520
-bool CityBuild::IsReserved(const GameCore::PlotCoord& location) const {
-    const GameCore::Map::Plot::Instance* plot = Context::Globals::GetMap()->GetPlot(location);
-    if (plot && plot->GetCityAttributes().GetOwningCity().GetID() == m_pCity->GetID()) {
-        for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
-            if (evaluation.GetEvaluation().Location == location)
-                return IsValidReservation(*evaluation.GetEvaluation().Reservation);
-        }
-    }
-    return true;
-}
+
 
 // Linux XP2 RVA 0x1fd7dd0
 bool CityBuild::ReceiveContract(GameCore::AI::Control::Handle& contract) {

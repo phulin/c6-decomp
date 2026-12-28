@@ -171,3 +171,10 @@ inline GameCore::FixedPoint Instance::GetGoldPerPlayerForEmergency() {
     return GameCore::FixedPoint(gold);
 }
 }
+namespace GameCore::Rules::Economic {
+inline int Instance::AdjustForGameSpeedInverted(int value) {
+    const auto speed = Types::GetIndex(Context::Globals::GetConfiguration()->GetGameSpeedType());
+    const int multiplier = Definitions::GetGameSpeedDefinitions().At(static_cast<uint>(speed))->GetCostMultiplier();
+    return multiplier > 0 ? Utilities::ScaleByPercentageInvertedClamped(value, multiplier) : value;
+}
+}

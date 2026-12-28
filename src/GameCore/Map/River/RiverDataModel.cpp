@@ -43,10 +43,7 @@
 
 namespace GameCore::Map::River {
 
-// Linux XP2 RVA 0x2de4640
-bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
-    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
-}
+
 
 // Linux XP2 RVA 0x2de4c00
 RiverDataModel::RiverDataModel(FAutoArchive & kParentArchive)
@@ -253,15 +250,7 @@ FixedPoint RiverDataModel::GetFloodPeriod(int iPlotIndex, int iMinSeverity) cons
     return FixedPoint(-1);
 }
 
-// Linux XP2 RVA 0x2de4d70
-void RiverDataModel::ClearRivers() {
-    auto river = m_aRivers.begin();
-    while (river != m_aRivers.end()) {
-        delete *river;
-        ++river;
-    }
-    m_aRivers.clear();
-}
+
 
 // Linux XP2 RVA 0x2de4e60
 NamedRiverTypes RiverDataModel::GetRiverTypeAtIndex(uint uiIndex) const {
@@ -278,10 +267,7 @@ const Instance * RiverDataModel::GetRiverByIndex(uint uiIndex) const {
     return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex] : nullptr;
 }
 
-// Linux XP2 RVA 0x2de4ff0
-Instance * RiverDataModel::EditRiverByIndex(uint uiIndex) {
-    return uiIndex < m_aRivers.size() ? m_aRivers[uiIndex] : nullptr;
-}
+
 
 // Linux XP2 RVA 0x2de58b0
 PlotIndexPairVectorPtr RiverDataModel::GetRiverEdgesAtIndex(uint uiIndex) const {
@@ -315,12 +301,7 @@ const Instance * RiverDataModel::GetRiver(NamedRiverTypes eRiver) const {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2de5020
-const Instance * RiverDataModel::GetRiverByID(RiverID riverID) const {
-    for (auto* river : m_aRivers)
-        if (river->GetID() == riverID) return river;
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2de5080
 Instance * RiverDataModel::EditRiverByID(RiverID riverID) {

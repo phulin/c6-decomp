@@ -225,20 +225,11 @@ int Units::GetCost(UnitTypes eUnit) const {
 
 
 
-// Linux XP2 RVA 0x242c200
-void Units::ChangeFavoredProductionYieldModifier(int iDelta) {
-    m_xFavoredProductionModifier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x242ca60
-void Units::ChangeUpgradeCostModifier(int iDelta) {
-    m_xUpgradeCostModifier += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x2422f70
-void Units::ChangeProductionModifier(UnitTypes eUnit, int iDelta) {
-    m_axUnitProductionMultiplier.edit()[static_cast<int>(eUnit)] += FixedPoint(iDelta * 0.01f);
-}
+
+
+
 
 
 
@@ -301,13 +292,7 @@ void Units::ChangeAddOnDistrictFounding(uint32 districtHash, uint32 unitHash, in
     m_aiAddOnDistrictFounding.edit()[districtHash][unitHash] += iDelta;
 }
 
-// Linux XP2 RVA 0x2ba6f70
-bool Units::HasBasePromotion(UnitTypes eUnit, UnitPromotionTypes ePromotion) {
-    for (const auto& row : m_BasePromotions.get()) {
-        if (row.m_eUnit == eUnit && row.m_ePromotion == ePromotion) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2ba6fd0
 void Units::AssignBasePromotionsToUnits() {
@@ -474,15 +459,7 @@ int Units::GetNumUnitsFromCity(UnitTypes eUnitType, IDType cityID) const {
     return count;
 }
 
-// Linux XP2 RVA 0x2ba52c0
-Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
-                              const Unit::Placement::Parameters& placement) {
-    auto* unit = Create(parameters);
-    if (!unit) return nullptr;
-    if (Unit::Placement::Set(unit, placement.m_kWhere, 1, 0)) return unit;
-    Destroy(unit);
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2ba5450
 Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
@@ -603,11 +580,7 @@ void Units::DelayedDestroy(Unit::Instance* unit) {
     Unit::Placement::Remove(unit);
 }
 
-// Linux XP2 RVA 0x2421ea0
-void Units::ChangeFreePass(UnitTypes eBuildUnit) {
-    m_aUnitFreePass.edit().push_back(eBuildUnit);
-    SetCanEverTrain();
-}
+
 
 // Linux XP2 RVA 0x2ba4510
 void Units::Uninitialize() {
@@ -1158,38 +1131,9 @@ void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
     }
 }
 
-// Linux XP2 RVA 0x2ba6730
-void Units::SetPromotionSelected(IDType iUnitID, UnitPromotionTypes ePromotion,
-                                 bool bClearProposals) {
-    auto found = eastl::find_if(m_PromotionSelections.edit().begin(),
-                                m_PromotionSelections.edit().end(),
-                                [&ePromotion](const RandomPromotionSelection& selection) {
-                                    return selection.m_ePromotion == ePromotion;
-                                });
-    if (found != m_PromotionSelections.edit().end()) ++found->m_iTimesSelected;
 
-    if (bClearProposals) {
-        eastl::vector<ProposedPromotion, eastl::allocator> proposals = m_ProposedPromotions.get();
-        m_ProposedPromotions.edit().clear();
-        auto it = proposals.begin();
-        const auto end = proposals.end();
-        for (; it != end; ++it) {
-            if (it->m_iUnitID != iUnitID) m_ProposedPromotions.edit().push_back(*it);
-        }
-    }
-}
 
-// Linux XP2 RVA 0x2ba7120
-eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions(UnitTypes eUnit) {
-    eastl::vector<UnitPromotionTypes, eastl::allocator> result;
-    if (eUnit != UnitTypes(-1) &&
-        Definitions::GetUnitDefinitions().GetCount() > static_cast<uint>(eUnit)) {
-        for (const auto promotion : m_BasePromotions.get()) {
-            if (promotion.m_eUnit == eUnit) result.push_back(promotion.m_ePromotion);
-        }
-    }
-    return result;
-}
+
 
 
 

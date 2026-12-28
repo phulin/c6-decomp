@@ -119,15 +119,9 @@ void Instance::RegisterComponents() {
 
 namespace GameCore::Cache::Map {
 
-// Linux XP2 RVA 0x27c4240
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
-    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
-}
 
-// Linux XP2 RVA 0x27c42b0
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(int iIndex) const {
-    return m_aPlots ? m_aPlots + iIndex : nullptr;
-}
+
+
 
 // Linux XP2 RVA 0x27c3d20
 const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iX, int iY) const {
@@ -192,15 +186,9 @@ GameCore::Map::Region::Container & Instance::EditRegions() {
     return GameCore::Map::EditInstance().EditRegions();
 }
 
-// Linux XP2 RVA 0x27c41f0
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
-    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
-}
 
-// Linux XP2 RVA 0x27c4290
-GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
-    return m_aPlots ? m_aPlots + iIndex : nullptr;
-}
+
+
 
 // Linux XP2 RVA 0x27c3c70
 GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {

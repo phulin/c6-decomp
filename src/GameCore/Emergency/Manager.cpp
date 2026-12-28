@@ -163,13 +163,7 @@ const Instance * Manager::GetEmergency(PlayerTypes eTarget, EmergencyTypes eEmer
     return nullptr;
 }
 
-// Linux XP2 RVA 0x292e950
-Instance * Manager::EditEmergency(PlayerTypes eTarget, EmergencyTypes eEmergencyType, int iStartingTurn) {
-    for (auto& entry : m_Emergencies)
-        if (entry.eTarget == eTarget && (int(eEmergencyType) == -1 || entry.eEmergencyType == eEmergencyType) &&
-            entry.iStartingTurn == iStartingTurn) return &entry;
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x292ebe0
 void Manager::GetPlayersEmergencies(::Types::Vector<const Instance *, ::Types::LinearAlloc::Default<1, 0> > & arrayToFill, PlayerTypes eMember) const {

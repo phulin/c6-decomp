@@ -727,3 +727,8 @@
 #if AU < 3
 #include "auto/GameCore/AI/HomelandAiControlCallbacks.inl"
 #endif
+#if AU < 4
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#include "GameCore/Map/Hexspace/Functions.inl"
+#include "auto/GameCore/Map/Hexspace/Direction.inl"
+#endif

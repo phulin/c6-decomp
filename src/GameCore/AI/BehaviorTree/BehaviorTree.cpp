@@ -716,15 +716,6 @@ unsigned int BehaviorTree::ParentUpdate(unsigned int index) {
 
 
 
-// Linux XP2 RVA 0x1fcce60
-IDType BehaviorTree::GetControlId() const {
-    return m_parent ? m_parent->GetControlId() : m_controlId.get();
-}
-
-// Linux XP2 RVA 0x1fe4830
-IDType BehaviorTree::GetTreeId() const {
-    return m_parent ? m_parent->GetTreeId() : m_treeId.get();
-}
 
 
 
@@ -732,10 +723,10 @@ IDType BehaviorTree::GetTreeId() const {
 
 
 
-// Linux XP2 RVA 0x214f930
-Control::ControlPriority BehaviorTree::GetRequestPriority() const {
-    return m_parent ? m_parent->GetRequestPriority() : m_requestPriority.get();
-}
+
+
+
+
 
 
 
@@ -814,30 +805,18 @@ bool BehaviorTree::CheckForDestroy(Control::ControlPriority priority) {
     return false;
 }
 
-// Linux XP2 RVA 0x26b6fb0
-int BehaviorTree::CreateChildTree(const ::String::Basic & treeName, const char * tags) {
-    return -1;
-}
+
 
 // Linux XP2 RVA 0x26b6fc0
 GameCore::AI::BehaviorTree::BehaviorTree * BehaviorTree::GetChildTree(int i) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x26b6fd0
-GameCore::AI::BehaviorTree::BehaviorTree & BehaviorTree::GetNextChild() {
-    return *this;
-}
 
-// Linux XP2 RVA 0x26b6fe0
-const Blackboard& BehaviorTree::GetBlackboard() const {
-    return m_treeManager->GetBlackboard();
-}
 
-// Linux XP2 RVA 0x26b6ff0
-Blackboard& BehaviorTree::EditBlackboard() {
-    return m_treeManager->EditBlackboard();
-}
+
+
+
 
 // Linux XP2 RVA 0x26b7030
 const Operation::Operation* BehaviorTree::GetOperation() const {
@@ -890,10 +869,7 @@ void BehaviorTree::SyncDefsToBlackboard() {
         def.Data.SyncNodeData(def.NodeType, m_treeManager->EditBlackboard());
 }
 
-// Linux XP2 RVA 0x26b8ba0
-unsigned int BehaviorTree::DefaultNextIndexFunction(unsigned int index, const GameCore::AI::BehaviorTree::DecisionState & decision) {
-    return index + 1;
-}
+
 
 
 

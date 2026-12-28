@@ -120,3 +120,6 @@
 #if AU < 3
 #include "auto/GameCore/Map/Territory/Builder.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/Instance.inl"
+#endif

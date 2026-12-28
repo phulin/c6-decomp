@@ -134,3 +134,23 @@ inline void Instance::InitPlots() {
     }
 }
 }
+namespace GameCore::Cache::Map {
+inline const GameCore::Cache::Map::Plot::Instance * Instance::GetPlot(int iIndex) const {
+    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+}
+}
+namespace GameCore::Cache::Map {
+inline const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotUnchecked(int iIndex) const {
+    return m_aPlots ? m_aPlots + iIndex : nullptr;
+}
+}
+namespace GameCore::Cache::Map {
+inline GameCore::Cache::Map::Plot::Instance * Instance::EditPlot(int iIndex) {
+    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
+}
+}
+namespace GameCore::Cache::Map {
+inline GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(int iIndex) {
+    return m_aPlots ? m_aPlots + iIndex : nullptr;
+}
+}

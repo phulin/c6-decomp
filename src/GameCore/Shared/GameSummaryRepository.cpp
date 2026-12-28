@@ -14,14 +14,7 @@ GameSummaryRepository::PlotState::PlotState()
     : TerrainType(NoType), FeatureType(NoType), ResourceType(NoType),
       ConstructionType(NoType), OwnerId(NoPlayer), Pillaged(false) {}
 
-// Linux XP2 RVA 0x2d3b5c0
-uint GameSummaryRepository::AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
-    if (!szName || !*szName) return 0;
-    std::string name(szName);
-    std::string locName(szLocName);
-    std::string locDescription(szLocDescription);
-    return AddDataSet(name, locName, locDescription, visible, dataCollectionType);
-}
+
 
 // Linux XP2 RVA 0x2d3b780
 uint GameSummaryRepository::AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {

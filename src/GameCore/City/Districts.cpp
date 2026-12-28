@@ -268,10 +268,7 @@ void Districts::DestroyAll() {
     }
 }
 
-// Linux XP2 RVA 0x2884ee0
-GameCore::District::Instance * Districts::Create(int iX, int iY, GameCore::DistrictTypes eDistrictType, bool bComplete, bool bOriginalCompletion) {
-    return Create(PlotCoord(iX, iY), eDistrictType, bComplete, bOriginalCompletion);
-}
+
 
 // Linux XP2 RVA 0x2885b20
 void Districts::SetPillaged(GameCore::DistrictTypes eDistrictType, GameCore::PlotCoord kLocation, bool bPillaged, GameCore::PlayerTypes ePillagingPlayerForNotification, GameCore::CityTransferTypes eByCityTransferType) {

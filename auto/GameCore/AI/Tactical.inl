@@ -15,3 +15,10 @@ inline void Tactical::EstablishPriorities() {
     m_prioritizedMoves.edit().Update();
 }
 }
+#include "GameCore/AI/TacticalUnit.hpp"
+#include "GameCore/PlotCoord.hpp"
+namespace GameCore::AI {
+inline void Tactical::ExecuteMoveToPlot(PlotCoord kLocation, bool bSaveMoves) {
+    ExecuteMoveToPlot(m_UnitsForMove[0].GetID(), kLocation, bSaveMoves);
+}
+}

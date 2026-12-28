@@ -27,10 +27,7 @@ uint Manager::ms_uiComponentIndex = ~0u;
 
 
 
-// Linux XP2 RVA 0x2817220
-void CoastalLowlandDataHandler::Update(const GameCore::Map::Terrain::CoastalLowlandDataModel& kSource) {
-    m_aCoastalLowlands = kSource.*(&CoastalLowlandDataHandler::m_aCoastalLowlands);
-}
+
 
 // Linux XP2 RVA 0x2817230
 void CoastalLowlandDataHandler::Update(const CoastalLowland& kSource) {
@@ -105,10 +102,7 @@ void Manager::InitializeCache(bool bInitailizeChildObjects) {
 // Linux XP2 RVA 0x2817550
 void Manager::UpdateCache(bool, bool) { FillCacheFromSource(&m_kCoastalLowlandData); }
 
-// Linux XP2 RVA 0x2817560
-void Manager::FillCacheFromSource(CoastalLowlandDataHandler* pkBuffer) const {
-    if (pkBuffer) pkBuffer->Update(GameCore::Map::Terrain::Manager::Get().GetCoastalLowlands());
-}
+
 
 // Linux XP2 RVA 0x2817590
 bool Manager::FillCache(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLand1* pOut) const {

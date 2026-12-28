@@ -152,15 +152,9 @@ void Manager::Reset() {
     m_vSignalHandlers.clear();
 }
 
-// Linux XP2 RVA 0x29db0d0
-const GameCore::Game::Instance * Manager::GetParent() const {
-    return static_cast<Game::Instance*>(m_pkParent);
-}
 
-// Linux XP2 RVA 0x29dafc0
-GameCore::Game::Instance * Manager::EditParent() {
-    return static_cast<Game::Instance*>(m_pkParent);
-}
+
+
 
 // Linux XP2 RVA 0x29da520
 const GameCore::Game::History::MomentList & Manager::GetMomentList() const {
@@ -191,16 +185,7 @@ const int Manager::GetEraScore(GameCore::MomentTypes moment, GameCore::PlayerTyp
     return iScore;
 }
 
-// Linux XP2 RVA 0x29da670
-void Manager::FindPlayerTopMoments(GameCore::EraTypes eGameEra, GameCore::PlayerTypes ePlayer,
-                                   int iNumMoments, GameCore::Game::History::MomentList & kMoments) const {
-    FindTopMoments(iNumMoments, kMoments, [eGameEra, ePlayer](const GameCore::Game::History::Moment& kMoment) {
-        const GameCore::EraTypes eMomentEra = eGameEra;
-        if (!(eMomentEra == kMoment.GetGameEra())) return false;
-        const GameCore::PlayerTypes eMomentPlayer = ePlayer;
-        return eMomentPlayer == kMoment.GetActingPlayerID();
-    });
-}
+
 
 // Linux XP2 RVA 0x29da6d0
 void Manager::FindTopMoments(
@@ -224,16 +209,7 @@ void Manager::FindTopMoments(
     }
 }
 
-// Linux XP2 RVA 0x29da860
-void Manager::FindRivalTopMoments(GameCore::EraTypes eGameEra, GameCore::PlayerTypes eObserver,
-                                  int iNumMoments, GameCore::Game::History::MomentList & kMoments) const {
-    const auto* kObserver = &GameCore::Context::Globals::GetPlayer(eObserver);
-    FindTopMoments(iNumMoments, kMoments, [eGameEra, kObserver](const GameCore::Game::History::Moment& kMoment) {
-        if (eGameEra != kMoment.GetGameEra()) return false;
-        if (kObserver->GetID() == kMoment.GetActingPlayerID()) return false;
-        return kObserver->GetDiplomacy().HasMet(kMoment.GetActingPlayerID());
-    });
-}
+
 
 // Linux XP2 RVA 0x29da8f0
 void Manager::FindGlobalTopMoments(GameCore::EraTypes eGameEra, int iNumMoments,
@@ -243,16 +219,7 @@ void Manager::FindGlobalTopMoments(GameCore::EraTypes eGameEra, int iNumMoments,
     });
 }
 
-// Linux XP2 RVA 0x29db020
-GameCore::Game::History::Moment * Manager::EditMomentByID(int iID) {
-    if (iID >= 0 && iID < static_cast<int>(m_vkMomentList.get().size())) {
-        auto& moment = m_vkMomentList.edit()[iID];
-        if (moment.GetID() == iID) return &moment;
-    }
-    for (auto& moment : m_vkMomentList.edit())
-        if (moment.GetID() == iID) return &moment;
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x29da970
 void Manager::HandleMoment(GameCore::Game::History::Moment & kMoment) {

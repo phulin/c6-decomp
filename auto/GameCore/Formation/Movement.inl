@@ -137,3 +137,40 @@ inline bool GameCore::Formation::Movement::CostsOnlyOne(const GameCore::Formatio
 namespace GameCore::Formation {
 inline Movement::~Movement() = default;
 }
+namespace GameCore::Formation {
+inline int Movement::TestMoveTo(Formation::Instance * formation, const Map::Plot::Instance * plot,
+                         uint modifiers) {
+    if (!plot) return 0;
+    return TestMoveTo(formation, plot->GetLocation(), modifiers);
+}
+}
+namespace GameCore::Formation {
+inline int Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray & outputPathList,
+                         const Formation::Instance * formation, const PlotCoord location,
+                         uint modifiers) {
+    return TestMoveTo(&outputPathList, formation, location, modifiers);
+}
+}
+namespace GameCore::Formation {
+inline GameCore::FixedPoint Movement::MovementCost(
+    GameCore::Formation::MovementCost::Values & values,
+    const Map::Plot::Instance * finalDestination, uint modifiers) {
+    if (!(modifiers & 0x800) &&
+        (static_cast<int>(values.eInZOC) == 2 ||
+         (static_cast<int>(values.eInZOC) == 0 &&
+          IsSlowedByZOC(values.pFormation, values.pkFromPlot,
+                        values.pkToPlot, finalDestination)))) {
+        const auto & movesRemaining = values.xMovesRemaining;
+        GameCore::FixedPoint zero(0);
+        if (movesRemaining > zero) {
+            values.UpdateHardMinimumCost(values.xMovesRemaining);
+        } else {
+            values.UpdateHardMinimumCost(values.xMaxMoves);
+        }
+    } else {
+        values.UpdateHardMinimumCost(values.xExitMoves);
+    }
+    ApplyMovementRules(values);
+    return values.GetFinalCost();
+}
+}

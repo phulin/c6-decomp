@@ -149,3 +149,22 @@ inline AutoVariableString MayhemTracker::toString() const {
     return text;
 }
 }
+namespace GameCore::AI {
+inline void MayhemTracker::LogCombatEvent(const Unit::Instance* attacker, const Unit::Instance* defender) {
+    float mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT();
+    const char* description = "Combat";
+    if (attacker->IsBarbarian() || defender->IsBarbarian()) {
+        mayhem = Context::Globals::GetParameters()->MAYHEM_UNIT_COMBAT_WITH_BARBARIANS();
+        description = "Barb Combat";
+    }
+    m_currentMayhem += mayhem;
+
+    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
+        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
+                     description, attacker->GetOwner(),
+                     Definitions::GetUnitDefinitions().At(static_cast<uint>(attacker->GetType()))->GetUnitType(),
+                     defender->GetOwner(),
+                     Definitions::GetUnitDefinitions().At(static_cast<uint>(defender->GetType()))->GetUnitType(),
+                     mayhem, m_currentMayhem);
+}
+}

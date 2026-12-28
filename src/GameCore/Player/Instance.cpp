@@ -1513,3 +1513,6 @@ const char* GameCore::Player::Instance::GetCivilizationDescription() const {
 }
 
 #include "AutoVariableBodies.hpp"
+
+void GameCore::Player::Instance::InitializeCivilization() {
+}

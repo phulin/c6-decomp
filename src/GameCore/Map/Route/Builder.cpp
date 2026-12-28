@@ -37,11 +37,7 @@
 
 namespace GameCore::Map::Route {
 
-// Linux XP2 RVA 0x2bcd420
-void Builder::SetRouteType(int iX, int iY, GameCore::RouteTypes eNewValue,
-                           GameCore::PlayerTypes eResponsiblePlayer) {
-    SetRouteType(Context::Globals::EditMap()->EditPlot(iX, iY), eNewValue, eResponsiblePlayer);
-}
+
 
 // Linux XP2 RVA 0x2bcd460
 void Builder::SetRouteType(GameCore::Map::Plot::Instance* pkPlot,
@@ -115,10 +111,7 @@ void Builder::SetRoutePillaged(GameCore::Map::Plot::Instance* pkPlot, bool bPill
     }
 }
 
-// Linux XP2 RVA 0x2bcd8d0
-void Builder::SetRoutePillaged(int iX, int iY, bool bPillaged) {
-    SetRoutePillaged(Context::Globals::EditMap()->EditPlot(iX, iY), bPillaged);
-}
+
 
 // Linux XP2 RVA 0x2bcd910
 void Builder::SetRoutePillaged(const GameCore::PlotCoord& kLocation, bool bPillaged) {
@@ -228,11 +221,7 @@ GameCore::Map::Route::Connections Builder::CalculateRouteConnectivity(
     return nRouteConnectivityMask;
 }
 
-// Linux XP2 RVA 0x2bcdb40
-bool Builder::CanHaveRoute(const GameCore::PlotCoord& kLocation,
-                           GameCore::RouteTypes eRoute) const {
-    return CanHaveRoute(Context::Globals::GetMap()->GetPlot(kLocation), eRoute);
-}
+
 
 // Linux XP2 RVA 0x2bcdb70
 bool Builder::CanHaveRoute(const GameCore::Map::Plot::Instance* pkPlot,

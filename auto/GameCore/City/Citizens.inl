@@ -40,3 +40,14 @@ inline bool Citizens::IsPlotForceWorked(const GameCore::Map::Plot::Instance * pP
     return GetPlotForcedWorkers(pPlot) > 0;
 }
 }
+#include "GameCore/PlotCoord.hpp"
+namespace GameCore::City {
+inline bool Citizens::IsPlotWorked(const GameCore::Map::Plot::Instance * pPlot) const {
+    return GetPlotWorkers(pPlot) > 0;
+}
+}
+namespace GameCore::City {
+inline int Citizens::GetPlotWorkers(const GameCore::PlotCoord & kLocation) const {
+    return GetPlotIndexWorkers(CityHexspace::GetCityIndexFromPlot(m_pCity.get(), kLocation));
+}
+}

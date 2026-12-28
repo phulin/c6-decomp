@@ -32,10 +32,7 @@ Instance::Instance(Types::Type eType)
     : m_eType(eType), m_eSubType(~0u),
       m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_uiOptionFlags(0) {}
 
-// Linux XP2 RVA 0x290e180
-Instance::Instance(Types::Type eType, uint eSubType)
-    : m_eType(eType), m_eSubType(eSubType),
-      m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_uiOptionFlags(0) {}
+
 
 
 

@@ -84,3 +84,6 @@ namespace GameCore::Scripting {
 namespace GameCore::Scripting {
 Manager::Manager() = default;
 }
+
+void GameCore::Scripting::Manager::StartupGame() {
+}

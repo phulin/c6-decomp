@@ -18,3 +18,6 @@
 #if AU < 3
 #include "auto/GameCore/Cache/Lua/IPlayerDiplomacy.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Player/CityID.inl"
+#endif

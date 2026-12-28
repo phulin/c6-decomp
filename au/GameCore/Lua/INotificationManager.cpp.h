@@ -7,3 +7,8 @@
 #include "auto/GameCore/Lua/INotificationInstance.inl"
 #include "auto/GameCore/Lua/INotificationManager.inl"
 #endif
+#if AU < 4
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDFromPointer.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#endif

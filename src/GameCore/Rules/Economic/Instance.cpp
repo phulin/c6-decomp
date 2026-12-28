@@ -296,12 +296,7 @@ int Instance::AdjustForGameSpeed(int value) {
     return AdjustForGameSpeed(FixedPoint(value)).AsInt();
 }
 
-// Linux XP2 RVA 0x2be3930
-int Instance::AdjustForGameSpeedInverted(int value) {
-    const auto speed = Types::GetIndex(Context::Globals::GetConfiguration()->GetGameSpeedType());
-    const int multiplier = Definitions::GetGameSpeedDefinitions().At(static_cast<uint>(speed))->GetCostMultiplier();
-    return multiplier > 0 ? Utilities::ScaleByPercentageInvertedClamped(value, multiplier) : value;
-}
+
 
 // Linux XP2 RVA 0x2be3980
 int GameSpeedScalingMultiplier(int turns, GameSpeedTypes speed, GameSpeed_ScalingTypes type) {

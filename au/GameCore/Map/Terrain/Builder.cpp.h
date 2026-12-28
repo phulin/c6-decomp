@@ -400,3 +400,8 @@
 #include "auto/GameCore/Map/Terrain/MountainRange.inl"
 #include "auto/GameCore/Map/Terrain/NamedTerritory.inl"
 #endif
+#if AU < 4
+#include "GameCore/Definition/TechGoalPrerequisites.inl"
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#include "GameCore/Map/Hexspace/Functions.inl"
+#endif

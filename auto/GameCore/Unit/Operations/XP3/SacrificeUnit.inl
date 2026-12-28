@@ -56,3 +56,13 @@ inline const XP3::SacrificeUnit::ClassParameters * SacrificeUnit::GetParameters(
     return static_cast<const ClassParameters *>(pkParameters);
 }
 }
+namespace GameCore::Unit::Operations::XP3 {
+inline bool SacrificeUnit::MakeRequest(GameCore::Player::UnitID kUnitID, GameCore::Unit::Operations::Request * pkRequest) {
+    const auto * pkHandler = static_cast<const SacrificeUnit *>(
+        Manager::Get().GetHandlerFromHash(Types::TypeHash::SOOTHSAYER_SACRIFICE));
+    if (!pkHandler) return false;
+    pkRequest->eOperation = pkHandler->GetType();
+    pkRequest->pkParameters = pkHandler->MakeParameters();
+    return true;
+}
+}

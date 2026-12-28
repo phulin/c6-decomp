@@ -39,3 +39,6 @@
 #if AU < 3
 #include "auto/GameCore/Lua/IUnits.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/UnitContainer.inl"
+#endif

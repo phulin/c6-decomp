@@ -229,3 +229,7 @@
 #if AU < 3
 #include "auto/GameCore/Unit/Operations/Repair.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Definition/Repository.inl"
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#endif

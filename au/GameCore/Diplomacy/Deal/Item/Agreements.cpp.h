@@ -213,3 +213,6 @@
 #if AU < 3
 #include "auto/Data/VariantType.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Diplomacy/Deal/Item/Functions.inl"
+#endif

@@ -151,3 +151,45 @@ inline void StartPositioner::ChopIntoThreeRegions(bool bTaller,
     ChopIntoTwoRegions(bTaller, kSecondRegion, kThirdRegion, 50);
 }
 }
+namespace GameCore::Map {
+inline int StartPositioner::GetStartPositionCount(GameCore::LeaderTypes eLeader) const {
+    const GameCore::Map::StartPosInfo info(eLeader);
+    return GetStartPositionCount(info);
+}
+}
+namespace GameCore::Map {
+inline int StartPositioner::GetStartPositionByIndex(int iIndex, GameCore::LeaderTypes eLeader) const {
+    const GameCore::Map::StartPosInfo info(eLeader);
+    return GetStartPositionByIndex(iIndex, info);
+}
+}
+namespace GameCore::Map {
+inline int StartPositioner::GetStartPositionCount(GameCore::CivilizationTypes eCiv) const {
+    const GameCore::Map::StartPosInfo info(eCiv);
+    return GetStartPositionCount(info);
+}
+}
+namespace GameCore::Map {
+inline int StartPositioner::GetStartPositionByIndex(int iIndex, GameCore::CivilizationTypes eCiv) const {
+    const GameCore::Map::StartPosInfo info(eCiv);
+    return GetStartPositionByIndex(iIndex, info);
+}
+}
+namespace GameCore::Map {
+inline void StartPositioner::SetStartPosition(int iPlot, GameCore::PlayerTypes ePlayer) {
+    const GameCore::Map::StartPosInfo info(ePlayer);
+    SetStartPosition(iPlot, info);
+}
+}
+namespace GameCore::Map {
+inline void StartPositioner::SetStartPosition(int iPlot, GameCore::LeaderTypes eLeader) {
+    const GameCore::Map::StartPosInfo info(eLeader);
+    SetStartPosition(iPlot, info);
+}
+}
+namespace GameCore::Map {
+inline void StartPositioner::SetStartPosition(int iPlot, GameCore::CivilizationTypes eCiv) {
+    const GameCore::Map::StartPosInfo info(eCiv);
+    SetStartPosition(iPlot, info);
+}
+}

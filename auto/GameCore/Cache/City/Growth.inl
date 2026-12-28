@@ -16,21 +16,6 @@ inline int Growth::GetTurnsUntilStarvation() const {
 }
 }
 namespace GameCore::Cache::City {
-inline int Growth::GetAmenitiesFromGreatPeople() const {
-    return m_kValues.m_kVariants.m_iAmenitiesFromGreatPeople;
-}
-}
-namespace GameCore::Cache::City {
-inline int Growth::GetAmenitiesFromCityStates() const {
-    return m_kValues.m_kVariants.m_iAmenitiesFromCityStates;
-}
-}
-namespace GameCore::Cache::City {
-inline int Growth::GetAmenitiesFromReligion() const {
-    return m_kValues.m_kVariants.m_iAmenitiesFromReligion;
-}
-}
-namespace GameCore::Cache::City {
 inline void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values & kValues) {
     Values scratch;
     Fill(pkCityGrowth, scratch);

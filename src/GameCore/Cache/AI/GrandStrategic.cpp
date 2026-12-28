@@ -47,3 +47,6 @@ namespace GameCore::Cache::AI {
 namespace GameCore::Cache::AI {
 GrandStrategic::~GrandStrategic() = default;
 }
+
+void GameCore::Cache::AI::GrandStrategic::Uninitialize() {
+}

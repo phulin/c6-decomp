@@ -174,8 +174,6 @@ inline bool Manager::IsEnemyDefensibleDistrict(const PlotCoord& kLocation, Playe
     return district && district->IsDefensible();
 }
 }
-inline void GameCore::Combat::Manager::Uninitialize() {
-}
 namespace GameCore::Combat {
 inline bool Manager::AttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation,
         bool* bAttackerTeleported) {
@@ -303,5 +301,131 @@ inline bool Manager::HasReligiousDefender(const Map::ComponentIDFixedVector& kPl
         return true;
     }
     return false;
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::TestAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
+    return TestAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::RangedAttackInto(Unit::Instance* pkUnit, int iX, int iY) {
+    return RangedAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::RangedAttackInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    return pkPlot && RangedAttackInto(pkUnit, pkPlot->GetLocation());
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::TestRangedAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
+    return TestRangedAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::TestRangedAttackInto(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    if (!pkPlot) return false;
+    const int x = pkPlot->GetX();
+    return TestRangedAttackInto(pkUnit, x, pkPlot->GetY());
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::AirAttackInto(Unit::Instance* pkUnit, int iX, int iY) {
+    return AirAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::AirAttackInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    return pkPlot && AirAttackInto(pkUnit, pkPlot->GetLocation());
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::WMDStrikeInto(Unit::Instance* pkUnit, int iX, int iY, WMDTypes eWMD) {
+    return WMDStrikeInto(pkUnit, PlotCoord(iX, iY), eWMD);
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::WMDStrikeInto(Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot, WMDTypes eWMD) {
+    return pkPlot && WMDStrikeInto(pkUnit, pkPlot->GetLocation(), eWMD);
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::TestAirAttackInto(const Unit::Instance* pkUnit, int iX, int iY) {
+    return TestAirAttackInto(pkUnit, PlotCoord(iX, iY));
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::TestAirAttackInto(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    return pkPlot && TestAirAttackInto(pkUnit, pkPlot->GetLocation());
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::GenerateCombatResults(CombatTypes eType, Unit::Instance* pkAttacker, Unit::Instance* pkDefender,
+        Results* pkCombatResults, uint uiOptions) {
+    if (!pkAttacker || !pkDefender) return false;
+    pkCombatResults->SetUnit(MEMBER_ATTACKER, pkAttacker);
+    pkCombatResults->SetUnit(MEMBER_DEFENDER, pkDefender);
+    if (!pkCombatResults->GetLocation().IsValid())
+        pkCombatResults->SetLocation(pkDefender->GetLocation());
+    pkCombatResults->SetType(eType);
+    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
+    return GenerateCombatResults(pkCombatResults, false, true);
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::GenerateCombatResults(CombatTypes eType, Unit::Instance* pkAttacker,
+        District::Instance* pkDefender, Results* pkCombatResults, uint uiOptions) {
+    if (!pkAttacker || !pkDefender) return false;
+    pkCombatResults->SetUnit(MEMBER_ATTACKER, pkAttacker);
+    pkCombatResults->SetDistrict(MEMBER_DEFENDER, pkDefender);
+    pkCombatResults->SetLocation(pkDefender->GetLocation());
+    pkCombatResults->SetType(eType);
+    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
+    return GenerateCombatResults(pkCombatResults, false, true);
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::IsEnemyAt(const Unit::Instance* pkUnit, int iX, int iY) { return IsEnemyAt(pkUnit, PlotCoord(iX, iY)); }
+}
+namespace GameCore::Combat {
+inline bool Manager::IsEnemyAt(const Unit::Instance* pkUnit, const Map::Plot::Instance* pkPlot) {
+    if (!pkPlot) return false;
+    const int x = pkPlot->GetX();
+    return IsEnemyAt(pkUnit, x, pkPlot->GetY());
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::RangedAttackInto(District::Instance* pkDistrict, int iX, int iY) {
+    return RangedAttackInto(pkDistrict, PlotCoord(iX, iY));
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::RangedAttackInto(District::Instance* pkDistrict, const Map::Plot::Instance* pkPlot) {
+    return pkPlot && RangedAttackInto(pkDistrict, pkPlot->GetLocation());
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::TestRangedAttackInto(const District::Instance* pkDistrict, int iX, int iY) {
+    return TestRangedAttackInto(pkDistrict, PlotCoord(iX, iY));
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::TestRangedAttackInto(const District::Instance* pkDistrict, const Map::Plot::Instance* pkPlot) {
+    if (!pkPlot) return false;
+    const int x = pkPlot->GetX();
+    return TestRangedAttackInto(pkDistrict, x, pkPlot->GetY());
+}
+}
+namespace GameCore::Combat {
+inline bool Manager::GenerateCombatResults(CombatTypes eType, District::Instance* pkAttacker,
+        Unit::Instance* pkDefender, Results* pkCombatResults, uint uiOptions) {
+    if (!pkAttacker || !pkDefender) return false;
+    pkCombatResults->SetDistrict(MEMBER_ATTACKER, pkAttacker);
+    pkCombatResults->SetUnit(MEMBER_DEFENDER, pkDefender);
+    pkCombatResults->SetLocation(pkDefender->GetLocation());
+    pkCombatResults->SetType(eType);
+    if (!(uiOptions & NO_SUPPORT_UNITS)) AddSupportMembers(pkCombatResults, uiOptions);
+    return GenerateCombatResults(pkCombatResults, false, true);
 }
 }

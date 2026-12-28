@@ -114,3 +114,7 @@ inline bool GameCore::Map::Resource::Manager::HasResourceInTerritory(
     }
     return false;
 }
+inline GameCore::ResourceTypes GameCore::Map::Resource::Manager::GetVisibleResource(
+    const GameCore::Player::Instance& kPlayer, GameCore::ResourceTypes eResource) {
+    return kPlayer.GetResources().GetVisibleResource(eResource);
+}

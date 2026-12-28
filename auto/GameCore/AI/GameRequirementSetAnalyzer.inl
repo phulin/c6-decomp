@@ -20,3 +20,10 @@ inline GameCore::AI::GameRequirementSetAnalyzer & GameRequirementSetAnalyzer::op
     return *this;
 }
 }
+namespace GameCore::AI {
+inline GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(
+    const GameCore::AI::GameRequirementSetAnalyzer& rhs)
+    : m_setType(TestType::ALL) {
+    *this = rhs;
+}
+}

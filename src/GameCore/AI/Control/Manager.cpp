@@ -235,10 +235,7 @@ const GameCore::AI::Control::Instance * Manager::Find(GameCore::IDType id) const
     return controller && controller->GetID() == id ? controller : nullptr;
 }
 
-// Linux XP2 RVA 0x201f2b0
-GameCore::PlayerTypes Manager::GetPlayer() const {
-    return m_player->GetID();
-}
+
 
 // Linux XP2 RVA 0x201f2c0
 void Manager::GetMyUnits(GameCore::IDType id, GameCore::IdList & unitList) const {
@@ -405,14 +402,7 @@ void Manager::DestroyController(GameCore::IDType controlId) {
     }
 }
 
-// Linux XP2 RVA 0x201e590
-void Manager::DestroyController(GameCore::AI::Control::Instance * controller) {
-    GameCore::IDType controlId = controller->GetID();
-    if (m_destroying != controlId) {
-        FreeUnits(controlId);
-        m_controllers.Remove(controlId);
-    }
-}
+
 
 // Linux XP2 RVA 0x201e410
 GameCore::AI::Control::Instance * Manager::CreateController(GameCore::AI::Control::Callbacks * functionoid) {

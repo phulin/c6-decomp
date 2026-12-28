@@ -96,3 +96,6 @@ std::string Religion::GetFaithYieldToolTip() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+void GameCore::Cache::Player::Religion::Uninitialize() {
+}

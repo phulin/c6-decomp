@@ -345,3 +345,6 @@
 #if AU < 3
 #include "auto/GameCore/Unit/Operations/XP2/BuildImprovement.inl"
 #endif
+#if AU < 4
+#include "auto/GameCore/Definition/Repository.inl"
+#endif

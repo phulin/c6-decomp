@@ -3,5 +3,3 @@
 namespace GameCore::Scripting {
 inline Manager::~Manager() { Uninitialize(); }
 }
-inline void GameCore::Scripting::Manager::StartupGame() {
-}

@@ -176,3 +176,9 @@ void Manager::SetDisableAssertsForAutoplay(bool bState) {
 }
 
 } // namespace GameCore::Game::Autoplay
+
+namespace GameCore::Game::Autoplay {
+
+void Manager::Uninitialize() {}
+
+} // namespace GameCore::Game::Autoplay

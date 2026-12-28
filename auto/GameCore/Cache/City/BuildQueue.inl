@@ -2,11 +2,6 @@
 #include "GameCore/Cache/City/BuildQueue.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 namespace GameCore::Cache::City {
-inline int BuildQueue::GetProductionYield() const {
-    return m_kValues.m_iProductionYield;
-}
-}
-namespace GameCore::Cache::City {
 inline int BuildQueue::GetUnitCorpsResourceCost(GameCore::UnitTypes eUnit) const {
     return m_kValues.m_aiUnitCorpsResourceCost[static_cast<int>(eUnit)];
 }
@@ -29,11 +24,6 @@ inline int BuildQueue::GetNumConstructionsAtLocation(int iPlotIndex) const {
         } while (it != end);
     }
     return count;
-}
-}
-namespace GameCore::Cache::City {
-inline uint BuildQueue::GetUnitListSize() const {
-    return m_kValues.m_aiUnitProgress.size();
 }
 }
 namespace GameCore::Cache::City {

@@ -344,3 +344,9 @@
 #include "auto/TrackedValue.inl"
 #include "auto/fastdelegate/DelegateMemento.inl"
 #endif
+#if AU < 4
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#include "auto/GameCore/Definition/Repository.inl"
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#include "auto/Math/Functions.inl"
+#endif

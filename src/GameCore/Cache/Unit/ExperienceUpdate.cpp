@@ -36,7 +36,6 @@ void Experience::Fill(const GameCore::Unit::Experience* pkUnitExperience, GameCo
     pkBuffer->m_sVeteranName = pkUnitExperience->GetVeteranName();
 }
 
-// Linux XP2 RVA 0x28015a0
-void Experience::Fill(const GameCore::Unit::Experience*, GameCore::UnitExperience::Reflection::Constants1*) {}
+
 
 } // namespace GameCore::Cache::Unit

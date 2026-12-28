@@ -107,3 +107,6 @@
 #if AU < 3
 #include "auto/GameCore/Rules/Era/Shared/Instance.inl"
 #endif
+#if AU < 4
+#include "GameCore/Definition/TechGoalPrerequisites.inl"
+#endif

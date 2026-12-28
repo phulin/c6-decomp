@@ -10,11 +10,6 @@ inline const GameCore::WorldBuilder::Mod::LocalizationStringTable & Manager::Get
 }
 }
 namespace GameCore::WorldBuilder::Mod {
-inline void Manager::Uninitialize() {
-    return;
-}
-}
-namespace GameCore::WorldBuilder::Mod {
 inline const GameCore::WorldBuilder::Mod::MetaData & Manager::GetMetaData() const {
     return m_kMetaData;
 }

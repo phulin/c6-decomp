@@ -53,3 +53,12 @@ namespace GameCore::Cache::Player {
 namespace GameCore::Cache::Player {
 
 }
+
+namespace GameCore::Cache::Player {
+
+Trade::~Trade() = default;
+
+} // namespace GameCore::Cache::Player
+
+void GameCore::Cache::Player::Trade::Uninitialize() {
+}

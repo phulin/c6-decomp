@@ -352,3 +352,7 @@
 #include "auto/GameCore/Rules/Movement/Instance.inl"
 #include "auto/GameCore/Rules/Movement/Shared/Instance.inl"
 #endif
+#if AU < 4
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#include "GameCore/Map/Hexspace/Functions.inl"
+#endif

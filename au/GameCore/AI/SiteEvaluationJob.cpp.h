@@ -341,3 +341,11 @@
 #if AU < 3
 #include "auto/GameCore/AI/SiteEvaluationJob.inl"
 #endif
+#if AU < 3
+#include "auto/GameCore/Map/Improvement/Yields.inl"
+#endif
+#if AU < 4
+#include "GameCore/Map/Hexspace/Coordinates.inl"
+#include "GameCore/Map/Hexspace/Functions.inl"
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#endif

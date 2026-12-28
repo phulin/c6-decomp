@@ -51,3 +51,9 @@ bool Instance::AreSameOrReplacement(UnitTypes first, UnitTypes second) {
 namespace GameCore::Rules::Units::Shared {
 
 }
+
+namespace GameCore::Rules::Units::Shared {
+
+Instance::Instance() = default;
+
+} // namespace GameCore::Rules::Units::Shared
