@@ -368,3 +368,18 @@ const GameCore::Interfaces::IPlot1 * Map::GetPlot(uint uiPlotIndex) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8a0a0
+const GameCore::Interfaces::IPlot1 * Map::GetAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
+    GameCore::PlotCoord plotCoord;
+    return GetPlot((m_pkMap != nullptr ? m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection) : m_pkCacheMap->GetAdjacentPlotLocation(kLocation, eDirection)));
+}
+
+// Linux XP2 RVA 0x2c8a120
+GameCore::PlotCoord Map::GetAdjacentPlotLocation(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
+    return (m_pkMap != nullptr ? m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection) : m_pkCacheMap->GetAdjacentPlotLocation(kLocation, eDirection));
+}
+
+} // namespace GameCore::Exports

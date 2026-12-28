@@ -1,3 +1,7 @@
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/GameHistoryManager/Reflection/Moment1.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/MomentTypes.hpp"
 #include "EASTL/vector.h"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/History/Manager.hpp"
@@ -94,6 +98,38 @@ namespace GameCore::Cache::Game::History {
 // Linux XP2 RVA 0x275e000
 int Manager::GetMomentCount() const {
     return m_kValues.m_vkMoments.size();
+}
+
+} // namespace GameCore::Cache::Game::History
+
+namespace GameCore::Cache::Game::History {
+
+// Linux XP2 RVA 0x275ded0
+const GameCore::Cache::Game::History::Manager::Moment * Manager::GetMoment(int iID) const {
+    if (iID >= 0) {
+        if (m_kValues.m_vkMoments.size() > iID) {
+            m_kValues.m_vkMoments[iID];
+            if (m_kValues.m_vkMoments[iID].m_iID == iID) return &m_kValues.m_vkMoments[iID];
+            GameCore::GameHistoryManager::Reflection::Moment1 * it2 = const_cast<GameCore::GameHistoryManager::Reflection::Moment1 *>(m_kValues.m_vkMoments.begin());
+            while (it2 != m_kValues.m_vkMoments.end()) {
+                if (it2 && it2->m_iID == iID) return it2;
+                ++it2;
+            }
+            return nullptr;
+        }
+        GameCore::GameHistoryManager::Reflection::Moment1 * it3 = const_cast<GameCore::GameHistoryManager::Reflection::Moment1 *>(m_kValues.m_vkMoments.begin());
+        while (it3 != m_kValues.m_vkMoments.end()) {
+            if (it3 && it3->m_iID == iID) return it3;
+            ++it3;
+        }
+        return nullptr;
+    }
+    GameCore::GameHistoryManager::Reflection::Moment1 * it4 = const_cast<GameCore::GameHistoryManager::Reflection::Moment1 *>(m_kValues.m_vkMoments.begin());
+    while (it4 != m_kValues.m_vkMoments.end()) {
+        if (it4 && it4->m_iID == iID) return it4;
+        ++it4;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Cache::Game::History

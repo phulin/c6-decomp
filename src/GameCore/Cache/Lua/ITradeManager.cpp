@@ -1,3 +1,6 @@
+#include "auto/GameEffects/GreatPersonIndividualReference.inl"
+#include "auto/GameCore/City/Districts.inl"
+#include "auto/GameCore/City/Operations/Build.inl"
 #include "Types/Vector.hpp"
 #include "Types/Functions.hpp"
 #include "GameCore/Cache/Trade/MovementNode.hpp"
@@ -146,6 +149,56 @@ int32 ITradeManager::lIsRouteAllowed(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushboolean(L, instance->IsRouteAllowed(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), lua_tointeger(L, 3), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 4)), lua_tointeger(L, 5), GameCore::luaL_optbool(L, 6, false)));
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27ac250
+int32 ITradeManager::lGetTradeRoutePath(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    const auto value2 = lua_tointeger(L, 3);
+    const auto value3 = lua_tointeger(L, 4);
+    const auto value4 = lua_tointeger(L, 5);
+    ::Types::Vector<GameCore::Cache::Trade::MovementNode, ::Types::LinearAlloc::Default<1u, 0u> > vector;
+    instance->GetTradeRoutePath(static_cast<GameCore::PlayerTypes>(value), value2, static_cast<GameCore::PlayerTypes>(value3), value4, vector);
+    const auto size2 = vector.size();
+    lua_createtable(L, size2, 0);
+    auto* begin2 = vector.begin();
+    auto* end2 = vector.end();
+    GameCore::Cache::Trade::MovementNode * it2 = begin2;
+    int i2 = 1;
+    while (end2 != it2) {
+        lua_pushinteger(L, it2->m_iPlotIndex);
+        lua_rawseti(L, -2, i2);
+        ++it2;
+        ++i2;
+    }
+    auto create = ::Lua::Table::Create(L, size2, 0);
+    auto* begin3 = vector.begin();
+    auto* end3 = vector.end();
+    int i3 = 1;
+    GameCore::Cache::Trade::MovementNode * it3 = begin3;
+    while (end3 != it3) {
+        create.SetField<short>(i3, it3->m_iPortalSource);
+        ++i3;
+        ++it3;
+    }
+    create.Push();
+    auto create2 = ::Lua::Table::Create(L, size2, 0);
+    auto* begin4 = vector.begin();
+    auto* end4 = vector.end();
+    int i4 = 1;
+    GameCore::Cache::Trade::MovementNode * it4 = begin4;
+    while (end4 != it4) {
+        create2.SetField<short>(i4, it4->m_iPortalDestination);
+        ++i4;
+        ++it4;
+    }
+    create2.Push();
+    return 3;
 }
 
 } // namespace GameCore::Cache::Lua

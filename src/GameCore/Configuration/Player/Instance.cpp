@@ -1,3 +1,5 @@
+#include "Data/VariantValue.inl"
+#include "GameCore/Configuration/Player/Functions.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"
@@ -634,6 +636,17 @@ bool Instance::SetCivilizationDefaults() {
         SetAgendaTypeName(nullptr);
     }
     return SetLeaderDefaults();
+}
+
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Player {
+
+// Linux XP2 RVA 0x28ec310
+bool Instance::IsAlive() const {
+    auto* variant = m_pkVariants->FindVariant(GameCore::Configuration::Player::Key_IsAlive);
+    if (variant) return static_cast<int>(*variant) != 0;
+    return true;
 }
 
 } // namespace GameCore::Configuration::Player

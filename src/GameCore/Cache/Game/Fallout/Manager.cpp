@@ -105,3 +105,22 @@ int Manager::GetReactorCount() const {
 }
 
 } // namespace GameCore::Cache::Game::Fallout
+
+namespace GameCore::Cache::Game::Fallout {
+
+// Linux XP2 RVA 0x27521e0
+void Manager::UpdateReactor(const GameCore::Cache::Game::Fallout::EventStream::ReactorEntry & kEventEntry) {
+    if (static_cast<int>(kEventEntry.m_iPlotID) < m_kValues.m_Plots.size()) GameCore::Game::Fallout::Manager::GetInstance().GetReactorData(m_kValues.m_aNuclearReactors);
+}
+
+} // namespace GameCore::Cache::Game::Fallout
+
+namespace GameCore::Cache::Game::Fallout {
+
+// Linux XP2 RVA 0x2752560
+const GameCore::Cache::Game::Fallout::NuclearReactors * Manager::GetReactorByIndex(int iIndex) const {
+    if (m_kValues.m_aNuclearReactors.size() > iIndex) return &m_kValues.m_aNuclearReactors[iIndex];
+    return nullptr;
+}
+
+} // namespace GameCore::Cache::Game::Fallout

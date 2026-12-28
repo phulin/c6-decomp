@@ -496,3 +496,85 @@ int32 IMap::lGetVisibleContinentPlots(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2798230
+int32 IMap::lGetAdjacentPlot(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    auto& map = GameCore::Cache::Context::GetMap();
+    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(map.GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(value3))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27982a0
+int32 IMap::lGetAdjacentPlots(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    lua_createtable(L, 6, 0);
+    int i2 = 1;
+    do {
+        auto& map = GameCore::Cache::Context::GetMap();
+        auto* adjacentPlot = map.GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(i2 - 1));
+        if (adjacentPlot) {
+            GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(adjacentPlot));
+        } else {
+            lua_pushnil(L);
+        }
+        lua_rawseti(L, -2, i2);
+        ++i2;
+    } while (i2 != 7);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2798dc0
+int32 IMap::lGetLandPlotCount(lua_State * L) {
+    return BasicLuaMethod<int>(L, &GameCore::Cache::Map::Instance::GetLandPlotCount);
+}
+
+// Linux XP2 RVA 0x2797d60
+int32 IMap::lGetPlot(lua_State * L) {
+    if (lua_gettop(L) == 1) {
+        auto& map = GameCore::Cache::Context::GetMap();
+        map.GetPlotByIndex(lua_tointeger(L, 1));
+        return 0;
+    }
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    auto& map2 = GameCore::Cache::Context::GetMap();
+    auto* plot = map2.GetPlot(value, value2);
+    if (plot) {
+        GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(plot));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2797df0
+int32 IMap::lGetPlotByIndex(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto& map = GameCore::Cache::Context::GetMap();
+    auto* plotByIndex = map.GetPlotByIndex(value);
+    if (plotByIndex) {
+        GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(plotByIndex));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2798170
+int32 IMap::lGetPlotXYWithRangeCheck(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    const auto value4 = lua_tointeger(L, 4);
+    const auto value5 = lua_tointeger(L, 5);
+    GameCore::PlotCoord plotCoord(value, value2);
+    auto& map = GameCore::Cache::Context::GetMap();
+    GameCore::Lua::IMapPlot::Push(L, (GameCore::Map::Plot::Instance *)(map.GetPlotFromDeltaWithRangeCheck(plotCoord, value3, value4, value5)));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

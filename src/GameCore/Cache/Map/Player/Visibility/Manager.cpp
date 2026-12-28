@@ -183,3 +183,15 @@ bool Manager::IsVisibleToAnyPlayer(int iPlotIndex) const {
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x27f5d80
+bool Manager::IsVisibleToNonOwner(const GameCore::Cache::Unit::Instance * pkUnit) const {
+    for (auto& instance : GameCore::Cache::Player::Manager::GetInstance().GetAliveIDs()) {
+        if (instance != pkUnit->GetOwner() && GetVisibility(instance).IsVisible(pkUnit)) return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility

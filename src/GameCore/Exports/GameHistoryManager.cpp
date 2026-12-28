@@ -46,3 +46,13 @@ unsigned int GameHistoryManager::IncrementReference() {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c884e0
+GameHistoryManager::GameHistoryManager(const GameCore::Game::History::Manager & gameHistoryManager) : m_GameHistoryManager(gameHistoryManager) {
+    const_cast<GameCore::Game::History::Manager &>(m_GameHistoryManager) = gameHistoryManager;
+    m_uiRefCount = 1;
+}
+
+} // namespace GameCore::Exports

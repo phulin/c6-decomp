@@ -142,3 +142,13 @@ const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::FindParkID
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x27644f0
+const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::GetAtIndex(uint uiIndex) const {
+    if (m_kValues.m_kParks.size() > uiIndex) return &m_kValues.m_kParks[uiIndex];
+    return nullptr;
+}
+
+} // namespace GameCore::Cache::Game

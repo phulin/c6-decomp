@@ -204,3 +204,18 @@ int Manager::GetWasEverAliveMajorsCount() const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e3e30
+void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
+    m_eLocalPlayer = pkManager->GetLocalPlayer();
+    m_eLocalObserver = pkManager->GetLocalObserver();
+    for (auto& wasEverAliveID : pkManager->GetWasEverAliveIDs()) {
+        auto& player = EditPlayer(wasEverAliveID);
+        player.Update(&pkManager->GetPlayer(wasEverAliveID), bUpdateChildObjects, bSyncCheck);
+    }
+    UpdateLists();
+}
+
+} // namespace GameCore::Cache::Player

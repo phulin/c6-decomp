@@ -1,3 +1,6 @@
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/EndTurnBlockingTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Player/ComponentIDValue.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "auto/GameCore/Reporting/Notification/Instance.inl"
@@ -180,6 +183,40 @@ int32 INotificationInstance::lGetMessage(lua_State * L) {
 int32 INotificationInstance::lGetSummary(lua_State * L) {
     lua_pushstring(L, GetInstance(L, 1, true)->GetSummary().toUTF8());
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd00d0
+int32 INotificationInstance::lAutoExpires(lua_State * L) {
+    return BasicLuaMethod<bool>(L, &GameCore::Reporting::Notification::Instance::AutoExpires);
+}
+
+// Linux XP2 RVA 0x2cd00e0
+int32 INotificationInstance::lCanUserDismiss(lua_State * L) {
+    return BasicLuaMethod<bool>(L, &GameCore::Reporting::Notification::Instance::CanUserDismiss);
+}
+
+// Linux XP2 RVA 0x2cd0110
+int32 INotificationInstance::lGetEndTurnBlocking(lua_State * L) {
+    return BasicLuaMethod<GameCore::EndTurnBlockingTypes>(L, &GameCore::Reporting::Notification::Instance::GetEndTurnBlocking);
+}
+
+// Linux XP2 RVA 0x2cd0190
+int32 INotificationInstance::lIsExpired(lua_State * L) {
+    return BasicLuaMethod<bool>(L, &GameCore::Reporting::Notification::Instance::IsExpired);
+}
+
+// Linux XP2 RVA 0x2cd01b0
+int32 INotificationInstance::lIsNeeded(lua_State * L) {
+    return BasicLuaMethod<bool>(L, &GameCore::Reporting::Notification::Instance::IsNeeded);
+}
+
+// Linux XP2 RVA 0x2cd01d0
+int32 INotificationInstance::lIsValidForPhase(lua_State * L) {
+    return BasicLuaMethod<bool>(L, &GameCore::Reporting::Notification::Instance::IsValidForPhase);
 }
 
 } // namespace GameCore::Lua

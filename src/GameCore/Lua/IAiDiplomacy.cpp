@@ -1,3 +1,6 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/Lua/IAiDiplomacy.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "lua_State.hpp"
@@ -34,5 +37,24 @@ namespace GameCore::Lua {
 
 
 
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2c9f650
+int32 IAiDiplomacy::lAdjustBaseDiplomacy(lua_State * L) {
+    return BasicLuaMethod<GameCore::PlayerTypes, int>(L, &GameCore::AI::Diplomatic::AdjustBaseDiplomacy);
+}
+
+// Linux XP2 RVA 0x2c9f660
+int32 IAiDiplomacy::lGetDiplomaticScore(lua_State * L) {
+    return BasicLuaMethod<int, GameCore::PlayerTypes>(L, &GameCore::AI::Diplomatic::GetDiplomaticScore);
+}
+
+// Linux XP2 RVA 0x2c9f670
+int32 IAiDiplomacy::lGetDiplomaticState(lua_State * L) {
+    return BasicLuaMethod<char const*, GameCore::PlayerTypes>(L, &GameCore::AI::Diplomatic::GetDiplomaticState);
+}
 
 } // namespace GameCore::Lua

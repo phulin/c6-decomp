@@ -90,3 +90,21 @@ uint Techs::GetNumTechs() const {
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x276a080
+const GameCore::Cache::Game::Techs::TechNode * Techs::GetTechNode(GameCore::TechTypes eTech) const {
+    if (eTech != static_cast<GameCore::TechTypes>(-1)) {
+        const auto index = GameCore::Types::GetIndex(eTech);
+        if (static_cast<int>(index) >= 0 && static_cast<int>(index) < m_kValues.m_vActiveTechNodes.size()) {
+            auto& at2 = m_kValues.m_vActiveTechNodes.at(static_cast<unsigned int>(index));
+            if (at2.m_eType != eTech) return nullptr;
+            return &at2;
+        }
+        return nullptr;
+    }
+    return nullptr;
+}
+
+} // namespace GameCore::Cache::Game

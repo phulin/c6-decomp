@@ -134,3 +134,25 @@ int32 IWorldCongress::lGetPreviousVotesOnResolution(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b6e20
+int32 IWorldCongress::lGetVotesandFavorCost(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    if (instance) {
+        ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u> > vector;
+        const auto maxVotesandFavorArray = instance->GetMaxVotesandFavorArray(static_cast<GameCore::PlayerTypes>(value), vector);
+        auto create = ::Lua::Table::Create(L, vector.size(), 1);
+        create["MaxVotes"] = maxVotesandFavorArray;
+        for (int i2 = 0; i2 < vector.size(); ++i2) {
+            create[i2] = vector[i2];
+        }
+        create.Push();
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua
