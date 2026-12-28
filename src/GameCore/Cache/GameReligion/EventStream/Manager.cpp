@@ -34,3 +34,15 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::GameReligion::EventStream
+
+namespace GameCore::Cache::GameReligion::EventStream {
+
+// Linux XP2 RVA 0x27687e0
+void Manager::OnGameReligionCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xe0537466) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::GameReligion::EventStream

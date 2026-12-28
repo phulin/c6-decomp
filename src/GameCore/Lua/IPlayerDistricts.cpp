@@ -34,3 +34,13 @@ void IPlayerDistricts::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd9990
+int32 IPlayerDistricts::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
+    return 1;
+}
+
+} // namespace GameCore::Lua

@@ -67,3 +67,41 @@ void * PlayerTechs::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerTechs::~PlayerTechs() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90710
+int PlayerTechs::CanResearch(GameCore::TechTypes eTech) const {
+    return (m_pkPlayerTechs ? m_pkPlayerTechs->CanResearch(eTech) : m_pkCachePlayerTechs->CanResearch(eTech));
+}
+
+// Linux XP2 RVA 0x2c90b40
+void PlayerTechs::FillCache(GameCore::PlayerTechs::Reflection::Variants1 * pkBuffer) const {
+    GameCore::Cache::Player::Techs::Fill(m_pkPlayerTechs, pkBuffer);
+}
+
+// Linux XP2 RVA 0x2c90740
+int PlayerTechs::GetResearchCost(GameCore::TechTypes eTech) const {
+    if (m_pkPlayerTechs) return m_pkPlayerTechs->GetResearchCost(eTech);
+    return m_pkCachePlayerTechs->GetResearchCost(eTech);
+}
+
+// Linux XP2 RVA 0x2c90760
+uint PlayerTechs::GetResearchQueueSize() const {
+    if (m_pkPlayerTechs) return m_pkPlayerTechs->GetResearchQueue().GetSize();
+    return m_pkCachePlayerTechs->GetResearchQueue().size();
+}
+
+// Linux XP2 RVA 0x2c906f0
+int PlayerTechs::GetTurnsLeft(GameCore::TechTypes eTech) const {
+    if (m_pkPlayerTechs) return m_pkPlayerTechs->GetTurnsLeft(eTech);
+    return m_pkCachePlayerTechs->GetTurnsLeft(eTech);
+}
+
+// Linux XP2 RVA 0x2c90850
+bool PlayerTechs::HasTech(GameCore::TechTypes eType) const {
+    if (m_pkPlayerTechs) return m_pkPlayerTechs->HasTech(eType);
+    return m_pkCachePlayerTechs->HasTech(eType);
+}
+
+} // namespace GameCore::Exports

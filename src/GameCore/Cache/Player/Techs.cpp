@@ -112,3 +112,23 @@ Techs::Techs(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer)
 namespace GameCore::Cache::Player {
 Techs::~Techs() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ecb70
+bool Techs::CanResearch(GameCore::TechTypes eTech) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetTechs().CanResearch(eTech);
+}
+
+// Linux XP2 RVA 0x27ecb10
+int Techs::GetResearchCost(GameCore::TechTypes eTech) const {
+    if (eTech != static_cast<GameCore::TechTypes>(-1)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetTechs().GetResearchCost(eTech);
+    return 0;
+}
+
+// Linux XP2 RVA 0x27eca90
+std::string Techs::GetScienceYieldToolTip() const {
+    return m_kValues.m_ScienceYield.GenerateToolTip();
+}
+
+} // namespace GameCore::Cache::Player

@@ -36,3 +36,27 @@ void IWorldCongress::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b9ec0
+int32 IWorldCongress::lGetTurnsUntilSpecialSessionAllowed(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        lua_pushinteger(L, instance->GetTurnsUntilSpecialMeeting());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27b8b20
+int32 IWorldCongress::lIsInSession(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        lua_pushboolean(L, instance->IsInSession());
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua

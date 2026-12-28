@@ -99,3 +99,115 @@ void Unit::GetAbilities(::Types::Vector<GameCore::UnitAbilityTypes, ::Types::Lin
 namespace GameCore::Exports {
 Unit::~Unit() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c93c90
+void Unit::FillCache(GameCore::Unit::Reflection::Constants1 * pkData) const {
+    GameCore::Cache::Unit::Instance::Fill(m_pkUnit, pkData);
+}
+
+// Linux XP2 RVA 0x2c93ca0
+void Unit::FillCache(GameCore::Unit::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
+    GameCore::Cache::Unit::Instance::Fill(m_pkUnit, pkData, false);
+}
+
+// Linux XP2 RVA 0x2c93970
+int Unit::GetCombat() const {
+    if (m_pkUnit) return m_pkUnit->GetCombat(false);
+    return m_pkCacheUnit->GetCombat();
+}
+
+// Linux XP2 RVA 0x2c93950
+int Unit::GetDamage() const {
+    if (m_pkUnit) return m_pkUnit->GetDamage();
+    return m_pkCacheUnit->GetDamage();
+}
+
+// Linux XP2 RVA 0x2c93b20
+int Unit::GetFormationUnitCount() const {
+    if (m_pkUnit) return m_pkUnit->GetFormationUnitCount();
+    return m_pkCacheUnit->GetFormationUnitCount();
+}
+
+// Linux XP2 RVA 0x2c93bc0
+int Unit::GetFuelStrengthReductionModifier() const {
+    if (m_pkUnit) return m_pkUnit->GetCombatModifiers().GetFuelStrengthReductionModifier();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c93920
+GameCore::GreatPersonIndividualTypes Unit::GetGreatPersonIndividualType() const {
+    if (m_pkUnit) return m_pkUnit->GetGreatPerson().GetIndividual();
+    return m_pkCacheUnit->GetGreatPerson().GetIndividual();
+}
+
+// Linux XP2 RVA 0x2c93840
+uint Unit::GetID() const {
+    if (m_pkUnit) return m_pkUnit->GetID();
+    return m_pkCacheUnit->GetID();
+}
+
+// Linux XP2 RVA 0x2c938d0
+GameCore::PlotCoord Unit::GetLocation() const {
+    if (m_pkUnit) return m_pkUnit->GetLocation();
+    return m_pkCacheUnit->GetLocation();
+}
+
+// Linux XP2 RVA 0x2c93be0
+GameCore::Unit::Operations::Types::TypeHash Unit::GetOperationType() const {
+    if (m_pkUnit) {
+        auto& operationQueue = m_pkUnit->GetOperationQueue();
+        if (operationQueue.GetSize() != 0) {
+            auto* handler = GameCore::Unit::Operations::Manager::Get().GetHandler(operationQueue.Front()->eOperation);
+            if (handler) return static_cast<GameCore::Unit::Operations::Types::TypeHash>(handler->GetHash());
+            return static_cast<GameCore::Unit::Operations::Types::TypeHash>(0);
+        }
+        return static_cast<GameCore::Unit::Operations::Types::TypeHash>(0);
+    }
+    return static_cast<GameCore::Unit::Operations::Types::TypeHash>(0);
+}
+
+// Linux XP2 RVA 0x2c938b0
+GameCore::PlayerTypes Unit::GetOwner() const {
+    if (m_pkUnit) return m_pkUnit->GetOwner();
+    return m_pkCacheUnit->GetOwner();
+}
+
+// Linux XP2 RVA 0x2c93890
+GameCore::UnitTypes Unit::GetType() const {
+    if (m_pkUnit) return m_pkUnit->GetType();
+    return m_pkCacheUnit->GetType();
+}
+
+// Linux XP2 RVA 0x2c93990
+bool Unit::IsCombat() const {
+    if (m_pkUnit) return m_pkUnit->IsCombat();
+    return m_pkCacheUnit->IsCombat();
+}
+
+// Linux XP2 RVA 0x2c939b0
+bool Unit::IsDead() const {
+    if (m_pkUnit) return m_pkUnit->IsDead();
+    return m_pkCacheUnit->IsDead();
+}
+
+// Linux XP2 RVA 0x2c939d0
+bool Unit::IsDelayedDeath() const {
+    if (m_pkUnit) return m_pkUnit->IsDelayedDeath();
+    return m_pkCacheUnit->IsDelayedDeath();
+}
+
+// Linux XP2 RVA 0x2c93a10
+bool Unit::IsEmbarked() const {
+    if (m_pkUnit) return m_pkUnit->IsEmbarked();
+    return m_pkCacheUnit->IsEmbarked();
+}
+
+// Linux XP2 RVA 0x2c939f0
+bool Unit::IsReadyToSelect() const {
+    if (m_pkUnit) return m_pkUnit->IsReadyToSelect();
+    return m_pkCacheUnit->IsReadyToSelect();
+}
+
+} // namespace GameCore::Exports

@@ -34,3 +34,15 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::District::EventStream
+
+namespace GameCore::Cache::District::EventStream {
+
+// Linux XP2 RVA 0x2726120
+void Manager::OnDistrictCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x80d3734) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::District::EventStream

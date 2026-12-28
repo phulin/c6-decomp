@@ -61,3 +61,25 @@ void * FeatureLayout::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 FeatureLayout::~FeatureLayout() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85c20
+uint FeatureLayout::GetLowestPlotIndex() const {
+    if (m_pkFeatureLayout) return m_pkFeatureLayout->GetLowestPlotIndex();
+    return 0xffffffff;
+}
+
+// Linux XP2 RVA 0x2c85c00
+uint FeatureLayout::GetPlotCount() const {
+    if (m_pkFeatureLayout) return m_pkFeatureLayout->GetPlots().size();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c85be0
+const uint16 * FeatureLayout::GetPlots() const {
+    if (m_pkFeatureLayout) return m_pkFeatureLayout->GetPlots().data();
+    return nullptr;
+}
+
+} // namespace GameCore::Exports

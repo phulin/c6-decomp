@@ -68,3 +68,53 @@ void * MapUnits::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 MapUnits::~MapUnits() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8c150
+int MapUnits::GetLayerCount() const {
+    if (m_pkMapUnits) return m_pkMapUnits->GetLayerCount();
+    return m_pkCacheMapUnits->GetLayerCount();
+}
+
+// Linux XP2 RVA 0x2c8c170
+int MapUnits::GetLayerIDIndex(uint uiLayerID) const {
+    if (m_pkMapUnits) return m_pkMapUnits->GetLayerIDIndex(uiLayerID);
+    return m_pkCacheMapUnits->GetLayerIDIndex(uiLayerID);
+}
+
+// Linux XP2 RVA 0x2c8c190
+uint MapUnits::GetLayerIndexID(int iLayerIndex) const {
+    if (m_pkMapUnits) return m_pkMapUnits->GetLayerIndexID(iLayerIndex);
+    return m_pkCacheMapUnits->GetLayerIndexID(iLayerIndex);
+}
+
+// Linux XP2 RVA 0x2c8c210
+int MapUnits::GetUnitCount(int iX, int iY, uint uiLayerID) const {
+    if (m_pkMapUnits) return m_pkMapUnits->GetUnitCount(iX, iY, uiLayerID);
+    return m_pkCacheMapUnits->GetUnitCount(iX, iY, uiLayerID);
+}
+
+// Linux XP2 RVA 0x2c8c230
+int MapUnits::GetUnitCountByIndex(int iX, int iY, int iLayerIndex) const {
+    if (m_pkMapUnits) return m_pkMapUnits->GetUnitCountByIndex(iX, iY, iLayerIndex);
+    return m_pkCacheMapUnits->GetUnitCountByIndex(iX, iY, iLayerIndex);
+}
+
+// Linux XP2 RVA 0x2c8c1f0
+uint MapUnits::GetUnitLayer(const GameCore::Player::ComponentID & kID, int iX, int iY) const {
+    if (m_pkMapUnits) return m_pkMapUnits->GetUnitLayerID(kID, iX, iY);
+    return m_pkCacheMapUnits->GetUnitLayerID(kID, iX, iY);
+}
+
+// Linux XP2 RVA 0x2c8c1b0
+const GameCore::Map::ComponentIDFixedVector & MapUnits::GetUnits(int iX, int iY, uint uiLayerID) const {
+    return (!m_pkMapUnits ? m_pkCacheMapUnits : m_pkMapUnits)->GetUnits(iX, iY, uiLayerID);
+}
+
+// Linux XP2 RVA 0x2c8c1d0
+const GameCore::Map::ComponentIDFixedVector & MapUnits::GetUnitsByIndex(int iX, int iY, int iLayerIndex) const {
+    return (!m_pkMapUnits ? m_pkCacheMapUnits : m_pkMapUnits)->GetUnitsByIndex(iX, iY, iLayerIndex);
+}
+
+} // namespace GameCore::Exports

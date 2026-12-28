@@ -304,3 +304,22 @@ GameCore::PlayerTypes Instance::GetJustConqueredFrom() const {
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x271ab50
+void Instance::Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kBuildings.Update(kEventData, true);
+}
+
+// Linux XP2 RVA 0x271ab70
+void Instance::Update(const GameCore::Cache::CityBuildQueue::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kBuildQueue.Update(kEventData, true);
+}
+
+// Linux XP2 RVA 0x271ab90
+void Instance::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kCitizens.Update(kEventData, true);
+}
+
+} // namespace GameCore::Cache::City

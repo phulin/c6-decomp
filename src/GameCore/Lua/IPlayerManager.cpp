@@ -372,3 +372,19 @@ int32 IPlayerManager::lSetDefaultProperty(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cdb7b0
+int32 IPlayerManager::lSetLocalObserverTo(lua_State * L) {
+    GameCore::Player::Manager::GetInstance().SetLocalObserverTo(GameCore::Lua::IPlayer::GetPlayerID(L, 1));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cdb7e0
+int32 IPlayerManager::lSetLocalPlayerAndObserver(lua_State * L) {
+    GameCore::Player::Manager::GetInstance().SetLocalPlayerAndObserver(GameCore::Lua::IPlayer::GetPlayerID(L, 1), GameCore::Lua::IPlayer::GetPlayerID(L, 2), true);
+    return 0;
+}
+
+} // namespace GameCore::Lua

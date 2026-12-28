@@ -60,3 +60,15 @@ void Manager::Uninitialize() {
 namespace GameCore::Cache::Game::Gossip {
 Manager::~Manager() = default;
 }
+
+namespace GameCore::Cache::Game::Gossip {
+
+// Linux XP2 RVA 0x2756690
+GameCore::Cache::Game::Gossip::OccurrenceStringList & Manager::GetVisibleGossipStrings(GameCore::PlayerTypes eViewingPlayer, GameCore::PlayerTypes eViewedPlayer) {
+    m_kCachedStrings.SetViewingPlayer(eViewingPlayer);
+    m_kCachedStrings.SetViewedPlayer(eViewedPlayer);
+    PopulateVisibileGossipStringList(m_kCachedStrings);
+    return m_kCachedStrings;
+}
+
+} // namespace GameCore::Cache::Game::Gossip

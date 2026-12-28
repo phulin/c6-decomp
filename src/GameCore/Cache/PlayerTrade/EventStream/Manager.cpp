@@ -34,3 +34,20 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerTrade::EventStream
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
+
+// Linux XP2 RVA 0x27ef330
+void Manager::OnPlayerTradeCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xac098bf9) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27ef320
+void Manager::OnTradeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishTradeCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+} // namespace GameCore::Cache::PlayerTrade::EventStream

@@ -1,3 +1,5 @@
+#include "GameCore/Events/CacheEventData.hpp"
+#include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Cache/Map/EventStream/PlotAppealEntry.hpp"
 #include "GameCore/Cache/Map/EventStream/PlotPropertiesEntry.hpp"
 #include "GameCore/Cache/Map/EventStream/VisibilityEntry.hpp"
@@ -34,6 +36,112 @@ void Manager::Uninitialize() {
     ms_aVisibilityEventInstances.destroy();
     ms_aPlotPropertiesEventInstances.destroy();
     ms_aPlotAppealEventInstances.destroy();
+}
+
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream {
+
+// Linux XP2 RVA 0x27bcc20
+void Manager::OnImprovementRemovedFromMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(2), pkEventData->kLocation);
+    PublishMapPlotImprovementYieldCacheUpdate(hEvent, pkEventData->kLocation, false);
+    PublishAdjacentMapPlotImprovementYieldCacheUpdate(hEvent, pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcbe0
+void Manager::OnImprovementAddedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(2), pkEventData->kLocation);
+    PublishMapPlotImprovementYieldCacheUpdate(hEvent, pkEventData->kLocation, false);
+    PublishAdjacentMapPlotImprovementYieldCacheUpdate(hEvent, pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcc60
+void Manager::OnImprovementChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(2), pkEventData->kLocation);
+    PublishMapPlotImprovementYieldCacheUpdate(hEvent, pkEventData->kLocation, false);
+    PublishAdjacentMapPlotImprovementYieldCacheUpdate(hEvent, pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcb30
+void Manager::OnMapPlotCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    Process(static_cast<GameCore::Cache::Map::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
+}
+
+// Linux XP2 RVA 0x27bcda0
+void Manager::OnPlotCliffsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(9), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcdb0
+void Manager::OnPlotFeatureChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(10), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcd60
+void Manager::OnPlotMarkerChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(5), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcd70
+void Manager::OnPlotOwnershipChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(6), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcdd0
+void Manager::OnPlotPassabilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(11), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcdc0
+void Manager::OnPlotPropertyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheDynamicPropertyUpdate(hEvent, pkEventData->kLocation, pkEventData->iData1);
+}
+
+// Linux XP2 RVA 0x27bcd90
+void Manager::OnPlotRiversChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(8), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcd40
+void Manager::OnPlotStateChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(0), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcd50
+void Manager::OnPlotTerrainChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(4), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcd80
+void Manager::OnPlotWorkersChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(7), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcb80
+void Manager::OnResourceChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(1), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcb20
+void Manager::OnResourceAddedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(1), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcec0
+void Manager::OnRouteChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData->hSubType == 0xa5eea1c0) return;
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(15), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bceb0
+void Manager::OnRouteRemovedFromMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(15), pkEventData->kLocation);
+}
+
+// Linux XP2 RVA 0x27bcea0
+void Manager::OnRouteAddedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(15), pkEventData->kLocation);
 }
 
 } // namespace GameCore::Cache::Map::EventStream

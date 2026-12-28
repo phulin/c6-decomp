@@ -68,3 +68,91 @@ void * MapFeatureManager::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 MapFeatureManager::~MapFeatureManager() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8b3a0
+bool MapFeatureManager::CanSufferEruption(int iPlotIndex) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetNumEruptions();
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetNumEruptions();
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8b2d0
+int MapFeatureManager::GetNumActiveVolcanoes() const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetPercentVolcanoesActive();
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetPercentVolcanoesActive();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c8b370
+int MapFeatureManager::GetNumEruptions() const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetNumNormalVolcanoes(false);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetNumNormalVolcanoes(false);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c8b330
+int MapFeatureManager::GetNumNormalVolcanoes(bool bMustBeNamed) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetTotalVolcanoes();
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetTotalVolcanoes();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c8b0e0
+uint MapFeatureManager::GetNumVolcanoes() const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->IsVolcano(0);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->IsVolcano(0);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c8b300
+int MapFeatureManager::GetTotalVolcanoes() const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetNumActiveVolcanoes();
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetNumActiveVolcanoes();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c8b200
+Localization::String MapFeatureManager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetVolcanoName(eVolcano);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetVolcanoName(eVolcano);
+    return Localization::String();
+}
+
+// Linux XP2 RVA 0x2c8b140
+GameCore::NamedVolcanoTypes MapFeatureManager::GetVolcanoType(int iPlotIndex) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->GetVolcanoTypeAtIndex(iPlotIndex);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->GetVolcanoTypeAtIndex(iPlotIndex);
+    return static_cast<GameCore::NamedVolcanoTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2c8b110
+GameCore::NamedVolcanoTypes MapFeatureManager::GetVolcanoTypeAtIndex(uint uiIndex) const {
+    if (m_pkMapFeatureManager) return static_cast<GameCore::NamedVolcanoTypes>(m_pkMapFeatureManager->GetNumVolcanoes());
+    if (m_pkCacheMapFeatureManager) return static_cast<GameCore::NamedVolcanoTypes>(m_pkCacheMapFeatureManager->GetNumNaturalWonderVolcanoes());
+    return static_cast<GameCore::NamedVolcanoTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2c8b3d0
+bool MapFeatureManager::IsActive(int iPlotIndex) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->CanSufferEruption(iPlotIndex);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->CanSufferEruption(iPlotIndex);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8b430
+bool MapFeatureManager::IsAffectedByEruption(int iPlotIndex, GameCore::RandomEventSeverityTypes * pSeverityOut, int * piRemainingTurns) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->IsErupting(iPlotIndex, pSeverityOut, piRemainingTurns);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->IsErupting(iPlotIndex, pSeverityOut, piRemainingTurns);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8b400
+bool MapFeatureManager::IsErupting(int iPlotIndex, GameCore::RandomEventSeverityTypes * pSeverityOut, int * piRemainingTurns) const {
+    if (m_pkMapFeatureManager) return m_pkMapFeatureManager->IsActive(iPlotIndex);
+    if (m_pkCacheMapFeatureManager) return m_pkCacheMapFeatureManager->IsActive(iPlotIndex);
+    return false;
+}
+
+} // namespace GameCore::Exports

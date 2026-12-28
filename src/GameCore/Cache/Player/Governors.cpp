@@ -72,3 +72,17 @@ bool Governors::GetGovernorList(eastl::vector<const GameCore::Cache::Governor::I
 namespace GameCore::Cache::Player {
 Governors::~Governors() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d7f00
+bool Governors::HasTitleBeenConsidered() const {
+    return GameCore::Player::Governors::Get(m_pkPlayer->GetID()).HasTitleBeenConsidered();
+}
+
+// Linux XP2 RVA 0x27d7f20
+void Governors::SetTitleConsidered(bool bConsidered) {
+    GameCore::Player::Governors::Edit(m_pkPlayer->GetID()).SetTitleConsidered(bConsidered);
+}
+
+} // namespace GameCore::Cache::Player

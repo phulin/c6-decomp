@@ -93,3 +93,96 @@ void IPlayer::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279b400
+void IPlayer::PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer) {
+    Push(L, &GetPlayerReference(ePlayer));
+}
+
+// Linux XP2 RVA 0x279af10
+int32 IPlayer::lCanUnreadyTurn(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->CanUnreadyTurn());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ace0
+int32 IPlayer::lGetCategoryScore(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushinteger(L, (playerInstance ? playerInstance->GetCategoryScore(lua_tointeger(L, 2)) : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279acb0
+int32 IPlayer::lGetScore(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushinteger(L, (playerInstance ? playerInstance->GetScore() : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ad90
+int32 IPlayer::lIsAI(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsAI());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279adc0
+int32 IPlayer::lIsAlive(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsAlive());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ae50
+int32 IPlayer::lIsBarbarian(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsBarbarian());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ad60
+int32 IPlayer::lIsHuman(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsHuman());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279adf0
+int32 IPlayer::lIsMajor(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsMajor());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ae20
+int32 IPlayer::lIsMinor(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsMinor());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279aeb0
+int32 IPlayer::lIsTurnActive(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsTurnActive());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279aee0
+int32 IPlayer::lIsTurnActiveComplete(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsTurnActiveComplete());
+    return 1;
+}
+
+// Linux XP2 RVA 0x279ae80
+int32 IPlayer::lWasEverAlive(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->WasEverAlive());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

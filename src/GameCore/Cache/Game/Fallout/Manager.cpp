@@ -51,3 +51,34 @@ Manager::Manager() {}
 namespace GameCore::Cache::Game::Fallout {
 Manager::~Manager() = default;
 }
+
+namespace GameCore::Cache::Game::Fallout {
+
+// Linux XP2 RVA 0x2752290
+bool Manager::GetFalloutPreventsWork(int iPlotID) {
+    if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].bPreventWork;
+    return false;
+}
+
+// Linux XP2 RVA 0x2752220
+int Manager::GetFalloutTurnsRemaining(int iPlotID) {
+    if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].iTurnsRemaining;
+    return 0;
+}
+
+// Linux XP2 RVA 0x2752250
+bool Manager::HasFallout(int iPlotID) {
+    if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].iTurnsRemaining > 0;
+    return false;
+}
+
+// Linux XP2 RVA 0x2752190
+void Manager::UpdateFallout(const GameCore::Cache::Game::Fallout::EventStream::FalloutEntry & kEventEntry) {
+    if (kEventEntry.m_iPlotID < m_kValues.m_Plots.size()) {
+        m_kValues.m_Plots[kEventEntry.m_iPlotID].iTurnsRemaining = kEventEntry.m_iFalloutTurnsRemaining;
+        m_kValues.m_Plots[kEventEntry.m_iPlotID].bPreventWork = kEventEntry.m_bPreventWork;
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::Game::Fallout

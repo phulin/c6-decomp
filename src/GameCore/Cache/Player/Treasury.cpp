@@ -92,3 +92,17 @@ void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::Pla
 namespace GameCore::Cache::Player {
 Treasury::~Treasury() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f0ef0
+std::string Treasury::GetGoldYieldToolTip() const {
+    return m_GoldYield.GenerateToolTip();
+}
+
+// Linux XP2 RVA 0x27f0f60
+std::string Treasury::GetTotalMaintenanceToolTip() const {
+    return m_TotalMaintenance.GenerateToolTip();
+}
+
+} // namespace GameCore::Cache::Player

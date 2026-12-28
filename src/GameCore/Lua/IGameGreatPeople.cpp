@@ -104,3 +104,13 @@ int32 IGameGreatPeople::lGetRejectCost(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cbd690
+int32 IGameGreatPeople::lRecruitPerson(lua_State * L) {
+    GetInstance(L, 1, true)->RecruitPerson(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::GreatPersonIndividualTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3)));
+    return 0;
+}
+
+} // namespace GameCore::Lua

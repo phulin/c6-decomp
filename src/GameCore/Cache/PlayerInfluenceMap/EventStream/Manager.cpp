@@ -34,3 +34,15 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerInfluenceMap::EventStream
+
+namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
+
+// Linux XP2 RVA 0x27dec90
+void Manager::OnPlayerInfluenceMapCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x914ba068) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerInfluenceMap::EventStream

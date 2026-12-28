@@ -61,3 +61,22 @@ DiplomaticRelations::DiplomaticRelations() = default;
 namespace GameCore::Cache::Game {
 DiplomaticRelations::~DiplomaticRelations() = default;
 }
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2747420
+int DiplomaticRelations::GetGrievanceChangePerTurn(GameCore::PlayerTypes eTarget, GameCore::PlayerTypes eInitiator) {
+    return GameCore::Game::DiplomaticRelations::Edit().GetGrievanceChangePerTurn(eTarget, eInitiator);
+}
+
+// Linux XP2 RVA 0x27473f0
+const GameCore::Cache::Game::GrievanceLogItem * DiplomaticRelations::GetGrievanceLogEntryByIndex(int iIndex) const {
+    return GameCore::Game::DiplomaticRelations::Get().GetGrievanceLogEntryByIndex(iIndex);
+}
+
+// Linux XP2 RVA 0x2747410
+int DiplomaticRelations::GetNumGrievanceLogEntries() const {
+    return GameCore::Game::DiplomaticRelations::Get().GetNumGrievanceLogEntries();
+}
+
+} // namespace GameCore::Cache::Game

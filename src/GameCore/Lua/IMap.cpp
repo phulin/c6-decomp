@@ -231,3 +231,41 @@ int32 IMap::lGetPlotDistance(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc3a70
+int32 IMap::lGetMaxPlotDistance(lua_State * L) {
+    lua_pushinteger(L, GameCore::Context::Globals::GetMap()->GetMaxPlotDistance());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3920
+int32 IMap::lGetPlotIndex(lua_State * L) {
+    int intValue;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        lua_pushinteger(L, intValue);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cc39c0
+int32 IMap::lIsPlot(lua_State * L) {
+    lua_pushboolean(L, GameCore::Context::Globals::GetMap()->IsPlot(lua_tointeger(L, 1), lua_tointeger(L, 2)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3a10
+int32 IMap::lIsWrapX(lua_State * L) {
+    lua_pushboolean(L, GameCore::Context::Globals::GetMap()->IsWrapX());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3a40
+int32 IMap::lIsWrapY(lua_State * L) {
+    lua_pushboolean(L, GameCore::Context::Globals::GetMap()->IsWrapY());
+    return 1;
+}
+
+} // namespace GameCore::Lua

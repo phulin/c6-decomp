@@ -1,3 +1,4 @@
+#include "GameCore/Exports/City.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -67,3 +68,25 @@ void * PlayerCities::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerCities::~PlayerCities() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8d4f0
+GameCore::Interfaces::ICity1 * PlayerCities::Find(GameCore::IDType id) const {
+    if (m_pkPlayerCities) {
+        auto* value = m_pkPlayerCities->Find(id);
+        if (value) return new GameCore::Exports::City(value);
+        return nullptr;
+    }
+    auto* value2 = m_pkCachePlayerCities->Find(id);
+    if (value2) return new GameCore::Exports::City(value2);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c8d580
+uint PlayerCities::GetSize() const {
+    if (m_pkPlayerCities) return m_pkPlayerCities->GetList().Size();
+    return m_pkCachePlayerCities->GetList().Size();
+}
+
+} // namespace GameCore::Exports

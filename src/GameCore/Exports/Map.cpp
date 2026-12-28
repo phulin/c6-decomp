@@ -74,3 +74,79 @@ void * Map::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 Map::~Map() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8a760
+void Map::FillCache(GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyChanged) const {
+    if (m_pkMap) {
+        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData, false);
+        return;
+    }
+    m_pkCacheMap->Get(pkData, false);
+}
+
+// Linux XP2 RVA 0x2c8a720
+void Map::FillCache(GameCore::Map::Reflection::Constants1 * pkData) const {
+    if (m_pkMap) {
+        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData);
+        return;
+    }
+    m_pkCacheMap->Get(pkData);
+}
+
+// Linux XP2 RVA 0x2c8a740
+void Map::FillCache(GameCore::Map::Reflection::Counts1 * pkData, bool bOnlyChanged) const {
+    if (m_pkMap) {
+        GameCore::Cache::Map::Instance::Fill(m_pkMap, pkData, false);
+        return;
+    }
+    m_pkCacheMap->Get(pkData, false);
+}
+
+// Linux XP2 RVA 0x2c8a670
+const GameCore::Player::ComponentID Map::GetCity(int iX, int iY) const {
+    return m_pkMap->GetCities().GetCity(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c8a150
+GameCore::DirectionTypes Map::GetDirectionToPlot(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest) const {
+    if (m_pkMap) return m_pkMap->GetDirectionToPlot(kSource, kDest);
+    return m_pkCacheMap->GetDirectionToPlot(kSource, kDest);
+}
+
+// Linux XP2 RVA 0x2c8a6b0
+const GameCore::Player::ComponentID Map::GetDistrict(int iX, int iY) const {
+    return m_pkMap->GetCities().GetDistrict(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c8a100
+int Map::GetPlotDistance(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest) const {
+    if (m_pkMap) return m_pkMap->GetPlotDistance(kSource, kDest);
+    return m_pkCacheMap->GetPlotDistance(kSource, kDest);
+}
+
+// Linux XP2 RVA 0x2c8a440
+uint32 Map::GetPlotIndex(GameCore::PlotCoord kCoord) const {
+    if (m_pkMap != nullptr) {
+        kCoord = GetPlotCoord(kCoord);
+        if (kCoord.IsValid()) return (m_pkMap->GetGridWidth() * kCoord.y) + kCoord.x;
+        return 0;
+    }
+    kCoord = GetPlotCoord(kCoord);
+    if (kCoord.IsValid()) return (m_pkCacheMap->GetGridWidth() * kCoord.y) + kCoord.x;
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c8a6f0
+const GameCore::Map::ComponentIDFixedVector & Map::GetUnits(int iX, int iY, uint uiLayerID) const {
+    return m_pkMap->GetUnits().GetUnits(iX, iY, uiLayerID);
+}
+
+// Linux XP2 RVA 0x2c8a4d0
+int Map::GetPlotCount() const {
+    if (m_pkMap) return m_pkMap->GetPlotCount();
+    return m_pkCacheMap->GetPlotCount();
+}
+
+} // namespace GameCore::Exports

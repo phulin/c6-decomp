@@ -42,3 +42,25 @@ int32 IPlayerCulture::lIsEverAutoThemable(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2813660
+int32 IPlayerCulture::lGetTurnsUntilDominant(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsUntilDominant(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x28136b0
+int32 IPlayerCulture::lGetTurnsUntilVictory(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsUntilVictory());
+    return 1;
+}
+
+// Linux XP2 RVA 0x28137a0
+int32 IPlayerCulture::lIsAutoThemedEligible(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsEverAutoThemable(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP2

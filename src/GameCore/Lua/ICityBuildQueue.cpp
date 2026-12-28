@@ -65,3 +65,63 @@ int32 ICityBuildQueue::lCreateDistrict(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca3b50
+int32 ICityBuildQueue::lAddProgress(lua_State * L) {
+    GetInstance(L, 1, true)->AddProgress(FixedPointT<8u>(lua_tointeger(L, 2)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca3bd0
+int32 ICityBuildQueue::lCheckActiveProduction(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        instance->CheckActiveProduction();
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca3ba0
+int32 ICityBuildQueue::lFinishProgress(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        instance->FinishProgress();
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca36b0
+int32 ICityBuildQueue::lHasBuildingBeenPlaced(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasBeenPlaced(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca3530
+int32 ICityBuildQueue::lHasBuildingProductionProgress(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasProductionProgress(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 3))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca3700
+int32 ICityBuildQueue::lHasDistrictBeenPlaced(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasBeenPlaced(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca3580
+int32 ICityBuildQueue::lHasDistrictProductionProgress(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasProductionProgress(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 3))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca39b0
+int32 ICityBuildQueue::lRemoveBuilding(lua_State * L) {
+    GetInstance(L, 1, true)->RemoveBuilding(static_cast<GameCore::BuildingTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2)));
+    return 0;
+}
+
+} // namespace GameCore::Lua

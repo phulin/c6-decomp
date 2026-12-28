@@ -34,3 +34,45 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerGovernors::EventStream
+
+namespace GameCore::Cache::PlayerGovernors::EventStream {
+
+// Linux XP2 RVA 0x27d9260
+void Manager::OnGovernorPointsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27d9250
+void Manager::OnGovernorAssigned(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27d9270
+void Manager::OnGovernorChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27d9220
+void Manager::OnGovernorAppointed(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27d9280
+void Manager::OnGovernorPromoted(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27d9290
+void Manager::OnGovernorEjected(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27d9230
+void Manager::OnPlayerGovernorsCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xab584394) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerGovernors::EventStream

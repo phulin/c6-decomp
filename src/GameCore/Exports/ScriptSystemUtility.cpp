@@ -55,3 +55,12 @@ ScriptSystemUtility::ScriptSystemUtility() = default;
 namespace GameCore::Exports {
 ScriptSystemUtility::~ScriptSystemUtility() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c92c20
+void ScriptSystemUtility::RegisterScriptLibrariesForUI(lua_State * pkMainState, lua_State * pkThreadState) {
+    GameCore::Lua::Utility::RegisterScriptDataForUI(pkMainState, pkThreadState);
+}
+
+} // namespace GameCore::Exports

@@ -149,3 +149,15 @@ int32 IDistrict::lGetYield(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cabd40
+int32 IDistrict::lGetLocation(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, instance->GetX());
+    lua_pushinteger(L, instance->GetY());
+    return 2;
+}
+
+} // namespace GameCore::Lua

@@ -1,3 +1,4 @@
+#include "GameCore/Context/Achievements.hpp"
 #include "GameCore/Lua/IGame.hpp"
 #include "Platform/Memory.hpp"
 #include "GameEffects/IRequirementSet.hpp"
@@ -478,6 +479,15 @@ int32 IGame::lGetProperties(lua_State* L) {
     auto& properties = pkInstance->EditDynamicProperties();
     Context::Globals::GetScriptSystem()->PushDataVariantMap(L, properties, true);
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cb35c0
+int32 IGame::lWriteHistoryLog(lua_State * L) {
+    return 0;
 }
 
 } // namespace GameCore::Lua

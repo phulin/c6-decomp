@@ -32,3 +32,13 @@ void IPlayerWMDs::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27aac70
+int32 IPlayerWMDs::lGetWeaponCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetWeaponCount(static_cast<GameCore::WMDTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

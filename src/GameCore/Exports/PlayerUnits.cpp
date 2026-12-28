@@ -67,3 +67,13 @@ void * PlayerUnits::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerUnits::~PlayerUnits() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c912a0
+uint PlayerUnits::GetSize() const {
+    if (m_pkPlayerUnits) return m_pkPlayerUnits->GetList().Size();
+    return m_pkCachePlayerUnits->GetList().Size();
+}
+
+} // namespace GameCore::Exports

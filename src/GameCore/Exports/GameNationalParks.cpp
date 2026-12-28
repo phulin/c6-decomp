@@ -69,3 +69,14 @@ void * GameNationalParks::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 GameNationalParks::~GameNationalParks() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88840
+uint GameNationalParks::GetCount() const {
+    if (m_pkGameNationalParks) return m_pkGameNationalParks->GetCount();
+    if (m_pkCacheGameNationalParks) return m_pkCacheGameNationalParks->GetCount();
+    return 0;
+}
+
+} // namespace GameCore::Exports

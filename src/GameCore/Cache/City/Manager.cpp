@@ -123,3 +123,36 @@ const GameCore::Cache::District::Instance * Manager::GetDistrictAt(const GameCor
 }
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x271c3f0
+const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(const GameCore::PlotCoord & kLocation) {
+    return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(kLocation));
+}
+
+// Linux XP2 RVA 0x271c3c0
+const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(int x, int y) {
+    return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(x, y));
+}
+
+// Linux XP2 RVA 0x271c170
+const GameCore::Cache::City::Instance * Manager::GetCityAt(const GameCore::PlotCoord & kLocation) {
+    if (kLocation.IsValid()) {
+        auto city = GameCore::Cache::Context::GetMap().GetCities().GetCity(kLocation);
+        if (city.IsValid()) return GameCore::Cache::Context::GetPlayer(city.GetPlayer()).GetCities().Find(city.GetID());
+        return nullptr;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x271c1f0
+const GameCore::Cache::District::Instance * Manager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {
+    if (kDistrictID.IsValid()) {
+        if (GameCore::Cache::Player::Manager::GetInstance().IsValid(kDistrictID.GetOwner())) return GameCore::Cache::Context::GetPlayer(kDistrictID.GetOwner()).GetDistricts().Find(kDistrictID.GetID());
+        return nullptr;
+    }
+    return nullptr;
+}
+
+} // namespace GameCore::Cache::City

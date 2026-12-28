@@ -89,3 +89,12 @@ GameCore::FixedPoint Religion::GetFaithBalance() const {
 namespace GameCore::Cache::Player {
 Religion::~Religion() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e58e0
+std::string Religion::GetFaithYieldToolTip() const {
+    return m_FaithYield.GenerateToolTip();
+}
+
+} // namespace GameCore::Cache::Player

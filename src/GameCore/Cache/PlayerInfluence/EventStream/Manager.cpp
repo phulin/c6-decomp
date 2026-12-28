@@ -34,3 +34,39 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerInfluence::EventStream
+
+namespace GameCore::Cache::PlayerInfluence::EventStream {
+
+// Linux XP2 RVA 0x27e0810
+void Manager::OnDiplomacyPairUpdated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishInfluenceCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+    PublishInfluenceCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData2));
+}
+
+// Linux XP2 RVA 0x27e0830
+void Manager::OnInfluenceChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData->kCity1.IsValid()) {
+        PublishInfluenceCacheUpdate(hEvent, pkEventData->kCity1.GetPlayer());
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27e0800
+void Manager::OnLevyCounterChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishInfluenceCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27e07d0
+void Manager::OnInfluenceChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishInfluenceCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27e07e0
+void Manager::OnPlayerInfluenceCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x2c0ff2f9) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerInfluence::EventStream

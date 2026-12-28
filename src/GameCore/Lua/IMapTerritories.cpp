@@ -18,3 +18,19 @@ void IMapTerritories::RegisterMembers(lua_State * L) {
 const char * IMapTerritories::GetInstanceName() { return "Territories"; }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cceca0
+int32 IMapTerritories::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cceb40
+int32 IMapTerritories::lMembers(lua_State * L) {
+    hks_pushnamedcclosure(L, GameCore::Lua::IMapTerritories::lMembersAux, 0, "IMapTerritories::lMembersAux", 0);
+    return 1;
+}
+
+} // namespace GameCore::Lua

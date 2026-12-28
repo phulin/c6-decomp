@@ -67,3 +67,60 @@ void * PlayerInfluence::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerInfluence::~PlayerInfluence() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8fd50
+bool PlayerInfluence::CanGiveInfluence() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->CanGiveInfluence();
+    return m_pkCachePlayerInfluence->CanGiveInfluence();
+}
+
+// Linux XP2 RVA 0x2c8fe30
+bool PlayerInfluence::CanReceiveInfluence() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->CanReceiveInfluence();
+    return m_pkCachePlayerInfluence->CanReceiveInfluence();
+}
+
+// Linux XP2 RVA 0x2c8feb0
+void PlayerInfluence::FillCache(GameCore::PlayerInfluence::Reflection::Variants1 * pkBuffer) {
+    GameCore::Cache::Player::Influence::Fill(m_pkPlayerInfluence, pkBuffer);
+}
+
+// Linux XP2 RVA 0x2c8fe90
+int PlayerInfluence::GetMostTokensReceived() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetMostTokensReceived();
+    return m_pkCachePlayerInfluence->GetMostTokensReceived();
+}
+
+// Linux XP2 RVA 0x2c8fdd0
+int PlayerInfluence::GetPointsThreshold() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetPointsThreshold();
+    return m_pkCachePlayerInfluence->GetPointsThreshold();
+}
+
+// Linux XP2 RVA 0x2c8fe50
+GameCore::PlayerTypes PlayerInfluence::GetSuzerain() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetSuzerain();
+    return m_pkCachePlayerInfluence->GetSuzerain();
+}
+
+// Linux XP2 RVA 0x2c8fdf0
+int PlayerInfluence::GetTokensPerThreshold() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetTokensPerThreshold();
+    return m_pkCachePlayerInfluence->GetTokensPerThreshold();
+}
+
+// Linux XP2 RVA 0x2c8fe70
+int PlayerInfluence::GetTokensReceived(GameCore::PlayerTypes eFromPlayer) const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetTokensReceived(eFromPlayer);
+    return m_pkCachePlayerInfluence->GetTokensReceived(eFromPlayer);
+}
+
+// Linux XP2 RVA 0x2c8fe10
+int PlayerInfluence::GetTokensToGive() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetTokensToGive();
+    return m_pkCachePlayerInfluence->GetTokensToGive();
+}
+
+} // namespace GameCore::Exports

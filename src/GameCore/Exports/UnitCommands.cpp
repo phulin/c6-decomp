@@ -29,3 +29,12 @@ void UnitCommands::Request(
 namespace GameCore::Exports {
 UnitCommands::~UnitCommands() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c93e90
+void UnitCommands::Destroy() {
+    DecrementReference();
+}
+
+} // namespace GameCore::Exports

@@ -35,3 +35,20 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::UnitArchaeology::EventStream
+
+namespace GameCore::Cache::UnitArchaeology::EventStream {
+
+// Linux XP2 RVA 0x27fd160
+void Manager::OnUnitArchaeologyCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x397e135b) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27fd150
+void Manager::OnUnitArchaeologyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, pkEventData->kUnit1);
+}
+
+} // namespace GameCore::Cache::UnitArchaeology::EventStream

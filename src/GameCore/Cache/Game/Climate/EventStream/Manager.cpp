@@ -52,3 +52,22 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::Game::Climate::EventStream
+
+namespace GameCore::Cache::Game::Climate::EventStream {
+
+// Linux XP2 RVA 0x273d900
+void Manager::OnClimateCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    Process(static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
+}
+
+// Linux XP2 RVA 0x273d910
+void Manager::OnClimateEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(-1129745441), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(0), 0xffffffff, false);
+}
+
+// Linux XP2 RVA 0x273d8e0
+void Manager::OnResourceConsumedToMap(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    Add(hEvent, static_cast<GameCore::Cache::Game::Climate::EventStream::Type>(30713988), static_cast<GameCore::Cache::Game::Climate::EventStream::Command>(1), 0xffffffff, false);
+}
+
+} // namespace GameCore::Cache::Game::Climate::EventStream

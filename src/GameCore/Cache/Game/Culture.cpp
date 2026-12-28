@@ -49,3 +49,22 @@ Culture::Culture() = default;
 namespace GameCore::Cache::Game {
 Culture::~Culture() = default;
 }
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x27465f0
+int Culture::GetCivicCost(GameCore::CivicTypes eCivic) const {
+    return GameCore::Game::Culture::Get().GetCivicCost(eCivic, true);
+}
+
+// Linux XP2 RVA 0x27465d0
+uint Culture::GetNumCivics() const {
+    return GameCore::Game::Culture::Get().GetNumCivics();
+}
+
+// Linux XP2 RVA 0x27465b0
+bool Culture::HasCivic(GameCore::CivicTypes eCivic) const {
+    return GameCore::Game::Culture::Get().HasCivic(eCivic);
+}
+
+} // namespace GameCore::Cache::Game

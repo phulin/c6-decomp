@@ -35,3 +35,13 @@ void IUnits::Register(lua_State* L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b5b10
+int32 IUnits::lGetLayerCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetLayerCount());
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

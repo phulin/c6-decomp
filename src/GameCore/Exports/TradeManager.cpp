@@ -64,3 +64,31 @@ void * TradeManager::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 TradeManager::~TradeManager() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c92f20
+bool TradeManager::CanStartRoute(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID) const {
+    GameCore::Player::CityID cityID(originCityPlayer, originCityID);
+    GameCore::Player::CityID cityID2(destinationCityPlayer, destinationCityID);
+    return m_pkTradeManager->CanStartRoute(cityID, cityID2, false);
+}
+
+// Linux XP2 RVA 0x2c92fa0
+bool TradeManager::CanStartRouteWithResource(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::PlayerTypes destinationCityPlayer, int destinationCityID, GameCore::ResourceTypes resourceType) const {
+    GameCore::Player::CityID cityID(originCityPlayer, originCityID);
+    GameCore::Player::CityID cityID2(destinationCityPlayer, destinationCityID);
+    return m_pkTradeManager->CanStartRouteWithResource(cityID, cityID2, resourceType);
+}
+
+// Linux XP2 RVA 0x2c935b0
+uint64 TradeManager::GetPlotRouteConnectivity(GameCore::PlotCoord plotLocation) const {
+    return m_pkTradeManager->GetPlotRouteConnectivity(plotLocation);
+}
+
+// Linux XP2 RVA 0x2c93580
+bool TradeManager::HasActiveRoute(GameCore::PlotCoord plotLocation) const {
+    return m_pkTradeManager->HasActiveRoute(plotLocation);
+}
+
+} // namespace GameCore::Exports

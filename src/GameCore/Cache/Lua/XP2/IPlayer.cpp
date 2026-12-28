@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Lua/XP2/IPlayer.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
@@ -17,6 +18,30 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetFavorPerTurnToolTip");
     hks_pushnamedcclosure(L, lGetFavorEnteringCongress, 0, "lGetFavorEnteringCongress", 0);
     lua_setfield(L, t, "GetFavorEnteringCongress");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2813360
+int32 IPlayer::lGetFavor(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        lua_pushinteger(L, playerInstance->GetFavor());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2813450
+int32 IPlayer::lGetFavorEnteringCongress(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        lua_pushinteger(L, playerInstance->GetFavorEnteringCongress());
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua::XP2

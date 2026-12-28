@@ -96,3 +96,52 @@ GreatPeople::GreatPeople() = default;
 namespace GameCore::Cache::Game {
 GreatPeople::~GreatPeople() = default;
 }
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2758070
+bool GreatPeople::CanPatronizePerson(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual, GameCore::YieldTypes eYield) const {
+    return GameCore::Game::GreatPeople::Get().CanPatronizePerson(ePlayer, eIndividual, eYield);
+}
+
+// Linux XP2 RVA 0x2757fe0
+bool GreatPeople::CanRecruitPerson(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) const {
+    return GameCore::Game::GreatPeople::Get().CanRecruitPerson(ePlayer, eIndividual);
+}
+
+// Linux XP2 RVA 0x2758020
+bool GreatPeople::CanRejectPerson(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) const {
+    return GameCore::Game::GreatPeople::Get().CanRejectPerson(ePlayer, eIndividual);
+}
+
+// Linux XP2 RVA 0x27580f0
+int GreatPeople::CountPeopleReceivedByPlayer(GameCore::GreatPersonClassTypes eClass, GameCore::PlayerTypes ePlayer) const {
+    return GameCore::Game::GreatPeople::Get().CountPeopleReceivedByPlayer(eClass, ePlayer);
+}
+
+// Linux XP2 RVA 0x2758120
+void GreatPeople::GetPastTimeline(GameCore::Cache::Game::GreatPeople::TimelineVector & kTimeline) const {
+    kTimeline = m_kValues.m_vkPastTimeline;
+}
+
+// Linux XP2 RVA 0x2758040
+int GreatPeople::GetPatronizeCost(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual, GameCore::YieldTypes eYield) const {
+    return GameCore::Game::GreatPeople::Get().GetPatronizeCost(ePlayer, eIndividual, eYield);
+}
+
+// Linux XP2 RVA 0x2757fc0
+int GreatPeople::GetRecruitCost(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) const {
+    return GameCore::Game::GreatPeople::Get().GetRecruitCost(ePlayer, eIndividual);
+}
+
+// Linux XP2 RVA 0x2758000
+int GreatPeople::GetRejectCost(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) const {
+    return GameCore::Game::GreatPeople::Get().GetRejectCost(ePlayer, eIndividual);
+}
+
+// Linux XP2 RVA 0x2758110
+void GreatPeople::GetTimeline(GameCore::Cache::Game::GreatPeople::TimelineVector & kTimeline) const {
+    kTimeline = m_kValues.m_vkPresentTimeline;
+}
+
+} // namespace GameCore::Cache::Game

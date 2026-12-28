@@ -34,3 +34,15 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::GameNationalParks::EventStream
+
+namespace GameCore::Cache::GameNationalParks::EventStream {
+
+// Linux XP2 RVA 0x27655f0
+void Manager::OnGameNationalParksCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xb9588eb8) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::GameNationalParks::EventStream

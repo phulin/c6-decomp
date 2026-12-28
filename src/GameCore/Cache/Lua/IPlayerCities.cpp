@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Cache/Lua/IPlayerCities.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Cities.hpp"
@@ -42,6 +43,16 @@ void IPlayerCities::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "FindClosest");
     hks_pushnamedcclosure(L, lIsCityWithinRange, 0, "lIsCityWithinRange", 0);
     lua_setfield(L, t, "IsCityWithinRange");
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279ef10
+int32 IPlayerCities::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetList().Size());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

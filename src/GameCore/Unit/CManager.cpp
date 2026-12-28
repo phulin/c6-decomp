@@ -40,3 +40,30 @@ const char* CManager::GetOwnerCivilizationAdjective(const Instance* pkUnit) {
 }
 
 } // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2c159b0
+const char * CManager::GetOwnerName(const GameCore::Player::ComponentID & kID) {
+    if (kID.IsValid()) {
+        auto* validPlayer = GameCore::Player::Manager::Get().GetValidPlayer(kID.GetPlayer());
+        if (validPlayer) return validPlayer->GetName();
+        return "Unknown Owner";
+    }
+    return "Unknown Owner";
+}
+
+// Linux XP2 RVA 0x2c15960
+const char * CManager::GetOwnerName(const GameCore::Unit::Instance * pkUnit) {
+    auto* validPlayer = GameCore::Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
+    if (validPlayer) return validPlayer->GetName();
+    return "Unknown Owner";
+}
+
+// Linux XP2 RVA 0x2c15930
+const char * CManager::GetTypeName(const GameCore::Player::ComponentID & kID) {
+    if (kID.IsValid()) return GetTypeName(GetUnit(kID));
+    return "Unknown Unit Type";
+}
+
+} // namespace GameCore::Unit

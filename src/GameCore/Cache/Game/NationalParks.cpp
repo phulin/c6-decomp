@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoord.hpp"
 #include "EASTL/vector.h"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/NationalParks.hpp"
@@ -61,3 +62,22 @@ NationalParks::NationalParks() = default;
 namespace GameCore::Cache::Game {
 NationalParks::~NationalParks() = default;
 }
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2764520
+const GameCore::Cache::Game::NationalParks::ParkData * NationalParks::GetAtLocation(GameCore::PlotCoord kLocation) const {
+    return FindPark(kLocation);
+}
+
+// Linux XP2 RVA 0x27644e0
+uint NationalParks::GetCount() const {
+    return m_kValues.m_kParks.size();
+}
+
+// Linux XP2 RVA 0x2764450
+bool NationalParks::IsNationalPark(GameCore::PlotCoord kLocation) const {
+    return FindPark(kLocation);
+}
+
+} // namespace GameCore::Cache::Game

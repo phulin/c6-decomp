@@ -104,3 +104,27 @@ GameCore::FixedPoint Influence::GetPointsPerTurn() const {
 namespace GameCore::Cache::Player {
 Influence::~Influence() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27de810
+bool Influence::CanLevyMilitary(GameCore::PlayerTypes subjectPlayer) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetInfluence().CanLevyMilitary(subjectPlayer);
+}
+
+// Linux XP2 RVA 0x27de840
+int Influence::GetLevyMilitaryCost(GameCore::PlayerTypes subjectPlayer) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetInfluence().GetLevyMilitaryCost(subjectPlayer);
+}
+
+// Linux XP2 RVA 0x27de870
+bool Influence::IsGivingTokensConsidered() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetInfluence().IsGivingTokensConsidered();
+}
+
+// Linux XP2 RVA 0x27de8a0
+void Influence::SetGivingTokensConsidered(bool bConsidered) {
+    GameCore::Context::Globals::EditPlayer(m_pkPlayer->GetID()).EditInfluence().SetGivingTokensConsidered(bConsidered);
+}
+
+} // namespace GameCore::Cache::Player

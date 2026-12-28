@@ -1,3 +1,4 @@
+#include "GameCore/Cache/ObjectPairing/EventStream/Entry.hpp"
 #include "EASTL/map.h"
 #include "EASTL/vector.h"
 #include "FAutoVariableAccess.inl"
@@ -42,6 +43,30 @@ const IDArray& Manager::GetChildren(const GameCore::Player::ComponentID& kParent
     }
     static const IDArray kEmpty;
     return kEmpty;
+}
+
+} // namespace GameCore::Cache::ObjectPairing
+
+namespace GameCore::Cache::ObjectPairing {
+
+// Linux XP2 RVA 0x27c4710
+void Manager::Update(const GameCore::Cache::ObjectPairing::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    if (kEventData.eType != 0x67872549) {
+        if (kEventData.eType == 0x9442ce92) {
+            auto& parent = GetParent(kEventData.m_kChild);
+            if (parent != GameCore::Player::ComponentID(nullptr)) RemoveChild(parent, kEventData.m_kChild);
+            if (kEventData.m_kParent.IsValid()) {
+                AddChild(kEventData.m_kParent, kEventData.m_kChild);
+                return;
+            }
+            return;
+        }
+        return;
+    }
+    if (kEventData.m_kParent.IsValid()) {
+        RemoveChild(kEventData.m_kParent, kEventData.m_kChild);
+        return;
+    }
 }
 
 } // namespace GameCore::Cache::ObjectPairing

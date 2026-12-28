@@ -1,3 +1,5 @@
+#include "GameCore/Events/CacheEventData.hpp"
+#include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Cache/Game/Fallout/EventStream/ReactorEntry.hpp"
 #include "GameCore/Cache/Game/Fallout/EventStream/FalloutEntry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
@@ -26,6 +28,26 @@ static KeyedBlockContainer<BlockAllocatorEventStreamNodePolicy<ReactorEntry>, 38
 void Manager::Uninitialize() {
     ms_aFalloutEventInstances.destroy();
     ms_aReactorEventInstances.destroy();
+}
+
+} // namespace GameCore::Cache::Game::Fallout::EventStream
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+
+// Linux XP2 RVA 0x2753220
+void Manager::OnFalloutCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xdfd0a9eb) {
+        ProcessFallout(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2753270
+void Manager::OnReactorCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xf39b08f7) {
+        ProcessReactor(kEvent.kStreamID.uiID);
+        return;
+    }
 }
 
 } // namespace GameCore::Cache::Game::Fallout::EventStream

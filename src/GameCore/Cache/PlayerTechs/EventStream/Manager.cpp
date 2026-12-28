@@ -35,3 +35,49 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerTechs::EventStream
+
+namespace GameCore::Cache::PlayerTechs::EventStream {
+
+// Linux XP2 RVA 0x27ed610
+void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto player = pkEventData->kUnit1.GetPlayer();
+    if (player == static_cast<GameCore::PlayerTypes>(-1)) {
+        const auto player2 = pkEventData->kCity1.GetPlayer();
+        if (player2 != static_cast<GameCore::PlayerTypes>(-1)) {
+            PublishUpdate(hEvent, player2);
+            return;
+        }
+        return;
+    }
+    PublishUpdate(hEvent, player);
+}
+
+// Linux XP2 RVA 0x27ed530
+void Manager::OnPlayerTechCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x3a22caec) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27ed550
+void Manager::OnResearchChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27ed520
+void Manager::OnResearchYieldChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27ed570
+void Manager::OnResearchCompleted(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27ed560
+void Manager::OnResearchQueueChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+} // namespace GameCore::Cache::PlayerTechs::EventStream

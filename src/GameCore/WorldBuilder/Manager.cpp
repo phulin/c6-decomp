@@ -199,3 +199,16 @@ void Manager::StartupGame() {
 
 // Linux XP2 RVA 0x2d5e240
 const ::Types::GUID & GameCore::WorldBuilder::Manager::GetID() const { return m_ID; }
+
+namespace GameCore::WorldBuilder {
+
+// Linux XP2 RVA 0x2d5ea60
+void Manager::SetVisibilityPreviewPlayer(GameCore::PlayerTypes ePlayer) {
+    if (m_eVisibilityPreviewPlayer != ePlayer) {
+        m_eVisibilityPreviewPlayer = ePlayer;
+        GameCore::Player::Manager::GetInstance().SetLocalObserverTo((ePlayer != static_cast<GameCore::PlayerTypes>(-1) ? ePlayer : static_cast<GameCore::PlayerTypes>(1000)));
+        return;
+    }
+}
+
+} // namespace GameCore::WorldBuilder

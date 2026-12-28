@@ -1,3 +1,4 @@
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Lua/XP2/IPlayerResources.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -20,6 +21,16 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
     GameCore::Lua::IPlayerResources::PushMethods(L, t);
     hks_pushnamedcclosure(L, lChangeResourceAmount, 0, "lChangeResourceAmount", 0);
     lua_setfield(L, t, "ChangeResourceAmount");
+}
+
+} // namespace GameCore::Lua::XP2
+
+namespace GameCore::Lua::XP2 {
+
+// Linux XP2 RVA 0x2cebaa0
+int32 IPlayerResources::lChangeResourceAmount(lua_State * L) {
+    GetInstance(L, 1, true)->ChangeResourceAmount(static_cast<GameCore::ResourceTypes>(lua_tointeger(L, 2)), static_cast<GameCore::ResourceOwnershipTypes>(0), lua_tointeger(L, 3));
+    return 0;
 }
 
 } // namespace GameCore::Lua::XP2

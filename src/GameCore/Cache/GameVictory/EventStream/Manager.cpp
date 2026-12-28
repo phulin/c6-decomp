@@ -34,3 +34,15 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::GameVictory::EventStream
+
+namespace GameCore::Cache::GameVictory::EventStream {
+
+// Linux XP2 RVA 0x276b570
+void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x961c9a8b) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::GameVictory::EventStream

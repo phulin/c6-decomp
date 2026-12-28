@@ -78,3 +78,28 @@ Stats::Stats(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer)
 namespace GameCore::Cache::Player {
 Stats::~Stats() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ea750
+const TrackedValue & Stats::GetDiplomaticVictoryPoints() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetDiplomaticVictoryPoints();
+}
+
+// Linux XP2 RVA 0x27ea670
+bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const {
+    if (otherPlayer <= static_cast<GameCore::PlayerTypes>(63)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetHasRevivedPlayer(otherPlayer);
+    return false;
+}
+
+// Linux XP2 RVA 0x27ea720
+int Stats::GetNumBuildingsOfType(GameCore::BuildingTypes eBuilding) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetNumBuildingsOfType(eBuilding);
+}
+
+// Linux XP2 RVA 0x27ea700
+std::string Stats::GetTourismToolTip() const {
+    return m_Variants.m_xTourism.GenerateToolTip();
+}
+
+} // namespace GameCore::Cache::Player

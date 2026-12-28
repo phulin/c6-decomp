@@ -49,3 +49,17 @@ Techs::Techs() = default;
 namespace GameCore::Cache::Game {
 Techs::~Techs() = default;
 }
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x276a0e0
+int Techs::GetTechCost(GameCore::TechTypes eTech) const {
+    return GameCore::Game::Techs::Get().GetTechCost(eTech, true);
+}
+
+// Linux XP2 RVA 0x276a070
+bool Techs::HasTech(GameCore::TechTypes eTech) const {
+    return GetTechNode(eTech);
+}
+
+} // namespace GameCore::Cache::Game

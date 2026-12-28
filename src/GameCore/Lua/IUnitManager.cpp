@@ -151,3 +151,43 @@ int32 IUnitManager::lInitUnitValidAdjacentHex(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ce5070
+int32 IUnitManager::lGetOwnerName(lua_State * L) {
+    auto* instance = GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(L, 1, true);
+    if (instance) {
+        lua_pushstring(L, GameCore::Unit::CManager::GetOwnerName(instance));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce4d90
+int32 IUnitManager::lGetTypeName(lua_State * L) {
+    auto* instance = GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(L, 1, true);
+    if (instance) {
+        lua_pushstring(L, GameCore::Unit::CManager::GetTypeName(instance));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce4bd0
+int32 IUnitManager::lRestoreUnitAttacks(lua_State * L) {
+    auto* instance = GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(L, 1, true);
+    if (instance) {
+        GameCore::Unit::Manager::Edit().RestoreMovement(instance);
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ce4d60
+int32 IUnitManager::lWakeUnit(lua_State * L) {
+    GameCore::Unit::Operations::Manager::Edit().SetAutomateType(GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(L, 1, true), static_cast<GameCore::UnitAutomateTypes>(1797587246));
+    return 0;
+}
+
+} // namespace GameCore::Lua

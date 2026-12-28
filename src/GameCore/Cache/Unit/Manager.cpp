@@ -1,3 +1,5 @@
+#include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Player/Manager.hpp"
@@ -153,6 +155,19 @@ void Manager::RequestCommandImmediate(const GameCore::Player::ComponentID& kUnit
             pkUnit, kRequest, false, nullptr)) {
         GameCore::Unit::Commands::Manager::Edit().Start(pkUnit, kRequest);
     }
+}
+
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x28077d0
+Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot) {
+    auto* value = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits().Find(pkUnit->GetID());
+    auto* map = GameCore::Context::Globals::GetMap();
+    auto& value2 = GameCore::Unit::Operations::Manager::Get();
+    map->GetPlot(pkPlot->GetLocation());
+    return value2.GetOperationConfirmationText(eOperation, value);
 }
 
 } // namespace GameCore::Cache::Unit

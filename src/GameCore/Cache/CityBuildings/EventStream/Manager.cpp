@@ -34,3 +34,15 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::CityBuildings::EventStream
+
+namespace GameCore::Cache::CityBuildings::EventStream {
+
+// Linux XP2 RVA 0x270e950
+void Manager::OnCityBuildingsCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x658f2ca0) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::CityBuildings::EventStream

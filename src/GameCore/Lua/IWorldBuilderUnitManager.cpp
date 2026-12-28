@@ -25,3 +25,17 @@ void IWorldBuilderUnitManager::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d480f0
+int32 IWorldBuilderUnitManager::lRemoveAll(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        GameCore::WorldBuilder::Unit::Manager::GetInstance().RemoveAll(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua

@@ -100,3 +100,13 @@ int32 IPlayerInfluence::lGetTokensToGive(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cda6d0
+int32 IPlayerInfluence::lGiveFreeTokenToPlayer(lua_State * L) {
+    GetInstance(L, 1, true)->GiveFreeTokenToPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+    return 0;
+}
+
+} // namespace GameCore::Lua

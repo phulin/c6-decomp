@@ -34,3 +34,31 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerDiplomacy::EventStream
+
+namespace GameCore::Cache::PlayerDiplomacy::EventStream {
+
+// Linux XP2 RVA 0x27cf950
+void Manager::OnDiplomacyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27cf930
+void Manager::OnDiplomacyPairUpdated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData2));
+}
+
+// Linux XP2 RVA 0x27cf910
+void Manager::OnPlayerDiplomacyCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x233209fd) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27cf900
+void Manager::OnTurnBegin(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    OnAllPlayerDiplomacyChanged(hEvent, pkEventData, pkEventVariantMap);
+}
+
+} // namespace GameCore::Cache::PlayerDiplomacy::EventStream

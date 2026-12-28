@@ -118,3 +118,24 @@ float PlayerDiplomacy::GetAverageAllianceLevel() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8ee30
+void PlayerDiplomacy::FillCache(GameCore::PlayerDiplomacy::Reflection::Variants1 * pkBuffer) {
+    GameCore::Cache::Player::Diplomacy::Fill(m_pkPlayerDiplomacy, pkBuffer);
+}
+
+// Linux XP2 RVA 0x2c8edf0
+bool PlayerDiplomacy::IsAtWarWith(GameCore::PlayerTypes ePlayer) const {
+    if (m_pkPlayerDiplomacy) return m_pkPlayerDiplomacy->IsAtWarWith(ePlayer);
+    return m_pkCachePlayerDiplomacy->IsAtWarWith(ePlayer);
+}
+
+// Linux XP2 RVA 0x2c8ee10
+bool PlayerDiplomacy::IsEnforcingBorders(GameCore::PlayerTypes ePlayer) const {
+    if (m_pkPlayerDiplomacy) return m_pkPlayerDiplomacy->IsEnforcingBorders(ePlayer);
+    return m_pkCachePlayerDiplomacy->IsEnforcingBorders(ePlayer);
+}
+
+} // namespace GameCore::Exports

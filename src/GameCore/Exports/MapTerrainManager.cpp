@@ -69,3 +69,50 @@ void * MapTerrainManager::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 MapTerrainManager::~MapTerrainManager() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8bee0
+bool MapTerrainManager::GetCoastalLowlandInfo(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLand1 * pOut) const {
+    if (m_pkMapTerrainManager) return m_pkMapTerrainManager->FillCache(iPlotIndex, pOut);
+    if (m_pkCacheMapTerrainManager) return m_pkCacheMapTerrainManager->FillCache(iPlotIndex, pOut);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8bf10
+bool MapTerrainManager::GetCoastalLowlandInfo(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLandProtection1 * pOut) const {
+    if (m_pkCacheMapTerrainManager) return m_pkCacheMapTerrainManager->FillCache(iPlotIndex, pOut);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8be40
+GameCore::CoastalLowlandTypes MapTerrainManager::GetCoastalLowlandType(int iPlotIndex) const {
+    if (m_pkMapTerrainManager) return m_pkMapTerrainManager->GetCoastalLowlands().GetCoastalLowlandType(iPlotIndex);
+    if (m_pkCacheMapTerrainManager) return m_pkCacheMapTerrainManager->GetCoastalLowlands().GetCoastalLowlandType(iPlotIndex);
+    return static_cast<GameCore::CoastalLowlandTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2c8bf30
+void MapTerrainManager::GetProtectedPlots(GameCore::Interfaces::IMapTerrainManager1::PlotArray & kPlots, const GameCore::Player::CityID & kCityID, GameCore::CoastalLowlandTypes eLowlandType) const {
+    if (m_pkMapTerrainManager) m_pkMapTerrainManager->GetCoastalLowlands().GetProtectedPlots(kPlots, kCityID, eLowlandType);
+    if (m_pkCacheMapTerrainManager) {
+        m_pkCacheMapTerrainManager->GetCoastalLowlands().GetProtectedPlots(kPlots, kCityID, eLowlandType);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2c8be80
+bool MapTerrainManager::IsFlooded(int iPlotIndex) const {
+    if (m_pkMapTerrainManager) return m_pkMapTerrainManager->IsFlooded(iPlotIndex);
+    if (m_pkCacheMapTerrainManager) return m_pkCacheMapTerrainManager->IsFlooded(iPlotIndex);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8beb0
+bool MapTerrainManager::IsSubmerged(int iPlotIndex) const {
+    if (m_pkMapTerrainManager) return m_pkMapTerrainManager->IsSubmerged(iPlotIndex);
+    if (m_pkCacheMapTerrainManager) return m_pkCacheMapTerrainManager->IsSubmerged(iPlotIndex);
+    return false;
+}
+
+} // namespace GameCore::Exports

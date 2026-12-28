@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Units.hpp"
 #include "GameCore/Cache/Game/Component/IInstance.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -356,6 +357,26 @@ uint Instance::RegisterComponent(const char* pszComponentName, GameCore::Game::C
         return uiIndex;
     }
     return UINT32_MAX;
+}
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2763840
+void Instance::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kEntry) {
+    auto& playerManager = EditPlayerManager();
+    const auto localPlayer = GetLocalPlayer();
+    if (playerManager.IsValid(localPlayer)) {
+        playerManager.EditPlayer(localPlayer).EditUnits().Update(kEntry, true);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2763820
+void Instance::Update(const GameCore::Cache::Game::EventStream::GameEntry & kEntry) {
+    m_kValues.m_kConstants.m_eLocalPlayer = kEntry.m_kValues.m_kConstants.m_eLocalPlayer;
+    m_kProperties = kEntry.m_kProperties;
 }
 
 } // namespace GameCore::Cache::Game

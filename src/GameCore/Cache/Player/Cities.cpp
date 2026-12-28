@@ -112,3 +112,55 @@ void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntr
 namespace GameCore::Cache::Player {
 Cities::~Cities() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27c9420
+GameCore::Cache::City::Instance * Cities::GetFirstRangedAttackCity() const {
+    const auto firstRangedAttackCityID = GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetCities().GetFirstRangedAttackCityID();
+    if (firstRangedAttackCityID != static_cast<GameCore::IDType>(-1)) return Find(firstRangedAttackCityID);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x27c93a0
+GameCore::Cache::City::Instance * Cities::GetNextCapturedCity() const {
+    const auto nextCapturedCityID = GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetCities().GetNextCapturedCityID();
+    if (nextCapturedCityID != static_cast<GameCore::IDType>(-1)) return Find(nextCapturedCityID);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x27c93e0
+GameCore::Cache::City::Instance * Cities::GetNextRebelledCity() const {
+    const auto nextRebelledCityID = GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetCities().GetNextRebelledCityID();
+    if (nextRebelledCityID != static_cast<GameCore::IDType>(-1)) return Find(nextRebelledCityID);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x27c9240
+void Cities::Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kCities.Find(kEventEntry.m_id);
+    if (value) {
+        value->Update(kEventEntry, bUpdateChildObjects);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27c9280
+void Cities::Update(const GameCore::Cache::CityBuildQueue::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kCities.Find(kEventEntry.m_id);
+    if (value) {
+        value->Update(kEventEntry, bUpdateChildObjects);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27c92c0
+void Cities::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kCities.Find(kEventEntry.m_id);
+    if (value) {
+        value->Update(kEventEntry, bUpdateChildObjects);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::Player

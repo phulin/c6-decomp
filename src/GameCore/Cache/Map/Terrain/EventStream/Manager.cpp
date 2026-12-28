@@ -35,3 +35,17 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream
+
+namespace GameCore::Cache::Map::Terrain::EventStream {
+
+// Linux XP2 RVA 0x2815af0
+void Manager::OnMapPlotCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    Process(static_cast<GameCore::Cache::Map::Terrain::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
+}
+
+// Linux XP2 RVA 0x2815b00
+void Manager::OnPlotTerrainStateChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(2), pkEventData->kLocation);
+}
+
+} // namespace GameCore::Cache::Map::Terrain::EventStream

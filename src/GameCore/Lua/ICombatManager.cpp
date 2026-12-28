@@ -21,3 +21,17 @@ void ICombatManager::RegisterMembers(lua_State * L) {
 const char * ICombatManager::GetInstanceName() { return "CombatManager"; }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca65c0
+int32 ICombatManager::lSimulateAttackInto(lua_State * L) {
+    return SimulateAttackInto_Internal(L, 1, 2, 3, false);
+}
+
+// Linux XP2 RVA 0x2ca65e0
+int32 ICombatManager::lSimulatePriorityAttackInto(lua_State * L) {
+    return SimulateAttackInto_Internal(L, 1, 2, 3, true);
+}
+
+} // namespace GameCore::Lua

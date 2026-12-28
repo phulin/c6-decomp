@@ -49,3 +49,69 @@ void IMapTerritory::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccf420
+int32 IMapTerritory::lGetBoundaries(lua_State * L) {
+    auto& boundaries = GetInstance(L, 1, true)->GetBoundaries();
+    lua_pushinteger(L, boundaries.m_iNorthEdge);
+    lua_pushinteger(L, boundaries.m_iEastEdge);
+    lua_pushinteger(L, boundaries.m_iSouthEdge);
+    lua_pushinteger(L, boundaries.m_iWestEdge);
+    return 4;
+}
+
+// Linux XP2 RVA 0x2ccf250
+int32 IMapTerritory::lGetID(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetID());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccf4e0
+int32 IMapTerritory::lGetName(lua_State * L) {
+    Localization::String string(GetInstance(L, 1, true)->GetName());
+    if (!string.IsEmpty()) {
+        lua_pushstring(L, string.toUTF8());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ccf2b0
+int32 IMapTerritory::lGetPlotCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetPlotCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccf360
+int32 IMapTerritory::lGetRiverEdgeCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetRiverEdgeCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccf330
+int32 IMapTerritory::lGetTotalFeatures(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTotalFeatures());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccf390
+int32 IMapTerritory::lGetTotalNaturalWonders(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTotalNaturalWonders());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccf3c0
+int32 IMapTerritory::lIsLake(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsLake());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccf3f0
+int32 IMapTerritory::lIsSea(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->IsSea());
+    return 1;
+}
+
+} // namespace GameCore::Lua

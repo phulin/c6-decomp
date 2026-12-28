@@ -1,0 +1,22 @@
+#include "GameCore/Exports/MapFeature.hpp"
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8ae00
+void MapFeature::Destroy() {
+    DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c8ae40
+GameCore::DirectionTypes MapFeature::GetDirection() const {
+    if (m_kFeature.IsValid()) return m_kFeature.GetDirection();
+    return static_cast<GameCore::DirectionTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2c8ae10
+GameCore::FeatureTypes MapFeature::GetType() const {
+    if (m_kFeature.IsValid()) return m_kFeature.GetType();
+    return static_cast<GameCore::FeatureTypes>(-1);
+}
+
+} // namespace GameCore::Exports

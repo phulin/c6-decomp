@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Unit/Experience.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -62,3 +63,17 @@ void * UnitExperience::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 UnitExperience::~UnitExperience() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c94010
+void UnitExperience::FillCache(GameCore::UnitExperience::Reflection::Constants1 * pkBuffer) {
+    GameCore::Cache::Unit::Experience::Fill(m_pkExperience, pkBuffer);
+}
+
+// Linux XP2 RVA 0x2c94020
+void UnitExperience::FillCache(GameCore::UnitExperience::Reflection::Variants1 * pkBuffer) {
+    GameCore::Cache::Unit::Experience::Fill(m_pkExperience, pkBuffer);
+}
+
+} // namespace GameCore::Exports

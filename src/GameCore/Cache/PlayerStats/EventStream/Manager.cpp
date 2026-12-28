@@ -35,3 +35,43 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerStats::EventStream
+
+namespace GameCore::Cache::PlayerStats::EventStream {
+
+// Linux XP2 RVA 0x27eac90
+void Manager::OnPlayerStatsCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x8554af35) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27eacc0
+void Manager::OnStatsChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData) {
+        PublishStatsCacheUpdate(hEvent, pkEventData->kCity1.GetOwner());
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27eacb0
+void Manager::OnStatsChangedByPlayerEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishStatsCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27eace0
+void Manager::OnStatsChangedByUnit(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventData) {
+        if (pkEventData->kUnit1.GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+            PublishStatsCacheUpdate(hEvent, pkEventData->kUnit1.GetOwner());
+            return;
+        }
+        if (pkEventData->kCity1.GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+            PublishStatsCacheUpdate(hEvent, pkEventData->kCity1.GetOwner());
+            return;
+        }
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerStats::EventStream

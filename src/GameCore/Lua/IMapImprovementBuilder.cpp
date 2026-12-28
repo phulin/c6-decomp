@@ -40,3 +40,13 @@ int32 IMapImprovementBuilder::lCanHaveImprovement(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc6ad0
+int32 IMapImprovementBuilder::lSetImprovementPillaged(lua_State * L) {
+    GameCore::Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(L, 1, true), lua_toboolean(L, 2), static_cast<GameCore::PlayerTypes>(-1));
+    return 0;
+}
+
+} // namespace GameCore::Lua

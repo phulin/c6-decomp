@@ -35,3 +35,20 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::UnitGreatPerson::EventStream
+
+namespace GameCore::Cache::UnitGreatPerson::EventStream {
+
+// Linux XP2 RVA 0x2803830
+void Manager::OnUnitGreatPersonCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x7f23f62e) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2803820
+void Manager::OnUnitGreatPersonChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, pkEventData->kUnit1);
+}
+
+} // namespace GameCore::Cache::UnitGreatPerson::EventStream

@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initializer.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "Database/IDatabaseConnection1.hpp"
 #include "FixedPointT.inl"
@@ -262,6 +263,19 @@ bool Serializer::GetRemappingList(IDatabasePtr pkDatabase, Remapping::RemapList&
 PlayerTypes Serializer::SerializedIDToPlayerID(int id) {
     if (const auto* entry = Remapping::Manager::FindSource(id)) return entry->eTargetPlayer;
     return PlayerTypes(id);
+}
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d6fe60
+bool Serializer::Read(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
+    ReadConfiguration(pkDatabase, *GameCore::Context::Globals::EditConfiguration());
+    GameCore::Reporting::ConfigurationEvent::Send(GameCore::Reporting::ConfigurationEvent::Type(0xf3dc11e8, 0xcac2606), GameCore::Context::Globals::EditConfiguration()->EditRootValues());
+    GameCore::Game::Initializer::InitializePlayers(GameCore::Context::Globals::EditGame(), *GameCore::Context::Globals::EditConfiguration());
+    ReadGameStateAttributes(pkDatabase);
+    return true;
 }
 
 } // namespace GameCore::WorldBuilder::Player

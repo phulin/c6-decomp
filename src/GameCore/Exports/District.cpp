@@ -72,3 +72,53 @@ void * District::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 District::~District() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85a80
+void District::FillCache(GameCore::District::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
+    GameCore::Cache::District::Instance::Fill(m_pkDistrict, pkData, false);
+}
+
+// Linux XP2 RVA 0x2c85a70
+void District::FillCache(GameCore::District::Reflection::Constants1 * pkData) const {
+    GameCore::Cache::District::Instance::Fill(m_pkDistrict, pkData);
+}
+
+// Linux XP2 RVA 0x2c85870
+uint District::GetID() const {
+    if (m_pkDistrict) return m_pkDistrict->GetID();
+    return m_pkCacheDistrict->GetID();
+}
+
+// Linux XP2 RVA 0x2c859e0
+int District::GetMaxDamage(GameCore::DefenseTypes eDefenseType) const {
+    if (m_pkDistrict) return m_pkDistrict->GetMaxDamage(eDefenseType);
+    return m_pkCacheDistrict->GetMaxDamage(eDefenseType);
+}
+
+// Linux XP2 RVA 0x2c858c0
+GameCore::PlayerTypes District::GetOwner() const {
+    if (m_pkDistrict) return m_pkDistrict->GetOwner();
+    return m_pkCacheDistrict->GetOwner();
+}
+
+// Linux XP2 RVA 0x2c85980
+bool District::IsCityCenter() const {
+    if (m_pkDistrict) return m_pkDistrict->IsCityCenter();
+    return m_pkCacheDistrict->IsCityCenter();
+}
+
+// Linux XP2 RVA 0x2c859a0
+bool District::IsComplete() const {
+    if (m_pkDistrict) return m_pkDistrict->IsComplete();
+    return m_pkCacheDistrict->IsComplete();
+}
+
+// Linux XP2 RVA 0x2c859c0
+bool District::IsPillaged() const {
+    if (m_pkDistrict) return m_pkDistrict->IsPillaged();
+    return m_pkCacheDistrict->IsPillaged();
+}
+
+} // namespace GameCore::Exports

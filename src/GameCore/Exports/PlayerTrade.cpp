@@ -67,3 +67,24 @@ void * PlayerTrade::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerTrade::~PlayerTrade() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90d30
+void PlayerTrade::FillCache(GameCore::PlayerTrade::Reflection::Variants1 * pkBuffer) {
+    GameCore::Cache::Player::Trade::Fill(m_pkPlayerTrade, pkBuffer);
+}
+
+// Linux XP2 RVA 0x2c90cf0
+int PlayerTrade::GetNumOutgoingRoutes() {
+    if (m_pkPlayerTrade) return m_pkPlayerTrade->CountOutgoingRoutes();
+    return m_pkCachePlayerTrade->GetNumOutgoingRoutes();
+}
+
+// Linux XP2 RVA 0x2c90d10
+int PlayerTrade::GetOutgoingRouteCapacity() {
+    if (m_pkPlayerTrade) return m_pkPlayerTrade->GetOutgoingRouteCapacity();
+    return m_pkCachePlayerTrade->GetOutgoingRouteCapacity();
+}
+
+} // namespace GameCore::Exports

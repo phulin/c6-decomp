@@ -383,3 +383,85 @@ void Culture::SetGovernmentChangeConsidered(bool bNewValue) {
 namespace GameCore::Cache::Player {
 Culture::~Culture() = default;
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27cb120
+GameCore::BuildingTypes Culture::GetAutoThemedBuilding() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetAutoThemedBuilding();
+}
+
+// Linux XP2 RVA 0x27cade0
+int Culture::GetCultureCost(GameCore::CivicTypes eCivic) const {
+    if (eCivic != static_cast<GameCore::CivicTypes>(-1)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetCultureCost(eCivic);
+    return -1;
+}
+
+// Linux XP2 RVA 0x27cafd0
+int Culture::GetFlatBonus(GameCore::GovernmentBonusTypes eBonus) const {
+    return GameCore::Player::Bonuses::Get(m_pkPlayer->GetID()).GetFlatBonus(eBonus);
+}
+
+// Linux XP2 RVA 0x27cb180
+void Culture::GetGreatWorksInCity(uint cityID, GameCore::Player::Culture::GreatWorkList & kList) {
+    GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetGreatWorksInCity(cityID, kList);
+}
+
+// Linux XP2 RVA 0x27cac50
+int Culture::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetPolicyToUnlock(eBuilding);
+}
+
+// Linux XP2 RVA 0x27ca920
+GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
+    if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;
+    return static_cast<GameCore::PolicyTypes>(-1);
+}
+
+// Linux XP2 RVA 0x27ca8e0
+GameCore::GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
+    if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_eSlotType;
+    return static_cast<GameCore::GovernmentSlotTypes>(-1);
+}
+
+// Linux XP2 RVA 0x27cb0c0
+int Culture::GetTourismAt(int iPlotIndex) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTourismAt(iPlotIndex, nullptr);
+}
+
+// Linux XP2 RVA 0x27cb080
+Localization::String Culture::GetTourismTooltipAt(int iPlotIndex) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTourismTooltipAt(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x27cb050
+int Culture::GetTouristsAt(int iPlotIndex) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsAt(iPlotIndex);
+}
+
+// Linux XP2 RVA 0x27ca600
+int Culture::GetTouristsFrom(GameCore::PlayerTypes ePlayer) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsFrom(ePlayer);
+}
+
+// Linux XP2 RVA 0x27ca630
+Localization::String Culture::GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTouristsFromTooltip(ePlayer);
+}
+
+// Linux XP2 RVA 0x27ca670
+int Culture::GetTurnsUntilDominant(GameCore::PlayerTypes ePlayer) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTurnsUntilDominant(ePlayer);
+}
+
+// Linux XP2 RVA 0x27ca6a0
+int Culture::GetTurnsUntilVictory() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().GetTurnsUntilVictory();
+}
+
+// Linux XP2 RVA 0x27cb150
+bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsEverAutoThemable(eBuilding);
+}
+
+} // namespace GameCore::Cache::Player

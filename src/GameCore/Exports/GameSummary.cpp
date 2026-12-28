@@ -61,3 +61,115 @@ void * GameSummary::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 GameSummary::~GameSummary() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88f40
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetCulture() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetCulture();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89160
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetGreatPeopleEarned() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetGreatPeopleEarned();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c88fe0
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalBuildingsBuilt() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalBuildingsBuilt();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c88f80
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalCitiesBuilt() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalCitiesBuilt();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89000
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalCitiesCaptured() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalCitiesCaptured();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89040
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalCitiesDestroyed() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalCitiesDestroyed();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89020
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalCitiesLost() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalCitiesLost();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c890c0
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalCombats() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalCombats();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c88fa0
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalDistrictsBuilt() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalDistrictsBuilt();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c88f60
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalGold() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalGold();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89140
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalPantheonsFounded() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalPantheonsFounded();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89100
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalPlayerUnitsDestroyed() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalPlayerUnitsDestroyed();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89120
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalReligionsFounded() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalReligionsFounded();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c890e0
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalUnitsDestroyed() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalUnitsDestroyed();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89080
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalWarsAgainstPlayer() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalWarsAgainstPlayer();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c89060
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalWarsDeclared() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalWarsDeclared();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c890a0
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalWarsWon() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalWarsWon();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c88fc0
+GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalWondersBuilt() const {
+    if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalWondersBuilt();
+    return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+} // namespace GameCore::Exports

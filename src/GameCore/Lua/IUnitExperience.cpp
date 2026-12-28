@@ -75,3 +75,24 @@ int32 IUnitExperience::lChangeStoredPromotions(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ce4190
+int32 IUnitExperience::lGetVeteranName(lua_State * L) {
+    lua_pushstring(L, GetInstance(L, 1, true)->GetVeteranName().c_str());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce41d0
+int32 IUnitExperience::lSetVeteranName(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1> basicT(lua_tostring(L, 2));
+    if (!basicT.IsEmpty()) {
+        instance->SetVeteranName(basicT);
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua

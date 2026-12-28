@@ -153,3 +153,17 @@ void Manager::InitializePlayer(PlayerTypes player, bool initializeChildren) {
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x2c91f30
+bool Manager::IsVisibleToAnyHuman(int iX, int iY) const {
+    return IsVisibleToAnyHuman(iX + (iY * m_uiGridWidth));
+}
+
+// Linux XP2 RVA 0x2c91f50
+bool Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
+    return IsVisibleToAnyPlayer(iX + (iY * m_uiGridWidth));
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility

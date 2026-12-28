@@ -67,3 +67,66 @@ void * PlayerVisibility::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerVisibility::~PlayerVisibility() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c91760
+void PlayerVisibility::FillRevealedCache(bool * pkBuffer, uint uiBufferElementSize) const {
+    GameCore::Cache::Map::Player::Visibility::Instance::FillRevealedCache(m_pkPlayerVisibility, static_cast<GameCore::Map::Player::Visibility::VisibilityGroup>(1), pkBuffer, uiBufferElementSize);
+}
+
+// Linux XP2 RVA 0x2c91680
+bool PlayerVisibility::IsRevealed(const GameCore::PlotCoord & kLocation) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsRevealed(kLocation);
+    return m_pkCachePlayerVisibility->IsRevealed(kLocation);
+}
+
+// Linux XP2 RVA 0x2c916a0
+bool PlayerVisibility::IsRevealed(uint uiPlotIndex) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsRevealed(uiPlotIndex);
+    return m_pkCachePlayerVisibility->IsRevealed(uiPlotIndex);
+}
+
+// Linux XP2 RVA 0x2c91660
+bool PlayerVisibility::IsRevealed(int iX, int iY) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsRevealed(iX, iY);
+    return m_pkCachePlayerVisibility->IsRevealed(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c91640
+bool PlayerVisibility::IsValid(uint uiPlotIndex) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsValid(uiPlotIndex);
+    return m_pkCachePlayerVisibility->IsValid(uiPlotIndex);
+}
+
+// Linux XP2 RVA 0x2c91620
+bool PlayerVisibility::IsValid(int iX, int iY) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsValid(iX, iY);
+    return m_pkCachePlayerVisibility->IsValid(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c915e0
+bool PlayerVisibility::IsValid(const GameCore::PlotCoord & kLocation) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsValid(kLocation);
+    return m_pkCachePlayerVisibility->IsValid(kLocation);
+}
+
+// Linux XP2 RVA 0x2c916e0
+bool PlayerVisibility::IsVisible(const GameCore::PlotCoord & kLocation) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsVisible(kLocation);
+    return m_pkCachePlayerVisibility->IsVisible(kLocation);
+}
+
+// Linux XP2 RVA 0x2c916c0
+bool PlayerVisibility::IsVisible(int iX, int iY) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsVisible(iX, iY);
+    return m_pkCachePlayerVisibility->IsVisible(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c91700
+bool PlayerVisibility::IsVisible(uint uiPlotIndex) const {
+    if (m_pkPlayerVisibility) return m_pkPlayerVisibility->IsVisible(uiPlotIndex);
+    return m_pkCachePlayerVisibility->IsVisible(uiPlotIndex);
+}
+
+} // namespace GameCore::Exports

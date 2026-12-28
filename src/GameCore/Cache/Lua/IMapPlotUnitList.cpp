@@ -32,3 +32,15 @@ void IMapPlotUnitList::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279a040
+int32 IMapPlotUnitList::lUnits(lua_State * L) {
+    lua_createtable(L, 1, 0);
+    hks_pushnamedcclosure(L, GameCore::Cache::Lua::IMapPlotUnitList::lUnitsAux, 1, "lUnitsAux", 0);
+    lua_pushvalue(L, 1);
+    return 2;
+}
+
+} // namespace GameCore::Cache::Lua

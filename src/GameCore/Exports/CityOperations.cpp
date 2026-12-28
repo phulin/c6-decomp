@@ -56,3 +56,12 @@ void CityOperations::Request(
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7bf10
+void CityOperations::Destroy() {
+    DecrementReference();
+}
+
+} // namespace GameCore::Exports

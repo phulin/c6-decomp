@@ -1,3 +1,8 @@
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
 #include "GameCore/Lua/IWorldBuilderPlayerManager.hpp"
 #include "GameCore/WorldBuilder/Player/Manager.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
@@ -137,6 +142,78 @@ int32 IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State * L) {
     }
     lua_pushinteger(L, player);
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d46f20
+int32 IWorldBuilderPlayerManager::lClearPlayerStartingPosition(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        GameCore::WorldBuilder::Player::Manager::GetInstance().ClearPlayerStartingPosition(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d46f70
+int32 IWorldBuilderPlayerManager::lClearStartingPosition(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+            GameCore::WorldBuilder::Player::Manager::GetInstance().ClearStartingPosition(plotCoord);
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d47740
+int32 IWorldBuilderPlayerManager::lGetMaxPlayers(lua_State * L) {
+    lua_pushinteger(L, 64);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d46e40
+int32 IWorldBuilderPlayerManager::lSetRandomMajorStartingPosition(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+            GameCore::WorldBuilder::Player::Manager::GetInstance().SetRandomMajorStartingPosition(plotCoord);
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d46eb0
+int32 IWorldBuilderPlayerManager::lSetRandomMinorStartingPosition(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+            GameCore::WorldBuilder::Player::Manager::GetInstance().SetRandomMinorStartingPosition(plotCoord);
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d46ad0
+int32 IWorldBuilderPlayerManager::lUninitializePlayer(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        GameCore::WorldBuilder::Player::Manager::GetInstance().UninitializePlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

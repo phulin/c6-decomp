@@ -34,3 +34,25 @@ int32 IMapAreas::lFindBiggestArea(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc5830
+int32 IMapAreas::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GameCore::Context::Globals::GetMap()->GetAreas().GetCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5860
+int32 IMapAreas::lGetLandCount(lua_State * L) {
+    lua_pushinteger(L, GameCore::Context::Globals::GetMap()->GetAreas().GetLandCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc56b0
+int32 IMapAreas::lMembers(lua_State * L) {
+    hks_pushnamedcclosure(L, GameCore::Lua::IMapAreas::lMembersAux, 0, "IMapAreas::lMembersAux", 0);
+    return 1;
+}
+
+} // namespace GameCore::Lua

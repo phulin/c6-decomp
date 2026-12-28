@@ -39,3 +39,12 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::Game::EventStream
+
+namespace GameCore::Cache::Game::EventStream {
+
+// Linux XP2 RVA 0x274f300
+void Manager::OnGameCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    Process(static_cast<GameCore::Cache::Game::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
+}
+
+} // namespace GameCore::Cache::Game::EventStream

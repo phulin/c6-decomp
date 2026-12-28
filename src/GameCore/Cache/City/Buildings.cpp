@@ -190,3 +190,13 @@ int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
 
 
 } // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x270de00
+void Buildings::Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEntry, bool bUpdateChildObjects) {
+    m_kValues.m_abPillaged = kEntry.m_kValues.m_abPillaged;
+    m_kValues.m_aiBuildingLoc = kEntry.m_kValues.m_aiBuildingLoc;
+}
+
+} // namespace GameCore::Cache::City

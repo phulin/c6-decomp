@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/Map/Serializer.hpp"
 #include "GameCore/WorldBuilder/Map/Functions.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
@@ -121,6 +122,20 @@ void Serializer::ReadCityDependentAttributes(IDatabasePtr pkDatabase) {
             }
         }
     }
+}
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d663a0
+bool Serializer::Write(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
+    auto& instance = GameCore::WorldBuilder::Manager::GetInstance();
+    auto* map = GameCore::Context::Globals::GetMap();
+    GameCore::WorldBuilder::Map::WriteMap(pkDatabase, map);
+    GameCore::WorldBuilder::Map::WritePlots(pkDatabase, map);
+    if (instance.IsAdvancedMode()) return GameCore::WorldBuilder::Map::WriteStartPositions(pkDatabase, map);
+    return true;
 }
 
 } // namespace GameCore::WorldBuilder::Map

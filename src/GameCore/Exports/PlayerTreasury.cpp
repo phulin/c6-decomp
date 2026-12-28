@@ -67,3 +67,36 @@ void * PlayerTreasury::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerTreasury::~PlayerTreasury() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c91070
+void PlayerTreasury::FillCache(GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer) const {
+    GameCore::Cache::Player::Treasury::Fill(m_pkPlayerTreasury, pkBuffer);
+}
+
+// Linux XP2 RVA 0x2c90f70
+int PlayerTreasury::GetBuildingMaintenance() const {
+    if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetBuildingMaintenance();
+    return m_pkCachePlayerTreasury->GetBuildingMaintenance();
+}
+
+// Linux XP2 RVA 0x2c90f90
+int PlayerTreasury::GetDistrictMaintenance() const {
+    if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetDistrictMaintenance();
+    return m_pkCachePlayerTreasury->GetDistrictMaintenance();
+}
+
+// Linux XP2 RVA 0x2c90fb0
+int PlayerTreasury::GetUnitMaintenance() const {
+    if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetUnitMaintenance();
+    return m_pkCachePlayerTreasury->GetUnitMaintenance();
+}
+
+// Linux XP2 RVA 0x2c90fd0
+int PlayerTreasury::GetWMDMaintenance() const {
+    if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetWMDMaintenance();
+    return m_pkCachePlayerTreasury->GetWMDMaintenance();
+}
+
+} // namespace GameCore::Exports

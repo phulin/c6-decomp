@@ -1,3 +1,4 @@
+#include "GameCore/Player/Scoring.hpp"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
@@ -351,6 +352,38 @@ bool Instance::CanUnreadyTurn() const {
 void Instance::Update(const GameCore::Cache::Player::EventStream::PlayerEntry & kEventData, bool bUpdateChildObjects) {
     m_kVariant = kEventData.m_kVariants;
     m_kProperties.Copy(kEventData.m_kProperties, nullptr, false);
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e2fe0
+int Instance::GetCategoryScore(int eCategory) const {
+    auto* at = GameCore::Definitions::GetScoringCategoryDefinitions().At(eCategory);
+    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).GetScoring().GetCategoryScore(at);
+    return 0;
+}
+
+// Linux XP2 RVA 0x27e30a0
+int Instance::GetFavor() const {
+    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Congress::Get(m_kConstant.m_id).GetDiplomaticFavor();
+    return 0;
+}
+
+// Linux XP2 RVA 0x27e31f0
+int Instance::GetFavorEnteringCongress() const {
+    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Congress::Get(m_kConstant.m_id).GetDiplomaticFavorEnteringCongress();
+    return 0;
+}
+
+// Linux XP2 RVA 0x27e3220
+bool Instance::IsTurnActiveComplete() const {
+    if (IsTurnActive()) {
+        if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).IsTurnActiveComplete();
+        return false;
+    }
+    return false;
 }
 
 } // namespace GameCore::Cache::Player

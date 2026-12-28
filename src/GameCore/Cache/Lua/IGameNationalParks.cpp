@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Cache/Lua/IGameNationalParks.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Game/NationalParks.hpp"
@@ -39,6 +40,16 @@ void IGameNationalParks::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPossibleParkTiles");
     hks_pushnamedcclosure(L, lEnumerateNationalParks, 0, "lEnumerateNationalParks", 0);
     lua_setfield(L, t, "EnumerateNationalParks");
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27957a0
+int32 IGameNationalParks::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetCount());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

@@ -14,3 +14,12 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerAi::EventStream
+
+namespace GameCore::Cache::PlayerAi::EventStream {
+
+// Linux XP2 RVA 0x27c6720
+const char * Manager::GetName() const {
+    return "AI_Player";
+}
+
+} // namespace GameCore::Cache::PlayerAi::EventStream

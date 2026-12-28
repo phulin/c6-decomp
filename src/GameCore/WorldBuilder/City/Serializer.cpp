@@ -182,3 +182,17 @@ bool Serializer::GetRemappingList(IDatabasePtr, Player::Remapping::RemapList&) {
 }
 
 } // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d5bfa0
+int Serializer::CityIDToSerializedID(const GameCore::Player::CityID & kCityID) {
+    if (kCityID.IsValid()) {
+        auto* city = GameCore::City::CManager::GetCity(kCityID);
+        if (city) return city->GetPlot()->GetIndex();
+        return -1;
+    }
+    return -1;
+}
+
+} // namespace GameCore::WorldBuilder::City

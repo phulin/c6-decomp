@@ -67,3 +67,13 @@ void * PlayerDistricts::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerDistricts::~PlayerDistricts() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8f300
+uint PlayerDistricts::GetSize() const {
+    if (m_pkPlayerDistricts) return m_pkPlayerDistricts->GetList().Size();
+    return m_pkCachePlayerDistricts->GetList().Size();
+}
+
+} // namespace GameCore::Exports

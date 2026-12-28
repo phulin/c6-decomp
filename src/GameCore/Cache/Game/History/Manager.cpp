@@ -89,3 +89,12 @@ Manager::Manager() = default;
 namespace GameCore::Cache::Game::History {
 Manager::~Manager() = default;
 }
+
+namespace GameCore::Cache::Game::History {
+
+// Linux XP2 RVA 0x275e000
+int Manager::GetMomentCount() const {
+    return m_kValues.m_vkMoments.size();
+}
+
+} // namespace GameCore::Cache::Game::History

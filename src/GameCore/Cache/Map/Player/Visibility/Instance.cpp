@@ -191,3 +191,29 @@ const Instance::Layer::EntryType* Instance::GetLayerEntry(uint uiPlotIndex, uint
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x27f4ea0
+bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
+    auto* layer = FindLayer(uiLayerID);
+    if (layer) return layer->GetCount(uiPlotIndex) > 0;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c91920
+bool Instance::IsLayerVisible(int iX, int iY, uint uiLayerID) const {
+    return IsLayerVisible(iX + (iY * m_uiGridWidth), uiLayerID);
+}
+
+// Linux XP2 RVA 0x27aa840
+bool Instance::IsVisible(const GameCore::PlotCoord & kCoord) const {
+    return m_pkPlotVisibilityLayer->GetCount((m_uiGridWidth * kCoord.y) + kCoord.x) > 0;
+}
+
+// Linux XP2 RVA 0x2799370
+bool Instance::IsVisible(int iX, int iY) const {
+    return m_pkPlotVisibilityLayer->GetCount(iX + (iY * m_uiGridWidth)) > 0;
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility

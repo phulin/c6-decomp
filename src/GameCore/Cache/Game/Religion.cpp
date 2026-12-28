@@ -56,3 +56,42 @@ Religion::Religion() = default;
 namespace GameCore::Cache::Game {
 Religion::~Religion() = default;
 }
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2767090
+int Religion::GetMinimumFaithNextPantheon() const {
+    return GameCore::Game::Religion::Get().GetMinimumFaithNextPantheon();
+}
+
+// Linux XP2 RVA 0x2766e90
+void Religion::GetReligions(GameCore::Cache::Game::Religion::ReligionList & kReligions) const {
+    kReligions = m_kValues.m_Religions;
+}
+
+// Linux XP2 RVA 0x2766f60
+bool Religion::HasBeenFounded(GameCore::ReligionTypes eReligion) const {
+    return GameCore::Game::Religion::Get().HasBeenFounded(eReligion);
+}
+
+// Linux XP2 RVA 0x2766f80
+bool Religion::HasBeliefEachType(GameCore::ReligionTypes eReligion, GameCore::PlayerTypes ePlayer) const {
+    return GameCore::Game::Religion::Get().HasBeliefEachType(eReligion, ePlayer);
+}
+
+// Linux XP2 RVA 0x2766fa0
+bool Religion::IsInSomePantheon(GameCore::BeliefTypes eBelief) const {
+    return GameCore::Game::Religion::Get().IsInSomePantheon(eBelief);
+}
+
+// Linux XP2 RVA 0x2767050
+bool Religion::IsNewTypeForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const {
+    return GameCore::Game::Religion::Get().IsNewTypeForReligion(eBelief, eReligion);
+}
+
+// Linux XP2 RVA 0x2767070
+bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const {
+    return GameCore::Game::Religion::Get().IsTooManyForReligion(eBelief, eReligion);
+}
+
+} // namespace GameCore::Cache::Game

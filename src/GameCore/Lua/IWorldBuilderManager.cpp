@@ -59,3 +59,55 @@ int32 IWorldBuilderManager::lSetMod(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d41080
+int32 IWorldBuilderManager::lCanRedo(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().CanRedo());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d41020
+int32 IWorldBuilderManager::lCanUndo(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().CanUndo());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d41120
+int32 IWorldBuilderManager::lClearVisibilityPreviewPlayer(lua_State * L) {
+    GetInstance(L, 1)->ClearVisibilityPreviewPlayer();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d410d0
+int32 IWorldBuilderManager::lEndUndoBlock(lua_State * L) {
+    GetInstance(L, 1)->GetCommandManager().EndBlock();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d41140
+int32 IWorldBuilderManager::lGetWBAdvancedMode(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1)->IsAdvancedMode());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d41050
+int32 IWorldBuilderManager::lRedo(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().Redo());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d410b0
+int32 IWorldBuilderManager::lStartUndoBlock(lua_State * L) {
+    GetInstance(L, 1)->GetCommandManager().StartBlock();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d40ff0
+int32 IWorldBuilderManager::lUndo(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1)->GetCommandManager().Undo());
+    return 1;
+}
+
+} // namespace GameCore::Lua

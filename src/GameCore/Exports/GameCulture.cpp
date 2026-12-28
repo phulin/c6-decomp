@@ -1,0 +1,33 @@
+#include "GameCore/Cache/Game/Culture.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Exports/GameCulture.hpp"
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c87f90
+void GameCulture::Destroy() {
+    DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c88000
+int GameCulture::GetCivicCost(GameCore::CivicTypes eCivic) const {
+    if (m_pkGameCulture) return m_pkGameCulture->GetCivicCost(eCivic, true);
+    if (m_pkCacheGameCulture) return m_pkCacheGameCulture->GetCivicCost(eCivic);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c87fd0
+uint GameCulture::GetNumCivics() const {
+    if (m_pkGameCulture) return m_pkGameCulture->GetNumCivics();
+    if (m_pkCacheGameCulture) return m_pkCacheGameCulture->GetNumCivics();
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c87fa0
+bool GameCulture::HasCivic(GameCore::CivicTypes eCivic) const {
+    if (m_pkGameCulture) return m_pkGameCulture->HasCivic(eCivic);
+    if (m_pkCacheGameCulture) return m_pkCacheGameCulture->HasCivic(eCivic);
+    return false;
+}
+
+} // namespace GameCore::Exports

@@ -54,3 +54,13 @@ int32 IGameHistoryManager::lGetMomentType(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27901f0
+int32 IGameHistoryManager::lGetMomentData(lua_State * L) {
+    ExposeMomentData(L, GetInstance(L, 1, true)->GetMoment(lua_tointeger(L, 2))).Push();
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

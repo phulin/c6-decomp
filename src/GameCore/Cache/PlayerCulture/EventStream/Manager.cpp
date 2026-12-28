@@ -47,3 +47,62 @@ void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
 }
 
 } // namespace GameCore::Cache::PlayerCulture::EventStream
+
+namespace GameCore::Cache::PlayerCulture::EventStream {
+
+// Linux XP2 RVA 0x27cc690
+void Manager::OnCultureChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
+        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
+        PublishUpdate(hEvent, pkEventData->kCity1.GetPlayer());
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27cc5e0
+void Manager::OnGovernmentChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27cc670
+void Manager::OnCivicsUnlocked(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27cc680
+void Manager::OnCultureUpdated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27cc5b0
+void Manager::OnCultureYieldChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27cc5f0
+void Manager::OnGovernmentPolicyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
+        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
+        PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27cc630
+void Manager::OnGovernmentPolicyObsoleted(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
+        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
+        PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27cc5c0
+void Manager::OnPlayerCultureCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x3afc843a) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerCulture::EventStream

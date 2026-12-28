@@ -62,3 +62,37 @@ void * GameGreatPeople::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 GameGreatPeople::~GameGreatPeople() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88420
+bool GameGreatPeople::CanPatronizePerson(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual, GameCore::YieldTypes eYield) {
+    return m_pkGameGreatPeople->CanPatronizePerson(ePlayer, eIndividual, eYield);
+}
+
+// Linux XP2 RVA 0x2c883e0
+bool GameGreatPeople::CanRecruitPerson(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) {
+    return m_pkGameGreatPeople->CanRecruitPerson(ePlayer, eIndividual);
+}
+
+// Linux XP2 RVA 0x2c88400
+bool GameGreatPeople::CanRejectPerson(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) {
+    return m_pkGameGreatPeople->CanRejectPerson(ePlayer, eIndividual);
+}
+
+// Linux XP2 RVA 0x2c88410
+int GameGreatPeople::GetPatronizeCost(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual, GameCore::YieldTypes eYield) {
+    return m_pkGameGreatPeople->GetPatronizeCost(ePlayer, eIndividual, eYield);
+}
+
+// Linux XP2 RVA 0x2c883d0
+int GameGreatPeople::GetRecruitCost(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) {
+    return m_pkGameGreatPeople->GetRecruitCost(ePlayer, eIndividual);
+}
+
+// Linux XP2 RVA 0x2c883f0
+int GameGreatPeople::GetRejectCost(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) {
+    return m_pkGameGreatPeople->GetRejectCost(ePlayer, eIndividual);
+}
+
+} // namespace GameCore::Exports

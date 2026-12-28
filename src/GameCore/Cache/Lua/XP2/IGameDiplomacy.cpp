@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Game/DiplomaticRelations.hpp"
 #include "GameCore/Cache/Lua/XP2/IGameDiplomacy.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -23,6 +24,16 @@ void IGameDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetGrievanceChangePerTurn");
     hks_pushnamedcclosure(L, lGetGrievanceChangeTooltip, 0, "lGetGrievanceChangeTooltip", 0);
     lua_setfield(L, t, "GetGrievanceChangeTooltip");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2812e30
+int32 IGameDiplomacy::lGetGrievanceChangePerTurn(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetGrievanceChangePerTurn(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 3))));
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua::XP2

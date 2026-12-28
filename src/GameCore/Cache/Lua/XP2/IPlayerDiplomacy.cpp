@@ -34,3 +34,13 @@ int32 IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2813970
+int32 IPlayerDiplomacy::lGetGrievancesAgainst(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetGrievancesWithPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP2

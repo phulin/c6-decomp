@@ -68,3 +68,197 @@ void * PlayerCulture::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 PlayerCulture::~PlayerCulture() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8e4b0
+bool PlayerCulture::CanChangeGovernment(GameCore::HashID governmentHash) const {
+    auto* value = GameCore::Definitions::GetGovernmentDefinitions().Find(governmentHash);
+    if (value) {
+        const auto collectionIndex = value->GetCollectionIndex();
+        if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->CanChangeGovernment(GameCore::HashID(collectionIndex));
+        return m_pkPlayerCulture->CanChangeGovernment(static_cast<GameCore::GovernmentTypes>(collectionIndex));
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8eb40
+bool PlayerCulture::CanProgress(GameCore::CivicTypes eCivic) const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->CanProgress(eCivic);
+    return m_pkPlayerCulture->CanProgress(eCivic);
+}
+
+// Linux XP2 RVA 0x2c8e720
+bool PlayerCulture::CanSlotPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) const {
+    auto* value = GameCore::Definitions::GetPolicyDefinitions().Find(ePolicyHash);
+    if (value) return m_pkPlayerCulture->CanSlotPolicy(static_cast<GameCore::PolicyTypes>(value->GetCollectionIndex()), iSlotIndex);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8eb90
+bool PlayerCulture::CivicCompletedThisTurn() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->CivicCompletedThisTurn();
+    return m_pkPlayerCulture->CivicCompletedThisTurn();
+}
+
+// Linux XP2 RVA 0x2c8eb80
+void PlayerCulture::FillCache(GameCore::PlayerCulture::Reflection::Variants1 * pkBuffer) const {
+    if (m_pkPlayerCulture) {
+        GameCore::Cache::Player::Culture::Fill(m_pkPlayerCulture, pkBuffer);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2c8e490
+int PlayerCulture::GetAnarchyTurns(GameCore::GovernmentTypes eGovernment) const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetAnarchyTurns(eGovernment);
+    return m_pkPlayerCulture->GetAnarchyTurns(eGovernment);
+}
+
+// Linux XP2 RVA 0x2c8ebf0
+int PlayerCulture::GetCostToUnlockPolicies() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetCostToUnlockPolicies();
+    return m_pkPlayerCulture->GetCostToUnlockPolicies();
+}
+
+// Linux XP2 RVA 0x2c8e810
+int PlayerCulture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
+    auto* value = GameCore::Definitions::GetPolicyDefinitions().Find(ePolicyHash);
+    if (value) {
+        if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetEnactPolicyCost(GameCore::HashID(value->GetCollectionIndex()));
+        return m_pkPlayerCulture->GetEnactPolicyCost(static_cast<GameCore::PolicyTypes>(value->GetCollectionIndex()));
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2c8e5c0
+int PlayerCulture::GetNumPoliciesUnlocked() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetNumPoliciesUnlocked();
+    return m_pkPlayerCulture->GetNumPoliciesUnlocked();
+}
+
+// Linux XP2 RVA 0x2c8e5a0
+int PlayerCulture::GetNumPolicySlots() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetNumPolicySlots();
+    return m_pkPlayerCulture->GetNumPolicySlots();
+}
+
+// Linux XP2 RVA 0x2c8e360
+int PlayerCulture::GetStaycationers() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetStaycationers();
+    return m_pkPlayerCulture->GetStaycationers();
+}
+
+// Linux XP2 RVA 0x2c8e380
+int PlayerCulture::GetTouristsTo() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetTouristsTo();
+    return m_pkPlayerCulture->GetTouristsTo();
+}
+
+// Linux XP2 RVA 0x2c8e8b0
+int PlayerCulture::GetTurnsLeft(GameCore::CivicTypes eCivic) const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetTurnsLeft(eCivic);
+    return m_pkPlayerCulture->GetTurnsLeft(eCivic);
+}
+
+// Linux XP2 RVA 0x2c8ebd0
+bool PlayerCulture::GovernmentChangeMade() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GovernmentChangeMade();
+    return m_pkPlayerCulture->GovernmentChangeMade();
+}
+
+// Linux XP2 RVA 0x2c8eb60
+bool PlayerCulture::HasCivic(GameCore::CivicTypes eCivic) const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->HasCivic(eCivic);
+    return m_pkPlayerCulture->HasCivic(eCivic);
+}
+
+// Linux XP2 RVA 0x2c8e3e0
+bool PlayerCulture::IsGovernmentUnlocked(GameCore::HashID governmentHash) const {
+    auto* value = GameCore::Definitions::GetGovernmentDefinitions().Find(governmentHash);
+    if (value) {
+        const auto collectionIndex = value->GetCollectionIndex();
+        if (m_pkCachePlayerCulture) {
+            if (m_pkCachePlayerCulture->DoesLockExist(static_cast<GameCore::GovernmentTypes>(collectionIndex))) {
+                if (m_pkCachePlayerCulture->IsGovernmentUnlocked(GameCore::HashID(collectionIndex))) return true;
+                return false;
+            }
+            return true;
+        }
+        if (m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::GovernmentTypes>(collectionIndex))) {
+            if (!m_pkPlayerCulture->IsGovernmentUnlocked(static_cast<GameCore::GovernmentTypes>(collectionIndex))) return false;
+            return true;
+        }
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8e3c0
+bool PlayerCulture::IsInAnarchy() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->IsInAnarchy();
+    return m_pkPlayerCulture->IsInAnarchy();
+}
+
+// Linux XP2 RVA 0x2c8e6d0
+bool PlayerCulture::IsPolicyObsolete(GameCore::HashID ePolicyHash) const {
+    auto* value = GameCore::Definitions::GetPolicyDefinitions().Find(ePolicyHash);
+    if (value) return m_pkPlayerCulture->IsPolicyObsolete(static_cast<GameCore::PolicyTypes>(value->GetCollectionIndex()));
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8e620
+bool PlayerCulture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
+    auto* value = GameCore::Definitions::GetPolicyDefinitions().Find(ePolicyHash);
+    if (value) {
+        const auto collectionIndex = value->GetCollectionIndex();
+        if (m_pkCachePlayerCulture) {
+            if (m_pkCachePlayerCulture->DoesLockExist(static_cast<GameCore::PolicyTypes>(collectionIndex))) {
+                if (m_pkCachePlayerCulture->IsPolicyUnlocked(GameCore::HashID(collectionIndex))) return true;
+                return false;
+            }
+            return true;
+        }
+        if (m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::PolicyTypes>(collectionIndex))) {
+            if (!m_pkPlayerCulture->IsPolicyUnlocked(static_cast<GameCore::PolicyTypes>(collectionIndex))) return false;
+            return true;
+        }
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8ebb0
+bool PlayerCulture::PolicyChangeMade() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->PolicyChangeMade();
+    return m_pkPlayerCulture->PolicyChangeMade();
+}
+
+// Linux XP2 RVA 0x2c8e530
+bool PlayerCulture::RequestChangeGovernment(GameCore::HashID governmentHash) {
+    auto* value = GameCore::Definitions::GetGovernmentDefinitions().Find(governmentHash);
+    if (value) {
+        const auto collectionIndex = value->GetCollectionIndex();
+        if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->RequestChangeGovernment(GameCore::HashID(collectionIndex));
+        return false;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8e7f0
+bool PlayerCulture::RequestClearSlot(int iSlotIndex) {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->RequestClearSlot(iSlotIndex);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c8e780
+bool PlayerCulture::RequestEnactPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) {
+    auto* value = GameCore::Definitions::GetPolicyDefinitions().Find(ePolicyHash);
+    if (value) {
+        if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->RequestEnactPolicy(GameCore::HashID(value->GetCollectionIndex()), iSlotIndex);
+        return false;
+    }
+    return false;
+}
+
+} // namespace GameCore::Exports

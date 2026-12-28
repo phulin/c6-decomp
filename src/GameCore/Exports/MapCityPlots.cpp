@@ -68,3 +68,14 @@ void * MapCityPlots::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 MapCityPlots::~MapCityPlots() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8acc0
+uint MapCityPlots::GetPurchasedPlots(const GameCore::Player::CityID & kID, GameCore::Interfaces::IMapCityPlots1::CityPlotArray & kOutput) const {
+    if (m_pkMapCityPlots) return m_pkMapCityPlots->GetPurchasedPlots(kID, kOutput);
+    if (m_pkCacheMapCityPlots) return m_pkCacheMapCityPlots->GetPurchasedPlots(kID, kOutput);
+    return 0;
+}
+
+} // namespace GameCore::Exports

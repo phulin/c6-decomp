@@ -34,3 +34,15 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::GameGreatPeople::EventStream
+
+namespace GameCore::Cache::GameGreatPeople::EventStream {
+
+// Linux XP2 RVA 0x27593c0
+void Manager::OnGameGreatPeopleCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0xae498b64) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::GameGreatPeople::EventStream

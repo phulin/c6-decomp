@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Lua/XP1/IPlayer.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
@@ -13,6 +14,17 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetCivilianLoyalty");
     hks_pushnamedcclosure(L, lGetGovernors, 0, "lGetGovernors", 0);
     lua_setfield(L, t, "GetGovernors");
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280ed20
+int32 IPlayer::lIsFreeCities(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    lua_pushboolean(L, playerInstance && playerInstance->IsFreeCities());
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua::XP1

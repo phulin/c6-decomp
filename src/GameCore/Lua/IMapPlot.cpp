@@ -895,3 +895,27 @@ int32 IMapPlot::lIsShallowWater(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc8640
+int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, (instance ? instance->GetDefenseModifier() : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc8600
+int32 IMapPlot::lGetMovementCost(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, (instance ? instance->GetMovementCost() : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc7bc0
+int32 IMapPlot::lIsNone(lua_State * L) {
+    lua_pushboolean(L, !GetInstance(L, 0, true));
+    return 1;
+}
+
+} // namespace GameCore::Lua

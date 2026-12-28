@@ -254,3 +254,21 @@ int32 ICity::lSetName(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca1ae0
+int32 ICity::lGetName(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        const auto name = instance->GetName();
+        if (name) {
+            lua_pushstring(L, name);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua

@@ -42,3 +42,15 @@ void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::Compone
 }
 
 } // namespace GameCore::Cache::CityCitizens::EventStream
+
+namespace GameCore::Cache::CityCitizens::EventStream {
+
+// Linux XP2 RVA 0x2710a70
+void Manager::OnCityCitizensCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x878f03af) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::CityCitizens::EventStream

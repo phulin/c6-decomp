@@ -332,3 +332,37 @@ int32 IPlayerCulture::lSetGovernmentChangeConsidered(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a05f0
+int32 IPlayerCulture::lCanChangeGovernmentAtAll(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->CanChangeGovernmentAtAll());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a0680
+int32 IPlayerCulture::lGetProgressingCivic(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetProgressingCivic());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a06b0
+int32 IPlayerCulture::lGetTurnsLeft(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft());
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a06e0
+int32 IPlayerCulture::lGetTurnsToProgressCivic(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft(static_cast<GameCore::CivicTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a0410
+int32 IPlayerCulture::lRequestClearSlot(lua_State * L) {
+    lua_pushboolean(L, GetInstance(L, 1, true)->RequestClearSlot(lua_tointeger(L, 2)));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

@@ -30,3 +30,28 @@ void IMapAreaPortal::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cca8d0
+int32 IMapAreaPortal::lGetEntrancePlotIndex(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, (instance ? instance->GetEntrancePlotIndex() : -1));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cca980
+int32 IMapAreaPortal::lGetExitCount(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, (instance ? instance->GetExitCount() : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cca9c0
+int32 IMapAreaPortal::lGetExitPlotIndex(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, (instance ? instance->GetExitPlotIndex(lua_tointeger(L, 2)) : -1));
+    return 1;
+}
+
+} // namespace GameCore::Lua

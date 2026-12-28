@@ -159,3 +159,33 @@ int32 IGame::lObserverCanSeePlayer(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2787870
+int32 IGame::lGetActivePlayerCount(lua_State * L) {
+    lua_pushinteger(L, GameCore::Player::Processor::GetActivePlayerCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2787190
+int32 IGame::lGetPhaseName(lua_State * L) {
+    const auto currentTurnPhaseName = GetInstance(L, 1)->GetCurrentTurnPhaseName();
+    if (currentTurnPhaseName) {
+        lua_pushstring(L, currentTurnPhaseName);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27871c0
+int32 IGame::lGetPhaseSound(lua_State * L) {
+    const auto currentTurnPhaseSound = GetInstance(L, 1)->GetCurrentTurnPhaseSound();
+    if (currentTurnPhaseSound) {
+        lua_pushstring(L, currentTurnPhaseSound);
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua

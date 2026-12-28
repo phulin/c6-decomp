@@ -35,3 +35,34 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::PlayerReligion::EventStream
+
+namespace GameCore::Cache::PlayerReligion::EventStream {
+
+// Linux XP2 RVA 0x27e6370
+void Manager::OnDistrictChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishReligionCacheUpdate(hEvent, pkEventData->kDistrict1.GetPlayer());
+}
+
+// Linux XP2 RVA 0x27e6420
+void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto player = pkEventData->kUnit1.GetPlayer();
+    if (player == static_cast<GameCore::PlayerTypes>(-1)) {
+        const auto player2 = pkEventData->kCity1.GetPlayer();
+        if (player2 != static_cast<GameCore::PlayerTypes>(-1)) {
+            PublishReligionCacheUpdate(hEvent, player2);
+            return;
+        }
+        return;
+    }
+    PublishReligionCacheUpdate(hEvent, player);
+}
+
+// Linux XP2 RVA 0x27e6350
+void Manager::OnPlayerReligionCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x8618ce6) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+} // namespace GameCore::Cache::PlayerReligion::EventStream

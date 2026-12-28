@@ -77,3 +77,264 @@ void * Plot::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 Plot::~Plot() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c928a0
+void Plot::FillCache(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const {
+    if (m_pkPlot) {
+        GameCore::Cache::Map::Plot::Instance::Fill(m_pkPlot, pkData, false);
+        return;
+    }
+    m_pkCachePlot->Fill(pkData, false);
+}
+
+// Linux XP2 RVA 0x2c92880
+void Plot::FillCache(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
+    if (m_pkPlot) {
+        GameCore::Cache::Map::Plot::Instance::Fill(m_pkPlot, pkData, false);
+        return;
+    }
+    m_pkCachePlot->Fill(pkData, false);
+}
+
+// Linux XP2 RVA 0x2c92840
+void Plot::FillCache(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const {
+    if (m_pkPlot) {
+        GameCore::Cache::Map::Plot::Instance::Fill(m_pkPlot, pkData);
+        return;
+    }
+    m_pkCachePlot->Fill(pkData);
+}
+
+// Linux XP2 RVA 0x2c92860
+void Plot::FillCache(GameCore::Map::Plot::Reflection::Constants1 * pkData) const {
+    if (m_pkPlot) {
+        GameCore::Cache::Map::Plot::Instance::Fill(m_pkPlot, pkData);
+        return;
+    }
+    m_pkCachePlot->Fill(pkData);
+}
+
+// Linux XP2 RVA 0x2c92150
+int Plot::GetAppeal() const {
+    if (m_pkPlot) return m_pkPlot->GetAppeal();
+    return m_pkCachePlot->GetAppeal();
+}
+
+// Linux XP2 RVA 0x2c92740
+GameCore::ContinentTypes Plot::GetContinentType() const {
+    if (m_pkPlot) return m_pkPlot->GetContinentType();
+    return m_pkCachePlot->GetContinentType();
+}
+
+// Linux XP2 RVA 0x2c92190
+GameCore::FeatureTypes Plot::GetFeatureType() const {
+    if (m_pkPlot) return m_pkPlot->GetFeatureType();
+    return m_pkCachePlot->GetFeatureType();
+}
+
+// Linux XP2 RVA 0x2c92380
+GameCore::PlayerTypes Plot::GetImprovementOwner() const {
+    if (m_pkPlot) return m_pkPlot->GetImprovementOwner();
+    return m_pkCachePlot->GetImprovementOwner();
+}
+
+// Linux XP2 RVA 0x2c92360
+GameCore::ImprovementTypes Plot::GetImprovementType() const {
+    if (m_pkPlot) return m_pkPlot->GetImprovementType();
+    return m_pkCachePlot->GetImprovementType();
+}
+
+// Linux XP2 RVA 0x2c92110
+int Plot::GetIndex() const {
+    if (m_pkPlot) return m_pkPlot->GetIndex();
+    return m_pkCachePlot->GetIndex();
+}
+
+// Linux XP2 RVA 0x2c920c0
+GameCore::PlotCoord Plot::GetLocation() const {
+    return GameCore::PlotCoord((m_pkPlot ? m_pkPlot->GetX() : m_pkCachePlot->GetX()), (m_pkPlot ? m_pkPlot : m_pkCachePlot)->GetY());
+}
+
+// Linux XP2 RVA 0x2c92130
+GameCore::PlayerTypes Plot::GetOwner() const {
+    if (m_pkPlot) return m_pkPlot->GetOwner();
+    return m_pkCachePlot->GetOwner();
+}
+
+// Linux XP2 RVA 0x2c92170
+GameCore::ResourceTypes Plot::GetResourceType() const {
+    if (m_pkPlot) return m_pkPlot->GetResourceType();
+    return m_pkCachePlot->GetResourceType();
+}
+
+// Linux XP2 RVA 0x2c92720
+int Plot::GetRiverCrossingCount() const {
+    if (m_pkPlot) return m_pkPlot->GetRiverCrossingCount();
+    return m_pkCachePlot->GetRiverCrossingCount();
+}
+
+// Linux XP2 RVA 0x2c926a0
+GameCore::FlowDirectionTypes Plot::GetRiverEFlowDirection() const {
+    if (m_pkPlot) return m_pkPlot->GetRiverEFlowDirection();
+    return m_pkCachePlot->GetRiverEFlowDirection();
+}
+
+// Linux XP2 RVA 0x2c926c0
+GameCore::FlowDirectionTypes Plot::GetRiverSEFlowDirection() const {
+    if (m_pkPlot) return m_pkPlot->GetRiverSEFlowDirection();
+    return m_pkCachePlot->GetRiverSEFlowDirection();
+}
+
+// Linux XP2 RVA 0x2c926e0
+GameCore::FlowDirectionTypes Plot::GetRiverSWFlowDirection() const {
+    if (m_pkPlot) return m_pkPlot->GetRiverSWFlowDirection();
+    return m_pkCachePlot->GetRiverSWFlowDirection();
+}
+
+// Linux XP2 RVA 0x2c92600
+GameCore::RouteTypes Plot::GetRouteType() const {
+    if (m_pkPlot) return m_pkPlot->GetRouteType();
+    return m_pkCachePlot->GetRouteType();
+}
+
+// Linux XP2 RVA 0x2c921b0
+GameCore::TerrainTypes Plot::GetTerrainType() const {
+    if (m_pkPlot) return m_pkPlot->GetTerrainType();
+    return m_pkCachePlot->GetTerrainType();
+}
+
+// Linux XP2 RVA 0x2c92820
+int Plot::GetUnitCount() const {
+    if (m_pkPlot) return m_pkPlot->GetUnitCount();
+    return m_pkCachePlot->GetUnitCount();
+}
+
+// Linux XP2 RVA 0x2c924c0
+int Plot::GetWorkerCount() const {
+    if (m_pkPlot) return m_pkPlot->GetWorkerCount();
+    return m_pkCachePlot->GetWorkerCount();
+}
+
+// Linux XP2 RVA 0x2c923e0
+bool Plot::IsCanyon() const {
+    if (m_pkPlot) return m_pkPlot->IsCanyon();
+    return m_pkCachePlot->IsCanyon();
+}
+
+// Linux XP2 RVA 0x2c92500
+bool Plot::HasSpecialImprovement() const {
+    if (m_pkPlot) return m_pkPlot->HasSpecialImprovement();
+    return m_pkCachePlot->HasSpecialImprovement();
+}
+
+// Linux XP2 RVA 0x2c92760
+bool Plot::IsCity() const {
+    if (m_pkPlot) return m_pkPlot->IsCity();
+    return m_pkCachePlot->IsCity();
+}
+
+// Linux XP2 RVA 0x2c92780
+bool Plot::IsDistrict() const {
+    if (m_pkPlot) return m_pkPlot->IsDistrict();
+    return m_pkCachePlot->IsDistrict();
+}
+
+// Linux XP2 RVA 0x2c92400
+bool Plot::IsImpassable() const {
+    if (m_pkPlot) return m_pkPlot->IsImpassable();
+    return m_pkCachePlot->IsImpassable();
+}
+
+// Linux XP2 RVA 0x2c924e0
+bool Plot::IsImprovementPillaged() const {
+    if (m_pkPlot) return m_pkPlot->IsImprovementPillaged();
+    return m_pkCachePlot->IsImprovementPillaged();
+}
+
+// Linux XP2 RVA 0x2c92420
+bool Plot::IsLake() const {
+    if (m_pkPlot) return m_pkPlot->IsLake();
+    return m_pkCachePlot->IsLake();
+}
+
+// Linux XP2 RVA 0x2c923c0
+bool Plot::IsMountain() const {
+    if (m_pkPlot) return m_pkPlot->IsMountain();
+    return m_pkCachePlot->IsMountain();
+}
+
+// Linux XP2 RVA 0x2c924a0
+bool Plot::IsNEOfCliff() const {
+    if (m_pkPlot) return m_pkPlot->IsNEOfCliff();
+    return m_pkCachePlot->IsNEOfCliff();
+}
+
+// Linux XP2 RVA 0x2c92640
+bool Plot::IsNEOfRiver() const {
+    if (m_pkPlot) return m_pkPlot->IsNEOfRiver();
+    return m_pkCachePlot->IsNEOfRiver();
+}
+
+// Linux XP2 RVA 0x2c92460
+bool Plot::IsNWOfCliff() const {
+    if (m_pkPlot) return m_pkPlot->IsNWOfCliff();
+    return m_pkCachePlot->IsNWOfCliff();
+}
+
+// Linux XP2 RVA 0x2c92680
+bool Plot::IsNWOfRiver() const {
+    if (m_pkPlot) return m_pkPlot->IsNWOfRiver();
+    return m_pkCachePlot->IsNWOfRiver();
+}
+
+// Linux XP2 RVA 0x2c92440
+bool Plot::IsRiver() const {
+    if (m_pkPlot) return m_pkPlot->IsRiver();
+    return m_pkCachePlot->IsRiver();
+}
+
+// Linux XP2 RVA 0x2c92700
+bool Plot::IsRiverCrossing(GameCore::DirectionTypes eIndex) const {
+    if (m_pkPlot) return m_pkPlot->IsRiverCrossing(eIndex);
+    return m_pkCachePlot->IsRiverCrossing(eIndex);
+}
+
+// Linux XP2 RVA 0x2c925e0
+bool Plot::IsRoute() const {
+    if (m_pkPlot) return m_pkPlot->IsRoute();
+    return m_pkCachePlot->IsRoute();
+}
+
+// Linux XP2 RVA 0x2c92620
+bool Plot::IsRoutePillaged() const {
+    if (m_pkPlot) return m_pkPlot->IsRoutePillaged();
+    return m_pkCachePlot->IsRoutePillaged();
+}
+
+// Linux XP2 RVA 0x2c92800
+bool Plot::IsUnit() const {
+    if (m_pkPlot) return m_pkPlot->IsUnit();
+    return m_pkCachePlot->IsUnit();
+}
+
+// Linux XP2 RVA 0x2c92480
+bool Plot::IsWOfCliff() const {
+    if (m_pkPlot) return m_pkPlot->IsWOfCliff();
+    return m_pkCachePlot->IsWOfCliff();
+}
+
+// Linux XP2 RVA 0x2c92660
+bool Plot::IsWOfRiver() const {
+    if (m_pkPlot) return m_pkPlot->IsWOfRiver();
+    return m_pkCachePlot->IsWOfRiver();
+}
+
+// Linux XP2 RVA 0x2c923a0
+bool Plot::IsWater() const {
+    if (m_pkPlot) return m_pkPlot->IsWater();
+    return m_pkCachePlot->IsWater();
+}
+
+} // namespace GameCore::Exports

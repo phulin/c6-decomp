@@ -22,3 +22,13 @@ const char * IMapRoutes::GetInstanceName() { return "MapRoutes"; }
 uint GameCore::Map::Route::Manager::GetPortalCount() const {
     return m_kMapAreaPortals.GetInstanceCount();
 }
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccc710
+int32 IMapRoutes::lGetPortalCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1)->GetPortalCount());
+    return 1;
+}
+
+} // namespace GameCore::Lua

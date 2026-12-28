@@ -38,3 +38,42 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::Emergency::EventStream
+
+namespace GameCore::Cache::Emergency::EventStream {
+
+// Linux XP2 RVA 0x2728e70
+void Manager::OnEmergencyAvailableParticipant(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishManagerCacheUpdate(hEvent);
+}
+
+// Linux XP2 RVA 0x2728eb0
+void Manager::OnEmergencyPlayerScoreChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishManagerCacheUpdate(hEvent);
+}
+
+// Linux XP2 RVA 0x2728e50
+void Manager::OnEmergencyAvailable(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishManagerCacheUpdate(hEvent);
+}
+
+// Linux XP2 RVA 0x2728e90
+void Manager::OnEmergencyComplete(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishManagerCacheUpdate(hEvent);
+}
+
+// Linux XP2 RVA 0x2728ea0
+void Manager::OnEmergencyRejected(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishManagerCacheUpdate(hEvent);
+}
+
+// Linux XP2 RVA 0x2728e80
+void Manager::OnEmergencyStarted(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishManagerCacheUpdate(hEvent);
+}
+
+// Linux XP2 RVA 0x2728e60
+void Manager::OnEmergencyCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    Process(static_cast<GameCore::Cache::Emergency::EventStream::Type>(kEvent.kStreamID.hType), kEvent.kStreamID.uiID);
+}
+
+} // namespace GameCore::Cache::Emergency::EventStream

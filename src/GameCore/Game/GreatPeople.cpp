@@ -1473,3 +1473,16 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Gam
 namespace GameCore::Game {
 GreatPeople::~GreatPeople() = default;
 }
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29d0d70
+void GreatPeople::GetEarnConditionsText(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual, ::String::Basic & sText) const {
+    sText.Empty();
+    if (eIndividual != static_cast<GameCore::GreatPersonIndividualTypes>(-1)) {
+        CanEverEarnIndividual(ePlayer, eIndividual, &sText);
+        return;
+    }
+}
+
+} // namespace GameCore::Game

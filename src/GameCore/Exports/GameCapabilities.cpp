@@ -61,3 +61,13 @@ void * GameCapabilities::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 GameCapabilities::~GameCapabilities() = default;
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x293b290
+bool GameCapabilities::HasCapability(const char * pszCapability) const {
+    if (m_pkGameCapabilities) return m_pkGameCapabilities->HasCapability(pszCapability);
+    return false;
+}
+
+} // namespace GameCore::Exports

@@ -66,3 +66,12 @@ int32 ICityDistricts::lHasDistrict(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca49e0
+int32 ICityDistricts::lGetDistrict(lua_State * L) {
+    return lGetDistrictByType(L);
+}
+
+} // namespace GameCore::Lua

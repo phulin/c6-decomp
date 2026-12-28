@@ -34,3 +34,48 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::Cache::ObjectPairing::EventStream
+
+namespace GameCore::Cache::ObjectPairing::EventStream {
+
+// Linux XP2 RVA 0x27c4ed0
+void Manager::OnCacheUpdate(const GameCore::Events::CacheEventData & kEvent) {
+    if (kEvent.kStreamID.hType == 0x65f98bc8) {
+        Process(kEvent.kStreamID.uiID);
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x27c4e20
+void Manager::OnObjectPairingEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    GameCore::Player::ComponentID componentID;
+    GameCore::Player::ComponentID componentID2;
+    if (pkEventData->iData1 != 70) {
+        if (pkEventData->iData1 != 3) {
+            if (pkEventData->iData1 == 1) {
+                componentID = pkEventData->kUnit1;
+                if (pkEventData->iData2 != 3) {
+                    if (pkEventData->iData2 == 1) componentID2 = pkEventData->kUnit2;
+                } else {
+                    componentID2 = pkEventData->kDistrict1;
+                }
+            }
+        } else {
+            componentID = pkEventData->kDistrict1;
+            if (pkEventData->iData2 != 3) {
+                if (pkEventData->iData2 == 1) componentID2 = pkEventData->kUnit1;
+            } else {
+                componentID2 = pkEventData->kDistrict2;
+            }
+        }
+    } else {
+        componentID = pkEventData->kComponentID1;
+        if (pkEventData->iData2 != 3) {
+            if (pkEventData->iData2 == 1) componentID2 = pkEventData->kUnit1;
+        } else {
+            componentID2 = pkEventData->kDistrict2;
+        }
+    }
+    Publish(hEvent, pkEventData->hSubType, componentID, componentID2);
+}
+
+} // namespace GameCore::Cache::ObjectPairing::EventStream
