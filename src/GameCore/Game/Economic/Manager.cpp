@@ -106,7 +106,6 @@
 #include "au/GameCore/Game/Economic/Manager.cpp.h"
 #include <algorithm>
 
-extern template const char* const String::Base<String::UTF8>::EmptyString;
 
 namespace GameCore {
 extern GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;

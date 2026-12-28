@@ -42,7 +42,7 @@ void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DefaultValue("false");
     info.Argument("UnitType")
         .Description("If defined, the player must possess at least 1 'UnitType' or (if IgnoreCities is false) the player must possess at least one city.")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNIT")
         .DefaultValue("UNIT_SETTLER");
 }

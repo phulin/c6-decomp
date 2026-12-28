@@ -17,7 +17,8 @@ namespace GameCore::Unit {
 int Instance::GetCombat(bool bIgnoreEmbarked) const {
     const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
     const GameCore::Definition::Unit* pkDefinition = GetDefinition();
-    int iCombatStrength = pkDefinition ? pkDefinition->GetCombat() : 0;
+    int iCombatStrength = 0;
+    if (pkDefinition) iCombatStrength = pkDefinition->GetCombat();
     if (pkDefinition && pkDefinition->IsUseMaxMeleeTrainedStrength()) {
         if (Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained() > iCombatStrength) {
             iCombatStrength = Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained();
@@ -54,7 +55,8 @@ int Instance::GetRangedCombat() const {
     const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
     const GameCore::Definition::Unit* pkDefinition = GetDefinition();
     int iModifier = GetCombatModifiers().GetRangedStrengthModifier();
-    int iRangedStrength = pkDefinition ? pkDefinition->GetRangedCombat() : 0;
+    int iRangedStrength = 0;
+    if (pkDefinition) iRangedStrength = pkDefinition->GetRangedCombat();
     if (iModifier < 0) iModifier = 0;
     iRangedStrength += iModifier;
     if (iRangedStrength > 0) {
@@ -75,7 +77,8 @@ int Instance::GetRangedCombat() const {
 // Linux XP2 RVA 0x2c288d0
 int Instance::GetBombardCombat() const {
     const GameCore::Definition::Unit* pkDefinition = GetDefinition();
-    int iBombardStrength = pkDefinition ? pkDefinition->GetBombard() : 0;
+    int iBombardStrength = 0;
+    if (pkDefinition) iBombardStrength = pkDefinition->GetBombard();
     int iModifier = GetCombatModifiers().GetBombardStrengthModifier();
     if (iModifier < 0) iModifier = 0;
     iBombardStrength += iModifier;

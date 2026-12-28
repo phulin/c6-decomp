@@ -61,8 +61,7 @@ bool DiplomacyAgendaTrieuDefender::Apply(const GameEffects::PlayerReference & ob
         SetIncrementValue(1);
         SetIncrementTurns(m_incrementPeace);
     }
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

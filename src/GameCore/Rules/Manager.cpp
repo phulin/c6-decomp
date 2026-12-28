@@ -100,8 +100,8 @@ void Manager::Register(const char* name, CreateRuleFunc creator) {
     }
     Entry entryForNewRule;
     entryForNewRule.m_uiID = id;
-    entryForNewRule.m_szID = name;
     entryForNewRule.m_kCreator = creator;
+    entryForNewRule.m_szID = name;
     m_kRegistry.push_back(std::move(entryForNewRule));
 }
 

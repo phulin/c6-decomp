@@ -105,8 +105,6 @@
 #include "au/GameCore/Player/Units.cpp.h"
 
 namespace Types {
-extern template const GameCore::UnitTypes& Vector<GameCore::UnitTypes, LinearAlloc::Default<1, 0>>::operator[](size_t) const;
-extern template const bool& Vector<bool, LinearAlloc::Default<1, 0>>::operator[](size_t) const;
 }
 
 namespace Platform { int strcmp(const char*, const char*); }

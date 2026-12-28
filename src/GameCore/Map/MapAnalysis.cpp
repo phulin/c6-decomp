@@ -236,11 +236,10 @@ bool MapAnalysis::onSegment(const GameCore::PlotCoord& a,
     const int projectedX = x.x * 2 + x.y;
     const int projectedY = y.x * 2 + y.y;
     const int projected = a.y + a.x * 2;
-    if (projected <= (projectedX > projectedY ? projectedX : projectedY) &&
+    return projected <= (projectedX > projectedY ? projectedX : projectedY) &&
         projected >= (projectedX < projectedY ? projectedX : projectedY) &&
         a.y <= (x.y > y.y ? x.y : y.y) &&
-        a.y >= (x.y < y.y ? x.y : y.y)) return true;
-    return false;
+        a.y >= (x.y < y.y ? x.y : y.y) ? true : false;
 }
 
 // Linux XP2 RVA 0x2cf1890
@@ -309,7 +308,7 @@ void MapAnalysis::AnalyzeWholeMap() {
 
     const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
     if (!map) return;
-    if (map->GetGridWidth() > 106 || map->GetGridHeight() >= 67)
+    if (map->GetGridWidth() > 106 || map->GetGridHeight() > 66)
         CircumCircleFunc = CircumCircleRanged;
     else
         CircumCircleFunc = CircumCircleStd;

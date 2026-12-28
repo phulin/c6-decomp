@@ -91,8 +91,7 @@ bool DiplomacyAgendaEnvironment::DiplomacySimpleEffect_Initialize(const GameEffe
 // Linux XP2 RVA 0x2361eb0
 bool DiplomacyAgendaEnvironment::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     SetModifierValue(CalculateScore(object->GetID()));
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

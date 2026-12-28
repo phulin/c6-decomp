@@ -254,7 +254,7 @@ void Instance::OnBuildingRemoved(GameCore::BuildingTypes eBuilding,
                                  bool bWasCompleted) {
     const auto* buildingDefinition = GameCore::Definitions::GetBuildingDefinitions().At(
         static_cast<std::uint32_t>(eBuilding));
-    if (!pkCity || !buildingDefinition) return;
+    if (!buildingDefinition || !pkCity) return;
     const auto* buildingDefXp2 = GameCore::Definitions::GetBuilding_XP2Definitions().Find(
         buildingDefinition->GetBuildingTypeHash());
     if (!buildingDefXp2 || !buildingDefXp2->IsBlocksCoastalFlooding()) return;
@@ -600,7 +600,7 @@ GameCore::DirectionTypes Instance::GetCanalWonderDirection(const GameCore::Map::
             return static_cast<GameCore::DirectionTypes>(-1);
     }
 
-    for (int d = 0; d < 3; ++d) {
+    for (uint d = 0; d < 3; ++d) {
         const auto* a = kMap.GetAdjacentPlot(pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(d));
         if (!a) continue;
         const bool bCurrentTileWater = a->IsShallowWater() || (a->GetOwner() == eOwner &&

@@ -462,7 +462,7 @@ bool CivKnowledge::GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::M
             info.push_back(ArmyUnitInfo(GameCore::UnitTypes(int(i)), unit.Location));
         }
     }
-    return info.size() != 0;
+    return info.size() > 0;
 }
 
 // Linux XP2 RVA 0x2001b60
@@ -554,11 +554,11 @@ AutoVariableString CivKnowledge::toString() const {
     AutoVariableString text;
     text.sprintf("Player %d, Cities: ", m_owner);
     text << m_knownCities;
-    for (size_t player = 0; player < 64; ++player) {
+    for (int player = 0; player < 64; ++player) {
         text.append_sprintf("Army %d: ", static_cast<int>(player));
         text << m_playerArmies[player];
     }
-    for (size_t player = 0; player < 64; ++player) {
+    for (int player = 0; player < 64; ++player) {
         text.append_sprintf("Player Knowledge %d: %3.1f",
         static_cast<int>(player), m_playerKnowledge[player].VictoryProgress().AsFloat());
         text.append_sprintf("War %d: %3.1f of %3.1f", m_warKnowledge[player].Opponent(),

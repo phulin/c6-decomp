@@ -122,7 +122,6 @@
 #include "au/GameCore/AI/Military.cpp.h"
 
 // Military.cpp copies the fixed-point member through the external constructor (0x215975c).
-extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 // (conversion instantiation removed)
 // (conversion instantiation removed)
@@ -226,7 +225,7 @@ void Military::EndNonwarOperations() {
         if (operation.GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) continue;
         if (operation.IsReady()) continue;
         if (m_player->GetDiplomacy().IsAtWarWith(operation.GetEnemyPlayer())) continue;
-        if (static_cast<int>(operation.GetOpDef().Priority) > 3) continue;
+        if (static_cast<int>(operation.GetOpDef().Priority) >= 4) continue;
         operation.Uninitialize();
     }
 }
@@ -416,11 +415,11 @@ GameCore::AI::Operation::Operation* Military::StartEmergencyOperation(
                 operation.SetIsEmergency(true);
                 GameCore::AI::BehaviorTree::BehaviorTree* tree =
                     m_player->GetBehaviorTreeManager().FindById(operation.GetTreeManagerId());
-                if (tree) {
-                    tree->ChangeOwnerName("Emergency Op");
-                    tree->SetRecruitPriority(
-                        GameCore::AI::Control::ControlPriority::CP_STRATEGIC_PRIORITY);
-                }
+                if (!tree) continue;
+                tree->ChangeOwnerName("Emergency Op");
+                tree->SetRecruitPriority(
+                    GameCore::AI::Control::ControlPriority::CP_STRATEGIC_PRIORITY);
+            
             }
             return nullptr;
         }
@@ -952,7 +951,7 @@ void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
     GameCore::Player::Units& units = m_player->EditUnits();
     for (auto& unit : units) {
         if (!unit.IsCombat()) continue;
-        if (unit.GetExperience().GetLevel() < 3) continue;
+        if (unit.GetExperience().GetLevel() <= 2) continue;
         if (!(unit.GetExperience().GetVeteranName() ==
               String::Base<String::UTF8>::EmptyString)) continue;
 

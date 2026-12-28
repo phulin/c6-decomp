@@ -188,7 +188,7 @@ bool Manager::DestroyUnit(Instance* unit, bool delayDeletion) {
 
     const auto layer = unit->GetLocationLayer();
     const auto& map = Map::GetInstance();
-    for (int direction = 0; 6 > direction; ++direction) {
+    for (int direction = 0; direction < 6; ++direction) {
         const auto* adjacent = map.GetAdjacentPlot(unit->GetLocation(), static_cast<DirectionTypes>(direction));
         if (!adjacent) continue;
         const auto& occupants = map.GetUnits().GetUnits(adjacent->GetLocation(), layer);
@@ -347,10 +347,8 @@ bool Manager::AreTheSameType(UnitTypes firstType, UnitTypes secondType) const {
     if (firstDomain != secondDomain || firstDomain == DomainTypes::HASH_DOMAIN_AIR) return false;
     if (first->IsMakeTradeRoute() || second->IsMakeTradeRoute()) return false;
     if (AreSameFormationClass(first, second)) return true;
-    bool bUnit1Combat = true;
-    if (first->GetCombat() <= 0) bUnit1Combat = first->GetRange() > 0;
-    bool bUnit2Combat = true;
-    if (second->GetCombat() <= 0) bUnit2Combat = second->GetRange() > 0;
+    bool bUnit1Combat = (first->GetCombat() <= 0) ? first->GetRange() > 0 : true;
+    bool bUnit2Combat = (second->GetCombat() <= 0) ? second->GetRange() > 0 : true;
     if (bUnit2Combat == bUnit1Combat && AreSameFormationClass(first, second)) return true;
     return false;
 }

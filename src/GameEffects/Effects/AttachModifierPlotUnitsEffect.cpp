@@ -36,7 +36,7 @@ void AttachModifierPlotUnitsEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.CommonName("Attach Modifier");
     info.Description("Attach a modifier of the specified ID to units in the supplied plot.");
     info.Argument("ModifierId")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
 }
 

@@ -149,7 +149,7 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
                                     m_aaiFrac[(iX + 1) << iPass][iY << iPass]) >> 1;
                             iSum += random.Get(1 << (8 - iSmooth + iPass), "Fractal Gen 3");
                             iSum -= 1 << (7 - iSmooth + iPass);
-                            iSum = std::min(255, std::max(0, iSum));
+                            iSum = (255 > std::max(0, iSum) ? std::max(0, iSum) : 255);
                             m_aaiFrac[iX << iPass][iY << iPass] = iSum;
                         }
                     } else if ((iY << iPass) & iScreen) {
@@ -214,14 +214,14 @@ int Instance::GetHeight(int iX, int iY) {
     if (iLowY >= m_iFracY) iLowY = m_iFracY - 1;
     if (static_cast<unsigned int>(iLowX | iLowY) > 255) return 0;
 
-    int iErrY = iScaledY - iLowY * 1000;
     int iErrX = iScaledX - iLowX * 1000;
+    int iErrY = iScaledY - iLowY * 1000;
     int iSum = (1000 - iErrX) * (1000 - iErrY) * m_aaiFrac[iLowX][iLowY];
     iSum += iErrX * (1000 - iErrY) * m_aaiFrac[iLowX + 1][iLowY];
     iSum += (1000 - iErrX) * iErrY * m_aaiFrac[iLowX][iLowY + 1];
     iSum += iErrX * iErrY * m_aaiFrac[iLowX + 1][iLowY + 1];
     int iHeight = iSum / 1000000;
-    iHeight = std::min(255, std::max(0, iHeight));
+    iHeight = (255 > std::max(0, iHeight) ? std::max(0, iHeight) : 255);
     if (m_iFlags & 4) {
         return iHeight * 100 / 256;
     } else {

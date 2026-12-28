@@ -114,11 +114,10 @@ void Agreements::Revoke() {
 
 // Linux XP2 RVA 0x2c6bcc0
 bool Agreements::IsEquivalent(const Instance& other) const {
-    bool equivalent = true;
     if (!Instance::IsEquivalent(other) &&
         (!IsBidirectional() || GetType() != other.GetType() || GetSubType() != other.GetSubType()))
-        equivalent = false;
-    return equivalent;
+        return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2c6bd30
@@ -275,9 +274,7 @@ GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
         } else if (IsActionTypeAlliance(GetAgreementType())) {
             AllianceTypes iIndex = GameCore::Types::GetIndex(
                 static_cast<AllianceTypes>(static_cast<int>(GetValueType())));
-            if (iIndex == AllianceTypes::NO_ALLIANCE) {
-                eResult = ValidationResult::MISSING_DEPENDENCY;
-            } else {
+            if (iIndex != AllianceTypes::NO_ALLIANCE) {
                 Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
                 Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
                 if (kFromPlayer.GetDiplomacy().GetPlayerWithAllianceType(iIndex) != PlayerTypes::NO_PLAYER ||
@@ -285,6 +282,8 @@ GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
                     !kFromPlayer.GetDiplomacy().HasDeclaredFriendship(GetToPlayer())) {
                     eResult = ValidationResult::INVALID;
                 }
+            } else {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
             }
         } else if (GetAgreementType() == AgreementTypes::JOINT_WAR) {
             PlayerTypes eWarWithPlayer = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
@@ -312,10 +311,8 @@ GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
                 !Player::Manager::GetInstance().IsAlive(eWarWithPlayer) ||
                 !Player::Manager::GetInstance().IsMajor(eWarWithPlayer)) {
                 eResult = ValidationResult::MISSING_DEPENDENCY;
-            } else if (gameDiplomacy.IsAtWar(GetFromPlayer(), eWarWithPlayer) ||
+            } else if (!gameDiplomacy.IsAtWar(GetFromPlayer(), eWarWithPlayer) ||
                        !gameDiplomacy.IsAtWar(GetToPlayer(), eWarWithPlayer)) {
-                eResult = ValidationResult::INVALID;
-            } else {
                 const Player::Instance& kFromPlayer =
                     Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
                 const Player::Instance& kToPlayer =
@@ -324,6 +321,8 @@ GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
                 if (!kFromPlayer.GetDiplomacy().IsDealItemValid(*this)) {
                     eResult = ValidationResult::INVALID;
                 }
+            } else {
+                eResult = ValidationResult::INVALID;
             }
         }
     }
@@ -636,7 +635,7 @@ void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkFor
 
 // Linux XP2 RVA 0x2c6d1f0
 const char* Agreements::GetSubTypeNameID(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         const char* pszName = GameCore::Types::GetDisplayName(
             static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()));
@@ -724,7 +723,7 @@ void Agreements::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) con
 
 // Linux XP2 RVA 0x2c6d1b0
 const char* Agreements::GetSubTypeID(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         const char* pszName = GameCore::Types::GetName(
             static_cast<GameCore::AI::DiplomaticActions>(GetAgreementType()));
@@ -781,7 +780,7 @@ const char* Agreements::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize)
 
 // Linux XP2 RVA 0x2c6b6e0
 const char* Agreements::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (!pszBuffer) return pszBuffer;
+    if (pszBuffer <= 0) return pszBuffer;
     *pszBuffer = '\0';
     switch (GetAgreementType()) {
     case AgreementTypes::MAKE_PEACE:

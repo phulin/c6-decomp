@@ -28,8 +28,9 @@ bool GameEffects::Objects::Congress::IsTemporary() const { return false; }
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e9a20
+static const GameEffects::ModifierObjectTypeId Congress_TypeId = {0x4cc798de, 0x25c9, 0x41ea, {0x8a, 0xad, 0xaa, 0x5f, 0xc2, 0x5f, 0xdc, 0xf7}};
 GameEffects::ModifierObjectTypeId Congress::GetTypeId() const {
-    return {0x4cc798de, 0x25c9, 0x41ea, {0x8a, 0xad, 0xaa, 0x5f, 0xc2, 0x5f, 0xdc, 0xf7}};
+    return Congress_TypeId;
 }
 
 // Linux XP2 RVA 0x23e9a40

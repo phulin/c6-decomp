@@ -33,7 +33,7 @@ void AttachUnitModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Attach a modifier of the specified ID to the object.");
     info.SubjectInterface<GameEffects::IUnitInterface>();
     info.Argument("ModifierId")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
 }
 

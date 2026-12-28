@@ -26,12 +26,12 @@ const char * CityGrantHero::GetTypeName() { return "EFFECT_CITY_GRANT_HERO"; }
 void CityGrantHero::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("HeroClassType")
         .Description("The Hero Class to grant.")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_HEROCLASS")
         .IsRequired();
     info.Argument("LocationBuildingType")
         .Description("The Building in the city that the Hero will spawn at and be linked with.")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_BUILDING")
         .IsRequired();
 }

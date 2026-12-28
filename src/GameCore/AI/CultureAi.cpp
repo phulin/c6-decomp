@@ -424,7 +424,7 @@ void CultureAi::VoteForWorldCongressResolution(GameCore::Congress::Manager& cong
     }
     {
         const GameCore::FixedPoint xOne(1);
-        iTotalCost = std::max(iTotalCost, 1);
+        iTotalCost = std::max(1, iTotalCost);
         xTotalValue = std::max(xTotalValue, xOne);
     }
     int iRemainingFavor = iFavor;
@@ -573,7 +573,7 @@ void CultureAi::BidOnWorldCongressResolution(GameCore::Congress::Manager& congre
                                              *m_player, static_cast<PlayerTypes>(pDiscussion->GetTarget()), bIgnoreFavored);
             }
         }
-        const int iMaxVotes = std::max(0, GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(std::max(iFavor, 0)));
+        const int iMaxVotes = std::max(0, GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(std::max(0, iFavor)));
         int iVotes = std::max(
             1, std::min(iMaxVotes, GameCore::Rules::Economic::Get().GetMaxVoteswithFavor(xValue.Abs().AsInt() / 2)));
         int iSide = xValue > 0;
@@ -606,20 +606,20 @@ void CultureAi::BidOnWorldCongressResolution(GameCore::Congress::Manager& congre
             if (!pBlocker) {
                 congress.SubmitVotes(m_player->GetID(), *pDiscussion, iSignedVotes);
                 iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
-            } else if (bUpvote) {
-                if (!pBlocker->IsNoUpvote()) {
-                    congress.SubmitVotes(m_player->GetID(), *pDiscussion, iSignedVotes);
-                    iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
-                } else if (!pBlocker->IsNoDownvote()) {
-                    congress.SubmitVotes(m_player->GetID(), *pDiscussion, -1);
-                    iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
-                }
-            } else {
+            } else if (!bUpvote) {
                 if (!pBlocker->IsNoDownvote()) {
                     congress.SubmitVotes(m_player->GetID(), *pDiscussion, iSignedVotes);
                     iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
                 } else if (!pBlocker->IsNoUpvote()) {
                     congress.SubmitVotes(m_player->GetID(), *pDiscussion, 1);
+                    iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+                }
+            } else {
+                if (!pBlocker->IsNoUpvote()) {
+                    congress.SubmitVotes(m_player->GetID(), *pDiscussion, iSignedVotes);
+                    iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
+                } else if (!pBlocker->IsNoDownvote()) {
+                    congress.SubmitVotes(m_player->GetID(), *pDiscussion, -1);
                     iFavor = Player::Congress::Get(m_player->GetID()).GetDiplomaticFavor();
                 }
             }

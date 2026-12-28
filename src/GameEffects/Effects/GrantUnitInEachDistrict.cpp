@@ -43,7 +43,7 @@ void GrantUnitInEachDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("bool")
         .DefaultValue("True");
     info.Argument("UnitType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
     info.Argument("UniqueOverride")

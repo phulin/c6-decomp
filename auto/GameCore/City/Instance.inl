@@ -95,12 +95,12 @@ inline void Instance::ChangeExtraYieldPerPopulation(GameCore::YieldTypes eYield,
 }
 namespace GameCore::City {
 inline void Instance::ChangeMaxUnitLevel(int iDelta) {
-    m_iMaxUnitLevel = m_iMaxUnitLevel.get() + iDelta;
+    m_iMaxUnitLevel += iDelta;
 }
 }
 namespace GameCore::City {
 inline void Instance::ChangeWonderGrantEnvoys(int iDelta) {
-    m_iWonderEnvoy = m_iWonderEnvoy.get() + iDelta;
+    m_iWonderEnvoy += iDelta;
 }
 }
 namespace GameCore::City {
@@ -150,7 +150,7 @@ inline int Instance::GetYieldModifierFromFaithCity(GameCore::YieldTypes eYield) 
 }
 namespace GameCore::City {
 inline void Instance::ChangeAttacksPerTurn(int iDelta) {
-    m_iAttacksPerTurn = m_iAttacksPerTurn.get() + iDelta;
+    m_iAttacksPerTurn += iDelta;
 }
 }
 namespace GameCore::City {
@@ -160,7 +160,7 @@ inline int Instance::GetAttacksPerTurn() const {
 }
 namespace GameCore::City {
 inline void Instance::ChangeGreatPersonPointBonusPercent(int iDelta) {
-    m_iGreatPersonPointBonusPercent = m_iGreatPersonPointBonusPercent.get() + iDelta;
+    m_iGreatPersonPointBonusPercent += iDelta;
 }
 }
 namespace GameCore::City {
@@ -190,7 +190,7 @@ inline int Instance::GetYieldPerFlood(GameCore::YieldTypes eYield) const {
 }
 namespace GameCore::City {
 inline void Instance::ChangeEspionageDefenseBonus(int iDelta) {
-    m_iEspionageDefenseBonus = m_iEspionageDefenseBonus.get() + iDelta;
+    m_iEspionageDefenseBonus += iDelta;
 }
 }
 namespace GameCore::City {

@@ -190,9 +190,9 @@ bool UnitRequestContract::Validate(const GameCore::AI::Economic & controller) co
         return unit->GetPurchaseYieldHash() == 0xb761634a;
     }
     if (m_desiredBuilding != static_cast<BuildingTypes>(-1)) {
-        if (!Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->IsRequiresPlacement()) return Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetPurchaseYieldHash() ==
+        if (Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->IsRequiresPlacement()) return false;
+        return Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetPurchaseYieldHash() ==
                0xb761634a;
-        return false;
     }
     return false;
 }

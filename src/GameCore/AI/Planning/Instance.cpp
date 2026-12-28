@@ -150,15 +150,12 @@ void Instance::DoCombatSimulations() {
         int attackDamage = std::max(
             simulatedCombat.GetDamageTo(GameCore::Combat::MEMBER_DEFENDER),
             simulatedCombat.GetDefenseDamageTo(GameCore::Combat::MEMBER_DEFENDER));
-        if (targetInfo.TargetType == GameCore::AI::TARGET_CIVILIAN) attackDamage = 150;
-        if (targetInfo.TargetType == GameCore::AI::TARGET_TRADER) attackDamage = 150;
+        if (targetInfo.TargetType == GameCore::AI::TARGET_CIVILIAN || targetInfo.TargetType == GameCore::AI::TARGET_TRADER) attackDamage = 150;
 
         const int attackSelfDamage = simulatedCombat.GetDamageTo(GameCore::Combat::MEMBER_ATTACKER);
         const bool simulatedReligiousCombat = simulatedCombat.GetType() == GameCore::CombatTypes::COMBAT_RELIGIOUS;
         if (!simulatedReligiousCombat) {
-            const int religiousDamage = static_cast<int>(static_cast<float>(hitPointsToKill) * 1.5f);
-            if (targetInfo.TargetType == GameCore::AI::TARGET_RELIGIOUS_UNIT) attackDamage = religiousDamage;
-            if (targetInfo.TargetType == GameCore::AI::TARGET_TRADER) attackDamage = religiousDamage;
+            if (targetInfo.TargetType == GameCore::AI::TARGET_RELIGIOUS_UNIT || targetInfo.TargetType == GameCore::AI::TARGET_TRADER) attackDamage = static_cast<int>(static_cast<float>(hitPointsToKill) * 1.5f);
         }
 
         targetInfo.ExpectedDamage[0] = attackDamage;

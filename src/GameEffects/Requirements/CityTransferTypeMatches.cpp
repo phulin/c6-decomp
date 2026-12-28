@@ -31,7 +31,7 @@ void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Requirement for filtering city acquisitions by type");
     info.Argument("TransferType")
         .Description("BY_COMBAT, BY_GIFT, BY_LIBERATION, BY_CULTURAL_IDENTITY, BY_SETTLER")
-        .ArgumentType("text");
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT);
 }
 
 // Linux XP2 RVA 0x2377a20

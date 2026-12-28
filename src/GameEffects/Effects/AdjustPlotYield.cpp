@@ -33,7 +33,7 @@ void AdjustPlotYield::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Adjusts the yield of a given plot by the specified values.");
     info.Argument("YieldType")
         .Description("One or more yield types separated by a comma.")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
     info.Argument("Amount")

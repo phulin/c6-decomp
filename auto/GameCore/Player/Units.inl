@@ -61,7 +61,7 @@ inline RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Unit
 }
 namespace GameCore::Player {
 inline void Units::ChangeExtraSpreadCharges(int iChange) {
-    m_iExtraSpreadCharges = m_iExtraSpreadCharges.get() + iChange;
+    m_iExtraSpreadCharges += iChange;
 }
 }
 inline bool GameCore::Player::Units::IsSettlingDisabled() const { return m_bNoSettlingCities.get(); }

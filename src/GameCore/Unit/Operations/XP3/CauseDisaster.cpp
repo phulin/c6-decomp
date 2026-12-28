@@ -81,7 +81,7 @@ bool CauseDisaster::CanStart(const GameCore::Unit::Instance * pkUnit,
 
         canStart = GameCore::Game::RandomEvents::Get().IsPossibleToTriggerEventForTile(
             pkUnit->GetOwner(), pkPlot->GetIndex());
-        if (canStart) return canStart;
+        if (canStart > 0) return canStart;
         if (pkResults) {
             const auto text = Localization::Lookup("LOC_ACTIVATE_BLOCKER_NOT_VALID_DISASTER_TILE");
             GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);

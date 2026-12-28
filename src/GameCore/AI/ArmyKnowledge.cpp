@@ -33,9 +33,9 @@ void ArmyKnowledge::IncrementTurn() {
     for (auto& units : m_armySize) {
         auto* info = units.begin();
         while (info != units.end()) {
-            if (!info) {
+            if (info <= 0) {
                 ++info;
-            } else if (info->TurnsSinceObservation++ >= 21) {
+            } else if (info->TurnsSinceObservation++ > 20) {
                 info = units.erase(info);
             } else {
                 ++info;

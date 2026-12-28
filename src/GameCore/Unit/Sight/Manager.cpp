@@ -56,7 +56,7 @@ uint Manager::GetSightPlotBufferSize(int iSightRange) {
 void Manager::UpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc, bool bAddToMap) {
     PlotArray kTempSightPlotsArray;
     if (!bAddToMap) {
-        if (pkInstance->m_kSightPlots.get().size() != 0) {
+        if (pkInstance->m_kSightPlots.get().size() > 0) {
             const GameCore::PlotCoord kPrevLoc = GameCore::Map::GetInstance().GetPlotXY(pkInstance->m_kSightPlots.get().front().m_uiIndex);
             DoUpdateMap(pkInstance, kPrevLoc, pkInstance->m_kSightPlots.get(), false);
             pkInstance->m_kSightPlots.edit().clear();
@@ -72,7 +72,7 @@ void Manager::UpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::Pl
             DoUpdateMap(pkInstance, kLoc, kTempSightPlotsArray, true);
         }
 
-        if (pkInstance->m_kSightPlots.get().size() != 0) {
+        if (pkInstance->m_kSightPlots.get().size() > 0) {
             const GameCore::PlotCoord kPrevLoc =
                 GameCore::Map::GetInstance().GetPlotXY(pkInstance->m_kSightPlots.get().front().m_uiIndex);
             DoUpdateMap(pkInstance, kPrevLoc, pkInstance->m_kSightPlots.get(), false);

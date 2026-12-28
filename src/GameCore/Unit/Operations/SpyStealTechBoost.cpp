@@ -309,33 +309,34 @@ TechTypes SpyStealTechBoost::StealBoosts(Unit::Instance * pkUnit) {
 
     for (int iI = -1; iI < iNumToSteal; ++iI) {
         const auto eTechBoostToSteal = FindBestBoostToSteal(pkUnit->GetOwner(), pkCity->GetOwner());
-        if (eTechBoostToSteal == static_cast<TechTypes>(-1)) continue;
-        if (iI == -1) eReturnValue = eTechBoostToSteal;
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditTechs().TriggerBoost(
-            eTechBoostToSteal, static_cast<BoostSource>(4));
+        if (eTechBoostToSteal != static_cast<TechTypes>(-1)) {
+            if (iI == -1) eReturnValue = eTechBoostToSteal;
+            Context::Globals::EditPlayer(pkUnit->GetOwner()).EditTechs().TriggerBoost(
+                eTechBoostToSteal, static_cast<BoostSource>(4));
 
-        Localization::String szSummary;
-        szSummary = static_cast<const Localization::String &>(Localization::Lookup(
-            "LOC_NOTIFICATION_SPY_STOLE_TECH_BOOST_SUMMARY"));
-        szSummary << pkUnit->GetName();
-        szSummary << pkCity->GetName();
-        szSummary << kTechs.At(static_cast<uint>(eTechBoostToSteal))->GetName();
-        Localization::String szMessage;
-        szMessage = static_cast<const Localization::String &>(Localization::Lookup(
-            "LOC_NOTIFICATION_SPY_STOLE_TECH_BOOST_MESSAGE"));
-        Reporting::Notification::Send(pkUnit->GetOwner(),
-            0x02166460u, pkUnit->GetComponentID(),
-            szMessage, szSummary);
+            Localization::String szSummary;
+            szSummary = static_cast<const Localization::String &>(Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_STOLE_TECH_BOOST_SUMMARY"));
+            szSummary << pkUnit->GetName();
+            szSummary << pkCity->GetName();
+            szSummary << kTechs.At(static_cast<uint>(eTechBoostToSteal))->GetName();
+            Localization::String szMessage;
+            szMessage = static_cast<const Localization::String &>(Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_STOLE_TECH_BOOST_MESSAGE"));
+            Reporting::Notification::Send(pkUnit->GetOwner(),
+                0x02166460u, pkUnit->GetComponentID(),
+                szMessage, szSummary);
 
-        szSummary = static_cast<const Localization::String &>(Localization::Lookup(
-            "LOC_NOTIFICATION_SPY_ENEMY_STOLE_TECH_BOOST_SUMMARY"));
-        szSummary << pkCity->GetName();
-        szSummary << kTechs.At(static_cast<uint>(eTechBoostToSteal))->GetName();
-        szMessage = static_cast<const Localization::String &>(Localization::Lookup(
-            "LOC_NOTIFICATION_SPY_ENEMY_STOLE_TECH_BOOST_MESSAGE"));
-        Reporting::Notification::Send(pkCity->GetOwner(),
-            0x94c75967u, pkUnit->GetLocation(),
-            szMessage, szSummary);
+            szSummary = static_cast<const Localization::String &>(Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_STOLE_TECH_BOOST_SUMMARY"));
+            szSummary << pkCity->GetName();
+            szSummary << kTechs.At(static_cast<uint>(eTechBoostToSteal))->GetName();
+            szMessage = static_cast<const Localization::String &>(Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_STOLE_TECH_BOOST_MESSAGE"));
+            Reporting::Notification::Send(pkCity->GetOwner(),
+                0x94c75967u, pkUnit->GetLocation(),
+                szMessage, szSummary);
+        }
     }
     return eReturnValue;
 }

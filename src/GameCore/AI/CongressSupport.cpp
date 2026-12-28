@@ -283,8 +283,8 @@ bool CongressSupport::ReligiousTarget(const GameCore::Player::Instance& owner, i
             const int iCities =
                 Context::Globals::GetPlayer(religion.m_eFounder).GetStats().GetNumCitiesFollowingReligion(true);
             if (iCities > iThreshold) {
-                output.Religion = religion.m_eReligion;
                 iThreshold = iCities;
+                output.Religion = religion.m_eReligion;
             }
         }
     }
@@ -357,9 +357,8 @@ bool CongressSupport::Government(const GameCore::Player::Instance& owner, int op
         for (const auto* pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
             if (pPlayer != &owner && !owner.GetDiplomacy().HasAllied(pPlayer->GetID()) &&
                 pPlayer->GetCulture().GetCurrentGovernment() != eOurGovernment) {
-                const int iScore = owner.GetDiplomacy().IsAtWarWith(pPlayer->GetID()) ? 2 : 1;
                 if (pPlayer->GetCulture().GetCurrentGovernment() != static_cast<GovernmentTypes>(-1)) {
-                    governmentScores[static_cast<int>(pPlayer->GetCulture().GetCurrentGovernment())] += iScore;
+                    governmentScores[static_cast<int>(pPlayer->GetCulture().GetCurrentGovernment())] += (owner.GetDiplomacy().IsAtWarWith(pPlayer->GetID()) ? 2 : 1);
                 }
             }
         }
@@ -488,7 +487,7 @@ bool CongressSupport::District(const GameCore::Player::Instance& owner, int opti
         }
     } else if (option == 2) {
         int iThreshold = std::numeric_limits<int>::max();
-        for (int i = 0; iNumDistricts > i; ++i) {
+        for (int i = 0; i < iNumDistricts; ++i) {
             const auto* pDistrict = Definitions::GetDistrictDefinitions().At(i);
             if (pDistrict && !pDistrict->IsInternalOnly() && !pDistrict->GetTraitReference() &&
                 districtScores[i] < iThreshold) {
@@ -760,7 +759,7 @@ bool CongressSupport::GrievancesType(const GameCore::Player::Instance& owner, in
 // Linux XP2 RVA 0x209e310
 bool CongressSupport::MigrationTarget(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
     if (option == 1) {
-        if (GetNumCitiesWithLoyaltyIssues(owner) <= 0 &&
+        if (GetNumCitiesWithLoyaltyIssues(owner) < 1 &&
             GetNumCitiesWithHousingRoom(owner) * 2 > static_cast<int>(owner.GetCities().GetCount())) {
             output.Opponent = owner.GetID();
             return true;

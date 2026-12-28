@@ -122,7 +122,7 @@ void AttachModifierToMinorCivBonusType::GetTypeInfo(GameEffects::TypeInfo & info
     info.Description("Attach a modifier of the specified ID to the players matching the specified MinorCivBonusType.");
     info.SubjectInterface<GameEffects::IUnitInterface>();
     info.Argument("ModifierId")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
     info.Argument("MinorCivBonusType")
         .ArgumentType("int")

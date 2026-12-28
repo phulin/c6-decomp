@@ -171,14 +171,14 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
         static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE")));
     GameCore::ResourceTypes eShipwreck = GameCore::Types::GetIndex(
         static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK")));
-    if (bWater) {
-        if (m_bSeaSitesGenerated.get()) return;
-        m_bSeaSitesGenerated = true;
-        if (eShipwreck == GameCore::ResourceTypes::NO_RESOURCE) return;
-    } else {
+    if (!bWater) {
         if (m_bLandSitesGenerated.get()) return;
         m_bLandSitesGenerated = true;
         if (eAntiquitySite == GameCore::ResourceTypes::NO_RESOURCE) return;
+    } else {
+        if (m_bSeaSitesGenerated.get()) return;
+        m_bSeaSitesGenerated = true;
+        if (eShipwreck == GameCore::ResourceTypes::NO_RESOURCE) return;
     }
 
     const GameCore::Map::Instance & kMap = Context::Globals::GetGame()->GetMap();
@@ -187,36 +187,37 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
     m_kTempMap.clear();
     for (int iMomentIndex = 0; iMomentIndex < static_cast<int>(kMoments.size()); ++iMomentIndex) {
         GameCore::Game::History::Moment kMoment(kMoments[iMomentIndex]);
-        if (kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xe1a9060b) &&
+        if (!(kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xe1a9060b) &&
             kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xcc33031a) &&
             kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xba979044) &&
             kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x9c51164c) &&
-            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
-        const GameCore::MomentTypes eMomentType = kMoment.GetType();
-        if (bWater) {
-            if (eMomentType != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
-        } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e) || !kMoment.GetActionPlot().IsValid()) continue;
-        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(kMoment.GetActionPlot());
-        if (!pkPlot) continue;
+            kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x4f0a785e))) {
+            const GameCore::MomentTypes eMomentType = kMoment.GetType();
+            if (bWater) {
+                if (eMomentType != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
+            } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e) || !kMoment.GetActionPlot().IsValid()) continue;
+            const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(kMoment.GetActionPlot());
+            if (!pkPlot) continue;
 
-        const int iPlotIndex = pkPlot->GetIndex();
-        if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
-            const int iScore = GetAntiquitySitePriority(iPlotIndex) * 100;
-            const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
-            m_kTempMap[iPlotIndex] = kRec;
-            continue;
-        }
-        const auto* const pSourcePlot = kMap.GetPlot(iPlotIndex);
-        for (int i = 0; i < 6; ++i) {
-            const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
-                pSourcePlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
-            if (!neighbor || HavePlot(neighbor->GetIndex())) continue;
-            if (CanHaveAntiquitySite(neighbor->GetIndex(), !bWater, bWater) &&
-                ClearWithinOneHex(neighbor->GetIndex())) {
-                const int iScore = GetAntiquitySitePriority(neighbor->GetIndex()) * 50;
+            const int iPlotIndex = pkPlot->GetIndex();
+            if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
+                const int iScore = GetAntiquitySitePriority(iPlotIndex) * 100;
                 const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
-                const int iMapIndex = neighbor->GetIndex();
-                m_kTempMap[iMapIndex] = kRec;
+                m_kTempMap[iPlotIndex] = kRec;
+                continue;
+            }
+            const auto* const pSourcePlot = kMap.GetPlot(iPlotIndex);
+            for (int i = 0; i < 6; ++i) {
+                const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
+                    pSourcePlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
+                if (!neighbor || HavePlot(neighbor->GetIndex())) continue;
+                if (CanHaveAntiquitySite(neighbor->GetIndex(), !bWater, bWater) &&
+                    ClearWithinOneHex(neighbor->GetIndex())) {
+                    const int iScore = GetAntiquitySitePriority(neighbor->GetIndex()) * 50;
+                    const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
+                    const int iMapIndex = neighbor->GetIndex();
+                    m_kTempMap[iMapIndex] = kRec;
+                }
             }
         }
     }

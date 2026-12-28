@@ -44,7 +44,7 @@ void OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("Checks whether the opponent is in a Golden or Dark age (or neither)");
     info.Argument("Type")
         .Description("Type of Age: GOLDEN, DARK, NONE")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .DefaultValue("NONE")
         .IsRequired();
     info.ContextInterface<GameEffects::IPlayerInterface>();

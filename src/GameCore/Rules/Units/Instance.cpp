@@ -530,8 +530,7 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
 
     const GameCore::Player::Instance& kUnitOwner =
         GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    GameCore::Rules::Movement::Instance& kMovement = GameCore::Rules::Movement::Get();
-    GameCore::TerritoryTypes eTerritory = kMovement.GetDiplomaticTerritory(
+    GameCore::TerritoryTypes eTerritory = GameCore::Rules::Movement::Get().GetDiplomaticTerritory(
         pkUnit->GetOwner(), pkUnit->GetPlot());
 
     if (!pkUnit->IsEligibleToHeal()) return;

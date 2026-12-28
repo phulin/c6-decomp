@@ -44,8 +44,7 @@ bool DiplomacyAgendaRavenBanner::Apply(const GameEffects::PlayerReference & obje
         }
     }
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x23dbfe0

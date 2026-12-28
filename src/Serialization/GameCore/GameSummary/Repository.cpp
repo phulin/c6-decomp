@@ -9,6 +9,8 @@
 
 static const uint32_t GameSummaryNewRepository_CurrentVersion = 0;
 
+static const char* const Repository_Guard = "GAME_SUMMARY";
+
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d34940
@@ -23,7 +25,7 @@ OStream & operator<<(OStream & saveTo, const GameCore::GameSummary::Repository &
         }
         saveTo << scratch_value;
     };
-    std::string guard("GAME_SUMMARY");
+    std::string guard(Repository_Guard);
     saveTo << guard;
     saveTo << GameSummaryNewRepository_CurrentVersion;
     saveTo << readFrom.m_LastObjectId;
@@ -86,7 +88,7 @@ OStream & operator<<(OStream & saveTo, const GameCore::GameSummary::Repository &
 
 // Linux XP2 RVA 0x2d34ee0
 IStream & operator>>(IStream & loadFrom, GameCore::GameSummary::Repository & writeTo) {
-    const std::string guard("GAME_SUMMARY");
+    const std::string guard(Repository_Guard);
     std::string startGuardValue;
     loadFrom >> startGuardValue;
     std::string scratch_value;

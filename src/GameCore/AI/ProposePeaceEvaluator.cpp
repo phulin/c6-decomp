@@ -80,13 +80,12 @@ bool ProposePeaceEvaluator::IsReady(const GameCore::Player::Instance & owner, co
             if (other.GetTeam() != Player::Manager::GetInstance().GetPlayer(majorCiv).GetTeam()) continue;
             return false;
         }
-    } else if (other.IsMajor() || other.IsBarbarian() ||
+    } else if (other.IsMajor()) return owner.GetDiplomacy().CanMakePeaceWith(other.GetID(), false, nullptr);
+    if (other.IsBarbarian() ||
                Game::DiplomaticRelations::Get().GetWarType(owner.GetID(), other.GetID()) !=
-                   WarTypes::SUZERAIN_WAR) {
-        return owner.GetDiplomacy().CanMakePeaceWith(other.GetID(), false, nullptr);
-    } else {
-        return false;
-    }
+                   WarTypes::SUZERAIN_WAR) return owner.GetDiplomacy().CanMakePeaceWith(other.GetID(), false, nullptr);
+    return false;
+
 
     return owner.GetDiplomacy().CanMakePeaceWith(other.GetID(), false, nullptr);
 }

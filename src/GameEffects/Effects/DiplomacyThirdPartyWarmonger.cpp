@@ -42,8 +42,7 @@ bool DiplomacyThirdPartyWarmonger::Apply(const GameEffects::PlayerReference & ob
             value = m_LowerLimit;
     }
     SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

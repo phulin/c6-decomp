@@ -45,18 +45,18 @@ Area::Builder::Builder(GameCore::Map::Instance * pkParent) : m_pkParent(pkParent
 // Linux XP2 RVA 0x2cebd60
 void Area::Builder::Initialize() {
     if (m_pkAreaFinder != nullptr) {
-        if (m_pkAreaFinder->GetWidth() != m_pkParent->GetGridWidth() ||
-            m_pkAreaFinder->GetHeight() != m_pkParent->GetGridHeight()) {
-            if (m_pkAreaFinder != nullptr) {
-                delete m_pkAreaFinder;
-            }
-            m_pkAreaFinder = nullptr;
-        } else {
+        if (!(m_pkAreaFinder->GetWidth() != m_pkParent->GetGridWidth() ||
+            m_pkAreaFinder->GetHeight() != m_pkParent->GetGridHeight())) {
             m_pkAreaFinder->SetWrap(m_pkParent->IsWrapX(), m_pkParent->IsWrapY());
             m_pkAreaFinder->ForceReset();
             if (m_pkAreaFinder != nullptr) {
                 return;
             }
+        } else {
+            if (m_pkAreaFinder != nullptr) {
+                delete m_pkAreaFinder;
+            }
+            m_pkAreaFinder = nullptr;
         }
     }
 

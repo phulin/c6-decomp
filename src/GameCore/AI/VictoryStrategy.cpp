@@ -1,3 +1,4 @@
+#include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 #include "AutoVariable/ToString.inl"
 #include "FixedPointT.inl"
 #include "Types/VectorLifetime.inl"

@@ -136,7 +136,7 @@ bool BaseHandler::Read(Serialization::IStream & loadFrom, Node & kOperation) {
     Serialization::operator>>(loadFrom, kOperation.eDirective);
     loadFrom >> kOperation.iFlags;
     loadFrom >> kOperation.iPushTurn;
-    if (version >= 2) {
+    if (version > 1) {
         Serialization::operator>>(loadFrom, kOperation.kPreOperationState.eActivity);
         Serialization::operator>>(loadFrom, kOperation.kPreOperationState.eAutomation);
     } else {

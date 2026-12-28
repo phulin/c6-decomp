@@ -45,8 +45,7 @@ bool DiplomacyAgendaTurtler::Apply(const GameEffects::PlayerReference & object, 
         }
     }
     SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 } // namespace GameEffects::Effects

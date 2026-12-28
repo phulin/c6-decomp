@@ -84,8 +84,7 @@ bool DiplomacyArchaeology::Apply(const GameEffects::PlayerReference & object, in
         otherPlayer, GameCore::PromiseTypes::PROMISE_DONT_DIG_UP_MY_ARTIFACTS, 0, nullptr);
     if (count > 0)
         SetModifierValue(count * m_ModifierPerTransgression);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

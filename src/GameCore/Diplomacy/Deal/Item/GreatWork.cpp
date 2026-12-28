@@ -250,7 +250,7 @@ const char* GreatWork::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c71bc0
 const char* GreatWork::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (!pszBuffer) return pszBuffer;
+    if (pszBuffer <= 0) return pszBuffer;
     *pszBuffer = '\0';
     const auto workType = Game::Culture::Get().GetGreatWorks()[
         static_cast<unsigned int>(GetGreatWorkIndex())].m_eType;
@@ -261,7 +261,7 @@ const char* GreatWork::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) 
 
 // Linux XP2 RVA 0x2c71c30
 const char* GreatWork::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         Platform::strcpy_s(pszBuffer, uiBufferSize, "GreatWork");
         return pszBuffer;

@@ -91,7 +91,7 @@ void Route::SetResourceAttached(ResourceTypes type, int amount) {
 void Route::AdjustOriginYieldAmount(YieldTypes yield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(yield);
     if (index < m_axOriginYields.size())
-        m_axOriginYields[index] = m_axOriginYields[index] + xChange;
+        m_axOriginYields[index] += xChange;
 }
 
 // Linux XP2 RVA 0x2c11920
@@ -113,7 +113,7 @@ FixedPoint Route::GetOriginYieldBonus(YieldTypes yield) const {
 void Route::AdjustDestinationYieldAmount(YieldTypes yield, FixedPoint xChange) {
     const auto index = static_cast<unsigned>(yield);
     if (index < m_axDestinationYields.size())
-        m_axDestinationYields[index] = m_axDestinationYields[index] + xChange;
+        m_axDestinationYields[index] += xChange;
 }
 
 // Linux XP2 RVA 0x2c119a0

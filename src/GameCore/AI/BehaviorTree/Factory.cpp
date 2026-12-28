@@ -32,8 +32,6 @@
 
 // The local lookup vectors retain cleanup on partial array construction
 // (0x26e18a4) and on allocator failure in their destructor (0x26e1900).
-extern template Types::LinearAlloc::Default<1, 0>::Default();
-extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);
 
 namespace Platform {
 double strtod(const char*, char**);
@@ -498,7 +496,7 @@ Factory::FactoryNodeDefinition::FactoryNodeDefinition(::Database::IDatabaseQuery
 // Linux XP2 RVA 0x26e19a0
 void Factory::InitializeData(FactoryNodeData& data, NodeDefinition& definition,
                              Blackboard& blackboard, const char* dataTag) {
-    if (data.Tag == "Unused") return;
+    if ("Unused" == data.Tag) return;
     if (data.Tag.GetLength()) {
         if (dataTag) {
             data.Tag += ": ";

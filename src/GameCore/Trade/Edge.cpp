@@ -125,8 +125,8 @@ void Edge::Initialize(int iID, const Vertex & fromVertex, const Vertex & toVerte
 void Edge::AddNewRoute(const Route & tradeRoute) {
     if (m_bHasActiveRoute.get()) return;
     m_kMostRecentRoute = tradeRoute;
-    m_bHasActiveRoute = true;
     m_iPathTraversalIndex = 0;
+    m_bHasActiveRoute = true;
     m_bPathTraversalGoingForward = true;
     ++m_iRoutesStarted;
 }
@@ -144,7 +144,7 @@ void Edge::RemoveCurrentRoute() {
 void Edge::AddNewPathFromCacheResult(const Pathfinder::ResultNodeArray & kReversePath) {
     auto& path = m_vMostRecentPath.edit();
     path.clear();
-    if (kReversePath.size() < 2) return;
+    if (kReversePath.size() <= 1) return;
     path.reserve(kReversePath.size() - 1);
     const auto& map = Map::GetInstance();
     for (int i = static_cast<int>(kReversePath.size() - 1); i >= 0; --i) {

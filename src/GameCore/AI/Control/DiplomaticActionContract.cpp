@@ -90,7 +90,7 @@ void DiplomaticActionContract::Read(Serialization::IStream& stream) {
     stream >> m_enemy;
     m_action = DiplomaticActions(Serialization::ReadHashToIndexVersioned(
         stream, Definitions::GetDiplomaticActionDefinitions(), version, 2, -1));
-    if (version <= 1) stream >> m_action;
+    if (version < 2) stream >> m_action;
 }
 
 // Linux XP2 RVA 0x200d330

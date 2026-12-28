@@ -136,9 +136,6 @@
 #include <algorithm>
 #include <utility>
 
-extern template GameCore::PlotCoord* Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0>>::begin();
-extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
-extern template bool FixedPointT<8>::operator==(const FixedPointT&) const;
 
 namespace GameCore::AI {
 extern MoveType MOVE_ATTACK_CIVILIANS;
@@ -164,7 +161,6 @@ extern AiTargetType TARGET_GOODY_HUT;
 extern AiTargetType TARGET_RELIGIOUS_UNIT;
 }
 
-extern template const char* const String::Base<String::UTF8>::EmptyString;
 
 namespace GameCore::AI {
 

@@ -61,8 +61,6 @@
 
 #include <algorithm>
 
-extern template Types::LinearAlloc::Default<1, 0>::Default();
-extern template FixedPointT<8>::FixedPointT(int);
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_NEEDS_RAILROAD;

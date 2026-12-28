@@ -881,7 +881,7 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
                 const GameCore::Definition::Era* pkEra =
                     GameCore::Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
                 GameCore::Definitions::GetStartEraDefinitions().At(static_cast<uint>(eEra));
-                if (pkEra->GetChronologyIndex() < 2) continue;
+                if (pkEra->GetChronologyIndex() <= 1) continue;
                 pkPlayer->EditTechs().SetAllTechsByPreviousEra(eEra);
                 pkPlayer->EditCulture().SetAllCivicsByPreviousEra(eEra);
             }
@@ -1462,10 +1462,8 @@ bool Initializer::ResolveDependentValues(GameCore::Configuration::Game::Instance
     }
 
     bool bResult = GameCore::Configuration::Game::Resolver::NO_BARBARIANS(kConfig);
-    const bool bFreeCities = GameCore::Configuration::Game::Resolver::FREE_CITIES(kConfig);
-    bResult &= bFreeCities;
-    const bool bCityStates = GameCore::Configuration::Game::Resolver::CITY_STATE_COUNT(kConfig);
-    bResult &= bCityStates;
+    bResult &= GameCore::Configuration::Game::Resolver::FREE_CITIES(kConfig);
+    bResult &= GameCore::Configuration::Game::Resolver::CITY_STATE_COUNT(kConfig);
     kConfig.UpdateMissingTeams();
     return bResult;
 }

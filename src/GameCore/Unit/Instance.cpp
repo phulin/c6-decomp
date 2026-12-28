@@ -925,7 +925,7 @@ void Instance::ChangeAttackRange(int iDelta) {
 
 // Linux XP2 RVA 0x2c29040
 void Instance::ChangeUpgradeDiscount(int iDiscount) {
-    m_iUpgradeDiscount = m_iUpgradeDiscount.get() + iDiscount;
+    m_iUpgradeDiscount += iDiscount;
     if (m_iUpgradeDiscount.get() < 0) m_iUpgradeDiscount = 0;
 }
 

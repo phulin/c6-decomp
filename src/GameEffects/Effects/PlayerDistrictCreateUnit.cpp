@@ -31,11 +31,11 @@ const char * PlayerDistrictCreateUnit::GetTypeName() { return "EFFECT_ADJUST_PLA
 // Linux XP2 RVA 0x23709a0
 void PlayerDistrictCreateUnit::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("DistrictType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_DISTRICT")
         .IsRequired();
     info.Argument("UnitType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
 }

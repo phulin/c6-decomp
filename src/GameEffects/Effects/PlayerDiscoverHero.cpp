@@ -28,7 +28,7 @@ const char * PlayerDiscoverHero::GetTypeName() { return "EFFECT_PLAYER_DISCOVER_
 void PlayerDiscoverHero::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("HeroClassType")
         .Description("The Hero Class to grant.")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_HEROCLASS")
         .IsRequired();
 }

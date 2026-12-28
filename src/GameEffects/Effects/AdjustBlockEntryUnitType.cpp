@@ -26,7 +26,7 @@ const char * AdjustBlockEntryUnitType::GetTypeName() { return "EFFECT_ADJUST_PLA
 // Linux XP2 RVA 0x23ce090
 void AdjustBlockEntryUnitType::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("UnitType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
 }

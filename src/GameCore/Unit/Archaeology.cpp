@@ -115,9 +115,7 @@ bool Archaeology::GetExtractArtifact(const Map::Plot::Instance* pkPlot) const {
     const auto resource = static_cast<uint>(pkPlot->GetResourceType());
     const bool isAntiquitySite = resource == antiquitySite;
     const auto shipwreck = resources.Find(Utilities::MakeHash("RESOURCE_SHIPWRECK"))->GetCollectionIndex();
-    if (static_cast<uint>(pkPlot->GetResourceType()) == shipwreck)
-        return m_pUnit->GetArchaeology().IsCanExtractSeaArtifacts() || resource == antiquitySite;
-    return isAntiquitySite;
+    return static_cast<uint>(pkPlot->GetResourceType()) == shipwreck ? m_pUnit->GetArchaeology().IsCanExtractSeaArtifacts() || resource == antiquitySite : isAntiquitySite;
 }
 
 

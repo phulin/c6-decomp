@@ -126,7 +126,7 @@ inline int Stats::GetNumCitiesRevolted() const {
 }
 namespace GameCore::Player {
 inline void Stats::ChangeBarbarianCampsCleared(int iDelta) {
-    m_iBarbarianCampsCleared = m_iBarbarianCampsCleared.get() + iDelta;
+    m_iBarbarianCampsCleared += iDelta;
 }
 }
 namespace GameCore::Player {
@@ -136,12 +136,12 @@ inline int Stats::GetNumCivicsCompleted() const {
 }
 namespace GameCore::Player {
 inline void Stats::ChangeBarbariansKilled(int iDelta) {
-    m_iBarbariansKilled = m_iBarbariansKilled.get() + iDelta;
+    m_iBarbariansKilled += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Stats::ChangeNumPillagedTiles(int iDelta) {
-    m_iTilesPillaged = m_iTilesPillaged.get() + iDelta;
+    m_iTilesPillaged += iDelta;
 }
 }
 namespace GameCore::Player {

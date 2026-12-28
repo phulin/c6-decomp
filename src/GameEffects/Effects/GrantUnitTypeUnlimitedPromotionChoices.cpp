@@ -24,7 +24,7 @@ const char * GrantUnitTypeUnlimitedPromotionChoices::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x236e7c0
 void GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("UnitType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
 }

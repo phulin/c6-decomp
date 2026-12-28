@@ -220,7 +220,9 @@ bool CoastalRaid::CanStart(
     if (pkUnit->GetDomain() != GameCore::DomainTypes::DOMAIN_SEA) return false;
 
     if (!pkUnit->GetCombatModifiers().CanConductRaid()) return false;
-    if (!bIsExclusionTest) {
+    if (bIsExclusionTest) {
+        return true;
+    } else {
         const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
         const auto * parameters = GameCore::Context::Globals::GetParameters();
         int iPillageMoveCost = advancedPillaging
@@ -267,7 +269,7 @@ bool CoastalRaid::CanStart(
                 }
                 if (aStrikePlots.size() != 0) {
                     pkResults->SetVariant(0x7341ab55u, &aStrikePlots.front(), aStrikePlots.size());
-                    return aStrikePlots.size() != 0;
+                    return aStrikePlots.size() > 0;
                 }
             }
         } else {
@@ -276,8 +278,6 @@ bool CoastalRaid::CanStart(
             if (!targetPlot->IsAdjacent(pkUnit->GetPlot())) return false;
             return CanRaidPlot(pkUnit, targetPlot);
         }
-    } else {
-        return true;
     }
     return false;
 }

@@ -219,31 +219,30 @@ void Cities::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkForDeal
             }
         }
 
-        if (itr->IsCapital() &&
-            (!itr->IsOccupied(true) || itr->GetOwnerBeforeOccupation() != eToPlayer))
-            continue;
+        if (!itr->IsCapital() &&
+            (!itr->IsOccupied(true) || itr->GetOwnerBeforeOccupation() != eToPlayer)) {
+            if (((cityIsDamaged && !bIsPeaceDeal) || itr->IsOccupied(true)) &&
+                itr->GetOwnerBeforeOccupation() != eToPlayer)
+                continue;
 
-        if (((cityIsDamaged && !bIsPeaceDeal) || itr->IsOccupied(true)) &&
-            itr->GetOwnerBeforeOccupation() != eToPlayer)
-            continue;
-
-        Cities* pkItem = Create();
-        pkItem->SetPlayers(eFromPlayer, eToPlayer);
-        pkItem->SetCityID(itr->GetID());
-        pkItem->SetSubType(2);
-        kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+            Cities* pkItem = Create();
+            pkItem->SetPlayers(eFromPlayer, eToPlayer);
+            pkItem->SetCityID(itr->GetID());
+            pkItem->SetSubType(2);
+            kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+        }
     }
 
     const Player::Instance& kToPlayer = Player::Manager::GetInstance().GetPlayer(eToPlayer);
     for (auto itr = kToPlayer.GetCities().Begin(); itr != kToPlayer.GetCities().End(); ++itr) {
         if (!itr->IsOccupied(true) ||
-            itr->GetOwnerBeforeOccupation() != eFromPlayer)
-            continue;
-        Cities* pkOccupiedCity = Create();
-        pkOccupiedCity->SetPlayers(eFromPlayer, eToPlayer);
-        pkOccupiedCity->SetCityID(itr->GetID());
-        pkOccupiedCity->SetSubType(1);
-        kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkOccupiedCity));
+            itr->GetOwnerBeforeOccupation() == eFromPlayer) {
+            Cities* pkOccupiedCity = Create();
+            pkOccupiedCity->SetPlayers(eFromPlayer, eToPlayer);
+            pkOccupiedCity->SetCityID(itr->GetID());
+            pkOccupiedCity->SetSubType(1);
+            kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkOccupiedCity));
+        }
     }
     (void)uiSubType;
 }
@@ -413,7 +412,7 @@ bool Cities::ValidateAssociated(Instance& child) const {
 
 // Linux XP2 RVA 0x2c6e970
 const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (!pszBuffer) return pszBuffer;
+    if (pszBuffer <= 0) return pszBuffer;
     *pszBuffer = '\0';
     if (const auto* city = GetCity()) {
         Platform::snprintf(pszBuffer, uiBufferSize, "%s %s", city->GetName(),
@@ -426,7 +425,7 @@ const char* Cities::ItemDescription(char* pszBuffer, size_t uiBufferSize) const 
 
 // Linux XP2 RVA 0x2c6f800
 const char* Cities::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         Platform::strcpy_s(pszBuffer, uiBufferSize, "CITY");
         return pszBuffer;
@@ -436,7 +435,7 @@ const char* Cities::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c6f830
 const char* Cities::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         if ((GetSubType() == 0 || GetSubType() == 2) &&
             Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {

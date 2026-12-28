@@ -44,7 +44,8 @@ void AdjustUnitIgnoreResourceMaintenance::GetTypeInfo(GameEffects::TypeInfo & in
 
 // Linux XP2 RVA 0x23589a0
 bool AdjustUnitIgnoreResourceMaintenance::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_bIgnore = GameEffects::ArgumentProcessor(parameters).GetBooleanValue("Ignore", false);
+    GameEffects::ArgumentProcessor args(parameters);
+    m_bIgnore = args.GetBooleanValue("Ignore", false);
     return true;
 }
 

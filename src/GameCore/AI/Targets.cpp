@@ -307,10 +307,14 @@ void Targets::PrioritizeUnitsNearMyCities() {
                 GameCore::Unit::CManager::GetUnit(target.TargetId);
             const int plotDistance = map.GetPlotDistance(enemyUnit->GetLocation(), cityIt->Location);
             if (enemyUnit->GetRangedCombat() > 0 || enemyUnit->GetBombardCombat() > 0) {
-                if (plotDistance > enemyUnit->GetRange()) continue;
+                if (plotDistance <= enemyUnit->GetRange()) {
+
+                }
             } else {
                 if (plotDistance > TURNS_TO_CITY * enemyUnit->GetMaxMoves()) continue;
-                if (plotDistance >= TURNS_TO_CITY * enemyUnit->GetMaxMoves()) continue;
+                if (plotDistance < TURNS_TO_CITY * enemyUnit->GetMaxMoves()) {
+
+                }
             }
             target.TargetType = cityIt->TargetType == TARGET_MY_CITY
                 ? TARGET_HIGH_PRIORITY_UNIT : TARGET_MEDIUM_PRIORITY_UNIT;
@@ -412,11 +416,11 @@ void Targets::UnitKilled(const GameCore::Combat::Results & results) {
         }
     } else {
         GameCore::AI::WarKnowledge & warKnowledge = m_knowledgeBase.edit().EditWarKnowledge(attacker);
-        if (defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
+        if (!defendingDistrict->GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <
             defendingDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
-            warKnowledge.CityAttacked(cityID, *cityKnowledge, true);
-        } else {
             warKnowledge.LoseCity(cityID, *cityKnowledge, true);
+        } else {
+            warKnowledge.CityAttacked(cityID, *cityKnowledge, true);
         }
     }
 }
@@ -857,7 +861,7 @@ void Targets::PrioritizeCivilianEscorts() {
     for (; target != targetEnd; ++target) {
         if (target->TargetType != TARGET_LOW_PRIORITY_UNIT) continue;
         const GameCore::Map::ComponentIDFixedVector & units = map.GetUnits().GetUnits(target->Location, 0u);
-        if (units.size() < 2) continue;
+        if (units.size() <= 1) continue;
         for (auto unitId = units.begin(); unitId != units.end(); ++unitId) {
             const GameCore::Unit::Instance * unit = GameCore::Unit::CManager::GetUnit(*unitId);
             if (!unit || unit->IsCombat()) continue;

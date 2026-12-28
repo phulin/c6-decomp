@@ -229,7 +229,7 @@ int32 IDeal::lClearItemsByValue(lua_State* L) {
 // Linux XP2 RVA 0x2ca8960
 int32 IDeal::lIsValid(lua_State* L) {
     auto* deal = GetInstance(L, 1, true);
-    if (lua_gettop(L) >= 2 && lua_toboolean(L, 2)) {
+    if (lua_gettop(L) > 1 && lua_toboolean(L, 2)) {
         Data::TypedVariantMap results;
         const int result = int(deal->IsValid(&results));
         lua_pushboolean(L, result == 1);

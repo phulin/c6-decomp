@@ -53,7 +53,6 @@
 #include <utility>
 
 // The XP2 analysis records can unwind through their last fixed-point copy.
-extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 namespace GameCore::AI {
 
@@ -90,12 +89,12 @@ void GrandStrategic::Read(Serialization::IStream& stream) {
     stream >> m_expansionRegions;
     Serialization::ReadVersioned(stream, m_tertiaryRegions, version, 9, m_tertiaryRegions);
 
-    if (version <= 4) {
+    if (version < 5) {
         ::Types::Vector<GameCore::AI::SiteEvaluationJob,
                         ::Types::LinearAlloc::Default<1, 0> > dummyVar;
         Serialization::ReadVersioned(stream, dummyVar, version, 3, dummyVar);
     }
-    if (version <= 2) {
+    if (version < 3) {
         ::Types::Vector<GameCore::AI::SiteEvaluationJob,
                         ::Types::LinearAlloc::Default<1, 0> > dummyVar;
         GameCore::IdList regions;
@@ -115,7 +114,7 @@ void GrandStrategic::Read(Serialization::IStream& stream) {
     Serialization::ReadVersioned(
         stream, victoryManager, version, 2, GameCore::AI::VictoryStrategy());
 
-    if (version <= 6) {
+    if (version < 7) {
         Serialization::ReadVersioned(stream, m_pseudoYieldPriorityBoost,
                                      version, 4, m_pseudoYieldPriorityBoost);
     } else {

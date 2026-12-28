@@ -75,8 +75,7 @@ bool DiplomacyAgendaHorseLord::Apply(const GameEffects::PlayerReference & object
         diploAdjustment = m_BottomRankingDiploMod;
     }
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 } // namespace GameEffects::Effects

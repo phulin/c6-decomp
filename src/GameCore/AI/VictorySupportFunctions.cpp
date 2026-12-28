@@ -287,8 +287,8 @@ bool VictorySupportFunctions::TouristsTaken(const GameCore::Player::Instance & p
                                              const char *) {
     int touristsNeeded = 0;
     const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto aliveMajor = aliveMajors.begin();
     const auto aliveMajorsEnd = aliveMajors.end();
+    auto aliveMajor = aliveMajors.begin();
     for (; aliveMajorsEnd != aliveMajor; ++aliveMajor) {
         if ((*aliveMajor)->GetID() != player.GetID()) {
             touristsNeeded = std::max(touristsNeeded, (*aliveMajor)->GetCulture().GetStaycationers());
@@ -297,7 +297,8 @@ bool VictorySupportFunctions::TouristsTaken(const GameCore::Player::Instance & p
     if (touristsNeeded <= 0) return false;
     const int touristsTo = player.GetCulture().GetTouristsTo();
     touristsNeeded = static_cast<int>(static_cast<float>(touristsNeeded * threshold) * 0.01f);
-    return touristsTo >= touristsNeeded;
+    if (touristsTo >= touristsNeeded) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x21dadd0
@@ -432,8 +433,8 @@ bool VictorySupportFunctions::AheadInMilitary(const GameCore::Player::Instance &
 bool VictorySupportFunctions::AheadInScore(const GameCore::Player::Instance & player, int threshold, const char *) {
     int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
     int ranking = numAliveMajors;
-    const int score = player.GetScore();
     const int currentRanking = static_cast<int>(threshold * 0.01f * numAliveMajors + 0.5f);
+    const int score = player.GetScore();
     for (const auto * aliveMajor : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
         if (aliveMajor->GetScore() > score && --ranking <= currentRanking) return true;
     }

@@ -149,7 +149,7 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, GameCore::IDType ci
             if (bonus.m_bRiver && plot->IsRiver()) {
                 thisBonus += bonus.m_iAmount;
             }
-            if (bonus.m_iTilesRequired >= 2) {
+            if (bonus.m_iTilesRequired > 1) {
                 thisBonus /= bonus.m_iTilesRequired;
             }
             currentBonus += thisBonus;
@@ -185,7 +185,7 @@ int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::Yield
 int Yields::GetYieldFrom(GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield, const GameCore::PlotCoord & loc) const {
     const auto * map = Context::Globals::GetMap();
     const auto * plot = map->GetPlot(loc);
-    if (plot) {
+    if (plot > 0) {
         return GetYieldFrom(improvement, yield, plot, nullptr);
     }
     return 0;
@@ -303,7 +303,8 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Def
                 if (changes) {
                     // Linux XP2 RVA 0x2a41070
                     const auto change = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & row) {
-                        return row.PlotIndex == adjacent->GetIndex();
+                        if (row.PlotIndex == adjacent->GetIndex()) return true;
+                        return false;
                     });
                     if (change != changes->end() && change->AddedDistrict == districtType) {
                         total += GameCore::FixedPoint(amount);
@@ -608,7 +609,6 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
     using Bonus = GameCore::AdjacencyBonusTypes;
     const auto & playerInstance = Context::Globals::GetPlayer(player);
     const auto & resources = GameCore::Definitions::GetResourceDefinitions();
-    auto * map = Context::Globals::GetMap();
     const auto & districtDefinition = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned int>(district));
     if (!districtDefinition) {
         return Bonus::NO_ADJACENCY;
@@ -621,7 +621,7 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
             continue;
         }
 
-        const auto resource = map->GetPlayerVisibility().GetRevealedResourceType(player, plot->GetIndex());
+        const auto resource = Context::Globals::GetMap()->GetPlayerVisibility().GetRevealedResourceType(player, plot->GetIndex());
         if (row->IsAdjacentSeaResource() && plot->IsWater() && resource != static_cast<GameCore::ResourceTypes>(-1)) {
             const auto * resourceDefinition = resources.At(static_cast<unsigned int>(resource));
             if (resourceDefinition->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_ARTIFACT")) {

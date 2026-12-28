@@ -126,7 +126,7 @@ inline int Religion::GetNumBeliefsEarned() const {
 }
 namespace GameCore::Player {
 inline void Religion::ChangeFaithPerPeacefulReligionFounder(int iValue) {
-    m_iFaithPerPeacefulReligionFounder = m_iFaithPerPeacefulReligionFounder.get() + iValue;
+    m_iFaithPerPeacefulReligionFounder += iValue;
 }
 }
 namespace GameCore::Player {
@@ -136,22 +136,22 @@ inline void Religion::SetFounderBeliefOfMajorityReligion(bool bNewValue) {
 }
 namespace GameCore::Player {
 inline void Religion::ChangeFaithFromDispersal(int iChange) {
-    m_iFaithFromDispersal = m_iFaithFromDispersal.get() + iChange;
+    m_iFaithFromDispersal += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Religion::ChangeReligionBuildingDiscount(int iDelta) {
-    m_iReligionBuildingDiscount = m_iReligionBuildingDiscount.get() + iDelta;
+    m_iReligionBuildingDiscount += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Religion::ChangeCombatLoss(int iChange) {
-    m_iCombatLoss = m_iCombatLoss.get() + iChange;
+    m_iCombatLoss += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Religion::ChangeSpreadDistance(int iChange) {
-    m_iSpreadDistance = m_iSpreadDistance.get() + iChange;
+    m_iSpreadDistance += iChange;
 }
 }
 namespace GameCore::Player {
@@ -161,12 +161,12 @@ inline void Religion::ChangeEnableWallAttackWholeGameSameReligion(int iDelta) {
 }
 namespace GameCore::Player {
 inline void Religion::ChangeFaithHarvestModifier(int iChange) {
-    m_iAddFaithHarvestModifier = m_iAddFaithHarvestModifier.get() + iChange;
+    m_iAddFaithHarvestModifier += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Religion::ChangeFaithChopModifier(int iChange) {
-    m_iAddFaithChopModifier = m_iAddFaithChopModifier.get() + iChange;
+    m_iAddFaithChopModifier += iChange;
 }
 }
 namespace GameCore::Player {
@@ -176,7 +176,7 @@ inline void Religion::ChangeReligiousPressurePerGreatPersonActivated(int iDelta)
 }
 namespace GameCore::Player {
 inline void Religion::SetNaturalWonderRelic(int iChange) {
-    m_iNaturalWonderRelic = m_iNaturalWonderRelic.get() + iChange;
+    m_iNaturalWonderRelic += iChange;
 }
 }
 namespace GameCore::Player {
@@ -186,12 +186,12 @@ inline void Religion::SetStartInquisitionCharges(int iNewValue) {
 }
 namespace GameCore::Player {
 inline void Religion::ChangeSpreadTradeRoutePressureDestinationModifier(int iDelta) {
-    m_iSpreadTradeRoutePressureDestinationModifier = m_iSpreadTradeRoutePressureDestinationModifier.get() + iDelta;
+    m_iSpreadTradeRoutePressureDestinationModifier += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Religion::ChangeSpreadTradeRoutePressureOriginModifier(int iDelta) {
-    m_iSpreadTradeRoutePressureOriginModifier = m_iSpreadTradeRoutePressureOriginModifier.get() + iDelta;
+    m_iSpreadTradeRoutePressureOriginModifier += iDelta;
 }
 }
 namespace GameCore::Player {

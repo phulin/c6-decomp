@@ -70,8 +70,7 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
     if (!map || !pkUnit->GetLocation().IsValid()) return false;
 
     const auto & routeBuilder = map->GetRouteBuilder();
-    const auto * unitPlot = pkUnit->GetPlot();
-    const auto routeType = routeBuilder.GetBestRouteToBuild(unitPlot, pkUnit->GetOwner(), pkUnit->GetType());
+    const auto routeType = routeBuilder.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), pkUnit->GetType());
 
     if (!bIsExclusionTest) {
         if (routeType == static_cast<RouteTypes>(-1) || routeType == pkPlot->GetRouteType()) return false;
@@ -126,10 +125,9 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
                     definition->GetResourceReference()->GetCollectionIndex());
                 if (routeIndex != static_cast<uint32>(buildRoute)) continue;
 
-                const auto amount = player.GetResources().GetResourceAmount(
-                    resourceType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
                 const auto cost = definition->GetBuildWithUnitCost();
-                const bool hasThisResource = amount >= cost;
+                const bool hasThisResource = player.GetResources().GetResourceAmount(
+                    resourceType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= cost;
                 if (!hasThisResource) {
                     hasEnoughResources = false;
                 }
@@ -150,7 +148,8 @@ bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
                 }
             }
 
-            return buildCharges >= chargeCost && hasEnoughResources;
+            if (buildCharges >= chargeCost && hasEnoughResources) return true;
+            return false;
         }
     }
     return false;

@@ -108,7 +108,8 @@ int32 ICityDistricts::lGetDistrict(lua_State* L) {
 int32 ICityDistricts::lIsComplete(lua_State* L) {
     auto* districts = GetInstance(L, 1, true);
     const auto type = static_cast<DistrictTypes>(lua_tointeger(L, 2));
-    const int plot = lua_isnumber(L, 3) ? lua_tointeger(L, 3) : -1;
+    int plot = -1;
+    if (lua_isnumber(L, 3)) plot = lua_tointeger(L, 3);
     lua_pushboolean(L, districts->IsComplete(type, plot));
     return 1;
 }
@@ -117,7 +118,8 @@ int32 ICityDistricts::lIsComplete(lua_State* L) {
 int32 ICityDistricts::lIsPillaged(lua_State* L) {
     auto* districts = GetInstance(L, 1, true);
     const auto type = static_cast<DistrictTypes>(lua_tointeger(L, 2));
-    const int plot = lua_isnumber(L, 3) ? lua_tointeger(L, 3) : -1;
+    int plot = -1;
+    if (lua_isnumber(L, 3)) plot = lua_tointeger(L, 3);
     lua_pushboolean(L, districts->IsPillaged(type, plot));
     return 1;
 }

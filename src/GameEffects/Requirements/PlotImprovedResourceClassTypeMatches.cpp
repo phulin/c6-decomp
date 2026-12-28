@@ -174,10 +174,6 @@ void PlotImprovedResourceClassTypeMatches::OnTileResourceVisiblityChanged(
 
 } // namespace GameEffects::Requirements
 
-// The GameEffects allocator unit supplies this shared constructor.
-extern template void GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition>::construct<
-    GameEffects::ArgumentDefinition, const char*, const char*>(
-        GameEffects::ArgumentDefinition*, const char*&&, const char*&&);
 
 // XP2 emits this registration in the standalone requirement translation unit.
 // The TypeInfo getters are external here, unlike in the GameEffects unity unit.

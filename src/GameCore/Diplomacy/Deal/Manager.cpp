@@ -103,7 +103,7 @@ MasterDealArray::iterator RemoveDeal(Instance* deal) {
 static WorkingDealArray* EditPlayerWorkingDeals(PlayerTypes ePlayer) {
     if (static_cast<int>(ePlayer) < 0) return nullptr;
     for (PlayerWorkingDeals& kPlayerDeal : ms_aWorkingDeals) {
-        if (ePlayer == kPlayerDeal.m_ePlayer) return &kPlayerDeal.m_aDeals;
+        if (kPlayerDeal.m_ePlayer == ePlayer) return &kPlayerDeal.m_aDeals;
     }
     {
         PlayerWorkingDeals kPlayerDeals;
@@ -116,16 +116,18 @@ static WorkingDealArray* EditPlayerWorkingDeals(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2c742b0
 static WorkingDeal* EditPlayerWorkingDeals(PlayerTypes eThisPlayer, PlayerTypes eOtherPlayer) {
     WorkingDealArray* playerDeals = EditPlayerWorkingDeals(eThisPlayer);
-    if (!playerDeals) return nullptr;
-    for (WorkingDeal& kPlayerDeal : *playerDeals) {
-        if (kPlayerDeal.m_eOtherPlayer == eOtherPlayer) return &kPlayerDeal;
+    if (playerDeals > 0) {
+        for (WorkingDeal& kPlayerDeal : *playerDeals) {
+            if (kPlayerDeal.m_eOtherPlayer == eOtherPlayer) return &kPlayerDeal;
+        }
+        {
+            WorkingDeal kPlayerDeal;
+            playerDeals->push_back(std::move(kPlayerDeal));
+        }
+        playerDeals->back().m_eOtherPlayer = eOtherPlayer;
+        return &playerDeals->back();
     }
-    {
-        WorkingDeal kPlayerDeal;
-        playerDeals->push_back(std::move(kPlayerDeal));
-    }
-    playerDeals->back().m_eOtherPlayer = eOtherPlayer;
-    return &playerDeals->back();
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2c73ed0

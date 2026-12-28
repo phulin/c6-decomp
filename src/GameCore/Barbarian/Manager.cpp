@@ -112,7 +112,6 @@
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Barbarian/Manager.cpp.h"
 
-extern template FixedPointT<8>::FixedPointT(int);
 
 namespace GameCore::Barbarian {
 
@@ -425,7 +424,7 @@ void Manager::RemoveTribe(int iTribeIndex) {
         m_managingCampsDirectly = true;
         Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
             plot, ImprovementTypes(-1), PlayerTypes::NO_PLAYER, DirectionTypes(-1), false);
-        m_numCamps = m_numCamps.get() - 1u;
+        m_numCamps -= 1u;
         m_managingCampsDirectly = false;
         tribe.SetAlive(false);
         break;
@@ -571,7 +570,7 @@ bool Manager::IsCoastalPlot(const Map::Plot::Instance * plot) const {
                     sea |= !neighbor->IsLake();
                 }
             });
-        return count > 3 && sea;
+        return count >= 4 && sea;
     }
     return false;
 }
@@ -838,7 +837,7 @@ bool Manager::StartOperationWithCityTarget(int tribe, const char* operationName,
             Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
             op = militaryAi.StartMilitaryOperation(opHash, city->GetLocation(), true);
         }
-        if (!op) return false;
+        if (op <= 0) return false;
 
         PlotCoord tribeLocation = m_tribes.get()[tribe].m_campLocation;
         op->SetTargetAndRallyPoints(city->GetLocation(), tribeLocation);
@@ -887,7 +886,7 @@ void Manager::CreateCamps() {
             ++numNotVisiblePlots;
     }
 
-    int desiredNumCamps = m_desiredCamps.get() * numNotVisiblePlots / std::max(1, numLandPlots);
+    int desiredNumCamps = m_desiredCamps.get() * numNotVisiblePlots / std::max(numLandPlots, 1);
     desiredNumCamps -= m_numCamps.get();
     if (desiredNumCamps > 0) {
         if (m_totalCampsPlaced.get() == 0) {
@@ -944,11 +943,10 @@ void Manager::CreateCamps() {
             PlotCoord chosenLocation = (firstPossibleSpot + spotIndex)->Location;
             bool placeCamp = true;
             if (desiredNumCamps > 1) {
-                int campMinDistance = Context::Globals::GetParameters()
-                    ->BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
                 for (const auto& tribe : m_tribes.get()) {
                     if (map.GetPlotDistance(chosenLocation, tribe.m_campLocation) <=
-                        campMinDistance) {
+                        Context::Globals::GetParameters()
+                    ->BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP()) {
                         placeCamp = false;
                         break;
                     }

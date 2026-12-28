@@ -22,7 +22,8 @@ bool UnitEffect::Apply(const GameEffects::ModifierObjectReference & object, int)
 bool UnitEffect::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IUnitInterface>();
     auto* target = subject ? subject->EditUnit() : nullptr;
-    return target && Remove(target);
+    if (target) return Remove(target);
+    return false;
 }
 
 } // namespace GameEffects::Effects

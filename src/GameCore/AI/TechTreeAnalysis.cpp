@@ -20,7 +20,6 @@
 #include "GameCore/Player/Techs.hpp"
 #include "au/GameCore/AI/TechTreeAnalysis.cpp.h"
 
-extern template FixedPointT<8>::FixedPointT(int);
 
 
 

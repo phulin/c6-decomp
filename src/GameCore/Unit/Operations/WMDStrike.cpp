@@ -150,8 +150,7 @@ bool WMDStrike::CanStart(const Unit::Instance * pkUnit, const Operation & kReque
         }
         if (!Rules::Combat::Get().CanDeployWMD(pkUnit, 0, nullptr)) {
             if (pkResults) {
-                const auto text = Localization::Lookup("LOC_ACTION_PANEL_UNIT_CANNOT_ATTACK_DUE_TO_DAMAGE");
-                Reporting::AddString(*pkResults, 0x87150719, text);
+                Reporting::AddString(*pkResults, 0x87150719, Localization::Lookup("LOC_ACTION_PANEL_UNIT_CANNOT_ATTACK_DUE_TO_DAMAGE"));
             }
             return false;
         }
@@ -160,9 +159,10 @@ bool WMDStrike::CanStart(const Unit::Instance * pkUnit, const Operation & kReque
         const PlotCoord kSource = pkUnit->GetLocation();
         const Definition::WMD * pkWeapon = Definitions::GetWMDDefinitions().At(static_cast<uint>(eWMD));
         const int iBlastRadius = pkWeapon->GetBlastRadius();
-        const int iRange = static_cast<int>(pkUnit->GetDomain()) == 1
-            ? pkUnit->GetRange()
-            : pkWeapon->GetICBMStrikeRange();
+        int iRange;
+        if (static_cast<int>(pkUnit->GetDomain()) == 1) iRange = pkUnit->GetRange()
+           ;
+        else iRange = pkWeapon->GetICBMStrikeRange();
         const Map::Player::Visibility::Instance & kPlayerVis =
             Context::Globals::GetPlayerVisibility(eOwner);
         const PlotCoord & kTarget = GetParameters(kRequest.pkParameters.get())->AsLocation();

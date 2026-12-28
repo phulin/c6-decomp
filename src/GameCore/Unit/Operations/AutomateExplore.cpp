@@ -121,7 +121,7 @@ bool AutomateExplore::CanStart(const Unit::Instance * pkUnit, const Operation &,
                         static_cast<uint>(plot->GetImprovementType()))->GetName();
                     Reporting::AddString(*pkResults, 0x87150719u, text);
                     canStart = false;
-                } else if (pkUnit->GetFormation() && pkUnit->GetFormation()->GetUnitCount() >= 2) {
+                } else if (pkUnit->GetFormation() && pkUnit->GetFormation()->GetUnitCount() > 1) {
                     auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_IN_FORMATION");
                     Reporting::AddString(*pkResults, 0x87150719u, text);
                     canStart = false;

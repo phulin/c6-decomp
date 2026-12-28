@@ -31,7 +31,7 @@ void AdjustPlayerResourceAccumulationModifier::GetTypeInfo(GameEffects::TypeInfo
     info.Description("Game Effect for adjusting the number of extra resources extracted by a player each turn. If no resource type is specified, the modifier applies to all accumulative resources.");
     info.Argument("ResourceType")
         .Description("A boolean value indicating if the effect only pertains to the target player.")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .DefaultValue("-1");
     info.Argument("Amount")
         .Description("Amount to adjust the extra accumulation modifier.")

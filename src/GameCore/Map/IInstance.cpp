@@ -56,7 +56,7 @@ namespace GameCore::Map {
 int IInstance::GetMaxPlotDistance() const {
     const auto x = IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1;
     const auto y = IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1;
-    if (GetPlotDistance(0, 0, x, y) <= 0) return 1;
+    if (GetPlotDistance(0, 0, x, y) < 1) return 1;
     const auto maxX = IsWrapX() ? GetGridWidth() / 2 : GetGridWidth() - 1;
     const auto maxY = IsWrapY() ? GetGridHeight() / 2 : GetGridHeight() - 1;
     return GetPlotDistance(0, 0, maxX, maxY);

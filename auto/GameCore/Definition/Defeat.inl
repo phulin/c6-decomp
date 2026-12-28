@@ -30,14 +30,13 @@ inline void Defeat::SetBlurb(const char * blurb) {
 }
 namespace GameCore::Definition {
 inline void Defeat::SetDefeatType(const char * defeatType) {
-    uint32 defeatTypeHash = 0;
     if (defeatType) {
         m_DefeatType = defeatType;
-        defeatTypeHash = GameCore::Utilities::MakeHash(defeatType);
+        m_DefeatTypeHash = GameCore::Utilities::MakeHash(defeatType);
     } else {
         m_DefeatType.Empty();
+        m_DefeatTypeHash = 0;
     }
-    m_DefeatTypeHash = defeatTypeHash;
 }
 }
 namespace GameCore::Definition {

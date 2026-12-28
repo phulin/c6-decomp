@@ -130,7 +130,7 @@ void Treasury::ApplyBankruptcyPenalties() {
         m_iBankruptcyAmenities = 1;
         const int iExtra = (iBalance - Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_AMENITY_LOSS_LINE()) /
             Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_SUBSEQUENT_AMENITY_LOSS();
-        m_iBankruptcyAmenities = m_iBankruptcyAmenities.get() + iExtra;
+        m_iBankruptcyAmenities += iExtra;
     }
     if (iBalance <= Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_DISBAND_UNIT_LINE()) {
         const int iExtra = (iBalance - Context::Globals::GetParameters()->GOLD_NEGATIVE_BALANCE_DISBAND_UNIT_LINE()) /
@@ -251,7 +251,7 @@ TrackedValue Treasury::CalculateMaintenanceFromCities(bool bIncludeSteps) const 
     const auto& buildingInfos = Definitions::GetBuildingDefinitions();
     const auto& districtInfos = Definitions::GetDistrictDefinitions();
     const GameCore::Player::Cities& kPlayerCities = GetPlayer().GetCities();
-    if (kPlayerCities.GetCount()) {
+    if (kPlayerCities.GetCount() > 0) {
         decltype(kPlayerCities.Begin()) cityIt;
         cityIt = kPlayerCities.Begin();
         for (; cityIt != kPlayerCities.End(); cityIt++) {

@@ -104,8 +104,7 @@ bool DiplomacyThirdPartyEffects::Apply(const GameEffects::PlayerReference & obje
     if (value > m_iMaxEffectMagnitude)
         value = m_iMaxEffectMagnitude;
     SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x23684f0

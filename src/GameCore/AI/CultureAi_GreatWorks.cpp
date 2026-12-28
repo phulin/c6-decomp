@@ -49,7 +49,6 @@
 #include <algorithm>
 
 // XP2 unwinds the artifact vector if constructing the art vector throws at 0x20559d2.
-extern template Types::LinearAlloc::Default<1, 0>::Default();
 
 namespace GameCore {
 extern GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;

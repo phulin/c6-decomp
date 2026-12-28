@@ -13,32 +13,32 @@ inline void Congress::ChangeFavorFromGovernmentSlots(int iChange, GameCore::Gove
 }
 namespace GameCore::Player {
 inline void Congress::ChangeAllianceFavorMultiplier(int iChange) {
-    m_iAllianceFavorMultiplier = m_iAllianceFavorMultiplier.get() + iChange;
+    m_iAllianceFavorMultiplier += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Congress::ChangeBidCostModifier(int iChange) {
-    m_iBidCostModifier = m_iBidCostModifier.get() + iChange;
+    m_iBidCostModifier += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Congress::ChangeEmergencyMemberFavorModifier(int iChange) {
-    m_iEmergencyMemberFavorModifier = m_iEmergencyMemberFavorModifier.get() + iChange;
+    m_iEmergencyMemberFavorModifier += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Congress::ChangeEmergencyTargetFavorModifier(int iChange) {
-    m_iEmergencyTargetFavorModifier = m_iEmergencyTargetFavorModifier.get() + iChange;
+    m_iEmergencyTargetFavorModifier += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Congress::ChangeExtraFavorPerTurn(int iChange) {
-    m_iExtraFavorPerTurn = m_iExtraFavorPerTurn.get() + iChange;
+    m_iExtraFavorPerTurn += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Congress::ChangGreatPersonFavorModifier(int iChange) {
-    m_iGreatPersonFavorModifier = m_iGreatPersonFavorModifier.get() + iChange;
+    m_iGreatPersonFavorModifier += iChange;
 }
 }
 namespace GameCore::Player {
@@ -58,7 +58,7 @@ inline void Congress::ChangeSuzerainFavorByBonusType(GameCore::MinorCivBonusType
 }
 namespace GameCore::Player {
 inline void Congress::ChangeSuzerainFavorMultiplier(int iChange) {
-    m_iSuzerainFavorMultiplier = m_iSuzerainFavorMultiplier.get() + iChange;
+    m_iSuzerainFavorMultiplier += iChange;
 }
 }
 namespace GameCore::Player {

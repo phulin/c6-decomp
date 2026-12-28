@@ -80,7 +80,7 @@ bool AreaInstance::Read(Serialization::IStream& stream, uint version) {
             exits.push_back(std::move(index));
         }
 
-        if (version > 1) {
+        if (version >= 2) {
             uint sourceCount;
             stream >> sourceCount;
             SourcePlotVector::base_type& sources = m_aSourcePlots;

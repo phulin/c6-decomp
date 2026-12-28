@@ -320,8 +320,7 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::IsValidLo
             }
         }
 
-        const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
-        const auto* definition = definitions.At(static_cast<uint>(unit->GetType()));
+        const auto* definition = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(unit->GetType()));
         if (definition && definition->IsSpy() &&
             plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1)) {
             invalid = true;

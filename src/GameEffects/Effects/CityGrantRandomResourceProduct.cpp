@@ -27,7 +27,7 @@ const char * CityGrantRandomResourceProduct::GetTypeName() {
 void CityGrantRandomResourceProduct::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("ResourceType")
         .Description("The type of Resource the product is made from.")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
 }
 

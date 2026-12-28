@@ -143,19 +143,19 @@ void Culture::BuildCivics() {
         Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
         for (auto * const pkCivicRandomCostInfo : Definitions::GetCivicRandomCostDefinitions()) {
             if (!pkCivicRandomCostInfo || !pkCivicRandomCostInfo->GetCivicReference()) continue;
-            if (pkCivicInfo->GetCivicTypeHash() !=
-                pkCivicRandomCostInfo->GetCivicReference()->GetCivicTypeHash()) continue;
-
-            FixedPoint xRandomCost(pkCivicRandomCostInfo->GetCost());
-            auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
-                // Linux XP2 RVA 0x29796b0
-                [xRandomCost](const eastl::pair<FixedPoint,
-                    eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
-                    return xRandomCost == kCostColumn.first;
-                });
-            if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
-                pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
-            vRandomCosts.push_back(xRandomCost, 1);
+            if (!pkCivicInfo->GetCivicTypeHash() !=
+                pkCivicRandomCostInfo->GetCivicReference()->GetCivicTypeHash()) {
+                FixedPoint xRandomCost(pkCivicRandomCostInfo->GetCost());
+                auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
+                    // Linux XP2 RVA 0x29796b0
+                    [xRandomCost](const eastl::pair<FixedPoint,
+                        eastl::vector<CivicTypes, eastl::allocator>> & kCostColumn) {
+                        return xRandomCost == kCostColumn.first;
+                    });
+                if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
+                    pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
+                vRandomCosts.push_back(xRandomCost, 1);
+            }
         }
 
         if (vRandomCosts.size() != 0) {
@@ -284,8 +284,7 @@ CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
             [eCivic](const CivicNode & node) {
                 return node.GetType() == eCivic;
             });
-        if (pkNode && pkNode != m_vCivicNodes.edit().end()) return pkNode;
-        return nullptr;
+        return pkNode && pkNode != m_vCivicNodes.edit().end() ? pkNode : nullptr;
     }
     return nullptr;
 }

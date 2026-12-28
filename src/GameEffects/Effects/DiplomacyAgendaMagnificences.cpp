@@ -49,8 +49,7 @@ bool DiplomacyAgendaMagnificences::Apply(const GameEffects::PlayerReference & ob
     diploAdjustment = std::max(floor, std::min(m_maxNetValue, netLuxuryTrades));
     diploAdjustment = hasAtLeastOneTrade ? diploAdjustment : floor;
     SetModifierValue(int(unsigned(diploAdjustment) * m_adjustPerResource));
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x2363660

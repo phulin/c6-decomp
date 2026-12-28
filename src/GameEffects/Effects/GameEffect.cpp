@@ -21,7 +21,8 @@ bool GameEffect::Apply(const GameEffects::ModifierObjectReference & object, int)
 bool GameEffect::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IGameInterface>();
     auto* target = subject ? subject->EditGame() : nullptr;
-    return target && Remove(target);
+    if (target) return Remove(target);
+    return false;
 }
 
 } // namespace GameEffects::Effects

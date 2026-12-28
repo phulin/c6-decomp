@@ -301,7 +301,7 @@ void Manager::AddTurnVisibility(GameCore::Game::Gossip::TurnVisibility kTurnReco
         }
         iNameIndex = ChooseNewSource(kTurnRecord.GetViewingPlayer(), eNameType);
     }
-    if (kTurnRecord.GetVisibility() > 0) {
+    if (kTurnRecord.GetVisibility() >= 1) {
         kTurnRecord.SetSourceNameIndex(iNameIndex);
     }
     m_turnVisibilities.edit().push_back(kTurnRecord);
@@ -447,7 +447,9 @@ bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef ite
 
     const char* text = nullptr;
     Localization::String source;
-    if (visibility.GetSource() != DiplomaticVisibilitySources(-1)) {
+    if (visibility.GetSource() == DiplomaticVisibilitySources(-1)) {
+        source = Localization::Lookup("LOC_GOSSIP_SOURCE_RUMOR");
+    } else {
         if (const auto* definition = sources.Find(static_cast<uint>(visibility.GetSource()))) {
             text = definition->GetGossipString();
             if (text) {
@@ -459,8 +461,6 @@ bool Manager::FormatGossip(Localization::String& result, const OccurrenceRef ite
                 }
             }
         }
-    } else {
-        source = Localization::Lookup("LOC_GOSSIP_SOURCE_RUMOR");
     }
 
     if (!Player::Manager::GetInstance().IsValid(visibility.GetViewedPlayer())) return false;

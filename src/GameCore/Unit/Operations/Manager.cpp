@@ -361,7 +361,7 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
             SetActivityType(pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
             break;
         }
-        if (kData.iSteps > 99) {
+        if (kData.iSteps >= 100) {
             break;
         }
 
@@ -392,12 +392,12 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
             if (ShouldShowMoves(pkUnit)) {
                 if (GameCore::Context::Globals::GetLocalObserver() !=
                         GameCore::PlayerTypes::NO_PLAYER &&
-                    pkUnit->GetOwner() != GameCore::Context::Globals::GetLocalObserver() &&
+                    pkUnit->GetOwner() == GameCore::Context::Globals::GetLocalObserver() &&
                     GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(
-                        pkUnit->GetLocation())) {
-                    Reporting::Event::Send(0xb6b48d9cu,
-                                           pkUnit->GetX(), pkUnit->GetY());
-                }
+                        pkUnit->GetLocation())) continue;
+                Reporting::Event::Send(0xb6b48d9cu,
+                                       pkUnit->GetX(), pkUnit->GetY());
+            
             }
         }
         if (kData.bDone) {
@@ -450,7 +450,7 @@ bool Manager::CanStart(const GameCore::Unit::Instance* pkUnit,
     }
 
     const auto& queue = pkUnit->GetOperationQueue();
-    if (queue.GetSize() != 0 &&
+    if (queue.GetSize() > 0 &&
         !CanCurrentOperationBeInterrupted(pkUnit, kOperation.eOperation)) {
         return false;
     }
@@ -569,7 +569,7 @@ void Manager::Clear(GameCore::Unit::Instance* pkUnit) {
         return;
     }
     Deactivate(pkUnit);
-    while (queue.GetSize() != 0) {
+    while (queue.GetSize() > 0) {
         PopFront(pkUnit);
     }
     if (pkUnit->EditFormation()) {

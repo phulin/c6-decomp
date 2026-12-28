@@ -141,7 +141,7 @@ void Jump::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!Rules::Movement::Get().CanDropOnLocation(pkUnit, target)) return;
 
     auto* formation = pkUnit->EditFormation();
-    if (formation->GetUnitCount() >= 2) {
+    if (formation->GetUnitCount() > 1) {
         formation->RemoveUnit(pkUnit->GetID());
         Context::Globals::EditPlayer(pkUnit->GetOwner()).EditFormations().Create(pkUnit->GetID());
     }

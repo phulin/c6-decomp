@@ -47,10 +47,9 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
 
     const uint numDarkAges = v.m_abCurrentDarkAges.size();
     const auto& currentDarkAges = pkEras->m_vCurrentDarkAges.get();
-    const auto numSourceDarkAges = currentDarkAges.size();
     for (i = 0; numDarkAges > i; ++i) {
         bool bDarkAge = false;
-        if (numSourceDarkAges > i) bDarkAge = currentDarkAges[i];
+        if (currentDarkAges.size() > i) bDarkAge = currentDarkAges[i];
         v.m_abCurrentDarkAges[i] = bDarkAge;
     }
 
@@ -206,7 +205,7 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
     const auto& alwaysAllowed = pkEras->m_vAlwaysAllowCommemorationQuestCounts.get();
     const auto numSourceAlwaysAllowed = alwaysAllowed.size();
     for (uint i = 0; i < numAlwaysAllowed; ++i) {
-        if (numSourceAlwaysAllowed > i)
+        if (i < numSourceAlwaysAllowed)
             v.m_abAlwaysAllowCommemorationQuest[i] = alwaysAllowed[i] > 0;
     }
     v.m_eFinalEra = GameCore::Rules::Era::Get().GetLastEra();

@@ -85,18 +85,19 @@ void Instance::InitializePostLoad() {
     GameCore::Map::UnitContainer& kMapUnits = kMap.EditUnits();
     const int iFromLayerIndex = kMapUnits.GetLayerIDIndex(0);
     if (iFromLayerIndex < 0) return;
-    for (uint uiPlotIndex = 0; uiPlotIndex < kMap.GetPlotCount(); ++uiPlotIndex) {
+    for (uint uiPlotIndex = 0, n_end = kMap.GetPlotCount(); uiPlotIndex < n_end; ++uiPlotIndex) {
         const GameCore::PlotCoord kLocation = kMap.GetPlotXY(uiPlotIndex);
         const GameCore::Map::LayerUnitIDVector& kUnits =
             kMapUnits.GetUnitsByIndex(kLocation, iFromLayerIndex);
-        if (kUnits.size() == 0) continue;
-        GameCore::Map::LayerUnitIDVector kTempUnits(kUnits);
-        for (GameCore::Player::ComponentID kUnitID : kTempUnits) {
-            GameCore::Unit::Instance* pkUnit = GameCore::Unit::CManager::EditUnit(kUnitID);
-            if (pkUnit) {
-                const uint uiWantLayerID = GetDefaultMapLayer(pkUnit->GetType());
-                if (uiWantLayerID == 3)
-                    kMapUnits.ChangeUnitLayer(kUnitID, kLocation, 0, uiWantLayerID);
+        if (kUnits.size() > 0) {
+            GameCore::Map::LayerUnitIDVector kTempUnits(kUnits);
+            for (GameCore::Player::ComponentID kUnitID : kTempUnits) {
+                GameCore::Unit::Instance* pkUnit = GameCore::Unit::CManager::EditUnit(kUnitID);
+                if (pkUnit) {
+                    const uint uiWantLayerID = GetDefaultMapLayer(pkUnit->GetType());
+                    if (uiWantLayerID == 3)
+                        kMapUnits.ChangeUnitLayer(kUnitID, kLocation, 0, uiWantLayerID);
+                }
             }
         }
     }
@@ -373,7 +374,8 @@ void Instance::ExpelFromPlot(const GameCore::PlotCoord kLocation, ExpelOptions* 
     if (!kLocation.IsValid()) return;
     GameCore::Map::Instance& kMap = GameCore::Map::EditInstance();
     if (!kMap.GetPlot(kLocation)) return;
-    const GameCore::Map::UnitLayers eWantLayer = pkOptions ? pkOptions->eMapLayer : GameCore::Map::UnitLayers::ANY_LAYER;
+    GameCore::Map::UnitLayers eWantLayer = GameCore::Map::UnitLayers::ANY_LAYER;
+    if (pkOptions) eWantLayer = pkOptions->eMapLayer;
     std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
                        const GameCore::Definition::Unit*)> pCheckFunc;
     if (pkOptions && pkOptions->ExpelTerrioryCheckHandler) {
@@ -453,8 +455,8 @@ void Instance::ExpelFromPlot(const GameCore::PlotCoord kLocation, ExpelOptions* 
                             pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
                     } else if (kResult == 0 && pkOptions) {
                         ExpelOptions::FailureAction eAction;
-                        if (pkOptions->ExpelFailedHandler) eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
-                        else eAction = pkOptions->eOnFailureAction;
+                        if (!pkOptions->ExpelFailedHandler) eAction = pkOptions->eOnFailureAction;
+                        else eAction = pkOptions->ExpelFailedHandler(pkUnit, kLocation, pkOptions);
                         if (eAction == ExpelOptions::KILL_ON_FAILURE)
                             GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
                     }

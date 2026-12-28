@@ -143,7 +143,6 @@ void Manager::DoTurn() {
 // Linux XP2 RVA 0x26967b0
 bool Manager::AddChild(const GameCore::Player::ComponentID& kParent,
                        const GameCore::Player::ComponentID& kChild) {
-    bool added = false;
     if (kParent != GameCore::Player::ComponentID(nullptr) &&
         kChild != GameCore::Player::ComponentID(nullptr)) {
         auto childList = m_ChildLists.edit().find(kParent);
@@ -166,10 +165,10 @@ bool Manager::AddChild(const GameCore::Player::ComponentID& kParent,
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0x65f98bc8, 0x9442ce92),
                 kParent, kChild, kParent.GetType(), kChild.GetType());
-            added = true;
+            return true;
         }
     }
-    return added;
+    return false;
 }
 
 // Linux XP2 RVA 0x26969d0

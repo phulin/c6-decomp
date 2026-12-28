@@ -100,26 +100,26 @@ unsigned int CityBuildings::GetBuildingLocationListSize() const {
 
 // Linux XP2 RVA 0x2c7ae60
 unsigned int CityBuildings::GetBuildingLocationList(short * pkBuffer, unsigned int uiBufferSize) const {
-    if (!pkBuffer) {
-        return static_cast<unsigned int>(m_pkBuildings ? m_pkBuildings->m_aiBuildingLoc.size()
+    if (pkBuffer) {
+        const short * pkSource;
+        unsigned int uiCount;
+        if (m_pkBuildings) {
+            pkSource = m_pkBuildings->m_aiBuildingLoc.data();
+            uiCount = static_cast<unsigned int>(m_pkBuildings->m_aiBuildingLoc.size()) > uiBufferSize
+                ? uiBufferSize : static_cast<unsigned int>(m_pkBuildings->m_aiBuildingLoc.size());
+        } else {
+            pkSource = m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.data();
+            uiCount = static_cast<unsigned int>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size()) > uiBufferSize
+                ? uiBufferSize : static_cast<unsigned int>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size());
+        }
+        if (uiCount) {
+            std::memcpy(pkBuffer, pkSource, uiCount * sizeof(short));
+            return uiCount;
+        }
+        return 0;
+    }
+    return static_cast<unsigned int>(m_pkBuildings ? m_pkBuildings->m_aiBuildingLoc.size()
             : m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size());
-    }
-    const short * pkSource;
-    unsigned int uiCount;
-    if (m_pkBuildings) {
-        pkSource = m_pkBuildings->m_aiBuildingLoc.data();
-        uiCount = static_cast<unsigned int>(m_pkBuildings->m_aiBuildingLoc.size()) > uiBufferSize
-            ? uiBufferSize : static_cast<unsigned int>(m_pkBuildings->m_aiBuildingLoc.size());
-    } else {
-        pkSource = m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.data();
-        uiCount = static_cast<unsigned int>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size()) > uiBufferSize
-            ? uiBufferSize : static_cast<unsigned int>(m_pkCacheBuildings->m_kValues.m_aiBuildingLoc.size());
-    }
-    if (uiCount) {
-        std::memcpy(pkBuffer, pkSource, uiCount * sizeof(short));
-        return uiCount;
-    }
-    return 0;
 }
 
 // Linux XP2 RVA 0x2c7af20

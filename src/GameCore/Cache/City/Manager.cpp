@@ -38,7 +38,7 @@ bool Manager::CanStartOperation(const GameCore::Player::ComponentID & kCity,
                                 bool bIsExclusionTest,
                                 ::Data::TypedVariantMap * pkResults) {
     bool canStart = false;
-    if (static_cast<unsigned int>(kCity.GetOwner()) <= 63) {
+    if (static_cast<unsigned int>(kCity.GetOwner()) < 64) {
         const auto & player = GameCore::Context::Globals::GetPlayer(kCity.GetOwner());
         const auto * city = player.GetCities().Find(kCity.GetID());
         if (city) {
@@ -58,7 +58,7 @@ bool Manager::CanStartOperation(const GameCore::Player::ComponentID & kCity,
 void Manager::RequestOperation(const GameCore::Player::ComponentID & kCity,
                                GameCore::City::Operations::Types::TypeHash eOperation,
                                const ::Data::TypedVariantMap & kParameters) {
-    if (static_cast<unsigned int>(kCity.GetOwner()) > 63) return;
+    if (static_cast<unsigned int>(kCity.GetOwner()) >= 64) return;
     const auto & player = GameCore::Cache::Player::Manager::GetInstance().GetPlayer(kCity.GetOwner());
     if (!player.IsTurnActive() && !player.CanUnreadyTurn()) return;
 
@@ -75,7 +75,7 @@ bool Manager::CanStartCommand(const GameCore::Player::ComponentID & kCityOrDistr
                               const ::Data::TypedVariantMap & kParameters,
                               bool bIsExclusionTest,
                               ::Data::TypedVariantMap * pkResults) {
-    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) <= 63) {
+    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) < 64) {
         const auto & player = GameCore::Context::Globals::GetPlayer(kCityOrDistrict.GetOwner());
         const GameCore::City::Instance * city;
         const GameCore::District::Instance * district = nullptr;
@@ -101,7 +101,7 @@ bool Manager::CanStartCommand(const GameCore::Player::ComponentID & kCityOrDistr
 void Manager::RequestCommand(const GameCore::Player::ComponentID & kCityOrDistrict,
                              GameCore::City::Commands::Types::TypeHash eCommand,
                              const ::Data::TypedVariantMap & kParameters) {
-    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) > 63) return;
+    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) >= 64) return;
     const auto & player = GameCore::Cache::Player::Manager::GetInstance().GetPlayer(kCityOrDistrict.GetOwner());
     if (!player.IsTurnActive()) return;
 

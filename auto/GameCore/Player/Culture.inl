@@ -177,17 +177,17 @@ inline void Culture::SetAutoThemedBuilding(GameCore::BuildingTypes eBuilding) {
 }
 namespace GameCore::Player {
 inline void Culture::ChangeOtherGovernmentIntoleranceModifier(int iDelta) {
-    m_iOtherGovernmentIntoleranceModifier = m_iOtherGovernmentIntoleranceModifier.get() + iDelta;
+    m_iOtherGovernmentIntoleranceModifier += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Culture::ChangeReligiousTourismReduction(int iDelta) {
-    m_iReligiousTourismReduction = m_iReligiousTourismReduction.get() + iDelta;
+    m_iReligiousTourismReduction += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Culture::ChangeExtraTradeRouteTourismModifier(int iDelta) {
-    m_iExtraTradeRouteTourismModifier = m_iExtraTradeRouteTourismModifier.get() + iDelta;
+    m_iExtraTradeRouteTourismModifier += iDelta;
 }
 }
 namespace GameCore::Player {
@@ -212,7 +212,7 @@ inline void Culture::ChangeAutoThemedBuildingsWithXSlots(int iAmount) {
 }
 namespace GameCore::Player {
 inline void Culture::ChangeOverallTourismReduction(int iDelta) {
-    m_iOverallTourismReduction = m_iOverallTourismReduction.get() + iDelta;
+    m_iOverallTourismReduction += iDelta;
 }
 }
 namespace GameCore::Player {

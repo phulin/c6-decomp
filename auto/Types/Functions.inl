@@ -13,11 +13,6 @@ inline bool operator!=(GUID firstGUID, GUID secondGUID) {
 }
 namespace Types {
 inline bool operator<(GUID firstGUID, GUID secondGUID) {
-    const int order = std::memcmp(&firstGUID, &secondGUID, sizeof(GUID));
-#ifdef __OPTIMIZE__
-    return order == -1; // expanded inline, so only -1, 0 or 1
-#else
-    return order < 0;
-#endif
+    return std::memcmp(&firstGUID, &secondGUID, sizeof(GUID)) == -1;
 }
 }

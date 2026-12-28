@@ -34,7 +34,8 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238f6a0
 bool PlotResourceTagMatches::PlotRequirement_OnInitialize(const RequirementParameters& parameters) {
-    m_Tag = ArgumentProcessor(parameters).GetStringValue("Tag", "");
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Tag = args.GetStringValue("Tag", "");
     return true;
 }
 

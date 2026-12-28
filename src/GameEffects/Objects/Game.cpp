@@ -49,8 +49,9 @@ bool GameEffects::Objects::Game::IsTemporary() const { return false; }
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23eb680
+static const GameEffects::ModifierObjectTypeId Game_TypeId = {0xc7d95be2, 0x48e2, 0x443a, {0x87, 0x49, 0x6d, 0x91, 0xf9, 0x29, 0xce, 0xed}};
 GameEffects::ModifierObjectTypeId Game::GetTypeId() const {
-    return {0xc7d95be2, 0x48e2, 0x443a, {0x87, 0x49, 0x6d, 0x91, 0xf9, 0x29, 0xce, 0xed}};
+    return Game_TypeId;
 }
 
 // Linux XP2 RVA 0x23eb740
@@ -66,9 +67,7 @@ bool Game::operator<(const IModifierObject& rhs) const {
     if (!(rhs.GetTypeId() == Game::GetTypeId()))
         return rhs.GetTypeId() < Game::GetTypeId();
     const auto& other = static_cast<const Game&>(rhs);
-    if (m_SubType < other.m_SubType) return true;
-    if (other.m_SubType < m_SubType) return false;
-    return m_SubValue < other.m_SubValue;
+    return std::tie(m_SubType, m_SubValue) < std::tie(other.m_SubType, other.m_SubValue);
 }
 
 // Linux XP2 RVA 0x23eb8b0

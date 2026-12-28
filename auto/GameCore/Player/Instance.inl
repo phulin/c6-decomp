@@ -151,7 +151,7 @@ inline GameCore::Player::GreatPeoplePoints & Instance::EditGreatPeoplePoints() {
 }
 namespace GameCore::Player {
 inline void Instance::ChangeNumberOfModifiedCityTiles(int iModifier) {
-    m_iModifiedTiles = m_iModifiedTiles.get() + iModifier;
+    m_iModifiedTiles += iModifier;
 }
 }
 namespace GameCore::Player {
@@ -161,12 +161,12 @@ inline const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const {
 }
 namespace GameCore::Player {
 inline void Instance::EditUnitModifiedDistrictPercent(int iChange) {
-    m_iUnitModifiedDistrictPercent = m_iUnitModifiedDistrictPercent.get() + iChange;
+    m_iUnitModifiedDistrictPercent += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Instance::EditUnitModifiedWonderPercent(int iChange) {
-    m_iUnitModifiedWonderPercent = m_iUnitModifiedWonderPercent.get() + iChange;
+    m_iUnitModifiedWonderPercent += iChange;
 }
 }
 namespace GameCore::Player {
@@ -181,7 +181,7 @@ inline GameCore::Player::CulturalIdentity & Instance::EditCulturalIdentity() {
 }
 namespace GameCore::Player {
 inline void Instance::EditUnitModifiedProjectPercent(int iChange) {
-    m_iUnitModifiedProjectPercent = m_iUnitModifiedProjectPercent.get() + iChange;
+    m_iUnitModifiedProjectPercent += iChange;
 }
 }
 namespace GameCore::Player {
@@ -211,7 +211,7 @@ inline void Instance::SetMoveCapitalProject(GameCore::ProjectTypes eProject) {
 }
 namespace GameCore::Player {
 inline void Instance::ChangeHealingFromDispersal(int iChange) {
-    m_iHealingFromDispersal = m_iHealingFromDispersal.get() + iChange;
+    m_iHealingFromDispersal += iChange;
 }
 }
 namespace GameCore::Player {
@@ -226,7 +226,7 @@ inline void Instance::SetFoundForeignContinentCityAddUnitClasses(GameCore::UnitP
 }
 namespace GameCore::Player {
 inline void Instance::ChangeIgnoreStrategicResourceLevied(int iChange) {
-    m_iIgnoreStrategicResourceLevied = m_iIgnoreStrategicResourceLevied.get() + iChange;
+    m_iIgnoreStrategicResourceLevied += iChange;
 }
 }
 namespace GameCore::Player {
@@ -236,17 +236,17 @@ inline bool Instance::HasCircumnavigatedWorld() const {
 }
 namespace GameCore::Player {
 inline void Instance::ChangeFoundForeignContinentCityTradeRoute(int iChange) {
-    m_iFoundForeignContinentCityAddTradeRoute = m_iFoundForeignContinentCityAddTradeRoute.get() + iChange;
+    m_iFoundForeignContinentCityAddTradeRoute += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Instance::ChangeGoldenAgeAddTradeRoute(int iChange) {
-    m_iGoldenAgeAddTradeRoute = m_iGoldenAgeAddTradeRoute.get() + iChange;
+    m_iGoldenAgeAddTradeRoute += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Instance::ChangeModifiedLevyTokens(int iChange) {
-    m_iModifiedLevyTokens = m_iModifiedLevyTokens.get() + iChange;
+    m_iModifiedLevyTokens += iChange;
 }
 }
 namespace GameCore::Player {

@@ -27,7 +27,7 @@ void AdjustUnitGreatPeoplePointsPerKill::GetTypeInfo(GameEffects::TypeInfo & inf
     info.Argument("Amount")
         .ArgumentType("int");
     info.Argument("GreatPersonClassType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_GREAT_PERSON_CLASS")
         .IsRequired();
 }

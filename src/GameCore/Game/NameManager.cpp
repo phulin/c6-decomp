@@ -152,7 +152,7 @@ void NameManager::GenerateCityName(const GameCore::Player::Instance & player, bo
         if (continent != GameCore::ContinentTypes(-1)) {
             const auto * definition = GameCore::Definitions::GetContinentDefinitions().At(
                 static_cast<uint32_t>(continent));
-            if (definition) szContinentType = definition->GetContinentType();
+            if (definition > 0) szContinentType = definition->GetContinentType();
         }
     }
     int32_t randomDepth = 10;
@@ -195,8 +195,7 @@ bool NameManager::FindCapitalCityName(Database::IDatabaseConnection1 * db, bool 
                                       GameCore::LocalizationString & name) {
     if (isCapital && !String::IsNullOrEmpty(civilization) && !String::IsNullOrEmpty(leader)) {
         GameCore::LocalizationString capital;
-        const char * sql = "SELECT CapitalName from CivilizationLeaders where CivilizationType = ? AND LeaderType = ? LIMIT 1";
-        Database::QueryPtr query(db->Query(sql, -1));
+        Database::QueryPtr query(db->Query(("SELECT CapitalName from CivilizationLeaders where CivilizationType = ? AND LeaderType = ? LIMIT 1"), -1));
         if (query) {
             query->BindText(1, civilization, -1);
             query->BindText(2, leader, -1);
@@ -205,7 +204,7 @@ bool NameManager::FindCapitalCityName(Database::IDatabaseConnection1 * db, bool 
         }
         if (capital.GetLength() == 0) {
             Database::QueryPtr query(db->Query(("SELECT CapitalName from CivilizationLeaders where CivilizationType = ? LIMIT 1"), -1));
-            if (query) {
+            if (query > 0) {
                 query->BindText(1, civilization, -1);
                 if (query->Step()) capital = query->GetText(0);
                 query->Reset();
@@ -437,15 +436,14 @@ uint NameManager::GetUnitNamePrefix(const GameCore::Unit::Instance & unit) {
     const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
     const GameCore::Definition::Unit * const & unitDefinition =
         unitDefinitions.Find(static_cast<uint32_t>(unit.GetType()));
-    uint result = 0x5ec7dee4;
     if (unitDefinition) {
         const uint promotionHash = unitDefinition->GetPromotionClassHash();
-        if (promotionHash == 0xf3d8b4e2) result = 0x5bf076e1;
-        else if (promotionHash == 0xf8a352ea) result = 0x3c911ac4;
-        else if (promotionHash == 0x0d3ca786) result = 0xcf985825;
-        else if (promotionHash == 0x7c2e488b) result = 0x689c153d;
+        if (promotionHash == 0xf3d8b4e2) return 0x5bf076e1;
+        else if (promotionHash == 0xf8a352ea) return 0x3c911ac4;
+        else if (promotionHash == 0x0d3ca786) return 0xcf985825;
+        else if (promotionHash == 0x7c2e488b) return 0x689c153d;
     }
-    return result;
+    return 0x5ec7dee4;
 }
 
 // Linux XP2 RVA 0x2a00da0

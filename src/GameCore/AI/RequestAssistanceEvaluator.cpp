@@ -58,7 +58,7 @@ GameCore::FixedPoint RequestAssistanceEvaluator::Cost(
     cost *= warCount;
 
     const int otherThreat = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID()));
-    const int bestThreat = std::min(diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID())), otherThreat);
+    const int bestThreat = (diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID())) > otherThreat ? otherThreat : diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID())));
     cost -= GameCore::FixedPoint{bestThreat * 10 - 10};
     return cost;
 }

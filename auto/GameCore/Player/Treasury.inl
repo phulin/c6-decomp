@@ -15,7 +15,7 @@ inline void Treasury::ChangeGoldRateChange(GameCore::FixedPoint xDelta) {
 }
 namespace GameCore::Player {
 inline void Treasury::ChangeGoldInterestPercent(GameCore::FixedPoint xPercent) {
-    m_xGoldInterestPercent = m_xGoldInterestPercent.get() + xPercent;
+    m_xGoldInterestPercent += xPercent;
     if (m_xGoldInterestPercent.get() >= FixedPointT<8>{0}) return;
     m_xGoldInterestPercent.edit() = 0;
 }
@@ -47,7 +47,7 @@ inline void Treasury::ChangeMaintDiscountPerUnit(int iDelta) {
 }
 namespace GameCore::Player {
 inline void Treasury::ChangeMaintDiscountPerWMDModifier(int iDelta) {
-    m_iMaintDiscountPerWMDModifier = m_iMaintDiscountPerWMDModifier.get() + iDelta;
+    m_iMaintDiscountPerWMDModifier += iDelta;
 }
 }
 namespace GameCore::Player {

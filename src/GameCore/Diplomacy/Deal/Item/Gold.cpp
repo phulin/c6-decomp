@@ -146,7 +146,7 @@ void Gold::CreatePossible(
         (player.GetTreasury().GetGoldYield() -
          player.GetTreasury().CalculateTotalMaintenance(false).Value())
             .AsInt();
-    if (amount <= 0) return;
+    if (amount < 1) return;
 
     item = Create();
     item->SetPlayers(fromPlayer, toPlayer);
@@ -200,7 +200,7 @@ const char* Gold::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c70e10
 const char* Gold::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         Platform::strcpy_s(pszBuffer, uiBufferSize, "Gold");
         return pszBuffer;

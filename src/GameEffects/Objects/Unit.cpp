@@ -141,8 +141,9 @@ const GameCore::Player::List * Unit::GetTeamPlayers() const {
 }
 
 // Linux XP2 RVA 0x23f0ce0
+static const GameEffects::ModifierObjectTypeId Unit_TypeId = {0xa06020a3, 0xe437, 0x4735, {0x93, 0x11, 0x43, 0xb6, 0x24, 0x33, 0xad, 0x67}};
 GameEffects::ModifierObjectTypeId Unit::GetTypeId() const {
-    return {0xa06020a3, 0xe437, 0x4735, {0x93, 0x11, 0x43, 0xb6, 0x24, 0x33, 0xad, 0x67}};
+    return Unit_TypeId;
 }
 
 // Linux XP2 RVA 0x23f0dd0
@@ -166,11 +167,7 @@ bool Unit::operator<(const IModifierObject& rhs) const {
     if (!(rhs.GetTypeId() == Unit::GetTypeId()))
         return rhs.GetTypeId() < Unit::GetTypeId();
     const auto& other = static_cast<const Unit&>(rhs);
-    if (m_Unit < other.m_Unit) return true;
-    if (other.m_Unit < m_Unit) return false;
-    if (m_SubType < other.m_SubType) return true;
-    if (other.m_SubType < m_SubType) return false;
-    return m_SubValue < other.m_SubValue;
+    return std::tie(m_Unit, m_SubType, m_SubValue) < std::tie(other.m_Unit, other.m_SubType, other.m_SubValue);
 }
 
 // Linux XP2 RVA 0x23f1230

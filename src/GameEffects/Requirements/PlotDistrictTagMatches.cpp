@@ -40,7 +40,7 @@ void PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::IPlotInterface>();
     info.Argument("Tag")
         .Description("The tag to check that the district contains.")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
     info.Argument("MustBeFunctioning")
         .Description("Require the district be functioning (not pillaged).")

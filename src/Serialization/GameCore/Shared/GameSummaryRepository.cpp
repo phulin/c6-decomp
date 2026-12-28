@@ -8,11 +8,13 @@
 
 static const uint32_t GameSummaryRepository_CurrentVersion = 3;
 
+static const char* const GameSummaryRepository_Guard = "GAME_SUMMARY";
+
 namespace Serialization {
 
 // Linux XP2 RVA 0x2d3a900
 OStream & operator<<(OStream & saveTo, const GameCore::Shared::GameSummaryRepository & readFrom) {
-    std::string guard("GAME_SUMMARY");
+    std::string guard(GameSummaryRepository_Guard);
     saveTo << guard;
     saveTo << GameSummaryRepository_CurrentVersion;
     saveTo << static_cast<uint32_t>(readFrom.m_DataSets.size());
@@ -60,7 +62,7 @@ OStream & operator<<(OStream & saveTo, const GameCore::Shared::GameSummaryReposi
 
 // Linux XP2 RVA 0x2d3ac30
 IStream & operator>>(IStream & loadFrom, GameCore::Shared::GameSummaryRepository & writeTo) {
-    const std::string guard("GAME_SUMMARY");
+    const std::string guard(GameSummaryRepository_Guard);
     std::string startGuardValue;
     loadFrom >> startGuardValue;
     uint iVersion;

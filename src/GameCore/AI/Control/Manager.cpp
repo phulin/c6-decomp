@@ -608,7 +608,7 @@ void Manager::Uninitialize() {
     m_destroying = GameCore::INVALID_ID;
     // Destroying a contract removes it from this vector, so restart after each delete.
 retryManagedContracts:
-    if (m_managedContracts.size()) {
+    if (m_managedContracts.size() > 0) {
         for (Contract *& contract : m_managedContracts) {
             if (contract) {
                 delete contract;

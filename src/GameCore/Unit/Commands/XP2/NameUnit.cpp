@@ -14,7 +14,6 @@
 
 #include <cstring>
 
-extern template const char* const String::Base<String::UTF8>::EmptyString;
 
 namespace GameCore::Unit::Commands::XP2 {
 

@@ -146,11 +146,13 @@ bool Paradrop::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& k
     };
     map->IterateNeighbors(origin, static_cast<uint>(range), visit);
 
-    if (targetPlots.size() == 0) return false;
-    if (pkResults) {
-        pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+    if (targetPlots.size() != 0) {
+        if (pkResults) {
+            pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8d6d0
@@ -166,7 +168,7 @@ void Paradrop::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
     if (!Rules::Movement::Get().CanDropOnLocation(pkUnit, target)) return;
 
     auto* formation = pkUnit->EditFormation();
-    if (formation->GetUnitCount() >= 2) {
+    if (formation->GetUnitCount() > 1) {
         formation->RemoveUnit(pkUnit->GetID());
         Context::Globals::GetPlayer(pkUnit->GetOwner()).EditFormations().Create(pkUnit->GetID());
     }

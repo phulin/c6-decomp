@@ -42,7 +42,7 @@ void GrantUnitWithExperience::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("int")
         .IsRequired();
     info.Argument("UnitType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
     info.Argument("UniqueOverride")

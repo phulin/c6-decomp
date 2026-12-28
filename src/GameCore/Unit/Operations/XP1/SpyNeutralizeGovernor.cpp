@@ -242,7 +242,7 @@ const Governor::Instance *SpyNeutralizeGovernor::NeutralizeGovernor(const City::
     const auto *governor = governors.GetAssignedGovernor(pkCity);
     if (governor) {
         const auto type = governor->GetType();
-        if (iDuration > 0 && type != GovernorTypes::NO_GOVERNOR) {
+        if (type != GovernorTypes::NO_GOVERNOR && iDuration > 0) {
             if (auto *editable = governors.EditGovernor(type)) {
                 governors.UnassignGovernor(editable, false, true);
                 editable->ChangeNeutralizedTurns(iDuration);

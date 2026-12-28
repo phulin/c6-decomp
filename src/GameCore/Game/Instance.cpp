@@ -61,10 +61,7 @@
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
 namespace GameCore::Message::SignalBase {
-extern template ProtoSignal<void(), CollectorDefault<void>>::~ProtoSignal();
 // Unit movement is also owned by GameEffects (0x243d170).
-extern template ProtoSignal<void(Unit::Instance*, const PlotCoord&, const PlotCoord&),
-                            CollectorDefault<void>>::~ProtoSignal();
 } // namespace GameCore::Message::SignalBase
 
 namespace GameCore::Game {

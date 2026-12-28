@@ -162,11 +162,13 @@ FAutoArchive* Manager::CreateBehaviorTree(FAutoArchiveHeader& archiveHeader, Ser
     auto& player = Context::Globals::GetPlayer(behaviorTreeId.GetPlayer());
     auto& treeManager = player.GetBehaviorTreeManager();
     auto* tree = treeManager.m_behaviorTrees.AddAt(behaviorTreeId.GetID());
-    if (!tree) return nullptr;
-    tree->GetAutoArchive().load(archiveData);
-    tree->m_treeManager = &treeManager;
-    tree->SyncDefsToBlackboard();
-    return &tree->GetAutoArchive();
+    if (tree) {
+        tree->GetAutoArchive().load(archiveData);
+        tree->m_treeManager = &treeManager;
+        tree->SyncDefsToBlackboard();
+        return &tree->GetAutoArchive();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x26e4e00
@@ -196,25 +198,24 @@ GameCore::AI::BehaviorTree::BehaviorTree* Manager::CreateBehaviorTree(
     const ::String::Basic& ownerName,
     GameCore::AI::BehaviorTree::BehaviorTree* parentTree,
     const char* parentTag) {
-    if (!parentTree) {
-        GameCore::AI::BehaviorTree::BehaviorTree* newTree = nullptr;
-        if (!m_player->IsHuman()) {
-            GameCore::IDType treeId = m_behaviorTrees.Add(&newTree);
-            if (newTree) {
-                ::String::Basic dataTag;
-                dataTag.Format("%d", treeId);
-                GameCore::AI::BehaviorTree::Factory::Get().CopyBehaviorTree(
-                    *newTree, treeName, ownerName, *this);
-                if (!newTree->IsInitialized()) {
-                    m_behaviorTrees.Remove(treeId);
-                    newTree = nullptr;
-                }
-                if (newTree) newTree->InitializeTreeId(treeId);
+    if (parentTree) return nullptr;
+    GameCore::AI::BehaviorTree::BehaviorTree* newTree = nullptr;
+    if (!m_player->IsHuman()) {
+        GameCore::IDType treeId = m_behaviorTrees.Add(&newTree);
+        if (newTree) {
+            ::String::Basic dataTag;
+            dataTag.Format("%d", treeId);
+            GameCore::AI::BehaviorTree::Factory::Get().CopyBehaviorTree(
+                *newTree, treeName, ownerName, *this);
+            if (!newTree->IsInitialized()) {
+                m_behaviorTrees.Remove(treeId);
+                newTree = nullptr;
             }
+            if (newTree) newTree->InitializeTreeId(treeId);
         }
-        return newTree;
     }
-    return nullptr;
+    return newTree;
+
 }
 
 // Linux XP2 RVA 0x26e4ea0
@@ -296,18 +297,18 @@ void Manager::OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifie
                 m_triggeredTrees[static_cast<int>(aiEvent)].OpName.c_str()),
             target,
             true);
-    if (!operation) return;
-
-    if (trigger) {
-        for (unsigned int& unitId : trigger->UnitList) {
-            GameCore::Unit::Instance* unit = m_player->GetUnits().Find(unitId);
-            if (unit) operation->AssignToTeam(unit, 0);
+    if (operation) {
+        if (trigger) {
+            for (unsigned int& unitId : trigger->UnitList) {
+                GameCore::Unit::Instance* unit = m_player->GetUnits().Find(unitId);
+                if (unit) operation->AssignToTeam(unit, 0);
+            }
+            GameCore::AI::BehaviorTree::BehaviorTree* tree =
+                m_behaviorTrees.Find(operation->GetTreeManagerId());
+            if (tree) tree->AssignTrigger(*trigger);
         }
-        GameCore::AI::BehaviorTree::BehaviorTree* tree =
-            m_behaviorTrees.Find(operation->GetTreeManagerId());
-        if (tree) tree->AssignTrigger(*trigger);
+        if (!operation->GetTargetPoint().IsValid()) operation->ForceTargetSwitch();
     }
-    if (!operation->GetTargetPoint().IsValid()) operation->ForceTargetSwitch();
 }
 
 } // namespace GameCore::AI::BehaviorTree

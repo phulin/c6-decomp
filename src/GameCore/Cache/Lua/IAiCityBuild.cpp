@@ -58,7 +58,9 @@ int32 IAiCityBuild::lGetImprovementRecommendationsForBuilder(lua_State* L) {
         if (found != units.end()) {
             const int index = found - units.begin();
             const int first = indices[index];
-            const int last = static_cast<int>(indices.size()) > index + 1 ? indices[index + 1] : static_cast<int>(spots.size());
+            int last;
+            if (static_cast<int>(indices.size()) <= index + 1) last = static_cast<int>(spots.size());
+            else last = indices[index + 1];
             if (last - first > 0) {
                 lua_createtable(L, last - first, 0);
                 int row = 1;

@@ -46,7 +46,7 @@ void AttachModifierEffect::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.CommonName("Attach Modifier");
     info.Description("Attach a modifier of the specified ID to the object.");
     info.Argument("ModifierId")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
 }
 

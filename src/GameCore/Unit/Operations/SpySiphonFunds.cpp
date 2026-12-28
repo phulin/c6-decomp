@@ -164,7 +164,7 @@ bool SpySiphonFunds::TurnStartCheck(Unit::Instance * pkUnit) {
 
     const int amount = (currentCity->GetYield(YIELD_GOLD).AsInt() + 1) * Rules::Espionage::Get().GetTimeToComplete(operation, pkUnit) +
         pkUnit->GetEspionage().GetSiphonedGold();
-    if (amount >= 2) pkUnit->EditEspionage().ChangeSiphonedGold(-amount);
+    if (amount > 1) pkUnit->EditEspionage().ChangeSiphonedGold(-amount);
     return false;
 }
 

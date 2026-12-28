@@ -33,7 +33,7 @@ int Calendar::GetStartYear(GameCore::CalendarTypes eCalendar, GameCore::EraTypes
 int Calendar::GetTurnYearForGame(int iGameTurn, GameCore::CalendarTypes eCalendar,
                                  GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra) {
     const int iNumMonths = GameCore::Definitions::GetMonthDefinitions().GetCount();
-    const int iMonthCount = iNumMonths > 0 ? iNumMonths : 1;
+    const int iMonthCount = iNumMonths >= 1 ? iNumMonths : 1;
     return GetTurnMonthForGame(iGameTurn, eCalendar, eSpeed, eStartEra) / iMonthCount;
 }
 

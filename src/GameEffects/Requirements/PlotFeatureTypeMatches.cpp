@@ -67,7 +67,7 @@ void PlotFeatureTypeMatches::OnFeaturePlacedOrRemoved(GameCore::FeatureTypes fea
 // Linux XP2 RVA 0x238cfa0
 void PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("FeatureType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_FEATURE")
         .IsRequired();
 }

@@ -47,7 +47,7 @@ void AttachModifierIfPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo & 
     info.Description("Attach a modifier of the specified ID to the units matching the specified UnitPromotionClassType.");
     info.SubjectInterface<GameEffects::IUnitInterface>();
     info.Argument("ModifierId")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
     info.Argument("UnitPromotionClassType")
         .ArgumentType("int")

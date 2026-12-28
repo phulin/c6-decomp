@@ -32,9 +32,9 @@ int32_t IMapResourceBuilder::lSetResourceType(lua_State * L) {
     auto * plot = IMapPlot::GetInstance(L, 1, true);
     const auto resource = GameCore::Types::GetIndex(
         static_cast<GameCore::ResourceTypes>(luaL_checkinteger(L, 2)));
-    const int count = resource != static_cast<GameCore::ResourceTypes>(-1)
-        ? static_cast<int>(luaL_checkinteger(L, 3))
-        : 0;
+    int count = 0;
+    if (resource != static_cast<GameCore::ResourceTypes>(-1)) count = static_cast<int>(luaL_checkinteger(L, 3))
+       ;
     GameCore::Context::Globals::EditMap()->GetResourceBuilder().SetResourceType(
         plot, resource, count);
     return 0;

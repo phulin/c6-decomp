@@ -986,7 +986,7 @@ GameCore::AgendaTypes GlobalAi::GetHistoricalAgenda(const GameCore::Player::Inst
     const auto * configuration = Context::Globals::GetConfiguration();
     const GameCore::AgendaTypes eAgendaType = configuration->GetPlayerConfiguration(
         static_cast<uint>(pkPlayer->GetID())).GetAgendaTypeID();
-    if (static_cast<uint>(eAgendaType) + 1u < 2u) {
+    if (static_cast<uint>(eAgendaType) + 1u <= 1u) {
         return GameCore::AgendaTypes::NO_AGENDUM;
     }
 
@@ -1066,7 +1066,7 @@ void GlobalAi::Read(Serialization::IStream & stream) {
     stream >> m_numStartingCities;
     stream >> m_mayhemTracker;
     stream >> m_controlFactory;
-    if (version >= 2) {
+    if (version > 1) {
         stream >> m_espionageManager;
     }
     stream >> m_religiousManager;
@@ -1081,7 +1081,7 @@ void GlobalAi::Read(Serialization::IStream & stream) {
         stream, &m_yieldError.edit().front(), Definitions::GetYieldDefinitions(),
         version, 4, FixedPoint{0});
 
-    if (version <= 3) {
+    if (version < 4) {
         ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0> > yieldInfo;
         yieldInfo.assign(Definitions::GetYieldDefinitions().size(), 0.0f);
         Serialization::ReadIndexHashArray(stream, &yieldInfo.front(), Definitions::GetYieldDefinitions());
@@ -1110,7 +1110,7 @@ void GlobalAi::InitializeFromStartPositions() {
         const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
         const GameCore::PlotCoord kStartPlot = pkPlayer->GetStartingValues().GetLocation();
         for (int x = -1; x < 2; ++x) {
-            for (int y = -1; y < 2; ++y) {
+            for (int y = -1; y <= 1; ++y) {
                 const GameCore::Map::Plot::Instance * plot =
                     Context::Globals::GetMap()->GetPlotFromDeltaWithRangeCheck(kStartPlot, x, y, 1);
                 if (!plot) {

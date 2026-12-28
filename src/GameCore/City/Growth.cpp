@@ -261,7 +261,7 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x288a2b0
 void Growth::DoCityGrowth() {
     GameCore::FixedPoint xTurnRate = GetFoodSurplus();
-    if (GameCore::FixedPoint(0) < xTurnRate) {
+    if (xTurnRate > GameCore::FixedPoint(0)) {
         xTurnRate *= GetOverallGrowthModifier();
     }
     AddGrowth(xTurnRate);
@@ -323,7 +323,7 @@ GameCore::FixedPoint Growth::GetOverallGrowthModifier() const {
     GameCore::FixedPoint xGrowth(1);
     xGrowth += GetHappinessGrowthModifier() / GameCore::FixedPoint(100);
     xGrowth += GetOtherGrowthModifier();
-    if (GameCore::FixedPoint(0) > xGrowth) {
+    if (xGrowth < GameCore::FixedPoint(0)) {
         xGrowth = 0;
     } else {
         xGrowth *= GetHousingGrowthModifier();
@@ -345,7 +345,7 @@ void Growth::AddGrowth(GameCore::FixedPoint xGrowth) {
             m_xFood = GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()) - 1;
         }
     } else if (GetFood() < GameCore::FixedPoint(0)) {
-        if (GetCity().GetPopulation() >= 2) {
+        if (GetCity().GetPopulation() > 1) {
             EditCity().ChangePopulation(-1);
             const GameCore::FixedPoint xGrowthThreshold = GameCore::FixedPoint(
                 GameCore::Rules::Economic::Get().GetGrowthThreshold(GetCity().GetPopulation()));
@@ -404,7 +404,7 @@ int Growth::GetTurnsUntilGrowth() const {
 // Linux XP2 RVA 0x288ada0
 int Growth::GetTurnsUntilStarvation() const {
     const GameCore::FixedPoint xFoodSurplus = GetFoodSurplus();
-    if (xFoodSurplus < 0 && GetCity().GetPopulation() >= 2) {
+    if (xFoodSurplus < 0 && GetCity().GetPopulation() > 1) {
         const GameCore::FixedPoint xFood = GetFood();
         const GameCore::FixedPoint xFoodLossPerTurn = -xFoodSurplus;
         return xFood != 0 ? (xFood / xFoodLossPerTurn).Ceil() : 1;
@@ -641,8 +641,8 @@ int Growth::GetAmenitiesFromLuxuries() const {
 
 // Linux XP2 RVA 0x288b9e0
 int Growth::GetAmenitiesFromEntertainment() const {
-    int iTotalEntertainment = 0;
     const auto & kPlayer = GameCore::Context::Globals::GetPlayer(GetCity().GetOwner());
+    int iTotalEntertainment = 0;
     const GameCore::Definition::BuildingCollection & kBuildings =
         GameCore::Definitions::GetBuildingDefinitions();
     for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
@@ -651,8 +651,7 @@ int Growth::GetAmenitiesFromEntertainment() const {
         const auto * const pkBuildingXP2Info =
             GameCore::Definitions::GetBuilding_XP2Definitions().Find(
             kBuildings.At(static_cast<uint32_t>(iI))->GetBuildingTypeHash());
-        int iEntertainmentBonusWithPower = 0;
-        if (pkBuildingXP2Info) iEntertainmentBonusWithPower = pkBuildingXP2Info->GetEntertainmentBonusWithPower();
+        int iEntertainmentBonusWithPower = (pkBuildingXP2Info) ? pkBuildingXP2Info->GetEntertainmentBonusWithPower() : 0;
         if (iEntertainment <= 0 && iEntertainmentBonusWithPower <= 0) continue;
 
         const int iRange = kBuildings.At(static_cast<uint32_t>(iI))->GetRegionalRange();

@@ -110,7 +110,7 @@ void TeleportToCity::Start(GameCore::Unit::Instance * pkUnit,
     if (!destination.IsValid()) return;
 
     auto * pkFormation = pkUnit->EditFormation();
-    if (pkFormation->GetUnitCount() >= 2) {
+    if (pkFormation->GetUnitCount() > 1) {
         pkFormation->RemoveUnit(pkUnit->GetID());
         GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).EditFormations().Create(pkUnit->GetID());
     }

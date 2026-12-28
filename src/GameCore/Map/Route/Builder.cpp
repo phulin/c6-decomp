@@ -130,7 +130,8 @@ bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance* pkPlot, co
     const GameCore::RouteTypes eRoute = pkPlot->GetRouteType();
     if (eRoute == static_cast<GameCore::RouteTypes>(-1)) return true;
 
-    const uint32 NeighborsToUpdate = bFull ? 0x3f : 0x1c;
+    uint32 NeighborsToUpdate = 0x1c;
+    if (bFull) NeighborsToUpdate = 0x3f;
     RouteConnectivity nConnectivityMask =
         CalculateRouteConnectivity(pkPlot, NeighborsToUpdate);
     auto& kVisManager = Context::Globals::EditMap()->GetPlayerVisibility();

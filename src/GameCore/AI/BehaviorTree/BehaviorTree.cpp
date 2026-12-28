@@ -428,7 +428,7 @@ void BehaviorTree::Read(Serialization::IStream& stream) {
     stream >> m_treeId;
     Serialization::ReadVersioned(stream, m_operationId.edit(), version, 3, GameCore::INVALID_ID);
     InitializeTreeId(m_treeId.get());
-    if (version <= 2) {
+    if (version < 3) {
         GameCore::AI::Operation::Operation* treeOp =
             player.GetMilitaryAI().GetOperationForTree(m_controlId.get());
         m_operationId = treeOp ? treeOp->GetControlId() : GameCore::INVALID_ID;
@@ -536,7 +536,7 @@ void BehaviorTree::Reset(Control::ControlPriority priority, bool firstActivation
     if (m_requestPriority == priority) {
         char* actionsBegin = reinterpret_cast<char*>(m_actionStates.edit().begin());
         char* actionsEnd = reinterpret_cast<char*>(m_actionStates.edit().end());
-        if (actionsEnd - actionsBegin > 0) std::memset(actionsBegin, 0, actionsEnd - actionsBegin);
+        if (actionsEnd - actionsBegin != 0) std::memset(actionsBegin, 0, actionsEnd - actionsBegin);
         m_isActive = false;
         if (m_treeManager) m_treeManager->EditBlackboard().CleanJobs();
 
@@ -790,8 +790,7 @@ Operation::Operation* BehaviorTree::EditOperation() {
 void BehaviorTree::SynchronizeDefinitions(FAutoVariableBase* nodeDefs) {
     const Player::ComponentID id(nodeDefs->GetOwnerID());
     const PlayerTypes owner = id.GetPlayer();
-    auto& manager = Player::Manager::GetInstance().GetPlayer(owner).GetBehaviorTreeManager();
-    if (auto* tree = manager.FindById(id.GetID())) tree->SyncDefsToBlackboard();
+    if (auto* tree = Player::Manager::GetInstance().GetPlayer(owner).GetBehaviorTreeManager().FindById(id.GetID())) tree->SyncDefsToBlackboard();
 }
 
 // Linux XP2 RVA 0x26b64b0

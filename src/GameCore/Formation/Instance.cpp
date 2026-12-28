@@ -193,7 +193,7 @@ void Instance::AddUnit(GameCore::IDType iUnitID) {
     pJoinUnit->SetFormation(this);
     UpdateAttributes();
     const uint nUnitCount = GetUnitCount();
-    if (nUnitCount < 2) return;
+    if (nUnitCount <= 1) return;
     auto * pGame = GameCore::Context::Globals::GetGame();
     auto & formationChangedEvent = pGame->GetSignals().OnUnitFormationChanged;
     formationChangedEvent.Dispatch(pJoinUnit);
@@ -551,7 +551,7 @@ uint Instance::GetLocationLayer() const {
     GameCore::PlotCoord kLocation = GetLocation();
     if (!kLocation.IsValid()) return -1;
     const auto & kUnitIDList = m_kUnitIDList.get();
-    if (!kUnitIDList.size()) return -1;
+    if (kUnitIDList.size() <= 0) return -1;
     const GameCore::Map::UnitContainer & kMapUnits = GameCore::Map::GetInstance().GetUnits();
     const GameCore::Player::UnitID kUnitID(GetOwner(), m_kUnitIDList.get().at(0));
     return kMapUnits.GetUnitLayerID(kUnitID, kLocation.x, kLocation.y);

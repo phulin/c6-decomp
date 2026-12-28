@@ -160,8 +160,9 @@ const GameCore::Player::List * District::GetTeamPlayers() const {
 }
 
 // Linux XP2 RVA 0x23e9fa0
+static const GameEffects::ModifierObjectTypeId District_TypeId = {0x8e47cb11, 0x6d4f, 0x4414, {0xab, 0xc2, 0x46, 0x6f, 0x31, 0x1d, 0xd3, 0xc2}};
 GameEffects::ModifierObjectTypeId District::GetTypeId() const {
-    return {0x8e47cb11, 0x6d4f, 0x4414, {0xab, 0xc2, 0x46, 0x6f, 0x31, 0x1d, 0xd3, 0xc2}};
+    return District_TypeId;
 }
 
 // Linux XP2 RVA 0x23ea0d0
@@ -187,11 +188,7 @@ bool District::operator<(const IModifierObject& rhs) const {
     if (!(rhs.GetTypeId() == District::GetTypeId()))
         return rhs.GetTypeId() < District::GetTypeId();
     const auto& other = static_cast<const District&>(rhs);
-    if (m_District < other.m_District) return true;
-    if (other.m_District < m_District) return false;
-    if (m_SubType < other.m_SubType) return true;
-    if (other.m_SubType < m_SubType) return false;
-    return m_SubValue < other.m_SubValue;
+    return std::tie(m_District, m_SubType, m_SubValue) < std::tie(other.m_District, other.m_SubType, other.m_SubValue);
 }
 
 // Linux XP2 RVA 0x23ea530

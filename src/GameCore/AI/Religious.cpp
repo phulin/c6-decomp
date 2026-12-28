@@ -886,7 +886,7 @@ void Religious::PurchaseGreatPeople() {
                 faithAvailable > patronCost) {
                 possibleUseSpots.clear();
                 Unit::GreatPerson::GetActivationPlots(individual, m_player->GetID(), possibleUseSpots);
-                if (possibleUseSpots.size() != 0) {
+                if (possibleUseSpots.size() > 0) {
                     bestCost = patronCost;
                     bestGreatPerson = individual;
                 }

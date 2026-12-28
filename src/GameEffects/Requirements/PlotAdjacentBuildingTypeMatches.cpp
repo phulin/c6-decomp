@@ -40,7 +40,7 @@ namespace GameEffects::Requirements {
 void PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Is there an adjacent plot that contains the specified building?");
     info.Argument("BuildingType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_BUILDING")
         .IsRequired();
 }

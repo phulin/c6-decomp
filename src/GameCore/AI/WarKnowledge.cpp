@@ -23,7 +23,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fff9f0
 void WarKnowledge::LogWarKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {
-    if (log && m_opponent != PlayerTypes(-1))
+    if (m_opponent != PlayerTypes(-1) && log)
         log->Message("%d, %d, WAR %d, , %s active, %3.2f, %3.2f", gameTurn, owner, m_opponent,
                      m_isActive ? "Is" : "Not", m_currentTally.AsFloat(), m_goalScore.AsFloat());
 }

@@ -98,8 +98,9 @@ GameCore::Player::ComponentID Emergency::GetCityComponentId() const {
 }
 
 // Linux XP2 RVA 0x23eac80
+static const GameEffects::ModifierObjectTypeId Emergency_TypeId = {0xa832001b, 0x7211, 0x4518, {0x89, 0x93, 0xbd, 0xd8, 0xa0, 0xb4, 0xd5, 0x45}};
 GameEffects::ModifierObjectTypeId Emergency::GetTypeId() const {
-    return {0xa832001b, 0x7211, 0x4518, {0x89, 0x93, 0xbd, 0xd8, 0xa0, 0xb4, 0xd5, 0x45}};
+    return Emergency_TypeId;
 }
 
 // Linux XP2 RVA 0x23eae80

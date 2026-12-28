@@ -679,7 +679,7 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurn(GameCore::Player
 // Linux XP2 RVA 0x28747e0
 void CulturalIdentity::ChangeLoyalty(GameCore::FixedPoint xLoyaltyChange) {
     if (xLoyaltyChange != FixedPoint(0)) {
-        m_xLoyalty = m_xLoyalty.get() + xLoyaltyChange;
+        m_xLoyalty += xLoyaltyChange;
         m_xLastLoyaltyChange = xLoyaltyChange;
         if (m_xLoyalty.get() >=
             FixedPoint(Context::Globals::GetParameters()->LOYALTY_MAXIMUM()))

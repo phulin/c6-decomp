@@ -19,10 +19,6 @@
 // XP2 emits the promotion-list parser at 0x2423fd0 with the other
 // ArgumentProcessor instantiations. Share that definition in factory builds.
 namespace GameEffects {
-extern template ArgumentProcessor::ArgumentIndexList::iterator
-ArgumentProcessor::GetDefinitionIndices(
-    ArgumentName, const GameCore::Definition::DefinitionCollectionWithTypeIndex<
-        GameCore::Definition::UnitPromotion>&, ArgumentIndexList&) const;
 }
 
 // Linux XP2 RVA 0x236c910
@@ -38,7 +34,7 @@ const char * GrantPromotion::GetTypeName() { return "EFFECT_GRANT_PROMOTION"; }
 // Linux XP2 RVA 0x236c780
 void GrantPromotion::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("PromotionType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNITPROMOTION")
         .IsRequired();
 }

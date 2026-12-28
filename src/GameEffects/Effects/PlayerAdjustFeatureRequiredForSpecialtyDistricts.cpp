@@ -30,7 +30,7 @@ const char * PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeName() { r
 // Linux XP2 RVA 0x236fea0
 void PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("FeatureType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_FEATURE")
         .IsRequired();
 }

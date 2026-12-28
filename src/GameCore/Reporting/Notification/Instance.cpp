@@ -375,7 +375,7 @@ void Instance::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool 
     if (const auto* expiry = GameCore::Utilities::FindVariant(m_kParameters, 0xe43a0cf2)) {
         if (!expiry->IsArray()) {
             const int delta = static_cast<int>(*expiry);
-            if (delta > 0) m_iExpireOnTurnDelta = delta;
+            if (delta >= 1) m_iExpireOnTurnDelta = delta;
         }
     }
     if (const auto* expiresThisTurn = GameCore::Utilities::FindVariant(m_kParameters, 0x7e843212)) {

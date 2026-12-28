@@ -111,8 +111,8 @@ bool Generator::GetMapInitData(GameCore::Map::InitializationParameters & kData,
             kData.m_eMapSize = static_cast<GameCore::MapSizeTypes>(pkMap->GetCollectionIndex());
             kArgs.eMapSize = static_cast<GameCore::MapSizeTypes>(pkMap->GetCollectionIndex());
         } else {
-            kData.m_iGridWidth = 64;
             kData.m_iGridHeight = 32;
+            kData.m_iGridWidth = 64;
             kData.m_eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
             kArgs.eMapSize = GameCore::MapSizeTypes::NO_MAPSIZE;
         }

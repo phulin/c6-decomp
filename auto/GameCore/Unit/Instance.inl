@@ -289,7 +289,7 @@ inline bool Instance::GetCanMoveAfterAttacking() const {
 }
 namespace GameCore::Unit {
 inline void Instance::SetCanMoveAfterAttacking(int delta) {
-    m_iMoveAfterAttacking = m_iMoveAfterAttacking.get() + delta;
+    m_iMoveAfterAttacking += delta;
     if (m_iMoveAfterAttacking.get() < 0) m_iMoveAfterAttacking = 0;
 }
 }
@@ -350,12 +350,12 @@ inline int Instance::GetEraStrengthModifier() const {
 }
 namespace GameCore::Unit {
 inline void Instance::ChangeEraStrengthModifier(int iDelta) {
-    m_iEraStrengthModifier = m_iEraStrengthModifier.get() + iDelta;
+    m_iEraStrengthModifier += iDelta;
 }
 }
 namespace GameCore::Unit {
 inline void Instance::ChangeAirSlotModifier(int iChange) {
-    m_iAirSlotModifier = m_iAirSlotModifier.get() + iChange;
+    m_iAirSlotModifier += iChange;
 }
 }
 namespace GameCore::Unit {

@@ -43,7 +43,7 @@ void PlotUnitCityHasDistrictSameOwner::GetTypeInfo(GameEffects::TypeInfo& info) 
     info.SubjectInterface<GameEffects::IUnitInterface>();
     info.Argument("DistrictType")
         .Description("The type of the district to check for.")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_DISTRICT")
         .IsRequired();
     info.Argument("ExactMatch")

@@ -92,8 +92,7 @@ bool DiplomacyAgendaEthiopianHighlands::DiplomacySimpleEffect_Initialize(const G
 // Linux XP2 RVA 0x235fd50
 bool DiplomacyAgendaEthiopianHighlands::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     SetModifierValue(CalculateScore(object->GetID()));
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

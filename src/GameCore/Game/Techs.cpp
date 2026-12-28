@@ -106,19 +106,19 @@ void Techs::BuildTechs() {
         Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
         for (auto * const pkTechRandomCostInfo : Definitions::GetTechnologyRandomCostDefinitions()) {
             if (!pkTechRandomCostInfo || !pkTechRandomCostInfo->GetTechnologyReference()) continue;
-            if (pkTechInfo->GetTechnologyTypeHash() !=
-                pkTechRandomCostInfo->GetTechnologyReference()->GetTechnologyTypeHash()) continue;
-
-            FixedPoint xRandomCost(pkTechRandomCostInfo->GetCost());
-            auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
-                // Linux XP2 RVA 0x2a2d780
-                [xRandomCost](const eastl::pair<FixedPoint,
-                    eastl::vector<TechTypes, eastl::allocator>> & kCostColumn) {
-                    return xRandomCost == kCostColumn.first;
-                });
-            if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
-                pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
-            vRandomCosts.push_back(xRandomCost, 1);
+            if (!pkTechInfo->GetTechnologyTypeHash() !=
+                pkTechRandomCostInfo->GetTechnologyReference()->GetTechnologyTypeHash()) {
+                FixedPoint xRandomCost(pkTechRandomCostInfo->GetCost());
+                auto * const pkRandomCostColumn = eastl::find_if(vCostColumns.begin(), vCostColumns.end(),
+                    // Linux XP2 RVA 0x2a2d780
+                    [xRandomCost](const eastl::pair<FixedPoint,
+                        eastl::vector<TechTypes, eastl::allocator>> & kCostColumn) {
+                        return xRandomCost == kCostColumn.first;
+                    });
+                if (pkRandomCostColumn && pkRandomCostColumn != vCostColumns.end() &&
+                    pkRandomCostColumn->second.size() > uiMaxNodesPerCostColumn) continue;
+                vRandomCosts.push_back(xRandomCost, 1);
+            }
         }
 
         if (vRandomCosts.size() != 0) {

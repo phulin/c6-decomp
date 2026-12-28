@@ -63,8 +63,9 @@ int ArtifactExtraction::GetRandomValue(int index) const {
 }
 
 // Linux XP2 RVA 0x23724c0
+static const GameEffects::ModifierObjectTypeId ArtifactExtraction_TypeId = {0x3cdd3a5c, 0x1ded, 0x4be9, {0xbf, 0xb5, 0x3e, 0x5c, 0x99, 0x1a, 0x22, 0xbb}};
 GameEffects::ModifierObjectTypeId ArtifactExtraction::GetTypeId() const {
-    return {0x3cdd3a5c, 0x1ded, 0x4be9, {0xbf, 0xb5, 0x3e, 0x5c, 0x99, 0x1a, 0x22, 0xbb}};
+    return ArtifactExtraction_TypeId;
 }
 
 // Linux XP2 RVA 0x2372520

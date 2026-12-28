@@ -154,7 +154,7 @@ int Research::EstimatedTurnsToResearch(GameCore::TechTypes tech) const {
             numTurns = 500;
         }
         GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
-        if (numTurns <= 499 && kTechAnalysis.NextTech() != currentResearch &&
+        if (numTurns < 500 && kTechAnalysis.NextTech() != currentResearch &&
             kTechAnalysis.GoalTech() != currentResearch) {
             numTurns += m_turnsRemainingOnCurrentResearch.get();
         }
@@ -544,7 +544,7 @@ void Research::Read(Serialization::IStream& stream) {
     m_researchTarget = static_cast<GameCore::TechTypes>(
         Serialization::ReadHashToIndex(stream, Definitions::GetTechnologyDefinitions()));
 
-    if (version <= 1) {
+    if (version < 2) {
         stream >> m_turnsToResearchUnit;
         stream >> m_favoredTechs;
         m_turnsToResearchUnit.edit().resize(Definitions::GetUnitDefinitions().GetCount());

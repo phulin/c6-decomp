@@ -95,7 +95,6 @@
 
 
 namespace GameCore::Utilities {
-extern template WeightedVector<PlayerTypes, 1>::const_iterator WeightedVector<PlayerTypes, 1>::begin() const;
 } // namespace GameCore::Utilities
 
 // Linux XP2 RVA 0x2825220
@@ -208,7 +207,7 @@ bool Instance::CreateSiegeUnit(const PlotCoord & location, int range) {
     const auto* tribe = Definitions::GetBarbarianTribeDefinitions().At(index);
     const char* tag = tribe->GetSiegeTag();
     auto units = CreateUnits(tag, location, range, 1, false);
-    return units.size() != 0;
+    return units.size() > 0;
 }
 
 // Linux XP2 RVA 0x2826b60
@@ -219,7 +218,7 @@ bool Instance::CreateSupportUnit(const PlotCoord & location, int range) {
     const char* tag = tribe->GetSupportTag();
     if (!tag) return false;
     auto units = CreateUnits(tag, location, range, 1, false);
-    return units.size() != 0;
+    return units.size() > 0;
 }
 
 // Linux XP2 RVA 0x2825cd0
@@ -685,12 +684,7 @@ void Instance::OnTurnActivate() {
         }
     }
     ++m_turnsSinceLastWarriorSpawn;
-    if (m_turnsSinceLastWarriorSpawn < m_turnsBetweenWarriorSpawn) {
-        if (m_curNumScouts < m_maxNumScouts && ++m_turnsSinceScoutDeath > 4) {
-            CreateScouts(m_campLocation, 2, 1);
-            m_turnsSinceScoutDeath = 0;
-        }
-    } else {
+    if (m_turnsSinceLastWarriorSpawn >= m_turnsBetweenWarriorSpawn) {
         m_turnsSinceLastWarriorSpawn = 0;
         if (m_neededUnitTags.size() != 0) {
             CreateUnits(m_neededUnitTags.begin()->c_str(), m_campLocation, 1, 1, false);
@@ -707,6 +701,11 @@ void Instance::OnTurnActivate() {
             const int roll = game->GetRandNum(100, "Barbarian Ranged unit roll");
             if (m_percentRangedUnits > roll) CreateRangedUnit(m_campLocation, 1);
             else CreateMeleeUnit(m_campLocation, 1);
+        }
+    } else {
+        if (m_curNumScouts < m_maxNumScouts && ++m_turnsSinceScoutDeath > 4) {
+            CreateScouts(m_campLocation, 2, 1);
+            m_turnsSinceScoutDeath = 0;
         }
     }
     const auto & behaviorManager = m_player->GetBehaviorTreeManager();

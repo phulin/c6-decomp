@@ -83,8 +83,9 @@ const GameEffects::ProposedCombat * GameEffects::Objects::ProposedCombat::GetCom
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23ef270
+static const GameEffects::ModifierObjectTypeId ProposedCombat_TypeId = {0x3ff64179, 0x56c6, 0x4894, {0x8a, 0x19, 0x8d, 0x81, 0x93, 0x04, 0x30, 0x96}};
 GameEffects::ModifierObjectTypeId ProposedCombat::GetTypeId() const {
-    return {0x3ff64179, 0x56c6, 0x4894, {0x8a, 0x19, 0x8d, 0x81, 0x93, 0x04, 0x30, 0x96}};
+    return ProposedCombat_TypeId;
 }
 
 // Linux XP2 RVA 0x23ef310

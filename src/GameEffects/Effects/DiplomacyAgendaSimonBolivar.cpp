@@ -48,8 +48,7 @@ bool DiplomacyAgendaSimonBolivar::Apply(const GameEffects::PlayerReference & obj
         }
     }
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x23d9da0

@@ -96,8 +96,9 @@ bool RangeAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kReq
         const int range = pkUnit->GetRange();
         const auto & visibility = Context::Globals::GetPlayerVisibility(owner);
         const bool indirectFire = range > 2;
-        const PlotCoord target = kRequest.pkParameters
-            ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
+        PlotCoord target;
+        if (kRequest.pkParameters) target = GetParameters(kRequest.pkParameters.get())->AsLocation();
+        else target = PlotCoord();
 
         if (!target.IsValid()) {
             if (pkResults) {

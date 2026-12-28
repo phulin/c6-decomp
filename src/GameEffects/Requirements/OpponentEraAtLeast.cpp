@@ -43,7 +43,7 @@ void OpponentEraAtLeast::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.CommonName("OpponentEraAtLeast");
     info.Description("Checks whether the opponent unit is from this era or later");
     info.Argument("MinimumEra")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_ERA")
         .IsRequired();
     info.ContextInterface<GameEffects::IPlayerInterface>();

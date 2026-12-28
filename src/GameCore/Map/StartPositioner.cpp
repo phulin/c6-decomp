@@ -365,7 +365,7 @@ int StartPositioner::PlaceOceanStartCivs(bool bWaterMap, int iNumOceanCivs,
         for (int& candidate : candidates) {
             bool clear = true;
             for (int x = -radius; x <= radius && clear; ++x) {
-                for (int y = -radius; y <= radius && clear; ++y) {
+                for (uint y = -radius; y <= radius && clear; ++y) {
                     const auto* neighbor = map.GetPlotFromDeltaWithRangeCheck(
                         map.GetPlot(candidate)->GetLocation(), x, y, radius);
                     if (neighbor && (neighbor->GetTerrainType() != static_cast<TerrainTypes>(16) ||
@@ -539,7 +539,7 @@ unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instan
                     GameCore::Context::Globals::GetContext()->GetConfiguration();
                 if (tech) {
                     const GameCore::Definition::Era* era = tech->GetEraReference();
-                    if (era && era->GetChronologyIndex() >= 2) requiredEra = era->GetChronologyIndex();
+                    if (era && era->GetChronologyIndex() > 1) requiredEra = era->GetChronologyIndex();
                 }
                 if (civic) {
                     const GameCore::Definition::Era* era = civic->GetEraReference();
@@ -791,10 +791,12 @@ unsigned int StartPositioner::ComputeRowFertility(GameCore::ContinentTypes eCont
     for (int y = yMin; y <= yMax; ++y) {
         for (int x = xMin; x <= xMax; ++x) {
             const GameCore::Map::Plot::Instance* plot = m_map->GetPlot(x, y);
-            if (!plot) continue;
-            if (eContinent != plot->GetContinentType()) continue;
-            if (plot->GetLandmass()->GetID() != int(iLandmassID)) continue;
-            total += GetPlotFertility(plot, -1, false);
+            if (plot) {
+                if (plot->GetContinentType() != eContinent) continue;
+                if (plot->GetLandmass()->GetID() == int(iLandmassID)) {
+                    total += GetPlotFertility(plot, -1, false);
+                }
+            }
         }
     }
     return total;

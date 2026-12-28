@@ -1073,15 +1073,15 @@ bool Manager::RemoveOutgoingVisibilityBlocker(GameCore::PlayerTypes eFromPlayer,
             }
             ViewPlotContents(eToPlayer, iPlotIndex, -1, !bOldRevealed,
                 GameCore::RevealedState::REVEALED_VISIBLE, kNoOperator);
-        } else if (bRevealedChanged && !bOldRevealed && iCurrentCount == 0) {
-            const auto eRevealedState = kToVisibility.GetRevealedState(iPlotIndex);
-            if (!AreVisibilityUpdateMessagesDisabled() &&
-                GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
-                PropagateVisibilityChanges(eToPlayer, iPlotIndex,
-                    eRevealedState, VISIBILITY_MASK_ALL, false, -1, 0, kNoOperator);
-            }
-            ViewPlotContents(eToPlayer, iPlotIndex, -1, !bOldRevealed, eRevealedState, kNoOperator);
+        } else if (!bRevealedChanged || bOldRevealed || iCurrentCount != 0) continue;
+        const auto eRevealedState = kToVisibility.GetRevealedState(iPlotIndex);
+        if (!AreVisibilityUpdateMessagesDisabled() &&
+            GameCore::Context::Globals::GetLocalObserver() == eToPlayer) {
+            PropagateVisibilityChanges(eToPlayer, iPlotIndex,
+                eRevealedState, VISIBILITY_MASK_ALL, false, -1, 0, kNoOperator);
         }
+        ViewPlotContents(eToPlayer, iPlotIndex, -1, !bOldRevealed, eRevealedState, kNoOperator);
+    
     }
     return false;
 }

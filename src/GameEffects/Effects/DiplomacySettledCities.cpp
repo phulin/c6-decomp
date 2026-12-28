@@ -75,8 +75,7 @@ bool DiplomacySettledCities::Apply(const GameEffects::PlayerReference & object, 
     if (count > 0)
         modifierValue = -count * m_Penalty;
     SetModifierValue(modifierValue);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x2367920

@@ -161,9 +161,7 @@ extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
 extern YieldTypes YIELD_FAITH;
 }
 
-extern template const FixedPointT<8>& Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
 
-extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);
 
 // (conversion instantiation removed)
 

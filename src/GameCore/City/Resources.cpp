@@ -80,7 +80,7 @@ int Resources::CountLocalResources(GameCore::ResourceClassTypes eResourceClass) 
     const auto & city = GetCity();
     const auto & player = GameCore::Context::Globals::GetPlayer(city.GetOwner());
     int count = 0;
-    for (int i = 0; i < GameCore::City::CityHexspace::GetNumPlots(); ++i) {
+    for (int i = 0, n_end = GameCore::City::CityHexspace::GetNumPlots(); i < n_end; ++i) {
         const auto * plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
         if (plot == nullptr) continue;
 

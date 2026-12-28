@@ -349,7 +349,7 @@ int Culture::GetTurnAdopted() const {
 
 // Linux XP2 RVA 0x2a81400
 void Culture::ChangeStaycationers(int iDelta) {
-    m_iStaycationers = m_iStaycationers.get() + iDelta;
+    m_iStaycationers += iDelta;
 }
 
 // Linux XP2 RVA 0x2a81420

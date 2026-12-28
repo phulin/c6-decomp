@@ -34,7 +34,6 @@
 #include <algorithm>
 
 // Both by-value copies in IsReady have unwind edges in XP2.
-extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 namespace GameCore::AI {
 extern DiplomaticActions INDEX_DIPLOACTION_PROPOSE_TRADE;
@@ -73,7 +72,7 @@ GameCore::FixedPoint ProposeDealEvaluator::Desirability(
             if (GameCore::Player::Manager::GetInstance().GetPlayer(other.GetID())
                     .GetResources().GetResourceAmount(
                         static_cast<GameCore::ResourceTypes>(static_cast<uint>(item->GetValueType())),
-                        GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= 2) {
+                        GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) > 1) {
                 const int MAX_RESOURCE_PURCHASE_VALUE = 1;
                 item->SetAmount(MAX_RESOURCE_PURCHASE_VALUE);
                 itemValue = diplo->EvaluateDealItem(*item, false);

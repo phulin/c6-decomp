@@ -310,8 +310,9 @@ int Instance::GetPlayerFavorForTargetSucceedEmergency(PlayerTypes player) {
 FixedPoint Instance::AdjustForGameSpeed(FixedPoint value) {
     const auto speed = Types::GetIndex(Context::Globals::GetConfiguration()->GetGameSpeedType());
     const auto& speeds = Definitions::GetGameSpeedDefinitions();
-    const int multiplier = speed == GameSpeedTypes::NO_GAMESPEED
-        ? 100 : speeds.At(static_cast<uint>(speed))->GetCostMultiplier();
+    int multiplier;
+    if (speed != GameSpeedTypes::NO_GAMESPEED) multiplier = speeds.At(static_cast<uint>(speed))->GetCostMultiplier();
+    else multiplier = 100;
     return value.ScaleByPercentageClamped(FixedPoint(multiplier), nullptr);
 }
 

@@ -99,8 +99,8 @@ Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
                 }
 
                 if (!bAddedOne) {
-                    bAddedOne = true;
                     szReturnValue = szNextName;
+                    bAddedOne = true;
                 } else {
                     Localization::String szTemp(szReturnValue);
                     szReturnValue = static_cast<const Localization::String &>(
@@ -213,15 +213,16 @@ bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) 
     if (!definition) return false;
 
     const auto * plot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (!plot) return false;
-
-    const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto player = players.begin();
-    const auto end = players.end();
-    while (player != end) {
-        if ((*player)->GetID() == plot->GetOwner())
-            return (*player)->GetAvoidedRandomEvents(eEvent);
-        ++player;
+    if (plot) {
+        const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+        auto player = players.begin();
+        const auto end = players.end();
+        while (player != end) {
+            if ((*player)->GetID() == plot->GetOwner())
+                return (*player)->GetAvoidedRandomEvents(eEvent);
+            ++player;
+        }
+        return false;
     }
     return false;
 }

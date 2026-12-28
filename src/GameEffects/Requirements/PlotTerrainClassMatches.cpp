@@ -37,7 +37,7 @@ void PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Determine if the terrain type of the subject plot is a member of the specified terrain class.");
     info.Argument("TerrainClass")
         .Description("The terrain class expected.")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_TERRAIN_CLASS")
         .IsRequired();
 }

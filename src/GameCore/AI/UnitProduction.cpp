@@ -63,10 +63,8 @@ template const GameCore::Definition::Unit*
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::Find(const char*) const;
 
 // The final FixedPoint copy in the generated analysis records can unwind in XP2.
-extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 // The efficiency iteration at 0x21bfedf has an unwind edge on begin().
-extern template GameCore::AI::UnitEfficiencyInfo* GameCore::AI::EfficiencyInfoList::begin();
 
 namespace Types {
 template<class T, unsigned int N, bool grow = true, unsigned int pool = 0>
@@ -105,7 +103,7 @@ void UnitProduction::Uninitialize() {
 
 // Linux XP2 RVA 0x21bee80
 bool UnitProduction::IsReady() const {
-    return m_hasTargets && m_offenseUnits.size() != 0;
+    return m_hasTargets && m_offenseUnits.size() > 0;
 }
 
 
@@ -115,10 +113,7 @@ bool UnitProduction::IsReady() const {
 // Linux XP2 RVA 0x21bedf0
 bool UnitProduction::OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a,
                                  const GameCore::AI::UnitEfficiencyInfo & b) {
-    if (a.CanBuild != b.CanBuild) return a.CanBuild;
-    if (a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies)
-        return a.EfficiencyAgainstAllEnemies > b.EfficiencyAgainstAllEnemies;
-    return a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone ? a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone : a.MainCombatStrength > b.MainCombatStrength;
+    return a.CanBuild != b.CanBuild ? a.CanBuild : a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies ? a.EfficiencyAgainstAllEnemies > b.EfficiencyAgainstAllEnemies : a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone ? a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone : a.MainCombatStrength > b.MainCombatStrength;
 }
 
 // Linux XP2 RVA 0x21bdf00

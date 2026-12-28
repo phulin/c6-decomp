@@ -86,8 +86,7 @@ bool DiplomacyAgendaBlackQueen::Apply(const GameEffects::PlayerReference & objec
         }
     }
     SetModifierValue(modifier);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

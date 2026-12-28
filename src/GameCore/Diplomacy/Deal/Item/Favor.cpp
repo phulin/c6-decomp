@@ -136,7 +136,7 @@ const char* Favor::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c70400
 const char* Favor::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         Platform::strcpy_s(pszBuffer, uiBufferSize, "Favor");
         return pszBuffer;

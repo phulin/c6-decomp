@@ -27,7 +27,7 @@ void AdjustGovernorUseFavor::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Game Effect for granting Favor through promoting the specified governor type OR neutralizing all governors of the specified type");
     info.Argument("GovernorType")
         .Description("A text value indicating the Governor type that grants favor when promoted.")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .DefaultValue("NO_GOVERNOR");
     info.Argument("Neutralize")
         .Description("A boolean value determining if the Governor type should be neutralized.")

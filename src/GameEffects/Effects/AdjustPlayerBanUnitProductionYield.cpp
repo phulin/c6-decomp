@@ -25,7 +25,7 @@ void AdjustPlayerBanUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & inf
     info.Description("Game Effect for banning a specified unit production yield type (Production, Gold, or Faith)");
     info.Argument("YieldType")
         .Description("A text value indicating the YieldType to be banned from player use.")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .DefaultValue("NO_YIELD");
 }
 

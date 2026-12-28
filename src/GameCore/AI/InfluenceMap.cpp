@@ -257,7 +257,7 @@ bool InfluenceMap::ShouldIgnoreDistrict(const GameCore::District::Instance & dis
 // Linux XP2 RVA 0x2141d60
 int InfluenceMap::GetInfluence(int index) const {
     const unsigned size = m_influence.get().size();
-    if (index >= 0 && size > 0 && index < m_influence.get().size())
+    if (size > 0 && index >= 0 && index < m_influence.get().size())
         return m_influence.get()[index];
     return 0;
 }
@@ -282,8 +282,8 @@ const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* un
     bool resultHasZeroDangerMove = false;
     bool resultInTerritory = false;
     bool resultInCity = false;
-    bool resultInWater = false;
     int resultDistFromStart = 0;
+    bool resultInWater = false;
     FixedPointT<8> movesRemaining(0);
     int distToGoal = -1;
     const auto* map = Context::Globals::GetMap();

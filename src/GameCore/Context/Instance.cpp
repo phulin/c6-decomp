@@ -137,10 +137,10 @@ bool GameCore::Context::Instance::IsInitialized() const {
 }
 
 // Linux XP2 RVA 0x290cd40
-bool GameCore::Context::Instance::RestoreVisualState() { return m_pkGame && m_pkGame->RestoreVisualState(); }
+bool GameCore::Context::Instance::RestoreVisualState() { { if (m_pkGame) return m_pkGame->RestoreVisualState(); return false; } }
 
 // Linux XP2 RVA 0x290cd60
-bool GameCore::Context::Instance::InitializeVisualState() { return m_pkGame && m_pkGame->InitializeVisualState(); }
+bool GameCore::Context::Instance::InitializeVisualState() { { if (m_pkGame) return m_pkGame->InitializeVisualState(); return false; } }
 
 namespace GameCore::Context {
 
@@ -246,7 +246,7 @@ GameCore::Serializer::Result Instance::Read(::Serialization::IStream& loadFrom) 
         if (result == GameCore::Serializer::Result::OK) {
             if (version >= 4) GameCore::IndexSerializer::LoadVersion(loadFrom);
             else GameCore::IndexSerializer::SetNoVersion();
-            if (version <= 1) {
+            if (version < 2) {
                 GameCore::Configuration::Game::Instance configuration;
                 ::GameCore::Configuration::Game::operator>>(loadFrom, configuration);
             }

@@ -19,10 +19,10 @@ const char * ReplaceGovernmentSlotType::GetTypeName() { return "EFFECT_REPLACE_P
 // Linux XP2 RVA 0x23aedb0
 void ReplaceGovernmentSlotType::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("AddedGovernmentSlotType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .IsRequired();
     info.Argument("ReplacedGovernmentSlotType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .IsRequired();
 }
 

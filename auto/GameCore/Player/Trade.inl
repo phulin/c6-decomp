@@ -81,17 +81,17 @@ inline void Trade::SetGainTilesEnRouteRadius(int iNewValue) {
 }
 namespace GameCore::Player {
 inline void Trade::ChangeImmediateTradingPost(int iChange) {
-    m_iImmediateTradingPostCount = m_iImmediateTradingPostCount.get() + iChange;
+    m_iImmediateTradingPostCount += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Trade::ChangeAnyonePlunderFavor(int iDelta) {
-    m_iAnyonePlunderFavor = m_iAnyonePlunderFavor.get() + iDelta;
+    m_iAnyonePlunderFavor += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Trade::ChangeAnyoneTradeToFavor(int iDelta) {
-    m_iAnyoneTradeToFavor = m_iAnyoneTradeToFavor.get() + iDelta;
+    m_iAnyoneTradeToFavor += iDelta;
 }
 }
 namespace GameCore::Player {

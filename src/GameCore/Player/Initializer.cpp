@@ -95,7 +95,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
     int iIndex = eraRef->GetChronologyIndex();
     BoostCivics(kConfig, pkInstance);
     BoostTechs(kConfig, pkInstance);
-    if (iIndex >= 2) {
+    if (iIndex > 1) {
         pkInstance->EditTechs().SetAllTechsByPreviousEra(eEraType);
         pkInstance->EditCulture().SetAllCivicsByPreviousEra(eEraType);
     }
@@ -426,7 +426,7 @@ bool Initializer::GetStartingGovernmentNotification(const GameCore::Configuratio
     const GameCore::Definition::EraReference eraRef = GameCore::Definitions::GetEraDefinitions().Find(iIndex);
     const GameCore::Definition::StartEraReference eraStartRef =
         GameCore::Definitions::GetStartEraDefinitions().Find(iIndex);
-    if (!eraRef || !eraStartRef) return false;
+    if (!eraStartRef || !eraRef) return false;
     const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (iCurrentTurn - GameCore::Context::Globals::GetGame()->GetGameStartTurn() > 1) return false;
     if (!kPlayer.IsHuman()) return false;
@@ -447,7 +447,7 @@ void Initializer::StartingBuildings(const GameCore::Configuration::Game::Instanc
         GameCore::Definitions::GetEraDefinitions().Find(static_cast<uint>(eEra));
     if (!eraRef) return;
     const int iIndex = eraRef->GetChronologyIndex();
-    if (iIndex <= 0) return;
+    if (iIndex < 1) return;
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era> & newEraRef =
         GameCore::Definitions::GetEraDefinitions();
     for (GameCore::Definition::Era * era : newEraRef) {

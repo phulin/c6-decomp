@@ -59,8 +59,7 @@ bool DiplomacyAgendaAmbiorixArmy::Apply(const GameEffects::PlayerReference & obj
         value = int(unsigned(std::min(m_maxSteps, std::max(minimum, steps))) * m_adjustPerStep);
     }
     SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

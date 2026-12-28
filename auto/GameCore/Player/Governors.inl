@@ -106,7 +106,7 @@ inline void Governors::SetTargetGovernor(GameCore::GovernorTypes eGovernor) {
 }
 namespace GameCore::Player {
 inline void Governors::ChangeDiplomaticFavor(int iDelta) {
-    m_iDiplomaticFavor = m_iDiplomaticFavor.get() + iDelta;
+    m_iDiplomaticFavor += iDelta;
 }
 }
 namespace GameCore::Player {

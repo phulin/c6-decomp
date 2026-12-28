@@ -261,7 +261,8 @@ int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes distric
     for (auto it = entries.begin(); it != entries.end(); ++it) {
         if (district != it->m_eDistrict ||
             (it->m_bMustReplaceImprovement && improvement != it->m_eImprovement)) continue;
-        const int scale = it->m_bYieldBasedOnAppeal ? plot->GetAppeal() : 1;
+        int scale = 1;
+        if (it->m_bYieldBasedOnAppeal) scale = plot->GetAppeal();
         if (scale <= 0) continue;
         const int amount = static_cast<int>(static_cast<unsigned>(scale) * it->m_iAmount);
         if (amount <= 0) continue;
@@ -522,7 +523,6 @@ GameCore::DistrictTypes Districts::GetBuildDistrict(GameCore::DistrictTypes eDis
 
 // Linux XP2 RVA 0x2ae2690
 bool Districts::HaveTechToZone(GameCore::DistrictTypes eDistrict, GameCore::TechTypes* pMissingTech) const {
-    bool result = true;
     const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
     if (district) {
         const auto* prereq = district->GetPrereqTechReference();
@@ -530,16 +530,15 @@ bool Districts::HaveTechToZone(GameCore::DistrictTypes eDistrict, GameCore::Tech
             const auto needed = static_cast<GameCore::TechTypes>(prereq->GetCollectionIndex());
             if (!GetPlayer().GetTechs().HasTech(needed) && !HasDistrictUnlockModifiedTech(eDistrict)) {
                 if (pMissingTech) *pMissingTech = needed;
-                result = false;
+                return false;
             }
         }
     }
-    return result;
+    return true;
 }
 
 // Linux XP2 RVA 0x2ae2720
 bool Districts::HaveCivicToZone(GameCore::DistrictTypes eDistrict, GameCore::CivicTypes* pMissingCivic) const {
-    bool result = true;
     const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
     if (district) {
         const auto* prereq = district->GetPrereqCivicReference();
@@ -547,11 +546,11 @@ bool Districts::HaveCivicToZone(GameCore::DistrictTypes eDistrict, GameCore::Civ
             const auto needed = static_cast<GameCore::CivicTypes>(prereq->GetCollectionIndex());
             if (!GetPlayer().GetCulture().HasCivic(needed) && !HasDistrictUnlockModifiedCivic(eDistrict)) {
                 if (pMissingCivic) *pMissingCivic = needed;
-                result = false;
+                return false;
             }
         }
     }
-    return result;
+    return true;
 }
 
 // Linux XP2 RVA 0x2ae1310
@@ -717,9 +716,7 @@ void Districts::OnDistrictConstructed(GameCore::District::Instance* pkDistrict,
                 if (GetPlayer().GetCities().CanEverConstruct(eTempBuilding)) eBuilding = eTempBuilding;
             }
             if (eBuilding != GameCore::BuildingTypes(-1)) {
-                auto* city = pkDistrict->EditCity();
-                const auto* plot = pkDistrict->GetPlot();
-                city->EditBuildQueue().CreateBuilding(eBuilding, plot->GetLocation(), 100, true, false);
+                pkDistrict->EditCity()->EditBuildQueue().CreateBuilding(eBuilding, pkDistrict->GetPlot()->GetLocation(), 100, true, false);
             }
         }
     } else if (!pkDistrict->IsCityCenter() && GetEnvoysNonSpecialty() > 0) {

@@ -396,7 +396,7 @@ bool Operation::Initialize(GameCore::Player::Instance * player, GameCore::IDType
     m_target.edit().Location = target;
     InitializeTeamDefs();
     SetTargetAndRallyPoints(target, rally);
-    if (definition.BehaviorTreeName.GetLength() != 0) {
+    if (definition.BehaviorTreeName.GetLength() > 0) {
         GameCore::AI::BehaviorTree::BehaviorTree * tree;
         {
             const ::String::Basic ownerName("Operation");
@@ -571,9 +571,8 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
             if (camp.GetLocation() == m_target.get().Location) return true;
         return false;
     }
-    if (m_target.get().TargetType == TARGET_SCRIPT_SUPPLIED ||
-        m_target.get().TargetType == TARGET_DISASTER_CAPABLE) return true;
-    return false;
+    return m_target.get().TargetType == TARGET_SCRIPT_SUPPLIED ||
+        m_target.get().TargetType == TARGET_DISASTER_CAPABLE ? true : false;
 }
 
 } // namespace GameCore::AI::Operation
@@ -682,10 +681,9 @@ void Operation::SyncTeamDefs(FAutoVariableBase * teams) {
     const unsigned long long ownerId = teams->GetOwnerID();
     const GameCore::Player::ComponentID componentId(ownerId);
     const GameCore::PlayerTypes owningPlayer = componentId.GetPlayer();
-    auto & militaryAi = GameCore::Player::Manager::GetInstance()
-        .GetPlayer(owningPlayer).GetMilitaryAI();
     GameCore::AI::Operation::Operation * operation =
-        militaryAi.EditOperation(componentId.GetID());
+        GameCore::Player::Manager::GetInstance()
+        .GetPlayer(owningPlayer).GetMilitaryAI().EditOperation(componentId.GetID());
     operation->InitializeTeamDefs();
 }
 

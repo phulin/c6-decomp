@@ -138,7 +138,7 @@ GameCore::Rules::EspionageResultTypes Instance::GetEspionageResult(
         Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     Utilities::WeightedVector<int, 1> weightedResults;
     ResultsArray results = GetResultsArray(operation, spy, counter, PlotCoord(spy->GetLocation()));
-    for (int i = 0; i <= 5; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
+    for (int i = 0; i < 6; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
     return static_cast<Rules::EspionageResultTypes>(
         weightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
 }
@@ -238,7 +238,7 @@ Unit::Instance* Instance::GetCounterSpy(PlotCoord location) {
             if (!iterator->HasPendingOperations()) continue;
             if (iterator->GetOperationQueue().Front()->eOperation != Unit::Operations::SpyCounterspy::GetOperationType())
                 continue;
-            if (Context::Globals::GetMap()->GetPlotDistance(location, iterator->GetLocation()) < 2)
+            if (Context::Globals::GetMap()->GetPlotDistance(location, iterator->GetLocation()) <= 1)
                 return &*iterator;
             if (!iterator->GetEspionage().IsCounterspyEntireCity()) continue;
             if (iterator->GetPlot()->GetCityAttributes().GetOwningCity() == targetPlot->GetCityAttributes().GetOwningCity())
@@ -315,7 +315,7 @@ Rules::EspionageResultTypes Instance::GetEscapeResult(
     Unit::Instance* spy, Unit::Instance* counter, bool police) {
     Utilities::WeightedVector<int, 1> weightedResults;
     ResultsArray results = GetEscapeResultsArray(spy, counter, police);
-    for (int i = 0; i <= 5; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
+    for (int i = 0; i < 6; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
     return static_cast<Rules::EspionageResultTypes>(
         weightedResults.ChooseByWeight(&fastdelegate::MakeDelegate(
         Context::Globals::GetGame(), &Game::Instance::GetRandNum), "Rolling Espionage Result"));
@@ -725,7 +725,7 @@ int Instance::ComputeNeededDieRoll(UnitOperationTypes operation, const Unit::Ins
                 int counterLevel = counter->GetExperience().GetLevel();
                 const int adjacentBoost = counter->GetEspionage().GetCounterSpyAdjacentLevelBoost();
                 if (adjacentBoost > 0 &&
-                    Context::Globals::GetMap()->GetPlotDistance(location, counter->GetLocation()) < 2)
+                    Context::Globals::GetMap()->GetPlotDistance(location, counter->GetLocation()) <= 1)
                     counterLevel += adjacentBoost;
                 bonus -= definition->GetEnemyProbChange();
                 bonus -= counter->GetEspionage().GetEspionageBonus(operation, false);
@@ -744,7 +744,7 @@ int Instance::ComputeNeededDieRoll(UnitOperationTypes operation, const Unit::Ins
                             if (district.operator->()->IsComplete() && !district.operator->()->IsPillaged() &&
                                 district.operator->()->GetWithinOneHexEspionageDefenseBonus() > 0) {
                                 const auto& candidate = district.operator*();
-                                if (Context::Globals::GetMap()->GetPlotDistance(location, candidate.GetLocation()) < 2)
+                                if (Context::Globals::GetMap()->GetPlotDistance(location, candidate.GetLocation()) <= 1)
                                     bonus -= candidate.GetWithinOneHexEspionageDefenseBonus();
                             }
                         }

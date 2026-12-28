@@ -138,8 +138,8 @@ bool CityPlanner::EvaluateSettleLocation(
         if (!visibility.IsRevealed(cell->GetLocation())) return;
 
         const int distance = map->GetPlotDistance(cell->GetLocation(), plot->GetLocation());
-        if (static_cast<GameCore::PlayerTypes>(-1) != cell->GetOwner()) {
-            if (cell->GetOwner() != playerId) {
+        if (cell->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+            if (playerId != cell->GetOwner()) {
                 if (cell->IsCity())
                     scratchpad.NearestEnemyCity = std::min(distance, scratchpad.NearestEnemyCity);
                 return;

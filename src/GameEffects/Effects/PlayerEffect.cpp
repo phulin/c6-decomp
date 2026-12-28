@@ -21,7 +21,8 @@ bool PlayerEffect::Apply(const GameEffects::ModifierObjectReference & object, in
 bool PlayerEffect::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IPlayerInterface>();
     auto* target = subject ? subject->EditPlayer() : nullptr;
-    return target && Remove(target);
+    if (target) return Remove(target);
+    return false;
 }
 
 } // namespace GameEffects::Effects

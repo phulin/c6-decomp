@@ -197,17 +197,17 @@ inline int Diplomacy::NukesUsedAgainstMe(GameCore::PlayerTypes ePlayer) const {
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeAlliedWarWarmongerDiscount(int iDelta) {
-    m_iAlliedWarWarmongerDiscount = m_iAlliedWarWarmongerDiscount.get() + iDelta;
+    m_iAlliedWarWarmongerDiscount += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeJointWarExperienceRange(int iDelta) {
-    m_iJointWarExperienceRange = m_iJointWarExperienceRange.get() + iDelta;
+    m_iJointWarExperienceRange += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeJointWarPlunderMultiplier(int iDelta) {
-    m_iJointWarPlunderMultiplier = m_iJointWarPlunderMultiplier.get() + iDelta;
+    m_iJointWarPlunderMultiplier += iDelta;
 }
 }
 namespace GameCore::Player {
@@ -217,17 +217,17 @@ inline void Diplomacy::SetMaxWarmongerPercent(int iValue) {
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeEnemyWarWearinessMultiplier(int iDelta) {
-    m_iEnemyWarWearinessMultiplier = m_iEnemyWarWearinessMultiplier.get() + iDelta;
+    m_iEnemyWarWearinessMultiplier += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeDomesticWarWearinessMultiplier(int iDelta) {
-    m_iDomesticWarWearinessMultiplier = m_iDomesticWarWearinessMultiplier.get() + iDelta;
+    m_iDomesticWarWearinessMultiplier += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeOverallWarWearinessMultiplier(int iDelta) {
-    m_iOverallWarWearinessMultiplier = m_iOverallWarWearinessMultiplier.get() + iDelta;
+    m_iOverallWarWearinessMultiplier += iDelta;
 }
 }
 namespace GameCore::Player {
@@ -252,17 +252,17 @@ inline int Diplomacy::GetWarmongerModifierWith(GameCore::PlayerTypes ePlayer) co
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeAlliancePointsForCommonEnemyModifier(int iChange) {
-    m_iAlliancePointsForCommonEnemyModifier = m_iAlliancePointsForCommonEnemyModifier.get() + iChange;
+    m_iAlliancePointsForCommonEnemyModifier += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeAlliancePointsModifier(int iChange) {
-    m_iAlliancePointsForModifier = m_iAlliancePointsForModifier.get() + iChange;
+    m_iAlliancePointsForModifier += iChange;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeAlliancePointsForTradeModifier(int iChange) {
-    m_iAlliancePointsForTradeModifier = m_iAlliancePointsForTradeModifier.get() + iChange;
+    m_iAlliancePointsForTradeModifier += iChange;
 }
 }
 namespace GameCore::Player {
@@ -327,12 +327,12 @@ inline int Diplomacy::GetNumCitiesRazed(GameCore::PlayerTypes ePlayer) const {
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeGrievanceDecayModifier(int iDelta) {
-    m_iGrievanceDecayModifier = m_iGrievanceDecayModifier.get() + iDelta;
+    m_iGrievanceDecayModifier += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeGrievanceGenerationModifier(int iDelta) {
-    m_iGrievanceGenerationModifier = m_iGrievanceGenerationModifier.get() + iDelta;
+    m_iGrievanceGenerationModifier += iDelta;
 }
 }
 namespace GameCore::Player {
@@ -342,12 +342,12 @@ inline void Diplomacy::SetGrievanceDecayDisabled(bool bNewValue) {
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeFavorPerDelegation(int iNewValue) {
-    m_iFavorPerDelegation = m_iFavorPerDelegation.get() + iNewValue;
+    m_iFavorPerDelegation += iNewValue;
 }
 }
 namespace GameCore::Player {
 inline void Diplomacy::ChangeFavorPerEmbassy(int iNewValue) {
-    m_iFavorPerEmbassy = m_iFavorPerEmbassy.get() + iNewValue;
+    m_iFavorPerEmbassy += iNewValue;
 }
 }
 namespace GameCore::Player {

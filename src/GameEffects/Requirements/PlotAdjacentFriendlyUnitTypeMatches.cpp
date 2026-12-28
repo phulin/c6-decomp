@@ -47,7 +47,7 @@ void PlotAdjacentFriendlyUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo& inf
     info.SubjectInterface<GameEffects::IPlotInterface>();
     info.Argument("UnitType")
         .Description("The unit type to match against.  Includes replacement types but not base types.")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
     info.Argument("IncludeCenter")

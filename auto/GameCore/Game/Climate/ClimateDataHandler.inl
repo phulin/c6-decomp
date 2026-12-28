@@ -36,12 +36,12 @@ inline void ClimateDataHandler::SetSeverityForLastSeaLevelEvent(int iLevel) {
 }
 namespace GameCore::Game::Climate {
 inline void ClimateDataHandler::ChangeTilesFlooded(int iDelta) {
-    m_iTilesFlooded = m_iTilesFlooded.get() + iDelta;
+    m_iTilesFlooded += iDelta;
 }
 }
 namespace GameCore::Game::Climate {
 inline void ClimateDataHandler::ChangeTilesSubmerged(int iDelta) {
-    m_iTilesSubmerged = m_iTilesSubmerged.get() + iDelta;
+    m_iTilesSubmerged += iDelta;
 }
 }
 namespace GameCore::Game::Climate {

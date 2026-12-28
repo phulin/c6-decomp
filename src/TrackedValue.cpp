@@ -183,7 +183,7 @@ void TrackedValue::Do_GenerateToolTip(const TrackedValue & value, uint32_t depth
         if (text.toUTF8()) {
             if (tooltip.size() > 0) tooltip.append("[NEWLINE]");
             for (uint32_t i = 0; i < depth; ++i) tooltip.append(" ");
-            if (depth) tooltip.append("[ICON_Bullet]");
+            if (depth > 0) tooltip.append("[ICON_Bullet]");
             const char* pszText = text.toUTF8();
             tooltip.append(pszText);
         }

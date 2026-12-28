@@ -184,7 +184,9 @@ bool BoostSupportFunctions::HasUnit(const GameCore::Definition::Boost & boost, c
     if (!player.GetCities().GetCount()) return true;
     const GameCore::UnitTypes unitNeeded = static_cast<GameCore::UnitTypes>(
         boost.GetUnit1Reference()->GetCollectionIndex());
-    const int numNeeded = boost.GetNumItems() > 0 ? boost.GetNumItems() : 1;
+    int numNeeded;
+    if (boost.GetNumItems() < 1) numNeeded = 1;
+    else numNeeded = boost.GetNumItems();
     int numOwned = player.GetUnits().GetNumUnitsOfType(unitNeeded);
     bool hasCityThatCanBuildUnit = false;
     for (auto city = player.GetCities().Begin(); city != player.GetCities().End(); ++city) {

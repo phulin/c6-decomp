@@ -3,7 +3,6 @@
 #include "GameCore/Game/Economic/PlayerCorporation.hpp"
 #include "au/GameCore/Game/Economic/PlayerCorporation.cpp.h"
 
-extern template const char* const String::Base<String::UTF8>::EmptyString;
 
 namespace GameCore::Game::Economic {
 

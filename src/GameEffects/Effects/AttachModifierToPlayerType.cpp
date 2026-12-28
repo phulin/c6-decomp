@@ -45,7 +45,7 @@ void AttachModifierToPlayerType::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Attach a modifier of the specified ID to the specified PlayerType.");
     info.SubjectInterface<GameEffects::IUnitInterface>();
     info.Argument("ModifierId")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
     info.Argument("PlayerType")
         .ArgumentType("int")

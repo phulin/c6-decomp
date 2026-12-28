@@ -324,87 +324,88 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
         return false;
     }
 
-    if (!pkResults) return false;
+    if (pkResults) {
+        GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
+        const GameCore::Map::Plot::Instance * pkFromWhere = pkPlot;
+        if (!pkFromWhere) pkFromWhere = pkUnit->GetPlot();
+        eastl::fixed_vector<int, 64, true, eastl::allocator> aCanBuildList;
+        eastl::fixed_vector<int, 7, true, eastl::allocator> aLocationList;
+        if (pkFromWhere) {
+            const GameCore::Player::Instance & kPlayer =
+                GameCore::Context::Globals::GetPlayer(ePlayer);
+            pkMap->IterateRing(pkFromWhere, 1,
+                std::function<void(const GameCore::Map::Plot::Instance *)>(
+                    [pkSpecifiedImprovement, kSpecifiedLocation, &aCanBuildList,
+                            &aLocationList, pkUnit, ePlayer, pkFromWhere, &kPlayer](
+                               const GameCore::Map::Plot::Instance * pkImprovementPlot) {
+                if (kSpecifiedLocation.IsValid() &&
+                    !(kSpecifiedLocation == pkImprovementPlot->GetLocation())) return;
 
-    GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
-    const GameCore::Map::Plot::Instance * pkFromWhere = pkPlot;
-    if (!pkFromWhere) pkFromWhere = pkUnit->GetPlot();
-    eastl::fixed_vector<int, 64, true, eastl::allocator> aCanBuildList;
-    eastl::fixed_vector<int, 7, true, eastl::allocator> aLocationList;
-    if (pkFromWhere) {
-        const GameCore::Player::Instance & kPlayer =
-            GameCore::Context::Globals::GetPlayer(ePlayer);
-        pkMap->IterateRing(pkFromWhere, 1,
-            std::function<void(const GameCore::Map::Plot::Instance *)>(
-                [pkSpecifiedImprovement, kSpecifiedLocation, &aCanBuildList,
-                        &aLocationList, pkUnit, ePlayer, pkFromWhere, &kPlayer](
-                           const GameCore::Map::Plot::Instance * pkImprovementPlot) {
-            if (kSpecifiedLocation.IsValid() &&
-                !(kSpecifiedLocation == pkImprovementPlot->GetLocation())) return;
+                const auto & kImprovementDefinitions =
+                    GameCore::Definitions::GetImprovementDefinitions();
+                for (auto itr = kImprovementDefinitions.begin();
+                     itr != kImprovementDefinitions.end(); ++itr) {
+                    const GameCore::ImprovementTypes eImprovement =
+                        static_cast<GameCore::ImprovementTypes>((*itr)->GetCollectionIndex());
+                    if (pkSpecifiedImprovement &&
+                        static_cast<GameCore::ImprovementTypes>(
+                            pkSpecifiedImprovement->GetCollectionIndex()) != eImprovement)
+                        continue;
+                    if (pkFromWhere->IsWater() != pkImprovementPlot->IsWater()) continue;
 
-            const auto & kImprovementDefinitions =
-                GameCore::Definitions::GetImprovementDefinitions();
-            for (auto itr = kImprovementDefinitions.begin();
-                 itr != kImprovementDefinitions.end(); ++itr) {
-                const GameCore::ImprovementTypes eImprovement =
-                    static_cast<GameCore::ImprovementTypes>((*itr)->GetCollectionIndex());
-                if (pkSpecifiedImprovement &&
-                    static_cast<GameCore::ImprovementTypes>(
-                        pkSpecifiedImprovement->GetCollectionIndex()) != eImprovement)
-                    continue;
-                if (pkFromWhere->IsWater() != pkImprovementPlot->IsWater()) continue;
+                    if (const auto * const preReqTech = (*itr)->GetPrereqTechReference()) {
+                        const GameCore::TechTypes eTech =
+                            static_cast<GameCore::TechTypes>(preReqTech->GetCollectionIndex());
+                        if (!kPlayer.GetTechs().HasTech(eTech)) continue;
+                    }
+                    if (const auto * const preReqCivic = (*itr)->GetPrereqCivicReference()) {
+                        const GameCore::CivicTypes eCivic =
+                            static_cast<GameCore::CivicTypes>(preReqCivic->GetCollectionIndex());
+                        if (!kPlayer.GetCulture().HasCivic(eCivic)) continue;
+                    }
 
-                if (const auto * const preReqTech = (*itr)->GetPrereqTechReference()) {
-                    const GameCore::TechTypes eTech =
-                        static_cast<GameCore::TechTypes>(preReqTech->GetCollectionIndex());
-                    if (!kPlayer.GetTechs().HasTech(eTech)) continue;
+                    bool bUnitCanBuild = false;
+                    const GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection &
+                        kValidBuildUnits = (*itr)->GetValidBuildUnits();
+                    for (const auto * const & pValidUnit : kValidBuildUnits) {
+                        if (pValidUnit->GetUnitReference()->GetUnitTypeHash() ==
+                            pkUnit->GetDefinition()->GetTypeHash())
+                            bUnitCanBuild = true;
+                    }
+
+                    const auto * const pkImprovementXP2Info =
+                        GameCore::Definitions::GetImprovement_XP2Definitions().Find(
+                            (*itr)->GetImprovementTypeHash());
+                    if (!pkImprovementXP2Info ||
+                        !pkImprovementXP2Info->IsBuildOnAdjacentPlot())
+                        continue;
+                    if (!bUnitCanBuild) continue;
+
+                    if (!GameCore::Map::Improvement::Builder::CanBuildImprovement(
+                            eImprovement, ePlayer, pkUnit->GetType(), false))
+                        continue;
+                    const auto & kBuilder =
+                        GameCore::Context::Globals::GetMap()->GetImprovementBuilder();
+                    if (!kBuilder.CanHaveImprovement(pkImprovementPlot, eImprovement, ePlayer, false))
+                        continue;
+
+                    if (eastl::find(aCanBuildList.begin(), aCanBuildList.end(), eImprovement) ==
+                        aCanBuildList.end())
+                        static_cast<eastl::fixed_vector<int, 64, true, eastl::allocator>::base_type &>(
+                            aCanBuildList).push_back(static_cast<int>(eImprovement));
+                    if (eastl::find(aLocationList.begin(), aLocationList.end(),
+                                    pkImprovementPlot->GetIndex()) == aLocationList.end())
+                        static_cast<eastl::fixed_vector<int, 7, true, eastl::allocator>::base_type &>(
+                            aLocationList).push_back(pkImprovementPlot->GetIndex());
                 }
-                if (const auto * const preReqCivic = (*itr)->GetPrereqCivicReference()) {
-                    const GameCore::CivicTypes eCivic =
-                        static_cast<GameCore::CivicTypes>(preReqCivic->GetCollectionIndex());
-                    if (!kPlayer.GetCulture().HasCivic(eCivic)) continue;
-                }
+                    }));
+        }
 
-                bool bUnitCanBuild = false;
-                const GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection &
-                    kValidBuildUnits = (*itr)->GetValidBuildUnits();
-                for (const auto * const & pValidUnit : kValidBuildUnits) {
-                    if (pValidUnit->GetUnitReference()->GetUnitTypeHash() ==
-                        pkUnit->GetDefinition()->GetTypeHash())
-                        bUnitCanBuild = true;
-                }
-
-                const auto * const pkImprovementXP2Info =
-                    GameCore::Definitions::GetImprovement_XP2Definitions().Find(
-                        (*itr)->GetImprovementTypeHash());
-                if (!pkImprovementXP2Info ||
-                    !pkImprovementXP2Info->IsBuildOnAdjacentPlot())
-                    continue;
-                if (!bUnitCanBuild) continue;
-
-                if (!GameCore::Map::Improvement::Builder::CanBuildImprovement(
-                        eImprovement, ePlayer, pkUnit->GetType(), false))
-                    continue;
-                const auto & kBuilder =
-                    GameCore::Context::Globals::GetMap()->GetImprovementBuilder();
-                if (!kBuilder.CanHaveImprovement(pkImprovementPlot, eImprovement, ePlayer, false))
-                    continue;
-
-                if (eastl::find(aCanBuildList.begin(), aCanBuildList.end(), eImprovement) ==
-                    aCanBuildList.end())
-                    static_cast<eastl::fixed_vector<int, 64, true, eastl::allocator>::base_type &>(
-                        aCanBuildList).push_back(static_cast<int>(eImprovement));
-                if (eastl::find(aLocationList.begin(), aLocationList.end(),
-                                pkImprovementPlot->GetIndex()) == aLocationList.end())
-                    static_cast<eastl::fixed_vector<int, 7, true, eastl::allocator>::base_type &>(
-                        aLocationList).push_back(pkImprovementPlot->GetIndex());
-            }
-                }));
+        pkResults->SetVariant(0x85339de1u, &aCanBuildList.front(), aCanBuildList.size());
+        pkResults->SetVariant(0x7341ab55u, &aLocationList.front(), aLocationList.size());
+        return aCanBuildList.size() != 0 && aLocationList.size() != 0;
     }
-
-    pkResults->SetVariant(0x85339de1u, &aCanBuildList.front(), aCanBuildList.size());
-    pkResults->SetVariant(0x7341ab55u, &aLocationList.front(), aLocationList.size());
-    return aCanBuildList.size() != 0 && aLocationList.size() != 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dc4730

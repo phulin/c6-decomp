@@ -163,7 +163,6 @@
 
 // XP2 keeps the unwind path through FreeLinearBlock in the local
 // cityPopulation vector destructor (0x28df910).
-extern template void Platform::StaticHeapAllocator<51, 0>::StaticFree(void*);
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_UNIT_CAPTURED;

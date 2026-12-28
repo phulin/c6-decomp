@@ -86,8 +86,9 @@ const GameCore::Player::Instance * PotentialTradeRoute::GetPlayer() const {
 }
 
 // Linux XP2 RVA 0x23ee740
+static const GameEffects::ModifierObjectTypeId PotentialTradeRoute_TypeId = {0x46211e2a, 0xd4cc, 0x4c46, {0xb9, 0x29, 0xd1, 0xff, 0xe4, 0xb3, 0x83, 0xbc}};
 GameEffects::ModifierObjectTypeId PotentialTradeRoute::GetTypeId() const {
-    return {0x46211e2a, 0xd4cc, 0x4c46, {0xb9, 0x29, 0xd1, 0xff, 0xe4, 0xb3, 0x83, 0xbc}};
+    return PotentialTradeRoute_TypeId;
 }
 
 // Linux XP2 RVA 0x23ee940
@@ -107,8 +108,8 @@ bool PotentialTradeRoute::operator<(const IModifierObject& rhs) const {
     if (!(rhs.GetTypeId() == PotentialTradeRoute::GetTypeId()))
         return rhs.GetTypeId() < PotentialTradeRoute::GetTypeId();
     const auto& other = static_cast<const PotentialTradeRoute&>(rhs);
-    return m_OriginCity < other.m_OriginCity ||
-           (m_OriginCity == other.m_OriginCity && m_DestinationCity < other.m_DestinationCity);
+    if (m_OriginCity < other.m_OriginCity) return true;
+    return m_OriginCity == other.m_OriginCity && m_DestinationCity < other.m_DestinationCity;
 }
 
 // Linux XP2 RVA 0x23eecf0

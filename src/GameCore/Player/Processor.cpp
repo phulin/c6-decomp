@@ -763,7 +763,7 @@ void Processor::GetUnitCounts(const Instance & kPlayer, Processor::UnitCounts & 
 // Linux XP2 RVA 0x2b5c3d0
 void Processor::DoOverstackedCheck(Instance & kPlayer) {
     if (!kPlayer.IsHuman()) {
-        using UnitIDArray = Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>>;
+        using UnitIDArray = ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>;
         UnitIDArray kUnitIDs;
         Units & kUnits = kPlayer.EditUnits();
         kUnits.GetUnitIDs(kUnitIDs);

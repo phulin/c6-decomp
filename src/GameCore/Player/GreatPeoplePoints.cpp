@@ -557,7 +557,7 @@ void GreatPeoplePoints::ChangeFreeGreatPersonPoints(int iChange) {
 
 // Linux XP2 RVA 0x2b12840
 void GreatPeoplePoints::ChangePointsRefundPercent(int iChange) {
-    m_iPointsRefundPercent = m_iPointsRefundPercent.get() + iChange;
+    m_iPointsRefundPercent += iChange;
     if (m_iPointsRefundPercent.get() > 100) m_iPointsRefundPercent = 100;
     if (m_iPointsRefundPercent.get() < 0) m_iPointsRefundPercent = 0;
 }

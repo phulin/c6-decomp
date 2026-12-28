@@ -88,7 +88,6 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     bool canPromote = pkUnit->GetExperience().CanPromote();
     GameCore::PlotCoord location = pkUnit->GetLocation();
     GameCore::UnitActivityTypes activity = pkUnit->GetActivityType();
-    GameCore::PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
     ObjectPairing::Manager& objectPairing = ObjectPairing::Manager::GetInstance();
     const GameCore::Player::ComponentID parent = objectPairing.GetParent(pkUnit->GetComponentID());
     int upgradeCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeCost(pkUnit);
@@ -117,7 +116,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
             upgraded->EditExperience().ChangeGeneralExperienceModifier(experienceModifier.AsInt());
 
         upgraded->SetLevied(pkUnit->IsLevied());
-        upgraded->SetOriginalOwner(originalOwner);
+        upgraded->SetOriginalOwner(pkUnit->GetOriginalOwner());
         if (canPromote)
             upgraded->EditExperience().ResetCanPromote(canPromote);
 

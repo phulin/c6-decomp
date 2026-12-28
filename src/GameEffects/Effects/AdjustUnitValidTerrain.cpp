@@ -43,7 +43,7 @@ void AdjustUnitValidTerrain::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Description("Adjusts whether a unit can move into that terraintype.");
     info.SubjectInterface<GameEffects::IUnitInterface>();
     info.Argument("TerrainType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_TERRAIN")
         .IsRequired();
     info.Argument("Valid")

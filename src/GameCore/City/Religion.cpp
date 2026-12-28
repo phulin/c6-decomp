@@ -184,7 +184,7 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
                                   GameCore::PlayerTypes eResponsibleParty) {
     int iOldFollowers = GetNumFollowers(eOldMajorityReligion);
     const int iPopulation = GetCity().GetPopulation();
-    if (iPopulation <= 0)
+    if (iPopulation < 1)
         return;
 
     FixedPoint xTotalPressure(0);
@@ -348,7 +348,7 @@ void Religion::DoReligionFounded(GameCore::ReligionTypes eReligion) {
 
 // Linux XP2 RVA 0x28c38d0
 GameCore::FixedPoint Religion::PressureNeededForMajority(GameCore::ReligionTypes eReligion) const {
-    if (m_pCity->GetPopulation() <= 0)
+    if (m_pCity->GetPopulation() < 1)
         return FixedPoint(0);
     FixedPoint xPressure(0);
     FixedPoint xTotalPressure(0);
@@ -434,10 +434,9 @@ GameCore::FixedPoint Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eR
 // Linux XP2 RVA 0x28c3ef0
 GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion,
                                                                  const GameCore::Player::ComponentID & kSourceCityID) const {
-    const GameCore::City::Instance * pSourceCity = CManager::GetCity(kSourceCityID);
     const GameCore::Player::Instance & rPlayer = Player::Manager::GetInstance().GetPlayer(kSourceCityID.GetOwner());
     const GameCore::City::Instance * pDestCity = CManager::GetCity(GetCity().GetComponentID());
-    return rPlayer.GetReligion().GetAdjacentCityReligiousPressure(eReligion, pSourceCity, pDestCity) *
+    return rPlayer.GetReligion().GetAdjacentCityReligiousPressure(eReligion, CManager::GetCity(kSourceCityID), pDestCity) *
         (FixedPoint(1) + rPlayer.GetDiplomacy().GetReligiousPressureIncreaseFromAlliances(
             pDestCity->GetReligion()));
 }
@@ -485,8 +484,7 @@ void Religion::SetInitiated(GameCore::ReligionTypes eReligion, bool bNewValue) {
 
 // Linux XP2 RVA 0x28c4360
 bool Religion::CanConvert() const {
-    GameCore::Player::Manager & manager = Player::Manager::GetInstance();
-    const GameCore::Player::Instance & kPlayer = manager.GetPlayer(m_pCity->GetOwner());
+    const GameCore::Player::Instance & kPlayer = Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
     if (kPlayer.GetReligion().AdoptsAllyFoundedReligions()) {
         const GameCore::PlayerTypes allyPlayerType = kPlayer.GetInfluence().GetSuzerain();
         if (allyPlayerType != GameCore::PlayerTypes(-1)) {
@@ -524,11 +522,11 @@ void Religion::AddOneFollower(GameCore::ReligionTypes eReligion) {
     const FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
     for (GameCore::City::ReligionInCity & religionIt : m_ReligionStatus) {
         if (religionIt.m_eReligion == eReligion) {
-            religionIt.m_xPressure = religionIt.m_xPressure + xPressurePerFollower;
+            religionIt.m_xPressure += xPressurePerFollower;
         } else {
             const FixedPoint xPressureReduction =
                 (religionIt.m_xPressure / xPressurePerFollower) * (xTotalPressure / xPressureOtherReligions);
-            religionIt.m_xPressure = religionIt.m_xPressure - xPressureReduction;
+            religionIt.m_xPressure -= xPressureReduction;
         }
     }
     RecomputeFollowers(FOLLOWER_CHANGE_SCRIPT, eOldMajorityReligion, GameCore::PlayerTypes(-1));
@@ -600,7 +598,7 @@ void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
                                          GameCore::City::ReligionInCityList & cityReligions,
                                          GameCore::ReligionTypes & eMajorityResult, int & iNumFollowers) {
     const int iPopulation = GetCity().GetPopulation();
-    if (iPopulation <= 0)
+    if (iPopulation < 1)
         return;
 
     FixedPoint xTotalPressure(0);

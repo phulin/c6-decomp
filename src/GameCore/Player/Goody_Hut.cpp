@@ -97,7 +97,6 @@
 // GetNewType (0x2b06390) uses the goody collection without exception cleanup.
 template GameCore::Definition::GoodyHut* const& std::vector<GameCore::Definition::GoodyHut*>::operator[](size_t) const;
 // Updating the player count at 0x2b0684e can still unwind both weighted vectors.
-extern template int& Types::Vector<int, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;
@@ -226,7 +225,7 @@ bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & k
             pGame->GetCurrentGameTurn() < Rules::Economic::Get().AdjustForGameSpeed(kSubType->GetTurn())) {
             return false;
         }
-        if (kSubType->IsMinOneCity() && kPlayer.GetStats().GetNumCities() <= 0) return false;
+        if (kSubType->IsMinOneCity() && kPlayer.GetStats().GetNumCities() < 1) return false;
         if (kSubType->IsUpgradeUnit() &&
             !Rules::Units::Get().CanUpgradeUnitWithGoodyHut(pkUnit)) return false;
         if (kSubType->IsExperience() && !pkUnit->GetExperience().CanEarnExperience(nullptr)) return false;

@@ -187,7 +187,7 @@ void Manager::OnImprovementPillaged(GameCore::Map::Plot::Instance* plot,
 
         const GameCore::City::Instance* const city =
             GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
-        if (pillager != GameCore::PlayerTypes(-1) && city) {
+        if (city && pillager != GameCore::PlayerTypes(-1)) {
             RetaliateForCityAt(city->GetLocation(), pillager);
         }
     }

@@ -61,7 +61,7 @@ const char * TriggerGameMechanic::GetTypeName() { return "EFFECT_TRIGGER_GAME_ME
 // Linux XP2 RVA 0x2371a70
 void TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("MechanicName")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
 }
 

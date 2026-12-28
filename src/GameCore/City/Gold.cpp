@@ -471,8 +471,9 @@ void Gold::SetUnitFaithPurchaseByTag(std::string& kTag, bool bNewValue) {
     for (const auto& unit : units) {
         if (Game::HeroesManager::Get().IsActive()) {
             const auto index = unit->GetCollectionIndex();
-            if (static_cast<int>(Game::HeroesManager::Get().GetUnitHeroClassType(GameCore::UnitTypes(index))) != -1)
-                continue;
+            if (static_cast<int>(Game::HeroesManager::Get().GetUnitHeroClassType(GameCore::UnitTypes(index))) == -1) {
+
+            }
         }
         const uint unitType = unit->GetTypeHash();
         const auto* tags = Context::Globals::GetTags();
@@ -533,17 +534,14 @@ int Gold::GetPlotPurchaseCost(GameCore::PlotCoord kCoord, bool ignoreAdjacency) 
         Context::Globals::GetParameters()->PLOT_INFLUENCE_DISTANCE_MULTIPLIER();
     const int distanceDivisor =
         Context::Globals::GetParameters()->PLOT_INFLUENCE_DISTANCE_DIVISOR();
-    const int baseCost = Context::Globals::GetParameters()->PLOT_BUY_BASE_COST();
     const int distance = map->GetPlotDistance(GetCity().GetLocation(), plot->GetLocation());
     const int influenceDistance = distance * distanceMultiplier / distanceDivisor;
-    int cost = influenceDistance * baseCost / 100;
+    int cost = influenceDistance * Context::Globals::GetParameters()->PLOT_BUY_BASE_COST() / 100;
 
     const auto owner = GetCity().GetOwner();
     const auto& player = Context::Globals::GetPlayer(owner);
-    const int techPercent = player.GetTechs().GetPercentCompleteAllTechs();
-    const int civicPercent = player.GetCulture().GetPercentCompleteAllCivics();
     int progress;
-    if (techPercent > civicPercent)
+    if (player.GetTechs().GetPercentCompleteAllTechs() > player.GetCulture().GetPercentCompleteAllCivics())
         progress = player.GetTechs().GetPercentCompleteAllTechs();
     else
         progress = player.GetCulture().GetPercentCompleteAllCivics();

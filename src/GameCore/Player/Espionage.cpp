@@ -408,7 +408,7 @@ GameCore::Unit::Instance * Espionage::AddReturningSpy(GameCore::Player::OffMapSp
     kParams.m_eUnitTypeHash = pkSpy->m_eUnitTypeHash;
     GameCore::Unit::Instance * pkReturningUnit = GameCore::Unit::Manager::Edit().InitUnit(
         &EditPlayer(), pkSpy->m_kReturnLocation, kParams);
-    if (pkReturningUnit) {
+    if (pkReturningUnit > 0) {
         pkReturningUnit->EditExperience().SetVeteranName(
             EditPlayer().GetNameManager().GetCitizenNameFromIndex(pkSpy->m_iNameIndex));
         const GameCore::IDType iOldUnitID = pkSpy->m_iOldUnitID;

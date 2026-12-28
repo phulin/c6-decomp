@@ -186,8 +186,7 @@ bool GameCore::Rules::Improvements::Instance::UnitActivateImprovement(
             GameCore::Definitions::GetImprovementDefinitions().At(static_cast<uint>(eImprovement));
         GameCore::Context::Globals::EditMap();
         const GameCore::Barbarian::Manager & kBarbarianManager = GameCore::Barbarian::Manager::Get();
-        const bool bClansActive = kBarbarianManager.GetClansManager().IsActive();
-        if (eImprovement == eBarbCampImprovementType && bClansActive) {
+        if (eImprovement == eBarbCampImprovementType && kBarbarianManager.GetClansManager().IsActive()) {
             GameCore::Barbarian::Manager::Edit().EditClansManager().OnUnitEnterBarbarianCamp(pkUnit, pkPlot);
             return true;
         }

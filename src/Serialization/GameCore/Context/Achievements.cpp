@@ -4,6 +4,8 @@
 #include "Serialization/FieldStreams.inl"
 #include "au/Serialization/GameCore/Context/Achievements.cpp.h"
 
+static const char* const Achievements_SectionName = "CONTEXT_ACHIEVEMENTS";
+
 namespace Serialization {
 
 template<class Key, class Value>
@@ -15,7 +17,7 @@ static const int Achivements_CurrentVersion = 17;
 
 // Linux XP2 RVA 0x28ec5d0
 OStream& operator<<(OStream& saveTo, const GameCore::Context::Achievements& readFrom) {
-    std::string sectionName("CONTEXT_ACHIEVEMENTS");
+    std::string sectionName(Achievements_SectionName);
     saveTo << sectionName;
     saveTo << Achivements_CurrentVersion;
     saveTo << readFrom.m_aiTurnLastCivicBoost;
@@ -47,7 +49,7 @@ OStream& operator<<(OStream& saveTo, const GameCore::Context::Achievements& read
 IStream& operator>>(IStream& loadFrom, GameCore::Context::Achievements& writeTo) {
     writeTo.m_DistrictsPillagedByRandomEvents.clear();
 
-    const std::string guard = "CONTEXT_ACHIEVEMENTS";
+    const std::string guard = Achievements_SectionName;
     std::string startGuardValue;
     loadFrom >> startGuardValue;
 

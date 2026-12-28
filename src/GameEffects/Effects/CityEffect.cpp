@@ -21,7 +21,8 @@ bool CityEffect::Apply(const GameEffects::ModifierObjectReference & object, int)
 bool CityEffect::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<ICityInterface>();
     auto* target = subject ? subject->EditCity() : nullptr;
-    return target && Remove(target);
+    if (target) return Remove(target);
+    return false;
 }
 
 } // namespace GameEffects::Effects

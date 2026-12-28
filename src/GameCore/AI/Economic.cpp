@@ -112,7 +112,6 @@
 
 #include <algorithm>
 
-extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
@@ -682,44 +681,45 @@ bool Economic::TryPurchaseBuilding(GameCore::City::Instance * city,
 
     const GameCore::Definition::Building * buildingDefinition =
         GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
-    if (buildingDefinition->IsRequiresPlacement()) return false;
+    if (!buildingDefinition->IsRequiresPlacement()) {
+        FixedPoint & savedForUnits =
+            m_savings.edit()[static_cast<int>(SAVINGS_TYPE::PURCHASE_SAVING)];
+        FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+        FixedPoint oneHalf{0.5f};
+        bool purchasedBuilding = false;
 
-    FixedPoint & savedForUnits =
-        m_savings.edit()[static_cast<int>(SAVINGS_TYPE::PURCHASE_SAVING)];
-    FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
-    FixedPoint oneHalf{0.5f};
-    bool purchasedBuilding = false;
+        if (city->GetBuildQueue().CanConstruct(building, false, GameCore::PlotCoord{}, nullptr,
+                                                false, false, false, false, false)) {
+            FixedPoint cost{city->GetGold().GetBuildingPurchaseCost(GameCore::YIELD_GOLD, building)};
+            if (city->GetCityBuildAI().PresentValueOf(building, nullptr) <
+                ValueManager::NormalizeYields(cost, GameCore::YIELD_GOLD, m_player) *
+                    FixedPoint{0.25f}) {
+                return false;
+            }
 
-    if (city->GetBuildQueue().CanConstruct(building, false, GameCore::PlotCoord{}, nullptr,
-                                            false, false, false, false, false)) {
-        FixedPoint cost{city->GetGold().GetBuildingPurchaseCost(GameCore::YIELD_GOLD, building)};
-        if (city->GetCityBuildAI().PresentValueOf(building, nullptr) <
-            ValueManager::NormalizeYields(cost, GameCore::YIELD_GOLD, m_player) *
-                FixedPoint{0.25f}) {
-            return false;
-        }
+            if (cost >= FixedPoint{0} && savedForUnits + slushFund > cost &&
+                (savedForUnits > oneHalf * cost || slushFund > cost * FixedPoint{2})) {
+                GameCore::City::Commands::Request purchaseRequest;
+                if (GameCore::City::Commands::Purchase::MakeRequest(
+                        building, city->GetLocation(), GameCore::YIELD_GOLD, &purchaseRequest) &&
+                    GameCore::City::Commands::Manager::Edit().CanStart(
+                        city, nullptr, purchaseRequest, false, nullptr)) {
+                    GameCore::City::Commands::Manager::Edit().Start(city, nullptr, purchaseRequest);
 
-        if (cost >= FixedPoint{0} && savedForUnits + slushFund > cost &&
-            (savedForUnits > oneHalf * cost || slushFund > cost * FixedPoint{2})) {
-            GameCore::City::Commands::Request purchaseRequest;
-            if (GameCore::City::Commands::Purchase::MakeRequest(
-                    building, city->GetLocation(), GameCore::YIELD_GOLD, &purchaseRequest) &&
-                GameCore::City::Commands::Manager::Edit().CanStart(
-                    city, nullptr, purchaseRequest, false, nullptr)) {
-                GameCore::City::Commands::Manager::Edit().Start(city, nullptr, purchaseRequest);
-
-                slushFund -= cost - savedForUnits > FixedPoint{0}
-                    ? cost - savedForUnits
-                    : FixedPoint{0};
-                savedForUnits = savedForUnits - cost > FixedPoint{0}
-                    ? savedForUnits - cost
-                    : FixedPoint{0};
-                m_currentBalance -= cost;
-                purchasedBuilding = true;
+                    slushFund -= cost - savedForUnits > FixedPoint{0}
+                        ? cost - savedForUnits
+                        : FixedPoint{0};
+                    savedForUnits = savedForUnits - cost > FixedPoint{0}
+                        ? savedForUnits - cost
+                        : FixedPoint{0};
+                    m_currentBalance -= cost;
+                    purchasedBuilding = true;
+                }
             }
         }
+        return purchasedBuilding;
     }
-    return purchasedBuilding;
+    return false;
 }
 
 // Linux XP2 RVA 0x20a4af0

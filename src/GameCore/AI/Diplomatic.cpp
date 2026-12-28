@@ -473,7 +473,6 @@ GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
 #include "GameCore/Unit/Instance.hpp"
 
 // Instantiated in Types/Instances.cpp.
-extern template const int& Types::Vector<int, Types::LinearAlloc::Default<1, 0>>::at(size_t) const;
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD, YIELD_CULTURE;

@@ -137,8 +137,9 @@ const GameCore::Player::List * Improvement::GetTeamPlayers() const {
 }
 
 // Linux XP2 RVA 0x23ec9a0
+static const GameEffects::ModifierObjectTypeId Improvement_TypeId = {0x1fac5e3a, 0xd778, 0x451a, {0xa7, 0xa2, 0x11, 0xea, 0x0c, 0x6e, 0x0e, 0x19}};
 GameEffects::ModifierObjectTypeId Improvement::GetTypeId() const {
-    return {0x1fac5e3a, 0xd778, 0x451a, {0xa7, 0xa2, 0x11, 0xea, 0x0c, 0x6e, 0x0e, 0x19}};
+    return Improvement_TypeId;
 }
 
 // Linux XP2 RVA 0x23eca80

@@ -108,15 +108,17 @@ ChangedObjectEntry* ChangedObjects::Add(GameCore::Player::ComponentID kID) {
 
 // Linux XP2 RVA 0x2d74df0
 ValueChangedEntry* ChangedObjectEntry::Add(uint uiType, const char* pszName) {
-    if (!pszName) return Add(uiType);
-    ValueChangedEntry* entry = Edit(uiType, pszName);
-    if (!entry) {
-        m_kValueEdits.push_back(ValueChangedEntry(uiType));
-        entry = &m_kValueEdits.back();
-        entry->EditOriginal().SetName(pszName);
-        entry->EditChanged().SetName(pszName);
+    if (pszName) {
+        ValueChangedEntry* entry = Edit(uiType, pszName);
+        if (!entry) {
+            m_kValueEdits.push_back(ValueChangedEntry(uiType));
+            entry = &m_kValueEdits.back();
+            entry->EditOriginal().SetName(pszName);
+            entry->EditChanged().SetName(pszName);
+        }
+        return entry;
     }
-    return entry;
+    return Add(uiType);
 }
 
 // Linux XP2 RVA 0x2d74eb0
@@ -141,7 +143,8 @@ void ValueChangeHandler::Remove(const GameCore::Player::ComponentID& kID, uint u
 // Linux XP2 RVA 0x2d74fc0
 void ValueChangeHandler::Set(const GameCore::Player::ComponentID& kID, uint uiType, ValueEntry&& kValue) {
     if (Validate(kID, uiType)) {
-        ValueChangedEntry* entry = Manager::GetInstance().IsActive() ? Add(kID, uiType, kValue.GetName()) : nullptr;
+        ValueChangedEntry* entry = nullptr;
+        if (Manager::GetInstance().IsActive()) entry = Add(kID, uiType, kValue.GetName());
         SetTarget(kID, kValue);
         if (entry) entry->EditChanged() = std::move(kValue);
     }
@@ -182,7 +185,8 @@ void ValueChangeHandler::Remove(const GameCore::Player::ComponentID& kID, const 
 // Linux XP2 RVA 0x2d75210
 void ValueChangeHandler::Set(const GameCore::Player::ComponentID& kID, ValueEntry&& kValue) {
     if (Validate(kID, static_cast<const char*>(nullptr))) {
-        ValueChangedEntry* entry = Manager::GetInstance().IsActive() ? Add(kID, kValue.GetName()) : nullptr;
+        ValueChangedEntry* entry = nullptr;
+        if (Manager::GetInstance().IsActive()) entry = Add(kID, kValue.GetName());
         SetTarget(kID, kValue);
         if (entry) entry->EditChanged() = std::move(kValue);
     }
@@ -240,7 +244,7 @@ ValueChangedEntry* ChangedObjectEntry::Edit(uint uiType, const char* pszName) {
 // Linux XP2 RVA 0x2d754e0
 ValueChangedEntry* ChangedObjectEntry::Add(uint uiType) {
     ValueChangedEntry* entry = Edit(uiType);
-    if (!entry) {
+    if (entry <= 0) {
         m_kValueEdits.push_back(ValueChangedEntry(uiType));
         entry = &m_kValueEdits.back();
     }

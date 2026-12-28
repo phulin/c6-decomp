@@ -68,17 +68,17 @@ inline int Espionage::GetNumSpiesOffMap() const {
 }
 namespace GameCore::Player {
 inline void Espionage::ChangeGlobalOffenseBonus(int iDelta) {
-    m_iGlobalOffenseBonus = m_iGlobalOffenseBonus.get() + iDelta;
+    m_iGlobalOffenseBonus += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Espionage::ChangeGlobalDefenseBonus(int iDelta) {
-    m_iGlobalDefenseBonus = m_iGlobalDefenseBonus.get() + iDelta;
+    m_iGlobalDefenseBonus += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void Espionage::ChangeExtraStealTechBoosts(int iDelta) {
-    m_iExtraStealTechBoosts = m_iExtraStealTechBoosts.get() + iDelta;
+    m_iExtraStealTechBoosts += iDelta;
 }
 }
 namespace GameCore::Player {

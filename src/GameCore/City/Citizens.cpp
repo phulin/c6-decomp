@@ -78,8 +78,8 @@ void Citizens::Initialize(GameCore::City::Instance* pCity) {
     m_aiWorkingPlot.resize(numPlots, 0);
     m_aiForcedWorkingPlot.clear();
     m_aiForcedWorkingPlot.resize(numPlots, 0);
-    m_forceUpdatePlotAppeal = false;
     m_iNumUnassignedCitizens = 0;
+    m_forceUpdatePlotAppeal = false;
     m_iNumCitizensWorkingPlots = 0;
     m_favoredYields.resize(GameCore::Definitions::GetYieldDefinitions().GetCount(), false);
     m_disfavoredYields.resize(GameCore::Definitions::GetYieldDefinitions().GetCount(), false);
@@ -181,12 +181,13 @@ bool Citizens::TryAssignAllWorkers(bool sendEvents) {
     for (uint i = 0; i < CityHexspace::GetNumPlots(); ++i) {
         loopPlot = CityHexspace::EditPlotFromCityIndex(m_pCity.get(), i);
         GameCore::Rules::Appeal::Get().UpdateAndTestAdjacent(loopPlot, fnPlotEnum);
-        if (!CanWork(loopPlot)) continue;
-        SimpleScoring plotScore;
-        plotScore.Initialize(loopPlot, m_favoredYields, m_disfavoredYields);
-        int capacityAvailable = static_cast<int>(GetPlotWorkerCapacity(loopPlot))
-            - GetPlotWorkers(loopPlot) - GetPlotForcedWorkers(loopPlot);
-        for (int slot = 0; slot < capacityAvailable; ++slot) availablePlots.push_back(plotScore);
+        if (CanWork(loopPlot)) {
+            SimpleScoring plotScore;
+            plotScore.Initialize(loopPlot, m_favoredYields, m_disfavoredYields);
+            int capacityAvailable = static_cast<int>(GetPlotWorkerCapacity(loopPlot))
+                - GetPlotWorkers(loopPlot) - GetPlotForcedWorkers(loopPlot);
+            for (int slot = 0; slot < capacityAvailable; ++slot) availablePlots.push_back(plotScore);
+        }
     }
     if (availablePlots.size() != 0) {
         SimpleScoring* lastWorkerSpot = GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
@@ -235,14 +236,13 @@ int Citizens::GetPlotForcedWorkers(const GameCore::Map::Plot::Instance* pPlot) c
 
 // Linux XP2 RVA 0x286f530
 void Citizens::ForceWorkerToPlot(const GameCore::Map::Plot::Instance* pPlot) {
-    int iIndex = CityHexspace::GetCityIndexFromPlot(m_pCity.get(), pPlot);
     int maxPop = m_pCity->GetPopulation();
+    int iIndex = CityHexspace::GetCityIndexFromPlot(m_pCity.get(), pPlot);
     const GameCore::Map::Plot::Instance* loopPlot;
     for (uint i = 0; i < CityHexspace::GetNumPlots() && maxPop > 0; ++i) {
         loopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), i);
         if (loopPlot) {
-            int forcedWorkersOnOtherPlot = GetPlotForcedWorkers(loopPlot);
-            if (static_cast<int>(i) == iIndex) forcedWorkersOnOtherPlot = 0;
+            int forcedWorkersOnOtherPlot = (static_cast<int>(i) == iIndex) ? 0 : GetPlotForcedWorkers(loopPlot);
             maxPop -= forcedWorkersOnOtherPlot;
         }
     }
@@ -270,8 +270,7 @@ uint Citizens::GetPlotWorkerCapacity(const GameCore::Map::Plot::Instance* pPlot)
         const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pPlot->GetOwner());
         if (!kPlayer.GetTerrainWorkImpassable(pPlot->GetTerrainType())) return capacity;
     }
-    const auto& fallout = GameCore::Game::Fallout::Manager::GetInstance();
-    if (fallout.HasFallout(pPlot->GetIndex())
+    if (GameCore::Game::Fallout::Manager::GetInstance().HasFallout(pPlot->GetIndex())
         && !GameCore::Rules::Players::Get().IsAllowedToWorkFallout(pPlot->GetOwner(), pPlot->GetIndex())) return capacity;
     bool bHasYield = false;
     for (int i = 0; i < GameCore::NUM_YIELD_TYPES && !bHasYield; ++i) {

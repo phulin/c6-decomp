@@ -159,8 +159,8 @@ ArgumentString ArgumentProcessor::GetStringValue(
 
 // Linux XP2 RVA 0x2326760
 ArgumentString ArgumentProcessor::GetStringValue(ArgumentName name, const char* default_value) const {
-    if (const auto* arg = FindArgument(name)) return arg->Value;
-    return default_value ? default_value : "";
+    const auto* arg = FindArgument(name);
+    return arg ? arg->Value : ArgumentString(default_value ? default_value : "");
 }
 
 // XP2 requires at most 32 successful parses for Boolean and numeric lists

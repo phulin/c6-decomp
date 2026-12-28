@@ -244,14 +244,13 @@ void Instance::OnTurnActivate() {
             }
 
             if (!creatingUnit) {
-                GameCore::Random::RandomNumberDelegate random = fastdelegate::MakeDelegate(
-                    GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
                 GameCore::Utilities::WeightedVector<const char *, 1> unitClassList;
                 unitClassList.push_back("CLASS_MELEE", 1);
                 unitClassList.push_back("CLASS_RANGED", 1);
                 unitClassList.push_back("CLASS_LIGHT_CAVALRY", 1);
                 const char * chosenClass = unitClassList.ChooseAtRandom(
-                    &random, "Free Cities Unit Choice");
+                    &fastdelegate::MakeDelegate(
+                    GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum), "Free Cities Unit Choice");
                 CreateUnits(chosenClass, m_cityLocation, 3, 1);
             }
             m_turnsSinceLastUnit = 0;
@@ -368,7 +367,7 @@ bool Instance::StartRetaliationBehaviorTree(GameCore::PlayerTypes target) {
         GameCore::Player::Manager::GetInstance().GetPlayer(target);
     const GameCore::Player::Cities & enemyCities = targetPlayer.GetCities();
     GameCore::PlotCoord initialLocation;
-    if (enemyCities.GetCount() != 0) {
+    if (enemyCities.GetCount() > 0) {
         initialLocation = enemyCities.GetList().cbegin()->GetLocation();
     }
     GameCore::AI::Operation::Operation * operation =

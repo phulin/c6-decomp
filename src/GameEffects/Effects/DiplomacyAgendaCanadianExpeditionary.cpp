@@ -57,8 +57,7 @@ bool DiplomacyAgendaCanadianExpeditionary::Apply(const GameEffects::PlayerRefere
         }
     }
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 } // namespace GameEffects::Effects

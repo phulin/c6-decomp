@@ -31,7 +31,7 @@ const char * PlayerUnitBuildDisabled::GetTypeName() { return "EFFECT_ADJUST_PLAY
 // Linux XP2 RVA 0x23aec90
 void PlayerUnitBuildDisabled::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("UnitType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_UNIT")
         .IsRequired();
 }

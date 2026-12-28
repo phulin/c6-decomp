@@ -44,7 +44,6 @@
 #include "au/GameCore/Map/Territory/Builder.cpp.h"
 
 // Use the existing instantiation in Platform/StaticHeapAllocator.cpp for the water region vector.
-extern template void Platform::StaticHeapAllocator<1, 0>::StaticFree(void*);
 
 // Linux XP2 RVA 0x2d1a340
 void GameCore::Map::Territory::Builder::RegisterComponent(

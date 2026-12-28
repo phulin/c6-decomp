@@ -89,7 +89,7 @@ bool SwapTileOwner::CanStart(const GameCore::City::Instance* pkCity,
     const auto* parameters = GetParameters(kRequest.pkParameters.get());
     if (parameters) {
         const auto* map = Context::Globals::GetMap();
-        if (pkCity && map && parameters->eDirective == 6) {
+        if (map && pkCity && parameters->eDirective == 6) {
             ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> plotIndices;
             const int plotCount = static_cast<int>(CityHexspace::GetNumPlots());
             for (int i = 0; i < plotCount; ++i) {

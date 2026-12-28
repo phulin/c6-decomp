@@ -131,12 +131,13 @@ void Captive::CreatePossible(
     const auto& player = Player::Manager::GetInstance().GetPlayer(fromPlayer);
     const auto& spies = player.GetEspionage().GetCapturedSpies();
     for (const auto spy : spies) {
-        if (spy.m_eOwningPlayer != toPlayer) continue;
-        Captive* item = Create();
-        item->SetPlayers(fromPlayer, toPlayer);
-        item->SetCapturedSpyIndex(spy.m_iNameIndex);
-        std::unique_ptr<Instance> owned(item);
-        items.push_back(std::move(owned));
+        if (spy.m_eOwningPlayer == toPlayer) {
+            Captive* item = Create();
+            item->SetPlayers(fromPlayer, toPlayer);
+            item->SetCapturedSpyIndex(spy.m_iNameIndex);
+            std::unique_ptr<Instance> owned(item);
+            items.push_back(std::move(owned));
+        }
     }
 }
 
@@ -204,7 +205,7 @@ const char* Captive::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c6e460
 const char* Captive::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         Platform::strcpy_s(pszBuffer, uiBufferSize, "Captive");
         return pszBuffer;

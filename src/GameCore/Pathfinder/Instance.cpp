@@ -45,8 +45,8 @@ Instance::Instance() {
     udNotifyList = nullptr;
     udNumExtraChildrenDelegate = nullptr;
     udGetExtraChildDelegate = nullptr;
-    udInitializeDelegate = nullptr;
     udUninitializeDelegate = nullptr;
+    udInitializeDelegate = nullptr;
     m_pData = nullptr;
     m_ppaaNodes = nullptr;
     m_bIsMPCacheSafe = false;
@@ -118,7 +118,7 @@ void GameCore::Pathfinder::Instance::Uninitialize() {
     }
     if (GameCore::Context::Globals::GetLogging()) {
         auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x2a318542);
-        if (log && m_kStack.capacity() >= 17) {
+        if (log && m_kStack.capacity() > 16) {
             log->Message("Pathfinder max stack size = %d", static_cast<int>(m_kStack.capacity()));
         }
     }

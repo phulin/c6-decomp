@@ -94,7 +94,7 @@ bool SpreadReligion::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (pkUnit->GetDefinition() && GameCore::Context::Globals::GetTags()->HasTag(
             pkUnit->GetDefinition()->GetTypeHash(), "CLASS_INQUISITOR")) return false;
 
-    bool bCanStart = pkUnit->CanMove();
+    int bCanStart = pkUnit->CanMove();
     if (!bCanStart) return bCanStart;
     if (bIsExclusionTest) return bCanStart;
 
@@ -131,9 +131,8 @@ bool SpreadReligion::CanStart(const GameCore::Unit::Instance * pkUnit,
             }
         } else {
             {
-                const auto majorityLabel = Localization::Lookup(
+                szStringMajority = Localization::Lookup(
                     "LOC_OPERATION_SIMULATE_SPREAD_RELIGION_MAJORITY");
-                szStringMajority = majorityLabel;
             }
             if (const auto * const pkMajorityReligion =
                 GameCore::Game::Religion::Get().GetReligion(eMajorityResult)) {

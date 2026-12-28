@@ -304,7 +304,7 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
     }
     GameCore::Map::EditInstance().GetRouteBuilder().SetRouteType(pkPlot, GameCore::RouteTypes(-1), GameCore::PlayerTypes(-1));
     GameCore::Map::Route::Manager::Edit().RemoveAllPortalsAtPlot(pkPlot->GetLocation());
-    for (uint uiLayer = 0; uiLayer < 4; ++uiLayer) {
+    for (uint uiLayer = 0; uiLayer <= 3; ++uiLayer) {
         GameCore::Map::ComponentIDFixedVector aPlotUnits = kMap.GetUnits().GetUnits(kPlotLocation, uiLayer);
         for (GameCore::Player::ComponentID kUnitID : aPlotUnits) {
             GameCore::PlayerTypes ePlayer = kUnitID.GetPlayer();

@@ -22,7 +22,7 @@ const char * PlayerLeaderTagMatches::GetTypeName() { return "REQUIREMENT_PLAYER_
 // Linux XP2 RVA 0x23870e0
 void PlayerLeaderTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Tag")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
     info.SubjectInterface<GameEffects::IPlayerInterface>();
 }

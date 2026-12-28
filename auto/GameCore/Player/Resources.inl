@@ -137,7 +137,7 @@ inline void Resources::SetFullAccessOneStrategic(bool bNewValue) {
 }
 namespace GameCore::Player {
 inline void Resources::ChangePreventHarvestResource(int iChange) {
-    m_iPreventHarvestResource = m_iPreventHarvestResource.get() + iChange;
+    m_iPreventHarvestResource += iChange;
 }
 }
 namespace GameCore::Player {

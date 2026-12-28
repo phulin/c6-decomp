@@ -56,7 +56,6 @@
 #include "au/GameCore/AI/Governors.cpp.h"
 
 // The final FixedPoint copy in the generated analysis records can unwind in XP2.
-extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 namespace GameCore::AI {
 

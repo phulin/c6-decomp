@@ -63,8 +63,7 @@ bool DiplomacyAgendaPerpetuallyOnGuard::Apply(const GameEffects::PlayerReference
         diploAdjustment = iNumCurrentlyOccupied * m_PenaltyPerOccupiedCity;
     }
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

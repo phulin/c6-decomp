@@ -88,8 +88,7 @@ bool DiplomacyTradeRelations::Apply(const GameEffects::PlayerReference & object,
     }
 
     SetModifierValue(modifier);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x23ad280

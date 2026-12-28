@@ -628,7 +628,7 @@ int Cities::CityPopulationAfterConquest(int oldPopulation) const {
     const auto loss = GameCore::Context::Globals::GetParameters()->
                           CITY_POPULATION_LOSS_TO_CONQUEST_PERCENTAGE();
     const int population = static_cast<int>((1.0f - loss) * oldPopulation);
-    if (population >= 2) return static_cast<int>((1.0f - GameCore::Context::Globals::GetParameters()->
+    if (population > 1) return static_cast<int>((1.0f - GameCore::Context::Globals::GetParameters()->
                                                 CITY_POPULATION_LOSS_TO_CONQUEST_PERCENTAGE()) *
                             oldPopulation);
     return 1;

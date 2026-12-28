@@ -174,8 +174,8 @@ void OperationEvaluator::Execute(uint32 threadId) {
                 combat = knowledge.GetArmyAt(m_owner->GetID(), originLocation, 10, armyInfo, 0, 2, false);
             }
 
-            const int enemy = m_enemy ? std::max(1, m_enemy->GetStats().GetMaxMeleeStrengthTrained()) : 1;
-            const int own = std::max(1, m_owner->GetStats().GetMaxMeleeStrengthTrained());
+            const int enemy = m_enemy ? std::max(m_enemy->GetStats().GetMaxMeleeStrengthTrained(), 1) : 1;
+            const int own = std::max(m_owner->GetStats().GetMaxMeleeStrengthTrained(), 1);
             const int baseUnitStrength = std::min(enemy, own);
             const int advantage = static_cast<int>(static_cast<unsigned>(combat) - static_cast<unsigned>(opponentStrength));
             const float base = std::min(

@@ -110,24 +110,28 @@ GameEffects::DistrictReference MakeDistrictReference(GameCore::District::Instanc
 
 // Linux XP2 RVA 0x233e320
 ModifierObjectReference MakeObject(const GameCore::City::Instance * pCity) {
-    ModifierObjectReference object = pCity
-        ? pCity->GetModifierObject() : ModifierObjectReference();
-    if (pCity && !object) {
-        object = MakeObject(pCity, CitySubType::Base, 0);
-        pCity->SetModifierObject(object);
+    if (pCity) {
+        ModifierObjectReference object = pCity->GetModifierObject();
+        if (!object) {
+            object = MakeObject(pCity, CitySubType::Base, 0);
+            pCity->SetModifierObject(object);
+        }
+        return object;
     }
-    return object;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x233e900
 ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer) {
-    ModifierObjectReference object = pPlayer
-        ? pPlayer->GetModifierObject() : ModifierObjectReference();
-    if (pPlayer && !object) {
-        object = MakeObject(pPlayer, PlayerSubType::Base, 0);
-        pPlayer->SetModifierObject(object);
+    if (pPlayer) {
+        ModifierObjectReference object = pPlayer->GetModifierObject();
+        if (!object) {
+            object = MakeObject(pPlayer, PlayerSubType::Base, 0);
+            pPlayer->SetModifierObject(object);
+        }
+        return object;
     }
-    return object;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x233ef40
@@ -143,13 +147,15 @@ ModifierObjectReference MakeObject(const GameCore::Combat::Results * pCombatResu
 
 // Linux XP2 RVA 0x233f590
 ModifierObjectReference MakeObject(const GameCore::Unit::Instance * pUnit) {
-    ModifierObjectReference object = pUnit
-        ? pUnit->GetModifierObject() : ModifierObjectReference();
-    if (pUnit && !object) {
-        object = MakeObject(pUnit, UnitSubType::Base, 0);
-        pUnit->SetModifierObject(object);
+    if (pUnit) {
+        ModifierObjectReference object = pUnit->GetModifierObject();
+        if (!object) {
+            object = MakeObject(pUnit, UnitSubType::Base, 0);
+            pUnit->SetModifierObject(object);
+        }
+        return object;
     }
-    return object;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x233fc30
@@ -234,9 +240,9 @@ ModifierObjectReference MakeObject(const GameCore::District::Instance * district
         GameCore::BuildingTypes building) {
     const auto * definition = GameCore::Definitions::GetBuildingDefinitions().Find(
         static_cast<uint32_t>(building));
-    if (!definition) return {};
-    return MakeObject(district, DistrictSubType::Building,
+    if (definition) return MakeObject(district, DistrictSubType::Building,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23ddbf0
@@ -260,9 +266,9 @@ ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer,
         GameCore::GovernmentTypes government) {
     const auto * definition = GameCore::Definitions::GetGovernmentDefinitions().Find(
         static_cast<uint32_t>(government));
-    if (!definition) return {};
-    return MakeObject(pPlayer, PlayerSubType::Government,
+    if (definition) return MakeObject(pPlayer, PlayerSubType::Government,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23ddcc0
@@ -270,9 +276,9 @@ ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer,
         GameCore::PolicyTypes policy) {
     const auto * definition = GameCore::Definitions::GetPolicyDefinitions().Find(
         static_cast<uint32_t>(policy));
-    if (!definition) return {};
-    return MakeObject(pPlayer, PlayerSubType::Policy,
+    if (definition) return MakeObject(pPlayer, PlayerSubType::Policy,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23ddd10
@@ -280,9 +286,9 @@ ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer,
         GameCore::TechTypes tech) {
     const auto * definition = GameCore::Definitions::GetTechnologyDefinitions().Find(
         static_cast<uint32_t>(tech));
-    if (!definition) return {};
-    return MakeObject(pPlayer, PlayerSubType::Technology,
+    if (definition) return MakeObject(pPlayer, PlayerSubType::Technology,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23ddd60
@@ -290,9 +296,9 @@ ModifierObjectReference MakeObject(const GameCore::Player::Instance * pPlayer,
         GameCore::CommemorationTypes commemoration) {
     const auto * definition = GameCore::Definitions::GetCommemorationTypeDefinitions().Find(
         static_cast<uint32_t>(commemoration));
-    if (!definition) return {};
-    return MakeObject(pPlayer, PlayerSubType::Commemoration,
+    if (definition) return MakeObject(pPlayer, PlayerSubType::Commemoration,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23dddb0
@@ -306,9 +312,9 @@ ModifierObjectReference MakeObject(const GameCore::Unit::Instance * pUnit,
         GameCore::UnitPromotionTypes ePromotion) {
     const auto * definition = GameCore::Definitions::GetUnitPromotionDefinitions().Find(
         static_cast<uint32_t>(ePromotion));
-    if (!definition) return {};
-    return MakeObject(pUnit, UnitSubType::Promotion,
+    if (definition) return MakeObject(pUnit, UnitSubType::Promotion,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23dde30
@@ -316,9 +322,9 @@ ModifierObjectReference MakeObject(const GameCore::Unit::Instance * pUnit,
         GameCore::UnitAbilityTypes eAbility) {
     const auto * definition = GameCore::Definitions::GetUnitAbilityDefinitions().Find(
         static_cast<uint32_t>(eAbility));
-    if (!definition) return {};
-    return MakeObject(pUnit, UnitSubType::Promotion,
+    if (definition) return MakeObject(pUnit, UnitSubType::Promotion,
         static_cast<int32_t>(definition->GetTypeHash()));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x23dde80

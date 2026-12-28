@@ -728,8 +728,8 @@ bool Manager::FindFloodplain(const GameCore::Map::River::Instance & river,
             iBreakCount = 0;
         } else {
             ++iBreakCount;
-            if (iBreakCount > 1) {
-                if (aReturnPlotIndices.size() > 2) break;
+            if (iBreakCount >= 2) {
+                if (aReturnPlotIndices.size() >= 3) break;
                 aReturnPlotIndices.clear();
             }
         }

@@ -27,11 +27,11 @@ void CityAdjustBuildingFeatureYieldChange::GetTypeInfo(GameEffects::TypeInfo & i
         .ArgumentType("int")
         .IsRequired();
     info.Argument("FeatureType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_FEATURE")
         .IsRequired();
     info.Argument("YieldType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
 }

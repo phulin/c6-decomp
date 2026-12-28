@@ -132,8 +132,8 @@ MergeRegion::MergeRegion(const GameCore::Map::PlotList & verts, MergeRegion & le
     }
 
     uint numLeftIndices = left.m_vertIndices.size();
-    uint numLeftEdges = left.m_edges.size();
     uint numLrEdges = m_lrEdges.size();
+    uint numLeftEdges = left.m_edges.size();
     std::swap(m_vertIndices, left.m_vertIndices);
     std::swap(m_edges, left.m_edges);
     std::swap(m_triangles, left.m_triangles);

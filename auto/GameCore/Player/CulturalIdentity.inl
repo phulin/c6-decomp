@@ -5,62 +5,62 @@
 #include "GameCore/City/CulturalIdentity.hpp"
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangeMartialLawModifier(int iDelta) {
-    m_iMartialLawModifier = m_iMartialLawModifier.get() + iDelta;
+    m_iMartialLawModifier += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangePostCombatLocalLoyalty(int iDelta) {
-    m_iPostCombatLocalLoyalty = m_iPostCombatLocalLoyalty.get() + iDelta;
+    m_iPostCombatLocalLoyalty += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangePostCombatForeignLoyalty(int iDelta) {
-    m_iPostCombatForeignLoyalty = m_iPostCombatForeignLoyalty.get() + iDelta;
+    m_iPostCombatForeignLoyalty += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangeAdditionalGoldenAgePostCombatLoyalty(int iDelta) {
-    m_iAdditionalGoldenAgePostCombatLoyalty = m_iAdditionalGoldenAgePostCombatLoyalty.get() + iDelta;
+    m_iAdditionalGoldenAgePostCombatLoyalty += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangePostPillageLocalLoyalty(int iDelta) {
-    m_iPostPillageLocalLoyalty = m_iPostPillageLocalLoyalty.get() + iDelta;
+    m_iPostPillageLocalLoyalty += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangePostPillageForeignLoyalty(int iDelta) {
-    m_iPostPillageForeignLoyalty = m_iPostPillageForeignLoyalty.get() + iDelta;
+    m_iPostPillageForeignLoyalty += iDelta;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint iChange) {
-    m_xDomesticIdentityPerTurnFromNearbyGreatWorks = m_xDomesticIdentityPerTurnFromNearbyGreatWorks.get() + iChange;
+    m_xDomesticIdentityPerTurnFromNearbyGreatWorks += iChange;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangeForeignIdentityPerTurnFromNearbyGreatWorks(GameCore::FixedPoint iChange) {
-    m_xForeignIdentityPerTurnFromNearbyGreatWorks = m_xForeignIdentityPerTurnFromNearbyGreatWorks.get() + iChange;
+    m_xForeignIdentityPerTurnFromNearbyGreatWorks += iChange;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangeDomesticIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint iChange) {
-    m_xDomesticIdentityPerTurnFromNearbyWonders = m_xDomesticIdentityPerTurnFromNearbyWonders.get() + iChange;
+    m_xDomesticIdentityPerTurnFromNearbyWonders += iChange;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangeForeignIdentityPerTurnFromNearbyWonders(GameCore::FixedPoint iChange) {
-    m_xForeignIdentityPerTurnFromNearbyWonders = m_xForeignIdentityPerTurnFromNearbyWonders.get() + iChange;
+    m_xForeignIdentityPerTurnFromNearbyWonders += iChange;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangeAlwaysLoyalCoastalHomeContinentCount(int iChange) {
-    m_iAlwaysLoyalCoastalHomeContinentCount = m_iAlwaysLoyalCoastalHomeContinentCount.get() + iChange;
+    m_iAlwaysLoyalCoastalHomeContinentCount += iChange;
 }
 }
 namespace GameCore::Player {
 inline void CulturalIdentity::ChangeGetSkipFreeCityStep(int iChange) {
-    m_iGetSkipFreeCityStep = m_iGetSkipFreeCityStep.get() + iChange;
+    m_iGetSkipFreeCityStep += iChange;
 }
 }
 namespace GameCore::Player {

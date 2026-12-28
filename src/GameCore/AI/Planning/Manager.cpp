@@ -212,18 +212,19 @@ void Manager::LogPlanningOutput() const {
     const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
     for (const Instance& planner : m_unitPlanners.get()) {
         const Unit::Instance* unit = planner.GetUnit();
-        if (!unit) continue;
-        ::String::Basic plots;
-        ::String::Basic text;
-        for (const auto& plan : planner) {
-            text.Format(", %d:%d(%d/%d)", plan.ReachablePosition.x, plan.ReachablePosition.y, plan.NumTurns, plan.MovesRemaining.AsInt());
-            plots.Append(text.c_str());
+        if (unit) {
+            ::String::Basic plots;
+            ::String::Basic text;
+            for (const auto& plan : planner) {
+                text.Format(", %d:%d(%d/%d)", plan.ReachablePosition.x, plan.ReachablePosition.y, plan.NumTurns, plan.MovesRemaining.AsInt());
+                plots.Append(text.c_str());
+            }
+            ::String::Basic line;
+            line.Format("%d, %d, %s, %d", gameTurn, m_player->GetID(), unit->GetDefinition()->GetUnitType(),
+                        planner.size());
+            line.Append(plots);
+            log->Message(line.c_str());
         }
-        ::String::Basic line;
-        line.Format("%d, %d, %s, %d", gameTurn, m_player->GetID(), unit->GetDefinition()->GetUnitType(),
-                    planner.size());
-        line.Append(plots);
-        log->Message(line.c_str());
     }
 }
 

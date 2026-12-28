@@ -1191,8 +1191,8 @@ void Manager::CheckUnitLevel(const GameCore::Unit::Instance* unit, UnitPromotion
 void Manager::CheckPercentCivsMetAndDistrict(GameCore::Player::Instance* first,
                                              GameCore::Player::Instance* second,
                                              const GameCore::Definition::BoostReference& kBoost) {
-    const int iMajorsInGame = Player::Manager::GetInstance().GetAliveMajorsCount();
     const int iPercentRequired = kBoost->GetNumItems();
+    const int iMajorsInGame = Player::Manager::GetInstance().GetAliveMajorsCount();
     if (!kBoost->GetDistrictReference()) return;
     GameCore::DistrictTypes eNeededDistrict = static_cast<DistrictTypes>(
         kBoost->GetDistrictReference()->GetCollectionIndex());
@@ -1401,7 +1401,7 @@ void Manager::OnImprovementConstructed(GameCore::Map::Plot::Instance* plot, Impr
     if (player.GetStats().GetNumImprovementsOfType(improvement) < kBoost->GetNumItems()) return;
     if (kBoost->GetBoostReference()->GetBoostValue() == 21) {
         const bool requiresResource = kBoost->IsRequiresResource();
-        if (resource != ResourceTypes(-1) || !requiresResource) {
+        if (!requiresResource || resource != ResourceTypes(-1)) {
             TriggerBoost(kBoost, &player);
             return;
         }
@@ -1507,8 +1507,8 @@ void Manager::HaveAllianceLevelNum(PlayerTypes first, PlayerTypes second,
                                    const GameCore::Definition::BoostReference& kBoost) {
     if (first == PlayerTypes(-1) || second == PlayerTypes(-1)) return;
     auto& player1 = Context::Globals::EditPlayer(first);
-    const int iLevel = kBoost->GetNumItems();
     auto& player2 = Context::Globals::EditPlayer(second);
+    const int iLevel = kBoost->GetNumItems();
     const auto& firstPlayerIDs = Player::Manager::GetInstance().GetAliveMajorIDs();
     for (const auto other : firstPlayerIDs) {
         if (player1.GetDiplomacy().GetAllianceLevelWithPlayer(other) >= iLevel &&
@@ -1526,7 +1526,7 @@ void Manager::CheckGovernmentTier(GameCore::Player::Instance* player, Government
                                   const GameCore::Definition::BoostReference& kBoost) {
     if (!player) return;
     const auto* boostTier = kBoost->GetGovernmentTierReference();
-    if (government == GovernmentTypes(-1) || !boostTier) return;
+    if (!boostTier || government == GovernmentTypes(-1)) return;
     const auto* governmentInfo = Definitions::GetGovernmentDefinitions().Find(static_cast<uint32_t>(government));
     if (!governmentInfo || !governmentInfo->GetTier()) return;
     const auto* tier = Definitions::GetGovernmentTierDefinitions().Find(governmentInfo->GetTier());

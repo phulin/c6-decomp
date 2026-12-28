@@ -35,7 +35,7 @@ void AdjustTradeRouteYieldChange::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("bool")
         .DefaultValue("false");
     info.Argument("YieldType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
 }

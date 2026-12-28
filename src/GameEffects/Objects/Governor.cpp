@@ -117,8 +117,9 @@ const GameCore::TeamTypes Governor::GetTeam() const {
 }
 
 // Linux XP2 RVA 0x23ebc20
+static const GameEffects::ModifierObjectTypeId Governor_TypeId = {0x1946c807, 0x04f8, 0x489a, {0x89, 0xe6, 0x8a, 0x7e, 0x1b, 0x9b, 0x33, 0x23}};
 GameEffects::ModifierObjectTypeId Governor::GetTypeId() const {
-    return {0x1946c807, 0x04f8, 0x489a, {0x89, 0xe6, 0x8a, 0x7e, 0x1b, 0x9b, 0x33, 0x23}};
+    return Governor_TypeId;
 }
 
 // Linux XP2 RVA 0x23ebd30
@@ -144,11 +145,7 @@ bool Governor::operator<(const IModifierObject& rhs) const {
     if (!(rhs.GetTypeId() == Governor::GetTypeId()))
         return rhs.GetTypeId() < Governor::GetTypeId();
     const auto& other = static_cast<const Governor&>(rhs);
-    if (m_Governor < other.m_Governor) return true;
-    if (other.m_Governor < m_Governor) return false;
-    if (m_SubType < other.m_SubType) return true;
-    if (other.m_SubType < m_SubType) return false;
-    return m_SubValue < other.m_SubValue;
+    return std::tie(m_Governor, m_SubType, m_SubValue) < std::tie(other.m_Governor, other.m_SubType, other.m_SubValue);
 }
 
 // Linux XP2 RVA 0x23ec180

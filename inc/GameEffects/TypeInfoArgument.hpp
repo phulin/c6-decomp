@@ -4,6 +4,12 @@
 
 namespace GameEffects {
 
+// Shared argument type names (the Windows code reads the first character through a constant pointer)
+namespace ArgumentTypes {
+static const char* const DATABASE = "database";
+static const char* const TEXT = "text";
+}
+
 class TypeInfoArgument {
     bool m_Required;
     std::string m_Name;

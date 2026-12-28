@@ -27,11 +27,11 @@ void GrantRandomTechnologyBoostByEra::GetTypeInfo(GameEffects::TypeInfo & info) 
         .ArgumentType("int")
         .IsRequired();
     info.Argument("StartEraType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_ERA")
         .IsRequired();
     info.Argument("EndEraType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_ERA")
         .IsRequired();
 }

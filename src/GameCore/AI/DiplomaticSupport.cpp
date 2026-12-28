@@ -352,7 +352,7 @@ bool DiplomaticSupport::CanDenounce(const Player::Instance& owner, const Player:
 
 // Linux XP2 RVA 0x209b980
 bool DiplomaticSupport::CanGoToWar(const Player::Instance& owner, const Player::Instance& opponent) {
-    if (owner.IsHuman() || owner.GetDiplomacy().NumMajorCivWars() > 2 ||
+    if (owner.IsHuman() || owner.GetDiplomacy().NumMajorCivWars() >= 3 ||
         !owner.GetMilitaryAI().HasActiveOperationAgainst(opponent.GetID(), true, PlotCoord(), 5))
         return false;
     const Diplomatic& diplomaticAI = owner.GetDiplomaticAI();

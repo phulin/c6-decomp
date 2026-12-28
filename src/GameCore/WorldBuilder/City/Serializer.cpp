@@ -113,14 +113,15 @@ bool Serializer::Read(IDatabasePtr pkDatabase) {
             auto& player = players.GetPlayer(owner);
             const int index = pQuery->GetInt(1);
             const auto location = map.GetPlotXY(index);
-            if (!location.IsValid()) continue;
-            const char* name = pQuery->GetText(2);
-            GameCore::City::InitializationParameters parameters;
-            if (name && *name) parameters.m_szName = name;
-            GameCore::City::Placement::Parameters placement;
-            placement.m_kWhere = location;
-            auto& cities = player.EditCities();
-            cities.Create(parameters, placement, false);
+            if (location.IsValid()) {
+                const char* name = pQuery->GetText(2);
+                GameCore::City::InitializationParameters parameters;
+                if (name && *name) parameters.m_szName = name;
+                GameCore::City::Placement::Parameters placement;
+                placement.m_kWhere = location;
+                auto& cities = player.EditCities();
+                cities.Create(parameters, placement, false);
+            }
         }
     }
     Map::Serializer::ReadCityOwnership(pkDatabase);

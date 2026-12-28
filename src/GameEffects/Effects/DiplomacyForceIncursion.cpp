@@ -47,8 +47,7 @@ bool DiplomacyForceIncursion::Apply(const GameEffects::PlayerReference & object,
             value = strength < GameCore::FixedPoint(2) * worry ? -3 : -4;
     }
     SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x2367030

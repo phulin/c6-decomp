@@ -40,7 +40,7 @@ void AdjustPlayerBuffUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo & in
     info.Description("Game Effect for reducing the cost when producing units with the specified production yield type (Production, Gold, or Faith)");
     info.Argument("YieldType")
         .Description("A text value indicating the YieldType to be banned from player use.")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .DefaultValue("NO_YIELD");
     info.Argument("Amount")
         .Description("An integer value indicating the cost discount for the specified yield type.")

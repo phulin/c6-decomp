@@ -115,7 +115,7 @@ bool Instance::IsInEnemyZOC(GameCore::PlayerTypes player, GameCore::DomainTypes 
     map.IterateNeighbors(location, 1, check_improvement);
     if (found_improvement) return true;
     bool found = false;
-    for (unsigned direction = 0; direction < 6; ++direction) {
+    for (int direction = 0; direction < 6; ++direction) {
         const auto* adjacent = map.GetAdjacentPlot(location, GameCore::DirectionTypes(direction));
         if (!adjacent) continue;
         const auto& attributes = adjacent->GetCityAttributes();
@@ -291,8 +291,8 @@ void Instance::Embarking(GameCore::Formation::MovementCost::Values& values) {
     }
     if (!destination_is_water) return;
     if (values.pkFromPlot->IsWater()) return;
-    const auto from_type = values.pkFromPlot->GetCityAttributes().GetDistrictType();
     bool free_embark = false;
+    const auto from_type = values.pkFromPlot->GetCityAttributes().GetDistrictType();
     const auto to_type = values.pkToPlot->GetCityAttributes().GetDistrictType();
     if (from_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
         free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
@@ -489,19 +489,19 @@ GameCore::PlotCoord Instance::GetBestRetreatLocation(const GameCore::Unit::Insta
         for (const auto& district : districts) {
             const auto* plot = district.GetPlot();
             GameCore::Player::CityID city(district.GetOwner(), district.GetCityID());
-            if (!plot || plot->GetOwner() != unit->GetOwner() ||
+            if (plot && plot->GetOwner() == unit->GetOwner() ||
                 !(plot->GetLocation() != unit->GetLocation()) ||
-                !(city != offlimits_city)) continue;
-            const bool is_city = plot->IsCity();
-            if (unit->GetDomain() != GameCore::DomainTypes(0) && !is_city) continue;
-            GameCore::PlotCoord location = plot->GetLocation();
-            if (GameCore::Unit::Placement::IsValidLocation(unit, location, 0, nullptr,
-                    0x7fffffff, std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
-                        const GameCore::Definition::Unit*)>{}) != 1) continue;
-            int candidate = map->GetPlotDistance(unit->GetLocation(), location);
-            if (candidate < distance) {
-                best = location;
-                distance = candidate;
+                !(city != offlimits_city)) {
+                if (unit->GetDomain() != GameCore::DomainTypes(0) && !plot->IsCity()) continue;
+                GameCore::PlotCoord location = plot->GetLocation();
+                if (GameCore::Unit::Placement::IsValidLocation(unit, location, 0, nullptr,
+                        0x7fffffff, std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
+                            const GameCore::Definition::Unit*)>{}) != 1) continue;
+                int candidate = map->GetPlotDistance(unit->GetLocation(), location);
+                if (candidate < distance) {
+                    best = location;
+                    distance = candidate;
+                }
             }
         }
         return best;

@@ -381,8 +381,7 @@ bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::Rel
     const auto& classes = GameCore::Definitions::GetBeliefClassDefinitions();
     const auto* belief = GameCore::Definitions::GetBeliefDefinitions().At(std::uint32_t(eBelief));
     if (!belief) return false;
-    if (GetNumBeliefsOfClass(belief->GetBeliefClassTypeHash(), eReligion) >= classes.At(belief->GetBeliefClassTypeReference()->GetCollectionIndex())->GetMaxInReligion()) return true;
-    return false;
+    return GetNumBeliefsOfClass(belief->GetBeliefClassTypeHash(), eReligion) >= classes.At(belief->GetBeliefClassTypeReference()->GetCollectionIndex())->GetMaxInReligion() && true;
 }
 
 // Linux XP2 RVA 0x2a15c30

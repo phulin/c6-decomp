@@ -141,8 +141,8 @@ Instance* Instance::MakeResponse(ResponseTypes::Type eResponseType, SubTypes::Ty
     response->m_eToPlayer = m_eFromPlayer;
     response->m_eFromPlayerMood = m_eToPlayerMood;
     response->m_eToPlayerMood = m_eFromPlayerMood;
-    response->m_idSession = m_idSession;
     response->m_eResponseType = eResponseType;
+    response->m_idSession = m_idSession;
     return response;
 }
 

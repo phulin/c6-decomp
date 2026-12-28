@@ -87,8 +87,7 @@ bool DiplomacyAgendaLawgiver::Apply(const GameEffects::PlayerReference & object,
         }
     }
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 } // namespace GameEffects::Effects

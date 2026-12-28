@@ -28,7 +28,7 @@ bool Manager::CanStartOperation(const GameCore::Player::ComponentID& kUnit,
                                 bool bIsExclusionTest,
                                 ::Data::TypedVariantMap* pkResults) {
     bool bResult = false;
-    if (static_cast<unsigned int>(kUnit.GetOwner()) <= 63) {
+    if (static_cast<unsigned int>(kUnit.GetOwner()) < 64) {
         GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
         const GameCore::Player::Instance& kPlayer =
             GameCore::Context::Globals::GetPlayer(kUnit.GetOwner());
@@ -57,7 +57,7 @@ bool Manager::CanStartOperation(const GameCore::Player::ComponentID& kUnit,
 void Manager::RequestOperation(const GameCore::Player::ComponentID& kUnit,
                                GameCore::Unit::Operations::Types::TypeHash eOperation,
                                const ::Data::TypedVariantMap& kParameters) {
-    if (static_cast<unsigned int>(kUnit.GetOwner()) > 63) return;
+    if (static_cast<unsigned int>(kUnit.GetOwner()) >= 64) return;
     const GameCore::Cache::Player::Instance& kPlayer =
         GameCore::Cache::Player::Manager::GetInstance().GetPlayer(kUnit.GetOwner());
     if (!kPlayer.IsTurnActive()) return;
@@ -77,7 +77,7 @@ bool Manager::CanStartCommand(const GameCore::Player::ComponentID& kUnit,
                               bool bIsExclusionTest,
                               ::Data::TypedVariantMap* pkResults) {
     bool bResult = false;
-    if (static_cast<unsigned int>(kUnit.GetOwner()) <= 63) {
+    if (static_cast<unsigned int>(kUnit.GetOwner()) < 64) {
         GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
         const GameCore::Player::Instance& kPlayer =
             GameCore::Context::Globals::GetPlayer(kUnit.GetOwner());
@@ -101,7 +101,7 @@ bool Manager::GetCommandResults(const GameCore::Player::ComponentID& kUnit,
                                 const ::Data::TypedVariantMap& kParameters,
                                 bool bIsExclusionTest,
                                 ::Data::TypedVariantMap* pkResults) {
-    if (static_cast<unsigned int>(kUnit.GetOwner()) <= 63) {
+    if (static_cast<unsigned int>(kUnit.GetOwner()) < 64) {
         const GameCore::Player::Instance& kPlayer =
             GameCore::Context::Globals::GetPlayer(kUnit.GetOwner());
         const GameCore::Unit::Instance* pkUnit = kPlayer.GetUnits().Find(kUnit.GetID());
@@ -121,7 +121,7 @@ bool Manager::GetCommandResults(const GameCore::Player::ComponentID& kUnit,
 void Manager::RequestCommand(const GameCore::Player::ComponentID& kUnit,
                              GameCore::Unit::Commands::Types::TypeHash eCommand,
                              const ::Data::TypedVariantMap& kParameters) {
-    if (static_cast<unsigned int>(kUnit.GetOwner()) > 63) return;
+    if (static_cast<unsigned int>(kUnit.GetOwner()) >= 64) return;
     const GameCore::Cache::Player::Instance& kPlayer =
         GameCore::Cache::Player::Manager::GetInstance().GetPlayer(kUnit.GetOwner());
     if (!kPlayer.IsTurnActive()) return;
@@ -138,11 +138,11 @@ void Manager::RequestCommand(const GameCore::Player::ComponentID& kUnit,
 void Manager::RequestCommandImmediate(const GameCore::Player::ComponentID& kUnit,
                                       GameCore::Unit::Commands::Types::TypeHash eCommand,
                                       const ::Data::TypedVariantMap& kParameters) {
-    if (static_cast<unsigned int>(kUnit.GetOwner()) > 63) return;
+    if (static_cast<unsigned int>(kUnit.GetOwner()) >= 64) return;
     GameCore::Player::Instance& kPlayer =
         GameCore::Context::Globals::GetPlayer(kUnit.GetOwner());
     if (!kPlayer.IsTurnActive()) return;
-    if (static_cast<unsigned int>(kUnit.GetOwner()) > 63) return;
+    if (static_cast<unsigned int>(kUnit.GetOwner()) >= 64) return;
     GameCore::Unit::Instance* pkUnit = kPlayer.GetUnits().Find(kUnit.GetID());
     if (!pkUnit) return;
 

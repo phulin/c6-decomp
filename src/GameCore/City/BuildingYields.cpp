@@ -78,8 +78,7 @@ void Instance::GetCityBuildingPotentialYields(
         if (pkRegionalYieldDistrict) {
             for (int uiYield = 0; uiYield < GameCore::NUM_YIELD_TYPES; ++uiYield) {
                 const GameCore::YieldTypes eYield = GameCore::YieldTypes(uiYield);
-                int iPowerYield = 0;
-                if (bWithCityPower) iPowerYield = GetYieldChangesBonusWithPowerModifier(eYield);
+                int iPowerYield = (bWithCityPower) ? GetYieldChangesBonusWithPowerModifier(eYield) : 0;
                 const FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
                     pkBuildingType, eYield, bWithCityPower, iPowerYield);
                 const FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
@@ -90,8 +89,7 @@ void Instance::GetCityBuildingPotentialYields(
         } else {
             for (int uiYield = 0; uiYield < GameCore::NUM_YIELD_TYPES; ++uiYield) {
                 const GameCore::YieldTypes eYield = GameCore::YieldTypes(uiYield);
-                int iPowerYield = 0;
-                if (bWithCityPower) iPowerYield = GetYieldChangesBonusWithPowerModifier(eYield);
+                int iPowerYield = (bWithCityPower) ? GetYieldChangesBonusWithPowerModifier(eYield) : 0;
                 const FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
                     pkBuildingType, eYield, bWithCityPower, iPowerYield);
                 rBuildingYields.m_axYields[uiYield] = GameCore::City::ApplyYieldModifiers(

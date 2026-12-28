@@ -113,29 +113,27 @@ int32 IMap::lGetFeatureCount(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc3730
 int32 IMap::lGetPlot(lua_State* L) {
-    int32 result = 1;
     const int x = lua_tointeger(L, 1);
     const int y = lua_tointeger(L, 2);
     const auto* plot = Context::Globals::GetMap()->GetPlot(x, y);
     if (plot != nullptr) {
         IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
     } else {
-        result = 0;
+        return 0;
     }
-    return result;
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cc37a0
 int32 IMap::lGetPlotByIndex(lua_State* L) {
-    int32 result = 1;
     const int index = lua_tointeger(L, 1);
     const auto* plot = Context::Globals::GetMap()->GetPlot(index);
     if (plot != nullptr) {
         IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
     } else {
-        result = 0;
+        return 0;
     }
-    return result;
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cc37f0

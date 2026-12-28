@@ -46,8 +46,7 @@ bool DiplomacyAgendaZealot::Apply(const GameEffects::PlayerReference & object, i
         }
     }
     SetModifierValue(value);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 } // namespace GameEffects::Effects

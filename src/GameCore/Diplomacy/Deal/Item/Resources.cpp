@@ -297,7 +297,7 @@ int Resources::GetMaxAmount() const {
 
 // Linux XP2 RVA 0x2c72f50
 const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) const {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         const auto resource = GetResource();
         const auto* definition = Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
@@ -315,7 +315,7 @@ const char* Resources::ItemDescription(char* pszBuffer, size_t uiBufferSize) con
 
 // Linux XP2 RVA 0x2c73780
 const char* Resources::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         const char* pszName = GameCore::Types::GetName(GetResource());
         if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);
@@ -326,7 +326,7 @@ const char* Resources::GetValueTypeID(char* pszBuffer, size_t uiBufferSize) {
 
 // Linux XP2 RVA 0x2c737c0
 const char* Resources::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
-    if (pszBuffer) {
+    if (pszBuffer > 0) {
         *pszBuffer = '\0';
         const char* pszName = GameCore::Types::GetDisplayName(GetResource());
         if (pszName) Platform::strcpy_s(pszBuffer, uiBufferSize, pszName);

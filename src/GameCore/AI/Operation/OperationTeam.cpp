@@ -69,14 +69,12 @@
 #include "au/GameCore/AI/Operation/OperationTeam.cpp.h"
 
 // Operation.cpp:913,926 and the recruiting calls use the out-of-line copy.
-extern template FixedPointT<8>::FixedPointT(const FixedPointT&);
 
 // XP2 sees the underlying accessors before checking the team requirements
 // and unit definitions. The dependency flags are indexed before the first
 // implicit instantiation of their pointer conversion.
 // (conversion instantiation removed)
 template GameCore::Definition::Unit* const& std::vector<GameCore::Definition::Unit*>::operator[](size_type) const;
-extern template bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t);
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_CIVILIAN;
@@ -299,7 +297,7 @@ bool OperationTeam::RecruitToMinimums(RecruitVector & recruitFrom, RecruitVector
     bool enough = true;
     if (m_perRequirement.size() != m_teamDef->Requirements.size())
         m_perRequirement.assign(m_teamDef->Requirements.size(), 0);
-    for (unsigned int i = 0; i < m_teamDef->Requirements.size(); ++i) {
+    for (unsigned int i = 0, n_end = m_teamDef->Requirements.size(); i < n_end; ++i) {
         const auto & requirement = m_teamDef->Requirements[i];
         const int have = m_perRequirement[i];
         int minimum = requirement.MinUnits;
@@ -797,13 +795,14 @@ OperationTeam::OperationTeam()
 
 // Linux XP2 RVA 0x215e350
 bool OperationTeam::IsReady(const GameCore::Player::Instance * player, bool isEmergency) const {
-    if (!isEmergency || m_isReady) return m_isReady;
+    if (!isEmergency) return m_isReady;
+    if (m_isReady) return m_isReady;
     const auto target = m_opPositions[OP_TARGET_POSITION];
     const auto& units = player->GetUnits();
     const auto& map = *Context::Globals::GetMap();
     for (auto id : m_teamMembers) {
         const auto* unit = units.Find(id);
-        if (unit && map.GetPlotDistance(target, unit->GetLocation()) < 4) return true;
+        if (unit && map.GetPlotDistance(target, unit->GetLocation()) <= 3) return true;
     }
     return m_isReady;
 }

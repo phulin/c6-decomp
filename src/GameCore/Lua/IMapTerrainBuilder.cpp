@@ -209,7 +209,6 @@ int32 IMapTerrainBuilder::lGetFeaturePlacementPlotList(lua_State* L) {
     GameCore::Map::Terrain::PlotIndexArray plots;
     Map::Get().GetTerrainBuilder().GetFeaturePlacementPlotList(plot, feature, options, plots);
     const int size = plots.size();
-    bool result = false;
     if (size > 0) {
         lua_createtable(L, size, 0);
         int index = 1;
@@ -220,9 +219,9 @@ int32 IMapTerrainBuilder::lGetFeaturePlacementPlotList(lua_State* L) {
             lua_rawseti(L, -2, index);
             ++index;
         }
-        result = true;
+        return true;
     }
-    return result;
+    return false;
 }
 
 // Linux XP2 RVA 0x2ccdd40

@@ -36,7 +36,7 @@ void AttachModifierToAdjacentPlotUnits::GetTypeInfo(GameEffects::TypeInfo & info
     info.CommonName("Attach Modifier to Adjacent Plots");
     info.Description("Attach a permanent modifier of the specified ID to the units around the provided plot.");
     info.Argument("ModifierId")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
 }
 

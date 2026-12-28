@@ -147,7 +147,7 @@ void Governors::Reset() {
 void Governors::ChangeGovernorPoints(int iDelta) {
     if (!m_pPlayer->IsMajor()) return;
     if (iDelta > 0) {
-        m_iGovernorPoints = m_iGovernorPoints.get() + iDelta;
+        m_iGovernorPoints += iDelta;
         if (m_iGovernorPoints.get() > m_iMaxGovernorTitles)
             m_iGovernorPoints = m_iMaxGovernorTitles;
         HandleGovernorTitleMessaging();
@@ -638,12 +638,11 @@ const bool Governors::CanEarnPromotion(const GameCore::Governor::Instance * pkGo
 // Linux XP2 RVA 0x2b0b3b0
 const bool Governors::CanAssignGovernor(GameCore::GovernorTypes eGovernor, GameCore::Player::CityID cityID,
                                          GameCore::Player::Operations::ResultsType * pkResults) const {
-    if (eGovernor == GameCore::GovernorTypes(-1)) return false;
-    if (!cityID.IsValid()) return false;
+    if (eGovernor == GameCore::GovernorTypes(-1) || !cityID.IsValid()) return false;
     const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(cityID);
     if (!pkCity) return false;
     for (auto itr = m_aPlayerGovernors.Begin(); itr != m_aPlayerGovernors.End(); ++itr)
-        if (eGovernor == itr->GetType()) return CanAssignGovernor(&*itr, pkCity, pkResults);
+        if (itr->GetType() == eGovernor) return CanAssignGovernor(&*itr, pkCity, pkResults);
     return false;
 }
 
@@ -663,7 +662,7 @@ const bool Governors::CanAssignGovernor(const GameCore::Governor::Instance * pkG
             pkGovernorCannotAssignInfo->IsCannotAssign())
             bCanAssign = false;
     }
-    if (!bCanAssign || pkGovernor->GetNeutralizedTurns() > 0) return false;
+    if (!bCanAssign || pkGovernor->GetNeutralizedTurns() >= 1) return false;
 
     const auto & kVis = m_pPlayer->GetVisibility();
     if (!kVis.IsRevealed(pkCity->GetLocation())) {

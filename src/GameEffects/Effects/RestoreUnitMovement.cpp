@@ -35,7 +35,8 @@ void RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23710b0
 bool RestoreUnitMovement::Initialize(const GameEffects::EffectParameters & parameters) {
-    b_MovementOnly = GameEffects::ArgumentProcessor(parameters).GetBooleanValue("MovementOnly", false);
+    GameEffects::ArgumentProcessor args(parameters);
+    b_MovementOnly = args.GetBooleanValue("MovementOnly", false);
     return true;
 }
 

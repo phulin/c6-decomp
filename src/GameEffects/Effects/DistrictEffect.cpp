@@ -21,7 +21,8 @@ bool DistrictEffect::Apply(const GameEffects::ModifierObjectReference & object, 
 bool DistrictEffect::Remove(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IDistrictInterface>();
     auto* target = subject ? subject->EditDistrict() : nullptr;
-    return target && Remove(target);
+    if (target) return Remove(target);
+    return false;
 }
 
 } // namespace GameEffects::Effects

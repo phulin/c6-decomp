@@ -317,22 +317,22 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
             pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
         const Map::Plot::Instance * topPlot =
             nwPlot ? pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0)) : nullptr;
-        if (!IsValidParkTile(nwPlot, ePlayer) || !IsValidParkTile(nePlot, ePlayer) ||
-            !IsValidParkTile(topPlot, ePlayer)) continue;
+        if (IsValidParkTile(nwPlot, ePlayer) && IsValidParkTile(nePlot, ePlayer) ||
+            !IsValidParkTile(topPlot, ePlayer)) {
+            uint baseTileCity = pkPlot->GetCityAttributes().GetOwningCity().GetID();
+            uint nwTileCity = nwPlot->GetCityAttributes().GetOwningCity().GetID();
+            uint neTileCity = nePlot->GetCityAttributes().GetOwningCity().GetID();
+            uint topTileCity = topPlot->GetCityAttributes().GetOwningCity().GetID();
+            if (baseTileCity != nwTileCity || baseTileCity != neTileCity || baseTileCity != topTileCity)
+                continue;
+            if (!HasPassableTile(pkPlot->GetIndex())) continue;
 
-        uint baseTileCity = pkPlot->GetCityAttributes().GetOwningCity().GetID();
-        uint nwTileCity = nwPlot->GetCityAttributes().GetOwningCity().GetID();
-        uint neTileCity = nePlot->GetCityAttributes().GetOwningCity().GetID();
-        uint topTileCity = topPlot->GetCityAttributes().GetOwningCity().GetID();
-        if (baseTileCity != nwTileCity || baseTileCity != neTileCity || baseTileCity != topTileCity)
-            continue;
-        if (!HasPassableTile(pkPlot->GetIndex())) continue;
-
-        PotentialPark kPark;
-        kPark.iPlotIndex = iIndex;
-        kPark.iAppeal = pkPlot->GetAppeal() + nwPlot->GetAppeal() +
-            nePlot->GetAppeal() + topPlot->GetAppeal();
-        aResults.push_back(kPark);
+            PotentialPark kPark;
+            kPark.iPlotIndex = iIndex;
+            kPark.iAppeal = pkPlot->GetAppeal() + nwPlot->GetAppeal() +
+                nePlot->GetAppeal() + topPlot->GetAppeal();
+            aResults.push_back(kPark);
+        }
     }
 
     eastl::sort(aResults.begin(), aResults.end(),
@@ -481,7 +481,7 @@ int NationalParks::GetTourismFromPark(const ParkData & kPark) const {
         const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
         if (pkPlot) iReturnValue += pkPlot->GetAppeal();
     }
-    if (iReturnValue > 0 && kPark.m_eFounder != PlayerTypes::NO_PLAYER)
+    if (kPark.m_eFounder != PlayerTypes::NO_PLAYER && iReturnValue > 0)
         iReturnValue *= Context::Globals::GetPlayer(kPark.m_eFounder)
             .GetCulture().GetTourismNationalParksModifier().AsInt();
     return iReturnValue;

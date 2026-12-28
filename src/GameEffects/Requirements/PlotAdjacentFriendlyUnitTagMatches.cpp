@@ -49,7 +49,7 @@ void PlotAdjacentFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo& info
     info.SubjectInterface<GameEffects::IPlotInterface>();
     info.Argument("Tag")
         .Description("The tag to match against.")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
     info.Argument("IncludeCenter")
         .Description("Whether or not to include the center hex.")

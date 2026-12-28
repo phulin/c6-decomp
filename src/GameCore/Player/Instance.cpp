@@ -47,7 +47,6 @@
 
 // The shared GameEffects unit instantiates this signal destructor (0x241b350).
 namespace GameCore::Message::SignalBase {
-extern template ProtoSignal<void(), CollectorDefault<void>>::~ProtoSignal();
 } // namespace GameCore::Message::SignalBase
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE, YIELD_FAITH; }

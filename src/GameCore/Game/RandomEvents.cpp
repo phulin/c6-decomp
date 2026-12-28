@@ -92,7 +92,6 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "au/GameCore/Game/RandomEvents.cpp.h"
 
-extern template FixedPointT<8>::FixedPointT(int);
 
 // DamageUnit sees the unit lookup body before iterating the retreat definitions.
 template const GameCore::Definition::Unit*
@@ -931,7 +930,6 @@ int RandomEvents::PillageSpecifiedDistrict(int iPlotIndex, GameCore::RandomEvent
 // Linux XP2 RVA 0x2a10620
 int RandomEvents::DestroySpecifiedBuilding(int iPlotIndex, GameCore::RandomEventTypes eEvent,
                                             GameCore::PlayerTypes& iAffectedPlayer) {
-    int iReturnValue = 0;
     auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
     if (pkPlot->IsOwned() && pkPlot->IsCity()) {
         auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
@@ -954,12 +952,12 @@ int RandomEvents::DestroySpecifiedBuilding(int iPlotIndex, GameCore::RandomEvent
                         }
                     }
                     iAffectedPlayer = city->GetOwner();
-                    iReturnValue = 1;
+                    return 1;
                 }
             }
         }
     }
-    return iReturnValue;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a11380
@@ -984,7 +982,7 @@ int RandomEvents::LosePopulation(int iPlotIndex, GameCore::PlayerTypes& iAffecte
     int iReturnValue = 0;
     if (pkPlot->IsOwned()) {
         auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-        if (city && city->GetPopulation() >= 2) {
+        if (city && city->GetPopulation() > 1) {
             city->ChangePopulation(-1);
             iAffectedPlayer = city->GetOwner();
             iReturnValue = 1;

@@ -90,8 +90,7 @@ bool DiplomacyAgendaHammurabiDistricts::Apply(const GameEffects::PlayerReference
     diploAdjustment = std::min(std::max(diploAdjustment, -MAX_DIPLO_ADJUST), MAX_DIPLO_ADJUST);
 
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 

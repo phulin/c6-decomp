@@ -157,8 +157,9 @@ const GameCore::TeamTypes PlotYields::GetTeam() const {
 }
 
 // Linux XP2 RVA 0x23ede20
+static const GameEffects::ModifierObjectTypeId PlotYields_TypeId = {0xd30ce7a4, 0xd094, 0x4003, {0xa9, 0x0f, 0x7b, 0xc6, 0x89, 0x8c, 0xff, 0xf7}};
 GameEffects::ModifierObjectTypeId PlotYields::GetTypeId() const {
-    return {0xd30ce7a4, 0xd094, 0x4003, {0xa9, 0x0f, 0x7b, 0xc6, 0x89, 0x8c, 0xff, 0xf7}};
+    return PlotYields_TypeId;
 }
 
 // Linux XP2 RVA 0x23ee010

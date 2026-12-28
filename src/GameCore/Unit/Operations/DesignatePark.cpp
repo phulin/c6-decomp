@@ -106,7 +106,7 @@ void DesignatePark::Start(GameCore::Unit::Instance * pkUnit,
     const auto formationClass = GameCore::Definition::Utility::NameToFormationClassType(
         static_cast<int>(pkUnitDefinition->GetFormationClassHash()));
     pkUnit->ChangeParkCharges(-1);
-    if (pkUnitDefinition && pkUnit->GetParkCharges() <= 0 &&
+    if (pkUnitDefinition && pkUnit->GetParkCharges() < 1 &&
         formationClass == GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
         GameCore::Reporting::Event::Send(
             0xc1300ee7u, pkUnit->GetComponentID(), 0);

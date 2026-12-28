@@ -112,7 +112,6 @@
 #include "GameCore/City/Manager.hpp"
 #include "au/GameCore/City/Manager.cpp.h"
 
-extern template Types::LinearAlloc::Default<1, 0>::Default();
 
 namespace GameCore::City {
 

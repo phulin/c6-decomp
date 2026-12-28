@@ -165,7 +165,7 @@ bool WMDStrike::CanStart(const GameCore::City::Instance* pkCity,
 void WMDStrike::Start(GameCore::City::Instance* pkCity, GameCore::District::Instance* pkDistrict,
                       const Command& kRequest) {
     const auto* parameters = GetParameters(kRequest.pkParameters.get());
-    if (parameters && pkCity) {
+    if (pkCity && parameters) {
         auto* pkLaunchDistrict = &pkCity->EditDistrict();
         const auto kLocation1 = parameters->AsLocation1();
         const auto eWMDType = parameters->eWMDType;

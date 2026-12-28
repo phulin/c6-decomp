@@ -126,7 +126,7 @@ bool DiplomacySession::IsNeeded() const {
 
 // Linux XP2 RVA 0x2d2bf40
 void DiplomacySession::ExpireIfSupersededBy(const Instance& entry) {
-    if (Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION != entry.GetType()) return;
+    if (entry.GetType() != Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) return;
     const auto& other = static_cast<const DiplomacySession&>(entry);
     const auto statement = other.GetStatementType();
     if (other.GetFromPlayer() != GetFromPlayer()) return;
@@ -195,7 +195,7 @@ bool DiplomacySession::IsExpired() const {
         const auto& toPlayer = players.GetPlayer(GetToPlayer());
         if (toPlayer.GetDiplomacy().IsAtWarWith(GetFromPlayer())) {
             const auto turn = Game::DiplomaticRelations::Get().GetWarChangedTurn(GetFromPlayer(), GetToPlayer());
-            if (turn > m_iAddedOnTurn) return true;
+            if (m_iAddedOnTurn < turn) return true;
             if (m_iAddedOnTurn == turn && !Diplomacy::Manager::IsStatementTypeInGroup(
                     type, Diplomacy::Statement::Groups::Group(0x54a5044))) return true;
         }

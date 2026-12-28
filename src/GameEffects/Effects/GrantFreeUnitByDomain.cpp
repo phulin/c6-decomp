@@ -33,7 +33,8 @@ void GrantFreeUnitByDomain::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x236b120
 bool GrantFreeUnitByDomain::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_Domain = GameEffects::ArgumentProcessor(parameters).GetStringValue("UnitDomain", "");
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Domain = args.GetStringValue("UnitDomain", "");
     return true;
 }
 

@@ -158,7 +158,6 @@
 #include "au/GameCore/City/BuildQueue.cpp.h"
 
 // The wonder feature lookup can unwind while CanConstruct owns its three plot lists.
-extern template const bool& Types::Vector<bool, Types::LinearAlloc::Default<1, 0>>::operator[](size_t) const;
 
 namespace Serialization {
 OStream & operator<<(OStream &, const GameCore::OrderTypes &);

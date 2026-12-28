@@ -31,14 +31,14 @@ void RiverAdjacency::GetTypeInfo(GameEffects::TypeInfo & info) {
         .ArgumentType("int")
         .IsRequired();
     info.Argument("Description")
-        .ArgumentType("text")
+        .ArgumentType(::GameEffects::ArgumentTypes::TEXT)
         .IsRequired();
     info.Argument("DistrictType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_DISTRICT")
         .IsRequired();
     info.Argument("YieldType")
-        .ArgumentType("database")
+        .ArgumentType(::GameEffects::ArgumentTypes::DATABASE)
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
 }

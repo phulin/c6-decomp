@@ -59,8 +59,7 @@ bool DiplomacyAgendaBullMoose::Apply(const GameEffects::PlayerReference & object
         diploAdjustment = -8;
     }
     SetModifierValue(diploAdjustment);
-    DiplomacySimpleEffect::Apply(object, modifierId);
-    return true;
+    return DiplomacySimpleEffect::Apply(object, modifierId);
 }
 
 // Linux XP2 RVA 0x235f780
