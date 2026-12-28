@@ -20,11 +20,12 @@ CustomBlockAllocator<T, Bytes, Hook, Align>::~CustomBlockAllocator() {
 // Linux XP2 RVA 0x27070a0
 template<class T, int Bytes, class Hook, int Align>
 void CustomBlockAllocator<T, Bytes, Hook, Align>::Clear() {
-    for (Node* block = m_pHead; block;) {
-        Node* next = block->pNextNode;
+    Node* block = m_pHead;
+    while (block) {
+        Node* next = block;
+        block = block->pNextNode;
         --m_nCapacityInBlocks;
-        m_kMemHook.LocalFree(block);
-        block = next;
+        m_kMemHook.LocalFree(next);
     }
     m_pHead = nullptr;
     m_pEmptyListHead = nullptr;

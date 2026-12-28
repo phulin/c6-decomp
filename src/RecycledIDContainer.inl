@@ -275,8 +275,8 @@ typename RecycledIDContainer<T, N, B>::BlockEntry* RecycledIDContainer<T, N, B>:
             entry.m_kLink.m_pPrev->m_kLink.m_pNext = nullptr;
             m_pTailAllocatedEntry = entry.m_kLink.m_pPrev;
         } else {
+            m_pTailAllocatedEntry = nullptr;
             m_pHeadAllocatedEntry = nullptr;
-    m_pTailAllocatedEntry = nullptr;
         }
     } else if (&entry == m_pHeadAllocatedEntry) {
         next = entry.m_kLink.m_pNext;

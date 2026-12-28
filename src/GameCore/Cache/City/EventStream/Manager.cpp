@@ -86,7 +86,7 @@ static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
 static void PublishCityCacheUpdate(uint event, GameCore::Player::ComponentID id) {
     if (!id.IsValid()) return;
     const auto* city = GameCore::City::CManager::GetCity(id);
-    const auto idInStream = Manager::Add(Command::UPDATE, city, false);
+    const auto idInStream = Manager::Add(Command::UPDATE, city, true);
     if (idInStream == ~0u) return;
     GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
         event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));

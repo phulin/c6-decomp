@@ -28,8 +28,7 @@ FixedPointT<Precision>::FixedPointT(float source) {
 template<unsigned int Precision>
 FixedPointT<Precision>& FixedPointT<Precision>::operator=(float source) {
     const float whole = std::floor(source);
-    m_rawValue = static_cast<uint8_t>(static_cast<int>((source - whole) * (1 << Precision)));
-    m_rawValue |= static_cast<int>(whole) << Precision;
+    m_rawValue = (static_cast<int>(whole) << Precision) | static_cast<uint8_t>(static_cast<int>((source - whole) * (1 << Precision)));
     return *this;
 }
 

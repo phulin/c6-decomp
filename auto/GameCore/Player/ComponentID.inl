@@ -2,6 +2,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "AutoVariableString.hpp"
 namespace GameCore::Player {
+inline ComponentID::ComponentID(uint64 newBits) : m_bits(newBits) {}
 inline uint64 ComponentID::GetBits() const {
     return m_bits;
 }
