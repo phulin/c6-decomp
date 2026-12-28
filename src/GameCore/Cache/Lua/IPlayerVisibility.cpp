@@ -36,6 +36,10 @@ void IPlayerVisibility::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27aa020
 int IPlayerVisibility::pRegister(lua_State * L) {
     if (GameCore::Player::Manager::GetInstance().GetPlayerToID()) {
@@ -51,8 +55,7 @@ int IPlayerVisibility::pRegister(lua_State * L) {
             Push(L, &GameCore::Cache::Lua::IPlayer::GetPlayerReference(static_cast<GameCore::PlayerTypes>(i2)));
             lua_rawseti(L, -2, i2);
             ++i2;
-        } while ((i2 + 1) != 64);
-        return 0;
+        } while (i2 != 64);
     }
     return 0;
 }

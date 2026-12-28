@@ -1,3 +1,7 @@
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Rules/EspionageResultTypes.hpp"
+#include "GameCore/Rules/Functions.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Map/PlotIndex.inl"
 #include "GameCore/Map/IInstance.inl"
@@ -205,18 +209,19 @@ const char * Manager::GetTypeName(GameCore::UnitTypes eType) {
 
 namespace GameCore::Cache::Unit {
 
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
 // Linux XP2 RVA 0x2807920
 int Manager::GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
     auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
     auto* value = units.Find(pkUnit->GetID());
     auto& cities = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()).GetCities();
     auto* value2 = cities.Find(pkCity->GetID());
-    if (value) {
-        if (value2) {
-            auto& value3 = GameCore::Rules::Espionage::Get();
-            return value3.GetEstablishInCityTime(value, value2);
-        }
-        return 0;
+    if (value && value2) {
+        auto& value3 = GameCore::Rules::Espionage::Get();
+        return value3.GetEstablishInCityTime(value, value2);
     }
     return 0;
 }
@@ -231,18 +236,23 @@ Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationType
     return value2.GetOperationConfirmationText(eOperation, value);
 }
 
+// Linux XP2 RVA 0x2807680
+GameCore::FixedPoint Manager::GetResultProbability(GameCore::Rules::EspionageResultTypes eResult, GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation) {
+    auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
+    auto* value = units.Find(pkUnit->GetID());
+    auto& value2 = GameCore::Rules::Espionage::Get();
+    return value2.GetResultProbability(eResult, eOperation, value, nullptr, kLocation);
+}
+
 // Linux XP2 RVA 0x2807890
 int Manager::GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
     auto& units = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetUnits();
     auto* value = units.Find(pkUnit->GetID());
     auto& cities = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()).GetCities();
     auto* value2 = cities.Find(pkCity->GetID());
-    if (value) {
-        if (value2) {
-            auto& value3 = GameCore::Rules::Espionage::Get();
-            return value3.GetTravelTime(value, value2);
-        }
-        return 0;
+    if (value && value2) {
+        auto& value3 = GameCore::Rules::Espionage::Get();
+        return value3.GetTravelTime(value, value2);
     }
     return 0;
 }

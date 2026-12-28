@@ -1,3 +1,12 @@
+#include "auto/GameCore/Cache/Map/Instance.inl"
+#include "auto/GameCore/Unit/CInstance.inl"
+#include "GameCore/Cache/Unit/InstanceID.inl"
+#include "auto/GameCore/Player/Units.inl"
+#include "GameCore/Unit/IInstanceID.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "Types/Vector.hpp"
+#include "Types/Functions.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
 #include "auto/GameCore/Cache/Player/Instance.inl"
 #include "GameCore/Player/Instance.inl"
@@ -45,36 +54,6 @@ void Units::Uninitialize() {
     m_kUnits.Clear();
 }
 
-// Linux XP2 RVA 0x27f3740
-void Units::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
-}
-
-// Linux XP2 RVA 0x27f3780
-void Units::Update(const GameCore::Cache::UnitExperience::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
-}
-
-// Linux XP2 RVA 0x27f37c0
-void Units::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
-}
-
-// Linux XP2 RVA 0x27f3800
-void Units::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
-}
-
-// Linux XP2 RVA 0x27f3840
-void Units::Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
-}
-
-// Linux XP2 RVA 0x27f3880
-void Units::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
-    if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
-}
-
 
 
 } // namespace GameCore::Cache::Player
@@ -119,6 +98,10 @@ GameCore::Cache::Unit::Instance * Units::GetNextExtractingArchaeologist() const 
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27f3500
 void Units::Update(const GameCore::Cache::Unit::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     if (kEventEntry.m_eCommand != static_cast<GameCore::Cache::Unit::EventStream::Command>(2)) {
@@ -153,14 +136,45 @@ void Units::Update(const GameCore::Cache::Unit::EventStream::Entry & kEventEntry
         if (location != value2->GetLocation()) {
             auto& units3 = GameCore::Cache::Context::EditMap().EditUnits();
             const auto removeUnit = units3.RemoveUnit(value2->GetComponentID(), location, 0xffffffff);
-            if (removeUnit != 0xffffffff) {
-                units3.AddUnit(value2->GetComponentID(), value2->GetLocation(), removeUnit);
-                return;
-            }
-            return;
+            if (removeUnit != 0xffffffff) units3.AddUnit(value2->GetComponentID(), value2->GetLocation(), removeUnit);
         }
-        return;
     }
+}
+
+// Linux XP2 RVA 0x27f3800
+void Units::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kUnits.Find(kEventEntry.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
+}
+
+// Linux XP2 RVA 0x27f3840
+void Units::Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kUnits.Find(kEventEntry.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
+}
+
+// Linux XP2 RVA 0x27f3740
+void Units::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kUnits.Find(kEventEntry.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
+}
+
+// Linux XP2 RVA 0x27f3780
+void Units::Update(const GameCore::Cache::UnitExperience::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kUnits.Find(kEventEntry.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
+}
+
+// Linux XP2 RVA 0x27f37c0
+void Units::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kUnits.Find(kEventEntry.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
+}
+
+// Linux XP2 RVA 0x27f3880
+void Units::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    auto* value = m_kUnits.Find(kEventEntry.m_id);
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
 }
 
 } // namespace GameCore::Cache::Player

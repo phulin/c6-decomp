@@ -216,6 +216,10 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ce5440
 int32 IUnitManager::lCanFormMilitaryFormation(lua_State * L) {
     const auto value = lua_tointeger(L, 1);

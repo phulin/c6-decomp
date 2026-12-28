@@ -1,3 +1,4 @@
+#include "GameCore/Functions.hpp"
 #include "auto/GameCore/Cache/Unit/Instance.inl"
 #include "GameCore/Cache/Game/Functions.hpp"
 #include "GameCore/Unit/Functions.hpp"
@@ -132,34 +133,9 @@ namespace GameCore::Cache::Unit {
 
 
 
-// Linux XP2 RVA 0x2805720
-void Instance::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventData, bool) {
-    m_kArchaeology.Update(kEventData, true);
-}
-
-// Linux XP2 RVA 0x2805730
-void Instance::Update(const GameCore::Cache::UnitExperience::EventStream::Entry & kEventData, bool) {
-    m_kExperience.Update(kEventData, true);
-}
-
-// Linux XP2 RVA 0x2805740
-void Instance::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEventData, bool) {
-    m_kGreatPerson.Update(kEventData, true);
-}
-
 // Linux XP2 RVA 0x2805750
 void Instance::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEventData, bool) {
     m_kRockBand.Update(kEventData, true);
-}
-
-// Linux XP2 RVA 0x2805760
-void Instance::Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventData, bool) {
-    m_kTrade.Update(kEventData, true);
-}
-
-// Linux XP2 RVA 0x2805780
-void Instance::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEventData, bool) {
-    m_kAbility.Update(kEventData, true);
 }
 
 
@@ -260,14 +236,42 @@ bool Instance::GetAirUnits(eastl::vector<const Instance*, eastl::allocator>* pkU
 
 namespace GameCore::Cache::Unit {
 
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Cache::Unit {
+
+// Linux XP2 RVA 0x2805740
+void Instance::Update(const GameCore::Cache::UnitGreatPerson::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kGreatPerson.Update(kEventData, true);
+}
+
+// Linux XP2 RVA 0x2805730
+void Instance::Update(const GameCore::Cache::UnitExperience::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kExperience.Update(kEventData, true);
+}
+
 // Linux XP2 RVA 0x28057a0
 void Instance::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kEventEntry, bool bUpdateChildObjects) {
     auto* unit = GameCore::Unit::CManager::GetUnit(GetComponentID());
     if (unit) {
         m_kVariants.m_bHasPendingOperations = (m_kVariants.m_bHasPendingOperations & true) | (unit->IsReadyToAutomate() << true);
         m_kVariants.m_bHasPendingOperations = (m_kVariants.m_bHasPendingOperations & true) | (unit->IsReadyToSelect() << true);
-        return;
     }
+}
+
+// Linux XP2 RVA 0x2805720
+void Instance::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kArchaeology.Update(kEventData, true);
+}
+
+// Linux XP2 RVA 0x2805760
+void Instance::Update(const GameCore::Cache::UnitTrade::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kTrade.Update(kEventData, true);
+}
+
+// Linux XP2 RVA 0x2805780
+void Instance::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
+    m_kAbility.Update(kEventData, true);
 }
 
 } // namespace GameCore::Cache::Unit

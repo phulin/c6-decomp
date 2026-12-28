@@ -1,3 +1,12 @@
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "GameCore/HiddenVisibilityTypes.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Functions.hpp"
+#include "auto/GameCore/Cache/Map/Player/Visibility/Manager.inl"
+#include "auto/GameCore/Map/Player/Visibility/Manager.inl"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.inl"
 #include "GameCore/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
@@ -101,6 +110,21 @@ namespace GameCore::Exports {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c91dc0
+int PlayerVisibilityManager::ChangeVisibilityCount(GameCore::PlayerTypes ePlayer, uint uiPlotIndex, int iDelta) {
+    if (m_pkPlayerVisibilityManager) return static_cast<int>(m_pkPlayerVisibilityManager->ChangeVisibilityCount(ePlayer, uiPlotIndex, iDelta, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID()));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c91d70
+int PlayerVisibilityManager::GetLayerValue(GameCore::PlayerTypes ePlayer, uint uiPlotIndex, GameCore::VisibilityLayerTypes eLayer) const {
+    return static_cast<int>((m_pkPlayerVisibilityManager ? m_pkPlayerVisibilityManager->GetVisibility(ePlayer).GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)) : static_cast<GameCore::Map::Player::Visibility::Instance::Layer::EntryType>(m_pkCachePlayerVisibilityManager->GetVisibility(ePlayer).GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)))));
+}
 
 // Linux XP2 RVA 0x2c91ba0
 bool PlayerVisibilityManager::IsLayerVisible(GameCore::PlayerTypes ePlayer, int iX, int iY, GameCore::VisibilityLayerTypes eLayer) const {

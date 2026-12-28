@@ -1,3 +1,32 @@
+#include "auto/GameCore/Map/IInstance.inl"
+#include "auto/GameCore/Map/Terrain/Manager.inl"
+#include "auto/GameCore/Interfaces/IMapRiverManager1.inl"
+#include "auto/GameCore/Map/River/Manager.inl"
+#include "auto/GameCore/Interfaces/IMapTerrainManager1.inl"
+#include "auto/Types/Functions.inl"
+#include "GameCore/Interfaces/IMapTerrainManager1.hpp"
+#include "GameCore/Exports/MapTerrainManager.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Interfaces/IMapRiverManager1.hpp"
+#include "GameCore/Exports/MapRiverManager.hpp"
+#include "GameCore/Map/River/Manager.hpp"
+#include "auto/GameCore/Cache/Map/Feature/Manager.inl"
+#include "auto/GameCore/Interfaces/IMapFeatureManager1.inl"
+#include "auto/GameCore/Cache/Map/River/Manager.inl"
+#include "auto/GameCore/Interfaces/IMapCityPlots1.inl"
+#include "auto/GameCore/Cache/Map/Terrain/Manager.inl"
+#include "auto/GameCore/Cache/Map/Instance.inl"
+#include "GameCore/Interfaces/IMapCityPlots1.hpp"
+#include "GameCore/Exports/MapCityPlots.hpp"
+#include "GameCore/Interfaces/IMapFeatureManager1.hpp"
+#include "GameCore/Exports/MapFeatureManager.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Cache/Map/Terrain/Manager.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Cache/Map/Feature/Manager.hpp"
+#include "GameCore/Cache/Map/River/Manager.hpp"
+#include "GameCore/Map/CoordRange.inl"
 #include "GameCore/Functions.hpp"
 #include "GameCore/DirectionTypes.hpp"
 #include "GameCore/Exports/Plot.hpp"
@@ -203,10 +232,24 @@ const GameCore::Interfaces::IMapUnits1 * Map::GetUnits() const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8a030
 GameCore::Interfaces::IPlot1 * Map::EditAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) {
     auto* plot = m_pkMap->EditPlot(m_pkMap->GetAdjacentPlotLocation(kLocation, eDirection));
     if (plot) return new GameCore::Exports::Plot(plot);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c89a20
+GameCore::Interfaces::ICvUnknown * Map::EditComponent(::Types::GUID guidInterface) {
+    if (m_pkMap != nullptr) {
+        if (guidInterface == GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId()) return new GameCore::Exports::MapTerrainManager(&GameCore::Map::Terrain::Manager::Edit());
+        if (guidInterface == GameCore::Interfaces::IMapRiverManager1::GetInterfaceId()) return new GameCore::Exports::MapRiverManager(&GameCore::Map::River::Manager::Edit());
+        return nullptr;
+    }
     return nullptr;
 }
 
@@ -215,9 +258,84 @@ const GameCore::Player::ComponentID Map::GetCity(int iX, int iY) const {
     return m_pkMap->GetCities().GetCity(iX, iY);
 }
 
+// Linux XP2 RVA 0x2c89ae0
+const GameCore::Interfaces::ICvUnknown * Map::GetComponent(::Types::GUID guidInterface) const {
+    if (m_pkMap != nullptr) {
+        if (guidInterface == GameCore::Interfaces::IMapCityPlots1::GetInterfaceId()) return new GameCore::Exports::MapCityPlots(&m_pkMap->GetCityPlots());
+        if (guidInterface == GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId()) return new GameCore::Exports::MapTerrainManager(&GameCore::Map::Terrain::Manager::Edit());
+        if (guidInterface == GameCore::Interfaces::IMapFeatureManager1::GetInterfaceId()) return new GameCore::Exports::MapFeatureManager(&GameCore::Map::Feature::Manager::Edit());
+        if (guidInterface == GameCore::Interfaces::IMapRiverManager1::GetInterfaceId()) return new GameCore::Exports::MapRiverManager(&GameCore::Map::River::Manager::Edit());
+        return nullptr;
+    }
+    if (m_pkCacheMap != nullptr) {
+        if (guidInterface == GameCore::Interfaces::IMapCityPlots1::GetInterfaceId()) return new GameCore::Exports::MapCityPlots(&m_pkCacheMap->GetCityPlots());
+        if (guidInterface == GameCore::Interfaces::IMapTerrainManager1::GetInterfaceId()) return new GameCore::Exports::MapTerrainManager(&GameCore::Cache::Map::Terrain::Manager::Edit());
+        if (guidInterface == GameCore::Interfaces::IMapFeatureManager1::GetInterfaceId()) return new GameCore::Exports::MapFeatureManager(&GameCore::Cache::Map::Feature::Manager::Edit());
+        if (guidInterface == GameCore::Interfaces::IMapRiverManager1::GetInterfaceId()) return new GameCore::Exports::MapRiverManager(&GameCore::Cache::Map::River::Manager::Edit());
+        return nullptr;
+    }
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x2c8a6b0
 const GameCore::Player::ComponentID Map::GetDistrict(int iX, int iY) const {
     return m_pkMap->GetCities().GetDistrict(iX, iY);
+}
+
+// Linux XP2 RVA 0x2c8a3a0
+GameCore::PlotCoord Map::GetPlotCoord(int iIndex) const {
+    if (m_pkMap) {
+        if (iIndex >= 0 && m_pkMap->GetPlotCount() > iIndex) return GameCore::PlotCoord(iIndex % m_pkMap->GetGridWidth(), iIndex / m_pkMap->GetGridWidth());
+        return GameCore::PlotCoord();
+    }
+    if (iIndex >= 0 && m_pkCacheMap->GetPlotCount() > iIndex) return GameCore::PlotCoord(iIndex % m_pkCacheMap->GetGridWidth(), iIndex / m_pkCacheMap->GetGridWidth());
+    return GameCore::PlotCoord();
+}
+
+// Linux XP2 RVA 0x2c8a170
+GameCore::PlotCoord Map::GetPlotCoord(int iPlotX, int iPlotY) const {
+    if (m_pkMap) {
+        const auto gridWidth = m_pkMap->GetGridWidth();
+        const auto gridHeight = m_pkMap->GetGridHeight();
+        const auto wrapX = m_pkMap->IsWrapX();
+        const auto wrapY = m_pkMap->IsWrapY();
+        const auto coordRange = GameCore::Map::CoordRange(iPlotX, gridWidth, wrapX);
+        const auto coordRange2 = GameCore::Map::CoordRange(iPlotY, gridHeight, wrapY);
+        if (coordRange >= 0 && coordRange2 < gridHeight && coordRange < gridWidth && coordRange2 >= 0) return GameCore::PlotCoord(coordRange, coordRange2);
+        return GameCore::PlotCoord();
+    }
+    const auto gridWidth2 = m_pkCacheMap->GetGridWidth();
+    const auto gridHeight2 = m_pkCacheMap->GetGridHeight();
+    const auto wrapX2 = m_pkCacheMap->IsWrapX();
+    const auto wrapY2 = m_pkCacheMap->IsWrapY();
+    const auto coordRange3 = GameCore::Map::CoordRange(iPlotX, gridWidth2, wrapX2);
+    const auto coordRange4 = GameCore::Map::CoordRange(iPlotY, gridHeight2, wrapY2);
+    if (coordRange3 < 0 || coordRange4 >= gridHeight2) return GameCore::PlotCoord();
+    if (coordRange3 < gridWidth2 && coordRange4 >= 0) return GameCore::PlotCoord(coordRange3, coordRange4);
+    return GameCore::PlotCoord();
+}
+
+// Linux XP2 RVA 0x2c8a280
+GameCore::PlotCoord Map::GetPlotCoord(const GameCore::PlotCoord & kLocation) const {
+    if (m_pkMap) {
+        const auto gridWidth = m_pkMap->GetGridWidth();
+        const auto gridHeight = m_pkMap->GetGridHeight();
+        const auto wrapX = m_pkMap->IsWrapX();
+        const auto wrapY = m_pkMap->IsWrapY();
+        const auto coordRange = GameCore::Map::CoordRange(kLocation.x, gridWidth, wrapX);
+        const auto coordRange2 = GameCore::Map::CoordRange(kLocation.y, gridHeight, wrapY);
+        if (coordRange >= 0 && coordRange2 < gridHeight && coordRange < gridWidth && coordRange2 >= 0) return GameCore::PlotCoord(coordRange, coordRange2);
+        return GameCore::PlotCoord();
+    }
+    const auto gridWidth2 = m_pkCacheMap->GetGridWidth();
+    const auto gridHeight2 = m_pkCacheMap->GetGridHeight();
+    const auto wrapX2 = m_pkCacheMap->IsWrapX();
+    const auto wrapY2 = m_pkCacheMap->IsWrapY();
+    const auto coordRange3 = GameCore::Map::CoordRange(kLocation.x, gridWidth2, wrapX2);
+    const auto coordRange4 = GameCore::Map::CoordRange(kLocation.y, gridHeight2, wrapY2);
+    if (coordRange3 < 0 || coordRange4 >= gridHeight2) return GameCore::PlotCoord();
+    if (coordRange3 < gridWidth2 && coordRange4 >= 0) return GameCore::PlotCoord(coordRange3, coordRange4);
+    return GameCore::PlotCoord();
 }
 
 // Linux XP2 RVA 0x2c8a440

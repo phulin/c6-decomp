@@ -1,3 +1,8 @@
+#include "auto/Types/Functions.inl"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Interfaces/ICityOperations1.hpp"
 #include "GameCore/Exports/CityOperations.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Player/Manager.hpp"
@@ -67,9 +72,22 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c7bf10
 void CityOperations::Destroy() {
     DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c7beb0
+void * CityOperations::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::ICityOperations1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

@@ -1,3 +1,7 @@
+#include "GameCore/ReligionTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/GameReligion/Reflection/ReligionEntry1.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Cache/Lua/IGameReligion.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Game/Religion.hpp"
@@ -60,5 +64,21 @@ namespace GameCore::Cache::Lua {
 
 
 
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27964d0
+int32 IGameReligion::lGetName(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    if (value != -1) {
+        lua_pushstring(L, instance->GetName(static_cast<GameCore::ReligionTypes>(value)).toUTF8());
+        return 1;
+    }
+    lua_pushstring(L, "");
+    return 1;
+}
 
 } // namespace GameCore::Cache::Lua

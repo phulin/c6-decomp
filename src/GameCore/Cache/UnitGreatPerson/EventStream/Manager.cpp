@@ -1,3 +1,20 @@
+#include "GameCore/Unit/GreatPersonAccess.inl"
+#include "GameCore/Unit/IInstanceID.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/Functions.hpp"
+#include "GameCore/Cache/Unit/GreatPerson.hpp"
+#include "GameCore/Functions.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/Cache/UnitGreatPerson/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
@@ -55,9 +72,43 @@ namespace GameCore::Cache::UnitGreatPerson::EventStream {
 
 namespace GameCore::Cache::UnitGreatPerson::EventStream {
 
+} // namespace GameCore::Cache::UnitGreatPerson::EventStream
+
+namespace GameCore::Cache::UnitGreatPerson::EventStream {
+
+// Linux XP2 RVA 0x28036d0
+uint Manager::Add(const GameCore::Unit::Instance * pkUnit, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    auto& value = ms_aEventInstances[static_cast<unsigned int>(alloc)];
+    value.data.m_ePlayer = pkUnit->GetOwner();
+    value.data.m_id = pkUnit->GetID();
+    GameCore::Cache::Unit::GreatPerson::Fill(&pkUnit->GetGreatPerson(), &value.data.m_kVariants);
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x2803630
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x7f23f62e;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x2803820
 void Manager::OnUnitGreatPersonChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, pkEventData->kUnit1);
+}
+
+// Linux XP2 RVA 0x2803740
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& units = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditUnits();
+        units.Update(value.data, true);
+        Destroy(uiID);
+    }
 }
 
 } // namespace GameCore::Cache::UnitGreatPerson::EventStream

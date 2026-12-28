@@ -1,3 +1,6 @@
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/YieldTypes.hpp"
 #include "auto/GameCore/Player/CityID.inl"
 #include "auto/GameCore/Cache/District/Instance.inl"
 #include "GameCore/Player/Functions.hpp"
@@ -130,6 +133,22 @@ GameCore::Player::CityID District::GetCityID() const {
 GameCore::Player::DistrictID District::GetComponentID() const {
     if (m_pkDistrict) return m_pkDistrict->GetComponentID();
     return m_pkCacheDistrict->GetComponentID();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85a00
+GameCore::FixedPoint District::GetDefenseStrength() const {
+    if (m_pkDistrict) return m_pkDistrict->GetDefenseStrength(false);
+    return m_pkCacheDistrict->GetDefenseStrength();
+}
+
+// Linux XP2 RVA 0x2c85a30
+GameCore::FixedPoint District::GetYield(GameCore::YieldTypes eYieldType) const {
+    if (m_pkDistrict) return FixedPointT<8u>(m_pkDistrict->GetYield(eYieldType));
+    return m_pkCacheDistrict->GetYield(eYieldType);
 }
 
 } // namespace GameCore::Exports

@@ -1,3 +1,12 @@
+#include "auto/GameCore/Map/IInstance.inl"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/ContinentAccess.inl"
+#include "auto/GameCore/Map/Player/Visibility/Instance.inl"
+#include "GameCore/City/Placement.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/Lua/IMapPlotUnitList.hpp"
@@ -286,6 +295,10 @@ int32 IMap::lGetPlotLocation(lua_State * L) {
     }
     return 0;
 }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cc39c0
 int32 IMap::lIsPlot(lua_State * L) {

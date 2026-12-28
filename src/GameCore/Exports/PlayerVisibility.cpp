@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
 #include "GameCore/Interfaces/IPlayerVisibility1.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Map/Player/Visibility/VisibilityGroup.hpp"
@@ -127,6 +128,15 @@ bool PlayerVisibility::IsLayerVisible(uint uiPlotIndex, GameCore::VisibilityLaye
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c917e0
+int PlayerVisibility::GetLayerValue(uint uiPlotIndex, GameCore::VisibilityLayerTypes eLayer) const {
+    return static_cast<int>((m_pkPlayerVisibility ? m_pkPlayerVisibility->GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)) : static_cast<GameCore::Map::Player::Visibility::Instance::Layer::EntryType>(m_pkCachePlayerVisibility->GetVisibilityCount(uiPlotIndex, static_cast<unsigned int>(eLayer)))));
+}
 
 // Linux XP2 RVA 0x2c91680
 bool PlayerVisibility::IsRevealed(const GameCore::PlotCoord & kLocation) const {

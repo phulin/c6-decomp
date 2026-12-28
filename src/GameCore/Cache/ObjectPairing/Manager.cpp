@@ -55,6 +55,10 @@ namespace GameCore::Cache::ObjectPairing {
 
 namespace GameCore::Cache::ObjectPairing {
 
+} // namespace GameCore::Cache::ObjectPairing
+
+namespace GameCore::Cache::ObjectPairing {
+
 // Linux XP2 RVA 0x27c4710
 void Manager::Update(const GameCore::Cache::ObjectPairing::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
     if (kEventData.eType != 0x67872549) {
@@ -69,10 +73,7 @@ void Manager::Update(const GameCore::Cache::ObjectPairing::EventStream::Entry & 
         }
         return;
     }
-    if (kEventData.m_kParent.IsValid()) {
-        RemoveChild(kEventData.m_kParent, kEventData.m_kChild);
-        return;
-    }
+    if (kEventData.m_kParent.IsValid()) RemoveChild(kEventData.m_kParent, kEventData.m_kChild);
 }
 
 } // namespace GameCore::Cache::ObjectPairing

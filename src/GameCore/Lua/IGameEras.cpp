@@ -40,6 +40,10 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cbd170
 int32 IGameEras::lChangePlayerEraScore(lua_State * L) {
     const auto value = luaL_checkinteger(L, 2);

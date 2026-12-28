@@ -1,3 +1,4 @@
+#include "auto/GameAttribute.inl"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/DiplomacyPlayerAccess.inl"
 #include "GameCore/Player/Congress.hpp"
@@ -50,6 +51,10 @@ namespace GameCore::Lua::XP2 {
 
 namespace GameCore::Lua::XP2 {
 
+} // namespace GameCore::Lua::XP2
+
+namespace GameCore::Lua::XP2 {
+
 // Linux XP2 RVA 0x2ceb870
 int32 IPlayerDiplomacy::lChangeFavor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -66,6 +71,13 @@ int32 IPlayerDiplomacy::lChangeFavor(lua_State * L) {
 int32 IPlayerDiplomacy::lGetFavor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushinteger(L, (instance ? GameCore::Player::Congress::Get(instance->GetPlayer().GetID()).GetDiplomaticFavor() : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ceb8d0
+int32 IPlayerDiplomacy::lGetFavorPerTurn(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushinteger(L, (instance ? GameCore::Player::Congress::Get(instance->GetPlayer().GetID()).GetDiplomaticFavorPerTurn(false).Value().AsInt() : 0));
     return 1;
 }
 

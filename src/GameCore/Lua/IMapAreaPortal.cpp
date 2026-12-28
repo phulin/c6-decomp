@@ -1,3 +1,4 @@
+#include "auto/GameCore/Map/Route/Portal/Instance.inl"
 #include "GameCore/Map/Route/Portal/Instance.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/IMapAreaPortal.hpp"
@@ -39,6 +40,10 @@ int32 IMapAreaPortal::lGetExitCount(lua_State * L) {
     lua_pushinteger(L, (instance ? instance->GetExitCount() : 0));
     return 1;
 }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
 
 } // namespace GameCore::Lua
 

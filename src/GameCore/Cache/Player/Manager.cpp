@@ -105,6 +105,10 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27e4120
 void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerInitializationEntry & kEventData, bool bUpdateChildObjects) {
     auto& instance = GameCore::Player::Manager::GetInstance();

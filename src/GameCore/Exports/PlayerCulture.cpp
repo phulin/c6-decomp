@@ -1,3 +1,5 @@
+#include "GameCore/FixedPoint.hpp"
+#include "auto/GameCore/Player/Culture.inl"
 #include "auto/GameCore/HashID.inl"
 #include "auto/GameCore/Definition/Government.inl"
 #include "GameCore/Functions.hpp"
@@ -206,6 +208,10 @@ int PlayerCulture::GetSlotType(int iSlotIndex) const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8e4b0
 bool PlayerCulture::CanChangeGovernment(GameCore::HashID governmentHash) const {
     auto& governmentDefinitions = GameCore::Definitions::GetGovernmentDefinitions();
@@ -226,6 +232,12 @@ bool PlayerCulture::CanSlotPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) 
     return false;
 }
 
+// Linux XP2 RVA 0x2c8e300
+GameCore::FixedPoint PlayerCulture::GetCultureYield() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetCultureYield();
+    return m_pkPlayerCulture->GetCultureYield();
+}
+
 // Linux XP2 RVA 0x2c8e810
 int PlayerCulture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
     auto& policyDefinitions = GameCore::Definitions::GetPolicyDefinitions();
@@ -235,6 +247,12 @@ int PlayerCulture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
         return m_pkPlayerCulture->GetEnactPolicyCost(static_cast<GameCore::PolicyTypes>(value->GetCollectionIndex()));
     }
     return -1;
+}
+
+// Linux XP2 RVA 0x2c8e330
+GameCore::FixedPoint PlayerCulture::GetLifetimeCulture() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->GetLifetimeCulture();
+    return m_pkPlayerCulture->GetLifetimeCulture();
 }
 
 // Linux XP2 RVA 0x2c8e3e0
@@ -250,10 +268,7 @@ bool PlayerCulture::IsGovernmentUnlocked(GameCore::HashID governmentHash) const 
             }
             return true;
         }
-        if (m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::GovernmentTypes>(collectionIndex))) {
-            if (!m_pkPlayerCulture->IsGovernmentUnlocked(static_cast<GameCore::GovernmentTypes>(collectionIndex))) return false;
-            return true;
-        }
+        if (m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::GovernmentTypes>(collectionIndex)) && !m_pkPlayerCulture->IsGovernmentUnlocked(static_cast<GameCore::GovernmentTypes>(collectionIndex))) return false;
         return true;
     }
     return false;
@@ -280,10 +295,7 @@ bool PlayerCulture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
             }
             return true;
         }
-        if (m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::PolicyTypes>(collectionIndex))) {
-            if (!m_pkPlayerCulture->IsPolicyUnlocked(static_cast<GameCore::PolicyTypes>(collectionIndex))) return false;
-            return true;
-        }
+        if (m_pkPlayerCulture->DoesLockExist(static_cast<GameCore::PolicyTypes>(collectionIndex)) && !m_pkPlayerCulture->IsPolicyUnlocked(static_cast<GameCore::PolicyTypes>(collectionIndex))) return false;
         return true;
     }
     return false;
@@ -305,10 +317,7 @@ bool PlayerCulture::RequestChangeGovernment(GameCore::HashID governmentHash) {
 bool PlayerCulture::RequestEnactPolicy(GameCore::HashID ePolicyHash, int iSlotIndex) {
     auto& policyDefinitions = GameCore::Definitions::GetPolicyDefinitions();
     auto* value = policyDefinitions.Find(static_cast<unsigned int>(ePolicyHash));
-    if (value) {
-        if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->RequestEnactPolicy(GameCore::HashID(value->GetCollectionIndex()), iSlotIndex);
-        return false;
-    }
+    if (value && m_pkCachePlayerCulture) return m_pkCachePlayerCulture->RequestEnactPolicy(GameCore::HashID(value->GetCollectionIndex()), iSlotIndex);
     return false;
 }
 

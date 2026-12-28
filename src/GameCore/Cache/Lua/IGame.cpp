@@ -1,3 +1,21 @@
+#include "auto/GameCore/Cache/Map/Instance.inl"
+#include "GameCore/IntRange.hpp"
+#include "auto/GameCore/Cache/Game/Instance.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "Data/TypedVariantKeyedContainer.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "auto/GameCore/Cache/Player/Units.inl"
+#include "auto/GameCore/Cache/Unit/Instance.inl"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/TeamTypes.hpp"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/DefeatTypes.hpp"
+#include "GameCore/VictoryTypes.hpp"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "auto/GameCore/Cache/District/Instance.inl"
 #include "GameCore/PlotCoordOperations.inl"
@@ -180,21 +198,27 @@ namespace GameCore::Cache::Lua {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x2788550
 const GameCore::Cache::City::Instance * IGame::GetCityCenterAtPlot(const GameCore::PlotCoord & kLocation) {
     if (kLocation.IsValid()) {
         auto district = GameCore::Cache::Context::GetMap().GetCities().GetDistrict(kLocation);
         if (district.IsValid()) {
             auto* district2 = GameCore::Cache::City::Manager::GetDistrict(district);
-            if (district2) {
-                if (district2->IsCityCenter()) return GameCore::Cache::City::Manager::GetCity(district2->GetCityID());
-                return nullptr;
-            }
+            if (district2 && district2->IsCityCenter()) return GameCore::Cache::City::Manager::GetCity(district2->GetCityID());
             return nullptr;
         }
         return nullptr;
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2786ad0
+GameCore::IntRange IGame::GetRandNum(GameCore::IntRange iNum, const char * pszLog) {
+    return static_cast<GameCore::IntRange>(ms_Random.Rand() % iNum);
 }
 
 // Linux XP2 RVA 0x2787900
@@ -223,6 +247,19 @@ int32 IGame::lGetGreatWorkType(lua_State * L) {
     }
     lua_pushinteger(L, result);
     return 1;
+}
+
+// Linux XP2 RVA 0x2787da0
+int32 IGame::lGetWinningTeam(lua_State * L) {
+    const auto winningTeam = GetInstance(L, 1)->GetVictoryManager().GetWinningTeam();
+    const auto winningVictoryType = GetInstance(L, 1)->GetVictoryManager().GetWinningVictoryType();
+    if (winningTeam != static_cast<GameCore::TeamTypes>(-1)) {
+        if (&L->m_apistack.top[2] > L->m_apistack.alloc_top) L->m_callStack.growApiStack(L, 2);
+        lua_pushinteger(L, static_cast<int>(winningTeam));
+        lua_pushinteger(L, static_cast<int>(winningVictoryType));
+        return 2;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

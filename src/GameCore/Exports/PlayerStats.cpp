@@ -1,3 +1,8 @@
+#include "auto/Types/Functions.inl"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Interfaces/IPlayerStats1.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Exports/PlayerStats.hpp"
 
@@ -116,6 +121,10 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c90410
 void PlayerStats::Destroy() {
     DecrementReference();
@@ -124,6 +133,15 @@ void PlayerStats::Destroy() {
 // Linux XP2 RVA 0x2c90480
 int PlayerStats::GetFertilityAddedByDroughts() const {
     return m_Stats.GetFertilityAddedByDroughts();
+}
+
+// Linux XP2 RVA 0x2c903b0
+void * PlayerStats::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IPlayerStats1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

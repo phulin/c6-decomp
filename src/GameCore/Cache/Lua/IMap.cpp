@@ -1,3 +1,12 @@
+#include "GameCore/Map/Plot/ContinentAccess.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "auto/GameCore/Cache/Map/Plot/Instance.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/City/Placement.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "auto/GameCore/Cache/Lua/IMap.inl"
 #include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/Cache/Lua/IMapPlotUnitList.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
@@ -154,6 +163,10 @@ int32 IMap::lGetResourceCount(lua_State * L) {
     lua_pushinteger(L, map.GetResourceCount(static_cast<GameCore::ResourceTypes>(numberOrHash)));
     return 1;
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

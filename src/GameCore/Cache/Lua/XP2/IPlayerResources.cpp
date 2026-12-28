@@ -47,6 +47,10 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
 // Linux XP2 RVA 0x2813e40
 int32 IPlayerResources::lGetBonusResourcePerTurn(lua_State * L) {
     GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));

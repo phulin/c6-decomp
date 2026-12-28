@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Player/Culture.inl"
 #include "auto/GameCore/HashID.inl"
 #include "GameCore/HashID.hpp"
 #include "GameCore/Functions.hpp"
@@ -364,22 +365,23 @@ int32 IPlayerCulture::lRequestEnactPolicy(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27a08b0
 int32 IPlayerCulture::lGetCivicQueue(lua_State * L) {
     eastl::vector<GameCore::CivicTypes, eastl::allocator> vector(GetInstance(L, 1, true)->GetResearchQueue());
     lua_createtable(L, vector.size(), 0);
     auto* begin2 = vector.begin();
     auto* end2 = vector.end();
-    if (begin2 != end2) {
-        GameCore::CivicTypes * it2 = begin2;
-        int i2 = 1;
-        do {
-            lua_pushinteger(L, static_cast<int>(*it2));
-            lua_rawseti(L, -2, i2);
-            ++it2;
-            ++i2;
-        } while (end2 != &it2[1]);
-        return 1;
+    GameCore::CivicTypes * it2 = begin2;
+    int i2 = 1;
+    while (end2 != it2) {
+        lua_pushinteger(L, static_cast<int>(*it2));
+        lua_rawseti(L, -2, i2);
+        ++it2;
+        ++i2;
     }
     return 1;
 }

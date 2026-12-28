@@ -1,3 +1,6 @@
+#include "auto/GameCore/Cache/Map/Instance.inl"
+#include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
+#include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/PlotCoord.hpp"
@@ -53,6 +56,10 @@ namespace GameCore::Cache::Lua {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x2799b00
 int32 IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -63,6 +70,26 @@ int32 IMapCityPlots::lGetPurchasedByCityID(lua_State * L) {
             lua_pushinteger(L, static_cast<int>(purchasedByCity->GetOwner()));
             lua_pushinteger(L, purchasedByCity->GetID());
             return 2;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2799b90
+int32 IMapCityPlots::lGetPurchasedPlots(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+    if (instance2) {
+        eastl::vector<int, eastl::allocator> vector;
+        instance->GetPurchasedPlots(instance2->GetComponentID(), vector);
+        if (vector.size() != 0) {
+            lua_createtable(L, vector.size(), 0);
+            for (int i2 = 0; i2 < vector.size(); ++i2) {
+                lua_pushinteger(L, vector[i2]);
+                lua_rawseti(L, -2, i2 + 1);
+            }
+            return 1;
         }
         return 0;
     }

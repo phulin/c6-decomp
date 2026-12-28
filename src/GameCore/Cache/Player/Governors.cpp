@@ -1,3 +1,15 @@
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/GovernorTypes.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "auto/GameCore/Cache/Governor/Instance.inl"
+#include "GameCore/Player/Operations/ResultsType.hpp"
+#include "GameCore/GovernorPromotionTypes.hpp"
+#include "auto/GameCore/Cache/Player/Governors.inl"
+#include "auto/GameCore/Definition/Governor.inl"
+#include "GameCore/Definitions/GetGovernorDefinitions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Cache/City/Manager.hpp"
 #include "GameCore/Player/ComponentIDEquality.inl"
@@ -79,6 +91,10 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27d7c90
 const GameCore::Cache::City::Instance * Governors::GetAssignedCity(GameCore::Cache::Governor::Instance * pkGovernor) const {
     if (pkGovernor) {
@@ -87,6 +103,15 @@ const GameCore::Cache::City::Instance * Governors::GetAssignedCity(GameCore::Cac
         return city;
     }
     return nullptr;
+}
+
+// Linux XP2 RVA 0x27d7cc0
+int Governors::GetTurnsToEstablish(GameCore::HashID eGovernorHash) const {
+    const auto baseTurnsUntilEstablished = GetBaseTurnsUntilEstablished();
+    auto& governorDefinitions = GameCore::Definitions::GetGovernorDefinitions();
+    auto* value = governorDefinitions.Find(static_cast<unsigned int>(eGovernorHash));
+    if (value) return (baseTurnsUntilEstablished * 100) / value->GetTransitionStrength();
+    return -1;
 }
 
 // Linux XP2 RVA 0x27d7f20

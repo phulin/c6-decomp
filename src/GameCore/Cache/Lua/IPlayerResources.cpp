@@ -1,3 +1,9 @@
+#include "Types/Vector.hpp"
+#include "Types/Functions.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "GameCore/Player/ResourceSource.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Player/ResourceSourceSummary.hpp"
 #include "auto/GameCore/HashID.inl"
 #include "GameCore/HashID.hpp"
 #include "GameCore/Functions.hpp"
@@ -56,6 +62,10 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
 namespace GameCore::Cache::Lua {
 
 
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

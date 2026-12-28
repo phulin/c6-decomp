@@ -71,3 +71,17 @@ int Calendar::GetTurnYearForGame(int iGameTurn, GameCore::CalendarTypes eCalenda
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c78840
+void Calendar::MakeDateStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+    GameCore::Game::Calendar::MakeDateStr(szString, iGameTurn, eCalendar, eSpeed, eStartEra, bSave);
+}
+
+// Linux XP2 RVA 0x2c78820
+void Calendar::MakeYearStr(Localization::String & szString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+    GameCore::Game::Calendar::MakeYearStr(szString, iGameTurn, eCalendar, eSpeed, eStartEra, bSave);
+}
+
+} // namespace GameCore::Exports

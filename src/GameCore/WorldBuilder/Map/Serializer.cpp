@@ -133,6 +133,10 @@ namespace GameCore::WorldBuilder::Map {
 
 namespace GameCore::WorldBuilder::Map {
 
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
 // Linux XP2 RVA 0x2d663a0
 bool Serializer::Write(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
     auto& instance = GameCore::WorldBuilder::Manager::GetInstance();

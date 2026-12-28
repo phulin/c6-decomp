@@ -1,3 +1,13 @@
+#include "GameCore/Unit/IInstance.inl"
+#include "auto/GameCore/Unit/Instance.inl"
+#include "GameCore/Unit/IInstanceID.inl"
+#include "GameCore/Unit/Functions.hpp"
+#include "GameCore/Cache/Unit/Archaeology.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/Functions.hpp"
 #include "fastdelegate/FastDelegate3.hpp"
@@ -58,9 +68,49 @@ namespace GameCore::Cache::UnitArchaeology::EventStream {
 
 namespace GameCore::Cache::UnitArchaeology::EventStream {
 
+} // namespace GameCore::Cache::UnitArchaeology::EventStream
+
+namespace GameCore::Cache::UnitArchaeology::EventStream {
+
+// Linux XP2 RVA 0x27fd000
+uint Manager::Add(const GameCore::Unit::Instance * pkUnit, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    auto& value = ms_aEventInstances[static_cast<unsigned int>(alloc)];
+    value.data.m_ePlayer = pkUnit->GetOwner();
+    value.data.m_id = pkUnit->GetID();
+    GameCore::Cache::Unit::Archaeology::Fill(&pkUnit->GetArchaeology(), &value.data.m_kVariants);
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x27fcf60
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x397e135b;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27fd150
 void Manager::OnUnitArchaeologyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, pkEventData->kUnit1);
+}
+
+// Linux XP2 RVA 0x27fd070
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& units = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditUnits();
+        units.Update(value.data, true);
+        Destroy(uiID);
+    }
+}
+
+// Linux XP2 RVA 0x27fcea0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x981a9186, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::UnitArchaeology::EventStream::Manager::OnUnitArchaeologyChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::UnitArchaeology::EventStream::Manager::OnUnitArchaeologyCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x9d4424f5, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::UnitArchaeology::EventStream::Manager::OnUnitArchaeologyChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::UnitArchaeology::EventStream::Manager::OnUnitArchaeologyCacheUpdate));
 }
 
 } // namespace GameCore::Cache::UnitArchaeology::EventStream

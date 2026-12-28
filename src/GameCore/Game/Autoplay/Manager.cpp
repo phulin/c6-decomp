@@ -166,3 +166,13 @@ void Manager::OnPostGameInitialize(bool) {
 }
 
 } // namespace GameCore::Game::Autoplay
+
+namespace GameCore::Game::Autoplay {
+
+// Linux XP2 RVA 0x28248f0
+void Manager::SetDisableAssertsForAutoplay(bool bState) {
+    if (m_bActive) return;
+    m_bDisableAssertsWhileActive = bState;
+}
+
+} // namespace GameCore::Game::Autoplay

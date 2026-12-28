@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Player/Cities.inl"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Functions.hpp"
@@ -81,6 +82,10 @@ int32 IPlayerCities::lGetNextCapturedCity(lua_State * L) {
     GameCore::Cache::Lua::ICity::Push(L, GetInstance(L, 1, true)->GetNextCapturedCity());
     return 1;
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

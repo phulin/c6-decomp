@@ -67,18 +67,19 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27d14a0
 void Districts::Update(const GameCore::Player::Districts * pkPlayerDistricts, bool bUpdateChildObjects, bool bSyncCheck) {
     auto end = pkPlayerDistricts->End();
     auto begin = pkPlayerDistricts->Begin();
-    if (begin != end) {
-        do {
-            auto& value = *begin;
-            auto* addAt = m_kDistricts.AddAt(value.GetID());
-            addAt->Update(&value, bUpdateChildObjects, bSyncCheck);
-            ++begin;
-        } while (begin != end);
-        return;
+    while (begin != end) {
+        auto& value = *begin;
+        auto* addAt = m_kDistricts.AddAt(value.GetID());
+        addAt->Update(&value, bUpdateChildObjects, bSyncCheck);
+        ++begin;
     }
 }
 

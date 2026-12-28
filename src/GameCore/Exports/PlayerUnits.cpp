@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Player/Units.inl"
 #include "GameCore/Interfaces/IPlayerUnits1.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Functions.hpp"
@@ -83,6 +84,10 @@ GameCore::Interfaces::IUnit1 * PlayerUnits::Find(GameCore::IDType id) const {
     if (value2) return new GameCore::Exports::Unit(value2);
     return nullptr;
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
 
 } // namespace GameCore::Exports
 

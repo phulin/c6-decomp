@@ -1,3 +1,8 @@
+#include "auto/Types/Functions.inl"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Interfaces/IGameEras1.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Exports/GameEras.hpp"
 
@@ -26,9 +31,22 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c88270
 void GameEras::Destroy() {
     DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c88210
+void * GameEras::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IGameEras1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

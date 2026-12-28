@@ -1,3 +1,4 @@
+#include "GameCore/FixedPoint.hpp"
 #include "auto/GameCore/Cache/Player/Instance.inl"
 #include "GameCore/Player/Instance.inl"
 #include "auto/GameCore/Player/Stats.inl"
@@ -108,10 +109,29 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27ea670
 bool Stats::GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const {
     if (otherPlayer <= static_cast<GameCore::PlayerTypes>(63)) return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetHasRevivedPlayer(otherPlayer);
     return false;
+}
+
+// Linux XP2 RVA 0x27ea780
+GameCore::FixedPoint Stats::GetScienceVictoryPoints() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetScienceVictoryPoints();
+}
+
+// Linux XP2 RVA 0x27ea7b0
+GameCore::FixedPoint Stats::GetScienceVictoryPointsPerTurn() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetScienceVictoryPointsPerTurn();
+}
+
+// Linux XP2 RVA 0x27ea7e0
+GameCore::FixedPoint Stats::GetScienceVictoryPointsTotalNeeded() const {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetStats().GetScienceVictoryPointsTotalNeeded();
 }
 
 } // namespace GameCore::Cache::Player

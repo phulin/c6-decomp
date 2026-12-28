@@ -1,3 +1,13 @@
+#include "auto/GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -56,9 +66,42 @@ namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
 
 namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
 
+} // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream
+
+namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
+
+// Linux XP2 RVA 0x27db0f0
+uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    auto& value = ms_aEventInstances[static_cast<unsigned int>(alloc)];
+    value.data.m_ePlayer = pkPlayer->GetID();
+    GameCore::Cache::Player::GreatPeoplePoints::Fill(&pkPlayer->GetGreatPeoplePoints(), &value.data.m_kVariants, true);
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x27db160
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xd8e21d4e;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27db280
 void Manager::OnGreatPeoplePointsChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishGreatPeoplePointsCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27db200
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& greatPeoplePoints = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditGreatPeoplePoints();
+        greatPeoplePoints.Update(value.data, true);
+        Destroy(uiID);
+    }
 }
 
 } // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream

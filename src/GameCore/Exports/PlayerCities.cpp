@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Player/Cities.inl"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Interfaces/IPlayerCities1.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -83,6 +84,10 @@ GameCore::Interfaces::ICity1 * PlayerCities::Find(GameCore::IDType id) const {
     if (value2) return new GameCore::Exports::City(value2);
     return nullptr;
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
 
 } // namespace GameCore::Exports
 

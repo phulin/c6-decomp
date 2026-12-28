@@ -1,3 +1,24 @@
+#include "auto/GameCore/Map/IInstance.inl"
+#include "auto/GameCore/Lua/Args/Handle.inl"
+#include "auto/GameCore/Map/Functions.inl"
+#include "GameCore/Map/Plot/ContinentAccess.inl"
+#include "GameCore/Map/Plot/TerrainAccess.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetTerrain.hpp"
+#include "GameCore/TerrainTypes.hpp"
+#include "auto/GameCore/Definition/Improvement.inl"
+#include "GameCore/Player/AliveIDs.inl"
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/Definitions/GetImprovementDefinitions.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetImprovement.hpp"
+#include "GameCore/Map/Plot/RouteType.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/RouteTypes.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetRoute.hpp"
+#include "GameCore/Definition/Continent.hpp"
 #include "GameCore/Lua/Args/Handle.inl"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/ContinentTypes.hpp"
@@ -120,6 +141,10 @@ namespace GameCore::WorldBuilder::Map {
 
 namespace GameCore::WorldBuilder::Map {
 
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
 // Linux XP2 RVA 0x2d60920
 bool Manager::DoesPlotBorderRiver(const GameCore::PlotCoord & kLocation) {
     auto& instance = GameCore::Map::EditInstance();
@@ -166,12 +191,29 @@ bool Manager::SetAllRevealed(bool bRevealed, GameCore::PlayerTypes ePlayer) {
                 }
                 ++i2;
                 i3 = result2;
-            } while (plotCount != (i2 + 1));
+            } while (plotCount != i2);
             if ((i3 & 1) == 0) return false;
             GameCore::WorldBuilder::Command::Manager::GetInstance().EndBlock();
             return true;
         }
         return false;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d60610
+bool Manager::SetContinent(GameCore::ContinentTypes eContinentType, const GameCore::PlotCoord & kLocation) {
+    if (eContinentType != static_cast<GameCore::ContinentTypes>(-1) && GameCore::Definitions::GetContinentDefinitions().Find(static_cast<unsigned int>(eContinentType))) {
+        auto* plot = GameCore::Map::EditInstance().EditPlot(kLocation);
+        if (!plot->IsWater() || plot->IsLake()) {
+            if (!plot) return false;
+            if ((0 | (plot->GetContinentType() == eContinentType)) == 1) return false;
+            auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
+            return instance.Do<GameCore::WorldBuilder::Map::CommandSetTerrain, GameCore::TerrainTypes, GameCore::ContinentTypes&, GameCore::Map::Plot::Instance*&>(plot->GetTerrainType(), eContinentType, plot);
+        }
+        if (!plot || ((!plot->IsNaturalWonder()) | (plot->GetContinentType() == eContinentType))) return false;
+        auto& instance2 = GameCore::WorldBuilder::Command::Manager::GetInstance();
+        return instance2.Do<GameCore::WorldBuilder::Map::CommandSetTerrain, GameCore::TerrainTypes, GameCore::ContinentTypes&, GameCore::Map::Plot::Instance*&>(plot->GetTerrainType(), eContinentType, plot);
     }
     return false;
 }
@@ -194,6 +236,13 @@ bool Manager::SetResource(GameCore::ResourceTypes eResourceType, int iAmount, co
         return instance.Do<GameCore::WorldBuilder::Map::CommandSetResource, GameCore::ResourceTypes&, int&, GameCore::Map::Plot::Instance*&>(eResourceType, iAmount, plot);
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2d60a60
+bool Manager::SetRevealed(bool bRevealed, GameCore::PlayerTypes ePlayer, const GameCore::PlotCoord & kLocation) {
+    auto& visibility = GameCore::Map::GetInstance().GetPlayerVisibility().GetVisibility(ePlayer);
+    if (ePlayer > static_cast<GameCore::PlayerTypes>(63) || visibility.GetVisibilityCount(kLocation) > 0 || visibility.IsRevealed(kLocation) == bRevealed) return false;
+    return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Map::CommandSetRevealed, bool&, GameCore::PlayerTypes&, GameCore::PlotCoord const&>(bRevealed, ePlayer, kLocation);
 }
 
 } // namespace GameCore::WorldBuilder::Map

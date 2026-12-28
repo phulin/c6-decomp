@@ -18,6 +18,10 @@ namespace GameCore::WorldBuilder::Unit {
 
 namespace GameCore::WorldBuilder::Unit {
 
+} // namespace GameCore::WorldBuilder::Unit
+
+namespace GameCore::WorldBuilder::Unit {
+
 // Linux XP2 RVA 0x2d73f00
 bool CommandRemove::CanRedo() const {
     return IsValidPlayer();

@@ -1,3 +1,8 @@
+#include "auto/GameCore/Map/Feature/Instance.inl"
+#include "auto/Types/Functions.inl"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Interfaces/IMapFeature1.hpp"
 #include "GameCore/DirectionTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Interfaces/IFeatureLayout1.hpp"
@@ -5,6 +10,10 @@
 #include "GameCore/FeatureTypes.hpp"
 #include "GameCore/Exports/MapFeature.hpp"
 #include "au/GameCore/Exports/MapFeature.cpp.h"
+
+namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
 
 namespace GameCore::Exports {
 
@@ -31,6 +40,15 @@ GameCore::DirectionTypes MapFeature::GetDirection() const {
 GameCore::FeatureTypes MapFeature::GetType() const {
     if (m_kFeature.IsValid()) return m_kFeature.GetType();
     return static_cast<GameCore::FeatureTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2c8ada0
+void * MapFeature::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IMapFeature1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

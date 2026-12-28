@@ -1,3 +1,12 @@
+#include "auto/GameCore/Cache/Player/Units.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Lua/IUnit.hpp"
 #include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Lua/IPlayerUnits.hpp"
@@ -66,6 +75,10 @@ int32 IPlayerUnits::lGetNextExtractingArchaeologist(lua_State * L) {
     GameCore::Cache::Lua::IUnit::Push(L, GetInstance(L, 1, true)->GetNextExtractingArchaeologist());
     return 1;
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Game/GreatPeople.hpp"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/GreatPersonIndividualTypes.hpp"
 #include "GameCore/GreatPersonClassTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
@@ -84,6 +87,10 @@ int32 IGameGreatPeople::lGetTimeline(lua_State * L) {
     lTimelineHelper(L, vector);
     return 1;
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

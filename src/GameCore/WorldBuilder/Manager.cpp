@@ -1,3 +1,9 @@
+#include "GameCore/WorldBuilder/IDatabasePtr.hpp"
+#include "GameCore/WorldBuilder/Map/Functions.hpp"
+#include "GameCore/WorldBuilder/Mod/Functions.hpp"
+#include "GameCore/WorldBuilder/Player/Functions.hpp"
+#include "GameCore/WorldBuilder/Unit/Functions.hpp"
+#include "GameCore/WorldBuilder/City/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Map/Functions.hpp"
@@ -225,13 +231,27 @@ void Manager::PreSave() {
 
 namespace GameCore::WorldBuilder {
 
+} // namespace GameCore::WorldBuilder
+
+namespace GameCore::WorldBuilder {
+
 // Linux XP2 RVA 0x2d5ea90
 void Manager::OnVisibilityChanged(GameCore::PlayerTypes ePlayer, int iPlot, bool bRevealed) {
     if (m_eVisibilityPreviewPlayer == ePlayer) {
         auto& playerVisibility = GameCore::Map::EditInstance().GetPlayerVisibility();
         playerVisibility.RefreshVisibility(m_eVisibilityPreviewPlayer, iPlot, playerVisibility.GetVisibility(m_eVisibilityPreviewPlayer).GetRevealedState(iPlot), static_cast<GameCore::Map::Player::Visibility::VisibilityMask>(255));
-        return;
     }
+}
+
+// Linux XP2 RVA 0x2d5e960
+bool Manager::WriteToSerializationDatabase() {
+    const auto databaseConnection = ms_kSerializationDatabase.GetDatabaseConnection();
+    if (databaseConnection != static_cast<GameCore::WorldBuilder::IDatabasePtr>(0)) {
+        WriteMetaData(databaseConnection);
+        const auto write = GameCore::WorldBuilder::Map::Serializer::Write(databaseConnection);
+        return GameCore::WorldBuilder::Mod::Serializer::Write(databaseConnection, m_bIsMod) & (IsAdvancedMode() ? (write & GameCore::WorldBuilder::Player::Serializer::Write(databaseConnection)) & (GameCore::WorldBuilder::Unit::Serializer::Write(databaseConnection) & GameCore::WorldBuilder::City::Serializer::Write(databaseConnection)) : write);
+    }
+    return true;
 }
 
 } // namespace GameCore::WorldBuilder

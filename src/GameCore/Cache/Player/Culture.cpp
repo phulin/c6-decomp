@@ -1,3 +1,8 @@
+#include "GameCore/Player/Instance.inl"
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/GovernmentTypes.hpp"
 #include "GameCore/PolicyTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/GovernmentSlotTypes.hpp"
@@ -429,6 +434,28 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ca780
+bool Culture::CanPolicyBeSlotted(GameCore::HashID ePolicyHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.CanPolicyBeSlotted(indexT, culture.GetCurrentGovernment()))) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x27caaf0
+int Culture::GetEnactPolicyCost(GameCore::HashID ePolicyHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    if (indexT != static_cast<GameCore::PolicyTypes>(-1)) {
+        auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+        return culture.GetEnactPolicyCost(indexT);
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x27ca920
 GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
     if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_ePolicyType;
@@ -439,6 +466,30 @@ GameCore::PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
 GameCore::GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
     if (m_kValues.m_aActivePolicies.size() > iSlotIndex) return m_kValues.m_aActivePolicies[iSlotIndex].m_eSlotType;
     return static_cast<GameCore::GovernmentSlotTypes>(-1);
+}
+
+// Linux XP2 RVA 0x27cab90
+bool Culture::IsGovernmentUnlocked(GameCore::HashID governmentHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernmentTypes>(governmentHash);
+    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+    if (indexT == static_cast<GameCore::GovernmentTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsGovernmentUnlocked(indexT))) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x27ca890
+bool Culture::IsPolicyBanned(GameCore::HashID ePolicyHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || !culture.IsPolicyBanned(indexT)) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x27ca720
+bool Culture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
+    auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+    if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsPolicyUnlocked(indexT))) return false;
+    return true;
 }
 
 } // namespace GameCore::Cache::Player

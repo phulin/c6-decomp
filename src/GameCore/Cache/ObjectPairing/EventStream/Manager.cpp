@@ -1,3 +1,10 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "auto/GameCore/Cache/Game/Instance.inl"
+#include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Player/ComponentIDAssignment.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "GameCore/Events/Functions.hpp"
@@ -57,6 +64,29 @@ namespace GameCore::Cache::ObjectPairing::EventStream {
 
 namespace GameCore::Cache::ObjectPairing::EventStream {
 
+} // namespace GameCore::Cache::ObjectPairing::EventStream
+
+namespace GameCore::Cache::ObjectPairing::EventStream {
+
+// Linux XP2 RVA 0x27c4d30
+uint Manager::Add(uint eType, const GameCore::Player::ComponentID & kParent, const GameCore::Player::ComponentID & kChild) {
+    GameCore::Cache::ObjectPairing::EventStream::Entry entry;
+    entry.eType = eType;
+    entry.m_kParent = kParent;
+    entry.m_kChild = kChild;
+    return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::ObjectPairing::EventStream::Entry>(entry)));
+}
+
+// Linux XP2 RVA 0x27c4c90
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x65f98bc8;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27c4e20
 void Manager::OnObjectPairingEvent(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     GameCore::Player::ComponentID componentID;
@@ -88,6 +118,16 @@ void Manager::OnObjectPairingEvent(uint hEvent, const GameCore::Events::EventDat
         }
     }
     Publish(hEvent, pkEventData->hSubType, componentID, componentID2);
+}
+
+// Linux XP2 RVA 0x27c4da0
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& objectPairingManager = GameCore::Cache::Context::EditGame().EditObjectPairingManager();
+        objectPairingManager.Update(value.data, true);
+        Destroy(uiID);
+    }
 }
 
 } // namespace GameCore::Cache::ObjectPairing::EventStream

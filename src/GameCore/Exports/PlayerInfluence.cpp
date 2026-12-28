@@ -1,3 +1,6 @@
+#include "auto/GameCore/Player/Influence.inl"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -111,6 +114,22 @@ int PlayerInfluence::GetTokensReceived(GameCore::PlayerTypes eFromPlayer) const 
 int PlayerInfluence::GetTokensToGive() const {
     if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetTokensToGive();
     return m_pkCachePlayerInfluence->GetTokensToGive();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8fd70
+GameCore::FixedPoint PlayerInfluence::GetPointsEarned() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetPointsEarned();
+    return m_pkCachePlayerInfluence->GetPointsEarned();
+}
+
+// Linux XP2 RVA 0x2c8fda0
+GameCore::FixedPoint PlayerInfluence::GetPointsPerTurn() const {
+    if (m_pkPlayerInfluence) return m_pkPlayerInfluence->GetPointsPerTurn();
+    return m_pkCachePlayerInfluence->GetPointsPerTurn();
 }
 
 } // namespace GameCore::Exports

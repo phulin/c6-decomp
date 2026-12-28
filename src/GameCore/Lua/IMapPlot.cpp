@@ -1,3 +1,23 @@
+#include "auto/GameCore/Map/Functions.inl"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "auto/GameCore/Cache/Unit/Instance.inl"
+#include "GameCore/Map/Plot/ImprovementOwner.inl"
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "GameCore/ImprovementTypes.hpp"
+#include "GameCore/Cache/Unit/Instance.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/DomainTypes.hpp"
+#include "GameCore/Cache/Lua/IUnit.hpp"
+#include "GameCore/Cache/Lua/Functions.hpp"
+#include "auto/GameCore/Cache/Game/Instance.inl"
+#include "auto/GameCore/Cache/Map/Plot/Instance.inl"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
 #include "GameCore/Rules/Cities/Functions.hpp"
 #include "GameCore/DistrictTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -915,6 +935,26 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc8860
+int32 IMapPlot::lGetAdjacencyBonusType(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto& instance2 = GameCore::Map::GetInstance();
+    const auto finalKindOf = instance->IsFinalKindOf(0);
+    const auto value2 = lua_tointeger(L, 2);
+    const auto value3 = lua_tointeger(L, 3);
+    const auto value4 = lua_tointeger(L, 4);
+    const auto value5 = lua_tointeger(L, 5);
+    auto& improvementYields = instance2.GetImprovementYields();
+    int value6 = -1;
+    lua_pushinteger(L, static_cast<int>(improvementYields.GetAdjacencyBonusType(static_cast<GameCore::PlayerTypes>(value2), value3, static_cast<GameCore::DistrictTypes>(value4), (!finalKindOf ? instance2.GetPlot(instance->GetIndex()) : instance), static_cast<GameCore::DirectionTypes>(value5), value6)));
+    lua_pushinteger(L, value6);
+    return 2;
+}
+
 // Linux XP2 RVA 0x2cc8640
 int32 IMapPlot::lGetDefenseModifier(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -946,6 +986,19 @@ int32 IMapPlot::lGetNationalParkName(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cc8540
+int32 IMapPlot::lIsChokepoint(lua_State * L) {
+    int result;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        result = instance->IsFinalKindOf(0x49ec56a8) && static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsChokepoint();
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
 // Linux XP2 RVA 0x2cc8db0
 int32 IMapPlot::lIsNationalPark(lua_State * L) {
     int result;
@@ -962,6 +1015,19 @@ int32 IMapPlot::lIsNationalPark(lua_State * L) {
 // Linux XP2 RVA 0x2cc7bc0
 int32 IMapPlot::lIsNone(lua_State * L) {
     lua_pushboolean(L, !GetInstance(L, 0, true));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc85a0
+int32 IMapPlot::lIsValidFoundLocation(lua_State * L) {
+    int result;
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        result = instance->IsFinalKindOf(0x49ec56a8) && static_cast<const GameCore::Cache::Map::Plot::Instance *>(instance)->IsValidFoundLocation();
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
     return 1;
 }
 

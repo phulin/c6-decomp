@@ -1,3 +1,16 @@
+#include "auto/GameCore/Context/Globals.inl"
+#include "auto/GameCore/Context/Instance.inl"
+#include "GameCore/Configuration/Game/Instance.inl"
+#include "auto/GameCore/Configuration/Game/Instance.inl"
+#include "auto/GameCore/Reporting/ConfigurationEvent/Type.inl"
+#include "GameCore/Configuration/Game/Functions.hpp"
+#include "GameCore/WorldBuilder/Player/Functions.hpp"
+#include "GameCore/CivilizationTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/WorldBuilder/Player/Manager.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/WorldBuilder/Player/CommandSetLeader.hpp"
 #include "au/GameCore/WorldBuilder/Player/CommandSetLeader.cpp.h"
 
@@ -9,6 +22,10 @@ const char * CommandSetLeader::GetName() const {
 }
 
 
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
 
 } // namespace GameCore::WorldBuilder::Player
 

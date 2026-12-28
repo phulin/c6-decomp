@@ -1,3 +1,7 @@
+#include "auto/Types/Functions.inl"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Interfaces/IMapImprovement1.hpp"
 #include "GameCore/Map/Improvement/Instance.inl"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -45,9 +49,22 @@ bool MapImprovement::IsPillaged() const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8b5f0
 void MapImprovement::Destroy() {
     DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c8b590
+void * MapImprovement::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IMapImprovement1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

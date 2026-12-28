@@ -1,3 +1,24 @@
+#include "auto/GameCore/Cache/Map/Terrain/Manager.inl"
+#include "GameCore/Cache/Map/Terrain/EventStream/Type.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Cache/Map/Terrain/EventStream/Command.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Map/Terrain/Manager.hpp"
+#include "GameCore/Map/Reflection/CoastalLowLand1.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Cache/Map/Terrain/Manager.inl"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "auto/GameCore/Map/Functions.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Cache/Map/Terrain/EventStream/CoastalLowLandEntry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -46,6 +67,48 @@ void Manager::OnMapPlotCacheUpdate(const GameCore::Events::CacheEventData & kEve
 // Linux XP2 RVA 0x2815b00
 void Manager::OnPlotTerrainStateChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishMapPlotCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(2), pkEventData->kLocation);
+}
+
+} // namespace GameCore::Cache::Map::Terrain::EventStream
+
+namespace GameCore::Cache::Map::Terrain::EventStream {
+
+// Linux XP2 RVA 0x2815870
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x8c98e5fd;
+    kList.back().m_uiAllocated = ms_aPlotEventInstances.size();
+    kList.back().m_uiReserved = ms_aPlotEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aPlotEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aPlotEventInstances.max_allocated();
+}
+
+// Linux XP2 RVA 0x2815990
+void Manager::Process(GameCore::Cache::Map::Terrain::EventStream::Type eType, uint uiID) {
+    if (eType == static_cast<GameCore::Cache::Map::Terrain::EventStream::Type>(-1936136707) && ms_aPlotEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aPlotEventInstances[uiID];
+        if (value.data.m_eCommand != static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(0)) {
+            if (value.data.m_eCommand != static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(1)) {
+                if (value.data.m_eCommand == static_cast<GameCore::Cache::Map::Terrain::EventStream::Command>(2)) {
+                    auto& coastalLowlands = GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands();
+                    coastalLowlands.Update(value.data.m_kCoastalLowland);
+                }
+            } else {
+                auto& coastalLowlands2 = GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands();
+                coastalLowlands2.Remove(value.data.m_kCoastalLowland.m_iPlotIndex);
+            }
+        } else {
+            auto& coastalLowlands3 = GameCore::Cache::Map::Terrain::Manager::Edit().EditCoastalLowlands();
+            coastalLowlands3.Add(value.data.m_kCoastalLowland);
+        }
+        Destroy(eType, uiID);
+    }
+}
+
+// Linux XP2 RVA 0x28157c0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0xb3269430, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::Terrain::EventStream::Manager::OnPlotTerrainSubTypeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::Terrain::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xfc5eac6e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::Terrain::EventStream::Manager::OnPlotTerrainStateChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::Terrain::EventStream::Manager::OnMapPlotCacheUpdate));
 }
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream

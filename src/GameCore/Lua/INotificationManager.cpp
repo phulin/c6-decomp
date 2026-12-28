@@ -1,3 +1,4 @@
+#include "auto/GameCore/Lua/INotificationInstance.inl"
 #include "auto/GameCore/Player/NotificationID.inl"
 #include "GameCore/Player/NotificationID.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
@@ -56,6 +57,10 @@ int32 INotificationManager::lFindEndTurnBlocking(lua_State * L) {
     }
     return 0;
 }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
 
 } // namespace GameCore::Lua
 

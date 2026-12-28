@@ -108,6 +108,10 @@ namespace GameCore::Cache::PlayerTreasury::EventStream {
 
 namespace GameCore::Cache::PlayerTreasury::EventStream {
 
+} // namespace GameCore::Cache::PlayerTreasury::EventStream
+
+namespace GameCore::Cache::PlayerTreasury::EventStream {
+
 // Linux XP2 RVA 0x27f19e0
 void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     const auto player = pkEventData->kUnit1.GetPlayer();
@@ -124,27 +128,18 @@ void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 *
 
 // Linux XP2 RVA 0x27f18d0
 void Manager::OnTreasuryChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (!GameCore::Reporting::Event::IsInBlock(0xe05ec908)) {
-        if (GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
-        PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
-        return;
-    }
+    if (GameCore::Reporting::Event::IsInBlock(0xe05ec908) || GameCore::Reporting::Event::IsInBlock(0xd559f80d)) return;
+    PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
 }
 
 // Linux XP2 RVA 0x27f1930
 void Manager::OnTreasuryChangedByUnit(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->kUnit1.IsValid()) {
-        PublishUpdate(hEvent, pkEventData->kUnit1.GetPlayer());
-        return;
-    }
+    if (pkEventData->kUnit1.IsValid()) PublishUpdate(hEvent, pkEventData->kUnit1.GetPlayer());
 }
 
 // Linux XP2 RVA 0x27f1970
 void Manager::OnTreasuryChangedByWMD(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->iData1 != -1) {
-        PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
-        return;
-    }
+    if (pkEventData->iData1 != -1) PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
 }
 
 } // namespace GameCore::Cache::PlayerTreasury::EventStream

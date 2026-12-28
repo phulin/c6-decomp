@@ -30,6 +30,10 @@ namespace GameCore::WorldBuilder::Map {
 
 namespace GameCore::WorldBuilder::Map {
 
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
 // Linux XP2 RVA 0x2d5ec30
 bool CommandSetTerrain::CanRedo() const {
     return IsValidPlot();

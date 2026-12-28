@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "auto/GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/GeographyAccess.inl"
@@ -267,6 +268,10 @@ namespace GameCore::Cache::Map::Plot {
 
 namespace GameCore::Cache::Map::Plot {
 
+} // namespace GameCore::Cache::Map::Plot
+
+namespace GameCore::Cache::Map::Plot {
+
 // Linux XP2 RVA 0x27f8690
 void Instance::Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const {
     pkData->m_iX = m_kConstants.m_iX;
@@ -444,7 +449,6 @@ void Instance::Update(const GameCore::Cache::Map::EventStream::PlotPropertiesEnt
             return;
         }
         ClearCachedProperties(kEventData.m_hKey);
-        return;
     }
 }
 

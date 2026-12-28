@@ -1,3 +1,4 @@
+#include "auto/Data/TypedVariantMap.inl"
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Functions.hpp"
 #include "auto/GameCore/Cache/Player/Manager.inl"
@@ -281,6 +282,10 @@ namespace GameCore::Cache::Game {
 
 namespace GameCore::Cache::Game {
 
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
 // Linux XP2 RVA 0x2763910
 const char * Instance::GetCurrentTurnPhaseSound() const {
     return GameCore::Phase::Processor::GetPhaseSound();
@@ -290,10 +295,7 @@ const char * Instance::GetCurrentTurnPhaseSound() const {
 void Instance::Update(const GameCore::Cache::Game::EventStream::GamePauseEntry & kEntry) {
     auto& playerManager = EditPlayerManager();
     const auto localPlayer = GetLocalPlayer();
-    if (playerManager.IsValid(localPlayer)) {
-        playerManager.EditPlayer(localPlayer).EditUnits().Update(kEntry, true);
-        return;
-    }
+    if (playerManager.IsValid(localPlayer)) playerManager.EditPlayer(localPlayer).EditUnits().Update(kEntry, true);
 }
 
 // Linux XP2 RVA 0x2763820

@@ -18,6 +18,10 @@ namespace GameCore::WorldBuilder::Map {
 
 namespace GameCore::WorldBuilder::Map {
 
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
 // Linux XP2 RVA 0x2d5fc50
 bool CommandEditRiver::CanUndo() const {
     return IsValidPlot();

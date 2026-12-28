@@ -1,3 +1,8 @@
+#include "auto/GameCore/Player/Congress.inl"
+#include "auto/GameAttribute.inl"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/YieldTypes.hpp"
 #include "auto/GameCore/Player/Manager.inl"
 #include "GameCore/Player/ScoringAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -323,6 +328,10 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27e2fe0
 int Instance::GetCategoryScore(int eCategory) const {
     auto* at = GameCore::Definitions::GetScoringCategoryDefinitions().At(eCategory);
@@ -345,12 +354,21 @@ int Instance::GetFavorEnteringCongress() const {
     return 0;
 }
 
+// Linux XP2 RVA 0x27e30d0
+GameCore::FixedPoint Instance::GetFavorPerTurn() const {
+    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Congress::Get(m_kConstant.m_id).GetDiplomaticFavorPerTurn(false).Value();
+    return FixedPointT<8u>(0);
+}
+
+// Linux XP2 RVA 0x27e2f80
+GameCore::FixedPoint Instance::GetYieldRate(GameCore::YieldTypes eYield) const {
+    if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).GetYieldRate(eYield);
+    return FixedPointT<8u>(0);
+}
+
 // Linux XP2 RVA 0x27e3220
 bool Instance::IsTurnActiveComplete() const {
-    if (IsTurnActive()) {
-        if (GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).IsTurnActiveComplete();
-        return false;
-    }
+    if (IsTurnActive() && GameCore::Player::Manager::GetInstance().IsValid(m_kConstant.m_id)) return GameCore::Player::Manager::GetInstance().GetPlayer(m_kConstant.m_id).IsTurnActiveComplete();
     return false;
 }
 

@@ -1,6 +1,15 @@
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "auto/Types/Functions.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Interfaces/IGameStats1.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Exports/GameStats.hpp"
 #include "au/GameCore/Exports/GameStats.cpp.h"
+
+namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
 
 namespace GameCore::Exports {
 
@@ -45,6 +54,15 @@ int GameStats::GetTotalEmergencyAlliances() const {
 // Linux XP2 RVA 0x2c88d50
 int GameStats::GetTotalFreeCities() const {
     return m_Stats.GetTotalFreeCities();
+}
+
+// Linux XP2 RVA 0x2c88cc0
+void * GameStats::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IGameStats1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

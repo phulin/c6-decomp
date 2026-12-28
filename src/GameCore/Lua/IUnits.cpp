@@ -1,3 +1,14 @@
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/ComponentIDValue.inl"
+#include "GameCore/Map/UnitContainer.inl"
+#include "Types/Vector.hpp"
+#include "Types/Functions.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Functions.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "GameCore/Lua/IUnit.hpp"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/PlotCoord.hpp"
@@ -35,6 +46,10 @@ int32 IUnits::lAreUnitsInPlot(lua_State * L) {
     lua_pushboolean(L, GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr) && GameCore::Context::Globals::GetMap()->GetUnits().GetUnitCount(plotCoord) > 0);
     return 1;
 }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
 
 } // namespace GameCore::Lua
 

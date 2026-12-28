@@ -120,6 +120,10 @@ namespace GameCore::Cache::Lua {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x278d230
 int32 IGameEras::lGetPlayerActiveCommemorations(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -131,16 +135,13 @@ int32 IGameEras::lGetPlayerActiveCommemorations(lua_State * L) {
     if (size2 > 0) {
         auto* begin2 = vector.begin();
         auto* end2 = vector.end();
-        if (begin2 != end2) {
-            GameCore::CommemorationTypes * it2 = begin2;
-            int i2 = 1;
-            do {
-                lua_pushinteger(L, static_cast<int>(*it2));
-                lua_rawseti(L, -2, i2);
-                ++it2;
-                ++i2;
-            } while (end2 != &it2[1]);
-            return 1;
+        GameCore::CommemorationTypes * it2 = begin2;
+        int i2 = 1;
+        while (end2 != it2) {
+            lua_pushinteger(L, static_cast<int>(*it2));
+            lua_rawseti(L, -2, i2);
+            ++it2;
+            ++i2;
         }
         return 1;
     }
@@ -158,16 +159,13 @@ int32 IGameEras::lGetPlayerCommemorateChoices(lua_State * L) {
     if (size2 > 0) {
         auto* begin2 = vector.begin();
         auto* end2 = vector.end();
-        if (begin2 != end2) {
-            GameCore::CommemorationTypes * it2 = begin2;
-            int i2 = 1;
-            do {
-                lua_pushinteger(L, static_cast<int>(*it2));
-                lua_rawseti(L, -2, i2);
-                ++it2;
-                ++i2;
-            } while (end2 != &it2[1]);
-            return 1;
+        GameCore::CommemorationTypes * it2 = begin2;
+        int i2 = 1;
+        while (end2 != it2) {
+            lua_pushinteger(L, static_cast<int>(*it2));
+            lua_rawseti(L, -2, i2);
+            ++it2;
+            ++i2;
         }
         return 1;
     }
@@ -185,16 +183,13 @@ int32 IGameEras::lGetPlayerComplimentChoices(lua_State * L) {
     if (size2 > 0) {
         auto* begin2 = vector.begin();
         auto* end2 = vector.end();
-        if (begin2 != end2) {
-            int * it2 = begin2;
-            int i2 = 1;
-            do {
-                lua_pushinteger(L, *it2);
-                lua_rawseti(L, -2, i2);
-                ++it2;
-                ++i2;
-            } while (end2 != &it2[1]);
-            return 1;
+        int * it2 = begin2;
+        int i2 = 1;
+        while (end2 != it2) {
+            lua_pushinteger(L, *it2);
+            lua_rawseti(L, -2, i2);
+            ++it2;
+            ++i2;
         }
         return 1;
     }

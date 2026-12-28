@@ -1,3 +1,4 @@
+#include "auto/GameCore/Map/Territory/Container.inl"
 #include "GameCore/Lua/IMapTerritory.hpp"
 #include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
@@ -34,6 +35,10 @@ int32 IMapTerritories::lMembers(lua_State * L) {
     hks_pushnamedcclosure(L, GameCore::Lua::IMapTerritories::lMembersAux, 0, "IMapTerritories::lMembersAux", 0);
     return 1;
 }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
 
 } // namespace GameCore::Lua
 

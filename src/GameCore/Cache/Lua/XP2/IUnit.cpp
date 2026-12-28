@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Unit/Instance.inl"
 #include "GameCore/Cache/Lua/IUnitRockBand.hpp"
 #include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Lua/XP2/IUnit.hpp"
@@ -25,6 +26,10 @@ void IUnit::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetUpgradeResourceCost, 0, "lGetUpgradeResourceCost", 0);
     lua_setfield(L, t, "GetUpgradeResourceCost");
 }
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
 
 } // namespace GameCore::Cache::Lua::XP2
 

@@ -34,25 +34,26 @@ void IPlayerImprovements::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27a4f30
 int32 IPlayerImprovements::lGetImprovementPlots(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     if (instance) {
-        ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u>> vector;
+        Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > vector;
         instance->GetImprovementPlots(vector);
         lua_createtable(L, vector.size(), 0);
         auto* begin2 = vector.begin();
         auto* end2 = vector.end();
-        if (begin2 != end2) {
-            int * it2 = begin2;
-            int i2 = 1;
-            do {
-                lua_pushinteger(L, *it2);
-                lua_rawseti(L, -2, i2);
-                ++it2;
-                ++i2;
-            } while (end2 != &it2[1]);
-            return 1;
+        int * it2 = begin2;
+        int i2 = 1;
+        while (end2 != it2) {
+            lua_pushinteger(L, *it2);
+            lua_rawseti(L, -2, i2);
+            ++it2;
+            ++i2;
         }
         return 1;
     }

@@ -93,6 +93,10 @@ int32 IAutoplayManager::lSetReturnAsPlayer(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ca0680
 int32 IAutoplayManager::lSetObserveAsPlayer(lua_State * L) {
     GameCore::PlayerTypes result;

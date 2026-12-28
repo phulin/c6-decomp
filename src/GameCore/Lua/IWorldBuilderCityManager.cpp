@@ -1,3 +1,10 @@
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#include "auto/GameCore/Map/Functions.inl"
+#include "GameCore/Map/IInstanceIsPlot.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/Functions.hpp"
+#include "auto/GameCore/WorldBuilder/ValueEntry.inl"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Player/ComponentIDValue.inl"
@@ -97,6 +104,107 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d3fb80
+void IWorldBuilderCityManager::PushRequirementsResults(lua_State * L, GameCore::Requirements::Results * pResults) {
+    lua_createtable(L, 0, 0);
+    lua_pushboolean(L, pResults->MeetsRequirements);
+    lua_setfield(L, -2, "MeetsRequirements");
+    lua_pushboolean(L, pResults->FullFailure);
+    lua_setfield(L, -2, "FullFailure");
+    lua_pushboolean(L, pResults->bInProgress);
+    lua_setfield(L, -2, "bInProgress");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededBuilding));
+    lua_setfield(L, -2, "NeededBuilding");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededMissingBuilding));
+    lua_setfield(L, -2, "NeededMissingBuilding");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededCivic));
+    lua_setfield(L, -2, "NeededCivic");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededDistrict));
+    lua_setfield(L, -2, "NeededDistrict");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededAdjacentDistrict));
+    lua_setfield(L, -2, "NeededAdjacentDistrict");
+    lua_pushinteger(L, pResults->NeededPopulation);
+    lua_setfield(L, -2, "NeededPopulation");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededTech));
+    lua_setfield(L, -2, "NeededTech");
+    lua_pushboolean(L, pResults->AlreadyExists);
+    lua_setfield(L, -2, "AlreadyExists");
+    lua_pushboolean(L, pResults->IsOccupied);
+    lua_setfield(L, -2, "IsOccupied");
+    lua_pushboolean(L, pResults->DistrictIsPillaged);
+    lua_setfield(L, -2, "DistrictIsPillaged");
+    lua_pushboolean(L, pResults->LocationIsContaminated);
+    lua_setfield(L, -2, "LocationIsContaminated");
+    lua_pushboolean(L, pResults->DistrictIsOccupied);
+    lua_setfield(L, -2, "DistrictIsOccupied");
+    lua_pushboolean(L, pResults->NeedsGreatWorkBuilding);
+    lua_setfield(L, -2, "NeedsGreatWorldBuilding");
+    lua_pushboolean(L, pResults->NeedsPlayerRelicSlot);
+    lua_setfield(L, -2, "NeedsPlayerRelicSlot");
+    lua_pushboolean(L, pResults->NeedsPantheon);
+    lua_setfield(L, -2, "Needs Pantheon");
+    lua_pushnumber(L, static_cast<double>(pResults->NeededGold.AsFloat()));
+    lua_setfield(L, -2, "NeededGold");
+    lua_pushboolean(L, pResults->NeedsOwnTile);
+    lua_setfield(L, -2, "NeedsOwnTile");
+    lua_pushboolean(L, pResults->NeedsUnownedTile);
+    lua_setfield(L, -2, "NeedsUnownedTile");
+    lua_pushboolean(L, pResults->NeedsEnemyTerritory);
+    lua_setfield(L, -2, "NeedsEnemyTerritory");
+    lua_pushboolean(L, pResults->NeedsNonHostileTerritory);
+    lua_setfield(L, -2, "NeedsNonHostileTerritory");
+    lua_pushboolean(L, pResults->NeedsCityStateTerritory);
+    lua_setfield(L, -2, "NeedsCityStateTerritory");
+    lua_pushboolean(L, pResults->NeedsSuzerainTerritory);
+    lua_setfield(L, -2, "NeedsSuzerainTerritory");
+    lua_pushboolean(L, pResults->NeedsAdjacentOwnedTile);
+    lua_setfield(L, -2, "NeedsAdjacentOwnedTile");
+    lua_pushboolean(L, pResults->NeedsVisibleLuxury);
+    lua_setfield(L, -2, "NeedsVisibleLuxury");
+    lua_pushboolean(L, pResults->NeedsNoMilitaryUnit);
+    lua_setfield(L, -2, "NeedsNoMilitaryUnit");
+    lua_pushboolean(L, pResults->NeedsMilitaryUnit);
+    lua_setfield(L, -2, "NeedsMilitaryUnit");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededDomainType));
+    lua_setfield(L, -2, "NeededDomainType");
+    lua_pushboolean(L, pResults->NeedsAdjacentBarbarian);
+    lua_setfield(L, -2, "NeedsAdjacentBarbarian");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededMilitaryFormationType));
+    lua_setfield(L, -2, "NeedsMilitaryFormationType");
+    lua_pushboolean(L, pResults->NeedsIncompleteSpaceRaceProject);
+    lua_setfield(L, -2, "NeedsIncompleteSpaceRaceProject");
+    lua_pushboolean(L, pResults->NeedsAdjacentMountain);
+    lua_setfield(L, -2, "NeedsAdjacentMountain");
+    lua_pushboolean(L, pResults->NeedsOnOrAdjacentNaturalWonder);
+    lua_setfield(L, -2, "NeedsOnOrAdjacentNaturalWonder");
+    lua_pushinteger(L, static_cast<int>(pResults->NeedsOnOrAdjacentFeatureType));
+    lua_setfield(L, -2, "NeedsOnOrAdjacentFeatureType");
+    lua_pushinteger(L, static_cast<int>(pResults->NeedsCityGreatWorkObjectType));
+    lua_setfield(L, -2, "NeedsCityGreatWorkObjectType");
+    lua_pushboolean(L, pResults->NeedsIncompleteWonder);
+    lua_setfield(L, -2, "NeedsIncompleteWonder");
+    lua_pushboolean(L, pResults->NeedsUnitCanGainExperience);
+    lua_setfield(L, -2, "NeedsUnitCanGainExperience");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededBuildingTheSecond));
+    lua_setfield(L, -2, "NeededBuildingTheSecond");
+    lua_pushinteger(L, static_cast<int>(pResults->NeededBuildingTheThird));
+    lua_setfield(L, -2, "NeededBuildingTheThird");
+    lua_pushboolean(L, pResults->NeedsDifferentOwnerTile);
+    lua_setfield(L, -2, "NeedsDifferentOwnerTile");
+    lua_pushboolean(L, pResults->NeedsResources);
+    lua_setfield(L, -2, "NeedsResources");
+    lua_pushboolean(L, pResults->NeedsLocation);
+    lua_setfield(L, -2, "NeedsLocation");
+    lua_pushboolean(L, pResults->NeedsNotPlayed);
+    lua_setfield(L, -2, "NeedsNotPlayed");
+    lua_pushboolean(L, pResults->NeedsUnitName);
+    lua_setfield(L, -2, "NeedsUnitName");
+}
+
 // Linux XP2 RVA 0x2d3f000
 int32 IWorldBuilderCityManager::lCreate(lua_State * L) {
     GetInstance(L, 1, true);
@@ -177,6 +285,32 @@ int32 IWorldBuilderCityManager::lGetCity(lua_State * L) {
         return 0;
     }
     return 0;
+}
+
+// Linux XP2 RVA 0x2d3f2d0
+int32 IWorldBuilderCityManager::lGetPlotOwner(lua_State * L) {
+    auto& instance = GameCore::Map::GetInstance();
+    GameCore::PlotCoord plotCoord;
+    if (lua_gettop(L) >= 2) {
+        int intValue;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, &intValue) && instance.IsPlot(plotCoord)) {
+            auto* plot = instance.GetPlot(plotCoord);
+            if (plot && plot->IsOwned()) {
+                lua_createtable(L, 0, 2);
+                lua_pushinteger(L, static_cast<int>(plot->GetOwner()));
+                lua_setfield(L, -2, "PlayerID");
+                lua_pushinteger(L, plot->GetCityAttributes().GetOwningCity().GetID());
+                lua_setfield(L, -2, "CityID");
+                return 1;
+            }
+            lua_pushnil(L);
+            return 1;
+        }
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_pushnil(L);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2d3f0d0

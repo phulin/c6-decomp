@@ -1,3 +1,14 @@
+#include "auto/GameAttribute.inl"
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Player/Techs.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
@@ -79,6 +90,31 @@ void Manager::OnResearchYieldChangedByCity(uint hEvent, const GameCore::Events::
 
 namespace GameCore::Cache::PlayerTechs::EventStream {
 
+} // namespace GameCore::Cache::PlayerTechs::EventStream
+
+namespace GameCore::Cache::PlayerTechs::EventStream {
+
+// Linux XP2 RVA 0x27ed410
+uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    auto& value = ms_aEventInstances[static_cast<unsigned int>(alloc)];
+    value.data.m_ePlayer = pkPlayer->GetID();
+    auto& techs = pkPlayer->GetTechs();
+    GameCore::Cache::Player::Techs::Fill(&techs, value.data.m_kValues, true);
+    GameCore::Cache::Player::Techs::GetTurnsLeftForTechs(&techs, value.data.m_TurnsLeftForTech, value.data.m_kValues.m_ScienceYield.Value());
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x27ed370
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x3a22caec;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27ed610
 void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     const auto player = pkEventData->kUnit1.GetPlayer();
@@ -111,6 +147,44 @@ void Manager::OnResearchCompleted(uint hEvent, const GameCore::Events::EventData
 // Linux XP2 RVA 0x27ed560
 void Manager::OnResearchQueueChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27ed4a0
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& techs = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditTechs();
+        techs.Update(value.data, true);
+        Destroy(uiID);
+    }
+}
+
+// Linux XP2 RVA 0x27ecde0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0xdca96e74, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x48062f97, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x4378a305, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchQueueChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xf621c5ac, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchCompleted), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x90fb33e4, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnGovernmentChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x862d3681, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnGovernmentChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x77838837, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnGovernmentChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x44855c91, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnGovernmentChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xd127ff37, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnGovernmentChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xd559f80d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnGovernmentChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x2b1ba0f8, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x53f22816, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x10419f1f, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xe66012a7, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xe808a01e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xc2f385c0, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x418bc436, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xef1e2348, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xd35e571d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchYieldChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xc08fc0f9, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnGoodyHutReward), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x486d648e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x6e63a083, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xf16721cf, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x8953f126, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
 }
 
 } // namespace GameCore::Cache::PlayerTechs::EventStream

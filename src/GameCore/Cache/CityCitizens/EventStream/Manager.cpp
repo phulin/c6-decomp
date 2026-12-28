@@ -1,3 +1,10 @@
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "GameCore/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/Manager.hpp"
@@ -51,6 +58,23 @@ void Manager::OnCityCitizensCacheUpdate(const GameCore::Events::CacheEventData &
         Process(kEvent.kStreamID.uiID);
         return;
     }
+}
+
+} // namespace GameCore::Cache::CityCitizens::EventStream
+
+namespace GameCore::Cache::CityCitizens::EventStream {
+
+// Linux XP2 RVA 0x2710a10
+void Manager::OnFocusChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x878f03af, add));
+}
+
+// Linux XP2 RVA 0x27107c0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0xe808a01e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityCitizens::EventStream::Manager::OnFocusChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityCitizens::EventStream::Manager::OnCityCitizensCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x67001fe1, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityCitizens::EventStream::Manager::OnFocusChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityCitizens::EventStream::Manager::OnCityCitizensCacheUpdate));
 }
 
 } // namespace GameCore::Cache::CityCitizens::EventStream

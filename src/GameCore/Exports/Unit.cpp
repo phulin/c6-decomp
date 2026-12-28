@@ -1,3 +1,5 @@
+#include "GameCore/Exports/UnitExperience.hpp"
+#include "auto/GameCore/Unit/Operations/BaseHandler.inl"
 #include "auto/GameCore/Cache/Unit/Instance.inl"
 #include "GameCore/Unit/IInstanceComponentID.inl"
 #include "GameCore/Player/Functions.hpp"
@@ -199,6 +201,10 @@ GameCore::Player::UnitID Unit::GetComponentID() const {
     if (m_pkUnit) return m_pkUnit->GetComponentID();
     return m_pkCacheUnit->GetComponentID();
 }
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c93be0
 GameCore::Unit::Operations::Types::TypeHash Unit::GetOperationType() const {

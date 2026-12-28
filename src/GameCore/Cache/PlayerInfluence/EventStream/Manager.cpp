@@ -1,3 +1,14 @@
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Player/Influence.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
@@ -65,12 +76,31 @@ namespace GameCore::Cache::PlayerInfluence::EventStream {
 
 namespace GameCore::Cache::PlayerInfluence::EventStream {
 
+} // namespace GameCore::Cache::PlayerInfluence::EventStream
+
+namespace GameCore::Cache::PlayerInfluence::EventStream {
+
+// Linux XP2 RVA 0x27e06e0
+uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
+    GameCore::Cache::PlayerInfluence::EventStream::Entry entry;
+    entry.m_ePlayer = pkPlayer->GetID();
+    GameCore::Cache::Player::Influence::Fill(&pkPlayer->GetInfluence(), &entry.m_kVariants);
+    return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerInfluence::EventStream::Entry>(entry)));
+}
+
+// Linux XP2 RVA 0x27e0640
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x2c0ff2f9;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27e0830
 void Manager::OnInfluenceChangedByCity(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
-    if (pkEventData->kCity1.IsValid()) {
-        PublishInfluenceCacheUpdate(hEvent, pkEventData->kCity1.GetPlayer());
-        return;
-    }
+    if (pkEventData->kCity1.IsValid()) PublishInfluenceCacheUpdate(hEvent, pkEventData->kCity1.GetPlayer());
 }
 
 // Linux XP2 RVA 0x27e0800
@@ -81,6 +111,30 @@ void Manager::OnLevyCounterChanged(uint hEvent, const GameCore::Events::EventDat
 // Linux XP2 RVA 0x27e07d0
 void Manager::OnInfluenceChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishInfluenceCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27e0750
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& influence = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditInfluence();
+        influence.Update(value.data, true);
+        Destroy(uiID);
+    }
+}
+
+// Linux XP2 RVA 0x27e03c0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0xd35e571d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnInfluenceChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x65c1d0a2, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnInfluenceChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xf2f69b23, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnLevyCounterChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x133d411c, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnDiplomacyPairUpdated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x8b3bf96, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnDiplomacyPairUpdated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x892f171c, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnDiplomacyPairUpdated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x7dddaff1, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnDiplomacyPairUpdated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x41d2c9c0, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnDiplomacyPairUpdated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x2b1ba0f8, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnInfluenceChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x29115d4a, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnInfluenceChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluence::EventStream::Manager::OnPlayerInfluenceCacheUpdate));
 }
 
 } // namespace GameCore::Cache::PlayerInfluence::EventStream

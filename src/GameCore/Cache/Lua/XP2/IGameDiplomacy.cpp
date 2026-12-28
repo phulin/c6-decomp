@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Game/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Game/DiplomaticRelations.hpp"
@@ -28,6 +29,10 @@ void IGameDiplomacy::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetGrievanceChangeTooltip, 0, "lGetGrievanceChangeTooltip", 0);
     lua_setfield(L, t, "GetGrievanceChangeTooltip");
 }
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
 
 } // namespace GameCore::Cache::Lua::XP2
 

@@ -1,3 +1,32 @@
+#include "auto/GameCore/Cache/Map/EventStream/PlotPropertiesEntry.inl"
+#include "GameCore/Cache/Map/EventStream/Type.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "auto/GameCore/Map/Player/Visibility/Instance.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Functions.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Reflection/Constants1.hpp"
+#include "GameCore/Cache/Map/Plot/Instance.hpp"
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "GameCore/Map/Plot/Reflection/Variants1.hpp"
+#include "GameCore/Map/Plot/Reflection/CacheVariants1.hpp"
+#include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "auto/GameCore/Map/IInstance.inl"
+#include "GameCore/Map/PlotIndex.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/PlotCoord.hpp"
@@ -164,15 +193,90 @@ void Manager::OnResourceRemovedFromMap(uint hEvent, const GameCore::Events::Even
 
 namespace GameCore::Cache::Map::EventStream {
 
+} // namespace GameCore::Cache::Map::EventStream
+
+namespace GameCore::Cache::Map::EventStream {
+
+// Linux XP2 RVA 0x27bc750
+uint Manager::Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, uint uiPlotIndex, uint hKey, ::Data::VariantContainer * pkProperties) {
+    if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(-320260489)) {
+        GameCore::Cache::Map::EventStream::PlotPropertiesEntry plotPropertiesEntry;
+        plotPropertiesEntry.m_eCommand = eCommand;
+        plotPropertiesEntry.m_hKey = hKey;
+        plotPropertiesEntry.m_uiPlotIndex = uiPlotIndex;
+        plotPropertiesEntry.m_pkProperties = pkProperties;
+        return static_cast<uint>(ms_aPlotPropertiesEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>(plotPropertiesEntry)));
+    }
+    return 0xffffffff;
+}
+
+// Linux XP2 RVA 0x27bc890
+uint Manager::Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::PlotAppealEntry && kEntry) {
+    if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(-1160119847)) return static_cast<uint>(ms_aPlotAppealEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotAppealEntry>(kEntry)));
+    return 0xffffffff;
+}
+
+// Linux XP2 RVA 0x27bca90
+void Manager::Destroy(GameCore::Cache::Map::EventStream::Type eType, uint uiID) {
+    if (eType <= static_cast<GameCore::Cache::Map::EventStream::Type>(-320260490)) {
+        if (eType != static_cast<GameCore::Cache::Map::EventStream::Type>(-1511087680)) {
+            if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(-1160119847)) {
+                GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotAppealEntry>, 512> >(ms_aPlotAppealEventInstances, uiID);
+                return;
+            }
+            return;
+        }
+        GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::VisibilityEntry>, 640> >(ms_aVisibilityEventInstances, uiID);
+        return;
+    }
+    if (eType != static_cast<GameCore::Cache::Map::EventStream::Type>(-320260489)) {
+        if (eType == static_cast<GameCore::Cache::Map::EventStream::Type>(2010226114)) {
+            GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotEntry>, 1408> >(ms_aPlotEventInstances, uiID);
+            return;
+        }
+        return;
+    }
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::EventStream::PlotPropertiesEntry>, 768> >(ms_aPlotPropertiesEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27bc490
+const char * Manager::GetName() const {
+    return "Map";
+}
+
+// Linux XP2 RVA 0x27bc4a0
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x77d19dc2;
+    kList.back().m_uiAllocated = ms_aPlotEventInstances.size();
+    kList.back().m_uiReserved = ms_aPlotEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aPlotEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aPlotEventInstances.max_allocated();
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xece93677;
+    kList.back().m_uiAllocated = ms_aPlotPropertiesEventInstances.size();
+    kList.back().m_uiReserved = ms_aPlotPropertiesEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aPlotPropertiesEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aPlotPropertiesEventInstances.max_allocated();
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xbad9f9d9;
+    kList.back().m_uiAllocated = ms_aPlotAppealEventInstances.size();
+    kList.back().m_uiReserved = ms_aPlotAppealEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aPlotAppealEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aPlotAppealEventInstances.max_allocated();
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xa5eea1c0;
+    kList.back().m_uiAllocated = ms_aVisibilityEventInstances.size();
+    kList.back().m_uiReserved = ms_aVisibilityEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aVisibilityEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aVisibilityEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27bcca0
 void Manager::OnImprovementVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventVariantMap) {
         const auto playerOrLocalObserver = GameCore::Cache::Map::EventStream::GetPlayerOrLocalObserver(pkEventVariantMap);
-        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) {
-            PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(-140290353));
-            return;
-        }
-        return;
+        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(-140290353));
     }
 }
 
@@ -180,11 +284,7 @@ void Manager::OnImprovementVisibilityChanged(uint hEvent, const GameCore::Events
 void Manager::OnPlotVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventVariantMap) {
         const auto playerOrLocalObserver = GameCore::Cache::Map::EventStream::GetPlayerOrLocalObserver(pkEventVariantMap);
-        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) {
-            PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(288690214));
-            return;
-        }
-        return;
+        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(288690214));
     }
 }
 
@@ -192,11 +292,7 @@ void Manager::OnPlotVisibilityChanged(uint hEvent, const GameCore::Events::Event
 void Manager::OnResourceVisibilityChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     if (pkEventVariantMap) {
         const auto playerOrLocalObserver = GameCore::Cache::Map::EventStream::GetPlayerOrLocalObserver(pkEventVariantMap);
-        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) {
-            PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(-780130161));
-            return;
-        }
-        return;
+        if (playerOrLocalObserver == GameCore::Cache::Context::GetLocalObserver()) PublishVisibilityCacheUpdate(hEvent, static_cast<GameCore::Cache::Map::EventStream::Command>(3), pkEventData->kLocation, playerOrLocalObserver, static_cast<GameCore::VisibilityLayerTypes>(-780130161));
     }
 }
 
@@ -224,9 +320,38 @@ void Manager::PublishAdjacentMapPlotImprovementYieldCacheUpdate(uint hEvent, con
                 }
             }
             ++i2;
-        } while ((i2 + 1) != 6);
-        return;
+        } while (i2 != 6);
     }
+}
+
+// Linux XP2 RVA 0x27bbe40
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x195088c7, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnResourceAddedToMap), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x265857f7, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnResourceRemovedFromMap), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x8c087865, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnResourceChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x9aea8529, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnResourceVisibilityChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xe5b20b82, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnImprovementAddedToMap), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xb1a27578, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnImprovementRemovedFromMap), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x30ae2a3d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnImprovementChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xf391d7b3, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnImprovementVisibilityChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x827289e6, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotVisibilityChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x24a71ff8, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotStateChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x13ae3a55, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotTerrainChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x9aeed0e9, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotMarkerChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xf4fe1b62, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotOwnershipChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x67001fe1, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotWorkersChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x2d1591e5, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotRiversChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x932ee748, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotRiversChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x1ee4173a, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotCliffsChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xbad6985f, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotCliffsChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xb39c906a, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotFeatureChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xda20b653, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotFeatureChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x6195d70f, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotPropertyChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x73d763a3, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotPassabilityChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x359703a2, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnPlotAppealChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x5d0f4014, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnRouteAddedToMap), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xc197426a, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnRouteRemovedFromMap), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x7b65ff2e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::EventStream::Manager::OnRouteChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::EventStream::Manager::OnMapPlotCacheUpdate));
 }
 
 } // namespace GameCore::Cache::Map::EventStream

@@ -1,3 +1,5 @@
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/GovernorPromotionTypes.hpp"
 #include "GameCore/Player/ComponentIDValue.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "auto/GameCore/Cache/Player/Manager.inl"
@@ -52,6 +54,10 @@ namespace GameCore::Cache::Governor {
 namespace GameCore::Cache::Governor {
 Instance::Instance() = default;
 }
+
+namespace GameCore::Cache::Governor {
+
+} // namespace GameCore::Cache::Governor
 
 namespace GameCore::Cache::Governor {
 

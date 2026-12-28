@@ -1,3 +1,6 @@
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Diplomacy/Statement/Types/Type.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Diplomacy/Session/CommandTypes/Type.hpp"
 #include "GameCore/Diplomacy/Session/Functions.hpp"
@@ -77,9 +80,41 @@ namespace GameCore::Cache::Lua {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x2780e40
 int32 IDiplomacyManager::lAddCommand(lua_State * L) {
     lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddCommand(lua_tointeger(L, 1), static_cast<GameCore::Diplomacy::Session::CommandTypes::Type>(lua_tointeger(L, 2)), static_cast<GameCore::PlayerTypes>((lua_gettop(L) >= 3 ? lua_tointeger(L, 3) : -1)), nullptr));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2780eb0
+int32 IDiplomacyManager::lAddResponse(lua_State * L) {
+    HksInteger result;
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    if (lua_isnumber(L, 3) != 0) {
+        result = lua_tointeger(L, 3);
+    } else {
+        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0);
+    }
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddResponse(value, static_cast<GameCore::PlayerTypes>(value2), result, nullptr));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2780f40
+int32 IDiplomacyManager::lAddStatement(lua_State * L) {
+    HksInteger result;
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    if (lua_isnumber(L, 3) != 0) {
+        result = lua_tointeger(L, 3);
+    } else {
+        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0xffffffff);
+    }
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::AddStatement(value, static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::Statement::Types::Type>(result), nullptr));
     return 1;
 }
 
@@ -110,6 +145,20 @@ int32 IDiplomacyManager::lFindReasonAgendaTextKey(lua_State * L) {
     }
     buffer = reasonAgendaTextKey.toUTF8();
     lua_pushstring(L, buffer.c_str());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2780db0
+int32 IDiplomacyManager::lRequestSession(lua_State * L) {
+    HksInteger result;
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    if (lua_isnumber(L, 3) != 0) {
+        result = lua_tointeger(L, 3);
+    } else {
+        result = (lua_isstring(L, 3) != 0 ? GameCore::Utilities::MakeHash(lua_tostring(L, 3)) : 0xffffffff);
+    }
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::RequestSession(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::Diplomacy::Statement::Types::Type>(result), nullptr));
     return 1;
 }
 

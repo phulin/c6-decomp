@@ -1,3 +1,6 @@
+#include "auto/GameCore/Player/Religion.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/FixedPoint.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -57,3 +60,32 @@ void * PlayerReligion::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90200
+void PlayerReligion::FillCache(GameCore::PlayerReligion::Reflection::Variants1 * pkBuffer) const {
+    pkBuffer->m_xFaithYield = m_pkPlayerReligion->GetFaithYield();
+    pkBuffer->m_xFaithBalance = m_pkPlayerReligion->GetFaithBalance();
+    pkBuffer->m_eReligion = m_pkPlayerReligion->GetReligionTypeCreated();
+    pkBuffer->m_ePantheonBelief = m_pkPlayerReligion->GetPantheon();
+    pkBuffer->m_bHasReligiousFoundingUnit = m_pkPlayerReligion->HasReligiousFoundingUnit();
+    pkBuffer->m_bHasLaunchedInquisition = m_pkPlayerReligion->HasLaunchedInquisition();
+    pkBuffer->m_eReligionMajorityOfCities = m_pkPlayerReligion->GetReligionInMajorityOfCities();
+    pkBuffer->m_iGetNumBeliefsEarned = m_pkPlayerReligion->GetNumBeliefsEarned();
+    pkBuffer->m_bCanCreatePantheon = m_pkPlayerReligion->CanCreatePantheon(true);
+}
+
+// Linux XP2 RVA 0x2c90080
+GameCore::FixedPoint PlayerReligion::GetFaithBalance() const {
+    if (m_pkPlayerReligion) return m_pkPlayerReligion->GetFaithBalance();
+    return m_pkCachePlayerReligion->GetFaithBalance();
+}
+
+// Linux XP2 RVA 0x2c90050
+GameCore::FixedPoint PlayerReligion::GetFaithYield() const {
+    if (m_pkPlayerReligion) return m_pkPlayerReligion->GetFaithYield();
+    return m_pkCachePlayerReligion->GetFaithYield();
+}
+
+} // namespace GameCore::Exports

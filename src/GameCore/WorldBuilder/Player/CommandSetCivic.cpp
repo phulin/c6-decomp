@@ -20,6 +20,10 @@ namespace GameCore::WorldBuilder::Player {
 
 namespace GameCore::WorldBuilder::Player {
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6d730
 bool CommandSetCivic::CanUndo() const {
     return IsValidPlayerID();
@@ -32,14 +36,8 @@ bool CommandSetCivic::CanRedo() const {
 
 // Linux XP2 RVA 0x2d6d780
 bool CommandSetCivic::IsValid() const {
-    if (m_eCivic != static_cast<GameCore::CivicTypes>(-1)) {
-        if (IsValidPlayer()) {
-            if (m_iProgress == m_iPrevProgress) return false;
-            return true;
-        }
-        return false;
-    }
-    return false;
+    if (m_eCivic == static_cast<GameCore::CivicTypes>(-1) || !IsValidPlayer() || m_iProgress == m_iPrevProgress) return false;
+    return true;
 }
 
 } // namespace GameCore::WorldBuilder::Player

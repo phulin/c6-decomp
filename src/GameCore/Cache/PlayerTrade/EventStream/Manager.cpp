@@ -1,3 +1,14 @@
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Player/Trade.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -58,9 +69,48 @@ namespace GameCore::Cache::PlayerTrade::EventStream {
 
 namespace GameCore::Cache::PlayerTrade::EventStream {
 
+} // namespace GameCore::Cache::PlayerTrade::EventStream
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
+
+// Linux XP2 RVA 0x27ef150
+uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
+    GameCore::Cache::PlayerTrade::EventStream::Entry entry;
+    entry.m_ePlayer = pkPlayer->GetID();
+    GameCore::Cache::Player::Trade::Fill(&pkPlayer->GetTrade(), &entry.m_kVariants);
+    return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTrade::EventStream::Entry>(entry)));
+}
+
+// Linux XP2 RVA 0x27ef200
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xac098bf9;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27ef320
 void Manager::OnTradeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishTradeCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27ef2a0
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& trade = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditTrade();
+        trade.Update(value.data, true);
+        Destroy(uiID);
+    }
+}
+
+// Linux XP2 RVA 0x27ef070
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x5d706996, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xa5423bfe, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x39a17bf7, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
 }
 
 } // namespace GameCore::Cache::PlayerTrade::EventStream

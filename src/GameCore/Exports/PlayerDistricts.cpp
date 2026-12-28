@@ -87,6 +87,10 @@ GameCore::Interfaces::IDistrict1 * PlayerDistricts::Find(GameCore::IDType id) co
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8f300
 uint PlayerDistricts::GetSize() const {
     if (m_pkPlayerDistricts) return m_pkPlayerDistricts->GetList().Size();

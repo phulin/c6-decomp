@@ -65,9 +65,21 @@ namespace GameCore::Cache::CityBuildQueue::EventStream {
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
 
+} // namespace GameCore::Cache::CityBuildQueue::EventStream
+
+namespace GameCore::Cache::CityBuildQueue::EventStream {
+
 // Linux XP2 RVA 0x270c470
 void Manager::OnBuildQueueChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, pkEventData->kCity1);
+}
+
+// Linux XP2 RVA 0x270c1b0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x2842ce14, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityBuildQueue::EventStream::Manager::OnBuildQueueChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityBuildQueue::EventStream::Manager::OnCityBuildQueueCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x4d2a6519, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityBuildQueue::EventStream::Manager::OnBuildQueueChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityBuildQueue::EventStream::Manager::OnCityBuildQueueCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x3182bc8e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityBuildQueue::EventStream::Manager::OnBuildQueueChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityBuildQueue::EventStream::Manager::OnCityBuildQueueCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x92492f56, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityBuildQueue::EventStream::Manager::OnBuildQueueChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityBuildQueue::EventStream::Manager::OnCityBuildQueueCacheUpdate));
 }
 
 } // namespace GameCore::Cache::CityBuildQueue::EventStream

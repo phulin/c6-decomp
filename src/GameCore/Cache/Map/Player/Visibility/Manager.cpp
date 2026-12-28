@@ -1,3 +1,5 @@
+#include "auto/GameCore/Cache/Map/Player/Visibility/Manager.inl"
+#include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
 #include "auto/GameCore/Cache/Player/Instance.inl"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.inl"
 #include "GameCore/Cache/Player/Functions.hpp"
@@ -159,5 +161,25 @@ namespace GameCore::Cache::Map::Player::Visibility {
 
 
 
+
+} // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x27f5c70
+bool Manager::IsVisibleToAnyHuman(int iPlotIndex) const {
+    for (auto& instance : GameCore::Cache::Player::Manager::GetInstance().GetAlive()) {
+        if (instance->IsHuman() && GetVisibility(instance->GetID()).GetVisibilityCount(iPlotIndex) > 0) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x27f5d00
+bool Manager::IsVisibleToAnyPlayer(int iPlotIndex) const {
+    for (auto& instance : GameCore::Cache::Player::Manager::GetInstance().GetAlive()) {
+        if (GetVisibility(instance->GetID()).GetVisibilityCount(iPlotIndex) > 0) return true;
+    }
+    return false;
+}
 
 } // namespace GameCore::Cache::Map::Player::Visibility

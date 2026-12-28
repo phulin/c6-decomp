@@ -294,6 +294,10 @@ int Serializer::PlayerIDToSerializedID(GameCore::PlayerTypes ePlayer) {
 
 namespace GameCore::WorldBuilder::Player {
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6fe60
 bool Serializer::Read(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
     ReadConfiguration(pkDatabase, *GameCore::Context::Globals::EditConfiguration());
@@ -309,7 +313,7 @@ bool Serializer::Write(GameCore::WorldBuilder::IDatabasePtr pkDatabase) {
     do {
         GameCore::WorldBuilder::Player::WritePlayer(pkDatabase, static_cast<GameCore::PlayerTypes>(i2));
         ++i2;
-    } while ((i2 + 1) != 64);
+    } while (i2 != 64);
     return true;
 }
 

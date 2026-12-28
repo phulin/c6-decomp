@@ -1,3 +1,7 @@
+#include "Lua/Table.inl"
+#include "GameCore/GameHistoryManager/Reflection/Moment1.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Cache/Lua/IGameHistoryManager.hpp"
 #include "Platform/Memory.hpp"
 #include "Lua/Table.hpp"
@@ -44,6 +48,10 @@ namespace GameCore::Cache::Lua {
 
 
 
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

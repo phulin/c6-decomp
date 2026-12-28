@@ -1,3 +1,5 @@
+#include "auto/GameCore/GameSummary/Instance.inl"
+#include "GameCore/Optional.hpp"
 #include "auto/GameCore/Player/Manager.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
@@ -61,6 +63,10 @@ int32 IHallofFame::lAdjustDataSetValue(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cc1e60
 int32 IHallofFame::lGetCityObject(lua_State * L) {
     auto* instance = EditInstance();
@@ -98,6 +104,23 @@ int32 IHallofFame::lGetCityObject(lua_State * L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2cc2dd0
+int32 IHallofFame::lGetDataSetValue(lua_State * L) {
+    const auto value2 = luaL_checkinteger(L, 1);
+    const auto value3 = luaL_checkinteger(L, 2);
+    auto& repository = EditInstance()->GetRepository();
+    auto* dataSet = repository.GetDataSet(value2);
+    if (dataSet) {
+        int value4 = 0;
+        if (dataSet->GetValue(value3, value4)) {
+            lua_pushinteger(L, value4);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x2cc1f20
 int32 IHallofFame::lGetPlayerObject(lua_State * L) {
     const auto playerID = GameCore::Lua::IPlayer::GetPlayerID(L, 1);
@@ -109,6 +132,41 @@ int32 IHallofFame::lGetPlayerObject(lua_State * L) {
             return 1;
         }
         return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cc2810
+int32 IHallofFame::lLookupDataPoint(lua_State * L) {
+    const auto value = luaL_checkinteger(L, 1);
+    auto& repository = EditInstance()->GetRepository();
+    auto* dataPoint = repository.GetDataPoint(value);
+    if (dataPoint) {
+        lua_createtable(L, 0, 6);
+        lua_pushstring(L, dataPoint->Id.c_str());
+        lua_setfield(L, -2, "DataPoint");
+        if (dataPoint->ObjectId != 0) {
+            lua_pushinteger(L, dataPoint->ObjectId);
+            lua_setfield(L, -2, "ObjectId");
+        }
+        if (!dataPoint->ValueType.empty()) {
+            lua_pushstring(L, dataPoint->ValueType.c_str());
+            lua_setfield(L, -2, "Type");
+        }
+        if (dataPoint->ValueNumeric.IsValid()) {
+            lua_pushinteger(L, dataPoint->ValueNumeric.Get());
+            lua_setfield(L, -2, "ValueNumeric");
+        }
+        if (!dataPoint->ValueString.empty()) {
+            lua_pushstring(L, dataPoint->ValueString.c_str());
+            lua_setfield(L, -2, "ValueString");
+        }
+        if (dataPoint->ValueObjectId != 0) {
+            lua_pushinteger(L, dataPoint->ValueObjectId);
+            lua_setfield(L, -2, "ValueObjectId");
+            return 1;
+        }
+        return 1;
     }
     return 0;
 }

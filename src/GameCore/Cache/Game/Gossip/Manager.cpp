@@ -75,6 +75,10 @@ namespace GameCore::Cache::Game::Gossip {
 
 namespace GameCore::Cache::Game::Gossip {
 
+} // namespace GameCore::Cache::Game::Gossip
+
+namespace GameCore::Cache::Game::Gossip {
+
 // Linux XP2 RVA 0x2756690
 GameCore::Cache::Game::Gossip::OccurrenceStringList & Manager::GetVisibleGossipStrings(GameCore::PlayerTypes eViewingPlayer, GameCore::PlayerTypes eViewedPlayer) {
     m_kCachedStrings.SetViewingPlayer(eViewingPlayer);

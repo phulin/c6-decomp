@@ -148,3 +148,12 @@ void Stopwatch::Log(const char* szMessage, double dtSeconds) {
 }
 
 } // namespace GameCore
+
+namespace GameCore {
+
+// Linux XP2 RVA 0x2d525d0
+void Stopwatch::SetLoggingDepth(int iDepth) {
+    ms_iLoggingDepth = iDepth;
+}
+
+} // namespace GameCore

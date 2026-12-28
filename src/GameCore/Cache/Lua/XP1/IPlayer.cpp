@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Player/Instance.inl"
 #include "GameCore/Cache/Lua/IPlayerGovernors.hpp"
 #include "GameCore/Cache/Lua/Functions.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
@@ -18,6 +19,10 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetGovernors, 0, "lGetGovernors", 0);
     lua_setfield(L, t, "GetGovernors");
 }
+
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
 
 } // namespace GameCore::Cache::Lua::XP1
 

@@ -458,6 +458,10 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cb3bf0
 int32 IGame::lUnlockAchievement(lua_State * L) {
     const auto value = luaL_checkinteger(L, 1);

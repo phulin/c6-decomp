@@ -24,6 +24,10 @@ namespace GameCore::WorldBuilder::Map {
 
 namespace GameCore::WorldBuilder::Map {
 
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
 // Linux XP2 RVA 0x2d5fe40
 bool CommandSetRevealed::CanRedo() const {
     return IsValidPlot();

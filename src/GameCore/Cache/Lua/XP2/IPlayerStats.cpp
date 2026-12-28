@@ -1,3 +1,4 @@
+#include "auto/TrackedValue.inl"
 #include "GameCore/Cache/Player/Stats.hpp"
 #include "GameCore/Cache/Lua/XP2/IPlayerStats.hpp"
 #include "Platform/Memory.hpp"
@@ -44,5 +45,15 @@ namespace GameCore::Cache::Lua::XP2 {
 
 
 
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2814170
+int32 IPlayerStats::lGetDiplomaticVictoryPoints(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetDiplomaticVictoryPoints().Value().AsInt());
+    return 1;
+}
 
 } // namespace GameCore::Cache::Lua::XP2

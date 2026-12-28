@@ -1,3 +1,4 @@
+#include "auto/GameCore/FreeCities/Manager.inl"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/Functions.hpp"
@@ -28,6 +29,10 @@ void IPlayerManager::Register(lua_State* L) {
     }
     RegisterMethods(L);
 }
+
+} // namespace GameCore::Lua::XP1
+
+namespace GameCore::Lua::XP1 {
 
 } // namespace GameCore::Lua::XP1
 

@@ -104,6 +104,10 @@ int32 IDealManager::lGetWorkingDeal(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cab280
 int32 IDealManager::lEnactWorkingDeal(lua_State * L) {
     int result;

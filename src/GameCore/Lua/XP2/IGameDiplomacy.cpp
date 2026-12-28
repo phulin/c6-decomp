@@ -41,6 +41,10 @@ namespace GameCore::Lua::XP2 {
 
 namespace GameCore::Lua::XP2 {
 
+} // namespace GameCore::Lua::XP2
+
+namespace GameCore::Lua::XP2 {
+
 // Linux XP2 RVA 0x2ceb5a0
 int32 IGameDiplomacy::lGetGrievanceChangePerTurn(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

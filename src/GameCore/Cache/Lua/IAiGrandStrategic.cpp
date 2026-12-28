@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/AI/GrandStrategic.inl"
 #include "GameCore/Cache/Lua/IAiGrandStrategic.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/AI/GrandStrategic.hpp"
@@ -29,6 +30,44 @@ void IAiGrandStrategic::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetCivicsRecommendations");
     hks_pushnamedcclosure(L, lGetTechRecommendations, 0, "lGetTechRecommendations", 0);
     lua_setfield(L, t, "GetTechRecommendations");
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x276ebd0
+int32 IAiGrandStrategic::lGetCivicsRecommendations(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto& recommendedCivicScores = instance->GetRecommendedCivicScores();
+    auto& recommendedCivics = instance->GetRecommendedCivics();
+    lua_createtable(L, recommendedCivicScores.size(), 0);
+    for (int i2 = 0; i2 < recommendedCivicScores.size(); ++i2) {
+        lua_createtable(L, 0, 2);
+        lua_pushinteger(L, recommendedCivics[i2]);
+        lua_setfield(L, -2, "CivicHash");
+        lua_pushinteger(L, recommendedCivicScores[i2]);
+        lua_setfield(L, -2, "CivicScore");
+        lua_rawseti(L, -2, i2 + 1);
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x276ecd0
+int32 IAiGrandStrategic::lGetTechRecommendations(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto& recommendedTechScores = instance->GetRecommendedTechScores();
+    auto& recommendedTechs = instance->GetRecommendedTechs();
+    lua_createtable(L, recommendedTechScores.size(), 0);
+    for (int i2 = 0; i2 < recommendedTechScores.size(); ++i2) {
+        lua_createtable(L, 0, 2);
+        lua_pushinteger(L, recommendedTechs[i2]);
+        lua_setfield(L, -2, "TechHash");
+        lua_pushinteger(L, recommendedTechScores[i2]);
+        lua_setfield(L, -2, "TechScore");
+        lua_rawseti(L, -2, i2 + 1);
+    }
+    return 1;
 }
 
 } // namespace GameCore::Cache::Lua

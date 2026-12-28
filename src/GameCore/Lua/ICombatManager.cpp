@@ -1,3 +1,16 @@
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/CombatTypes.hpp"
+#include "auto/GameCore/Combat/Results.inl"
+#include "GameCore/Combat/Results.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/PlotCoordOperations.inl"
+#include "GameCore/District/InstanceLocation.inl"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Combat/CombatMemberTypes.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "auto/GameCore/Unit/CInstance.inl"
+#include "GameCore/DomainTypes.hpp"
 #include "GameCore/Unit/IInstance.inl"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
@@ -49,6 +62,62 @@ namespace GameCore::Lua {
 } // namespace GameCore::Lua
 
 namespace GameCore::Lua {
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca7a20
+int32 ICombatManager::lCanAttackTarget(lua_State * L) {
+    bool result;
+    int result3;
+    int result2;
+    int result4;
+    int result5;
+    int result6;
+    auto* unitInstance = GameCore::Lua::Utility::GetUnitInstance(L, 1);
+    auto* districtInstance = GameCore::Lua::Utility::GetDistrictInstance(L, 1);
+    auto* unitInstance2 = GameCore::Lua::Utility::GetUnitInstance(L, 2);
+    auto* districtInstance2 = GameCore::Lua::Utility::GetDistrictInstance(L, 2);
+    const auto value = luaL_optinteger(L, 3, -1);
+    if (unitInstance) {
+        if (unitInstance2) {
+            auto& value2 = GameCore::Rules::Combat::Get();
+            const auto attackTarget = value2.CanAttackTarget(unitInstance, unitInstance2, static_cast<GameCore::CombatTypes>(value));
+            if (districtInstance2) {
+                auto& value3 = GameCore::Rules::Combat::Get();
+                result = value3.CanAttackTarget(unitInstance, districtInstance2, static_cast<GameCore::CombatTypes>(value)) || attackTarget;
+            } else {
+                result = attackTarget;
+            }
+            result2 = result;
+        } else {
+            if (!districtInstance2) {
+                result3 = 0;
+            } else {
+                auto& value4 = GameCore::Rules::Combat::Get();
+                result3 = (!value4.CanAttackTarget(unitInstance, districtInstance2, static_cast<GameCore::CombatTypes>(value)) ? 0 : 1);
+            }
+            result2 = result3;
+        }
+        result4 = result2;
+    } else {
+        result4 = 0;
+    }
+    if (districtInstance) {
+        if (unitInstance2) {
+            auto& value5 = GameCore::Rules::Combat::Get();
+            result5 = (!value5.CanAttackTarget(districtInstance, unitInstance2, static_cast<GameCore::CombatTypes>(value)) ? result4 : 1);
+        } else {
+            result5 = result4;
+        }
+        result6 = result5;
+    } else {
+        result6 = result4;
+    }
+    lua_pushboolean(L, result6);
+    return 1;
+}
 
 // Linux XP2 RVA 0x2ca6f30
 int32 ICombatManager::lGetBestInterceptor(lua_State * L) {

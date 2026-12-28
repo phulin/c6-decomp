@@ -42,6 +42,10 @@ int32 IPlayerVisibilityManager::lGetPlayerVisibility(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27aaa10
 int32 IPlayerVisibilityManager::lIsVisibleToNonOwner(lua_State * L) {
     auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 2, true);

@@ -1,3 +1,14 @@
+#include "auto/GameCore/Map/Functions.inl"
+#include "GameCore/DirectionTypes.hpp"
+#include "GameCore/WorldBuilder/Command/IResultCode.hpp"
+#include "GameCore/Map/Plot/ContinentAccess.inl"
+#include "GameCore/Lua/IMapTerrainBuilder.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/WorldBuilder/ValueEntry.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Map/Properties/Types.hpp"
+#include "GameCore/RouteTypes.hpp"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/PlotCoord.hpp"
@@ -95,6 +106,10 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2d43470
 int32 IWorldBuilderMapManager::lCanPlaceImprovement(lua_State * L) {
     bool result;
@@ -145,6 +160,116 @@ int32 IWorldBuilderMapManager::lCanPlaceResource(lua_State * L) {
     }
     lua_pushboolean(L, result2);
     return 1;
+}
+
+// Linux XP2 RVA 0x2d42d00
+int32 IWorldBuilderMapManager::lDoesPlotBorderRiver(lua_State * L) {
+    GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    const auto value = lua_gettop(L);
+    int intValue;
+    lua_pushboolean(L, GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, value - 2, &intValue) && GameCore::WorldBuilder::Map::Manager::GetInstance().DoesPlotBorderRiver(plotCoord));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d42d80
+int32 IWorldBuilderMapManager::lEditCliff(lua_State * L) {
+    bool result;
+    int result2;
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 4) {
+        GameCore::PlotCoord plotCoord;
+        const auto value = lua_gettop(L);
+        int intValue;
+        if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, value - 2, &intValue)) {
+            const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, intValue);
+            const auto value2 = lua_toboolean(L, intValue + 1);
+            const auto value3 = lua_gettop(L);
+            auto& instance = GameCore::WorldBuilder::Map::Manager::GetInstance();
+            result = instance.EditCliff(value2, plotCoord, static_cast<GameCore::DirectionTypes>(numberOrHash), (value3 >= 5 ? lua_toboolean(L, (intValue + 1) + 1) : 0));
+        } else {
+            result = false;
+        }
+        result2 = result;
+    } else {
+        result2 = 0;
+    }
+    lua_pushboolean(L, result2);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d42bf0
+int32 IWorldBuilderMapManager::lEditRiver(lua_State * L) {
+    bool result;
+    int result3;
+    GameCore::WorldBuilder::Command::IResultCode result2;
+    int result4;
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 4) {
+        GameCore::PlotCoord plotCoord;
+        const auto value = lua_gettop(L);
+        int intValue;
+        if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, value - 2, &intValue)) {
+            const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, intValue);
+            const auto value2 = lua_toboolean(L, intValue + 1);
+            const auto value3 = lua_gettop(L);
+            auto& instance = GameCore::WorldBuilder::Map::Manager::GetInstance();
+            const auto river = instance.EditRiver(value2, plotCoord, static_cast<GameCore::DirectionTypes>(numberOrHash), (value3 >= 5 ? lua_toboolean(L, (intValue + 1) + 1) : 0));
+            result = river == static_cast<GameCore::WorldBuilder::Command::IResultCode>(0);
+            result2 = river;
+        } else {
+            result = false;
+            result2 = static_cast<GameCore::WorldBuilder::Command::IResultCode>(0);
+        }
+        result3 = result;
+        result4 = static_cast<int>(result2);
+    } else {
+        result3 = 0;
+        result4 = 0;
+    }
+    lua_pushboolean(L, result3);
+    lua_pushinteger(L, result4);
+    return 2;
+}
+
+// Linux XP2 RVA 0x2d43580
+int32 IWorldBuilderMapManager::lGetFeaturePlacementPlotList(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    const auto value = lua_gettop(L);
+    int intValue;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, value - 2, &intValue)) {
+        GameCore::Map::Terrain::Builder::FeatureParam featureParam;
+        GameCore::Map::Terrain::Builder::FeatureCheckOptions featureCheckOptions;
+        if (!GameCore::Lua::IMapTerrainBuilder::GetFeatureParameters(L, intValue, featureParam, featureCheckOptions)) {
+            featureParam.eFeature = static_cast<GameCore::FeatureTypes>(luaL_checkinteger(L, intValue));
+            GameCore::Lua::IMapTerrainBuilder::GetFeatureParameters(L, intValue + 1, featureParam, featureCheckOptions);
+        }
+        auto& value2 = GameCore::Map::Get();
+        auto* plot = value2.GetPlot(plotCoord);
+        if (plot) {
+            eastl::vector<int, eastl::allocator> vector;
+            auto& terrainBuilder = GameCore::Map::Get().GetTerrainBuilder();
+            terrainBuilder.GetFeaturePlacementPlotList(plot, featureParam, featureCheckOptions, vector);
+            const auto size2 = vector.size();
+            if (size2 > 0) {
+                lua_createtable(L, size2, 0);
+                auto* begin2 = vector.begin();
+                auto* end2 = vector.end();
+                int i2 = 1;
+                int * it2 = begin2;
+                while (end2 != it2) {
+                    lua_pushinteger(L, *it2);
+                    lua_rawseti(L, -2, i2);
+                    ++i2;
+                    ++it2;
+                }
+                return 1;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2d43800
@@ -211,6 +336,35 @@ int32 IWorldBuilderMapManager::lSetContinentType(lua_State * L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2d42a30
+int32 IWorldBuilderMapManager::lSetImprovementType(lua_State * L) {
+    int result;
+    int result2;
+    int result3;
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        GameCore::PlotCoord plotCoord;
+        const auto value = lua_gettop(L);
+        int intValue;
+        if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 2 - (value == 3), &intValue)) {
+            if (lua_gettop(L) < intValue) {
+                result = 0;
+            } else {
+                const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, intValue);
+                result = (lua_gettop(L) > intValue ? GameCore::WorldBuilder::Map::Manager::GetInstance().SetImprovement(static_cast<GameCore::ImprovementTypes>(numberOrHash), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, intValue + 1)), plotCoord) : GameCore::WorldBuilder::Map::Manager::GetInstance().SetImprovement(static_cast<GameCore::ImprovementTypes>(numberOrHash), static_cast<GameCore::PlayerTypes>(-1), plotCoord));
+            }
+            result2 = result;
+        } else {
+            result2 = 0;
+        }
+        result3 = result2;
+    } else {
+        result3 = 0;
+    }
+    lua_pushboolean(L, result3);
+    return 1;
+}
+
 // Linux XP2 RVA 0x2d42960
 int32 IWorldBuilderMapManager::lSetResourceType(lua_State * L) {
     bool result;
@@ -233,6 +387,50 @@ int32 IWorldBuilderMapManager::lSetResourceType(lua_State * L) {
         result2 = 0;
     }
     lua_pushboolean(L, result2);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d42e70
+int32 IWorldBuilderMapManager::lSetRevealed(lua_State * L) {
+    int result;
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 4) {
+        GameCore::PlotCoord plotCoord;
+        int intValue;
+        result = GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 2, &intValue) && GameCore::WorldBuilder::Map::Manager::GetInstance().SetRevealed(lua_toboolean(L, intValue), static_cast<GameCore::PlayerTypes>(lua_tointeger(L, intValue + 1)), plotCoord);
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d42b10
+int32 IWorldBuilderMapManager::lSetRouteType(lua_State * L) {
+    int result;
+    int result2;
+    int result3;
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        GameCore::PlotCoord plotCoord;
+        const auto value = lua_gettop(L);
+        int intValue;
+        if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 2 - (value == 3), &intValue)) {
+            if (lua_gettop(L) < intValue) {
+                result = 0;
+            } else {
+                const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, intValue);
+                result = (lua_gettop(L) > intValue ? GameCore::WorldBuilder::Map::Manager::GetInstance().SetRoute(static_cast<GameCore::RouteTypes>(numberOrHash), lua_toboolean(L, intValue + 1), plotCoord) : GameCore::WorldBuilder::Map::Manager::GetInstance().SetRoute(static_cast<GameCore::RouteTypes>(numberOrHash), false, plotCoord));
+            }
+            result2 = result;
+        } else {
+            result2 = 0;
+        }
+        result3 = result2;
+    } else {
+        result3 = 0;
+    }
+    lua_pushboolean(L, result3);
     return 1;
 }
 

@@ -1,3 +1,9 @@
+#include "auto/GameCore/Cache/Player/Cities.inl"
+#include "GameCore/Map/IInstanceIsPlot.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "auto/GameCore/Map/IInstance.inl"
+#include "GameCore/Map/PlotDistance.inl"
+#include "GameCore/Cache/Map/Functions.hpp"
 #include "auto/GameCore/Cache/City/Instance.inl"
 #include "auto/GameCore/Player/Cities.inl"
 #include "GameCore/City/IInstanceID.inl"
@@ -102,6 +108,21 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27c9310
+GameCore::Cache::City::Instance * Cities::GetCapitalCity() const {
+    auto end = End();
+    auto begin = Begin();
+    while (begin != end) {
+        if ((begin.operator->())->IsCapital()) return &(*begin);
+        ++begin;
+    }
+    return nullptr;
+}
+
 // Linux XP2 RVA 0x27c91c0
 void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     if (kEventEntry.m_kCommon.m_eCommand != static_cast<GameCore::Cache::City::EventStream::Command>(3)) {
@@ -122,31 +143,37 @@ void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntr
     GameCore::Cache::Context::EditMap().Update(kEventEntry);
 }
 
+// Linux XP2 RVA 0x27c90b0
+void Cities::Update(const GameCore::Player::Cities * pkPlayerCities, bool bUpdateChildObjects, bool bSyncCheck) {
+    for (int i2 = 0; i2 < m_kCities.GetLastIndex(); ++i2) {
+        auto* atIndex = m_kCities.GetAtIndex(i2);
+        if (atIndex) {
+            const auto iD = atIndex->GetID();
+            if (!pkPlayerCities->Find(iD)) m_kCities.Remove(iD);
+        }
+    }
+    for (auto& pkPlayerCitie : *pkPlayerCities) {
+        auto* addAt = m_kCities.AddAt(pkPlayerCitie.GetID());
+        addAt->Update(&pkPlayerCitie, bUpdateChildObjects, bSyncCheck);
+    }
+}
+
 // Linux XP2 RVA 0x27c9240
 void Cities::Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     auto* value = m_kCities.Find(kEventEntry.m_id);
-    if (value) {
-        value->Update(kEventEntry, bUpdateChildObjects);
-        return;
-    }
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
 }
 
 // Linux XP2 RVA 0x27c9280
 void Cities::Update(const GameCore::Cache::CityBuildQueue::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     auto* value = m_kCities.Find(kEventEntry.m_id);
-    if (value) {
-        value->Update(kEventEntry, bUpdateChildObjects);
-        return;
-    }
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
 }
 
 // Linux XP2 RVA 0x27c92c0
 void Cities::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     auto* value = m_kCities.Find(kEventEntry.m_id);
-    if (value) {
-        value->Update(kEventEntry, bUpdateChildObjects);
-        return;
-    }
+    if (value) value->Update(kEventEntry, bUpdateChildObjects);
 }
 
 } // namespace GameCore::Cache::Player

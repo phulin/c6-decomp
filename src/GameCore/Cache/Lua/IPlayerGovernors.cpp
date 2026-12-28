@@ -1,3 +1,7 @@
+#include "GameCore/Context/ScriptSystem.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "auto/GameCore/Cache/Governor/Instance.inl"
 #include "GameCore/Cache/Governor/Instance.hpp"
 #include "auto/GameCore/HashID.inl"
 #include "GameCore/Cache/Lua/Utility/Functions.hpp"
@@ -103,6 +107,10 @@ int32 IPlayerGovernors::lHasGovernor(lua_State * L) {
     lua_pushboolean(L, instance->HasGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
     return 1;
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

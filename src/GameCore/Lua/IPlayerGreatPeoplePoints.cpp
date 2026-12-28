@@ -45,10 +45,23 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2cda220
 int32 IPlayerGreatPeoplePoints::lChangePointsTotal(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     instance->ChangePointsTotal(static_cast<GameCore::GreatPersonClassTypes>(lua_tointeger(L, 2)), FixedPointT<8u>(lua_tointeger(L, 3)));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cda190
+int32 IPlayerGreatPeoplePoints::lSetPointsTotal(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    const auto value2 = lua_tointeger(L, 3);
+    instance->ChangePointsTotal(static_cast<GameCore::GreatPersonClassTypes>(value), FixedPointT<8u>(value2) - instance->GetPointsTotal(static_cast<GameCore::GreatPersonClassTypes>(value)));
     return 0;
 }
 

@@ -79,6 +79,10 @@ int32 ICalendar::lMakeYearStr(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x2770790
 int32 ICalendar::lGetTurnMonthForGame(lua_State * L) {
     GameCore::EraTypes result;

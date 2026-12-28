@@ -1,3 +1,12 @@
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "Types/Vector.hpp"
+#include "Types/Functions.hpp"
+#include "GameCore/AgendaTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "GameCore/DiplomaticVisibilityTypes.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Lua/XP2/IPlayer.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -39,6 +48,20 @@ int32 IPlayer::lGetFavorEnteringCongress(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
     if (playerInstance) {
         lua_pushinteger(L, playerInstance->GetFavorEnteringCongress());
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2813390
+int32 IPlayer::lGetFavorPerTurn(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        lua_pushinteger(L, playerInstance->GetFavorPerTurn().AsInt());
         return 1;
     }
     return 0;

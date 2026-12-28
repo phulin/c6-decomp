@@ -1,3 +1,6 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -67,6 +70,17 @@ uint GameNationalParks::GetCount() const {
     if (m_pkGameNationalParks) return m_pkGameNationalParks->GetCount();
     if (m_pkCacheGameNationalParks) return m_pkCacheGameNationalParks->GetCount();
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c889e0
+bool GameNationalParks::HasParkAtLocation(const GameCore::PlotCoord & kLocation) const {
+    if (m_pkGameNationalParks) return m_pkGameNationalParks->GetAtLocation(kLocation);
+    if (m_pkCacheGameNationalParks) return m_pkCacheGameNationalParks->GetAtLocation(kLocation);
+    return false;
 }
 
 } // namespace GameCore::Exports

@@ -69,6 +69,10 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8aa10
 const GameCore::Player::ComponentID MapCities::GetCity(int iX, int iY) const {
     return (m_pkMapCities ? m_pkMapCities : m_pkCacheMapCities)->GetCity(iX, iY);

@@ -1,3 +1,8 @@
+#include "auto/GameCore/Cache/Lua/IPlayer.inl"
+#include "Lua/Details/Functions.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/Functions.hpp"
 #include "auto/GameCore/Cache/Player/Manager.inl"
 #include "GameCore/Cache/Player/Manager.inl"
@@ -163,16 +168,17 @@ GameCore::PlayerTypes IPlayer::GetPlayerID(lua_State * L, int iIndex) {
     return static_cast<GameCore::PlayerTypes>(-1);
 }
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x279b450
 const GameCore::Cache::Player::Instance * IPlayer::GetPlayerInstance(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
-    if (instance) {
-        auto& instance2 = GameCore::Cache::Player::Manager::GetInstance();
-        if (instance2.IsValid(instance->m_id)) {
-            auto& instance3 = GameCore::Cache::Player::Manager::GetInstance();
-            return &instance3.GetPlayer(instance->m_id);
-        }
-        return nullptr;
+    auto& instance2 = GameCore::Cache::Player::Manager::GetInstance();
+    if (instance && instance2.IsValid(instance->m_id)) {
+        auto& instance3 = GameCore::Cache::Player::Manager::GetInstance();
+        return &instance3.GetPlayer(instance->m_id);
     }
     return nullptr;
 }
@@ -191,23 +197,20 @@ int32 IPlayer::lCanUnreadyTurn(lua_State * L) {
 
 // Linux XP2 RVA 0x279b2a0
 int32 IPlayer::lGetAgendaTypes(lua_State * L) {
-    ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1u, 0u>> vector(GetPlayerInstance(L)->GetAgendas());
+    Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u> > vector(GetPlayerInstance(L)->GetAgendas());
     lua_createtable(L, vector.size(), 0);
     GameCore::Cache::Player::Manager::GetInstance();
     auto* begin2 = vector.begin();
     auto* end2 = vector.end();
-    if (begin2 != end2) {
-        GameCore::AgendaTypes * it2 = begin2;
-        int i2 = 1;
-        do {
-            if (*it2 != static_cast<GameCore::AgendaTypes>(-1)) {
-                lua_pushinteger(L, static_cast<int>(*it2));
-                lua_rawseti(L, -2, i2);
-            }
-            ++it2;
-            i2 = (*it2 != static_cast<GameCore::AgendaTypes>(-1) ? i2 + 1 : i2);
-        } while (end2 != &it2[1]);
-        return 1;
+    GameCore::AgendaTypes * it2 = begin2;
+    int i2 = 1;
+    while (end2 != it2) {
+        if (*it2 != static_cast<GameCore::AgendaTypes>(-1)) {
+            lua_pushinteger(L, static_cast<int>(*it2));
+            lua_rawseti(L, -2, i2);
+        }
+        ++it2;
+        i2 = (*it2 != static_cast<GameCore::AgendaTypes>(-1) ? i2 + 1 : i2);
     }
     return 1;
 }
@@ -224,6 +227,11 @@ int32 IPlayer::lGetID(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
     lua_pushinteger(L, static_cast<int>((playerInstance ? playerInstance->GetID() : static_cast<GameCore::PlayerTypes>(-1))));
     return 1;
+}
+
+// Linux XP2 RVA 0x279b370
+int32 IPlayer::lGetProperty(lua_State * L) {
+    return GameCore::Lua::Utility::GetProperty(L, 2, GetPlayerInstance(L)->GetProperties());
 }
 
 // Linux XP2 RVA 0x279ad90

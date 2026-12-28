@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/City/Manager.inl"
 #include "GameCore/Map/PlotIndex.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "GameCore/Cache/Map/Plot/CityAttributes.hpp"
@@ -158,15 +159,17 @@ namespace GameCore::Cache::City {
 
 
 
+} // namespace GameCore::Cache::City
+
+namespace GameCore::Cache::City {
+
 // Linux XP2 RVA 0x271c1f0
 const GameCore::Cache::District::Instance * Manager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {
-    if (kDistrictID.IsValid()) {
-        auto& instance = GameCore::Cache::Player::Manager::GetInstance();
-        if (instance.IsValid(kDistrictID.GetOwner())) {
-            auto& districts = GameCore::Cache::Context::GetPlayer(kDistrictID.GetOwner()).GetDistricts();
-            return districts.Find(kDistrictID.GetID());
-        }
-        return nullptr;
+    const auto valid = kDistrictID.IsValid();
+    auto& instance = GameCore::Cache::Player::Manager::GetInstance();
+    if (valid && instance.IsValid(kDistrictID.GetOwner())) {
+        auto& districts = GameCore::Cache::Context::GetPlayer(kDistrictID.GetOwner()).GetDistricts();
+        return districts.Find(kDistrictID.GetID());
     }
     return nullptr;
 }

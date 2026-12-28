@@ -1,3 +1,7 @@
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "auto/Types/Functions.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Interfaces/IGameTechs1.hpp"
 #include "GameCore/TechTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Interfaces/TechList.hpp"
@@ -36,9 +40,22 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c89410
 void GameTechs::Destroy() {
     DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c893b0
+void * GameTechs::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IGameTechs1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

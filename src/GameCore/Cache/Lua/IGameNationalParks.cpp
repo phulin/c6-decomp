@@ -1,3 +1,10 @@
+#include "Lua/Table.inl"
+#include "Lua/Table.hpp"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "auto/GameCore/Cache/Map/Instance.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/DirectionTypes.hpp"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Functions.hpp"
@@ -62,6 +69,72 @@ namespace GameCore::Cache::Lua {
 } // namespace GameCore::Cache::Lua
 
 namespace GameCore::Cache::Lua {
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27956d0
+int32 IGameNationalParks::lGetNationalParkName(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+        lua_pushstring(L, instance->GetNationalParkName(plotCoord).toUTF8());
+        return 1;
+    }
+    lua_pushstring(L, "");
+    return 1;
+}
+
+// Linux XP2 RVA 0x27958c0
+int32 IGameNationalParks::lGetPossibleParkTiles(lua_State * L) {
+    int result;
+    int result2;
+    auto* instance = GetInstance(L, 1, true);
+    auto possibleParks = instance->GetPossibleParks(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+    lua_createtable(L, possibleParks.size() * 4 + 0, 0);
+    auto* begin2 = possibleParks.begin();
+    auto* end2 = possibleParks.end();
+    int i2 = 1;
+    int * it2 = begin2;
+    while (end2 != it2) {
+        auto& map = GameCore::Cache::Context::GetMap();
+        auto* plot = map.GetPlot(*it2);
+        if (plot) {
+            lua_pushinteger(L, *it2);
+            lua_rawseti(L, -2, i2);
+            auto& map2 = GameCore::Cache::Context::GetMap();
+            auto* adjacentPlot = map2.GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(5));
+            if (adjacentPlot) {
+                lua_pushinteger(L, adjacentPlot->GetIndex());
+                lua_rawseti(L, -2, i2 + 1);
+            }
+            auto& map3 = GameCore::Cache::Context::GetMap();
+            auto* adjacentPlot2 = map3.GetAdjacentPlot(plot->GetLocation(), static_cast<GameCore::DirectionTypes>(0));
+            if (adjacentPlot2) {
+                lua_pushinteger(L, adjacentPlot2->GetIndex());
+                lua_rawseti(L, -2, (adjacentPlot ? i2 + 2 : i2 + 1));
+            }
+            if (adjacentPlot) {
+                auto& map4 = GameCore::Cache::Context::GetMap();
+                auto* adjacentPlot3 = map4.GetAdjacentPlot(adjacentPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(0));
+                if (adjacentPlot3) {
+                    lua_pushinteger(L, adjacentPlot3->GetIndex());
+                    lua_rawseti(L, -2, (adjacentPlot2 ? (adjacentPlot ? i2 + 2 : i2 + 1) + 1 : (adjacentPlot ? i2 + 2 : i2 + 1)));
+                }
+                result = (adjacentPlot3 ? (adjacentPlot2 ? (adjacentPlot ? i2 + 2 : i2 + 1) + 1 : (adjacentPlot ? i2 + 2 : i2 + 1)) + 1 : (adjacentPlot2 ? (adjacentPlot ? i2 + 2 : i2 + 1) + 1 : (adjacentPlot ? i2 + 2 : i2 + 1)));
+            } else {
+                result = (adjacentPlot2 ? (adjacentPlot ? i2 + 2 : i2 + 1) + 1 : (adjacentPlot ? i2 + 2 : i2 + 1));
+            }
+            result2 = result;
+        } else {
+            result2 = i2;
+        }
+        i2 = result2;
+        ++it2;
+    }
+    return 1;
+}
 
 // Linux XP2 RVA 0x2795640
 int32 IGameNationalParks::lIsNationalPark(lua_State * L) {

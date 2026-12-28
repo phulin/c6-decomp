@@ -23,6 +23,10 @@ namespace GameCore::WorldBuilder::Player {
 
 namespace GameCore::WorldBuilder::Player {
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6d9b0
 bool CommandSetFaith::CanRedo() const {
     return IsValidPlayerID();

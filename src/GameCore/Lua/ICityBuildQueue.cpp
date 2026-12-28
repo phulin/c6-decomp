@@ -1,3 +1,6 @@
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/HashID.hpp"
+#include "GameCore/UnitTypes.hpp"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/Functions.hpp"
@@ -145,6 +148,28 @@ int32 ICityBuildQueue::lRemoveBuilding(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca3410
+int32 ICityBuildQueue::lGetTurnsLeft(lua_State * L) {
+    luaL_error(L, "Not Implemented.");
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca3430
+int32 ICityBuildQueue::lCanProduce(lua_State * L) {
+    luaL_error(L, "Not Implemented.");
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca3450
+int32 ICityBuildQueue::lGetAvailableProductionTypes(lua_State * L) {
+    luaL_error(L, "Not Implemented.");
+    return 0;
+}
+
 // Linux XP2 RVA 0x2ca3750
 int32 ICityBuildQueue::lCreateBuilding(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -174,6 +199,46 @@ int32 ICityBuildQueue::lCreateIncompleteDistrict(lua_State * L) {
     int intValue;
     GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 3, 1, &intValue);
     lua_pushboolean(L, instance->CreateDistrict(static_cast<GameCore::DistrictTypes>(value), plotCoord, (intValue <= lua_gettop(L) ? lua_tointeger(L, intValue) : 100)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca35d0
+int32 ICityBuildQueue::lHasBeenPlaced(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    if (numberOrHash != 366026264) {
+        if (numberOrHash != 135083828) {
+            if (numberOrHash == -660405657) {
+                lua_pushboolean(L, instance->HasBeenPlaced(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 3))));
+                return 1;
+            }
+            luaL_error(L, "Unknown production type.");
+            return 0;
+        }
+        lua_pushboolean(L, instance->HasBeenPlaced(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 3))));
+        return 1;
+    }
+    lua_pushboolean(L, instance->HasBeenPlaced(GameCore::HashID(lua_tointeger(L, 3))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca3470
+int32 ICityBuildQueue::lHasProductionProgress(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    if (numberOrHash != 366026264) {
+        if (numberOrHash != 135083828) {
+            if (numberOrHash == -660405657) {
+                lua_pushboolean(L, instance->HasProductionProgress(static_cast<GameCore::BuildingTypes>(lua_tointeger(L, 3))));
+                return 1;
+            }
+            luaL_error(L, "Unknown production type.");
+            return 0;
+        }
+        lua_pushboolean(L, instance->HasProductionProgress(static_cast<GameCore::DistrictTypes>(lua_tointeger(L, 3))));
+        return 1;
+    }
+    lua_pushboolean(L, instance->HasProductionProgress(static_cast<GameCore::UnitTypes>(lua_tointeger(L, 3))));
     return 1;
 }
 

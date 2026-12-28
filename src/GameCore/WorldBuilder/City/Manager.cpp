@@ -1,3 +1,30 @@
+#include "auto/GameCore/City/InitializationParameters.inl"
+#include "GameCore/Player/Instance.inl"
+#include "auto/GameCore/Player/Cities.inl"
+#include "GameCore/City/IInstance.inl"
+#include "auto/GameCore/Player/CityID.inl"
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/City/InitializationParameters.hpp"
+#include "GameCore/City/Functions.hpp"
+#include "Platform/Functions.hpp"
+#include "GameCore/WorldBuilder/City/CommandCreate.hpp"
+#include "GameCore/WorldBuilder/City/Functions.hpp"
+#include "GameCore/WorldBuilder/Command/Manager.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/WorldBuilder/City/CommandRemove.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "auto/GameCore/WorldBuilder/ValueEntry.inl"
+#include "GameCore/Player/ComponentIDNotEqual.inl"
+#include "auto/GameCore/Map/Plot/CityAttributes.inl"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/DistrictTypes.hpp"
+#include "GameCore/WorldBuilder/City/CommandSetPlotOwner.hpp"
+#include "GameCore/WorldBuilder/Command/ApplyTypes.hpp"
 #include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
 #include "GameCore/WorldBuilder/City/Manager.hpp"
 #include "Data/TypedVariant.hpp"
@@ -107,3 +134,53 @@ Manager& Manager::GetInstance() { return WorldBuilder::Manager::GetInstance().Ge
 namespace GameCore::WorldBuilder::City {
 Manager::Manager() = default;
 }
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d59870
+GameCore::Player::CityID Manager::Create(GameCore::PlayerTypes eOwner, const GameCore::PlotCoord & kLocation) {
+    auto& instance = GameCore::Player::Manager::GetInstance();
+    if (instance.IsValid(eOwner)) {
+        auto& cities = instance.GetPlayer(eOwner).EditCities();
+        GameCore::City::InitializationParameters initializationParameters;
+        initializationParameters.m_bOriginalCapital = cities.GetCount() == 0 && !cities.GetOriginalCapitalCity();
+        auto* create = cities.Create(initializationParameters, kLocation.x, kLocation.y, nullptr);
+        if (create) {
+            auto* commandCreate = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.cpp", 724, 51, 0) GameCore::WorldBuilder::City::CommandCreate(create);
+            auto& instance2 = GameCore::WorldBuilder::Command::Manager::GetInstance();
+            instance2.Add(commandCreate);
+            return create->GetComponentID();
+        }
+        return GameCore::Player::CityID();
+    }
+    return GameCore::Player::CityID();
+}
+
+// Linux XP2 RVA 0x2d599c0
+void Manager::Remove(const GameCore::Player::CityID & kCity) {
+    if (kCity.IsValid()) {
+        auto* city = GameCore::City::CManager::EditCity(kCity);
+        if (city) {
+            auto* commandRemove = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.cpp", 742, 51, 0) GameCore::WorldBuilder::City::CommandRemove(city);
+            auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
+            instance.Add(commandRemove);
+            GameCore::City::Manager::Destroy(city, true);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2d59ed0
+void Manager::SetPlotOwner(const GameCore::PlotCoord & kLocation, const GameCore::Player::CityID & kCity) {
+    auto* plot = GameCore::Map::EditInstance().EditPlot(kLocation);
+    if (plot) {
+        auto owningCity = plot->GetCityAttributes().GetOwningCity();
+        if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1) && (kCity.GetPlayer() == static_cast<GameCore::PlayerTypes>(-1) || (GameCore::City::CManager::GetCity(kCity) && owningCity != kCity))) {
+            auto* commandSetPlotOwner = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.cpp", 897, 51, 0) GameCore::WorldBuilder::City::CommandSetPlotOwner(owningCity, kCity, plot);
+            commandSetPlotOwner->Apply(static_cast<GameCore::WorldBuilder::Command::ApplyTypes>(1));
+            auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
+            instance.Add(commandSetPlotOwner);
+        }
+    }
+}
+
+} // namespace GameCore::WorldBuilder::City

@@ -107,6 +107,10 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8c1b0
 const GameCore::Map::ComponentIDFixedVector & MapUnits::GetUnits(int iX, int iY, uint uiLayerID) const {
     return (!m_pkMapUnits ? m_pkCacheMapUnits : m_pkMapUnits)->GetUnits(iX, iY, uiLayerID);

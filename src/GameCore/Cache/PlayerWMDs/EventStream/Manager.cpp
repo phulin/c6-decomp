@@ -1,3 +1,14 @@
+#include "auto/GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/Player/WMDs.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -56,9 +67,41 @@ namespace GameCore::Cache::PlayerWMDs::EventStream {
 
 namespace GameCore::Cache::PlayerWMDs::EventStream {
 
+} // namespace GameCore::Cache::PlayerWMDs::EventStream
+
+namespace GameCore::Cache::PlayerWMDs::EventStream {
+
+// Linux XP2 RVA 0x27f64f0
+uint Manager::Add(const GameCore::Player::Instance * pkPlayer) {
+    GameCore::Cache::PlayerWMDs::EventStream::Entry entry;
+    entry.m_ePlayer = pkPlayer->GetID();
+    GameCore::Cache::Player::WMDs::Fill(&pkPlayer->GetWMDs(), entry.m_kValues);
+    return static_cast<uint>(ms_aEventInstances.Alloc(GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerWMDs::EventStream::Entry>(entry)));
+}
+
+// Linux XP2 RVA 0x27f6450
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x4e19834f;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27f6600
 void Manager::OnWMDCountChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, static_cast<GameCore::PlayerTypes>(pkEventData->iData1));
+}
+
+// Linux XP2 RVA 0x27f6580
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& wMDs = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditWMDs();
+        wMDs.Update(value.data);
+        Destroy(uiID);
+    }
 }
 
 } // namespace GameCore::Cache::PlayerWMDs::EventStream

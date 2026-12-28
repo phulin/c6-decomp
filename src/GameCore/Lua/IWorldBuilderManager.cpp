@@ -1,3 +1,4 @@
+#include "auto/GameCore/Lua/IWorldBuilderManager.inl"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "auto/GameCore/WorldBuilder/Manager.inl"
@@ -98,6 +99,10 @@ int32 IWorldBuilderManager::lModManager(lua_State * L) {
     GameCore::Lua::IWorldBuilderModManager::Push(L, &GetInstance(L, 1)->GetModManager());
     return 1;
 }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
 
 } // namespace GameCore::Lua
 

@@ -1,3 +1,13 @@
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/UnitTypes.hpp"
+#include "GameCore/CivilizationTypes.hpp"
+#include "GameCore/PolicyTypes.hpp"
+#include "GameCore/LeaderTypes.hpp"
+#include "GameCore/FeatureTypes.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "GameCore/ResourceTypes.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/ImprovementTypes.hpp"
 #include "auto/GameCore/HashID.inl"
 #include "GameCore/HashID.hpp"
 #include "GameCore/Functions.hpp"
@@ -25,6 +35,10 @@ int IDefinitions::pRegister(lua_State* L) {
     lua_pop(L, 1);
     return 0;
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

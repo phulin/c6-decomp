@@ -94,6 +94,10 @@ int32 ICityDistricts::lGetDistrictByIndex(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ca4b20
 int32 ICityDistricts::lGetDistrictAtLocation(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);

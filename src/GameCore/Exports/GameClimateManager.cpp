@@ -1,3 +1,14 @@
+#include "auto/GameCore/Game/Climate/Manager.inl"
+#include "auto/GameCore/Game/Climate/AtmosphereModel.inl"
+#include "GameCore/FixedPoint.hpp"
+#include "auto/GameCore/DroughtID.inl"
+#include "GameCore/DroughtID.inl"
+#include "auto/GameCore/Game/Climate/DroughtModel.inl"
+#include "GameCore/Interfaces/IGameClimateManager1.hpp"
+#include "auto/GameCore/Game/Climate/ResourceModel.inl"
+#include "auto/Types/Functions.inl"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
 #include "GameCore/Cache/Game/Climate/Manager.inl"
 #include "auto/GameCore/Game/Climate/SeaLevelModel.inl"
 #include "auto/GameCore/Game/Climate/StormModel.inl"
@@ -237,9 +248,20 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c86ff0
 void GameClimateManager::Destroy() {
     DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c875d0
+GameCore::StormID GameClimateManager::GetActiveStormAtPlot(int iPlotIndex) const {
+    if (m_pkInstance) return m_pkInstance->GetStormModel().GetActiveStormIDAtPlot(iPlotIndex);
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetStormModel().GetActiveStormIDAtPlot(iPlotIndex);
+    return GameCore::StormID();
 }
 
 // Linux XP2 RVA 0x2c87000
@@ -247,6 +269,46 @@ int GameClimateManager::GetClimateChangeForLastSeaLevelEvent() const {
     if (m_pkInstance) return m_pkInstance->GetSeaLevelModel().GetClimateChangeForLastSeaLevelEvent();
     if (m_pkCacheInstance) return m_pkCacheInstance->GetSeaLevelModel().GetClimateChangeForLastSeaLevelEvent();
     return 0;
+}
+
+// Linux XP2 RVA 0x2c870f0
+GameCore::FixedPoint GameClimateManager::GetCurrentAverageTemperature() const {
+    if (m_pkInstance) return m_pkInstance->GetAtmosphereModel().GetCurrentAverageTemperature();
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetAtmosphereModel().GetCurrentAverageTemperature();
+    return FixedPointT<8u>(0);
+}
+
+// Linux XP2 RVA 0x2c87970
+uint GameClimateManager::GetDroughtPlots(const GameCore::DroughtID kDrought, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const {
+    if (m_pkInstance) {
+        auto& droughtModel = m_pkInstance->GetDroughtModel();
+        return droughtModel.GetDroughtPlots(kDrought, kPlots);
+    }
+    if (m_pkCacheInstance) {
+        auto& droughtModel2 = m_pkCacheInstance->GetDroughtModel();
+        return droughtModel2.GetDroughtPlots(kDrought, kPlots);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2c87650
+GameCore::StormID GameClimateManager::GetFirstActiveStorm() const {
+    if (m_pkInstance) return m_pkInstance->GetStormModel().GetFirstActiveStorm();
+    if (m_pkCacheInstance) return m_pkCacheInstance->GetStormModel().GetFirstActiveStorm();
+    return GameCore::StormID(0);
+}
+
+// Linux XP2 RVA 0x2c87690
+GameCore::StormID GameClimateManager::GetNextActiveStorm(const GameCore::StormID kID) const {
+    if (m_pkInstance) {
+        auto& stormModel = m_pkInstance->GetStormModel();
+        return stormModel.GetNextActiveStorm(kID);
+    }
+    if (m_pkCacheInstance) {
+        auto& stormModel2 = m_pkCacheInstance->GetStormModel();
+        return stormModel2.GetNextActiveStorm(kID);
+    }
+    return GameCore::StormID();
 }
 
 // Linux XP2 RVA 0x2c87510
@@ -316,6 +378,19 @@ bool GameClimateManager::GetStormDataByID(const GameCore::StormID kStorm, GameCo
     return false;
 }
 
+// Linux XP2 RVA 0x2c87710
+uint GameClimateManager::GetStormPlots(const GameCore::StormID kStorm, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const {
+    if (m_pkInstance) {
+        auto& stormModel = m_pkInstance->GetStormModel();
+        return stormModel.GetStormPlots(kStorm, kPlots);
+    }
+    if (m_pkCacheInstance) {
+        auto& stormModel2 = m_pkCacheInstance->GetStormModel();
+        return stormModel2.GetStormPlots(kStorm, kPlots);
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x2c87060
 int GameClimateManager::GetTilesFlooded() const {
     if (m_pkInstance) return m_pkInstance->GetSeaLevelModel().GetTilesFlooded();
@@ -328,6 +403,28 @@ int GameClimateManager::GetTilesSubmerged() const {
     if (m_pkInstance) return m_pkInstance->GetSeaLevelModel().GetTilesSubmerged();
     if (m_pkCacheInstance) return m_pkCacheInstance->GetSeaLevelModel().GetTilesSubmerged();
     return 0;
+}
+
+// Linux XP2 RVA 0x2c877c0
+bool GameClimateManager::IsStormRevealed(const GameCore::StormID kStorm, GameCore::PlayerTypes ePlayer) const {
+    if (m_pkInstance) {
+        auto& stormModel = m_pkInstance->GetStormModel();
+        return stormModel.IsStormRevealed(kStorm, ePlayer);
+    }
+    if (m_pkCacheInstance) {
+        auto& stormModel2 = m_pkCacheInstance->GetStormModel();
+        return stormModel2.IsStormRevealed(kStorm, ePlayer);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c86f90
+void * GameClimateManager::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IGameClimateManager1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

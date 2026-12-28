@@ -71,6 +71,10 @@ namespace GameCore::Cache::Game::Fallout {
 
 namespace GameCore::Cache::Game::Fallout {
 
+} // namespace GameCore::Cache::Game::Fallout
+
+namespace GameCore::Cache::Game::Fallout {
+
 // Linux XP2 RVA 0x2752290
 bool Manager::GetFalloutPreventsWork(int iPlotID) {
     if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].bPreventWork;
@@ -80,6 +84,16 @@ bool Manager::GetFalloutPreventsWork(int iPlotID) {
 // Linux XP2 RVA 0x2752220
 int Manager::GetFalloutTurnsRemaining(int iPlotID) {
     if (m_kValues.m_Plots.size() > iPlotID) return m_kValues.m_Plots[iPlotID].iTurnsRemaining;
+    return 0;
+}
+
+// Linux XP2 RVA 0x27522d0
+int Manager::GetReactorAge(int iPlotIndex) {
+    if (iPlotIndex >= 0) {
+        for (auto& m_kValuesm_aNuclearReactor : m_kValues.m_aNuclearReactors) {
+            if (m_kValuesm_aNuclearReactor.iPlotIndex == iPlotIndex) return m_kValuesm_aNuclearReactor.iBuildingAge;
+        }
+    }
     return 0;
 }
 

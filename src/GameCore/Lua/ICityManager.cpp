@@ -1,3 +1,5 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Functions.hpp"
@@ -137,20 +139,6 @@ namespace GameCore::Lua {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca5b30
-int32 ICityManager::lTransferCity(lua_State * L) {
-    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
-    if (instance) {
-        const auto value = lua_tointeger(L, 2);
-        if (value != -1) {
-            GameCore::City::Manager::Transfer(instance, static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CityTransferTypes>((lua_isnil(L, 3) == 0 ? lua_tointeger(L, 3) : -1821839791)));
-            return 0;
-        }
-        return 0;
-    }
-    return 0;
-}
-
 // Linux XP2 RVA 0x2ca5ba0
 int32 ICityManager::lTransferCityToFreeCities(lua_State * L) {
     auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
@@ -162,6 +150,24 @@ int32 ICityManager::lTransferCityToFreeCities(lua_State * L) {
                 GameCore::City::Manager::Transfer(instance, *begin2, static_cast<GameCore::CityTransferTypes>(-738490196));
                 return 0;
             }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca5b30
+int32 ICityManager::lTransferCity(lua_State * L) {
+    auto* instance = GameCore::Lua::ICity::GetInstance(L, 1, false);
+    if (instance) {
+        const auto value = lua_tointeger(L, 2);
+        if (value != -1) {
+            GameCore::City::Manager::Transfer(instance, static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CityTransferTypes>((lua_isnil(L, 3) == 0 ? lua_tointeger(L, 3) : -1821839791)));
             return 0;
         }
         return 0;

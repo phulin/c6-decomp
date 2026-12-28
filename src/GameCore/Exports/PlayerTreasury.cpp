@@ -1,3 +1,12 @@
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/MilitaryFormationTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/UnitTypes.hpp"
+#include "auto/GameCore/Player/Treasury.inl"
+#include "GameCore/FixedPoint.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -87,6 +96,28 @@ int PlayerTreasury::GetUnitMaintenance() const {
 int PlayerTreasury::GetWMDMaintenance() const {
     if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetWMDMaintenance();
     return m_pkCachePlayerTreasury->GetWMDMaintenance();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90f00
+GameCore::FixedPoint PlayerTreasury::GetGoldBalance() const {
+    if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetGoldBalance();
+    return m_pkCachePlayerTreasury->GetGoldBalance();
+}
+
+// Linux XP2 RVA 0x2c90ed0
+GameCore::FixedPoint PlayerTreasury::GetGoldYield() const {
+    if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetGoldYield();
+    return m_pkCachePlayerTreasury->GetGoldYield();
+}
+
+// Linux XP2 RVA 0x2c90f30
+int PlayerTreasury::GetTotalMaintenance() const {
+    if (m_pkPlayerTreasury) return m_pkPlayerTreasury->GetTotalMaintenance().AsInt();
+    return m_pkCachePlayerTreasury->GetTotalMaintenance();
 }
 
 } // namespace GameCore::Exports

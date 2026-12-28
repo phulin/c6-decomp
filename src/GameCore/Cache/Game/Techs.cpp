@@ -66,6 +66,10 @@ namespace GameCore::Cache::Game {
 
 namespace GameCore::Cache::Game {
 
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
 // Linux XP2 RVA 0x276a070
 bool Techs::HasTech(GameCore::TechTypes eTech) const {
     return GetTechNode(eTech);

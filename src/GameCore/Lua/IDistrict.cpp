@@ -1,3 +1,5 @@
+#include "GameCore/Lua/Args/Functions.inl"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -135,6 +137,16 @@ namespace GameCore::Lua {
 } // namespace GameCore::Lua
 
 namespace GameCore::Lua {
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cabe40
+int32 IDistrict::lGetDefenseStrength(lua_State * L) {
+    GameCore::Lua::Args::pushValue<FixedPointT<8u> >(L, GetInstance(L, 1, true)->GetDefenseStrength(false));
+    return 1;
+}
 
 // Linux XP2 RVA 0x2cabd90
 int32 IDistrict::lSetPillaged(lua_State * L) {

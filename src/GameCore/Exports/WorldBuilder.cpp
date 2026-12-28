@@ -1,3 +1,7 @@
+#include "auto/Types/Functions.inl"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Interfaces/IWorldBuilder1.hpp"
 #include "GameCore/WorldBuilder/SerializationDatabase.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
@@ -47,11 +51,24 @@ namespace GameCore::Exports {
 
 
 
+
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c94680
 void WorldBuilder::Destroy() {
     DecrementReference();
 }
 
-
+// Linux XP2 RVA 0x2c94620
+void * WorldBuilder::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IWorldBuilder1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    return nullptr;
+}
 
 } // namespace GameCore::Exports

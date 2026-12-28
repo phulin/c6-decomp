@@ -1,3 +1,29 @@
+#include "auto/GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/InstanceCultureAI.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Cache/AI/GrandStrategic.hpp"
+#include "GameCore/Functions.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
+#include "Platform/Functions.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "GameCore/Events/Functions.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Cache/AiGrandStrategic/EventStream/Entry.hpp"
@@ -35,6 +61,57 @@ void Manager::OnPlayerCacheUpdate(const GameCore::Events::CacheEventData & kEven
         Process(kEvent.kStreamID.uiID);
         return;
     }
+}
+
+} // namespace GameCore::Cache::AiGrandStrategic::EventStream
+
+namespace GameCore::Cache::AiGrandStrategic::EventStream {
+
+// Linux XP2 RVA 0x2706b50
+uint Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    auto& value = ms_aEventInstances[static_cast<unsigned int>(alloc)];
+    auto& cultureAI = pkPlayer->GetCultureAI();
+    auto& grandStrategicAI = pkPlayer->GetGrandStrategicAI();
+    auto& researchAI = pkPlayer->GetResearchAI();
+    value.data.m_ePlayer = pkPlayer->GetID();
+    GameCore::Cache::AI::GrandStrategic::Fill(&cultureAI, value.data.m_kValues);
+    GameCore::Cache::AI::GrandStrategic::Fill(&grandStrategicAI, value.data.m_kValues);
+    GameCore::Cache::AI::GrandStrategic::Fill(&researchAI, value.data.m_kValues);
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x2706ab0
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x873f4784;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
+// Linux XP2 RVA 0x27069a0
+void Manager::Initialize() {
+    GameCore::Cache::Dispatcher::Register(new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Ai_GrandStrategic_EventStream.cpp", 34, 51, 0) GameCore::Cache::AiGrandStrategic::EventStream::Manager());
+    GameCore::Cache::Dispatcher::RegisterEntryType("AI_GRAND_STRATEGIC");
+    RegisterEvents();
+}
+
+// Linux XP2 RVA 0x2706be0
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& grandStrategicAI = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditGrandStrategicAI();
+        grandStrategicAI.Update(value.data, true);
+        Destroy(uiID);
+    }
+}
+
+// Linux XP2 RVA 0x27069f0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x80f1366d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::AiGrandStrategic::EventStream::Manager::OnAiUpdated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::AiGrandStrategic::EventStream::Manager::OnPlayerCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x48062f97, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::AiGrandStrategic::EventStream::Manager::OnAiUpdated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::AiGrandStrategic::EventStream::Manager::OnPlayerCacheUpdate));
 }
 
 } // namespace GameCore::Cache::AiGrandStrategic::EventStream

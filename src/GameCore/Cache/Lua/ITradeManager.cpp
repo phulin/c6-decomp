@@ -1,3 +1,8 @@
+#include "Types/Vector.hpp"
+#include "Types/Functions.hpp"
+#include "GameCore/Cache/Trade/MovementNode.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Lua/Table.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/PlayerTypes.hpp"
@@ -116,6 +121,10 @@ namespace GameCore::Cache::Lua {
 
 
 
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

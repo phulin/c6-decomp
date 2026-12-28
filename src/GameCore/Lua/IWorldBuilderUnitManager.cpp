@@ -54,6 +54,10 @@ int32 IWorldBuilderUnitManager::lRemoveAll(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2d47e70
 int32 IWorldBuilderUnitManager::lCreate(lua_State * L) {
     GetInstance(L, 1, true);

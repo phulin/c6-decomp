@@ -1,3 +1,4 @@
+#include "auto/GameCore/Map/Route/Manager.inl"
 #include "GameCore/Lua/IMapAreaPortal.hpp"
 #include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Lua/IMapRoutes.hpp"
@@ -20,6 +21,10 @@ void IMapRoutes::RegisterMembers(lua_State * L) {
 } // namespace GameCore::Lua
 
 
+
+namespace GameCore::Lua {
+
+} // namespace GameCore::Lua
 
 namespace GameCore::Lua {
 

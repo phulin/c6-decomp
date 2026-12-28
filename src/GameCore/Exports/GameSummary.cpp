@@ -1,3 +1,6 @@
+#include "auto/GameCore/GameSummary/Instance.inl"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/GameSummary/DataSetType.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
@@ -53,6 +56,10 @@ void * GameSummary::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 
 }
+
+namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
 
 namespace GameCore::Exports {
 
@@ -170,6 +177,12 @@ GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalWarsWon() const {
 GameCore::GameSummary::DataSetType GameSummary::GetDataSetTotalWondersBuilt() const {
     if (m_pkGameSummary) return m_pkGameSummary->GetDataSetTotalWondersBuilt();
     return static_cast<GameCore::GameSummary::DataSetType>(-1);
+}
+
+// Linux XP2 RVA 0x2c88f10
+GameCore::FixedPoint GameSummary::SumTurnDataForPlayer(GameCore::PlayerTypes player, uint turn, GameCore::GameSummary::DataSetType dataSet) const {
+    if (m_pkGameSummary) return m_pkGameSummary->SumTurnDataForPlayer(player, turn, dataSet);
+    return FixedPointT<8u>(0);
 }
 
 } // namespace GameCore::Exports

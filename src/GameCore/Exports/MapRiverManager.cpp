@@ -84,6 +84,10 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8bbe0
 bool MapRiverManager::CanBeFlooded(int iPlotIndex) const {
     if (m_pkMapRiverManager) return m_pkMapRiverManager->GetRiverModel().CanBeFlooded(iPlotIndex);

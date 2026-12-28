@@ -137,6 +137,10 @@ bool Resources::IsResourceVisible(GameCore::ResourceTypes resource) const {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27e7f50
 int Resources::GetBonusResourcePerTurn(GameCore::ResourceTypes resource) const {
     return m_kValues.m_aBonusResourcePerTurn[static_cast<size_t>(GameCore::Types::GetIndex(resource))];

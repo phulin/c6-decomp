@@ -1,3 +1,13 @@
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
+#include "GameCore/Cache/Lua/IPlayer.hpp"
+#include "GameCore/Player/CapturedSpy.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/OffMapSpy.hpp"
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "auto/GameCore/Cache/City/Instance.inl"
 #include "GameCore/Cache/Lua/ICity.hpp"
@@ -203,6 +213,34 @@ int32 IPlayerDiplomacy::lGetMission(lua_State * L) {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a2c50
+void IPlayerDiplomacy::PushMissionToLua(lua_State * L, GameCore::PlayerTypes ePlayer, const GameCore::Player::MissionHistoryRecord * pkRecord) {
+    lua_createtable(L, 0, 8);
+    lua_pushstring(L, GameCore::Context::Globals::GetPlayer(ePlayer).GetNameManager().GetCitizenNameFromIndex(pkRecord->m_iNameIndex));
+    lua_setfield(L, -2, "Name");
+    lua_pushinteger(L, static_cast<int>(pkRecord->m_eOperation));
+    lua_setfield(L, -2, "Operation");
+    auto* city = GameCore::City::CManager::EditCity(GameCore::Player::ComponentID(pkRecord->m_eTargetPlayer, pkRecord->m_uiTargetCityID, static_cast<GameCore::Player::ComponentID::Type>(2)));
+    lua_pushstring(L, (city ? city->GetName() : "LOC_GOSSIP_LOST_CITY"));
+    lua_setfield(L, -2, "CityName");
+    lua_pushinteger(L, pkRecord->m_iCompletionTurn);
+    lua_setfield(L, -2, "CompletionTurn");
+    lua_pushinteger(L, pkRecord->m_iTargetPlotIndex);
+    lua_setfield(L, -2, "PlotIndex");
+    lua_pushinteger(L, static_cast<int>(pkRecord->m_eInitialResult));
+    lua_setfield(L, -2, "InitialResult");
+    lua_pushinteger(L, static_cast<int>(pkRecord->m_eEscapeResult));
+    lua_setfield(L, -2, "EscapeResult");
+    lua_pushinteger(L, pkRecord->m_iLevelAfterMission);
+    lua_setfield(L, -2, "LevelAfter");
+    lua_pushinteger(L, pkRecord->m_iLootInfo);
+    lua_setfield(L, -2, "LootInfo");
+}
+
 // Linux XP2 RVA 0x27a2610
 int32 IPlayerDiplomacy::lComputeCityWarmongerPoints(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -217,6 +255,49 @@ int32 IPlayerDiplomacy::lGetDiplomaticActionCost(lua_State * L) {
     const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
     auto& value = GameCore::Rules::Economic::Get();
     lua_pushinteger(L, value.GetDiplomaticActionCost(numberOrHash));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a2720
+int32 IPlayerDiplomacy::lGetNthCapturedSpy(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_tointeger(L, 2);
+    auto* nthCapturedSpy = instance->GetNthCapturedSpy(lua_tointeger(L, 3));
+    if (nthCapturedSpy) {
+        lua_createtable(L, 1, 0);
+        lua_pushinteger(L, static_cast<int>(nthCapturedSpy->m_eOwningPlayer));
+        lua_setfield(L, -2, "OwningPlayer");
+        auto& nameManager = GameCore::Context::Globals::GetPlayer(nthCapturedSpy->m_eOwningPlayer).GetNameManager();
+        lua_pushstring(L, nameManager.GetCitizenNameFromIndex(nthCapturedSpy->m_iNameIndex));
+        lua_setfield(L, -2, "Name");
+        lua_pushinteger(L, nthCapturedSpy->m_iLevel);
+        lua_setfield(L, -2, "Level");
+        lua_pushinteger(L, nthCapturedSpy->m_iNameIndex);
+        lua_setfield(L, -2, "NameIndex");
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27a2830
+int32 IPlayerDiplomacy::lGetNthOffMapSpy(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_tointeger(L, 2);
+    auto* nthOffMapSpy = instance->GetNthOffMapSpy(lua_tointeger(L, 3));
+    lua_createtable(L, 1, 0);
+    auto& nameManager = GameCore::Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(value)).GetNameManager();
+    lua_pushstring(L, nameManager.GetCitizenNameFromIndex(nthOffMapSpy->m_iNameIndex));
+    lua_setfield(L, -2, "Name");
+    lua_pushinteger(L, nthOffMapSpy->m_iLevel);
+    lua_setfield(L, -2, "Level");
+    lua_pushinteger(L, nthOffMapSpy->m_iNameIndex);
+    lua_setfield(L, -2, "NameIndex");
+    lua_pushinteger(L, nthOffMapSpy->m_iReturnTurn);
+    lua_setfield(L, -2, "ReturnTurn");
+    lua_pushinteger(L, nthOffMapSpy->m_kReturnLocation.x);
+    lua_setfield(L, -2, "XLocation");
+    lua_pushinteger(L, nthOffMapSpy->m_kReturnLocation.y);
+    lua_setfield(L, -2, "YLocation");
     return 1;
 }
 

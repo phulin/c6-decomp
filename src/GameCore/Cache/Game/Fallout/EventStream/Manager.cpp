@@ -1,3 +1,10 @@
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "auto/GameCore/Map/Functions.inl"
+#include "auto/GameCore/Cache/Game/Instance.inl"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Cache/Game/Fallout/EventStream/Type.hpp"
 #include "GameCore/Map/PlotIndex.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "GameCore/Events/Functions.hpp"
@@ -68,6 +75,41 @@ namespace GameCore::Cache::Game::Fallout::EventStream {
 
 namespace GameCore::Cache::Game::Fallout::EventStream {
 
+} // namespace GameCore::Cache::Game::Fallout::EventStream
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+
+// Linux XP2 RVA 0x2753060
+uint Manager::AddFalloutEntry(int iPlotID, int iFalloutTurnsRemaining, bool bPreventWork) {
+    const auto alloc = ms_aFalloutEventInstances.Alloc();
+    auto& value = ms_aFalloutEventInstances[static_cast<unsigned int>(alloc)];
+    value.data.m_iPlotID = iPlotID;
+    value.data.m_iFalloutTurnsRemaining = iFalloutTurnsRemaining;
+    value.data.m_bPreventWork = bPreventWork;
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x2752f30
+const char * Manager::GetName() const {
+    return "Fallout";
+}
+
+// Linux XP2 RVA 0x2752f40
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xdfd0a9eb;
+    kList.back().m_uiAllocated = ms_aFalloutEventInstances.size();
+    kList.back().m_uiReserved = ms_aFalloutEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aFalloutEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aFalloutEventInstances.max_allocated();
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xf39b08f7;
+    kList.back().m_uiAllocated = ms_aReactorEventInstances.size();
+    kList.back().m_uiReserved = ms_aReactorEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aReactorEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aReactorEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x27531e0
 void Manager::OnFalloutChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishFalloutUpdate(hEvent, GameCore::Map::GetInstance().GetPlotIndex(pkEventData->kLocation), pkEventData->iData1, pkEventData->iData2 > 0);
@@ -76,6 +118,32 @@ void Manager::OnFalloutChanged(uint hEvent, const GameCore::Events::EventData1 *
 // Linux XP2 RVA 0x2753240
 void Manager::OnReactorChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishReactorUpdate(hEvent, GameCore::Map::GetInstance().GetPlotIndex(pkEventData->kLocation));
+}
+
+// Linux XP2 RVA 0x27530d0
+void Manager::ProcessFallout(uint uiID) {
+    if (ms_aFalloutEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aFalloutEventInstances[uiID];
+        auto& falloutManager = GameCore::Cache::Context::EditGame().EditFalloutManager();
+        falloutManager.UpdateFallout(value.data);
+        Destroy(static_cast<GameCore::Cache::Game::Fallout::EventStream::Type>(-539973141), uiID);
+    }
+}
+
+// Linux XP2 RVA 0x2753160
+void Manager::ProcessReactor(uint uiID) {
+    if (ms_aReactorEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aReactorEventInstances[uiID];
+        auto& falloutManager = GameCore::Cache::Context::EditGame().EditFalloutManager();
+        falloutManager.UpdateReactor(value.data);
+        Destroy(static_cast<GameCore::Cache::Game::Fallout::EventStream::Type>(-207943433), uiID);
+    }
+}
+
+// Linux XP2 RVA 0x2752e80
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x8e5e1e95, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnFalloutChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnFalloutCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x686fdce3, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnReactorChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnReactorCacheUpdate));
 }
 
 } // namespace GameCore::Cache::Game::Fallout::EventStream

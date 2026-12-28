@@ -1431,26 +1431,4 @@ namespace GameCore::AI {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x214d100
-void Military::AddUnitToScriptedOperation(GameCore::IDType operationId, GameCore::IDType unitId) {
-    auto* value = m_activeOperations.Find(operationId);
-    auto* value2 = m_player->GetUnits().Find(unitId);
-    if (value) {
-        if (value2) {
-            value->AssignToTeam(value2, 0);
-            return;
-        }
-        return;
-    }
-}
-
-// Linux XP2 RVA 0x214d0e0
-void Military::SetScriptedOperationReady(GameCore::IDType operationId) {
-    auto* value = m_activeOperations.Find(operationId);
-    if (value) {
-        value->ForceReadiness();
-        return;
-    }
-}
-
 } // namespace GameCore::AI

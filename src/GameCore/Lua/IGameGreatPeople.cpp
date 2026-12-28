@@ -1,3 +1,4 @@
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/PlotCoord.hpp"
@@ -101,6 +102,10 @@ int32 IGameGreatPeople::lRecruitPerson(lua_State * L) {
     instance->RecruitPerson(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)), static_cast<GameCore::GreatPersonIndividualTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 3)));
     return 0;
 }
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
 
 } // namespace GameCore::Lua
 

@@ -1,3 +1,6 @@
+#include "GameCore/Diplomacy/AI/AiReasonTypes/Type.hpp"
+#include "GameCore/IDType.hpp"
+#include "GameCore/Diplomacy/MoodTypes/Type.hpp"
 #include "GameCore/Diplomacy/SessionID.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Diplomacy/Session/CommandTypes/Type.hpp"
@@ -112,6 +115,20 @@ bool DiplomacyManager::RequestSession(GameCore::PlayerTypes eFromPlayer, GameCor
 // Linux XP2 RVA 0x2c85690
 bool DiplomacyManager::SendAction(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Action::Types::Type eType, const ::Data::TypedVariantMap * pkValues) {
     return GameCore::Diplomacy::Manager::SendAction(eFromPlayer, eToPlayer, eType, pkValues);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85630
+bool DiplomacyManager::FindReasonTextKey(char * pszOutputBuffer, uint uiOutputLength, const char * pszKey, GameCore::PlayerTypes ePlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason) {
+    return GameCore::Diplomacy::Manager::FindReasonTextKey(pszOutputBuffer, uiOutputLength, pszKey, ePlayer, eReason, eSubReason);
+}
+
+// Linux XP2 RVA 0x2c85610
+bool DiplomacyManager::FindTextKey(char * pszOutputBuffer, uint uiOutputLength, const char * pszKey, GameCore::PlayerTypes ePlayer, GameCore::Diplomacy::MoodTypes::Type eMood, GameCore::PlayerTypes toPlayer) {
+    return GameCore::Diplomacy::Manager::FindTextKey(pszOutputBuffer, uiOutputLength, pszKey, ePlayer, eMood, toPlayer);
 }
 
 } // namespace GameCore::Exports

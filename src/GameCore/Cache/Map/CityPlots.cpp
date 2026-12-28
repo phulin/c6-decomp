@@ -108,6 +108,10 @@ namespace GameCore::Cache::Map {
 
 namespace GameCore::Cache::Map {
 
+} // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map {
+
 // Linux XP2 RVA 0x27bb440
 const GameCore::Cache::City::Instance * CityPlots::GetPurchasedByCity(const GameCore::PlotCoord & kLocation) const {
     auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);

@@ -1,3 +1,10 @@
+#include "GameCore/Player/Operations/Types/TypeHash.hpp"
+#include "GameCore/Interfaces/VariantParameters.hpp"
+#include "auto/GameCore/Configuration/Game/Instance.inl"
+#include "auto/Types/Functions.inl"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Interfaces/IContext1.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Exports/Game.hpp"
@@ -621,34 +628,42 @@ namespace GameCore::Exports {
 
 
 
+
+
+
+
+
+
+
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c7d090
-const ::Data::TypedVariantMap & Context::GetConfiguration() const {
+const Data::TypedVariantMap & Context::GetConfiguration() const {
     return m_pkContext->GetConfiguration().GetRootValues();
 }
 
 // Linux XP2 RVA 0x2c7cbd0
 GameCore::Interfaces::IMap1 * Context::GetMap() {
     auto* game = m_pkContext->GetGame();
-    if (game) {
-        if (game->IsInitialized()) return new GameCore::Exports::Map(&game->GetMap());
-        return nullptr;
-    }
+    if (game && game->IsInitialized()) return new GameCore::Exports::Map(&game->GetMap());
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2c7cd50
 GameCore::Interfaces::IPlayerVisibilityManager1 * Context::GetPlayerVisibilityManager() {
     auto* game = m_pkContext->GetGame();
-    if (game) {
-        if (game->IsInitialized()) return new GameCore::Exports::PlayerVisibilityManager(&game->GetMap().GetPlayerVisibility());
-        return nullptr;
-    }
+    if (game && game->IsInitialized()) return new GameCore::Exports::PlayerVisibilityManager(&game->GetMap().GetPlayerVisibility());
     return nullptr;
 }
 
-
-
-
+// Linux XP2 RVA 0x2c7c7c0
+void * Context::QueryInterface(::Types::GUID guidInterface) {
+    if (!(guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId()) && !(guidInterface == GameCore::Interfaces::IContext1::GetInterfaceId())) return nullptr;
+    return this;
+}
 
 // Linux XP2 RVA 0x2c7d170
 bool Context::ResolveDependentValues(::Data::TypedVariantMap * pkConfig) {
@@ -689,15 +704,8 @@ void Context::ShutdownGame() {
 
 // Linux XP2 RVA 0x2c7c7a0
 void Context::Uninitialize() {
-    if (IsInitialied()) {
-        m_pkContext->Uninitialize();
-        return;
-    }
+    if (IsInitialied()) m_pkContext->Uninitialize();
 }
-
-
-
-
 
 // Linux XP2 RVA 0x2c7e480
 void Context::WriteHistoryLog() {

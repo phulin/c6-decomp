@@ -1,3 +1,21 @@
+#include "auto/GameCore/Player/Religion.inl"
+#include "GameCore/FixedPoint.hpp"
+#include "auto/GameCore/Player/Treasury.inl"
+#include "GameCore/YieldTypes.hpp"
+#include "auto/GameCore/Interfaces/ICvUnknown.inl"
+#include "GameCore/Player/InstanceID.inl"
+#include "auto/Types/Functions.inl"
+#include "GameCore/Interfaces/ICvUnknown.hpp"
+#include "GameCore/Interfaces/IPlayer1.hpp"
+#include "GameCore/Interfaces/IPlayerCulturalIdentity1.hpp"
+#include "GameCore/Exports/PlayerCulturalIdentity.hpp"
+#include "GameCore/Interfaces/IPlayerGovernors1.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Exports/PlayerGovernors.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Interfaces/IPlayerStats1.hpp"
+#include "GameCore/Exports/PlayerStats.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Exports/PlayerCities.hpp"
@@ -242,9 +260,58 @@ void Player::Push(lua_State * L) const {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c8c550
 void Player::Destroy() {
     DecrementReference();
+}
+
+// Linux XP2 RVA 0x2c8c7b0
+GameCore::FixedPoint Player::GetFaithBalance() const {
+    if (m_pkPlayer) return m_pkPlayer->GetReligion().GetFaithBalance();
+    return m_pkCachePlayer->GetReligion().GetFaithBalance();
+}
+
+// Linux XP2 RVA 0x2c8c770
+GameCore::FixedPoint Player::GetGoldBalance() const {
+    if (m_pkPlayer) return m_pkPlayer->GetTreasury().GetGoldBalance();
+    return m_pkCachePlayer->GetTreasury().GetGoldBalance();
+}
+
+// Linux XP2 RVA 0x2c8c740
+GameCore::FixedPoint Player::GetYieldRate(GameCore::YieldTypes eYield) const {
+    if (m_pkPlayer) return m_pkPlayer->GetYieldRate(eYield);
+    return m_pkCachePlayer->GetYieldRate(eYield);
+}
+
+// Linux XP2 RVA 0x2c8c3c0
+void * Player::QueryInterface(::Types::GUID guidInterface) {
+    if (guidInterface == GameCore::Interfaces::ICvUnknown::GetInterfaceId() || guidInterface == GameCore::Interfaces::IPlayer1::GetInterfaceId()) {
+        IncrementReference();
+        return this;
+    }
+    if (guidInterface == GameCore::Interfaces::IPlayerCulturalIdentity1::GetInterfaceId()) {
+        if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerCulturalIdentity(*m_pkPlayer);
+        return nullptr;
+    }
+    if (guidInterface == GameCore::Interfaces::IPlayerGovernors1::GetInterfaceId()) {
+        if (m_pkPlayer) {
+            const auto iD = m_pkPlayer->GetID();
+            if (iD != static_cast<GameCore::PlayerTypes>(-1)) return new GameCore::Exports::PlayerGovernors(GameCore::Player::Governors::Get(iD));
+            return nullptr;
+        }
+        if (m_pkCachePlayer) {
+            const auto iD2 = m_pkCachePlayer->GetID();
+            if (iD2 != static_cast<GameCore::PlayerTypes>(-1)) return new GameCore::Exports::PlayerGovernors(GameCore::Player::Governors::Get(iD2));
+            return nullptr;
+        }
+        return nullptr;
+    }
+    if (guidInterface == GameCore::Interfaces::IPlayerStats1::GetInterfaceId() && m_pkPlayer != nullptr) return new GameCore::Exports::PlayerStats(m_pkPlayer->GetStats());
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

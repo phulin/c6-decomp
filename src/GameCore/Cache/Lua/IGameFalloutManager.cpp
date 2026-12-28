@@ -48,6 +48,10 @@ namespace GameCore::Cache::Lua {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27868d0
 int32 IGameFalloutManager::lGetFalloutPreventsWork(lua_State * L) {
     int result;

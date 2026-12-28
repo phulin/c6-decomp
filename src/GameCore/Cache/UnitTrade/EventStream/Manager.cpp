@@ -1,3 +1,20 @@
+#include "auto/GameCore/Unit/Instance.inl"
+#include "GameCore/Unit/IInstanceID.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Unit/Functions.hpp"
+#include "GameCore/Cache/Unit/Trade.hpp"
+#include "GameCore/Functions.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "GameCore/Cache/Player/Units.hpp"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/Cache/UnitTrade/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
@@ -55,9 +72,43 @@ namespace GameCore::Cache::UnitTrade::EventStream {
 
 namespace GameCore::Cache::UnitTrade::EventStream {
 
+} // namespace GameCore::Cache::UnitTrade::EventStream
+
+namespace GameCore::Cache::UnitTrade::EventStream {
+
+// Linux XP2 RVA 0x2809e70
+uint Manager::Add(const GameCore::Unit::Instance * pkUnit, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    auto& value = ms_aEventInstances[static_cast<unsigned int>(alloc)];
+    value.data.m_ePlayer = pkUnit->GetOwner();
+    value.data.m_id = pkUnit->GetID();
+    GameCore::Cache::Unit::Trade::Fill(&pkUnit->GetTrade(), &value.data.m_kVariants);
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x2809dd0
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x6e4da9b;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
 // Linux XP2 RVA 0x2809fc0
 void Manager::OnUnitTradeChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
     PublishUpdate(hEvent, pkEventData->kUnit1);
+}
+
+// Linux XP2 RVA 0x2809ee0
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& units = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditUnits();
+        units.Update(value.data, true);
+        Destroy(uiID);
+    }
 }
 
 } // namespace GameCore::Cache::UnitTrade::EventStream

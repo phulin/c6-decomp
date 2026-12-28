@@ -1,3 +1,6 @@
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "GameCore/Interfaces/IPlot1.hpp"
 #include "auto/GameCore/Map/Feature/Instance.inl"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Exports/MapFeature.hpp"
@@ -341,6 +344,10 @@ namespace GameCore::Exports {
 
 namespace GameCore::Exports {
 
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c920c0
 GameCore::PlotCoord Plot::GetLocation() const {
     return GameCore::PlotCoord((m_pkPlot ? m_pkPlot->GetX() : m_pkCachePlot->GetX()), (m_pkPlot ? m_pkPlot : m_pkCachePlot)->GetY());
@@ -352,15 +359,17 @@ GameCore::PlayerTypes Plot::GetOwner() const {
     return m_pkCachePlot->GetOwner();
 }
 
+// Linux XP2 RVA 0x2c92080
+GameCore::FixedPoint Plot::GetYield(GameCore::YieldTypes eYieldType) const {
+    return FixedPointT<8u>((m_pkPlot ? m_pkPlot->GetYield(eYieldType, static_cast<GameCore::PlayerTypes>(-1), false) : m_pkCachePlot->GetYield(eYieldType)));
+}
+
 // Linux XP2 RVA 0x2c92520
 bool Plot::HasValidImprovement() const {
-    if ((m_pkPlot ? m_pkPlot->GetImprovementType() : m_pkCachePlot->GetImprovementType()) != static_cast<GameCore::ImprovementTypes>(-1)) {
-        if (!((m_pkPlot ? m_pkPlot->IsImprovementPillaged() : m_pkCachePlot->IsImprovementPillaged()))) {
-            auto& improvementDefinitions = GameCore::Definitions::GetImprovementDefinitions();
-            auto* value = improvementDefinitions.Find(static_cast<unsigned int>((m_pkPlot ? m_pkPlot->GetImprovementType() : m_pkCachePlot->GetImprovementType())));
-            if (value) return (!value->IsBarbarianCamp()) & ((m_pkPlot ? m_pkPlot->GetCityAttributes().GetDistrictType() : m_pkCachePlot->GetDistrictType()) == static_cast<GameCore::DistrictTypes>(-1));
-            return false;
-        }
+    if ((m_pkPlot ? m_pkPlot->GetImprovementType() : m_pkCachePlot->GetImprovementType()) != static_cast<GameCore::ImprovementTypes>(-1) && !((m_pkPlot ? m_pkPlot->IsImprovementPillaged() : m_pkCachePlot->IsImprovementPillaged()))) {
+        auto& improvementDefinitions = GameCore::Definitions::GetImprovementDefinitions();
+        auto* value = improvementDefinitions.Find(static_cast<unsigned int>((m_pkPlot ? m_pkPlot->GetImprovementType() : m_pkCachePlot->GetImprovementType())));
+        if (value) return (!value->IsBarbarianCamp()) & ((m_pkPlot ? m_pkPlot->GetCityAttributes().GetDistrictType() : m_pkCachePlot->GetDistrictType()) == static_cast<GameCore::DistrictTypes>(-1));
         return false;
     }
     return false;

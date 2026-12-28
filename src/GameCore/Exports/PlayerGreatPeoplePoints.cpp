@@ -1,3 +1,6 @@
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/GreatPersonClassTypes.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -57,3 +60,19 @@ void * PlayerGreatPeoplePoints::QueryInterface(::Types::GUID guidInterface) {
 namespace GameCore::Exports {
 
 }
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8fb80
+GameCore::FixedPoint PlayerGreatPeoplePoints::CalculatePointsPerTurn(uint uiGreatPersonClass) {
+    if (m_pkPlayerGreatPeoplePoints) return m_pkPlayerGreatPeoplePoints->CalculatePointsPerTurn(static_cast<GameCore::GreatPersonClassTypes>(uiGreatPersonClass));
+    return m_pkCachePlayerGreatPeoplePoints->GetPointsPerTurn(static_cast<GameCore::GreatPersonClassTypes>(uiGreatPersonClass));
+}
+
+// Linux XP2 RVA 0x2c8fb30
+GameCore::FixedPoint PlayerGreatPeoplePoints::GetPointsTotal(uint uiGreatPersonClass) {
+    if (m_pkPlayerGreatPeoplePoints) return m_pkPlayerGreatPeoplePoints->GetPointsTotal(static_cast<GameCore::GreatPersonClassTypes>(uiGreatPersonClass));
+    return m_pkCachePlayerGreatPeoplePoints->GetPointsTotal(static_cast<GameCore::GreatPersonClassTypes>(uiGreatPersonClass));
+}
+
+} // namespace GameCore::Exports

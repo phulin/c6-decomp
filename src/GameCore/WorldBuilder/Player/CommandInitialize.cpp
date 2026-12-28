@@ -27,6 +27,10 @@ namespace GameCore::WorldBuilder::Player {
 
 namespace GameCore::WorldBuilder::Player {
 
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
 // Linux XP2 RVA 0x2d6cb90
 bool CommandInitialize::CanRedo() const {
     return IsValidPlayerID();
@@ -35,6 +39,11 @@ bool CommandInitialize::CanRedo() const {
 // Linux XP2 RVA 0x2d6cd90
 bool CommandInitialize::CanUndo() const {
     return IsValidPlayerID();
+}
+
+// Linux XP2 RVA 0x2d6cb80
+const char * CommandInitialize::GetName() const {
+    return "Initialize Player";
 }
 
 } // namespace GameCore::WorldBuilder::Player

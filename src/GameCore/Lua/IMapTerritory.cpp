@@ -131,6 +131,10 @@ int32 IMapTerritory::lGetTerrainClass(lua_State * L) {
 
 namespace GameCore::Lua {
 
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ccf420
 int32 IMapTerritory::lGetBoundaries(lua_State * L) {
     auto& boundaries = GetInstance(L, 1, true)->GetBoundaries();

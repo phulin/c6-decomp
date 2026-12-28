@@ -1,3 +1,5 @@
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/District/EventStream/Command.hpp"
 #include "GameCore/Cache/Player/Districts.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Player/Manager.hpp"
@@ -165,3 +167,59 @@ bool Districts::IsContaminated(GameCore::DistrictTypes eDistrict) const {
 namespace GameCore::Cache::City {
 Districts::~Districts() = default;
 }
+
+namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x2715720
+void Districts::Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
+    unsigned int * result;
+    unsigned int * result2;
+    if (kEventEntry.m_eCommand != static_cast<GameCore::Cache::District::EventStream::Command>(2)) {
+        if (kEventEntry.m_eCommand != static_cast<GameCore::Cache::District::EventStream::Command>(1)) {
+            if (kEventEntry.m_eCommand == static_cast<GameCore::Cache::District::EventStream::Command>(0)) {
+                auto* begin2 = m_kDistricts.begin();
+                auto* end2 = m_kDistricts.end();
+                if (begin2 != end2) {
+                    unsigned int * it2 = begin2;
+                    do {
+                        if (*it2 == kEventEntry.m_kConstants.m_id) break;
+                        ++it2;
+                    } while (end2 != it2);
+                    result = it2;
+                } else {
+                    result = begin2;
+                }
+                if (result == m_kDistricts.end()) {
+                    m_kDistricts.push_back(kEventEntry.m_kConstants.m_id);
+                    return;
+                }
+                return;
+            }
+            return;
+        }
+        unsigned int * it3 = m_kDistricts.begin();
+        while (it3 != m_kDistricts.end()) {
+            if (*it3 == kEventEntry.m_kConstants.m_id) {
+                m_kDistricts.erase(it3);
+                return;
+            }
+            ++it3;
+        }
+        return;
+    }
+    auto* begin3 = m_kDistricts.begin();
+    auto* end3 = m_kDistricts.end();
+    if (begin3 != end3) {
+        unsigned int * it4 = begin3;
+        do {
+            if (*it4 == kEventEntry.m_kConstants.m_id) break;
+            ++it4;
+        } while (end3 != it4);
+        result2 = it4;
+    } else {
+        result2 = begin3;
+    }
+    if (result2 == m_kDistricts.end()) m_kDistricts.push_back(kEventEntry.m_kConstants.m_id);
+}
+
+} // namespace GameCore::Cache::City

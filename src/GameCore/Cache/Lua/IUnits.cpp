@@ -1,3 +1,5 @@
+#include "auto/GameCore/Cache/Map/Instance.inl"
+#include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/PlotCoordDefault.inl"
 #include "GameCore/PlotCoordXY.inl"
 #include "GameCore/PlotCoord.hpp"
@@ -40,6 +42,10 @@ void IUnits::Register(lua_State* L) {
     }
     RegisterMethods(L);
 }
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
 
 } // namespace GameCore::Cache::Lua
 

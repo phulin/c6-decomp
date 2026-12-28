@@ -50,6 +50,10 @@ namespace GameCore::Unit {
 
 namespace GameCore::Unit {
 
+} // namespace GameCore::Unit
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x2c159b0
 const char * CManager::GetOwnerName(const GameCore::Player::ComponentID & kID) {
     if (kID.IsValid()) {

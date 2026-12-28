@@ -1,3 +1,5 @@
+#include "GameCore/AI/DiplomaticActions.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/Cache/Player/Manager.inl"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -167,6 +169,10 @@ int Diplomacy::GetSourceTurnsRemaining(GameCore::City::Instance * pkCity) {
 
 namespace GameCore::Cache::Player {
 
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x27ce720
 bool Diplomacy::CanDeclareWarOn(GameCore::PlayerTypes ePlayer) const {
     if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bCanDeclareWarOn[static_cast<size_t>(ePlayer)];
@@ -276,6 +282,19 @@ bool Diplomacy::HasMet(GameCore::PlayerTypes ePlayer) const {
 bool Diplomacy::IsAtWarWith(GameCore::PlayerTypes ePlayer) const {
     if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer)) return m_kValues.m_bAtWarWith[static_cast<size_t>(ePlayer)];
     return false;
+}
+
+// Linux XP2 RVA 0x27ce640
+bool Diplomacy::IsAtWarWithHumans() const {
+    for (auto& instance : GameCore::Cache::Player::Manager::GetInstance().GetAlive()) {
+        if (instance->GetID() != m_pkPlayer->GetID() && instance->IsHuman() && IsAtWarWith(instance->GetID())) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x27ce820
+bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, ::Data::TypedVariantMap * pkResults) {
+    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetDiplomacy().IsDiplomaticActionValid(action, eTargetPlayer, true, false, false, pkResults, true);
 }
 
 // Linux XP2 RVA 0x27ce7e0

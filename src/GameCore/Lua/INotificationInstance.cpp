@@ -150,6 +150,16 @@ int32 INotificationInstance::lGetTypeName(lua_State * L) {
 
 namespace GameCore::Lua {
 
+// Linux XP2 RVA 0x2ccfc70
+int32 INotificationInstance::lGetID(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetID().GetID());
+    return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
 // Linux XP2 RVA 0x2ccfe70
 int32 INotificationInstance::lActivate(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
@@ -158,12 +168,6 @@ int32 INotificationInstance::lActivate(lua_State * L) {
         return 0;
     }
     return 0;
-}
-
-// Linux XP2 RVA 0x2ccfc70
-int32 INotificationInstance::lGetID(lua_State * L) {
-    lua_pushinteger(L, GetInstance(L, 1, true)->GetID().GetID());
-    return 1;
 }
 
 // Linux XP2 RVA 0x2ccfd10

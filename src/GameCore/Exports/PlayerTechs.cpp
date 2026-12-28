@@ -1,3 +1,7 @@
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Functions.hpp"
+#include "auto/GameCore/Cache/Player/Techs.inl"
+#include "GameCore/TechTypes.hpp"
 #include "auto/GameCore/Player/Techs.inl"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
@@ -96,6 +100,26 @@ namespace GameCore::Exports {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90790
+void PlayerTechs::GetResearchQueue(GameCore::TechTypes * pkBuffer, uint uiBufferSize) const {
+    if (m_pkPlayerTechs) {
+        auto& researchQueue = m_pkPlayerTechs->GetResearchQueue();
+        const auto size2 = researchQueue.GetSize();
+        if ((size2 <= uiBufferSize ? researchQueue.GetSize() : uiBufferSize) != 0) {
+            memcpy(pkBuffer, researchQueue.Front(), (size2 <= uiBufferSize ? researchQueue.GetSize() : uiBufferSize) << 2);
+            return;
+        }
+        return;
+    }
+    auto& researchQueue2 = m_pkCachePlayerTechs->GetResearchQueue();
+    const auto size3 = researchQueue2.size();
+    if ((size3 <= uiBufferSize ? researchQueue2.size() : uiBufferSize) != 0) memcpy(pkBuffer, researchQueue2.data(), (size3 <= uiBufferSize ? researchQueue2.size() : uiBufferSize) << 2);
+}
 
 // Linux XP2 RVA 0x2c90760
 uint PlayerTechs::GetResearchQueueSize() const {

@@ -82,6 +82,10 @@ namespace GameCore::Cache::Lua {
 
 namespace GameCore::Cache::Lua {
 
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
 // Linux XP2 RVA 0x27a9580
 int32 IPlayerTreasury::lCanAfford(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
