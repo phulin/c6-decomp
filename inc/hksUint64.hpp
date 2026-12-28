@@ -2,4 +2,4 @@
 
 #include "Libraries.hpp"
 
-using hksUint64 = long long unsigned int;
+using hksUint64 = unsigned long long;

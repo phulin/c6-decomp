@@ -18,7 +18,7 @@ inline ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> >::cons
 
 // Linux XP2 RVA 0x2430320
 inline int Instance::GetPlayerScore(PlayerTypes ePlayer) const {
-    return unsigned(ePlayer) < m_PlayerScores.size() ? m_PlayerScores[static_cast<long long>(ePlayer)] : 0;
+    return unsigned(ePlayer) < m_PlayerScores.size() ? m_PlayerScores[static_cast<std::int64_t>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x272eb70

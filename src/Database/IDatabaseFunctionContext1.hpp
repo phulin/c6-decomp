@@ -13,12 +13,12 @@ public:
     virtual const char* GetText(unsigned int) = 0;
     virtual bool GetBool(unsigned int) = 0;
     virtual int GetInt(unsigned int) = 0;
-    virtual long long GetInt64(unsigned int) = 0;
+    virtual std::int64_t GetInt64(unsigned int) = 0;
     virtual double GetReal(unsigned int) = 0;
     virtual void SetErrorResult(const char*) = 0;
     virtual void SetNULLResult() = 0;
     virtual void SetResult(int) = 0;
-    virtual void SetResult(long long) = 0;
+    virtual void SetResult(std::int64_t) = 0;
     virtual void SetResult(double) = 0;
     virtual void SetResult(const char*) = 0;
     virtual void SetResult(const char*, int) = 0;

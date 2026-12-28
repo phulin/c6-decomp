@@ -410,8 +410,8 @@ void Instance::InitializeExistingGame() {
 // Linux XP2 RVA 0x290caf0
 void Instance::InitializeSyncRandomSeed(int seed) {
     if (!m_pkGame) return;
-    unsigned long long loggingEnabled = 1;
-    unsigned long long loggingOptions = 1;
+    std::uint64_t loggingEnabled = 1;
+    std::uint64_t loggingOptions = 1;
     Platform::DateTime time;
     char message[0x117];
     Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
@@ -423,7 +423,7 @@ void Instance::InitializeSyncRandomSeed(int seed) {
             time.Day, time.Hour, time.Minute, time.Second);
         messageLength += timeLength;
         if (messageLength >= 0x118) {
-            const unsigned long long allocationSize = messageLength + 1;
+            const std::uint64_t allocationSize = messageLength + 1;
             char* event = static_cast<char*>(Platform::Malloc(
                 allocationSize,
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",

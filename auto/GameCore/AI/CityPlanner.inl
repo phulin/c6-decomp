@@ -47,16 +47,16 @@ inline int GameCore::AI::CityPlanner::GetTurnsSinceLastCityFounding() const {
 }
 namespace GameCore::AI {
 inline GameCore::AI::BuildingPreference CityPlanner::GetDistrictPreference(GameCore::DistrictTypes district) const {
-    if (m_districtPreferences[static_cast<unsigned long long>(district)] > 0)
+    if (m_districtPreferences[static_cast<std::uint64_t>(district)] > 0)
         return BuildingPreference::FAVORED;
-    return static_cast<BuildingPreference>(m_districtPreferences[static_cast<unsigned long long>(district)] >> 31);
+    return static_cast<BuildingPreference>(m_districtPreferences[static_cast<std::uint64_t>(district)] >> 31);
 }
 }
 namespace GameCore::AI {
 inline GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::BuildingTypes wonder) const {
-    if (m_wonderPreferences[static_cast<unsigned long long>(wonder)] > 0)
+    if (m_wonderPreferences[static_cast<std::uint64_t>(wonder)] > 0)
         return BuildingPreference::FAVORED;
-    return static_cast<BuildingPreference>(m_wonderPreferences[static_cast<unsigned long long>(wonder)] >> 31);
+    return static_cast<BuildingPreference>(m_wonderPreferences[static_cast<std::uint64_t>(wonder)] >> 31);
 }
 }
 namespace GameCore::AI {

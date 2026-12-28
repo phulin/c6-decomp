@@ -6,11 +6,11 @@ inline void GameCore::AI::VictoryStrategy::BeginTurn() {
 }
 namespace GameCore::AI {
 inline FixedPointT<8> VictoryStrategy::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
-    return m_pseudoYieldPriorities[static_cast<long long>(yield)];
+    return m_pseudoYieldPriorities[static_cast<std::int64_t>(yield)];
 }
 }
 namespace GameCore::AI {
 inline FixedPointT<8> VictoryStrategy::YieldBonus(GameCore::YieldTypes yield) const {
-    return m_yieldPriorities[static_cast<long long>(yield)];
+    return m_yieldPriorities[static_cast<std::int64_t>(yield)];
 }
 }

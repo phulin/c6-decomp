@@ -36,9 +36,9 @@ class DiplomacyBlackboard {
     friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Player::DiplomacyBlackboard &);
     static const uint DIPLOMATIC_MODIFIERS = 402487228;
     GameCore::ParentPtr<GameCore::Player::Instance> m_pPlayer;
-    eastl::map<long long, ::Types::StaticArray<FixedPointT<8>, 64>, eastl::less<long long>, eastl::allocator> m_fixedPointArrays;
-    eastl::map<long long, ::Types::StaticArray<unsigned int, 64>, eastl::less<long long>, eastl::allocator> m_uintArrays;
-    eastl::map<long long, ::Types::StaticArray<bool, 64>, eastl::less<long long>, eastl::allocator> m_boolArrays;
+    eastl::map<std::int64_t, ::Types::StaticArray<FixedPointT<8>, 64>, eastl::less<std::int64_t>, eastl::allocator> m_fixedPointArrays;
+    eastl::map<std::int64_t, ::Types::StaticArray<unsigned int, 64>, eastl::less<std::int64_t>, eastl::allocator> m_uintArrays;
+    eastl::map<std::int64_t, ::Types::StaticArray<bool, 64>, eastl::less<std::int64_t>, eastl::allocator> m_boolArrays;
     ::Types::Vector<eastl::map<unsigned int, GameCore::Player::DiplomaticModifierTracker, eastl::less<unsigned int>, eastl::allocator>, ::Types::LinearAlloc::Default<1, 0> > m_diplomaticModifiers;
     GameCore::PlayerTypes m_warmongerScratchPlayer;
     GameCore::FixedPoint m_warmongerScalingMultiplier;

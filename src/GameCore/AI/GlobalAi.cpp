@@ -757,12 +757,12 @@ void GlobalAi::Initialize() {
 
 // Linux XP2 RVA 0x20faff0
 GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) const {
-    return m_yieldError.get()[static_cast<unsigned long long>(static_cast<int>(yield))];
+    return m_yieldError.get()[static_cast<std::uint64_t>(static_cast<int>(yield))];
 }
 
 // Linux XP2 RVA 0x20fafc0
 GameCore::FixedPoint GlobalAi::GetAverageYield(GameCore::YieldTypes yield) const {
-    return m_yieldAdvantage.get()[static_cast<unsigned long long>(static_cast<int>(yield))];
+    return m_yieldAdvantage.get()[static_cast<std::uint64_t>(static_cast<int>(yield))];
 }
 
 // Linux XP2 RVA 0x20faa30

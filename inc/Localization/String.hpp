@@ -59,7 +59,7 @@ public:
     // Civ6 VA 0x3be1a60 appends the argument and returns true in al.
     bool PushArgument(int);
     // Civ6 0x3be1ae0, 0x3be1b60, 0x3be1be0 and 0x3be1c60.
-    bool PushArgument(long long);
+    bool PushArgument(std::int64_t);
     bool PushArgument(float);
     bool PushArgument(double);
     bool PushArgument(String);

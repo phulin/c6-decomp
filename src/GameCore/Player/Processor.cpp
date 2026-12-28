@@ -98,7 +98,7 @@ void Processor::Initialize(Game::Instance * pkGame) {
 
 // Linux XP2 RVA 0x2b5b7d0
 void Processor::SetNeedsTurnActivate(Instance & kPlayer, bool bState) {
-    ms_abNeedsTurnActivate[static_cast<long long>(kPlayer.GetID())] = bState;
+    ms_abNeedsTurnActivate[static_cast<std::int64_t>(kPlayer.GetID())] = bState;
 }
 
 // Linux XP2 RVA 0x2b5adc0
@@ -108,10 +108,10 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
     ms_uiActiveCount += bState ? 1u : static_cast<uint>(-1);
     CopyAssignment(kPlayer.m_bIsTurnActive, bState);
 
-    ms_abProcessedTurnAutomation[static_cast<long long>(kPlayer.GetID())] = false;
+    ms_abProcessedTurnAutomation[static_cast<std::int64_t>(kPlayer.GetID())] = false;
 
-    unsigned long long loggingEnabled = 1;
-    unsigned long long loggingOptions = 1;
+    std::uint64_t loggingEnabled = 1;
+    std::uint64_t loggingOptions = 1;
     Platform::DateTime time;
     char message[0x117];
     Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
@@ -129,7 +129,7 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
         const uint combinedLength = eventLength + timeLength;
         if (combinedLength >= 0x118) {
             const uint allocationSize = combinedLength + 1;
-            const unsigned long long bufferSize = allocationSize;
+            const std::uint64_t bufferSize = allocationSize;
             char* event = static_cast<char*>(Platform::Malloc(
                 bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
                 0x144, 3, 0));
@@ -170,9 +170,9 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
     }
 
     if (bState) {
-        ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())] = false;
-        ms_abNeedsTurnActivate[static_cast<long long>(kPlayer.GetID())] = false;
-        ms_abNeedsTurnActivateEvent[static_cast<long long>(kPlayer.GetID())] = true;
+        ms_abIsTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())] = false;
+        ms_abNeedsTurnActivate[static_cast<std::int64_t>(kPlayer.GetID())] = false;
+        ms_abNeedsTurnActivateEvent[static_cast<std::int64_t>(kPlayer.GetID())] = true;
 
         if (!ms_humanFirstActivated && kPlayer.IsHuman()) {
             ms_humanFirstActivated = true;
@@ -194,36 +194,36 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
 // Linux XP2 RVA 0x2b5b7f0
 void Processor::SetPlayerRevived(Instance & kPlayer) {
     SetTurnComplete(kPlayer, true, Events::TurnRequest::RequestSubTypes::NONE);
-    ms_abProcessedTurnAutomation[static_cast<long long>(kPlayer.GetID())] = true;
-    ms_abNeedsTurnActivate[static_cast<long long>(kPlayer.GetID())] = false;
+    ms_abProcessedTurnAutomation[static_cast<std::int64_t>(kPlayer.GetID())] = true;
+    ms_abNeedsTurnActivate[static_cast<std::int64_t>(kPlayer.GetID())] = false;
 }
 
 // Linux XP2 RVA 0x2b5bb60
 bool Processor::IsTurnComplete(const Instance & kPlayer) {
-    return ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())];
+    return ms_abIsTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())];
 }
 
 // Linux XP2 RVA 0x2b5bb80
 bool Processor::IsGameTurnComplete(Instance & kPlayer) {
-    return ms_abIsGameTurnComplete[static_cast<long long>(kPlayer.GetID())];
+    return ms_abIsGameTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())];
 }
 
 // Linux XP2 RVA 0x2b5bba0
 bool Processor::SetGameTurnComplete(Instance & kPlayer, bool bState) {
-    ms_abIsGameTurnComplete[static_cast<long long>(kPlayer.GetID())] = bState;
+    ms_abIsGameTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())] = bState;
     return true;
 }
 
 // Linux XP2 RVA 0x2b5bbc0
 bool Processor::PreviouslyActiveThisTurn(Instance & kPlayer) {
-    return !ms_abNeedsTurnActivateEvent[static_cast<long long>(kPlayer.GetID())] && !kPlayer.IsTurnActive();
+    return !ms_abNeedsTurnActivateEvent[static_cast<std::int64_t>(kPlayer.GetID())] && !kPlayer.IsTurnActive();
 }
 
 // Linux XP2 RVA 0x2b5bbf0
 bool Processor::NeedsTurnActivate(const Instance & kPlayer) {
     if (kPlayer.IsAlive()) {
         if (!kPlayer.IsTurnActive()) {
-            if (ms_abNeedsTurnActivate[static_cast<long long>(kPlayer.GetID())]) return true;
+            if (ms_abNeedsTurnActivate[static_cast<std::int64_t>(kPlayer.GetID())]) return true;
         }
     }
     return false;
@@ -233,7 +233,7 @@ bool Processor::NeedsTurnActivate(const Instance & kPlayer) {
 bool Processor::NeedsTurnActivateUpdate(const Instance & kPlayer) {
     if (kPlayer.IsAlive()) {
         if (kPlayer.IsTurnActive()) {
-            if (ms_abNeedsTurnActivateEvent[static_cast<long long>(kPlayer.GetID())]) return true;
+            if (ms_abNeedsTurnActivateEvent[static_cast<std::int64_t>(kPlayer.GetID())]) return true;
         }
     }
     return false;
@@ -243,7 +243,7 @@ bool Processor::NeedsTurnActivateUpdate(const Instance & kPlayer) {
 bool Processor::IsTurnActiveAndUpdated(const Instance & kPlayer) {
     if (kPlayer.IsAlive()) {
         if (kPlayer.IsTurnActive()) {
-            if (!ms_abNeedsTurnActivateEvent[static_cast<long long>(kPlayer.GetID())]) return true;
+            if (!ms_abNeedsTurnActivateEvent[static_cast<std::int64_t>(kPlayer.GetID())]) return true;
         }
     }
     return false;
@@ -267,17 +267,17 @@ bool Processor::NeedsSequentialActivate(const Instance & kPlayer) {
 
 // Linux XP2 RVA 0x2b5bd10
 uint Processor::GetPhaseUpdateCount(const Instance & kPlayer) {
-    return ms_UpdatesThisPhase[static_cast<long long>(kPlayer.GetID())];
+    return ms_UpdatesThisPhase[static_cast<std::int64_t>(kPlayer.GetID())];
 }
 
 // Linux XP2 RVA 0x2b5bd30
 uint Processor::GetTurnUpdateCount(const Instance & kPlayer) {
-    return ms_UpdatesThisTurn[static_cast<long long>(kPlayer.GetID())];
+    return ms_UpdatesThisTurn[static_cast<std::int64_t>(kPlayer.GetID())];
 }
 
 // Linux XP2 RVA 0x2b5bd50
 uint Processor::GetAITurnUpdateCount(const Instance & kPlayer) {
-    return ms_AIUpdatesThisTurn[static_cast<long long>(kPlayer.GetID())];
+    return ms_AIUpdatesThisTurn[static_cast<std::int64_t>(kPlayer.GetID())];
 }
 
 // Linux XP2 RVA 0x2b5be70
@@ -287,7 +287,7 @@ bool Processor::IsHumanFirstActivated() {
 
 // Linux XP2 RVA 0x2b5c230
 bool Processor::HasProcessedAutomation(Instance & kPlayer) {
-    return ms_abProcessedTurnAutomation[static_cast<long long>(kPlayer.GetID())];
+    return ms_abProcessedTurnAutomation[static_cast<std::int64_t>(kPlayer.GetID())];
 }
 
 // Linux XP2 RVA 0x2b5c3c0
@@ -328,7 +328,7 @@ bool Processor::AnyNeedTurnActivate() {
 
 // Linux XP2 RVA 0x2b5b840
 bool Processor::SetTurnComplete(Instance & kPlayer, bool bState, Events::TurnRequest::RequestSubTypes eRequestType) {
-    ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())] = bState;
+    ms_abIsTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())] = bState;
     if (bState) {
         auto& players = Manager::GetInstance();
         // XP2 calls the completing player's turn manager once per valid slot.
@@ -345,8 +345,8 @@ bool Processor::SetTurnComplete(Instance & kPlayer, bool bState, Events::TurnReq
 uint Processor::GetUnprocessedAutomationCount(bool ignoreGameTurnComplete) {
     uint count = 0;
     for (const auto* player : Manager::GetInstance().GetAlive()) {
-        if (ms_abProcessedTurnAutomation[static_cast<long long>(player->GetID())]) continue;
-        if (ignoreGameTurnComplete && ms_abIsGameTurnComplete[static_cast<long long>(player->GetID())]) continue;
+        if (ms_abProcessedTurnAutomation[static_cast<std::int64_t>(player->GetID())]) continue;
+        if (ignoreGameTurnComplete && ms_abIsGameTurnComplete[static_cast<std::int64_t>(player->GetID())]) continue;
         ++count;
     }
     return count;
@@ -357,7 +357,7 @@ IDList Processor::GetUnprocessedAutomationIDList() {
     IDList players;
     IDList::base_type& basePlayers = players;
     for (const auto* player : Manager::GetInstance().GetAlive()) {
-        if (!ms_abProcessedTurnAutomation[static_cast<long long>(player->GetID())]) basePlayers.push_back(player->GetID());
+        if (!ms_abProcessedTurnAutomation[static_cast<std::int64_t>(player->GetID())]) basePlayers.push_back(player->GetID());
     }
     return players;
 }
@@ -365,17 +365,17 @@ IDList Processor::GetUnprocessedAutomationIDList() {
 // Linux XP2 RVA 0x2b5acb0
 void Processor::DoTurn(Instance & kPlayer) {
     kPlayer.EditTurnManager().DoTurn();
-    ++ms_UpdatesThisPhase[static_cast<long long>(kPlayer.GetID())];
-    ++ms_UpdatesThisTurn[static_cast<long long>(kPlayer.GetID())];
-    if (!kPlayer.IsHuman()) ++ms_AIUpdatesThisTurn[static_cast<long long>(kPlayer.GetID())];
+    ++ms_UpdatesThisPhase[static_cast<std::int64_t>(kPlayer.GetID())];
+    ++ms_UpdatesThisTurn[static_cast<std::int64_t>(kPlayer.GetID())];
+    if (!kPlayer.IsHuman()) ++ms_AIUpdatesThisTurn[static_cast<std::int64_t>(kPlayer.GetID())];
 }
 
 // Linux XP2 RVA 0x2b5b1a0
 void Processor::DoAutomation(Instance & kPlayer) {
-    if (ms_abProcessedTurnAutomation[static_cast<long long>(kPlayer.GetID())]) return;
+    if (ms_abProcessedTurnAutomation[static_cast<std::int64_t>(kPlayer.GetID())]) return;
 
     if (!GameCore::Phase::Processor::IsAllowTacticalCommands(kPlayer.GetID()) || !kPlayer.IsAlive()) {
-        ms_abProcessedTurnAutomation[static_cast<long long>(kPlayer.GetID())] = true;
+        ms_abProcessedTurnAutomation[static_cast<std::int64_t>(kPlayer.GetID())] = true;
         return;
     }
 
@@ -388,14 +388,14 @@ void Processor::DoAutomation(Instance & kPlayer) {
         GameCore::Unit::Operations::Manager::Edit().UpdateAutomation(&kUnit);
 
         if (isHuman && !GameCore::Unit::Operations::Manager::Get().IsDoingPartialMove(&kUnit) &&
-            kUnit.HasPendingOperations() && ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())] &&
+            kUnit.HasPendingOperations() && ms_abIsTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())] &&
             kUnit.IsReadyToMove() && !kUnit.IsDelayedDeath() && !kUnit.IsAutomated() &&
             !kUnit.CanCyclePast()) {
             kUnit.SetNeedsAttention(true);
 
             char message[0x117];
-            unsigned long long loggingEnabled = 1;
-            unsigned long long loggingOptions = 1;
+            std::uint64_t loggingEnabled = 1;
+            std::uint64_t loggingOptions = 1;
             Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
             if (loggingEnabled) {
                 char eventBuffer[0x100];
@@ -413,7 +413,7 @@ void Processor::DoAutomation(Instance & kPlayer) {
                 const uint combinedLength = eventLength + timeLength;
                 if (combinedLength >= 0x118) {
                     const uint allocationSize = combinedLength + 1;
-                    const unsigned long long bufferSize = allocationSize;
+                    const std::uint64_t bufferSize = allocationSize;
                     char* event = static_cast<char*>(Platform::Malloc(
                         bufferSize,
                         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
@@ -483,13 +483,13 @@ void Processor::DoAutomation(Instance & kPlayer) {
     }
     if (shouldRequestUnready) {
         if (RequestTurnUnready(kPlayer, requestType)) {
-            ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())] = false;
+            ms_abIsTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())] = false;
             SetTurnActive(kPlayer, true);
         }
     }
 
-    if (ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())] || !isHuman) {
-        ms_abProcessedTurnAutomation[static_cast<long long>(kPlayer.GetID())] = true;
+    if (ms_abIsTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())] || !isHuman) {
+        ms_abProcessedTurnAutomation[static_cast<std::int64_t>(kPlayer.GetID())] = true;
     }
 }
 
@@ -579,7 +579,7 @@ void Processor::EndTurn() {
 void Processor::BeginPhase() {
     for (const auto * player : Manager::GetInstance().GetAlive()) {
         if (player->IsHuman()) {
-            ms_abNeedsTurnActivate[static_cast<long long>(player->GetID())] = true;
+            ms_abNeedsTurnActivate[static_cast<std::int64_t>(player->GetID())] = true;
         }
     }
     for (int i = 0; i < 64; ++i) ms_UpdatesThisPhase[i] = 0;
@@ -595,7 +595,7 @@ void Processor::EndPhase() {
 
 // Linux XP2 RVA 0x2b5ac00
 void Processor::DoTurnActivate(Instance & kPlayer) {
-    const long long id = static_cast<long long>(kPlayer.GetID());
+    const std::int64_t id = static_cast<std::int64_t>(kPlayer.GetID());
     if (!ms_abNeedsTurnActivateEvent[id]) return;
     const bool first = ms_abNeedsFirstTurnActivate[id];
     ms_abNeedsFirstTurnActivate[id] = false;
@@ -614,7 +614,7 @@ void Processor::DoTurnDeactivate(Instance & kPlayer) {
         GameCore::Reporting::Event::Send(0x6c4dc5c4u,
                                          static_cast<int>(kPlayer.GetID()));
     } else {
-        ms_abNeedsTurnActivateEvent[static_cast<long long>(kPlayer.GetID())] = false;
+        ms_abNeedsTurnActivateEvent[static_cast<std::int64_t>(kPlayer.GetID())] = false;
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0x8953f126u, 0x07085d90u),
             static_cast<int>(kPlayer.GetID()), 0);
@@ -629,8 +629,8 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
     constexpr const char* errorFormat =
         "RequestTurnUnready Error, Invalid ePlayer=%i "
         "@summary RequestTurnUnready Error, Invalid ePlayer @assign bolson\r\n";
-    unsigned long long loggingEnabled = 1;
-    unsigned long long loggingOptions = 1;
+    std::uint64_t loggingEnabled = 1;
+    std::uint64_t loggingOptions = 1;
     Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
     if (loggingEnabled) {
         Platform::DateTime time;
@@ -645,7 +645,7 @@ bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::Req
         const uint combinedLength = eventLength + timeLength;
         if (combinedLength >= 0x118) {
             const uint allocationSize = combinedLength + 1;
-            const unsigned long long bufferSize = allocationSize;
+            const std::uint64_t bufferSize = allocationSize;
             char * event = static_cast<char *>(Platform::Malloc(
                 bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
                 0x186, 3, 0));
@@ -687,7 +687,7 @@ bool Processor::RequestTurnUnready(Instance & kPlayer, Events::TurnRequest::Requ
 // Linux XP2 RVA 0x2b5bd70
 void Processor::UpdateEndTurnBlockingState(Instance & kPlayer) {
     auto blocking = GameCore::Reporting::Notification::Manager::Get().GetEndTurnBlocking(kPlayer.GetID());
-    if (!ms_abIsTurnComplete[static_cast<long long>(kPlayer.GetID())]) {
+    if (!ms_abIsTurnComplete[static_cast<std::int64_t>(kPlayer.GetID())]) {
         GameCore::Reporting::Notification::Manager::Edit().Update(kPlayer.GetID());
         blocking = GameCore::Reporting::Notification::Manager::Get().GetEndTurnBlocking(kPlayer.GetID());
     }
@@ -810,7 +810,7 @@ void Processor::Update(Instance & kPlayer) {
     if (turnActive) {
         DoTurnActivate(kPlayer);
         DoTurn(kPlayer);
-        if (ms_UpdatesThisPhase[static_cast<long long>(kPlayer.GetID())] == 1) {
+        if (ms_UpdatesThisPhase[static_cast<std::int64_t>(kPlayer.GetID())] == 1) {
             kPlayer.m_eEndTurnBlockingType = static_cast<GameCore::EndTurnBlockingTypes>(-1);
         }
         UpdateEndTurnBlockingState(kPlayer);
@@ -856,13 +856,13 @@ uint32 Processor::CountSeqHumanTurnsUntilPlayerTurn(PlayerTypes playerID, bool o
         Instance & kTurnOrderPlayer =
             GameCore::Context::Globals::GetPlayer(static_cast<PlayerTypes>(turnOrderPlayerID));
         if (kTurnOrderPlayer.GetID() == playerID) {
-            if (ms_abNeedsTurnActivate[static_cast<long long>(playerID)]) break;
+            if (ms_abNeedsTurnActivate[static_cast<std::int64_t>(playerID)]) break;
             continue;
         }
         if (!kTurnOrderPlayer.IsAlive() || !kTurnOrderPlayer.IsHuman() ||
             kTurnOrderPlayer.IsSimultaneousTurns()) continue;
         ++totalPlayersWaitingOn;
-        if (!ms_abNeedsTurnActivate[static_cast<long long>(kTurnOrderPlayer.GetID())] &&
+        if (!ms_abNeedsTurnActivate[static_cast<std::int64_t>(kTurnOrderPlayer.GetID())] &&
             !kTurnOrderPlayer.IsTurnActive()) ++finishedPlayersWaitingOn;
     }
     return onlyCountFinishedPlayers ? finishedPlayersWaitingOn : totalPlayersWaitingOn;

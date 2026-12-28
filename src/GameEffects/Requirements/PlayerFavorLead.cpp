@@ -65,7 +65,7 @@ RequirementState PlayerFavorLead::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->EditPlayer();
     const auto a = GameCore::Player::Congress::Get(context->GetID()).GetDiplomaticFavor();
     const auto b = GameCore::Player::Congress::Get(subject->GetID()).GetDiplomaticFavor();
-    const auto delta = static_cast<long long>(a) - static_cast<long long>(b);
+    const auto delta = static_cast<std::int64_t>(a) - static_cast<std::int64_t>(b);
     if ((a > 0 || b > 0) && (delta < 0 ? -delta : delta) >= m_MinimumDelta) {
         if (m_Ratio > 0) {
             if (b >= a * m_Ratio) return RequirementState::Met;

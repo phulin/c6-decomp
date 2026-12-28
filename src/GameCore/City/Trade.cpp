@@ -249,7 +249,7 @@ bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
     const auto playerIndex = static_cast<int>(ePlayer);
     if (playerIndex < 0 || playerIndex >= static_cast<int>(m_vbConstructedTradingPosts.size()))
         return false;
-    return HasActiveTradingPost(ePlayer) ? false : m_vbConstructedTradingPosts[static_cast<unsigned long long>(playerIndex)];
+    return HasActiveTradingPost(ePlayer) ? false : m_vbConstructedTradingPosts[static_cast<std::uint64_t>(playerIndex)];
 }
 
 // Linux XP2 RVA 0x28c86d0
@@ -257,7 +257,7 @@ void Trade::SetHasConstructedTradingPost(GameCore::PlayerTypes ePlayer, bool bVa
     const auto playerIndex = static_cast<int>(ePlayer);
     if (playerIndex < 0 || playerIndex >= static_cast<int>(m_vbConstructedTradingPosts.size()))
         return;
-    const auto index = static_cast<unsigned long long>(playerIndex);
+    const auto index = static_cast<std::uint64_t>(playerIndex);
     if (m_vbConstructedTradingPosts[index] == bValue)
         return;
     m_vbConstructedTradingPosts[index] = bValue;

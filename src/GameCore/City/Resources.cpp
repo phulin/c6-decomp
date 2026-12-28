@@ -154,9 +154,9 @@ void Resources::GetLocalResourceTypes(::Types::Vector<int, ::Types::LinearAlloc:
         if (visibleResource == GameCore::ResourceTypes::NO_RESOURCE) continue;
         if (improved) {
             if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT && !plot->IsImprovementPillaged())
-                ++resourceCounts[static_cast<unsigned long long>(visibleResource)];
+                ++resourceCounts[static_cast<std::uint64_t>(visibleResource)];
         } else {
-            ++resourceCounts[static_cast<unsigned long long>(visibleResource)];
+            ++resourceCounts[static_cast<std::uint64_t>(visibleResource)];
         }
     }
 }

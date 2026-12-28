@@ -161,14 +161,14 @@ void Military::AllowUnitConstruction(bool allow) {
 // Linux XP2 RVA 0x214c940
 void Military::SetRival(GameCore::PlayerTypes rival) {
     if (rival == static_cast<GameCore::PlayerTypes>(-1)) return;
-    m_playerRivals.edit()[static_cast<unsigned long long>(rival)] = true;
+    m_playerRivals.edit()[static_cast<std::uint64_t>(rival)] = true;
 }
 
 // Linux XP2 RVA 0x214c710
 void Military::PrepareForWarWith(GameCore::PlayerTypes player, bool prepare) {
-    if (prepare && !m_prepareForWarWith.get().at(static_cast<unsigned long long>(player)))
+    if (prepare && !m_prepareForWarWith.get().at(static_cast<std::uint64_t>(player)))
         Context::Globals::GetGame()->GetSignals().OnAiBeginWarPreparation.Dispatch(*m_player, player);
-    m_prepareForWarWith.edit()[static_cast<unsigned long long>(player)] = prepare;
+    m_prepareForWarWith.edit()[static_cast<std::uint64_t>(player)] = prepare;
 }
 
 // Linux XP2 RVA 0x214d200
@@ -215,7 +215,7 @@ void Military::EndOperationsAgainst(GameCore::PlayerTypes player) {
         if (operation.IsActive() && operation.GetEnemyPlayer() == player)
             operation.Uninitialize();
     }
-    m_prepareForWarWith.edit()[static_cast<unsigned long long>(player)] = false;
+    m_prepareForWarWith.edit()[static_cast<std::uint64_t>(player)] = false;
 }
 
 // Linux XP2 RVA 0x2148600
@@ -368,7 +368,7 @@ GameCore::AI::Operation::Operation* Military::StartMilitaryOperation(
             return nullptr;
         }
 
-        if (opType >= 0) ++m_currentOperationTypes.edit()[static_cast<unsigned long long>(opType)];
+        if (opType >= 0) ++m_currentOperationTypes.edit()[static_cast<std::uint64_t>(opType)];
         if (allowInvalidStart && !newOp->GetTargetPoint().IsValid()) {
             GameCore::AI::Operation::Operation& operation = *newOp;
             opEval.SetBackupTargetSearch(operation.GetTargetPoint(), operation.GetCombatStrength(), &operation);
@@ -467,7 +467,7 @@ GameCore::AI::Operation::Operation* Military::StartEmergencyOperation(
 
             if (bestOpDef->OpType >= 0)
                 ++m_currentOperationTypes.edit()[
-                    static_cast<unsigned long long>(bestOpDef->OpType)];
+                    static_cast<std::uint64_t>(bestOpDef->OpType)];
         }
     }
     return newOp;
@@ -904,11 +904,11 @@ GameCore::AI::OffTurnProcessingStatus Military::UpdateOffTurn(
         Context::Globals::GetParameters()->LEVY_MILITARY_TURN_DURATION());
     for (const GameCore::PlayerTypes& minorCivId :
          GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
-        m_levyMilitaryCost.edit()[static_cast<unsigned long long>(minorCivId)] =
+        m_levyMilitaryCost.edit()[static_cast<std::uint64_t>(minorCivId)] =
             ValueManager::NormalizeYields(
                 FixedPoint(m_player->GetInfluence().GetLevyMilitaryCost(minorCivId)),
                 static_cast<GameCore::YieldTypes>(2), m_player);
-        m_levyMilitaryValue.edit()[static_cast<unsigned long long>(minorCivId)] = ValueManager::LevyValue(
+        m_levyMilitaryValue.edit()[static_cast<std::uint64_t>(minorCivId)] = ValueManager::LevyValue(
             *m_player, minorCivId, discountRate, 0, levyTurns);
     }
     m_doneOffTurn = true;
@@ -987,8 +987,8 @@ void Military::EvaluateNewOps() {
     for (const GameCore::PlayerTypes player : alivePlayers) {
         if (m_player->GetID() == player) continue;
         if (m_player->IsAtWarWith(player) ||
-            m_prepareForWarWith.get()[static_cast<unsigned long long>(player)] ||
-            m_playerRivals.get()[static_cast<unsigned long long>(player)]) {
+            m_prepareForWarWith.get()[static_cast<std::uint64_t>(player)] ||
+            m_playerRivals.get()[static_cast<std::uint64_t>(player)]) {
             const int startIndex = static_cast<int>(m_opEvaluators.size());
             m_opEvaluators.push_back_copy(
                 GameCore::AI::Operation::OperationEvaluator(m_player),
@@ -1068,7 +1068,7 @@ void Military::UpdateOps() {
                      evaluator.GetOdds() > bestEval->GetOdds())) &&
                    (numCurrentWars == 0 || evaluator.GetEnemy() == static_cast<GameCore::PlayerTypes>(-1) ||
                     m_player->GetDiplomacy().IsAtWarWith(evaluator.GetEnemy()) ||
-                    m_playerRivals.get()[static_cast<unsigned long long>(evaluator.GetEnemy())] ||
+                    m_playerRivals.get()[static_cast<std::uint64_t>(evaluator.GetEnemy())] ||
                     !GameCore::Player::Manager::GetInstance().GetPlayer(evaluator.GetEnemy()).IsMajor()) &&
                    (opType < 0 || m_currentOperationTypes.get().at(opType) <
                     m_allowedOperationTypes.get().at(opType) + numCurrentWars * m_perWarOperationTypes.get().at(opType))) {
@@ -1097,12 +1097,12 @@ void Military::UpdateOps() {
         }
         for (const GameCore::PlayerTypes& minorCiv :
              GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
-            if (!(m_levyMilitaryValue.get().at(static_cast<unsigned long long>(minorCiv)) > FixedPoint(0)))
+            if (!(m_levyMilitaryValue.get().at(static_cast<std::uint64_t>(minorCiv)) > FixedPoint(0)))
                 continue;
             evalLog->Message("%d, %d, %d, MINOR CIV LEVY, %3.1f, %3.1f", gameTurn,
                              playerId, minorCiv,
-                             m_levyMilitaryCost.get().at(static_cast<unsigned long long>(minorCiv)).AsFloat(),
-                             m_levyMilitaryValue.get().at(static_cast<unsigned long long>(minorCiv)).AsFloat());
+                             m_levyMilitaryCost.get().at(static_cast<std::uint64_t>(minorCiv)).AsFloat(),
+                             m_levyMilitaryValue.get().at(static_cast<std::uint64_t>(minorCiv)).AsFloat());
         }
     }
 
@@ -1126,7 +1126,7 @@ void Military::UpdateOps() {
         }
         const int opType = operation.GetOpDef().OpType;
         if (opType >= 0)
-            ++m_currentOperationTypes.edit()[static_cast<unsigned long long>(opType)];
+            ++m_currentOperationTypes.edit()[static_cast<std::uint64_t>(opType)];
         operation.UpdateEnemyInfo();
         operation.UpdateUnits(false, true);
         operation.LogStatus();

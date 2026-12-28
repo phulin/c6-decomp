@@ -7,6 +7,6 @@
 
 namespace GameCore::AI::Planning {
 
-using PlannerInUseVector = ::Types::Vector<long long, ::Types::LinearAlloc::Default<1, 0> >;
+using PlannerInUseVector = ::Types::Vector<std::int64_t, ::Types::LinearAlloc::Default<1, 0> >;
 
 } // namespace GameCore::AI::Planning

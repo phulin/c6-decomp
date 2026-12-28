@@ -111,7 +111,7 @@ void Processor::Uninitialize() {
 // Linux XP2 RVA 0x2a0b2e0
 void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
     const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const long long playerIndex = static_cast<long long>(ePlayer);
+    const std::int64_t playerIndex = static_cast<std::int64_t>(ePlayer);
     if (ms_aiLastTurnInitialAIProcessed[playerIndex] == iCurrentTurn) return;
 
     Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
@@ -127,8 +127,8 @@ void Processor::SetInitialAIProcessed(GameCore::PlayerTypes ePlayer) {
 
 // The logging macro evaluates its arguments once for sizing and again for formatting.
 #define LOG_TURN(line, ...) do { \
-    unsigned long long loggingEnabled = 1; \
-    unsigned long long loggingOptions = 1; \
+    std::uint64_t loggingEnabled = 1; \
+    std::uint64_t loggingOptions = 1; \
     char message[0x117]; \
     const uint maxMessageSize = 0x117; \
     uint eventLength; \

@@ -247,7 +247,7 @@ void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
     Movement & kTradeMovement = Movement::Edit();
     uint uiPathFinderCount = kTradeMovement.GetMaxPathFinders();
     using WorkEntryArray = ::Types::Vector<PathfinderCachingJob::WorkEntry, ::Types::LinearAlloc::Default<1, 0>>;
-    using WorkEntryInUseArray = ::Types::Vector<long long, ::Types::LinearAlloc::Default<1, 0>>;
+    using WorkEntryInUseArray = ::Types::Vector<std::int64_t, ::Types::LinearAlloc::Default<1, 0>>;
     using PathfinderCachingJobVector = ::Types::Vector<PathfinderCachingJob, ::Types::LinearAlloc::Default<1, 0>>;
     WorkEntryArray aWorkEntries;
     WorkEntryInUseArray aAvailableEntries;
@@ -411,8 +411,8 @@ void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
         m_kDestinationMap[pEdge->m_kToVertex.get()].Set(pEdge->m_kFromVertex.get(), pEdge);
     }
 
-    unsigned long long globalTimestampEnable = 1;
-    unsigned long long globalDisplayAssertEnable = 1;
+    std::uint64_t globalTimestampEnable = 1;
+    std::uint64_t globalDisplayAssertEnable = 1;
     char szTmp[0x117];
     const uint uiMaxBufferSize = 0x117;
     Platform::DateTime time;
@@ -427,7 +427,7 @@ void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
         const uint uiFullLength = uiLen + uiTimestampLength;
         if (uiFullLength >= 0x118) {
             const uint uiTotalLength = uiFullLength + 1;
-            const unsigned long long bufferSize = uiTotalLength;
+            const std::uint64_t bufferSize = uiTotalLength;
             char * szHeapTmp = static_cast<char *>(Platform::Malloc(
                 bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp",
                 0x3e3, 3, 0));

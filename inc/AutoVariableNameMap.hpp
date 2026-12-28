@@ -4,4 +4,4 @@
 
 #include "AutoVariableString.hpp"
 
-using AutoVariableNameMap = eastl::hash_map<unsigned long long, AutoVariableString, eastl::hash<unsigned long long>, eastl::equal_to<unsigned long long>, eastl::allocator, false>;
+using AutoVariableNameMap = eastl::hash_map<std::uint64_t, AutoVariableString, eastl::hash<std::uint64_t>, eastl::equal_to<std::uint64_t>, eastl::allocator, false>;

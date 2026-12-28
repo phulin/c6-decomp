@@ -64,7 +64,7 @@ RequirementState PlayerExplorationLead::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->EditPlayer();
     const auto a = context->EditVisibility().GetNumRevealedHexes();
     const auto b = subject->EditVisibility().GetNumRevealedHexes();
-    const auto delta = static_cast<long long>(a) - static_cast<long long>(b);
+    const auto delta = static_cast<std::int64_t>(a) - static_cast<std::int64_t>(b);
     if ((a > 0 || b > 0) && (delta < 0 ? -delta : delta) >= m_MinimumDelta &&
         (m_ExplorationRatio > 0 ? b >= a * m_ExplorationRatio : a >= -(b * m_ExplorationRatio)))
         return RequirementState::Met;

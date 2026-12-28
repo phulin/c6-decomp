@@ -6,12 +6,12 @@
 #include "FixedPointT.inl"
 namespace GameCore::AI {
 inline bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
-    return m_favoredProjects[static_cast<long long>(project)] > 0;
+    return m_favoredProjects[static_cast<std::int64_t>(project)] > 0;
 }
 }
 namespace GameCore::AI {
 inline int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
-    return m_unitPriorityBoost[static_cast<long long>(unit)];
+    return m_unitPriorityBoost[static_cast<std::int64_t>(unit)];
 }
 }
 namespace GameCore::AI {
@@ -41,7 +41,7 @@ inline ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & GrandStrateg
 }
 namespace GameCore::AI {
 inline int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
-    return m_favoredAgendas[static_cast<long long>(agenda)];
+    return m_favoredAgendas[static_cast<std::int64_t>(agenda)];
 }
 }
 inline const GameCore::AI::CityPlanner & GameCore::AI::GrandStrategic::GetCityPlanner() const { return m_cityPlanner.get(); }

@@ -10,7 +10,7 @@
 #include "Serialization/MemoryOStream.hpp"
 #include <Platform/Memory.hpp>
 
-namespace Platform { int memcmp(const void*, const void*, unsigned long long); }
+namespace Platform { int memcmp(const void*, const void*, std::uint64_t); }
 
 // XP2 evaluates the format arguments once more for sizing when timestamps are enabled.
 #define LOG_AUTO_VARIABLE(line, ...) do { \

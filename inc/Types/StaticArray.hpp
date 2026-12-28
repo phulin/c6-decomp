@@ -7,7 +7,7 @@
 
 namespace Types {
 
-template<class T, unsigned long long SIZE>
+template<class T, std::uint64_t SIZE>
 struct StaticArray {
 private:
     T m_aData[SIZE];

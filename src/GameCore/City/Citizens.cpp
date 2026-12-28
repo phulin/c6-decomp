@@ -307,7 +307,7 @@ uint Citizens::GetPlotWorkerCapacity(const GameCore::Map::Plot::Instance* pPlot)
 
 // Linux XP2 RVA 0x286fa30
 void Citizens::SetFavoredYield(GameCore::YieldTypes yield, bool favored) {
-    m_favoredYields[static_cast<unsigned long long>(yield)] = favored;
+    m_favoredYields[static_cast<std::uint64_t>(yield)] = favored;
     ReallocateCitizens();
     GameCore::Reporting::Event::Send(
         0xe808a01e, GetCity().GetComponentID());
@@ -315,7 +315,7 @@ void Citizens::SetFavoredYield(GameCore::YieldTypes yield, bool favored) {
 
 // Linux XP2 RVA 0x286fa90
 void Citizens::SetDisfavoredYield(GameCore::YieldTypes yield, bool disfavored) {
-    m_disfavoredYields[static_cast<unsigned long long>(yield)] = disfavored;
+    m_disfavoredYields[static_cast<std::uint64_t>(yield)] = disfavored;
     ReallocateCitizens();
     GameCore::Reporting::Event::Send(
         0xe808a01e, GetCity().GetComponentID());
@@ -323,12 +323,12 @@ void Citizens::SetDisfavoredYield(GameCore::YieldTypes yield, bool disfavored) {
 
 // Linux XP2 RVA 0x286faf0
 bool Citizens::IsYieldFavored(GameCore::YieldTypes yield) const {
-    return m_favoredYields[static_cast<unsigned long long>(yield)];
+    return m_favoredYields[static_cast<std::uint64_t>(yield)];
 }
 
 // Linux XP2 RVA 0x286fb10
 bool Citizens::IsYieldDisfavored(GameCore::YieldTypes yield) const {
-    return m_disfavoredYields[static_cast<unsigned long long>(yield)];
+    return m_disfavoredYields[static_cast<std::uint64_t>(yield)];
 }
 
 // Linux XP2 RVA 0x286ed70

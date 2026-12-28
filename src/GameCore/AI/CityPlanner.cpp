@@ -157,20 +157,20 @@ bool CityPlanner::EvaluateSettleLocation(
 
         const auto feature = cell->GetFeatureType();
         if (distance <= 2 && feature != static_cast<GameCore::FeatureTypes>(-1))
-            ++scratchpad.NumFeatures[static_cast<unsigned long long>(feature)];
+            ++scratchpad.NumFeatures[static_cast<std::uint64_t>(feature)];
 
         const auto resource = player->GetResources().GetVisibleResource(cell->GetResourceType());
         if (resource == static_cast<GameCore::ResourceTypes>(-1)) return;
 
         const int count = cell->GetResourceCount();
-        scratchpad.NumResources[static_cast<unsigned long long>(resource)] += count;
+        scratchpad.NumResources[static_cast<std::uint64_t>(resource)] += count;
         if (distance != 1) return;
 
         if (!player->GetResources().GetResourceAmount(
                 resource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) &&
             !Definition::Utility::IsResourceBonus(resource))
             ++scratchpad.NewResourcesInInnerRing;
-        scratchpad.NumResourcesInnerRing[static_cast<unsigned long long>(resource)] += cell->GetResourceCount();
+        scratchpad.NumResourcesInnerRing[static_cast<std::uint64_t>(resource)] += cell->GetResourceCount();
     };
     map->IterateNeighbors(plot, 5, plotCheck);
 

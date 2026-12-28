@@ -21,7 +21,7 @@ template<>
 struct hash<unsigned> : Detail::_Bitwise_hash<unsigned> {};
 
 template<>
-struct hash<unsigned long long> : Detail::_Bitwise_hash<unsigned long long> {};
+struct hash<std::uint64_t> : Detail::_Bitwise_hash<std::uint64_t> {};
 
 template<class T>
 struct hash<T*> : Detail::_Bitwise_hash<T*> {};

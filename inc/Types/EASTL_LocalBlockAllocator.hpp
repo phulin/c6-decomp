@@ -6,7 +6,7 @@
 
 namespace Types {
 
-template<unsigned long long TAllocSize, unsigned long long TBlockSize, class TMemHook>
+template<std::uint64_t TAllocSize, std::uint64_t TBlockSize, class TMemHook>
 class EASTL_LocalBlockAllocator {
     struct alloc;
     struct block;

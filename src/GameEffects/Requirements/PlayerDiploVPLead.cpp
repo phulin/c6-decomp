@@ -60,7 +60,7 @@ RequirementState PlayerDiploVPLead::Test() {
     auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->EditPlayer();
     const auto a = context->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
     const auto b = subject->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
-    const auto delta = static_cast<long long>(a) - static_cast<long long>(b);
+    const auto delta = static_cast<std::int64_t>(a) - static_cast<std::int64_t>(b);
     if ((a > 0 || b > 0) &&
         (delta < 0 ? -delta : delta) >= m_MinimumDelta) {
         if (m_Ratio > 0) {

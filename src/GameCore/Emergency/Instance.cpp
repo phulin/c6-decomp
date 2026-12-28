@@ -53,8 +53,8 @@ bool Instance::IsPlayerInFirstPlace(PlayerTypes playerID) const {
     auto member = m_Members.begin();
     auto end = m_Members.end();
     for (; member != end; ++member) {
-        if (*member == playerID) score = m_PlayerScores[static_cast<long long>(playerID)];
-        if (m_PlayerScores[static_cast<long long>(*member)] > best) best = m_PlayerScores[static_cast<long long>(*member)];
+        if (*member == playerID) score = m_PlayerScores[static_cast<std::int64_t>(playerID)];
+        if (m_PlayerScores[static_cast<std::int64_t>(*member)] > best) best = m_PlayerScores[static_cast<std::int64_t>(*member)];
     }
     return best == score && score > 0;
 }
@@ -64,9 +64,9 @@ bool Instance::IsPlayerInTopScoreBracket(PlayerTypes playerID) const {
     ::Types::Vector<std::tuple<GameCore::PlayerTypes, int>, ::Types::LinearAlloc::Default<1, 0> > scores;
     scores.reserve(m_Members.size());
     for (const auto& playerIndex : m_Members) {
-        if (m_PlayerScores[static_cast<long long>(playerIndex)] > 0) {
+        if (m_PlayerScores[static_cast<std::int64_t>(playerIndex)] > 0) {
             scores.push_back(std::tuple<GameCore::PlayerTypes, int>(
-                playerIndex, m_PlayerScores[static_cast<long long>(playerIndex)]));
+                playerIndex, m_PlayerScores[static_cast<std::int64_t>(playerIndex)]));
         }
     }
     ASL::StdLib::Sort::sort(scores.begin(), scores.end(),
@@ -87,9 +87,9 @@ bool Instance::IsPlayerInBottomScoreBracket(PlayerTypes playerID) const {
     ::Types::Vector<std::tuple<GameCore::PlayerTypes, int>, ::Types::LinearAlloc::Default<1, 0> > scores;
     scores.reserve(m_Members.size());
     for (const auto& playerIndex : m_Members) {
-        if (m_PlayerScores[static_cast<long long>(playerIndex)] > 0) {
+        if (m_PlayerScores[static_cast<std::int64_t>(playerIndex)] > 0) {
             scores.push_back(std::tuple<GameCore::PlayerTypes, int>(
-                playerIndex, m_PlayerScores[static_cast<long long>(playerIndex)]));
+                playerIndex, m_PlayerScores[static_cast<std::int64_t>(playerIndex)]));
         }
     }
     ASL::StdLib::Sort::sort(scores.begin(), scores.end(),
@@ -109,7 +109,7 @@ bool Instance::IsPlayerInBottomScoreBracket(PlayerTypes playerID) const {
 // Linux XP2 RVA 0x2933880
 int Instance::GetPlayerTier(PlayerTypes playerID) const {
     if (!ContainsPlayerID(playerID)) return -1;
-    if (!m_PlayerScores[static_cast<long long>(playerID)]) return -1;
+    if (!m_PlayerScores[static_cast<std::int64_t>(playerID)]) return -1;
     if (IsPlayerInFirstPlace(playerID)) return 1;
     if (IsPlayerInTopScoreBracket(playerID)) return 2;
     return IsPlayerInBottomScoreBracket(playerID) ? 3 : 0;

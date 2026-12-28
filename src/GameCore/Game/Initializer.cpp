@@ -140,7 +140,7 @@ void Concat(const wchar_t*, const wchar_t*, wchar_t*, std::size_t);
 }
 
 namespace Telemetry {
-unsigned long long GetSessionHash();
+std::uint64_t GetSessionHash();
 void PublishEvent(Telemetry::TagData&);
 }
 
@@ -1432,7 +1432,7 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
             event.SetTelemetryEventName("GameStartItems");
             const auto& gameConfig = *GameCore::Context::Globals::GetConfiguration();
             event.Add("Session", Telemetry::GetSessionHash());
-            event.Add("Realism", static_cast<long long>(gameConfig.GetRealism()));
+            event.Add("Realism", static_cast<std::int64_t>(gameConfig.GetRealism()));
             Telemetry::PublishEvent(event);
         }
     }

@@ -166,8 +166,8 @@ void GrandStrategic::Initialize(GameCore::Player::Instance* player) {
     }
     m_cityPlanner.edit().Initialize(player);
     m_cityPlanner.edit().ResetExpansionScore(
-        m_settlementValues[static_cast<long long>(SETTLEMENT_MIN_VALUE_NEEDED)],
-        m_settlementValues[static_cast<long long>(SETTLEMENT_ADDITIONAL_VALUE_PER_CITY)]);
+        m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_MIN_VALUE_NEEDED)],
+        m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_ADDITIONAL_VALUE_PER_CITY)]);
     auto& pseudoYieldAdjustments = m_pseudoYieldAdjustments;
     FixedPointT<8> zeroPseudoYieldAdjustment(0);
     pseudoYieldAdjustments.Initialize(zeroPseudoYieldAdjustment);
@@ -316,10 +316,10 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     }
 
     m_cityPlanner.edit().SetBaseExpansionScore(
-        m_settlementValues[static_cast<long long>(SETTLEMENT_MIN_VALUE_NEEDED)]);
+        m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_MIN_VALUE_NEEDED)]);
     m_cityPlanner.edit().DoTurnActivate(
-        m_settlementValues[static_cast<long long>(SETTLEMENT_DECAY_TURNS)],
-        m_settlementValues[static_cast<long long>(SETTLEMENT_DECAY_AMOUNT)]);
+        m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_DECAY_TURNS)],
+        m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_DECAY_AMOUNT)]);
     m_victoryManager.edit().DoTurnActivate();
 
     GameCore::PlotCoord settleLocation;
@@ -328,8 +328,8 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
         static_cast<unsigned>(m_pPlayer->GetEra()));
     const FixedPoint eraMultiplier(
         playerEra ? 1.0f + playerEra->GetChronologyIndex() * 0.5f : 1.0f);
-    FixedPoint baseScore(m_settlementValues[static_cast<long long>(SETTLEMENT_CITY_MINIMUM_VALUE)]);
-    const int cityMultiplier = m_settlementValues[static_cast<long long>(SETTLEMENT_CITY_VALUE_MULTIPLIER)];
+    FixedPoint baseScore(m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_CITY_MINIMUM_VALUE)]);
+    const int cityMultiplier = m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_CITY_VALUE_MULTIPLIER)];
     FixedPoint basePriorityMod(0);
 
     if (settleScore >= m_cityPlanner.get().GetExpansionScore() && !m_pPlayer->IsHuman()) {
@@ -568,7 +568,7 @@ GameCore::FixedPoint GrandStrategic::DesiredYieldBonus(GameCore::YieldTypes) {
 void GrandStrategic::OnPopulationChanged(const GameCore::City::Instance* city, int) {
     if (city->GetOwner() == m_pPlayer->GetID()) {
         m_cityPlanner.edit().ChangeExpansionScore(
-            -2 * m_settlementValues[static_cast<long long>(SETTLEMENT_DECAY_AMOUNT)]);
+            -2 * m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_DECAY_AMOUNT)]);
     }
 }
 
@@ -601,9 +601,9 @@ void GrandStrategic::CommemorateEraChange() {
     for (const auto& option : commemorationOptions) {
         auto& comparison = commemorationComparisons.emplace_back();
         comparison.Type = option;
-        comparison.IsFavored = m_favoredCommemorations[static_cast<long long>(option)] > 0;
+        comparison.IsFavored = m_favoredCommemorations[static_cast<std::int64_t>(option)] > 0;
         comparison.Value = ValueManager::Value(
-            option, *m_pPlayer, &commemorationModifiers[static_cast<long long>(option)]);
+            option, *m_pPlayer, &commemorationModifiers[static_cast<std::int64_t>(option)]);
     }
 
     ASL::StdLib::Sort::sort(
@@ -680,8 +680,8 @@ void GrandStrategic::CreateTertiaryRegions(
 // Linux XP2 RVA 0x21232f0
 void GrandStrategic::OnFoundCity(const GameCore::City::Instance* city) {
     m_cityPlanner.edit().ResetExpansionScore(
-        m_settlementValues[static_cast<long long>(SETTLEMENT_MIN_VALUE_NEEDED)],
-        m_settlementValues[static_cast<long long>(SETTLEMENT_ADDITIONAL_VALUE_PER_CITY)]);
+        m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_MIN_VALUE_NEEDED)],
+        m_settlementValues[static_cast<std::int64_t>(SETTLEMENT_ADDITIONAL_VALUE_PER_CITY)]);
 
     const auto* cityPlot = city->GetPlot();
     const auto* area = cityPlot->GetArea();

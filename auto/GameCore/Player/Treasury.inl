@@ -5,7 +5,7 @@
 #include "FixedPointT.inl"
 namespace GameCore::Player {
 inline void Treasury::ChangeGoldDispersalForImprovement(GameCore::ImprovementTypes improvement, GameCore::FixedPoint delta) {
-    m_axGoldDispersalChange.edit()[static_cast<long long>(improvement)] += delta;
+    m_axGoldDispersalChange.edit()[static_cast<std::int64_t>(improvement)] += delta;
 }
 }
 namespace GameCore::Player {

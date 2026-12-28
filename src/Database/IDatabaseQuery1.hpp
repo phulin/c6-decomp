@@ -22,7 +22,7 @@ public:
     virtual bool Bind(int parameter, const char* text, bool copy) = 0;
     virtual bool Bind(int parameter, double value) = 0;
     virtual bool Bind(int parameter, int value) = 0;
-    virtual bool Bind(int parameter, long long value) = 0;
+    virtual bool Bind(int parameter, std::int64_t value) = 0;
     virtual bool BindNULL(int parameter) = 0;
     virtual bool BindBlob(int parameter, void* data, int length) = 0;
     virtual bool BindBlobCopy(int parameter, void* data, int length) = 0;
@@ -43,8 +43,8 @@ public:
     virtual bool GetBool(const char* column) = 0;
     virtual int GetInt(int column) = 0;
     virtual int GetInt(const char* column) = 0;
-    virtual long long GetInt64(int column) = 0;
-    virtual long long GetInt64(const char* column) = 0;
+    virtual std::int64_t GetInt64(int column) = 0;
+    virtual std::int64_t GetInt64(const char* column) = 0;
     virtual double GetReal(int column) = 0;
     virtual double GetReal(const char* column) = 0;
     virtual double GetDouble(int column) = 0;

@@ -13,7 +13,7 @@ inline bool Military::CanConstructUnits() const {
 }
 namespace GameCore::AI {
 inline bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
-    return m_prepareForWarWith.get()[static_cast<unsigned long long>(player)];
+    return m_prepareForWarWith.get()[static_cast<std::uint64_t>(player)];
 }
 }
 namespace GameCore::AI {

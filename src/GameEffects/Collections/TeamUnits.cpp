@@ -40,7 +40,7 @@ bool TeamUnits::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<ITeamInterface>();
     if (!owner) return true;
     const auto team = owner->GetTeam();
-    unsigned long long count = 0;
+    std::uint64_t count = 0;
     for (const auto* player : players) {
         if (!player->IsAlive() || player->GetTeam() != team) continue;
         count += player->GetUnits().GetCount();

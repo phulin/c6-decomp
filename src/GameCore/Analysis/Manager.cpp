@@ -33,7 +33,7 @@ int strcmp(const char*, const char*);
 }
 
 namespace Telemetry {
-unsigned long long GetSessionHash();
+std::uint64_t GetSessionHash();
 void PublishEvent(TagData&);
 }
 
@@ -112,24 +112,24 @@ void Manager::RunPlayerEconomyAnalysis(const GameCore::Player::Instance * player
     event.SetTelemetryEventType("GameCore");
     event.SetTelemetryEventName("PlayerEconomySnapshot2");
     event.Add("Session", Telemetry::GetSessionHash());
-    event.Add("Turn", static_cast<long long>(game->GetCurrentGameTurn()));
-    event.Add("PlayerID", static_cast<long long>(player->GetID()));
-    event.Add("Cities", static_cast<long long>(player->GetStats().GetNumCities()));
-    event.Add("Population", static_cast<long long>(player->GetStats().GetPopulation()));
-    event.Add("SpecialtyDistricts", static_cast<long long>(player->GetStats().GetNumDistrictsCompleted(true, true)));
+    event.Add("Turn", static_cast<std::int64_t>(game->GetCurrentGameTurn()));
+    event.Add("PlayerID", static_cast<std::int64_t>(player->GetID()));
+    event.Add("Cities", static_cast<std::int64_t>(player->GetStats().GetNumCities()));
+    event.Add("Population", static_cast<std::int64_t>(player->GetStats().GetPopulation()));
+    event.Add("SpecialtyDistricts", static_cast<std::int64_t>(player->GetStats().GetNumDistrictsCompleted(true, true)));
 
-    event.Add("GrossFoodRate", static_cast<long long>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_FOOD).AsInt()));
-    event.Add("NetFoodRate", static_cast<long long>(GetEconomy().CalculatePlayerYieldNetRate(player, YIELD_FOOD).AsInt()));
-    event.Add("ProductionRate", static_cast<long long>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_PRODUCTION).AsInt()));
-    event.Add("ScienceRate", static_cast<long long>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_SCIENCE).AsInt()));
-    event.Add("CultureRate", static_cast<long long>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_CULTURE).AsInt()));
-    event.Add("GrossGoldRate", static_cast<long long>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_GOLD).AsInt()));
-    event.Add("NetGoldRate", static_cast<long long>(GetEconomy().CalculatePlayerYieldNetRate(player, YIELD_GOLD).AsInt()));
-    event.Add("FaithRate", static_cast<long long>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_FAITH).AsInt()));
-    event.Add("TradeRoutesActive", static_cast<long long>(GetEconomy().CountOutgoingTradeRoutes(player)));
-    event.Add("TradeRouteCapacity", static_cast<long long>(GetEconomy().GetOutgoingTradeRouteCapacity(player)));
-    event.Add("EnvoysActive", static_cast<long long>(GetEconomy().CountEnvoysActive(player)));
-    event.AddConfig("CurrentTurn", static_cast<long long>(game->GetCurrentGameTurn()));
+    event.Add("GrossFoodRate", static_cast<std::int64_t>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_FOOD).AsInt()));
+    event.Add("NetFoodRate", static_cast<std::int64_t>(GetEconomy().CalculatePlayerYieldNetRate(player, YIELD_FOOD).AsInt()));
+    event.Add("ProductionRate", static_cast<std::int64_t>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_PRODUCTION).AsInt()));
+    event.Add("ScienceRate", static_cast<std::int64_t>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_SCIENCE).AsInt()));
+    event.Add("CultureRate", static_cast<std::int64_t>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_CULTURE).AsInt()));
+    event.Add("GrossGoldRate", static_cast<std::int64_t>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_GOLD).AsInt()));
+    event.Add("NetGoldRate", static_cast<std::int64_t>(GetEconomy().CalculatePlayerYieldNetRate(player, YIELD_GOLD).AsInt()));
+    event.Add("FaithRate", static_cast<std::int64_t>(GetEconomy().CalculatePlayerYieldGrossRate(player, YIELD_FAITH).AsInt()));
+    event.Add("TradeRoutesActive", static_cast<std::int64_t>(GetEconomy().CountOutgoingTradeRoutes(player)));
+    event.Add("TradeRouteCapacity", static_cast<std::int64_t>(GetEconomy().GetOutgoingTradeRouteCapacity(player)));
+    event.Add("EnvoysActive", static_cast<std::int64_t>(GetEconomy().CountEnvoysActive(player)));
+    event.AddConfig("CurrentTurn", static_cast<std::int64_t>(game->GetCurrentGameTurn()));
     Telemetry::PublishEvent(event);
 }
 

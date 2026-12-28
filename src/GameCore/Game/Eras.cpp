@@ -1265,7 +1265,7 @@ void Eras::LogTopGlobalMoments(EraTypes eEra, const History::MomentList& vMoment
      uint iCityToFlip = static_cast<int>(std::round(
          static_cast<float>(kCities.size() * numCities) / 100.0f));
      if (iCityToFlip == 0 && kCities.size() != 0) iCityToFlip = 1;
-     for (unsigned long long iCity = 0; iCity < static_cast<unsigned long long>(iCityToFlip) && iCity < kCities.size(); ++iCity) {
+     for (std::uint64_t iCity = 0; iCity < static_cast<std::uint64_t>(iCityToFlip) && iCity < kCities.size(); ++iCity) {
          GameCore::City::Instance* pFlippingCity = GameCore::City::CManager::EditCity(kCities[iCity]);
          if (!pFlippingCity) continue;
          GameCore::Game::Instance* pkGame = Context::Globals::EditGame();

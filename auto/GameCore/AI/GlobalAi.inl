@@ -26,7 +26,7 @@ inline uint GlobalAi::GetNumStartingCities() const {
 }
 namespace GameCore::AI {
 inline int GlobalAi::GetHorizon(ValueHorizon horizon) const {
-    return m_valueHorizons.get()[static_cast<unsigned long long>(static_cast<int>(horizon))];
+    return m_valueHorizons.get()[static_cast<std::uint64_t>(static_cast<int>(horizon))];
 }
 }
 namespace GameCore::AI {

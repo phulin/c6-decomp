@@ -143,11 +143,11 @@ void RockBandAnalyzer::Execute(const uint32 nThreadID) {
                 const GameCore::Unit::Instance * const & unit = rockBandUnits[unitIndex];
                 if (oldAnalyzerIndex >= 0) {
                     GameCore::AI::RockBandAnalysis & analyzerInfo =
-                        m_analyzers->at(static_cast<unsigned long long>(oldAnalyzerIndex));
+                        m_analyzers->at(static_cast<std::uint64_t>(oldAnalyzerIndex));
                     analyzerInfo.BestUnit() = 0xffffffff;
                 }
                 GameCore::AI::RockBandAnalysis & analyzerInfo =
-                    m_analyzers->at(static_cast<unsigned long long>(analyzerIndex));
+                    m_analyzers->at(static_cast<std::uint64_t>(analyzerIndex));
                 analyzerInfo.BestUnit() = unit->GetID();
                 return -1;
             };

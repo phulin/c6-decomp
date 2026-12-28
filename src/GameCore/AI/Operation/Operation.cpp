@@ -677,7 +677,7 @@ void Operation::FillInList(GameCore::AI::Operation::OperationDefList & list) {
 
 // Linux XP2 RVA 0x215de60
 void Operation::SyncTeamDefs(FAutoVariableBase * teams) {
-    const unsigned long long ownerId = teams->GetOwnerID();
+    const std::uint64_t ownerId = teams->GetOwnerID();
     const GameCore::Player::ComponentID componentId(ownerId);
     const GameCore::PlayerTypes owningPlayer = componentId.GetPlayer();
     GameCore::AI::Operation::Operation * operation =

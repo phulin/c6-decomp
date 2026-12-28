@@ -8,7 +8,7 @@
 
 namespace Serialization {
 
-template<::Platform::eMPoolType memPool, unsigned int memTag, unsigned long long initialSize>
+template<::Platform::eMPoolType memPool, unsigned int memTag, std::uint64_t initialSize>
 class HeapMemoryOStream : public ::Serialization::MemoryOStream {
     ::Platform::HeapAllocator<51, memTag> m_memoryAlloc;
 public:

@@ -48,8 +48,8 @@ GameCore::Map::Territory::OceanSplitter::OceanSplitter(GameCore::Map::Territory:
     m_kTempGridA.SetWrapX(wrapX);
     m_kTempGridB.Resize(dimensions);
     m_kTempGridB.SetWrapX(wrapX);
-    m_aStack.resize(static_cast<size_t>(static_cast<long long>(dimensions.j) * dimensions.i));
-    m_aSingularPoints.resize(static_cast<size_t>(static_cast<long long>(dimensions.j) * dimensions.i));
+    m_aStack.resize(static_cast<size_t>(static_cast<std::int64_t>(dimensions.j) * dimensions.i));
+    m_aSingularPoints.resize(static_cast<size_t>(static_cast<std::int64_t>(dimensions.j) * dimensions.i));
 }
 
 
@@ -106,8 +106,8 @@ bool GameCore::Map::Territory::OceanSplitter::FindMark(
 void GameCore::Map::Territory::OceanSplitter::CopyMarkGrid(MarkGrid& kDst, MarkGrid& kSrc) {
     MarkData* destination = kDst.m_pData;
     MarkData* source = kSrc.m_pData;
-    const long long width = kDst.GetDims().i;
-    const long long height = kDst.GetDims().j;
+    const std::int64_t width = kDst.GetDims().i;
+    const std::int64_t height = kDst.GetDims().j;
     const size_t count = static_cast<size_t>(width * height);
     Platform::memcpy(destination, source, count);
 }

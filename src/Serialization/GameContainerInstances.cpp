@@ -112,11 +112,11 @@ template Serialization::OStream& Serialization::operator<< <GameCore::Unit::Espi
 // Linux XP2 RVA 0x2c442d0
 template Serialization::OStream& Serialization::operator<< <GameCore::Unit::InitiationYieldPopulation>(Serialization::OStream&, eastl::vector<GameCore::Unit::InitiationYieldPopulation, eastl::allocator> const&);
 // Linux XP2 RVA 0x2adc7c0
-template Serialization::OStream& Serialization::operator<< <long long, Types::StaticArray<FixedPointT<8u>, 64ul> >(Serialization::OStream&, eastl::map<long long, Types::StaticArray<FixedPointT<8u>, 64ul>, eastl::less<long long>, eastl::allocator> const&);
+template Serialization::OStream& Serialization::operator<< <std::int64_t, Types::StaticArray<FixedPointT<8u>, 64ul> >(Serialization::OStream&, eastl::map<std::int64_t, Types::StaticArray<FixedPointT<8u>, 64ul>, eastl::less<std::int64_t>, eastl::allocator> const&);
 // Linux XP2 RVA 0x2adc880
-template Serialization::OStream& Serialization::operator<< <long long, Types::StaticArray<bool, 64ul> >(Serialization::OStream&, eastl::map<long long, Types::StaticArray<bool, 64ul>, eastl::less<long long>, eastl::allocator> const&);
+template Serialization::OStream& Serialization::operator<< <std::int64_t, Types::StaticArray<bool, 64ul> >(Serialization::OStream&, eastl::map<std::int64_t, Types::StaticArray<bool, 64ul>, eastl::less<std::int64_t>, eastl::allocator> const&);
 // Linux XP2 RVA 0x2adc820
-template Serialization::OStream& Serialization::operator<< <long long, Types::StaticArray<unsigned int, 64ul> >(Serialization::OStream&, eastl::map<long long, Types::StaticArray<unsigned int, 64ul>, eastl::less<long long>, eastl::allocator> const&);
+template Serialization::OStream& Serialization::operator<< <std::int64_t, Types::StaticArray<unsigned int, 64ul> >(Serialization::OStream&, eastl::map<std::int64_t, Types::StaticArray<unsigned int, 64ul>, eastl::less<std::int64_t>, eastl::allocator> const&);
 // Linux XP2 RVA 0x2addc70
 template Serialization::OStream& Serialization::operator<< <unsigned int, GameCore::Player::DiplomaticModifierTracker>(Serialization::OStream&, eastl::map<unsigned int, GameCore::Player::DiplomaticModifierTracker, eastl::less<unsigned int>, eastl::allocator> const&);
 // Linux XP2 RVA 0x2d1fe70
@@ -160,11 +160,11 @@ template Serialization::IStream& Serialization::operator>><GameCore::Unit::Espio
 // Linux XP2 RVA 0x2c44530
 template Serialization::IStream& Serialization::operator>><GameCore::Unit::InitiationYieldPopulation>(Serialization::IStream&, eastl::vector<GameCore::Unit::InitiationYieldPopulation, eastl::allocator>&);
 // Linux XP2 RVA 0x2adc940
-template Serialization::IStream& Serialization::operator>><long long, Types::StaticArray<FixedPointT<8u>, 64ul> >(Serialization::IStream&, eastl::map<long long, Types::StaticArray<FixedPointT<8u>, 64ul>, eastl::less<long long>, eastl::allocator>&);
+template Serialization::IStream& Serialization::operator>><std::int64_t, Types::StaticArray<FixedPointT<8u>, 64ul> >(Serialization::IStream&, eastl::map<std::int64_t, Types::StaticArray<FixedPointT<8u>, 64ul>, eastl::less<std::int64_t>, eastl::allocator>&);
 // Linux XP2 RVA 0x2adc960
-template Serialization::IStream& Serialization::operator>><long long, Types::StaticArray<bool, 64ul> >(Serialization::IStream&, eastl::map<long long, Types::StaticArray<bool, 64ul>, eastl::less<long long>, eastl::allocator>&);
+template Serialization::IStream& Serialization::operator>><std::int64_t, Types::StaticArray<bool, 64ul> >(Serialization::IStream&, eastl::map<std::int64_t, Types::StaticArray<bool, 64ul>, eastl::less<std::int64_t>, eastl::allocator>&);
 // Linux XP2 RVA 0x2adc950
-template Serialization::IStream& Serialization::operator>><long long, Types::StaticArray<unsigned int, 64ul> >(Serialization::IStream&, eastl::map<long long, Types::StaticArray<unsigned int, 64ul>, eastl::less<long long>, eastl::allocator>&);
+template Serialization::IStream& Serialization::operator>><std::int64_t, Types::StaticArray<unsigned int, 64ul> >(Serialization::IStream&, eastl::map<std::int64_t, Types::StaticArray<unsigned int, 64ul>, eastl::less<std::int64_t>, eastl::allocator>&);
 // Linux XP2 RVA 0x2b981b0
 template Serialization::IStream& Serialization::operator>><short>(Serialization::IStream&, eastl::vector<short, eastl::allocator>&);
 // Linux XP2 RVA 0x2adeaf0

@@ -37,8 +37,8 @@ public:
     TypedVariant* SetVariant(unsigned int, int) override;
     TypedVariant* SetVariant(unsigned int, unsigned int) override;
     TypedVariant* SetVariant(unsigned int, float) override;
-    TypedVariant* SetVariant(unsigned int, long long) override;
-    TypedVariant* SetVariant(unsigned int, unsigned long long) override;
+    TypedVariant* SetVariant(unsigned int, std::int64_t) override;
+    TypedVariant* SetVariant(unsigned int, std::uint64_t) override;
     TypedVariant* SetVariant(unsigned int, char const*) override;
     TypedVariant* SetVariant(unsigned int, char16_t const*) override;
     TypedVariant* SetVariant(unsigned int, char16_t const*, unsigned int) override;
@@ -47,8 +47,8 @@ public:
     TypedVariant* SetVariant(unsigned int, bool const*, unsigned int) override;
     TypedVariant* SetVariant(unsigned int, int const*, unsigned int) override;
     TypedVariant* SetVariant(unsigned int, unsigned int const*, unsigned int) override;
-    TypedVariant* SetVariant(unsigned int, long long const*, unsigned int) override;
-    TypedVariant* SetVariant(unsigned int, unsigned long long const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, std::int64_t const*, unsigned int) override;
+    TypedVariant* SetVariant(unsigned int, std::uint64_t const*, unsigned int) override;
     TypedVariant* SetVariant(unsigned int, float const*, unsigned int) override;
     TypedVariant* SetVariant(unsigned int, VariantValueType, void const*, unsigned int, unsigned int, unsigned int) override;
     TypedVariant* SetVariant(unsigned int, TypedVariantMap*) override;

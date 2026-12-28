@@ -67,7 +67,7 @@ RequirementState PlayerTourismLead::Test() {
     const auto a = context->GetStats().GetTourism().AsFloat();
     const auto b = subject->GetStats().GetTourism().AsFloat();
     if (a > 0 || b > 0) {
-        if (std::abs(static_cast<long long>(a) - static_cast<long long>(b)) >= m_MinimumDelta) {
+        if (std::abs(static_cast<std::int64_t>(a) - static_cast<std::int64_t>(b)) >= m_MinimumDelta) {
             if (m_Ratio > 0) {
                 if (b >= a * m_Ratio) return RequirementState::Met;
             } else {

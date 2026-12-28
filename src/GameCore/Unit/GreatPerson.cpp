@@ -218,7 +218,7 @@ void GreatPerson::GetActivationPlots(
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & plotIndices) {
     plotIndices.clear();
     const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
-    plotIndices.reserve(static_cast<unsigned long long>(map.GetPlotCount()));
+    plotIndices.reserve(static_cast<std::uint64_t>(map.GetPlotCount()));
     const GameCore::Map::Player::Visibility::Instance & visibility =
         GameCore::Context::Globals::GetPlayerVisibility(ePlayer);
     const GameCore::Definition::GreatPersonIndividual * const & individualDef =

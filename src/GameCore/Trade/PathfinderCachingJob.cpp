@@ -19,7 +19,7 @@ void PathfinderCachingJob::Execute(const uint32 threadID) {
     MovementPathFinder * pkPathfinder = Movement::Edit().AcquirePathFinder();
     if (pkPathfinder) {
         const unsigned int uiCount = m_pkWorkInUseEntries->size();
-        for (unsigned long long i = 0; i < uiCount; ++i) {
+        for (std::uint64_t i = 0; i < uiCount; ++i) {
             if (C6Cas(
                     reinterpret_cast<volatile int *>(&m_pkWorkInUseEntries->at(i)), 1, 0) == 0)
                 Execute(pkPathfinder, m_pkWorkEntries->at(i));

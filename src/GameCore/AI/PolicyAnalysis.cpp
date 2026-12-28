@@ -89,7 +89,7 @@ void PolicyAnalysis::Execute(const uint32) {
         GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
             GameCore::AI::ValueHorizon::SHORT),
         *m_player,
-        &m_player->GetCultureAI().GetPolicyAnalyzers()[static_cast<long long>(m_policy)]);
+        &m_player->GetCultureAI().GetPolicyAnalyzers()[static_cast<std::int64_t>(m_policy)]);
 }
 
 // Linux XP2 RVA 0x202a5f0

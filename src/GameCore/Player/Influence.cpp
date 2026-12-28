@@ -405,7 +405,7 @@ bool Influence::CanReceiveInfluence() const {
 // Linux XP2 RVA 0x2b210a0
 bool Influence::CanReceiveInfluenceFrom(PlayerTypes fromPlayer) const {
     const bool hasPlayer = m_pPlayer != nullptr;
-    if (unsigned(fromPlayer) >= 64 || !hasPlayer) return false;
+    if (!hasPlayer || unsigned(fromPlayer) > 63) return false;
     if (GetPlayer().IsAlive() && CanReceiveInfluence()) return !m_disallowTokensFrom.get()[unsigned(fromPlayer)];
     return false;
 }
