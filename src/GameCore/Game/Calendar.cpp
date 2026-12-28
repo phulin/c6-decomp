@@ -215,7 +215,8 @@ void Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, Game
             return;
         }
         strString = Localization::Lookup("LOC_TIME_AD");
-        strString << 1;
+        const int version = 1;
+        strString << version;
         return;
     }
     if (bSave) {

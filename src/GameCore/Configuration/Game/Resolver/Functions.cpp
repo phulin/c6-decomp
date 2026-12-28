@@ -225,7 +225,7 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
             if (qMetaData && qMetaData->Step()) {
                 const char* pszGuid = qMetaData->GetText(0);
                 if (pszGuid) {
-                    Types::GUID kGUID;
+                    ::Types::GUID kGUID;
                     if (Platform::StringToGUID(&kGUID, pszGuid)) {
                         bIsTargetMapGUID = GameCore::Censorship::IsTargetedGUID(kGUID);
                     }

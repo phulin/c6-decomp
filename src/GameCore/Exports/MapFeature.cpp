@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/MapFeature.inl"
 #include "auto/GameCore/Map/Feature/Instance.inl"
 #include "auto/Types/Functions.inl"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"

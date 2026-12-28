@@ -25,15 +25,17 @@ uint Blackboard::Get(const String::Basic& tag, const T* defaultValue) {
     const auto hash = tag.Hash();
     auto* list = static_cast<BlackboardVector<T>*>(m_indexer[static_cast<int>(Type)]);
     uint index;
-    if (tag.GetLength() && m_dataStringTable.GetIndex(hash, Type, index)) {
+    if (tag.GetLength() > 0 && m_dataStringTable.GetIndex(hash, Type, index)) {
         if (defaultValue) {
             T* val = &(*list)[index];
             *val = *defaultValue;
         }
         return index;
     }
-    const uint newIndex = defaultValue ? list->emplace(*defaultValue) : list->emplace(T{});
-    if (tag.GetLength()) m_dataStringTable.SetIndex(hash, Type, newIndex);
+    uint newIndex;
+    if (defaultValue) newIndex = list->emplace(*defaultValue);
+    else newIndex = list->emplace(T{});
+    if (tag.GetLength() > 0) m_dataStringTable.SetIndex(hash, Type, newIndex);
     return newIndex;
 }
 

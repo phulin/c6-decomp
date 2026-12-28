@@ -54,3 +54,12 @@ private:
 };
 
 } // namespace GameCore::Game::Autoplay
+
+namespace GameCore::Game::Autoplay {
+
+// Linux XP2 RVA 0x2ca07e0
+inline bool Manager::GetDisableAssertsForAutoplay() {
+    return m_bDisableAssertsWhileActive;
+}
+
+} // namespace GameCore::Game::Autoplay

@@ -13,12 +13,14 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20ef0f0
 GameRequirementAnalysis::DataPtr CombatTypeMatchesRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    CombatTypeData* data = nullptr;
     const auto combatTypeIt = arguments.find("CombatType");
-    if (combatTypeIt == arguments.end()) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        751, 0x33, 0) CombatTypeData;
-    data->m_combatType = CombatTypes(Utilities::MakeHash(combatTypeIt->second.c_str()));
+    if (combatTypeIt != arguments.end()) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            751, 0x33, 0) CombatTypeData;
+        data->m_combatType = CombatTypes(Utilities::MakeHash(combatTypeIt->second.c_str()));
+    }
     return data;
 }
 

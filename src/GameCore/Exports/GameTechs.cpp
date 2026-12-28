@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/GameTechs.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #include "auto/Types/Functions.inl"

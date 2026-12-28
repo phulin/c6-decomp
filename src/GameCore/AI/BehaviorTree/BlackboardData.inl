@@ -39,7 +39,8 @@ void BlackboardData<T>::Uninitialize(int nextUnused) { m_nextUnusedIndex = nextU
 // Linux XP2 template BlackboardData.Serialize
 template<class T>
 void BlackboardData<T>::Serialize(Serialization::OStream& out, const BlackboardData& slot) {
-    out << 1;
+    const int version = 1;
+    out << version;
     out << slot.m_data;
     out << slot.m_nextUnusedIndex;
 }

@@ -137,7 +137,7 @@ int32 IPlayerGovernors::lGetTurnsToEstablish(lua_State * L) {
 int32 IPlayerGovernors::lIsGovernorEstablished(lua_State * L) {
     GetInstance(L, 1, true);
     auto* instance = GameCore::Cache::Lua::IGovernor::GetInstance(L, 2, true);
-    lua_pushboolean(L, instance && instance->IsEstablished());
+    lua_pushboolean(L, instance ? instance->IsEstablished() : false);
     return 1;
 }
 

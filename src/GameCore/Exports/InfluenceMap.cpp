@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/InfluenceMap.inl"
 #include "auto/GameCore/Cache/AI/InfluenceMap.inl"
 #include "auto/GameCore/AI/InfluenceMap.inl"
 #include "auto/Types/Functions.inl"

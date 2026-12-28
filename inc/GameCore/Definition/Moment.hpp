@@ -130,3 +130,8 @@ public:
 };
 
 } // namespace GameCore::Definition
+
+// Linux XP2 RVA 0x2792100
+inline int32 GameCore::Definition::Moment::GetInterestLevel() const {
+    return m_InterestLevel;
+}

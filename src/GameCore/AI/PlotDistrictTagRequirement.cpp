@@ -14,13 +14,15 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20f0110
 GameRequirementAnalysis::DataPtr PlotDistrictTagRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    DistrictTagData* data = nullptr;
     const auto tagIt = arguments.find("Tag");
-    if (tagIt == arguments.end()) return nullptr;
+    if (tagIt != arguments.end()) {
 
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1158, 0x33, 0) DistrictTagData;
-    data->m_tag = tagIt->second.c_str();
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            1158, 0x33, 0) DistrictTagData;
+        data->m_tag = tagIt->second.c_str();
+    }
     return data;
 }
 

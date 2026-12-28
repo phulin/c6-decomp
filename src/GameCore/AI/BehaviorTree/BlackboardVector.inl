@@ -77,7 +77,8 @@ int BlackboardVector<T>::emplace(const T& val) {
 // Linux XP2 template BlackboardVector.Serialize
 template<class T>
 void BlackboardVector<T>::Serialize(Serialization::OStream& out, const BlackboardVector& list) {
-    out << 1;
+    const int version = 1;
+    out << version;
     out << list.m_data;
     out << list.m_firstUnusedIndex;
 }

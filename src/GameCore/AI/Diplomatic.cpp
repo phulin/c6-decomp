@@ -1698,9 +1698,8 @@ void Diplomatic::AdjustAllianceCosts() {
                         const FixedPoint delta = bestAllianceValue - desire;
                         actionHandler.ChangeDesirability(actionIndex, delta * FixedPoint{-1});
                         if (isAiOpponent) {
-                            const auto& reverse = opponent.GetDiplomaticAI().GetDiploActionEvaluators()[
-                                static_cast<int>(m_pPlayer->GetID())];
-                            if (reverse.Cost(actionIndex, nullptr, nullptr, static_cast<DealDirection>(1)) > desire) {
+                            if (opponent.GetDiplomaticAI().GetDiploActionEvaluators()[
+                                static_cast<int>(m_pPlayer->GetID())].Cost(actionIndex, nullptr, nullptr, static_cast<DealDirection>(1)) > desire) {
                                 actionHandler.ChangeDesirability(
                                     actionIndex, actionHandler.Desirability(
                                         actionIndex, nullptr, nullptr, static_cast<DealDirection>(0)) * FixedPoint{-1});

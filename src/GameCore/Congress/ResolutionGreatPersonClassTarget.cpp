@@ -112,7 +112,8 @@ int ResolutionGreatPersonClassTarget::GetChosenTargetIndices(::Types::StaticArra
 
 // Linux XP2 RVA 0x2c5c870
 ::Serialization::OStream& ResolutionGreatPersonClassTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_greatPersonClass), Definitions::GetGreatPersonClassDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

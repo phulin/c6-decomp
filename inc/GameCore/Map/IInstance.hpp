@@ -220,3 +220,12 @@ protected:
 };
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2799070
+inline bool IInstance::IsPlot(uint uiIndex) const {
+    return GetPlotCount() > uiIndex;
+}
+
+} // namespace GameCore::Map

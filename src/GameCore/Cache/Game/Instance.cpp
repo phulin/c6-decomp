@@ -344,11 +344,6 @@ const char * Instance::GetCurrentTurnSegmentName() const {
     return GameCore::Phase::Processor::GetCurrentTurnSegmentName();
 }
 
-// Linux XP2 RVA 0x2789240
-const GameCore::Cache::Game::Gossip::Manager & Instance::GetGossipManager() const {
-    return m_kGossipManager;
-}
-
 // Linux XP2 RVA 0x27638c0
 GameCore::GreatWorkTypes Instance::GetGreatWorkTypeFromIndex(GameCore::GreatWorkListIndex iIndex) const {
     if (iIndex != static_cast<GameCore::GreatWorkListIndex>(-1)) return GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<unsigned int>(iIndex)].m_eType;

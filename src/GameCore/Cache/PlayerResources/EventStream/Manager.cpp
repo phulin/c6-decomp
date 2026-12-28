@@ -116,8 +116,7 @@ void Manager::OnPlayerResourceChanged(uint hEvent, const GameCore::Events::Event
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& resources = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditResources();
-        resources.Update(value.data, true);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditResources().Update(value.data, true);
         Destroy(uiID);
     }
 }

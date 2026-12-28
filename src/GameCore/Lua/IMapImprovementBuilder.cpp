@@ -61,8 +61,7 @@ namespace GameCore::Lua {
 int32 IMapImprovementBuilder::lSetImprovementPillaged(lua_State * L) {
     auto* instance = GameCore::Lua::IMapPlot::GetInstance(L, 1, true);
     const auto value = lua_toboolean(L, 2);
-    auto& improvementBuilder = GameCore::Context::Globals::EditMap()->GetImprovementBuilder();
-    improvementBuilder.SetImprovementPillaged(instance, value, static_cast<GameCore::PlayerTypes>(-1));
+    GameCore::Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(instance, value, static_cast<GameCore::PlayerTypes>(-1));
     return 0;
 }
 

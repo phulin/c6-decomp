@@ -13,13 +13,15 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20efe70
 GameRequirementAnalysis::DataPtr OpponentUnitDomainRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    UnitDomainData* data = nullptr;
     const auto domainIt = arguments.find("UnitDomain");
-    if (domainIt == arguments.end()) return nullptr;
+    if (domainIt != arguments.end()) {
 
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1073, 0x33, 0) UnitDomainData;
-    data->m_domainHash = Utilities::MakeHash(domainIt->second.c_str());
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            1073, 0x33, 0) UnitDomainData;
+        data->m_domainHash = Utilities::MakeHash(domainIt->second.c_str());
+    }
     return data;
 }
 

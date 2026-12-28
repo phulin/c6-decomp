@@ -86,8 +86,7 @@ int32 IWorldBuilderUnitManager::lRemove(lua_State * L) {
     if (lua_gettop(L) >= 2) {
         auto unitID = GameCore::Lua::Utility::GetUnitID(L, 2, 0, nullptr);
         if (unitID.IsValid()) {
-            auto& instance = GameCore::WorldBuilder::Unit::Manager::GetInstance();
-            instance.Remove(unitID);
+            GameCore::WorldBuilder::Unit::Manager::GetInstance().Remove(unitID);
             return 0;
         }
         return 0;

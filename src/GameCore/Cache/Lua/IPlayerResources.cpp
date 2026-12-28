@@ -74,33 +74,29 @@ namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x27a70d0
 int32 IPlayerResources::lGetExportedResourceAmount(lua_State * L) {
-    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, instance->GetExportedResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetExportedResourceAmount(index));
     return 1;
 }
 
 // Linux XP2 RVA 0x27a7010
 int32 IPlayerResources::lGetResourceAmount(lua_State * L) {
-    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushinteger(L, instance->GetResourceAmount(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushinteger(L, GetInstance(L, 1, true)->GetResourceAmount(index));
     return 1;
 }
 
 // Linux XP2 RVA 0x27a7130
 int32 IPlayerResources::lHasExportedResource(lua_State * L) {
-    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->HasExportedResource(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasExportedResource(index));
     return 1;
 }
 
 // Linux XP2 RVA 0x27a7070
 int32 IPlayerResources::lHasResource(lua_State * L) {
-    GameCore::HashID hashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2));
-    auto* instance = GetInstance(L, 1, true);
-    lua_pushboolean(L, instance->HasResource(GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(hashID.ID))));
+    const auto index = GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)));
+    lua_pushboolean(L, GetInstance(L, 1, true)->HasResource(index));
     return 1;
 }
 

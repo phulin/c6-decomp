@@ -106,8 +106,7 @@ void Manager::OnTradeChanged(uint hEvent, const GameCore::Events::EventData1 * p
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& trade = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditTrade();
-        trade.Update(value.data, true);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditTrade().Update(value.data, true);
         Destroy(uiID);
     }
 }

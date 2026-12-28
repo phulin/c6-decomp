@@ -237,3 +237,12 @@ protected:
 };
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2789240
+inline const GameCore::Cache::Game::Gossip::Manager & Instance::GetGossipManager() const {
+    return m_kGossipManager;
+}
+
+} // namespace GameCore::Cache::Game

@@ -111,8 +111,7 @@ void Manager::OnImprovementOwnershipChanged(uint hEvent, const GameCore::Events:
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& improvements = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditImprovements();
-        improvements.Update(value.data);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditImprovements().Update(value.data);
         Destroy(uiID);
     }
 }

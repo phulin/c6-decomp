@@ -241,16 +241,20 @@ bool AdjustPlayerAllianceFavorMultiplier::Remove(GameEffects::PlayerReference ob
 
 // Linux XP2 RVA 0x23a5b10
 bool AdjustPlayerAlwaysAllowCommemorationQuestCount::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerAlwaysAllowedCommemorationQuestCount(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerAlwaysAllowedCommemorationQuestCount(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a5b50
 bool AdjustPlayerAlwaysAllowCommemorationQuestCount::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerAlwaysAllowedCommemorationQuestCount(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerAlwaysAllowedCommemorationQuestCount(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23d2ab0
@@ -323,16 +327,20 @@ bool AdjustPlayerCapital::Remove(GameEffects::PlayerReference object) {
 
 // Linux XP2 RVA 0x23a5ec0
 bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerAerodromeBuildingConstructed(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerAerodromeBuildingConstructed(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a5f00
 bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerAerodromeBuildingConstructed(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerAerodromeBuildingConstructed(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a5ff0
@@ -351,30 +359,38 @@ bool AdjustPlayerEraScorePerArmyKilled::Remove(GameEffects::PlayerReference obje
 
 // Linux XP2 RVA 0x23a6120
 bool AdjustPlayerEraScorePerArtifactExtracted::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerArtifactExtracted(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerArtifactExtracted(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6160
 bool AdjustPlayerEraScorePerArtifactExtracted::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerArtifactExtracted(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerArtifactExtracted(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6250
 bool AdjustPlayerEraScorePerCityReligionConversion::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCityReligionConversion(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCityReligionConversion(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6290
 bool AdjustPlayerEraScorePerCityReligionConversion::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCityReligionConversion(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCityReligionConversion(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6380
@@ -393,44 +409,56 @@ bool AdjustPlayerEraScorePerCivicBoost::Remove(GameEffects::PlayerReference obje
 
 // Linux XP2 RVA 0x23a64b0
 bool AdjustPlayerEraScorePerContinentDiscovered::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerContinentDiscovered(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerContinentDiscovered(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a64f0
 bool AdjustPlayerEraScorePerContinentDiscovered::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerContinentDiscovered(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerContinentDiscovered(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a65e0
 bool AdjustPlayerEraScorePerCorpsKilled::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCorpsKilled(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCorpsKilled(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6620
 bool AdjustPlayerEraScorePerCorpsKilled::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCorpsKilled(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCorpsKilled(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6710
 bool AdjustPlayerEraScorePerCultureBuildingConstructed::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCultureBuildingConstructed(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCultureBuildingConstructed(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6750
 bool AdjustPlayerEraScorePerCultureBuildingConstructed::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCultureBuildingConstructed(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerCultureBuildingConstructed(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6840
@@ -463,86 +491,110 @@ bool AdjustPlayerEraScorePerCurrentTech::Remove(GameEffects::PlayerReference obj
 
 // Linux XP2 RVA 0x23a6aa0
 bool AdjustPlayerEraScorePerDistrictConstructed::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerDistrictConstructed(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerDistrictConstructed(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6ae0
 bool AdjustPlayerEraScorePerDistrictConstructed::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerDistrictConstructed(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerDistrictConstructed(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6bd0
 bool AdjustPlayerEraScorePerGreatPersonEarned::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerGreatPersonEarned(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerGreatPersonEarned(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6c10
 bool AdjustPlayerEraScorePerGreatPersonEarned::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerGreatPersonEarned(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerGreatPersonEarned(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6d00
 bool AdjustPlayerEraScorePerIndustrialBuildingConstructed::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerIndustrialBuildingConstructed(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerIndustrialBuildingConstructed(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6d40
 bool AdjustPlayerEraScorePerIndustrialBuildingConstructed::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerIndustrialBuildingConstructed(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerIndustrialBuildingConstructed(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6e30
 bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNaturalWonderDiscovered(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNaturalWonderDiscovered(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6e70
 bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNaturalWonderDiscovered(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNaturalWonderDiscovered(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23d3680
 bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23d36c0
 bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6f60
 bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a6fa0
 bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a7090
@@ -561,44 +613,56 @@ bool AdjustPlayerEraScorePerScienceBuildingConstructed::Remove(GameEffects::Play
 
 // Linux XP2 RVA 0x23a71c0
 bool AdjustPlayerEraScorePerSpySuccessfulMission::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerSpySuccessfulMission(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerSpySuccessfulMission(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a7200
 bool AdjustPlayerEraScorePerSpySuccessfulMission::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerSpySuccessfulMission(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerSpySuccessfulMission(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a72f0
 bool AdjustPlayerEraScorePerTechBoost::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerTechBoost(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerTechBoost(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a7330
 bool AdjustPlayerEraScorePerTechBoost::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerTechBoost(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerTechBoost(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a7420
 bool AdjustPlayerEraScorePerTradeRouteCompleted::Apply(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerTradeRouteCompleted(object->GetID(), m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerTradeRouteCompleted(object->GetID(), m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a7460
 bool AdjustPlayerEraScorePerTradeRouteCompleted::Remove(GameEffects::PlayerReference object) {
-    if (!GameCore::Context::Globals::GetGame()) return false;
-    GameCore::Game::Eras::Edit().ChangePlayerEraScorePerTradeRouteCompleted(object->GetID(), -m_Amount);
-    return true;
+    if (GameCore::Context::Globals::GetGame()) {
+        GameCore::Game::Eras::Edit().ChangePlayerEraScorePerTradeRouteCompleted(object->GetID(), -m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23a7550

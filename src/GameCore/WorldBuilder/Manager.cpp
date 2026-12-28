@@ -267,14 +267,4 @@ void Manager::StartupGame() {
 
 namespace GameCore::WorldBuilder {
 
-// Linux XP2 RVA 0x2d420b0
-void Manager::ClearVisibilityPreviewPlayer() {
-    SetVisibilityPreviewPlayer(static_cast<GameCore::PlayerTypes>(-1));
-}
-
-// Linux XP2 RVA 0x2d42090
-GameCore::WorldBuilder::Configuration::Manager & Manager::GetConfigurationManager() {
-    return m_kConfigurationManager;
-}
-
 } // namespace GameCore::WorldBuilder

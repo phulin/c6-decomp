@@ -112,7 +112,8 @@ int ResolutionBuildingTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 
 
 // Linux XP2 RVA 0x2c5e430
 ::Serialization::OStream& ResolutionBuildingTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_building), Definitions::GetBuildingDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

@@ -61,8 +61,7 @@ int32 IWorldBuilderConfigurationManager::lSetMapValue(lua_State * L) {
         } else {
             valueEntry.SetValue(lua_tostring(L, 3));
         }
-        auto& instance = GameCore::WorldBuilder::Configuration::Manager::GetInstance();
-        instance.SetMapValue(numberOrHash, std::move(valueEntry));
+        GameCore::WorldBuilder::Configuration::Manager::GetInstance().SetMapValue(numberOrHash, std::move(valueEntry));
         return 0;
     }
     return 0;

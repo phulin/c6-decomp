@@ -25,7 +25,7 @@ GameEffectAnalysis::AnalysisData* AdjustResourceAccumulationEffect::InitializeDa
     if (!amount) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        7394, 0x33, 0) PlayerResourceAccumulationtData;
+        7989, 0x33, 0) PlayerResourceAccumulationtData;
     data->m_amount = amount;
     data->eResource = ResourceTypes(resource);
     return data;

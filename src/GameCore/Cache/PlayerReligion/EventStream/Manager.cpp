@@ -136,8 +136,7 @@ void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 *
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& religion = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditReligion();
-        religion.Update(value.data, true);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditReligion().Update(value.data, true);
         Destroy(uiID);
     }
 }

@@ -15,13 +15,15 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20f11d0
 GameRequirementAnalysis::DataPtr PlotResourceClassRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    ResourceClassData* data = nullptr;
     const auto resourceIt = arguments.find("ResourceClassType");
-    if (resourceIt == arguments.end()) return nullptr;
+    if (resourceIt != arguments.end()) {
 
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1508, 0x33, 0) ResourceClassData;
-    data->m_resourceClass = resourceIt->second.c_str();
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            1508, 0x33, 0) ResourceClassData;
+        data->m_resourceClass = resourceIt->second.c_str();
+    }
     return data;
 }
 

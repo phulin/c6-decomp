@@ -24,7 +24,7 @@ void IGameHistoryManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {
         ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_IGameHistoryManager.cpp",
-            45, 51, 0) IGameHistoryManager());
+            41, 51, 0) IGameHistoryManager());
     }
 }
 

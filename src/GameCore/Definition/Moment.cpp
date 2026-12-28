@@ -17,13 +17,6 @@
 
 
 
-// Linux XP2 RVA 0x2792100
-int32 GameCore::Definition::Moment::GetInterestLevel() const {
-    return m_InterestLevel;
-}
-
-
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2202860

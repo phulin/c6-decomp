@@ -25,7 +25,7 @@ GameEffectAnalysis::AnalysisData* GrantUnitEffect::InitializeData(
     if (!amount || type == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        7245, 0x33, 0) GrantUnitData;
+        2371, 0x33, 0) GrantUnitData;
     data->m_amount = amount;
     data->m_unit = UnitTypes(type);
     return data;

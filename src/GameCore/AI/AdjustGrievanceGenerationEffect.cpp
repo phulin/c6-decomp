@@ -18,13 +18,15 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c8330
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGrievanceGenerationEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    GrievanceData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        3487, 0x33, 0) GrievanceData;
-    data->m_amount = amount;
+    if (amount) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            7021, 0x33, 0) GrievanceData;
+        data->m_amount = amount;
+    }
     return data;
 }
 

@@ -112,7 +112,8 @@ int ResolutionMinorCivBonusTarget::GetChosenTargetIndices(::Types::StaticArray<u
 
 // Linux XP2 RVA 0x2c5cf60
 ::Serialization::OStream& ResolutionMinorCivBonusTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_minorCivBonus), Definitions::GetMinorCivBonusDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

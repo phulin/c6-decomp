@@ -176,8 +176,7 @@ void Manager::OnUnitUpdateEvent(uint hEvent, const GameCore::Events::EventData1 
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& units = GameCore::Cache::Context::EditPlayer(value.data.m_kVariants.m_eOwner).EditUnits();
-        units.Update(value.data, true);
+        GameCore::Cache::Context::EditPlayer(value.data.m_kVariants.m_eOwner).EditUnits().Update(value.data, true);
         Destroy(uiID);
     }
 }

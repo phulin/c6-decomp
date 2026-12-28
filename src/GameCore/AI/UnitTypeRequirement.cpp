@@ -20,7 +20,7 @@ GameRequirementAnalysis::DataPtr UnitTypeRequirement::InitializeData(
     if (typeIt != arguments.end()) {
         auto* data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-            0x70b, 0x33, 0) UnitTypeData;
+            1604, 0x33, 0) UnitTypeData;
         const auto& unitDefinitions = Definitions::GetUnitDefinitions();
         const auto unitDefinition = std::find_if(unitDefinitions.begin(), unitDefinitions.end(),
             [typeIt](const Definition::Unit* const& unit) {

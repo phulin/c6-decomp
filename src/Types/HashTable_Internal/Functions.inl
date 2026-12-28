@@ -16,7 +16,7 @@ inline uint32 MapToRange32(uint32 x, uint32 N) {
 // How far a slot lies past the preferred one, going round the end of the table.
 // Linux XP2 RVA 0x28e91f0
 inline uint32 ProbeLength(uint32 index, uint32 slot, uint32 nCapacity) {
-    return slot < index ? nCapacity + (slot - index) : slot - index;
+    return slot >= index ? slot - index : nCapacity - index + slot;
 }
 
 // The smallest capacity that keeps this many elements within the load factor.

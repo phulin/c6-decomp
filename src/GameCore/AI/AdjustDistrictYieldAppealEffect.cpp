@@ -24,7 +24,7 @@ GameEffectAnalysis::AnalysisData* AdjustDistrictYieldAppealEffect::InitializeDat
     if (!amount || yield == UINT32_MAX) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2758, 0x33, 0) YieldModifierData;
+        2754, 0x33, 0) YieldModifierData;
     data->m_amount = amount;
     data->m_requiredAppeal = requiredAppeal;
     data->m_yield = YieldTypes(int(yield));

@@ -131,8 +131,7 @@ void Manager::OnGovernorEjected(uint hEvent, const GameCore::Events::EventData1 
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& governors = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditGovernors();
-        governors.Update(value.data);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditGovernors().Update(value.data);
         Destroy(uiID);
     }
 }

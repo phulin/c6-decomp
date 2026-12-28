@@ -60,8 +60,7 @@ int32 IPlayerDiplomacy::lChangeFavor(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     if (instance) {
         const auto value = luaL_optinteger(L, 2, 0);
-        auto& value2 = GameCore::Player::Congress::Edit(instance->GetPlayer().GetID());
-        value2.ChangeDiplomaticFavor(value, static_cast<GameCore::FavorChangeReason>(-1));
+        GameCore::Player::Congress::Edit(instance->GetPlayer().GetID()).ChangeDiplomaticFavor(value, static_cast<GameCore::FavorChangeReason>(-1));
         return 0;
     }
     return 0;

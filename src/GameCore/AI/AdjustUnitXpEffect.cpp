@@ -24,7 +24,7 @@ GameEffectAnalysis::AnalysisData* AdjustUnitXpEffect::InitializeData(const GameE
     if (!amount) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        4646, 0x33, 0) XpData;
+        3203, 0x33, 0) XpData;
     data->m_amount = ValueManager::NormalizeYields(FixedPoint{float(amount) * 0.01f}, YIELD_GOLD, nullptr);
     return data;
 }

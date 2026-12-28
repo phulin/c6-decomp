@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/GameHistoryManager.inl"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "auto/Types/Functions.inl"

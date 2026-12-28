@@ -112,7 +112,8 @@ int ResolutionProjectTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 6
 
 // Linux XP2 RVA 0x2c5ba90
 ::Serialization::OStream& ResolutionProjectTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_project), Definitions::GetProjectDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

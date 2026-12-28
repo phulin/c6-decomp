@@ -497,9 +497,4 @@ const GameCore::Map::Plot::Instance * IInstance::GetPlotFromDeltaWithRangeCheck(
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2799070
-bool IInstance::IsPlot(uint uiIndex) const {
-    return GetPlotCount() > uiIndex;
-}
-
 } // namespace GameCore::Map

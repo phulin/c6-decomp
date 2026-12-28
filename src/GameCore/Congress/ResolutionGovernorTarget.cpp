@@ -112,7 +112,8 @@ int ResolutionGovernorTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 
 
 // Linux XP2 RVA 0x2c5d650
 ::Serialization::OStream& ResolutionGovernorTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_governor), Definitions::GetGovernorDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

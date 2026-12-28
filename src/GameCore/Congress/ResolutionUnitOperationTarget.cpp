@@ -113,7 +113,8 @@ int ResolutionUnitOperationTarget::GetChosenTargetIndices(::Types::StaticArray<u
 
 // Linux XP2 RVA 0x2c5f210
 ::Serialization::OStream& ResolutionUnitOperationTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_Operation), Definitions::GetUnitDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

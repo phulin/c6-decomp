@@ -43,7 +43,8 @@ namespace GameCore::AI::BehaviorTree {
 
 // Linux XP2 RVA 0x26e9ff0
 void NodeData::WriteNodeData(Serialization::OStream& stream, NODE_TYPE node) const {
-    stream << 33;
+    const int version = 33;
+    stream << version;
     if (node == NT_CONCURRENT) {
         stream << ConcurrentNode.MaxFailures;
         stream << ConcurrentNode.ExitOnSuccess;

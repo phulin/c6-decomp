@@ -26,7 +26,7 @@ GameEffectAnalysis::AnalysisData* AttachModifierEffect::InitializeData(const Gam
     if (!id.empty()) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            355, 0x33, 0) ModifierData;
+            928, 0x33, 0) ModifierData;
         const auto definition = Context::Globals::GetGame()->GetGameEffects()
             ->GetModifierSystem().GetModifierDefinition(id);
         if (definition) {

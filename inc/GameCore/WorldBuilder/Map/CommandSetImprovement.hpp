@@ -34,3 +34,13 @@ public:
 };
 
 } // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5f1a0
+inline CommandSetImprovement::CommandSetImprovement(GameCore::ImprovementTypes eImprovementType, GameCore::PlayerTypes eOwner, GameCore::Map::Plot::Instance * pkPlot) : GameCore::WorldBuilder::Map::BaseCommand(static_cast<GameCore::WorldBuilder::Map::BaseCommand::Type>(1), pkPlot) {
+    m_eImprovementType = eImprovementType;
+    m_eOwner = eOwner;
+}
+
+} // namespace GameCore::WorldBuilder::Map

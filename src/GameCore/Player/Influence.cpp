@@ -1350,10 +1350,6 @@ void Influence::LogUnique(PlayerTypes tokenSender, PlayerTypes tokenReceiver, bo
 
 namespace GameCore::Player {
 
-bool Influence::HasSuzerain() const {
-    return GetSuzerain() != PlayerTypes::NO_PLAYER;
-}
-
 } // namespace GameCore::Player
 
 namespace GameCore::Player {

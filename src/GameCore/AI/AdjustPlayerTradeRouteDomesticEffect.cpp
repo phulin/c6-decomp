@@ -24,7 +24,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerTradeRouteDomesticE
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        8419, 0x33, 0) TradeData;
+        8195, 0x33, 0) TradeData;
     data->m_Amount = amount;
     data->m_Yield = static_cast<YieldTypes>(yield);
     return data;

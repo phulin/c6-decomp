@@ -12,7 +12,8 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x294d890
 OStream& operator<<(OStream& stream, const GameCore::FreeCities::Manager& value) {
-    stream << 3;
+    const int version = 3;
+    stream << version;
     if (value.m_player.get()) {
         stream << value.m_player->GetID();
     } else {

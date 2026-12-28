@@ -507,14 +507,4 @@ bool Instance::IsLocationValid() const {
 
 namespace GameCore::Reporting::Notification {
 
-// Linux XP2 RVA 0x2cd0310
-Localization::String & Instance::GetMessageA() const {
-    return const_cast<Localization::String &>(m_szMessage);
-}
-
-// Linux XP2 RVA 0x2cd0320
-Localization::String & Instance::GetSummary() const {
-    return const_cast<Localization::String &>(m_szSummary);
-}
-
 } // namespace GameCore::Reporting::Notification

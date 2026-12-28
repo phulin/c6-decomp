@@ -193,7 +193,7 @@ void IPlayer::PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x279af10
 int32 IPlayer::lCanUnreadyTurn(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->CanUnreadyTurn());
+    lua_pushboolean(L, playerInstance ? playerInstance->CanUnreadyTurn() : false);
     return 1;
 }
 
@@ -235,63 +235,63 @@ int32 IPlayer::lGetProperty(lua_State * L) {
 // Linux XP2 RVA 0x279ad90
 int32 IPlayer::lIsAI(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsAI());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsAI() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x279adc0
 int32 IPlayer::lIsAlive(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsAlive());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsAlive() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x279ae50
 int32 IPlayer::lIsBarbarian(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsBarbarian());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsBarbarian() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x279ad60
 int32 IPlayer::lIsHuman(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsHuman());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsHuman() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x279adf0
 int32 IPlayer::lIsMajor(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsMajor());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsMajor() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x279ae20
 int32 IPlayer::lIsMinor(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsMinor());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsMinor() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x279aeb0
 int32 IPlayer::lIsTurnActive(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsTurnActive());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsTurnActive() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x279aee0
 int32 IPlayer::lIsTurnActiveComplete(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsTurnActiveComplete());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsTurnActiveComplete() : false);
     return 1;
 }
 
 // Linux XP2 RVA 0x279ae80
 int32 IPlayer::lWasEverAlive(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->WasEverAlive());
+    lua_pushboolean(L, playerInstance ? playerInstance->WasEverAlive() : false);
     return 1;
 }
 

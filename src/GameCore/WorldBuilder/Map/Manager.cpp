@@ -223,8 +223,7 @@ bool Manager::SetContinent(GameCore::ContinentTypes eContinentType, const GameCo
 bool Manager::SetFeature(GameCore::FeatureTypes eFeatureType, GameCore::DirectionTypes eFeatureDirection, const GameCore::PlotCoord & kLocation) {
     auto* plot = GameCore::Map::EditInstance().EditPlot(kLocation);
     if (plot) {
-        auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-        return instance.Do<GameCore::WorldBuilder::Map::CommandSetFeature, GameCore::FeatureTypes&, GameCore::DirectionTypes&, GameCore::Map::Plot::Instance*&>(eFeatureType, eFeatureDirection, plot);
+        return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Map::CommandSetFeature, GameCore::FeatureTypes&, GameCore::DirectionTypes&, GameCore::Map::Plot::Instance*&>(eFeatureType, eFeatureDirection, plot);
     }
     return false;
 }
@@ -233,8 +232,7 @@ bool Manager::SetFeature(GameCore::FeatureTypes eFeatureType, GameCore::Directio
 bool Manager::SetResource(GameCore::ResourceTypes eResourceType, int iAmount, const GameCore::PlotCoord & kLocation) {
     auto* plot = GameCore::Map::EditInstance().EditPlot(kLocation);
     if (plot) {
-        auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-        return instance.Do<GameCore::WorldBuilder::Map::CommandSetResource, GameCore::ResourceTypes&, int&, GameCore::Map::Plot::Instance*&>(eResourceType, iAmount, plot);
+        return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Map::CommandSetResource, GameCore::ResourceTypes&, int&, GameCore::Map::Plot::Instance*&>(eResourceType, iAmount, plot);
     }
     return false;
 }

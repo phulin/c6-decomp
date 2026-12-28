@@ -28,7 +28,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityIgnoreStrategicsEffec
     if (!amount) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        1441, 0x33, 0) IgnoreData;
+        4041, 0x33, 0) IgnoreData;
     data->m_shouldIgnore = amount;
     return data;
 }

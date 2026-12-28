@@ -273,14 +273,20 @@ namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x2787130
 int32 IGame::lGetFalloutManager(lua_State * L) {
-    GameCore::Cache::Lua::IGameFalloutManager::Push(L, const_cast<GameCore::Cache::Game::Fallout::Manager *>(&GetInstance(L, 1)->GetFalloutManager()));
-    return 1;
+    if (auto* instance = GetInstance(L, 1)) {
+        GameCore::Cache::Lua::IGameFalloutManager::Push(L, const_cast<GameCore::Cache::Game::Fallout::Manager *>(&instance->GetFalloutManager()));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2787100
 int32 IGame::lGetGameDiplomacy(lua_State * L) {
-    GameCore::Cache::Lua::IGameDiplomacy::Push(L, const_cast<GameCore::Cache::Game::DiplomaticRelations *>(&GetInstance(L, 1)->GetGameDiplomacy()));
-    return 1;
+    if (auto* instance = GetInstance(L, 1)) {
+        GameCore::Cache::Lua::IGameDiplomacy::Push(L, const_cast<GameCore::Cache::Game::DiplomaticRelations *>(&instance->GetGameDiplomacy()));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x27870a0
@@ -291,14 +297,20 @@ int32 IGame::lGetGossipManager(lua_State * L) {
 
 // Linux XP2 RVA 0x2787040
 int32 IGame::lGetGreatPeople(lua_State * L) {
-    GameCore::Cache::Lua::IGameGreatPeople::Push(L, const_cast<GameCore::Cache::Game::GreatPeople *>(&GetInstance(L, 1)->GetGreatPeople()));
-    return 1;
+    if (auto* instance = GetInstance(L, 1)) {
+        GameCore::Cache::Lua::IGameGreatPeople::Push(L, const_cast<GameCore::Cache::Game::GreatPeople *>(&instance->GetGreatPeople()));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2787160
 int32 IGame::lGetNationalParks(lua_State * L) {
-    GameCore::Cache::Lua::IGameNationalParks::Push(L, const_cast<GameCore::Cache::Game::NationalParks *>(&GetInstance(L, 1)->GetNationalParks()));
-    return 1;
+    if (auto* instance = GetInstance(L, 1)) {
+        GameCore::Cache::Lua::IGameNationalParks::Push(L, const_cast<GameCore::Cache::Game::NationalParks *>(&instance->GetNationalParks()));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2788140
@@ -350,20 +362,29 @@ int32 IGame::lGetProperty(lua_State * L) {
 
 // Linux XP2 RVA 0x2787070
 int32 IGame::lGetQuestsManager(lua_State * L) {
-    GameCore::Cache::Lua::IQuestsManager::Push(L, const_cast<GameCore::Cache::Quests::Manager *>(&GetInstance(L, 1)->GetQuestsManager()));
-    return 1;
+    if (auto* instance = GetInstance(L, 1)) {
+        GameCore::Cache::Lua::IQuestsManager::Push(L, const_cast<GameCore::Cache::Quests::Manager *>(&instance->GetQuestsManager()));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x27870d0
 int32 IGame::lGetReligion(lua_State * L) {
-    GameCore::Cache::Lua::IGameReligion::Push(L, const_cast<GameCore::Cache::Game::Religion *>(&GetInstance(L, 1)->GetReligion()));
-    return 1;
+    if (auto* instance = GetInstance(L, 1)) {
+        GameCore::Cache::Lua::IGameReligion::Push(L, const_cast<GameCore::Cache::Game::Religion *>(&instance->GetReligion()));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2787010
 int32 IGame::lGetTradeManager(lua_State * L) {
-    GameCore::Cache::Lua::ITradeManager::Push(L, const_cast<GameCore::Cache::Trade::Manager *>(&GetInstance(L, 1)->GetTradeManager()));
-    return 1;
+    if (auto* instance = GetInstance(L, 1)) {
+        GameCore::Cache::Lua::ITradeManager::Push(L, const_cast<GameCore::Cache::Trade::Manager *>(&instance->GetTradeManager()));
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2788180

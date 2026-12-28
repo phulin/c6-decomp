@@ -142,8 +142,7 @@ void DiplomacySession::Activate(bool) {
     const auto to = GetToPlayer();
     if (!Player::Manager::GetInstance().IsAlive(to)) return;
     const auto& player = Player::Manager::GetInstance().GetPlayer(to);
-    const auto& game = Game::GetInstance();
-    if ((player.IsHuman() && game.IsPaused()) || !player.IsTurnActive()) return;
+    if ((player.IsHuman() && Game::GetInstance().IsPaused()) || !player.IsTurnActive()) return;
     m_bIsExpired = true;
     ActivateStatement();
 }

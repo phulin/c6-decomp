@@ -466,7 +466,7 @@ int32 IMapPlot::lGetWonderType(lua_State* L) {
 // Linux XP2 RVA 0x2cc80d0
 int32 IMapPlot::lIsWonderComplete(lua_State* L) {
     auto* plot = GetInstance(L, 1, true);
-    lua_pushboolean(L, plot && plot->GetCityAttributes().IsWonderComplete());
+    lua_pushboolean(L, plot ? plot->GetCityAttributes().IsWonderComplete() : false);
     return 1;
 }
 

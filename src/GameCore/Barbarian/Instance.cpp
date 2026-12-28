@@ -659,8 +659,7 @@ void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance *
         treeName = Definitions::GetBarbarianTribeNameDefinitions().At(
             uint(m_tribeName))->GetTribeTypeReference()->GetScoutingBehaviorTree();
     }
-    auto & behaviorManager = m_player->GetBehaviorTreeManager();
-    auto * tree = behaviorManager.CreateOneUseBehaviorTree(treeName, "Barbarian Behavior");
+    auto * tree = m_player->GetBehaviorTreeManager().CreateOneUseBehaviorTree(treeName, "Barbarian Behavior");
     if (tree) {
         tree->AssignTrigger(trigger);
         tree->AddToAiControl(*m_player, AI::Control::ControlPriority(3));

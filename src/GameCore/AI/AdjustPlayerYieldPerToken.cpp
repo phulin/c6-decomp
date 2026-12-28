@@ -24,7 +24,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerYieldPerToken::Init
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        8244, 0x33, 0) PlayerYieldData;
+        2075, 0x33, 0) PlayerYieldData;
     data->m_amount = amount;
     data->m_Yield = static_cast<YieldTypes>(yield);
     return data;

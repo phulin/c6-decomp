@@ -113,7 +113,8 @@ int ResolutionPolicyTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 64
 
 // Linux XP2 RVA 0x2c5acb0
 ::Serialization::OStream& ResolutionPolicyTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_policy), Definitions::GetPolicyDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

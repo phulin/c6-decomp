@@ -22,7 +22,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictYieldChangeEffect
     if (!amount || yield == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2841, 0x33, 0) YieldModifierData;
+        2837, 0x33, 0) YieldModifierData;
     data->m_amount = amount;
     data->m_yield = static_cast<YieldTypes>(yield);
     return data;

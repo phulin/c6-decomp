@@ -27,7 +27,7 @@ GameEffectAnalysis::AnalysisData* AdjustDiplomaticPointsEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        3300, 0x33, 0) DiploPointsData;
+        6402, 0x33, 0) DiploPointsData;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
     return data;

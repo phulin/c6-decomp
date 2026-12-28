@@ -107,8 +107,7 @@ void Manager::OnGreatPeoplePointsChanged(uint hEvent, const GameCore::Events::Ev
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& greatPeoplePoints = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditGreatPeoplePoints();
-        greatPeoplePoints.Update(value.data, true);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditGreatPeoplePoints().Update(value.data, true);
         Destroy(uiID);
     }
 }

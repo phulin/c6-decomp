@@ -16,13 +16,15 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c2bc0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityTourismImprovementsEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    CityTourismImprovementData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        1918, 0x33, 0) CityTourismImprovementData;
-    data->m_amount = amount;
+    if (amount) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            1918, 0x33, 0) CityTourismImprovementData;
+        data->m_amount = amount;
+    }
     return data;
 }
 

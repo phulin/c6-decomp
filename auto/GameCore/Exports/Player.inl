@@ -45,9 +45,22 @@
 #include "GameCore/Player/Reflection/Constants1.hpp"
 #include "GameCore/Player/Reflection/Variants1.hpp"
 #include "lua_State.hpp"
+#include "GameCore/Exports/Context.hpp"
+namespace GameCore::Exports {
+inline void Player::operator delete(void* p) { Context::Free(p); }
+}
 namespace GameCore::Exports {
 inline Player::~Player() {
     if (m_pkPlayer && GameCore::Context::Globals::GetEngineUtility())
         GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+}
+}
+namespace GameCore::Exports {
+inline unsigned int Player::DecrementReference() {
+    if (m_uiRefCount == 1) {
+        delete this;
+        return 0;
+    }
+    return --m_uiRefCount;
 }
 }

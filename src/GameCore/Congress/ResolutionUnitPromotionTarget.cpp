@@ -112,7 +112,8 @@ int ResolutionUnitPromotionTarget::GetChosenTargetIndices(::Types::StaticArray<u
 
 // Linux XP2 RVA 0x2c59ed0
 ::Serialization::OStream& ResolutionUnitPromotionTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_promotionClass), Definitions::GetUnitPromotionClassDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

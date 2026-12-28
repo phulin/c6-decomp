@@ -112,7 +112,8 @@ int ResolutionGreatWorkObjectTarget::GetChosenTargetIndices(::Types::StaticArray
 
 // Linux XP2 RVA 0x2c5c180
 ::Serialization::OStream& ResolutionGreatWorkObjectTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_greatWorkObject), Definitions::GetGreatWorkObjectTypeDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

@@ -24,9 +24,11 @@ bool Manager::Do(Args&&... args) {
     InstancePtr command(new (Platform::GetMemBlockType(),
                              "../../../Civ6/Src/GameCore/Shared/WorldBuilder_Command_Manager.h",
                              76, 51, 0) CommandType(std::forward<Args>(args)...));
-    if (!command->Redo()) return false;
-    Add(command);
-    return true;
+    if (command->Redo()) {
+        Add(command);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::WorldBuilder::Command

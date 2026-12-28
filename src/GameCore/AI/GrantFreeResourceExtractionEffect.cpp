@@ -25,7 +25,7 @@ GameEffectAnalysis::AnalysisData* GrantFreeResourceExtractionEffect::InitializeD
     if (!amount || resource == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        6879, 0x33, 0) FreeResourceExtractionData;
+        7713, 0x33, 0) FreeResourceExtractionData;
     data->m_amount = amount;
     data->m_resource = ResourceTypes(resource);
     return data;

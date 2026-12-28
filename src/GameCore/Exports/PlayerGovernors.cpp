@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/PlayerGovernors.inl"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Functions.hpp"
 #include "auto/Types/Functions.inl"

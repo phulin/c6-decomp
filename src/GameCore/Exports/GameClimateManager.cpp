@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/GameClimateManager.inl"
 #include "auto/GameCore/Game/Climate/Manager.inl"
 #include "auto/GameCore/Game/Climate/AtmosphereModel.inl"
 #include "GameCore/FixedPoint.hpp"

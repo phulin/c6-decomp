@@ -253,8 +253,7 @@ int32 IPlayerDiplomacy::lComputeCityWarmongerPoints(lua_State * L) {
 int32 IPlayerDiplomacy::lGetDiplomaticActionCost(lua_State * L) {
     GetInstance(L, 1, true);
     const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
-    auto& value = GameCore::Rules::Economic::Get();
-    lua_pushinteger(L, value.GetDiplomaticActionCost(numberOrHash));
+    lua_pushinteger(L, GameCore::Rules::Economic::Get().GetDiplomaticActionCost(numberOrHash));
     return 1;
 }
 

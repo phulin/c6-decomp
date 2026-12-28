@@ -33,7 +33,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBlockUnitEntryEffect::Ini
     if (type != UINT32_MAX) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            2251, 0x33, 0) BlockUnitEntryData;
+            3483, 0x33, 0) BlockUnitEntryData;
         data->m_unit = UnitTypes(type);
         return data;
     }

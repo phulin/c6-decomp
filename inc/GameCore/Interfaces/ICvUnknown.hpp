@@ -17,4 +17,9 @@ protected:
     virtual void Destroy() = 0;
 };
 
+// Linux XP2 RVA 0x290bba0
+inline void ICvUnknown::operator delete(void * p) {
+    if (p) static_cast<ICvUnknown*>(p)->Destroy();
+}
+
 } // namespace GameCore::Interfaces

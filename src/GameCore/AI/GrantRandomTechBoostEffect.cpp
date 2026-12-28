@@ -32,7 +32,7 @@ GameEffectAnalysis::AnalysisData* GrantRandomTechBoostEffect::InitializeData(
     if (!amount || start == UINT32_MAX || end == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        7054, 0x33, 0) BoostData;
+        5345, 0x33, 0) BoostData;
     data->m_amount = amount;
     data->m_startEra = EraTypes(start);
     data->m_endEra = EraTypes(end);

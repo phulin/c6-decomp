@@ -98,8 +98,7 @@ void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & 
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& cities = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditCities();
-        cities.Update(value.data, true);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditCities().Update(value.data, true);
         Destroy(uiID);
     }
 }

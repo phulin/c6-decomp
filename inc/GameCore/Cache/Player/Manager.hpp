@@ -134,3 +134,42 @@ protected:
 };
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x278a430
+inline const GameCore::Cache::Player::List & Manager::GetAlive() const {
+    return m_aAlivePlayers;
+}
+
+// Linux XP2 RVA 0x27a64f0
+inline const GameCore::Cache::Player::IDList & Manager::GetAliveBarbarianIDs() const {
+    return m_aAliveBarbarianCivIDs;
+}
+
+// Linux XP2 RVA 0x2717a60
+inline const GameCore::Cache::Player::IDList & Manager::GetAliveIDs() const {
+    return m_aAlivePlayerIDs;
+}
+
+// Linux XP2 RVA 0x27a6490
+inline const GameCore::Cache::Player::IDList & Manager::GetAliveMajorIDs() const {
+    return m_aAliveMajorCivIDs;
+}
+
+// Linux XP2 RVA 0x27a64d0
+inline const GameCore::Cache::Player::IDList & Manager::GetAliveMinorIDs() const {
+    return m_aAliveMinorCivIDs;
+}
+
+// Linux XP2 RVA 0x27a3090
+inline const GameCore::Cache::Player::IDList & Manager::GetWasEverAliveIDs() const {
+    return m_aWasEverAlivePlayerIDs;
+}
+
+// Linux XP2 RVA 0x27a64b0
+inline const GameCore::Cache::Player::IDList & Manager::GetWasEverAliveMajorIDs() const {
+    return m_aWasEverAliveMajorCivIDs;
+}
+
+} // namespace GameCore::Cache::Player

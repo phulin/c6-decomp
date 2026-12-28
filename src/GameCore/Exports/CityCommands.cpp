@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/CityCommands.inl"
 #include "auto/Types/Functions.inl"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #include "GameCore/Interfaces/ICvUnknown.hpp"

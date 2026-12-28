@@ -25,7 +25,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * DisableGrievanceDecayEffect::In
     if (!value) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        5870, 0x33, 0) GrievanceDecayData;
+        8031, 0x33, 0) GrievanceDecayData;
     data->m_disable = value;
     return data;
 }

@@ -36,12 +36,14 @@ bool UnitTagRequirement::MeetsRequirement(
 // Linux XP2 RVA 0x20f2030
 GameRequirementAnalysis::DataPtr UnitTagRequirement::InitializeData(
     const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    UnitTagData* data = nullptr;
     const auto tagIt = arguments.find("Tag");
-    if (tagIt == arguments.end()) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
-        1767, 0x33, 0) UnitTagData;
-    data->m_tag = tagIt->second.c_str();
+    if (tagIt != arguments.end()) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+            997, 0x33, 0) UnitTagData;
+        data->m_tag = tagIt->second.c_str();
+    }
     return data;
 }
 

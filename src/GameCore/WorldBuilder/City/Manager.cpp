@@ -162,8 +162,7 @@ void Manager::Remove(const GameCore::Player::CityID & kCity) {
         auto* city = GameCore::City::CManager::EditCity(kCity);
         if (city) {
             auto* commandRemove = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.cpp", 742, 51, 0) GameCore::WorldBuilder::City::CommandRemove(city);
-            auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-            instance.Add(commandRemove);
+            GameCore::WorldBuilder::Command::Manager::GetInstance().Add(commandRemove);
             GameCore::City::Manager::Destroy(city, true);
         }
     }
@@ -177,8 +176,7 @@ void Manager::SetPlotOwner(const GameCore::PlotCoord & kLocation, const GameCore
         if (plot->GetCityAttributes().GetDistrictType() == static_cast<GameCore::DistrictTypes>(-1) && (kCity.GetPlayer() == static_cast<GameCore::PlayerTypes>(-1) || (GameCore::City::CManager::GetCity(kCity) && owningCity != kCity))) {
             auto* commandSetPlotOwner = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/WorldBuilder_City_Manager.cpp", 897, 51, 0) GameCore::WorldBuilder::City::CommandSetPlotOwner(owningCity, kCity, plot);
             commandSetPlotOwner->Apply(static_cast<GameCore::WorldBuilder::Command::ApplyTypes>(1));
-            auto& instance = GameCore::WorldBuilder::Command::Manager::GetInstance();
-            instance.Add(commandSetPlotOwner);
+            GameCore::WorldBuilder::Command::Manager::GetInstance().Add(commandSetPlotOwner);
         }
     }
 }

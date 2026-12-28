@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/PlayerCulturalIdentity.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Functions.hpp"
 #include "auto/GameCore/Player/Cities.inl"

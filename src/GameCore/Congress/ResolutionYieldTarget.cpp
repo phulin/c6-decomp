@@ -112,7 +112,8 @@ int ResolutionYieldTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 64>
 
 // Linux XP2 RVA 0x2c5dd40
 ::Serialization::OStream& ResolutionYieldTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_yield), Definitions::GetYieldDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

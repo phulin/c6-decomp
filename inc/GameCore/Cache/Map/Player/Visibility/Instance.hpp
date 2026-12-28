@@ -160,3 +160,23 @@ inline void Instance::Layer::SetCount(uint uiPlotIndex, GameCore::Cache::Map::Pl
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x2799390
+inline bool Instance::IsRevealed(int iX, int iY) const {
+    return m_pbRevealed[(iY * m_uiGridWidth) + iX];
+}
+
+// Linux XP2 RVA 0x2c91890
+inline bool Instance::IsValid(GameCore::PlotCoord kLocation) const {
+    if (kLocation.x < m_uiGridWidth) return kLocation.y < m_uiGridHeight;
+    return false;
+}
+
+// Linux XP2 RVA 0x27bdae0
+inline void Instance::SetRevealed(uint uiPlotIndex, bool bState) {
+    m_pbRevealed[uiPlotIndex] = bState;
+}
+
+} // namespace GameCore::Cache::Map::Player::Visibility

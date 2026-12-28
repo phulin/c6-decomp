@@ -26,7 +26,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitNoForeignSpreadEffect
     if (!value) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        8371, 0x33, 0) ForeignSpreadData;
+        3398, 0x33, 0) ForeignSpreadData;
     data->m_noSpread = value;
     return data;
 }

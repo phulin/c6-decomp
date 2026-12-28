@@ -35,7 +35,8 @@ void ConvertCapitalToReligion::CompleteQuest_Impl(Quests::QuestData & kQuestData
 
 // Linux XP2 RVA 0x2c96520
 void ConvertCapitalToReligion::WriteParameterData(::Serialization::OStream & writeTo, const Quests::QuestData & data) {
-    writeTo << 1;
+    const int version = 1;
+    writeTo << version;
     writeTo << data.m_iPrimaryParameter;
 }
 

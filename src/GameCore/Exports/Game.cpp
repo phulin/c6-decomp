@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/Game.inl"
 #include "GameCore/Game/Reflection/Variants1.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "auto/Types/Functions.inl"

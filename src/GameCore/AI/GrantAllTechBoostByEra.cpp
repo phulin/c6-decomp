@@ -30,7 +30,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantAllTechBoostByEra::Initial
     if (start == UINT32_MAX || end == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        6191, 0x33, 0) EraData;
+        3924, 0x33, 0) EraData;
     data->m_startEra = EraTypes(start);
     data->m_endEra = EraTypes(end);
     return data;

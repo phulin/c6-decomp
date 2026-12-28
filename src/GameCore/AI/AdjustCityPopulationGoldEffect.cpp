@@ -20,7 +20,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityPopulationGoldEffect:
     if (amount <= 0) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2418, 0x33, 0) PopulationGoldData;
+        6729, 0x33, 0) PopulationGoldData;
     data->m_amount = amount;
     return data;
 }

@@ -24,7 +24,7 @@ GameEffectAnalysis::AnalysisData* AdjustGreatPersonPtsEffect::InitializeData(
     if (!amount || type == UINT32_MAX) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        2940, 0x33, 0) GreatPersonData;
+        6349, 0x33, 0) GreatPersonData;
     data->m_amount = amount;
     data->m_greatPerson = GreatPersonClassTypes(int(type));
     return data;

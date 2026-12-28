@@ -156,7 +156,8 @@ namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c99680
 void TriggerTechBoost::WriteParameterData(::Serialization::OStream & out, const GameCore::Quests::QuestData & data) {
-    out << 1;
+    const int version = 1;
+    out << version;
     Serialization::WriteIndexToHash(out, data.m_iPrimaryParameter, Definitions::GetTechnologyDefinitions());
 }
 

@@ -567,7 +567,8 @@ IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::ACTION_STATE& s
 
 // Linux XP2 RVA 0x26e9f80
 OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::NodeDefinition& value) {
-    stream << 3;
+    const int version = 3;
+    stream << version;
     EnumToStream(stream, value.NodeShape);
     WriteIndexToHash(stream, static_cast<uint>(value.NodeType), GameCore::Definitions::GetNodeDefinitionDefinitions());
     value.Data.WriteNodeData(stream, value.NodeType);

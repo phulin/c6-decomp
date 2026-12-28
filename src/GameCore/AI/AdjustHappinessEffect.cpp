@@ -15,14 +15,16 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20c9510
 GameEffectAnalysis::AnalysisData * AdjustHappinessEffect::InitializeData(
     const GameEffects::ArgumentList & arguments) const {
+    HappyData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    if (!amount) return nullptr;
+    if (amount) {
 
-    auto * data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        3690, 0x33, 0) HappyData;
-    data->m_amount = amount;
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            5411, 0x33, 0) HappyData;
+        data->m_amount = amount;
+    }
     return data;
 }
 

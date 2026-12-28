@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/Player.inl"
 #include "auto/GameCore/Player/Religion.inl"
 #include "GameCore/FixedPoint.hpp"
 #include "auto/GameCore/Player/Treasury.inl"

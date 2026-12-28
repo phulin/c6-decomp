@@ -174,3 +174,17 @@ protected:
 };
 
 } // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2cd0310
+inline Localization::String & Instance::GetMessageA() const {
+    return const_cast<Localization::String &>(m_szMessage);
+}
+
+// Linux XP2 RVA 0x2cd0320
+inline Localization::String & Instance::GetSummary() const {
+    return const_cast<Localization::String &>(m_szSummary);
+}
+
+} // namespace GameCore::Reporting::Notification

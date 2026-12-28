@@ -22,7 +22,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySpyDefenseEffect::Ini
     if (amount) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            1828, 0x33, 0) CitySpyData;
+            1824, 0x33, 0) CitySpyData;
         data->m_amount = float(amount) * 0.01f;
         return data;
     }

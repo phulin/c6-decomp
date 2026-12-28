@@ -112,7 +112,8 @@ int ResolutionFeatureTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 6
 
 // Linux XP2 RVA 0x2c5eb20
 ::Serialization::OStream& ResolutionFeatureTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_Feature), Definitions::GetFeatureDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

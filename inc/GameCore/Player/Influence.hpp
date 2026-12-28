@@ -317,3 +317,11 @@ private:
 };
 
 } // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+inline bool Influence::HasSuzerain() const {
+    return GetSuzerain() != PlayerTypes::NO_PLAYER;
+}
+
+} // namespace GameCore::Player

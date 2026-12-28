@@ -500,7 +500,8 @@ bool Research::ReceiveContract(GameCore::AI::Control::Handle& contract) {
 
 // Linux XP2 RVA 0x2183d20
 void Research::Write(Serialization::OStream& stream) const {
-    stream << 4;
+    const int version = 4;
+    stream << version;
     GameCore::PlayerTypes owner = m_pPlayer->GetID();
     stream << owner;
     Serialization::WriteIndexToHash(

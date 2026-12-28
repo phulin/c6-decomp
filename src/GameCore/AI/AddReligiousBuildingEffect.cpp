@@ -25,7 +25,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingEffect::Ini
     if (type != UINT32_MAX) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            392, 0x33, 0) BuildingData;
+            5546, 0x33, 0) BuildingData;
         data->m_religiousBuilding = BuildingTypes(int(type));
         return data;
     }

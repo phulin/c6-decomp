@@ -39,7 +39,7 @@ namespace GameCore::Cache::Lua::XP1 {
 // Linux XP2 RVA 0x280ed20
 int32 IPlayer::lIsFreeCities(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
-    lua_pushboolean(L, playerInstance && playerInstance->IsFreeCities());
+    lua_pushboolean(L, playerInstance ? playerInstance->IsFreeCities() : false);
     return 1;
 }
 

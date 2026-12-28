@@ -23,7 +23,7 @@ GameEffectAnalysis::AnalysisData* AdjustPlayerWarWearinessModEffect::InitializeD
     if (!applies || !amount) return nullptr;
     data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        8695, 0x33, 0) WarWearinessData;
+        5962, 0x33, 0) WarWearinessData;
     data->m_Amount = amount;
     data->m_Halved = !overall && (enemy != domestic);
     return data;

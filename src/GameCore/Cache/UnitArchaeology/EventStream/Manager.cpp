@@ -110,8 +110,7 @@ void Manager::OnUnitArchaeologyChanged(uint hEvent, const GameCore::Events::Even
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& units = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditUnits();
-        units.Update(value.data, true);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditUnits().Update(value.data, true);
         Destroy(uiID);
     }
 }

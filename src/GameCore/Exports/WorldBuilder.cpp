@@ -1,3 +1,4 @@
+#include "auto/GameCore/Exports/WorldBuilder.inl"
 #include "GameCore/Context/EngineUtilityAccess.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "auto/Types/Functions.inl"

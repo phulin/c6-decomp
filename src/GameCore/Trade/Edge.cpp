@@ -163,7 +163,8 @@ int Edge::AdvancePathToNextPlot() {
 
 // Linux XP2 RVA 0x2bf8150
 void Edge::Write(Serialization::OStream& out) const {
-    out << 3;
+    const int version = 3;
+    out << version;
     out << m_iID;
     out << m_kMostRecentRoute;
     out << m_bHasActiveRoute;

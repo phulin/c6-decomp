@@ -319,8 +319,7 @@ int32 IWorldBuilderCityManager::lRemove(lua_State * L) {
     if (lua_gettop(L) >= 2) {
         auto cityID = GameCore::Lua::Utility::GetCityID(L, 2, 0, nullptr);
         if (cityID.IsValid()) {
-            auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
-            instance.Remove(cityID);
+            GameCore::WorldBuilder::City::Manager::GetInstance().Remove(cityID);
             return 0;
         }
         return 0;
@@ -410,8 +409,7 @@ int32 IWorldBuilderCityManager::lSetCityValue(lua_State * L) {
         } else {
             valueEntry.SetValue(lua_tostring(L, 4));
         }
-        auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
-        instance.SetCityValue(cityID, numberOrHash, std::move(valueEntry));
+        GameCore::WorldBuilder::City::Manager::GetInstance().SetCityValue(cityID, numberOrHash, std::move(valueEntry));
         return 0;
     }
     return 0;

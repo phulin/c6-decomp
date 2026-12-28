@@ -25,7 +25,7 @@ GameEffectAnalysis::AnalysisData* AdjustGovernmentSlotsAllPlayersEffect::Initial
     if (slot != UINT32_MAX) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            3012, 0x33, 0) GovernmentData;
+            5386, 0x33, 0) GovernmentData;
         data->m_slotType = GovernmentSlotTypes(slot);
         data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
         return data;

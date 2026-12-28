@@ -57,6 +57,6 @@ namespace GameCore::Messages {
 inline BaseMessage* PlayerConnectionChange::CreateMessage() {
     return new (Platform::GetMemBlockType(),
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerConnect.h",
-                33, 51, 0) PlayerConnectionChange();
+                30, 51, 0) PlayerConnectionChange();
 }
 }

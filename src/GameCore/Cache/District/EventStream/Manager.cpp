@@ -92,13 +92,10 @@ void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
         auto& player = GameCore::Cache::Context::EditPlayer(value.data.m_kVariants.m_eOwner);
-        auto& districts = player.EditDistricts();
-        districts.Update(value.data, true);
-        auto& cities = player.EditCities();
-        auto* value2 = cities.Find(static_cast<unsigned int>(value.data.m_kVariants.m_iCityID));
+        player.EditDistricts().Update(value.data, true);
+        auto* value2 = player.EditCities().Find(static_cast<unsigned int>(value.data.m_kVariants.m_iCityID));
         if (value2) {
-            auto& districts2 = value2->EditDistricts();
-            districts2.Update(value.data, true);
+            value2->EditDistricts().Update(value.data, true);
         }
         Destroy(uiID);
     }

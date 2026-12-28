@@ -49,8 +49,7 @@ int32 IGameEras::lChangePlayerEraScore(lua_State * L) {
     const auto value = luaL_checkinteger(L, 2);
     const auto value2 = luaL_checkinteger(L, 3);
     if (GameCore::Game::IsInstanced()) {
-        auto& value3 = GameCore::Game::Eras::Edit();
-        value3.ChangeEraScore(static_cast<GameCore::PlayerTypes>(value), value2, static_cast<GameCore::Game::Eras::EraScoreTypes>(0));
+        GameCore::Game::Eras::Edit().ChangeEraScore(static_cast<GameCore::PlayerTypes>(value), value2, static_cast<GameCore::Game::Eras::EraScoreTypes>(0));
         return 0;
     }
     return 0;

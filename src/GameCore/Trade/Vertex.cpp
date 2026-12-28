@@ -77,7 +77,8 @@ bool Vertex::HasActiveTradingPost(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2bf7f10
 void Vertex::Write(::Serialization::OStream & saveTo) const {
-    saveTo << 1;
+    const int version = 1;
+    saveTo << version;
     saveTo << static_cast<int>(m_eType);
     saveTo << m_iData1;
     saveTo << m_iData2;

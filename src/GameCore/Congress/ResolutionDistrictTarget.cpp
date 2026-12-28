@@ -113,7 +113,8 @@ int ResolutionDistrictTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 
 
 // Linux XP2 RVA 0x2c5a5c0
 ::Serialization::OStream& ResolutionDistrictTarget::Write(::Serialization::OStream& saveTo) const {
-    saveTo << 3;
+    const int version = 3;
+    saveTo << version;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_district), Definitions::GetDistrictDefinitions());
     saveTo << m_possibleTargets;
     saveTo << m_chosenTargets;

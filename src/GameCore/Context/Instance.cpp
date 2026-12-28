@@ -179,7 +179,7 @@ GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
 GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
-        0x27d, 51, 0) WorldBuilder::Manager;
+        642, 51, 0) WorldBuilder::Manager;
 }
 
 
@@ -527,7 +527,7 @@ void Instance::ShutdownGame() {
 GameCore::Game::Instance* Instance::CreateGame() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
-        0x26b, 51, 0) GameCore::Game::Instance(this);
+        624, 51, 0) GameCore::Game::Instance(this);
 }
 
 

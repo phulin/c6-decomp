@@ -16,7 +16,7 @@ GameEffectAnalysis::AnalysisData* AssignGamePropertyEffect::InitializeData(
     if (!value.empty() && !key.empty()) {
         auto* data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            5731, 0x33, 0) PropertyData;
+            5791, 0x33, 0) PropertyData;
         data->m_key = Utilities::MakeHash(key.c_str());
         data->m_value = value.c_str();
 

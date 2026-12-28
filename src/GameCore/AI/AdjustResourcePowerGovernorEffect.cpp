@@ -17,13 +17,15 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cb990
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustResourcePowerGovernorEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    ResourcePowerGovernorData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        4303, 0x33, 0) ResourcePowerGovernorData;
-    data->m_amount = amount;
+    if (amount) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            4303, 0x33, 0) ResourcePowerGovernorData;
+        data->m_amount = amount;
+    }
     return data;
 }
 

@@ -160,8 +160,7 @@ void Manager::OnResearchQueueChanged(uint hEvent, const GameCore::Events::EventD
 void Manager::Process(uint uiID) {
     if (ms_aEventInstances.is_element_valid(uiID)) {
         auto& value = ms_aEventInstances[uiID];
-        auto& techs = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditTechs();
-        techs.Update(value.data, true);
+        GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditTechs().Update(value.data, true);
         Destroy(uiID);
     }
 }

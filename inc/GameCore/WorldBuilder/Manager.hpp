@@ -124,3 +124,17 @@ private:
 };
 
 } // namespace GameCore::WorldBuilder
+
+namespace GameCore::WorldBuilder {
+
+// Linux XP2 RVA 0x2d420b0
+inline void Manager::ClearVisibilityPreviewPlayer() {
+    SetVisibilityPreviewPlayer(static_cast<GameCore::PlayerTypes>(-1));
+}
+
+// Linux XP2 RVA 0x2d42090
+inline GameCore::WorldBuilder::Configuration::Manager & Manager::GetConfigurationManager() {
+    return m_kConfigurationManager;
+}
+
+} // namespace GameCore::WorldBuilder

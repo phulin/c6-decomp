@@ -187,9 +187,4 @@ namespace GameCore::Map::Plot {
 
 namespace GameCore::Map::Plot {
 
-// Linux XP2 RVA 0x2a42630
-void CityAttributes::SetWorkingCity(GameCore::PlayerTypes ePlayer, GameCore::Player::ComponentID::IDType idValue) {
-    m_kValues.m_idWorkingCity = static_cast<GameCore::Player::ComponentID::IDType>(idValue);
-}
-
 } // namespace GameCore::Map::Plot

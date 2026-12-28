@@ -371,8 +371,7 @@ int32 IWorldBuilderPlayerManager::lSetCivilizationStartingPosition(lua_State * L
         const auto value = lua_tointeger(L, 2);
         GameCore::PlotCoord plotCoord;
         if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) {
-            auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
-            instance.SetCivilizationStartingPosition(static_cast<GameCore::CivilizationTypes>(value), plotCoord);
+            GameCore::WorldBuilder::Player::Manager::GetInstance().SetCivilizationStartingPosition(static_cast<GameCore::CivilizationTypes>(value), plotCoord);
             return 0;
         }
         return 0;
@@ -387,8 +386,7 @@ int32 IWorldBuilderPlayerManager::lSetLeaderStartingPosition(lua_State * L) {
         const auto value = lua_tointeger(L, 2);
         GameCore::PlotCoord plotCoord;
         if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) {
-            auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
-            instance.SetLeaderStartingPosition(static_cast<GameCore::LeaderTypes>(value), plotCoord);
+            GameCore::WorldBuilder::Player::Manager::GetInstance().SetLeaderStartingPosition(static_cast<GameCore::LeaderTypes>(value), plotCoord);
             return 0;
         }
         return 0;
@@ -402,8 +400,7 @@ int32 IWorldBuilderPlayerManager::lSetPlayerEra(lua_State * L) {
     if (lua_gettop(L) >= 3) {
         const auto value = lua_tointeger(L, 2);
         const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
-        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
-        instance.SetEra(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::EraTypes>(numberOrHash));
+        GameCore::WorldBuilder::Player::Manager::GetInstance().SetEra(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::EraTypes>(numberOrHash));
         return 0;
     }
     return 0;
@@ -442,8 +439,7 @@ int32 IWorldBuilderPlayerManager::lSetPlayerHasCivic(lua_State * L) {
         const auto value = lua_tointeger(L, 2);
         const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
         const auto value2 = lua_tointeger(L, 4);
-        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
-        instance.SetHasCivic(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CivicTypes>(numberOrHash), value2);
+        GameCore::WorldBuilder::Player::Manager::GetInstance().SetHasCivic(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CivicTypes>(numberOrHash), value2);
         return 0;
     }
     return 0;
@@ -456,8 +452,7 @@ int32 IWorldBuilderPlayerManager::lSetPlayerHasTech(lua_State * L) {
         const auto value = lua_tointeger(L, 2);
         const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
         const auto value2 = lua_tointeger(L, 4);
-        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
-        instance.SetHasTech(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::TechTypes>(numberOrHash), value2);
+        GameCore::WorldBuilder::Player::Manager::GetInstance().SetHasTech(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::TechTypes>(numberOrHash), value2);
         return 0;
     }
     return 0;
@@ -503,8 +498,7 @@ int32 IWorldBuilderPlayerManager::lSetPlayerStartingPosition(lua_State * L) {
         const auto value = lua_tointeger(L, 2);
         GameCore::PlotCoord plotCoord;
         if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) {
-            auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
-            instance.SetPlayerStartingPosition(static_cast<GameCore::PlayerTypes>(value), plotCoord);
+            GameCore::WorldBuilder::Player::Manager::GetInstance().SetPlayerStartingPosition(static_cast<GameCore::PlayerTypes>(value), plotCoord);
             return 0;
         }
         return 0;

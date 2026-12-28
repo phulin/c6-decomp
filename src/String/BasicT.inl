@@ -182,13 +182,7 @@ const BasicT<A, E>& BasicT<A, E>::operator=(const CharType* text) {
 // Linux Civ6 VA 0x3c78ec0
 template<class A, Encoding E>
 const uint32 BasicT<A, E>::Hash() const {
-    // String::Hash (0x3c80cf3) passes signed bytes to Platform::strhash (0x3c426d9).
-    uint32 hash = 0x811c9dc5u;
-    const auto length = GetLength();
-    const auto* text = this->c_str();
-    for (size_t i = 0; i < length; ++i)
-        hash = (hash ^ static_cast<signed char>(text[i])) * 0x1000193u;
-    return hash;
+    return String::Hash(this->c_str(), GetLength());
 }
 
 // Linux Civ6 VA 0x3c78e84

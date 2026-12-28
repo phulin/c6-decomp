@@ -19,7 +19,7 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousBuildingMultEffect:
     if (type != UINT32_MAX) {
         data = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-            432, 0x33, 0) BuildingData;
+            8455, 0x33, 0) BuildingData;
         data->m_yield = YieldTypes(int(type));
         return data;
     }
