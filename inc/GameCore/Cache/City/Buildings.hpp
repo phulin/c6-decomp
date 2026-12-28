@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Cache::CityBuildings::EventStream { class Manager; }
 
 #include "Libraries.hpp"
 
@@ -21,6 +22,7 @@ namespace Localization { class String; }
 namespace GameCore::Cache::City {
 
 class Buildings {
+    friend class ::GameCore::Cache::CityBuildings::EventStream::Manager;
     friend class GameCore::Exports::CityBuildings;
 public:
     struct Values;

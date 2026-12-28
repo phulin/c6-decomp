@@ -141,3 +141,61 @@ int32 IPlayerGovernors::lIsGovernorEstablished(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a41a0
+int32 IPlayerGovernors::lCanAssignGovernor(lua_State * L) {
+    int result;
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = lua_gettop(L);
+    if (value >= 3) {
+        if (value != 3) {
+            result = (lua_isboolean(L, 4) != 0 ? lua_toboolean(L, 4) : 0);
+        } else {
+            result = 0;
+        }
+        const auto typeHash = GameCore::Cache::Lua::Utility::GetTypeHash(L, 2);
+        auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 3, true);
+        if (instance2) {
+            if (result != 0) {
+                Data::TypedVariantMap typedVariantMap;
+                lua_pushboolean(L, instance->CanAssignGovernor(GameCore::HashID(typeHash), instance2, &typedVariantMap));
+                auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+                scriptSystem->PushDataVariantMapOrNil(L, typedVariantMap, false);
+                return 2;
+            }
+            lua_pushboolean(L, instance->CanAssignGovernor(GameCore::HashID(typeHash), instance2, nullptr));
+            return 1;
+        }
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+    lua_pushboolean(L, 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a3fa0
+int32 IPlayerGovernors::lGetAssignedCity(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::IGovernor::GetInstance(L, 2, true);
+    GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>((instance2 ? instance->GetAssignedCity(instance2) : nullptr)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a3f40
+int32 IPlayerGovernors::lGetAssignedGovernor(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, true);
+    GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance *>((instance2 ? instance->GetAssignedGovernor(instance2) : nullptr)));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a4000
+int32 IPlayerGovernors::lGetGovernor(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance *>(instance->GetGovernor(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2)))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

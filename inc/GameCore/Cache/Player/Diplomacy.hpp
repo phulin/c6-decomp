@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Cache::Lua::XP1 { class IPlayerDiplomacy; }
 
 #include "Libraries.hpp"
 
@@ -26,6 +27,7 @@ namespace GameCore::Player { struct OffMapSpy; }
 namespace GameCore::Cache::Player {
 
 class Diplomacy {
+    friend class ::GameCore::Cache::Lua::XP1::IPlayerDiplomacy;
 public:
     using Values = GameCore::PlayerDiplomacy::Reflection::Variants1;
 private:

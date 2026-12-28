@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Cache::Map::EventStream { class Manager; }
 
 #include "Libraries.hpp"
 
@@ -18,6 +19,7 @@ namespace GameCore { struct PlotCoord; }
 namespace GameCore::Cache::Map::Player::Visibility {
 
 class Instance {
+    friend class ::GameCore::Cache::Map::EventStream::Manager;
     friend class Manager;
     class Layer;
     using LayerArray = ::Types::Vector<GameCore::Cache::Map::Player::Visibility::Instance::Layer, ::Types::LinearAlloc::DefaultInline<GameCore::Cache::Map::Player::Visibility::Instance::Layer, 8, 51, 0> >;

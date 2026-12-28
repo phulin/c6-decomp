@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Exports { class PlayerTechs; }
 
 #include "Libraries.hpp"
 
@@ -17,6 +18,7 @@ namespace GameCore::Player { class Techs; }
 namespace GameCore::Cache::Player {
 
 class Techs {
+    friend class ::GameCore::Exports::PlayerTechs;
 public:
     struct Values;
 private:

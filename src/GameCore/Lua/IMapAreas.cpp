@@ -1,3 +1,6 @@
+#include "auto/GameCore/Map/Area/Container.inl"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Lua/IMapAreas.hpp"
 #include "GameCore/Lua/IMapArea.hpp"
 #include "GameCore/Map/Area/Container.hpp"
@@ -52,6 +55,22 @@ int32 IMapAreas::lGetLandCount(lua_State * L) {
 int32 IMapAreas::lMembers(lua_State * L) {
     hks_pushnamedcclosure(L, GameCore::Lua::IMapAreas::lMembersAux, 0, "IMapAreas::lMembersAux", 0);
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc5770
+int32 IMapAreas::lGetArea(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto& areas = GameCore::Context::Globals::GetMap()->GetAreas();
+    auto* value2 = areas.Get(value);
+    if (value2) {
+        GameCore::Lua::IMapArea::Push(L, const_cast<GameCore::Map::Area::Instance *>(value2));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

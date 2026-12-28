@@ -46,3 +46,31 @@ bool CommandSetLeader::CanUndo() const {
 }
 
 } // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d6d030
+bool CommandSetLeader::Redo() {
+    if (IsValidPlayerID()) {
+        auto& playerConfiguration = GameCore::Configuration::Game::EditInstance().EditPlayerConfiguration(static_cast<unsigned int>(m_ePlayer));
+        const auto leaderTypeID = playerConfiguration.GetLeaderTypeID();
+        const auto civilizationTypeID = playerConfiguration.GetCivilizationTypeID();
+        playerConfiguration.GetCivilizationLevelTypeID();
+        playerConfiguration.SetLeaderTypeName(GameCore::WorldBuilder::Player::GetConfigLeaderTypeName(m_eLeader));
+        playerConfiguration.SetCivilizationTypeName(GameCore::WorldBuilder::Player::GetConfigCivilizationTypeName(m_eCiv));
+        if (!IsValidPlayer() && m_eCiv != static_cast<GameCore::CivilizationTypes>(-1) && m_eCiv != static_cast<GameCore::CivilizationTypes>(0)) {
+            if (m_eCiv != static_cast<GameCore::CivilizationTypes>(423420588)) GameCore::WorldBuilder::Player::Manager::GetInstance().DoInitializePlayer(m_ePlayer);
+        }
+        playerConfiguration.SetLeaderDefaults();
+        playerConfiguration.SetCivilizationDefaults();
+        playerConfiguration.SetCivilizationLevelTypeName(GameCore::WorldBuilder::Player::GetConfigCivilizationLevelTypeName(m_eCivLevel));
+        GameCore::Reporting::ConfigurationEvent::Send(GameCore::Reporting::ConfigurationEvent::Type(0x2fa6252b, 0xff1f4649), m_ePlayer, GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues());
+        GameCore::WorldBuilder::Player::Manager::OnPlayerEdited(m_ePlayer);
+        m_eLeader = leaderTypeID;
+        m_eCiv = civilizationTypeID;
+        return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::WorldBuilder::Player

@@ -152,3 +152,12 @@ GameCore::FixedPoint District::GetYield(GameCore::YieldTypes eYieldType) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85a90
+void District::Push(lua_State * L) const {
+    GameCore::Cache::Lua::IDistrict::Push(L, const_cast<GameCore::Cache::District::Instance *>(m_pkCacheDistrict));
+}
+
+} // namespace GameCore::Exports

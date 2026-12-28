@@ -1,3 +1,24 @@
+#include "GameCore/WorldBuilder/Player/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Context/Instance.inl"
+#include "auto/GameCore/Configuration/Game/Instance.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/SlotStatus.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "auto/GameCore/Player/Manager.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/CivicTypes.hpp"
+#include "GameCore/TechTypes.hpp"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/CivilizationTypes.hpp"
+#include "GameCore/LeaderTypes.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/EraTypes.hpp"
+#include "GameCore/CivilizationLevelTypes.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/GovernmentSlot.hpp"
@@ -209,6 +230,283 @@ int32 IWorldBuilderPlayerManager::lUninitializePlayer(lua_State * L) {
     GetInstance(L, 1, true);
     if (lua_gettop(L) >= 2) {
         GameCore::WorldBuilder::Player::Manager::GetInstance().UninitializePlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2)));
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d47220
+int32 IWorldBuilderPlayerManager::lAddPlayer(lua_State * L) {
+    lua_pushinteger(L, static_cast<int>((lua_gettop(L) == 2 ? GameCore::WorldBuilder::Player::Manager::GetInstance().AddPlayer(lua_toboolean(L, 2)) : static_cast<GameCore::PlayerTypes>(-1))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d47270
+int32 IWorldBuilderPlayerManager::lGetSlotStatus(lua_State * L) {
+    int result;
+    int result2;
+    if (lua_gettop(L) == 2) {
+        if (lua_isnumber(L, 2) != 0) {
+            const auto value = lua_tointeger(L, 2);
+            result = static_cast<int>((value <= 63 ? GameCore::Context::Globals::GetContext()->GetConfiguration().GetPlayers()[value].GetSlotStatus() : static_cast<GameCore::SlotStatus>(2)));
+        } else {
+            result = 2;
+        }
+        result2 = result;
+    } else {
+        result2 = 2;
+    }
+    lua_pushinteger(L, result2);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d46a70
+int32 IWorldBuilderPlayerManager::lInitializePlayer(lua_State * L) {
+    GetInstance(L, 1, true);
+    const auto value = lua_gettop(L);
+    if (value >= 2) {
+        const auto value2 = lua_tointeger(L, 2);
+        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+        instance.InitializePlayer(static_cast<GameCore::PlayerTypes>(value2));
+    }
+    lua_pushboolean(L, (value >= 2 ? 1 : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d46b20
+int32 IWorldBuilderPlayerManager::lIsPlayerInitialized(lua_State * L) {
+    GetInstance(L, 1, true);
+    lua_pushboolean(L, lua_gettop(L) >= 2 && GameCore::WorldBuilder::Player::Manager::GetInstance().IsPlayerInitialized(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d47800
+int32 IWorldBuilderPlayerManager::lPlayerHasCivic(lua_State * L) {
+    int result;
+    int result2;
+    int result3;
+    int result4;
+    int result5;
+    if (lua_gettop(L) == 3) {
+        if (lua_isnumber(L, 2) != 0) {
+            if (lua_isnumber(L, 3) != 0) {
+                const auto value = lua_tointeger(L, 2);
+                const auto value2 = lua_tointeger(L, 3);
+                if (value <= 63) {
+                    if (value2 != -1) {
+                        auto& instance = GameCore::Player::Manager::GetInstance();
+                        auto* validPlayer = instance.GetValidPlayer(static_cast<GameCore::PlayerTypes>(value));
+                        result = validPlayer && validPlayer->GetCulture().HasCivic(static_cast<GameCore::CivicTypes>(value2));
+                    } else {
+                        result = 0;
+                    }
+                    result2 = result;
+                } else {
+                    result2 = 0;
+                }
+                result3 = result2;
+            } else {
+                result3 = 0;
+            }
+            result4 = result3;
+        } else {
+            result4 = 0;
+        }
+        result5 = result4;
+    } else {
+        result5 = 0;
+    }
+    lua_pushboolean(L, result5);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d47760
+int32 IWorldBuilderPlayerManager::lPlayerHasTech(lua_State * L) {
+    int result;
+    int result2;
+    int result3;
+    int result4;
+    int result5;
+    if (lua_gettop(L) == 3) {
+        if (lua_isnumber(L, 2) != 0) {
+            if (lua_isnumber(L, 3) != 0) {
+                const auto value = lua_tointeger(L, 2);
+                const auto value2 = lua_tointeger(L, 3);
+                if (value <= 63) {
+                    if (value2 != -1) {
+                        auto& instance = GameCore::Player::Manager::GetInstance();
+                        auto* validPlayer = instance.GetValidPlayer(static_cast<GameCore::PlayerTypes>(value));
+                        result = validPlayer && validPlayer->GetTechs().HasTech(static_cast<GameCore::TechTypes>(value2));
+                    } else {
+                        result = 0;
+                    }
+                    result2 = result;
+                } else {
+                    result2 = 0;
+                }
+                result3 = result2;
+            } else {
+                result3 = 0;
+            }
+            result4 = result3;
+        } else {
+            result4 = 0;
+        }
+        result5 = result4;
+    } else {
+        result5 = 0;
+    }
+    lua_pushboolean(L, result5);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d46dc0
+int32 IWorldBuilderPlayerManager::lSetCivilizationStartingPosition(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        const auto value = lua_tointeger(L, 2);
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) {
+            auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+            instance.SetCivilizationStartingPosition(static_cast<GameCore::CivilizationTypes>(value), plotCoord);
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d46d40
+int32 IWorldBuilderPlayerManager::lSetLeaderStartingPosition(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        const auto value = lua_tointeger(L, 2);
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) {
+            auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+            instance.SetLeaderStartingPosition(static_cast<GameCore::LeaderTypes>(value), plotCoord);
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d46fe0
+int32 IWorldBuilderPlayerManager::lSetPlayerEra(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        const auto value = lua_tointeger(L, 2);
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+        instance.SetEra(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::EraTypes>(numberOrHash));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d471a0
+int32 IWorldBuilderPlayerManager::lSetPlayerFaith(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        const auto value = lua_tointeger(L, 2);
+        const auto value2 = lua_tointeger(L, 3);
+        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+        instance.SetFaith(static_cast<GameCore::PlayerTypes>(value), FixedPointT<8u>(value2));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d47120
+int32 IWorldBuilderPlayerManager::lSetPlayerGold(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        const auto value = lua_tointeger(L, 2);
+        const auto value2 = lua_tointeger(L, 3);
+        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+        instance.SetGold(static_cast<GameCore::PlayerTypes>(value), FixedPointT<8u>(value2));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d470b0
+int32 IWorldBuilderPlayerManager::lSetPlayerHasCivic(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 4) {
+        const auto value = lua_tointeger(L, 2);
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        const auto value2 = lua_tointeger(L, 4);
+        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+        instance.SetHasCivic(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::CivicTypes>(numberOrHash), value2);
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d47040
+int32 IWorldBuilderPlayerManager::lSetPlayerHasTech(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 4) {
+        const auto value = lua_tointeger(L, 2);
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        const auto value2 = lua_tointeger(L, 4);
+        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+        instance.SetHasTech(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::TechTypes>(numberOrHash), value2);
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d46b80
+int32 IWorldBuilderPlayerManager::lSetPlayerLeader(lua_State * L) {
+    int result;
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        const auto value = lua_tointeger(L, 2);
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        const auto value2 = lua_gettop(L);
+        const auto value3 = lua_gettop(L);
+        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+        instance.SetPlayerLeader(static_cast<GameCore::PlayerTypes>(value), static_cast<GameCore::LeaderTypes>(numberOrHash), static_cast<GameCore::CivilizationTypes>((value2 >= 4 ? GameCore::Lua::Utility::GetNumberOrHash(L, 4) : -1)), static_cast<GameCore::CivilizationLevelTypes>((value3 >= 5 ? GameCore::Lua::Utility::GetNumberOrHash(L, 5) : -1)));
+        result = 1;
+    } else {
+        result = 0;
+    }
+    lua_pushboolean(L, result);
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d46c50
+int32 IWorldBuilderPlayerManager::lSetPlayerSlotStatus(lua_State * L) {
+    GetInstance(L, 1, true);
+    const auto value = lua_gettop(L);
+    if (value >= 3) {
+        const auto value2 = lua_tointeger(L, 2);
+        const auto value3 = lua_tointeger(L, 3);
+        auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+        instance.SetPlayerSlotStatus(static_cast<GameCore::PlayerTypes>(value2), static_cast<GameCore::SlotStatus>(value3));
+    }
+    lua_pushboolean(L, (value >= 3 ? 1 : 0));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d46cc0
+int32 IWorldBuilderPlayerManager::lSetPlayerStartingPosition(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 3) {
+        const auto value = lua_tointeger(L, 2);
+        GameCore::PlotCoord plotCoord;
+        if (GameCore::Lua::IMapPlot::GetPlotLocation(L, &plotCoord, 3, 0, nullptr)) {
+            auto& instance = GameCore::WorldBuilder::Player::Manager::GetInstance();
+            instance.SetPlayerStartingPosition(static_cast<GameCore::PlayerTypes>(value), plotCoord);
+            return 0;
+        }
         return 0;
     }
     return 0;

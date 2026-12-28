@@ -1,3 +1,5 @@
+#include "auto/GameCore/Cache/Unit/Experience.inl"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Unit/IInstanceID.inl"
 #include "auto/GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/IInstance.inl"
@@ -108,6 +110,30 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0xa479f83f, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::UnitExperience::EventStream::Manager::OnUnitExperienceChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::UnitExperience::EventStream::Manager::OnUnitExperienceCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xa038d885, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::UnitExperience::EventStream::Manager::OnUnitExperienceChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::UnitExperience::EventStream::Manager::OnUnitExperienceCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x661109d9, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::UnitExperience::EventStream::Manager::OnUnitExperienceChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::UnitExperience::EventStream::Manager::OnUnitExperienceCacheUpdate));
+}
+
+} // namespace GameCore::Cache::UnitExperience::EventStream
+
+namespace GameCore::Cache::UnitExperience::EventStream {
+
+// Linux XP2 RVA 0x28018c0
+uint Manager::Add(const GameCore::Unit::Instance * pkUnit, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    auto& value = ms_aEventInstances[static_cast<unsigned int>(alloc)];
+    value.data.m_ePlayer = pkUnit->GetOwner();
+    value.data.m_id = pkUnit->GetID();
+    GameCore::Cache::Unit::Experience::Fill(&pkUnit->GetExperience(), value.data.m_kValues);
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x28019b0
+void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
+    auto* unit = GameCore::Unit::CManager::GetUnit(kID);
+    if (unit) {
+        const auto add = Add(unit, C6_CACHE_FULL);
+        auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+        engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x1cb66348, add));
+    }
 }
 
 } // namespace GameCore::Cache::UnitExperience::EventStream

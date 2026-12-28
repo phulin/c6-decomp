@@ -121,3 +121,20 @@ int PlayerTreasury::GetTotalMaintenance() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c90ff0
+bool PlayerTreasury::CanAfford(uint uiCityID, uint eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    GameCore::HashID hashID(eProductionHash);
+    if (m_pkPlayerTreasury != nullptr) {
+        const auto indexT = GameCore::Types::GetIndexT<GameCore::BuildingTypes>(hashID);
+        if (indexT != static_cast<GameCore::BuildingTypes>(-1)) return m_pkPlayerTreasury->CanAffordBuilding(uiCityID, indexT);
+        const auto indexT2 = GameCore::Types::GetIndexT<GameCore::UnitTypes>(hashID);
+        if (indexT2 != static_cast<GameCore::UnitTypes>(-1)) return m_pkPlayerTreasury->CanAffordUnit(uiCityID, indexT2, eMilitaryFormation);
+        return false;
+    }
+    return m_pkCachePlayerTreasury->CanAfford(uiCityID, eProductionHash, eMilitaryFormation);
+}
+
+} // namespace GameCore::Exports

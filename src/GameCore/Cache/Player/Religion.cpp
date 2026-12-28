@@ -1,3 +1,14 @@
+#include "GameCore/Player/ReligionAccess.inl"
+#include "auto/GameCore/HashID.inl"
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/MilitaryFormationTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/UnitTypes.hpp"
+#include "GameCore/DistrictTypes.hpp"
 #include "GameCore/Optional.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "FixedPointT.inl"
@@ -99,3 +110,28 @@ std::string Religion::GetFaithYieldToolTip() const {
 
 void GameCore::Cache::Player::Religion::Uninitialize() {
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27e59b0
+bool Religion::CanAfford(uint uiCityID, uint eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    GameCore::HashID hashID(eProductionHash);
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::BuildingTypes>(hashID);
+    if (indexT != static_cast<GameCore::BuildingTypes>(-1)) {
+        auto& religion = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetReligion();
+        return religion.CanAffordBuilding(uiCityID, indexT);
+    }
+    const auto indexT2 = GameCore::Types::GetIndexT<GameCore::UnitTypes>(hashID);
+    if (indexT2 != static_cast<GameCore::UnitTypes>(-1)) {
+        auto& religion2 = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetReligion();
+        return religion2.CanAffordUnit(uiCityID, indexT2, eMilitaryFormation);
+    }
+    const auto indexT3 = GameCore::Types::GetIndexT<GameCore::DistrictTypes>(hashID);
+    if (indexT3 != static_cast<GameCore::DistrictTypes>(-1)) {
+        auto& religion3 = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetReligion();
+        return religion3.CanAffordDistrict(uiCityID, indexT3);
+    }
+    return false;
+}
+
+} // namespace GameCore::Cache::Player

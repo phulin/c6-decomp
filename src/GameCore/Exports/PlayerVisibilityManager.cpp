@@ -163,3 +163,19 @@ bool PlayerVisibilityManager::IsVisible(GameCore::PlayerTypes ePlayer, int iX, i
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c91cb0
+const GameCore::Interfaces::IPlayerVisibility1 * PlayerVisibilityManager::GetVisibility(GameCore::PlayerTypes ePlayer) const {
+    if (m_pkPlayerVisibilityManager != nullptr) return new GameCore::Exports::PlayerVisibility(const_cast<GameCore::Map::Player::Visibility::Instance *>(&m_pkPlayerVisibilityManager->GetVisibility(ePlayer)));
+    return new GameCore::Exports::PlayerVisibility(&m_pkCachePlayerVisibilityManager->GetVisibility(ePlayer));
+}
+
+// Linux XP2 RVA 0x2c91c30
+GameCore::Interfaces::IPlayerVisibility1 * PlayerVisibilityManager::GetVisibility(GameCore::PlayerTypes ePlayer) {
+    if (m_pkPlayerVisibilityManager != nullptr) return new GameCore::Exports::PlayerVisibility(const_cast<GameCore::Map::Player::Visibility::Instance *>(&m_pkPlayerVisibilityManager->GetVisibility(ePlayer)));
+    return new GameCore::Exports::PlayerVisibility(&m_pkCachePlayerVisibilityManager->GetVisibility(ePlayer));
+}
+
+} // namespace GameCore::Exports

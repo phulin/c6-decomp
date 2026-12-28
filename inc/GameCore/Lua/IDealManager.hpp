@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Cache::Lua { class IDealManager; }
 
 #include "Libraries.hpp"
 
@@ -11,6 +12,7 @@ struct lua_State;
 namespace GameCore::Lua {
 
 class IDealManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager> {
+    friend class ::GameCore::Cache::Lua::IDealManager;
 public:
     // XP2 declaration 0x2ce9950
     static const char * GetInstanceName();

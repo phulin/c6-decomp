@@ -1,3 +1,28 @@
+#include "auto/GameCore/AI/Operation/Operation.inl"
+#include "auto/GameCore/Player/ComponentID.inl"
+#include "auto/GameCore/Map/Player/Visibility/Instance.inl"
+#include "GameCore/AI/Operation/OperationEnemyPlayer.inl"
+#include "auto/GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Player/InstanceID.inl"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "auto/GameCore/Player/Instance.inl"
+#include "auto/GameCore/Game/Instance.inl"
+#include "auto/GameCore/Map/Instance.inl"
+#include "GameCore/HiddenVisibilityTypes.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/AI/Control/ControlPriority.hpp"
+#include "GameCore/AI/Control/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/AI/Operation/Operation.inl"
+#include "auto/GameCore/AI/BehaviorTree/BehaviorTree.inl"
+#include "GameCore/Game/Instance.inl"
+#include "auto/GameCore/Utilities/Functions.inl"
+#include "String/BasicT.hpp"
+#include "String/Functions.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "Platform/Functions.hpp"
+#include "String/Encoding.hpp"
 #include "GameCore/IDType.hpp"
 #include "GameCore/Functions.hpp"
 #include "FAutoArchivePriority.inl"
@@ -1430,5 +1455,167 @@ namespace GameCore::AI {
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x214d100
+void Military::AddUnitToScriptedOperation(GameCore::IDType operationId, GameCore::IDType unitId) {
+    auto* value = m_activeOperations.Find(operationId);
+    auto* value2 = m_player->GetUnits().Find(unitId);
+    if (value && value2) value->AssignToTeam(value2, 0);
+}
+
+// Linux XP2 RVA 0x214d0e0
+void Military::SetScriptedOperationReady(GameCore::IDType operationId) {
+    auto* value = m_activeOperations.Find(operationId);
+    if (value) value->ForceReadiness();
+}
+
+// Linux XP2 RVA 0x214ce70
+void Military::SetScriptedTargetAndRally(GameCore::IDType operationId, int targetPlotIndex, int rallyPlotIndex) {
+    auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(targetPlotIndex);
+    if (plot) {
+        plot->GetLocation();
+    } else {
+        GameCore::PlotCoord plotCoord;
+    }
+    auto* plot2 = GameCore::Context::Globals::GetMap()->GetPlot(rallyPlotIndex);
+    if (plot2) {
+        plot2->GetLocation();
+    } else {
+        GameCore::PlotCoord plotCoord2;
+    }
+    auto& visibility = m_player->GetVisibility();
+    if (visibility.IsRevealed(targetPlotIndex)) {
+        if (!visibility.IsRevealed(rallyPlotIndex)) {
+            auto& playerVisibility = GameCore::Context::Globals::GetGame()->EditMap().EditPlayerVisibility();
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            m_player->EditTargets().UpdateKnowledgeBase(static_cast<GameCore::AI::Control::ControlPriority>(4));
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        }
+    } else {
+        auto& playerVisibility2 = GameCore::Context::Globals::GetGame()->EditMap().EditPlayerVisibility();
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        m_player->EditTargets().UpdateKnowledgeBase(static_cast<GameCore::AI::Control::ControlPriority>(4));
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+    }
+    auto* value = m_activeOperations.Find(operationId);
+    if (value) {
+        GameCore::PlotCoord plotCoord3;
+        GameCore::PlotCoord plotCoord4;
+        value->SetTargetAndRallyPoints(plotCoord3, plotCoord4);
+        if (value->GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) value->SetEnemyPlayer((plot ? plot->GetOwner() : static_cast<GameCore::PlayerTypes>(-1)));
+    }
+}
+
+// Linux XP2 RVA 0x214cd10
+GameCore::IDType Military::StartScriptedOperation(const char * operationName, GameCore::PlayerTypes enemy) {
+    auto* startMilitaryOperation = StartMilitaryOperation(GameCore::Utilities::MakeHash(operationName), GameCore::PlotCoord(), true);
+    if (!startMilitaryOperation) {
+        EvaluateNewOps();
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+        auto* startMilitaryOperation2 = StartMilitaryOperation(GameCore::Utilities::MakeHash(operationName), GameCore::PlotCoord(), true);
+        if (startMilitaryOperation2) {
+            startMilitaryOperation2->ForceReadiness();
+            auto& behaviorTreeManager = m_player->GetBehaviorTreeManager();
+            auto* byId = behaviorTreeManager.FindById(static_cast<unsigned int>(startMilitaryOperation2->GetTreeManagerId()));
+            if (byId) {
+                GameCore::AI::GameModifierAnalysis gameModifierAnalysis;
+                gameModifierAnalysis.Count = 1000;
+                byId->AssignTrigger(gameModifierAnalysis);
+                byId->ChangeOwnerName(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Scripted Op"));
+            }
+            return startMilitaryOperation2->GetControlId();
+        }
+        return static_cast<GameCore::IDType>(-1);
+    }
+    startMilitaryOperation->ForceReadiness();
+    auto& behaviorTreeManager2 = m_player->GetBehaviorTreeManager();
+    auto* byId2 = behaviorTreeManager2.FindById(static_cast<unsigned int>(startMilitaryOperation->GetTreeManagerId()));
+    if (byId2) {
+        GameCore::AI::GameModifierAnalysis gameModifierAnalysis2;
+        gameModifierAnalysis2.Count = 1000;
+        byId2->AssignTrigger(gameModifierAnalysis2);
+        byId2->ChangeOwnerName(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Scripted Op"));
+    }
+    return startMilitaryOperation->GetControlId();
+}
+
+// Linux XP2 RVA 0x214c970
+GameCore::IDType Military::StartScriptedOperationWithTargetAndRally(const char * operationName, GameCore::PlayerTypes enemy, int targetPlotIndex, int rallyPlotIndex) {
+    auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(targetPlotIndex);
+    if (plot) {
+        plot->GetLocation();
+    } else {
+        GameCore::PlotCoord plotCoord;
+    }
+    auto* plot2 = GameCore::Context::Globals::GetMap()->GetPlot(rallyPlotIndex);
+    if (plot2) {
+        plot2->GetLocation();
+    } else {
+        GameCore::PlotCoord plotCoord2;
+    }
+    auto& visibility = m_player->GetVisibility();
+    if (visibility.IsRevealed(targetPlotIndex)) {
+        if (!visibility.IsRevealed(rallyPlotIndex)) {
+            auto& playerVisibility = GameCore::Context::Globals::GetGame()->EditMap().EditPlayerVisibility();
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            m_player->EditTargets().UpdateKnowledgeBase(static_cast<GameCore::AI::Control::ControlPriority>(4));
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+            playerVisibility.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        }
+    } else {
+        auto& playerVisibility2 = GameCore::Context::Globals::GetGame()->EditMap().EditPlayerVisibility();
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, 1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        m_player->EditTargets().UpdateKnowledgeBase(static_cast<GameCore::AI::Control::ControlPriority>(4));
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), targetPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+        playerVisibility2.ChangeVisibilityCount(m_player->GetID(), rallyPlotIndex, -1, static_cast<GameCore::HiddenVisibilityTypes>(-1), false, false, -1, 1, GameCore::Player::ComponentID());
+    }
+    const auto makeHash = GameCore::Utilities::MakeHash(operationName);
+    GameCore::PlotCoord plotCoord3;
+    auto* startMilitaryOperation = StartMilitaryOperation(makeHash, plotCoord3, true);
+    if (!startMilitaryOperation) {
+        EvaluateNewOps();
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+        auto* startMilitaryOperation2 = StartMilitaryOperation(GameCore::Utilities::MakeHash(operationName), plotCoord3, true);
+        if (startMilitaryOperation2) {
+            GameCore::PlotCoord plotCoord4;
+            startMilitaryOperation2->SetTargetAndRallyPoints(plotCoord3, plotCoord4);
+            if (startMilitaryOperation2->GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) startMilitaryOperation2->SetEnemyPlayer((plot ? plot->GetOwner() : static_cast<GameCore::PlayerTypes>(-1)));
+            startMilitaryOperation2->ForceReadiness();
+            auto& behaviorTreeManager = m_player->GetBehaviorTreeManager();
+            auto* byId = behaviorTreeManager.FindById(static_cast<unsigned int>(startMilitaryOperation2->GetTreeManagerId()));
+            if (byId) {
+                GameCore::AI::GameModifierAnalysis gameModifierAnalysis;
+                gameModifierAnalysis.Count = 1000;
+                byId->AssignTrigger(gameModifierAnalysis);
+                byId->ChangeOwnerName(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Scripted Op"));
+            }
+            return startMilitaryOperation2->GetControlId();
+        }
+        return static_cast<GameCore::IDType>(-1);
+    }
+    GameCore::PlotCoord plotCoord5;
+    startMilitaryOperation->SetTargetAndRallyPoints(plotCoord3, plotCoord5);
+    if (startMilitaryOperation->GetEnemyPlayer() == static_cast<GameCore::PlayerTypes>(-1)) startMilitaryOperation->SetEnemyPlayer((plot ? plot->GetOwner() : static_cast<GameCore::PlayerTypes>(-1)));
+    startMilitaryOperation->ForceReadiness();
+    auto& behaviorTreeManager2 = m_player->GetBehaviorTreeManager();
+    auto* byId2 = behaviorTreeManager2.FindById(static_cast<unsigned int>(startMilitaryOperation->GetTreeManagerId()));
+    if (byId2) {
+        GameCore::AI::GameModifierAnalysis gameModifierAnalysis2;
+        gameModifierAnalysis2.Count = 1000;
+        byId2->AssignTrigger(gameModifierAnalysis2);
+        byId2->ChangeOwnerName(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>("Scripted Op"));
+    }
+    return startMilitaryOperation->GetControlId();
+}
 
 } // namespace GameCore::AI

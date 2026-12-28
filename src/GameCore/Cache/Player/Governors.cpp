@@ -120,3 +120,58 @@ void Governors::SetTitleConsidered(bool bConsidered) {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d7a20
+bool Governors::CanAppointGovernor(GameCore::HashID eGovernorHash) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
+    auto& instance = GameCore::Player::Manager::GetInstance();
+    auto& value = GameCore::Player::Governors::Get(instance.GetPlayer(m_pkPlayer->GetID()));
+    const auto appointGovernor = value.CanAppointGovernor(indexT);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return appointGovernor;
+}
+
+// Linux XP2 RVA 0x27d7b70
+bool Governors::CanEarnPromotion(GameCore::HashID eGovernorHash, GameCore::HashID ePromotionHash) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
+    const auto indexT2 = GameCore::Types::GetIndexT<GameCore::GovernorPromotionTypes>(ePromotionHash);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return indexT2 != static_cast<GameCore::GovernorPromotionTypes>(-1) && GameCore::Player::Governors::Get(GameCore::Player::Manager::GetInstance().GetPlayer(m_pkPlayer->GetID())).CanEarnPromotion(indexT, indexT2);
+}
+
+// Linux XP2 RVA 0x27d7a90
+bool Governors::CanEverAppointGovernor(GameCore::HashID eGovernorHash) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
+    auto& instance = GameCore::Player::Manager::GetInstance();
+    auto& value = GameCore::Player::Governors::Get(instance.GetPlayer(m_pkPlayer->GetID()));
+    const auto everAppointGovernor = value.CanEverAppointGovernor(indexT);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return everAppointGovernor;
+}
+
+// Linux XP2 RVA 0x27d7e20
+const GameCore::Cache::Governor::Instance * Governors::GetGovernor(GameCore::HashID eGovernorHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
+    GameCore::Cache::Governor::Instance * it2 = const_cast<GameCore::Cache::Governor::Instance *>(m_kValues.m_aPlayerGovernors.begin());
+    while (it2 != m_kValues.m_aPlayerGovernors.end()) {
+        if (it2->GetType() == indexT) return it2;
+        ++it2;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x27d79c0
+bool Governors::HasGovernor(GameCore::HashID eGovernorHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorTypes>(eGovernorHash);
+    for (auto& playerGovernor : m_kValues.m_aPlayerGovernors) {
+        if (playerGovernor.GetType() == indexT) return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Cache::Player

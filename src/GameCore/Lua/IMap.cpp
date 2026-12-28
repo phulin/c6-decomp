@@ -1,3 +1,9 @@
+#include "auto/GameCore/Map/Instance.inl"
+#include "auto/GameCore/City/Placement.inl"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Player/CityWarWeariness.hpp"
+#include "GameCore/Player/MessageData.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "auto/GameCore/Map/IInstance.inl"
 #include "GameCore/DirectionTypes.hpp"
 #include "GameCore/Map/Plot/Instance.inl"
@@ -307,6 +313,45 @@ int32 IMap::lIsPlot(lua_State * L) {
     auto* map = GameCore::Context::Globals::GetMap();
     lua_pushboolean(L, map->IsPlot(value, value2));
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc3cb0
+int32 IMap::lGetAdjacentPlots(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto value2 = lua_tointeger(L, 2);
+    lua_createtable(L, 6, 0);
+    int i2 = 1;
+    do {
+        auto* map = GameCore::Context::Globals::GetMap();
+        auto* adjacentPlot = map->GetAdjacentPlot(value, value2, static_cast<GameCore::DirectionTypes>(i2 - 1));
+        if (adjacentPlot) {
+            GameCore::Lua::IMapPlot::Push(L, const_cast<GameCore::Map::Plot::Instance *>(adjacentPlot));
+        } else {
+            lua_pushnil(L);
+        }
+        lua_rawseti(L, -2, i2);
+        ++i2;
+    } while (i2 != 7);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc4660
+int32 IMap::lGetUnitsAt(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
+        auto* instance = GetInstance(L, 1);
+        if (instance->IsPlot(plotCoord)) {
+            auto& units = instance->GetUnits();
+            GameCore::Lua::IMapPlotUnitList::Push(L, const_cast<GameCore::Map::ComponentIDFixedVector *>(&units.GetUnits(plotCoord)));
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

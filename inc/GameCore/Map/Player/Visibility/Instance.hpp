@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Exports { class PlayerVisibility; }
 
 #include "Libraries.hpp"
 
@@ -35,6 +36,7 @@ Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Map::Pla
 namespace GameCore::Map::Player::Visibility {
 
 class Instance {
+    friend class ::GameCore::Exports::PlayerVisibility;
     friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Map::Player::Visibility::Instance &);
     friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Map::Player::Visibility::Instance &);
     friend class GameCore::Cache::Map::Player::Visibility::Instance;

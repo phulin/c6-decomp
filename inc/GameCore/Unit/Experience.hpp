@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Exports { class UnitExperience; }
 
 #include "Libraries.hpp"
 
@@ -28,6 +29,7 @@ Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Unit::Ex
 namespace GameCore::Unit {
 
 class Experience {
+    friend class ::GameCore::Exports::UnitExperience;
     friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Unit::Experience &);
     friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Unit::Experience &);
     friend class GameCore::Cache::Unit::Experience;

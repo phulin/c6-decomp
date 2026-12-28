@@ -1,3 +1,6 @@
+#include "auto/GameCore/AI/Governors.inl"
+#include "auto/GameCore/Boost/Manager.inl"
+#include "auto/GameCore/ScopedRandom.inl"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Cache/District/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -93,6 +96,38 @@ int32 ICityManager::lIsCity(lua_State * L) {
 int32 ICityManager::lIsDistrict(lua_State * L) {
     lua_pushboolean(L, lua_gettop(L) > 0 && GameCore::Lua::CheckScopedInstanceType(L, 1, GameCore::Cache::Lua::IDistrict::GetTypeName()));
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x277c4e0
+int32 ICityManager::lGetCityAt(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
+        auto* cityAt = GameCore::Cache::City::Manager::GetCityAt(plotCoord);
+        if (cityAt) {
+            GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>(cityAt));
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x277c540
+int32 ICityManager::lGetDistrictAt(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
+        auto* districtAt = GameCore::Cache::City::Manager::GetDistrictAt(plotCoord);
+        if (districtAt) {
+            GameCore::Cache::Lua::IDistrict::Push(L, const_cast<GameCore::Cache::District::Instance *>(districtAt));
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

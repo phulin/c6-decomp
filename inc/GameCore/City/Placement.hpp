@@ -1,4 +1,8 @@
 #pragma once
+namespace GameCore::Cache::Lua::XP1 { class IMap; }
+namespace GameCore::Cache::Lua { class IMap; }
+namespace GameCore::Cache::Map::Plot { class Instance; }
+namespace GameCore::Lua { class IMap; }
 
 #include "Libraries.hpp"
 
@@ -11,6 +15,10 @@ namespace GameCore::District { class Instance; }
 namespace GameCore::City {
 
 class Placement {
+    friend class ::GameCore::Cache::Lua::XP1::IMap;
+    friend class ::GameCore::Cache::Lua::IMap;
+    friend class ::GameCore::Cache::Map::Plot::Instance;
+    friend class ::GameCore::Lua::IMap;
 public:
     struct Parameters;
 private:

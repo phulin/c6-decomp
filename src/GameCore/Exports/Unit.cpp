@@ -234,3 +234,18 @@ bool Unit::IsCombat() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c93a30
+GameCore::Interfaces::IUnitExperience1 * Unit::GetExperience() {
+    if (m_pkUnit != nullptr) return new GameCore::Exports::UnitExperience(&m_pkUnit->m_kExperience.edit());
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2c93cb0
+void Unit::Push(lua_State * L) const {
+    GameCore::Cache::Lua::IUnit::Push(L, const_cast<GameCore::Cache::Unit::Instance *>(m_pkCacheUnit));
+}
+
+} // namespace GameCore::Exports

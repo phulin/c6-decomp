@@ -50,3 +50,13 @@ int32 IUnit::lGetUpgradeResourceCost(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2814670
+int32 IUnit::lGetRockBand(lua_State * L) {
+    GameCore::Cache::Lua::IUnitRockBand::Push(L, const_cast<GameCore::Cache::Unit::RockBand *>(&GetInstance(L, 1, true)->GetRockBand()));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP2

@@ -1,3 +1,11 @@
+#include "Localization/String.hpp"
+#include "GameCore/CalendarTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/GameSpeedTypes.hpp"
+#include "GameCore/EraTypes.hpp"
+#include "String/Buffer.hpp"
+#include "String/Functions.hpp"
+#include "String/Encoding.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/GameSpeed.hpp"
@@ -175,6 +183,52 @@ int Calendar::GetTurnFromDate(GameCore::CalendarTypes eCalendar, int iYear, int 
         break;
     }
     return iTurnCount + 1;
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2964350
+void Calendar::MakeYearStr(Localization::String & strString, int iGameTurn, GameCore::CalendarTypes eCalendar, GameCore::GameSpeedTypes eSpeed, GameCore::EraTypes eStartEra, bool bSave) {
+    const auto turnYearForGame = GetTurnYearForGame(iGameTurn, eCalendar, eSpeed, eStartEra);
+    if (turnYearForGame >= 0) {
+        if (turnYearForGame != 0) {
+            if (bSave) {
+                String::Buffer<16u, (String::Encoding)0> buffer;
+                String::Buffer<16u, (String::Encoding)0> buffer2;
+                buffer.Format("%04d", turnYearForGame);
+                buffer2.Format("%04d", iGameTurn);
+                strString = Localization::Lookup("LOC_TIME_AD_SAVE");
+                (strString << buffer.c_str()) << buffer2.c_str();
+                return;
+            }
+            strString = Localization::Lookup("LOC_TIME_AD");
+            strString << turnYearForGame;
+            return;
+        }
+        if (bSave) {
+            String::Buffer<16u, (String::Encoding)0> buffer3;
+            buffer3.Format("%04d", iGameTurn);
+            strString = Localization::Lookup("LOC_TIME_AD_SAVE");
+            (strString << "0001") << buffer3.c_str();
+            return;
+        }
+        strString = Localization::Lookup("LOC_TIME_AD");
+        strString << 1;
+        return;
+    }
+    if (bSave) {
+        String::Buffer<16u, (String::Encoding)0> buffer4;
+        String::Buffer<16u, (String::Encoding)0> buffer5;
+        buffer4.Format("%04d", -turnYearForGame);
+        buffer5.Format("%04d", iGameTurn);
+        strString = Localization::Lookup("LOC_TIME_BC_SAVE");
+        (strString << buffer4.c_str()) << buffer5.c_str();
+        return;
+    }
+    strString = Localization::Lookup("LOC_TIME_BC");
+    strString << -turnYearForGame;
 }
 
 } // namespace GameCore::Game

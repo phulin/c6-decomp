@@ -115,3 +115,19 @@ void Manager::RegisterEvents() {
 }
 
 } // namespace GameCore::Cache::AiGrandStrategic::EventStream
+
+namespace GameCore::Cache::AiGrandStrategic::EventStream {
+
+// Linux XP2 RVA 0x2706c90
+void Manager::PublishUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
+    auto* validPlayer = GameCore::Player::Manager::GetInstance().EditValidPlayer(ePlayer);
+    if (validPlayer) {
+        const auto add = Add(validPlayer, C6_CACHE_FULL);
+        if (add != 0xffffffff) {
+            auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+            engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x873f4784, add));
+        }
+    }
+}
+
+} // namespace GameCore::Cache::AiGrandStrategic::EventStream

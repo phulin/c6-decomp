@@ -1,3 +1,9 @@
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Cache/AI/Diplomatic.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
@@ -43,3 +49,15 @@ GameCore::AI::DiplomaticTrust Diplomatic::GetTrustFrom(GameCore::PlayerTypes ePl
 
 void GameCore::Cache::AI::Diplomatic::Uninitialize() {
 }
+
+namespace GameCore::Cache::AI {
+
+// Linux XP2 RVA 0x2706210
+std::vector<std::pair<FixedPointT<8>, Localization::String>, std::allocator<std::pair<FixedPointT<8>, Localization::String> > > Diplomatic::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
+    GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    auto diplomaticModifiers = GameCore::Context::Globals::GetPlayer(m_pkParent->GetID()).GetDiplomaticAI().GetDiplomaticModifiers(player);
+    GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    return diplomaticModifiers;
+}
+
+} // namespace GameCore::Cache::AI

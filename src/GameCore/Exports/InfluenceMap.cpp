@@ -67,3 +67,21 @@ void * InfluenceMap::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c89780
+void InfluenceMap::FillCells(short * cellData, uint mapSize) const {
+    if (m_pkInfluenceMap) {
+        const auto numCells = m_pkInfluenceMap->NumCells();
+        if (mapSize != 0 && m_pkInfluenceMap->front()) {
+            memcpy(cellData, m_pkInfluenceMap->front(), (numCells <= mapSize ? m_pkInfluenceMap->NumCells() : mapSize) + (numCells <= mapSize ? m_pkInfluenceMap->NumCells() : mapSize));
+            return;
+        }
+        return;
+    }
+    const auto numCells2 = m_pkCacheInfluenceMap->NumCells();
+    if (mapSize != 0) memcpy(cellData, &m_pkCacheInfluenceMap->m_influence.front(), (numCells2 <= mapSize ? m_pkCacheInfluenceMap->NumCells() : mapSize) + (numCells2 <= mapSize ? m_pkCacheInfluenceMap->NumCells() : mapSize));
+}
+
+} // namespace GameCore::Exports

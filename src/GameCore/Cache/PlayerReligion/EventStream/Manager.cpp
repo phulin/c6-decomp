@@ -1,3 +1,14 @@
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "auto/GameCore/Player/Manager.inl"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Events/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -84,5 +95,87 @@ void Manager::OnFaithChangedByUnit(uint hEvent, const GameCore::Events::EventDat
 } // namespace GameCore::Cache::PlayerReligion::EventStream
 
 namespace GameCore::Cache::PlayerReligion::EventStream {
+
+} // namespace GameCore::Cache::PlayerReligion::EventStream
+
+namespace GameCore::Cache::PlayerReligion::EventStream {
+
+// Linux XP2 RVA 0x27e6150
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0x8618ce6;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
+// Linux XP2 RVA 0x27e6370
+void Manager::OnDistrictChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    PublishReligionCacheUpdate(hEvent, pkEventData->kDistrict1.GetPlayer());
+}
+
+// Linux XP2 RVA 0x27e6420
+void Manager::OnGoodyHutReward(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto player = pkEventData->kUnit1.GetPlayer();
+    if (player == static_cast<GameCore::PlayerTypes>(-1)) {
+        const auto player2 = pkEventData->kCity1.GetPlayer();
+        if (player2 != static_cast<GameCore::PlayerTypes>(-1)) {
+            PublishReligionCacheUpdate(hEvent, player2);
+            return;
+        }
+        return;
+    }
+    PublishReligionCacheUpdate(hEvent, player);
+}
+
+// Linux XP2 RVA 0x27e6290
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& religion = GameCore::Cache::Context::EditPlayer(value.data.m_ePlayer).EditReligion();
+        religion.Update(value.data, true);
+        Destroy(uiID);
+    }
+}
+
+// Linux XP2 RVA 0x27e6460
+void Manager::PublishReligionCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
+    if (GameCore::Player::Manager::GetInstance().IsValid(ePlayer)) {
+        const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+        auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+        engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x8618ce6, add));
+    }
+}
+
+// Linux XP2 RVA 0x27e5b70
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0xb3495127, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x565abe26, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x314df199, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x486d648e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x90fb33e4, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x862d3681, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x77838837, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x44855c91, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xd127ff37, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xd559f80d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xc3183902, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnDistrictChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x981a9186, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByUnit), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x2b1ba0f8, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x53f22816, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x10419f1f, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xe808a01e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xc2f385c0, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x418bc436, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xef1e2348, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xe05ec908, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xe66012a7, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChangedByCity), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xc08fc0f9, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnGoodyHutReward), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xd35e571d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x6e63a083, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0xf16721cf, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+    GameCore::Cache::Dispatcher::Register(0x8953f126, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+}
 
 } // namespace GameCore::Cache::PlayerReligion::EventStream

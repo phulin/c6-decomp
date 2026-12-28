@@ -1,4 +1,7 @@
 #pragma once
+namespace GameCore::WorldBuilder::Player { class CommandUninitialize; }
+namespace GameCore::WorldBuilder::Player { class CommandSetLeader; }
+namespace GameCore::WorldBuilder::Player { class CommandInitialize; }
 
 #include "Libraries.hpp"
 
@@ -17,6 +20,9 @@ namespace GameCore { struct PlotCoord; }
 namespace GameCore::WorldBuilder::Player {
 
 class Manager {
+    friend class ::GameCore::WorldBuilder::Player::CommandUninitialize;
+    friend class ::GameCore::WorldBuilder::Player::CommandSetLeader;
+    friend class ::GameCore::WorldBuilder::Player::CommandInitialize;
 public:
     // XP2 declaration 0x2d6dcb0
     Manager();

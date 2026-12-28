@@ -119,3 +119,17 @@ void Manager::RegisterEvents() {
 }
 
 } // namespace GameCore::Cache::UnitAbility::EventStream
+
+namespace GameCore::Cache::UnitAbility::EventStream {
+
+// Linux XP2 RVA 0x27fb510
+void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
+    auto* unit = GameCore::Unit::CManager::GetUnit(kID);
+    if (unit) {
+        const auto add = Add(unit, C6_CACHE_FULL);
+        auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+        engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xf23d3447, add));
+    }
+}
+
+} // namespace GameCore::Cache::UnitAbility::EventStream

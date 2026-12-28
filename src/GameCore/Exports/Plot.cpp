@@ -382,3 +382,22 @@ bool Plot::IsRiverCrossing(GameCore::DirectionTypes eIndex) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c921d0
+const GameCore::Interfaces::IFeatureLayout1 * Plot::GetFeatureLayout() const {
+    if (m_pkPlot) {
+        auto* featureLayout = m_pkPlot->GetFeatureLayout();
+        if (featureLayout) return new GameCore::Exports::FeatureLayout(const_cast<GameCore::Map::FeatureLayout *>(featureLayout));
+        return nullptr;
+    }
+    if (m_pkCachePlot) {
+        auto* featureLayout2 = m_pkCachePlot->GetFeatureLayout();
+        if (featureLayout2) return new GameCore::Exports::FeatureLayout(const_cast<GameCore::Map::FeatureLayout *>(featureLayout2));
+        return nullptr;
+    }
+    return nullptr;
+}
+
+} // namespace GameCore::Exports

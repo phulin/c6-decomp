@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Cache::Lua { class IGameGreatPeople; }
 
 #include "Libraries.hpp"
 
@@ -14,6 +15,7 @@ namespace GameCore::Game { class GreatPeople; }
 namespace GameCore::Cache::Game {
 
 class GreatPeople {
+    friend class ::GameCore::Cache::Lua::IGameGreatPeople;
 public:
     struct Values;
     using TimelineVector = eastl::vector<GameCore::GameGreatPeople::Reflection::TimelineEntry1, eastl::allocator>;

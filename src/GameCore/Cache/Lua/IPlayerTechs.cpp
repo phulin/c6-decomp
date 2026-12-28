@@ -1,3 +1,4 @@
+#include "auto/GameCore/Cache/Player/Techs.inl"
 #include "GameCore/TechTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Lua/IPlayerTechs.hpp"
@@ -111,6 +112,27 @@ namespace GameCore::Cache::Lua {
 int32 IPlayerTechs::lGetTurnsToResearch(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushinteger(L, instance->GetTurnsLeft(static_cast<GameCore::TechTypes>(lua_tointeger(L, 2))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a88b0
+int32 IPlayerTechs::lGetResearchQueue(lua_State * L) {
+    auto& researchQueue = GetInstance(L, 1, true)->GetResearchQueue();
+    lua_createtable(L, researchQueue.size(), 0);
+    auto* begin2 = researchQueue.begin();
+    auto* end2 = researchQueue.end();
+    int i2 = 1;
+    GameCore::TechTypes * it2 = const_cast<GameCore::TechTypes *>(begin2);
+    while (end2 != it2) {
+        lua_pushinteger(L, static_cast<int>(*it2));
+        lua_rawseti(L, -2, i2);
+        ++i2;
+        ++it2;
+    }
     return 1;
 }
 

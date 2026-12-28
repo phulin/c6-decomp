@@ -52,3 +52,17 @@ void * MapFeature::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8ae70
+const GameCore::Interfaces::IFeatureLayout1 * MapFeature::GetFeatureLayout() const {
+    if (m_kFeature.IsValid()) {
+        auto* layout = m_kFeature.GetLayout();
+        if (layout) return new GameCore::Exports::FeatureLayout(const_cast<GameCore::Map::FeatureLayout *>(layout));
+        return nullptr;
+    }
+    return nullptr;
+}
+
+} // namespace GameCore::Exports

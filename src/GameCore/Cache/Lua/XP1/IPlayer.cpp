@@ -44,3 +44,17 @@ int32 IPlayer::lIsFreeCities(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280eda0
+int32 IPlayer::lGetGovernors(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerGovernors::Push(L, const_cast<GameCore::Cache::Player::Governors *>(&playerInstance->GetGovernors()));
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua::XP1

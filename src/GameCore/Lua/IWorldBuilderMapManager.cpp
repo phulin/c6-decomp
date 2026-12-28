@@ -1,3 +1,5 @@
+#include "auto/GameCore/Map/Instance.inl"
+#include "auto/GameCore/Map/Improvement/Builder.inl"
 #include "auto/GameCore/Map/Functions.inl"
 #include "GameCore/DirectionTypes.hpp"
 #include "GameCore/WorldBuilder/Command/IResultCode.hpp"
@@ -431,6 +433,53 @@ int32 IWorldBuilderMapManager::lSetRouteType(lua_State * L) {
         result3 = 0;
     }
     lua_pushboolean(L, result3);
+    return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d42fa0
+int32 IWorldBuilderMapManager::lGetPlotValue(lua_State * L) {
+    const auto value = lua_gettop(L);
+    int intValue;
+    int intValue2;
+    if (GameCore::Lua::IMapPlot::GetPlotIndex(L, &intValue, 2, value - 2, &intValue2)) {
+        auto* instance = GetInstance(L, 1, true);
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        if (lua_gettop(L) >= 4 && lua_isstring(L, 4) != 0) {
+            auto& plotValue = instance->GetPlotValue(intValue, static_cast<GameCore::Map::Properties::Types>(numberOrHash), lua_tostring(L, 4));
+            auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+            scriptSystem->PushDataVariantValue(L, plotValue.GetValue());
+            return 1;
+        }
+        auto& plotValue2 = instance->GetPlotValue(intValue, static_cast<GameCore::Map::Properties::Types>(numberOrHash));
+        auto* scriptSystem2 = GameCore::Context::Globals::GetScriptSystem();
+        scriptSystem2->PushDataVariantValue(L, plotValue2.GetValue());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d44f20
+int32 IWorldBuilderMapManager::lSetImprovementPillaged(lua_State * L) {
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        GameCore::PlotCoord plotCoord;
+        const auto value = lua_gettop(L);
+        int intValue;
+        if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 2 - (value == 3), &intValue) && lua_gettop(L) >= intValue) {
+            const auto value2 = lua_toboolean(L, intValue);
+            auto& instance = GameCore::Map::GetInstance();
+            auto* plot = instance.GetPlot(plotCoord);
+            if (plot) {
+                auto& improvementBuilder = GameCore::Context::Globals::EditMap()->GetImprovementBuilder();
+                improvementBuilder.SetImprovementPillaged(const_cast<GameCore::Map::Plot::Instance *>(plot), value2, static_cast<GameCore::PlayerTypes>(-1));
+            }
+        }
+    }
+    lua_pushboolean(L, 0);
     return 1;
 }
 

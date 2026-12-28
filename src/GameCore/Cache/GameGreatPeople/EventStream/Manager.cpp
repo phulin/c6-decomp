@@ -1,3 +1,18 @@
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Cache/Game/GreatPeople.hpp"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
+#include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Events/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "auto/GameCore/Cache/Game/Instance.inl"
+#include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/GameGreatPeople/EventStream/Entry.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
@@ -42,6 +57,46 @@ void Manager::OnGameGreatPeopleCacheUpdate(const GameCore::Events::CacheEventDat
     if (kEvent.kStreamID.hType == 0xae498b64) {
         Process(kEvent.kStreamID.uiID);
         return;
+    }
+}
+
+} // namespace GameCore::Cache::GameGreatPeople::EventStream
+
+namespace GameCore::Cache::GameGreatPeople::EventStream {
+
+// Linux XP2 RVA 0x27592a0
+uint Manager::Add(const GameCore::Game::Instance * pkGame, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    GameCore::Cache::Game::GreatPeople::Fill(&GameCore::Game::GreatPeople::Get(), ms_aEventInstances[static_cast<unsigned int>(alloc)].data.m_kValues, true);
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x2759200
+void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
+    kList.push_back(GameCore::Cache::System::EventStream::EntryStatus());
+    kList.back().m_hType = 0xae498b64;
+    kList.back().m_uiAllocated = ms_aEventInstances.size();
+    kList.back().m_uiReserved = ms_aEventInstances.capacity();
+    kList.back().m_uiNodeSize = ms_aEventInstances.entry_size();
+    kList.back().m_uiMaxAllocated = ms_aEventInstances.max_allocated();
+}
+
+// Linux XP2 RVA 0x2759360
+void Manager::OnGreatPeopleTimelineChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto add = Add(GameCore::Context::Globals::GetGame(), C6_CACHE_FULL);
+    if (add != 0xffffffff) {
+        auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+        engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xae498b64, add));
+    }
+}
+
+// Linux XP2 RVA 0x27592e0
+void Manager::Process(uint uiID) {
+    if (ms_aEventInstances.is_element_valid(uiID)) {
+        auto& value = ms_aEventInstances[uiID];
+        auto& greatPeople = GameCore::Cache::Context::EditGame().EditGreatPeople();
+        greatPeople.Update(value.data.m_kValues.m_vkPresentTimeline, value.data.m_kValues.m_vkPastTimeline);
+        Destroy(uiID);
     }
 }
 

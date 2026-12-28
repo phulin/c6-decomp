@@ -1,4 +1,8 @@
 #pragma once
+namespace GameCore::Cache::Lua::XP2 { class ICityCulturalIdentity; }
+namespace GameCore::Cache::Lua::XP1 { class IPlayerDiplomacy; }
+namespace GameCore::Cache::Lua { class ICityCulturalIdentity; }
+namespace GameCore::Cache::Lua { class IPlayer; }
 
 #include "Libraries.hpp"
 
@@ -43,6 +47,10 @@ namespace GameCore::Player { class Instance; }
 namespace GameCore::Cache::Player {
 
 class Instance {
+    friend class ::GameCore::Cache::Lua::XP2::ICityCulturalIdentity;
+    friend class ::GameCore::Cache::Lua::XP1::IPlayerDiplomacy;
+    friend class ::GameCore::Cache::Lua::ICityCulturalIdentity;
+    friend class ::GameCore::Cache::Lua::IPlayer;
 protected:
     GameCore::Player::Reflection::Constants1 m_kConstant;
     GameCore::Player::Reflection::Variants1 m_kVariant;

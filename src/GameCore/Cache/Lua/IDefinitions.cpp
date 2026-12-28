@@ -67,3 +67,62 @@ int32 IDefinitions::lGetTypeHash(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27804f0
+int32 IDefinitions::lGetTypeName(lua_State * L) {
+    if (lua_gettop(L) >= 2) {
+        const auto value = lua_tointeger(L, 1);
+        GameCore::HashID hashID(lua_tointeger(L, 2));
+        if (value > -546474878) {
+            if (value > -8766098) {
+                if (value != -8766097) {
+                    if (value != 309302318) {
+                        if (value == 366026264) {
+                            lua_pushstring(L, GameCore::Types::GetNameT<GameCore::UnitTypes>(hashID));
+                            return 1;
+                        }
+                        return 0;
+                    }
+                    lua_pushstring(L, GameCore::Types::GetNameT<GameCore::CivilizationTypes>(hashID));
+                    return 1;
+                }
+                lua_pushstring(L, GameCore::Types::GetNameT<GameCore::PolicyTypes>(hashID));
+                return 1;
+            }
+            if (value != -546474877) {
+                if (value == -85667154) {
+                    lua_pushstring(L, GameCore::Types::GetNameT<GameCore::LeaderTypes>(hashID));
+                    return 1;
+                }
+                return 0;
+            }
+            lua_pushstring(L, GameCore::Types::GetNameT<GameCore::FeatureTypes>(hashID));
+            return 1;
+        }
+        if (value <= -767798967) {
+            if (value != -2057463899) {
+                if (value == -1309771708) {
+                    lua_pushstring(L, GameCore::Types::GetNameT<GameCore::YieldTypes>(hashID));
+                    return 1;
+                }
+                return 0;
+            }
+            lua_pushstring(L, GameCore::Types::GetNameT<GameCore::ResourceTypes>(hashID));
+            return 1;
+        }
+        if (value != -767798966) {
+            if (value == -660405657) {
+                lua_pushstring(L, GameCore::Types::GetNameT<GameCore::BuildingTypes>(hashID));
+                return 1;
+            }
+            return 0;
+        }
+        lua_pushstring(L, GameCore::Types::GetNameT<GameCore::ImprovementTypes>(hashID));
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua

@@ -91,3 +91,32 @@ int32 IPlayerUnits::lGetCount(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a9c50
+int32 IPlayerUnits::lGetProcessingState(lua_State * L) {
+    const auto iD = GetInstance(L, 1, true)->GetParent()->GetID();
+    auto& instance = GameCore::Player::Manager::GetInstance();
+    if (instance.IsValid(iD)) {
+        GameCore::Player::Processor::UnitCounts unitCounts;
+        if (GameCore::Context::Globals::GetEngineUtility()->TryGameCoreLock()) {
+            auto& instance2 = GameCore::Player::Manager::GetInstance();
+            GameCore::Player::Processor::GetUnitCounts(instance2.GetPlayer(iD), unitCounts);
+            GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        }
+        lua_createtable(L, 0, 4);
+        lua_pushinteger(L, unitCounts.m_uiTotalUnits);
+        lua_setfield(L, -2, "Total");
+        lua_pushinteger(L, unitCounts.m_uiNeedsAttentionCount);
+        lua_setfield(L, -2, "NeedsAttention");
+        lua_pushinteger(L, unitCounts.m_uiCanMoveCount);
+        lua_setfield(L, -2, "CanMove");
+        lua_pushinteger(L, unitCounts.m_uiAutomatedMoveCount);
+        lua_setfield(L, -2, "Automated");
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua

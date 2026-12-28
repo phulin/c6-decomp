@@ -59,3 +59,52 @@ int32 IDealManager::lViewPendingDeal(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2780220
+int32 IDealManager::lAreWorkingDealsEqual(lua_State * L) {
+    return GameCore::Lua::IDealManager::lAreWorkingDealsEqual(L);
+}
+
+// Linux XP2 RVA 0x27801e0
+int32 IDealManager::lClearWorkingDeal(lua_State * L) {
+    return GameCore::Lua::IDealManager::lClearWorkingDeal(L);
+}
+
+// Linux XP2 RVA 0x27801f0
+int32 IDealManager::lCopyIncomingToOutgoingWorkingDeal(lua_State * L) {
+    return GameCore::Lua::IDealManager::lCopyIncomingToOutgoingWorkingDeal(L);
+}
+
+// Linux XP2 RVA 0x27801c0
+int32 IDealManager::lGetWorkingDeal(lua_State * L) {
+    return GameCore::Lua::IDealManager::lGetWorkingDeal(L);
+}
+
+// Linux XP2 RVA 0x27801d0
+int32 IDealManager::lEditWorkingDeal(lua_State * L) {
+    return GameCore::Lua::IDealManager::lGetWorkingDeal(L);
+}
+
+// Linux XP2 RVA 0x2780280
+int32 IDealManager::lGetPlayerDeals(lua_State * L) {
+    return GameCore::Lua::IDealManager::lGetPlayerDeals(L);
+}
+
+// Linux XP2 RVA 0x2780230
+int32 IDealManager::lGetPossibleDealItems(lua_State * L) {
+    return GameCore::Lua::IDealManager::lGetPossibleDealItems(L);
+}
+
+// Linux XP2 RVA 0x2780210
+int32 IDealManager::lHasPendingDeal(lua_State * L) {
+    return GameCore::Lua::IDealManager::lHasPendingDeal(L);
+}
+
+// Linux XP2 RVA 0x2780200
+int32 IDealManager::lSendWorkingDeal(lua_State * L) {
+    return GameCore::Lua::IDealManager::lSendWorkingDeal(L);
+}
+
+} // namespace GameCore::Cache::Lua

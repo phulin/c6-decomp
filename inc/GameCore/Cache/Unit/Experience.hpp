@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Cache::UnitExperience::EventStream { class Manager; }
 
 #include "Libraries.hpp"
 
@@ -15,6 +16,7 @@ namespace GameCore::UnitExperience::Reflection { struct Constants1; }
 namespace GameCore::Cache::Unit {
 
 class Experience {
+    friend class ::GameCore::Cache::UnitExperience::EventStream::Manager;
 public:
     struct Values;
 private:

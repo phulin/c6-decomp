@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Exports { class PlayerCulture; }
 
 #include "Libraries.hpp"
 
@@ -31,6 +32,7 @@ namespace Localization { class String; }
 namespace GameCore::Cache::Player {
 
 class Culture {
+    friend class ::GameCore::Exports::PlayerCulture;
 public:
     struct Values;
 private:

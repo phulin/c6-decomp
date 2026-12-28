@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Cache::Lua { class ICities; }
 
 #include "Libraries.hpp"
 
@@ -33,6 +34,7 @@ namespace GameCore { struct PlotCoord; }
 namespace GameCore::Cache::City {
 
 class Instance {
+    friend class ::GameCore::Cache::Lua::ICities;
 public:
     struct Values;
     struct Values {

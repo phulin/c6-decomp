@@ -112,3 +112,14 @@ void Manager::Process(uint uiID) {
 }
 
 } // namespace GameCore::Cache::UnitGreatPerson::EventStream
+
+namespace GameCore::Cache::UnitGreatPerson::EventStream {
+
+// Linux XP2 RVA 0x28037c0
+void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
+    const auto add = Add(GameCore::Unit::CManager::GetUnit(kID), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x7f23f62e, add));
+}
+
+} // namespace GameCore::Cache::UnitGreatPerson::EventStream

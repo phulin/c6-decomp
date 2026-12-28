@@ -1,3 +1,14 @@
+#include "auto/GameCore/HashID.inl"
+#include "GameCore/Player/TreasuryAccess.inl"
+#include "auto/GameCore/Cache/Player/Instance.inl"
+#include "GameCore/MilitaryFormationTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/BuildingTypes.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/UnitTypes.hpp"
+#include "GameCore/DistrictTypes.hpp"
 #include "GameCore/Optional.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Cache/Player/Treasury.hpp"
@@ -107,3 +118,28 @@ std::string Treasury::GetTotalMaintenanceToolTip() const {
 
 void GameCore::Cache::Player::Treasury::Uninitialize() {
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27f0fd0
+bool Treasury::CanAfford(uint uiCityID, uint eProductionHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    GameCore::HashID hashID(eProductionHash);
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::BuildingTypes>(hashID);
+    if (indexT != static_cast<GameCore::BuildingTypes>(-1)) {
+        auto& treasury = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetTreasury();
+        return treasury.CanAffordBuilding(uiCityID, indexT);
+    }
+    const auto indexT2 = GameCore::Types::GetIndexT<GameCore::UnitTypes>(hashID);
+    if (indexT2 != static_cast<GameCore::UnitTypes>(-1)) {
+        auto& treasury2 = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetTreasury();
+        return treasury2.CanAffordUnit(uiCityID, indexT2, eMilitaryFormation);
+    }
+    const auto indexT3 = GameCore::Types::GetIndexT<GameCore::DistrictTypes>(hashID);
+    if (indexT3 != static_cast<GameCore::DistrictTypes>(-1)) {
+        auto& treasury3 = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetTreasury();
+        return treasury3.CanAffordDistrict(uiCityID, indexT3);
+    }
+    return false;
+}
+
+} // namespace GameCore::Cache::Player

@@ -1,4 +1,6 @@
 #pragma once
+namespace GameCore::WorldBuilder::Player { class CommandUninitialize; }
+namespace GameCore::WorldBuilder::Player { class CommandInitialize; }
 
 #include "Libraries.hpp"
 
@@ -11,6 +13,8 @@
 namespace GameCore::WorldBuilder::Player {
 
 class CommandInitializeBase : public GameCore::WorldBuilder::Player::BaseCommand {
+    friend class ::GameCore::WorldBuilder::Player::CommandUninitialize;
+    friend class ::GameCore::WorldBuilder::Player::CommandInitialize;
     struct State;
     enum States { BEFORE = 0, AFTER = 1, };
     struct State {

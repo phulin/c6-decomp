@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Exports { class Unit; }
 
 #include "Libraries.hpp"
 
@@ -74,6 +75,7 @@ Serialization::IStream & operator>>(Serialization::IStream &, GameCore::Unit::In
 namespace GameCore::Unit {
 
 class Instance : public GameCore::Unit::CInstance {
+    friend class ::GameCore::Exports::Unit;
     friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::Unit::Instance &);
     friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::Unit::Instance &);
     using CInstance::Initialize;

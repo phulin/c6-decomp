@@ -230,3 +230,19 @@ void Manager::RegisterEvents() {
 }
 
 } // namespace GameCore::Cache::Unit::EventStream
+
+namespace GameCore::Cache::Unit::EventStream {
+
+// Linux XP2 RVA 0x27ff8e0
+void Manager::PublishCreate(uint hEvent, const GameCore::Player::ComponentID & kID, uint uiMapLayer) {
+    const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(0), GameCore::Unit::CManager::GetUnit(kID), uiMapLayer, C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));
+    GameCore::Cache::UnitExperience::EventStream::Manager::PublishUpdate(0xa479f83f, kID);
+    GameCore::Cache::UnitGreatPerson::EventStream::Manager::PublishUpdate(0x9c3482f5, kID);
+    GameCore::Cache::UnitTrade::EventStream::Manager::PublishUpdate(0xf210a56c, kID);
+    GameCore::Cache::UnitRockBand::EventStream::Manager::PublishUpdate(0xe9615c9b, kID);
+    GameCore::Cache::UnitAbility::EventStream::Manager::PublishUpdate(0xa96df790, kID);
+}
+
+} // namespace GameCore::Cache::Unit::EventStream

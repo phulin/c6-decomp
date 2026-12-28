@@ -1,3 +1,5 @@
+#include "auto/GameCore/Map/Instance.inl"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/City/InstanceYieldAccess.inl"
 #include "GameCore/City/IInstanceID.inl"
 #include "GameCore/City/IInstance.inl"
@@ -107,6 +109,50 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0xe05ec908, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityBuildings::EventStream::Manager::OnCityTransfered), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityBuildings::EventStream::Manager::OnCityBuildingsCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x44855c91, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityBuildings::EventStream::Manager::OnPolicyChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityBuildings::EventStream::Manager::OnCityBuildingsCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xd559f80d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::CityBuildings::EventStream::Manager::OnPolicyChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::CityBuildings::EventStream::Manager::OnCityBuildingsCacheUpdate));
+}
+
+} // namespace GameCore::Cache::CityBuildings::EventStream
+
+namespace GameCore::Cache::CityBuildings::EventStream {
+
+// Linux XP2 RVA 0x270e800
+uint Manager::Add(const GameCore::City::Instance * pkCity, bool bChildObjects) {
+    const auto alloc = ms_aEventInstances.Alloc();
+    auto& value = ms_aEventInstances[static_cast<unsigned int>(alloc)];
+    value.data.m_ePlayer = pkCity->GetOwner();
+    value.data.m_id = pkCity->GetID();
+    GameCore::Cache::City::Buildings::Fill(&pkCity->GetBuildings(), value.data.m_kValues);
+    return static_cast<uint>(alloc);
+}
+
+// Linux XP2 RVA 0x270e970
+void Manager::OnBuildingRemoved(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    auto* map = GameCore::Context::Globals::GetMap();
+    if (map) {
+        auto* plot = map->GetPlot(pkEventData->kLocation);
+        if (plot) {
+            auto* city = GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
+            if (city) {
+                const auto add = Add(city, C6_CACHE_FULL);
+                auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+                engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, add));
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x270eb30
+void Manager::OnCityTransfered(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, add));
+}
+
+// Linux XP2 RVA 0x270e8f0
+void Manager::OnBuildingChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, add));
 }
 
 } // namespace GameCore::Cache::CityBuildings::EventStream

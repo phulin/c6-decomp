@@ -1,3 +1,4 @@
+#include "auto/GameCore/Map/Instance.inl"
 #include "auto/GameCore/Map/IInstance.inl"
 #include "auto/GameCore/Map/Terrain/Manager.inl"
 #include "auto/GameCore/Interfaces/IMapRiverManager1.inl"
@@ -348,6 +349,22 @@ uint32 Map::GetPlotIndex(GameCore::PlotCoord kCoord) const {
     kCoord = GetPlotCoord(kCoord);
     if (kCoord.IsValid()) return (m_pkCacheMap->GetGridWidth() * kCoord.y) + kCoord.x;
     return 0;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c89dc0
+const GameCore::Interfaces::IPlot1 * Map::GetPlot(uint uiPlotIndex) const {
+    if (m_pkMap) {
+        auto* plot = m_pkMap->GetPlot(uiPlotIndex);
+        if (plot) return new GameCore::Exports::Plot(const_cast<GameCore::Map::Plot::Instance *>(plot));
+        return nullptr;
+    }
+    auto* plot2 = m_pkCacheMap->GetPlot(uiPlotIndex);
+    if (plot2) return new GameCore::Exports::Plot(plot2);
+    return nullptr;
 }
 
 } // namespace GameCore::Exports

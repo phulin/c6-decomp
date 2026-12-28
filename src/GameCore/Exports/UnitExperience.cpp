@@ -67,3 +67,18 @@ void UnitExperience::FillCache(GameCore::UnitExperience::Reflection::Variants1 *
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c94040
+void UnitExperience::GetPromotionList(bool * pkBuffer, uint uiBufferSize) {
+    const auto promotionListSize = GetPromotionListSize();
+    if ((promotionListSize > uiBufferSize ? uiBufferSize : promotionListSize) != 0) memcpy(pkBuffer, &m_pkExperience->m_abPromotionsEarned.front(), (promotionListSize > uiBufferSize ? uiBufferSize : promotionListSize));
+}
+
+// Linux XP2 RVA 0x2c94030
+uint UnitExperience::GetPromotionListSize() {
+    return m_pkExperience->m_uiPromotionArraySize;
+}
+
+} // namespace GameCore::Exports

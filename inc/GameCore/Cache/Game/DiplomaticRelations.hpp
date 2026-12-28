@@ -1,4 +1,6 @@
 #pragma once
+namespace GameCore::Cache::Lua::XP2 { class IGameDiplomacy; }
+namespace GameCore::Cache::Lua::XP1 { class IGameDiplomacy; }
 
 #include "Libraries.hpp"
 
@@ -14,6 +16,8 @@ namespace GameCore::Game { class DiplomaticRelations; }
 namespace GameCore::Cache::Game {
 
 class DiplomaticRelations {
+    friend class ::GameCore::Cache::Lua::XP2::IGameDiplomacy;
+    friend class ::GameCore::Cache::Lua::XP1::IGameDiplomacy;
     struct Values;
     using AlliancesList = eastl::vector<GameCore::DiplomaticRelations::Reflection::Constants1, eastl::allocator>;
     using GameSpeeds = GameCore::DiplomaticRelations::Reflection::GameSpeed_Constants1;

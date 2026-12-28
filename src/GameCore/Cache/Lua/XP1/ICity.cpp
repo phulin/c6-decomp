@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Instance.hpp"
 #include "auto/GameCore/Cache/Player/Manager.inl"
 #include "auto/GameCore/Cache/City/Instance.inl"
 #include "GameCore/Cache/Player/Manager.hpp"
@@ -37,6 +38,22 @@ namespace GameCore::Cache::Lua::XP1 {
 int32 ICity::lGetCulturalIdentity(lua_State * L) {
     GameCore::Cache::Lua::ICityCulturalIdentity::Push(L, &GetInstance(L, 1, true)->EditCulturalIdentity());
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280d9e0
+int32 ICity::lGetAssignedGovernor(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        auto& instance2 = GameCore::Cache::Player::Manager::GetInstance();
+        auto& governors = instance2.GetPlayer(instance->GetOwner()).GetGovernors();
+        GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance *>(governors.GetAssignedGovernor(instance)));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua::XP1

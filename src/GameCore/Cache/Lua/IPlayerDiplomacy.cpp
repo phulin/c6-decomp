@@ -325,3 +325,49 @@ int32 IPlayerDiplomacy::lIsPromiseMade(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a2380
+int32 IPlayerDiplomacy::lGetPlayersMet(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_createtable(L, instance->GetNumPlayersMet(), 0);
+    auto& wasEverAliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetWasEverAliveIDs();
+    auto* begin2 = wasEverAliveIDs.begin();
+    auto* end2 = wasEverAliveIDs.end();
+    int i2 = 1;
+    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
+    while (end2 != it2) {
+        const auto met = instance->HasMet(*it2);
+        if (met) {
+            GameCore::Cache::Lua::IPlayer::PushPlayer(L, *it2);
+            lua_rawseti(L, -2, i2);
+        }
+        i2 = (met ? i2 + 1 : i2);
+        ++it2;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a2440
+int32 IPlayerDiplomacy::lGetPlayersMetIDs(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_createtable(L, instance->GetNumPlayersMet(), 0);
+    auto& wasEverAliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetWasEverAliveIDs();
+    auto* begin2 = wasEverAliveIDs.begin();
+    auto* end2 = wasEverAliveIDs.end();
+    int i2 = 1;
+    GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
+    while (end2 != it2) {
+        const auto met = instance->HasMet(*it2);
+        if (met) {
+            lua_pushinteger(L, static_cast<int>(*it2));
+            lua_rawseti(L, -2, i2);
+        }
+        i2 = (met ? i2 + 1 : i2);
+        ++it2;
+    }
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

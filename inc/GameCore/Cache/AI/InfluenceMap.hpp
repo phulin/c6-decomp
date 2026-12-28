@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Exports { class InfluenceMap; }
 
 #include "Libraries.hpp"
 
@@ -13,6 +14,7 @@ namespace GameCore { struct PlotCoord; }
 namespace GameCore::Cache::AI {
 
 class InfluenceMap {
+    friend class ::GameCore::Exports::InfluenceMap;
 public:
     using ShortArray = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 0> >;
 protected:

@@ -1,3 +1,4 @@
+#include "auto/GameCore/City/Placement.inl"
 #include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "auto/GameCore/Cache/Map/Player/Visibility/Instance.inl"
@@ -198,6 +199,31 @@ int32 IMap::lGetPlotLocation(lua_State * L) {
 int32 IMap::lIsPlot(lua_State * L) {
     lua_pushboolean(L, (lua_gettop(L) == 1 ? GameCore::Cache::Context::GetMap().IsPlot(lua_tointeger(L, 1)) : GameCore::Cache::Context::GetMap().IsPlot(lua_tointeger(L, 1), lua_tointeger(L, 2))));
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2798400
+int32 IMap::lGetCityPlots(lua_State * L) {
+    GameCore::Cache::Lua::IMapCityPlots::Push(L, const_cast<GameCore::Cache::Map::CityPlots *>(&GameCore::Cache::Context::GetMap().GetCityPlots()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2798bc0
+int32 IMap::lGetUnitsAt(lua_State * L) {
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr)) {
+        auto* instance = GetInstance(L, 1);
+        if (instance->IsPlot(plotCoord)) {
+            auto& units = instance->GetUnits();
+            GameCore::Cache::Lua::IMapPlotUnitList::Push(L, const_cast<GameCore::Map::ComponentIDFixedVector *>(&units.GetUnits(plotCoord)));
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

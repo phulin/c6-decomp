@@ -1,3 +1,5 @@
+#include "auto/Data/TypedVariant.inl"
+#include "auto/GameCore/Map/Instance.inl"
 #include "auto/GameCore/Cache/Map/Terrain/Manager.inl"
 #include "GameCore/Cache/Map/Terrain/EventStream/Type.hpp"
 #include "GameCore/Cache/Map/Functions.hpp"
@@ -109,6 +111,22 @@ void Manager::Process(GameCore::Cache::Map::Terrain::EventStream::Type eType, ui
 void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0xb3269430, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::Terrain::EventStream::Manager::OnPlotTerrainSubTypeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::Terrain::EventStream::Manager::OnMapPlotCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xfc5eac6e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Map::Terrain::EventStream::Manager::OnPlotTerrainStateChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Map::Terrain::EventStream::Manager::OnMapPlotCacheUpdate));
+}
+
+} // namespace GameCore::Cache::Map::Terrain::EventStream
+
+namespace GameCore::Cache::Map::Terrain::EventStream {
+
+// Linux XP2 RVA 0x2815b10
+void Manager::PublishMapPlotCacheUpdate(uint hEvent, GameCore::Cache::Map::Terrain::EventStream::Command eCommand, const GameCore::PlotCoord & kLocation) {
+    auto* plot = GameCore::Map::GetInstance().GetPlot(kLocation);
+    if (plot) {
+        const auto add = Add(static_cast<GameCore::Cache::Map::Terrain::EventStream::Type>(-1936136707), eCommand, plot, C6_CACHE_FULL);
+        if (add != 0xffffffff) {
+            auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+            engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x8c98e5fd, add));
+        }
+    }
 }
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream

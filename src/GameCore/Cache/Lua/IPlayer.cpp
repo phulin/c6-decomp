@@ -1,3 +1,5 @@
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "auto/GameCore/Pathfinder/Instance.inl"
 #include "auto/GameCore/Cache/Lua/IPlayer.inl"
 #include "Lua/Details/Functions.hpp"
 #include "GameCore/Context/ScriptSystem.inl"
@@ -295,6 +297,198 @@ int32 IPlayer::lWasEverAlive(lua_State * L) {
     auto* playerInstance = GetPlayerInstance(L);
     lua_pushboolean(L, playerInstance && playerInstance->WasEverAlive());
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279b0f0
+int32 IPlayer::lGetCities(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerCities::Push(L, const_cast<GameCore::Cache::Player::Cities *>(&playerInstance->GetCities()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279afa0
+int32 IPlayer::lGetCulture(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerCulture::Push(L, const_cast<GameCore::Cache::Player::Culture *>(&playerInstance->GetCulture()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279afd0
+int32 IPlayer::lGetDiplomacy(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerDiplomacy::Push(L, const_cast<GameCore::Cache::Player::Diplomacy *>(&playerInstance->GetDiplomacy()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b000
+int32 IPlayer::lGetDiplomaticAI(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IAiDiplomacy::Push(L, const_cast<GameCore::Cache::AI::Diplomatic *>(&playerInstance->GetDiplomaticAI()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b120
+int32 IPlayer::lGetDistricts(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerDistricts::Push(L, const_cast<GameCore::Cache::Player::Districts *>(&playerInstance->GetDistricts()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b030
+int32 IPlayer::lGetGrandStrategicAI(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IAiGrandStrategic::Push(L, const_cast<GameCore::Cache::AI::GrandStrategic *>(&playerInstance->GetGrandStrategicAI()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b150
+int32 IPlayer::lGetGreatPeoplePoints(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerGreatPeoplePoints::Push(L, const_cast<GameCore::Cache::Player::GreatPeoplePoints *>(&playerInstance->GetGreatPeoplePoints()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b240
+int32 IPlayer::lGetImprovements(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerImprovements::Push(L, const_cast<GameCore::Cache::Player::Improvements *>(&playerInstance->GetImprovements()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b180
+int32 IPlayer::lGetInfluence(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerInfluence::Push(L, const_cast<GameCore::Cache::Player::Influence *>(&playerInstance->GetInfluence()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b1b0
+int32 IPlayer::lGetInfluenceMap(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IInfluenceMap::Push(L, const_cast<GameCore::Cache::AI::InfluenceMap *>(&playerInstance->GetInfluenceMap()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b3a0
+int32 IPlayer::lGetProperties(lua_State * L) {
+    auto& properties = GetPlayerInstance(L)->GetProperties();
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    scriptSystem->PushDataVariantMap(L, properties, true);
+    return 1;
+}
+
+// Linux XP2 RVA 0x279b060
+int32 IPlayer::lGetReligion(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerReligion::Push(L, const_cast<GameCore::Cache::Player::Religion *>(&playerInstance->GetReligion()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279af70
+int32 IPlayer::lGetResources(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerResources::Push(L, const_cast<GameCore::Cache::Player::Resources *>(&playerInstance->GetResources()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b270
+int32 IPlayer::lGetStats(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerStats::Push(L, const_cast<GameCore::Cache::Player::Stats *>(&playerInstance->GetStats()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279af40
+int32 IPlayer::lGetTechs(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerTechs::Push(L, const_cast<GameCore::Cache::Player::Techs *>(&playerInstance->GetTechs()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b090
+int32 IPlayer::lGetTrade(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerTrade::Push(L, const_cast<GameCore::Cache::Player::Trade *>(&playerInstance->GetTrade()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b0c0
+int32 IPlayer::lGetTreasury(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerTreasury::Push(L, const_cast<GameCore::Cache::Player::Treasury *>(&playerInstance->GetTreasury()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b1e0
+int32 IPlayer::lGetUnits(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerUnits::Push(L, const_cast<GameCore::Cache::Player::Units *>(&playerInstance->GetUnits()));
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x279b210
+int32 IPlayer::lGetWMDs(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Cache::Lua::IPlayerWMDs::Push(L, const_cast<GameCore::Cache::Player::WMDs *>(&playerInstance->GetWMDs()));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Cache::Lua

@@ -43,3 +43,19 @@ int32 IMapRoutes::lGetPortalCount(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccc740
+int32 IMapRoutes::lGetIndexedPortal(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    auto* instance = GetInstance(L, 1);
+    auto* indexedPortal = instance->GetIndexedPortal(value);
+    if (indexedPortal) {
+        GameCore::Lua::IMapAreaPortal::Push(L, const_cast<GameCore::Map::Route::Portal::AreaInstance *>(indexedPortal));
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua

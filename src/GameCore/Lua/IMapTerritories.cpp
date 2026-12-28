@@ -57,3 +57,22 @@ int32 IMapTerritories::lGetTerritory(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccec40
+int32 IMapTerritories::lGetTerritoryAt(lua_State * L) {
+    int intValue;
+    if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 1, 0, nullptr)) {
+        auto* instance = GetInstance(L, 1);
+        auto* atPlot = instance->GetAtPlot(intValue);
+        if (atPlot) {
+            GameCore::Lua::IMapTerritory::Push(L, const_cast<GameCore::Map::Territory::Instance *>(atPlot));
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua

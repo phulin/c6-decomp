@@ -1,3 +1,7 @@
+#include "GameCore/Lua/IPlayerGovernors.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Lua/XP1/IPlayer.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -21,6 +25,20 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     GameCore::Lua::IPlayer::PushMethods(L, t);
     hks_pushnamedcclosure(L, lGetGovernors, 0, "lGetGovernors", 0);
     lua_setfield(L, t, "GetGovernors");
+}
+
+} // namespace GameCore::Lua::XP1
+
+namespace GameCore::Lua::XP1 {
+
+// Linux XP2 RVA 0x2cea810
+int32 IPlayer::lGetGovernors(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        GameCore::Lua::IPlayerGovernors::Push(L, &GameCore::Player::Governors::Edit(playerInstance));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua::XP1

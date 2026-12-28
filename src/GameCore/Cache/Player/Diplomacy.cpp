@@ -307,3 +307,30 @@ bool Diplomacy::IsEnforcingBorders(GameCore::PlayerTypes ePlayer) const {
 
 void GameCore::Cache::Player::Diplomacy::Uninitialize() {
 }
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27ceac0
+int Diplomacy::GetNumPlayersMet() const {
+    int result;
+    auto& aliveIDs = GameCore::Cache::Player::Manager::GetInstance().GetAliveIDs();
+    auto* begin2 = aliveIDs.begin();
+    auto* end2 = aliveIDs.end();
+    if (begin2 != end2) {
+        GameCore::PlayerTypes * it2 = const_cast<GameCore::PlayerTypes *>(begin2);
+        int i2 = 0;
+        do {
+            if (*it2 != m_pkPlayer->GetID()) {
+                result = (HasMet(*it2) ? i2 + (!GameCore::Cache::Player::Manager::GetInstance().IsBarbarian(*it2)) : i2);
+            } else {
+                result = i2;
+            }
+            ++it2;
+            i2 = result;
+        } while (end2 != it2);
+        return i2;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Player

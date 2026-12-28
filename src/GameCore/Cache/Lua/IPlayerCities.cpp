@@ -110,3 +110,21 @@ int32 IPlayerCities::lIsCityWithinRange(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x279f030
+int32 IPlayerCities::lFindClosest(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    GameCore::PlotCoord plotCoord;
+    if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 0, nullptr)) {
+        GameCore::PlotCoord plotCoord2(plotCoord);
+        int intValue;
+        GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>(instance->FindClosest(plotCoord2, &intValue)));
+        lua_pushinteger(L, intValue);
+        return 2;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua

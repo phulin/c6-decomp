@@ -95,3 +95,14 @@ void Manager::Process(uint uiID) {
 }
 
 } // namespace GameCore::Cache::PlayerInfluenceMap::EventStream
+
+namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
+
+// Linux XP2 RVA 0x27dec30
+void Manager::OnPlayerTurnActivated(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(pkEventData->iData1)), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x914ba068, add));
+}
+
+} // namespace GameCore::Cache::PlayerInfluenceMap::EventStream

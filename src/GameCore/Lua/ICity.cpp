@@ -1,3 +1,4 @@
+#include "auto/GameCore/Pathfinder/Instance.inl"
 #include "auto/GameCore/City/CityHexspace.inl"
 #include "GameCore/Player/ComponentIDEquality.inl"
 #include "auto/GameCore/Map/Plot/CityAttributes.inl"
@@ -318,6 +319,41 @@ int32 ICity::lGetYield(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushnumber(L, static_cast<double>(instance->GetYield(static_cast<GameCore::YieldTypes>(GameCore::Lua::Utility::GetNumberOrHash(L, 2))).AsFloat()));
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca1c50
+int32 ICity::lGetOwnedPlots(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_createtable(L, 0, 0);
+    const auto numPlots = GameCore::City::CityHexspace::GetNumPlots();
+    for (int i2 = 0; numPlots != i2; ++i2) {
+        auto* plotFromCityIndex = GameCore::City::CityHexspace::GetPlotFromCityIndex(instance, i2);
+        if (plotFromCityIndex) {
+            if (plotFromCityIndex->GetCityAttributes().GetOwningCity() == instance->GetComponentID()) {
+                GameCore::Lua::IMapPlot::Push(L, const_cast<GameCore::Map::Plot::Instance *>(plotFromCityIndex));
+            } else {
+                lua_pushnil(L);
+            }
+        } else {
+            lua_pushnil(L);
+        }
+        lua_rawseti(L, -2, i2 + 1);
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1a20
+int32 ICity::lGetPlot(lua_State * L) {
+    auto* plot = GetInstance(L, 1, true)->GetPlot();
+    if (plot) {
+        GameCore::Lua::IMapPlot::Push(L, const_cast<GameCore::Map::Plot::Instance *>(plot));
+        return 1;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

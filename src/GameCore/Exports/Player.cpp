@@ -315,3 +315,84 @@ void * Player::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8d050
+GameCore::Interfaces::IInfluenceMap1 * Player::EditInfluenceMap() {
+    return new GameCore::Exports::InfluenceMap(m_pkPlayer->m_pkInfluenceMap);
+}
+
+// Linux XP2 RVA 0x2c8cda0
+const GameCore::Interfaces::IPlayerCities1 * Player::GetCities() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerCities(const_cast<GameCore::Player::Cities *>(&m_pkPlayer->GetCities()));
+    return new GameCore::Exports::PlayerCities(&m_pkCachePlayer->GetCities());
+}
+
+// Linux XP2 RVA 0x2c8c920
+const GameCore::Interfaces::IPlayerCulture1 * Player::GetCulture() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerCulture(const_cast<GameCore::Player::Culture *>(&m_pkPlayer->GetCulture()));
+    return new GameCore::Exports::PlayerCulture(&m_pkCachePlayer->GetCulture());
+}
+
+// Linux XP2 RVA 0x2c8c9e0
+const GameCore::Interfaces::IPlayerDiplomacy1 * Player::GetDiplomacy() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerDiplomacy(const_cast<GameCore::Player::Diplomacy *>(&m_pkPlayer->GetDiplomacy()));
+    return new GameCore::Exports::PlayerDiplomacy(&m_pkCachePlayer->GetDiplomacy());
+}
+
+// Linux XP2 RVA 0x2c8ce60
+const GameCore::Interfaces::IPlayerDistricts1 * Player::GetDistricts() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerDistricts(const_cast<GameCore::Player::Districts *>(&m_pkPlayer->GetDistricts()));
+    return new GameCore::Exports::PlayerDistricts(&m_pkCachePlayer->GetDistricts());
+}
+
+// Linux XP2 RVA 0x2c8cf20
+const GameCore::Interfaces::IPlayerGreatPeoplePoints1 * Player::GetGreatPeoplePoints() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerGreatPeoplePoints(const_cast<GameCore::Player::GreatPeoplePoints *>(&m_pkPlayer->GetGreatPeoplePoints()));
+    return new GameCore::Exports::PlayerGreatPeoplePoints(&m_pkCachePlayer->GetGreatPeoplePoints());
+}
+
+// Linux XP2 RVA 0x2c8cfe0
+const GameCore::Interfaces::IPlayerInfluence1 * Player::GetInfluence() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerInfluence(const_cast<GameCore::Player::Influence *>(&m_pkPlayer->GetInfluence()));
+    return new GameCore::Exports::PlayerInfluence(&m_pkCachePlayer->GetInfluence());
+}
+
+// Linux XP2 RVA 0x2c8d0a0
+const GameCore::Interfaces::IInfluenceMap1 * Player::GetInfluenceMap() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::InfluenceMap(m_pkPlayer->m_pkInfluenceMap);
+    return new GameCore::Exports::InfluenceMap(&m_pkCachePlayer->GetInfluenceMap());
+}
+
+// Linux XP2 RVA 0x2c8cc20
+const GameCore::Interfaces::IPlayerReligion1 * Player::GetReligion() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerReligion(const_cast<GameCore::Player::Religion *>(&m_pkPlayer->GetReligion()));
+    return new GameCore::Exports::PlayerReligion(&m_pkCachePlayer->GetReligion());
+}
+
+// Linux XP2 RVA 0x2c8c860
+const GameCore::Interfaces::IPlayerTechs1 * Player::GetTechs() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerTechs(const_cast<GameCore::Player::Techs *>(&m_pkPlayer->GetTechs()));
+    return new GameCore::Exports::PlayerTechs(&m_pkCachePlayer->GetTechs());
+}
+
+// Linux XP2 RVA 0x2c8caa0
+const GameCore::Interfaces::IPlayerTrade1 * Player::GetTrade() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerTrade(const_cast<GameCore::Player::Trade *>(&m_pkPlayer->GetTrade()));
+    return new GameCore::Exports::PlayerTrade(&m_pkCachePlayer->GetTrade());
+}
+
+// Linux XP2 RVA 0x2c8cb60
+const GameCore::Interfaces::IPlayerTreasury1 * Player::GetTreasury() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerTreasury(const_cast<GameCore::Player::Treasury *>(&m_pkPlayer->GetTreasury()));
+    return new GameCore::Exports::PlayerTreasury(&m_pkCachePlayer->GetTreasury());
+}
+
+// Linux XP2 RVA 0x2c8cce0
+const GameCore::Interfaces::IPlayerUnits1 * Player::GetUnits() const {
+    if (m_pkPlayer != nullptr) return new GameCore::Exports::PlayerUnits(const_cast<GameCore::Player::Units *>(&m_pkPlayer->GetUnits()));
+    return new GameCore::Exports::PlayerUnits(&m_pkCachePlayer->GetUnits());
+}
+
+} // namespace GameCore::Exports
