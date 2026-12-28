@@ -470,10 +470,7 @@ void Diplomacy::SetOccupyingOriginalCity(GameCore::PlayerTypes other, bool value
     if (unsigned(other) < 64) m_bOccupiesOriginalCity.edit()[static_cast<std::int64_t>(other)] = value;
 }
 
-// Linux XP2 RVA 0x2aaec30
-GameCore::AI::DiplomaticStates Diplomacy::GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const {
-    return static_cast<AI::DiplomaticStates>(m_pPlayer->GetDiplomaticAI().GetDiplomaticStateIndex(eOtherPlayer));
-}
+
 
 
 
@@ -590,35 +587,17 @@ int Diplomacy::GetDenouncedTurn(GameCore::PlayerTypes ePlayer) const {
     return m_iDenounced.get()[static_cast<size_t>(ePlayer)];
 }
 
-// Linux XP2 RVA 0x2ab7400
-int Diplomacy::GetGrievanceGenerationModifier() const {
-    return m_iGrievanceGenerationModifier.get();
-}
 
-// Linux XP2 RVA 0x2ab7420
-int Diplomacy::GetMaxWarmongerPercent() const {
-    return m_iMaxWarmongerPercent.get();
-}
 
-// Linux XP2 RVA 0x2ab76e0
-void Diplomacy::SetVisibilitySource(GameCore::PlayerTypes player, int newSrc) {
-    m_visibilitySource.edit()[static_cast<size_t>(player)] = static_cast<DiplomaticVisibilitySources>(newSrc);
-}
 
-// Linux XP2 RVA 0x2ab7710
-GameCore::DiplomaticVisibilitySources Diplomacy::GetVisibilitySource(GameCore::PlayerTypes player) const {
-    return m_visibilitySource.get()[static_cast<size_t>(player)];
-}
 
-// Linux XP2 RVA 0x2ab8ad0
-int Diplomacy::GetFavorPerDelegation() const {
-    return m_iFavorPerDelegation.get();
-}
 
-// Linux XP2 RVA 0x2ab8ae0
-int Diplomacy::GetFavorPerEmbassy() const {
-    return m_iFavorPerEmbassy.get();
-}
+
+
+
+
+
+
 
 
 
@@ -636,15 +615,9 @@ bool Diplomacy::IsOccupyingOriginalCity(GameCore::PlayerTypes ePlayer) const {
     return m_bOccupiesOriginalCity.get()[static_cast<std::int64_t>(ePlayer)];
 }
 
-// Linux XP2 RVA 0x2aa7920
-void Diplomacy::NeverMakePeaceWith(GameCore::PlayerTypes eRecipient) {
-    EditPlayer().GetDiplomaticAI().SetExcludedItem(eRecipient, 0x8bbf84ccu, 0x209afa81u);
-}
 
-// Linux XP2 RVA 0x2aa7950
-bool Diplomacy::IsDiplomaticActionValidIgnoringNotifications(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, bool forcePathUpdate, bool assumeDenouncement, bool assumeCorrectState, ::Data::TypedVariantMap * pkResults) const {
-    return IsDiplomaticActionValid(action, eTargetPlayer, false, assumeDenouncement, assumeCorrectState, pkResults, false);
-}
+
+
 
 // Linux XP2 RVA 0x2aa8d50
 bool Diplomacy::HasPendingNotificationForAction(GameCore::AI::DiplomaticActions action,
@@ -786,17 +759,7 @@ void Diplomacy::AddDynamicVisibility(int iValue, GameCore::DiplomaticVisibilityS
     m_aDynamicBonuses.edit().push_back(entry);
 }
 
-// Linux XP2 RVA 0x2aae9e0
-void Diplomacy::RemoveDynamicVisibility(DiplomaticVisibilitySources source) {
-    eastl::vector<DiploVisibilityAddition, eastl::allocator> dynamicBonuses;
-    dynamicBonuses = m_aDynamicBonuses.get();
-    m_aDynamicBonuses.edit().clear();
-    auto bonus = dynamicBonuses.begin();
-    while (bonus != dynamicBonuses.end()) {
-        if (bonus->m_eSource != source) m_aDynamicBonuses.edit().push_back(*bonus);
-        ++bonus;
-    }
-}
+
 
 // Linux XP2 RVA 0x2aaf630
 void Diplomacy::AddDiplomaticMovementModifier(GameCore::DiplomaticYieldSources eSource, int iTurnsActive, int iExtraMoves) {
@@ -1786,21 +1749,9 @@ int Diplomacy::GetCurrentDiplomaticYieldModifier(GameCore::YieldTypes yield) con
     return stackedModifier + maxModifier;
 }
 
-// Linux XP2 RVA 0x2aafb80
-int Diplomacy::GetYieldPerEmbassy(YieldTypes eYield) const {
-    if (int(eYield) == -1) return 0;
-    const auto* yield = Definitions::GetYieldDefinitions().Find(unsigned(eYield));
-    const int index = yield->GetCollectionIndex();
-    return m_aYieldPerEmbassy.get()[index];
-}
 
-// Linux XP2 RVA 0x2aaf9f0
-int Diplomacy::GetYieldPerDelegation(YieldTypes eYield) const {
-    if (int(eYield) == -1) return 0;
-    const auto* yield = Definitions::GetYieldDefinitions().Find(unsigned(eYield));
-    const int index = yield->GetCollectionIndex();
-    return m_aYieldPerDelegation.get()[index];
-}
+
+
 
 // Linux XP2 RVA 0x2aa4c10
 bool Diplomacy::IsAtWarWithHumans() const {
@@ -1824,13 +1775,7 @@ int Diplomacy::NumMajorCivWars() const {
     return count;
 }
 
-// Linux XP2 RVA 0x2aace80
-int Diplomacy::GetNumPlayersMet() const {
-    int count = 0;
-    for (const auto* player : Manager::GetInstance().GetAlive())
-        if (player->GetID() != GetPlayer().GetID() && HasMet(player->GetID()) && !player->IsBarbarian()) ++count;
-    return count;
-}
+
 
 // Linux XP2 RVA 0x2aacf30
 int Diplomacy::GetNumMajorsMet() const {
@@ -1903,67 +1848,15 @@ void Diplomacy::SetHasMet(PlayerTypes ePlayer) {
 
 
 
-// Linux XP2 RVA 0x2aafbd0
-int Diplomacy::CalculateYieldPerEmbassy(YieldTypes eYield) const {
-    if (int(eYield) == -1) return 0;
-    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
-    const int rate = GetYieldPerEmbassy(YieldTypes(index));
-    if (rate <= 0) return 0;
-    int count = 0;
-    const auto& players = Manager::GetInstance().GetAliveMajors();
-    const auto begin = players.begin();
-    const auto end = players.end();
-    for (auto it = begin; it != end; ++it)
-        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
-            ++count;
-    return count * rate;
-}
-
-// Linux XP2 RVA 0x2ab0f50
-int Diplomacy::CalculateFavorPerEmbassy() const {
-    const int rate = GetFavorPerEmbassy();
-    if (rate <= 0) return 0;
-    int count = 0;
-    const auto& players = Manager::GetInstance().GetAliveMajors();
-    const auto begin = players.begin();
-    const auto end = players.end();
-    for (auto it = begin; it != end; ++it)
-        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasEmbassyAt(GetPlayer().GetID()))
-            ++count;
-    return count * rate;
-}
 
 
 
-// Linux XP2 RVA 0x2aafa40
-int Diplomacy::CalculateYieldPerDelegation(YieldTypes eYield) const {
-    if (int(eYield) == -1) return 0;
-    const int index = Definitions::GetYieldDefinitions().Find(unsigned(eYield))->GetCollectionIndex();
-    const int rate = GetYieldPerDelegation(YieldTypes(index));
-    if (rate <= 0) return 0;
-    int count = 0;
-    const auto& players = Manager::GetInstance().GetAliveMajors();
-    const auto begin = players.begin();
-    const auto end = players.end();
-    for (auto it = begin; it != end; ++it)
-        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
-            ++count;
-    return count * rate;
-}
 
-// Linux XP2 RVA 0x2ab0e90
-int Diplomacy::CalculateFavorPerDelegation() const {
-    const int rate = GetFavorPerDelegation();
-    if (rate <= 0) return 0;
-    int count = 0;
-    const auto& players = Manager::GetInstance().GetAliveMajors();
-    const auto begin = players.begin();
-    const auto end = players.end();
-    for (auto it = begin; it != end; ++it)
-        if ((*it)->GetID() != GetPlayer().GetID() && (*it)->GetDiplomacy().HasDelegationAt(GetPlayer().GetID()))
-            ++count;
-    return count * rate;
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2aa2b80
 void Diplomacy::Uninitialize() {
@@ -3550,17 +3443,7 @@ void Diplomacy::IncrementGossipReports(PlayerTypes player, GossipTypes gossipTyp
     }
 }
 
-// Linux XP2 RVA 0x2aa8680
-bool Diplomacy::GetDiploActionPrereqOverride(AI::DiplomaticActions action,
-                                             CivicTypes& civic, TechTypes& technology) const {
-    for (const auto& override : m_aDiploActionOverrides.get()) {
-        if (override.m_eDiploAction != action) continue;
-        civic = override.m_eCivicType;
-        technology = override.m_eTechType;
-        return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2aa6270
 void Diplomacy::SetHasEmbassyAt(PlayerTypes player, bool value) {
@@ -4968,12 +4851,7 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
     return true;
 }
 
-// Linux XP2 RVA 0x2ab8ba0
-AutoVariableString IncursionData::toString() const {
-    AutoVariableString text;
-    text.sprintf("m_TurnMade=%d", m_TurnMade);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

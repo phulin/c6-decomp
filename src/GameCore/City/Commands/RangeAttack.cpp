@@ -48,12 +48,7 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281ddd0
-GameCore::City::Commands::RangeAttack * RangeAttack::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.cpp",
-        25, 51, 0) RangeAttack();
-}
+
 
 
 // Linux XP2 RVA 0x281dda0
@@ -61,10 +56,7 @@ void RangeAttack::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x281de10
-RangeAttack::RangeAttack() noexcept {
-    m_uiCommandTypeHash = Types::RANGE_ATTACK;
-}
+
 
 // Linux XP2 RVA 0x281e470
 SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
@@ -78,15 +70,9 @@ bool RangeAttack::UpdatesEndTurnBlockingState() const {
     return true;
 }
 
-// Linux XP2 RVA 0x281e810
-RangeAttack::ClassParameters* RangeAttack::EditParameters(SharedParameters::Instance* pkParameters) const {
-    return static_cast<ClassParameters*>(pkParameters);
-}
 
-// Linux XP2 RVA 0x281e820
-const RangeAttack::ClassParameters* RangeAttack::GetParameters(const SharedParameters::Instance* pkParameters) const {
-    return static_cast<const ClassParameters*>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x281e4f0
 void RangeAttack::SetParameters(const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {

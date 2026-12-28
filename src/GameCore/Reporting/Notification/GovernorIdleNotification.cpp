@@ -11,23 +11,11 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2d050
-GovernorIdleNotification::GovernorIdleNotification() : Instance(Notifications::Types::NOTIFICATION_GOVERNOR_IDLE) {}
 
-// Linux XP2 RVA 0x2d2d0f0
-bool GovernorIdleNotification::IsValidForPhase() const {
-    return Phase::Processor::IsAllowStrategicCommands(GetPlayerID());
-}
 
-// Linux XP2 RVA 0x2d2d070
-void GovernorIdleNotification::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
-    const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    Instance::Initialize(eType, ePlayer, bIsAuto, pkParameters);
-    m_bCanUserDismiss = true;
-    m_bBlocksTurnAdvancement = true;
-    m_iExpireOnTurnDelta = 0;
-    m_eDefaultEndTurnBlockingType = EndTurnBlockingTypes::ENDTURN_BLOCKING_GOVERNOR_IDLE;
-}
+
+
+
 
 
 
@@ -47,16 +35,6 @@ Instance* GovernorIdleNotification::Create(Notifications::Types eType, PlayerTyp
         &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
-// Linux XP2 RVA 0x2d2d0a0
-bool GovernorIdleNotification::IsExpired() const {
-    const auto& player = GetPlayer();
-    if (player.IsHuman()) {
-        const auto& governors = Player::Governors::Get(player);
-        if (governors.HaveIdleGovernors() && !governors.HasTitleBeenConsidered()) {
-            return false;
-        }
-    }
-    return true;
-}
+
 
 } // namespace GameCore::Reporting::Notification

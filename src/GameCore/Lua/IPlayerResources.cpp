@@ -17,8 +17,7 @@ namespace GameCore::Lua {
 
 
 
-// Linux XP2 RVA 0x2cdc350
-void IPlayerResources::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cdc2e0
 void IPlayerResources::Register(lua_State* L) {

@@ -32,21 +32,18 @@ IStream& operator>>(IStream&, GameCore::Diplomacy::Deal::Instance&);
 
 namespace GameCore::Diplomacy::Deal {
 
-// Linux XP2 RVA 0x2c682c0
-uint Instance::GetID() const { return m_id; }
 
 
 
-// Linux XP2 RVA 0x2c69e80
-void Instance::SetID(uint uiID) { m_id = uiID; }
+
+
 
 // Linux XP2 RVA 0x2c67ee0
 Instance::Instance()
     : m_id(0), m_ePlayer1(PlayerTypes::NO_PLAYER), m_ePlayer2(PlayerTypes::NO_PLAYER),
       m_bEnacted(false), m_bIsDemand(false), m_bIsGift(false) {}
 
-// Linux XP2 RVA 0x2c67f10
-Instance::Instance(const Instance& rhs) { *this = rhs; }
+
 
 // Linux XP2 RVA 0x2c67f50
 Instance& Instance::operator=(const Instance& rhs) {
@@ -83,15 +80,7 @@ void Instance::ClearItems() {
     m_id = 0;
 }
 
-// Linux XP2 RVA 0x2c682e0
-uint Instance::GetNextItemID() {
-    if (!m_Items.size()) return 1;
-    uint maximum = 1;
-    for (const auto& item : m_Items) {
-        if (item->GetID() > maximum) maximum = item->GetID();
-    }
-    return maximum + 1;
-}
+
 
 // Linux XP2 RVA 0x2c68ef0
 Item::Instance* Instance::EditItemByID(uint uiID) {
@@ -112,8 +101,7 @@ const Item::Instance* Instance::GetItemByID(uint uiID) const {
 // Linux XP2 RVA 0x2c68fb0
 Item::Instance* Instance::EditItemParent(Item::Instance* pkChildItem) { return pkChildItem && pkChildItem->IsChild() ? EditItemByID(pkChildItem->GetParentID()) : nullptr; }
 
-// Linux XP2 RVA 0x2c68ff0
-const Item::Instance* Instance::GetItemParent(const Item::Instance* pkChildItem) const { return pkChildItem && pkChildItem->IsChild() ? GetItemByID(pkChildItem->GetParentID()) : nullptr; }
+
 
 // Linux XP2 RVA 0x2c696b0
 bool Instance::IsExpired() const {
@@ -249,20 +237,7 @@ const Item::Instance* Instance::FindEquivalent(const Item::Instance& item, Const
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c681e0
-bool Instance::RemoveMutuallyExclusiveItems(const Item::Instance& item) {
-    bool removed = false;
-    auto it = m_Items.begin();
-    while (it != m_Items.end()) {
-        if (it->get() != &item && (*it)->IsMutuallyExclusiveWith(item)) {
-            it = RemoveItem(it);
-            removed = true;
-        } else {
-            ++it;
-        }
-    }
-    return removed;
-}
+
 
 // Linux XP2 RVA 0x2c68270
 ItemArray::iterator Instance::RemoveItem(ItemArray::iterator item) {
@@ -312,11 +287,7 @@ bool Instance::RemoveItemByID(uint id) {
     return false;
 }
 
-// Linux XP2 RVA 0x2c685c0
-void Instance::AddItems(ItemArray& items) {
-    for (auto& item : items) AddItem(item.release());
-    items.clear();
-}
+
 
 // Linux XP2 RVA 0x2c68620
 bool Instance::RemoveItem(Item::Instance* item) {
@@ -368,20 +339,7 @@ uint Instance::GetItemCount(PlayerTypes from, PlayerTypes to, Item::Types type, 
     return count;
 }
 
-// Linux XP2 RVA 0x2c68970
-const Item::Instance* Instance::FindItemByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
-                                                 uint subtype, uint value) const {
-    for (const auto& item : GetItems()) {
-        if (item->GetType() != static_cast<uint>(type)) continue;
-        if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
-            if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
-        }
-        if (subtype && item->GetSubType() != subtype) continue;
-        if (static_cast<uint>(item->GetValueType()) != value) continue;
-        return item.get();
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2c68a70
 const Item::Instance* Instance::FindItemByType(PlayerTypes from, PlayerTypes to, Item::Types type,
@@ -397,21 +355,7 @@ const Item::Instance* Instance::FindItemByType(PlayerTypes from, PlayerTypes to,
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c68b30
-const Item::Instance* Instance::FindEnactedItemByValue(PlayerTypes from, PlayerTypes to, Item::Types type,
-                                                        uint subtype, uint value) const {
-    for (const auto& item : GetItems()) {
-        if (item->GetType() != static_cast<uint>(type)) continue;
-        if (!item->IsEnacted() || item->IsExpired()) continue;
-        if (item->GetFromPlayer() != from || item->GetToPlayer() != to) {
-            if (!item->IsBidirectional() || item->GetOtherPlayer(from) != to) continue;
-        }
-        if (subtype && item->GetSubType() != subtype) continue;
-        if (static_cast<uint>(item->GetValueType()) != value) continue;
-        return item.get();
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2c68c40
 const Item::Instance* Instance::FindEnactedItemByType(PlayerTypes from, PlayerTypes to, Item::Types type,
@@ -554,13 +498,7 @@ bool Instance::RemoveInvalidItems(const ItemPtrArray* ignoreItems) {
     return removed;
 }
 
-// Linux XP2 RVA 0x2c69620
-uint Instance::GetItemIDs(ItemIDArray& ids) const {
-    ids.clear();
-    ids.reserve(m_Items.size());
-    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) ids.push_back((*it)->GetID());
-    return ids.size();
-}
+
 
 // Linux XP2 RVA 0x2c69e90
 void Instance::ToVariants(ParameterMap& map) const {

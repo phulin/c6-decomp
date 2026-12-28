@@ -28,15 +28,9 @@ void GreatPerson::Update(const GameCore::Cache::UnitGreatPerson::EventStream::En
     m_Variants = kEntry.m_kVariants;
 }
 
-// Linux XP2 RVA 0x28031f0
-GameCore::GreatPersonIndividualTypes GreatPerson::GetIndividual() const {
-    return m_Variants.m_eIndividual;
-}
 
-// Linux XP2 RVA 0x2803200
-GameCore::GreatPersonClassTypes GreatPerson::GetClass() const {
-    return m_Variants.m_eClass;
-}
+
+
 
 // Linux XP2 RVA 0x2803210
 int GreatPerson::GetActionCharges() const {

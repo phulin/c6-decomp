@@ -52,22 +52,14 @@ void SpyNeutralizeGovernor::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dbe900
-SpyNeutralizeGovernor * SpyNeutralizeGovernor::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyNeutralizeGovernor.cpp",
-        40, 51, 0) SpyNeutralizeGovernor();
-}
+
 
 // Linux XP2 RVA 0x2dbe970
 UnitOperationTypes SpyNeutralizeGovernor::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
-// Linux XP2 RVA 0x2dbe9a0
-SpyNeutralizeGovernor::SpyNeutralizeGovernor() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
 
 // Linux XP2 RVA 0x2dbe9d0
 bool SpyNeutralizeGovernor::CanStart(const Unit::Instance *pkUnit, const Operation &, const Map::Plot::Instance *pkPlot, bool, ResultsType *) const {

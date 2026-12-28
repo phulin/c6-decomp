@@ -27,10 +27,7 @@ namespace GameCore::Map {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2df1ec0
-const GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType & Terrain::CoastalLowlandDataModel::GetParent() const {
-    return *m_pkParent;
-}
+
 
 } // namespace GameCore::Map
 

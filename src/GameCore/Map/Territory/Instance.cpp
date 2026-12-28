@@ -12,45 +12,25 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Map/Territory/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2ccf720
-int GameCore::Map::Territory::Instance::GetRiverEdgeCount() const {
-    return m_iRiverEdgeCount;
-}
-
-// Linux XP2 RVA 0x2ccf730
-int GameCore::Map::Territory::Instance::GetTotalNaturalWonders() const {
-    return m_iNaturalWonderCount;
-}
 
 
 
 
 
-// Linux XP2 RVA 0x2ccf760
-int GameCore::Map::Territory::Instance::GetTotalFeatures() const {
-    return m_iFeatureCount;
-}
+
+
+
+
 
 namespace GameCore::Map::Territory {
 
 const int CurrentVersion = 2;
 
-// Linux XP2 RVA 0x2d04280
-void Instance::Uninitialize() { Reset(); }
 
-// Linux XP2 RVA 0x2d044f0
-int Instance::GetMaxLatitude() const {
-    int top, bottom;
-    GetTopAndBottomLatitudes(&top, &bottom);
-    return top <= bottom ? bottom : top;
-}
 
-// Linux XP2 RVA 0x2d04510
-int Instance::GetMinLatitude() const {
-    int top, bottom;
-    GetTopAndBottomLatitudes(&top, &bottom);
-    return std::min(bottom, top);
-}
+
+
+
 
 } // namespace GameCore::Map::Territory
 
@@ -62,10 +42,7 @@ namespace GameCore::Map::Territory {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2ccf780
-const GameCore::PlotCoord & Territory::Instance::GetCentroid() const {
-    return m_kCentroid;
-}
+
 
 // Linux XP2 RVA 0x2d042f0
 void Territory::Instance::ChangeCoastalPlotCount(int iChange) {
@@ -245,27 +222,7 @@ void Instance::SetIsSea(bool bIsSea) {
     m_bIsSea = bIsSea;
 }
 
-// Linux XP2 RVA 0x2d04410
-void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const {
-    const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
-    const int iGridHeight = map.GetGridHeight();
-    const bool bVertical = !map.IsWrapX() && map.IsWrapY();
-    const int iTopEdge = bVertical ? m_Boundaries.m_iEastEdge : m_Boundaries.m_iNorthEdge;
-    const int iBottomEdge = bVertical ? m_Boundaries.m_iWestEdge : m_Boundaries.m_iSouthEdge;
-    int iTopPercent = iTopEdge * 100;
-    int iBottomPercent = iBottomEdge * 100;
-    iTopPercent /= iGridHeight;
-    iBottomPercent /= iGridHeight;
-    const int iTopMapLatitude = map.GetTopLatitude();
-    const int iBottomMapLatitude = map.GetBottomLatitude();
-    const int iLatitudeRange = iTopMapLatitude - iBottomMapLatitude;
-    const int iTopValue = iBottomMapLatitude + iTopPercent * iLatitudeRange / 100;
-    const int iBottomValue = iBottomMapLatitude + iBottomPercent * iLatitudeRange / 100;
-    const int iTopAbsLatitude = iTopValue < 0 ? -iTopValue : iTopValue;
-    const int iBottomAbsLatitude = iBottomValue < 0 ? -iBottomValue : iBottomValue;
-    if (piTopLatitude) *piTopLatitude = iTopAbsLatitude;
-    if (piBottomLatitude) *piBottomLatitude = iBottomAbsLatitude;
-}
+
 
 } // namespace GameCore::Map::Territory
 

@@ -18,19 +18,9 @@ void GameReligion::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c88c40
-unsigned int GameReligion::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c88c50
-unsigned int GameReligion::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -60,5 +50,5 @@ void * GameReligion::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-GameReligion::~GameReligion() = default;
+
 }

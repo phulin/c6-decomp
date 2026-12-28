@@ -130,10 +130,7 @@ namespace GameCore::Cache::Unit {
 
 
 
-// Linux XP2 RVA 0x27b3a60
-int Instance::GetActivityType() const {
-    return static_cast<int>(m_kVariants.m_eActivity);
-}
+
 
 // Linux XP2 RVA 0x2805720
 void Instance::Update(const GameCore::Cache::UnitArchaeology::EventStream::Entry & kEventData, bool) {
@@ -167,30 +164,15 @@ void Instance::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & k
 
 
 
-// Linux XP2 RVA 0x2814960
-const GameCore::Cache::Unit::RockBand & Instance::GetRockBand() const {
-    return m_kRockBand;
-}
 
-// Linux XP2 RVA 0x2814970
-GameCore::ResourceTypes Instance::GetUpgradeResource() const {
-    return m_kVariants.m_eUpgradeResourceType;
-}
 
-// Linux XP2 RVA 0x2814980
-int Instance::GetUpgradeResourceCost() const {
-    return m_kVariants.m_iUpgradeResourceCost;
-}
 
-// Linux XP2 RVA 0x2c93d70
-GameCore::UnitTypes Instance::GetType() const {
-    return m_kConstants.m_eTypeIndex;
-}
 
-// Linux XP2 RVA 0x2c93d80
-bool Instance::IsCombat() const {
-    return m_kVariants.m_iCombat > 0 || m_kVariants.m_iRangedCombat > 0 || m_kVariants.m_iBombardCombat > 0;
-}
+
+
+
+
+
 
 } // namespace GameCore::Cache::Unit
 

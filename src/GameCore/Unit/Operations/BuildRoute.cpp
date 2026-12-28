@@ -33,22 +33,11 @@ namespace GameCore::Unit::Operations {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2d98c90
-void BuildRoute::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2d98cc0
-BuildRoute * BuildRoute::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildRoute.cpp",
-        30, 51, 0) BuildRoute();
-}
 
-// Linux XP2 RVA 0x2d98d00
-UnitOperationTypes BuildRoute::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
+
+
+
 
 // Linux XP2 RVA 0x2d98e40
 BuildRoute::BuildRoute() {

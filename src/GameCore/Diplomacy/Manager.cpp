@@ -11,11 +11,7 @@
 
 namespace GameCore::Diplomacy {
 
-// Linux XP2 RVA 0x2911220
-const char* Manager::GetSafeKeyName(uint uiKey) {
-    const auto* name = GetKeyName(uiKey);
-    return name ? name : "Unknown";
-}
+
 
 // Linux XP2 RVA 0x2911240
 const char* Manager::GetKeyNameOrNumber(uint uiKey, char* pszBuffer, uint uiBufferSize) {
@@ -375,18 +371,7 @@ bool Manager::Register(Statement::Types::Type eStatementTypeID, StatementCreator
     return true;
 }
 
-// Linux XP2 RVA 0x2912200
-bool Manager::IsDiplomacyAllowed(DiplomacyAllowedTypes eType) {
-    auto * context = Context::Globals::GetContext();
-    const bool enabled = context->GetCapabilities()->HasCapability(0x6b488f66);
-    if (!enabled) return false;
-    auto * config = Context::Globals::GetConfiguration();
-    if (eType == CURRENT_GAME) {
-        if (config->IsHotseat()) eType = HOTSEAT;
-        else if (config->IsNetworkMultiplayer()) eType = ASYNC_MP;
-    }
-    return (eType & SYNC_MP) == 0;
-}
+
 
 // Linux XP2 RVA 0x2911fa0
 bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {

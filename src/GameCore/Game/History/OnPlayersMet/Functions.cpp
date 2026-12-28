@@ -66,10 +66,6 @@ void HandleSignal(const Player::Instance* pkFirstPlayer, const Player::Instance*
     }
 }
 
-// Linux XP2 RVA 0x29e2d20
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlayersMet.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnPlayersMet

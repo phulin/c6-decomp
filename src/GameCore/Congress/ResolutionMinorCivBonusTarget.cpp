@@ -59,10 +59,7 @@ void ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetStringsForUI(Play
     }
 }
 
-// Linux XP2 RVA 0x2c616e0
-void ResolutionMinorCivBonusTarget::SubmitTarget(PlayerTypes player, const MinorCivBonusTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5cc90
 void ResolutionMinorCivBonusTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionMinorCivBonusTarget::GetChosenTargetIndices(::Types::StaticArray<u
     return Definitions::GetMinorCivBonusDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61710
-uint ResolutionMinorCivBonusTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_minorCivBonus);
-}
+
 
 // Linux XP2 RVA 0x2c5cf60
 ::Serialization::OStream& ResolutionMinorCivBonusTarget::Write(::Serialization::OStream& saveTo) const {

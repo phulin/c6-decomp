@@ -105,8 +105,7 @@ void Manager::Uninitialize() {
     m_kHandlerMap.clear();
 }
 
-// Linux XP2 RVA 0x2da14b0
-void Manager::Reset() {}
+
 
 // Linux XP2 RVA 0x2da14c0
 bool Manager::Register(BaseHandler* pkHandler) {
@@ -722,13 +721,9 @@ int Manager::GetTimeToComplete(GameCore::UnitOperationTypes eOperation,
         ->GetTimeToComplete(pkUnit);
 }
 
-// Linux XP2 RVA 0x2da30a0
-StartData::StartData() : bDelete(false), bAction(false) {}
 
-// Linux XP2 RVA 0x2da3200
-ProcessingData::ProcessingData()
-    : iSteps(0), iETA(0), kLastValidLocation(), bDone(false), bSegmentDone(false), bAction(false),
-      bTeleported(false) {}
+
+
 
 } // namespace GameCore::Unit::Operations
 

@@ -3,6 +3,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP1/IPlayerGreatPeoplePoints.cpp.h"
 
 namespace GameCore::Cache::Lua::XP1 {
 
@@ -26,9 +27,6 @@ void IPlayerGreatPeoplePoints::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP1 {
 
-// Linux XP2 RVA 0x280f650
-int32 IPlayerGreatPeoplePoints::lIsNoPatronageWith(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::GreatPeoplePoints::IsNoPatronageWith);
-}
+
 
 } // namespace GameCore::Cache::Lua::XP1

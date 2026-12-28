@@ -48,13 +48,9 @@ namespace GameCore { extern YieldTypes YIELD_FAITH; }
 
 
 
-// Linux XP2 RVA 0x28c2cb0
-void GameCore::City::Religion::Uninitialize() {
-}
 
-// Linux XP2 RVA 0x28c2d40
-void GameCore::City::Religion::DoFoundCity() {
-}
+
+
 
 
 
@@ -80,10 +76,7 @@ void Religion::SetNextReligionDirty() {
 
 
 
-// Linux XP2 RVA 0x28c2bc0
-ReligionInCity::ReligionInCity(GameCore::ReligionTypes eReligion, int iFollowers, GameCore::FixedPoint xPressure, bool bInitiationBonusPaid)
-    : m_eReligion(eReligion), m_iFollowers(iFollowers), m_xPressure(xPressure),
-      m_bInitiationBonusPaid(bInitiationBonusPaid) {}
+
 
 // Linux XP2 RVA 0x28c2bf0
 Religion::Religion() {
@@ -106,22 +99,11 @@ void Religion::Initialize(GameCore::City::Instance * pCity) {
     m_ReligionStatus.clear();
 }
 
-// Linux XP2 RVA 0x28c2cc0
-const GameCore::Player::Instance & Religion::GetPlayer() const {
-    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
-}
 
-// Linux XP2 RVA 0x28c2d00
-GameCore::Player::Instance & Religion::EditPlayer() {
-    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
-}
 
-// Linux XP2 RVA 0x28c4e10
-void Religion::SetMajorityReligion(GameCore::ReligionTypes eNewReligion) {
-    if (m_eMajorityReligion != ReligionTypes::NO_RELIGION)
-        m_ePreviousRealReligion = m_eMajorityReligion;
-    m_eMajorityReligion = eNewReligion;
-}
+
+
+
 
 // Linux XP2 RVA 0x28c3420
 GameCore::BeliefTypes Religion::GetActivePantheon() const {
@@ -473,14 +455,7 @@ bool Religion::HasBeenInitiated(GameCore::ReligionTypes eReligion) const {
     return false;
 }
 
-// Linux XP2 RVA 0x28c42b0
-void Religion::SetInitiated(GameCore::ReligionTypes eReligion, bool bNewValue) {
-    auto it = eastl::find_if(m_ReligionStatus.begin(), m_ReligionStatus.end(), [&eReligion](const GameCore::City::ReligionInCity & religion) {
-        return religion.m_eReligion == eReligion;
-    });
-    if (it != m_ReligionStatus.end())
-        it->m_bInitiationBonusPaid = bNewValue;
-}
+
 
 // Linux XP2 RVA 0x28c4360
 bool Religion::CanConvert() const {
@@ -686,13 +661,7 @@ void Religion::RecomputeNextReligion() {
     }
 }
 
-// Linux XP2 RVA 0x28c4dc0
-AutoVariableString Religion::toString() const {
-    AutoVariableString text;
-    text.reserve(0x20);
-    text.sprintf("m_eMajorityReligion=%i", m_eMajorityReligion);
-    return text;
-}
+
 
 } // namespace GameCore::City
 

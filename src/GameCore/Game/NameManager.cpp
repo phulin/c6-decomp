@@ -46,10 +46,7 @@ namespace String { static bool IsNullOrEmpty(const char * text); }
 #include <algorithm>
 #include <tuple>
 
-// Linux XP2 RVA 0x2a00560
-bool GameCore::Game::NameManager::CanUseUnusedCivilizationCityNames() const {
-    return true;
-}
+
 
 namespace GameCore::Game {
 
@@ -272,20 +269,9 @@ void NameManager::GetPossibleCityNames(Database::IDatabaseConnection1 * db, cons
     }
 }
 
-// Linux XP2 RVA 0x2a00460
-void NameManager::RemoveDuplicates(
-    ::Types::Vector<GameCore::LocalizationString, ::Types::LinearAlloc::Default<1, 0>> & names) const {
-    names.erase(Collection::UnsortedUnique(names.begin(), names.end()), names.end());
-}
 
-// Linux XP2 RVA 0x2a004b0
-void NameManager::RemoveCityNamesInUse(
-    ::Types::Vector<GameCore::LocalizationString, ::Types::LinearAlloc::Default<1, 0>> & names) const {
-    auto first = std::remove_if(names.begin(), names.end(), [this](const GameCore::LocalizationString & name) {
-        return CityNameWasUsed(name);
-    });
-    names.erase(first, names.end());
-}
+
+
 
 // Linux XP2 RVA 0x2a00500
 bool NameManager::PickWeightedRandomName(

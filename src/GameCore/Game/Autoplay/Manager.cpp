@@ -26,8 +26,7 @@ bool Manager::m_bPendingState = false;
 bool Manager::m_bDisableAssertsWhileActive = false;
 bool Manager::m_bEndTurnSignaled = false;
 
-// Linux XP2 RVA 0x2824810
-void Manager::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x2824790
 void Manager::Initialize(GameCore::Game::Instance *) {

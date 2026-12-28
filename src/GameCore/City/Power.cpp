@@ -6,14 +6,9 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28c0130
-const GameCore::City::Instance & Power::GetCity() const {
-    return *m_pCity;
-}
 
-GameCore::City::Instance & Power::EditCity() {
-    return *m_pCity.edit();
-}
+
+
 
 } // namespace GameCore::City
 
@@ -253,11 +248,7 @@ GameCore::FixedPoint Power::GetRequiredPower() const {
     return m_xRequiredPowerTotal;
 }
 
-// Linux XP2 RVA 0x28bf870
-void Power::ResetRequiredPower() {
-    m_xRequiredPowerTotal = 0;
-    m_vRequiredPowerSources.clear();
-}
+
 
 // Linux XP2 RVA 0x28be6f0
 void Power::RecalculatePower() {

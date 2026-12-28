@@ -86,10 +86,7 @@ void PublishEvent(TagData&);
 
 namespace GameCore::Boost {
 
-// Linux XP2 RVA 0x283ea20
-const Manager& Manager::Get() {
-    return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
+
 
 // Linux XP2 RVA 0x283ea40
 Manager& Manager::Edit() {
@@ -109,15 +106,9 @@ Manager* Manager::CreateComponent() {
         73, 51, 0) Manager();
 }
 
-// Linux XP2 RVA 0x283eb70
-const Game::Instance& Manager::GetParent() const {
-    return *static_cast<const Game::Instance*>(m_pkParent);
-}
 
-// Linux XP2 RVA 0x283eb80
-Game::Instance& Manager::EditParent() {
-    return *static_cast<Game::Instance*>(m_pkParent);
-}
+
+
 
 // Linux XP2 RVA 0x283eb90
 void Manager::Initialize(Game::IInstance* pkParent) {
@@ -934,13 +925,7 @@ void Manager::CheckAirbaseForeignContinent(const GameCore::Map::Plot::Instance* 
         TriggerBoost(kBoost, &player);
 }
 
-// Linux XP2 RVA 0x2842ed0
-void Manager::CheckCoastalCity(const GameCore::City::Instance* city, bool bCopiedCity,
-                               const GameCore::Definition::BoostReference& kBoost) {
-    if (bCopiedCity) return;
-    auto& player = Context::Globals::GetPlayer(city->GetOwner());
-    if (city->GetPlot()->IsCoastalLand(-1)) TriggerBoost(kBoost, &player);
-}
+
 
 // Linux XP2 RVA 0x2842f40
 void Manager::CheckForTwoUnitTypes(const GameCore::Unit::Instance* pkUnit,
@@ -1132,19 +1117,9 @@ void Manager::CheckNumArmies(const GameCore::Unit::Instance* unit,
 
 
 
-// Linux XP2 RVA 0x2843af0
-void Manager::CheckNumPolicies(GameCore::Player::Instance* player,
-                               const GameCore::Definition::BoostReference& kBoost) {
-    if (!player) return;
-    if (player->GetCulture().GetNumPolicySlots() >= kBoost->GetNumItems()) TriggerBoost(kBoost, player);
-}
 
-// Linux XP2 RVA 0x2843b50
-void Manager::CheckNumThemedBuildings(const GameCore::City::Instance* city, BuildingTypes,
-                                      const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(city->GetOwner());
-    if (player.GetStats().GetNumThemedBuildings() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
-}
+
+
 
 // Linux XP2 RVA 0x2843bb0
 void Manager::CheckNumTradeRoutes(const Player::CityID& origin, const Player::CityID&,
@@ -1154,12 +1129,7 @@ void Manager::CheckNumTradeRoutes(const Player::CityID& origin, const Player::Ci
         TriggerBoost(kBoost, &Context::Globals::GetPlayer(origin.GetOwner()));
 }
 
-// Linux XP2 RVA 0x2843c30
-void Manager::CheckNumWonders(const GameCore::City::Instance* city, BuildingTypes,
-                              const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(city->GetOwner());
-    if (player.GetStats().GetNumWonders() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
-}
+
 
 // Linux XP2 RVA 0x2843c90
 void Manager::CheckWonderPastEra(const GameCore::City::Instance* city, BuildingTypes building,
@@ -1211,26 +1181,11 @@ void Manager::CheckNumCityStatesMet(GameCore::Player::Instance* first, GameCore:
     if (second->GetDiplomacy().GetNumMinorsMet() >= kBoost->GetNumItems()) TriggerBoost(kBoost, second);
 }
 
-// Linux XP2 RVA 0x2843fb0
-void Manager::CheckNumCityStatesSuzerain(GameCore::Player::Instance* player,
-                                         const GameCore::Definition::BoostReference& kBoost) {
-    if (player && player->GetInfluence().CountTributaries() >= kBoost->GetNumItems()) TriggerBoost(kBoost, player);
-}
 
-// Linux XP2 RVA 0x2844010
-void Manager::CheckUniqueSpecialtyDistricts(PlayerTypes ePlayer,
-                                            const GameCore::Definition::BoostReference& kBoost) {
-    const int iNumRequired = kBoost->GetNumItems();
-    auto& player = Context::Globals::GetPlayer(ePlayer);
-    const int iUniqueNum = player.GetStats().GetNumUniqueDistrictsCompleted(true);
-    if (iUniqueNum >= iNumRequired) TriggerBoost(kBoost, &player);
-}
 
-// Linux XP2 RVA 0x2844070
-void Manager::CheckNationalPark(PlayerTypes ePlayer, PlotCoord,
-                                const GameCore::Definition::BoostReference& kBoost) {
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(ePlayer));
-}
+
+
+
 
 // Linux XP2 RVA 0x28440a0
 void Manager::CheckNumCitiesFollowingYourReligion(ReligionTypes religion,
@@ -1243,13 +1198,7 @@ void Manager::CheckNumCitiesFollowingYourReligion(ReligionTypes religion,
     if (iUniqueNum >= iNumRequired) TriggerBoost(kBoost, &player);
 }
 
-// Linux XP2 RVA 0x2844120
-void Manager::CheckTurnNumber(const GameCore::Player::Instance* player,
-                              const GameCore::Definition::BoostReference& kBoost) {
-    const int iTurnRequired = kBoost->GetNumItems();
-    const int iCurrentTurn = GetParent().GetCurrentGameTurn();
-    if (iCurrentTurn >= iTurnRequired) TriggerBoost(kBoost, &Context::Globals::GetPlayer(player->GetID()));
-}
+
 
 // Linux XP2 RVA 0x2844180
 void Manager::CheckResourceRevealed(const GameCore::Player::Instance* player,
@@ -1313,13 +1262,7 @@ void Manager::OnBuildingConstructed(const GameCore::City::Instance* city, Buildi
     TriggerBoost(kBoost, &Context::Globals::GetPlayer(city->GetOwner()));
 }
 
-// Linux XP2 RVA 0x2844540
-void Manager::OnCampDestroyed(ImprovementTypes camp, const GameCore::Unit::Instance* unit,
-                              const GameCore::Definition::BoostReference& kBoost) {
-    const auto barbarianCamp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
-    if (camp != barbarianCamp) return;
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
-}
+
 
 // Linux XP2 RVA 0x28445a0
 void Manager::OnCityPopulationChanged(const GameCore::City::Instance* city, int,
@@ -1330,13 +1273,7 @@ void Manager::OnCityPopulationChanged(const GameCore::City::Instance* city, int,
     if (population >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
 }
 
-// Linux XP2 RVA 0x2844630
-void Manager::OnCivsMet(GameCore::Player::Instance* first, GameCore::Player::Instance* second,
-                        const GameCore::Definition::BoostReference& kBoost) {
-    if (!first->IsMajor() || !second->IsMajor()) return;
-    TriggerBoost(kBoost, first);
-    TriggerBoost(kBoost, second);
-}
+
 
 // Linux XP2 RVA 0x2844690
 void Manager::OnDOW(const GameCore::Player::Instance* initiator, const GameCore::Player::Instance* target,
@@ -1427,19 +1364,9 @@ void Manager::PlayerResourceCheck(GameCore::Player::Instance* player, ResourceTy
     }
 }
 
-// Linux XP2 RVA 0x2844b60
-void Manager::OnResearchedTech(PlayerTypes player, TechTypes tech,
-                               const GameCore::Definition::BoostReference& kBoost) {
-    if (!kBoost->GetBoostingTechReference() || kBoost->GetBoostingTechReference()->GetCollectionIndex() != static_cast<uint32_t>(tech)) return;
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(player));
-}
 
-// Linux XP2 RVA 0x2844bc0
-void Manager::OnCulturvatedCivic(PlayerTypes player, CivicTypes civic,
-                                 const GameCore::Definition::BoostReference& kBoost) {
-    if (!kBoost->GetBoostingCivicReference() || kBoost->GetBoostingCivicReference()->GetCollectionIndex() != static_cast<uint32_t>(civic)) return;
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(player));
-}
+
+
 
 // Linux XP2 RVA 0x2844c20
 void Manager::OnPolicyEnacted(GameCore::Player::Instance* player, PolicyTypes policy,
@@ -1451,23 +1378,11 @@ void Manager::OnPolicyEnacted(GameCore::Player::Instance* player, PolicyTypes po
     if (std::strcmp(boostSlotType, definition->GetGovernmentSlotType()) == 0) TriggerBoost(kBoost, player);
 }
 
-// Linux XP2 RVA 0x2844ca0
-void Manager::TriggerFromPlayer(PlayerTypes ePlayer, const GameCore::Definition::BoostReference& kBoost) {
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(ePlayer));
-}
 
-// Linux XP2 RVA 0x2844cd0
-void Manager::TriggerFromPlot(const GameCore::Map::Plot::Instance* plot,
-                              const GameCore::Definition::BoostReference& kBoost) {
-    if (plot->GetOwner() == PlayerTypes(-1)) return;
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(plot->GetOwner()));
-}
 
-// Linux XP2 RVA 0x2844d20
-void Manager::TriggerFromUnit(const GameCore::Unit::Instance* unit,
-                              const GameCore::Definition::BoostReference& kBoost) {
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
-}
+
+
+
 
 // Linux XP2 RVA 0x2844d50
 void Manager::OnUnitCreated(const GameCore::Unit::Instance* unit,
@@ -1482,25 +1397,11 @@ void Manager::OnUnitCreated(const GameCore::Unit::Instance* unit,
     TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
 }
 
-// Linux XP2 RVA 0x2844e40
-void Manager::OnArtifactExtracted(GameCore::Unit::Instance* unit,
-                                  const GameCore::Definition::BoostReference& kBoost) {
-    TriggerBoost(kBoost, &Context::Globals::GetPlayer(unit->GetOwner()));
-}
 
-// Linux XP2 RVA 0x2844e70
-void Manager::OnHaveMajorityReligion(GameCore::City::Instance* city, ReligionTypes,
-                                     const GameCore::Definition::BoostReference& kBoost) {
-    auto& player = Context::Globals::GetPlayer(city->GetOwner());
-    if (player.GetReligion().GetReligionInMajorityOfCities() != ReligionTypes(-1)) TriggerBoost(kBoost, &player);
-}
 
-// Linux XP2 RVA 0x2844ec0
-void Manager::OnContinentDiscovered(PlayerTypes player, ContinentTypes,
-                                    const GameCore::Definition::BoostReference& kBoost) {
-    auto& current = Context::Globals::EditPlayer(player);
-    if (current.HasFoundAnyNewContinent()) TriggerBoost(kBoost, &current);
-}
+
+
+
 
 // Linux XP2 RVA 0x2844f00
 void Manager::HaveAllianceLevelNum(PlayerTypes first, PlayerTypes second,

@@ -37,22 +37,11 @@ void RemoveFeature::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dc72e0
-RemoveFeature * RemoveFeature::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_RemoveFeature.cpp",
-        35, 51, 0) RemoveFeature();
-}
 
-// Linux XP2 RVA 0x2dc7350
-UnitOperationTypes RemoveFeature::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dc7380
-RemoveFeature::RemoveFeature() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2dc73b0
 void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit,

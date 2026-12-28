@@ -24,9 +24,7 @@ MakeDemand* MakeDemand::Create(Types::Type eStatementTypeID, PlayerTypes eFromPl
 // Linux XP2 RVA 0x291b440
 void MakeDemand::Register() { Manager::Register(Types::Type::MAKE_DEMAND, &MakeDemand::Create); }
 
-// Linux XP2 RVA 0x291b310
-MakeDemand::MakeDemand(Types::Type eType)
-    : MakeDeal(eType) {}
+
 
 // Linux XP2 RVA 0x291b3a0
 MakeDemand* MakeDemand::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, const Deal::Instance& kDeal, Deal::ProposalAction eAction, Deal::ProposalAction eRespondingToAction) {

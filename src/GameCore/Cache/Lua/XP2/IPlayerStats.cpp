@@ -3,6 +3,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP2/IPlayerStats.cpp.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -36,24 +37,12 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// Linux XP2 RVA 0x2814290
-int32 IPlayerStats::lGetHasRevivedPlayer(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetHasRevivedPlayer);
-}
 
-// Linux XP2 RVA 0x2814260
-int32 IPlayerStats::lGetScienceVictoryPoints(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetScienceVictoryPoints);
-}
 
-// Linux XP2 RVA 0x2814270
-int32 IPlayerStats::lGetScienceVictoryPointsPerTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetScienceVictoryPointsPerTurn);
-}
 
-// Linux XP2 RVA 0x2814280
-int32 IPlayerStats::lGetScienceVictoryPointsTotalNeeded(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetScienceVictoryPointsTotalNeeded);
-}
+
+
+
+
 
 } // namespace GameCore::Cache::Lua::XP2

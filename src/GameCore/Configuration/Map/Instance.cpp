@@ -61,12 +61,7 @@ void Instance::Initialize(Data::TypedVariantMap& kParent) {
     BindEntries();
 }
 
-// Linux XP2 RVA 0x28ea2d0
-void Instance::Reset() {
-    if (!m_pkVariants) return;
-    m_pkVariants->Clear(nullptr);
-    BindEntries();
-}
+
 
 // Linux XP2 RVA 0x28ea3e0
 bool Instance::IsRandomMapScript() const {

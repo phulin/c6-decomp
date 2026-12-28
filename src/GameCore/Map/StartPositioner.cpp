@@ -40,10 +40,7 @@ namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d0e820
-void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Instance & region, bool major) {
-    SubdivideRegion(region, major);
-}
+
 
 } // namespace GameCore::Map
 
@@ -256,12 +253,7 @@ StartPositioner::StartPositioner(Map::Instance* map) : m_map(map) {
     Uninitialize();
 }
 
-// Linux XP2 RVA 0x2d0e160
-unsigned StartPositioner::GetTotalMajorRegionFertility() const {
-    unsigned total = 0;
-    for (const auto& region : m_MajorStartRegions) total += region.GetFertility();
-    return total;
-}
+
 
 // Linux XP2 RVA 0x2d0cde0
 void StartPositioner::Uninitialize() {
@@ -295,12 +287,7 @@ void StartPositioner::MarkMajorRegionUsed(int iIndex) {
     m_MajorStartRegions[iIndex].SetUsed(true);
 }
 
-// Linux XP2 RVA 0x2d0e110
-unsigned int StartPositioner::GetTotalMapFertility() const {
-    unsigned total = 0;
-    for (const auto& area : m_ContinentInfo) total += area.m_uiFertility;
-    return total;
-}
+
 
 // Linux XP2 RVA 0x2d0e020
 int StartPositioner::GetTotalOceanStartCandidates(bool bWaterMap) const {
@@ -423,11 +410,7 @@ GameCore::Map::StartPosInfo StartPositioner::GetStartPosInfo(int iPlot) const {
     return StartPosInfo::None();
 }
 
-// Linux XP2 RVA 0x2d0f5b0
-GameCore::Map::StartPosType StartPositioner::GetStartPosType(int iPlot) const {
-    const auto found = m_StartPositions.find(iPlot);
-    return found != m_StartPositions.end() ? found->second.m_eType : StartPosType::NONE;
-}
+
 
 // Linux XP2 RVA 0x2d0edd0
 bool StartPositioner::IsTooCloseToRegionEdge(const GameCore::Map::Plot::Instance* pkPlot,
@@ -456,46 +439,9 @@ bool StartPositioner::IsTooCloseToRegionEdge(const GameCore::Map::Plot::Instance
 
 }
 
-// Linux XP2 RVA 0x2d0eee0
-int StartPositioner::GetRegionEdgePenalty(const GameCore::Map::Plot::Instance* pkPlot,
-                                          int iMajorIndex) const {
-    int iPenalty = 0;
-    if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) return iPenalty;
-    GameCore::Map::StartRegion::Instance region = m_MajorStartRegions[iMajorIndex];
-    const int x = (region.GetBoundaries().m_iEastEdge + region.GetBoundaries().m_iWestEdge) / 2;
-    const int y = (region.GetBoundaries().m_iNorthEdge + region.GetBoundaries().m_iSouthEdge) / 2;
-    GameCore::PlotCoord midpoint(x, y);
-    if (midpoint.y == region.GetBoundaries().m_iNorthEdge ||
-        midpoint.x == region.GetBoundaries().m_iEastEdge) return 100;
-    const int dy = (10 * (pkPlot->GetY() - midpoint.y)) /
-                   (region.GetBoundaries().m_iNorthEdge - midpoint.y);
-    const int dx = (10 * (pkPlot->GetX() - midpoint.x)) /
-                   (region.GetBoundaries().m_iEastEdge - midpoint.x);
-    iPenalty = std::abs(dy) + std::abs(dx);
-    return iPenalty;
-}
 
-// Linux XP2 RVA 0x2d0f040
-int StartPositioner::GetTooCloseFertilityPenalty(const GameCore::Map::Plot::Instance* pkPlot,
-                                                 int iMajorIndex) const {
-    int zone = GameCore::Context::Globals::GetParameters()->START_DISTANCE_FERTILITY_EXCLUSION_ZONE();
-    int maximum = 0;
-    const StartPosMap& positions = GetStartPositions();
-    for (const auto& start : positions) {
-        const int startIndex = start.first;
-        const GameCore::Map::IInstance& map = GameCore::Map::GetInstance();
-        const int plotIndex = pkPlot->GetIndex();
-        const int distance = map.GetPlotDistance(startIndex, plotIndex);
-        if (iMajorIndex < 0 || iMajorIndex > int(m_MajorStartRegions.size())) zone /= 2;
-        int iThisCivPenalty = 0;
-        if (distance == zone + 2) iThisCivPenalty = 25;
-        else if (distance == zone + 1) iThisCivPenalty = 50;
-        else if (distance == zone) iThisCivPenalty = 75;
-        else if (distance < zone) return 100;
-        if (iThisCivPenalty > maximum) maximum = iThisCivPenalty;
-    }
-    return maximum;
-}
+
+
 
 // Linux XP2 RVA 0x2d0e240
 unsigned int StartPositioner::GetPlotFertility(const GameCore::Map::Plot::Instance* pkPlot,
@@ -740,9 +686,7 @@ int StartPositioner::FindLargestLandmass() const {
 
 namespace GameCore {
 
-// Linux XP2 RVA 0x2d130f0
-ContinentStartInfo::ContinentStartInfo()
-    : m_eContinent(static_cast<ContinentTypes>(-1)), m_iLandmassID(~0u), m_uiFertility(0), m_iPlotCount(0) {}
+
 
 } // namespace GameCore
 
@@ -846,14 +790,7 @@ void StartPositioner::ChopIntoTwoRegions(bool bTaller,
     kFirstRegion.SetFertility(score);
 }
 
-// Linux XP2 RVA 0x2d0ec90
-void StartPositioner::ChopIntoThreeRegions(bool bTaller,
-                                           GameCore::Map::StartRegion::Instance& kFirstRegion,
-                                           GameCore::Map::StartRegion::Instance& kSecondRegion,
-                                           GameCore::Map::StartRegion::Instance& kThirdRegion) {
-    ChopIntoTwoRegions(bTaller, kFirstRegion, kSecondRegion, 33);
-    ChopIntoTwoRegions(bTaller, kSecondRegion, kThirdRegion, 50);
-}
+
 
 // Linux XP2 RVA 0x2d0e830
 void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& kRegion, bool bMajor) {

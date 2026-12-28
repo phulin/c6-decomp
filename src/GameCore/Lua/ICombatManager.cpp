@@ -26,8 +26,7 @@ void ICombatManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lCanAttackTarget, "CanAttackTarget");
 }
 
-// Linux XP2 RVA 0x2ce9850
-const char * ICombatManager::GetInstanceName() { return "CombatManager"; }
+
 
 } // namespace GameCore::Lua
 

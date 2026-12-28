@@ -8,13 +8,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cb7940
-void IGameDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cb79b0
-int32 IGameDiplomacy::lSetAlliesShareVisFlag(lua_State * L) {
-    return BasicLuaMethod(L, &Game::DiplomaticRelations::SetAlliesShareVisFlag);
-}
+
+
 
 // Linux XP2 RVA 0x2cb78d0
 void IGameDiplomacy::Register(lua_State* L) {

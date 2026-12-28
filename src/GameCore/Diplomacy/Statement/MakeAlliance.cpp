@@ -36,14 +36,8 @@ void MakeAlliance::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x291a8f0
 void MakeAlliance::Register() { Manager::Register(Types::Type::MAKE_ALLIANCE, &MakeAlliance::Create); }
 
-// Linux XP2 RVA 0x291a6f0
-MakeAlliance::MakeAlliance(Types::Type eType)
-    : ProposeAction(eType) {}
 
-// Linux XP2 RVA 0x291a710
-MakeAlliance::MakeAlliance(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
-    : ProposeAction(eType, eFromPlayer, eToPlayer) {
-    m_pkProposedAction = Action::SetAllied::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
-}
+
+
 
 } // namespace GameCore::Diplomacy::Statement

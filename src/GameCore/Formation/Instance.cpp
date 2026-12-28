@@ -62,11 +62,7 @@ T GetFormationsMoves(const GameCore::Player::Units & kUnits, const UnitIDList & 
     return minimum > escort ? minimum : escort;
 }
 
-// Linux XP2 RVA 0x2424880
-GameCore::IDType Instance::GetUnitID(uint uiIndex) const {
-    const auto & kUnitIDList = m_kUnitIDList.get();
-    return uiIndex < kUnitIDList.size() ? kUnitIDList[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
-}
+
 
 // Linux XP2 RVA 0x293b6f0
 Instance::Instance()
@@ -282,16 +278,7 @@ uint Instance::GetUnits(GameCore::Unit::InstanceArray * pkDest) const {
     return pkDest->size();
 }
 
-// Linux XP2 RVA 0x293cc70
-const GameCore::Unit::Instance * Instance::GetCombatUnit() const {
-    const GameCore::Unit::Instance* pkUnit = nullptr;
-    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
-    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
-        pkUnit = kUnits.Find(*it);
-        if (pkUnit->IsCombat()) break;
-    }
-    return pkUnit;
-}
+
 
 // Linux XP2 RVA 0x293ccf0
 GameCore::Unit::Instance * Instance::EditCombatUnit() {
@@ -323,15 +310,7 @@ bool Instance::IncludesUnitOfClass(GameCore::FormationClassTypes eFormation) con
     return false;
 }
 
-// Linux XP2 RVA 0x293ce80
-bool Instance::IncludesReligiousCombatUnits() const {
-    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
-    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
-        auto * pkUnit = kUnits.Find(*it);
-        if (pkUnit && pkUnit->GetReligion().GetReligiousStrength() > 0) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x293cef0
 void Instance::SetHasMovedIntoZOC(bool bHasMoved) {
@@ -417,18 +396,7 @@ void Instance::SyncMovesRemaining() { UpdateAttributes(); }
 // Linux XP2 RVA 0x293d410
 void Instance::UpdateTechUnlocks() { UpdateAttributes(); }
 
-// Linux XP2 RVA 0x293d420
-bool Instance::GetIgnoreCost() const {
-    bool ignoreCost = true;
-    const GameCore::Player::Units & kUnits = m_pPlayer->GetUnits();
-    for (auto it = m_kUnitIDList.get().begin(); it != m_kUnitIDList.get().end(); ++it) {
-        const auto * pkUnit = kUnits.Find(*it);
-        if (!pkUnit) continue;
-        if (!pkUnit->GetIgnoreTerrainCost()) ignoreCost = false;
-        else if (pkUnit->GetMovementModifiers().HasEscortMobility()) return true;
-    }
-    return ignoreCost;
-}
+
 
 // Linux XP2 RVA 0x293d4d0
 bool Instance::GetIgnoreCost(GameCore::TerrainTypes eTerrainType) const {
@@ -513,12 +481,7 @@ const GameCore::Map::Plot::Instance * Instance::GetPathFirstPlot() const {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x293d970
-const GameCore::Map::Plot::Instance * Instance::GetPathLastPlot() const {
-    if (!m_kLastPath.get().size()) return nullptr;
-    const auto & kNode = m_kLastPath.get().front();
-    return GameCore::Context::Globals::GetMap()->GetPlotCheckInvalid(kNode.m_iX, kNode.m_iY);
-}
+
 
 // Linux XP2 RVA 0x293d9c0
 const GameCore::Formation::PathNode * Instance::GetPathFirstNode() const {
@@ -530,11 +493,7 @@ const GameCore::Formation::PathNode * Instance::GetPathFirstNode() const {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x293da00
-const GameCore::Formation::PathNode * Instance::GetPathLastNode() const {
-    if (!m_kLastPath.get().size()) return nullptr;
-    return static_cast<const PathNode *>(&m_kLastPath.get().front());
-}
+
 
 // Linux XP2 RVA 0x293da40
 void Instance::PostAutoArchiveCreate() {
@@ -584,8 +543,6 @@ GameCore::ReligionTypes Instance::GetReligionType() const {
 
 
 
-// Linux XP2 RVA 0x293ce70
-bool GameCore::Formation::Instance::IncludesRangedCombatUnits() const { return m_bIsRangedCombat.get(); }
 
 
 
@@ -597,8 +554,8 @@ bool GameCore::Formation::Instance::IncludesRangedCombatUnits() const { return m
 
 
 
-// Linux XP2 RVA 0x293da30
-const GameCore::Pathfinder::ResultNodeArray & GameCore::Formation::Instance::GetPathNodeArray() const { return m_kLastPath.get(); }
+
+
 
 namespace GameCore::Formation {
 

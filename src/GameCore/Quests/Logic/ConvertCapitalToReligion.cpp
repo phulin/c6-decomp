@@ -23,8 +23,7 @@ void ConvertCapitalToReligion::SubscribeToSignals_Impl() {
         Message::Slot(this, &ConvertCapitalToReligion::OnCityChangesReligion));
 }
 
-// Linux XP2 RVA 0x2c967c0
-void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+
 
 
 

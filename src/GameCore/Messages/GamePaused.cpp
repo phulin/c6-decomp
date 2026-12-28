@@ -58,15 +58,9 @@ void GamePaused::SetFromBufferBody(Serialization::IStream& kStream) {
     kStream >> m_gamePaused;
 }
 
-// Linux XP2 RVA 0x2d231b0
-const char * GamePaused::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d231e0
-BaseMessage* GamePaused::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GamePaused.h",
-                28, 51, 0) GamePaused();
-}
+
+
 
 } // namespace GameCore::Messages
 

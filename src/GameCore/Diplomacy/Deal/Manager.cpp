@@ -242,14 +242,7 @@ const DealArray& Manager::GetPlayerDeals(PlayerTypes ePlayer) {
     return ms_kEmptyDeals.m_aDeals;
 }
 
-// Linux XP2 RVA 0x2c740f0
-bool Manager::PlayersHaveDeal(PlayerTypes ePlayer, PlayerTypes otherPlayer) {
-    const DealArray& deals = GetPlayerDeals(ePlayer);
-    for (const Instance* kPlayerDeal : deals) {
-        if (kPlayerDeal->GetOtherPlayer(ePlayer) == otherPlayer) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2c74150
 DealArray* Manager::EditPlayerDeals(PlayerTypes ePlayer) {
@@ -308,10 +301,7 @@ void Manager::AddDeal(DealRef& kDeal) {
     if (DealArray* deals = EditPlayerDeals(pkDeal->GetPlayer2())) deals->push_back(pkDeal);
 }
 
-// Linux XP2 RVA 0x2c745b0
-void Manager::RemoveDeal(Instance* pkDeal) {
-    _INTERNAL::RemoveDeal(pkDeal);
-}
+
 
 // Linux XP2 RVA 0x2c745c0
 ItemRef Manager::CreateDealItem(Item::Types eType) {
@@ -608,15 +598,7 @@ void Manager::PrepareDealFromStatement(PlayerTypes eFromPlayer, PlayerTypes eToP
     SetWorkingDeal(Direction::INCOMING, eToPlayer, eFromPlayer, kDeal);
 }
 
-// Linux XP2 RVA 0x2c75550
-ProposalAction Manager::CreateDiplomacySession(ProposalAction eAction, const Instance& kDeal,
-                                               PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    Statement::MakeDeal* pkStatement = Statement::MakeDeal::Create(eFromPlayer, eToPlayer, kDeal, eAction, ProposalAction::NONE);
-    if (!Diplomacy::Manager::RequestSession(pkStatement))
-        Reporting::Event::Send(0x34ef1bb7, static_cast<int>(eFromPlayer),
-                              static_cast<int>(eToPlayer), static_cast<int>(eAction));
-    return ProposalAction::PENDING;
-}
+
 
 // Linux XP2 RVA 0x2c755b0
 bool Manager::Read(Serialization::IStream& loadFrom) {

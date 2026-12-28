@@ -19,8 +19,7 @@ void IMapImprovementBuilder::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lCanHaveImprovement, "CanHaveImprovement");
 }
 
-// Linux XP2 RVA 0x2ce9160
-const char * IMapImprovementBuilder::GetInstanceName() { return "ImprovementBuilder"; }
+
 
 // Linux XP2 RVA 0x2cc6a60
 int32 IMapImprovementBuilder::lSetImprovementType(lua_State* L) {

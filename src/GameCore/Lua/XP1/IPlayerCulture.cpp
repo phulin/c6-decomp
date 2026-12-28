@@ -23,9 +23,6 @@ void IPlayerCulture::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetPolicyToUnlock");
 }
 
-// Linux XP2 RVA 0x2ceaba0
-int32 IPlayerCulture::lGetPolicyToUnlock(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Culture::GetPolicyToUnlock);
-}
+
 
 } // namespace GameCore::Lua::XP1

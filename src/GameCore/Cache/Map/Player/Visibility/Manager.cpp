@@ -37,11 +37,7 @@ void Manager::Initialize(uint uiPlotCount, uint uiGridWidth) {
     m_uiPlotCount = uiPlotCount;
 }
 
-// Linux XP2 RVA 0x27f56a0
-void Manager::Destroy() {
-    m_aAllocatedPlayerVisibility.clear();
-    m_bIsInitialized = false;
-}
+
 
 // Linux XP2 RVA 0x27f5b00
 void Manager::Uninitialize() {
@@ -77,29 +73,17 @@ const int * Manager::GetPlayerToIndex() const {
     return GameCore::Cache::Player::Manager::GetInstance().GetPlayerToIndex();
 }
 
-// Linux XP2 RVA 0x2c91eb0
-bool Manager::IsValid(int iX, int iY) const {
-    return unsigned(iX) < m_uiGridWidth && unsigned(iY) < m_uiGridHeight;
-}
 
-// Linux XP2 RVA 0x2c91f10
-bool Manager::IsValid(uint uiPlotIndex) const {
-    return uiPlotIndex < m_uiGridWidth * m_uiGridHeight;
-}
+
+
 
 } // namespace GameCore::Cache::Map::Player::Visibility
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
-// Linux XP2 RVA 0x2c91ee0
-bool Manager::IsValid(GameCore::PlotCoord kLocation) const {
-    return unsigned(kLocation.x) < m_uiGridWidth && unsigned(kLocation.y) < m_uiGridHeight;
-}
 
-// Linux XP2 RVA 0x2722790
-bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
-    return unsigned(ePlayer) < 64 && GetPlayerToIndex()[int(ePlayer)] != -1;
-}
+
+
 
 // Linux XP2 RVA 0x27f5ab0
 void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
@@ -172,14 +156,8 @@ namespace GameCore::Cache::Map::Player::Visibility {
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
-// Linux XP2 RVA 0x2c91f30
-bool Manager::IsVisibleToAnyHuman(int iX, int iY) const {
-    return IsVisibleToAnyHuman(iX + (iY * m_uiGridWidth));
-}
 
-// Linux XP2 RVA 0x2c91f50
-bool Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
-    return IsVisibleToAnyPlayer(iX + (iY * m_uiGridWidth));
-}
+
+
 
 } // namespace GameCore::Cache::Map::Player::Visibility

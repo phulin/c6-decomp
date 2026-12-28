@@ -101,5 +101,5 @@ void Instance::AwardCounterYield(GameCore::Unit::Instance* pkUnit, GameCore::Pla
 } // namespace GameCore::Rules::Espionage::Shared
 
 namespace GameCore::Rules::Espionage::Shared {
-Instance::Instance() = default;
+
 }

@@ -98,9 +98,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "au/GameCore/Player/TurnManager.cpp.h"
 
-// Linux XP2 RVA 0x2ba0b40
-void GameCore::Player::TurnManager::Uninitialize() {
-}
+
 
 
 
@@ -322,5 +320,5 @@ void TurnManager::DoSetTurnComplete(GameCore::Events::TurnRequest::RequestSubTyp
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
-TurnManager::~TurnManager() = default;
+
 }

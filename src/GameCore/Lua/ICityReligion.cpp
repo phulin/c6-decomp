@@ -8,8 +8,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca6320
-void ICityReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2ca6330
 const char * ICityReligion::GetTypeName() { return "CityReligion"; }
@@ -53,10 +52,7 @@ int32 ICityReligion::lRemoveOtherReligions(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2ca6340
-int32 ICityReligion::lGetMajorityReligion(lua_State* L) {
-    return BasicLuaMethod(L, &City::Religion::GetMajorityReligion);
-}
+
 
 // Linux XP2 RVA 0x2ca6120
 int32 ICityReligion::lAddOneFollower(lua_State* L) {
@@ -97,9 +93,6 @@ int32 ICityReligion::lRemovePressureOneReligion(lua_State* L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca6350
-int32 ICityReligion::lGetActivePantheon(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::City::Religion::GetActivePantheon);
-}
+
 
 } // namespace GameCore::Lua

@@ -13,8 +13,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2a2d0
-ChooseTech::ChooseTech() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_TECH) {}
+
 
 // Linux XP2 RVA 0x2d2a320
 bool ChooseTech::IsExpired() const {

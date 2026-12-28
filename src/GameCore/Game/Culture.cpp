@@ -120,10 +120,7 @@ Culture::Culture()
 }
 
 
-// Linux XP2 RVA 0x2977aa0
-void Culture::InitializeNewGame() {
-    BuildCivics();
-}
+
 
 // Linux XP2 RVA 0x2977ab0
 void Culture::BuildCivics() {
@@ -302,10 +299,7 @@ bool Culture::HasCivic(CivicTypes eCivic) const {
 
 
 
-// Linux XP2 RVA 0x27467b0
-const CivicList & Culture::GetActiveCivics() const {
-    return m_vActiveCivics.get();
-}
+
 
 // Linux XP2 RVA 0x29783d0
 int Culture::GetCivicCost(CivicTypes eCivic, bool bBaseCostOnly) const {
@@ -561,18 +555,7 @@ void Culture::AddArtifactToBuilding(Unit::Instance * pkUnit) {
                            static_cast<int>(iGreatWorkIndex));
 }
 
-// Linux XP2 RVA 0x2978790
-int Culture::FindOrAddGreatWork(GreatWorkTypes eGreatWorkType) {
-    int i;
-    for (i = 0; i < static_cast<int>(m_kGreatWorks.get().size()); ++i) {
-        if (m_kGreatWorks.get()[static_cast<uint>(i)].m_eType == eGreatWorkType) return i;
-    }
-    GreatWork kWork;
-    kWork.m_eType = eGreatWorkType;
-    kWork.m_iTurnCreated = Game::Instance::Get().GetCurrentGameTurn();
-    m_kGreatWorks.edit().push_back(kWork);
-    return static_cast<int>(m_kGreatWorks.edit().size()) - 1;
-}
+
 
 // Linux XP2 RVA 0x29793c0
 GreatWorkTypes Culture::GetFreeGreatWorkForSlot(GreatPersonIndividualTypes eGreatPerson,

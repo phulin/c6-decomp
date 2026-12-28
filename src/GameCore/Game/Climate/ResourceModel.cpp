@@ -32,9 +32,6 @@ namespace GameCore::Game::Climate {
 
 
 
-// Linux XP2 RVA 0x2c87c60
-int ResourceModel::GetPlayerCarbonSequestered(GameCore::PlayerTypes ePlayer) const {
-    return ClimateData::GetPlayerCarbonSequestered(ePlayer);
-}
+
 
 } // namespace GameCore::Game::Climate

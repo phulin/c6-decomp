@@ -36,22 +36,14 @@ void ExtractArtifact::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d9d810
-ExtractArtifact * ExtractArtifact::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExtractArtifact.cpp",
-        41, 51, 0) ExtractArtifact();
-}
+
 
 // Linux XP2 RVA 0x2d9d850
 UnitOperationTypes ExtractArtifact::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
-// Linux XP2 RVA 0x2d9d880
-ExtractArtifact::ExtractArtifact() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
 
 // Linux XP2 RVA 0x2d9d8b0
 bool ExtractArtifact::CanStart(const GameCore::Unit::Instance * pkUnit,

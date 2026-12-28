@@ -37,8 +37,7 @@ void IHallofFame::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lLookupDataSet, "LookupDataSet");
 }
 
-// Linux XP2 RVA 0x2ce95e0
-const char * IHallofFame::GetInstanceName() { return "GameSummary"; }
+
 
 } // namespace GameCore::Lua
 

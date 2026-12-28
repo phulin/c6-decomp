@@ -36,15 +36,9 @@ namespace GameCore::Diplomacy::Statement {
 
 
 
-// Linux XP2 RVA 0x2918620
-void Instance::ProcessResultAction() {}
 
-// Linux XP2 RVA 0x2918080
-Instance::Instance()
-    : m_eType(Types::Type::NO_DIPLOMACY_TYPE), m_eSubType(SubTypes::Type::NONE), m_eInitiator(PlayerTypes::NO_PLAYER),
-      m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_idSession(~0u),
-      m_eFromPlayerMood(MoodTypes::Type::UNDEFINED), m_eToPlayerMood(MoodTypes::Type::UNDEFINED),
-      m_eResponseType(ResponseTypes::Type::NONE) {}
+
+
 
 // Linux XP2 RVA 0x29180d0
 Instance::Instance(Types::Type eType)

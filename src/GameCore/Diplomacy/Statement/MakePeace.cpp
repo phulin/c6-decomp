@@ -36,14 +36,8 @@ MakePeace* MakePeace::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
 // Linux XP2 RVA 0x291b680
 void MakePeace::Register() { Manager::Register(Types::Type::MAKE_PEACE, &MakePeace::Create); }
 
-// Linux XP2 RVA 0x291b480
-MakePeace::MakePeace(Types::Type eType)
-    : ProposeAction(eType) {}
 
-// Linux XP2 RVA 0x291b4a0
-MakePeace::MakePeace(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
-    : ProposeAction(eType, eFromPlayer, eToPlayer) {
-    m_pkProposedAction = Action::SetWarState::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), WarTypes::NO_WAR, false);
-}
+
+
 
 } // namespace GameCore::Diplomacy::Statement

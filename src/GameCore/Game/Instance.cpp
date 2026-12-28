@@ -106,10 +106,7 @@ bool Instance::IsFinalKindOf(uint uiType) const { return uiType == 0; }
 
 
 
-// Linux XP2 RVA 0x27a1060
-const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const {
-    return *m_pkAnalysisManager;
-}
+
 
 
 
@@ -219,15 +216,9 @@ GameEffects::Instance * Instance::GetGameEffects() {
     return m_GameEffects.get();
 }
 
-// Linux XP2 RVA 0x2661d40
-const GameEffects::Instance * Instance::GetGameEffects() const {
-    return m_GameEffects.get();
-}
 
-// Linux XP2 RVA 0x2661590
-const GameCore::Context::Instance & Instance::GetParent() const {
-    return *m_pkParent;
-}
+
+
 
 // Linux XP2 RVA 0x2660e70
 GameCore::Context::Instance & Instance::EditParent() {
@@ -267,11 +258,9 @@ bool GameCore::Game::Instance::IsInitialized() const { return m_Initialized; }
 
 
 
-// Linux XP2 RVA 0x2661e40
-void GameCore::Game::Instance::DoBeginTurn() {}
 
-// Linux XP2 RVA 0x26614d0
-void GameCore::Game::Instance::OnMapInitialized(GameCore::Map::Instance *) {}
+
+
 
 namespace GameCore::Game {
 
@@ -293,10 +282,7 @@ Instance::Instance(GameCore::Context::Instance * pkParent)
         GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME).GetBits());
 }
 
-// Linux XP2 RVA 0x1fe5240
-GameCore::IntRange Instance::GetRandNum(GameCore::IntRange iNum, const char * pszLog) {
-    return m_kSyncRandom.edit().Get(iNum, pszLog);
-}
+
 
 // Linux XP2 RVA 0x2660c10
 void Instance::CreateComponents() {
@@ -518,14 +504,7 @@ void Instance::InitializeLocalPlayer() {
     EditPlayerManager().InitializeLocalPlayer(kPlayer.GetID());
 }
 
-// Linux XP2 RVA 0x2661b40
-int Instance::GetNumPlayersAlive() const {
-    int count = 0;
-    for (auto * player : GameCore::Player::Manager::GetInstance().GetAlive()) {
-        count += player->IsBarbarian();
-    }
-    return count;
-}
+
 
 // Linux XP2 RVA 0x2661ba0
 void Instance::Update() {
@@ -591,22 +570,13 @@ void Instance::PostInitialize(bool bWasLoad) {
     GameCore::Game::Processor::PostInitialize(bWasLoad);
 }
 
-// Linux XP2 RVA 0x29fb730
-void Instance::SetCurrentGameTurn(int iTurn) {
-    CopyAssignment(m_iCurrentTurn, iTurn);
-}
 
 
 
-// Linux XP2 RVA 0x2cb53a0
-GameCore::Random::SeedType Instance::GetRandomSeed() const {
-    return m_kSyncRandom.get().GetSeed();
-}
 
-// Linux XP2 RVA 0x2cb5400
-void Instance::SetRandomSeed(GameCore::Random::SeedType newSeed) {
-    m_kSyncRandom.edit().Reseed(newSeed);
-}
+
+
+
 
 // Linux XP2 RVA 0x2661690
 bool Instance::RestoreVisualState() {

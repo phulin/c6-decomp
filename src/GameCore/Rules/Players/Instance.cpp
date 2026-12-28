@@ -48,19 +48,15 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Players/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2bf1410
-void GameCore::Rules::Players::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Players {
 
-// Linux XP2 RVA 0x2bf13b0
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 } // namespace GameCore::Rules::Players
 
-// Linux XP2 RVA 0x2bf13f0
-void GameCore::Rules::Players::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Players {
 
@@ -100,8 +96,7 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
-// Linux XP2 RVA 0x2bf2020
-uint Instance::GetID() const { return 0xe6f44243; }
+
 
 } // namespace GameCore::Rules::Players
 

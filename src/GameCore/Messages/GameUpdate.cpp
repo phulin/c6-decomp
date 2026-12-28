@@ -52,13 +52,7 @@ GameUpdate::GameUpdate(GameCore::PlayerTypes eFrom,
     Init(eFrom, m_bInitialTurnProcessing, uiPasses);
 }
 
-// Linux XP2 RVA 0x2d23450
-void GameUpdate::Init(GameCore::PlayerTypes eFrom,
-                      bool bInitialTurnProcessing, uint uiPasses) {
-    m_eFrom = eFrom;
-    m_uiPasses = uiPasses > 1 ? uiPasses : 1;
-    m_bInitialTurnProcessing = bInitialTurnProcessing;
-}
+
 
 // Linux XP2 RVA 0x2d23470
 void GameUpdate::Execute() const {
@@ -135,8 +129,7 @@ updateProcessed:
 
 const char* GameUpdate::ms_szIntanceName = "GameUpdate";
 
-// Linux XP2 RVA 0x2d23760
-const char * GameUpdate::GetInstanceName() { return ms_szIntanceName; }
+
 
 // Linux XP2 RVA 0x2d236b0
 void GameUpdate::PutInBufferBody(Serialization::OStream& kStream) const {
@@ -152,12 +145,7 @@ void GameUpdate::SetFromBufferBody(Serialization::IStream& kStream) {
     kStream >> m_bInitialTurnProcessing;
 }
 
-// Linux XP2 RVA 0x2d23790
-BaseMessage* GameUpdate::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GameUpdate.h",
-                27, 51, 0) GameUpdate();
-}
+
 
 } // namespace GameCore::Messages
 

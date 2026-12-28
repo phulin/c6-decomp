@@ -4,13 +4,9 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Map/Component/IInstance.cpp.h"
 
-// Linux XP2 RVA 0x2a426a0
-void GameCore::Map::Component::IInstance::DoTurn() {
-}
 
-// Linux XP2 RVA 0x2a426b0
-void GameCore::Map::Component::IInstance::Update() {
-}
+
+
 
 namespace GameCore::Map::Component {
 

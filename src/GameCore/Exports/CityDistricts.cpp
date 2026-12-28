@@ -25,19 +25,9 @@ void CityDistricts::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c7b9e0
-unsigned int CityDistricts::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c7b9f0
-unsigned int CityDistricts::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -88,14 +78,12 @@ int CityDistricts::GetNumDistricts(bool bIgnoreInternal, bool bMustBeComplete, b
         : m_pkCacheCityDistricts->GetNumDistricts(bIgnoreInternal, bMustBeComplete, bMustHavePopulationRequirement, bMustBeSpecialty);
 }
 
-// Linux XP2 RVA 0x2c7b980
-void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Constants1 *) {}
 
-// Linux XP2 RVA 0x2c7b990
-void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Variants1 *, bool) {}
+
+
 
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-CityDistricts::~CityDistricts() = default;
+
 }

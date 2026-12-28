@@ -89,13 +89,11 @@ bool Instance::IsFinalKindOf(uint type) const {
     return type == 0x8256dbe1;
 }
 
-// Linux XP2 RVA 0x2bd8920
-void Instance::Write(::Serialization::OStream &) {}
+
 
 } // namespace GameCore::Rules::Combat
 
-// Linux XP2 RVA 0x2bd8940
-void GameCore::Rules::Combat::Instance::InitializePostLoad() {}
+
 
 namespace GameCore::Rules::Combat {
 
@@ -114,8 +112,7 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2bd88a0
 Instance& Get() { return *ms_pkInstance; }
 
-// Linux XP2 RVA 0x2bd88e0
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2bd8910
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
@@ -129,8 +126,7 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
-// Linux XP2 RVA 0x2be25d0
-uint Instance::GetID() const { return 0x8256dbe1; }
+
 
 } // namespace GameCore::Rules::Combat
 
@@ -2447,26 +2443,9 @@ FixedPoint Instance::GetStrengthReductionForDamage(int iPercentDamaged,
     return xReduction;
 }
 
-// Linux XP2 RVA 0x2bdd140
-FixedPoint Instance::GetDistrictStrengthReductionForDamage(
-    int iPercentDamaged, int iStrengthReductionModifier, ::GameCore::Combat::Results* pkResults) {
-    return GetStrengthReductionForDamage(
-        iPercentDamaged, iStrengthReductionModifier,
-        Context::Globals::GetParameters()->COMBAT_WOUNDED_DISTRICT_DAMAGE_MULTIPLIER(), pkResults);
-}
 
-// Linux XP2 RVA 0x2bde1a0
-FixedPoint Instance::GetPopulationDefenseBoost(int iPopulation) {
-    FixedPoint xReturnValue(0);
-    int iPopulationPerStrengthBoost =
-        Context::Globals::GetParameters()->COMBAT_POPULATION_PER_STRENGTH();
-    if (iPopulationPerStrengthBoost != 0) {
-        xReturnValue = iPopulation;
-        xReturnValue = ::ceilf(
-            (xReturnValue / FixedPoint(iPopulationPerStrengthBoost)).AsFloat());
-    }
-    return xReturnValue;
-}
+
+
 
 // Linux XP2 RVA 0x2bd9100
 bool Instance::CanBypassOuterDefenses(const District::Instance* pkDistrict,
@@ -2568,10 +2547,7 @@ bool Instance::CanMeleeAttackOuterDefenses(const District::Instance* pkDistrict,
     return TestAdjacentEnemyUnits(pkDistrict, eUnitOwner, canAttackWalls);
 }
 
-// Linux XP2 RVA 0x2be0e50
-bool Instance::CanWMDStrikePlayer(PlayerTypes eAttackingPlayer, PlayerTypes eDefendingPlayer) {
-    return CanAttackPlayer(eAttackingPlayer, eDefendingPlayer, CombatTypes::NO_COMBAT);
-}
+
 
 
 // Linux XP2 RVA 0x2be0aa0

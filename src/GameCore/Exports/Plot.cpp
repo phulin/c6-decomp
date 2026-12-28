@@ -56,19 +56,9 @@ void Plot::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c929b0
-unsigned int Plot::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c929c0
-unsigned int Plot::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -98,7 +88,7 @@ void * Plot::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-Plot::~Plot() = default;
+
 }
 
 namespace GameCore::Exports {

@@ -13,13 +13,9 @@
 #include "GameCore/PlotCoord.hpp"
 #include "au/GameCore/Map/Region/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2d02890
-void GameCore::Map::Region::Instance::Reset() {
-}
 
-// Linux XP2 RVA 0x2d02a00
-void GameCore::Map::Region::Instance::Uninitialize() {
-}
+
+
 
 namespace GameCore::Map::Region {
 
@@ -28,10 +24,7 @@ namespace GameCore::Map::Region {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d029f0
-void Region::Instance::Initialize(GameCore::IDType id) {
-    m_id = id;
-}
+
 
 // Linux XP2 RVA 0x2d02a10
 void Region::Instance::ChangePlotCount(int delta) {
@@ -79,10 +72,7 @@ void Region::Instance::BreakLinkTo(GameCore::IDType region) {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d02b60
-GameCore::IDType Region::Instance::GetLink(uint link) const {
-    return m_joinedRegions[link];
-}
+
 
 } // namespace GameCore::Map
 

@@ -9,6 +9,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP2/IPlayerCulture.cpp.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -42,10 +43,7 @@ void IPlayerCulture::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// Linux XP2 RVA 0x2813810
-int32 IPlayerCulture::lIsEverAutoThemable(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::IsEverAutoThemable);
-}
+
 
 } // namespace GameCore::Cache::Lua::XP2
 

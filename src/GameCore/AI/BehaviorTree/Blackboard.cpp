@@ -109,29 +109,11 @@ void Blackboard::CleanJobs() {
     }
 }
 
-// Linux XP2 RVA 0x26c4920
-int Blackboard::AddJobs(::Platform::Job* jobs) {
-    JobHolder entry;
-    entry.JobNumber = m_jobIndex++;
-    entry.Turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    entry.Jobs = jobs;
-    m_jobs.push_back(entry);
-    return entry.JobNumber;
-}
 
-// Linux XP2 RVA 0x26c4990
-::Platform::Job * Blackboard::GetJobs(int jobNumber) {
-    for (const auto& entry : m_jobs)
-        if (entry.JobNumber == jobNumber) return entry.Jobs;
-    return nullptr;
-}
 
-// Linux XP2 RVA 0x26c4270
-AutoVariableString Blackboard::toString() const {
-    AutoVariableString result;
-    result.reserve(0x40);
-    return result;
-}
+
+
+
 
 // Linux XP2 RVA 0x26c38f0
 void Blackboard::Write(Serialization::OStream& stream) const {

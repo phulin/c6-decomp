@@ -70,15 +70,9 @@ void Power::Update(const GameCore::Cache::City::EventStream::Entry & kEventData)
         m_kValues = kEventData.m_kPower.m_kValues;
 }
 
-// Linux XP2 RVA 0x277e970
-bool Power::IsFullyPoweredByActiveProject() const {
-    return m_kValues.m_kVariants.m_bFullyPoweredByActiveProject;
-}
 
-// Linux XP2 RVA 0x277e9d0
-GameCore::Cache::City::Instance * Power::GetCity() const {
-    return m_pkParent;
-}
+
+
 
 
 
@@ -101,30 +95,17 @@ void Power::Update(const GameCore::City::Power * pkPower, bool bUpdateChildObjec
 
 
 
-// Linux XP2 RVA 0x277e9a0
-const GameCore::Cache::City::Power::TemporaryPowerSourceList & Power::GetTemporaryPowerSources() const {
-    return m_kValues.m_vTemporaryPowerSources;
-}
 
 
 
-// Linux XP2 RVA 0x277e9f0
-const GameCore::Cache::City::Power::RequiredPowerSourceList & Power::GetRequiredPowerSources() const {
-    return m_kValues.m_vRequiredPowerSources;
-}
 
 
 
-// Linux XP2 RVA 0x277ea30
-const GameCore::Cache::City::Power::GeneratedPowerSourceList & Power::GetGeneratedPowerSources() const {
-    return m_kValues.m_vGeneratedPowerSources;
-}
 
-// Linux XP2 RVA 0x271cd10
-void Power::Check(const GameCore::City::Power * pkPower, const GameCore::Cache::City::Power::Values & kValues) {
-    Values scratch;
-    Fill(pkPower, scratch);
-}
+
+
+
+
 
 // Linux XP2 RVA 0x271cd60
 GameCore::FixedPoint Power::CountFreePowerBySource(GameCore::FreePowerSourceTypes eSource) const {

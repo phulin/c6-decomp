@@ -17,30 +17,15 @@
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27a48e0
-int Governors::GetGovernorPoints() const {
-    return m_kValues.m_iGovernorPoints;
-}
 
-// Linux XP2 RVA 0x27a4940
-bool Governors::CanAppoint() const {
-    return m_kValues.m_bCanAppoint;
-}
 
-// Linux XP2 RVA 0x27a4950
-bool Governors::CanPromote() const {
-    return m_kValues.m_bCanPromote;
-}
 
-// Linux XP2 RVA 0x27a4960
-int Governors::GetGovernorPointsSpent() const {
-    return m_kValues.m_iGovernorPointsSpent;
-}
 
-// Linux XP2 RVA 0x27a49c0
-const int Governors::GetBaseTurnsUntilEstablished() const {
-    return m_kValues.m_iBaseTurnsToEstablish;
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x27d7800
 Governors::Governors(GameCore::Cache::Player::Instance * pkPlayer)

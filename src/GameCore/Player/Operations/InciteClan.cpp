@@ -34,27 +34,13 @@
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x26a5960
-InciteClan::InciteClan() {
-    m_eOperationType = Types::TypeHash::INCITE_CLAN;
-}
 
-// Linux XP2 RVA 0x26a5f70
-bool InciteClan::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
-    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
-    pkRequest->EditParameters() = kParameters;
-    return true;
-}
 
-// Linux XP2 RVA 0x26a60e0
-bool InciteClan::Write(::Serialization::OStream & saveTo) const {
-    return true;
-}
 
-// Linux XP2 RVA 0x26a60f0
-bool InciteClan::Read(::Serialization::IStream & loadFrom) {
-    return true;
-}
+
+
+
+
 
 
 
@@ -124,62 +110,8 @@ bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
 
 
 
-// Linux XP2 RVA 0x26a5d60
-void InciteClan::Start() {
-    const int iPlot = m_kParameters.GetVariant(0xd893a64u);
-    const auto * pkPlot = Context::Globals::GetMap()->GetPlot(iPlot);
-    const PlotCoord kLocation = pkPlot->GetLocation();
-    auto & kManager = Barbarian::Manager::Edit();
-    auto * pkTribe = kManager.GetTribeByCampLocation(kLocation);
-    if (!pkTribe) return;
 
-    const PlayerTypes eAgainstPlayer = GetAgainstPlayer(*pkTribe);
-    if (eAgainstPlayer == static_cast<PlayerTypes>(-1)) return;
 
-    pkTribe->SetRampageTarget(eAgainstPlayer);
-    auto & kPlayer = Context::Globals::EditPlayer(m_ePlayer);
-    const int iCost = kManager.GetClansManager().GetInciteClanGoldCost(
-        pkTribe->GetTribeIndex(), m_ePlayer, eAgainstPlayer);
-    kPlayer.EditTreasury().ChangeGoldBalance(FixedPointT<8>(-iCost));
 
-    const int iConversionPoints = kManager.GetClansManager().GetOperationConversionPointChange(
-        *pkTribe, m_eOperationType);
-    if (iConversionPoints) pkTribe->ChangeConversionPoints(iConversionPoints);
-
-    const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    auto & kProperties = pkTribe->EditDynamicProperties();
-    kProperties.SetVariant(0x7aecdbb9u, iCurrentTurn);
-    kProperties.SetVariant(0x7597d9a4u, static_cast<int>(kPlayer.GetID()));
-    kProperties.SetVariant(0x0b1365e2u, static_cast<int>(eAgainstPlayer));
-    ++pkTribe->EditStats(m_ePlayer).m_iInciteCount;
-    pkTribe->EditStats(m_ePlayer).m_iLastTurnIncited = iCurrentTurn;
-
-    Context::Globals::GetGame()->GetSignals().OnBarbarianTribeIncited.Dispatch(
-        pkTribe, m_ePlayer, eAgainstPlayer);
-    Reporting::Event::Send(0xeb93226eu, kLocation,
-        pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eAgainstPlayer));
-}
-
-// Linux XP2 RVA 0x26a5fc0
-Localization::String InciteClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe, GameCore::PlayerTypes eAgainstPlayer) const {
-    const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
-    const int iInterval = clans.GetOperationInterval(kTribe, m_eOperationType);
-    const int iPoints = std::abs(clans.GetOperationConversionPointChange(kTribe, m_eOperationType));
-    if (eAgainstPlayer != GameCore::PlayerTypes(-1)) {
-        const int iCost = clans.GetInciteClanGoldCost(kTribe.GetTribeIndex(), m_ePlayer, eAgainstPlayer);
-        const auto & kPlayer = Context::Globals::GetConfiguration()->GetPlayerConfiguration(static_cast<uint>(eAgainstPlayer));
-        Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_INCITE_HELP");
-        text << iCost;
-        text << iPoints;
-        text << iInterval;
-        text << kPlayer.GetCivilizationShortDescription();
-        return text;
-    } else {
-        Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_INCITE_HELP_GENERIC");
-        text << iPoints;
-        text << iInterval;
-        return text;
-    }
-}
 
 } // namespace GameCore::Player::Operations

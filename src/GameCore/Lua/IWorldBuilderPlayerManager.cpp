@@ -18,11 +18,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2d42200
-const char * IWorldBuilderPlayerManager::GetTypeName() { return "WorldBuilderPlayerManager"; }
 
-// Linux XP2 RVA 0x2d47aa0
-void IWorldBuilderPlayerManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x2d46610
 void IWorldBuilderPlayerManager::PushMethods(lua_State* L, int t) {

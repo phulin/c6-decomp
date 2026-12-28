@@ -168,15 +168,9 @@ bool Instance::IsFinalKindOf(uint uiType) const {
     return uiType == 0x49ec56a8;
 }
 
-// Linux XP2 RVA 0x27f8c90
-int Instance::GetMovementCost() const {
-    return m_kCacheVariants.m_iMovementCost;
-}
 
-// Linux XP2 RVA 0x27f8ca0
-int Instance::GetDefenseModifier() const {
-    return m_kCacheVariants.m_iDefenseModifier;
-}
+
+
 
 // Linux XP2 RVA 0x27f8cb0
 int Instance::GetAppeal() const {
@@ -195,25 +189,13 @@ GameCore::Cache::Map::Plot::CityAttributes & Instance::EditCityAttributes() {
     return CityPlots::EditAttributes(m_iCityAttributeIndex);
 }
 
-// Linux XP2 RVA 0x2cc9c40
-bool Instance::IsChokepoint() const {
-    return m_kCacheVariants.m_bChokepoint;
-}
 
-// Linux XP2 RVA 0x27f8c60
-int Instance::GetWorkerCount() const {
-    return m_kCacheVariants.m_cWorkerCount;
-}
 
-// Linux XP2 RVA 0x27993a0
-bool Instance::IsValidFoundLocation() const {
-    return m_kCacheVariants.m_bValidFoundLocation;
-}
 
-// Linux XP2 RVA 0x27f8c70
-bool Instance::IsForcedWorkedState() const {
-    return m_kCacheVariants.m_bWorkedOverride;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x27f8b60
 void Instance::ClearCityAttributes() {

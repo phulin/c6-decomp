@@ -13,8 +13,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d29980
-ChooseCivic::ChooseCivic() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_CIVIC) {}
+
 
 // Linux XP2 RVA 0x2d299d0
 bool ChooseCivic::IsExpired() const {

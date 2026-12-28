@@ -120,14 +120,9 @@ public:
 } // namespace Platform
 
 
-// Linux XP2 RVA 0x20fafb0
-void GameCore::AI::GlobalAi::InitializePostLoad() {
-}
 
-// Linux XP2 RVA 0x20fb0c0
-bool GameCore::AI::GlobalAi::AreJobsRunning() const {
-    return m_bJobsRunning;
-}
+
+
 
 namespace GameCore::AI {
 
@@ -967,15 +962,9 @@ bool GlobalAi::IsInstanced(const GameCore::Game::IInstance * pkGame) {
     return pkGame && static_cast<const GameCore::Game::Instance *>(pkGame)->HasGlobalAi();
 }
 
-// Linux XP2 RVA 0x2020cb0
-void GlobalAi::ProcessAi() {
-    ++m_processingAis;
-}
 
-// Linux XP2 RVA 0x2020e80
-void GlobalAi::EndAiProcessing() {
-    --m_processingAis;
-}
+
+
 
 // Linux XP2 RVA 0x20fb190
 GameCore::AgendaTypes GlobalAi::GetHistoricalAgenda(const GameCore::Player::Instance * pkPlayer) {

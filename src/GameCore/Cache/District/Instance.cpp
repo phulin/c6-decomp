@@ -25,10 +25,7 @@ namespace GameCore::Cache::District {
 
 
 
-// Linux XP2 RVA 0x2728250
-void Instance::Uninitialize() {
-    m_kVariants.m_aChildUnits.clear();
-}
+
 
 // Linux XP2 RVA 0x27282f0
 void Instance::Update(const GameCore::Cache::District::EventStream::Entry & kEventData, bool) {
@@ -60,10 +57,7 @@ int Instance::GetAirSlots() const {
     return m_kVariants.m_iAirSlots;
 }
 
-// Linux XP2 RVA 0x2770c40
-bool Instance::IsCityCenter() const {
-    return m_kConstants.m_bIsCityCenter;
-}
+
 
 
 

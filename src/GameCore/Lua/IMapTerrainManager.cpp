@@ -14,8 +14,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ce9bd0
-const char * IMapTerrainManager::GetInstanceName() { return "TerrainManager"; }
+
 
 // Linux XP2 RVA 0x2cce6f0
 void IMapTerrainManager::RegisterMembers(lua_State* L) {

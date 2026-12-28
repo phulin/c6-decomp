@@ -60,15 +60,9 @@
 
 namespace GameCore::Unit {
 
-// Linux XP2 RVA 0x2c18140
-const GameCore::Player::Instance& Experience::GetPlayer() const {
-    return GameCore::Player::Manager::Get().GetPlayer(m_pUnit->GetOwner());
-}
 
-// Linux XP2 RVA 0x2c18180
-GameCore::Player::Instance& Experience::EditPlayer() {
-    return GameCore::Player::Manager::Edit().EditPlayer(m_pUnit->GetOwner());
-}
+
+
 
 // Linux XP2 RVA 0x2c181d0
 bool Experience::CanEarnPromotion(UnitPromotionTypes ePromotion, bool bIgnoreRandomPromotionCheck) const {
@@ -241,10 +235,7 @@ bool Experience::CanPromote() const {
     return m_bCanPromote;
 }
 
-// Linux XP2 RVA 0x2c18730
-int Experience::GetExperiencePoints() const {
-    return m_iExperience;
-}
+
 
 // Linux XP2 RVA 0x2c189e0
 int Experience::GetLevel() const {

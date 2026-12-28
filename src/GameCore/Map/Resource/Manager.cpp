@@ -43,18 +43,9 @@
 #include <algorithm>
 #include <vector>
 
-// Linux XP2 RVA 0x2bcb9e0
-bool GameCore::Map::Resource::Manager::IsResourceVisible(GameCore::PlayerTypes ePlayer,
-    GameCore::ResourceTypes eResource) {
-    if (ePlayer == GameCore::PlayerTypes::NO_PLAYER) return eResource != GameCore::ResourceTypes::NO_RESOURCE;
-    return IsResourceVisible(GameCore::Context::Globals::GetPlayer(ePlayer), eResource);
-}
 
-// Linux XP2 RVA 0x2bcba00
-bool GameCore::Map::Resource::Manager::IsResourceVisible(const GameCore::Player::Instance& kPlayer,
-    GameCore::ResourceTypes eResource) {
-    return kPlayer.GetResources().IsResourceVisible(eResource);
-}
+
+
 
 // Linux XP2 RVA 0x2bcba20
 GameCore::ResourceTypes GameCore::Map::Resource::Manager::GetVisibleResource(GameCore::PlayerTypes ePlayer,
@@ -203,49 +194,7 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForProjectProduction(
         GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED);
 }
 
-// Linux XP2 RVA 0x2bcc1d0
-bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitProduction(
-    const GameCore::City::Instance& kProductionCity, GameCore::DomainTypes eProductionDomain,
-    GameCore::ResourceTypes eResource, GameCore::City::Operations::ResultsType* pkResults) {
-    const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(kProductionCity.GetOwner());
-    GameCore::CivilizationLevelTypes eCivLevel = kPlayer.GetLevel();
-    const GameCore::Definition::CivilizationLevel* const pCivLevelInfo =
-        GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(eCivLevel));
-    if (pCivLevelInfo && pCivLevelInfo->IsIgnoresUnitStrategicResourceRequirements()) return true;
 
-    int iResourceAmount = kPlayer.GetResources().GetResourceAmount(
-        eResource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-    iResourceAmount += kPlayer.GetResources().GetResourceAmount(
-        eResource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_IMPORTED, true);
-    if (iResourceAmount >= GameCore::Context::Globals::GetParameters()
-        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE()) return true;
-    if (iResourceAmount > 0 && kPlayer.GetResources().IsFullAccessOneStrategic()) return true;
-    if (iResourceAmount >= GameCore::Context::Globals::GetParameters()
-        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_WITH_DISTRICT() &&
-        kProductionCity.GetDistricts().HasDistrictOfMilitaryDomain(eProductionDomain)) return true;
-    if (!pkResults) return false;
-
-    const GameCore::Definition::Resource* const pResourceInfo =
-        GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
-    GameCore::DistrictTypes eRelevantDistrict = kPlayer.GetDistricts().GetMilitaryDomainDistrict(eProductionDomain);
-    const GameCore::Definition::District* const pRelevantDistrictInfo =
-        GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(eRelevantDistrict));
-    if (!pResourceInfo || !pRelevantDistrictInfo) return false;
-
-    Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS");
-    szString << pResourceInfo->GetName();
-    szString << GameCore::Context::Globals::GetParameters()
-        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE();
-    szString << GameCore::Context::Globals::GetParameters()
-        ->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_WITH_DISTRICT();
-    szString << pRelevantDistrictInfo->GetName();
-    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> resourceIcon("[ICON_");
-    resourceIcon.Append(pResourceInfo->GetTypeName());
-    resourceIcon.AppendLiteral("]");
-    szString << resourceIcon.c_str();
-    GameCore::Reporting::AddString(*pkResults, 0x87150719, szString);
-    return false;
-}
 
 // Linux XP2 RVA 0x2bcc450
 bool GameCore::Map::Resource::Manager::CanAccessResourceForUnitPurchase(
@@ -334,13 +283,4 @@ bool GameCore::Map::Resource::Manager::CanAccessResourceForAmenities(
     return false;
 }
 
-// Linux XP2 RVA 0x2bcc860
-bool GameCore::Map::Resource::Manager::HasResourceInTerritory(
-    const GameCore::Player::Instance& kPlayer, GameCore::ResourceTypes eResource) {
-    if (eResource == GameCore::ResourceTypes::NO_RESOURCE) return false;
-    const GameCore::Player::Cities& kCityList = kPlayer.GetCities();
-    for (const GameCore::City::Instance& city : kCityList) {
-        if (city.GetResources().CountLocalResourceTypes(eResource, false) > 0) return true;
-    }
-    return false;
-}
+

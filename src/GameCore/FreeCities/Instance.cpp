@@ -85,9 +85,7 @@ namespace GameCore::AI {
 extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
 }
 
-// Linux XP2 RVA 0x294bbc0
-void GameCore::FreeCities::Instance::InitializeSignals() {
-}
+
 
 
 
@@ -158,22 +156,9 @@ void Instance::Initialize(GameCore::Player::Instance * player,
     CreateUnits(DEFENDER_CLASS, m_cityLocation, 3, 2);
 }
 
-// Linux XP2 RVA 0x294c230
-void Instance::Reset() {
-    m_living = false;
-    m_turnsSinceLastUnit = 0;
-    m_iUrbanDefenses = 0;
-    m_retaliationTarget = GameCore::PlayerTypes(-1);
-    m_player->GetBehaviorTreeManager().RemoveTree(m_retaliationBehaviorTree);
-    m_retaliationBehaviorTree = GameCore::IDType(-1);
-    m_buildableUnits.Reset(false);
-    m_buildableWalls.Reset(false);
-}
 
-// Linux XP2 RVA 0x294c2a0
-void Instance::Uninitialize() {
-    Reset();
-}
+
+
 
 // Linux XP2 RVA 0x294c2b0
 void Instance::SetAlive(bool living) {
@@ -389,13 +374,7 @@ bool Instance::StartRetaliationBehaviorTree(GameCore::PlayerTypes target) {
     return started;
 }
 
-// Linux XP2 RVA 0x294bc20
-AutoVariableString Instance::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("Free City: %d, UrbanDefenses: %d", m_cityIndex, m_iUrbanDefenses);
-    return text;
-}
+
 
 } // namespace GameCore::FreeCities
 

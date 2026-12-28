@@ -40,13 +40,7 @@ void Civic::FindFullCulturePath(GameCore::CivicTypes target, CivicPath& civicPat
     eastl::reverse(civicPath.begin(), civicPath.end());
 }
 
-// Linux XP2 RVA 0x21df6e0
-int Civic::ComputeCultureCost(const CivicPath& civicPath) const {
-    const auto& culture = GameCore::Game::Culture::Get();
-    int total = 0;
-    for (auto id : civicPath) total += culture.GetCivicCost(id, true);
-    return total;
-}
+
 
 // Linux XP2 RVA 0x21df740
 Civic::GraphSearchNode::GraphSearchNode()

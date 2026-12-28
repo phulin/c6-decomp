@@ -4,14 +4,7 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x289cee0
-AutoVariableString TerrainClassYieldImprovementModifiers::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eImprovementType=%i, m_eYieldType=%i, m_iAmount=%i",
-        m_eImprovementType, m_eYieldType, m_iAmount);
-    return text;
-}
+
 
 } // namespace GameCore::City
 

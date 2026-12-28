@@ -90,13 +90,7 @@ void Hero::DoEndTurn() {
 
 
 
-// Linux XP2 RVA 0x2c1bd40
-AutoVariableString Hero::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eClass: %i", m_eClass);
-    return text;
-}
+
 
 } // namespace GameCore::Unit
 

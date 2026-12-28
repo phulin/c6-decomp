@@ -84,22 +84,7 @@ void CityPlots::SetValidDomains(Plot::Instance* plot) {
         attributes.SetDomainValid(DomainMask::DOMAIN_MASK_AIR, true);
 }
 
-// Linux XP2 RVA 0x2a41b40
-bool CityPlots::IsValidForDomain(const Plot::Instance* plot, DomainTypes domain) const {
-    switch (domain) {
-    case DomainTypes::DOMAIN_SEA:
-        if (!plot->IsWater() && (!plot->IsCity() || !plot->IsCoastalLand(1)))
-            return false;
-        return true;
-    case DomainTypes::DOMAIN_LAND:
-        return !plot->IsWater();
-    case DomainTypes::DOMAIN_AIR:
-    case DomainTypes::DOMAIN_HOVER:
-        return true;
-    default:
-        return false;
-    }
-}
+
 
 // Linux XP2 RVA 0x2a41ca0
 void CityPlots::SetWorkingCity(PlotCoord location, PlayerTypes player, int cityID) {
@@ -216,18 +201,7 @@ void CityPlots::Clear(const GameCore::Player::CityID& id) {
     } while (i--);
 }
 
-// Linux XP2 RVA 0x2a424a0
-bool CityPlots::RemovePlotYields(Plot::Instance* plot) {
-    auto& attributes = plot->EditCityAttributes();
-    const auto effect = attributes.GetPlotYieldEffect();
-    if (!effect) return false;
-    auto* game = Context::Globals::GetGame();
-    auto* effects = game->GetGameEffects();
-    if (!effects) return false;
-    effects->GetPlotYields().RemovePlotYields(effect);
-    attributes.SetPlotYieldEffect(0);
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2a42500
 const Plot::CityAttributes& CityPlots::GetAttributes(uint index) {
@@ -280,23 +254,9 @@ void CityPlots::Uninitialize() {
     ms_kCityAttributeCache.clear();
 }
 
-// Linux XP2 RVA 0x2a41da0
-City::Instance* CityPlots::EditWorkingCity(PlotCoord location) {
-    const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (!plot) return nullptr;
-    const auto id = plot->GetCityAttributes().GetWorkingCity();
-    if (!id.IsValid()) return nullptr;
-    return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
-}
 
-// Linux XP2 RVA 0x2a42040
-City::Instance* CityPlots::EditPurchasedByCity(PlotCoord location) {
-    const auto* plot = m_pkParent->GetPlot(location.x, location.y);
-    if (!plot) return nullptr;
-    const auto id = plot->GetCityAttributes().GetOwningCity();
-    if (!id.IsValid()) return nullptr;
-    return Context::Globals::GetPlayer(id.GetOwner()).GetCities().Find(id.GetID());
-}
+
+
 
 // Linux XP2 RVA 0x2a42370
 void CityPlots::Clear(int x, int) {

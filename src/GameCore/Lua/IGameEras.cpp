@@ -11,13 +11,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cbd0f0
-void IGameEras::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cbd1e0
-int32 IGameEras::lGetCurrentEra(lua_State * L) {
-    return BasicLuaMethod(L, &Game::Eras::GetCurrentEra);
-}
+
+
 
 // Linux XP2 RVA 0x2cbd080
 void IGameEras::Register(lua_State* L) {

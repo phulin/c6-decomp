@@ -20,17 +20,9 @@
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d8e360
-void PlunderTradeRoute::Register() {
-    Manager{}.Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2d8e3e0
-PlunderTradeRoute* PlunderTradeRoute::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_PlunderTradeRoute.cpp",
-        26, 51, 0) PlunderTradeRoute();
-}
+
+
 
 // Linux XP2 RVA 0x2d8e420
 PlunderTradeRoute::PlunderTradeRoute() {

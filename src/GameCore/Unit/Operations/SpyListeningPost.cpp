@@ -35,17 +35,9 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2db1380
-void SpyListeningPost::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2db13b0
-SpyListeningPost * SpyListeningPost::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyListeningPost.cpp",
-        33, 51, 0) SpyListeningPost();
-}
+
+
 
 // Linux XP2 RVA 0x2db1420
 UnitOperationTypes SpyListeningPost::GetOperationType() {

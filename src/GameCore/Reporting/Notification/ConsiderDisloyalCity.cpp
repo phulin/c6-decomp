@@ -12,8 +12,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2b300
-ConsiderDisloyalCity::ConsiderDisloyalCity() : Instance(Notifications::Types::NOTIFICATION_CONSIDER_DISLOYAL_CITY) {}
+
 
 // Linux XP2 RVA 0x2d2b410
 bool ConsiderDisloyalCity::IsValidForPhase() const {

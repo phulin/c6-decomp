@@ -22,15 +22,9 @@ void RockBand::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & 
     std::memcpy(&m_Variants, &kEntry.m_kVariants, 10);
 }
 
-// Linux XP2 RVA 0x2807fe0
-int RockBand::GetRockBandLevel() const {
-    return m_Variants.m_iRockBandLevel;
-}
 
-// Linux XP2 RVA 0x2807ff0
-int RockBand::GetAlbumSales() const {
-    return m_Variants.m_iAlbumSales;
-}
+
+
 
 // Linux XP2 RVA 0x2808000
 bool RockBand::IsMaxLevel() const {

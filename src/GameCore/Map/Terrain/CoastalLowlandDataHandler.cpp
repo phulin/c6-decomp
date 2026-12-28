@@ -69,10 +69,7 @@ namespace GameCore::Map {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2df1f70
-GameCore::Map::Terrain::CoastalLowlandDataHandler::HandlerParentType & Terrain::CoastalLowlandDataHandler::EditParent() {
-    return *static_cast<HandlerParentType*>(m_pkParent);
-}
+
 
 } // namespace GameCore::Map
 

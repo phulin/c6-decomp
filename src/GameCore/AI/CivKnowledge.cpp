@@ -205,13 +205,7 @@ void CivKnowledge::Read(Serialization::IStream & stream) {
                                                version, 5, FixedPointT<8>(0));
 }
 
-// Linux XP2 RVA 0x1fff580
-void WarKnowledge::Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes, GameCore::FixedPoint goalScore) {
-    m_opponent = opponent;
-    m_goalScore = goalScore;
-    m_currentTally = 0;
-    m_isActive = true;
-}
+
 
 // Linux XP2 RVA 0x20008a0
 const GameCore::AI::CityKnowledge * CivKnowledge::GetKnownCity(GameCore::Player::CityID id) const {
@@ -431,21 +425,7 @@ int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCo
     return armyStrength;
 }
 
-// Linux XP2 RVA 0x2001890
-bool CivKnowledge::GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location,
-                                 uint range, ArmyInfo & info, uint turnsSinceSeen) const {
-    info.clear();
-    const uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
-    ::Types::Vector<GameCore::AI::UnitInfo, ::Types::LinearAlloc::Default<1, 0> > unitInfo;
-    for (uint i = 0; i < numUnitTypes; ++i) {
-        const int num = m_playerArmies[int(player)].UnitsAt(i, location, range, unitInfo, UINT32_MAX);
-        for (GameCore::AI::UnitInfo unit : unitInfo) {
-            if (unit.TurnsSinceObservation > turnsSinceSeen) continue;
-            info.push_back(ArmyUnitInfo(GameCore::UnitTypes(int(i)), unit.Location));
-        }
-    }
-    return info.size() != 0;
-}
+
 
 // Linux XP2 RVA 0x20019e0
 bool CivKnowledge::GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area,
@@ -517,14 +497,7 @@ void CivKnowledge::StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes w
     m_warKnowledge[int(opponent)].Initialize(opponent, warType, goalScore);
 }
 
-// Linux XP2 RVA 0x2001f20
-void CivKnowledge::UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore::PlayerTypes player) {
-    if (!unit || player == static_cast<GameCore::PlayerTypes>(-1)) return;
-    if (unit->GetOwner() == m_owner)
-        m_warKnowledge[int(player)].EnemyKilledMyUnit(unit);
-    else
-        m_warKnowledge[int(unit->GetOwner())].KilledEnemyUnit(unit);
-}
+
 
 // Linux XP2 RVA 0x2001fb0
 void CivKnowledge::InitializePlayer(GameCore::PlayerTypes player) {

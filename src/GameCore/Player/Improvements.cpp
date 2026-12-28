@@ -24,8 +24,7 @@ Improvements::Improvements(const GameCore::Player::Instance * player)
       m_aiImprovements("m_aiImprovements", m_syncArchive),
       m_uiImprovementArraySize("m_uiImprovementArraySize", m_syncArchive) {}
 
-// Linux XP2 RVA 0x2b1d570
-const GameCore::Player::Instance & Improvements::GetPlayer() const { return *m_pPlayer; }
+
 
 } // namespace GameCore::Player
 
@@ -96,14 +95,7 @@ void Improvements::RemoveImprovement(int iPlotID) {
     }
 }
 
-// Linux XP2 RVA 0x2b1d180
-bool Improvements::OwnsImprovementAtPlot(int iPlotID) const {
-    const auto& plots = m_aiImprovements.get();
-    for (size_t i = 0; i < plots.size(); ++i) {
-        if (plots[i] == iPlotID) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2b1d110
 void Improvements::GetImprovementPlots(int * pkBuffer, uint uiBufferSize) const {

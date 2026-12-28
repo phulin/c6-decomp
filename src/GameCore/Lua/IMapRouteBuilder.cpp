@@ -12,7 +12,6 @@ void IMapRouteBuilder::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lCanHaveRoute, "CanHaveRoute");
 }
 
-// Linux XP2 RVA 0x2ce9260
-const char * IMapRouteBuilder::GetInstanceName() { return "RouteBuilder"; }
+
 
 } // namespace GameCore::Lua

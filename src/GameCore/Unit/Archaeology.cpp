@@ -52,8 +52,7 @@ void Archaeology::Initialize(Instance* pUnit) {
 
 
 
-// Linux XP2 RVA 0x2c39e90
-Archaeology& Archaeology::operator=(Archaeology && rhs) = default;
+
 
 // Linux XP2 RVA 0x2c12040
 Archaeology::~Archaeology() {
@@ -122,16 +121,7 @@ bool Archaeology::GetExtractArtifact(const Map::Plot::Instance* pkPlot) const {
 
 
 
-// Linux XP2 RVA 0x2c12520
-AutoVariableString Archaeology::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_kHomeCityID: %i m_eHomeBuilding: %i m_iArtifactIndex: %i m_iGreatWorkIndex: %i m_bCanExtractSeaArtifacts: %i: m_bChoosingArtifact: %i",
-        m_kVariants.m_kHomeCityID, m_kVariants.m_eHomeBuilding, m_kVariants.m_iArtifactIndex,
-        m_kVariants.m_iGreatWorkIndex, m_kVariants.m_bCanExtractSeaArtifacts,
-        m_kVariants.m_bChoosingArtifact);
-    return text;
-}
+
 
 } // namespace GameCore::Unit
 

@@ -106,8 +106,7 @@ bool VictoryManager::Initialize() {
     return true;
 }
 
-// Linux XP2 RVA 0x2a31db0
-bool VictoryManager::IsInitialized() const { return m_Initialized; }
+
 
 // Linux XP2 RVA 0x2a31dc0
 void VictoryManager::Uninitialize() {
@@ -586,10 +585,7 @@ void VictoryManager::HandleTeamVictory(GameCore::TeamTypes team,
         static_cast<int>(GetWinningTeam()), static_cast<int>(victory_index));
 }
 
-// Linux XP2 RVA 0x2a33ac0
-GameCore::VictoryTypes VictoryManager::GetWinningVictoryType() const {
-    return m_WinningVictoryType;
-}
+
 
 // Linux XP2 RVA 0x2a33ad0
 GameEffects::RequirementSetReference VictoryManager::GetDefeatRequirements(

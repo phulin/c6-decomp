@@ -40,12 +40,7 @@ void Citizens::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & 
     m_kValues.m_abDisfavoredYields = kEntry.m_kValues.m_abDisfavoredYields;
 }
 
-// Linux XP2 RVA 0x2710600
-int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
-    if (iCityPlotIndex < 0 || iCityPlotIndex >= static_cast<int>(m_kValues.m_aiWorkingPlot.size())) return 0;
-    return static_cast<int>(static_cast<unsigned>(m_kValues.m_aiWorkingPlot[iCityPlotIndex])
-                            + m_kValues.m_aiForcedWorkingPlot[iCityPlotIndex]);
-}
+
 
 // Linux XP2 RVA 0x2710650
 bool Citizens::IsFavoredYield(GameCore::YieldTypes yield) const {
@@ -84,10 +79,6 @@ void Citizens::Fill(const GameCore::City::Citizens* source, Values& values) {
 // Linux XP2 RVA 0x27105a0
 bool Citizens::IsPlotWorked(const GameCore::PlotCoord & kPlot) const { return GetPlotWorkers(kPlot) > 0; }
 
-// Linux XP2 RVA 0x27105b0
-int Citizens::GetPlotWorkers(const GameCore::PlotCoord & kPlot) const {
-    if (m_pkParent) return GetPlotIndexWorkers(Manager::GetCityIndexFromPlot(m_pkParent->GetComponentID(), kPlot));
-    return 0;
-}
+
 
 } // namespace GameCore::Cache::City

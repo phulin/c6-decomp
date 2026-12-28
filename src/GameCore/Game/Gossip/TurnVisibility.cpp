@@ -29,15 +29,7 @@ namespace GameCore::Game::Gossip {
 
 
 
-// Linux XP2 RVA 0x29b38b0
-AutoVariableString TurnVisibility::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_iTurn = %i, m_cViewingPlayer = %i, m_cViewedPlayer = %i, m_cVisibility = %i, m_cSource = %i, m_iSourceNameIndex = %i",
-        GetTurn(), GetViewingPlayer(), GetViewedPlayer(), GetVisibility(), GetSource(),
-        GetSourceNameIndex());
-    return text;
-}
+
 
 } // namespace GameCore::Game::Gossip
 

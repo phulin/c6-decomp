@@ -164,9 +164,7 @@ extern AiTargetType TARGET_RELIGIOUS_UNIT;
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2134bd0
-HomelandAiControlCallbacks::HomelandAiControlCallbacks(GameCore::AI::Homeland * ai)
-    : m_parent(ai) {}
+
 
 } // namespace GameCore::AI
 
@@ -185,15 +183,11 @@ GameCore::AI::Homeland::Homeland()
                            static_cast<Control::ControlPriority>(-1), false),
       m_prioritizedMoves(AutoVariableString("m_prioritizedMoves"), m_syncArchive) {}
 
-// Linux XP2 RVA 0x21354c0
-bool GameCore::AI::Homeland::IsInitialized() const {
-    return m_Initialized;
-}
+
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x21355a0
-void Homeland::EstablishPriorities() { m_prioritizedMoves.edit().Update(); }
+
 
 // Linux XP2 RVA 0x2135460
 void Homeland::AddPlayerAgenda(GameCore::AgendaTypes agenda) {

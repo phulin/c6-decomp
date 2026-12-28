@@ -83,23 +83,7 @@ WorkingNode* TwoLayer::GetPartialMoveNode(int iCol, int iRow) {
     return m_ppaaPartialMoveNodes[iCol] + iRow;
 }
 
-// Linux XP2 RVA 0x2a541a0
-const GameCore::Map::Plot::Instance* TwoLayer::GetPathEndTurnPlot() const {
-    const WorkingNode* node = m_pBest;
-    if (!node) return nullptr;
-    if (node->m_pParent && node->m_iData2 != 1) {
-        for (;;) {
-            const WorkingNode* parent = node->m_pParent;
-            if (!parent) return nullptr;
-            if (parent->m_iData2 == 1) {
-                return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(
-                    node->m_pParent->m_iX, node->m_pParent->m_iY);
-            }
-            node = parent;
-        }
-    }
-    return GameCore::Context::Globals::GetMap()->GetPlotUnchecked(node->m_iX, node->m_iY);
-}
+
 
 // Linux XP2 RVA 0x2a543d0
 static void LogPathGeneration(const GameCore::Formation::Instance* formation, const char* path) {

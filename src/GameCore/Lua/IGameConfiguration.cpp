@@ -53,8 +53,7 @@ int32 IGameConfiguration::lGetValue(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2ce96e0
-const char * IGameConfiguration::GetInstanceName() { return "GameConfiguration"; }
+
 
 // Linux XP2 RVA 0x2cb7740
 int32 IGameConfiguration::lGetTurnTimerType(lua_State* L) {
@@ -74,22 +73,11 @@ int32 IGameConfiguration::lIsNetworkMultiplayer(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cb7830
-int32 IGameConfiguration::lIsHotseat(lua_State* L) {
-    lua_pushboolean(L, Context::Globals::GetContext()->GetConfiguration().IsHotseat());
-    return 1;
-}
 
-// Linux XP2 RVA 0x2cb7860
-int32 IGameConfiguration::lIsLAN(lua_State* L) {
-    lua_pushboolean(L, Context::Globals::GetContext()->GetConfiguration().IsLAN());
-    return 1;
-}
 
-// Linux XP2 RVA 0x2cb7530
-Configuration::Game::Instance* IGameConfiguration::GetInstance(lua_State*, int) {
-    return const_cast<Configuration::Game::Instance*>(&Context::Globals::GetContext()->GetConfiguration());
-}
+
+
+
 
 // Linux XP2 RVA 0x2cb76b0
 int32 IGameConfiguration::lGetStartTurn(lua_State* L) {

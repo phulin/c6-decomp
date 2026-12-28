@@ -88,10 +88,7 @@ void IGameEffects::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-// Linux XP2 RVA 0x2cb7ba0
-GameEffects::Instance* IGameEffects::GetInstance(lua_State* L, int) {
-    return Context::Globals::GetGame()->GetGameEffects();
-}
+
 
 
 // Linux XP2 RVA 0x2cb7f10

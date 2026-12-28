@@ -16,8 +16,7 @@ Instance::~Instance() = default;
 // Linux XP2 RVA 0x2c6db30
 uint Instance::GetSubType() const { return m_uiSubType; }
 
-// Linux XP2 RVA 0x2c71db0
-void Instance::SetSubType(uint uiSubType) { m_uiSubType = uiSubType; }
+
 
 // Linux XP2 RVA 0x2c72520
 const char* Instance::GetSubTypeID(char* pszBuffer, size_t uiBufferSize) const {
@@ -47,8 +46,7 @@ void Instance::SetDuration(int iDuration) { m_iDuration = iDuration; }
 // Linux XP2 RVA 0x2c71fc0
 int Instance::GetAmount() const { return 0; }
 
-// Linux XP2 RVA 0x2c72000
-void Instance::SetAmount(int iAmount) {}
+
 
 // Linux XP2 RVA 0x2c71fd0
 int Instance::GetMaxAmount() const { return 0; }
@@ -71,23 +69,17 @@ const char* Instance::GetValueTypeNameID(char* pszBuffer, size_t uiBufferSize) {
 // Linux XP2 RVA 0x2c72510
 Types Instance::GetValueCategory() const { return Types::NONE; }
 
-// Linux XP2 RVA 0x2c6db40
-void Instance::PostEnact(uint dealId) {}
 
-// Linux XP2 RVA 0x2c6db50
-bool Instance::IsLocked() const { return m_bIsLocked; }
 
-// Linux XP2 RVA 0x2c6db60
-void Instance::SetLocked(bool bState) { m_bIsLocked = bState; }
 
-// Linux XP2 RVA 0x2c6db70
-void Instance::OnRemoveFromDeal(Deal::Instance* pkParentDeal) {}
 
-// Linux XP2 RVA 0x2c6db80
-bool Instance::IsUnacceptable() const { return m_bIsUnacceptable; }
 
-// Linux XP2 RVA 0x2c6db90
-void Instance::SetUnacceptable(bool bState) { m_bIsUnacceptable = bState; }
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2c72440
 const Instance::ParameterSet& Instance::GetParameters() const { return m_kParameters; }
@@ -104,14 +96,11 @@ Instance::Instance()
     m_kParameters.SetManager(&Manager::GetParameterManager());
 }
 
-// Linux XP2 RVA 0x2c71ec0
-void Instance::SetParent(const Instance* pkParent) { m_uiParentID = pkParent ? pkParent->GetID() : 0; }
 
-// Linux XP2 RVA 0x2c71ee0
-const Instance* Instance::GetParent() const { return m_uiParentID && m_pkParentDeal ? m_pkParentDeal->GetItemByID(m_uiParentID) : nullptr; }
 
-// Linux XP2 RVA 0x2c71f00
-Instance* Instance::EditParent() { return m_uiParentID && m_pkParentDeal ? m_pkParentDeal->EditItemByID(m_uiParentID) : nullptr; }
+
+
+
 
 // Linux XP2 RVA 0x2c71f20
 uint Instance::GetParentType() const {

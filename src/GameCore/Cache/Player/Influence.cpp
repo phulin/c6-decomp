@@ -5,9 +5,7 @@
 #include "GameCore/Player/Influence.hpp"
 #include "au/GameCore/Cache/Player/Influence.cpp.h"
 
-// Linux XP2 RVA 0x27de630
-void GameCore::Cache::Player::Influence::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::Player {
 
@@ -102,7 +100,7 @@ GameCore::FixedPoint Influence::GetPointsPerTurn() const {
 } // namespace GameCore::Cache::Player
 
 namespace GameCore::Cache::Player {
-Influence::~Influence() = default;
+
 }
 
 namespace GameCore::Cache::Player {

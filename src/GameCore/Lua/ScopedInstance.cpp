@@ -1,14 +1,9 @@
 #include "GameCore/Lua/API.hpp"
+#include "au/GameCore/Lua/ScopedInstance.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2d48270
-void PushScopedInstanceTypeName(lua_State* L, int index) {
-    if (lua_type(L, index) == detail::table)
-        lua_getfield(L, index, "TypeName");
-    else
-        lua_pushnil(L);
-}
+
 
 // Linux XP2 RVA 0x2d482b0
 bool CheckScopedInstanceType(lua_State* L, int index, const char* type) {

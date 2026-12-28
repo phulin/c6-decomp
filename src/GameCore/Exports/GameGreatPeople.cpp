@@ -18,19 +18,9 @@ void GameGreatPeople::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c88490
-unsigned int GameGreatPeople::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c884a0
-unsigned int GameGreatPeople::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -60,7 +50,7 @@ void * GameGreatPeople::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-GameGreatPeople::~GameGreatPeople() = default;
+
 }
 
 namespace GameCore::Exports {

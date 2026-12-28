@@ -19,21 +19,9 @@ static ValueEntry ms_kEmptyValueEntry;
 // Linux XP2 RVA 0x2d749b0
 ValueEntry::ValueEntry() : m_bIsValid(false) {}
 
-// Linux XP2 RVA 0x2d749f0
-ValueEntry::ValueEntry(ValueEntry&& rhs) : m_bIsValid(rhs.m_bIsValid) {
-    m_szName = std::move(rhs.m_szName);
-    m_kValue = std::move(rhs.m_kValue);
-    rhs.m_bIsValid = false;
-}
 
-// Linux XP2 RVA 0x2d74a60
-ValueEntry& ValueEntry::operator=(ValueEntry&& rhs) {
-    m_bIsValid = rhs.m_bIsValid;
-    m_szName = std::move(rhs.m_szName);
-    m_kValue = std::move(rhs.m_kValue);
-    rhs.m_bIsValid = false;
-    return *this;
-}
+
+
 
 // Linux XP2 RVA 0x2d74aa0
 ValueEntry::~ValueEntry() { Data::TypedVariantManager::GetDefault().DestroyVariant(m_kValue); }
@@ -198,12 +186,7 @@ ChangedObjectEntry::ChangedObjectEntry(GameCore::Player::ComponentID kID) : m_kI
 // Linux XP2 RVA 0x2d752c0
 ChangedObjectEntry::ChangedObjectEntry(ChangedObjectEntry&& rhs) : m_kID(rhs.m_kID), m_kValueEdits(std::move(rhs.m_kValueEdits)) {}
 
-// Linux XP2 RVA 0x2d75310
-ChangedObjectEntry& ChangedObjectEntry::operator=(ChangedObjectEntry&& rhs) {
-    m_kID = rhs.m_kID;
-    m_kValueEdits = std::move(rhs.m_kValueEdits);
-    return *this;
-}
+
 
 // Linux XP2 RVA 0x2d75340
 const ValueChangedEntry* ChangedObjectEntry::Find(uint uiType) const {
@@ -260,11 +243,7 @@ const ChangedObjectEntry* ChangedObjects::Find(GameCore::Player::ComponentID kID
 
 
 
-// Linux XP2 RVA 0x2d755d0
-void ChangedObjects::Remove(GameCore::Player::ComponentID kID) {
-    const auto it = m_kEntries.find(kID.GetBits());
-    if (it != m_kEntries.end()) m_kEntries.erase(it);
-}
+
 
 // Linux XP2 RVA 0x2d75620
 void ChangedObjects::Clear() { m_kEntries.clear(); }

@@ -103,7 +103,7 @@ void CityPlots::DeallocateAttributes(uint uiIndex) {
 } // namespace GameCore::Cache::Map
 
 namespace GameCore::Cache::Map {
-CityPlots::~CityPlots() = default;
+
 }
 
 namespace GameCore::Cache::Map {

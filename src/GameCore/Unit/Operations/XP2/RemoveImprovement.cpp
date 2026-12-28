@@ -19,22 +19,11 @@ void RemoveImprovement::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dc7910
-RemoveImprovement * RemoveImprovement::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_RemoveImprovement.cpp",
-        32, 51, 0) RemoveImprovement();
-}
 
-// Linux XP2 RVA 0x2dc7980
-UnitOperationTypes RemoveImprovement::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dc79b0
-RemoveImprovement::RemoveImprovement() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2dc79e0
 bool RemoveImprovement::CanStart(const GameCore::Unit::Instance * pkUnit,

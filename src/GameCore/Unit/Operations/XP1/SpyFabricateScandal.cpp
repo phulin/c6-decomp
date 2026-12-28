@@ -54,22 +54,14 @@ void SpyFabricateScandal::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dbaea0
-SpyFabricateScandal * SpyFabricateScandal::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFabricateScandal.cpp",
-        40, 51, 0) SpyFabricateScandal();
-}
+
 
 // Linux XP2 RVA 0x2dbaf10
 UnitOperationTypes SpyFabricateScandal::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
-// Linux XP2 RVA 0x2dbaf40
-SpyFabricateScandal::SpyFabricateScandal() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
 
 // Linux XP2 RVA 0x2dbb0e0
 void SpyFabricateScandal::Start(Unit::Instance *pkUnit, const Node &kNode, StartData &kCallerData) {

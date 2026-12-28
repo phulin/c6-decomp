@@ -19,20 +19,11 @@ namespace GameCore::Lua {
 
 
 
-// Linux XP2 RVA 0x2ca9590
-int32 IDeal::lHasUnacceptableItems(lua_State * L) {
-    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::HasUnacceptableItems);
-}
 
-// Linux XP2 RVA 0x2ca95a0
-int32 IDeal::lIsDemand(lua_State * L) {
-    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::IsDemand);
-}
 
-// Linux XP2 RVA 0x2ca95b0
-int32 IDeal::lIsGift(lua_State * L) {
-    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::IsGift);
-}
+
+
+
 
 // Linux XP2 RVA 0x2ca81b0
 void IDeal::PushMethods(lua_State* L, int t) {
@@ -92,10 +83,7 @@ int32 IDeal::lItems(lua_State* L) {
     return 2;
 }
 
-// Linux XP2 RVA 0x2ca9560
-int32 IDeal::lRemoveItemByID(lua_State* L) {
-    return BasicLuaMethod(L, &Diplomacy::Deal::Instance::RemoveItemByID);
-}
+
 
 
 

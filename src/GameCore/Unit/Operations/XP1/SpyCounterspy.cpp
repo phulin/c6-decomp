@@ -34,22 +34,11 @@ void SpyCounterspy::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dba5a0
-SpyCounterspy * SpyCounterspy::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyCounterspy.cpp",
-        35, 51, 0) SpyCounterspy();
-}
 
-// Linux XP2 RVA 0x2dba610
-UnitOperationTypes SpyCounterspy::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dba640
-SpyCounterspy::SpyCounterspy() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2dba670
 bool SpyCounterspy::CanStart(const GameCore::Unit::Instance * pkUnit,

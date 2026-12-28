@@ -28,8 +28,7 @@ void IDealManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetPlayerDeals, "GetPlayerDeals");
 }
 
-// Linux XP2 RVA 0x2ce9950
-const char * IDealManager::GetInstanceName() { return "DealManager"; }
+
 
 } // namespace GameCore::Lua
 

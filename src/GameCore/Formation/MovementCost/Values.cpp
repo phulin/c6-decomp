@@ -4,20 +4,7 @@
 
 namespace GameCore::Formation::MovementCost {
 
-// Linux XP2 RVA 0x2945cc0
-Values::Values()
-    : pFormation(nullptr),
-      pkFromPlot(nullptr),
-      pkToPlot(nullptr),
-      xBaseMoves(0),
-      xMaxMoves(0),
-      xMovesRemaining(0),
-      xExitMoves(0),
-      eInZOC(ZOCValue::NeedsCalculation),
-      xHardMinimumCost(0),
-      xSoftMaximumCost(8388607),
-      xRegularCost(0),
-      xToPlotExitMoves(0) {}
+
 
 
 

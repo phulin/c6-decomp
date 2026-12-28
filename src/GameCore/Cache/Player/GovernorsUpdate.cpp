@@ -15,8 +15,7 @@ void Governors::Initialize(const GameCore::Player::Governors* pkSource, bool bIn
 // Linux XP2 RVA 0x27d7830
 void Governors::Update(const GameCore::Player::Governors* pkGovernors, bool bUpdateChildObjects, bool) { Fill(pkGovernors, m_kValues, bUpdateChildObjects); }
 
-// Linux XP2 RVA 0x27d7880
-void Governors::Check(const GameCore::Player::Governors*, const Values&) {}
+
 
 // Linux XP2 RVA 0x27d7890
 void Governors::Fill(const GameCore::Player::Governors* pkGovernors, Values& kValues, bool) {

@@ -70,17 +70,9 @@ void CoastalRaid::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d9a0a0
-CoastalRaid * CoastalRaid::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_CoastalRaid.cpp",
-        41, 51, 0) CoastalRaid();
-}
 
-// Linux XP2 RVA 0x2d9a0e0
-UnitOperationTypes CoastalRaid::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
+
+
 
 // Linux XP2 RVA 0x2d9a110
 CoastalRaid::CoastalRaid() {
@@ -350,14 +342,8 @@ bool CoastalRaid::MakeRequest(PlotCoord location, Request * pkRequest) {
     return false;
 }
 
-// Linux XP2 RVA 0x2d9b060
-CoastalRaid::ClassParameters * CoastalRaid::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2d9b070
-const CoastalRaid::ClassParameters * CoastalRaid::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 } // namespace GameCore::Unit::Operations

@@ -19,8 +19,7 @@ void IMapAreas::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetLandCount, "GetLandCount");
 }
 
-// Linux XP2 RVA 0x2ce90e0
-const char * IMapAreas::GetInstanceName() { return "Areas"; }
+
 
 // Linux XP2 RVA 0x2cc57d0
 int32 IMapAreas::lFindBiggestArea(lua_State* L) {

@@ -40,10 +40,7 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua::XP2 {
 
-// Linux XP2 RVA 0x2ceb990
-int32 IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::CalcFavorPerTurnFromAlliances);
-}
+
 
 } // namespace GameCore::Lua::XP2
 

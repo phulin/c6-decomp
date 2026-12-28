@@ -10,7 +10,7 @@ namespace GameCore::Exports {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-InfluenceMap::~InfluenceMap() = default;
+
 }
 
 namespace GameCore::Exports {

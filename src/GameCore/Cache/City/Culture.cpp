@@ -23,20 +23,14 @@ GameCore::Cache::City::Instance * Culture::GetCity() const {
     return m_pkParent;
 }
 
-// Linux XP2 RVA 0x27154f0
-int Culture::GetTurnsUntilExpansion() const {
-    return m_kValues.m_kVariants.m_iTurnsUntilExpansion;
-}
+
 
 // Linux XP2 RVA 0x2715500
 int Culture::GetNextPlotCultureCost() const {
     return m_kValues.m_kVariants.m_iNextPlotCultureCost;
 }
 
-// Linux XP2 RVA 0x2715510
-int Culture::GetNextPlot() const {
-    return m_kValues.m_kVariants.m_iNextPlotToAcquire;
-}
+
 
 // Linux XP2 RVA 0x2715560
 int Culture::GetTourism() const {
@@ -68,11 +62,7 @@ GameCore::FixedPoint Culture::GetCultureYield() const {
     return m_kValues.m_kVariants.m_xCultureYield;
 }
 
-// Linux XP2 RVA 0x2715490
-void Culture::Check(const GameCore::City::Culture * pkCityCulture, const GameCore::Cache::City::Culture::Values & kValues) {
-    Values scratch;
-    Fill(pkCityCulture, scratch);
-}
+
 
 // Linux XP2 RVA 0x27153e0
 void Culture::Fill(const GameCore::City::Culture * pkCityCulture, GameCore::Cache::City::Culture::Values & kValues) {

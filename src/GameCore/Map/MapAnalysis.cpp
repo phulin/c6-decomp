@@ -723,11 +723,7 @@ void MapAnalysis::MakeRegions() {
     }
 }
 
-// Linux XP2 RVA 0x2cf7000
-void MapAnalysis::PruneInterior() {
-    m_regions[0].PruneUnitFaces();
-    LogRegions();
-}
+
 
 // Linux XP2 RVA 0x2cf7ec0
 bool MapAnalysis::PruneLeaves() {

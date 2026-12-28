@@ -58,8 +58,7 @@ GameCore::Map::Instance & Edit() {
     return *Context::Globals::EditMap();
 }
 
-// Linux XP2 RVA 0x2a4f700
-void UninitializeUtilities() {}
+
 
 } // namespace GameCore::Map
 
@@ -75,47 +74,15 @@ static eastl::vector<GameCore::TerrainClassTypes, eastl::allocator> ms_aTerrainT
 
 
 
-// Linux XP2 RVA 0x26b1030
-bool IsAdjacentPlotCoord(const GameCore::PlotCoord& kCoordFrom, const GameCore::PlotCoord& kCoordTo,
-                         int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    const int iXHex = Hexspace::PlotXToX(kCoordFrom.x, kCoordFrom.y);
-    for (uint iDirection = 0; iDirection <= 5; ++iDirection) {
-        const int iXNextHex = iXHex + Hexspace::Direction::X(static_cast<GameCore::DirectionTypes>(iDirection));
-        const int iYNext = kCoordFrom.y + Hexspace::Direction::Y(static_cast<GameCore::DirectionTypes>(iDirection));
-        const int iXNext = Hexspace::XToPlotX(iXNextHex, iYNext);
-        const int iX = CoordRange(iXNext, iMapWidth, bWrapX);
-        const int iY = CoordRange(iYNext, iMapHeight, bWrapY);
-        const GameCore::PlotCoord kAdjacent =
-            (iX >= 0 && iX < iMapWidth && iY >= 0 && iY < iMapHeight)
-                ? GameCore::PlotCoord(iX, iY) : GameCore::PlotCoord();
-        if (kAdjacent == kCoordTo) return true;
-    }
-    return false;
-}
 
-// Linux XP2 RVA 0x2a47510
-const GameCore::Map::IInstance& Get(const GameCore::Interfaces::ICore* pkParent) {
-    if (pkParent->IsFinalKindOf(0)) return Get();
-    return Cache::Map::GetInstance();
-}
 
-// Linux XP2 RVA 0x2a47550
-const GameCore::Map::IInstance& Get(const GameCore::Interfaces::ICore& kParent) {
-    if (kParent.IsFinalKindOf(0)) return Get();
-    return Cache::Map::GetInstance();
-}
 
-// Linux XP2 RVA 0x2a474f0
-const GameCore::Map::IInstance& GetInstance(const GameCore::Interfaces::ICore* pkParent) {
-    if (pkParent->IsFinalKindOf(0)) return GetInstance();
-    return Cache::Map::GetInstance();
-}
 
-// Linux XP2 RVA 0x2a47530
-const GameCore::Map::IInstance& GetInstance(const GameCore::Interfaces::ICore& kParent) {
-    if (kParent.IsFinalKindOf(0)) return GetInstance();
-    return Cache::Map::GetInstance();
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2a4f620
 GameCore::TerrainClassTypes GetTerrainClassType(GameCore::TerrainTypes eType) {
@@ -143,45 +110,9 @@ void InitializeUtilities() {
     }
 }
 
-// Linux XP2 RVA 0x2bbc630
-GameCore::PlotCoord GetAdjacentPlotCoord(int iX, int iY, GameCore::DirectionTypes eDirection,
-                                         int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    if (eDirection == static_cast<GameCore::DirectionTypes>(-1)) {
-        const int iMapX = CoordRange(iX, iMapWidth, bWrapX);
-        const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
-        return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
-            ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
-    }
-    iX = Hexspace::PlotXToX(iX, iY);
-    iX += Hexspace::Direction::X(eDirection);
-    iY += Hexspace::Direction::Y(eDirection);
-    iX = Hexspace::XToPlotX(iX, iY);
-    const int iMapX = CoordRange(iX, iMapWidth, bWrapX);
-    const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
-    return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
-        ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
-}
 
-// Linux XP2 RVA 0x2c48160
-GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoord,
-                                         GameCore::DirectionTypes eDirection,
-                                         int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    const int iYCoord = kCoord.y;
-    if (eDirection == static_cast<GameCore::DirectionTypes>(-1)) {
-        const int iMapX = CoordRange(kCoord.x, iMapWidth, bWrapX);
-        const int iMapY = CoordRange(iYCoord, iMapHeight, bWrapY);
-        return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
-            ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
-    }
-    int iX = Hexspace::PlotXToX(kCoord.x, iYCoord);
-    iX += Hexspace::Direction::X(eDirection);
-    int iY = kCoord.y + Hexspace::Direction::Y(eDirection);
-    iX = Hexspace::XToPlotX(iX, iY);
-    const int iMapX = CoordRange(iX, iMapWidth, bWrapX);
-    const int iMapY = CoordRange(iY, iMapHeight, bWrapY);
-    return iMapX >= 0 && iMapX < iMapWidth && iMapY >= 0 && iMapY < iMapHeight
-        ? GameCore::PlotCoord(iMapX, iMapY) : GameCore::PlotCoord();
-}
+
+
 
 // Linux XP2 RVA 0x2cf0bc0
 bool VertOrderLeft(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
@@ -252,21 +183,6 @@ bool onSegment(const GameCore::PlotCoord& a, const FloatCoord& x, const FloatCoo
            static_cast<float>(a.y) >= (x.y < y.y ? x.y : y.y).AsFloat();
 }
 
-// Linux XP2 RVA 0x2cf19a0
-bool intersects(const FloatCoord& p1, const FloatCoord& p2,
-                const GameCore::PlotCoord& q1, const GameCore::PlotCoord& q2) {
-    const int orient1 = orientation(p1, p2, q1);
-    const int orient2 = orientation(p1, p2, q2);
-    const int orient3 = orientation(q1, q2, p1);
-    const int orient4 = orientation(q1, q2, p2);
-    if (orient1 * orient2 * orient3 * orient4 != 0 &&
-        orient1 != orient2 && orient3 != orient4) return true;
-    if (!orient1 && onSegment(q1, p1, p2)) return true;
-    if (!orient2 && onSegment(q2, p1, p2)) return true;
-    if (!orient3 && onSegment(p1, q1, q2)) return true;
-    if (!orient4 && onSegment(p2, q1, q2)) return true;
-    return false;
-}
 
 
 
@@ -274,20 +190,8 @@ bool intersects(const FloatCoord& p1, const FloatCoord& p2,
 
 
 
-// Linux XP2 RVA 0x2cf9310
-GameCore::FixedPoint GetDistToCell(const GameCore::PlotCoord& curCell,
-                                   const GameCore::PlotCoord& fromCell,
-                                   const FloatCoord& fromCellDelta) {
-    const int curX = Hexspace::PlotXToX(curCell.x, curCell.y);
-    const int fromX = Hexspace::PlotXToX(fromCell.x, fromCell.y);
-    const GameCore::FixedPoint deltaX = GameCore::FixedPoint(curX - fromX) - fromCellDelta.x;
-    const GameCore::FixedPoint deltaY = GameCore::FixedPoint(curCell.y - fromCell.y) - fromCellDelta.y;
-    const GameCore::FixedPoint magSq =
-        (deltaX + deltaY / GameCore::FixedPoint(2)) *
-            (deltaX + deltaY / GameCore::FixedPoint(2)) +
-        deltaY * deltaY * GameCore::FixedPoint(0.75f);
-    return GameCore::FixedPoint(std::sqrt(magSq.AsFloat()));
-}
+
+
 
 
 

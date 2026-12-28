@@ -85,8 +85,7 @@ bool GameCore::Player::Manager::IsInitialized() const { return m_Initialized; }
 
 
 
-// Linux XP2 RVA 0x2b53250
-void GameCore::Player::Manager::CreateComponents() {}
+
 
 namespace GameCore::Player {
 
@@ -607,10 +606,7 @@ Manager::~Manager() {
 
 
 
-// Linux XP2 RVA 0x2b51f30
-List & Manager::EditTeamPlayers(TeamTypes eTeam) {
-    return m_aTeamPlayersMap[eTeam];
-}
+
 
 // Linux XP2 RVA 0x2b52940
 const List * Manager::GetTeamPlayers(TeamTypes eTeam) const {
@@ -624,11 +620,7 @@ TeamTypes Manager::GetListTeamID(const List * teamMembers) const {
     return teamMembers && !teamMembers->empty() ? teamMembers->front()->GetTeam() : TeamTypes(-1);
 }
 
-// Linux XP2 RVA 0x2b52c60
-bool Manager::SetLocalPlayerToObserver() {
-    if (m_eLocalPlayer != PlayerTypes::NO_PLAYER) SetAsAI(m_eLocalPlayer);
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2b52c80
 bool Manager::SetLocalPlayerTo(PlayerTypes ePlayer) {

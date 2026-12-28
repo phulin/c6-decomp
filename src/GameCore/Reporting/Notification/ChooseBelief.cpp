@@ -12,8 +12,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d295e0
-ChooseBelief::ChooseBelief() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_BELIEF) {}
+
 
 // Linux XP2 RVA 0x2d29690
 bool ChooseBelief::IsValidForPhase() const {

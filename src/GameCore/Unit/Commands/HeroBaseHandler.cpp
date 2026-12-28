@@ -45,103 +45,10 @@ namespace GameCore::Unit::Commands {
 
 
 
-// Linux XP2 RVA 0x2d841f0
-bool HeroBaseHandler::CanStart(const GameCore::Unit::Instance* pkUnit,
-                               const GameCore::Unit::Commands::Command& kRequest,
-                               bool bIsExclusionTest, ResultsType* pkResults) {
-    if (!GameCore::Game::HeroesManager::CanStartCommand(
-            m_uiCommandTypeHash, pkUnit, kRequest, bIsExclusionTest, pkResults)) {
-        return false;
-    }
-
-    if (pkResults) {
-        Localization::String helpText = GetCommandHelpText(pkUnit->GetOwner(), pkUnit);
-        if (!helpText.IsEmpty()) {
-            GameCore::Reporting::AddString(*pkResults, 0xa3540d8d, helpText);
-        }
-    }
-
-    bool allowed = true;
-    if (m_iChargesRequired > 0) {
-        if (pkUnit->GetActionCharges() < m_iChargesRequired) {
-            if (pkResults) {
-                Localization::String error("LOC_UNITCOMMAND_HERO_FAILURE_NOT_ENOUGH_CHARGES");
-                GameCore::Reporting::AddString(*pkResults, 0x87150719, error);
-            }
-            allowed = false;
-        }
-    }
-    if (m_bRequiresFullMovement && pkUnit->HasMoved()) {
-        if (pkResults) {
-            Localization::String error("LOC_UNITCOMMAND_HERO_FAILURE_REQUIRES_FULL_MOVEMENT");
-            GameCore::Reporting::AddString(*pkResults, 0x87150719, error);
-        }
-        allowed = false;
-    } else if (m_bRequiresAnyMovement && !pkUnit->CanMove()) {
-        if (pkResults) {
-            Localization::String error("LOC_UNITCOMMAND_HERO_FAILURE_NO_MOVES");
-            GameCore::Reporting::AddString(*pkResults, 0x87150719, error);
-        }
-        allowed = false;
-    }
-
-    if (m_bOneUsePerTurn) {
-        const int currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        const auto* lastUse = pkUnit->GetDynamicProperties().FindVariant(m_uiCommandTypeHash);
-        if (lastUse && static_cast<int>(*lastUse) >= currentTurn) {
-            if (pkResults) {
-                Localization::String error("LOC_UNITCOMMAND_FAILURE_ONCE_PER_TURN");
-                GameCore::Reporting::AddString(*pkResults, 0x87150719, error);
-            }
-            allowed = false;
-        }
-    }
-
-    return allowed || bIsExclusionTest;
-}
 
 
 
-// Linux XP2 RVA 0x2d844e0
-int HeroBaseHandler::GetCurrentScaledValue(GameCore::PlayerTypes ePlayer, int iBaseValue,
-                                            bool bScaleBySpeed) const {
-    if (ePlayer == static_cast<GameCore::PlayerTypes>(-1) || iBaseValue == 0 ||
-        m_eProgressionModel == static_cast<GameCore::CostProgressionModels>(-1)) {
-        return iBaseValue;
-    }
 
-    auto& player = GameCore::Context::Globals::EditPlayer(ePlayer);
-    const auto* command = GameCore::Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
-    if (command) {
-        const int parameter = static_cast<int>(command->GetProperty(0x48b74aed));
-        switch (m_eProgressionModel) {
-        case GameCore::CostProgressionModels::NO_COST_PROGRESSION:
-            break;
-        case GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
-            const int progress = player.GetTechs().GetPercentCompleteAllTechs() >
-                                         player.GetCulture().GetPercentCompleteAllCivics()
-                                     ? player.GetTechs().GetPercentCompleteAllTechs()
-                                     : player.GetCulture().GetPercentCompleteAllCivics();
-            iBaseValue = GameCore::Rules::Economic::Get().ComputeCostEscalation(
-                m_eProgressionModel, iBaseValue, parameter, progress, &player);
-            break;
-        }
-        case GameCore::CostProgressionModels::COST_PROGRESSION_ERA_FLAT:
-            iBaseValue = GameCore::Rules::Economic::Get().ComputeCostEscalation(
-                m_eProgressionModel, iBaseValue, parameter, 0, &player);
-            break;
-        default:
-            return iBaseValue;
-        }
-    }
 
-    if (bScaleBySpeed) {
-        iBaseValue = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iBaseValue);
-    }
-    if (iBaseValue < 6) return iBaseValue;
-
-    FixedPointT<8> rounded(static_cast<float>(iBaseValue) / 5.0f);
-    return rounded.Round() * 5;
-}
 
 } // namespace GameCore::Unit::Commands

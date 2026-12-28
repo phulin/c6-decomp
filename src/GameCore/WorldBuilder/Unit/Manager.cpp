@@ -11,15 +11,9 @@
 
 namespace GameCore::WorldBuilder::Unit {
 
-// Linux XP2 RVA 0x2d74000
-void Manager::Initialize() {
-    return;
-}
 
-// Linux XP2 RVA 0x2d74010
-void Manager::Uninitialize() {
-    return;
-}
+
+
 
 } // namespace GameCore::WorldBuilder::Unit
 
@@ -30,11 +24,11 @@ namespace GameCore::WorldBuilder::Unit {
 } // namespace GameCore::WorldBuilder::Unit
 
 namespace GameCore::WorldBuilder::Unit {
-Manager::Manager() = default;
+
 }
 
 namespace GameCore::WorldBuilder::Unit {
-Manager::~Manager() = default;
+
 }
 
 namespace GameCore::WorldBuilder::Unit {

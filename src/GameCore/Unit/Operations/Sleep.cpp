@@ -48,31 +48,20 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2dacb20
-Sleep::Sleep() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
 
 } // namespace GameCore::Unit::Operations
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2dacab0
-GameCore::Unit::Operations::Sleep * Sleep::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Sleep.cpp",
-        21, 51, 0) Sleep();
-}
+
 
 // Linux XP2 RVA 0x2daca80
 void Sleep::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dacaf0
-UnitOperationTypes Sleep::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
+
 
 // Linux XP2 RVA 0x2dacb50
 void Sleep::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {

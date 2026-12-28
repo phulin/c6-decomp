@@ -60,10 +60,6 @@ void HandleSignal(ImprovementTypes eImprovementType, const Unit::Instance* pkUni
     }
 }
 
-// Linux XP2 RVA 0x29e2200
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnImprovementDestroyedByUnit.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnImprovementDestroyedByUnit

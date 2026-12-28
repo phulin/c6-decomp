@@ -6,13 +6,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2a81be0
-AutoVariableString FeatureUnlock::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eFeature=%i, m_eCivic=%i", m_eFeature, m_eCivic);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

@@ -59,10 +59,7 @@ void ResolutionFeatureTarget::GetPossibleResolutionTargetStringsForUI(PlayerType
     }
 }
 
-// Linux XP2 RVA 0x2c617e0
-void ResolutionFeatureTarget::SubmitTarget(PlayerTypes player, const FeatureTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5e850
 void ResolutionFeatureTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionFeatureTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 6
     return Definitions::GetFeatureDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61810
-uint ResolutionFeatureTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_Feature);
-}
+
 
 // Linux XP2 RVA 0x2c5eb20
 ::Serialization::OStream& ResolutionFeatureTarget::Write(::Serialization::OStream& saveTo) const {

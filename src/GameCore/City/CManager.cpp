@@ -186,15 +186,9 @@ GameCore::PlotCoord CManager::GetLocation(const GameCore::District::Instance * p
     return pkInstance ? pkInstance->GetLocation() : GameCore::PlotCoord();
 }
 
-// Linux XP2 RVA 0x286e770
-GameCore::Player::CityID CManager::GetComponentID(const GameCore::City::Instance * pkInstance) {
-    return pkInstance ? pkInstance->GetComponentID() : GameCore::Player::CityID();
-}
 
-// Linux XP2 RVA 0x286e790
-GameCore::Player::DistrictID CManager::GetComponentID(const GameCore::District::Instance * pkInstance) {
-    return pkInstance ? pkInstance->GetComponentID() : GameCore::Player::DistrictID();
-}
+
+
 
 // Linux XP2 RVA 0x286e450
 GameCore::Map::Plot::CityAttributes & CManager::EditAttributes(GameCore::Map::Plot::Instance * pkPlot) {

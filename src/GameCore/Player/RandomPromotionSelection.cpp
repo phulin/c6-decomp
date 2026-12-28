@@ -4,13 +4,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2ba86d0
-AutoVariableString RandomPromotionSelection::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_ePromotion = %i, m_iTimesSelected = %i", m_ePromotion, m_iTimesSelected);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

@@ -20,10 +20,7 @@ namespace GameCore::Cache::Game {
 
 
 
-// Linux XP2 RVA 0x275aad0
-void HeroesManager::Initialize(const GameCore::Game::HeroesManager* pkGameHeroesManager) {
-    Fill(pkGameHeroesManager, m_kValues);
-}
+
 
 // Linux XP2 RVA 0x275aae0
 void HeroesManager::Fill(const GameCore::Game::HeroesManager* pkGameHeroesManager, Values& kValues) {
@@ -64,20 +61,11 @@ void HeroesManager::Fill(const GameCore::Game::HeroesManager* pkGameHeroesManage
 
 
 
-// Linux XP2 RVA 0x275ad30
-void HeroesManager::Update(const GameCore::Game::HeroesManager* pkGameHeroesManager, bool, bool bSyncCheck) {
-    if (bSyncCheck) Check(pkGameHeroesManager, m_kValues);
-    Fill(pkGameHeroesManager, m_kValues);
-}
 
-// Linux XP2 RVA 0x275ad60
-void HeroesManager::Check(const GameCore::Game::HeroesManager* pkGameHeroesManager, const Values&) {
-    Values kValues;
-    Fill(pkGameHeroesManager, kValues);
-}
 
-// Linux XP2 RVA 0x275adb0
-void HeroesManager::Update(const Values& kValues) { m_kValues = kValues; }
+
+
+
 
 // Linux XP2 RVA 0x275ade0
 bool HeroesManager::Values::operator==(const Values& rhs) const {

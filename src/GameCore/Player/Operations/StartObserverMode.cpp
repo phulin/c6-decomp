@@ -36,10 +36,7 @@ GameCore::Player::Operations::BaseHandler * StartObserverMode::Create() {
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x2b5a450
-StartObserverMode::StartObserverMode() {
-    m_eOperationType = Types::TypeHash::START_OBSERVER_MODE;
-}
+
 
 // Linux XP2 RVA 0x2b5a470
 bool StartObserverMode::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {

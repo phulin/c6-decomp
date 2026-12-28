@@ -49,8 +49,7 @@ void IMapTerrainBuilder::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGenerateFloodplains, "GenerateFloodplains");
 }
 
-// Linux XP2 RVA 0x2ce92e0
-const char * IMapTerrainBuilder::GetInstanceName() { return "TerrainBuilder"; }
+
 
 // Linux XP2 RVA 0x2cce190
 int32 IMapTerrainBuilder::lSetNEOfCliff(lua_State* L) {

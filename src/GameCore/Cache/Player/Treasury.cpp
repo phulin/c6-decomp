@@ -9,9 +9,7 @@
 #include "Localization/String.hpp"
 #include "au/GameCore/Cache/Player/Treasury.cpp.h"
 
-// Linux XP2 RVA 0x27f0e00
-void GameCore::Cache::Player::Treasury::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::Player {
 

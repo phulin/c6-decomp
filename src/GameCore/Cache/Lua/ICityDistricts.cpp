@@ -18,8 +18,7 @@ namespace GameCore::Cache::Lua {
 
 
 
-// Linux XP2 RVA 0x277a0e0
-void ICityDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x277a070
 void ICityDistricts::Register(lua_State* L) {
@@ -124,29 +123,14 @@ int32 ICityDistricts::lIsPillaged(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x277a5d0
-int32 ICityDistricts::lHasDistrict(lua_State* L) {
-    return BasicLuaMethod(L, &City::Districts::HasDistrict);
-}
 
-// Linux XP2 RVA 0x277a5e0
-int32 ICityDistricts::lGetNumZonedDistrictsRequiringPopulation(lua_State* L) {
-    return BasicLuaMethod(L, &City::Districts::GetNumZonedDistrictsRequiringPopulation);
-}
 
-// Linux XP2 RVA 0x277a5f0
-int32 ICityDistricts::lGetNumAllowedDistrictsRequiringPopulation(lua_State* L) {
-    return BasicLuaMethod(L, &City::Districts::GetNumAllowedDistrictsRequiringPopulation);
-}
 
-// Linux XP2 RVA 0x277a600
-int32 ICityDistricts::lIsContaminated(lua_State* L) {
-    return BasicLuaMethod(L, &City::Districts::IsContaminated);
-}
 
-// Linux XP2 RVA 0x277a610
-int32 ICityDistricts::lGetNumDistricts(lua_State* L) {
-    return BasicLuaMethod(L, &City::Districts::GetNumDistricts);
-}
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

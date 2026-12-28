@@ -68,18 +68,13 @@
 #include "au/GameCore/Map/River/Manager.cpp.h"
 #include <algorithm>
 
-// Linux XP2 RVA 0x2de6430
-void GameCore::Map::River::Manager::Uninitialize() {
-}
+
 
 namespace GameCore::Map::River {
 
 
 
-// Linux XP2 RVA 0x2d66fd0
-const GameCore::Map::River::Instance * Manager::GetRiverByIndex(uint i) const {
-    return GetRiverModel().GetRiverByIndex(i);
-}
+
 
 // Linux XP2 RVA 0x2de6300
 GameCore::Map::River::Manager * Manager::CreateComponent(GameCore::Map::IInstance * owner) {
@@ -116,10 +111,7 @@ void River::Manager::OnPostWorldBuilderMapLoad() {
     RestoreFloodplains();
 }
 
-// Linux XP2 RVA 0x2de9780
-int River::Manager::GetDefaultFloodDuration(GameCore::RandomEventSeverityTypes eSeverity) {
-    return 1;
-}
+
 
 } // namespace GameCore::Map
 
@@ -132,30 +124,18 @@ const GameCore::Map::River::Manager & River::Manager::Get() {
     return *static_cast<const River::Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2de61f0
-const GameCore::Map::River::Manager & River::Manager::Get(const GameCore::Map::IInstance * pkParent) {
-    return *static_cast<const River::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2de6210
-const GameCore::Map::River::Manager & River::Manager::Get(const GameCore::Map::IInstance & kParent) {
-    return *static_cast<const River::Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2de6230
 GameCore::Map::River::Manager & River::Manager::Edit() {
     return *static_cast<River::Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2de6250
-GameCore::Map::River::Manager & River::Manager::Edit(GameCore::Map::IInstance * pkParent) {
-    return *static_cast<River::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2de6270
-GameCore::Map::River::Manager & River::Manager::Edit(GameCore::Map::IInstance & kParent) {
-    return *static_cast<River::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2de6e30
 void River::Manager::InsertRiverEdge(int iPlotIndex, GameCore::DirectionTypes eDirection, int iRiverID, int iIndex) {
@@ -167,36 +147,6 @@ void River::Manager::RemoveRiverEdge(int iPlotIndex, GameCore::DirectionTypes eD
     RemoveRiverEdge(iPlotIndex, Map::Get().GetAdjacentPlotIndex(iPlotIndex, eDirection), iRiverID);
 }
 
-// Linux XP2 RVA 0x2d724d0
-GameCore::Map::River::Instance * River::Manager::EditRiverByID(GameCore::Map::River::RiverID riverID) {
-    return EditRiverModel().EditRiverByID(riverID);
-}
-
-
-
-
-
-
-
-// Linux XP2 RVA 0x2d61500
-const GameCore::Map::River::Instance * River::Manager::GetRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) const {
-    return GetRiverModel().GetRiverAtEdge(iPlotIndex, eEdgeDirection);
-}
-
-// Linux XP2 RVA 0x2d61440
-GameCore::Map::River::Instance * River::Manager::EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) {
-    return EditRiverModel().EditRiverAtEdge(iPlotIndex, eEdgeDirection);
-}
-
-// Linux XP2 RVA 0x2dea0a0
-Localization::String River::Manager::GetRiverName(GameCore::NamedRiverTypes eRiver) const {
-    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetRiverName(eRiver);
-}
-
-// Linux XP2 RVA 0x2dea170
-GameCore::PlotCoord River::Manager::GetFloodplainLocation(GameCore::NamedRiverTypes eRiver) const {
-    return GetRiverModel().GameCore::Map::River::RiverDataModel::GetFloodplainLocation(eRiver);
-}
 
 
 
@@ -210,10 +160,22 @@ GameCore::PlotCoord River::Manager::GetFloodplainLocation(GameCore::NamedRiverTy
 
 
 
-// Linux XP2 RVA 0x2dea260
-bool River::Manager::IsRiverInGame(GameCore::NamedRiverTypes eRiver) const {
-    return GetRiverModel().GameCore::Map::River::RiverDataModel::IsRiverInGame(eRiver);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Map
 
@@ -223,10 +185,7 @@ const int RiverManager_CurrentVersion = 4;
 
 
 
-// Linux XP2 RVA 0x2de9f60
-const XP2::Map::Instance & Manager::GetParent() const {
-    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
-}
+
 
 // Linux XP2 RVA 0x2de6830
 void Manager::InitializeModel() {
@@ -737,21 +696,7 @@ bool Manager::FindFloodplain(const GameCore::Map::River::Instance & river,
     return !aReturnPlotIndices.empty();
 }
 
-// Linux XP2 RVA 0x2de9720
-GameCore::FeatureTypes Manager::HasFloodplainFeature(int iPlotIndex) const {
-    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-    if (pkPlot) {
-        GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
-        if (eFeature != static_cast<GameCore::FeatureTypes>(-1)) {
-            const uint uiFeatureHash = GameCore::Types::GetHash(eFeature);
-            const auto * pkFloodplainInfo =
-                GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(uiFeatureHash);
-            if (pkFloodplainInfo) return eFeature;
-        }
-    }
-    return static_cast<GameCore::FeatureTypes>(-1);
-}
+
 
 } // namespace GameCore::Map::River
 

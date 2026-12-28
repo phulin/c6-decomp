@@ -71,19 +71,10 @@ bool RequestAssistanceEvaluator::IsReady(
         INDEX_DIPLOACTION_REQUEST_ASSISTANCE, other.GetID(), false, false, false, nullptr, true);
 }
 
-// Linux XP2 RVA 0x2092320
-void RequestAssistanceEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x208b420
-void RequestAssistanceEvaluator::TakeAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x2092330
-GameCore::FixedPoint RequestAssistanceEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
+
+
+
 
 } // namespace GameCore::AI

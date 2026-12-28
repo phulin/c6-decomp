@@ -33,8 +33,7 @@ namespace GameCore::Game {
 
 
 
-// Linux XP2 RVA 0x2a2c520
-TechNode::TechNode() : m_eType(TechTypes::NO_TECH), m_bActive(true), m_xCost(-1) {}
+
 
 
 

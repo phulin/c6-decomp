@@ -931,10 +931,7 @@ void Religious::LogBeliefAnalyzers() {
 
 
 
-// Linux XP2 RVA 0x2ca03e0
-void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
-    m_favoredReligion = rel;
-}
+
 
 } // namespace GameCore::AI
 

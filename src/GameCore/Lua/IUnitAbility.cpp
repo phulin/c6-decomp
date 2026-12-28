@@ -9,8 +9,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ce3eb0
-void IUnitAbility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2ce3a10
 void IUnitAbility::PushMethods(lua_State* L, int t) {

@@ -23,12 +23,7 @@ const ResultNode * ResultNodeArray::GetTurnDest(int iTurn) const {
     return onTurn ? current : nullptr;
 }
 
-// Linux XP2 RVA 0x2a53a30
-AutoVariableString ResultNodeArray::toString() const {
-    AutoVariableString text;
-    AutoVariable::toStringVec(text, *this);
-    return text;
-}
+
 
 } // namespace GameCore::Pathfinder
 

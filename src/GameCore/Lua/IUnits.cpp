@@ -23,8 +23,7 @@ void IUnits::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetUnitsInPlotLayerID, "GetUnitsInPlotLayerID");
 }
 
-// Linux XP2 RVA 0x2ce9460
-const char * IUnits::GetInstanceName() { return "Units"; }
+
 
 } // namespace GameCore::Lua
 

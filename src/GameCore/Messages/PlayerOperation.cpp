@@ -32,13 +32,7 @@ PlayerOperation::PlayerOperation(
     Init(ePlayer, kRequest);
 }
 
-// Linux XP2 RVA 0x2d26d60
-void PlayerOperation::Init(
-    GameCore::PlayerTypes ePlayer,
-    const GameCore::Player::Operations::Request& kRequest) {
-    m_ePlayer = ePlayer;
-    m_kRequest = kRequest;
-}
+
 
 // Linux XP2 RVA 0x2d26d70
 void PlayerOperation::Execute() const {
@@ -57,15 +51,9 @@ void PlayerOperation::SetFromBufferBody(Serialization::IStream& kStream) {
     ::operator>>(kStream, m_kRequest);
 }
 
-// Linux XP2 RVA 0x2d26ee0
-const char * PlayerOperation::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d26f30
-BaseMessage* PlayerOperation::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerOperations.h",
-                28, 51, 0) PlayerOperation();
-}
+
+
 
 } // namespace GameCore::Messages
 

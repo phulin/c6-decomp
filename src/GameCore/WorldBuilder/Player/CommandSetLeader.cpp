@@ -1,4 +1,5 @@
 #include "GameCore/WorldBuilder/Player/CommandSetLeader.hpp"
+#include "au/GameCore/WorldBuilder/Player/CommandSetLeader.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -7,10 +8,7 @@ const char * CommandSetLeader::GetName() const {
     return "Set Player Leader";
 }
 
-// Linux XP2 RVA 0x2d6e8e0
-uint CommandSetLeader::GetType() const {
-    return 0x1849697f;
-}
+
 
 } // namespace GameCore::WorldBuilder::Player
 

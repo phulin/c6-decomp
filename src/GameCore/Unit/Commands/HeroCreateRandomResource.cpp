@@ -27,11 +27,7 @@ namespace GameCore::Unit::Commands {
 
 
 
-// Linux XP2 RVA 0x2d84c50
-HeroCreateRandomResource::HeroCreateRandomResource() {
-    m_uiCommandTypeHash = Types::CREATE_RANDOM_RESOURCE;
-    Initialize();
-}
+
 
 // Linux XP2 RVA 0x2d84ca0
 bool HeroCreateRandomResource::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,

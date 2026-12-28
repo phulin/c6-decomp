@@ -55,8 +55,7 @@ void GreatPeople::Fill(const GameCore::Game::GreatPeople* pkGame, Values& kValue
     }
 }
 
-// Linux XP2 RVA 0x2757e00
-void GreatPeople::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x2757e10
 void GreatPeople::Update(const GameCore::Game::GreatPeople* pkGame, bool, bool bSyncCheck) {
@@ -64,11 +63,7 @@ void GreatPeople::Update(const GameCore::Game::GreatPeople* pkGame, bool, bool b
     Fill(pkGame, m_kValues, C6_CACHE_FULL);
 }
 
-// Linux XP2 RVA 0x2757e40
-void GreatPeople::Check(const GameCore::Game::GreatPeople* pkGame, const Values&) {
-    Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
-}
+
 
 // Linux XP2 RVA 0x2757e90
 bool GreatPeople::Values::operator==(const Values& rhs) const {

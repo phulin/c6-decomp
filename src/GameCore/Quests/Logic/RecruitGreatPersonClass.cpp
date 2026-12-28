@@ -27,8 +27,7 @@
 
 namespace GameCore::Quests::Logic {
 
-// Linux XP2 RVA 0x2c96f90
-void RecruitGreatPersonClass::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+
 
 // Linux XP2 RVA 0x2c96a50
 void RecruitGreatPersonClass::GetName(const Quests::QuestData & kQuestData, String::Basic & sText) const {

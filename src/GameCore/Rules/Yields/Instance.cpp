@@ -131,9 +131,7 @@ extern YieldTypes YIELD_FOOD;
 extern YieldTypes YIELD_PRODUCTION;
 }
 
-// Linux XP2 RVA 0x2bf5a90
-void GameCore::Rules::Yields::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Yields {
 
@@ -146,20 +144,17 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bf5a20
 bool Instance::IsFinalKindOf(uint type) const { return type == 0x83626bbf; }
 
-// Linux XP2 RVA 0x2bf6bc0
-uint Instance::GetID() const { return 0x83626bbf; }
+
 
 } // namespace GameCore::Rules::Yields
 
 namespace GameCore::Rules::Yields {
 
-// Linux XP2 RVA 0x2bf5a30
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 } // namespace GameCore::Rules::Yields
 
-// Linux XP2 RVA 0x2bf5a70
-void GameCore::Rules::Yields::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Yields {
 

@@ -104,11 +104,7 @@ void Manager::Reset() {
     m_aNuclearReactors.clear();
 }
 
-// Linux XP2 RVA 0x29a8830
-void Manager::UpdateNuclearReactorStatus() {
-    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
-        it->iBuildingAge = static_cast<int>(it->iBuildingAge + 1u);
-}
+
 
 // Linux XP2 RVA 0x29a89f0
 void Manager::RemoveFallout(int plot) {
@@ -179,13 +175,7 @@ void Manager::RemoveNuclearReactor(int plot) {
     }
 }
 
-// Linux XP2 RVA 0x29a8ed0
-bool Manager::HasNuclearReactor(int plot) const {
-    if (plot < 0) return false;
-    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
-        if (it->iPlotIndex == plot) return true;
-    return false;
-}
+
 
 // Linux XP2 RVA 0x29a90b0
 int Manager::GetReactorAge(int plot) const {
@@ -211,16 +201,7 @@ int Manager::GetReactorAge(const City::Instance* city) const {
     return 0;
 }
 
-// Linux XP2 RVA 0x29a9c20
-void Manager::SetReactorAccidentTurn(int plot, int turn) {
-    if (plot < 0) return;
-    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it) {
-        if (it->iPlotIndex == plot) {
-            it->iLastAccidentTurn = turn;
-            return;
-        }
-    }
-}
+
 
 // Linux XP2 RVA 0x29aa4e0
 const NuclearReactors* Manager::GetReactorByIndex(int index) const {

@@ -9,6 +9,7 @@
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Exports/Game.hpp"
+#include "au/GameCore/Exports/Game.cpp.h"
 
 namespace GameCore::Exports {
 

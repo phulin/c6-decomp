@@ -22,10 +22,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b624b0
-GameCore::Player::Instance & Religion::EditPlayer() {
-    return *m_pPlayer;
-}
+
 
 } // namespace GameCore::Player
 
@@ -782,15 +779,9 @@ GameCore::City::Instance* Religion::GetNearestRelicSlot(
 
 
 
-// Linux XP2 RVA 0x2b3d450
-GameCore::FixedPoint Religion::GetFaithRateChange() const {
-    return m_xFaithRateChange.get();
-}
 
-// Linux XP2 RVA 0x2b60fb0
-bool Religion::CanAffordPlot(uint uiCityID, GameCore::PlotCoord & location) const {
-    return false;
-}
+
+
 
 // Linux XP2 RVA 0x2b61000
 void Religion::SetPantheon(GameCore::BeliefTypes ePantheon) {
@@ -817,20 +808,11 @@ void Religion::SetGainsAllFollowerBeliefs(bool bNewValue) {
     m_bGainsAllFollowerBeliefs = bNewValue;
 }
 
-// Linux XP2 RVA 0x2b62490
-int Religion::GetReligiousPressurePerGreatPersonActivated() {
-    return m_iReligiousPressurePerGreatPersonActivated.get();
-}
 
-// Linux XP2 RVA 0x2b625d0
-int Religion::GetSpreadDistance() const {
-    return m_iSpreadDistance.get();
-}
 
-// Linux XP2 RVA 0x2b62610
-int Religion::GetCombatLoss() const {
-    return m_iCombatLoss.get();
-}
+
+
+
 
 
 

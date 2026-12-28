@@ -37,10 +37,7 @@ namespace GameCore::Cache::Congress {
 uint Manager::ms_uiComponentIndex = ~0u;
 uint Manager::ms_uiComponentID = 0;
 
-// Linux XP2 RVA 0x280b650
-const Manager& Manager::Get() {
-    return *static_cast<const Manager*>(GameCore::Cache::Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
+
 
 // Linux XP2 RVA 0x280b670
 Manager& Manager::Edit() {
@@ -64,30 +61,22 @@ Manager* Manager::CreateComponent() {
 // Linux XP2 RVA 0x280b810
 void Manager::Initialize(GameCore::Game::IInstance* pkParent) { m_pkParent = pkParent; }
 
-// Linux XP2 RVA 0x280b820
-void Manager::Uninitialize() {}
 
-// Linux XP2 RVA 0x280b830
-void Manager::Reset() {}
 
-// Linux XP2 RVA 0x280b840
-void Manager::InitializeCache(bool) {}
 
-// Linux XP2 RVA 0x280b850
-void Manager::Fill(Values&, bool) {}
+
+
+
+
 
 // Linux XP2 RVA 0x280b860
 void Manager::UpdateCache(bool, bool bSyncCheck) {
     if (bSyncCheck) Check(m_kValues);
 }
 
-// Linux XP2 RVA 0x280b870
-void Manager::Check(const Values&) {
-    Values scratch;
-}
 
-// Linux XP2 RVA 0x280b890
-const Manager::Values& Manager::GetCacheValues() const { return m_kValues; }
+
+
 
 // Linux XP2 RVA 0x280b8a0
 GameCore::TurnSegmentTypes Manager::GetResolutions(::Types::Vector<GameCore::ResolutionTypes, ::Types::LinearAlloc::Default<1, 0>>& outputGuys,
@@ -125,13 +114,7 @@ int Manager::GetMaxVotesandFavorArray(GameCore::PlayerTypes tPlayer, ::Types::Ve
     return 0;
 }
 
-// Linux XP2 RVA 0x280ba50
-::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0>> Manager::GetPossibleResolutionTargets(
-    GameCore::PlayerTypes ePlayer, GameCore::ResolutionTypes eRes) const {
-    ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0>> targets;
-    GameCore::Congress::Manager::Get().GetPossibleResolutionTargets(ePlayer, eRes, targets);
-    return targets;
-}
+
 
 // Linux XP2 RVA 0x280baa0
 ::Types::Vector<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, ::Types::LinearAlloc::Default<1, 0>> Manager::GetPossibleResolutionTargetsForUI(
@@ -348,9 +331,9 @@ void Manager::GetResolutionFavored(GameCore::ResolutionTypes eRes, ::Types::Vect
 } // namespace GameCore::Cache::Congress
 
 namespace GameCore::Cache::Congress {
-Manager::Manager() {}
+
 }
 
 namespace GameCore::Cache::Congress {
-Manager::~Manager() {}
+
 }

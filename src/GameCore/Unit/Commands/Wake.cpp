@@ -26,22 +26,14 @@
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d920e0
-GameCore::Unit::Commands::Wake * Wake::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Wake.cpp",
-        17, 51, 0) Wake();
-}
+
 
 // Linux XP2 RVA 0x2d92060
 void Wake::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d92120
-Wake::Wake() {
-    m_uiCommandTypeHash = Types::WAKE;
-}
+
 
 // Linux XP2 RVA 0x2d92140
 bool Wake::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {

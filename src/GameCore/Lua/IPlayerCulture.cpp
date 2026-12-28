@@ -13,10 +13,7 @@ namespace GameCore::Lua {
 
 
 
-// Linux XP2 RVA 0x2cd7de0
-int32 IPlayerCulture::lCivicCompletedThisTurn(lua_State * L) {
-    return BasicLuaMethod(L, &Player::Culture::CivicCompletedThisTurn);
-}
+
 
 // Linux XP2 RVA 0x2cd75d0
 void IPlayerCulture::Register(lua_State* L) {
@@ -87,102 +84,45 @@ void IPlayerCulture::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "Reset");
 }
 
-// Linux XP2 RVA 0x2cd7ca0
-int32 IPlayerCulture::lChangeCurrentCulturalProgress(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Culture::ChangeCurrentCulturalProgress);
-}
-
-// Linux XP2 RVA 0x2cd7cc0
-int32 IPlayerCulture::lGetCultureCost(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Culture::GetCultureCost);
-}
-
-// Linux XP2 RVA 0x2cd7cd0
-int32 IPlayerCulture::lHasCivic(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Culture::HasCivic);
-}
-
-// Linux XP2 RVA 0x2cd7ce0
-int32 IPlayerCulture::lHasBoostBeenTriggered(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Culture::HasBoostBeenTriggered);
-}
-
-// Linux XP2 RVA 0x2cd7cf0
-int32 IPlayerCulture::lTriggerBoost(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Culture::TriggerBoost);
-}
-
-// Linux XP2 RVA 0x2cd7d00
-int32 IPlayerCulture::lReverseBoost(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Culture::ReverseBoost);
-}
-
-// Linux XP2 RVA 0x2cd7d80
-int32 IPlayerCulture::lSetCivic(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Culture::SetCivic);
-}
 
 
 
-// Linux XP2 RVA 0x2cd7c90
-int32 IPlayerCulture::lGetCultureYield(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::GetCultureYield);
-}
 
-// Linux XP2 RVA 0x2cd7cb0
-int32 IPlayerCulture::lSetCulturalProgress(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::SetCulturalProgress);
-}
 
-// Linux XP2 RVA 0x2cd7d10
-int32 IPlayerCulture::lIsPolicyUnlocked(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::IsPolicyUnlocked);
-}
 
-// Linux XP2 RVA 0x2cd7d20
-int32 IPlayerCulture::lIsPolicyActive(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::IsPolicyActive);
-}
 
-// Linux XP2 RVA 0x2cd7d30
-int32 IPlayerCulture::lGetSlotPolicy(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::GetSlotPolicy);
-}
 
-// Linux XP2 RVA 0x2cd7d40
-int32 IPlayerCulture::lClearPolicySlot(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::ClearPolicySlot);
-}
 
-// Linux XP2 RVA 0x2cd7d50
-int32 IPlayerCulture::lIsGovernmentUnlocked(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::IsGovernmentUnlocked);
-}
 
-// Linux XP2 RVA 0x2cd7d60
-int32 IPlayerCulture::lGetAnarchyTurns(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::GetAnarchyTurns);
-}
 
-// Linux XP2 RVA 0x2cd7d70
-int32 IPlayerCulture::lIsPolicyObsolete(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::IsPolicyObsolete);
-}
 
-// Linux XP2 RVA 0x2cd7d90
-int32 IPlayerCulture::lUnlockGovernment(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::UnlockGovernment);
-}
 
-// Linux XP2 RVA 0x2cd7da0
-int32 IPlayerCulture::lUnlockPolicy(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::UnlockPolicy);
-}
 
-// Linux XP2 RVA 0x2cd7db0
-int32 IPlayerCulture::lGetProgressingCivic(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::GetProgressingCivic);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cd7b30
 int32 IPlayerCulture::lSetProgressingCivic(lua_State* L) {
@@ -210,25 +150,13 @@ int32 IPlayerCulture::lSetProgressingCivic(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cd7dc0
-int32 IPlayerCulture::lGetTurnsLeftOnCurrentCivic(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::GetTurnsLeftOnCurrentCivic);
-}
 
-// Linux XP2 RVA 0x2cd7dd0
-int32 IPlayerCulture::lSetCurrentGovernment(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::SetCurrentGovernment);
-}
 
-// Linux XP2 RVA 0x2cd7df0
-int32 IPlayerCulture::lGetCivicCompletedThisTurn(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::GetCivicCompletedThisTurn);
-}
 
-// Linux XP2 RVA 0x2cd7e00
-int32 IPlayerCulture::lSetCivicCompletedThisTurn(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Culture::SetCivicCompletedThisTurn);
-}
+
+
+
+
 
 
 

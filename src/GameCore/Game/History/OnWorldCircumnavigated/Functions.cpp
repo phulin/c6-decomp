@@ -32,10 +32,6 @@ void HandleSignal(PlayerTypes ePlayer, const PlotCoord& kLocation) {
     history.HandleMoment(moment);
 }
 
-// Linux XP2 RVA 0x29e3460
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnWorldCircumnavigated.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnWorldCircumnavigated

@@ -32,17 +32,9 @@ void WonderProduction::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d92290
-WonderProduction* WonderProduction::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_WonderProduction.cpp",
-        32, 51, 0) WonderProduction();
-}
 
-// Linux XP2 RVA 0x2d922d0
-WonderProduction::WonderProduction() {
-    m_uiCommandTypeHash = Types::WONDER_PRODUCTION;
-}
+
+
 
 // Linux XP2 RVA 0x2d922f0
 bool WonderProduction::CanStart(const GameCore::Unit::Instance* pkUnit,

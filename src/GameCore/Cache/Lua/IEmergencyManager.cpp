@@ -7,11 +7,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2785d50
-void IEmergencyManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x27861e0
-const char * IEmergencyManager::GetTypeName() { return "CacheEmergencyManager"; }
+
+
 
 // Linux XP2 RVA 0x27824d0
 void IEmergencyManager::PushMethods(lua_State* L, int t) {

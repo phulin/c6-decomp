@@ -168,12 +168,7 @@ int Eras::GetPlayerCurrentScore(GameCore::PlayerTypes ePlayer) const {
     return m_vCurrentScores.get()[iPlayer].GetTotalScore();
 }
 
-// Linux XP2 RVA 0x29968d0
-int Eras::GetPlayerPreviousScore(GameCore::PlayerTypes ePlayer) const {
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vPreviousScores.get().size())) return 0;
-    return m_vPreviousScores.get()[iPlayer].GetTotalScore();
-}
+
 
 // Linux XP2 RVA 0x2996920
 bool Eras::HasActiveCommemoration(GameCore::PlayerTypes ePlayer, GameCore::CommemorationTypes eCommemoration) const {
@@ -188,39 +183,15 @@ bool Eras::HasActiveCommemoration(GameCore::PlayerTypes ePlayer, GameCore::Comme
     return false;
 }
 
-// Linux XP2 RVA 0x29969a0
-void Eras::GetPlayerActiveCommemorations(GameCore::PlayerTypes ePlayer, ActiveCommemorations& vCommemorations) const {
-    vCommemorations.clear();
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
-    vCommemorations = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
-}
 
 
 
-// Linux XP2 RVA 0x2996a80
-int Eras::GetPlayerDarkAgeThreshold(GameCore::PlayerTypes ePlayer) const {
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentThresholds.get().size()))
-        return m_vCurrentThresholds.get()[iPlayer].GetDarkAgeThreshold();
-    return Context::Globals::GetParameters()->DARK_AGE_SCORE_BASE_THRESHOLD();
-}
 
-// Linux XP2 RVA 0x2996ad0
-int Eras::GetPlayerPreviousGoldenAgeThreshold(GameCore::PlayerTypes ePlayer) const {
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vPreviousThresholds.get().size()))
-        return m_vPreviousThresholds.get()[iPlayer].GetGoldenAgeThreshold();
-    return Context::Globals::GetParameters()->GOLDEN_AGE_SCORE_BASE_THRESHOLD();
-}
 
-// Linux XP2 RVA 0x2996b20
-int Eras::GetPlayerPreviousDarkAgeThreshold(GameCore::PlayerTypes ePlayer) const {
-    const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer != -1 && iPlayer < static_cast<int>(m_vPreviousThresholds.get().size()))
-        return m_vPreviousThresholds.get()[iPlayer].GetDarkAgeThreshold();
-    return Context::Globals::GetParameters()->DARK_AGE_SCORE_BASE_THRESHOLD();
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2996bb0
 void Eras::ChangeExtraScorePerPrideMoment(GameCore::PlayerTypes ePlayer, int iDelta) {
@@ -454,13 +425,7 @@ int Eras::GetCurrentEraNumPlayersAsOrLessAdvanced() const {
     return alive - GetCurrentEraNumPlayersMoreAdvanced();
 }
 
-// Linux XP2 RVA 0x2996830
-void Eras::GetPlayerComplimentChoices(PlayerTypes player, eastl::vector<int>& choices) const {
-    choices.clear();
-    const int index = static_cast<int>(player);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentChoices.get().size())) return;
-    choices = m_vCurrentChoices.get()[index].vComplimentOptions;
-}
+
 
 uint Eras::ms_uiComponentIndex = ~0u;
 uint Eras::ms_uiComponentID = 0;
@@ -552,10 +517,7 @@ void Eras::RegisterComponent(const char * pszComponentID, GameCore::Game::Create
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x2996600
-const GameCore::Game::Instance * Eras::GetParent() const {
-    return static_cast<Game::Instance*>(m_pkParent);
-}
+
 
 // Linux XP2 RVA 0x299a620
 void Eras::LogGoldenAgesAndDarkAges(EraTypes eEra, const eastl::vector<bool>& vPreviousGoldenAges,
@@ -593,10 +555,7 @@ void Eras::LogGoldenAgesAndDarkAges(EraTypes eEra, const eastl::vector<bool>& vP
     }
 }
 
-// Linux XP2 RVA 0x299aa40
-GameCore::Game::Instance * Eras::EditParent() {
-    return static_cast<Game::Instance*>(m_pkParent);
-}
+
 
 // Linux XP2 RVA 0x29966f0
 bool Eras::HasGoldenAge(GameCore::PlayerTypes ePlayer) const {
@@ -809,19 +768,9 @@ int Eras::GetPlayerEraScorePerDistrictConstructed(GameCore::PlayerTypes ePlayer)
     return m_vCurrentScores.get()[index].iEraScorePerDistrictConstructed;
 }
 
-// Linux XP2 RVA 0x2999780
-int Eras::GetPlayerEraScorePerCorpsKilled(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerCorpsKilled;
-}
 
-// Linux XP2 RVA 0x29997c0
-int Eras::GetPlayerEraScorePerArmyKilled(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerArmyKilled;
-}
+
+
 
 // Linux XP2 RVA 0x2999840
 int Eras::GetPlayerEraScorePerTradeRouteCompleted(GameCore::PlayerTypes ePlayer) const {
@@ -844,12 +793,7 @@ int Eras::GetPlayerEraScorePerNaturalWonderDiscovered(GameCore::PlayerTypes ePla
     return m_vCurrentScores.get()[index].iEraScorePerNaturalWonderDiscovered;
 }
 
-// Linux XP2 RVA 0x2999800
-int Eras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerNonBarbarianUnitSeaKilled;
-}
+
 
 // Linux XP2 RVA 0x2999940
 int Eras::GetPlayerEraScorePerCultureBuildingConstructed(GameCore::PlayerTypes ePlayer) const {
@@ -900,19 +844,9 @@ int Eras::GetPlayerEraScorePerGreatPersonEarned(GameCore::PlayerTypes ePlayer) c
     return m_vCurrentScores.get()[index].iEraScorePerGreatPersonEarned;
 }
 
-// Linux XP2 RVA 0x2999ac0
-int Eras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerNonBarbarianUnitKilledByGDR;
-}
 
-// Linux XP2 RVA 0x2999b00
-int Eras::GetPlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const {
-    const int index = static_cast<int>(ePlayer);
-    if (index == -1 || index >= static_cast<int>(m_vCurrentScores.get().size())) return 0;
-    return m_vCurrentScores.get()[index].iEraScorePerUnitPromotionEarned;
-}
+
+
 
 // Linux XP2 RVA 0x299ab90
 void Eras::LogPrideMoment(int momentId, MomentTypes momentType, PlayerTypes player) {

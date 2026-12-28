@@ -21,22 +21,14 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281c320
-GameCore::City::Commands::NameCity * NameCity::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_NameCity.cpp",
-        21, 51, 0) NameCity();
-}
+
 
 // Linux XP2 RVA 0x281c2f0
 void NameCity::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x281c360
-NameCity::NameCity() {
-    m_uiCommandTypeHash = Types::NAME_CITY;
-}
+
 
 // Linux XP2 RVA 0x281c380
 bool NameCity::ClassParameters::Write(Serialization::OStream& saveTo) const {
@@ -100,15 +92,9 @@ bool NameCity::UpdatesEndTurnBlockingState() const {
     return true;
 }
 
-// Linux XP2 RVA 0x281c830
-NameCity::ClassParameters* NameCity::EditParameters(SharedParameters::Instance* pkParameters) const {
-    return static_cast<ClassParameters*>(pkParameters);
-}
 
-// Linux XP2 RVA 0x281c840
-const NameCity::ClassParameters* NameCity::GetParameters(const SharedParameters::Instance* pkParameters) const {
-    return static_cast<const ClassParameters*>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x281c400
 bool NameCity::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {

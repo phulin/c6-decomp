@@ -114,75 +114,33 @@ void IGame::Register(lua_State* L) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2788750
-int32 IGame::lGetCurrentGameTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetCurrentGameTurn);
-}
 
-// Linux XP2 RVA 0x27887d0
-int32 IGame::lGetCurrentTurnPhase(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetCurrentTurnPhase);
-}
 
-// Linux XP2 RVA 0x27887e0
-int32 IGame::lGetCurrentTurnPhaseName(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetCurrentTurnPhaseName);
-}
 
-// Linux XP2 RVA 0x2788810
-int32 IGame::lGetCurrentTurnSegmentName(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetCurrentTurnSegmentName);
-}
 
-// Linux XP2 RVA 0x27887f0
-int32 IGame::lGetCurrentTurnPhaseSound(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetCurrentTurnPhaseSound);
-}
 
-// Linux XP2 RVA 0x2788800
-int32 IGame::lGetCurrentTurnSegment(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetCurrentTurnSegment);
-}
 
-// Linux XP2 RVA 0x2788770
-int32 IGame::lGetGameEndTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetGameEndTurn);
-}
 
-// Linux XP2 RVA 0x2788820
-int32 IGame::lGetGreatWorkTypeFromIndex(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetGreatWorkTypeFromIndex);
-}
 
-// Linux XP2 RVA 0x2788790
-int32 IGame::lGetLocalObserver(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetLocalObserver);
-}
 
-// Linux XP2 RVA 0x2788780
-int32 IGame::lGetLocalPlayer(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetLocalPlayer);
-}
 
-// Linux XP2 RVA 0x2788760
-int32 IGame::lGetMaxGameTurns(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::GetMaxGameTurns);
-}
 
-// Linux XP2 RVA 0x27887b0
-int32 IGame::lIsAllowStrategicCommands(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::IsAllowStrategicCommands);
-}
 
-// Linux XP2 RVA 0x27887c0
-int32 IGame::lIsAllowTacticalCommands(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::IsAllowTacticalCommands);
-}
 
-// Linux XP2 RVA 0x27887a0
-int32 IGame::lObserverCanSeePlayer(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Instance::ObserverCanSeePlayer);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua
 

@@ -700,16 +700,7 @@ void Achievements::OnHeroCreated(Unit::Instance* pkUnit, HeroClassTypes eHeroCla
 
 
 
-// Linux XP2 RVA 0x28f1880
-void Achievements::OnBarbarianTribeUnitRansomed(Barbarian::Instance*, Unit::Instance*, PlayerTypes eByPlayer) {
-    int ransoms = 0;
-    for (const auto& tribe : Barbarian::Manager::Get().GetTribes()) {
-        const auto stats = tribe.GetStats(eByPlayer);
-        ransoms += stats.m_iRansomCount;
-        if (ransoms >= 5) break;
-    }
-    if (ransoms >= 5) UnlockAchievement(eByPlayer, "STK5_ACHIEVEMENT_07");
-}
+
 
 
 
@@ -819,10 +810,7 @@ bool Achievements::ShutdownGame() {
     return true;
 }
 
-// Linux XP2 RVA 0x28f1ec0
-bool Achievements::CheckIntegrity() {
-    return m_Context && m_Started;
-}
+
 
 // Linux XP2 RVA 0x28f1ee0
 bool Achievements::CanUnlockAchievements() {
@@ -855,15 +843,7 @@ void Achievements::UnlockAchievement(PlayerTypes player, const char* achievement
     }
 }
 
-// Linux XP2 RVA 0x28f1ff0
-void Achievements::IncrementStatAchievement(PlayerTypes player, const char* stat, const char* achievement,
-                                            int unlockThreshold, int progressDelta, int delta) {
-    if (Globals::GetLocalPlayer() != player || !CanUnlockAchievements()) return;
-    auto* utility = Globals::GetEngineUtility();
-    if (!utility) return;
-    auto* achievements = utility->GetAchievements();
-    if (achievements) achievements->IncrementStat(stat, achievement, unlockThreshold, progressDelta, delta);
-}
+
 
 // Linux XP2 RVA 0x28f2070
 bool Achievements::IsRegularGame() {
@@ -1430,17 +1410,9 @@ void Achievements::OnInquisitionLaunched(PlayerTypes ePlayer, ReligionTypes) {
     }
 }
 
-// Linux XP2 RVA 0x28f8970
-void Achievements::OnSpyGreatWorkHeist(PlayerTypes ePlayer, City::Instance*, bool bDetected) {
-    if (!CanUnlockAchievements()) return;
-    if (!bDetected) UnlockAchievement(ePlayer, "NEW_ACHIEVEMENT_4_10");
-}
 
-// Linux XP2 RVA 0x28f89b0
-void Achievements::OnSpyNeutralizeGovernor(PlayerTypes ePlayer, City::Instance*, bool) {
-    if (!CanUnlockAchievements()) return;
-    if (IsRegularGame()) UnlockAchievement(ePlayer, "RAF_ACHIEVEMENT_26");
-}
+
+
 
 // Linux XP2 RVA 0x28f89f0
 void Achievements::OnGreatPersonActivated(Unit::Instance* pkUnit, GreatPersonIndividualTypes eIndividual) {
@@ -1547,13 +1519,7 @@ void Achievements::OnGreatPersonActivated(Unit::Instance* pkUnit, GreatPersonInd
     }
 }
 
-// Linux XP2 RVA 0x28f9130
-void Achievements::OnPlayerGaveInfluenceToken(Player::Instance* pPlayer, Player::Instance* pPlayerMinor, int) {
-    if (!CanUnlockAchievements()) return;
-    if (pPlayerMinor->GetInfluence().GetSuzerain() == pPlayer->GetID()) {
-        UnlockAchievement(pPlayer->GetID(), "NEW_ACHIEVEMENT_4_23");
-    }
-}
+
 
 // Linux XP2 RVA 0x28f9190
 void Achievements::OnGovernmentEnacted(Player::Instance* pPlayer, GovernmentTypes) {
@@ -1785,12 +1751,7 @@ void Achievements::OnImprovementConstructed(Map::Plot::Instance* pPlot, const Im
     }
 }
 
-// Linux XP2 RVA 0x28fa0f0
-void Achievements::OnUnitFormationChanged(const Unit::Instance* pUnit) {
-    if (!CanUnlockAchievements()) return;
-    const auto* formation = pUnit->GetFormation();
-    if (formation && formation->GetUnitCount() >= 2) UnlockAchievement(pUnit->GetOwner(), "NEW_ACHIEVEMENT_4_13");
-}
+
 
 // Linux XP2 RVA 0x28fa150
 void Achievements::OnUnitSacrificed(const Unit::Instance* pUnit, const Unit::Instance* pSoothsayer) {
@@ -1977,11 +1938,7 @@ void Achievements::OnUnitWMDStrike(Unit::Instance* pkUnit, const Map::Plot::Inst
     }
 }
 
-// Linux XP2 RVA 0x28fae80
-void Achievements::OnUnitNamed(Unit::Instance* pkUnit) {
-    if (!CanUnlockAchievements()) return;
-    if (pkUnit->GetOwner() != PlayerTypes::NO_PLAYER) UnlockAchievement(pkUnit->GetOwner(), "NEW_ACHIEVEMENT_4_19");
-}
+
 
 // Linux XP2 RVA 0x28faed0
 void Achievements::OnImportResource(const Player::Instance& kPlayer, ResourceTypes, int iAmount) {
@@ -3311,14 +3268,7 @@ void Achievements::OnPlayerGoldenAgeChanged(PlayerTypes ePlayer, bool bStarted) 
     }
 }
 
-// Linux XP2 RVA 0x2900b00
-void Achievements::OnPlayerDarkAgeChanged(PlayerTypes ePlayer, bool) {
-    if (Game::Capabilities::Manager::Get().HasCapability(
-            static_cast<uint32_t>(GameCore::Game::CapabilityTypes::Types::CAPABILITY_DRAMATICAGES)) &&
-        Globals::GetLocalPlayer() == ePlayer) {
-        m_iPlayerCitiesLostInDarkAge = 0;
-    }
-}
+
 
 // Linux XP2 RVA 0x2900b40
 void Achievements::OnCityReligionChanged(PlayerTypes, Player::Instance& pPlayer2, ReligionTypes eMajority) {
@@ -3432,12 +3382,7 @@ void Achievements::OnDealEnacted(PlayerTypes a, PlayerTypes b, const Diplomacy::
     }
 }
 
-// Linux XP2 RVA 0x2901290
-void Achievements::OnCommemorationBegun(CommemorationTypes, PlayerTypes ePlayer) {
-    if (!IsRegularGame() || !CanUnlockAchievements() || ePlayer == PlayerTypes::NO_PLAYER) return;
-    Globals::GetGame();
-    if (Game::Eras::Get().HasHeroicGoldenAge(ePlayer)) UnlockAchievement(ePlayer, "RAF_ACHIEVEMENT_35");
-}
+
 
 // Linux XP2 RVA 0x29012f0
 void Achievements::OnCityLoyaltyChanged(PlayerTypes ePlayer, const City::Instance* pCity) {

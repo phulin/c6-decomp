@@ -5,9 +5,7 @@
 #include "GameCore/Player/WMDs.hpp"
 #include "au/GameCore/Cache/Player/WMDs.cpp.h"
 
-// Linux XP2 RVA 0x27f62a0
-void GameCore::Cache::Player::WMDs::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::Player {
 

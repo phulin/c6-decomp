@@ -35,19 +35,9 @@ void PlayerCulture::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8ec50
-unsigned int PlayerCulture::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8ec60
-unsigned int PlayerCulture::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -77,7 +67,7 @@ void * PlayerCulture::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-PlayerCulture::~PlayerCulture() = default;
+
 }
 
 namespace GameCore::Exports {

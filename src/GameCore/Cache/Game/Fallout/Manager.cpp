@@ -14,10 +14,7 @@
 
 namespace GameCore::Cache::Game::Fallout {
 
-// Linux XP2 RVA 0x2786ab0
-int Manager::GetFalloutDamageOverride() const {
-    return m_kValues.m_damageOverride;
-}
+
 
 
 

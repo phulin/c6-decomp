@@ -805,10 +805,7 @@ const char* OperationDiplomacy::Log(const NodeData&, ACTION_STATE result, const 
     return output.c_str();
 }
 
-// Linux XP2 RVA 0x26e4030
-const char* GatherBuildingsNode::Log(const NodeData&, ACTION_STATE, const BehaviorTree&, ::String::Basic& output) {
-    return output.c_str();
-}
+
 
 // Linux XP2 RVA 0x26d6770
 ACTION_STATE LuaScriptNode::Update(NodeData& data, ACTION_STATE, bool, const Player::Instance&, BehaviorTree&) {

@@ -47,5 +47,5 @@ BuildingTypes Instance::GetGenericEquivalent(BuildingTypes type) {
 } // namespace GameCore::Rules::Buildings::Shared
 
 namespace GameCore::Rules::Buildings::Shared {
-Instance::Instance() = default;
+
 }

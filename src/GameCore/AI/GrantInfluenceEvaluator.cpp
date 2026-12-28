@@ -53,10 +53,7 @@ GameCore::FixedPoint GrantInfluenceEvaluator::Desirability(const GameCore::Playe
            currentValue;
 }
 
-// Linux XP2 RVA 0x20935c0
-GameCore::FixedPoint GrantInfluenceEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
-    return 0;
-}
+
 
 // Linux XP2 RVA 0x208be20
 bool GrantInfluenceEvaluator::IsReady(
@@ -67,9 +64,7 @@ bool GrantInfluenceEvaluator::IsReady(
         influence.CanGiveTokensToPlayer(other.GetID());
 }
 
-// Linux XP2 RVA 0x208be70
-void GrantInfluenceEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
 
 // Linux XP2 RVA 0x208be80
 void GrantInfluenceEvaluator::TakeAction(
@@ -79,11 +74,6 @@ void GrantInfluenceEvaluator::TakeAction(
     for (int i = 0; i < tokens; ++i) influence.GiveTokenToPlayer(other.GetID());
 }
 
-// Linux XP2 RVA 0x20935d0
-GameCore::FixedPoint GrantInfluenceEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
+
 
 } // namespace GameCore::AI

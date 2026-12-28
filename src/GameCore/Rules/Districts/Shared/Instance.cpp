@@ -36,10 +36,7 @@ bool Instance::DistrictsMatch(const District::Instance* a, DistrictTypes b, bool
     return DistrictsMatch(a ? a->GetType() : DistrictTypes::NO_DISTRICT, b, exact);
 }
 
-// Linux XP2 RVA 0x26ad7b0
-DistrictTypes Instance::GetGenericEquivalent(const District::Instance* district) {
-    return district ? GetGenericEquivalent(district->GetType()) : DistrictTypes::NO_DISTRICT;
-}
+
 
 // Linux XP2 RVA 0x26ad560
 bool Instance::AreSameOrReplacement(DistrictTypes first, DistrictTypes second) {
@@ -67,13 +64,7 @@ bool Instance::AreSameOrReplacement(DistrictTypes first, DistrictTypes second) {
     return false;
 }
 
-// Linux XP2 RVA 0x26ad750
-DistrictTypes Instance::GetGenericEquivalent(DistrictTypes type) {
-    const auto* row = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(type));
-    for (const auto* link : row->GetReplacesCollection())
-        return static_cast<DistrictTypes>(link->GetBaseDistrictReference()->GetCollectionIndex());
-    return type;
-}
+
 
 // Linux XP2 RVA 0x26ad7d0
 bool Instance::CanBeBuiltAdjacentToCity(DistrictTypes districtType, PlayerTypes playerType) {
@@ -95,5 +86,5 @@ done:
 } // namespace GameCore::Rules::Districts::Shared
 
 namespace GameCore::Rules::Districts::Shared {
-Instance::Instance() = default;
+
 }

@@ -35,21 +35,11 @@ void Manager::Uninitialize() {
     ClearUndo();
 }
 
-// Linux XP2 RVA 0x2d5d050
-void Manager::Initialize() {
-    return;
-}
 
-// Linux XP2 RVA 0x2d5d060
-void Manager::ClearRedo() {
-    m_kRedoList.clear();
-}
 
-// Linux XP2 RVA 0x2d5d070
-void Manager::ClearUndo() {
-    m_kUndoList.clear();
-    m_uiBlockReferenceCount = 0;
-}
+
+
+
 
 // Linux XP2 RVA 0x2d5d090
 void Manager::Add(GameCore::WorldBuilder::Command::InstancePtr pkInstance) {

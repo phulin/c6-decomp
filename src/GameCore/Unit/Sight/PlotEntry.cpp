@@ -19,13 +19,7 @@ namespace GameCore::Unit::Sight {
 
 
 
-// Linux XP2 RVA 0x2c45990
-AutoVariableString PlotEntry::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("Plot %d, ring %d", m_uiIndex, m_iRing);
-    return text;
-}
+
 
 } // namespace GameCore::Unit::Sight
 
@@ -36,5 +30,5 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Uni
 }
 
 namespace GameCore::Unit::Sight {
-PlotEntry::PlotEntry() = default;
+
 }

@@ -46,17 +46,9 @@ namespace GameCore::Game::Climate {
 
 
 
-// Linux XP2 RVA 0x296a9a0
-GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByIndex(int iStormIndex) {
-    if (iStormIndex < 0 || iStormIndex >= static_cast<int>(m_aStorms.get().size())) return nullptr;
-    return &m_aStorms.edit()[iStormIndex];
-}
 
-// Linux XP2 RVA 0x296aa00
-GameCore::Game::Climate::Storm * ClimateDataHandler::EditActiveStormByIndex(int iStormIndex) {
-    if (static_cast<uint>(iStormIndex) >= m_aActiveStorms.size()) return nullptr;
-    return EditStormByID(m_aActiveStorms[iStormIndex]);
-}
+
+
 
 
 
@@ -73,17 +65,9 @@ void ClimateDataHandler::SetStormInactive(const GameCore::StormID kID) {
     }
 }
 
-// Linux XP2 RVA 0x296ab80
-GameCore::Game::Climate::Drought * ClimateDataHandler::EditDroughtByIndex(int iDroughtIndex) {
-    if (iDroughtIndex < 0 || iDroughtIndex >= static_cast<int>(m_aDroughts.get().size())) return nullptr;
-    return &m_aDroughts.edit()[iDroughtIndex];
-}
 
-// Linux XP2 RVA 0x296abe0
-GameCore::Game::Climate::Drought * ClimateDataHandler::EditActiveDroughtByIndex(int iDroughtIndex) {
-    if (static_cast<uint>(iDroughtIndex) >= m_aActiveDroughts.size()) return nullptr;
-    return EditDroughtByID(m_aActiveDroughts[iDroughtIndex]);
-}
+
+
 
 
 

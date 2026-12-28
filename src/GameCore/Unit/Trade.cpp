@@ -81,15 +81,7 @@ bool Trade::IsOnActiveRoute() const {
                                                           m_pUnit->GetComponentID());
 }
 
-// Linux XP2 RVA 0x2c48860
-AutoVariableString Trade::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_kOriginTradeCity.GetOwner(): %i, m_kOriginTradeCity.GetID(): %i, m_kDestinationTradeCity.GetOwner(): %i, m_kDestinationTradeCity.GetID(): %i",
-        m_kOriginTradeCity.GetOwner(), m_kOriginTradeCity.GetID(),
-        m_kDestinationTradeCity.GetOwner(), m_kDestinationTradeCity.GetID());
-    return text;
-}
+
 
 } // namespace GameCore::Unit
 

@@ -26,19 +26,9 @@ void MapUnits::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8c290
-unsigned int MapUnits::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8c2a0
-unsigned int MapUnits::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -68,7 +58,7 @@ void * MapUnits::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-MapUnits::~MapUnits() = default;
+
 }
 
 namespace GameCore::Exports {

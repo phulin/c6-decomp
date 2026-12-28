@@ -8,11 +8,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x276e850
-void IAiGrandStrategic::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x276efd0
-const char * IAiGrandStrategic::GetTypeName() { return "CacheAiGrandStrategic"; }
+
+
 
 // Linux XP2 RVA 0x276e7e0
 void IAiGrandStrategic::Register(lua_State* L) {

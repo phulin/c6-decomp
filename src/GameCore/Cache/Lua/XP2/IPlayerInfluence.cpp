@@ -3,6 +3,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP2/IPlayerInfluence.cpp.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -26,9 +27,6 @@ void IPlayerInfluence::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// Linux XP2 RVA 0x2813ac0
-int32 IPlayerInfluence::lIsSuzerainUniqueBonusDisabled(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::IsSuzerainUniqueBonusDisabled);
-}
+
 
 } // namespace GameCore::Cache::Lua::XP2

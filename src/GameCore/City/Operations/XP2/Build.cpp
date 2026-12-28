@@ -25,17 +25,9 @@ void Build::Register() {
     GameCore::City::Operations::Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2824330
-GameCore::City::Operations::XP2::Build * Build::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/CityOperations/XP2_City_Operations_Build.cpp",
-        29, 51, 0) Build();
-}
 
-// Linux XP2 RVA 0x28243a0
-Build::Build() {
-    m_uiOperationTypeHash = 0x2c0f4a46u;
-}
+
+
 
 // Linux XP2 RVA 0x28243c0
 void Build::Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kOperation) {

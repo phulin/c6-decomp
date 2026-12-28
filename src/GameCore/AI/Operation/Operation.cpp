@@ -118,10 +118,7 @@ namespace GameCore::AI::Operation {
 
 
 
-// Linux XP2 RVA 0x214f3c0
-void Operation::ForceReadiness() {
-    m_forceReady = true;
-}
+
 
 
 
@@ -180,11 +177,7 @@ namespace GameCore::AI::Operation {
 
 
 
-// Linux XP2 RVA 0x2167480
-void Operation::SetControlId(GameCore::IDType id) {
-    m_controlId = id;
-    InitArchive();
-}
+
 
 // Linux XP2 RVA 0x2162f10
 bool Operation::IsActive() const {
@@ -599,10 +592,7 @@ GameCore::UnitTypes Operation::GetNeededUnit() const {
     return static_cast<GameCore::UnitTypes>(-1);
 }
 
-// Linux XP2 RVA 0x2702c80
-bool Operation::HasBackupTarget() const {
-    return m_backupTarget.get().Location.IsValid() && m_backupTarget.get().TargetType == m_target.get().TargetType;
-}
+
 
 // Linux XP2 RVA 0x2163c80
 void Operation::ClearBackupTarget() {

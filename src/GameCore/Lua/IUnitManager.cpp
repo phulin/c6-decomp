@@ -69,8 +69,7 @@ void IUnitManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lReportActivation, "ReportActivation");
 }
 
-// Linux XP2 RVA 0x2ce97d0
-const char * IUnitManager::GetInstanceName() { return "UnitManager"; }
+
 
 // Linux XP2 RVA 0x2ce4c00
 int32 IUnitManager::lChangeMovesRemaining(lua_State* L) {

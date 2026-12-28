@@ -8,8 +8,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ce9b50
-const char * IGameRandomEvents::GetInstanceName() { return "GameRandomEvents"; }
+
 
 // Linux XP2 RVA 0x2cbe0d0
 void IGameRandomEvents::RegisterMembers(lua_State* L) {

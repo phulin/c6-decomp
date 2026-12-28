@@ -30,19 +30,9 @@ void PlayerVisibility::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c91840
-unsigned int PlayerVisibility::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c91850
-unsigned int PlayerVisibility::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -72,7 +62,7 @@ void * PlayerVisibility::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-PlayerVisibility::~PlayerVisibility() = default;
+
 }
 
 namespace GameCore::Exports {

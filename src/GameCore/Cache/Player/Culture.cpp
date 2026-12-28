@@ -20,48 +20,19 @@
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27a1050
-int Culture::GetTurnsLeft() const {
-    return m_kValues.m_Variants.m_iTurnsLeft;
-}
 
-// Linux XP2 RVA 0x27a1070
-bool Culture::HasCivic(GameCore::CivicTypes civic) const {
-    const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abHasCivic.size() &&
-           m_kValues.m_abHasCivic[index];
-}
 
-// Linux XP2 RVA 0x27a10b0
-const GameCore::Analysis::Civic::CivicPath & Culture::GetResearchQueue() const {
-    return m_kValues.m_kCivicsQueue;
-}
 
-// Linux XP2 RVA 0x27a12e0
-int Culture::GetExtraTradeRouteTourismModifier() const {
-    return m_kValues.m_Variants.m_iExtraTradeRouteTourismModifier;
-}
 
-// Linux XP2 RVA 0x27a1530
-bool Culture::CanTriggerBoost(GameCore::CivicTypes civic) const {
-    const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
-           m_kValues.m_abCanTriggerBoost[index];
-}
 
-// Linux XP2 RVA 0x27a15e0
-bool Culture::HasBoostBeenTriggered(GameCore::TechTypes civic) const {
-    const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
-           m_kValues.m_abBoostTriggered[index];
-}
 
-// Linux XP2 RVA 0x27a18b0
-bool Culture::IsCivicRevealed(GameCore::CivicTypes civic) const {
-    const int index = static_cast<int>(civic);
-    return static_cast<unsigned>(index) < m_kValues.m_abCivicRevealed.size() &&
-           m_kValues.m_abCivicRevealed[index];
-}
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x27ca140
 void Culture::Uninitialize() {
@@ -151,12 +122,7 @@ GameCore::FixedPoint Culture::GetLifetimeCulture() const {
     return m_kValues.m_Variants.m_xLifetimeCulture;
 }
 
-// Linux XP2 RVA 0x27a1470
-GameCore::FixedPoint Culture::GetCulturalProgress(GameCore::CivicTypes eCivic) const {
-    const int index = static_cast<int>(eCivic);
-    if (static_cast<unsigned>(index) < m_kValues.m_axCulturalProgress.size()) return m_kValues.m_axCulturalProgress[index];
-    return FixedPointT<8>{-1};
-}
+
 
 } // namespace GameCore::Cache::Player
 

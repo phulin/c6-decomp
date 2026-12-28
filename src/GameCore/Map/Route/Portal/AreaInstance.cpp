@@ -57,11 +57,7 @@ bool AreaInstance::RemoveSourceAt(int index) {
 
 
 
-// Linux XP2 RVA 0x2bcfab0
-void AreaInstance::AddArea(const GameCore::Map::Area::Instance* area) {
-    AreaArray::base_type& areas = m_kAreas;
-    areas.push_back(area);
-}
+
 
 
 

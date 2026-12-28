@@ -406,27 +406,7 @@ Agreements* Agreements::Create() {
                 0x1e4, 0x33, 0) Agreements();
 }
 
-// Linux XP2 RVA 0x2c6bfd0
-const Agreements* Agreements::Find(GameCore::PlayerTypes eFromPlayer,
-                                   GameCore::PlayerTypes eToPlayer,
-                                   AgreementTypes eAgreementType) {
-    const GameCore::Diplomacy::Deal::DealArray& kDeals =
-        GameCore::Diplomacy::Deal::Manager::GetPlayerDeals(eFromPlayer);
-    for (GameCore::Diplomacy::Deal::DealArray::const_iterator itrDeal = kDeals.begin();
-         itrDeal != kDeals.end(); ++itrDeal) {
-        const GameCore::Diplomacy::Deal::Instance* pkDeal = *itrDeal;
-        const GameCore::Diplomacy::Deal::ItemArray& kItems = pkDeal->GetItems();
-        for (const auto& rItem : kItems) {
-            if (rItem->GetType() != static_cast<uint>(GameCore::Diplomacy::Deal::Item::Types::AGREEMENTS) ||
-                !rItem->IsEnacted() || rItem->IsExpired())
-                continue;
-            Agreements* pkAgreement = static_cast<Agreements*>(rItem.get());
-            if (pkAgreement->GetOtherPlayer(eFromPlayer) == eToPlayer &&
-                pkAgreement->GetAgreementType() == eAgreementType) return pkAgreement;
-        }
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2c6c0f0
 void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkForDeal,

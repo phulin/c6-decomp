@@ -112,15 +112,9 @@ void CivicsCommand::DebugPrintBody(char* szAddendum, size_t lenAddendum) const {
         static_cast<int>(m_eCommand), m_iData1, m_iData2);
 }
 
-// Linux XP2 RVA 0x2d21fd0
-const char * CivicsCommand::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d22110
-BaseMessage* CivicsCommand::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_CivicsCommand.h",
-                41, 51, 0) CivicsCommand();
-}
+
+
 
 // Linux XP2 RVA 0x2d21cc0
 void CivicsCommand::PutInBufferBody(Serialization::OStream& kStream) const {

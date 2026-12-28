@@ -42,10 +42,6 @@ void HandleSignal(const Player::Instance* pkInitator,
     history.HandleMoment(moment);
 }
 
-// Linux XP2 RVA 0x29e32b0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnWarDeclared.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnWarDeclared

@@ -37,22 +37,13 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x1fffcd0
-void TradeKnowledge::Uninitialize() {
-    m_owner = static_cast<PlayerTypes>(-1);
-}
 
 
 
-// Linux XP2 RVA 0x2000340
-void TradeKnowledge::DoTurnActivate() {
-    CalculateBestTradeRouteValue();
-}
 
-// Linux XP2 RVA 0x2000350
-void TradeKnowledge::Reset() {
-    m_bestTradeCity.Clear();
-}
+
+
+
 
 } // namespace GameCore::AI
 

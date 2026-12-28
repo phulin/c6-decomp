@@ -128,13 +128,7 @@ void DiplomaticActionEvaluators::AssociateWithWarType(
     m_reevaluateForDeals[index] = reevaluateForDeals;
 }
 
-// Linux XP2 RVA 0x2089de0
-bool ProposeAllianceEvaluator::IsReady(const Player::Instance &,
-                                       const Player::Instance &,
-                                       bool,
-                                       AllianceTypes) {
-    return false;
-}
+
 
 // Linux XP2 RVA 0x208da80
 template<class Evaluator>
@@ -344,27 +338,11 @@ GameCore::FixedPoint DiplomaticActionEvaluators::EvaluateDeal(
 
 
 
-// Linux XP2 RVA 0x208e670
-bool DiplomaticActionEvaluators::IsReady(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, bool isPrep) const {
-    if (action == static_cast<DiplomaticActions>(-1)) return false;
-    const auto ready = m_isReadies[static_cast<unsigned>(action)];
-    if (ready) return ready(a, b, isPrep);
-    return false;
-}
 
-// Linux XP2 RVA 0x208e6f0
-void DiplomaticActionEvaluators::PrepareForAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b) {
-    if (action == static_cast<DiplomaticActions>(-1)) return;
-    const auto prepare = m_prepareActions[static_cast<unsigned>(action)];
-    if (prepare) prepare(a, b);
-}
 
-// Linux XP2 RVA 0x208e750
-void DiplomaticActionEvaluators::TakeAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b) {
-    if (action == static_cast<DiplomaticActions>(-1)) return;
-    const auto take = m_takeActions[static_cast<unsigned>(action)];
-    if (take) take(a, b);
-}
+
+
+
 
 } // namespace GameCore::AI
 

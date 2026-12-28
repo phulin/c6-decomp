@@ -153,8 +153,7 @@ void DiplomaticState::Uninitialize(GameCore::AI::Diplomatic * ownerDiplomacy) {
     m_triggers.clear();
 }
 
-// Linux XP2 RVA 0x20961c0
-void DiplomaticState::InitializeSignals(GameCore::AI::Diplomatic *) {}
+
 
 // Linux XP2 RVA 0x20961d0
 void DiplomaticState::UpdateState(GameCore::AI::Diplomatic * ownerDiplomacy) {

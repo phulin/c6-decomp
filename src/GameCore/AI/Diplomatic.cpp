@@ -384,23 +384,9 @@ void Diplomatic::ChangeDealValue(GameCore::AI::DiplomaticActions action, GameCor
 
 
 
-// Linux XP2 RVA 0x20637c0
-void Diplomatic::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
-    m_excludedItems.edit().erase(
-        std::remove_if(m_excludedItems.edit().begin(), m_excludedItems.edit().end(),
-                       // Linux XP2 RVA 0x2069920
-                       [=](const TradeItem& item) {
-                           return item.OtherPlayer == otherPlayer && item.ItemType == itemType &&
-                                  item.ItemSubType == itemSubtype;
-                       }),
-        m_excludedItems.edit().end());
-}
 
-// Linux XP2 RVA 0x2063bc0
-void Diplomatic::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
-    InitArchive();
-    m_pPlayer = owner;
-}
+
+
 
 // Linux XP2 RVA 0x2067ec0
 bool Diplomatic::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) {
@@ -427,8 +413,7 @@ bool Diplomatic::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCo
 
 
 
-// Linux XP2 RVA 0x206f310
-int GameCore::AI::Diplomatic::GetFavorTradedThisTurn() const { return m_favorTradedThisTurn.get(); }
+
 
 
 
@@ -951,22 +936,13 @@ void Diplomatic::LogActionScores() {
     }
 }
 
-// Linux XP2 RVA 0x206f9d0
-bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {
-    return player == m_bestPotentialFriend.get();
-}
 
 
 
-// Linux XP2 RVA 0x206f9e0
-GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWatch() const {
-    return m_minForceToNotice.get();
-}
 
-// Linux XP2 RVA 0x206fa00
-GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWorry() const {
-    return m_minTroublingForce.get();
-}
+
+
+
 
 // Linux XP2 RVA 0x2062b50
 const char * Diplomatic::GetDiplomaticState(GameCore::PlayerTypes player) const {
@@ -978,10 +954,6 @@ int Diplomatic::GetDiplomaticStateIndex(GameCore::PlayerTypes player) const {
     return m_diplomaticStates.get()[static_cast<int>(player)].GetStateIndex();
 }
 
-// Linux XP2 RVA 0x206fa20
-int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes player) const {
-    return m_diplomaticScores.get()[int(player)].AsInt();
-}
 
 
 
@@ -989,10 +961,8 @@ int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes player) const {
 
 
 
-// Linux XP2 RVA 0x206f9a0
-int Diplomatic::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const {
-    return m_visibleScores.get()[int(vis)][int(player)].AsInt();
-}
+
+
 
 
 

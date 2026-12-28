@@ -28,10 +28,7 @@
 
 namespace GameCore::Map::Area {
 
-// Linux XP2 RVA 0x2cebd50
-Builder::~Builder() {
-    delete m_pkAreaFinder;
-}
+
 
 } // namespace GameCore::Map::Area
 

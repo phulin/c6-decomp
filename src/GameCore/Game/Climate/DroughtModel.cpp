@@ -52,15 +52,9 @@ namespace GameCore::Game::Climate {
 
 
 
-// Linux XP2 RVA 0x2c87dd0
-uint DroughtModel::GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
-    return ClimateData::GetDroughtPlots(kID, kPlots);
-}
 
-// Linux XP2 RVA 0x2cb74a0
-uint DroughtModel::GetDroughtPlots(const GameCore::Game::Climate::Drought & kDrought, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
-    return ClimateData::GetDroughtPlots(kDrought, kPlots);
-}
+
+
 
 
 

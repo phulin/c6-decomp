@@ -6,13 +6,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2ae49d0
-AutoVariableString DistrictUnlockCivic::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eDistrict=%i, m_eCivic=%i", m_eDistrict, m_eCivic);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

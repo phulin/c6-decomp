@@ -6,9 +6,7 @@
 #include "Localization/String.hpp"
 #include "au/GameCore/Cache/AI/Diplomatic.cpp.h"
 
-// Linux XP2 RVA 0x27060b0
-void GameCore::Cache::AI::Diplomatic::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::AI {
 

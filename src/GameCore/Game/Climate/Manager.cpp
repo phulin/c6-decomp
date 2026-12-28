@@ -117,9 +117,7 @@
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/Climate/Manager.cpp.h"
 
-// Linux XP2 RVA 0x296b100
-void GameCore::Game::Climate::Manager::Uninitialize() {
-}
+
 
 namespace GameCore::Game::Climate {
 
@@ -1367,10 +1365,7 @@ void Manager::ApplyOneOffEffects(const GameCore::Game::Climate::OneOff & kOneOff
     }
 }
 
-// Linux XP2 RVA 0x2972150
-void Manager::InitializeLists() {
-    m_kValues.EditValues().InitializeLists();
-}
+
 
 // Linux XP2 RVA 0x2972300
 void Manager::DoActiveOneOffs() {
@@ -1971,10 +1966,7 @@ GameCore::PlayerTypes Manager::GetStormNearestPlayer(int iPlotIndex) {
     return eReturnValue;
 }
 
-// Linux XP2 RVA 0x296fae0
-::String::Basic Manager::GetOneOffName(int iPlotIndex) {
-    return GetDroughtName(iPlotIndex);
-}
+
 
 // Linux XP2 RVA 0x296daf0
 ::String::Basic Manager::GetStormName(int iPlotIndex) {
@@ -2024,13 +2016,9 @@ GameCore::PlayerTypes Manager::GetStormNearestPlayer(int iPlotIndex) {
 
 
 
-// Linux XP2 RVA 0x2974ab0
-bool Manager::HaltStormFertility() const {
-    return m_kValues.HaltStormFertility();
-}
 
-// Linux XP2 RVA 0x2c87b40
-const GameCore::Game::Climate::SeaLevelModel & Manager::GetSeaLevelModel() const { return m_kValues; }
+
+
 
 
 
@@ -2063,27 +2051,6 @@ void Manager::Reset() {
 
 
 
-// Linux XP2 RVA 0x2974490
-int Manager::GetClimateChangeFromRealism() const {
-    return m_kValues.GetClimateChangeFromRealism();
-}
-
-
-
-// Linux XP2 RVA 0x2974580
-void Manager::SetClimateChangeForLastSeaLevelEvent(int iLevel) {
-    m_kValues.SetClimateChangeForLastSeaLevelEvent(iLevel);
-}
-
-// Linux XP2 RVA 0x2974520
-int Manager::GetSeverityForLastSeaLevelEvent() const {
-    return m_kValues.GetSeverityForLastSeaLevelEvent();
-}
-
-// Linux XP2 RVA 0x2974590
-void Manager::SetSeverityForLastSeaLevelEvent(int iLevel) {
-    m_kValues.SetSeverityForLastSeaLevelEvent(iLevel);
-}
 
 
 
@@ -2103,10 +2070,16 @@ void Manager::SetSeverityForLastSeaLevelEvent(int iLevel) {
 
 
 
-// Linux XP2 RVA 0x2974b30
-int Manager::GetFertilityRemovalChance() const {
-    return m_kValues.GetFertilityRemovalChance();
-}
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2141,5 +2114,5 @@ bool GameCore::Game::Climate::Manager::RestoreVisualState(Component::VisualState
 #include "AutoVariableBodies.hpp"
 
 namespace GameCore::Game::Climate {
-Manager::~Manager() {}
+
 }

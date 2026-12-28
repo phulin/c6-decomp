@@ -59,10 +59,7 @@ void ResolutionBuildingTarget::GetPossibleResolutionTargetStringsForUI(PlayerTyp
     }
 }
 
-// Linux XP2 RVA 0x2c617a0
-void ResolutionBuildingTarget::SubmitTarget(PlayerTypes player, const BuildingTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5e160
 void ResolutionBuildingTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionBuildingTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 
     return Definitions::GetBuildingDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c617d0
-uint ResolutionBuildingTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_building);
-}
+
 
 // Linux XP2 RVA 0x2c5e430
 ::Serialization::OStream& ResolutionBuildingTarget::Write(::Serialization::OStream& saveTo) const {

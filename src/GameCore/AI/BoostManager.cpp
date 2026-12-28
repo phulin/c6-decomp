@@ -85,19 +85,9 @@ void BoostManager::Initialize(GameCore::Player::Instance * player, uint allowedA
     Context::Globals::GetGame()->GetGlobalAi().GetBoostSupport().SetUpFunctions(m_supportFunctions);
 }
 
-// Linux XP2 RVA 0x1fc9ba0
-const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::CivicTypes civic) {
-    const auto & civicBoosts =
-        Definitions::GetCivicDefinitions().At(static_cast<unsigned>(civic))->GetBoostCollectionRef();
-    return civicBoosts.GetCount() != 0 ? civicBoosts.At(0) : nullptr;
-}
 
-// Linux XP2 RVA 0x1fca490
-const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::TechTypes tech) {
-    const auto & techBoosts =
-        Definitions::GetTechnologyDefinitions().At(static_cast<unsigned>(tech))->GetBoostCollectionReference();
-    return techBoosts.GetCount() != 0 ? techBoosts.At(0) : nullptr;
-}
+
+
 
 // Linux XP2 RVA 0x1fc99c0
 void BoostManager::ManageBoosts(
@@ -285,15 +275,7 @@ void BoostManager::ManageBoosts(
     }
 }
 
-// Linux XP2 RVA 0x1fc9820
-AutoVariableString BoostManager::toString() const {
-    AutoVariableString text;
-    text << m_managedBoosts.size();
-    text += " of ";
-    text << m_allowedActiveBoosts;
-    text += " trees managed";
-    return text;
-}
+
 
 } // namespace GameCore::AI
 

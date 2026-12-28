@@ -26,19 +26,9 @@ void TradeManager::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c93640
-unsigned int TradeManager::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c93650
-unsigned int TradeManager::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -68,7 +58,7 @@ void * TradeManager::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-TradeManager::~TradeManager() = default;
+
 }
 
 namespace GameCore::Exports {

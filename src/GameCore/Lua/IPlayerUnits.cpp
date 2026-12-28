@@ -14,8 +14,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cde490
-void IPlayerUnits::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cde050
 void IPlayerUnits::PushMethods(lua_State* L, int t) {
@@ -48,15 +47,9 @@ int32 IPlayerUnits::lMembers(lua_State* L) {
     return 3;
 }
 
-// Linux XP2 RVA 0x2cde4a0
-int32 IPlayerUnits::lIsBuildDisabled(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Units::IsBuildDisabled);
-}
 
-// Linux XP2 RVA 0x2cde4b0
-int32 IPlayerUnits::lSetBuildDisabled(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Units::SetBuildDisabled);
-}
+
+
 
 
 

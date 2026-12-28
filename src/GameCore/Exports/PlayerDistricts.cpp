@@ -30,19 +30,9 @@ void PlayerDistricts::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8f560
-unsigned int PlayerDistricts::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8f570
-unsigned int PlayerDistricts::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -72,7 +62,7 @@ void * PlayerDistricts::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-PlayerDistricts::~PlayerDistricts() = default;
+
 }
 
 namespace GameCore::Exports {

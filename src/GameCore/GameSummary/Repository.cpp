@@ -33,12 +33,7 @@ int Repository::CreateObject(const char * szType, GameCore::PlayerTypes eOwnerPl
     return int(m_LastObjectId);
 }
 
-// Linux XP2 RVA 0x2d35cf0
-GameCore::GameSummary::Object * Repository::FindObject(int objectId) {
-    const auto object = std::find_if(m_Objects.begin(), m_Objects.end(),
-        [&objectId](const Object & value) { return value.Id == objectId; });
-    return object == m_Objects.end() ? nullptr : &*object;
-}
+
 
 // Linux XP2 RVA 0x2d35da0
 GameCore::GameSummary::DataPoint * Repository::GetDataPoint(int lookupId) {
@@ -64,35 +59,13 @@ GameCore::GameSummary::DataSet * Repository::GetDataSet(int lookupId) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2d36740
-bool Repository::GetDataSetValue(int lookupId, int x, int & y) {
-    auto* set = GetDataSet(lookupId);
-    return set && set->GetValue(x, y);
-}
 
-// Linux XP2 RVA 0x2d36770
-bool Repository::SetDataSetValue(int lookupId, int x, int y) {
-    auto* set = GetDataSet(lookupId);
-    if (!set) return false;
-    set->SetValue(x, y);
-    return true;
-}
 
-// Linux XP2 RVA 0x2d367a0
-bool Repository::AdjustDataSetValue(int lookupId, int x, int y_delta) {
-    auto* set = GetDataSet(lookupId);
-    if (!set) return false;
-    set->AdjustValue(x, y_delta);
-    return true;
-}
 
-// Linux XP2 RVA 0x2d367d0
-bool Repository::AdjustDataSetValue(int lookupId, int x, int y_delta, int & y) {
-    auto* set = GetDataSet(lookupId);
-    if (!set) return false;
-    y = set->AdjustValue(x, y_delta);
-    return true;
-}
+
+
+
+
 
 } // namespace GameCore::GameSummary
 

@@ -57,15 +57,9 @@ GameCore::Cache::City::Instance * Religion::GetCity() const {
     return m_pkParent;
 }
 
-// Linux XP2 RVA 0x271f910
-GameCore::ReligionTypes Religion::GetMajorityReligion() const {
-    return m_kValues.m_kVariants.m_eMajorityReligion;
-}
 
-// Linux XP2 RVA 0x271f920
-GameCore::BeliefTypes Religion::GetActivePantheon() const {
-    return m_kValues.m_kVariants.m_eActivePantheon;
-}
+
+
 
 // Linux XP2 RVA 0x271fa50
 GameCore::ReligionTypes Religion::GetNextReligion() const {

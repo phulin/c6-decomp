@@ -12,13 +12,7 @@ namespace GameCore::SharedParameters {
 Instance::Instance() : uiModifiers(0) {}
 
 
-// Linux XP2 RVA 0x2d51fe0
-AutoVariableString Instance::toString() const {
-    AutoVariableString result;
-    result.reserve(128);
-    result.sprintf("uiModifiers: %u", uiModifiers);
-    return result;
-}
+
 
 // Linux XP2 RVA 0x28199e0
 bool Instance::Write(::Data::TypedVariantMap &) const { return false; }

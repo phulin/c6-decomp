@@ -18,27 +18,8 @@ namespace GameCore::Game::History::OnPlotTriggerGoodyHut {
 
 
 
-// Linux XP2 RVA 0x29e2f90
-void HandleSignal(const Map::Plot::Instance* pkPlot, GoodyHutTypes eGoodyHutType) {
-    if (!Context::Globals::EditGame()) return;
-    auto& history = Manager::Edit();
-    const auto* subType = Definitions::GetGoodyHutSubTypeDefinitions().Find(static_cast<uint>(eGoodyHutType));
-    if (subType) {
-        const auto* hut = Definitions::GetGoodyHutDefinitions().Find(subType->GetGoodyHut());
-        if (hut && !hut->IsShowMoment()) return;
-    }
-    if (pkPlot) {
-        const auto& player = Context::Globals::GetPlayer(pkPlot->GetOwner());
-        Moment moment(MomentTypes::MOMENT_GOODY_HUT_TRIGGERED, player.GetID(), pkPlot->GetLocation());
-        moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA, static_cast<int>(player.GetID()));
-        history.HandleMoment(moment);
-    }
-}
 
-// Linux XP2 RVA 0x29e30a0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlotTriggerGoodyHut.Unsubscribe(handle);
-    handle.clear();
-}
+
+
 
 } // namespace GameCore::Game::History::OnPlotTriggerGoodyHut

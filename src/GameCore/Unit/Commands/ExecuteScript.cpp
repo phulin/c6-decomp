@@ -28,17 +28,9 @@ void ExecuteScript::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d80690
-ExecuteScript* ExecuteScript::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ExecuteScript.cpp",
-        22, 51, 0) ExecuteScript();
-}
 
-// Linux XP2 RVA 0x2d80810
-ExecuteScript::ExecuteScript() {
-    m_uiCommandTypeHash = Types::EXECUTE_SCRIPT;
-}
+
+
 
 // Linux XP2 RVA 0x2d80830
 bool ExecuteScript::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {

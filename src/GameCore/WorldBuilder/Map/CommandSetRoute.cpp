@@ -5,6 +5,7 @@
 #include "GameCore/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetRoute.hpp"
+#include "au/GameCore/WorldBuilder/Map/CommandSetRoute.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -13,10 +14,7 @@ const char * CommandSetRoute::GetName() const {
     return "Change Route";
 }
 
-// Linux XP2 RVA 0x2d62270
-uint CommandSetRoute::GetType() const {
-    return 0x4286aac7;
-}
+
 
 } // namespace GameCore::WorldBuilder::Map
 

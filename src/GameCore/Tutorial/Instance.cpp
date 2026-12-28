@@ -25,5 +25,5 @@ GameCore::Tutorial::TutorialResults GameCore::Tutorial::Instance::OnUnitMoveTo(
 }
 
 namespace GameCore::Tutorial {
-Instance::~Instance() = default;
+
 }

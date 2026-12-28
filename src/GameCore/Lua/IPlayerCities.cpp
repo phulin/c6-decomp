@@ -19,8 +19,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd68d0
-void IPlayerCities::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cd62e0
 void IPlayerCities::PushMethods(lua_State* L, int t) {
@@ -132,14 +131,6 @@ int32 IPlayerCities::lCreate(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2cd6840
-int32 IPlayerCities::lIsValidFoundLocation(lua_State* L) {
-    auto* cities = GetInstance(L, 1, true);
-    const int x = luaL_optinteger(L, 2, -1);
-    const int y = luaL_optinteger(L, 3, -1);
-    lua_pushboolean(L, x >= 0 && y >= 0 &&
-        int(City::Placement::IsValidFoundLocation(cities->GetPlayer().GetID(), x, y)) == 1);
-    return 1;
-}
+
 
 } // namespace GameCore::Lua

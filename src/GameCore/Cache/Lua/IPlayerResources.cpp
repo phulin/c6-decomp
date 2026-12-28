@@ -16,11 +16,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279e920
-const char * IPlayerResources::GetTypeName() { return "CachePlayerResources"; }
 
-// Linux XP2 RVA 0x27a6e60
-void IPlayerResources::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x27a6df0
 void IPlayerResources::Register(lua_State* L) {
@@ -57,10 +55,7 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27a7730
-int32 IPlayerResources::lIsResourceVisible(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Resources::IsResourceVisible);
-}
+
 
 } // namespace GameCore::Cache::Lua
 

@@ -59,11 +59,7 @@ void Factory::Uninitialize() {
     Reset();
 }
 
-// Linux XP2 RVA 0x26e0240
-Factory & Factory::Edit() {
-    return *static_cast<Factory *>(
-        GameCore::Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
-}
+
 
 // Linux XP2 RVA 0x26e0260
 void Factory::RegisterComponent(const char * pszComponentID,
@@ -72,9 +68,7 @@ void Factory::RegisterComponent(const char * pszComponentID,
     ms_uiComponentID = GameCore::Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x26e0350
-Factory::Factory() : m_protoypeBehaviorTrees(nullptr) {
-}
+
 
 
 // Linux XP2 RVA 0x26e0d10
@@ -609,5 +603,5 @@ uint Factory::ms_uiComponentID;
 } // namespace GameCore::AI::BehaviorTree
 
 namespace GameCore::AI::BehaviorTree {
-Factory::~Factory() = default;
+
 }

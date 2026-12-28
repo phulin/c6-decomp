@@ -52,10 +52,6 @@ void HandleSignal(const Player::Instance* pkGivingPlayer,
     }
 }
 
-// Linux XP2 RVA 0x29e26f0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPlayerGaveInfluenceToken.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnPlayerGaveInfluenceToken

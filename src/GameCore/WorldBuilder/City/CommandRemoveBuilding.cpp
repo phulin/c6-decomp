@@ -1,4 +1,5 @@
 #include "GameCore/WorldBuilder/City/CommandRemoveBuilding.hpp"
+#include "au/GameCore/WorldBuilder/City/CommandRemoveBuilding.cpp.h"
 
 namespace GameCore::WorldBuilder::City {
 
@@ -7,10 +8,7 @@ const char * CommandRemoveBuilding::GetName() const {
     return "City Remove Building";
 }
 
-// Linux XP2 RVA 0x2d5a900
-uint CommandRemoveBuilding::GetType() const {
-    return 0x3f6a3bb9;
-}
+
 
 // Linux XP2 RVA 0x2d59040
 bool CommandRemoveBuilding::Redo() {

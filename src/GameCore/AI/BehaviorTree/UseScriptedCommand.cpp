@@ -15,10 +15,7 @@
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x26fe200
-ACTION_STATE UseScriptedCommand::Update(NodeData &, const Player::Instance &, BehaviorTree &) {
-    return ACTION_STATE::BT_SUCCESS;
-}
+
 
 // Linux XP2 RVA 0x26fe220
 void UseScriptedCommand::Execute(NodeData &, BehaviorTree & currentTree, Manager &, Player::Instance & player) {

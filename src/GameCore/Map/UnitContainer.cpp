@@ -70,11 +70,7 @@ void UnitContainer::DestroyLayers() {
     m_aLayers.clear();
 }
 
-// Linux XP2 RVA 0x2a4e2d0
-UnitContainer::UnitContainer(const GameCore::Map::UnitContainer & rhs)
-    : m_uiWidth(0), m_uiHeight(0), m_kAllocator(::Platform::StaticHeapAllocator<51, 0>()) {
-    *this = rhs;
-}
+
 
 // Linux XP2 RVA 0x2a4e350
 GameCore::Map::UnitContainer & UnitContainer::operator=(const GameCore::Map::UnitContainer & rhs) {
@@ -145,15 +141,7 @@ uint UnitContainer::GetLayerIndexID(int index) const {
         ? m_aLayers[index].GetID() : UINT32_MAX;
 }
 
-// Linux XP2 RVA 0x2a4e600
-GameCore::Map::SparseComponentIDGrid * UnitContainer::FindLayer(uint layer) {
-    auto entry = m_aLayers.begin();
-    while (entry != m_aLayers.end()) {
-        if (entry->m_uiID == layer) return entry->m_pkGrid;
-        ++entry;
-    }
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2a4e660
 const GameCore::Map::SparseComponentIDGrid * UnitContainer::FindLayer(uint layer) const {
@@ -293,11 +281,7 @@ void UnitContainer::Clear() {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a4ebe0
-AutoVariableString UnitContainer::toString() const {
-    AutoVariableString text;
-    return text;
-}
+
 
 } // namespace GameCore::Map
 

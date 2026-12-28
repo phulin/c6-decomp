@@ -24,10 +24,6 @@ DirectionTypes Direction::ms_eTurnLeftDirection[6] = {
 
 
 
-// Linux XP2 RVA 0x2424340
-DirectionTypes Direction::TurnAround(int iFacingDirection) {
-    if (static_cast<unsigned>(iFacingDirection) >= 6) return DirectionTypes::NO_DIRECTION;
-    return static_cast<DirectionTypes>((iFacingDirection + 3) % 6);
-}
+
 
 } // namespace GameCore::Map::Hexspace

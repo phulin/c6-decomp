@@ -63,10 +63,7 @@
 
 namespace GameCore::Unit::Commands::XP2 {
 
-// Linux XP2 RVA 0x2d94210
-Upgrade::Upgrade() {
-    m_uiCommandTypeHash = Types::UPGRADE;
-}
+
 
 // Linux XP2 RVA 0x2d94120
 void Upgrade::Register() {
@@ -77,12 +74,7 @@ void Upgrade::Register() {
 
 namespace GameCore::Unit::Commands::XP2 {
 
-// Linux XP2 RVA 0x2d941a0
-GameCore::Unit::Commands::XP2::Upgrade * Upgrade::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitCommands/XP2_Unit_Commands_Upgrade.cpp",
-        43, 51, 0) Upgrade();
-}
+
 
 // Linux XP2 RVA 0x2d94230
 void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Commands::Command& kCommand) {

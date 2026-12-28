@@ -300,69 +300,30 @@ int32 ICity::lGetComponentID(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2771d50
-int32 ICity::lGetX(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetX);
-}
 
-// Linux XP2 RVA 0x2771d60
-int32 ICity::lGetY(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetY);
-}
 
-// Linux XP2 RVA 0x2771d70
-int32 ICity::lGetID(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetID);
-}
 
-// Linux XP2 RVA 0x2771d80
-int32 ICity::lGetDistrictID(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetDistrictID);
-}
 
-// Linux XP2 RVA 0x2771d90
-int32 ICity::lGetOwner(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetOwner);
-}
 
-// Linux XP2 RVA 0x2771da0
-int32 ICity::lGetOriginalOwner(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetOriginalOwner);
-}
 
-// Linux XP2 RVA 0x2771db0
-int32 ICity::lGetOwnerBeforeOccupation(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetOwnerBeforeOccupation);
-}
 
-// Linux XP2 RVA 0x2771dc0
-int32 ICity::lGetPopulation(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetPopulation);
-}
 
-// Linux XP2 RVA 0x2771dd0
-int32 ICity::lIsCapital(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::IsCapital);
-}
 
-// Linux XP2 RVA 0x2771de0
-int32 ICity::lIsOriginalCapital(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::IsOriginalCapital);
-}
 
-// Linux XP2 RVA 0x2771df0
-int32 ICity::lIsOccupied(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::IsOccupied);
-}
 
-// Linux XP2 RVA 0x2771e00
-int32 ICity::lCanRaze(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::CanRaze);
-}
 
-// Linux XP2 RVA 0x2771e10
-int32 ICity::lGetJustConqueredFrom(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetJustConqueredFrom);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

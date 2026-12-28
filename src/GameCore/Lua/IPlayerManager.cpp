@@ -63,35 +63,17 @@ void IPlayerManager::Register(lua_State* L) {
     RegisterMethods(L);
 }
 
-// Linux XP2 RVA 0x2cdbb40
-int32 IPlayerManager::lGetWasEverAliveCount(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Manager::GetWasEverAliveCount);
-}
 
-// Linux XP2 RVA 0x2cdbb50
-int32 IPlayerManager::lGetAliveMajorsCount(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Manager::GetAliveMajorsCount);
-}
 
-// Linux XP2 RVA 0x2cdbb60
-int32 IPlayerManager::lGetWasEverAliveMajorsCount(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Manager::GetWasEverAliveMajorsCount);
-}
 
-// Linux XP2 RVA 0x2cdbb70
-int32 IPlayerManager::lGetAliveMinorsCount(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Manager::GetAliveMinorsCount);
-}
 
-// Linux XP2 RVA 0x2cdbb80
-int32 IPlayerManager::lGetAliveBarbariansCount(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Manager::GetAliveBarbariansCount);
-}
 
-// Linux XP2 RVA 0x2cdab60
-Player::Manager* IPlayerManager::GetInstance(lua_State*, int) {
-    return &Player::Manager::GetInstance();
-}
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cdade0
 int32 IPlayerManager::lIsValid(lua_State* L) {

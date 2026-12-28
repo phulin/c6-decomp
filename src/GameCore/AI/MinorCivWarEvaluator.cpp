@@ -86,10 +86,7 @@ GameCore::FixedPoint MinorCivWarEvaluator::Desirability(
     return baseWarValue - minorCivWarCost;
 }
 
-// Linux XP2 RVA 0x20935e0
-GameCore::FixedPoint MinorCivWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
-    return 0;
-}
+
 
 // Linux XP2 RVA 0x208b740
 bool MinorCivWarEvaluator::IsReady(
@@ -114,11 +111,6 @@ void MinorCivWarEvaluator::TakeAction(
         owner.GetID(), other.GetID(), WarTypes::SURPRISE_WAR, false));
 }
 
-// Linux XP2 RVA 0x20935f0
-GameCore::FixedPoint MinorCivWarEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
+
 
 } // namespace GameCore::AI

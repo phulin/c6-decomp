@@ -16,8 +16,7 @@ namespace GameCore::Cache::Lua {
 
 
 
-// Linux XP2 RVA 0x277f8a0
-void ICityTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x277f830
 void ICityTrade::Register(lua_State* L) {
@@ -127,14 +126,8 @@ int32 ICityTrade::lRouteYieldsHelper(lua_State* L, const eastl::vector<FixedPoin
     return 1;
 }
 
-// Linux XP2 RVA 0x277fe90
-int32 ICityTrade::lHasActiveTradingPost(lua_State* L) {
-    return BasicLuaMethod(L, &City::Trade::HasActiveTradingPost);
-}
 
-// Linux XP2 RVA 0x277fea0
-int32 ICityTrade::lHasInactiveTradingPost(lua_State* L) {
-    return BasicLuaMethod(L, &City::Trade::HasInactiveTradingPost);
-}
+
+
 
 } // namespace GameCore::Cache::Lua

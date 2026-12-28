@@ -45,17 +45,9 @@ namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2db35c0
-void SpySiphonFunds::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2db35f0
-SpySiphonFunds * SpySiphonFunds::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpySiphonFunds.cpp",
-        36, 51, 0) SpySiphonFunds();
-}
+
+
 
 // Linux XP2 RVA 0x2db3660
 UnitOperationTypes SpySiphonFunds::GetOperationType() {

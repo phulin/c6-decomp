@@ -1,4 +1,5 @@
 #include "GameCore/WorldBuilder/Unit/CommandCreate.hpp"
+#include "au/GameCore/WorldBuilder/Unit/CommandCreate.cpp.h"
 
 namespace GameCore::WorldBuilder::Unit {
 
@@ -7,10 +8,7 @@ const char * CommandCreate::GetName() const {
     return "Create Unit";
 }
 
-// Linux XP2 RVA 0x2d743b0
-uint CommandCreate::GetType() const {
-    return 0x7b055aac;
-}
+
 
 } // namespace GameCore::WorldBuilder::Unit
 

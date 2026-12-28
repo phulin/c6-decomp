@@ -26,17 +26,9 @@ void ExecuteScript::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d9d0f0
-ExecuteScript * ExecuteScript::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.cpp",
-        30, 51, 0) ExecuteScript();
-}
 
-// Linux XP2 RVA 0x2d9d210
-ExecuteScript::ExecuteScript() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
 
 // Linux XP2 RVA 0x2d9d240
 bool ExecuteScript::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance *, bool, ResultsType *) const {
@@ -125,15 +117,9 @@ SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
         156, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d9d760
-ExecuteScript::ClassParameters * ExecuteScript::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2d9d770
-const ExecuteScript::ClassParameters * ExecuteScript::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x2d9d1b0
 bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {

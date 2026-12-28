@@ -30,10 +30,6 @@ void HandleSignal(PlayerTypes ePlayer, ContinentTypes eContinent) {
     history.HandleMoment(moment);
 }
 
-// Linux XP2 RVA 0x29e1d10
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnFindNewContinent.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnFindNewContinent

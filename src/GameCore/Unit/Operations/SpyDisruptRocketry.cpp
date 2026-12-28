@@ -44,17 +44,9 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2dae5e0
-void SpyDisruptRocketry::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2dae610
-SpyDisruptRocketry * SpyDisruptRocketry::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyDisruptRocketry.cpp",
-        35, 51, 0) SpyDisruptRocketry();
-}
+
+
 
 // Linux XP2 RVA 0x2dae680
 UnitOperationTypes SpyDisruptRocketry::GetOperationType() {

@@ -31,8 +31,7 @@ void Culture::Fill(const GameCore::Game::Culture* pkGame, Values& kValues, bool)
 // Linux XP2 RVA 0x2746420
 bool Culture::Values::operator==(const Values& rhs) const { return m_vActiveCivicNodes == rhs.m_vActiveCivicNodes; }
 
-// Linux XP2 RVA 0x2746510
-void Culture::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x2746520
 void Culture::Update(const GameCore::Game::Culture* pkGame, bool, bool bSyncCheck) {

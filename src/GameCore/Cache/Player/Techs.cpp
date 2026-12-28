@@ -10,43 +10,17 @@
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27a8b30
-int Techs::GetTurnsLeft() const {
-    return m_kValues.m_kVariants.m_iTurnsLeft;
-}
 
-// Linux XP2 RVA 0x27a8b40
-bool Techs::HasTech(GameCore::TechTypes eTech) const {
-    const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abHasTech.size() &&
-           m_kValues.m_abHasTech[index];
-}
 
-// Linux XP2 RVA 0x27a8d50
-GameCore::TechTypes Techs::GetResearchingTech() const {
-    return m_kValues.m_kVariants.m_eCurrentResearch;
-}
 
-// Linux XP2 RVA 0x27a8ea0
-bool Techs::HasBoostBeenTriggered(GameCore::TechTypes eTech) const {
-    const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
-           m_kValues.m_abBoostTriggered[index];
-}
 
-// Linux XP2 RVA 0x27a8ee0
-bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
-    const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
-           m_kValues.m_abCanTriggerBoost[index];
-}
 
-// Linux XP2 RVA 0x27a8f20
-bool Techs::IsTechRevealed(GameCore::TechTypes eTech) const {
-    const int index = static_cast<int>(eTech);
-    return static_cast<unsigned>(index) < m_kValues.m_abTechRevealed.size() &&
-           m_kValues.m_abTechRevealed[index];
-}
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x27ec6a0
 void Techs::Uninitialize() {
@@ -83,22 +57,11 @@ namespace GameCore::Cache::Player {
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x27a8be0
-GameCore::FixedPoint Techs::GetScienceYield() const {
-    return m_kValues.m_ScienceYield.Value();
-}
 
-// Linux XP2 RVA 0x27a8e50
-GameCore::FixedPoint Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
-    const int index = static_cast<int>(eTech);
-    if (static_cast<unsigned>(index) < m_kValues.m_axResearchProgress.size()) return m_kValues.m_axResearchProgress[index];
-    return FixedPointT<8>{-1};
-}
 
-// Linux XP2 RVA 0x27a8b00
-const GameCore::Cache::Player::Techs::ResearchQueue & Techs::GetResearchQueue() const {
-    return m_kValues.m_kResearchQueue;
-}
+
+
+
 
 } // namespace GameCore::Cache::Player
 
@@ -110,7 +73,7 @@ Techs::Techs(GameCore::Cache::Player::Instance* pkPlayer) : m_pkPlayer(pkPlayer)
 } // namespace GameCore::Cache::Player
 
 namespace GameCore::Cache::Player {
-Techs::~Techs() = default;
+
 }
 
 namespace GameCore::Cache::Player {

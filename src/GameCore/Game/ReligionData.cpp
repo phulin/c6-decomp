@@ -16,12 +16,7 @@ ReligionData::ReligionData() : m_eReligion(static_cast<ReligionTypes>(-1)), m_eF
       m_iAnyoneCondemnsFavor(0), m_bCondemnProhibited(false), m_bAutoSpreadsToNewCities(false),
       m_bAwardsEnvoy(false), m_iAwardsEnvoyReligiousPressure(0) {}
 
-// Linux XP2 RVA 0x2a15920
-ReligionData::ReligionData(GameCore::ReligionTypes eReligion, GameCore::PlayerTypes eFounder, bool bPantheon) : m_eReligion(eReligion), m_eFounder(eFounder),
-      m_iAnyoneCondemnsFavor(0), m_bCondemnProhibited(false), m_bAutoSpreadsToNewCities(false),
-      m_bAwardsEnvoy(false), m_iAwardsEnvoyReligiousPressure(0) {
-    m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
-}
+
 
 
 

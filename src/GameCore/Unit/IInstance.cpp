@@ -55,10 +55,7 @@ bool IInstance::IsHuman() const {
     return Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
 }
 
-// Linux XP2 RVA 0x2c1c760
-bool IInstance::IsAI() const {
-    return !Player::Manager::GetInstance().GetPlayer(m_eOwner.get()).IsHuman();
-}
+
 
 // Linux XP2 RVA 0x2c1c820
 const Map::Plot::Instance* IInstance::GetPlot() const {

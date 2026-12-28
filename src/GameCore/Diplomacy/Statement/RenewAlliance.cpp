@@ -36,14 +36,8 @@ void RenewAlliance::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x291c000
 void RenewAlliance::Register() { Manager::Register(Types::Type::RENEW_ALLIANCE, &RenewAlliance::Create); }
 
-// Linux XP2 RVA 0x291be00
-RenewAlliance::RenewAlliance(Types::Type eType)
-    : ProposeAction(eType) {}
 
-// Linux XP2 RVA 0x291be20
-RenewAlliance::RenewAlliance(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
-    : ProposeAction(eType, eFromPlayer, eToPlayer) {
-    m_pkProposedAction = Action::RenewAlliance::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
-}
+
+
 
 } // namespace GameCore::Diplomacy::Statement

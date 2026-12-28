@@ -33,10 +33,7 @@
 
 namespace GameCore::Unit::Operations::XP2 {
 
-// Linux XP2 RVA 0x2dc7fa0
-UnitOperationTypes RestRepair::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
+
 
 // Linux XP2 RVA 0x2dc8000
 bool RestRepair::CanStart(const GameCore::Unit::Instance * pkUnit,

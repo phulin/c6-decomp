@@ -34,22 +34,11 @@ void SpyDisruptRocketry::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dbaa80
-SpyDisruptRocketry * SpyDisruptRocketry::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyDisruptRocketry.cpp",
-        35, 51, 0) SpyDisruptRocketry();
-}
 
-// Linux XP2 RVA 0x2dbaaf0
-UnitOperationTypes SpyDisruptRocketry::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dbab20
-SpyDisruptRocketry::SpyDisruptRocketry() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2dbab50
 bool SpyDisruptRocketry::CanStart(const GameCore::Unit::Instance * pkUnit,

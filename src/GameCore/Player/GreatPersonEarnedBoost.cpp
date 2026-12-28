@@ -4,14 +4,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b14a90
-AutoVariableString GreatPersonEarnedBoost::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eGreatPersonClass=%i, m_bTechBoost=%i, m_bOtherPlayers=%i",
-        m_eGreatPersonClass, m_bTechBoost, m_bOtherPlayers);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

@@ -78,15 +78,7 @@ DiplomacySession::DiplomacySession(GameCore::Diplomacy::SessionID id)
          GameCore::PlayerTypes::NO_PLAYER);
 }
 
-// Linux XP2 RVA 0x2d22950
-void DiplomacySession::Init(
-    GameCore::Diplomacy::SessionID id,
-    GameCore::Diplomacy::Session::CommandTypes::Type eCommand,
-    GameCore::PlayerTypes eFromPlayer) {
-    m_id = id;
-    m_eCommand = eCommand;
-    m_eFromPlayer = eFromPlayer;
-}
+
 
 // Linux XP2 RVA 0x2d22960
 DiplomacySession::DiplomacySession(
@@ -105,15 +97,7 @@ DiplomacySession::DiplomacySession(
     Init(eCommand, pkStatement);
 }
 
-// Linux XP2 RVA 0x2d22a80
-void DiplomacySession::Init(
-    GameCore::Diplomacy::Session::CommandTypes::Type eCommand,
-    const GameCore::Diplomacy::Statement::Instance* pkStatement) {
-    m_id = pkStatement->GetSessionID();
-    m_eCommand = eCommand;
-    m_eFromPlayer = pkStatement->GetFromPlayer();
-    pkStatement->ToVariants(m_kStatement, nullptr);
-}
+
 
 // Linux XP2 RVA 0x2d22ac0
 void DiplomacySession::Execute() const {
@@ -166,15 +150,9 @@ void DiplomacySession::SetFromBufferBody(Serialization::IStream& kStream) {
     Data::operator>>(kStream, m_kStatement);
 }
 
-// Linux XP2 RVA 0x2d22c80
-const char * DiplomacySession::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d22cf0
-BaseMessage* DiplomacySession::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacySession.h",
-                31, 51, 0) DiplomacySession();
-}
+
+
 
 } // namespace GameCore::Messages
 

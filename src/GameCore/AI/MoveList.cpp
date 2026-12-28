@@ -19,13 +19,11 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x215a640
 MoveList::~MoveList() { m_moves.clear(); }
 
-// Linux XP2 RVA 0x215aab0
-MoveList::iterator MoveList::begin() { return m_moves.begin(); }
 
 
 
-// Linux XP2 RVA 0x215aac0
-MoveList::iterator MoveList::end() { return m_moves.end(); }
+
+
 
 
 

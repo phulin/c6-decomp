@@ -155,10 +155,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x2c9ff00
-void Military::AllowUnitConstruction(bool allow) {
-    m_allowUnitConstruction = allow;
-}
+
 
 // Linux XP2 RVA 0x214c940
 void Military::SetRival(GameCore::PlayerTypes rival) {
@@ -242,12 +239,7 @@ void Military::OnPlayerConnectionChanged(GameCore::PlayerTypes player) {
 
 
 
-// Linux XP2 RVA 0x2148990
-bool Military::NeedsMoreMilitary() const {
-    if (!m_player) return false;
-    const int own = m_regionalCombatStrength.get();
-    return own + 20 < m_regionalEnemyStrength.get() || own + 60 < m_regionalOtherStrength.get();
-}
+
 
 // Linux XP2 RVA 0x21490f0
 void Military::WarUpdateOps() {

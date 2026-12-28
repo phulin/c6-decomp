@@ -66,14 +66,7 @@ const char* DiplomacyAction::ms_szIntanceName = "DiplomacyAction";
 DiplomacyAction::DiplomacyAction()
     : BaseMessage(HashValue, GetInstanceName()) {}
 
-// Linux XP2 RVA 0x2d22250
-DiplomacyAction::DiplomacyAction(
-    GameCore::PlayerTypes eFromPlayer,
-    GameCore::PlayerTypes eToPlayer,
-    const ::Data::TypedVariantMap& kValues)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(eFromPlayer, eToPlayer, kValues);
-}
+
 
 // Linux XP2 RVA 0x2d222d0
 void DiplomacyAction::Init(
@@ -85,12 +78,7 @@ void DiplomacyAction::Init(
     m_kValues = kValues;
 }
 
-// Linux XP2 RVA 0x2d222f0
-DiplomacyAction::DiplomacyAction(
-    const GameCore::Diplomacy::Action::Instance& kAction)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(kAction);
-}
+
 
 // Linux XP2 RVA 0x2d22360
 void DiplomacyAction::Init(
@@ -121,15 +109,9 @@ void DiplomacyAction::SetFromBufferBody(Serialization::IStream& kStream) {
     Data::operator>>(kStream, m_kValues);
 }
 
-// Linux XP2 RVA 0x2d224b0
-const char * DiplomacyAction::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d224e0
-BaseMessage* DiplomacyAction::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyAction.h",
-                30, 51, 0) DiplomacyAction();
-}
+
+
 
 } // namespace GameCore::Messages
 

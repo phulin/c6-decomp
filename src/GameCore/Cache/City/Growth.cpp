@@ -96,15 +96,9 @@ GameCore::Cache::City::Instance * Growth::GetCity() const {
     return m_pkParent;
 }
 
-// Linux XP2 RVA 0x2719f00
-int Growth::GetTurnsUntilGrowth() const {
-    return m_kValues.m_kVariants.m_iTurnsUntilGrowth;
-}
 
-// Linux XP2 RVA 0x2719f10
-int Growth::GetTurnsUntilStarvation() const {
-    return m_kValues.m_kVariants.m_iTurnsUntilStarvation;
-}
+
+
 
 // Linux XP2 RVA 0x271a000
 int Growth::GetHousing() const {
@@ -173,20 +167,11 @@ int Growth::GetAmenitiesFromCivics() const {
     return m_kValues.m_kVariants.m_iAmenitiesFromCivics;
 }
 
-// Linux XP2 RVA 0x271a0e0
-int Growth::GetAmenitiesFromGreatPeople() const {
-    return m_kValues.m_kVariants.m_iAmenitiesFromGreatPeople;
-}
 
-// Linux XP2 RVA 0x271a0f0
-int Growth::GetAmenitiesFromCityStates() const {
-    return m_kValues.m_kVariants.m_iAmenitiesFromCityStates;
-}
 
-// Linux XP2 RVA 0x271a100
-int Growth::GetAmenitiesFromReligion() const {
-    return m_kValues.m_kVariants.m_iAmenitiesFromReligion;
-}
+
+
+
 
 // Linux XP2 RVA 0x271a110
 int Growth::GetAmenitiesFromNationalParks() const {
@@ -303,10 +288,6 @@ GameCore::FixedPoint Growth::GetFood() const {
     return m_kValues.m_kVariants.m_xFood;
 }
 
-// Linux XP2 RVA 0x2719ea0
-void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values & kValues) {
-    Values scratch;
-    Fill(pkCityGrowth, scratch);
-}
+
 
 } // namespace GameCore::Cache::City

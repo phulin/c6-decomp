@@ -23,19 +23,9 @@ void CityReligion::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c7c650
-unsigned int CityReligion::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c7c660
-unsigned int CityReligion::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -104,5 +94,5 @@ int CityReligion::GetTurnsToNextReligion() const {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-CityReligion::~CityReligion() = default;
+
 }

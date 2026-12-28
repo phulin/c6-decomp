@@ -15,15 +15,11 @@ void IMapRoutes::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetIndexedPortal, "GetIndexedPortal");
 }
 
-// Linux XP2 RVA 0x2ce9ed0
-const char * IMapRoutes::GetInstanceName() { return "MapRoutes"; }
+
 
 } // namespace GameCore::Lua
 
-// Linux XP2 RVA 0x2ccc7e0
-uint GameCore::Map::Route::Manager::GetPortalCount() const {
-    return m_kMapAreaPortals.GetInstanceCount();
-}
+
 
 namespace GameCore::Lua {
 

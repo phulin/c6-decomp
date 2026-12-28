@@ -741,10 +741,7 @@ bool GameCore::Game::GlobalParameters::Get(
 
 
 
-// Linux XP2 RVA 0x278e9c0
-int GameCore::Game::GlobalParameters::THRESHOLD_SHIFT_PER_ANARCHY() const {
-    return m_THRESHOLD_SHIFT_PER_ANARCHY;
-}
+
 
 
 

@@ -8,8 +8,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cddd90
-void IPlayerTreasury::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cddb50
 void IPlayerTreasury::PushMethods(lua_State* L, int t) {
@@ -35,20 +34,11 @@ void IPlayerTreasury::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetWMDMaintenance");
 }
 
-// Linux XP2 RVA 0x2cdddb0
-int32 IPlayerTreasury::lGetGoldBalance(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Treasury::GetGoldBalance);
-}
 
-// Linux XP2 RVA 0x2cdddc0
-int32 IPlayerTreasury::lSetGoldBalance(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Treasury::SetGoldBalance);
-}
 
-// Linux XP2 RVA 0x2cdddd0
-int32 IPlayerTreasury::lChangeGoldBalance(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Treasury::ChangeGoldBalance);
-}
+
+
+
 
 // Linux XP2 RVA 0x2cddd20
 int32 IPlayerTreasury::lChangeGoldBalanceByPercentage(lua_State* L) {
@@ -59,38 +49,20 @@ int32 IPlayerTreasury::lChangeGoldBalanceByPercentage(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2cddda0
-int32 IPlayerTreasury::lGetGoldYield(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Treasury::GetGoldYield);
-}
 
-// Linux XP2 RVA 0x2cddde0
-int32 IPlayerTreasury::lGetTotalMaintenance(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Treasury::GetTotalMaintenance);
-}
 
-// Linux XP2 RVA 0x2cdde10
-int32 IPlayerTreasury::lGetUnitMaintenance(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Treasury::GetUnitMaintenance);
-}
 
-// Linux XP2 RVA 0x2cdde20
-int32 IPlayerTreasury::lGetWMDMaintenance(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Treasury::GetWMDMaintenance);
-}
+
+
+
+
 
 } // namespace GameCore::Lua
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cdddf0
-int32 IPlayerTreasury::lGetBuildingMaintenance(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Treasury::GetBuildingMaintenance);
-}
 
-// Linux XP2 RVA 0x2cdde00
-int32 IPlayerTreasury::lGetDistrictMaintenance(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Treasury::GetDistrictMaintenance);
-}
+
+
 
 } // namespace GameCore::Lua

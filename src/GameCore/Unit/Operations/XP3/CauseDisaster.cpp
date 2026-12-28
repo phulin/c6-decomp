@@ -42,17 +42,9 @@ void CauseDisaster::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d99430
-XP3::CauseDisaster * CauseDisaster::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/Unit_Operations_CauseDisaster.cpp",
-        39, 51, 0) CauseDisaster();
-}
 
-// Linux XP2 RVA 0x2d994a0
-CauseDisaster::CauseDisaster() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
 
 // Linux XP2 RVA 0x2d994d0
 bool CauseDisaster::CanStart(const GameCore::Unit::Instance * pkUnit,
@@ -132,12 +124,7 @@ void CauseDisaster::Start(GameCore::Unit::Instance * pkUnit,
     }
 }
 
-// Linux XP2 RVA 0x2d998d0
-GameCore::Game::PossibleEvent & CauseDisaster::ChooseEvent(
-    GameCore::Game::PossibleEventList & kPossibleEvents) {
-    return kPossibleEvents[GameCore::Game::Instance::Edit().GetRandNum(
-        static_cast<GameCore::IntRange>(kPossibleEvents.size()), "Soothsayer Event Roll")];
-}
+
 
 // Linux XP2 RVA 0x2d99910
 bool CauseDisaster::MakeRequest(GameCore::Player::UnitID kUnitID, GameCore::Unit::Operations::Request * pkRequest) {

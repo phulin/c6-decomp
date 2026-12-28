@@ -44,9 +44,7 @@
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Player/Governors.cpp.h"
 
-// Linux XP2 RVA 0x2b099e0
-void GameCore::Player::Governors::Uninitialize() {
-}
+
 
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.inl"
@@ -64,10 +62,7 @@ GameCore::Player::Governors * Governors::Create() {
         127, 51, 0) Governors;
 }
 
-// Linux XP2 RVA 0x2b0c910
-bool Governors::IsGovernorEstablished(GameCore::Governor::Instance * governor) {
-    return governor && governor->IsEstablished();
-}
+
 
 } // namespace GameCore::Player
 
@@ -91,15 +86,9 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2b0d860
-GameCore::GovernorTypes Governors::GetTargetGovernor() {
-    return m_eFavoredGovernor.get();
-}
 
-// Linux XP2 RVA 0x2b0d870
-int Governors::GetDiplomaticFavor() {
-    return m_iDiplomaticFavor.get();
-}
+
+
 
 // Linux XP2 RVA 0x2b09410
 const GameCore::Player::Governors & Governors::Get(GameCore::PlayerTypes ePlayer) {
@@ -196,31 +185,7 @@ void Governors::HandleGovernorTitleMessaging() {
 
 }
 
-// Linux XP2 RVA 0x2b0c920
-bool Governors::HaveIdleGovernors() const {
-    const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
-    int assigned = 0;
-    bool idle = false;
-    auto envoy = GovernorTypes::NO_GOVERNOR;
-    for (auto it = m_aPlayerGovernors.Begin(); it != m_aPlayerGovernors.End(); ++it) {
-        if (const auto* city = it->GetAssignedCity()) {
-            const auto owner = city->GetOwner();
-            if (owner == m_pPlayer->GetID()) ++assigned;
-        } else if (it->GetNeutralizedTurns() <= 0) {
-            idle = true;
-            if (it->IsGovernCityState()) envoy = it->GetType();
-        }
-    }
-    if (idle && cities > assigned) return true;
-    if (envoy == GovernorTypes::NO_GOVERNOR) return false;
-    for (auto* const& minor : Manager::GetInstance().GetAliveMinors()) {
-        if (!minor->GetInfluence().CanReceiveInfluence() ||
-            !m_pPlayer->GetDiplomacy().HasMet(minor->GetID())) continue;
-        for (const auto& city : minor->GetCities())
-            if (CanAssignGovernor(envoy, city.GetComponentID(), nullptr)) return true;
-    }
-    return false;
-}
+
 
 
 
@@ -464,15 +429,9 @@ const bool Governors::CanEverAppointGovernor(GameCore::GovernorTypes eGovernor) 
     return false;
 }
 
-// Linux XP2 RVA 0x2b0a7c0
-bool Governors::IsAwareOfSecretSociety(GameCore::SecretSocietyTypes eSecretSociety) const {
-    return GameCore::Game::SecretSocietyManager::Get().IsAware(m_pPlayer->GetID(), eSecretSociety);
-}
 
-// Linux XP2 RVA 0x2b0a800
-GameCore::SecretSocietyTypes Governors::GetSecretSociety() const {
-    return GameCore::Game::SecretSocietyManager::Get().GetSocietyMembership(m_pPlayer->GetID());
-}
+
+
 
 // Linux XP2 RVA 0x2b0ae20
 void Governors::HandleLogging(::String::Basic sEventType, GameCore::Governor::Instance * pkGovernor,
@@ -554,18 +513,7 @@ bool Governors::PromoteGovernor(GameCore::GovernorTypes eGovernor, GameCore::Gov
     return false;
 }
 
-// Linux XP2 RVA 0x2b0af80
-const bool Governors::CanPromoteGovernor(GameCore::GovernorTypes eGovernor) const {
-    if (!CanPromote()) return false;
-    const GameCore::Definition::Governor * const pkGovernorInfo =
-        Definitions::GetGovernorDefinitions().Find(static_cast<uint>(eGovernor));
-    if (!pkGovernorInfo) return false;
-    for (const auto & promotion : pkGovernorInfo->GetPromotionCollection()) {
-        if (promotion && CanEarnPromotion(eGovernor,
-            static_cast<GameCore::GovernorPromotionTypes>(promotion->GetCollectionIndex()))) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2b0b020
 const bool Governors::CanEarnPromotion(GameCore::GovernorTypes eGovernor, GameCore::GovernorPromotionTypes ePromotion) const {

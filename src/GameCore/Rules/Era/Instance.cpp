@@ -10,9 +10,7 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Era/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2be6180
-void GameCore::Rules::Era::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Era {
 
@@ -25,13 +23,11 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2be6110
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xffb92716; }
 
-// Linux XP2 RVA 0x2be61e0
-uint Instance::GetID() const { return 0xffb92716; }
+
 
 } // namespace GameCore::Rules::Era
 
-// Linux XP2 RVA 0x2be6160
-void GameCore::Rules::Era::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Era {
 
@@ -50,8 +46,7 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2be60e0
 Instance& Get() { return *ms_pkInstance; }
 
-// Linux XP2 RVA 0x2be6120
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2be6150
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }

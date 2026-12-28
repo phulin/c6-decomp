@@ -4,14 +4,13 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/IPlayerTrade.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279e960
-const char * IPlayerTrade::GetTypeName() { return "CachePlayerTrade"; }
 
-// Linux XP2 RVA 0x27a8fd0
-void IPlayerTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x27a8f60
 void IPlayerTrade::Register(lua_State* L) {
@@ -40,24 +39,12 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27a9110
-int32 IPlayerTrade::lGetLandRangeRefuel(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetLandRangeRefuel);
-}
 
-// Linux XP2 RVA 0x27a90f0
-int32 IPlayerTrade::lGetNumOutgoingRoutes(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetNumOutgoingRoutes);
-}
 
-// Linux XP2 RVA 0x27a9100
-int32 IPlayerTrade::lGetOutgoingRouteCapacity(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetOutgoingRouteCapacity);
-}
 
-// Linux XP2 RVA 0x27a9120
-int32 IPlayerTrade::lGetWaterRangeRefuel(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetWaterRangeRefuel);
-}
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

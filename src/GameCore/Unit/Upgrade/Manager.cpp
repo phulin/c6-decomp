@@ -50,16 +50,11 @@
 
 #include <vector>
 
-// Linux XP2 RVA 0x2c48b90
-void GameCore::Unit::Upgrade::Manager::Uninitialize() {
-}
+
 
 namespace GameCore::Unit::Upgrade {
 
-// Linux XP2 RVA 0x2c48b70
-Game::Instance& Manager::EditParent() {
-    return *static_cast<Game::Instance*>(m_pkParent);
-}
+
 
 // Linux XP2 RVA 0x2c48b80
 void Manager::Initialize(Game::IInstance* pkParent) {

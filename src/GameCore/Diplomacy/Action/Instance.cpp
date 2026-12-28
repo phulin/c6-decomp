@@ -20,16 +20,12 @@ namespace GameCore::Diplomacy::Action {
 
 
 
-// Linux XP2 RVA 0x290e1d0
-void Instance::Process() {}
+
 
 // Linux XP2 RVA 0x290e1e0
 bool Instance::TestProcess(::Data::TypedVariantMap* pkResults) const { return true; }
 
-// Linux XP2 RVA 0x290e120
-Instance::Instance()
-    : m_eType(Types::Type::NO_DIPLOMACY_ACTION_TYPE), m_eSubType(~0u),
-      m_eFromPlayer(PlayerTypes::NO_PLAYER), m_eToPlayer(PlayerTypes::NO_PLAYER), m_uiOptionFlags(0) {}
+
 
 // Linux XP2 RVA 0x290e150
 Instance::Instance(Types::Type eType)

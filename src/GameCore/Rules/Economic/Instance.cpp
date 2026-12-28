@@ -112,8 +112,7 @@
 
 namespace GameCore::Rules::Economic {
 
-// Linux XP2 RVA 0x2be2e60
-void Instance::InitializePostLoad() {}
+
 
 // Linux XP2 RVA 0x2be2de0
 bool Instance::IsKindOf(uint type) const {
@@ -124,13 +123,9 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2be2e00
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xe2d56ff4; }
 
-// Linux XP2 RVA 0x2be52f0
-int Instance::GetFavorForEmergency() {
-    return GameCore::Context::Globals::GetParameters()->EMERGENCY_FAVOR();
-}
 
-// Linux XP2 RVA 0x2be5c90
-uint Instance::GetID() const { return 0xe2d56ff4; }
+
+
 
 } // namespace GameCore::Rules::Economic
 
@@ -138,23 +133,17 @@ uint Instance::GetID() const { return 0xe2d56ff4; }
 
 namespace GameCore::Rules::Economic {
 
-// Linux XP2 RVA 0x2be36f0
-bool Instance::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
-    const auto* row = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
-    return row && (row->GetHousing() > 0 || row->IsAqueduct() || row->IsCityCenter());
-}
+
 
 } // namespace GameCore::Rules::Economic
 
 namespace GameCore::Rules::Economic {
 
-// Linux XP2 RVA 0x2be2e10
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 } // namespace GameCore::Rules::Economic
 
-// Linux XP2 RVA 0x2be2e40
-void GameCore::Rules::Economic::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Economic {
 
@@ -288,22 +277,9 @@ int Instance::GetMaxVoteswithFavor(int favor) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2be5300
-int Instance::GetPlayerFavorForMemberSucceedEmergency(PlayerTypes player) {
-    const int favor = GetFavorForEmergency();
-    if (!Player::Manager::HasInstance()) return favor;
-    const int modifier = Player::Congress::Get(player).GetEmergencyMemberFavorModifier();
-    return static_cast<int>(static_cast<uint>(favor) * (100u + modifier)) / 100;
-}
 
-// Linux XP2 RVA 0x2be5350
-int Instance::GetPlayerFavorForTargetSucceedEmergency(PlayerTypes player) {
-    if (player == PlayerTypes::NO_PLAYER) return 0;
-    const int favor = GetFavorForEmergency();
-    if (!Player::Manager::HasInstance()) return favor;
-    const int modifier = Player::Congress::Get(player).GetEmergencyTargetFavorModifier();
-    return static_cast<int>(static_cast<uint>(favor) * (100u + modifier)) / 100;
-}
+
+
 
 // Linux XP2 RVA 0x2be3300
 FixedPoint Instance::AdjustForGameSpeed(FixedPoint value) {
@@ -783,14 +759,6 @@ bool Instance::AcquireCultureBombTile(GameCore::City::Instance* acquiringCity,
     return true;
 }
 
-// Linux XP2 RVA 0x2be51e0
-GameCore::FixedPoint Instance::GetGoldPerPlayerForEmergency() {
-    const auto& eras = Definitions::GetEraDefinitions();
-    const auto currentEra = Game::Eras::Get().GetCurrentEra();
-    const auto* era = eras.At(static_cast<uint>(currentEra));
-    if (currentEra == GameCore::EraTypes::NO_ERA || !era) return GameCore::FixedPoint(0);
-    const int gold = era->GetChronologyIndex() * Context::Globals::GetParameters()->EMERGENCY_GOLD_PER_MEMBER_PER_ERA();
-    return GameCore::FixedPoint(gold);
-}
+
 
 } // namespace GameCore::Rules::Economic

@@ -9,11 +9,7 @@
 
 namespace GameCore::City {
 
-// XP2 forwards directly to ParentPtr while City::Instance is still incomplete.
-// Linux XP2 RVA 0x2870f60
-const GameCore::City::Instance & Citizens::GetCity() const {
-    return *m_pCity;
-}
+
 
 } // namespace GameCore::City
 
@@ -97,20 +93,7 @@ void Citizens::InitializePostLoad() {
     }
 }
 
-// Linux XP2 RVA 0x286ec00
-void Citizens::AssignCitizenToWorkPlot(const GameCore::Map::Plot::Instance* pPlot,
-    bool bUseUnassignedPool, bool sendEvents) {
-    const int index = CityHexspace::GetCityIndexFromPlot(m_pCity.get(), pPlot);
-    if (index < 0 || index >= static_cast<int>(CityHexspace::GetNumPlots())) return;
-    if (bUseUnassignedPool && m_aiWorkingPlot[index] >= static_cast<int>(GetPlotWorkerCapacity(pPlot))) return;
-    const int previousWorkers = GetPlotIndexWorkers(index);
-    ++m_aiWorkingPlot[index];
-    if (index != 0) {
-        ++m_iNumCitizensWorkingPlots;
-        if (bUseUnassignedPool) --m_iNumUnassignedCitizens;
-    }
-    if (sendEvents) SendPlotIndexWorkerChange(index, previousWorkers);
-}
+
 
 // Linux XP2 RVA 0x286ecc0
 void Citizens::ReallocateCitizens() {
@@ -368,10 +351,7 @@ int Citizens::GetPlotWorkers(const GameCore::Map::Plot::Instance * pPlot) const 
     return GetPlotIndexWorkers(CityHexspace::GetCityIndexFromPlot(m_pCity.get(), pPlot));
 }
 
-// Linux XP2 RVA 0x286f4d0
-bool Citizens::IsPlotForceWorked(const GameCore::Map::Plot::Instance * pPlot) const {
-    return GetPlotForcedWorkers(pPlot) > 0;
-}
+
 
 // Linux XP2 RVA 0x286fb50
 bool Citizens::CanWork(const GameCore::Map::Plot::Instance * pPlot) const {
@@ -394,22 +374,9 @@ int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
 
 
 
-// Linux XP2 RVA 0x286fb70
-GameCore::City::SimpleScoring SimpleScoring::operator+(
-    const GameCore::City::SimpleScoring& rhs) const {
-    SimpleScoring newScore;
-    newScore.NumFood = NumFood + rhs.NumFood;
-    newScore.NumDesiredYields = NumDesiredYields + rhs.NumDesiredYields;
-    newScore.NumOtherYields = NumOtherYields + rhs.NumOtherYields;
-    return newScore;
-}
 
-// Linux XP2 RVA 0x286fbb0
-bool SimpleScoring::operator>(const GameCore::City::SimpleScoring& rhs) const {
-    if (NumDesiredYields != rhs.NumDesiredYields)
-        return NumDesiredYields > rhs.NumDesiredYields;
-    return NumOtherYields > rhs.NumOtherYields;
-}
+
+
 
 // Linux XP2 RVA 0x286fbd0
 void SimpleScoring::Initialize(

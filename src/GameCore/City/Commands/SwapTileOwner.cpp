@@ -42,12 +42,7 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281ead0
-GameCore::City::Commands::SwapTileOwner * SwapTileOwner::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_SwapTileOwner.cpp",
-        21, 51, 0) SwapTileOwner();
-}
+
 
 // Linux XP2 RVA 0x281f010
 SwapTileOwner::ClassParameters::ClassParameters() : eDirective(0) {}
@@ -57,10 +52,7 @@ void SwapTileOwner::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x281eb10
-SwapTileOwner::SwapTileOwner() {
-    m_uiCommandTypeHash = Types::SWAP_TILE_OWNER;
-}
+
 
 // Linux XP2 RVA 0x281eb30
 bool SwapTileOwner::ClassParameters::Write(Serialization::OStream& saveTo) const {
@@ -136,15 +128,9 @@ bool SwapTileOwner::UpdatesEndTurnBlockingState() const {
     return false;
 }
 
-// Linux XP2 RVA 0x281f100
-SwapTileOwner::ClassParameters* SwapTileOwner::EditParameters(SharedParameters::Instance* pkParameters) const {
-    return static_cast<ClassParameters*>(pkParameters);
-}
 
-// Linux XP2 RVA 0x281f110
-const SwapTileOwner::ClassParameters* SwapTileOwner::GetParameters(const SharedParameters::Instance* pkParameters) const {
-    return static_cast<const ClassParameters*>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x281eeb0
 void SwapTileOwner::SetParameters(const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {
@@ -153,15 +139,7 @@ void SwapTileOwner::SetParameters(const GameCore::PlotCoord& kLocation, SharedPa
     parameters->eDirective = 6;
 }
 
-// Linux XP2 RVA 0x281ef60
-bool SwapTileOwner::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
-    const auto* handler = static_cast<const SwapTileOwner*>(Manager::Get().GetHandlerFromHash(Types::SWAP_TILE_OWNER));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
-    return true;
-}
+
 
 // Linux XP2 RVA 0x281ebd0
 bool SwapTileOwner::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {

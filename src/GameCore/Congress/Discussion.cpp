@@ -64,10 +64,7 @@ Discussion::Discussion(PlayerTypes target, PlayerTypes proposer) {
     eDiscussionPoint = DiscussionTypes::NO_DISCUSSION;
 }
 
-// Linux XP2 RVA 0x2c4e480
-bool Discussion::IsDiscussionAvailable(DiscussionTypes type) const {
-    return std::find(vPossibleDiscussions.begin(), vPossibleDiscussions.end(), type) != vPossibleDiscussions.end();
-}
+
 
 // Linux XP2 RVA 0x2c4e570
 bool Discussion::IsVotingAllowed() const {
@@ -75,8 +72,7 @@ bool Discussion::IsVotingAllowed() const {
            Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
 }
 
-// Linux XP2 RVA 0x2c4fed0
-CongressPolicyTypes Discussion::GetPolicyType() const { return CongressPolicyTypes::DISCUSSION; }
+
 
 } // namespace GameCore::Congress
 
@@ -90,8 +86,7 @@ void Discussion::LogVotes(Interfaces::ILogFile1* log, PlayerTypes player, int nu
                      numVotes);
 }
 
-// Linux XP2 RVA 0x2c4fec0
-void Discussion::LogOptionsChosen(Interfaces::ILogFile1*, PlayerTypes, int, int) {}
+
 
 } // namespace GameCore::Congress
 

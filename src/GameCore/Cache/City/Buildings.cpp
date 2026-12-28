@@ -52,17 +52,7 @@ GameCore::Cache::City::Instance * Buildings::GetCity() const {
     return m_pkParent;
 }
 
-// Linux XP2 RVA 0x270ded0
-int Buildings::GetNumBuildingsAtLocation(int plot) const {
-    auto it = m_kValues.m_aiBuildingLoc.begin();
-    auto end = m_kValues.m_aiBuildingLoc.end();
-    int count = 0;
-    while (it != end) {
-        if (*it == plot) ++count;
-        ++it;
-    }
-    return count;
-}
+
 
 // Linux XP2 RVA 0x270df20
 void Buildings::GetBuildingsAtLocation(int iPlotIndex, GameCore::Cache::City::Buildings::BuildingTypeArray & kBuildings) const {

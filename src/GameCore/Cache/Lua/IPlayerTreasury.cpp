@@ -11,11 +11,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279e970
-const char * IPlayerTreasury::GetTypeName() { return "CachePlayerTreasury"; }
 
-// Linux XP2 RVA 0x27a9370
-void IPlayerTreasury::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x27a9300
 void IPlayerTreasury::Register(lua_State* L) {
@@ -56,55 +54,25 @@ void IPlayerTreasury::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27a9680
-int32 IPlayerTreasury::lGetBuildingMaintenance(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetBuildingMaintenance);
-}
 
-// Linux XP2 RVA 0x27a9690
-int32 IPlayerTreasury::lGetDistrictMaintenance(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetDistrictMaintenance);
-}
 
-// Linux XP2 RVA 0x27a9650
-int32 IPlayerTreasury::lGetGoldBalance(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetGoldBalance);
-}
 
-// Linux XP2 RVA 0x27a9630
-int32 IPlayerTreasury::lGetGoldYield(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetGoldYield);
-}
 
-// Linux XP2 RVA 0x27a9640
-int32 IPlayerTreasury::lGetGoldYieldToolTip(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetGoldYieldToolTip);
-}
 
-// Linux XP2 RVA 0x27a96b0
-int32 IPlayerTreasury::lGetMaintDiscountPerUnit(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetMaintDiscountPerUnit);
-}
 
-// Linux XP2 RVA 0x27a9660
-int32 IPlayerTreasury::lGetTotalMaintenance(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetTotalMaintenance);
-}
 
-// Linux XP2 RVA 0x27a9670
-int32 IPlayerTreasury::lGetTotalMaintenanceToolTip(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetTotalMaintenanceToolTip);
-}
 
-// Linux XP2 RVA 0x27a96a0
-int32 IPlayerTreasury::lGetUnitMaintenance(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetUnitMaintenance);
-}
 
-// Linux XP2 RVA 0x27a96c0
-int32 IPlayerTreasury::lGetWMDMaintenance(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Treasury::GetWMDMaintenance);
-}
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua
 

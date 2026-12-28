@@ -4,10 +4,7 @@
 #include "GameCore/Player/Quests.hpp"
 #include "au/GameCore/Player/Quests.cpp.h"
 
-// Linux XP2 RVA 0x2b5cdb0
-const GameCore::Player::Instance & GameCore::Player::Quests::GetPlayer() const {
-    return *m_pPlayer;
-}
+
 
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
@@ -42,9 +39,7 @@ const GameCore::Player::Instance & GameCore::Player::Quests::GetPlayer() const {
 
 
 
-// Linux XP2 RVA 0x2b5cd40
-void GameCore::Player::Quests::DoTurn() {
-}
+
 
 namespace GameCore::Player {
 

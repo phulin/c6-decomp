@@ -3,6 +3,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP2/IPlayerTrade.cpp.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -26,9 +27,6 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// Linux XP2 RVA 0x2814580
-int32 IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::CalcFavorPerTurnFromTradePartners);
-}
+
 
 } // namespace GameCore::Cache::Lua::XP2

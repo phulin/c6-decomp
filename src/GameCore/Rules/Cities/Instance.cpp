@@ -65,9 +65,7 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Cities/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2bd4320
-void GameCore::Rules::Cities::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Cities {
 
@@ -80,13 +78,11 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bd4100
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xd65a8912; }
 
-// Linux XP2 RVA 0x2bd7c30
-uint Instance::GetID() const { return 0xd65a8912; }
+
 
 } // namespace GameCore::Rules::Cities
 
-// Linux XP2 RVA 0x2bd4190
-void GameCore::Rules::Cities::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Cities {
 
@@ -105,8 +101,7 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2bd40d0
 Instance& Get() { return *ms_pkInstance; }
 
-// Linux XP2 RVA 0x2bd4110
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2bd4180
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
@@ -124,11 +119,7 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
-// Linux XP2 RVA 0x2bd4360
-void Instance::UnsubscribeFromSignals() {
-    m_plotCityOwnershipChanged.Unsubscribe();
-    m_plotSubmergedStateChanged.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x2bd41b0
 void Instance::SubscribeToSignals() {

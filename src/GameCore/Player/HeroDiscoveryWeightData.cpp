@@ -4,13 +4,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x269df00
-AutoVariableString HeroDiscoveryWeightData::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eHeroClass = %i, m_uiWeight = %i", m_eHeroClass, m_iWeight);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

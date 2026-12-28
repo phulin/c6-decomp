@@ -4,6 +4,7 @@
 #include "GameCore/Exports/FeatureLayout.hpp"
 #include "GameCore/FeatureTypes.hpp"
 #include "GameCore/Exports/MapFeature.hpp"
+#include "au/GameCore/Exports/MapFeature.cpp.h"
 
 namespace GameCore::Exports {
 

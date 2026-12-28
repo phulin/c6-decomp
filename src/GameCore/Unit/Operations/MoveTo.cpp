@@ -86,12 +86,7 @@ MoveTo::MoveTo()
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2da4270
-GameCore::Unit::Operations::MoveTo * MoveTo::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MoveTo.cpp",
-        27, 51, 0) MoveTo();
-}
+
 
 // Linux XP2 RVA 0x2da4310
 void MoveTo::Start(Unit::Instance * pkUnit, const Node & kNode, StartData &) {
@@ -280,25 +275,16 @@ bool MoveTo::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
     return false;
 }
 
-// Linux XP2 RVA 0x2d9cb60
-MoveTo::ClassParameters * MoveTo::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2d9cb70
-const MoveTo::ClassParameters * MoveTo::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x2da4240
 void MoveTo::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2da42b0
-UnitOperationTypes MoveTo::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
+
 
 // Linux XP2 RVA 0x2da4950
 bool MoveTo::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {

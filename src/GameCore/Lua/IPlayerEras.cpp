@@ -12,8 +12,7 @@ namespace GameCore::Lua {
 
 
 
-// Linux XP2 RVA 0x2cd9c30
-void IPlayerEras::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cd9b20
 void IPlayerEras::PushMethods(lua_State* L, int t) {
@@ -29,10 +28,7 @@ void IPlayerEras::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd9c40
-int32 IPlayerEras::lGetEra(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Eras::GetEra);
-}
+
 
 } // namespace GameCore::Lua
 

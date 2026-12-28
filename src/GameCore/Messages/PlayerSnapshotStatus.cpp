@@ -152,15 +152,9 @@ void PlayerSnapshotStatus::SetFromBufferBody(
     kStream >> m_isHost;
 }
 
-// Linux XP2 RVA 0x2d276b0
-const char * PlayerSnapshotStatus::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d27720
-BaseMessage* PlayerSnapshotStatus::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSnapshotStatus.h",
-                29, 51, 0) PlayerSnapshotStatus();
-}
+
+
 
 } // namespace GameCore::Messages
 

@@ -9,13 +9,9 @@
 #include "GameCore/Player/Religion.hpp"
 #include "au/GameCore/City/TurnManager.cpp.h"
 
-// Linux XP2 RVA 0x28c8f40
-void GameCore::City::TurnManager::DoFoundCity() {
-}
 
-// Linux XP2 RVA 0x28c8fe0
-void GameCore::City::TurnManager::DoTurn() {
-}
+
+
 
 namespace GameCore::City {
 
@@ -41,17 +37,14 @@ void TurnManager::DoTurnActivate() {
     m_pCity->EditPower().DoTurnActivate();
 }
 
-// Linux XP2 RVA 0x28c8ff0
-void TurnManager::DoTurnDeactivate() {
-    if (m_pCity) m_pCity->EditBuildQueue().DoTurnDeactivate();
-}
+
 
 } // namespace GameCore::City
 
 namespace GameCore::City {
-TurnManager::TurnManager() = default;
+
 }
 
 namespace GameCore::City {
-TurnManager::~TurnManager() = default;
+
 }

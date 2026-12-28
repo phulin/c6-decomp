@@ -10,13 +10,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x211edb0
-AutoVariableString CitySettleSiteEvaluation::toString() const {
-    AutoVariableString text;
-    text.reserve(0x18);
-    text.sprintf("Plot %d,%d, Score %d", Location.x, Location.y, Score.AsInt());
-    return text;
-}
+
 
 } // namespace GameCore::AI
 

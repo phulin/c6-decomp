@@ -19,19 +19,9 @@ void QuestsManager::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c92b30
-unsigned int QuestsManager::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c92b40
-unsigned int QuestsManager::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -61,7 +51,7 @@ void * QuestsManager::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-QuestsManager::~QuestsManager() = default;
+
 }
 
 namespace GameCore::Exports {

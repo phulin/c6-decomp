@@ -6,11 +6,9 @@ namespace GameCore::Pathfinder {
 
 
 
-// Linux XP2 RVA 0x2a52ee0
-unsigned PackedCoord::GetX() { return m_data >> 8; }
 
-// Linux XP2 RVA 0x2a52ef0
-unsigned PackedCoord::GetY() { return m_data & 0xff; }
+
+
 
 
 

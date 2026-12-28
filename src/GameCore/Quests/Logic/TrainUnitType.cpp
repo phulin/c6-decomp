@@ -73,8 +73,7 @@ void TrainUnitType::SubscribeToSignals_Impl() {
         Message::Slot(this, &TrainUnitType::OnCivicCulturevated));
 }
 
-// Linux XP2 RVA 0x2c984a0
-void TrainUnitType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+
 
 
 // Linux XP2 RVA 0x2c97c30

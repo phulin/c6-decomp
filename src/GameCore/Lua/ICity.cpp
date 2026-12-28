@@ -159,15 +159,9 @@ int32 ICity::lSetUnitFaithPurchaseEnabled(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2ca2150
-int32 ICity::lGetPopulation(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::GetPopulation);
-}
 
-// Linux XP2 RVA 0x2ca2160
-int32 ICity::lChangePopulation(lua_State* L) {
-    return BasicLuaMethod(L, &City::Instance::ChangePopulation);
-}
+
+
 
 // Linux XP2 RVA 0x2ca1930
 int32 ICity::lGetID(lua_State* L) {
@@ -255,10 +249,7 @@ int32 ICity::lAttachModifierByID(lua_State* L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca2170
-int32 ICity::lSetName(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::City::Instance::SetName);
-}
+
 
 } // namespace GameCore::Lua
 

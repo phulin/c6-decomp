@@ -16,11 +16,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ccef80
-const char * IMapTerritory::GetTypeName() { return "Territory"; }
 
-// Linux XP2 RVA 0x2ccf5f0
-void IMapTerritory::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x2ccef90
 void IMapTerritory::PushMethods(lua_State* L, int t) {

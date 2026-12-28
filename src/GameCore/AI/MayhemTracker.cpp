@@ -116,16 +116,7 @@ void MayhemTracker::LogPlayerDestruction(GameCore::Player::Instance * player) {
     }
 }
 
-// Linux XP2 RVA 0x20f53c0
-void MayhemTracker::LogPeace(const Player::Instance* team1, const Player::Instance* team2) {
-    const float mayhem = Context::Globals::GetParameters()->MAYHEM_PEACE();
-    if (team1->IsBarbarian() || team2->IsBarbarian()) return;
-    m_currentMayhem += mayhem;
 
-    if (Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0x4be7ead8u))
-        log->Message("%d, %s, %d, %s, %d, %s, %2.1f, %3.1f", Context::Globals::GetGame()->GetCurrentGameTurn(),
-                     "Make peace", team1->GetID(), "", team2->GetID(), "", mayhem, m_currentMayhem);
-}
 
 // Linux XP2 RVA 0x20f5790
 void MayhemTracker::LogDenouncement(const GameCore::Player::Instance * team1,
@@ -343,13 +334,7 @@ void MayhemTracker::LogCombatEvent(const GameCore::Combat::Results & results) {
     (void) interceptorUnit;
 }
 
-// Linux XP2 RVA 0x20f4660
-AutoVariableString MayhemTracker::toString() const {
-    AutoVariableString text;
-    text.reserve(0x10);
-    text.sprintf("Mayhem: %d", m_currentMayhem);
-    return text;
-}
+
 
 } // namespace GameCore::AI
 

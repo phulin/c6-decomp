@@ -1,3 +1,5 @@
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Cache/Lua/ITradeManager.hpp"
@@ -8,13 +10,21 @@
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "au/GameCore/Cache/Lua/ITradeManager.cpp.h"
 
+
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x278b1e0
-const char * ITradeManager::GetTypeName() { return "CacheTradeManager"; }
+// Linux XP2 RVA 0x27ac480
+static void GetRouteCities(lua_State * L, GameCore::Player::ComponentID & origin, GameCore::Player::ComponentID & destination) {
+    const auto originPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 2));
+    origin.Set(originPlayer, lua_tointeger(L, 3));
+    const auto destinationPlayer = static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 4));
+    destination.Set(destinationPlayer, lua_tointeger(L, 5));
+}
 
-// Linux XP2 RVA 0x27ab3b0
-void ITradeManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
+
+
 
 // Linux XP2 RVA 0x27ab340
 void ITradeManager::Register(lua_State* L) {
@@ -81,70 +91,31 @@ void ITradeManager::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27ac660
-int32 ITradeManager::lCalculateDestinationReligiousPressureFromPotentialRoute(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute);
-}
 
-// Linux XP2 RVA 0x27ac640
-int32 ITradeManager::lCalculateDestinationYieldFromModifiers(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromModifiers);
-}
 
-// Linux XP2 RVA 0x27ac5e0
-int32 ITradeManager::lCalculateDestinationYieldFromPotentialRoute(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPotentialRoute);
-}
 
-// Linux XP2 RVA 0x27ac620
-int32 ITradeManager::lCalculateDestinationYieldFromPath(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPath);
-}
 
-// Linux XP2 RVA 0x27ac650
-int32 ITradeManager::lCalculateOriginReligiousPressureFromPotentialRoute(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute);
-}
 
-// Linux XP2 RVA 0x27ac5f0
-int32 ITradeManager::lCalculateOriginYieldFromAttachingResource(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginYieldFromAttachingResource);
-}
 
-// Linux XP2 RVA 0x27ac600
-int32 ITradeManager::lCalculateDestinationYieldFromAttachingResource(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromAttachingResource);
-}
 
-// Linux XP2 RVA 0x27ac630
-int32 ITradeManager::lCalculateOriginYieldFromModifiers(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginYieldFromModifiers);
-}
 
-// Linux XP2 RVA 0x27ac610
-int32 ITradeManager::lCalculateOriginYieldFromPath(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPath);
-}
 
-// Linux XP2 RVA 0x27ac5d0
-int32 ITradeManager::lCalculateOriginYieldFromPotentialRoute(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPotentialRoute);
-}
 
-// Linux XP2 RVA 0x27ac680
-int32 ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateYieldFromIncomingRoutes);
-}
 
-// Linux XP2 RVA 0x27ac670
-int32 ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateYieldFromOutgoingRoutes);
-}
 
-// Linux XP2 RVA 0x27ac5c0
-int32 ITradeManager::lCanStartRouteWithResource(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CanStartRouteWithResource);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua
 

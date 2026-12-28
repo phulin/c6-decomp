@@ -10,85 +10,37 @@ using TargetVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
 template<class T>
 void ResolutionTarget::SubmitTarget(PlayerTypes, const T&) {}
 
-// Linux XP2 RVA 0x2c61480
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const PlayerTypes& target) {
-    SubmitTarget<PlayerTypes>(player, target);
-}
 
-// Linux XP2 RVA 0x2c610a0
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const ReligionTypes& target) {
-    SubmitTarget<ReligionTypes>(player, static_cast<ReligionTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c610d0
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const ResourceTypes& target) {
-    SubmitTarget<ResourceTypes>(player, static_cast<ResourceTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61100
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const UnitPromotionClassTypes& target) {
-    SubmitTarget<UnitPromotionClassTypes>(player, static_cast<UnitPromotionClassTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61130
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const DistrictTypes& target) {
-    SubmitTarget<DistrictTypes>(player, static_cast<DistrictTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61160
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const PolicyTypes& target) {
-    SubmitTarget<PolicyTypes>(player, static_cast<PolicyTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61190
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const GovernmentTypes& target) {
-    SubmitTarget<GovernmentTypes>(player, static_cast<GovernmentTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c611c0
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const ProjectTypes& target) {
-    SubmitTarget<ProjectTypes>(player, static_cast<ProjectTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c611f0
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const GreatWorkObjectTypes& target) {
-    SubmitTarget<GreatWorkObjectTypes>(player, static_cast<GreatWorkObjectTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61220
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const GreatPersonClassTypes& target) {
-    SubmitTarget<GreatPersonClassTypes>(player, static_cast<GreatPersonClassTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61250
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const MinorCivBonusTypes& target) {
-    SubmitTarget<MinorCivBonusTypes>(player, static_cast<MinorCivBonusTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61280
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const GovernorTypes& target) {
-    SubmitTarget<GovernorTypes>(player, static_cast<GovernorTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c612b0
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const YieldTypes& target) {
-    SubmitTarget<YieldTypes>(player, static_cast<YieldTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c612e0
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const BuildingTypes& target) {
-    SubmitTarget<BuildingTypes>(player, static_cast<BuildingTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61310
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const FeatureTypes& target) {
-    SubmitTarget<FeatureTypes>(player, static_cast<FeatureTypes>(Types::GetHash(target)));
-}
 
-// Linux XP2 RVA 0x2c61340
-void ResolutionTarget::SubmitTarget(PlayerTypes player, const UnitOperationTypes& target) {
-    SubmitTarget<UnitOperationTypes>(player, static_cast<UnitOperationTypes>(Types::GetHash(target)));
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2c614b0
 const TargetVector<PlayerTypes>& ResolutionTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, PlayerTypes value) {

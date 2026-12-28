@@ -11,43 +11,24 @@
 
 namespace Data {
 
-// Linux XP2 RVA 0x27bde50
-VariantContainerTypes TypedVariantMap::GetType() const {
-    return VariantContainerTypes::TYPED_VARIANT_MAP;
-}
+
 
 // Linux XP2 RVA 0x27754c0
 unsigned int TypedVariantMap::GetSize() const { return variants.size(); }
 
-// Linux XP2 RVA 0x27248d0
-TypedVariantMap::const_iterator TypedVariantMap::Begin() const { return variants.begin(); }
 
-// Linux XP2 RVA 0x27248f0
-TypedVariantMap::const_iterator TypedVariantMap::End() const { return variants.end(); }
 
-// Linux XP2 RVA 0x28e8db0
-TypedVariantMap::const_iterator TypedVariantMap::begin() const { return variants.begin(); }
 
-// Linux XP2 RVA 0x28e8dc0
-TypedVariantMap::const_iterator TypedVariantMap::end() const { return variants.end(); }
 
-// Linux XP2 RVA 0x270bb50
-TypedVariantMap& TypedVariantMap::operator=(const TypedVariantMap& source) {
-    Copy(source, nullptr, false);
-    return *this;
-}
 
-// Linux XP2 RVA 0x2693db0
-TypedVariantMap& TypedVariantMap::operator=(TypedVariantMap&& source) {
-    MoveFrom(source, nullptr, false);
-    return *this;
-}
 
-// Linux XP2 RVA 0x2d4b280
-TypedVariantMap& TypedVariantMap::operator=(const TypedVariantVectorMap& source) {
-    Copy(source, nullptr, false);
-    return *this;
-}
+
+
+
+
+
+
+
 
 template TypedVariant* TypedVariantMap::SetVariant(
     unsigned, const int&, VariantValueType, unsigned);

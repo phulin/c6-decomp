@@ -102,9 +102,7 @@ SetDelegation * SetDelegation::Create(PlayerTypes eFromPlayer,
     return action;
 }
 
-// Linux XP2 RVA 0x290eb00
-SetDelegation::SetDelegation(Types::Type eType)
-    : Instance(eType), m_bState(false) {}
+
 
 // Linux XP2 RVA 0x290efb0
 void SetDelegation::Register() {

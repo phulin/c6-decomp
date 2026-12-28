@@ -27,19 +27,13 @@ namespace GameCore::Map {
 
 
 
-// Linux XP2 RVA 0x2d72510
-GameCore::Map::River::PlotIndexVector & River::Instance::EditPlots() {
-    return m_aPlotIndices;
-}
 
 
 
 
 
-// Linux XP2 RVA 0x2d61460
-int River::Instance::GetEdgeCount() const {
-    return m_aRiverEdgeList.size();
-}
+
+
 
 } // namespace GameCore::Map
 
@@ -161,21 +155,9 @@ void Instance::RebuildPlotList() {
     }
 }
 
-// Linux XP2 RVA 0x2de4b40
-bool Instance::AddPlot(int iPlotIndex) {
-    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
-    if (it != m_aPlotIndices.end()) return false;
-    m_aPlotIndices.push_back(iPlotIndex);
-    return true;
-}
 
-// Linux XP2 RVA 0x2de4ba0
-bool Instance::RemovePlot(int iPlotIndex) {
-    auto it = eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex);
-    if (it == m_aPlotIndices.end()) return false;
-    m_aPlotIndices.erase(it);
-    return true;
-}
+
+
 
 // Linux XP2 RVA 0x2de3ee0
 void Instance::Write(Serialization::OStream& out) const {
@@ -208,37 +190,8 @@ void Instance::Read(Serialization::IStream& in) {
     Serialization::ReadVersioned(in, m_floodChanceBySeverity, version, 2, m_floodChanceBySeverity);
 }
 
-// Linux XP2 RVA 0x2de4290
-void Instance::SetFlooded(const Flood& kFlood) {
-    m_aFloods.push_back(kFlood);
-    if (Context::Globals::IsGenerating()) return;
 
-    const auto& map = Map::GetInstance();
-    for (const int plot : m_aFloodplainIndices) {
-        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
-            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
-            Reporting::Value(0x15808e44u, true),
-            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()->GetPlayerVisibility()
-                .GetVisibility(Context::Globals::GetLocalObserver()).GetRevealedState(plot))),
-            Reporting::Value(0x892b274au, static_cast<int>(kFlood.m_bMitigated)));
-    }
-}
 
-// Linux XP2 RVA 0x2de44b0
-void Instance::DoTurn(int iCurrentTurn) {
-    if (m_aFloods.empty()) return;
-    const auto& flood = m_aFloods.back();
-    if (flood.m_iTurn + flood.m_iDuration != iCurrentTurn) return;
 
-    const auto& map = Map::GetInstance();
-    for (const int plot : m_aFloodplainIndices) {
-        Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x1c8fa8d7u),
-            Reporting::Value(0x8c468e3cu, map.GetPlotXY(plot)),
-            Reporting::Value(0x15808e44u, false),
-            Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
-                ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
-                .GetRevealedState(plot))));
-    }
-}
 
 } // namespace GameCore::Map::River

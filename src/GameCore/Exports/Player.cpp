@@ -55,11 +55,7 @@ Player::Player(GameCore::Player::Instance * player)
         GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
 }
 
-// Linux XP2 RVA 0x2c8c380
-Player::~Player() {
-    if (m_pkPlayer && GameCore::Context::Globals::GetEngineUtility())
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-}
+
 
 // Linux XP2 RVA 0x2c8c340
 Player::Player(const GameCore::Cache::Player::Instance * player)

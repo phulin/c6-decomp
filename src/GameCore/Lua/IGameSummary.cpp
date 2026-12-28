@@ -18,7 +18,6 @@ void IGameSummary::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lHasDataSetValues, "HasDataSetValues");
 }
 
-// Linux XP2 RVA 0x2ce9560
-const char * IGameSummary::GetInstanceName() { return "GameSummary"; }
+
 
 } // namespace GameCore::Lua

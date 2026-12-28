@@ -50,22 +50,11 @@ void SpyBreachDam::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dc8d20
-SpyBreachDam * SpyBreachDam::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_SpyBreachDam.cpp",
-        37, 51, 0) SpyBreachDam();
-}
 
-// Linux XP2 RVA 0x2dc8d90
-UnitOperationTypes SpyBreachDam::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dc8dc0
-SpyBreachDam::SpyBreachDam() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2dc9020
 void SpyBreachDam::Start(Unit::Instance *pkUnit, const Node &kNode, StartData &kCallerData) {

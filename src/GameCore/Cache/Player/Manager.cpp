@@ -48,10 +48,7 @@ Manager& Manager::GetInstance() {
     return *ms_pkInstance;
 }
 
-// Linux XP2 RVA 0x27d3390
-bool Manager::IsInitialized() const {
-    return m_bIsInitialized;
-}
+
 
 
 

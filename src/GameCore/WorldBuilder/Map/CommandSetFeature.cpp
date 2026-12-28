@@ -5,6 +5,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetFeature.hpp"
+#include "au/GameCore/WorldBuilder/Map/CommandSetFeature.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -13,10 +14,7 @@ const char * CommandSetFeature::GetName() const {
     return "Change Feature";
 }
 
-// Linux XP2 RVA 0x2d621e0
-uint CommandSetFeature::GetType() const {
-    return 0xe925fc8c;
-}
+
 
 } // namespace GameCore::WorldBuilder::Map
 

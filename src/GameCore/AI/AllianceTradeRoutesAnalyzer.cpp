@@ -17,7 +17,6 @@ bool AllianceTradeRoutesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & a
     return true;
 }
 
-// Linux XP2 RVA 0x20bc180
-void AllianceTradeRoutesAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
 
 } // namespace GameCore::AI

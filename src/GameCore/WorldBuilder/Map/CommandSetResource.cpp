@@ -4,6 +4,7 @@
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetResource.hpp"
+#include "au/GameCore/WorldBuilder/Map/CommandSetResource.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -12,10 +13,7 @@ const char * CommandSetResource::GetName() const {
     return "Change Resource";
 }
 
-// Linux XP2 RVA 0x2d62240
-uint CommandSetResource::GetType() const {
-    return 0x2ebae274;
-}
+
 
 } // namespace GameCore::WorldBuilder::Map
 

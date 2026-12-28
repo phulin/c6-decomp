@@ -17,8 +17,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca3c00
-void ICityBuildQueue::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2ca30c0
 void ICityBuildQueue::PushMethods(lua_State* L, int t) {

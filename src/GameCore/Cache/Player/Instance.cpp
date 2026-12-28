@@ -51,58 +51,23 @@ namespace GameCore::Cache::Player {
 
 
 
-// Linux XP2 RVA 0x279b5a0
-GameCore::TeamTypes Instance::GetTeam() const {
-    return m_kConstant.m_team;
-}
 
-// Linux XP2 RVA 0x279b930
-GameCore::Cache::Player::PlayerID Instance::GetComponentID() const {
-    return {GameCore::PlayerTypes(m_kConstant.m_id), 0, GameCore::Player::ComponentID::PLAYER};
-}
 
-// Linux XP2 RVA 0x279b950
-int Instance::GetScore() const {
-    return m_kVariant.m_iScore;
-}
 
-// Linux XP2 RVA 0x279b960
-GameCore::EraTypes Instance::GetEra() const {
-    return m_kVariant.m_eEra;
-}
 
-// Linux XP2 RVA 0x279b970
-bool Instance::IsMinor() const {
-    return m_kVariant.m_bIsMinor;
-}
 
-// Linux XP2 RVA 0x279b980
-bool Instance::IsAI() const {
-    return WasEverAlive() && !IsHuman();
-}
 
-// Linux XP2 RVA 0x279e580
-const ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1, 0> > & Instance::GetAgendas() const {
-    return m_kVariant.m_aeAgendas;
-}
 
-// Linux XP2 RVA 0x279e630
-const ::Data::TypedVariantMap & Instance::GetProperties() const {
-    return m_kProperties;
-}
 
-// Linux XP2 RVA 0x27e2300
-Instance::Instance(GameCore::PlayerTypes id)
-    : m_pkValues(nullptr) {
-    m_pkValues = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Instance.cpp",
-        113, 51, 0) GameCore::Cache::Player::InstanceValues(this);
-    m_kVariant.m_bIsAlive = false;
-    m_kVariant.m_bIsHuman = false;
-    m_kConstant.m_bWasEverAlive = false;
-    m_kConstant.m_team = static_cast<GameCore::TeamTypes>(-1);
-    m_kConstant.m_id = id;
-}
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x27e23f0
 Instance::~Instance() {
@@ -324,30 +289,15 @@ const GameCore::Cache::Player::Governors & Instance::GetGovernors() const {
     return m_pkValues->m_kGovernors;
 }
 
-// Linux XP2 RVA 0x280edf0
-bool Instance::IsFreeCities() const {
-    return m_kVariant.m_bIsFreeCities;
-}
 
-// Linux XP2 RVA 0x28134a0
-const ::Types::Vector<GameCore::DiplomaticVisibilityTypes, ::Types::LinearAlloc::Default<1, 0> > & Instance::GetAgendaVisibilities() const {
-    return m_kVariant.m_aeAgendaVisibilities;
-}
 
-// Linux XP2 RVA 0x2c8d230
-GameCore::CivilizationTypes Instance::GetCivilization() const {
-    return m_kConstant.m_eCivilization;
-}
 
-// Linux XP2 RVA 0x2c8d240
-bool Instance::IsSimultaneousTurns() const {
-    return m_kVariant.m_bIsSimultaneousTurns;
-}
 
-// Linux XP2 RVA 0x2c8d250
-bool Instance::NeedsTurnActiveUpdate() const {
-    return m_kVariant.m_bNeedsTurnActiveUpdate;
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x27e3260
 bool Instance::CanUnreadyTurn() const {

@@ -23,19 +23,9 @@ void Calendar::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c79260
-unsigned int Calendar::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c79270
-unsigned int Calendar::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -65,7 +55,7 @@ void * Calendar::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-Calendar::~Calendar() = default;
+
 }
 
 namespace GameCore::Exports {

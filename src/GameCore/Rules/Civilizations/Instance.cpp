@@ -5,9 +5,7 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Civilizations/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2bd87b0
-void GameCore::Rules::Civilizations::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Civilizations {
 
@@ -20,13 +18,11 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bd8740
 bool Instance::IsFinalKindOf(uint type) const { return type == 0x2ea66215; }
 
-// Linux XP2 RVA 0x2bd8810
-uint Instance::GetID() const { return 0x2ea66215; }
+
 
 } // namespace GameCore::Rules::Civilizations
 
-// Linux XP2 RVA 0x2bd8790
-void GameCore::Rules::Civilizations::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Civilizations {
 
@@ -45,8 +41,7 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2bd8710
 Instance& Get() { return *ms_pkInstance; }
 
-// Linux XP2 RVA 0x2bd8750
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2bd8780
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }

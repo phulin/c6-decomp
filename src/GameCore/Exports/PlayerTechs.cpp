@@ -24,19 +24,9 @@ void PlayerTechs::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c90b90
-unsigned int PlayerTechs::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c90ba0
-unsigned int PlayerTechs::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -66,7 +56,7 @@ void * PlayerTechs::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-PlayerTechs::~PlayerTechs() = default;
+
 }
 
 namespace GameCore::Exports {

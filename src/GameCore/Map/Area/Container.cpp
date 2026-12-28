@@ -20,9 +20,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "au/GameCore/Map/Area/Container.cpp.h"
 
-// Linux XP2 RVA 0x2cec5a0
-void GameCore::Map::Area::Container::Initialize() {
-}
+
 
 namespace GameCore::Map::Area {
 
@@ -34,25 +32,16 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x2cec590
 Area::Container::Container(GameCore::Map::Instance * pkParent) : m_pkParent(pkParent) {}
 
-// Linux XP2 RVA 0x2cc5b20
-int Area::Container::GetCount() const {
-    return m_kAreas.Size();
-}
+
 
 // Linux XP2 RVA 0x2cec7d0
 const GameCore::Map::Area::Instance * Area::Container::Get(int iID) const {
     return m_kAreas.Find(iID);
 }
 
-// Linux XP2 RVA 0x2cec7e0
-GameCore::Map::Area::Instance * Area::Container::Get(int iID) {
-    return m_kAreas.Find(iID);
-}
 
-// Linux XP2 RVA 0x2cec820
-void Area::Container::Remove(int iID) {
-    m_kAreas.Remove(iID);
-}
+
+
 
 } // namespace GameCore::Map
 
@@ -63,20 +52,14 @@ const GameCore::Map::Area::Instance * Area::Container::First(int * pIterIdx, boo
     return bRev ? m_kAreas.EndIndex(pIterIdx) : m_kAreas.BeginIndex(pIterIdx);
 }
 
-// Linux XP2 RVA 0x2cec850
-GameCore::Map::Area::Instance * Area::Container::First(int * pIterIdx, bool bRev) {
-    return bRev ? m_kAreas.EndIndex(pIterIdx) : m_kAreas.BeginIndex(pIterIdx);
-}
+
 
 // Linux XP2 RVA 0x2cec870
 const GameCore::Map::Area::Instance * Area::Container::Next(int * pIterIdx, bool bRev) const {
     return bRev ? m_kAreas.PrevIndex(pIterIdx) : m_kAreas.NextIndex(pIterIdx);
 }
 
-// Linux XP2 RVA 0x2cec890
-GameCore::Map::Area::Instance * Area::Container::Next(int * pIterIdx, bool bRev) {
-    return bRev ? m_kAreas.PrevIndex(pIterIdx) : m_kAreas.NextIndex(pIterIdx);
-}
+
 
 } // namespace GameCore::Map
 
@@ -98,13 +81,7 @@ int Container::GetLandCount() const {
     return count;
 }
 
-// Linux XP2 RVA 0x2cec660
-int Container::GetImprovementCount(GameCore::ImprovementTypes eImprovement) const {
-    int count = 0;
-    for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it)
-        count += it->GetImprovementCount(eImprovement);
-    return count;
-}
+
 
 // Linux XP2 RVA 0x2cec700
 int Container::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {

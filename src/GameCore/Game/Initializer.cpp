@@ -670,10 +670,7 @@ bool Initializer::OpenWorldBuilderMap(const GameCore::Configuration::Game::Insta
     return pkDatabase != nullptr;
 }
 
-// Linux XP2 RVA 0x29f55c0
-void Initializer::CloseWorldBuilderMap() {
-    GameCore::WorldBuilder::Manager::GetInstance().CloseSerializationDatabase();
-}
+
 
 // Linux XP2 RVA 0x29f55d0
 int Initializer::GetStartYear(const GameCore::Configuration::Game::Instance& kConfig) {
@@ -945,15 +942,7 @@ void Initializer::InitializePlayers(GameCore::Game::Instance* pkInstance,
     pkInstance->InitializeLocalPlayer();
 }
 
-// Linux XP2 RVA 0x29f6d10
-void Initializer::InitializePlayerHistoricalAgendas() {
-    for (GameCore::Player::Instance* const& pkPlayer :
-         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        const GameCore::AgendaTypes eAgenda = GameCore::AI::GlobalAi::GetHistoricalAgenda(pkPlayer);
-        if (eAgenda != static_cast<GameCore::AgendaTypes>(-1))
-            pkPlayer->AddAgenda(eAgenda, static_cast<GameCore::DiplomaticVisibilityTypes>(0));
-    }
-}
+
 
 // Linux XP2 RVA 0x29f6d70
 void Initializer::InitializePlayerRandomAgendas(const GameCore::Configuration::Game::Instance& kConfig) {

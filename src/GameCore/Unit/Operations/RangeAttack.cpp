@@ -36,22 +36,11 @@ void RangeAttack::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2da6c50
-RangeAttack * RangeAttack::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RangeAttack.cpp",
-        27, 51, 0) RangeAttack();
-}
 
-// Linux XP2 RVA 0x2da6c90
-UnitOperationTypes RangeAttack::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2da6cc0
-RangeAttack::RangeAttack() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2da6cf0
 bool RangeAttack::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
@@ -193,14 +182,8 @@ SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
         230, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2da7800
-RangeAttack::ClassParameters * RangeAttack::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2da7810
-const RangeAttack::ClassParameters * RangeAttack::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 } // namespace GameCore::Unit::Operations

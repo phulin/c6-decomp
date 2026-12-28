@@ -44,16 +44,6 @@ bool AdjustDistrictGreatPersonEffect::Analyze(GameModifierAnalysis& analysis, co
     return true;
 }
 
-// Linux XP2 RVA 0x20c53a0
-bool AdjustDistrictGreatPersonEffect::AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData) const {
-    const auto* data = static_cast<const DistrictGppData*>(baseData);
-    if (!data) return false;
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        ValueManager::NormalizePseudoYields(FixedPoint{float(data->m_amount) * 0.5f},
-            data->m_gppYieldType, analysis.Player, static_cast<PlayerTypes>(-1)),
-        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
-    return true;
-}
+
 
 } // namespace GameCore::AI

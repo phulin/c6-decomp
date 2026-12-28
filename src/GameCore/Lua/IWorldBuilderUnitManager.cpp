@@ -16,14 +16,13 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "au/GameCore/Lua/IWorldBuilderUnitManager.cpp.h"
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2d42210
-const char * IWorldBuilderUnitManager::GetTypeName() { return "WorldBuilderUnitManager"; }
 
-// Linux XP2 RVA 0x2d48140
-void IWorldBuilderUnitManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x2d47db0
 void IWorldBuilderUnitManager::PushMethods(lua_State* L, int t) {

@@ -11,9 +11,7 @@
 #include "au/GameCore/Scripting/Manager.cpp.h"
 #endif
 
-// Linux XP2 RVA 0x2d4d180
-void GameCore::Scripting::Manager::StartupGame() {
-}
+
 
 namespace GameCore::Scripting {
 

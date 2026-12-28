@@ -111,48 +111,9 @@ GameCore::Map::Plot::Instance * CityHexspace::EditPlotFromCenterLocation(GameCor
             : GameCore::PlotCoord(iWrappedPlotX, iWrappedPlotY)));
 }
 
-// Linux XP2 RVA 0x28c94b0
-const GameCore::Map::Plot::Instance * CityHexspace::FindClosestCityPlot(const GameCore::City::Instance & kCity,
-    GameCore::PlotCoord kToLocation) {
-    if (!kToLocation.IsValid()) return nullptr;
-    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
-    const GameCore::PlayerTypes ePlayer = kCity.GetOwner();
-    const int iNumPlotsAroundCity = GetNumPlots();
-    const GameCore::Map::Plot::Instance * pkClosestPlot = nullptr;
-    int iClosestDistance = 0x7fffffff;
-    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
-        const GameCore::Map::Plot::Instance * pPlot = GetPlotFromCityIndex(&kCity, iI);
-        if (pPlot && pPlot->GetOwner() == ePlayer) {
-            const int iDist = kMap.GetPlotDistance(kToLocation, pPlot->GetLocation());
-            if (iDist < iClosestDistance) {
-                iClosestDistance = iDist;
-                pkClosestPlot = pPlot;
-            }
-        }
-    }
-    return pkClosestPlot;
-}
 
-// Linux XP2 RVA 0x28c9590
-GameCore::Map::Plot::Instance * CityHexspace::EditClosestCityPlot(const GameCore::City::Instance & kCity,
-    GameCore::PlotCoord kToLocation) {
-    if (!kToLocation.IsValid()) return nullptr;
-    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
-    const int iNumPlotsAroundCity = GetNumPlots();
-    GameCore::Map::Plot::Instance * pkClosestPlot = nullptr;
-    int iClosestDistance = 0x7fffffff;
-    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
-        GameCore::Map::Plot::Instance * pPlot = EditPlotFromCityIndex(&kCity, iI);
-        if (pPlot) {
-            const int iDist = kMap.GetPlotDistance(kToLocation, pPlot->GetLocation());
-            if (iDist < iClosestDistance) {
-                iClosestDistance = iDist;
-                pkClosestPlot = pPlot;
-            }
-        }
-    }
-    return pkClosestPlot;
-}
+
+
 
 } // namespace GameCore::City
 

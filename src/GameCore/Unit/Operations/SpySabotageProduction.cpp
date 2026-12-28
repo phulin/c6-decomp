@@ -45,17 +45,9 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2db24b0
-void SpySabotageProduction::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2db24e0
-SpySabotageProduction * SpySabotageProduction::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpySabotageProduction.cpp",
-        35, 51, 0) SpySabotageProduction();
-}
+
+
 
 // Linux XP2 RVA 0x2db2550
 UnitOperationTypes SpySabotageProduction::GetOperationType() {

@@ -4,13 +4,7 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x288a120
-AutoVariableString FeatureAppealModifier::toString() const {
-    AutoVariableString text;
-    text.reserve(0x20);
-    text.sprintf("m_eFeature=%i, m_iModifier=%i", m_eFeature, m_iModifier);
-    return text;
-}
+
 
 } // namespace GameCore::City
 

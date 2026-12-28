@@ -1383,5 +1383,5 @@ Definitions::Definitions() = default;
 }
 
 namespace GameCore::Exports {
-Definitions::~Definitions() = default;
+
 }

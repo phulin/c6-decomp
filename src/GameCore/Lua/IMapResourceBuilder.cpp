@@ -24,8 +24,7 @@ void IMapResourceBuilder::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lCanHaveResource, "CanHaveResource");
 }
 
-// Linux XP2 RVA 0x2ce91e0
-const char * IMapResourceBuilder::GetInstanceName() { return "ResourceBuilder"; }
+
 
 // Linux XP2 RVA 0x2ccac30
 int32_t IMapResourceBuilder::lSetResourceType(lua_State * L) {

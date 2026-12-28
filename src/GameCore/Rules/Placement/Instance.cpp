@@ -243,8 +243,7 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2bef0e0
 Instance& Get() { return *ms_pkInstance; }
 
-// Linux XP2 RVA 0x2bef120
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2bef150
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
@@ -264,8 +263,7 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
-// Linux XP2 RVA 0x2bf10c0
-uint Instance::GetID() const { return 0xf3e6941e; }
+
 
 } // namespace GameCore::Rules::Placement
 

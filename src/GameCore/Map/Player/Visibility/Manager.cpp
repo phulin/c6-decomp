@@ -58,9 +58,7 @@
 #include "au/GameCore/Map/Player/Visibility/Manager.cpp.h"
 
 
-// Linux XP2 RVA 0x2bc13d0
-void GameCore::Map::Player::Visibility::Manager::Validate() {
-}
+
 
 namespace GameCore::Map {
 
@@ -69,37 +67,20 @@ const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager:
     return *m_aAllocatedPlayerVisibility[uiIndex];
 }
 
-// Linux XP2 RVA 0x2bc5210
-const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::GetNoVisibilityInstance() const {
-    return *m_pkNoVisibility;
-}
+
 
 // Linux XP2 RVA 0x2bc5230
 const GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::GetAllVisibilityInstance() const {
     return *m_pkAllVisibility;
 }
 
-// Linux XP2 RVA 0x27227b0
-bool Player::Visibility::Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
-    const auto index = static_cast<uint>(ePlayer);
-    const bool hasIndex = m_pPlayerToIndex != nullptr;
-    return index < 64 && hasIndex && m_pPlayerToIndex[static_cast<int>(ePlayer)] != -1;
-}
 
-// Linux XP2 RVA 0x2c91ea0
-bool Player::Visibility::Manager::IsValid(int iX, int iY) const {
-    return static_cast<uint>(iX) < m_uiGridWidth && static_cast<uint>(iY) < m_uiGridHeight;
-}
 
-// Linux XP2 RVA 0x2c91ec0
-bool Player::Visibility::Manager::IsValid(GameCore::PlotCoord kLocation) const {
-    return static_cast<uint>(kLocation.x) < m_uiGridWidth && static_cast<uint>(kLocation.y) < m_uiGridHeight;
-}
 
-// Linux XP2 RVA 0x2c91f00
-bool Player::Visibility::Manager::IsValid(uint uiPlotIndex) const {
-    return uiPlotIndex < m_uiGridWidth * m_uiGridHeight;
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2c91f20
 bool Player::Visibility::Manager::IsVisibleToAnyHuman(int iX, int iY) const {
@@ -119,15 +100,9 @@ bool Player::Visibility::Manager::IsVisibleToAnyPlayer(int iX, int iY) const {
 
 
 
-// Linux XP2 RVA 0x2bc5220
-GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditNoVisibilityInstance() {
-    return *m_pkNoVisibility;
-}
 
-// Linux XP2 RVA 0x2bc5240
-GameCore::Map::Player::Visibility::Instance & Player::Visibility::Manager::EditAllVisibilityInstance() {
-    return *m_pkAllVisibility;
-}
+
+
 
 } // namespace GameCore::Map
 
@@ -185,11 +160,7 @@ const SharedVisibilityPlayerCount & Manager::GetOutgoingVisibility(PlayerTypes e
     return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibility() : ms_kEmpty;
 }
 
-// Linux XP2 RVA 0x2bc48b0
-const SharedVisibilityPlayerCount & Manager::GetOutgoingVisibilityBlockers(PlayerTypes ePlayer) {
-    static const SharedVisibilityPlayerCount ms_kEmpty;
-    return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibilityBlockers() : ms_kEmpty;
-}
+
 
 // Linux XP2 RVA 0x2bc4ea0
 bool Manager::IsVisibleToAnyPlayer(int iPlotIndex) const {
@@ -304,21 +275,7 @@ GameCore::Map::Player::Visibility::Manager & Manager::GetInstance() {
     return *ms_pkInstance;
 }
 
-// Linux XP2 RVA 0x2bc1060
-bool Manager::InitializeIndex(int iPlayerIndex, GameCore::PlayerTypes ePlayer) {
-    if (!m_bIsInitialized) return false;
-    if (iPlayerIndex >= 0) {
-        const std::size_t index = static_cast<std::size_t>(iPlayerIndex);
-        if (index >= m_aAllocatedPlayerVisibility.size())
-            m_aAllocatedPlayerVisibility.resize(index + 1);
-        auto * instance = new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Manager.cpp",
-            211, 0x33, 0) Instance();
-        m_aAllocatedPlayerVisibility[index].reset(instance);
-        return instance->Initialize(this, ePlayer, m_uiGridWidth, m_uiGridHeight, m_bWrapX, m_bWrapY);
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2bc3f90
 bool Manager::AddOutgoingVisibility(GameCore::PlayerTypes eFromPlayer,

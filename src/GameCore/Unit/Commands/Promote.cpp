@@ -44,12 +44,7 @@ namespace GameCore::Unit::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2d8f990
-GameCore::Unit::Commands::Promote * Promote::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.cpp",
-        24, 51, 0) Promote();
-}
+
 
 // Linux XP2 RVA 0x2d8fa50
 bool Promote::ClassParameters::Read(const ::Data::TypedVariantMap& kParameters) {
@@ -80,10 +75,7 @@ void Promote::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d8faa0
-Promote::Promote() {
-    m_uiCommandTypeHash = Types::PROMOTE;
-}
+
 
 // Linux XP2 RVA 0x2d8ff70
 SharedParameters::InstanceRef Promote::MakeParameters() const {
@@ -92,10 +84,7 @@ SharedParameters::InstanceRef Promote::MakeParameters() const {
         182, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d8fa80
-GameCore::UnitCommandTypes Promote::GetCommandType() {
-    return Manager::Get().GetHandlerIDFromHash(Types::PROMOTE);
-}
+
 
 // Linux XP2 RVA 0x2d8fac0
 bool Promote::CanStart(const GameCore::Unit::Instance* pkUnit,
@@ -173,14 +162,8 @@ bool Promote::MakeRequests(GameCore::UnitPromotionTypes ePromotionType, Request*
     return true;
 }
 
-// Linux XP2 RVA 0x2d90170
-Promote::ClassParameters* Promote::EditParameters(SharedParameters::InstanceRef pkParameters) {
-    return static_cast<ClassParameters*>(pkParameters.get());
-}
 
-// Linux XP2 RVA 0x2d900c0
-const Promote::ClassParameters* Promote::GetParameters(const SharedParameters::InstanceRef pkParameters) {
-    return static_cast<const ClassParameters*>(pkParameters.get());
-}
+
+
 
 } // namespace GameCore::Unit::Commands

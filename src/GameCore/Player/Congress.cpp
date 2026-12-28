@@ -100,20 +100,11 @@ void Congress::Uninitialize() { m_syncArchive.SetID(UINT32_MAX); }
 
 
 
-// Linux XP2 RVA 0x27e3610
-int Congress::GetDiplomaticFavorEnteringCongress() const {
-    return m_iPlayerFavorEnteringCongress.get();
-}
 
-// Linux XP2 RVA 0x2a677a0
-int Congress::GetExtraFavorPerTurn() const {
-    return m_iExtraFavorPerTurn.get();
-}
 
-// Linux XP2 RVA 0x2a677b0
-int Congress::GetFavorFromGovernmentSlots(GameCore::GovernmentSlotTypes eSlot) const {
-    return m_iFavorFromGovernmentSlots.get()[static_cast<size_t>(eSlot)];
-}
+
+
+
 
 
 

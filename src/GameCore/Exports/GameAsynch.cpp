@@ -27,19 +27,9 @@ void GameAsynch::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c86eb0
-unsigned int GameAsynch::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c86ec0
-unsigned int GameAsynch::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -69,7 +59,7 @@ void * GameAsynch::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-GameAsynch::~GameAsynch() = default;
+
 }
 
 namespace GameCore::Exports {

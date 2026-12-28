@@ -28,12 +28,7 @@ namespace GameCore::Unit::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2d8ca30
-GameCore::Unit::Commands::NameUnit * NameUnit::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_NameUnit.cpp",
-        24, 51, 0) NameUnit();
-}
+
 
 // Linux XP2 RVA 0x2d8c9b0
 void NameUnit::Register() {

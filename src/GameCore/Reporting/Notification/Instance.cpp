@@ -72,11 +72,9 @@ bool GameCore::Reporting::Notification::Instance::IsValidForPhase() const { retu
 // Linux XP2 RVA 0x2d2e2c0
 bool GameCore::Reporting::Notification::Instance::CanUserDismiss() const { return m_bCanUserDismiss; }
 
-// Linux XP2 RVA 0x2d2e4c0
-void GameCore::Reporting::Notification::Instance::ExpireIfSupersededBy(const GameCore::Reporting::Notification::Instance &) {}
 
-// Linux XP2 RVA 0x2d2e4b0
-void GameCore::Reporting::Notification::Instance::OnAdd() {}
+
+
 
 namespace GameCore::Reporting::Notification {
 
@@ -91,8 +89,7 @@ Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Not
       m_bIsExpired(false), m_bIsAutoActivate(false), m_bHasBeenActivated(false) {}
 
 
-// Linux XP2 RVA 0x2d2e4a0
-void Instance::SetPool(PoolType* pkPool) { m_pkParent = pkPool; }
+
 
 // Linux XP2 RVA 0x2d2e1e0
 const Player::Instance& Instance::GetPlayer() const {
@@ -131,17 +128,11 @@ int Instance::ReleaseLock() const {
     return count;
 }
 
-// Linux XP2 RVA 0x2d28fe0
-void Instance::SetLocation(const PlotCoord& kLocation) {
-    m_kLocation = kLocation;
-}
 
 
 
-// Linux XP2 RVA 0x2d28ff0
-void Instance::SetTarget(const Player::ComponentID& kTarget) {
-    m_kTarget = kTarget;
-}
+
+
 
 // Linux XP2 RVA 0x2d2de80
 Instance& Instance::operator=(const Instance& rhs) {

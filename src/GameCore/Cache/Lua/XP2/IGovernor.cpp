@@ -3,6 +3,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP2/IGovernor.cpp.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -26,9 +27,6 @@ void IGovernor::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// Linux XP2 RVA 0x2813040
-int32 IGovernor::lCanAssignToMajorCiv(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::CanAssignToMajorCiv);
-}
+
 
 } // namespace GameCore::Cache::Lua::XP2

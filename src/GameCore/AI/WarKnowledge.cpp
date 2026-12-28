@@ -32,13 +32,9 @@ void WarKnowledge::LogWarKnowledge(int gameTurn, PlayerTypes owner, Interfaces::
 
 
 
-// Linux XP2 RVA 0x1fff6a0
-void WarKnowledge::CaptureCity(GameCore::Player::CityID city) {}
 
-// Linux XP2 RVA 0x1fff790
-void WarKnowledge::ImprovementPillaged(GameCore::ImprovementTypes improvement, bool mine) {
-    m_currentTally += FixedPointT<8>(mine ? -30 : 30);
-}
+
+
 
 // Linux XP2 RVA 0x1fff8b0
 void WarKnowledge::CityAttacked(GameCore::Player::CityID city, const GameCore::AI::CityKnowledge & knowledge, bool mine) {
@@ -52,10 +48,7 @@ void WarKnowledge::LoseCity(GameCore::Player::CityID city, const GameCore::AI::C
     m_currentTally += value * FixedPointT<8>(0.3f) * FixedPointT<8>(isMyCity ? -1 : 1);
 }
 
-// Linux XP2 RVA 0x1fff690
-void WarKnowledge::CaptureUnit(GameCore::UnitTypes capturedUnit, GameCore::FixedPoint unitValue) {
-    m_currentTally += unitValue;
-}
+
 
 
 
@@ -77,20 +70,8 @@ void WarKnowledge::KilledEnemyUnit(const GameCore::Unit::Instance * unit) {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x1fff7d0
-void WarKnowledge::BuildingPillaged(GameCore::BuildingTypes building, bool mine) {
-    const int baseValue = Definitions::GetBuildingDefinitions().At(unsigned(building))->GetCost();
-    const int sign = 2 * !mine - 1;
-    const int value = sign * (baseValue >> 2);
-    m_currentTally += FixedPointT<8>(value);
-}
 
-// Linux XP2 RVA 0x1fff840
-void WarKnowledge::DistrictPillaged(GameCore::DistrictTypes district, bool mine) {
-    const int baseValue = Definitions::GetDistrictDefinitions().At(unsigned(district))->GetCost();
-    const int sign = 2 * !mine - 1;
-    const int value = sign * (baseValue >> 2);
-    m_currentTally += FixedPointT<8>(value);
-}
+
+
 
 } // namespace GameCore::AI

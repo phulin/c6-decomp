@@ -59,10 +59,7 @@ void ResolutionPolicyTarget::GetPossibleResolutionTargetStringsForUI(PlayerTypes
     }
 }
 
-// Linux XP2 RVA 0x2c615a0
-void ResolutionPolicyTarget::SubmitTarget(PlayerTypes player, const PolicyTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5a9e0
 void ResolutionPolicyTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -112,10 +109,7 @@ int ResolutionPolicyTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 64
     return Definitions::GetPolicyDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c615d0
-uint ResolutionPolicyTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_policy);
-}
+
 
 // Linux XP2 RVA 0x2c5acb0
 ::Serialization::OStream& ResolutionPolicyTarget::Write(::Serialization::OStream& saveTo) const {

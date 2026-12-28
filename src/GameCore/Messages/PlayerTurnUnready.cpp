@@ -48,15 +48,9 @@ PlayerTurnUnready::PlayerTurnUnready(GameCore::PlayerTypes ePlayer)
 
 const char* PlayerTurnUnready::ms_szIntanceName = "PlayerTurnUnready";
 
-// Linux XP2 RVA 0x2d284b0
-const char * PlayerTurnUnready::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d284e0
-BaseMessage* PlayerTurnUnready::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnUnready.h",
-                28, 51, 0) PlayerTurnUnready();
-}
+
+
 
 // Linux XP2 RVA 0x2d281c0
 void PlayerTurnUnready::Execute() const {
@@ -153,8 +147,7 @@ void PlayerTurnUnready::SetFromBufferBody(Serialization::IStream& kStream) {
 
 } // namespace GameCore::Messages
 
-// Linux XP2 RVA 0x2d281b0
-void GameCore::Messages::PlayerTurnUnready::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }
+
 
 namespace GameCore::Messages {
 

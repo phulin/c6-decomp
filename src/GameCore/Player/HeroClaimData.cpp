@@ -6,14 +6,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x269df60
-AutoVariableString HeroClaimData::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eHeroClass = %i, m_eClaimEra = %i, m_iClaimTurn = %i",
-        m_eHeroClass, m_eClaimEra, m_iClaimTurn);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

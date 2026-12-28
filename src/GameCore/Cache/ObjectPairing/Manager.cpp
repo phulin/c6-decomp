@@ -28,8 +28,7 @@ void Manager::Initialize(const GameCore::ObjectPairing::Manager* pkPairingManage
     Update(pkPairingManager, false, false);
 }
 
-// Linux XP2 RVA 0x27c4700
-void Manager::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x27c4bb0
 const Manager& Manager::GetInstance() { return *ms_pkInstance; }

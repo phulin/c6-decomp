@@ -17,6 +17,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/GameSummary/GeneralPlayerDataProvider.hpp"
+#include "au/GameCore/GameSummary/GeneralPlayerDataProvider.cpp.h"
 
 namespace GameCore::GameSummary {
 

@@ -33,15 +33,7 @@ bool GameCore::Messages::DiplomacyDeal::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
-// Linux XP2 RVA 0x2d225b0
-DiplomacyDeal::DiplomacyDeal(
-    GameCore::Diplomacy::Deal::ProposalAction eActionType,
-    GameCore::PlayerTypes eFromPlayer,
-    GameCore::PlayerTypes eToPlayer,
-    const GameCore::Diplomacy::Deal::Instance& kDeal)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(eActionType, eFromPlayer, eToPlayer, kDeal);
-}
+
 
 // Linux XP2 RVA 0x2d22560
 DiplomacyDeal::DiplomacyDeal()
@@ -49,8 +41,7 @@ DiplomacyDeal::DiplomacyDeal()
 
 const char* DiplomacyDeal::ms_szIntanceName = "DiplomacyDeal";
 
-// Linux XP2 RVA 0x2d22760
-const char * DiplomacyDeal::GetInstanceName() { return ms_szIntanceName; }
+
 
 // Linux XP2 RVA 0x2d22640
 void DiplomacyDeal::Init(
@@ -87,12 +78,7 @@ void DiplomacyDeal::SetFromBufferBody(Serialization::IStream& kStream) {
     Serialization::operator>>(kStream, m_kDeal);
 }
 
-// Linux XP2 RVA 0x2d227d0
-BaseMessage* DiplomacyDeal::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyDeal.h",
-                31, 51, 0) DiplomacyDeal;
-}
+
 
 } // namespace GameCore::Messages
 

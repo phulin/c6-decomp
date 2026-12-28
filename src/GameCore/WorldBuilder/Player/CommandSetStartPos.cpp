@@ -7,6 +7,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/WorldBuilder/Player/CommandSetStartPos.hpp"
+#include "au/GameCore/WorldBuilder/Player/CommandSetStartPos.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -15,10 +16,7 @@ const char * CommandSetStartPos::GetName() const {
     return "Set Start Position";
 }
 
-// Linux XP2 RVA 0x2d6ea00
-uint CommandSetStartPos::GetType() const {
-    return 0x23d2a0f6;
-}
+
 
 } // namespace GameCore::WorldBuilder::Player
 

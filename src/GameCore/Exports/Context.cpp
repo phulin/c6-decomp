@@ -404,16 +404,7 @@ void Context::RequestPlayerOperation(
     Messages::Manager::BroadcastMessage(message);
 }
 
-// Linux XP2 RVA 0x2c7e3b0
-bool Context::CanStartPlayerOperation(
-    GameCore::PlayerTypes ePlayer,
-    GameCore::Player::Operations::Types::TypeHash eOperation,
-    const GameCore::Interfaces::VariantParameters& kParameters,
-    const bool bIsExclusionTest,
-    ::Data::TypedVariantMap* pkResults) {
-    return GameCore::Player::Operations::Manager::CanStart(
-        ePlayer, eOperation, kParameters, bIsExclusionTest, pkResults);
-}
+
 
 // Linux XP2 RVA 0x2c7e490
 GameCore::Interfaces::ContextUpdateResult Context::Update(bool bIsRunning) {
@@ -628,10 +619,7 @@ void Context::UpdateCache(const GameCore::Events::CacheEventData & kEvent) {
 
 namespace GameCore::Exports {
 
-// Linux XP2 RVA 0x2c7c870
-void Context::Destroy() {
 
-}
 
 // Linux XP2 RVA 0x2c7d090
 const ::Data::TypedVariantMap & Context::GetConfiguration() const {
@@ -658,15 +646,9 @@ GameCore::Interfaces::IPlayerVisibilityManager1 * Context::GetPlayerVisibilityMa
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c7e3f0
-bool Context::IsTunerStateLoaded(const ::Types::IOPath * pszPath) {
-    return m_pkContext->GetTuner().IsStateLoaded(pszPath);
-}
 
-// Linux XP2 RVA 0x2c7e410
-void Context::LoadTunerState(const ::Types::IOPath * pszPath) {
-    m_pkContext->GetTuner().LoadState(pszPath);
-}
+
+
 
 // Linux XP2 RVA 0x2c7d170
 bool Context::ResolveDependentValues(::Data::TypedVariantMap * pkConfig) {
@@ -713,16 +695,9 @@ void Context::Uninitialize() {
     }
 }
 
-// Linux XP2 RVA 0x2c7e450
-void Context::UnloadAllTunerStates(const ::Types::IOPath * pszPath) {
-    m_pkContext->GetTuner().Uninitialize();
-    m_pkContext->GetTuner().Initialize();
-}
 
-// Linux XP2 RVA 0x2c7e430
-void Context::UnloadTunerState(const ::Types::IOPath * pszPath) {
-    m_pkContext->GetTuner().UnloadState(pszPath);
-}
+
+
 
 // Linux XP2 RVA 0x2c7e480
 void Context::WriteHistoryLog() {

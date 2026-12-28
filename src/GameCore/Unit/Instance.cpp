@@ -104,10 +104,7 @@
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Unit/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2c28e00
-int GameCore::Unit::Instance::GetNoDefensiveBonusCount() const {
-    return 0;
-}
+
 
 namespace GameCore::Unit {
 
@@ -180,19 +177,12 @@ bool Instance::AddAbilityCount(GameCore::UnitAbilityTypes ability) {
 
 
 
-// Linux XP2 RVA 0x2c27370
-void Instance::SetImmobile(bool bValue) {
-    m_bImmobile = bValue;
-}
 
 
 
 
-// Linux XP2 RVA 0x2182390
-bool Instance::CanAttack() const {
-    if (!IsCombat() && GetReligion().GetReligiousStrength() <= 0) return false;
-    return !GetCombatModifiers().IsCannotAttack();
-}
+
+
 
 
 
@@ -520,11 +510,7 @@ GameCore::FixedPoint Instance::GetMovementMovesRemaining() const {
     return m_xMovesRemaining.get();
 }
 
-// Linux XP2 RVA 0x2c27780
-bool Instance::MovementDisabledThisTurn() const {
-    if (HasAttacked()) return !GetCanMoveAfterAttacking();
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2c277a0
 GameCore::FixedPoint Instance::GetFormationMovesRemaining() const {
@@ -563,18 +549,7 @@ void Instance::FinishMoves() {
     }
 }
 
-// Linux XP2 RVA 0x2c27ba0
-Instance::TerrainTypesVector Instance::GetInvalidTerrains() const {
-    TerrainTypesVector terrains;
-    const int size = static_cast<int>(m_abInvalidTerrainTypes.get().size());
-    for (int i = 0; i < size; ++i) {
-        const GameCore::TerrainTypes eTerrain = static_cast<GameCore::TerrainTypes>(i);
-        if (m_abInvalidTerrainTypes.get()[static_cast<std::size_t>(i)]) {
-            terrains.push_back(eTerrain);
-        }
-    }
-    return terrains;
-}
+
 
 // Linux XP2 RVA 0x2c27c30
 bool Instance::GetInvalidTerrain(GameCore::TerrainTypes eTerrain) const {
@@ -707,13 +682,7 @@ bool Instance::IsFortifyable() const {
     return IsEverFortifyable();
 }
 
-// Linux XP2 RVA 0x2c28db0
-bool Instance::IsEverFortifyable() const {
-    if (!IsCombat() || NoDefensiveBonus()) return false;
-    if (GetDomain() != GameCore::DomainTypes::DOMAIN_LAND &&
-        GetDomain() != GameCore::DomainTypes::DOMAIN_IMMOBILE) return false;
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2c28df0
 bool Instance::NoDefensiveBonus() const {
@@ -921,11 +890,7 @@ void Instance::ChangeAttackRange(int iDelta) {
     m_kAttackRangeModifiers.edit().ChangeAttackRange(iDelta);
 }
 
-// Linux XP2 RVA 0x2c29040
-void Instance::ChangeUpgradeDiscount(int iDiscount) {
-    m_iUpgradeDiscount += iDiscount;
-    if (m_iUpgradeDiscount.get() < 0) m_iUpgradeDiscount = 0;
-}
+
 
 // Linux XP2 RVA 0x2c295b0
 int Instance::GetAbilityCount(UnitAbilityTypes eAbility) const {
@@ -1164,8 +1129,7 @@ void Instance::RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes ePro
 
 
 
-// Linux XP2 RVA 0x2c2c2c0
-int GameCore::Unit::Instance::GetOperationTimer() const { return m_iOperationTimer.get(); }
+
 
 
 

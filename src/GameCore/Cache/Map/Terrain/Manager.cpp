@@ -25,8 +25,7 @@ namespace GameCore::Cache::Map::Terrain {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 
-// Linux XP2 RVA 0x2817210
-CoastalLowlandDataHandler::CoastalLowlandDataHandler(ParentType* pkParent) : CoastalLowlandDataModel(pkParent) {}
+
 
 // Linux XP2 RVA 0x2817220
 void CoastalLowlandDataHandler::Update(const GameCore::Map::Terrain::CoastalLowlandDataModel& kSource) {
@@ -62,30 +61,18 @@ const Manager& Manager::Get() {
     return *static_cast<const Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2817320
-const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
-    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2817340
-const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
-    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2817360
 Manager& Manager::Edit() {
     return *static_cast<Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2817380
-Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
-    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x28173a0
-Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
-    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x28173c0
 void Manager::RegisterComponent(const char* pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
@@ -98,9 +85,7 @@ Manager* Manager::CreateComponent(GameCore::Map::IInstance* pkParent) {
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Terrain_Manager.cpp", 81, 51, 0) Manager(pkParent);
 }
 
-// Linux XP2 RVA 0x28174b0
-Manager::Manager(ParentType* pkParent)
-    : GameCore::Cache::Map::Component::IInstance(pkParent), m_kCoastalLowlandData(pkParent) {}
+
 
 // Linux XP2 RVA 0x2817500
 void Manager::Initialize(GameCore::Map::IInstance* pkParent) {
@@ -108,11 +93,9 @@ void Manager::Initialize(GameCore::Map::IInstance* pkParent) {
     InitializeCache(true);
 }
 
-// Linux XP2 RVA 0x2817520
-void Manager::Uninitialize() {}
 
-// Linux XP2 RVA 0x2817530
-void Manager::Reset() {}
+
+
 
 // Linux XP2 RVA 0x2817540
 void Manager::InitializeCache(bool bInitailizeChildObjects) {

@@ -109,43 +109,10 @@ GameCore::FixedPoint Instance::GetNeighborCombatBonus(
     return bonus;
 }
 
-// Linux XP2 RVA 0x26acb90
-GameCore::FixedPoint Instance::GetNumberMilitaryPoliciesCombatBonus(
-        const GameCore::Unit::Instance * pkUnit, GameCore::CombatTypes,
-        GameCore::Combat::Results * pkResults) {
-    GameCore::FixedPoint bonus(0);
-    if (pkUnit && pkUnit->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
-        auto & player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-        const auto slotHash = GameCore::Utilities::MakeHash("SLOT_MILITARY");
-        const auto * slot = GameCore::Definitions::GetGovernmentSlotDefinitions().Find(slotHash);
-        if (slot) {
-            const auto slotType = slot->GetCollectionIndex();
-            const int policies = player.GetCulture().GetNumPoliciesEnactedSpecificType(
-                static_cast<GameCore::GovernmentSlotTypes>(slotType));
-            const int perPolicy = pkUnit->GetCombatModifiers().GetNumberMilitaryPoliciesCombatModifier();
-            const GameCore::FixedPoint amount(policies * perPolicy);
-            bonus += amount;
-            if (pkResults) {
-                if (bonus > GameCore::FixedPoint(0)) {
-                    Localization::String text = Localization::Lookup(
-                        "LOC_COMBAT_PREVIEW_NUMBER_MILITARY_POLICIES_BONUS_DESC");
-                    text << bonus.AsInt();
-                    if (pkResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER) == pkUnit) {
-                        pkResults->AddPreviewText(GameCore::Combat::MEMBER_ATTACKER,
-                            GameCore::Combat::Member::MODIFIER, text);
-                    } else {
-                        pkResults->AddPreviewText(GameCore::Combat::MEMBER_DEFENDER,
-                            GameCore::Combat::Member::MODIFIER, text);
-                    }
-                }
-            }
-        }
-    }
-    return bonus;
-}
+
 
 } // namespace GameCore::Rules::Combat::Shared
 
 namespace GameCore::Rules::Combat::Shared {
-Instance::Instance() = default;
+
 }

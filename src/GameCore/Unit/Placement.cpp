@@ -445,11 +445,7 @@ void GameCore::Unit::Placement::Remove(GameCore::Unit::Instance* unit) {
     }
 }
 
-// Linux XP2 RVA 0x2c42d50
-GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Validate(
-    const GameCore::Unit::Instance*, bool) {
-    return VALID_LOCATION;
-}
+
 
 
 

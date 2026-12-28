@@ -41,8 +41,7 @@ namespace GameCore::Cache::Emergency {
 // Linux XP2 RVA 0x272e7c0
 void Manager::Update(const EventStream::ManagerEntry & kEventData, bool) { m_kValues = kEventData.m_kVariants; }
 
-// Linux XP2 RVA 0x272e7d0
-const Manager::Values & Manager::GetCacheValues() const { return m_kValues; }
+
 
 // Linux XP2 RVA 0x272ccb0
 Manager::Manager() {}

@@ -6,13 +6,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2a81d00
-AutoVariableString PolicyFavor::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_ePolicy: %i, m_iFavorPerTurn: %i", m_ePolicy, m_iFavorPerTurn);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

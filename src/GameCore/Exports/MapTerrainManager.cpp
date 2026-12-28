@@ -25,19 +25,9 @@ void MapTerrainManager::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8bfc0
-unsigned int MapTerrainManager::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8bfd0
-unsigned int MapTerrainManager::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -67,7 +57,7 @@ void * MapTerrainManager::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-MapTerrainManager::~MapTerrainManager() = default;
+
 }
 
 namespace GameCore::Exports {

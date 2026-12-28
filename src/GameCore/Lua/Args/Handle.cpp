@@ -13,13 +13,7 @@ Handle::Handle() : m_Ptr(nullptr) {
     }
 }
 
-// Linux XP2 RVA 0x2d3e780
-Handle::Handle(unsigned int uiReserve) : m_Ptr(nullptr) {
-    auto * pScriptSystem = Context::Globals::GetScriptSystem();
-    if (pScriptSystem) {
-        m_Ptr = pScriptSystem->CreateArgs(uiReserve);
-    }
-}
+
 
 // Linux XP2 RVA 0x2d3e7b0
 Handle::~Handle() {

@@ -28,25 +28,15 @@ namespace GameCore::Trade {
 
 
 
-// Linux XP2 RVA 0x2bf85e0
-Vertex::Vertex(Vertex::VertexTypes eType)
-    : m_eType(eType), m_iData1(-1), m_iData2(-1) {}
 
-// Linux XP2 RVA 0x2bf85f0
-Vertex::Vertex(Player::CityID kCityID)
-    : m_eType(VertexTypes::VERTEX_CITY), m_iData1(static_cast<int>(kCityID.GetPlayer())), m_iData2(kCityID.GetID()) {}
 
-// Linux XP2 RVA 0x2bf8620
-Vertex::Vertex(Player::UnitID kUnitID)
-    : m_eType(VertexTypes::VERTEX_UNIT), m_iData1(static_cast<int>(kUnitID.GetPlayer())), m_iData2(kUnitID.GetID()) {}
 
-// Linux XP2 RVA 0x2bf8650
-Vertex::Vertex(PlotCoord kPlotCoord)
-    : m_eType(VertexTypes::VERTEX_PLOT), m_iData1(kPlotCoord.x), m_iData2(kPlotCoord.y) {}
 
-// Linux XP2 RVA 0x2bf8670
-Vertex::Vertex(Vertex::VertexTypes eType, int iData1, int iData2)
-    : m_eType(eType), m_iData1(iData1), m_iData2(iData2) {}
+
+
+
+
+
 
 
 
@@ -105,13 +95,7 @@ void Vertex::Read(::Serialization::IStream & loadFrom) {
 
 
 
-// Linux XP2 RVA 0x2bf8580
-AutoVariableString Vertex::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eType = %i, m_iData1 = %i, m_iData2 = %i", static_cast<int>(m_eType), m_iData1, m_iData2);
-    return text;
-}
+
 
 } // namespace GameCore::Trade
 

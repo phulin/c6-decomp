@@ -38,14 +38,8 @@ void DeclareFriend::FromVariants(const ParameterMap& kMap) {
 // Linux XP2 RVA 0x2918e40
 void DeclareFriend::Register() { Manager::Register(Types::Type::DECLARE_FRIEND, &DeclareFriend::Create); }
 
-// Linux XP2 RVA 0x2918c10
-DeclareFriend::DeclareFriend(Types::Type eType)
-    : ProposeAction(eType) {}
 
-// Linux XP2 RVA 0x2918c30
-DeclareFriend::DeclareFriend(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
-    : ProposeAction(eType, eFromPlayer, eToPlayer) {
-    m_pkProposedAction = Action::SetFriend::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true, false);
-}
+
+
 
 } // namespace GameCore::Diplomacy::Statement

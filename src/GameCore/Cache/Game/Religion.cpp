@@ -29,8 +29,7 @@ void Religion::Fill(const GameCore::Game::Religion* pkGame, Values& kValues, boo
     }
 }
 
-// Linux XP2 RVA 0x2766df0
-void Religion::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x2766e00
 void Religion::Update(const GameCore::Game::Religion* pkGame, bool, bool bSyncCheck) {

@@ -17,30 +17,18 @@ const Manager& Manager::Get() {
     return *static_cast<const Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2815110
-const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
-    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2815130
-const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
-    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2815150
 Manager& Manager::Edit() {
     return *static_cast<Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2815170
-Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
-    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2815190
-Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
-    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x28151b0
 void Manager::RegisterComponent(const char* pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
@@ -53,8 +41,7 @@ Manager* Manager::CreateComponent(GameCore::Map::IInstance* pkParent) {
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_River_Manager.cpp", 21, 51, 0) Manager(pkParent);
 }
 
-// Linux XP2 RVA 0x28152a0
-Manager::Manager(ParentType* pkParent) : GameCore::Cache::Map::Component::IInstance(pkParent) {}
+
 
 // Linux XP2 RVA 0x28152d0
 void Manager::Initialize(GameCore::Map::IInstance* pkParent) {
@@ -62,19 +49,16 @@ void Manager::Initialize(GameCore::Map::IInstance* pkParent) {
     InitializeCache(true);
 }
 
-// Linux XP2 RVA 0x28152f0
-void Manager::Uninitialize() {}
 
-// Linux XP2 RVA 0x2815300
-void Manager::Reset() {}
+
+
 
 // Linux XP2 RVA 0x2815310
 void Manager::InitializeCache(bool bInitailizeChildObjects) {
     UpdateCache(bInitailizeChildObjects, false);
 }
 
-// Linux XP2 RVA 0x2815320
-void Manager::UpdateCache(bool, bool) {}
+
 
 // Linux XP2 RVA 0x2815330
 uint RiverDataModel::GetNumRivers() const {

@@ -60,8 +60,7 @@ Instance* Greeting::Create(Types::Type eStatementTypeID) {
         127, 51, 0) Greeting(eStatementTypeID);
 }
 
-// Linux XP2 RVA 0x291a590
-Action::Types::Type Greeting::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
+
 
 // Linux XP2 RVA 0x291a5a0
 bool Greeting::ActionRequiresResponse() const { return false; }
@@ -88,9 +87,7 @@ Greeting* Greeting::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
 // Linux XP2 RVA 0x291a6b0
 void Greeting::Register() { Manager::Register(Types::Type::GREETING, &Greeting::Create); }
 
-// Linux XP2 RVA 0x291a3c0
-Greeting::Greeting(Types::Type eType)
-    : Instance(eType) {}
+
 
 // Linux XP2 RVA 0x291a560
 void Greeting::ToVariants(ParameterMap& kMap, const Session::Instance* pkSession) const { Instance::ToVariants(kMap, pkSession); }

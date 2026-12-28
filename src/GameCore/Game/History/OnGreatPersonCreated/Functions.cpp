@@ -65,10 +65,6 @@ void HandleSignal(const Unit::Instance* pkUnit,
     }
 }
 
-// Linux XP2 RVA 0x29e1b50
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnGreatPersonCreated.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnGreatPersonCreated

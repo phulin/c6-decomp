@@ -57,13 +57,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x2116210
-AutoVariableString GovernorPromotionAnalysis::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("Gov Promotion Analysis %d value %d", m_promotion, m_value.AsInt());
-    return text;
-}
+
 
 } // namespace GameCore::AI
 

@@ -23,19 +23,9 @@ void CityCitizens::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c7b220
-unsigned int CityCitizens::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c7b230
-unsigned int CityCitizens::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -68,14 +58,12 @@ bool CityCitizens::IsPlotWorked(const GameCore::PlotCoord & kLocation) const {
         : m_pkCacheCityCitizens->IsPlotWorked(kLocation);
 }
 
-// Linux XP2 RVA 0x2c7b1c0
-void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Constants1 *) {}
 
-// Linux XP2 RVA 0x2c7b1d0
-void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Variants1 *, bool) {}
+
+
 
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-CityCitizens::~CityCitizens() = default;
+
 }

@@ -13,13 +13,11 @@
 #include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Player/Manager.hpp"
 #include "GameCore/WorldBuilder/Player/CommandInitialize.hpp"
+#include "au/GameCore/WorldBuilder/Player/CommandInitialize.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 
-// Linux XP2 RVA 0x2d6e830
-uint CommandInitialize::GetType() const {
-    return 0xc65235f6;
-}
+
 
 } // namespace GameCore::WorldBuilder::Player
 

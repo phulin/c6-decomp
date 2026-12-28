@@ -48,22 +48,11 @@ void SpyRecruitPartisans::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dbfa10
-SpyRecruitPartisans * SpyRecruitPartisans::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyRecruitPartisans.cpp",
-        35, 51, 0) SpyRecruitPartisans();
-}
 
-// Linux XP2 RVA 0x2dbfa80
-UnitOperationTypes SpyRecruitPartisans::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dbfab0
-SpyRecruitPartisans::SpyRecruitPartisans() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2dbfae0
 bool SpyRecruitPartisans::CanStart(const Unit::Instance *pkUnit, const Operation &,
@@ -287,17 +276,6 @@ void SpyRecruitPartisans::ResolveOperation(Unit::Instance *pkUnit) {
         pkCity->GetID(), eResult, level, -1);
 }
 
-// Linux XP2 RVA 0x2dc0830
-void SpyRecruitPartisans::PillageAllBuildingsInTile(Unit::Instance *pkUnit) {
-    auto *district = City::CManager::EditDistrictAt(pkUnit->GetPlot()->GetLocation());
-    if (!district) return;
 
-    auto building = district->GetFirstPillagableBuilding();
-    while (building != static_cast<BuildingTypes>(-1)) {
-        district->EditCity()->EditBuildings().SetPillaged(
-            building, true, false, PlayerTypes::NO_PLAYER);
-        building = district->GetFirstPillagableBuilding();
-    }
-}
 
 } // namespace GameCore::Unit::Operations::XP1

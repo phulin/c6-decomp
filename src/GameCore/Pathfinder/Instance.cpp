@@ -175,8 +175,7 @@ void GameCore::Pathfinder::Instance::Initialize(
     }
 }
 
-// Linux XP2 RVA 0x2a50910
-void GameCore::Pathfinder::Instance::GetLock() { m_kLock.Enter(); }
+
 
 // Linux XP2 RVA 0x2a50920
 bool GameCore::Pathfinder::Instance::TryLock() { return m_kLock.Try(); }
@@ -509,24 +508,9 @@ void GameCore::Pathfinder::Instance::AddToOpen(WorkingNode * node) {
     }
 }
 
-// Linux XP2 RVA 0x2a51bf0
-void GameCore::Pathfinder::Instance::Push(WorkingNode * node) {
-    WorkingNode ** it = m_kStack.begin();
-    WorkingNode ** end = m_kStack.end();
-    while (it != end) {
-        if (*it == node) return;
-        ++it;
-    }
-    m_kStack.push_back(node);
-}
 
-// Linux XP2 RVA 0x2a51c50
-GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::Pop() {
-    if (m_kStack.empty()) return nullptr;
-    WorkingNode * node = m_kStack.back();
-    m_kStack.pop_back();
-    return node;
-}
+
+
 
 // Linux XP2 RVA 0x2a51c90
 void GameCore::Pathfinder::Instance::CopyPath(const GameCore::Pathfinder::WorkingNode * endNode,
@@ -556,20 +540,8 @@ int GameCore::Pathfinder::Instance::GetPathTurns(const GameCore::Pathfinder::Wor
     return endNode ? endNode->m_iData2 : INT_MAX;
 }
 
-// Linux XP2 RVA 0x2a52340
-GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
-        GameCore::Pathfinder::AValidDelegate & func, GameCore::Pathfinder::WorkingNode * parent,
-        GameCore::Pathfinder::WorkingNode * child, int data, const void * cb) {
-    const int result = func.empty() ? 1 : func(parent, child, data, cb, this);
-    return GameCore::FixedPoint(result);
-}
 
-// Linux XP2 RVA 0x2a52510
-GameCore::FixedPoint GameCore::Pathfinder::Instance::udFunc(
-        GameCore::Pathfinder::ACostDelegate & func, GameCore::Pathfinder::WorkingNode * parent,
-        GameCore::Pathfinder::WorkingNode * child, int data, const void * cb) {
-    if (!func.empty()) return func(parent, child, data, cb, this);
-    return GameCore::FixedPoint(1);
-}
+
+
 
 

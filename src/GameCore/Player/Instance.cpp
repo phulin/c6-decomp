@@ -186,9 +186,7 @@ const GameCore::AI::Espionage & Instance::GetEspionageAI() const {
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameEffects/Instance.hpp"
 
-// Linux XP2 RVA 0x2b30eb0
-void GameCore::Player::Instance::InitializeCivilization() {
-}
+
 
 #include "GameCore/Game/Processor.hpp"
 #include "GameCore/Phase/Processor.hpp"
@@ -898,10 +896,7 @@ void Instance::AddSpecialAllowedImprovement(GameCore::ImprovementTypes eImprovem
     m_aAllowedImprovements.edit().push_back(eImprovement);
 }
 
-// Linux XP2 RVA 0x2b34bb0
-GameCore::Player::EventManager & Instance::EditEvents() {
-    return *m_pkEventManager;
-}
+
 
 
 
@@ -941,16 +936,7 @@ void Instance::InitializeListeners() {
     EditEvents().InitializeListeners(game);
 }
 
-// Linux XP2 RVA 0x2b31290
-bool Instance::GetDistrictAddNavalUnits(GameCore::DistrictTypes eDistrict) const {
-    const auto &values = m_aDistrictAddNavalUnit.get();
-    const int count = static_cast<int>(values.size());
-    for (int i = 0; i < count; ++i) {
-        if (values[i] != eDistrict) continue;
-        return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2b31550
 bool Instance::IsAI() const {
@@ -1198,15 +1184,9 @@ void Instance::ChangeCO2GenerationReduction(GameCore::ResourceUsageType eUsageTy
         m_aCO2GenerationReductions.edit()[index] += iDiscount;
 }
 
-// Linux XP2 RVA 0x2b35270
-::Types::Vector<GameCore::UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetFoundForeignContinentCityAddUnitClasses() const {
-    return m_aFoundForeignContinentCityAddUnitClass.get();
-}
 
-// Linux XP2 RVA 0x2b35290
-::Types::Vector<GameCore::DistrictTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetDistrictAddNavalUnitsArray() const {
-    return m_aDistrictAddNavalUnit.get();
-}
+
+
 
 
 
@@ -1281,31 +1261,9 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
     m_aAllowedImprovements.edit() = kept;
 }
 
-// Linux XP2 RVA 0x2b32860
-::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingPlunderTypesImprovement(ImprovementTypes eImprovement) const {
-    const auto& entries = m_aPillageAdditionals.get();
-    const int count = static_cast<int>(entries.size());
-    ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (int i = 0; i < count; ++i) {
-        if (entries.at(i).m_eImprovementType == eImprovement) {
-            result.push_back(entries.at(i).m_ePlunderType);
-        }
-    }
-    return result;
-}
 
-// Linux XP2 RVA 0x2b328f0
-::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingPlunderTypesDistrict(DistrictTypes eDistrict) const {
-    const auto& entries = m_aPillageAdditionals.get();
-    const int count = static_cast<int>(entries.size());
-    ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (int i = 0; i < count; ++i) {
-        if (entries.at(i).m_eDistrictType == eDistrict) {
-            result.push_back(entries.at(i).m_ePlunderType);
-        }
-    }
-    return result;
-}
+
+
 
 // Linux XP2 RVA 0x2b32980
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountImprovement(ImprovementTypes eImprovement, PlunderTypes ePlunderType) const {

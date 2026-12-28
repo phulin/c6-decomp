@@ -12,8 +12,7 @@ namespace GameCore::Lua {
 
 
 
-// Linux XP2 RVA 0x2cd9810
-void IPlayerDistricts::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cd97a0
 void IPlayerDistricts::Register(lua_State* L) {

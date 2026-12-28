@@ -6,10 +6,19 @@
 #include "GameCore/Lua/StaticInstance.inl"
 #include "au/GameCore/Lua/IMapFeatureManager.cpp.h"
 
+#include "GameCore/Map/Feature/IManager.hpp"
+#include "GameCore/Cache/Map/Feature/Manager.hpp"
+
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ce9cd0
-const char * IMapFeatureManager::GetInstanceName() { return "MapFeatureManager"; }
+// Linux XP2 RVA 0x2cc6970
+static Map::Feature::IManager & GetFeatureManager(lua_State * L) {
+    if (Scripting::Manager::GetInstance().IsGameCoreState(L)) return Map::Feature::Manager::Edit();
+    return Cache::Map::Feature::Manager::Edit();
+}
+
+
+
 
 // Linux XP2 RVA 0x2cc5fe0
 void IMapFeatureManager::RegisterMembers(lua_State* L) {

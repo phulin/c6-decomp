@@ -61,33 +61,15 @@ namespace GameCore::Messages {
 DiplomacyStatement::DiplomacyStatement()
     : BaseMessage(HashValue, GetInstanceName()) {}
 
-// Linux XP2 RVA 0x2d22dc0
-DiplomacyStatement::DiplomacyStatement(
-    GameCore::PlayerTypes eFromPlayer,
-    GameCore::PlayerTypes eToPlayer,
-    const ::Data::TypedVariantVectorMap& kValues)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(eFromPlayer, eToPlayer, kValues);
-}
 
-// Linux XP2 RVA 0x2d22e60
-DiplomacyStatement::DiplomacyStatement(
-    const GameCore::Diplomacy::Statement::Instance& kStatement)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(kStatement);
-}
+
+
 
 const char* DiplomacyStatement::ms_szIntanceName = "DiplomacyStatement";
 
-// Linux XP2 RVA 0x2d23020
-const char * DiplomacyStatement::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d23050
-BaseMessage* DiplomacyStatement::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_DiplomacyStatement.h",
-                30, 51, 0) DiplomacyStatement();
-}
+
+
 
 // Linux XP2 RVA 0x2d22ed0
 void DiplomacyStatement::Init(const Diplomacy::Statement::Instance& statement) {

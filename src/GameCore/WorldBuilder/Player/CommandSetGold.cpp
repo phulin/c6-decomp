@@ -4,6 +4,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/WorldBuilder/Player/CommandSetGold.hpp"
+#include "au/GameCore/WorldBuilder/Player/CommandSetGold.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -12,10 +13,7 @@ const char * CommandSetGold::GetName() const {
     return "Set Player Gold";
 }
 
-// Linux XP2 RVA 0x2d6e9a0
-uint CommandSetGold::GetType() const {
-    return 0x690e3026;
-}
+
 
 } // namespace GameCore::WorldBuilder::Player
 

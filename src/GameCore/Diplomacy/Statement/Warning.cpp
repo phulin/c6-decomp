@@ -177,9 +177,7 @@ void Warning::Register() {
     Manager::Register(Types::Type::DIPLOMATIC_HIDDEN_AGENDA_WARNING, &Warning::Create);
 }
 
-// Linux XP2 RVA 0x291c200
-Warning::Warning(Types::Type eType)
-    : Instance(eType) {}
+
 
 // Linux XP2 RVA 0x291c8b0
 Action::Types::Type Warning::GetActionType() const {

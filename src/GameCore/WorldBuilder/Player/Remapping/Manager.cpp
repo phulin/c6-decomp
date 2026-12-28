@@ -12,19 +12,9 @@ namespace GameCore::WorldBuilder::Player::Remapping {
 
 static RemapList ms_kRemapList;
 
-// Linux XP2 RVA 0x2d6eb90
-const Entry* RemapList::FindTarget(PlayerTypes ePlayer) const {
-    for (const auto& entry : *this)
-        if (entry.eTargetPlayer == ePlayer) return &entry;
-    return nullptr;
-}
 
-// Linux XP2 RVA 0x2d6ebc0
-const Entry* RemapList::FindSource(uint uiWBPlayerID) const {
-    for (const auto& entry : *this)
-        if (entry.uiWorldBuilderPlayerID == uiWBPlayerID) return &entry;
-    return nullptr;
-}
+
+
 
 // Linux XP2 RVA 0x2d6ebf0
 void Manager::ClearList() {

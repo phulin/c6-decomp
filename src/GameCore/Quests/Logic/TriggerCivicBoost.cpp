@@ -26,8 +26,7 @@
 
 namespace GameCore::Quests::Logic {
 
-// Linux XP2 RVA 0x2c993a0
-void TriggerCivicBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+
 
 
 // Linux XP2 RVA 0x2c98de0

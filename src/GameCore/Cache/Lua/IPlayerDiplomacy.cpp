@@ -25,11 +25,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279e940
-const char * IPlayerDiplomacy::GetTypeName() { return "CacheTeamDiplomacy"; }
 
-// Linux XP2 RVA 0x27a1ca0
-void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x27a1c30
 void IPlayerDiplomacy::Register(lua_State* L) {
@@ -126,135 +124,57 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27a2e30
-int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::CanDeclareWarOn);
-}
 
-// Linux XP2 RVA 0x27a2e40
-int32 IPlayerDiplomacy::lCanLiberateCityTo(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::CanLiberateCityTo);
-}
 
-// Linux XP2 RVA 0x27a2e50
-int32 IPlayerDiplomacy::lCanMakePeaceWith(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::CanMakePeaceWith);
-}
 
-// Linux XP2 RVA 0x27a2f70
-int32 IPlayerDiplomacy::lComputeResearchAgreementTurns(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::ComputeResearchAgreementTurns);
-}
 
-// Linux XP2 RVA 0x27a2e60
-int32 IPlayerDiplomacy::lGetAtWarChangeTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetAtWarChangeTurn);
-}
 
-// Linux XP2 RVA 0x27a2e80
-int32 IPlayerDiplomacy::lGetDeclaredFriendshipTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetDeclaredFriendshipTurn);
-}
 
-// Linux XP2 RVA 0x27a2e70
-int32 IPlayerDiplomacy::lGetDenounceTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetDenounceTurn);
-}
 
-// Linux XP2 RVA 0x27a2ea0
-int32 IPlayerDiplomacy::lGetMetTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetMetTurn);
-}
 
-// Linux XP2 RVA 0x27a2f40
-int32 IPlayerDiplomacy::lGetNextEscapingSpyID(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetNextEscapingSpyID);
-}
 
-// Linux XP2 RVA 0x27a2f50
-int32 IPlayerDiplomacy::lGetNextPursuedSpyID(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetNextPursuedSpyID);
-}
 
-// Linux XP2 RVA 0x27a2eb0
-int32 IPlayerDiplomacy::lGetNumPlayersMet(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetNumPlayersMet);
-}
 
-// Linux XP2 RVA 0x27a2f80
-int32 IPlayerDiplomacy::lGetNumSpiesCaptured(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetNumSpiesCaptured);
-}
 
-// Linux XP2 RVA 0x27a2f90
-int32 IPlayerDiplomacy::lGetNumSpiesOffMap(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetNumSpiesOffMap);
-}
 
-// Linux XP2 RVA 0x27a2f60
-int32 IPlayerDiplomacy::lGetResearchAgreementTech(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetResearchAgreementTech);
-}
 
-// Linux XP2 RVA 0x27a2fa0
-int32 IPlayerDiplomacy::lGetSpyCapacity(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetSpyCapacity);
-}
 
-// Linux XP2 RVA 0x27a2ec0
-int32 IPlayerDiplomacy::lGetVisibilityOn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetVisibilityOn);
-}
 
-// Linux XP2 RVA 0x27a2f00
-int32 IPlayerDiplomacy::lHasDefensivePact(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::HasDefensivePact);
-}
 
-// Linux XP2 RVA 0x27a2ee0
-int32 IPlayerDiplomacy::lHasDelegationAt(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::HasDelegationAt);
-}
 
-// Linux XP2 RVA 0x27a2ef0
-int32 IPlayerDiplomacy::lHasEmbassyAt(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::HasEmbassyAt);
-}
 
-// Linux XP2 RVA 0x27a2e90
-int32 IPlayerDiplomacy::lHasMet(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::HasMet);
-}
 
-// Linux XP2 RVA 0x27a2f30
-int32 IPlayerDiplomacy::lHasOpenBordersFrom(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::HasOpenBordersFrom);
-}
 
-// Linux XP2 RVA 0x27a2e20
-int32 IPlayerDiplomacy::lIsAtWarWith(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::IsAtWarWith);
-}
 
-// Linux XP2 RVA 0x27a2e10
-int32 IPlayerDiplomacy::lIsAtWarWithHumans(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::IsAtWarWithHumans);
-}
 
-// Linux XP2 RVA 0x27a2f20
-int32 IPlayerDiplomacy::lIsFightingAnyJointWarWith(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::IsFightingAnyJointWarWith);
-}
 
-// Linux XP2 RVA 0x27a2f10
-int32 IPlayerDiplomacy::lIsFightingJointWarAgainst(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::IsFightingJointWarAgainst);
-}
 
-// Linux XP2 RVA 0x27a2ed0
-int32 IPlayerDiplomacy::lIsVisibilitySourceActive(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::IsVisibilitySourceActive);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua
 

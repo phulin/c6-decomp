@@ -33,9 +33,7 @@ const Language* GetCurrentLanguage();
 
 namespace GameCore::WorldBuilder::Mod {
 
-// Linux XP2 RVA 0x2d681c0
-CommonData::CommonData()
-    : m_bDirty(false) {}
+
 
 
 
@@ -64,10 +62,7 @@ namespace Platform {
 void ClearGUID(::Types::GUID &);
 }
 
-// Linux XP2 RVA 0x2d69ac0
-uint GameCore::WorldBuilder::Mod::MetaData::GetVersion() const {
-    return m_uiVersion;
-}
+
 
 namespace GameCore::WorldBuilder::Mod {
 
@@ -85,40 +80,19 @@ void MetaData::Clear() {
     m_szSpecialThanks.Empty();
 }
 
-// Linux XP2 RVA 0x2d69ab0
-::Types::GUID MetaData::GetID() const {
-    return m_id;
-}
 
-// Linux XP2 RVA 0x2d69ad0
-const ::String::BasicU8 & MetaData::GetTitle() const {
-    return m_szTitle;
-}
 
-// Linux XP2 RVA 0x2d69ae0
-const ::String::BasicU8 & MetaData::GetType() const {
-    return m_szType;
-}
 
-// Linux XP2 RVA 0x2d69af0
-const ::String::BasicU8 & MetaData::GetTeaser() const {
-    return m_szTeaser;
-}
 
-// Linux XP2 RVA 0x2d69b00
-const ::String::BasicU8 & MetaData::GetDescription() const {
-    return m_szDescription;
-}
 
-// Linux XP2 RVA 0x2d69b10
-const ::String::BasicU8 & MetaData::GetAuthors() const {
-    return m_szAuthors;
-}
 
-// Linux XP2 RVA 0x2d69b20
-const ::String::BasicU8 & MetaData::GetSpecialThanks() const {
-    return m_szSpecialThanks;
-}
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2d674c0
 void MetaData::SetID(const ::Types::GUID& kGUID) {
@@ -166,8 +140,7 @@ void MetaData::SetSpecialThanks(const char* pszSpecialThanks) {
     SetString(m_szSpecialThanks, pszSpecialThanks);
 }
 
-// Linux XP2 RVA 0x2d67590
-MapSettings::MapSettings() = default;
+
 
 // Linux XP2 RVA 0x2d675f0
 void MapSettings::SetID(const char* pszID) {
@@ -193,13 +166,9 @@ void MapSettings::Clear() {
 
 
 
-// Linux XP2 RVA 0x2d67650
-LocalizationPair::LocalizationPair() = default;
 
-// Linux XP2 RVA 0x2d465f0
-const ::String::BasicU8& LocalizationPair::GetID() const {
-    return m_szID;
-}
+
+
 
 // Linux XP2 RVA 0x2d67680
 bool LocalizationPair::SetID(const char* pszID) {
@@ -233,31 +202,20 @@ LocalizationPairs::List::iterator LocalizationPairs::Find(const char* pszID) {
     return m_kList.end();
 }
 
-// Linux XP2 RVA 0x2d67910
-LocalizationLanguageTable::LocalizationLanguageTable() = default;
 
-// Linux XP2 RVA 0x2d465c0
-const ::String::BasicU8& LocalizationLanguageTable::GetLocale() const {
-    return m_szLocale;
-}
+
+
 
 // Linux XP2 RVA 0x2d67930
 bool LocalizationLanguageTable::SetLocale(const char* szLocale) {
     return SetStringIfChanged(m_szLocale, szLocale);
 }
 
-// Linux XP2 RVA 0x2d67940
-bool LocalizationLanguageTable::Add(const char* pszID, const char* pszString) {
-    return m_kStrings.Add(pszID, pszString);
-}
 
-// Linux XP2 RVA 0x2d465b0
-const GameCore::WorldBuilder::Mod::LocalizationStringTable::List & LocalizationStringTable::GetLanguages() const {
-    return m_kList;
-}
 
-// Linux XP2 RVA 0x2d67980
-LocalizationStringTable::LocalizationStringTable() = default;
+
+
+
 
 // Linux XP2 RVA 0x2d679a0
 bool LocalizationStringTable::Add(const char* pszLocale, const char* pszID, const char* pszString) {
@@ -290,35 +248,19 @@ void LocalizationStringTable::Clear() {
     m_kList.clear();
 }
 
-// Linux XP2 RVA 0x2d67c70
-WorldBuilderSettings::WorldBuilderSettings() = default;
-
-// Linux XP2 RVA 0x2d465a0
-const GameCore::WorldBuilder::Mod::LocalizationStringTable & Manager::GetLocalizationStrings() const {
-    return m_kLocalizationStrings;
-}
-
-// Linux XP2 RVA 0x2d68140
-void Manager::Uninitialize() {
-    return;
-}
-
-// Linux XP2 RVA 0x2d69ff0
-const GameCore::WorldBuilder::Mod::MetaData & Manager::GetMetaData() const {
-    return m_kMetaData;
-}
 
 
 
-// Linux XP2 RVA 0x2d68150
-MetaData& Manager::EditMetaData() {
-    return m_kMetaData;
-}
 
-// Linux XP2 RVA 0x2d68160
-MapSettings& Manager::EditMapSettings() {
-    return m_kMapSettings;
-}
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2d68180
 LocalizationStringTable& Manager::EditLocalizationStrings() {
@@ -373,10 +315,7 @@ Manager& Manager::GetInstance() {
     return WorldBuilder::Manager::GetInstance().GetModManager();
 }
 
-// Linux XP2 RVA 0x2d67c90
-void WorldBuilderSettings::SetID(const char* pszID) {
-    SetString(m_szID, pszID);
-}
+
 
 } // namespace GameCore::WorldBuilder::Mod
 

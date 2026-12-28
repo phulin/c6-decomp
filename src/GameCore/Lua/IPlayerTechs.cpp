@@ -10,8 +10,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cdd240
-void IPlayerTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cdcc30
 void IPlayerTechs::PushMethods(lua_State* L, int t) {
@@ -61,70 +60,31 @@ int32 IPlayerTechs::lResearchQueue(lua_State* L) {
     return 2;
 }
 
-// Linux XP2 RVA 0x2cdd280
-int32 IPlayerTechs::lGetResearchCost(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Techs::GetResearchCost);
-}
 
-// Linux XP2 RVA 0x2cdd290
-int32 IPlayerTechs::lGetResearchProgress(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Techs::GetResearchProgress);
-}
 
-// Linux XP2 RVA 0x2cdd2a0
-int32 IPlayerTechs::lCanResearch(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Techs::CanResearch);
-}
 
-// Linux XP2 RVA 0x2cdd2b0
-int32 IPlayerTechs::lHasTech(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Techs::HasTech);
-}
 
-// Linux XP2 RVA 0x2cdd2d0
-int32 IPlayerTechs::lHasBoostBeenTriggered(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Techs::HasBoostBeenTriggered);
-}
 
-// Linux XP2 RVA 0x2cdd2f0
-int32 IPlayerTechs::lReverseBoost(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Player::Techs::ReverseBoost);
-}
 
-// Linux XP2 RVA 0x2cdd250
-int32 IPlayerTechs::lGetScienceYield(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Techs::GetScienceYield);
-}
 
-// Linux XP2 RVA 0x2cdd260
-int32 IPlayerTechs::lIsResearchingTech(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Techs::IsResearchingTech);
-}
 
-// Linux XP2 RVA 0x2cdd270
-int32 IPlayerTechs::lGetResearchingTech(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Techs::GetResearchingTech);
-}
 
-// Linux XP2 RVA 0x2cdd2c0
-int32 IPlayerTechs::lSetTech(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Techs::SetTech);
-}
 
-// Linux XP2 RVA 0x2cdd2e0
-int32 IPlayerTechs::lTriggerBoost(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Techs::TriggerBoost);
-}
 
-// Linux XP2 RVA 0x2cdd300
-int32 IPlayerTechs::lSetResearchProgress(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Techs::SetResearchProgress);
-}
 
-// Linux XP2 RVA 0x2cdd310
-int32 IPlayerTechs::lChangeCurrentResearchProgress(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Techs::ChangeCurrentResearchProgress);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cdd100
 int32 IPlayerTechs::lSetResearchingTech(lua_State* L) {

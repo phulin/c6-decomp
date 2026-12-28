@@ -21,27 +21,16 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2dab390
-GameCore::Unit::Operations::RouteTo * RouteTo::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RouteTo.cpp",
-        22, 51, 0) RouteTo();
-}
+
 
 // Linux XP2 RVA 0x2dab360
 void RouteTo::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dab3d0
-UnitOperationTypes RouteTo::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dab400
-RouteTo::RouteTo() {
-    m_uiOperationTypeHash = Types::TypeHash::ROUTE_TO;
-}
+
+
 
 // Linux XP2 RVA 0x2dab420
 bool RouteTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
@@ -97,14 +86,8 @@ SharedParameters::InstanceRef RouteTo::MakeParameters() const {
         109, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2dab6e0
-RouteTo::ClassParameters * RouteTo::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2dab6f0
-const RouteTo::ClassParameters * RouteTo::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 } // namespace GameCore::Unit::Operations

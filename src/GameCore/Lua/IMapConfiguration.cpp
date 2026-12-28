@@ -21,10 +21,7 @@ void IMapConfiguration::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetValue, "GetValue");
 }
 
-// Linux XP2 RVA 0x2cc5b50
-const Configuration::Map::Instance* IMapConfiguration::GetInstance(lua_State*, int) {
-    return &Context::Globals::GetContext()->GetConfiguration().GetMapConfiguration();
-}
+
 
 // Linux XP2 RVA 0x2cc5b90
 int32 IMapConfiguration::lGetValue(lua_State* L) {

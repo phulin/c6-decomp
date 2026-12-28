@@ -68,12 +68,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x2053f40
-AutoVariableString CultureAi_GreatWorks::toString() const {
-    AutoVariableString result;
-    result.reserve(0x40);
-    return result;
-}
+
 
 // Linux XP2 RVA 0x2053f80
 CultureAi_GreatWorks::CultureAi_GreatWorks()

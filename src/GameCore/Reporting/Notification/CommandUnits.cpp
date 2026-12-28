@@ -12,8 +12,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2a9c0
-CommandUnits::CommandUnits() : Instance(Notifications::Types::NOTIFICATION_COMMAND_UNITS) {}
+
 
 // Linux XP2 RVA 0x2d2aa70
 bool CommandUnits::IsDuplicate(const Instance& kCompareTo) const {

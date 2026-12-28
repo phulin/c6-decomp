@@ -30,79 +30,13 @@ namespace GameCore::Unit::Commands {
 
 
 
-// Linux XP2 RVA 0x2d839c0
-HeroAreaDamageHeal* HeroAreaDamageHeal::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_AreaDamageHeal.cpp",
-        32, 51, 0) HeroAreaDamageHeal();
-}
 
 
 
-// Linux XP2 RVA 0x2d83ab0
-bool HeroAreaDamageHeal::CanStart(const GameCore::Unit::Instance* pkUnit,
-                                  const Command& kRequest, bool bIsExclusionTest,
-                                  ResultsType* pkResults) {
-    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
 
-    const GameCore::PlotCoord location(pkUnit->GetLocation());
-    if (!location.IsValid()) return false;
 
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return false;
 
-    bool bValidTarget = false;
-    for (int eDirection = 0; eDirection < 6; ++eDirection) {
-        const auto* const plot = map->GetAdjacentPlot(
-            location, static_cast<GameCore::DirectionTypes>(eDirection));
-        if (!plot) continue;
 
-        if (PlotHasValidTarget(pkUnit, *plot)) {
-            bValidTarget = true;
-            break;
-        }
-    }
-
-    if (!bValidTarget && pkResults) {
-        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
-    }
-
-    return bValidTarget || bIsExclusionTest;
-}
-
-// Linux XP2 RVA 0x2d83bb0
-bool HeroAreaDamageHeal::PlotHasValidTarget(const GameCore::Unit::Instance* pkUnit,
-                                             const GameCore::Map::Plot::Instance& plot) {
-    if (!plot.GetUnitCount()) return false;
-
-    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const auto& visibility = player.GetVisibility();
-    {
-        const GameCore::PlotCoord location(plot.GetLocation());
-        if (!visibility.IsVisible(location)) return false;
-    }
-
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return false;
-
-    const auto& units = map->GetUnits();
-    const auto layer = pkUnit->GetLocationLayer();
-    const auto& occupants = units.GetUnits(plot.GetLocation(), layer);
-    auto unit = occupants.begin();
-    const auto end = occupants.end();
-    for (; unit != end; ++unit) {
-        if (*unit == pkUnit->GetComponentID()) continue;
-
-        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
-        if (target->GetOwner() == pkUnit->GetOwner() && !target->IsDead() &&
-            target->GetDamage() > 0) return true;
-
-        const auto& diplomacy = player.GetDiplomacy();
-        if (diplomacy.IsAtWarWith(target->GetOwner()) && !target->IsDead()) return true;
-    }
-    return false;
-}
 
 // Linux XP2 RVA 0x2d83d40
 void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
@@ -159,12 +93,6 @@ void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& 
     HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
-// Linux XP2 RVA 0x2d840a0
-Localization::String HeroAreaDamageHeal::GetCommandHelpText(
-    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
-    text << m_iStrength;
-    return text;
-}
+
 
 } // namespace GameCore::Unit::Commands

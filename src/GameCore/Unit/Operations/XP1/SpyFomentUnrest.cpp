@@ -44,22 +44,14 @@ void SpyFomentUnrest::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dbced0
-SpyFomentUnrest * SpyFomentUnrest::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFomentUnrest.cpp",
-        36, 51, 0) SpyFomentUnrest();
-}
+
 
 // Linux XP2 RVA 0x2dbcf40
 UnitOperationTypes SpyFomentUnrest::GetOperationType() {
     return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
 }
 
-// Linux XP2 RVA 0x2dbcf70
-SpyFomentUnrest::SpyFomentUnrest() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
 
 // Linux XP2 RVA 0x2dbcfa0
 bool SpyFomentUnrest::CanStart(const Unit::Instance *pkUnit, const Operation &, const Map::Plot::Instance *pkPlot, bool, ResultsType *) const {

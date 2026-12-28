@@ -59,10 +59,7 @@ void ResolutionGreatPersonClassTarget::GetPossibleResolutionTargetStringsForUI(P
     }
 }
 
-// Linux XP2 RVA 0x2c616a0
-void ResolutionGreatPersonClassTarget::SubmitTarget(PlayerTypes player, const GreatPersonClassTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5c5a0
 void ResolutionGreatPersonClassTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionGreatPersonClassTarget::GetChosenTargetIndices(::Types::StaticArra
     return Definitions::GetGreatPersonClassDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c616d0
-uint ResolutionGreatPersonClassTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_greatPersonClass);
-}
+
 
 // Linux XP2 RVA 0x2c5c870
 ::Serialization::OStream& ResolutionGreatPersonClassTarget::Write(::Serialization::OStream& saveTo) const {

@@ -146,13 +146,7 @@ void CityManager::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priori
     for (auto& cityAi : m_cityAis) cityAi.DoTurnDeactivate(priority);
 }
 
-// Linux XP2 RVA 0x1fcffa0
-bool CityManager::IsDoneOffTurn() const {
-    bool doneOffTurn = true;
-    for (const auto& cityAi : m_cityAis)
-        doneOffTurn &= cityAi.HasAnalyzedSurroundings();
-    return doneOffTurn;
-}
+
 
 // Linux XP2 RVA 0x1fcf530
 void CityManager::Write(::Serialization::OStream & stream) const {
@@ -241,10 +235,7 @@ GameCore::AI::OffTurnProcessingStatus CityManager::DoOffTurn(
     return status;
 }
 
-// Linux XP2 RVA 0x1fd0700
-bool CityManager::IsInitialized() const {
-    return m_eState == InitializationState::INITIALIZED;
-}
+
 
 } // namespace GameCore::AI
 

@@ -487,21 +487,9 @@ uint ClimateData::GetOneOffPlots(const GameCore::Game::Climate::OneOff & kOneOff
     return kPlots.size();
 }
 
-// Linux XP2 RVA 0x296a8a0
-bool ClimateData::IsOneOffRevealed(const GameCore::OneOffID kID, GameCore::PlayerTypes ePlayer) const {
-    const GameCore::Game::Climate::OneOff * kOneOff = GetOneOffByID(kID);
-    return kOneOff && IsOneOffRevealed(*kOneOff, ePlayer);
-}
 
-// Linux XP2 RVA 0x296a8f0
-bool ClimateData::IsOneOffRevealed(const GameCore::Game::Climate::OneOff & kOneOff, GameCore::PlayerTypes ePlayer) const {
-    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    GameCore::Game::Climate::PlotIndexVector kPlots;
-    GetOneOffPlots(kOneOff, kPlots);
-    for (int iPlotIndex : kPlots)
-        if (kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlotIndex))) return true;
-    return false;
-}
+
+
 
 } // namespace GameCore::Game::Climate
 
@@ -731,11 +719,7 @@ int ClimateData::GetNumActiveDroughts() const {
     return static_cast<int>(m_aActiveDroughts.size());
 }
 
-// Linux XP2 RVA 0x296a380
-const GameCore::Game::Climate::Drought * ClimateData::GetDroughtByIndex(int iDroughtIndex) const {
-    if (iDroughtIndex < 0 || iDroughtIndex >= static_cast<int>(m_aDroughts.get().size())) return nullptr;
-    return &m_aDroughts.get()[iDroughtIndex];
-}
+
 
 // Linux XP2 RVA 0x296a3c0
 const GameCore::Game::Climate::Drought * ClimateData::GetActiveDroughtByIndex(int iDroughtIndex) const {
@@ -753,21 +737,9 @@ const GameCore::Game::Climate::Drought * ClimateData::GetDroughtByID(const GameC
 
 
 
-// Linux XP2 RVA 0x2969d70
-GameCore::DroughtID ClimateData::GetFirstActiveDrought() const {
-    return HaveActiveDrought() ? m_aActiveDroughts[0] : DroughtID();
-}
 
-// Linux XP2 RVA 0x2969dc0
-GameCore::DroughtID ClimateData::GetNextActiveDrought(const GameCore::DroughtID kID) const {
-    for (auto it = m_aActiveDroughts.begin(); it != m_aActiveDroughts.end(); ++it) {
-        if (*it == kID) {
-            if (++it != m_aActiveDroughts.end()) return *it;
-            break;
-        }
-    }
-    return DroughtID();
-}
+
+
 
 // Linux XP2 RVA 0x296a4a0
 uint ClimateData::GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game::Climate::PlotIndexVector & aReturnValue) const {
@@ -776,17 +748,9 @@ uint ClimateData::GetDroughtPlots(const GameCore::DroughtID kID, GameCore::Game:
     return 0;
 }
 
-// Linux XP2 RVA 0x296a4f0
-bool ClimateData::IsDroughtActive(const GameCore::DroughtID kID) const {
-    const auto* drought = GetDroughtByID(kID);
-    return drought && drought->IsActive();
-}
 
-// Linux XP2 RVA 0x296a780
-const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByIndex(int iOneOffIndex) const {
-    if (iOneOffIndex < 0 || iOneOffIndex >= static_cast<int>(m_aOneOffs.get().size())) return nullptr;
-    return &m_aOneOffs.get()[iOneOffIndex];
-}
+
+
 
 // Linux XP2 RVA 0x296a7c0
 const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByID(const GameCore::OneOffID kID) const {
@@ -796,22 +760,9 @@ const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByID(const GameCor
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2975050
-AutoVariableString CarbonSequestered::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_ePlayer=%i, m_iAmount=%i", m_ePlayer, m_iAmount);
-    return text;
-}
 
-// Linux XP2 RVA 0x2974fe0
-AutoVariableString ResourceConsumed::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_ePlayer=%i, m_eResource=%i, m_xAmount=%i",
-        m_ePlayer, m_eResource, m_xAmount.AsInt());
-    return text;
-}
+
+
 
 } // namespace GameCore::Game::Climate
 

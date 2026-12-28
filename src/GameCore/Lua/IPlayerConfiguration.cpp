@@ -11,28 +11,15 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd6e50
-void IPlayerConfiguration::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cd6e90
-int32 IPlayerConfiguration::lGetCivilizationTypeName(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetCivilizationTypeName);
-}
 
-// Linux XP2 RVA 0x2cd6ed0
-int32 IPlayerConfiguration::lGetCivilizationLevelTypeName(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetCivilizationLevelTypeName);
-}
 
-// Linux XP2 RVA 0x2cd6ef0
-int32 IPlayerConfiguration::lGetLeaderTypeName(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetLeaderTypeName);
-}
 
-// Linux XP2 RVA 0x2cd6f50
-int32 IPlayerConfiguration::lGetColor(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetColor);
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cd69d0
 void IPlayerConfiguration::Register(lua_State* L) {
@@ -75,60 +62,27 @@ void IPlayerConfiguration::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetStartingPosition");
 }
 
-// Linux XP2 RVA 0x2cd6ea0
-int32 IPlayerConfiguration::lGetCivilizationDescription(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetCivilizationDescription);
-}
 
-// Linux XP2 RVA 0x2cd6eb0
-int32 IPlayerConfiguration::lGetCivilizationShortDescription(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetCivilizationShortDescription);
-}
 
-// Linux XP2 RVA 0x2cd6f00
-int32 IPlayerConfiguration::lGetLeaderName(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetLeaderName);
-}
 
-// Linux XP2 RVA 0x2cd6f10
-int32 IPlayerConfiguration::lGetNickName(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetNickName);
-}
 
-// Linux XP2 RVA 0x2cd6f20
-int32 IPlayerConfiguration::lGetSlotName(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetSlotName);
-}
 
-// Linux XP2 RVA 0x2cd6e80
-int32 IPlayerConfiguration::lGetCivilizationTypeID(lua_State* L) {
-    return BasicLuaMethod(L, &Configuration::Player::Instance::GetCivilizationTypeID);
-}
 
-// Linux XP2 RVA 0x2cd6ec0
-int32 IPlayerConfiguration::lGetCivilizationLevelTypeID(lua_State* L) {
-    return BasicLuaMethod(L, &Configuration::Player::Instance::GetCivilizationLevelTypeID);
-}
 
-// Linux XP2 RVA 0x2cd6ee0
-int32 IPlayerConfiguration::lGetLeaderTypeID(lua_State* L) {
-    return BasicLuaMethod(L, &Configuration::Player::Instance::GetLeaderTypeID);
-}
 
-// Linux XP2 RVA 0x2cd6f30
-int32 IPlayerConfiguration::lGetPlayerName(lua_State* L) {
-    return BasicLuaMethod(L, &Configuration::Player::Instance::GetPlayerName);
-}
 
-// Linux XP2 RVA 0x2cd6f40
-int32 IPlayerConfiguration::lGetHandicapTypeID(lua_State* L) {
-    return BasicLuaMethod(L, &Configuration::Player::Instance::GetHandicapTypeID);
-}
 
-// Linux XP2 RVA 0x2cd6f60
-int32 IPlayerConfiguration::lGetSlotStatus(lua_State* L) {
-    return BasicLuaMethod(L, &Configuration::Player::Instance::GetSlotStatus);
-}
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cd6d60
 int32 IPlayerConfiguration::lGetStartingPosition(lua_State* L) {

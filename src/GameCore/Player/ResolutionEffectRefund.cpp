@@ -4,14 +4,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2a67840
-AutoVariableString ResolutionEffectRefund::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text.sprintf("eResolution = %i, iWhichEffect = %i, iRefundPercent = %i",
-        eResolution, iWhichEffect, iRefundPercent);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

@@ -15,8 +15,7 @@ namespace GameCore::Cache::Lua {
 
 
 
-// Linux XP2 RVA 0x27b0ab0
-void IUnitGreatPerson::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x27b0a40
 void IUnitGreatPerson::Register(lua_State* L) {
@@ -100,29 +99,14 @@ int32 IUnitGreatPerson::lGetUnit(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27b0f80
-int32 IUnitGreatPerson::lIsGreatPerson(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::GreatPerson::IsGreatPerson);
-}
 
-// Linux XP2 RVA 0x27b0f90
-int32 IUnitGreatPerson::lGetIndividual(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::GreatPerson::GetIndividual);
-}
 
-// Linux XP2 RVA 0x27b0fa0
-int32 IUnitGreatPerson::lGetClass(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::GreatPerson::GetClass);
-}
 
-// Linux XP2 RVA 0x27b0fb0
-int32 IUnitGreatPerson::lGetActionCharges(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::GreatPerson::GetActionCharges);
-}
 
-// Linux XP2 RVA 0x27b0fc0
-int32 IUnitGreatPerson::lHasPassiveEffect(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::GreatPerson::HasPassiveEffect);
-}
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

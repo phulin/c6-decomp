@@ -43,17 +43,9 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2dadb30
-void SpyCounterspy::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2dadb60
-SpyCounterspy * SpyCounterspy::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyCounterspy.cpp",
-        36, 51, 0) SpyCounterspy();
-}
+
+
 
 // Linux XP2 RVA 0x2dadbd0
 UnitOperationTypes SpyCounterspy::GetOperationType() {
@@ -233,14 +225,8 @@ bool SpyCounterspy::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     return BaseHandler::Deactivate(pkUnit, kNode);
 }
 
-// Linux XP2 RVA 0x2dae5c0
-SpyCounterspy::ClassParameters * SpyCounterspy::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2dae5d0
-const SpyCounterspy::ClassParameters * SpyCounterspy::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 } // namespace GameCore::Unit::Operations

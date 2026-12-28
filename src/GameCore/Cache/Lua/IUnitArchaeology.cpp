@@ -14,8 +14,7 @@ namespace GameCore::Cache::Lua {
 
 
 
-// Linux XP2 RVA 0x27afdd0
-void IUnitArchaeology::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x27afd60
 void IUnitArchaeology::Register(lua_State* L) {
@@ -81,24 +80,12 @@ int32 IUnitArchaeology::lGetAreaHighlightPlots(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x27b0160
-int32 IUnitArchaeology::lGetArtifactIndex(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Archaeology::GetArtifactIndex);
-}
 
-// Linux XP2 RVA 0x27b0170
-int32 IUnitArchaeology::lGetGreatWorkIndex(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Archaeology::GetGreatWorkIndex);
-}
 
-// Linux XP2 RVA 0x27b0180
-int32 IUnitArchaeology::lGetHomeCityID(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Archaeology::GetHomeCityID);
-}
 
-// Linux XP2 RVA 0x27b0190
-int32 IUnitArchaeology::lGetHomeBuilding(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Archaeology::GetHomeBuilding);
-}
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

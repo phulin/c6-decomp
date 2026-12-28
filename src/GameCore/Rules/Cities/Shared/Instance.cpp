@@ -73,54 +73,12 @@ const bool Instance::IsGreatWorkReligious(GameCore::GreatWorkTypes type) {
 
 
 
-// Linux XP2 RVA 0x26ac420
-void Instance::RelocateBuildingGreatWorks(
-    GameCore::City::Instance & city,
-    const eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> & works) const {
-    if (works.size() == 0) return;
-    const auto & buildings = city.GetBuildings();
-    auto work = works.begin();
-    const auto worksEnd = works.end();
-    if (work == worksEnd) return;
-    do {
-        const auto index = *work;
-        if (buildings.CanAddGreatWork(index, nullptr)) {
-            city.EditBuildings().AddGreatWork(index);
-        } else {
-            auto & cities = GameCore::Context::Globals::EditPlayer(city.GetOwner()).EditCities();
-            auto target = cities.begin();
-            const auto citiesEnd = cities.end();
-            for (; target != citiesEnd; ++target) {
-                auto & targetCity = *target;
-                if (targetCity.GetID() == city.GetID()) continue;
-                if (targetCity.GetBuildings().CanAddGreatWork(index, nullptr))
-                    targetCity.EditBuildings().AddGreatWork(index);
-            }
-        }
-        ++work;
-    } while (work != worksEnd);
-}
 
-// Linux XP2 RVA 0x26ac590
-const GameCore::City::Instance * Instance::GetNearestPlayerCity(
-    GameCore::PlayerTypes playerType, GameCore::PlotCoord location, int maxDistance) {
-    int bestDistance = maxDistance + 1;
-    const GameCore::City::Instance * nearest = nullptr;
-    const auto * player = GameCore::Player::Manager::Get().GetValidPlayer(playerType);
-    if (!player) return nullptr;
-    const auto & map = GameCore::Map::Get();
-    const auto & cities = player->GetCities();
-    for (auto city = cities.Begin(); city != cities.End(); ++city) {
-        const int distance = map.GetPlotDistance(city->GetLocation(), location);
-        if (distance >= bestDistance) continue;
-        nearest = GameCore::City::CManager::GetCity(city->GetComponentID());
-        bestDistance = distance;
-    }
-    return nearest;
-}
+
+
 
 } // namespace GameCore::Rules::Cities::Shared
 
 namespace GameCore::Rules::Cities::Shared {
-Instance::Instance() = default;
+
 }

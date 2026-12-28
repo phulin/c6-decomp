@@ -14,18 +14,11 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cbecf0
-void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cbf1e0
-int32 IGameReligion::lHasBeenFounded(lua_State * L) {
-    return BasicLuaMethod(L, &Game::Religion::HasBeenFounded);
-}
 
-// Linux XP2 RVA 0x2cbf230
-int32 IGameReligion::lIsTooManyForReligion(lua_State * L) {
-    return BasicLuaMethod(L, &Game::Religion::IsTooManyForReligion);
-}
+
+
+
 
 // Linux XP2 RVA 0x2cbec80
 void IGameReligion::Register(lua_State* L) {
@@ -66,45 +59,21 @@ void IGameReligion::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "AddBeliefHash");
 }
 
-// Linux XP2 RVA 0x2cbf240
-int32 IGameReligion::lFoundPantheon(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Game::Religion::FoundPantheon);
-}
 
-// Linux XP2 RVA 0x2cbf1f0
-int32 IGameReligion::lHasBeliefEachType(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Religion::HasBeliefEachType);
-}
 
-// Linux XP2 RVA 0x2cbf200
-int32 IGameReligion::lIsInSomePantheon(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Religion::IsInSomePantheon);
-}
 
-// Linux XP2 RVA 0x2cbf210
-int32 IGameReligion::lIsInSomeReligion(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Religion::IsInSomeReligion);
-}
 
-// Linux XP2 RVA 0x2cbf220
-int32 IGameReligion::lIsNewTypeForReligion(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Religion::IsNewTypeForReligion);
-}
 
-// Linux XP2 RVA 0x2cbf250
-int32 IGameReligion::lFoundReligion(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Religion::FoundReligion);
-}
 
-// Linux XP2 RVA 0x2cbf260
-int32 IGameReligion::lAddBelief(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Religion::AddBelief);
-}
 
-// Linux XP2 RVA 0x2cbf270
-int32 IGameReligion::lAddBuilding(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Religion::AddBuilding);
-}
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cbef50
 int32 IGameReligion::lGetReligions(lua_State* L) {

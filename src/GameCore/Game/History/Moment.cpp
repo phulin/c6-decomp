@@ -56,10 +56,7 @@
 #include "EASTL/algorithm.h"
 #include "au/GameCore/Game/History/Moment.cpp.h"
 
-// Linux XP2 RVA 0x29dfd80
-void GameCore::Game::History::Moment::SetHasEverBeenCommemorated(bool bEverCommemorated) {
-    this->m_bHasEverBeenCommemorated = bEverCommemorated;
-}
+
 
 namespace GameCore::Game::History {
 
@@ -97,10 +94,7 @@ void Moment::SetID(int iID) {
     m_iID = iID;
 }
 
-// Linux XP2 RVA 0x29dfd70
-void Moment::SetEraScore(int iEraScore) {
-    m_iEraScore = iEraScore;
-}
+
 
 // Linux XP2 RVA 0x29dfd90
 int Moment::GetExtraData(GameCore::MomentDataTypes eDataType) const {

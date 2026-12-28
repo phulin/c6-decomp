@@ -33,8 +33,7 @@ namespace GameCore::Game {
 
 
 
-// Linux XP2 RVA 0x29773f0
-CivicNode::CivicNode() : m_eType(CivicTypes::NO_CIVIC), m_bActive(true), m_xCost(-1) {}
+
 
 
 

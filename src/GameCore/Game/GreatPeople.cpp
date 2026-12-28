@@ -237,12 +237,7 @@ void GreatPeople::GetPassiveEffectText(GreatPersonIndividualTypes eIndividual, S
     }
 }
 
-// Linux XP2 RVA 0x29ceb50
-void GreatPeople::UnsubscribeFromSignals() {
-    m_onGreatPersonPointsChanged.Unsubscribe();
-    m_onGameEraChanged.Unsubscribe();
-    m_onPlayerChangeEra.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x29ceb80
 bool GreatPeople::IsClassAvailable(GreatPersonClassTypes type) const {

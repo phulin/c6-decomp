@@ -113,10 +113,7 @@ Manager& Manager::Edit() {
     return ms_kEmpty;
 }
 
-// Linux XP2 RVA 0x29658e0
-const Manager& Manager::GetInstance() {
-    return Get();
-}
+
 
 
 

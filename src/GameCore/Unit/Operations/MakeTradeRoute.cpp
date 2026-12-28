@@ -48,22 +48,11 @@ namespace GameCore::Unit::Operations {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2da0420
-void MakeTradeRoute::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2da0450
-MakeTradeRoute * MakeTradeRoute::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_MakeTradeRoute.cpp",
-        32, 51, 0) MakeTradeRoute();
-}
 
-// Linux XP2 RVA 0x2da0490
-UnitOperationTypes MakeTradeRoute::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
+
+
+
 
 // Linux XP2 RVA 0x2da0670
 MakeTradeRoute::MakeTradeRoute() {
@@ -99,15 +88,9 @@ void MakeTradeRoute::ClassParameters::SetResource(ResourceTypes eRes) {
 // Linux XP2 RVA 0x2da10d0
 MakeTradeRoute::ClassParameters::ClassParameters() : eResource(ResourceTypes::NO_RESOURCE) {}
 
-// Linux XP2 RVA 0x2da11c0
-MakeTradeRoute::ClassParameters * MakeTradeRoute::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2da11d0
-const MakeTradeRoute::ClassParameters * MakeTradeRoute::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x2da04c0
 bool MakeTradeRoute::ClassParameters::Write(Serialization::OStream & saveTo) const {

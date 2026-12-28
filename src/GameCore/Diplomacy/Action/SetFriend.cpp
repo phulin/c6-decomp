@@ -107,9 +107,7 @@ SetFriend* SetFriend::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer,
     return action;
 }
 
-// Linux XP2 RVA 0x290f800
-SetFriend::SetFriend(Types::Type eType)
-    : Instance(eType), m_bState(false), m_bStopAsking(false) {}
+
 
 // Linux XP2 RVA 0x290fc50
 void SetFriend::Register() {

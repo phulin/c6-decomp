@@ -15,11 +15,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279e930
-const char * IPlayerCulture::GetTypeName() { return "CachePlayerCulture"; }
 
-// Linux XP2 RVA 0x279f3e0
-void IPlayerCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x279f370
 void IPlayerCulture::Register(lua_State* L) {
@@ -158,185 +156,77 @@ void IPlayerCulture::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27a0d30
-int32 IPlayerCulture::lCanProgress(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::CanProgress);
-}
 
-// Linux XP2 RVA 0x27a0d40
-int32 IPlayerCulture::lCanTriggerBoost(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::CanTriggerBoost);
-}
 
-// Linux XP2 RVA 0x27a0d60
-int32 IPlayerCulture::lCivicCompletedThisTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::CivicCompletedThisTurn);
-}
 
-// Linux XP2 RVA 0x27a0d80
-int32 IPlayerCulture::lCivicUnlocksGovernment(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::CivicUnlocksGovernment);
-}
 
-// Linux XP2 RVA 0x27a0cf0
-int32 IPlayerCulture::lGetAnarchyEndTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetAnarchyEndTurn);
-}
 
-// Linux XP2 RVA 0x27a0ce0
-int32 IPlayerCulture::lGetAnarchyTurns(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetAnarchyTurns);
-}
 
-// Linux XP2 RVA 0x27a0e60
-int32 IPlayerCulture::lGetAutoThemedBuilding(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetAutoThemedBuilding);
-}
 
-// Linux XP2 RVA 0x27a0d70
-int32 IPlayerCulture::lGetCivicCompletedThisTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetCivicCompletedThisTurn);
-}
 
-// Linux XP2 RVA 0x27a0dd0
-int32 IPlayerCulture::lGetCostToUnlockPolicies(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetCostToUnlockPolicies);
-}
 
-// Linux XP2 RVA 0x27a0d10
-int32 IPlayerCulture::lGetCulturalProgress(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetCulturalProgress);
-}
 
-// Linux XP2 RVA 0x27a0d20
-int32 IPlayerCulture::lGetCultureCost(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetCultureCost);
-}
 
-// Linux XP2 RVA 0x27a0c20
-int32 IPlayerCulture::lGetCultureYield(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetCultureYield);
-}
 
-// Linux XP2 RVA 0x27a0c30
-int32 IPlayerCulture::lGetCultureYieldToolTip(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetCultureYieldToolTip);
-}
 
-// Linux XP2 RVA 0x27a0c80
-int32 IPlayerCulture::lGetCurrentGovernment(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetCurrentGovernment);
-}
 
-// Linux XP2 RVA 0x27a0cd0
-int32 IPlayerCulture::lGetExtraTradeRouteTourismModifier(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetExtraTradeRouteTourismModifier);
-}
 
-// Linux XP2 RVA 0x27a0de0
-int32 IPlayerCulture::lGetFlatBonus(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetFlatBonus);
-}
 
-// Linux XP2 RVA 0x27a0e10
-int32 IPlayerCulture::lGetIncrementingBonusIncrement(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetIncrementingBonusIncrement);
-}
 
-// Linux XP2 RVA 0x27a0df0
-int32 IPlayerCulture::lGetIncrementingBonus(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetIncrementingBonus);
-}
 
-// Linux XP2 RVA 0x27a0e00
-int32 IPlayerCulture::lGetIncrementingBonusInterval(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetIncrementingBonusInterval);
-}
 
-// Linux XP2 RVA 0x27a0e20
-int32 IPlayerCulture::lGetIncrementingBonusTurnsUntilNext(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetIncrementingBonusTurnsUntilNext);
-}
 
-// Linux XP2 RVA 0x27a0c40
-int32 IPlayerCulture::lGetLifetimeCulture(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetLifetimeCulture);
-}
 
-// Linux XP2 RVA 0x27a0cc0
-int32 IPlayerCulture::lGetNumPoliciesUnlocked(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetNumPoliciesUnlocked);
-}
 
-// Linux XP2 RVA 0x27a0ca0
-int32 IPlayerCulture::lGetNumPolicySlots(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetNumPolicySlots);
-}
 
-// Linux XP2 RVA 0x27a0cb0
-int32 IPlayerCulture::lGetNumPolicySlotsOpen(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetNumPolicySlotsOpen);
-}
 
-// Linux XP2 RVA 0x27a0c50
-int32 IPlayerCulture::lGetStaycationers(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetStaycationers);
-}
 
-// Linux XP2 RVA 0x27a0e40
-int32 IPlayerCulture::lGetTourismAt(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetTourismAt);
-}
 
-// Linux XP2 RVA 0x27a0e30
-int32 IPlayerCulture::lGetTouristsAt(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetTouristsAt);
-}
 
-// Linux XP2 RVA 0x27a0c70
-int32 IPlayerCulture::lGetTouristsFrom(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetTouristsFrom);
-}
 
-// Linux XP2 RVA 0x27a0c60
-int32 IPlayerCulture::lGetTouristsTo(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetTouristsTo);
-}
 
-// Linux XP2 RVA 0x27a0db0
-int32 IPlayerCulture::lGovernmentChangeConsidered(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GovernmentChangeConsidered);
-}
 
-// Linux XP2 RVA 0x27a0da0
-int32 IPlayerCulture::lGovernmentChangeMade(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GovernmentChangeMade);
-}
 
-// Linux XP2 RVA 0x27a0d50
-int32 IPlayerCulture::lHasBoostBeenTriggered(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::HasBoostBeenTriggered);
-}
 
-// Linux XP2 RVA 0x27a0d00
-int32 IPlayerCulture::lHasCivic(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::HasCivic);
-}
 
-// Linux XP2 RVA 0x27a0c90
-int32 IPlayerCulture::lIsInAnarchy(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::IsInAnarchy);
-}
 
-// Linux XP2 RVA 0x27a0d90
-int32 IPlayerCulture::lPolicyChangeMade(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::PolicyChangeMade);
-}
 
-// Linux XP2 RVA 0x27a0dc0
-int32 IPlayerCulture::lSetGovernmentChangeConsidered(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::SetGovernmentChangeConsidered);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua
 

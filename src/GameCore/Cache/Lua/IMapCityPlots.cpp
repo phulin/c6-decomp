@@ -16,11 +16,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27997b0
-const char * IMapCityPlots::GetTypeName() { return "CityPlots"; }
 
-// Linux XP2 RVA 0x2799840
-void IMapCityPlots::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x27997d0
 void IMapCityPlots::Register(lua_State* L) {

@@ -5,14 +5,7 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28793f0
-AutoVariableString PlayerIdentityPresence::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text.sprintf("ePlayer=%i, xIdentityTotal=%d, bRejectedCity=%d",
-        ePlayer, xIdentityTotal.AsFloat(), bRejectedCity);
-    return text;
-}
+
 
 } // namespace GameCore::City
 

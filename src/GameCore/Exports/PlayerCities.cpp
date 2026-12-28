@@ -35,19 +35,9 @@ void PlayerCities::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8d750
-unsigned int PlayerCities::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8d760
-unsigned int PlayerCities::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -77,7 +67,7 @@ void * PlayerCities::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-PlayerCities::~PlayerCities() = default;
+
 }
 
 namespace GameCore::Exports {

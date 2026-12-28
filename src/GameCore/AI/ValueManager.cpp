@@ -305,10 +305,7 @@ GameCore::FixedPoint ValueManager::WarCost(
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x21d3720
-GameCore::UnitTypes ValueManager::GetBuilderType() {
-    return Types::GetIndex(static_cast<UnitTypes>(0x11d57532));
-}
+
 
 } // namespace GameCore::AI
 
@@ -1591,44 +1588,7 @@ GameCore::FixedPoint ValueManager::CultureBombValue(
     return cultureBombValue;
 }
 
-// Linux XP2 RVA 0x21c71b0
-GameCore::FixedPoint ValueManager::AdjacenciesWithChanges(
-    const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes,
-    GameCore::FixedPoint discountRate, int startTurn, int endTurn,
-    const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
-    GameCore::FixedPoint extraValue{0};
-    const auto neighborCheckFcn =
-        [&extraValue, &changes, discountRate, startTurn, endTurn, &player, &city](
-            const GameCore::Map::Plot::Instance * neighbor) {
-            const auto changedPlot = std::find_if(changes.begin(), changes.end(),
-                [neighbor](const GameCore::AI::AiMapChange & change) {
-                    return change.PlotIndex == neighbor->GetIndex();
-                });
-            // XP2 checks the end iterator and evaluates the neighbor either way.
-            (void)(changedPlot != changes.end());
-            GameCore::AI::AiMapChanges noRecursion;
-            noRecursion.push_back();
-            if (neighbor->GetCityAttributes().GetWonderType() !=
-                static_cast<GameCore::BuildingTypes>(-1)) {
-                extraValue +=
-                    Value(neighbor->GetCityAttributes().GetWonderType(), discountRate, startTurn,
-                          endTurn, player, city, neighbor->GetLocation(), changes) -
-                    Value(neighbor->GetCityAttributes().GetWonderType(), discountRate, startTurn,
-                          endTurn, player, city, neighbor->GetLocation(), noRecursion);
-            } else if (neighbor->GetImprovementType() !=
-                       static_cast<GameCore::ImprovementTypes>(-1)) {
-                extraValue +=
-                    Value(neighbor->GetImprovementType(), discountRate, startTurn, endTurn,
-                          neighbor, city, changes) -
-                    Value(neighbor->GetImprovementType(), discountRate, startTurn, endTurn,
-                          neighbor, city, noRecursion);
-            }
-        };
-    const auto * map = GameCore::Context::Globals::GetMap();
-    const auto * plot = map->GetPlot(location);
-    map->IterateRing(plot, 1, neighborCheckFcn);
-    return extraValue;
-}
+
 
 // Linux XP2 RVA 0x21d2130
 GameCore::FixedPoint ValueManager::Value(

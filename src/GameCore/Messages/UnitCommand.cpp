@@ -79,15 +79,9 @@ void UnitCommand::SetFromBufferBody(Serialization::IStream& kStream) {
 // Linux XP2 RVA 0x2d285c0
 UnitCommand::UnitCommand() : BaseMessage(HashValue, GetInstanceName()) {}
 
-// Linux XP2 RVA 0x2d287d0
-const char * UnitCommand::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d28800
-BaseMessage* UnitCommand::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitCommand.h",
-                29, 51, 0) UnitCommand();
-}
+
+
 
 } // namespace GameCore::Messages
 

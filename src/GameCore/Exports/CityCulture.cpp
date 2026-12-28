@@ -23,19 +23,9 @@ void CityCulture::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c7b740
-unsigned int CityCulture::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c7b750
-unsigned int CityCulture::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -62,14 +52,12 @@ void * CityCulture::QueryInterface(::Types::GUID guidInterface) {
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2c7b6e0
-void CityCulture::FillCache(GameCore::CityCulture::Reflection::Constants1 *) {}
 
-// Linux XP2 RVA 0x2c7b6f0
-void CityCulture::FillCache(GameCore::CityCulture::Reflection::Variants1 *, bool) {}
+
+
 
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-CityCulture::~CityCulture() = default;
+
 }

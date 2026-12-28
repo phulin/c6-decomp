@@ -15,13 +15,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2d40a80
-WorldBuilder::Manager* IWorldBuilderManager::GetInstance(lua_State*, int) {
-    return &WorldBuilder::Manager::GetInstance();
-}
 
-// Linux XP2 RVA 0x2ce9a50
-const char * IWorldBuilderManager::GetInstanceName() { return "WorldBuilder"; }
+
+
 
 // Linux XP2 RVA 0x2d40a90
 void IWorldBuilderManager::RegisterMembers(lua_State * L) {
@@ -53,20 +49,11 @@ void IWorldBuilderManager::RegisterMembers(lua_State * L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2d41230
-int32 IWorldBuilderManager::lIsActive(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::WorldBuilder::Manager::IsActive);
-}
 
-// Linux XP2 RVA 0x2d41240
-int32 IWorldBuilderManager::lIsMod(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::WorldBuilder::Manager::IsMod);
-}
 
-// Linux XP2 RVA 0x2d41250
-int32 IWorldBuilderManager::lSetMod(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::WorldBuilder::Manager::SetMod);
-}
+
+
+
 
 } // namespace GameCore::Lua
 

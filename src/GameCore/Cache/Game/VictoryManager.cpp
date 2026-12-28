@@ -21,8 +21,7 @@ void VictoryManager::Fill(const GameCore::Game::VictoryManager* pkGame, Values& 
     pkGame->Fill(kValues.m_aTeamVictoryProgress);
 }
 
-// Linux XP2 RVA 0x276acc0
-void VictoryManager::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x276acd0
 void VictoryManager::Update(const GameCore::Game::VictoryManager* pkGame, bool, bool bSyncCheck) {
@@ -30,11 +29,7 @@ void VictoryManager::Update(const GameCore::Game::VictoryManager* pkGame, bool, 
     Fill(pkGame, m_kValues, C6_CACHE_FULL);
 }
 
-// Linux XP2 RVA 0x276ad00
-void VictoryManager::Check(const GameCore::Game::VictoryManager* pkGame, const Values&) {
-    Values kValues;
-    Fill(pkGame, kValues, C6_CACHE_FULL);
-}
+
 
 // Linux XP2 RVA 0x276ad50
 void VictoryManager::Update(const Values& kValues) { m_kValues = kValues; }

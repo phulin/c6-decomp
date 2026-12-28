@@ -16,7 +16,6 @@ bool PlayerPlotYieldsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & anal
     return true;
 }
 
-// Linux XP2 RVA 0x20bccb0
-void PlayerPlotYieldsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
 
 } // namespace GameCore::AI

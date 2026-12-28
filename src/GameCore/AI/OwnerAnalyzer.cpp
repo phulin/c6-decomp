@@ -16,7 +16,6 @@ bool OwnerAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const
     return true;
 }
 
-// Linux XP2 RVA 0x20bc7a0
-void OwnerAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis & analysis) const {}
+
 
 } // namespace GameCore::AI

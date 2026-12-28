@@ -193,33 +193,9 @@ bool CallTestAny(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
     return result;
 }
 
-// Linux XP2 RVA 0x2ce7ab0
-bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
-                     const char* szName,
-                     GameCore::Interfaces::IScriptSystemArgs1* args,
-                     int& value) {
-    const bool hasGameCoreLock = GameCore::Context::Globals::GetEngineUtility()->HasGameCoreLock();
-    if (hasGameCoreLock)
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    const bool result = pkScriptSystem->CallAccumulator(szName, args, value);
-    if (hasGameCoreLock)
-        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    return result;
-}
 
-// Linux XP2 RVA 0x2ce7b30
-bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
-                     const char* szName,
-                     GameCore::Interfaces::IScriptSystemArgs1* args,
-                     float& value) {
-    const bool hasGameCoreLock = GameCore::Context::Globals::GetEngineUtility()->HasGameCoreLock();
-    if (hasGameCoreLock)
-        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
-    const bool result = pkScriptSystem->CallAccumulator(szName, args, value);
-    if (hasGameCoreLock)
-        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
-    return result;
-}
+
+
 
 // Linux XP2 RVA 0x2ce7bb0
 bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,

@@ -23,19 +23,9 @@ void PlayerGreatPeoplePoints::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8fc00
-unsigned int PlayerGreatPeoplePoints::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8fc10
-unsigned int PlayerGreatPeoplePoints::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -65,5 +55,5 @@ void * PlayerGreatPeoplePoints::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-PlayerGreatPeoplePoints::~PlayerGreatPeoplePoints() = default;
+
 }

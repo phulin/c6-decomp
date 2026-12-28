@@ -21,10 +21,7 @@ bool SetPromise::IsValid() const { return true; }
 // Linux XP2 RVA 0x29103b0
 bool SetPromise::TestProcess(::Data::TypedVariantMap* pkResults) const { return true; }
 
-// Linux XP2 RVA 0x2910150
-SetPromise::SetPromise(Types::Type eType)
-    : Instance(eType), m_ePromiseType(PromiseTypes::NO_PROMISE),
-      m_iTurnPromiseMade(-1), m_bPromiseTurnedDown(false) {}
+
 
 // Linux XP2 RVA 0x2910180
 void SetPromise::ToVariants(::Data::TypedVariantMap & fields) const {

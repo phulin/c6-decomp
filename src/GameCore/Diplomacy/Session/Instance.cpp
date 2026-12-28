@@ -119,37 +119,9 @@ uint Instance::GetStatementCount(PlayerTypes ePlayer, DiplomacyDirection eDirect
     return count;
 }
 
-// Linux XP2 RVA 0x2917140
-uint Instance::GetPendingStatementCount(PlayerTypes ePlayer, DiplomacyDirection eDirection) const {
-    if (eDirection == ANY_DIRECTION) return m_kPendingStatements.size();
-    uint count = 0;
-    if (eDirection == OUTGOING) {
-        for (const auto* statement : m_kPendingStatements) {
-            if (statement->GetFromPlayer() == ePlayer) ++count;
-        }
-    } else {
-        for (const auto* statement : m_kPendingStatements) {
-            if (statement->GetToPlayer() == ePlayer) ++count;
-        }
-    }
-    return count;
-}
 
-// Linux XP2 RVA 0x29175a0
-uint Instance::GetQueuedStatementCount(PlayerTypes ePlayer, DiplomacyDirection eDirection) const {
-    if (eDirection == ANY_DIRECTION) return m_kQueuedStatements.size();
-    uint count = 0;
-    if (eDirection == OUTGOING) {
-        for (const auto* statement : m_kQueuedStatements) {
-            if (statement->GetFromPlayer() == ePlayer) ++count;
-        }
-    } else {
-        for (const auto* statement : m_kQueuedStatements) {
-            if (statement->GetToPlayer() == ePlayer) ++count;
-        }
-    }
-    return count;
-}
+
+
 
 // Linux XP2 RVA 0x2917030
 bool Instance::HasPendingStatement(PlayerTypes ePlayer, DiplomacyDirection eDirection) const {
@@ -166,20 +138,7 @@ bool Instance::HasPendingStatement(PlayerTypes ePlayer, DiplomacyDirection eDire
     return false;
 }
 
-// Linux XP2 RVA 0x2917490
-bool Instance::HasQueuedStatement(PlayerTypes ePlayer, DiplomacyDirection eDirection) const {
-    if (eDirection == ANY_DIRECTION) return m_kQueuedStatements.size() != 0;
-    if (eDirection == OUTGOING) {
-        for (const auto* statement : m_kQueuedStatements) {
-            if (statement->GetFromPlayer() == ePlayer) return true;
-        }
-    } else {
-        for (const auto* statement : m_kQueuedStatements) {
-            if (statement->GetToPlayer() == ePlayer) return true;
-        }
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x29176d0
 bool Instance::Add(Statement::Instance* pkStatement) {

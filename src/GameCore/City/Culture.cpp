@@ -5,15 +5,9 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x2882fa0
-GameCore::City::Instance & Culture::EditCity() {
-    return *m_pCity;
-}
 
-// Linux XP2 RVA 0x2882cf0
-const GameCore::City::Instance & Culture::GetCity() const {
-    return *m_pCity;
-}
+
+
 
 } // namespace GameCore::City
 
@@ -93,10 +87,7 @@ namespace GameCore { extern YieldTypes YIELD_CULTURE; extern int NUM_YIELD_TYPES
 
 
 
-// Linux XP2 RVA 0x2882d30
-bool GameCore::City::Culture::GetNoCultureBorderExpansion() const {
-    return m_bNoCultureBorderExpansion;
-}
+
 
 namespace GameCore::City {
 
@@ -115,10 +106,7 @@ namespace GameCore::City {
 
 
 
-// Linux XP2 RVA 0x2882d50
-int Culture::GetBorderExpansionModifier() {
-    return m_iBorderExpansionModifier;
-}
+
 
 
 
@@ -131,20 +119,13 @@ void Culture::Initialize(GameCore::City::Instance * pCity) {
     m_pCity = pCity;
 }
 
-// Linux XP2 RVA 0x287fea0
-const GameCore::Player::Instance & Culture::GetPlayer() const {
-    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
-}
 
-// Linux XP2 RVA 0x287fee0
-GameCore::Player::Instance & Culture::EditPlayer() {
-    return Player::Manager::Edit().EditPlayer(GetCity().GetOwner());
-}
+
+
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x28831f0
-int GameCore::City::Culture::GetImprovementTourismModifier() const { return m_iImprovementTourismModifier; }
+
 
 // Linux XP2 RVA 0x2882d70
 __declspec(noinline)
@@ -466,15 +447,7 @@ int Culture::GetTourismFromDistricts() const {
     }
     return iReturnValue;
 }
-// Linux XP2 RVA 0x2881060
-int Culture::GetTourismFromGreenEnergy() const {
-    int iReturn = 0;
-    if (GetTourismFromGreenEnergyModifier() > 0) {
-        const int iPower = GetCity().GetPower().GetFreePower().AsInt();
-        if (iPower > 0) iReturn = GetTourismFromGreenEnergyModifier() * iPower / 100;
-    }
-    return iReturn;
-}
+
 // Linux XP2 RVA 0x28810d0
 void Culture::RecordTourism() {
     RecordTourismFromDistricts();
@@ -606,13 +579,7 @@ int Culture::GetGreatWorkYieldChange(GreatWorkObjectTypes eObject, YieldTypes eY
     }
     return 0;
 }
-// Linux XP2 RVA 0x28825a0
-int Culture::GetTourismFromFeatureOnPlot(const Map::Plot::Instance* pPlot) const {
-    int iReturnValue = 0;
-    int iTourismPerFeature = GetTourismPerFeature();
-    if (iTourismPerFeature > 0 && pPlot->GetFeatureType() != FeatureTypes(-1)) iReturnValue = iTourismPerFeature;
-    return iReturnValue;
-}
+
 
 // Linux XP2 RVA 0x28824a0
 int Culture::GetTourismFromImprovementOnPlot(TourismSourceTypes eTourism, const Map::Plot::Instance* pPlot,
@@ -865,15 +832,7 @@ void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Defa
     }
 }
 
-// Linux XP2 RVA 0x2882430
-AutoVariableString Culture::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("m_xCulture=%i, m_iPlotsAcquired=%i, m_iPlotsAcquiredFromCulture=%i, m_iBorderExpansionModifier=%i, m_iNextPlot=%i",
-        m_xCulture.AsInt(), m_iPlotsAcquired, m_iPlotsAcquiredFromCulture,
-        m_iBorderExpansionModifier, m_iNextBuyablePlot);
-    return text;
-}
+
 
 } // namespace GameCore::City
 

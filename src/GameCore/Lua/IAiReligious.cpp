@@ -7,11 +7,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca0350
-void IAiReligious::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2ca04f0
-const char * IAiReligious::GetTypeName() { return "AiReligious"; }
+
+
 
 // Linux XP2 RVA 0x2ca0310
 void IAiReligious::PushMethods(lua_State* L, int t) {
@@ -23,9 +21,6 @@ void IAiReligious::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca0360
-int32 IAiReligious::lSetFavoredReligion(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Religious::SetFavoredReligion);
-}
+
 
 } // namespace GameCore::Lua

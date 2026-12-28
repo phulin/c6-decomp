@@ -12,8 +12,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2a4b0
-CityRangeAttack::CityRangeAttack() : Instance(Notifications::Types::NOTIFICATION_CITY_RANGE_ATTACK) {}
+
 
 // Linux XP2 RVA 0x2d2a500
 bool CityRangeAttack::IsDuplicate(const Instance& kCompareTo) const {

@@ -27,19 +27,9 @@ void CityBuildings::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c7b050
-unsigned int CityBuildings::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c7b060
-unsigned int CityBuildings::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -75,11 +65,9 @@ bool CityBuildings::HasBuilding(GameCore::BuildingTypes eBuilding) const {
     return m_pkBuildings ? m_pkBuildings->HasBuilding(eBuilding) : m_pkCacheBuildings->HasBuilding(eBuilding);
 }
 
-// Linux XP2 RVA 0x2c7ae10
-void CityBuildings::FillCache(GameCore::CityBuildings::Reflection::Constants1 *) {}
 
-// Linux XP2 RVA 0x2c7ae20
-void CityBuildings::FillCache(GameCore::CityBuildings::Reflection::Variants1 *, bool) {}
+
+
 
 // Linux XP2 RVA 0x2c7afb0
 bool CityBuildings::IsPillaged(GameCore::BuildingTypes eBuilding) const {
@@ -138,5 +126,5 @@ unsigned int CityBuildings::GetWonderCount() const {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-CityBuildings::~CityBuildings() = default;
+
 }

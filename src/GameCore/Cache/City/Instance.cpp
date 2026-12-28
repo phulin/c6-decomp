@@ -73,15 +73,9 @@ namespace GameCore::Cache::City {
 
 
 
-// Linux XP2 RVA 0x280ddc0
-GameCore::Cache::City::CulturalIdentity & Instance::EditCulturalIdentity() {
-    return m_kCulturalIdentity;
-}
 
-// Linux XP2 RVA 0x280fac0
-GameCore::Cache::City::Power & Instance::EditPower() {
-    return m_kPower;
-}
+
+
 
 
 

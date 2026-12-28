@@ -8,11 +8,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd9e00
-void IPlayerGovernors::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cda050
-const char * IPlayerGovernors::GetTypeName() { return "PlayerGovernors"; }
+
+
 
 // Linux XP2 RVA 0x2cd9d90
 void IPlayerGovernors::Register(lua_State* L) {
@@ -37,19 +35,10 @@ void IPlayerGovernors::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd9ee0
-int32 IPlayerGovernors::lChangeGovernorPoints(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Governors::ChangeGovernorPoints);
-}
 
-// Linux XP2 RVA 0x2cd9ed0
-int32 IPlayerGovernors::lGetGovernorPoints(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Governors::GetGovernorPoints);
-}
 
-// Linux XP2 RVA 0x2cd9ef0
-int32 IPlayerGovernors::lGetGovernorPointsSpent(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Governors::GetGovernorPointsSpent);
-}
+
+
+
 
 } // namespace GameCore::Lua

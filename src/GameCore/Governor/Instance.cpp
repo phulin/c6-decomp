@@ -92,10 +92,7 @@ namespace GameCore::Governor {
 
 
 
-// Linux XP2 RVA 0x2a37ca0
-const int Instance::GetIdentityPerTitle() const {
-    return m_iIdentityPerTitle;
-}
+
 
 
 
@@ -117,12 +114,7 @@ void Instance::RemoveModifiedGrievancePoints(int iDelta, int iTurns) {
     Detail::RemoveGrievances(m_aGrievanceScore, iDelta, iTurns);
 }
 
-// Linux XP2 RVA 0x2a36cc0
-void Instance::Uninitialize() {
-    m_EstablishedCities.clear();
-    m_abPromotionsEarned.clear();
-    m_aGrievanceScore.clear();
-}
+
 
 // Linux XP2 RVA 0x2a375b0
 void Instance::ChangeIdentityPerTitle(int iDelta) {
@@ -302,16 +294,7 @@ GameCore::Definition::GovernorReference Instance::GetDefinition() const {
     return definitions.At(static_cast<uint32_t>(governorType));
 }
 
-// Linux XP2 RVA 0x2a37340
-void Instance::ResetTurnsOnSite(const GameCore::Player::CityID cityID) {
-    if (!cityID.IsValid())
-        return;
-    auto it = m_EstablishedCities.find(cityID);
-    const auto end = m_EstablishedCities.end();
-    if (it == end)
-        m_EstablishedCities[cityID] = 0;
-    it->second = 0;
-}
+
 
 // Linux XP2 RVA 0x2a373d0
 const bool Instance::HasPromotion(GameCore::GovernorPromotionTypes promotion) const {

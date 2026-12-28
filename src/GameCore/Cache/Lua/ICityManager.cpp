@@ -1,3 +1,6 @@
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Cache/District/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "auto/GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentID.hpp"
@@ -23,7 +26,25 @@
 #include "GameCore/Lua/StaticVirtualInstance.inl"
 #include "au/GameCore/Cache/Lua/ICityManager.cpp.h"
 
+
 namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x277c620
+static GameCore::Player::ComponentID GetTargetID(lua_State * L) {
+    const int count = lua_gettop(L);
+    GameCore::Player::ComponentID id;
+    if (count > 0) {
+        if (GameCore::Lua::CheckScopedInstanceType(L, 1, ICity::GetTypeName())) {
+            const auto* city = ICity::GetInstance(L, 1, true);
+            if (city) id = city->GetComponentID();
+        } else if (GameCore::Lua::CheckScopedInstanceType(L, 1, IDistrict::GetTypeName())) {
+            const auto* district = IDistrict::GetInstance(L, 1, true);
+            if (district) id = district->GetComponentID();
+        }
+    }
+    return id;
+}
+
 
 // Linux XP2 RVA 0x277bc90
 void ICityManager::RegisterMembers(lua_State * L) {

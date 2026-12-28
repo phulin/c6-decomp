@@ -159,10 +159,7 @@ const GameCore::Definition::Repository * Instance::GetDefinitions() const {
     return m_pkDefinitions.get();
 }
 
-// Linux XP2 RVA 0x290c9e0
-const GameCore::Tag::Repository * Instance::GetTags() const {
-    return m_pkTags.get();
-}
+
 
 // Linux XP2 RVA 0x290d590
 GameCore::Tutorial::Instance * Instance::CreateTutorial() {
@@ -185,10 +182,7 @@ GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
         0x27d, 51, 0) WorldBuilder::Manager;
 }
 
-// Linux XP2 RVA 0x290d880
-GameCore::Tuner::Manager & Instance::GetTuner() {
-    return m_kTuner;
-}
+
 
 } // namespace GameCore::Context
 
@@ -200,11 +194,9 @@ GameCore::Tuner::Manager & Instance::GetTuner() {
 
 
 
-// Linux XP2 RVA 0x290d7f0
-void GameCore::Context::Instance::SetLoadingState(bool value) { this->m_bIsLoading = value; }
 
-// Linux XP2 RVA 0x290d760
-void GameCore::Context::Instance::RegisterComponents(uint) {}
+
+
 
 namespace GameCore::Context {
 

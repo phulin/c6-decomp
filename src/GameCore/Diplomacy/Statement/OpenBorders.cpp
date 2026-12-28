@@ -36,14 +36,8 @@ OpenBorders* OpenBorders::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
 // Linux XP2 RVA 0x291b8c0
 void OpenBorders::Register() { Manager::Register(Types::Type::OPEN_BORDERS, &OpenBorders::Create); }
 
-// Linux XP2 RVA 0x291b6c0
-OpenBorders::OpenBorders(Types::Type eType)
-    : ProposeAction(eType) {}
 
-// Linux XP2 RVA 0x291b6e0
-OpenBorders::OpenBorders(Types::Type eType, PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
-    : ProposeAction(eType, eFromPlayer, eToPlayer) {
-    m_pkProposedAction = Action::SetOpenBorders::Create(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
-}
+
+
 
 } // namespace GameCore::Diplomacy::Statement

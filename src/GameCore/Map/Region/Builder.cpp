@@ -183,43 +183,7 @@ void Builder::Recalculate() {
     Calculate();
 }
 
-// Linux XP2 RVA 0x2d04d80
-void Builder::Calculate() {
-    m_regionAnalyzer.AnalyzeWholeMap();
-    const int plotCount = m_map->GetPlotCount();
-    for (const auto & line : m_regionAnalyzer.GetChokePointLines()) {
-        auto * chokepoint = m_map->EditRegions().AddChokepoint();
-        chokepoint->Initialize(chokepoint->GetID(), line.EndPointA, line.EndPointB);
-    }
 
-    const bool wasWrapX = m_regionFinder->IsWrapX();
-    const bool wasWrapY = m_regionFinder->IsWrapY();
-    m_regionFinder->SetWrap(false, false);
-    m_regionFinder->SetValidDelegate(fastdelegate::MakeDelegate(this, &Builder::RegionValid));
-    m_regionFinder->SetNotifyListDelegate(fastdelegate::MakeDelegate(this, &Builder::JoinRegion));
-
-    for (int i = 0; i < plotCount; ++i) {
-        auto * plot = m_map->EditPlotUnchecked(i);
-        if (!plot || plot->GetRegion() || plot->IsImpassable() || plot->IsWater()) continue;
-
-        auto * region = m_map->EditRegions().Add();
-        region->Initialize(region->GetID());
-        plot->m_pkRegion = region;
-        m_buildRegion = region;
-        m_regionFinder->GeneratePath(plot->GetX(), plot->GetY(), -1, -1, 0, false);
-    }
-
-    auto & allRegions = m_map->EditRegions();
-    for (const auto & chokepoint : m_map->EditRegions().GetChokepoints()) {
-        if (chokepoint.NumRegions() == 1) {
-            for (auto & region : allRegions)
-                region.BreakLinkTo(chokepoint.GetID());
-        } else {
-            (void)chokepoint.NumRegions();
-        }
-    }
-    m_regionFinder->SetWrap(wasWrapX, wasWrapY);
-}
 
 // Linux XP2 RVA 0x2d050b0
 int Builder::BuildContinents(int nDesiredContinents, int nMinContinentSize,

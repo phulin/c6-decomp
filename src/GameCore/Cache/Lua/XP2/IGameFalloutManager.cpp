@@ -5,6 +5,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP2/IGameFalloutManager.cpp.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -34,10 +35,7 @@ void IGameFalloutManager::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// Linux XP2 RVA 0x2812650
-int32 IGameFalloutManager::lGetReactorCount(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::Fallout::Manager::GetReactorCount);
-}
+
 
 } // namespace GameCore::Cache::Lua::XP2
 

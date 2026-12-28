@@ -28,8 +28,7 @@ void IMapStartPositioner::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetOceanStartTile, "GetOceanStartTile");
 }
 
-// Linux XP2 RVA 0x2ce93e0
-const char * IMapStartPositioner::GetInstanceName() { return "StartPositioner"; }
+
 
 // Linux XP2 RVA 0x2cccb70
 int32 IMapStartPositioner::lDivideMapIntoMajorRegions(lua_State* L) {
@@ -217,10 +216,7 @@ int32 IMapStartPositioner::lGetMinorCivStartPlots(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2ccca40
-Map::StartPositioner* IMapStartPositioner::GetInstance(lua_State*, int) {
-    return &Context::Globals::EditMap()->GetStartPositioner();
-}
+
 
 // Linux XP2 RVA 0x2ccd490
 int32 IMapStartPositioner::lGetTotalOceanStartCandidates(lua_State* L) {

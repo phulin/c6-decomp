@@ -4,14 +4,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2a81a60
-AutoVariableString GovernmentTypeSlotModifier::toString() const {
-    AutoVariableString text;
-    text.reserve(0x20);
-    text.sprintf("Govt Type: %i, SlotType: %i, Delta: %i",
-        m_eGovernmentType, m_eSlotType, m_iDelta);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

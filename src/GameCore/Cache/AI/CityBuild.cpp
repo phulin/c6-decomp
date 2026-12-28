@@ -7,9 +7,7 @@
 #include "GameCore/Cache/City/Instance.hpp"
 #include "au/GameCore/Cache/AI/CityBuild.cpp.h"
 
-// Linux XP2 RVA 0x2705db0
-void GameCore::Cache::AI::CityBuild::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::AI {
 

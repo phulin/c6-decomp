@@ -186,12 +186,7 @@ void TechTreeAnalysis::Evaluate() {
     m_fullValue = m_value;
 }
 
-// Linux XP2 RVA 0x21843a0
-void TechTreeAnalysis::Reset() {
-    m_turnsToResearch = -1;
-    m_units.clear();
-    m_buildings.clear();
-}
+
 
 
 

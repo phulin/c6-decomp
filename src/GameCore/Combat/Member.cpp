@@ -15,14 +15,11 @@ Member::PreviewText::PreviewText(GameCore::Combat::Member::PreviewTextType eType
 
 } // namespace GameCore::Combat
 
-// Linux XP2 RVA 0x28e3cd0
-GameCore::CombatSubTypes GameCore::Combat::Member::GetCombatSubType() const { return m_eCombatSubType; }
 
-// Linux XP2 RVA 0x28e3d50
-void GameCore::Combat::Member::SetCombatSubType(GameCore::CombatSubTypes value) { this->m_eCombatSubType = value; }
 
-// Linux XP2 RVA 0x28e3ce0
-GameCore::EraTypes GameCore::Combat::Member::GetEra() const { return m_eEra; }
+
+
+
 
 
 
@@ -44,35 +41,6 @@ namespace GameCore::Combat {
 
 
 
-// Linux XP2 RVA 0x28e3e60
-void Member::SetID(const Player::ComponentID& id) { m_ID = id; }
-
-// Linux XP2 RVA 0x28e3d10
-void Member::SetID(const Player::ComponentID* pid) { if (pid) m_ID = *pid; }
-
-// Linux XP2 RVA 0x28e3e70
-void Member::SetLocation(const PlotCoord& kLocation) { m_kLocation = kLocation; }
-
-// Linux XP2 RVA 0x28e3d20
-void Member::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kLocation = *pkLocation; }
-
-
-
-// Linux XP2 RVA 0x26acdf0
-Member::PreviewText* Member::FindPreviewText(Member::PreviewTextType eType) {
-    for (auto& group : m_CombatPreviewText)
-        if (group.eType == eType) return &group;
-    return nullptr;
-}
-
-
-
-
-
-
-
-// Linux XP2 RVA 0x28e3c70
-int Member::GetFinalDefenseDamageTo() const { return m_iFinalDefenseDamageTo; }
 
 
 
@@ -82,8 +50,6 @@ int Member::GetFinalDefenseDamageTo() const { return m_iFinalDefenseDamageTo; }
 
 
 
-// Linux XP2 RVA 0x28e3c80
-int Member::GetMaxDefenseHitPoints() const { return m_iMaxDefenseHitPoints; }
 
 
 
@@ -91,17 +57,27 @@ int Member::GetMaxDefenseHitPoints() const { return m_iMaxDefenseHitPoints; }
 
 
 
-// Linux XP2 RVA 0x26acd50
-void Member::AddPreviewText(PreviewTextType type, const Localization::String& str) {
-    if (str.IsEmpty()) return;
-    if (auto* group = FindPreviewText(type)) {
-        group->aTextStrings.push_back(str);
-        return;
-    }
 
-    m_CombatPreviewText.push_back(static_cast<const PreviewText&>(PreviewText(type)));
-    m_CombatPreviewText.back().aTextStrings.push_back(str);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x28e27e0
 void Member::Write(::Data::TypedVariantMap & kTo) {

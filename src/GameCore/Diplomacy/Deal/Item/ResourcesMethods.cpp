@@ -8,8 +8,7 @@ namespace GameCore::Diplomacy::Deal::Item {
 // Linux XP2 RVA 0x3c00534
 uint Resources::ms_uiTypeHash = 0xc03f9783;
 
-// Linux XP2 RVA 0x2c73a10
-uint Resources::GetType() const { return ms_uiTypeHash; }
+
 
 // Linux XP2 RVA 0x2c738c0
 int Resources::GetAmount() const { return m_iAmount; }
@@ -25,8 +24,7 @@ Types Resources::GetValueCategory() const { return Types::RESOURCES; }
 // Linux XP2 RVA 0x2c72d90
 void Resources::DoTurn(uint dealId) { if (IsExpired()) Revoke(); }
 
-// Linux XP2 RVA 0x2c739f0
-ResourceTypes Resources::GetResource() const { return static_cast<ResourceTypes>(static_cast<int>(GetValueType())); }
+
 
 // Linux XP2 RVA 0x2c73800
 bool Resources::IsEquivalent(const Instance& kItem) const {

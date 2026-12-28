@@ -26,12 +26,7 @@ namespace GameCore::Pathfinder {
 
 
 
-// Linux XP2 RVA 0x26b17f0
-void ResultNode::Clear() {
-    m_iX = m_iY = -1;
-    m_xData1 = 0;
-    m_iData2 = m_iFlags = 0;
-}
+
 
 
 

@@ -40,22 +40,11 @@ namespace GameCore::Unit::Operations {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2d968a0
-void BuildDistrict::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2d968d0
-BuildDistrict * BuildDistrict::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp",
-        42, 51, 0) BuildDistrict();
-}
 
-// Linux XP2 RVA 0x2d96910
-UnitOperationTypes BuildDistrict::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
+
+
+
 
 // Linux XP2 RVA 0x2d96940
 bool BuildDistrict::ClassParameters::Write(Serialization::OStream & saveTo) const {
@@ -90,43 +79,9 @@ AutoVariableString BuildDistrict::ClassParameters::toString() const {
     return result;
 }
 
-// Linux XP2 RVA 0x2d96a50
-BuildDistrict::BuildDistrict() {
-    m_uiOperationTypeHash = Types::TypeHash::INVALID;
-}
 
-// Linux XP2 RVA 0x2d96a70
-bool BuildDistrict::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
-    const Map::Plot::Instance * pkPlot, bool, ResultsType *) const {
-    if (pkUnit->GetBuildCharges() <= 0) return false;
-    if (pkUnit->IsGreatPerson()) return false;
-    if (!pkUnit->CanMove()) return false;
 
-    const auto * district = Definitions::GetDistrictDefinitions().At(
-        static_cast<uint>(GetParameters(kRequest.pkParameters.get())->eDistrictType));
-    if (!district) return false;
 
-    const auto * prereqTech = district->GetPrereqTechReference();
-    if (prereqTech) {
-        const auto owner = pkUnit->GetOwner();
-        auto & player = Context::Globals::GetPlayer(owner);
-        const auto tech = static_cast<TechTypes>(prereqTech->GetCollectionIndex());
-        if (!player.GetTechs().HasTech(tech)) return false;
-    }
-
-    const auto * prereqCivic = district->GetPrereqCivicReference();
-    if (prereqCivic) {
-        const auto owner = pkUnit->GetOwner();
-        auto & player = Context::Globals::GetPlayer(owner);
-        const auto civic = static_cast<CivicTypes>(prereqCivic->GetCollectionIndex());
-        if (!player.GetCulture().HasCivic(civic)) return false;
-    }
-
-    const auto & builder = Context::Globals::GetMap()->GetImprovementBuilder();
-    const auto type = static_cast<DistrictTypes>(district->GetCollectionIndex());
-    const auto owner = pkUnit->GetOwner();
-    return builder.CanHaveDistrict(pkPlot, type, owner, false, false, false, false, nullptr);
-}
 
 // Linux XP2 RVA 0x2d96bd0
 void BuildDistrict::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
@@ -176,31 +131,14 @@ void BuildDistrict::Start(Unit::Instance * pkUnit, const Node & kNode, StartData
     kCallerData.bAction = true;
 }
 
-// Linux XP2 RVA 0x2d96ed0
-DistrictTypes BuildDistrict::GetRequestDistrictType(const SharedParameters::InstanceRef pkOperationRequest) {
-    return static_cast<const ClassParameters *>(pkOperationRequest.get())->eDistrictType;
-}
 
-// Linux XP2 RVA 0x2d96ee0
-void BuildDistrict::SetAsRequestDistrictType(SharedParameters::InstanceRef pkOperationRequest, DistrictTypes eDistrictType) {
-    static_cast<ClassParameters *>(pkOperationRequest.get())->eDistrictType = eDistrictType;
-}
 
-// Linux XP2 RVA 0x2d96ef0
-SharedParameters::InstanceRef BuildDistrict::MakeParameters() const {
-    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp",
-        258, 51, 0) ClassParameters());
-}
 
-// Linux XP2 RVA 0x2d97060
-BuildDistrict::ClassParameters * BuildDistrict::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2d97070
-const BuildDistrict::ClassParameters * BuildDistrict::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
+
+
+
 
 } // namespace GameCore::Unit::Operations

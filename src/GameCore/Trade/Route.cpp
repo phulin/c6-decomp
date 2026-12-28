@@ -48,8 +48,7 @@ String::Basic Route::toLogString() const {
 // Linux XP2 RVA 0x2c11a20
 GameCore::ResourceTypes GameCore::Trade::Route::GetResourceTypeAttached() const { return m_eResourceType; }
 
-// Linux XP2 RVA 0x2c11a30
-int GameCore::Trade::Route::GetResourceAmountAttached() const { return m_iResourceQuantity; }
+
 
 
 
@@ -121,24 +120,9 @@ FixedPoint Route::GetDestinationYieldAmount(YieldTypes yield) const {
     return Rules::Economic::Get().CalculateTradeRouteDestinationYield(m_Origin, m_Destination, yield, m_eResourceType, false);
 }
 
-// Linux XP2 RVA 0x2c11d00
-FixedPoint Route::GetDestinationYieldBonus(YieldTypes yield) const {
-    FixedPoint bonus(0);
-    const auto index = static_cast<unsigned>(yield);
-    if (index < m_axDestinationYields.size()) bonus += m_axDestinationYields[index];
-    return bonus;
-}
 
-// Linux XP2 RVA 0x2c11a50
-AutoVariableString Route::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_iID = %i, m_iStartTurn = %i, m_kTraderUnit.GetOwner() = %i, m_kTraderUnit.GetID() = %i, m_eResourceType = %i, m_iResourceQuantity = %i, m_Origin.GetOwner() = %i, m_Origin.GetID() = %i, m_Destination.GetOwner() = %i, m_Destination.GetID() = %i",
-        m_iID, m_iStartTurn, m_kTraderUnit.GetOwner(), m_kTraderUnit.GetID(), m_eResourceType,
-        m_iResourceQuantity, m_Origin.GetOwner(), m_Origin.GetID(), m_Destination.GetOwner(),
-        m_Destination.GetID());
-    return text;
-}
+
+
 
 } // namespace GameCore::Trade
 

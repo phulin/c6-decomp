@@ -25,8 +25,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ce9dd0
-const char * IGameClimate::GetInstanceName() { return "GameClimate"; }
+
 
 // Linux XP2 RVA 0x2cb5610
 void IGameClimate::RegisterMembers(lua_State* L) {

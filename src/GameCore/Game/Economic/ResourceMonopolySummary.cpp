@@ -6,13 +6,7 @@ namespace GameCore::Game::Economic {
 
 
 
-// Linux XP2 RVA 0x264d060
-AutoVariableString ResourceMonopolySummary::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_ePlayer=%i, m_iResourceAmount=%i", m_ePlayer, m_iResourceAmount);
-    return text;
-}
+
 
 } // namespace GameCore::Game::Economic
 

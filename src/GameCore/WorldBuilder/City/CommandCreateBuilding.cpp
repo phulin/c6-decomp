@@ -3,6 +3,7 @@
 #include "GameCore/Functions.hpp"
 #include "GameCore/Requirements/Results.hpp"
 #include "GameCore/WorldBuilder/City/CommandCreateBuilding.hpp"
+#include "au/GameCore/WorldBuilder/City/CommandCreateBuilding.cpp.h"
 
 namespace GameCore::WorldBuilder::City {
 
@@ -11,10 +12,7 @@ const char * CommandCreateBuilding::GetName() const {
     return "City Create Building";
 }
 
-// Linux XP2 RVA 0x2d5a8d0
-uint CommandCreateBuilding::GetType() const {
-    return 0x5d2ccbe4;
-}
+
 
 } // namespace GameCore::WorldBuilder::City
 

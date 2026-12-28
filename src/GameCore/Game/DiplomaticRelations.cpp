@@ -70,9 +70,7 @@
 #include <cstdio>
 #include <cstdlib>
 
-// Linux XP2 RVA 0x2982690
-void GameCore::Game::DiplomaticRelations::Reset() {
-}
+
 
 // The two grievance queries at 0x2985240 have no exception cleanup.
 template const bool& FAutoVariable<bool, GameCore::Player::Diplomacy>::get() const;
@@ -792,13 +790,7 @@ void DiplomaticRelations::SetSharesSuzerain(GameCore::PlayerTypes a, GameCore::P
         LogDiplomaticEvent(a, b, "No longer shares Suzerain", "");
 }
 
-// Linux XP2 RVA 0x2985050
-void DiplomaticRelations::SetAllianceModifierAmount(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
-                                                     GameCore::AllianceTypes alliance, int amount) {
-    auto & relationship = GetSymmetricDeal(a, b, m_AmountOfAlliance.edit());
-    relationship.Value = alliance;
-    relationship.GameTurn = amount;
-}
+
 
 // Linux XP2 RVA 0x29850e0
 void DiplomaticRelations::ChangeGrievanceAndTension(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
@@ -1271,15 +1263,9 @@ GameCore::AllianceTypes DiplomaticRelations::GetAllianceType(GameCore::PlayerTyp
     return a == b ? static_cast<GameCore::AllianceTypes>(-1) : GetSymmetricDealValue(a, b, m_TypeofAlliance.get());
 }
 
-// Linux XP2 RVA 0x29850a0
-int DiplomaticRelations::GetAllianceModifierAmount(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a == b ? 0 : GetSymmetricDealGameTurn(a, b, m_AmountOfAlliance.get());
-}
 
-// Linux XP2 RVA 0x29850c0
-GameCore::AllianceTypes DiplomaticRelations::GetAllianceModifierType(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a == b ? static_cast<GameCore::AllianceTypes>(-1) : GetSymmetricDealValue(a, b, m_AmountOfAlliance.get());
-}
+
+
 
 // Linux XP2 RVA 0x2984670
 bool DiplomaticRelations::IsInDefensivePact(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
@@ -1323,20 +1309,14 @@ bool DiplomaticRelations::SharesSuzerain(GameCore::PlayerTypes a, GameCore::Play
     return a == b || GetSymmetricDealValue(a, b, m_SharesSuzerain.get());
 }
 
-// Linux XP2 RVA 0x2985030
-int DiplomaticRelations::GetSharesSuzerainTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a == b ? -1 : GetSymmetricDealGameTurn(a, b, m_SharesSuzerain.get());
-}
+
 
 // Linux XP2 RVA 0x2985b70
 int DiplomaticRelations::GetTensionScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
     return a == b ? 0 : GetSymmetricDealValue(a, b, m_TensionScore.get());
 }
 
-// Linux XP2 RVA 0x2985b90
-int DiplomaticRelations::GetLastTensionIncreaseTurn(GameCore::PlayerTypes a, GameCore::PlayerTypes b) const {
-    return a == b ? -1 : GetSymmetricDealGameTurn(a, b, m_TensionScore.get());
-}
+
 
 } // namespace GameCore::Game
 

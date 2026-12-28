@@ -600,20 +600,7 @@ bool Builder::RestoreVisualState() {
     return true;
 }
 
-// Linux XP2 RVA 0x2a3d150
-bool Builder::RestoreVisibility(const GameCore::Map::Plot::Instance* pkPlot) {
-    const auto improvement = pkPlot->GetImprovementType();
-    if (improvement == static_cast<GameCore::ImprovementTypes>(-1)) return true;
-    auto& visibility = Context::Globals::EditMap()->GetPlayerVisibility();
-    if (visibility.AreVisibilityUpdateMessagesDisabled()) return true;
-    const auto observer = Context::Globals::GetLocalObserver();
-    if (visibility.GetRevealedImprovementType(observer, pkPlot->GetIndex()) == improvement) {
-        Reporting::Event::Send(0xf391d7b3, pkPlot->GetLocation(),
-            static_cast<int>(visibility.GetVisibility(Context::Globals::GetLocalObserver())
-                .GetRevealedState(pkPlot->GetIndex())));
-    }
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2a3d210
 bool Builder::RestoreVisibility() {
@@ -1383,18 +1370,6 @@ void Builder::SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::P
 
 namespace GameCore::Map::Improvement {
 
-// Linux XP2 RVA 0x2a3d000
-int Builder::GetNumImprovements(ImprovementTypes improvement, PlayerTypes player, ResourceTypes resource) const {
-    const auto* map = Context::Globals::GetMap();
-    int count = 0;
-    for (int i = 0; i < map->GetPlotCount(); ++i) {
-        const auto* plot = map->GetPlotUnchecked(i);
-        if (player != PlayerTypes::NO_PLAYER && plot->GetOwner() != player) continue;
-        if (resource != ResourceTypes::NO_RESOURCE &&
-            Resource::Manager::GetVisibleResource(player, plot->GetResourceType()) != resource) continue;
-        if (plot->GetImprovementType() == improvement) ++count;
-    }
-    return count;
-}
+
 
 } // namespace GameCore::Map::Improvement

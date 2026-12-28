@@ -65,20 +65,11 @@ template void Vector<GameCore::AI::Planning::Instance::MoveInformation, LinearAl
 
 namespace GameCore::AI::Planning {
 
-// Linux XP2 RVA 0x21b7a00
-Instance::~Instance() {
-    m_availablePlots.clear();
-}
 
-// Linux XP2 RVA 0x21b7c20
-void Instance::Reinitialize(const GameCore::AI::Targets & targets, int) {
-    // XP2 retains the original search horizon and allocation.
-    m_availablePlots.clear();
-    SetupTargets(targets);
-}
 
-// Linux XP2 RVA 0x21b9d80
-const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
+
+
+
 
 // Linux XP2 RVA 0x21b8910
 bool Instance::CanReach(const GameCore::PlotCoord & location, uint numTurns, bool movesRemain,
@@ -149,17 +140,11 @@ const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo
 
 namespace GameCore::AI::Planning {
 
-// Linux XP2 RVA 0x21b88f0
-bool Instance::IsUnit(GameCore::IDType id) const {
-    return m_unit->GetID() == id;
-}
+
 
 } // namespace GameCore::AI::Planning
 
-// Linux XP2 RVA 0x21b8d50
-bool GameCore::AI::Planning::Manager::IsInitialized() const {
-    return m_Initialized;
-}
+
 
 // Linux XP2 RVA 0x21b8d60
 void GameCore::AI::Planning::Manager::Uninitialize() {

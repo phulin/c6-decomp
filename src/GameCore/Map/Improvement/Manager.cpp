@@ -5,10 +5,7 @@
 
 namespace GameCore::Map::Improvement {
 
-// Linux XP2 RVA 0x2a3e8e0
-void Manager::Initialize() {
-    GetPropertyValueManager()->RegisterKey("Improvement");
-}
+
 
 } // namespace GameCore::Map::Improvement
 
@@ -16,9 +13,6 @@ void Manager::Initialize() {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a3e900
-Data::TypedVariantManager * Improvement::Manager::GetPropertyValueManager() {
-    return Map::GetInstance().GetPropertyValueManager();
-}
+
 
 } // namespace GameCore::Map

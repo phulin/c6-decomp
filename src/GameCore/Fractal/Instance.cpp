@@ -23,23 +23,12 @@ GameCore::Fractal::Instance::Instance() {
     m_iFracXExp = -1;
 }
 
-// Linux XP2 RVA 0x2d32b00
-void GameCore::Fractal::Instance::Destroy() {
-}
+
 
 namespace GameCore::Fractal {
 
 
-// Linux XP2 RVA 0x2d32b10
-void Instance::Reset() {
-    m_iFracYExp = -1;
-    m_iXs = -1;
-    m_iYs = -1;
-    m_iFlags = 0;
-    m_iFracX = -1;
-    m_iFracY = -1;
-    m_iFracXExp = -1;
-}
+
 
 // Linux XP2 RVA 0x2d32b30
 void Instance::Initialize(int iNewXs, int iNewYs, int iGrain, GameCore::Random& random,
@@ -175,14 +164,7 @@ void Instance::InitializeInternal(int iNewXs, int iNewYs, int iGrain,
     }
 }
 
-// Linux XP2 RVA 0x2d33430
-void Instance::InitializeHinted(int iNewXs, int iNewYs, int iGrain,
-                                GameCore::Random& random, byte* pbyHints,
-                                int iHintsLength, int iFlags, Instance* pRifts,
-                                int iFracXExp, int iFracYExp) {
-    InitializeInternal(iNewXs, iNewYs, iGrain, random, pbyHints, iHintsLength,
-                       iFlags & ~8, pRifts, iFracXExp, iFracYExp);
-}
+
 
 // Linux XP2 RVA 0x2d33470
 void Instance::TectonicAction(Instance* pRifts) {
@@ -252,12 +234,7 @@ int Instance::GetHeightFromPercent(int iPercent) {
     return iProbe;
 }
 
-// Linux XP2 RVA 0x2d33810
-int Instance::YieldX(int iBadX) {
-    if (iBadX < 0) return iBadX + m_iFracX;
-    if (iBadX >= m_iFracX) return iBadX - m_iFracX;
-    return iBadX;
-}
+
 
 // Linux XP2 RVA 0x2d33830
 void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
@@ -353,5 +330,5 @@ void Instance::RidgeBuilder(GameCore::Random& random, int iNumVoronoiSeeds,
 } // namespace GameCore::Fractal
 
 namespace GameCore::Fractal {
-Instance::~Instance() = default;
+
 }

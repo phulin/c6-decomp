@@ -63,9 +63,7 @@
 #include "GameCore/PlotCoordXY.inl"
 #include "au/GameCore/Rules/Espionage/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2be6310
-void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Espionage {
 
@@ -80,18 +78,15 @@ bool Instance::IsFinalKindOf(uint type) const {
     return type == 0x34668093;
 }
 
-// Linux XP2 RVA 0x2be62f0
-void Instance::Write(::Serialization::OStream &) {}
 
-// Linux XP2 RVA 0x2bea510
-uint Instance::GetID() const { return 0x34668093; }
+
+
 
 } // namespace GameCore::Rules::Espionage
 
 namespace GameCore::Rules::Espionage {
 
-// Linux XP2 RVA 0x2be62b0
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 } // namespace GameCore::Rules::Espionage
 

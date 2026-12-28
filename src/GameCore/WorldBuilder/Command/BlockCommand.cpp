@@ -1,4 +1,5 @@
 #include "GameCore/WorldBuilder/Command/BlockCommand.hpp"
+#include "au/GameCore/WorldBuilder/Command/BlockCommand.cpp.h"
 
 namespace GameCore::WorldBuilder::Command {
 
@@ -12,9 +13,6 @@ const char * BlockCommand::GetName() const {
     return "Block Command";
 }
 
-// Linux XP2 RVA 0x2d5d6f0
-uint BlockCommand::GetType() const {
-    return 0x16244647;
-}
+
 
 } // namespace GameCore::WorldBuilder::Command

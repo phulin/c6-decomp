@@ -387,17 +387,9 @@ RockBandResultTypes Tourism::GetConcertResult(Unit::Instance * pkBand) {
     return static_cast<RockBandResultTypes>(aWeightedResults.ChooseByWeight(&rndFcn, "Rolling Concert Result"));
 }
 
-// Linux XP2 RVA 0x2bf3670
-int Tourism::CalculateTourismBonusYield(int tourism, int modifier) {
-    return static_cast<int>(static_cast<uint>(tourism) * (100u + modifier)) / 100;
-}
 
-// Linux XP2 RVA 0x2bf3a30
-int Tourism::ComputeDieRollModifier(const Unit::Instance* band, const PlotCoord& location) {
-    if (!band->GetPlot()) return 0;
-    Context::Globals::GetPlayer(band->GetOwner());
-    return CalculateLevel(band, location) - 1;
-}
+
+
 
 // Linux XP2 RVA 0x2bf3a70
 int Tourism::GetNumRollsForResult(int low, int high) {

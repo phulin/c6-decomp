@@ -25,19 +25,9 @@ void CityGold::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c7bc80
-unsigned int CityGold::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c7bc90
-unsigned int CityGold::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -81,14 +71,12 @@ bool CityGold::CanPlaceUnit(unsigned int unitHash) {
     return m_pkGold ? m_pkGold->CanPlaceUnitByHash(unitHash) : m_pkCacheGold->CanPlaceUnit(unitHash);
 }
 
-// Linux XP2 RVA 0x2c7bc20
-void CityGold::FillCache(GameCore::CityGold::Reflection::Constants1 *) {}
 
-// Linux XP2 RVA 0x2c7bc30
-void CityGold::FillCache(GameCore::CityGold::Reflection::Variants1 *, bool) {}
+
+
 
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-CityGold::~CityGold() = default;
+
 }

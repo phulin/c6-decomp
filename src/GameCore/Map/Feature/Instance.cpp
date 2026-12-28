@@ -8,10 +8,7 @@ namespace GameCore::Map {
 
 
 
-// Linux XP2 RVA 0x2c8af80
-bool Feature::Instance::IsValid() const {
-    return m_pkOwner != nullptr;
-}
+
 
 // Linux XP2 RVA 0x293b370
 GameCore::FeatureTypes Feature::Instance::GetType() const {

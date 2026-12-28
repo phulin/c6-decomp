@@ -1,5 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Shared/GameSummaryRepository.inl"
+#include "au/GameCore/Shared/GameSummaryRepository.cpp.h"
 
 namespace GameCore::Shared {
 
@@ -153,9 +154,6 @@ GameCore::FixedPoint GameSummaryRepository::SumTurnDataForPlayer(uint index, uin
     return sum;
 }
 
-// Linux XP2 RVA 0x2d3c7d0
-uint GameSummaryRepository::GetMomentCount() const {
-    return unsigned(m_Moments.size());
-}
+
 
 } // namespace GameCore::Shared

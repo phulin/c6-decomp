@@ -58,9 +58,7 @@ Denounce* Denounce::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, const
 // Linux XP2 RVA 0x2919990
 void Denounce::Register() { Manager::Register(Types::Type::DENOUNCE, &Denounce::Create); }
 
-// Linux XP2 RVA 0x2919720
-Denounce::Denounce(Types::Type eType)
-    : Instance(eType) {}
+
 
 // Linux XP2 RVA 0x2919820
 bool Denounce::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {

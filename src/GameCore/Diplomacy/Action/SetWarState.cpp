@@ -23,9 +23,7 @@ namespace GameCore::Diplomacy::Action {
 // Linux XP2 RVA 0x29109f0
 bool SetWarState::IsValid() const { return true; }
 
-// Linux XP2 RVA 0x29105a0
-SetWarState::SetWarState(Types::Type eType)
-    : Instance(eType), m_eWarType(WarTypes::NO_WAR), m_bIsJointWar(false) {}
+
 
 // Linux XP2 RVA 0x29105d0
 void SetWarState::ToVariants(::Data::TypedVariantMap & fields) const {

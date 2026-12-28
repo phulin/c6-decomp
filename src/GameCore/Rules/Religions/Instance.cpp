@@ -5,9 +5,7 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Religions/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2bf2250
-void GameCore::Rules::Religions::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Religions {
 
@@ -17,13 +15,11 @@ bool Instance::IsKindOf(uint type) const { return type == 0 || type == GetID(); 
 // Linux XP2 RVA 0x2bf21e0
 bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
 
-// Linux XP2 RVA 0x2bf22b0
-uint Instance::GetID() const { return 0x64423157; }
+
 
 } // namespace GameCore::Rules::Religions
 
-// Linux XP2 RVA 0x2bf2230
-void GameCore::Rules::Religions::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Religions {
 
@@ -42,8 +38,7 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2bf21b0
 Instance& Get() { return *ms_pkInstance; }
 
-// Linux XP2 RVA 0x2bf21f0
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2bf2220
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }

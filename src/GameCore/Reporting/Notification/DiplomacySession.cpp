@@ -22,8 +22,7 @@
 #include "Platform/Memory.hpp"
 #include "au/GameCore/Reporting/Notification/DiplomacySession.cpp.h"
 
-// Linux XP2 RVA 0x2d2bb10
-GameCore::Reporting::Notification::DiplomacySession::DiplomacySession() : Instance(GameCore::Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) {}
+
 
 // Linux XP2 RVA 0x2d2bf30
 bool GameCore::Reporting::Notification::DiplomacySession::IsDuplicate(const GameCore::Reporting::Notification::Instance &) const { return false; }
@@ -48,11 +47,7 @@ void DiplomacySession::Initialize(Notifications::Types eType, PlayerTypes ePlaye
     m_kTarget = Player::ComponentID(GetOtherPlayer(), 0, Player::ComponentID::PLAYER);
 }
 
-// Linux XP2 RVA 0x2d2bda0
-Diplomacy::Statement::Types::Type DiplomacySession::GetStatementType() const {
-    const auto* value = m_kParameters.FindVariant(0xbaef29be);
-    return Diplomacy::Statement::Types::Type(value ? uint(*value) : uint(-1));
-}
+
 
 // Linux XP2 RVA 0x2d2c450
 void DiplomacySession::Register() {

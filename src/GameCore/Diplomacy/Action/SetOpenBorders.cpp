@@ -88,9 +88,7 @@ SetOpenBorders * SetOpenBorders::Create(PlayerTypes eFromPlayer,
     return action;
 }
 
-// Linux XP2 RVA 0x290fcb0
-SetOpenBorders::SetOpenBorders(Types::Type eType)
-    : Instance(eType), m_bState(false) {}
+
 
 // Linux XP2 RVA 0x2910110
 void SetOpenBorders::Register() {

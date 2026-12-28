@@ -79,8 +79,6 @@ ACTION_STATE ReservePlotNode::Update(NodeData& data, ACTION_STATE, bool,
     return ACTION_STATE::BT_FAILURE;
 }
 
-// Linux XP2 RVA 0x26e00b0
-void ReservePlotNode::Execute(GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::BehaviorTree &, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance &) {
-}
+
 
 } // namespace GameCore::AI::BehaviorTree

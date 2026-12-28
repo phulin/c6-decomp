@@ -30,10 +30,7 @@
 
 namespace GameCore::GameSummary {
 
-// Linux XP2 RVA 0x2645830
-GameCore::GameSummary::Repository & Instance::EditRepository() {
-    return m_Repository;
-}
+
 
 // Linux XP2 RVA 0x2a21ee0
 Instance::Instance(GameCore::Game::Instance * pkParent)
@@ -327,10 +324,7 @@ void Instance::Initialize() {
     for (auto& type : types) type->Initialize(this);
 }
 
-// Linux XP2 RVA 0x2a22890
-void Instance::Listen(GameCore::Message::Handle handle) {
-    m_SignalHandles.push_back(std::move(handle));
-}
+
 
 // Linux XP2 RVA 0x2a22ae0
 void Instance::InitializeExistingGame() {
@@ -580,11 +574,7 @@ void Instance::OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCo
 
 
 
-// Linux XP2 RVA 0x2a243d0
-void Instance::OnCityRazed(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance * city) {
-    if (m_pkParent && city)
-        m_OldRepository.AddValueToDataSet(m_TotalCitiesDestroyedDataSet, uint(previousOwner), m_pkParent->GetCurrentGameTurn(), 1);
-}
+
 
 // Linux XP2 RVA 0x2a24440
 void Instance::OnWarDeclared(GameCore::Player::Instance * attacker, GameCore::Player::Instance * defender, GameCore::WarTypes warType) {
@@ -618,17 +608,9 @@ void Instance::OnCombatOccurred(const GameCore::Combat::Results & combatResult) 
     }
 }
 
-// Linux XP2 RVA 0x2a24720
-void Instance::OnReligionFounded(GameCore::PlayerTypes player, GameCore::ReligionTypes religionType) {
-    if (m_pkParent)
-        m_OldRepository.AddValueToDataSet(m_TotalReligionsFoundedDataSet, uint(player), m_pkParent->GetCurrentGameTurn(), 1);
-}
 
-// Linux XP2 RVA 0x2a24780
-void Instance::OnPantheonFounded(GameCore::PlayerTypes player, GameCore::BeliefTypes belief) {
-    if (m_pkParent)
-        m_OldRepository.AddValueToDataSet(m_TotalPantheonsFoundedDataSet, uint(player), m_pkParent->GetCurrentGameTurn(), 1);
-}
+
+
 
 
 
@@ -660,108 +642,48 @@ GameCore::FixedPoint Instance::SumTurnDataForPlayer(GameCore::PlayerTypes player
     return m_OldRepository.SumTurnDataForPlayer(dataSet, unsigned(player), turn);
 }
 
-// Linux XP2 RVA 0x2c891f0
-GameCore::GameSummary::DataSetType Instance::GetDataSetCulture() const {
-    return m_CultureDataSet;
-}
 
-// Linux XP2 RVA 0x2c89200
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalGold() const {
-    return m_TotalGoldDataSet;
-}
 
-// Linux XP2 RVA 0x2c89210
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCitiesBuilt() const {
-    return m_TotalCitiesBuiltDataSet;
-}
 
-// Linux XP2 RVA 0x2c89220
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalDistrictsBuilt() const {
-    return m_TotalDistrictsBuiltDataSet;
-}
 
-// Linux XP2 RVA 0x2c89230
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalWondersBuilt() const {
-    return m_TotalWondersBuiltDataSet;
-}
 
-// Linux XP2 RVA 0x2c89240
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalBuildingsBuilt() const {
-    return m_TotalBuildingsBuiltDataSet;
-}
 
-// Linux XP2 RVA 0x2c89250
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCitiesCaptured() const {
-    return m_TotalCitiesCapturedDataSet;
-}
 
-// Linux XP2 RVA 0x2c89260
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCitiesLost() const {
-    return m_TotalCitiesLostDataSet;
-}
 
-// Linux XP2 RVA 0x2c89270
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCitiesDestroyed() const {
-    return m_TotalCitiesDestroyedDataSet;
-}
 
-// Linux XP2 RVA 0x2c89280
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalWarsDeclared() const {
-    return m_TotalWarsDeclaredDataSet;
-}
 
-// Linux XP2 RVA 0x2c89290
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalWarsAgainstPlayer() const {
-    return m_TotalWarsAgainstPlayerDataSet;
-}
 
-// Linux XP2 RVA 0x2c892a0
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalWarsWon() const {
-    return m_TotalWarsWonDataSet;
-}
 
-// Linux XP2 RVA 0x2c892b0
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalCombats() const {
-    return m_TotalCombatsDataSet;
-}
 
-// Linux XP2 RVA 0x2c892c0
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalUnitsDestroyed() const {
-    return m_TotalUnitsDestroyedDataSet;
-}
 
-// Linux XP2 RVA 0x2c892d0
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalPlayerUnitsDestroyed() const {
-    return m_TotalPlayerUnitsDestroyedDataSet;
-}
 
-// Linux XP2 RVA 0x2c892e0
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalReligionsFounded() const {
-    return m_TotalReligionsFoundedDataSet;
-}
 
-// Linux XP2 RVA 0x2c892f0
-GameCore::GameSummary::DataSetType Instance::GetDataSetTotalPantheonsFounded() const {
-    return m_TotalPantheonsFoundedDataSet;
-}
 
-// Linux XP2 RVA 0x2c89300
-GameCore::GameSummary::DataSetType Instance::GetDataSetGreatPeopleEarned() const {
-    return m_GreatPeopleEarnedDataSet;
-}
 
-// Linux XP2 RVA 0x2cc0300
-const GameCore::Shared::GameSummaryRepository & Instance::GetOldRepository() const {
-    return m_OldRepository;
-}
 
-// Linux XP2 RVA 0x2cc3220
-GameCore::GameSummary::Repository & Instance::GetRepository() {
-    return m_Repository;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::GameSummary
 
 namespace GameCore::GameSummary {
-Instance::~Instance() = default;
+
 }

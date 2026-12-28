@@ -146,10 +146,7 @@ void SparseComponentIDGrid::Clear(int x, int y) {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a4df00
-SparseComponentIDGrid::SparseComponentIDGrid()
-    : m_uiWidth(0), m_uiHeight(0), m_uiMaxIndex(0), m_uiNumAllocated(0),
-      m_paEntries(nullptr), m_pkAllocator(nullptr) {}
+
 
 // Linux XP2 RVA 0x2a4df10
 SparseComponentIDGrid::SparseComponentIDGrid(

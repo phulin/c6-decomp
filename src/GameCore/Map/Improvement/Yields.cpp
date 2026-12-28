@@ -448,24 +448,7 @@ int Yields::GetYieldFromAdjacentDistrict(int amount, const GameCore::Map::Plot::
     return total;
 }
 
-// Linux XP2 RVA 0x2a3fc60
-GameCore::FixedPoint Yields::GetPlayerBonusYieldFromModifiers(GameCore::ImprovementTypes improvement, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes yield) const {
-    GameCore::FixedPoint total(0);
-    auto * game = Context::Globals::GetGame();
-    if (game) {
-        auto * effects = game->GetGameEffects();
-        if (effects) {
-            auto & plotYields = effects->GetPlotYields();
-            const auto cityID = plot->GetCityAttributes().GetOwningCity();
-            const auto * city = GameCore::City::CManager::GetCity(cityID);
-            const unsigned int handle = plotYields.AddPlotYields(plot, city, improvement);
-            const auto * data = plotYields.GetPlotYields(handle);
-            total += GameCore::FixedPoint(data->GetPlotYield(yield));
-            plotYields.RemovePlotYields(handle);
-        }
-    }
-    return total;
-}
+
 
 // Linux XP2 RVA 0x2a3fd30
 GameCore::FixedPoint Yields::GetPlayerBonusTechYieldFrom(GameCore::PlayerTypes player, GameCore::ImprovementTypes improvement, GameCore::YieldTypes yield) const {

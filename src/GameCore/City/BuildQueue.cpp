@@ -515,13 +515,9 @@ GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverDistrictPro
     return multiplier;
 }
 
-// Linux XP2 RVA 0x284de90
-void GameCore::City::BuildQueue::DoFoundCity() {
-}
 
-// Linux XP2 RVA 0x285ce20
-void GameCore::City::BuildQueue::RestoreVisibility() {
-}
+
+
 
 namespace GameCore::City {
 
@@ -536,10 +532,7 @@ void BuildQueue::PopFront() {
     DoNewFrontCheck();
 }
 
-// Linux XP2 RVA 0x285fe90
-bool BuildQueue::IsEmpty() {
-    return GetQueue().IsEmpty();
-}
+
 
 
 
@@ -558,24 +551,15 @@ uint BuildQueue::GetPreviousProductionTypeHash() const {
 
 
 
-// Linux XP2 RVA 0x285f5e0
-GameCore::FixedPoint BuildQueue::GetBuildingNonWonderProductionModifier() const {
-    return m_xBuildingNonWonderProductionModifier;
-}
 
 
 
 
 
-// Linux XP2 RVA 0x285f880
-GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const {
-    return m_xAdjacentCityRiverBuildingProductionMultiplier;
-}
 
-// Linux XP2 RVA 0x285f940
-GameCore::FixedPoint BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() const {
-    return m_xAdjacentCityRiverDistrictProductionMultiplier;
-}
+
+
+
 
 // Linux XP2 RVA 0x2855c90
 int BuildQueue::GetProgress(GameCore::UnitTypes eUnit) const {
@@ -597,26 +581,13 @@ int BuildQueue::GetProgress(GameCore::ProjectTypes eProject) const {
     return m_axProjectProgress[int(eProject)].AsInt();
 }
 
-// Linux XP2 RVA 0x241f940
-void BuildQueue::ChangeProductionModifier(GameCore::BuildingTypes eBuilding, int iDelta) {
-    m_axBuildingProductionMultiplier[int(eBuilding)] += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x241ff60
-void BuildQueue::ChangeProductionModifier(GameCore::UnitTypes eUnit, int iDelta) {
-    m_axUnitProductionMultiplier[int(eUnit)] += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x241fa20
-void BuildQueue::ChangeProductionModifier(GameCore::DistrictTypes eDistrict, int iDelta) {
-    m_axDistrictProductionMultiplier[int(eDistrict)] += FixedPoint(iDelta * 0.01f);
-}
 
-// Linux XP2 RVA 0x241fa80
-void BuildQueue::ChangeProductionModifier(GameCore::ProjectTypes eProject, int iDelta) {
-    if (eProject == ProjectTypes::NO_PROJECT) return;
-    m_axProjectProductionMultiplier[int(eProject)] += FixedPoint(iDelta * 0.01f);
-}
+
+
+
+
 
 
 
@@ -3619,15 +3590,9 @@ uint BuildQueue::GetCurrentProductionTypeModifier() const {
         ? static_cast<uint>(node->GetMilitaryFormationType()) : static_cast<uint>(-1);
 }
 
-// Linux XP2 RVA 0x285f600
-GameCore::FixedPoint BuildQueue::GetBuildingProductionMultiplier(GameCore::BuildingTypes eBuilding) const {
-    return m_axBuildingProductionMultiplier[int(eBuilding)];
-}
 
-// Linux XP2 RVA 0x285f640
-GameCore::FixedPoint BuildQueue::GetDistrictProductionMultiplier(GameCore::DistrictTypes eDistrict) const {
-    return m_axDistrictProductionMultiplier[int(eDistrict)];
-}
+
+
 
 // Linux XP2 RVA 0x2854680
 GameCore::FixedPoint BuildQueue::GetProjectProductionMultiplier(GameCore::ProjectTypes eProject) const {
@@ -3746,11 +3711,7 @@ int BuildQueue::GetConstructionPlot(GameCore::BuildingTypes eBuilding) const {
     return m_aiConstructionPlot[int(eBuilding)];
 }
 
-// Linux XP2 RVA 0x2858710
-void BuildQueue::SetConstructionPlot(GameCore::BuildingTypes eBuilding, int plotID) {
-    if (static_cast<uint>(eBuilding) < m_aiConstructionPlot.size())
-        m_aiConstructionPlot[int(eBuilding)] = static_cast<short>(plotID);
-}
+
 
 // Linux XP2 RVA 0x2855940
 int BuildQueue::GetZoningPlot(GameCore::DistrictTypes eDistrict) const {
@@ -3758,20 +3719,13 @@ int BuildQueue::GetZoningPlot(GameCore::DistrictTypes eDistrict) const {
     return m_aiZoningPlot[int(eDistrict)];
 }
 
-// Linux XP2 RVA 0x28587e0
-void BuildQueue::SetZoningPlot(GameCore::DistrictTypes eDistrict, int plotID) {
-    if (static_cast<uint>(eDistrict) < m_aiZoningPlot.size())
-        m_aiZoningPlot[int(eDistrict)] = static_cast<short>(plotID);
-}
 
 
 
 
 
-// Linux XP2 RVA 0x285fb30
-GameCore::FixedPoint BuildQueue::GetCorpsArmiesProductionDiscount(GameCore::UnitTypes eUnit) const {
-    return m_axCorpsArmyDiscount[int(eUnit)];
-}
+
+
 
 
 
@@ -3781,10 +3735,7 @@ void BuildQueue::SetModifierValidFeatureDistricts(GameCore::DistrictTypes eNewDi
     m_aFeatureOverrides.push_back(override);
 }
 
-// Linux XP2 RVA 0x285c180
-GameCore::City::FeatureOverrideList BuildQueue::GetModifierValidFeatureDistricts() const {
-    return m_aFeatureOverrides;
-}
+
 
 
 
@@ -4214,19 +4165,7 @@ bool BuildQueue::ProductionHashToOrderType(GameCore::HashID eProductionHash, Gam
 
 
 
-// Linux XP2 RVA 0x2850eb0
-bool BuildQueue::CheckIfBuildFinished(GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
-    const auto* node = Front();
-    if (!node) return false;
-    switch (node->eDirective) {
-    case OrderTypes::ORDER_TRAIN: return CheckIfUnitFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_CONSTRUCT: return CheckIfBuildingFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_ZONE: return CheckIfDistrictFinished(node, kCompletetionStatus);
-    case OrderTypes::ORDER_ADVANCE: return CheckIfProjectFinished(node, kCompletetionStatus);
-    default: break;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2859360
 bool BuildQueue::CheckIfProjectFinished(const GameCore::City::BuildQueueNode * pFront,
@@ -4458,11 +4397,7 @@ void BuildQueue::OnRemoveFrontEntry() {
     RemoveReservedResources(GetQueue().Front());
 }
 
-// Linux XP2 RVA 0x2852450
-GameCore::FixedPoint BuildQueue::GetUnitProductionMultiplier(GameCore::UnitTypes eUnit) const {
-    const auto base = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits().GetUnitProductionMultiplier(eUnit);
-    return base + m_axUnitProductionMultiplier[int(eUnit)];
-}
+
 
 // Linux XP2 RVA 0x2858990
 int BuildQueue::GetExtraUnitCopy(GameCore::UnitTypes eUnit) const {
@@ -4530,10 +4465,7 @@ GameCore::FixedPoint BuildQueue::GetProductionYield() const {
     return GetCity().GetYield(m_eYield);
 }
 
-// Linux XP2 RVA 0x28547b0
-GameCore::FixedPoint BuildQueue::GetProductionYield(GameCore::City::ProductionKind eProductionKind) const {
-    return GetCity().GetYield(m_eYield, eProductionKind);
-}
+
 
 // Linux XP2 RVA 0x28547f0
 void BuildQueue::SetBuildingPercentComplete(GameCore::BuildingTypes eBuilding, int iPercent) {
@@ -4772,12 +4704,7 @@ int BuildQueue::OnDistrictPillagedStateChanged(GameCore::District::Instance * pk
     return 0;
 }
 
-// Linux XP2 RVA 0x285cd30
-GameCore::DistrictTypes BuildQueue::GetRequiredDistrict(GameCore::BuildingTypes eBuildingType) {
-    const auto* def = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
-    const auto* district = def ? def->GetPrereqDistrictReference() : nullptr;
-    return district ? DistrictTypes(district->GetCollectionIndex()) : DistrictTypes::NO_DISTRICT;
-}
+
 
 // Linux XP2 RVA 0x285d2a0
 uint BuildQueue::GetConstructionLocationList(short * pkBuffer, uint uiBufferSize) const {
@@ -4809,28 +4736,9 @@ GameCore::DistrictTypes BuildQueue::GetDistrictZonedAtLocation(int iPlotIndex) c
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x284dd50
-void BuildQueue::PushFront(const GameCore::City::Operations::Operation & kNode) {
-    OnRemoveFrontEntry();
-    BuildQueueNode node;
-    CopyFromOperationNode(node, kNode);
-    GetQueue().PushFront(node);
-    m_bRequiresFrontCheck = true;
-    DoNewFrontCheck();
-}
 
-// Linux XP2 RVA 0x284ddd0
-void BuildQueue::CopyFromOperationNode(GameCore::City::BuildQueueNode & kDestNode, const GameCore::City::Operations::Operation & kSourceNode) {
-    const auto* params = Operations::Build::GetParameters(kSourceNode);
-    kDestNode.eDirective = OrderTypes(kSourceNode.eDirective);
-    kDestNode.eUnitType = params->eUnitType;
-    kDestNode.eBuildingType = params->eBuildingType;
-    kDestNode.eDistrictType = params->eDistrictType;
-    kDestNode.eProjectType = params->eProjectType;
-    kDestNode.eMilitaryFormationType = params->eMilitaryFormationType;
-    kDestNode.uiModifiers = params->uiModifiers;
-    kDestNode.kLocation = params->kLocation;
-}
+
+
 
 // Linux XP2 RVA 0x284f6e0
 void BuildQueue::CheckProduction() {
@@ -5198,8 +5106,7 @@ AutoVariableString BuildQueue::toString() const {
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x285ce10
-void GameCore::City::BuildQueue::RestoreVisualState() {}
+
 
 // Linux XP2 RVA 0x285e250
 AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::City::BuildQueue & readFrom) {

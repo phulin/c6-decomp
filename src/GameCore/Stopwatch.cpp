@@ -94,17 +94,14 @@ void Stopwatch::End() {
 
 
 
-// Linux XP2 RVA 0x2d525a0
-double Stopwatch::GetDeltaInSeconds() const { return m_dtseconds; }
 
-// Linux XP2 RVA 0x2d525b0
-void Stopwatch::SetGlobalDisabled(bool bState) { ms_bGlobalDisable = bState; }
+
+
 
 // Linux XP2 RVA 0x2d525c0
 void Stopwatch::SetGlobalEnabled(bool bState) { ms_bGlobalDisable = !bState; }
 
-// Linux XP2 RVA 0x2d525e0
-bool Stopwatch::GetGlobalDisabled() { return ms_bGlobalDisable; }
+
 
 // Linux XP2 RVA 0x2d525f0
 bool Stopwatch::GetGlobalEnabled() { return !ms_bGlobalDisable; }

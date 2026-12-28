@@ -34,12 +34,9 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Appeal/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2bd3580
-void GameCore::Rules::Appeal::Instance::InitializePostLoad() {
-}
 
-// Linux XP2 RVA 0x2bd3560
-void GameCore::Rules::Appeal::Instance::Write(::Serialization::OStream &) {}
+
+
 
 namespace GameCore::Rules::Appeal {
 
@@ -67,8 +64,7 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bd3510
 bool Instance::IsFinalKindOf(uint type) const { return type == 0x997e7b28; }
 
-// Linux XP2 RVA 0x2bd3520
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2bd3550
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }
@@ -82,8 +78,7 @@ void Instance::Uninitialize() {
     ms_pkInstance = nullptr;
 }
 
-// Linux XP2 RVA 0x2bd3de0
-uint Instance::GetID() const { return 0x997e7b28; }
+
 
 // Linux XP2 RVA 0x2bd35c0
 int Instance::GetAppeal(const GameCore::Map::Plot::Instance* plot) {

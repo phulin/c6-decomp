@@ -213,10 +213,7 @@ extern AiTargetType TARGET_LOW_PRIORITY_UNIT;
 extern AiTargetType TARGET_AIR_UNIT;
 }
 
-// Linux XP2 RVA 0x2196370
-bool GameCore::AI::Tactical::IsInitialized() const {
-    return m_Initialized;
-}
+
 
 namespace GameCore::AI {
 
@@ -260,11 +257,7 @@ void Tactical::OnTurnDeactivate(GameCore::AI::Control::ControlPriority) {
     }
 }
 
-// Linux XP2 RVA 0x2197260
-void Tactical::PlotChaseTargetMoves() {
-    GatherUnitMoveList();
-    if (m_UnitsForMove.size()) ExecuteChaseTargetMoves();
-}
+
 
 // Linux XP2 RVA 0x21a0970
 void Tactical::RemoveUnitFromTurnList(GameCore::IDType unit) {
@@ -302,10 +295,7 @@ void Tactical::RecruitUnits() {
     m_pPlayer->GetAiControlManager().GetMyUnits(m_controlId.get(), m_CurrentTurnUnits);
 }
 
-// Linux XP2 RVA 0x2196470
-void Tactical::EstablishPriorities() {
-    m_prioritizedMoves.edit().Update();
-}
+
 
 // Linux XP2 RVA 0x2196510
 void Tactical::AssignMoves() {

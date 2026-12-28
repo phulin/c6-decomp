@@ -6,13 +6,7 @@ namespace GameCore::Game::Fallout {
 
 
 
-// Linux XP2 RVA 0x29aacc0
-AutoVariableString Instance::toString() const {
-    AutoVariableString text;
-    text.reserve(0x20);
-    text.sprintf("iTurnsRemaining=%i, bPreventWork=%i", iTurnsRemaining, bPreventWork);
-    return text;
-}
+
 
 } // namespace GameCore::Game::Fallout
 

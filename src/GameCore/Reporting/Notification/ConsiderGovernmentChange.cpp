@@ -14,8 +14,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2b520
-ConsiderGovernmentChange::ConsiderGovernmentChange() : Instance(Notifications::Types::NOTIFICATION_CONSIDER_GOVERNMENT_CHANGE) {}
+
 
 // Linux XP2 RVA 0x2d2b570
 bool ConsiderGovernmentChange::IsExpired() const {

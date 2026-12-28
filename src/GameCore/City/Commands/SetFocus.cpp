@@ -28,12 +28,7 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x28194b0
-GameCore::City::Commands::SetFocus * SetFocus::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_CityFocus.cpp",
-        17, 51, 0) SetFocus();
-}
+
 
 // Linux XP2 RVA 0x2819920
 SetFocus::ClassParameters::ClassParameters() : eDirective(0), eYield(YieldTypes::NO_YIELD), bIsFavor(false) {}
@@ -77,10 +72,7 @@ void SetFocus::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x28194f0
-SetFocus::SetFocus() {
-    m_uiCommandTypeHash = Types::SET_FOCUS;
-}
+
 
 // Linux XP2 RVA 0x28196c0
 bool SetFocus::CanStart(const GameCore::City::Instance* pkCity, const GameCore::District::Instance* pkDistrict, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
@@ -99,15 +91,9 @@ bool SetFocus::UpdatesEndTurnBlockingState() const {
     return false;
 }
 
-// Linux XP2 RVA 0x2819a20
-SetFocus::ClassParameters* SetFocus::EditParameters(SharedParameters::Instance* pkParameters) const {
-    return static_cast<ClassParameters*>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2819a30
-const SetFocus::ClassParameters* SetFocus::GetParameters(const SharedParameters::Instance* pkParameters) const {
-    return static_cast<const ClassParameters*>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x2819760
 void SetFocus::SetParameters(GameCore::YieldTypes eYieldType, bool favor, SharedParameters::Instance* pkParameters) const {

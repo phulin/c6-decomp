@@ -169,17 +169,11 @@ void Resources::GetLocalResourceTypes(::Types::Vector<int, ::Types::LinearAlloc:
 
 
 
-// Linux XP2 RVA 0x28c6fb0
-int Resources::GetResourceYieldByCount(GameCore::YieldTypes eYield) const {
-    return m_aResourceYieldByCount[int(eYield)];
-}
 
 
 
-// Linux XP2 RVA 0x28c6fc0
-int Resources::GetYieldByNumberOfResources(GameCore::YieldTypes eYield) const {
-    return m_aYieldByNumberOfResources[int(eYield)];
-}
+
+
 
 // Linux XP2 RVA 0x28c6bc0
 int Resources::GetCalculatedResourceYieldByCount(GameCore::YieldTypes eYield) const {
@@ -205,8 +199,7 @@ int Resources::GetCalculatedResourceYieldByCount(GameCore::YieldTypes eYield) co
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x28c65c0
-void GameCore::City::Resources::Uninitialize() {}
+
 
 
 
@@ -216,12 +209,7 @@ namespace GameCore::City {
 
 
 
-// Linux XP2 RVA 0x28c6d10
-AutoVariableString Resources::toString() const {
-    AutoVariableString text;
-    text += "";
-    return text;
-}
+
 
 } // namespace GameCore::City
 

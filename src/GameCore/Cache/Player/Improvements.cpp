@@ -5,9 +5,7 @@
 #include "GameCore/Player/Improvements.hpp"
 #include "au/GameCore/Cache/Player/Improvements.cpp.h"
 
-// Linux XP2 RVA 0x27dca10
-void GameCore::Cache::Player::Improvements::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::Player {
 

@@ -32,19 +32,9 @@ void MapRiverManager::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8bcb0
-unsigned int MapRiverManager::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8bcc0
-unsigned int MapRiverManager::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -74,7 +64,7 @@ void * MapRiverManager::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-MapRiverManager::~MapRiverManager() = default;
+
 }
 
 namespace GameCore::Exports {

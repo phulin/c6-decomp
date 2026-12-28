@@ -6,14 +6,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2ae4910
-AutoVariableString DistrictAndBuildingsCreateUnitWithAbilityByClass::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eAbility=%i, m_eDistrict=%i, m_ePromotionClass=%i",
-        m_eAbility, m_eDistrict, m_ePromotionClass);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

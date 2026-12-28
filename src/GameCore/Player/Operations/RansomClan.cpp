@@ -43,42 +43,9 @@ extern AiEvent AI_EVENT_UNIT_CAPTURED;
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x26a63a0
-RansomClan::RansomClan() {
-    m_eOperationType = Types::TypeHash::RANSOM_CLAN;
-}
 
-// Linux XP2 RVA 0x26a63c0
-bool RansomClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
-    if (!Barbarian::Manager::Get().GetClansManager().IsActive()) return false;
 
-    const int iPlot = m_kParameters.GetVariant(0xd893a64u);
-    const auto * pkPlot = Context::Globals::GetMap()->GetPlot(iPlot);
-    if (!pkPlot) return false;
 
-    auto * pkTribe = Barbarian::Manager::Edit().GetTribeByCampLocation(pkPlot->GetLocation());
-    if (!pkTribe) return false;
-
-    auto * pkTargetUnit = pkTribe->FindFirstRansomUnit(m_ePlayer);
-    if (!pkTargetUnit) return false;
-
-    if (pkResults) {
-        const Localization::String text = GetOperationHelpText(*pkTribe);
-        Reporting::AddString(*pkResults, 0xa3540d8du, text);
-    }
-
-    auto * pkPlayer = &Context::Globals::GetPlayer(m_ePlayer);
-    const int iCost = Barbarian::Manager::Get().GetClansManager().GetRansomClanGoldCost(
-        pkTribe->GetTribeIndex(), m_ePlayer, pkTargetUnit);
-    FixedPointT<8> xGoldBalance = pkPlayer->GetTreasury().GetGoldBalance();
-    if (xGoldBalance < FixedPointT<8>(iCost)) {
-        Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
-        text << iCost;
-        Reporting::AddString(*pkResults, 0x87150719u, text);
-        return bIsExclusionTest;
-    }
-    return true;
-}
 
 // Linux XP2 RVA 0x26a6590
 void RansomClan::Start() {
@@ -139,37 +106,14 @@ void RansomClan::Start() {
         pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eRansomUnit));
 }
 
-// Linux XP2 RVA 0x26a6900
-bool RansomClan::MakeRequest(PlayerTypes ePlayer, const ParameterMap & kParameters, Request * pkRequest) const {
-    if (!pkRequest || !BaseHandler::MakeRequest(ePlayer, kParameters, pkRequest)) return false;
-    pkRequest->EditParameters() = kParameters;
-    return true;
-}
-
-// Linux XP2 RVA 0x26a6a20
-bool RansomClan::Write(::Serialization::OStream & saveTo) const {
-    return true;
-}
-
-// Linux XP2 RVA 0x26a6a30
-bool RansomClan::Read(::Serialization::IStream & loadFrom) {
-    return true;
-}
 
 
 
-// Linux XP2 RVA 0x26a6950
-Localization::String RansomClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
-    Localization::String text("LOC_UNITCOMMAND_TREAT_WITH_CLAN_RANSOM_HELP");
-    if (GameCore::Unit::Instance * pkUnit = kTribe.FindFirstRansomUnit(m_ePlayer)) {
-        const Barbarian::ClansManager & clans = Barbarian::Manager::Get().GetClansManager();
-        const int iCost = clans.GetRansomClanGoldCost(kTribe.GetTribeIndex(), m_ePlayer, pkUnit);
-        const int iPoints = std::abs(clans.GetOperationConversionPointChange(kTribe, m_eOperationType));
-        text << iCost;
-        text << pkUnit->GetDefinition()->GetName();
-        text << iPoints;
-    }
-    return text;
-}
+
+
+
+
+
+
 
 } // namespace GameCore::Player::Operations

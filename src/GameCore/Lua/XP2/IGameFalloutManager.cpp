@@ -41,10 +41,7 @@ int32 IGameFalloutManager::lGetReactorByIndex(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2ceb0b0
-int32 IGameFalloutManager::lGetReactorCount(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Game::Fallout::Manager::GetReactorCount);
-}
+
 
 // Linux XP2 RVA 0x2cead60
 void IGameFalloutManager::Register(lua_State* L) {

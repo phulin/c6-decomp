@@ -12,33 +12,9 @@
 
 namespace GameCore::Game::History {
 
-// Linux XP2 RVA 0x29e3730
-bool HeroExpired::Initialize() {
-    if (auto* game = Context::Globals::EditGame()) {
-        Listen(game->GetSignals().OnHeroExpired,
-               Message::Slot(this, &HeroExpired::OnSignal));
-    }
-    return true;
-}
 
-// Linux XP2 RVA 0x29e37a0
-void HeroExpired::OnSignal(GameCore::Unit::Instance* pkUnit,
-                           GameCore::HeroClassTypes eHeroClass) {
-    if (!pkUnit) return;
 
-    if (!Definitions::GetHeroClassDefinitions().At(static_cast<uint>(eHeroClass)))
-        return;
 
-    Player::Instance& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const MomentTypes firstMoment = MomentTypes::MOMENT_HERO_EXPIRED_FIRST;
-    const MomentTypes momentType =
-        HasMoment(firstMoment, player.GetID()) ? MomentTypes::MOMENT_HERO_EXPIRED : firstMoment;
-
-    Moment moment(momentType, player.GetID(), pkUnit->GetLocation());
-    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_HERO_CLASS,
-                        static_cast<int>(eHeroClass));
-    HandleMoment(moment);
-}
 
 } // namespace GameCore::Game::History
 

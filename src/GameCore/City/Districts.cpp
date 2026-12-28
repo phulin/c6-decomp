@@ -6,15 +6,9 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x2886de0
-const GameCore::City::Instance & Districts::GetCity() const {
-    return *m_pCity;
-}
 
-// Linux XP2 RVA 0x2886e90
-GameCore::City::Instance & Districts::EditCity() {
-    return *m_pCity;
-}
+
+
 
 } // namespace GameCore::City
 
@@ -64,13 +58,7 @@ Districts::~Districts() { DestroyAll(); }
 // Linux XP2 RVA 0x2884c70
 Districts::Districts() : m_pCity(nullptr) {}
 
-// Linux XP2 RVA 0x28b0180
-Districts& Districts::operator=(Districts&& other) {
-    m_pCity = other.m_pCity;
-    m_kDistricts.operator=(std::move(other.m_kDistricts));
-    m_iExtraDistricts = other.m_iExtraDistricts;
-    return *this;
-}
+
 
 // Linux XP2 RVA 0x2884d90
 void Districts::Initialize(GameCore::City::Instance * pCity) {
@@ -87,10 +75,7 @@ void Districts::Initialize(GameCore::City::Instance * pCity) {
 
 
 
-// Linux XP2 RVA 0x2884dd0
-const GameCore::Player::Instance & Districts::GetPlayer() const {
-    return Player::Manager::Get().GetPlayer(GetCity().GetOwner());
-}
+
 
 
 
@@ -131,15 +116,9 @@ GameCore::District::Instance * Districts::EditDistrictByID(GameCore::Player::Com
     return EditOwnerDistricts().Find(id);
 }
 
-// Linux XP2 RVA 0x28852e0
-const GameCore::Player::Districts & Districts::GetOwnerDistricts() const {
-    return GetPlayer().GetDistricts();
-}
 
-// Linux XP2 RVA 0x2884ed0
-GameCore::Player::Districts & Districts::EditOwnerDistricts() {
-    return EditPlayer().EditDistricts();
-}
+
+
 
 // Linux XP2 RVA 0x2885620
 int Districts::GetNumAllowedDistricts() const {
@@ -306,15 +285,9 @@ GameCore::City::Districts::MatchNextFunction Districts::GetMatchPillaged() const
     return [this](const District::Instance* district) { return IsPillaged(district); };
 }
 
-// Linux XP2 RVA 0x28869f0
-GameCore::City::Districts::MatchNextFunction Districts::GetMatchContaminated() const {
-    return [this](const District::Instance* district) { return IsContaminated(district); };
-}
 
-// Linux XP2 RVA 0x2886a20
-GameCore::City::Districts::MatchNextFunction Districts::GetMatchOccupiedByEnemy() const {
-    return [this](const District::Instance* district) { return IsOccupiedByEnemy(district); };
-}
+
+
 
 // Linux XP2 RVA 0x28864a0
 const GameCore::District::Instance * Districts::GetNext(GameCore::City::Districts::MatchNextFunction kFunc, uint uiWantIndex) const {
@@ -678,12 +651,7 @@ bool Districts::HasDistrictOfMilitaryDomain(GameCore::DomainTypes eDomain) const
     return false;
 }
 
-// Linux XP2 RVA 0x2885490
-AutoVariableString Districts::toString() const {
-    AutoVariableString text("m_kDistricts=");
-    text << m_kDistricts;
-    return text;
-}
+
 
 } // namespace GameCore::City
 

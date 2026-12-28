@@ -44,22 +44,11 @@ void BuildRoute::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dc5380
-BuildRoute * BuildRoute::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildRoute.cpp",
-        36, 51, 0) BuildRoute();
-}
 
-// Linux XP2 RVA 0x2dc53f0
-UnitOperationTypes BuildRoute::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dc5420
-BuildRoute::BuildRoute() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2dc5450
 bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,

@@ -1,6 +1,7 @@
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/City/Functions.hpp"
 #include "GameCore/WorldBuilder/City/CommandCreate.hpp"
+#include "au/GameCore/WorldBuilder/City/CommandCreate.cpp.h"
 
 namespace GameCore::WorldBuilder::City {
 
@@ -9,10 +10,7 @@ const char * CommandCreate::GetName() const {
     return "Create City";
 }
 
-// Linux XP2 RVA 0x2d5a800
-uint CommandCreate::GetType() const {
-    return 0x390f11b4;
-}
+
 
 } // namespace GameCore::WorldBuilder::City
 

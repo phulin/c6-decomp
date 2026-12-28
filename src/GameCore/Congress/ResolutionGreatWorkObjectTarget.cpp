@@ -59,10 +59,7 @@ void ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetStringsForUI(Pl
     }
 }
 
-// Linux XP2 RVA 0x2c61660
-void ResolutionGreatWorkObjectTarget::SubmitTarget(PlayerTypes player, const GreatWorkObjectTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5beb0
 void ResolutionGreatWorkObjectTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionGreatWorkObjectTarget::GetChosenTargetIndices(::Types::StaticArray
     return Definitions::GetGreatWorkObjectTypeDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61690
-uint ResolutionGreatWorkObjectTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_greatWorkObject);
-}
+
 
 // Linux XP2 RVA 0x2c5c180
 ::Serialization::OStream& ResolutionGreatWorkObjectTarget::Write(::Serialization::OStream& saveTo) const {

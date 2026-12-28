@@ -22,13 +22,9 @@ const uint PortalManager_CurrentVersion = 1;
 const uint AreaPortal_CurrentVersion = 2;
 }
 
-// Linux XP2 RVA 0x2bd00d0
-void GameCore::Map::Route::Manager::Uninitialize() {
-}
 
-// Linux XP2 RVA 0x2bd00e0
-void GameCore::Map::Route::Manager::Reset() {
-}
+
+
 
 #include "GameCore/Map/Functions.hpp"
 
@@ -54,15 +50,9 @@ GameCore::Map::Route::Manager & Route::Manager::Edit() {
     return *static_cast<Route::Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2bcfe60
-GameCore::Map::Route::Manager & Route::Manager::Edit(GameCore::Map::IInstance * pkParent) {
-    return *static_cast<Route::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2bcfe80
-GameCore::Map::Route::Manager & Route::Manager::Edit(GameCore::Map::IInstance & kParent) {
-    return *static_cast<Route::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2bcfea0
 void Route::Manager::RegisterComponent(
@@ -77,9 +67,7 @@ Route::Manager * Route::Manager::CreateComponent(GameCore::Map::IInstance * pkPa
         0x17c, 0x33, 0) Route::Manager(pkParent);
 }
 
-// Linux XP2 RVA 0x2bcff90
-Route::Manager::Manager(GameCore::Map::IInstance * pkParent)
-    : GameCore::Map::Component::IInstance(pkParent) {}
+
 
 // Linux XP2 RVA 0x2bd0020
 void Route::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
@@ -88,10 +76,7 @@ void Route::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
     m_kMapAreaPortals.Initialize(pkParent->GetGridWidth(), pkParent->GetGridHeight());
 }
 
-// Linux XP2 RVA 0x2bd0070
-Data::TypedVariantManager * Route::Manager::GetPropertyValueManager() {
-    return Map::GetInstance().GetPropertyValueManager();
-}
+
 
 // Linux XP2 RVA 0x2bd00f0
 bool Route::Manager::Read(Serialization::IStream & loadFrom, uint uiBlockSize) {

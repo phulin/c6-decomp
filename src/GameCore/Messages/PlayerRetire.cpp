@@ -34,8 +34,7 @@ namespace GameCore::Messages {
 
 const char* PlayerRetire::ms_szIntanceName = "PlayerRetire";
 
-// Linux XP2 RVA 0x2d270a0
-const char * PlayerRetire::GetInstanceName() { return ms_szIntanceName; }
+
 
 // Linux XP2 RVA 0x2d26fb0
 PlayerRetire::PlayerRetire()
@@ -45,12 +44,7 @@ PlayerRetire::PlayerRetire()
 PlayerRetire::PlayerRetire(GameCore::PlayerTypes ePlayer)
     : BaseMessage(HashValue, GetInstanceName()), m_ePlayer(ePlayer) {}
 
-// Linux XP2 RVA 0x2d270d0
-BaseMessage* PlayerRetire::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerRetire.h",
-                28, 51, 0) PlayerRetire();
-}
+
 
 // Linux XP2 RVA 0x2d27030
 void PlayerRetire::Execute() const {
@@ -72,8 +66,7 @@ void PlayerRetire::SetFromBufferBody(Serialization::IStream& kStream) {
 
 } // namespace GameCore::Messages
 
-// Linux XP2 RVA 0x2d27020
-void GameCore::Messages::PlayerRetire::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }
+
 
 namespace GameCore::Messages {
 

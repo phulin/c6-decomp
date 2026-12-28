@@ -14,8 +14,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d297a0
-ChooseCityProduction::ChooseCityProduction() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_CITY_PRODUCTION) {}
+
 
 // Linux XP2 RVA 0x2d297f0
 bool ChooseCityProduction::IsDuplicate(const Instance& kCompareTo) const {

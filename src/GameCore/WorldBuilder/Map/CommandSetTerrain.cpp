@@ -11,6 +11,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetTerrain.hpp"
+#include "au/GameCore/WorldBuilder/Map/CommandSetTerrain.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -19,10 +20,7 @@ const char * CommandSetTerrain::GetName() const {
     return "Change Terrain";
 }
 
-// Linux XP2 RVA 0x2d62180
-uint CommandSetTerrain::GetType() const {
-    return 0x3e84da5b;
-}
+
 
 } // namespace GameCore::WorldBuilder::Map
 

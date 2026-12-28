@@ -5,8 +5,7 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28c8b10
-const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
+
 
 } // namespace GameCore::City
 
@@ -26,10 +25,7 @@ const GameCore::City::Instance & Trade::GetCity() const { return *m_pCity; }
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Trade/Route.hpp"
 
-// Linux XP2 RVA 0x28c87e0
-int GameCore::City::Trade::GetNumForeignRoutesPassingThrough() const {
-    return m_iNumForeignRoutesPassingThrough;
-}
+
 
 namespace GameCore::City {
 
@@ -308,15 +304,7 @@ int Trade::CountIncomingRoutes() const {
     return 0;
 }
 
-// Linux XP2 RVA 0x28c8850
-AutoVariableString Trade::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_iNumForeignRoutesPassingThrough = %d, m_vbTradingPosts = ",
-        m_iNumForeignRoutesPassingThrough);
-    AutoVariable::toStringVec(text, m_vbConstructedTradingPosts);
-    return text;
-}
+
 
 } // namespace GameCore::City
 

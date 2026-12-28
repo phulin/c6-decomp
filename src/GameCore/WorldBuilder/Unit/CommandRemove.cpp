@@ -1,4 +1,5 @@
 #include "GameCore/WorldBuilder/Unit/CommandRemove.hpp"
+#include "au/GameCore/WorldBuilder/Unit/CommandRemove.cpp.h"
 
 namespace GameCore::WorldBuilder::Unit {
 
@@ -7,10 +8,7 @@ const char * CommandRemove::GetName() const {
     return "Remove Unit";
 }
 
-// Linux XP2 RVA 0x2d74410
-uint CommandRemove::GetType() const {
-    return 0x9c53a767;
-}
+
 
 } // namespace GameCore::WorldBuilder::Unit
 

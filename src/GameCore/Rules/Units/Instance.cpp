@@ -126,9 +126,7 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Units/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2bf4040
-void GameCore::Rules::Units::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Units {
 
@@ -141,20 +139,17 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bf3fd0
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xe11b4906; }
 
-// Linux XP2 RVA 0x2bf56e0
-uint Instance::GetID() const { return 0xe11b4906; }
+
 
 } // namespace GameCore::Rules::Units
 
 namespace GameCore::Rules::Units {
 
-// Linux XP2 RVA 0x2bf3fe0
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 } // namespace GameCore::Rules::Units
 
-// Linux XP2 RVA 0x2bf4020
-void GameCore::Rules::Units::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Units {
 

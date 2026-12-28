@@ -110,9 +110,7 @@ RenewAlliance* RenewAlliance::Create(PlayerTypes eFromPlayer,
     return action;
 }
 
-// Linux XP2 RVA 0x290e450
-RenewAlliance::RenewAlliance(Types::Type eType)
-    : Instance(eType), m_bState(false) {}
+
 
 // Linux XP2 RVA 0x290e880
 void RenewAlliance::Register() {

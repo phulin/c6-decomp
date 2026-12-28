@@ -39,17 +39,9 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2daf710
-void SpyGainSources::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2daf740
-SpyGainSources * SpyGainSources::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyGainSources.cpp",
-        32, 51, 0) SpyGainSources();
-}
+
+
 
 // Linux XP2 RVA 0x2daf7b0
 UnitOperationTypes SpyGainSources::GetOperationType() {

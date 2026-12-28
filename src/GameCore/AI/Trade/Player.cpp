@@ -272,11 +272,7 @@ void Player::UnlockNewRoute(GameCore::RouteTypes route) {
 namespace GameCore::AI::Trade {
 
 
-// Linux XP2 RVA 0x21b49b0
-AutoVariableString Player::toString() const {
-    AutoVariableString text("");
-    return text;
-}
+
 
 } // namespace GameCore::AI::Trade
 
@@ -287,5 +283,5 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::AI:
 }
 
 namespace GameCore::AI::Trade {
-Player::~Player() = default;
+
 }

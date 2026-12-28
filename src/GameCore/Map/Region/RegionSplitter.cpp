@@ -31,45 +31,11 @@ GameCore::Map::Region::RegionSplitter::MarkData::MarkData(uint8 mark) : mMark(ma
 
 namespace GameCore::Map::Region {
 
-// Linux XP2 RVA 0x2d064e0
-RegionSplitter::RegionSplitter(GameCore::Map::Instance *pMap)
-    : m_aStack(Platform::HeapAllocator<0, 0>()) {
-    FGXInt2 dimensions = pMap->GetGridDimensions();
-    m_pMap = pMap;
-    m_kTerrainGrid.Resize(dimensions);
-    m_kTerrainGrid.SetWrapX(m_pMap->IsWrapX());
-    m_kTempGridA.Resize(dimensions);
-    m_kTempGridA.SetWrapX(m_pMap->IsWrapX());
-    m_kTempGridB.Resize(dimensions);
-    m_kTempGridB.SetWrapX(m_pMap->IsWrapX());
-    m_aStack.resize(static_cast<size_t>(dimensions.j) * dimensions.i);
-}
 
 
 
-// Linux XP2 RVA 0x2d06b80
-void RegionSplitter::AssignAreasToContinents(
-    ::Types::ArrayWrapper<GameCore::Map::Region::AreaContinentPair> aInOutAreasToAssign,
-    const ContinentList &aContinentList) {
-    m_kTerrainGrid.SetAll(MarkData(254));
-    for (uint8 i = 0; i < aContinentList.size(); ++i) {
-        MarkContinentTiles(aContinentList[i].ContinentType, m_kTerrainGrid, i);
-    }
-    uint nSeedLocations = 0;
-    for (uint8 i = 0; i < aContinentList.size(); ++i) {
-        nSeedLocations = AppendFloodfillSeedLocationsFromMarkBoundary(
-            nSeedLocations, i, 254, m_kTerrainGrid, i);
-    }
-    ExecuteFloodfill(m_kTerrainGrid, nSeedLocations, 254);
-    for (uint i = 0; i < aInOutAreasToAssign.size(); ++i) {
-        aInOutAreasToAssign[i].eContinent = static_cast<GameCore::ContinentTypes>(-1);
-        if (!m_kTerrainGrid.IsPositionValid(aInOutAreasToAssign[i].hiCentroid)) continue;
-        uint8 iContinent = m_kTerrainGrid.GetValue(aInOutAreasToAssign[i].hiCentroid).mMark;
-        if (iContinent < aContinentList.size()) {
-            aInOutAreasToAssign[i].eContinent = aContinentList[iContinent].ContinentType;
-        }
-    }
-}
+
+
 
 // Linux XP2 RVA 0x2d06de0
 void RegionSplitter::FillRemainingLandTiles(
@@ -122,78 +88,13 @@ void RegionSplitter::FillRemainingLandTiles(
     }
 }
 
-// Linux XP2 RVA 0x2d07d30
-uint RegionSplitter::AppendFloodfillSeedLocationsFromMarkBoundary(
-    uint nStartPosition, uint8 mFirstMark, uint8 mSecondMark,
-    MarkGrid &kGrid, uint8 mMark) {
-    FGXInt2 dimensions = kGrid.GetDims();
-    FGXInt2 position;
-    position.j = 0;
-    for (; position.j < dimensions.j; ++position.j) {
-        position.i = 0;
-        for (; position.i < dimensions.i; ++position.i) {
-            if (kGrid.GetValue(position).mMark != mFirstMark) continue;
-            HEXVec_i hex = kGrid.ToHexFromGrid(position);
-            bool bBordersSecondMark = false;
-            for (uint direction = 0; direction < 6; ++direction) {
-                const HEXVec_i &translation = HEXVec_i::TRANSLATIONS[direction];
-                HEXVec_i neighbor(hex.i + translation.i, hex.j + translation.j,
-                                  hex.k + translation.k);
-                FGXInt2 neighborIndex = kGrid.ToGridFromHex(neighbor);
-                if (!kGrid.IsPositionValid(neighborIndex)) continue;
-                if (kGrid.GetValue(neighborIndex).mMark == mSecondMark) {
-                    bBordersSecondMark = true;
-                    break;
-                }
-            }
-            if (!bBordersSecondMark) continue;
-            m_aStack[nStartPosition++] = hex;
-            kGrid.GetValue(position).mMark = mMark;
-        }
-    }
-    return nStartPosition;
-}
 
 
 
-// Linux XP2 RVA 0x2d07b60
-uint RegionSplitter::ExecuteFloodfill(MarkGrid &kGrid, uint nSeedLocations, uint8 mOld) {
-    uint iStart = 0;
-    uint iEnd = nSeedLocations;
-    while (iEnd > iStart) {
-        HEXVec_i hiCurr = m_aStack[iStart];
-        ++iStart;
-        FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
-        for (uint i = 0; i < 6; ++i) {
-            HEXVec_i hiNeighbor = hiCurr + HEXVec_i::TRANSLATIONS[i];
-            FGXInt2 i2Neighbor = kGrid.ToGridFromHex(hiNeighbor);
-            if (kGrid.IsPositionValid(i2Neighbor)) {
-                MarkData &kCell = kGrid.GetValue(i2Neighbor);
-                if (kCell.mMark == mOld) {
-                    kCell.mMark = kGrid.GetValue(i2Curr).mMark;
-                    m_aStack[iEnd++] = hiNeighbor;
-                }
-            }
-        }
-    }
-    return iEnd;
-}
 
-// Linux XP2 RVA 0x2d07a60
-bool RegionSplitter::FindMark(HEXVec_i &hOut, const MarkGrid &kGrid, uint8 mMark) {
-    FGXInt2 dimensions = kGrid.GetDims();
-    FGXInt2 position;
-    position.j = 0;
-    for (; position.j < dimensions.j; ++position.j) {
-        position.i = 0;
-        for (; position.i < dimensions.i; ++position.i) {
-            if (kGrid.GetValue(position).mMark != mMark) continue;
-            hOut = kGrid.ToHexFromGrid(position);
-            return true;
-        }
-    }
-    return false;
-}
+
+
+
 
 // Linux XP2 RVA 0x2d07ce0
 void RegionSplitter::CopyMarkGrid(MarkGrid &kDst, MarkGrid &kSrc) {
@@ -203,33 +104,7 @@ void RegionSplitter::CopyMarkGrid(MarkGrid &kDst, MarkGrid &kSrc) {
                      static_cast<size_t>(kDst.GetDims().i) * kDst.GetDims().j);
 }
 
-// Linux XP2 RVA 0x2d08230
-uint RegionSplitter::MarkPassableAreaTiles(
-    GameCore::IDType nAreaID, MarkGrid &kGrid, uint8 mOutMark) {
-    const FGXInt2 i2Dims = m_pMap->GetGridDimensions();
-    uint nMarked = 0;
-    MarkData kPlotData;
-    kPlotData.mMark = mOutMark;
-    FGXInt2 i2Curr;
-    i2Curr.j = 0;
-    for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
-        i2Curr.i = 0;
-        for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
-            const HEXVec_i hiPos = kGrid.ToHexFromGrid(i2Curr);
-            const auto *pMap = m_pMap;
-            const GameCore::PlotCoord kLocation(GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
-            const GameCore::Map::Plot::Instance *pPlot = pMap->GetPlot(kLocation);
-            const auto *pArea = pPlot->GetArea();
-            if (pArea->GetID() == nAreaID) {
-                if (!pPlot->IsWater() && !pPlot->IsImpassable()) {
-                    kGrid.SetValue(i2Curr, kPlotData);
-                    ++nMarked;
-                }
-            }
-        }
-    }
-    return nMarked;
-}
+
 
 // Linux XP2 RVA 0x2d077a0
 uint RegionSplitter::MarkPassableAreaTiles_Padded(
@@ -276,101 +151,13 @@ uint RegionSplitter::MarkPassableAreaTiles_Padded(
     return nMarked;
 }
 
-// Linux XP2 RVA 0x2d090b0
-uint RegionSplitter::MarkContinentTiles(
-    GameCore::ContinentTypes eContinent, MarkGrid &kGrid, uint8 mPassableMark) {
-    const FGXInt2 i2Dims = kGrid.GetDims();
-    uint nMarked = 0;
-    MarkData kPlotData;
-    FGXInt2 i2Curr;
-    i2Curr.j = 0;
-    for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
-        i2Curr.i = 0;
-        for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
-            const HEXVec_i hiPos = kGrid.ToHexFromGrid(i2Curr);
-            const auto *pMap = m_pMap;
-            const GameCore::PlotCoord kLocation(
-                GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
-            const GameCore::Map::Plot::Instance *pPlot = pMap->GetPlot(kLocation);
-            if (pPlot->GetContinentType() != eContinent || pPlot->IsWater() || pPlot->IsImpassable()) continue;
-            kPlotData.mMark = mPassableMark;
-            kGrid.SetValue(i2Curr, kPlotData);
-            ++nMarked;
-        }
-    }
-    return nMarked;
-}
 
-// Linux XP2 RVA 0x2d092a0
-uint RegionSplitter::MarkContinentListTiles(
-    MarkGrid &kGrid, const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
-    const FGXInt2 i2Dims = m_pMap->GetGridDimensions();
-    uint nMarked = 0;
-    MarkData kPlotData;
-    FGXInt2 i2Curr;
-    i2Curr.j = 0;
-    for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
-        i2Curr.i = 0;
-        for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
-            const GameCore::Map::Plot::Instance *pPlot =
-                m_pMap->GetPlotUnchecked(i2Curr.i, i2Curr.j);
-            const GameCore::ContinentTypes eCurrType = pPlot->GetContinentType();
-            for (uint8 i = 0;
-                 i < (aContinentIndices.size() <= 253 ? aContinentIndices.size() : 253);
-                 ++i) {
-                if (eCurrType != aContinentIndices[i]) continue;
-                kPlotData.mMark = i;
-                kGrid.SetValue(i2Curr, kPlotData);
-                ++nMarked;
-            }
-        }
-    }
-    return nMarked;
-}
 
-// Linux XP2 RVA 0x2d076f0
-void RegionSplitter::BuildContinentFromArea(
-    ContinentList &aOutContinentList, GameCore::IDType nAreaID,
-    const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
-    MarkGrid &kGrid = m_kTerrainGrid;
-    MarkData kBlank;
-    kGrid.SetAll(kBlank);
-    if (MarkPassableAreaTiles(nAreaID, kGrid, 0)) {
-        BuildContinentFromMark(aOutContinentList, aContinentIndices, kGrid, 0);
-    }
-}
 
-// Linux XP2 RVA 0x2d080c0
-void RegionSplitter::BuildContinentFromMark(
-    ContinentList &aOutContinentList,
-    const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices,
-    const MarkGrid &kGrid, uint8 mMark) {
-    int nPlots = 0;
-    const FGXInt2 i2Dims = m_pMap->GetGridDimensions();
-    FGXInt2 i2Centroid(0, 0);
-    const GameCore::ContinentTypes eNewContinentType =
-        aContinentIndices[aOutContinentList.size()];
-    FGXInt2 i2Curr;
-    i2Curr.j = 0;
-    for (; i2Curr.j < i2Dims.j; ++i2Curr.j) {
-        i2Curr.i = 0;
-        for (; i2Curr.i < i2Dims.i; ++i2Curr.i) {
-            if (kGrid.GetValue(i2Curr).mMark != mMark) continue;
-            i2Centroid += i2Curr;
-            ++nPlots;
-            m_pMap->GetTerrainBuilder().SetContinentType(
-                m_pMap->EditPlotUnchecked(i2Curr.i, i2Curr.j), eNewContinentType);
-        }
-    }
-    if (nPlots > 0) {
-        i2Centroid.i /= nPlots;
-        i2Centroid.j /= nPlots;
-    }
-    GameCore::Map::Region::ContinentMarking &kNewContinent = aOutContinentList.emplace_back();
-    kNewContinent.NumPlots = nPlots;
-    kNewContinent.Centroid.set(i2Centroid.i, i2Centroid.j);
-    kNewContinent.ContinentType = eNewContinentType;
-}
+
+
+
+
 
 } // namespace GameCore::Map::Region
 

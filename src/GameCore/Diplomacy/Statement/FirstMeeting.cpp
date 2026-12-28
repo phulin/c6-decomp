@@ -111,8 +111,7 @@ Instance* FirstMeeting::Create(Types::Type eStatementTypeID) {
         203, 51, 0) FirstMeeting(eStatementTypeID);
 }
 
-// Linux XP2 RVA 0x291a150
-Action::Types::Type FirstMeeting::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
+
 
 // Linux XP2 RVA 0x291a160
 bool FirstMeeting::ActionRequiresResponse() const { return false; }
@@ -145,9 +144,7 @@ void FirstMeeting::Register() {
     Manager::Register(Types::Type::FIRST_MEET_VISIT_RECIPIENT, &FirstMeeting::Create);
 }
 
-// Linux XP2 RVA 0x2919c20
-FirstMeeting::FirstMeeting(Types::Type eType)
-    : Instance(eType) {}
+
 
 // Linux XP2 RVA 0x291a130
 Instance* FirstMeeting::MakeResponse(ResponseTypes::Type eResponseType, SubTypes::Type eSubType, Instance* pkDestination) const {
@@ -156,8 +153,7 @@ Instance* FirstMeeting::MakeResponse(ResponseTypes::Type eResponseType, SubTypes
     return response;
 }
 
-// Linux XP2 RVA 0x291a350
-PlotCoord FirstMeeting::GetHospitalityCityLocation() const { return m_HospitalityCityCoord; }
+
 
 
 

@@ -14,14 +14,7 @@
 
 namespace GameCore::Cache::Lua::XP1 {
 
-// Linux XP2 RVA 0x280d800
-void ICity::Register(lua_State* L) {
-    if (!ms_pkInitializer) {
-        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_ICity.cpp",
-            38, 51, 0) ICity());
-    }
-}
+
 
 // Linux XP2 RVA 0x280d870
 void ICity::PushMethods(lua_State* L, int t) {

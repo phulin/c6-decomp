@@ -28,17 +28,9 @@ void PlayerDiplomacy::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8f190
-unsigned int PlayerDiplomacy::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8f1c0
-unsigned int PlayerDiplomacy::DecrementReference() {
-    if (m_uiRefCount != 1) return --m_uiRefCount;
-    operator delete(this);
-    return 0;
-}
+
+
 
 } // namespace GameCore::Exports
 

@@ -51,9 +51,7 @@ void GameCore::Map::Territory::Builder::RegisterComponent(
     ms_uiComponentIndex = GameCore::Map::EditInstance().RegisterComponent(pszComponentID, kFunc);
 }
 
-// Linux XP2 RVA 0x2d1a900
-void GameCore::Map::Territory::Builder::Reset() {
-}
+
 
 namespace GameCore::Map::Territory {
 
@@ -64,15 +62,9 @@ GameCore::Map::Territory::Builder * Builder::CreateComponent(GameCore::Map::IIns
         29, 0x33, 0) Builder(owner);
 }
 
-// Linux XP2 RVA 0x2d1a430
-Builder::Builder(GameCore::Map::IInstance * owner)
-    : IInstance(owner), m_pkTerritoryFinder(nullptr) {}
 
-// Linux XP2 RVA 0x2d1a480
-// Linux XP2 RVA 0x2d1a4c0
-Builder::~Builder() {
-    delete m_pkTerritoryFinder;
-}
+
+
 
 // Linux XP2 RVA 0x2d1a4e0
 void Builder::Initialize(GameCore::Map::IInstance * pkParent) {
@@ -109,11 +101,7 @@ void Builder::Initialize(GameCore::Map::IInstance * pkParent) {
             this, &Builder::OnMapGenerationComplete));
 }
 
-// Linux XP2 RVA 0x2d1a910
-void Builder::Recalculate() {
-    Container::Edit(EditParent()).Reset();
-    Calculate();
-}
+
 
 } // namespace GameCore::Map::Territory
 
@@ -362,40 +350,19 @@ void Builder::AddPlotToTerritory(GameCore::Map::Territory::Container * pContaine
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d1a280
-const GameCore::Map::Territory::Builder & Territory::Builder::Get() {
-    return *static_cast<const Territory::Builder*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2d1a2a0
-const GameCore::Map::Territory::Builder & Territory::Builder::Get(const GameCore::Map::IInstance * pkParent) {
-    return *static_cast<const Territory::Builder*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2d1a2c0
-const GameCore::Map::Territory::Builder & Territory::Builder::Get(const GameCore::Map::IInstance & kParent) {
-    return *static_cast<const Territory::Builder*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2d1a2e0
-GameCore::Map::Territory::Builder & Territory::Builder::Edit() {
-    return *static_cast<Territory::Builder*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2d1a300
-GameCore::Map::Territory::Builder & Territory::Builder::Edit(GameCore::Map::IInstance * pkParent) {
-    return *static_cast<Territory::Builder*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2d1a320
-GameCore::Map::Territory::Builder & Territory::Builder::Edit(GameCore::Map::IInstance & kParent) {
-    return *static_cast<Territory::Builder*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2d1bf00
-const GameCore::Map::Instance & Territory::Builder::GetParent() const {
-    return *static_cast<Map::Instance*>(m_pkParent);
-}
+
+
+
+
+
+
+
 
 } // namespace GameCore::Map
 

@@ -99,15 +99,9 @@ Manager & Manager::Edit() {
     return *static_cast<Manager*>(Game::GetInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x292d0c0
-const Game::Instance * Manager::GetParent() const {
-    return static_cast<Game::Instance*>(m_pkParent);
-}
 
-// Linux XP2 RVA 0x292b2c0
-Game::Instance * Manager::EditParent() {
-    return static_cast<Game::Instance*>(m_pkParent);
-}
+
+
 
 // Linux XP2 RVA 0x292c440
 void Manager::Reset() {
@@ -741,10 +735,7 @@ bool Manager::GetNextEmergencyThatNeedsPlayerAttention(
     return false;
 }
 
-// Linux XP2 RVA 0x29309e0
-void Manager::PlayerGlancedAtEmergency(PlayerTypes playerID, Instance * pEmergency) {
-    if (pEmergency) pEmergency->SetPlayerExamined(playerID, true);
-}
+
 
 // Linux XP2 RVA 0x2930e40
 void Manager::ApplyFunctionToMatchingEmergencies(
@@ -1361,16 +1352,7 @@ void Manager::CheckMilitaryAllianceStart(PlayerTypes ePreviousOwner, PlayerTypes
     });
 }
 
-// Linux XP2 RVA 0x2931060
-void Manager::CheckSettlementAllianceStart(const City::Instance * city, bool,
-        const Definition::EmergencyAllianceReference & kEmergency) {
-    if (!city || !city->GetPlot()) return;
-    StartEmergency(static_cast<PlayerTypes>(-1), kEmergency, [city](Instance * emergency) {
-        emergency->m_Data.resize(1);
-        emergency->m_Data[0] = city->GetPlot()->GetIndex();
-        emergency->m_DataType = static_cast<Instance::DataTypes>(0);
-    });
-}
+
 
 // Linux XP2 RVA 0x29310f0
 void Manager::CheckCityStateStart(PlayerTypes ePreviousOwner, const City::Instance * city,
@@ -1420,27 +1402,9 @@ void Manager::CheckReligiousStart(City::Instance * city, ReligionTypes, Religion
     }
 }
 
-// Linux XP2 RVA 0x2931380
-void Manager::CheckSpyingStart(const Player::Instance * pTarget, const Player::Instance * pDefender,
-        const Definition::EmergencyAllianceReference & kEmergency) {
-    if (!pTarget || !pDefender) return;
-    const PlayerTypes target = pTarget->GetID();
-    StartEmergency(target, kEmergency, [](Instance * emergency) {
-        emergency->m_Data.resize(0);
-        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
-    });
-}
 
-// Linux XP2 RVA 0x2931400
-void Manager::CheckNuclearStart(const Player::Instance * pTarget, const PlotCoord &,
-        const Definition::EmergencyAllianceReference & kEmergency) {
-    if (!pTarget) return;
-    const PlayerTypes target = pTarget->GetID();
-    StartEmergency(target, kEmergency, [](Instance * emergency) {
-        emergency->m_Data.resize(0);
-        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
-    });
-}
+
+
 
 
 
@@ -1472,74 +1436,15 @@ void Manager::CheckMilitaryAidStart(Player::Instance * pTarget, Player::Instance
     });
 }
 
-// Linux XP2 RVA 0x2931710
-void Manager::CheckInjectionStart(const Definition::EmergencyAllianceReference & kEmergency) {
-    StartEmergency(static_cast<PlayerTypes>(-1), kEmergency, [](Instance * emergency) {
-        emergency->m_Data.resize(0);
-        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
-    });
-}
 
-// Linux XP2 RVA 0x2931780
-void Manager::CheckMilitaryAllianceGoal(PlayerTypes eTarget, const City::Instance * city,
-        const Definition::EmergencyAllianceReference & kEmergency) {
-    if (!city) return;
-    ApplyFunctionToMatchingEmergencies(kEmergency, [eTarget, city](Instance * emergency) {
-        if (emergency->eTarget != eTarget) return;
-        uint i = 0;
-        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
-                data != emergency->GetDataEnd(); ++data, ++i)
-            if (city->GetPlot()->GetIndex() == *data) emergency->m_Success[i] = true;
-    });
-}
 
-// Linux XP2 RVA 0x2931800
-void Manager::CheckCityStateGoal(const City::Instance * city,
-        const Definition::EmergencyAllianceReference & kEmergency) {
-    if (!city) return;
-    ApplyFunctionToMatchingEmergencies(kEmergency, [city](Instance * emergency) {
-        uint i = 0;
-        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
-                data != emergency->GetDataEnd(); ++data, ++i)
-            if (city->GetPlot()->GetIndex() == *data) emergency->m_Success[i] = true;
-    });
-}
 
-// Linux XP2 RVA 0x2931880
-void Manager::CheckReligiousGoal(const City::Instance * city, ReligionTypes rOld, ReligionTypes rNew,
-        const Definition::EmergencyAllianceReference & kEmergency) {
-    if (!city) return;
-    ApplyFunctionToMatchingEmergencies(kEmergency, [city, rOld, rNew, this](Instance * emergency) {
-        const auto religion = GetParent()->GetPlayer(emergency->eTarget).GetReligion().GetReligionTypeCreated();
-        if (rOld != religion) return;
-        uint i = 0;
-        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
-                data != emergency->GetDataEnd(); ++data, ++i)
-            if (city->GetPlot()->GetIndex() == *data && rNew != religion)
-                emergency->m_Success[i] = true;
-    });
-}
 
-// Linux XP2 RVA 0x2931930
-void Manager::CheckNewReligiousGoal(const Definition::EmergencyAllianceReference & kEmergency, uint iTurn) {
-    ApplyFunctionToMatchingEmergencies(kEmergency, [this, iTurn](Instance * pEmergency) {
-        const auto rTargetReligion = GetParent()->GetPlayer(pEmergency->eTarget)
-            .GetReligion().GetReligionTypeCreated();
-        if (static_cast<int>(iTurn) <= pEmergency->GetStartingTurn() + 1) return;
-        uint i = 0;
-        const uint * pCityPlotIndex = pEmergency->GetData(Instance::CITY_ID);
-        for (; pCityPlotIndex != pEmergency->GetDataEnd(); ++pCityPlotIndex, ++i) {
-            if (pEmergency->m_Success[i]) continue;
-            const auto * pTargetCity = City::CManager::GetCityAt(*pCityPlotIndex);
-            if (pTargetCity && pTargetCity->GetReligion().GetMajorityReligion() != rTargetReligion) {
-                pEmergency->m_Success[i] = true;
-            } else if (pEmergency->GetNumGoals() - i > pEmergency->GetTurnsRemaining()) {
-                pEmergency->bForceTargetWin = true;
-            }
-            break;
-        }
-    });
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x2931cb0
 void Manager::OnPlayerDestroyed(Player::Instance * pDestroyedPlayer) {
@@ -1610,12 +1515,7 @@ void Manager::ScoreOnGreatPersonPoints(Player::Instance * pPlayer, GreatPersonCl
         iAmount * kScoreSource->GetScoreAmount());
 }
 
-// Linux XP2 RVA 0x29330f0
-void Manager::ScoreOnSacrificedUnit(const Unit::Instance * pUnit,
-        const Definition::EmergencyScoreSourceReference & kScoreSource) {
-    ChangePlayerScore(pUnit->GetOwner(), static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
-        pUnit->GetCombat(true) * kScoreSource->GetScoreAmount());
-}
+
 
 // Linux XP2 RVA 0x2931fe0
 void Manager::ScoreOnProjectComplete(City::Instance * pCity, ProjectTypes eProject,

@@ -5,9 +5,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "au/GameCore/Cache/AI/InfluenceMap.cpp.h"
 
-// Linux XP2 RVA 0x2708810
-void GameCore::Cache::AI::InfluenceMap::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::AI {
 
@@ -20,10 +18,7 @@ int InfluenceMap::Find(uint index) const {
     return index < m_influence.size() ? m_influence[index] : -1;
 }
 
-// Linux XP2 RVA 0x2c898f0
-uint InfluenceMap::NumCells() const {
-    return m_influence.size();
-}
+
 
 } // namespace GameCore::Cache::AI
 

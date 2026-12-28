@@ -33,12 +33,7 @@ void CondemnHeretic::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d7f1b0
-CondemnHeretic* CondemnHeretic::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_CondemnHeretic.cpp",
-        29, 51, 0) CondemnHeretic();
-}
+
 
 // Linux XP2 RVA 0x2d7f1f0
 CondemnHeretic::CondemnHeretic() {

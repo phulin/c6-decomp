@@ -82,9 +82,7 @@ void GameCore::AI::UnitProduction::Reset() {
     this->m_hasTargets = false;
 }
 
-// Linux XP2 RVA 0x21c0030
-void GameCore::AI::UnitProduction::Init(int numFlavors) {
-}
+
 
 namespace GameCore::AI {
 
@@ -491,22 +489,7 @@ GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
     return static_cast<UnitAITypes>(-1);
 }
 
-// Linux XP2 RVA 0x21c0040
-bool UnitProduction::OffenseSortAgainst(const GameCore::AI::UnitEfficiencyInfo& a,
-                                         const GameCore::AI::UnitEfficiencyInfo& b,
-                                         GameCore::PlayerTypes enemy) {
-    if (a.CanBuild != b.CanBuild) return a.CanBuild;
-    if (int(enemy) != -1 &&
-        a.EfficiencyAgainstPlayer[std::size_t(int(enemy))] !=
-            b.EfficiencyAgainstPlayer[std::size_t(int(enemy))])
-        return a.EfficiencyAgainstPlayer[std::size_t(int(enemy))] >
-            b.EfficiencyAgainstPlayer[std::size_t(int(enemy))];
-    if (a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies)
-        return a.EfficiencyAgainstAllEnemies > b.EfficiencyAgainstAllEnemies;
-    if (a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone)
-        return a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone;
-    return a.MainCombatStrength > b.MainCombatStrength;
-}
+
 
 } // namespace GameCore::AI
 

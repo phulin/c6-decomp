@@ -38,10 +38,6 @@ void HandleSignal(const Unit::Instance* pkUnit, GoodyHutTypes eGoodyHutType) {
     }
 }
 
-// Linux XP2 RVA 0x29e2ee0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnUnitTriggerGoodyHut.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnUnitTriggerGoodyHut

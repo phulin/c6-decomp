@@ -1,5 +1,6 @@
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Exports/GameStats.hpp"
+#include "au/GameCore/Exports/GameStats.cpp.h"
 
 namespace GameCore::Exports {
 

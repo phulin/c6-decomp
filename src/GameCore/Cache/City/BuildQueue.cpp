@@ -70,10 +70,7 @@ GameCore::Cache::City::Instance * BuildQueue::GetCity() const {
     return m_pkParent;
 }
 
-// Linux XP2 RVA 0x2709e50
-int BuildQueue::GetProductionYield() const {
-    return m_kValues.m_iProductionYield;
-}
+
 
 // Linux XP2 RVA 0x2709f40
 int BuildQueue::GetUnitProgress(GameCore::UnitTypes eUnit) const {
@@ -118,15 +115,9 @@ int BuildQueue::GetUnitResourceCost(GameCore::UnitTypes eUnit, GameCore::Militar
     return cost;
 }
 
-// Linux XP2 RVA 0x270a070
-int BuildQueue::GetUnitCorpsResourceCost(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitCorpsResourceCost[static_cast<int>(eUnit)];
-}
 
-// Linux XP2 RVA 0x270a090
-int BuildQueue::GetUnitArmyResourceCost(GameCore::UnitTypes eUnit) const {
-    return m_kValues.m_aiUnitArmyResourceCost[static_cast<int>(eUnit)];
-}
+
+
 
 // Linux XP2 RVA 0x270a0b0
 int BuildQueue::GetBuildingCost(GameCore::BuildingTypes eBuilding) const {
@@ -173,20 +164,7 @@ bool BuildQueue::HasProductionProgress(GameCore::ProjectTypes eProject) const {
     return m_kValues.m_aiProjectProgress[static_cast<int>(eProject)] > 0;
 }
 
-// Linux XP2 RVA 0x270aea0
-int BuildQueue::GetNumConstructionsAtLocation(int iPlotIndex) const {
-    const auto& plots = m_kValues.m_aiConstructionLoc;
-    int count = 0;
-    auto it = plots.begin();
-    const auto end = plots.end();
-    if (it != end) {
-        do {
-            if (*it == iPlotIndex) ++count;
-            ++it;
-        } while (it != end);
-    }
-    return count;
-}
+
 
 // Linux XP2 RVA 0x270b210
 uint BuildQueue::GetConstructionLocationListSize() const {
@@ -205,10 +183,7 @@ uint BuildQueue::GetConstructionLocationList(short * pkBuffer, uint uiBufferSize
     return plots.size();
 }
 
-// Linux XP2 RVA 0x270b280
-uint BuildQueue::GetUnitListSize() const {
-    return m_kValues.m_aiUnitProgress.size();
-}
+
 
 // Linux XP2 RVA 0x270b530
 uint BuildQueue::GetBuildingListSize() const {
@@ -264,45 +239,15 @@ void BuildQueue::GetUnitsCost(int * pkBuffer, uint uiBufferSize) const {
     if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
 }
 
-// Linux XP2 RVA 0x270b350
-void BuildQueue::GetUnitsCorpsCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiUnitCorpsCost;
-    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
 
-// Linux XP2 RVA 0x270b3b0
-void BuildQueue::GetUnitsArmyCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiUnitArmyCost;
-    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
 
-// Linux XP2 RVA 0x270b410
-void BuildQueue::GetUnitsResourceCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiUnitResourceCost;
-    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
 
-// Linux XP2 RVA 0x270b470
-void BuildQueue::GetUnitsCorpsResourceCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiUnitCorpsResourceCost;
-    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
 
-// Linux XP2 RVA 0x270b4d0
-void BuildQueue::GetUnitsArmyResourceCost(int * pkBuffer, uint uiBufferSize) const {
-    if (!pkBuffer) return;
-    const auto& values = m_kValues.m_aiUnitArmyResourceCost;
-    const uint count = values.size() > uiBufferSize ? uiBufferSize : values.size();
-    if (count) std::memcpy(pkBuffer, values.data(), count * sizeof(*pkBuffer));
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x270b540
 void BuildQueue::GetBuildingsProgress(int * pkBuffer, uint uiBufferSize) const {

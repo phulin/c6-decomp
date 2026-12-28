@@ -22,15 +22,9 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b8e280
-const GameCore::Player::Instance & Techs::GetPlayer() const {
-    return *m_pPlayer;
-}
 
-// Linux XP2 RVA 0x2b8e6a0
-GameCore::Player::Instance & Techs::EditPlayer() {
-    return *m_pPlayer;
-}
+
+
 
 } // namespace GameCore::Player
 #include "GameCore/Types/Functions.hpp"
@@ -128,10 +122,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2b3d430
-GameCore::FixedPoint Techs::GetScienceRateChange() const {
-    return m_xScienceRateChange.get();
-}
+
 
 // Linux XP2 RVA 0x2b8a940
 void Techs::Uninitialize() {
@@ -153,15 +144,9 @@ void Techs::Initialize(GameCore::Player::Instance* pkPlayer) {
     }
 }
 
-// Linux XP2 RVA 0x2b8e860
-int Techs::GetModifiedBoost() const {
-    return m_iModifiedBoost.get();
-}
 
-// Linux XP2 RVA 0x2b8e8e0
-int Techs::GetFreeTechBoostWonderEra() const {
-    return m_iFreeTechBoostWonderEra.get();
-}
+
+
 
 // Linux XP2 RVA 0x2b8acb0
 int Techs::GetResearchCost(GameCore::TechTypes eTech) const {
@@ -410,11 +395,7 @@ void Techs::SetResearchingTech(const Techs::ResearchQueue& kTechs, Techs::Insert
             static_cast<int>(GetPlayer().GetID()));
 }
 
-// Linux XP2 RVA 0x2b8abe0
-void Techs::NotifyIfTechChange() const {
-    GameCore::Reporting::Notification::Send(
-        GetPlayer().GetID(), 0x592df4c8u);
-}
+
 
 // Linux XP2 RVA 0x2b8ac20
 bool Techs::ChangeCurrentResearchProgress(GameCore::FixedPoint xChange) {

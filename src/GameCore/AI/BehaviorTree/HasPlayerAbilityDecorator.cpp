@@ -35,10 +35,7 @@ ACTION_STATE HasPlayerAbilityDecorator::Update(DecisionState & decision, NodeDat
     return ACTION_STATE::BT_READY;
 }
 
-// Linux XP2 RVA 0x26da560
-unsigned int HasPlayerAbilityDecorator::Next(unsigned int, const GameCore::AI::BehaviorTree::DecisionState & decision) {
-    return decision.StartAt;
-}
+
 
 // Linux XP2 RVA 0x26da630
 unsigned int HasPlayerAbilityDecorator::ParentUpdate(GameCore::AI::BehaviorTree::ACTION_STATE & currentState, GameCore::AI::BehaviorTree::ACTION_STATE childState, unsigned int, GameCore::AI::BehaviorTree::NodeData &, GameCore::AI::BehaviorTree::DecisionState & decision) {

@@ -31,10 +31,7 @@ extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
 
-// Linux XP2 RVA 0x2088990
-GameCore::FixedPoint JointWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
-    return 0;
-}
+
 
 // Linux XP2 RVA 0x20889a0
 GameCore::FixedPoint JointWarEvaluator::Desirability(
@@ -195,12 +192,8 @@ GameCore::FixedPoint JointWarEvaluator::EvaluateDeal(
                     GameCore::FixedPoint(100));
 }
 
-// Linux XP2 RVA 0x20922f0
-void JointWarEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x2088bc0
-void JointWarEvaluator::TakeAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+
 
 } // namespace GameCore::AI

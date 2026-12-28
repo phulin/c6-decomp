@@ -26,17 +26,9 @@ void Delete::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d7fa10
-Delete* Delete::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Delete.cpp",
-        28, 51, 0) Delete();
-}
 
-// Linux XP2 RVA 0x2d7fa70
-Delete::Delete() {
-    m_uiCommandTypeHash = Types::DELETE;
-}
+
+
 
 // Linux XP2 RVA 0x2d7fa90
 bool Delete::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {

@@ -59,10 +59,7 @@ void ResolutionUnitPromotionTarget::GetPossibleResolutionTargetStringsForUI(Play
     }
 }
 
-// Linux XP2 RVA 0x2c61520
-void ResolutionUnitPromotionTarget::SubmitTarget(PlayerTypes player, const UnitPromotionClassTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c59c00
 void ResolutionUnitPromotionTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionUnitPromotionTarget::GetChosenTargetIndices(::Types::StaticArray<u
     return Definitions::GetUnitPromotionClassDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61550
-uint ResolutionUnitPromotionTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_promotionClass);
-}
+
 
 // Linux XP2 RVA 0x2c59ed0
 ::Serialization::OStream& ResolutionUnitPromotionTarget::Write(::Serialization::OStream& saveTo) const {

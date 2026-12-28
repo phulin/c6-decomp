@@ -13,6 +13,7 @@
 #include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Player/Manager.hpp"
 #include "GameCore/WorldBuilder/Player/CommandUninitialize.hpp"
+#include "au/GameCore/WorldBuilder/Player/CommandUninitialize.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -21,10 +22,7 @@ const char * CommandUninitialize::GetName() const {
     return "Uninitialize Player";
 }
 
-// Linux XP2 RVA 0x2d6e8b0
-uint CommandUninitialize::GetType() const {
-    return 0xe592b04f;
-}
+
 
 } // namespace GameCore::WorldBuilder::Player
 

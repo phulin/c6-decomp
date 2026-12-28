@@ -6,10 +6,7 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x2889700
-const GameCore::City::Instance & Gold::GetCity() const {
-    return *m_pCity;
-}
+
 
 } // namespace GameCore::City
 
@@ -374,9 +371,7 @@ int Gold::GetDistrictPurchaseCost(GameCore::YieldTypes ePurchaseYield,
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x2887bb0
-void GameCore::City::Gold::DoFoundCity() {
-}
+
 
 namespace GameCore::City {
 
@@ -387,24 +382,15 @@ namespace GameCore::City {
 
 
 
-// Linux XP2 RVA 0x2889710
-int Gold::GetUnitCostModifier(GameCore::UnitTypes eUnit) const {
-    return m_aiUnitCostModifier[int(eUnit)];
-}
 
 
 
-// Linux XP2 RVA 0x2889740
-int Gold::GetBuildingCostModifier(GameCore::BuildingTypes eBuilding) const {
-    return m_aiBuildingCostModifier[int(eBuilding)];
-}
 
 
 
-// Linux XP2 RVA 0x2889770
-int Gold::GetDistrictCostModifier(GameCore::DistrictTypes eDistrict) const {
-    return m_aiDistrictCostModifier[int(eDistrict)];
-}
+
+
+
 
 
 
@@ -488,15 +474,11 @@ void Gold::SetUnitFaithPurchaseByTag(std::string& kTag, bool bNewValue) {
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x28897c0
-int GameCore::City::Gold::GetPlotCostModifier() const { return m_iPlotCostModifier; }
+
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28897d0
-int Gold::GetPlotCostTerrainModifier(GameCore::TerrainTypes eTerrain) const {
-    return m_aiPlotCostTerrainModifier[static_cast<std::uint64_t>(eTerrain)];
-}
+
 
 // Linux XP2 RVA 0x2889060
 GameCore::FixedPoint Gold::GetGoldFromCitizens() const {
@@ -576,13 +558,7 @@ void Gold::SetBuildingFaithPurchaseByDistrict(GameCore::DistrictTypes eDistrict,
     }
 }
 
-// Linux XP2 RVA 0x28890c0
-AutoVariableString Gold::toString() const {
-    AutoVariableString text;
-    text.reserve(0x20);
-    text.sprintf("m_iPlotCostModifier=%i", m_iPlotCostModifier);
-    return text;
-}
+
 
 } // namespace GameCore::City
 

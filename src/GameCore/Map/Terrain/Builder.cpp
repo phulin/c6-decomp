@@ -272,26 +272,9 @@ bool Builder::GetFeaturePlacementPlotList(int iX, int iY, Builder::FeatureParam 
     return GetFeaturePlacementPlotList(Map::Get().GetPlot(iX, iY), kFeature, kOptions, aPlots);
 }
 
-// Linux XP2 RVA 0x2d16520
-bool Builder::GetFeaturePlotList(int iX, int iY, PlotIndexArray & aPlots) const {
-    return GetFeaturePlotList(Map::Get().GetPlot(iX, iY), aPlots);
-}
 
-// Linux XP2 RVA 0x2d16550
-bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, PlotIndexArray & aPlots) const {
-    aPlots.clear();
-    if (pkPlot->GetFeatureType() == static_cast<FeatureTypes>(-1)) return false;
-    const auto feature = pkPlot->GetFeature();
-    const auto* layout = feature.GetLayout();
-    if (!layout) {
-        aPlots.push_back(pkPlot->GetIndex());
-        return true;
-    }
-    const auto& plots = layout->GetPlots();
-    for (auto plot = plots.begin(), end = plots.end(); plot != end; ++plot)
-        aPlots.push_back(static_cast<int>(*plot));
-    return true;
-}
+
+
 
 // Linux XP2 RVA 0x2d16210
 bool Builder::GetFeaturePlacementPlotList(const Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions, PlotIndexArray & aPlots) const {
@@ -330,11 +313,7 @@ void Builder::AnalyzeChokepoints() {
     Context::Globals::EditMap()->GetRegionBuilder().Recalculate();
 }
 
-// Linux XP2 RVA 0x2d17620
-void Builder::StampContinentsByArea(int iDesiredNumContinents, int iMinContinentSize, const ContinentTypesArray aSelectedContinentTypes) {
-    Context::Globals::EditMap()->GetRegionBuilder().BuildContinents(
-        iDesiredNumContinents, iMinContinentSize, aSelectedContinentTypes);
-}
+
 
 // Linux XP2 RVA 0x2d17660
 bool Builder::CanHaveFeature(const Map::Plot::Instance * pkPlot, FeatureTypes eFeature) const {
@@ -728,28 +707,7 @@ PlotCoord Builder::GetClosestWater(PlotCoord kLocation, WaterSearchOptions eOpti
     return PlotCoord();
 }
 
-// Linux XP2 RVA 0x2d194c0
-ContinentTypes Builder::FindClosestPrimaryContinent(
-    Map::Landmass::Instance* pkLandmass,
-    eastl::vector<LandmassContinentPair, eastl::allocator>& aLargestLandmasses) {
-    const auto* pkMap = Context::Globals::GetMap();
-    int iClosestDistance = 0x7fffffff;
-    ContinentTypes eClosestContinent = static_cast<ContinentTypes>(-1);
-    const PlotCoord kCentroid = pkLandmass->GetCentroid();
-    for (const auto kLandmass : aLargestLandmasses) {
-        const int iLandmassID = kLandmass.m_iLandmassID;
-        const ContinentTypes eContinentType = kLandmass.m_eContinentType;
-        const auto* pkThisLandmass = pkMap->GetLandmasses().Get(iLandmassID);
-        if (!pkThisLandmass) continue;
-        const PlotCoord kThisCentroid = pkThisLandmass->GetCentroid();
-        const int iDistance = pkMap->GetPlotDistance(kCentroid, kThisCentroid);
-        if (iDistance < iClosestDistance) {
-            eClosestContinent = eContinentType;
-            iClosestDistance = iDistance;
-        }
-    }
-    return eClosestContinent;
-}
+
 
 // Linux XP2 RVA 0x2d18b10
 bool Builder::GetMultiTileFeaturePlotList_Shape_TwoAdjacent(
@@ -1558,41 +1516,13 @@ void Builder::OnTerrainOrFeatureChanged(Map::Plot::Instance* pkPlot) {
     }
 }
 
-// Linux XP2 RVA 0x2df30a0
-AutoVariableString CoastalLowland::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eLowland=%i, m_iPlotIndex=%i, m_bFlooded=%i, m_bSubmerged=%i, m_bProtected=%i",
-        m_eLowland, m_iPlotIndex, m_bFlooded, m_bSubmerged, m_bProtected);
-    return text;
-}
 
-// Linux XP2 RVA 0x2df3110
-AutoVariableString Desert::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eDesert=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
-        m_eDesert, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
-    return text;
-}
 
-// Linux XP2 RVA 0x2df3190
-AutoVariableString MountainRange::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eMountainRange=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
-        m_eMountainRange, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
-    return text;
-}
 
-// Linux XP2 RVA 0x2df3210
-AutoVariableString NamedTerritory::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eNamedTerritory=%i, m_iTerritory=%i, m_uiDiscoveringCivHash=%i, m_szCustomName=%s",
-        m_eNamedTerritory, m_iTerritory, m_uiDiscoveringCivHash, m_szCustomName.c_str());
-    return text;
-}
+
+
+
+
 
 } // namespace GameCore::Map::Terrain
 

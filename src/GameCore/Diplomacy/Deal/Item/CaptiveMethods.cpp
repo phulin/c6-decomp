@@ -7,17 +7,14 @@ namespace GameCore::Diplomacy::Deal::Item {
 // Linux XP2 RVA 0x3c00520
 uint Captive::ms_uiTypeHash = 0x9cadb110;
 
-// Linux XP2 RVA 0x2c6e4c0
-uint Captive::GetType() const { return ms_uiTypeHash; }
 
-// Linux XP2 RVA 0x2c6dc80
-void Captive::DoTurn(uint dealId) {}
+
+
 
 // Linux XP2 RVA 0x2c6e340
 Types Captive::GetValueCategory() const { return Types::CAPTIVE; }
 
-// Linux XP2 RVA 0x2c6e4b0
-uint Captive::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
+
 
 
 

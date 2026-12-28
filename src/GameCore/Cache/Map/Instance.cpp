@@ -63,10 +63,7 @@ namespace GameCore::Cache::Map {
 
 
 
-// Linux XP2 RVA 0x2799360
-const GameCore::Cache::Map::CityPlots & Instance::GetCityPlots() const {
-    return m_kCityPlots;
-}
+
 
 // Linux XP2 RVA 0x27c2ee0
 bool Instance::IsKindOf(uint uiType) const {
@@ -104,40 +101,19 @@ void Instance::RegisterComponents() {
     EditParent().EditParent().RegisterComponents(0x9946ba81);
 }
 
-// Linux XP2 RVA 0x27c42d0
-const GameCore::Cache::Map::UnitContainer & Instance::GetUnits() const {
-    return m_kUnits;
-}
 
-// Linux XP2 RVA 0x27c42e0
-GameCore::Cache::Map::UnitContainer & Instance::EditUnits() {
-    return m_kUnits;
-}
 
-// Linux XP2 RVA 0x27c42f0
-const GameCore::Cache::Map::CityContainer & Instance::GetCities() const {
-    return m_kCities;
-}
 
-// Linux XP2 RVA 0x27c4300
-GameCore::Cache::Map::CityContainer & Instance::EditCities() {
-    return m_kCities;
-}
 
-// Linux XP2 RVA 0x27c4310
-int Instance::GetLandPlotCount() const {
-    return m_kCounts.m_iLandPlots;
-}
 
-// Linux XP2 RVA 0x27c4320
-int Instance::GetOwnedPlotCount() const {
-    return m_kCounts.m_iOwnedPlots;
-}
 
-// Linux XP2 RVA 0x27c4330
-int Instance::GetNaturalWonderCount() const {
-    return m_kCounts.m_iNaturalWonderCount;
-}
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Map
 
@@ -264,37 +240,19 @@ GameCore::Cache::Map::Plot::Instance * Instance::EditPlotUnchecked(const GameCor
     return m_aPlots + GetPlotIndex(kLocation.x, kLocation.y);
 }
 
-// Linux XP2 RVA 0x27c3c20
-const GameCore::Cache::Game::Instance & Instance::GetParent() const {
-    return *static_cast<GameCore::Cache::Game::Instance*>(m_pkParent);
-}
-
-// Linux XP2 RVA 0x27c3c30
-GameCore::Cache::Game::Instance & Instance::EditParent() {
-    return *static_cast<GameCore::Cache::Game::Instance*>(m_pkParent);
-}
-
-// Linux XP2 RVA 0x271c900
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotByIndex(int iIndex) const {
-    return m_aPlots && iIndex >= 0 && iIndex < GetPlotCount() ? &m_aPlots[iIndex] : nullptr;
-}
-
-// Linux XP2 RVA 0x2799020
-const GameCore::Cache::Map::Plot::Instance * Instance::GetPlotFromDelta(GameCore::PlotCoord kLoc, int iDX, int iDY) const {
-    return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetPlotFromDelta(kLoc, iDX, iDY));
-}
 
 
 
-// Linux XP2 RVA 0x27990d0
-const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const {
-    return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetAdjacentPlot(iX, iY, eDirection));
-}
 
-// Linux XP2 RVA 0x2796030
-const GameCore::Cache::Map::Plot::Instance * Instance::GetAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
-    return static_cast<const Plot::Instance*>(GameCore::Map::IInstance::GetAdjacentPlot(kLocation, eDirection));
-}
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Map
 
@@ -435,17 +393,7 @@ void Instance::Update(const GameCore::Map::Instance * pkMap, bool bUpdateChildOb
     }
 }
 
-// Linux XP2 RVA 0x27c3980
-void Instance::InitPlots() {
-    if (!m_aPlots) {
-        const int count = GetPlotCount();
-        if (!count) return;
-        constexpr const char* source =
-            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp";
-        m_aPlots = new (Platform::GetMemBlockType(), source, 280, 51, 0)
-            Plot::Instance[count];
-    }
-}
+
 
 // Linux XP2 RVA 0x27c3760
 void Instance::Update(const EventStream::PlotEntry& event, const Plot::Instance& plot) {

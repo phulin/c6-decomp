@@ -26,10 +26,7 @@ namespace GameCore::Cache::City {
 Districts::Districts(GameCore::Cache::City::Instance * pkParent)
     : m_pkParent(pkParent) {}
 
-// Linux XP2 RVA 0x27156d0
-void Districts::Uninitialize() {
-    m_kDistricts.clear();
-}
+
 
 // Linux XP2 RVA 0x27157e0
 void Districts::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
@@ -70,11 +67,7 @@ void Districts::Update(const GameCore::City::Districts * pkCityDistricts, bool b
 
 
 
-// Linux XP2 RVA 0x2715c80
-void Districts::Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues) {
-    Values scratch;
-    Fill(pkCityDistricts, scratch);
-}
+
 
 // Linux XP2 RVA 0x2715690
 void Districts::Fill(const GameCore::City::Districts * pkCityDistricts, GameCore::Cache::City::Districts::Values & kValues) {

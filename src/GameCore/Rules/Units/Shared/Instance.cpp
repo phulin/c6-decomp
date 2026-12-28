@@ -46,33 +46,8 @@ bool Instance::AreSameOrReplacement(UnitTypes first, UnitTypes second) {
 
 
 
-// Linux XP2 RVA 0x26aea90
-GameCore::EraTypes GameCore::Rules::Units::Shared::Instance::GetUnitEraAvailable(UnitTypes type) const {
-    if (type == UnitTypes::NO_UNIT) return GameCore::EraTypes::NO_ERA;
 
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(type));
-    const auto* prereqTech = unit->GetPrereqTechReference();
-    const auto* prereqCivic = unit->GetPrereqCivicReference();
-
-    const char* eraType;
-    if (prereqTech) {
-        const uint techIndex = prereqTech->GetCollectionIndex();
-        const auto* tech = Definitions::GetTechnologyDefinitions().At(techIndex);
-        eraType = tech->GetEraType();
-    } else if (prereqCivic) {
-        const uint civicIndex = prereqCivic->GetCollectionIndex();
-        const auto* civic = Definitions::GetCivicDefinitions().At(civicIndex);
-        eraType = civic->GetEraType();
-    } else {
-        return GameCore::EraTypes::ERA_UNDEFINED;
-    }
-
-    const uint eraHash = Utilities::MakeHash(eraType);
-    const auto* era = Definitions::GetEraDefinitions().Find(eraHash);
-    if (!era) return GameCore::EraTypes::NO_ERA;
-    return static_cast<GameCore::EraTypes>(era->GetCollectionIndex());
-}
 
 namespace GameCore::Rules::Units::Shared {
-Instance::Instance() = default;
+
 }

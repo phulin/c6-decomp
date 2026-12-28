@@ -33,8 +33,7 @@ void NationalParks::Fill(const GameCore::Game::NationalParks* pkGame, Values& kV
     }
 }
 
-// Linux XP2 RVA 0x2764290
-void NationalParks::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x27642a0
 void NationalParks::Update(const GameCore::Game::NationalParks* pkGame, bool, bool bSyncCheck) {

@@ -6,13 +6,7 @@ namespace GameCore::Map::Feature {
 
 
 
-// Linux XP2 RVA 0x2dd98e0
-AutoVariableString Ice::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_iPlotIndex=%i, m_eIceLossEvent=%i", m_iPlotIndex, m_eIceLossEvent);
-    return text;
-}
+
 
 } // namespace GameCore::Map::Feature
 

@@ -33,13 +33,7 @@ namespace GameCore::Unit::Commands {
 
 
 
-// Linux XP2 RVA 0x2d8df50
-PetTheDog::PetTheDog() {
-    m_uiCommandTypeHash = Types::PET_THE_DOG;
-    m_eValidUnit = UnitTypes::NO_UNIT;
-    m_bCheckedForCat = false;
-    m_bCatEnabled = false;
-}
+
 
 // Linux XP2 RVA 0x2d8df80
 bool PetTheDog::CanStart(const GameCore::Unit::Instance* pkUnit,
@@ -105,22 +99,6 @@ bool PetTheDog::CanStart(const GameCore::Unit::Instance* pkUnit,
     return true;
 }
 
-// Linux XP2 RVA 0x2d8e190
-void PetTheDog::Start(GameCore::Unit::Instance* pkUnit,
-                      const GameCore::Unit::Commands::Command& kCommand) {
-    GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        GameCore::Reporting::Event::Send(0xb6b48d9cu,
-                                         pkUnit->GetX(), pkUnit->GetY());
-    }
-    if (GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x981a9186u, 0xe8cb814eu),
-            GameCore::Reporting::Value(0xf0548bb7u, pkUnit->GetComponentID()),
-            GameCore::Reporting::Value(0x6e3a8f43u,
-                GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())));
-    }
-    BaseHandler::Start(pkUnit, kCommand);
-}
+
 
 } // namespace GameCore::Unit::Commands

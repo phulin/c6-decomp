@@ -1,4 +1,5 @@
 #include "GameCore/WorldBuilder/Map/CommandEditRiver.hpp"
+#include "au/GameCore/WorldBuilder/Map/CommandEditRiver.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -7,10 +8,7 @@ const char * CommandEditRiver::GetName() const {
     return "Edit River";
 }
 
-// Linux XP2 RVA 0x2d622a0
-uint CommandEditRiver::GetType() const {
-    return 0x29ac508a;
-}
+
 
 } // namespace GameCore::WorldBuilder::Map
 

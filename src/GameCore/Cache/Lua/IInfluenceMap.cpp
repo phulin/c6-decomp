@@ -8,11 +8,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2797760
-void IInfluenceMap::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2797920
-const char * IInfluenceMap::GetTypeName() { return "CacheInfluenceMap"; }
+
+
 
 // Linux XP2 RVA 0x27976f0
 void IInfluenceMap::Register(lua_State* L) {

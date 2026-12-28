@@ -13,11 +13,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd00c0
-void INotificationInstance::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cd0670
-const char * INotificationInstance::GetTypeName() { return "NotificationInstance"; }
+
+
 
 // Linux XP2 RVA 0x2ccf790
 void INotificationInstance::PushMethods(lua_State* L, int t) {
@@ -83,70 +81,31 @@ void INotificationInstance::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd00f0
-int32 INotificationInstance::lGetAddedTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::GetAddedTurn);
-}
 
-// Linux XP2 RVA 0x2cd0100
-int32 INotificationInstance::lGetCount(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::GetCount);
-}
 
-// Linux XP2 RVA 0x2cd0120
-int32 INotificationInstance::lGetExpireTurn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::GetExpireTurn);
-}
 
-// Linux XP2 RVA 0x2cd0130
-int32 INotificationInstance::lGetGroup(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::GetGroup);
-}
 
-// Linux XP2 RVA 0x2cd0140
-int32 INotificationInstance::lGetPlayerID(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::GetPlayerID);
-}
 
-// Linux XP2 RVA 0x2cd0150
-int32 INotificationInstance::lGetSeverity(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::GetSeverity);
-}
 
-// Linux XP2 RVA 0x2cd0160
-int32 INotificationInstance::lGetType(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::GetType);
-}
 
-// Linux XP2 RVA 0x2cd0170
-int32 INotificationInstance::lIsAutoNotify(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::IsAutoNotify);
-}
 
-// Linux XP2 RVA 0x2cd0180
-int32 INotificationInstance::lIsDismissed(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::IsDismissed);
-}
 
-// Linux XP2 RVA 0x2cd01f0
-int32 INotificationInstance::lIsIconDisplayable(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::IsIconDisplayable);
-}
 
-// Linux XP2 RVA 0x2cd01a0
-int32 INotificationInstance::lIsLocationValid(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::IsLocationValid);
-}
 
-// Linux XP2 RVA 0x2cd01c0
-int32 INotificationInstance::lIsTargetValid(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::IsTargetValid);
-}
 
-// Linux XP2 RVA 0x2cd01e0
-int32 INotificationInstance::lIsVisibleInUI(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Reporting::Notification::Instance::IsVisibleInUI);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Lua
 

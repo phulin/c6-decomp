@@ -23,13 +23,7 @@ Instance::Instance()
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2d01840
-void Continent::Instance::Initialize(int iID, bool bWater) {
-    m_iID = iID;
-    m_eContinentType = static_cast<ContinentTypes>(-1);
-    m_iNumPlots = 0;
-    m_uiFertility = 0;
-}
+
 
 // Linux XP2 RVA 0x2d01860
 GameCore::ContinentTypes Continent::Instance::GetContinentType() const {
@@ -58,5 +52,5 @@ void Continent::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & 
 } // namespace GameCore::Map
 
 namespace GameCore::Map::Continent {
-Instance::~Instance() = default;
+
 }

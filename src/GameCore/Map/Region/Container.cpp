@@ -24,30 +24,15 @@ const GameCore::Map::Region::Instance * Region::Container::Get(int id) const {
     return m_regions.Find(id);
 }
 
-// Linux XP2 RVA 0x2d09b20
-GameCore::Map::Region::Instance * Region::Container::Get(int id) {
-    return m_regions.Find(id);
-}
 
-// Linux XP2 RVA 0x2d09b60
-void Region::Container::Remove(int id) {
-    m_regions.Remove(id);
-}
+
+
 
 // Linux XP2 RVA 0x2d09b70
 const GameCore::Map::Region::Chokepoint * Region::Container::GetChokepoint(int id) const {
     return m_chokepoints.Find(id);
 }
 
-// Linux XP2 RVA 0x2d09b80
-GameCore::Map::Region::Chokepoint * Region::Container::GetChokepoint(int id) {
-    return m_chokepoints.Find(id);
-}
-
-// Linux XP2 RVA 0x2d09bc0
-void Region::Container::RemoveChokepoint(int id) {
-    m_chokepoints.Remove(id);
-}
 
 
 
@@ -61,10 +46,10 @@ void Region::Container::RemoveChokepoint(int id) {
 
 
 
-// Linux XP2 RVA 0x2d09910
-void Region::Container::Initialize() {
-    m_regions.Reserve(16);
-}
+
+
+
+
 
 } // namespace GameCore::Map
 
@@ -82,13 +67,7 @@ void Container::Uninitialize() {
     Clear();
 }
 
-// Linux XP2 RVA 0x2d09a50
-int Container::GetCountOfSize(int iPlotCount, bool bSkipCheckpoints) const {
-    int count = 0;
-    for (auto region : m_regions)
-        if (region.GetPlotCount() >= iPlotCount) ++count;
-    return count;
-}
+
 
 // Linux XP2 RVA 0x2d09a30
 void Container::Clear() {

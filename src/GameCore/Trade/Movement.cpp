@@ -62,8 +62,7 @@ namespace GameCore::Trade {
 
 Movement Movement::ms_kInstance;
 
-// Linux XP2 RVA 0x2c0f420
-Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1) {}
+
 
 
 } // namespace GameCore::Trade
@@ -416,8 +415,7 @@ void Movement::MoveTo(GameCore::Formation::Instance * pkFormation, const GameCor
 
 } // namespace GameCore::Trade
 
-// Linux XP2 RVA 0x2c100d0
-void GameCore::Trade::Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}
+
 
 namespace GameCore::Trade {
 
@@ -425,10 +423,7 @@ namespace GameCore::Trade {
 
 
 
-// Linux XP2 RVA 0x2c101d0
-void Movement::SetMaxPathFinders(uint uiMaxPathFinders) {
-    m_uiMaxPathFinders = std::max(1u, uiMaxPathFinders);
-}
+
 
 // Linux XP2 RVA 0x2c101e0
 void Movement::Uninitialize() {
@@ -462,15 +457,7 @@ bool Movement::TestPath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, 
     return false;
 }
 
-// Linux XP2 RVA 0x2c106c0
-bool Movement::GeneratePath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
-    pkPathFinder->m_ePlayer = ePlayer;
-    bool result = false;
-    if (pkPathFinder) result = pkPathFinder->GeneratePath(kFromLocation.x, kFromLocation.y,
-                                                          kToLocation.x, kToLocation.y, uiModifiers, false);
-    if (pkPath) Pathfinder::Instance::CopyPath(pkPathFinder->GetLastNode(), *pkPath);
-    return result;
-}
+
 
 // Linux XP2 RVA 0x2c0f8c0
 int Movement::PathDest(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
@@ -480,15 +467,9 @@ int Movement::PathDest(int iToX, int iToY, const void * pointer, Pathfinder::Ins
     return 0;
 }
 
-// Linux XP2 RVA 0x2c0f900
-int Movement::PathDestValid(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
-    return 1;
-}
 
-// Linux XP2 RVA 0x2c10730
-int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, FixedPoint cost) {
-    return 100 * m_pkParent->GetPlotDistance(iFromX, iFromY, iToX, iToY);
-}
+
+
 
 // Linux XP2 RVA 0x2c10b00
 bool Movement::IsOnlyWaterPlot(const Map::Plot::Instance * pkPlot) {
@@ -544,5 +525,5 @@ int Movement::PathAdd(Pathfinder::WorkingNode * pkParent, Pathfinder::WorkingNod
 } // namespace GameCore::Trade
 
 namespace GameCore::Trade {
-Movement::~Movement() = default;
+
 }

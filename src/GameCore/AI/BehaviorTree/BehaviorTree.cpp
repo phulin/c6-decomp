@@ -442,9 +442,7 @@ void BehaviorTree::Read(Serialization::IStream& stream) {
     stream >> m_managedContracts;
 }
 
-// Linux XP2 RVA 0x26b3d20
-BehaviorTreeControlCallbacks::BehaviorTreeControlCallbacks(BehaviorTree* tree)
-    : m_parent(tree) {}
+
 
 // Linux XP2 RVA 0x26b3d60
 BehaviorTree::BehaviorTree()

@@ -55,8 +55,7 @@ void IMap::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetUnitsAt, "GetUnitsAt");
 }
 
-// Linux XP2 RVA 0x2ce9060
-const char * IMap::GetInstanceName() { return "Map"; }
+
 
 // Linux XP2 RVA 0x2cc3990
 int32 IMap::lGetMapSize(lua_State* L) {

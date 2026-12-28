@@ -8,10 +8,7 @@
 
 namespace GameCore::AI::BehaviorTree {
 
-// Linux XP2 RVA 0x26b23b0
-ACTION_STATE NotifyOwnerNode::Update(NodeData &, const GameCore::Player::Instance &, BehaviorTree &) {
-    return ACTION_STATE::BT_SUCCESS;
-}
+
 
 // Linux XP2 RVA 0x26b23d0
 void NotifyOwnerNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {

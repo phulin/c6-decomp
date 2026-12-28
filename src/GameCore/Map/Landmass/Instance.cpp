@@ -84,5 +84,5 @@ void Instance::ChangePlotCount(int iChange) {
 } // namespace GameCore::Map::Landmass
 
 namespace GameCore::Map::Landmass {
-Instance::~Instance() = default;
+
 }

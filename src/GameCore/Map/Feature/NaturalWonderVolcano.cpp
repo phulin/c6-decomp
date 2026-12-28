@@ -78,13 +78,7 @@ void NaturalWonderVolcano::DoTurn(int iCurrentTurn) {
             .GetRevealedState(m_aPlotIndices.front()))));
 }
 
-// Linux XP2 RVA 0x2dd99d0
-AutoVariableString NaturalWonderVolcano::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eNaturalWonderVolcano=%i", m_eNaturalWonderVolcano);
-    return text;
-}
+
 
 } // namespace GameCore::Map::Feature
 

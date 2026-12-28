@@ -88,9 +88,7 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Districts/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2be2cb0
-void GameCore::Rules::Districts::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Districts {
 
@@ -103,20 +101,17 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2be2c40
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xd3def9cc; }
 
-// Linux XP2 RVA 0x2be2d70
-uint Instance::GetID() const { return 0xd3def9cc; }
+
 
 } // namespace GameCore::Rules::Districts
 
 namespace GameCore::Rules::Districts {
 
-// Linux XP2 RVA 0x2be2c50
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 } // namespace GameCore::Rules::Districts
 
-// Linux XP2 RVA 0x2be2c90
-void GameCore::Rules::Districts::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Districts {
 

@@ -116,22 +116,14 @@ bool Purchase::ClassParameters::Read(const Data::TypedVariantMap& kParameters) {
     return SharedParameters::SingleLocation::Read(kParameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
 }
 
-// Linux XP2 RVA 0x281c930
-GameCore::City::Commands::Purchase * Purchase::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_Purchase.cpp",
-        39, 51, 0) Purchase();
-}
+
 
 // Linux XP2 RVA 0x281dbc0
 Purchase::ClassParameters::ClassParameters()
     : eDirective(0), eUnitType(UnitTypes::NO_UNIT),
       eMilitaryFormationType(MilitaryFormationTypes::NO_MILITARY_FORMATION), eYieldType(YieldTypes::NO_YIELD) {}
 
-// Linux XP2 RVA 0x281c900
-void Purchase::Register() {
-    Manager::Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x281c970
 Purchase::Purchase() {
@@ -150,15 +142,9 @@ bool Purchase::UpdatesEndTurnBlockingState() const {
     return false;
 }
 
-// Linux XP2 RVA 0x281dca0
-Purchase::ClassParameters* Purchase::EditParameters(SharedParameters::Instance* pkParameters) const {
-    return static_cast<ClassParameters*>(pkParameters);
-}
 
-// Linux XP2 RVA 0x281dcb0
-const Purchase::ClassParameters* Purchase::GetParameters(const SharedParameters::Instance* pkParameters) const {
-    return static_cast<const ClassParameters*>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x281cd00
 bool Purchase::CanStart(const GameCore::City::Instance* pkCity, const GameCore::District::Instance*,

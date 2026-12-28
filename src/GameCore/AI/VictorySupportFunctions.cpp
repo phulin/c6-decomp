@@ -246,14 +246,7 @@ bool VictorySupportFunctions::IsInDarkAge(const GameCore::Player::Instance & pla
     return GameCore::Game::Eras::Get().HasDarkAge(player.GetID());
 }
 
-// Linux XP2 RVA 0x21dbee0
-bool VictorySupportFunctions::HasGreatPerson(const GameCore::Player::Instance & player, int threshold,
-                                              const GameCore::Definition::GreatPersonClass * gpType) {
-    if (!gpType) return false;
-    const GameCore::GreatPersonClassTypes greatPerson =
-        static_cast<GameCore::GreatPersonClassTypes>(gpType->GetCollectionIndex());
-    return GameCore::Game::GreatPeople::Get().CountPeopleReceivedByPlayer(greatPerson, player.GetID()) >= threshold;
-}
+
 
 // Linux XP2 RVA 0x21db7f0
 bool VictorySupportFunctions::CanSeeSettleSpot(const GameCore::Player::Instance & player, int threshold, const char *) {

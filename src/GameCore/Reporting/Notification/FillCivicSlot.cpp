@@ -14,8 +14,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2c8f0
-FillCivicSlot::FillCivicSlot() : Instance(Notifications::Types::NOTIFICATION_FILL_CIVIC_SLOT) {}
+
 
 // Linux XP2 RVA 0x2d2c940
 bool FillCivicSlot::IsExpired() const {

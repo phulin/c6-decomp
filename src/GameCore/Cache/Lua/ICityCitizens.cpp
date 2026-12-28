@@ -15,8 +15,7 @@ namespace GameCore::Cache::Lua {
 
 
 
-// Linux XP2 RVA 0x27767b0
-void ICityCitizens::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2776740
 void ICityCitizens::Register(lua_State* L) {
@@ -49,14 +48,8 @@ int32 ICityCitizens::lIsPlotWorked(lua_State* L) {
     return 0;
 }
 
-// Linux XP2 RVA 0x2776910
-int32 ICityCitizens::lIsFavoredYield(lua_State* L) {
-    return BasicLuaMethod(L, &City::Citizens::IsFavoredYield);
-}
 
-// Linux XP2 RVA 0x2776920
-int32 ICityCitizens::lIsDisfavoredYield(lua_State* L) {
-    return BasicLuaMethod(L, &City::Citizens::IsDisfavoredYield);
-}
+
+
 
 } // namespace GameCore::Cache::Lua

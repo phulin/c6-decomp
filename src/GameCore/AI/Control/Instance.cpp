@@ -99,5 +99,5 @@ void Instance::Write(Serialization::OStream& stream) const {
 } // namespace GameCore::AI::Control
 
 namespace GameCore::AI::Control {
-Instance::~Instance() = default;
+
 }

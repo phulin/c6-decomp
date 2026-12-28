@@ -12,19 +12,9 @@ namespace GameCore::Game {
 
 
 
-// Linux XP2 RVA 0x2a04a80
-ParkData::ParkData(PlayerTypes eFounder, PlotCoord) : m_eFounder(eFounder) {
-    m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
-}
 
-// Linux XP2 RVA 0x2a04ae0
-AutoVariableString ParkData::toString() const {
-    AutoVariableString returnVal;
-    returnVal.reserve(0x200);
-    returnVal.sprintf("m_eFounder = %i, m_iTurnFounded = %i, m_szName = %s",
-                      m_eFounder, m_iTurnFounded, m_szName.c_str());
-    return returnVal;
-}
+
+
 
 // Linux XP2 RVA 0x2a04b60
 NationalParkID ParkData::GetID() const {

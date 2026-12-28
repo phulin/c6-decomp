@@ -19,8 +19,7 @@ bool IsEnabled() {
     return ms_bEnabled;
 }
 
-// Linux XP2 RVA 0x2d48f90
-bool IsSuspended() { return false; }
+
 
 // Linux XP2 RVA 0x2d49030
 int Send(Type kEvent, ConfigurationValues& kConfig) {

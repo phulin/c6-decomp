@@ -172,20 +172,11 @@ bool Movement::GeneratePath(Formation::Instance * formation, const PlotCoord & d
     return found;
 }
 
-// Linux XP2 RVA 0x2945f10
-Movement::Movement() : m_pkParent(nullptr), m_uiMaxPathFinders(1), m_kPathFinders() {}
+
 
 Movement Movement::ms_kInstance;
 
-// Linux XP2 RVA 0x2945100
-MovementPathFinder * Movement::AcquirePathFinder() {
-    for (;;) {
-        for (auto itr = m_kPathFinders.begin(); itr != m_kPathFinders.end(); ++itr) {
-            auto * pkFinder = itr->get();
-            if (pkFinder->TryLock()) return pkFinder;
-        }
-    }
-}
+
 
 // Linux XP2 RVA 0x2946400
 int Movement::PathDest(int x, int y, const void *, GameCore::Pathfinder::Instance * finder) {
@@ -492,18 +483,7 @@ bool Movement::MoveChildren(Formation::Instance * formation, const PlotCoord,
     return bChildMoved;
 }
 
-// Linux XP2 RVA 0x2948fc0
-int Movement::PathHeuristic(int fromX, int fromY, int toX, int toY, GameCore::FixedPoint cost) {
-    GameCore::FixedPoint zero(0);
-    int factor = 1000;
-    if (cost < zero) {
-        factor = 1000;
-    } else {
-        const int integerCost = cost.AsInt();
-        if (integerCost < 1001) factor = integerCost;
-    }
-    return m_pkParent->GetPlotDistance(fromX, fromY, toX, toY) * factor;
-}
+
 
 // Linux XP2 RVA 0x2946440
 int Movement::PathDestValid(int x, int y, const void * pointer, GameCore::Pathfinder::Instance * finder) {
@@ -843,8 +823,7 @@ GameCore::FixedPoint Movement::PathCost(
 // Linux XP2 RVA 0x2945150
 int Movement::BreadthFirstPathDest(int, int, const void *, GameCore::Pathfinder::Instance *) { return 0; }
 
-// Linux XP2 RVA 0x2949730
-int Movement::BreadthFirstPathHeuristic(int, int, int, int, GameCore::FixedPoint) { return 0; }
+
 
 
 
@@ -961,15 +940,11 @@ bool Movement::IsInZOC(const Formation::Instance * formation) {
     return false;
 }
 
-// Linux XP2 RVA 0x2947610
-void Movement::SetMaxPathFinders(uint maxPathFinders) {
-    m_uiMaxPathFinders = maxPathFinders > 1 ? maxPathFinders : 1;
-}
 
 
 
-// Linux XP2 RVA 0x2947500
-void Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}
+
+
 
 // Linux XP2 RVA 0x2947210
 void Movement::PathInitialize(const void *, GameCore::Pathfinder::Instance * baseFinder) {
@@ -1266,15 +1241,12 @@ namespace GameCore::Formation {
 
 } // namespace GameCore::Formation
 
-// Linux XP2 RVA 0x2947670
-uint GameCore::Formation::Movement::GetMaxPathFinders() const { return m_uiMaxPathFinders; }
 
 
-// Linux XP2 RVA 0x2949050
-bool GameCore::Formation::Movement::ConsumesAllMoves(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *) { return false; }
 
-// Linux XP2 RVA 0x2949840
-bool GameCore::Formation::Movement::CostsOnlyOne(const GameCore::Formation::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *, const GameCore::Map::Plot::Instance *) { return false; }
+
+
+
 
 namespace GameCore::Formation {
 
@@ -1404,5 +1376,5 @@ template int Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::
 } // namespace GameCore::Formation
 
 namespace GameCore::Formation {
-Movement::~Movement() = default;
+
 }

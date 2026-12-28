@@ -12,35 +12,20 @@ namespace GameCore::Cache::Map::Feature {
 
 uint Manager::ms_uiComponentIndex = ~0u;
 
-// Linux XP2 RVA 0x2814990
-const Manager& Manager::Get() {
-    return *static_cast<const Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x28149b0
-const Manager& Manager::Get(const GameCore::Map::IInstance* pkParent) {
-    return *static_cast<const Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x28149d0
-const Manager& Manager::Get(const GameCore::Map::IInstance& kParent) {
-    return *static_cast<const Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
+
+
+
 
 // Linux XP2 RVA 0x28149f0
 Manager& Manager::Edit() {
     return *static_cast<Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2814a10
-Manager& Manager::Edit(GameCore::Map::IInstance* pkParent) {
-    return *static_cast<Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2814a30
-Manager& Manager::Edit(GameCore::Map::IInstance& kParent) {
-    return *static_cast<Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2814a50
 void Manager::RegisterComponent(const char* pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
@@ -53,8 +38,7 @@ Manager* Manager::CreateComponent(GameCore::Map::IInstance* pkParent) {
                 "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Map_Feature_Manager.cpp", 20, 51, 0) Manager(pkParent);
 }
 
-// Linux XP2 RVA 0x2814b40
-Manager::Manager(ParentType* pkParent) : GameCore::Cache::Map::Component::IInstance(pkParent) {}
+
 
 // Linux XP2 RVA 0x2814b70
 void Manager::Initialize(GameCore::Map::IInstance* pkParent) {
@@ -62,19 +46,16 @@ void Manager::Initialize(GameCore::Map::IInstance* pkParent) {
     InitializeCache(true);
 }
 
-// Linux XP2 RVA 0x2814b90
-void Manager::Uninitialize() {}
 
-// Linux XP2 RVA 0x2814ba0
-void Manager::Reset() {}
+
+
 
 // Linux XP2 RVA 0x2814bb0
 void Manager::InitializeCache(bool bInitailizeChildObjects) {
     UpdateCache(bInitailizeChildObjects, false);
 }
 
-// Linux XP2 RVA 0x2814bc0
-void Manager::UpdateCache(bool, bool) {}
+
 
 // Linux XP2 RVA 0x2814bd0
 bool Manager::IsVolcano(int iPlotIndex) const {

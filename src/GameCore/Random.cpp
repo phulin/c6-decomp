@@ -40,9 +40,7 @@ void GameCore::Random::Read(Serialization::IStream& kStream) {
     }
 }
 
-// Linux XP2 RVA 0x2d48c40
-GameCore::Random::Random(bool) : m_ulRandomSeed(0), m_ulCallCount(0), m_ulResetCount(0),
-                                 m_uiLockCount(0), m_bSynchronous(false) {}
+
 
 // Linux XP2 RVA 0x2d48c10
 GameCore::Random::Random() : m_ulRandomSeed(0), m_ulCallCount(0), m_ulResetCount(0),
@@ -50,11 +48,7 @@ GameCore::Random::Random() : m_ulRandomSeed(0), m_ulCallCount(0), m_ulResetCount
     Reset(0);
 }
 
-// Linux XP2 RVA 0x2d48c60
-GameCore::Random::Random(const Random& kSource)
-    : m_ulRandomSeed(kSource.m_ulRandomSeed), m_ulCallCount(kSource.m_ulCallCount),
-      m_ulResetCount(kSource.m_ulResetCount), m_uiLockCount(0),
-      m_bSynchronous(kSource.m_bSynchronous) {}
+
 
 // Linux XP2 RVA 0x2d48c30
 void GameCore::Random::Reset(SeedType ulSeed) {
@@ -62,10 +56,7 @@ void GameCore::Random::Reset(SeedType ulSeed) {
     ++m_ulResetCount;
 }
 
-// Linux XP2 RVA 0x2d48c90
-bool GameCore::Random::operator==(const Random& kSource) const {
-    return m_ulRandomSeed == kSource.m_ulRandomSeed;
-}
+
 
 // Linux XP2 RVA 0x2d48cb0
 // Linux XP2 RVA 0x2d48cd0
@@ -103,10 +94,7 @@ GameCore::Random::IntRange GameCore::Random::Get(IntRange usNum, const char* psz
     return usValue;
 }
 
-// Linux XP2 RVA 0x2d48e60
-GameCore::Random::SeedType GameCore::Random::GetSeed() const {
-    return m_ulRandomSeed;
-}
+
 
 // Linux XP2 RVA 0x2d48e70
 void GameCore::Random::Reseed(SeedType ulNewValue) {
@@ -118,56 +106,27 @@ void GameCore::Random::Reseed(SeedType ulNewValue) {
 
 
 
-// Linux XP2 RVA 0x2d48ec0
-const GameCore::Random::SeedHistory& GameCore::Random::GetSeedHistory() const {
-    static const SeedHistory empty{};
-    return empty;
-}
 
-// Linux XP2 RVA 0x2d48cc0
-void GameCore::Random::Uninitialize() {
-}
 
-// Linux XP2 RVA 0x2d48d50
-void GameCore::Random::RecordCallStack() {
-}
 
-// Linux XP2 RVA 0x2d48e80
-uint32 GameCore::Random::GetCallCount() const {
-    return m_ulCallCount;
-}
 
-// Linux XP2 RVA 0x2d48e90
-uint32 GameCore::Random::GetResetCount() const {
-    return m_ulResetCount;
-}
 
-// Linux XP2 RVA 0x2d48f30
-bool GameCore::Random::GetCallStackDebuggingEnabled() const {
-    return false;
-}
 
-// Linux XP2 RVA 0x2d48f40
-void GameCore::Random::SetCallStackDebuggingEnabled(bool enabled) {
-}
 
-// Linux XP2 RVA 0x2d48f50
-void GameCore::Random::ClearCallstacks() {
-}
+
+
+
+
+
+
+
+
 
 namespace GameCore {
 
-// Linux XP2 RVA 0x2d48ca0
-bool Random::operator!=(const GameCore::Random & other) const { return !(*this == other); }
 
-// Linux XP2 RVA 0x2d48bb0
-AutoVariableString Random::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_ulRandomSeed=%u, m_ulCallCount=%u, m_ulResetCount=%u, m_bSynchronous=%i",
-        m_ulRandomSeed, m_ulCallCount, m_ulResetCount, m_bSynchronous);
-    return text;
-}
+
+
 
 } // namespace GameCore
 

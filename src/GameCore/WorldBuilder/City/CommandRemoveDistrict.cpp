@@ -1,4 +1,5 @@
 #include "GameCore/WorldBuilder/City/CommandRemoveDistrict.hpp"
+#include "au/GameCore/WorldBuilder/City/CommandRemoveDistrict.cpp.h"
 
 namespace GameCore::WorldBuilder::City {
 
@@ -7,10 +8,7 @@ const char * CommandRemoveDistrict::GetName() const {
     return "City Remove District";
 }
 
-// Linux XP2 RVA 0x2d5a960
-uint CommandRemoveDistrict::GetType() const {
-    return 0xefc40eea;
-}
+
 
 // Linux XP2 RVA 0x2d59490
 bool CommandRemoveDistrict::Redo() {

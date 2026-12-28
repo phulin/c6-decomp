@@ -136,5 +136,5 @@ int Scoring::GetRawScore(
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
-Scoring::~Scoring() = default;
+
 }

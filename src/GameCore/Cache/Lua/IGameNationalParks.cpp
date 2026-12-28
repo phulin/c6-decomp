@@ -14,11 +14,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x278b240
-const char * IGameNationalParks::GetTypeName() { return "CacheGameNationalParks"; }
 
-// Linux XP2 RVA 0x27954e0
-void IGameNationalParks::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x2795470
 void IGameNationalParks::Register(lua_State* L) {

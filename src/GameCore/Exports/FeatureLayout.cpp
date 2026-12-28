@@ -17,19 +17,9 @@ void FeatureLayout::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c85c80
-unsigned int FeatureLayout::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c85c90
-unsigned int FeatureLayout::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -59,7 +49,7 @@ void * FeatureLayout::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-FeatureLayout::~FeatureLayout() = default;
+
 }
 
 namespace GameCore::Exports {

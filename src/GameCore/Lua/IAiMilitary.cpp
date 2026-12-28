@@ -7,11 +7,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2c9fba0
-void IAiMilitary::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2c9fe20
-const char * IAiMilitary::GetTypeName() { return "AiMilitary"; }
+
+
 
 // Linux XP2 RVA 0x2c9f9b0
 void IAiMilitary::PushMethods(lua_State* L, int t) {
@@ -43,59 +41,26 @@ void IAiMilitary::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2c9fc40
-int32 IAiMilitary::lAddUnitToScriptedOperation(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::AddUnitToScriptedOperation);
-}
 
-// Linux XP2 RVA 0x2c9fbd0
-int32 IAiMilitary::lAllowUnitConstruction(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::AllowUnitConstruction);
-}
 
-// Linux XP2 RVA 0x2c9fbe0
-int32 IAiMilitary::lCanConstructUnits(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::CanConstructUnits);
-}
 
-// Linux XP2 RVA 0x2c9fbb0
-int32 IAiMilitary::lHasOperationAgainst(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::HasOperationAgainst);
-}
 
-// Linux XP2 RVA 0x2c9fbc0
-int32 IAiMilitary::lPrepareForWarWith(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::PrepareForWarWith);
-}
 
-// Linux XP2 RVA 0x2c9fc50
-int32 IAiMilitary::lScriptForceUpdateTargets(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::ScriptForceUpdateTargets);
-}
 
-// Linux XP2 RVA 0x2c9fbf0
-int32 IAiMilitary::lSetRival(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::SetRival);
-}
 
-// Linux XP2 RVA 0x2c9fc30
-int32 IAiMilitary::lSetScriptedOperationReady(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::SetScriptedOperationReady);
-}
 
-// Linux XP2 RVA 0x2c9fc20
-int32 IAiMilitary::lSetScriptedTargetAndRally(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::SetScriptedTargetAndRally);
-}
 
-// Linux XP2 RVA 0x2c9fc10
-int32 IAiMilitary::lStartScriptedOperation(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::StartScriptedOperation);
-}
 
-// Linux XP2 RVA 0x2c9fc00
-int32 IAiMilitary::lStartScriptedOperationWithTargetAndRally(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Military::StartScriptedOperationWithTargetAndRally);
-}
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Lua

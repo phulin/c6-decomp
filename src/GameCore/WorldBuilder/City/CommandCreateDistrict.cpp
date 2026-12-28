@@ -3,6 +3,7 @@
 #include "GameCore/Functions.hpp"
 #include "GameCore/Requirements/Results.hpp"
 #include "GameCore/WorldBuilder/City/CommandCreateDistrict.hpp"
+#include "au/GameCore/WorldBuilder/City/CommandCreateDistrict.cpp.h"
 
 namespace GameCore::WorldBuilder::City {
 
@@ -11,10 +12,7 @@ const char * CommandCreateDistrict::GetName() const {
     return "City Create District";
 }
 
-// Linux XP2 RVA 0x2d5a930
-uint CommandCreateDistrict::GetType() const {
-    return 0x8d82feb7;
-}
+
 
 } // namespace GameCore::WorldBuilder::City
 

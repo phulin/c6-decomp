@@ -1,6 +1,7 @@
 #include "GameCore/CivicTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Player/CommandSetCivic.hpp"
+#include "au/GameCore/WorldBuilder/Player/CommandSetCivic.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -9,10 +10,7 @@ const char * CommandSetCivic::GetName() const {
     return "Set Player Civic";
 }
 
-// Linux XP2 RVA 0x2d6e970
-uint CommandSetCivic::GetType() const {
-    return 0xf543f566;
-}
+
 
 } // namespace GameCore::WorldBuilder::Player
 

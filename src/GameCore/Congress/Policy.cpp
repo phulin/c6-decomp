@@ -74,7 +74,6 @@ bool Policy::SetPlayerVotes(PlayerTypes voter, int votes) {
     return true;
 }
 
-// Linux XP2 RVA 0x2c4fee0
-CongressPolicyTypes Policy::GetPolicyType() const { return CongressPolicyTypes::NO_POLICYTYPE; }
+
 
 } // namespace GameCore::Congress

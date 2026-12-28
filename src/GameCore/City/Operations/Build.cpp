@@ -30,12 +30,7 @@ namespace GameCore::City::Operations {
 static const uint BuildClassParameters_CurrentVersion = 1;
 static const int CurrentVersion = 2;
 
-// Linux XP2 RVA 0x28219d0
-GameCore::City::Operations::Build * Build::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.cpp",
-        103, 51, 0) Build();
-}
+
 
 
 
@@ -204,11 +199,7 @@ bool Build::CanStart(const GameCore::City::Instance * pkCity, const Operation & 
     return false;
 }
 
-// Linux XP2 RVA 0x2821c80
-GameCore::CityOperationTypes Build::GetOperationType() {
-    const auto *pkHandler = Manager::Get().GetHandlerFromHash(static_cast<Types::TypeHash>(0x2c0f4a46u));
-    return pkHandler ? pkHandler->GetType() : static_cast<GameCore::CityOperationTypes>(-1);
-}
+
 
 // Linux XP2 RVA 0x2821cb0
 bool Build::MakeRequest(const ::Data::TypedVariantMap & kParameters, Request * pkRequest) const {
@@ -520,14 +511,8 @@ Build::ClassParameters::ClassParameters()
       eMilitaryFormationType(static_cast<GameCore::MilitaryFormationTypes>(-1)),
       uiModifiers(0) {}
 
-// Linux XP2 RVA 0x2822ab0
-Build::ClassParameters * Build::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2822ac0
-const Build::ClassParameters * Build::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 } // namespace GameCore::City::Operations

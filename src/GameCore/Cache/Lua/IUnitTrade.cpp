@@ -12,8 +12,7 @@ namespace GameCore::Cache::Lua {
 
 
 
-// Linux XP2 RVA 0x27b4970
-void IUnitTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x27b4900
 void IUnitTrade::Register(lua_State* L) {

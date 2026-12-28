@@ -17,84 +17,29 @@
 
 
 
-// Linux XP2 RVA 0x2424640
-FixedPointT<8> TrackedValue::DeleteSteps(TrackedValueId id, bool recursive) {
-    FixedPointT<8> removed(0);
-    auto dest = m_Steps.begin();
-    for (auto it = m_Steps.begin(); it != m_Steps.end(); ++it) {
-        if (std::get<2>(*it) == id) {
-            removed += std::get<0>(*it).Value();
-        } else {
-            std::get<0>(*dest) = std::move(std::get<0>(*it));
-            std::get<1>(*dest).operator=(std::get<1>(*it));
-            std::get<2>(*dest) = std::get<2>(*it);
-            std::get<3>(*dest) = std::get<3>(*it);
-            ++dest;
-        }
-    }
-    m_Steps.erase(dest, m_Steps.end());
-    if (recursive)
-        for (auto& step : m_Steps) removed += std::get<0>(step).DeleteSteps(id, recursive);
-    m_Value -= removed;
-    return removed;
-}
-
-// Linux XP2 RVA 0x2126b20
-void TrackedValue::AddStep(FixedPointT<8> value, const char* key) {
-    AddStep(TrackedValue(false, value), 0, 0, key);
-}
-
-// Linux XP2 RVA 0x289c070
-void TrackedValue::AddStep(TrackedValue&& value, const char* key) {
-    AddStep(std::move(value), 0, 0, key);
-}
-
-// Linux XP2 RVA 0x2128a70
-void TrackedValue::AddStep(TrackedValue&& value, TrackedValueId id, TrackedValuePriority priority, const char* key) {
-    if (m_IncludeSteps && value.Value() != FixedPointT<8>{0})
-        AddStep(std::move(value), id, priority, Localization::Lookup(key));
-    else
-        m_Value += value.Value();
-}
-
-// Linux XP2 RVA 0x2a804d0
-void TrackedValue::AddStep(const char* key) {
-    AddStep(0, 0, key);
-}
-
-// Linux XP2 RVA 0x2a81dc0
-void TrackedValue::AddStep(TrackedValueId id, TrackedValuePriority priority, const char* key) {
-    if (m_IncludeSteps) AddStep(id, priority, Localization::Lookup(key));
-}
-
-// Linux XP2 RVA 0x2128b40
-void TrackedValue::AddStep(TrackedValue&& value, unsigned int id, int priority, Localization::String&& label) {
-    m_Value += value.Value();
-    if (m_IncludeSteps && value.Value() != FixedPointT<8>(0)) {
-        const auto pos = ASL::StdLib::Lower_bound::lower_bound(
-            m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
-        m_Steps.emplace(pos, value, label, id, priority);
-    }
-}
-
-// Linux XP2 RVA 0x2a81e30
-void TrackedValue::AddStep(unsigned int id, int priority, Localization::String&& label) {
-    if (!m_IncludeSteps) return;
-    const auto pos = ASL::StdLib::Lower_bound::lower_bound(
-        m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
-    m_Steps.emplace(pos, TrackedValue(false, FixedPointT<8>(0)), label, id, priority);
-}
-
-// Linux XP2 RVA 0x2128a20
-TrackedValue::TrackedValue(bool includeSteps, FixedPointT<8> value)
-    : m_Value(value), m_IncludeSteps(includeSteps) {}
 
 
 
 
 
-// Linux XP2 RVA 0x289cfe0
-bool TrackedValue::IncludeSteps() const { return m_IncludeSteps; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -105,42 +50,7 @@ bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, cons
     return std::get<3>(step) < priority;
 }
 
-// Linux XP2 RVA 0x2d50a60
-void TrackedValue::save(Serialization::OStream& saveTo) const {
-    saveTo << TrackedValueSerializationVersion;
-    saveTo << m_Value;
-    saveTo << m_IncludeSteps;
 
-    {
-        bool isValid = m_MinimumValue.IsValid();
-        saveTo << isValid;
-    }
-    if (m_MinimumValue.IsValid()) saveTo << m_MinimumValue.Get();
-
-    {
-        bool isValid = m_MaximumValue.IsValid();
-        saveTo << isValid;
-    }
-    if (m_MaximumValue.IsValid()) saveTo << m_MaximumValue.Get();
-
-    saveTo << static_cast<int>(m_Steps.size());
-    for (const TrackedStep& rStep : m_Steps) {
-        {
-            saveTo << std::get<3>(rStep);
-        }
-        {
-            saveTo << std::get<2>(rStep);
-        }
-        {
-            Localization::String savedString(std::get<1>(rStep));
-            saveTo << savedString;
-        }
-        {
-            TrackedValue savedValue(std::get<0>(rStep));
-            saveTo << savedValue;
-        }
-    }
-}
 
 // Argument packs used by XP2's localized value breakdowns.
 template void TrackedValue::AddStep<const char*>(GameCore::FixedPoint, const char*, const char*&&);
@@ -162,31 +72,8 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const TrackedValue 
     return saveTo;
 }
 
-// Linux XP2 RVA 0x2d56320
-AutoVariableString TrackedValue::toString() const {
-    std::string tip;
-    GenerateToolTip(0, tip);
-    return AutoVariableString(tip.c_str());
-}
 
-// Linux XP2 RVA 0x28142a0
-void TrackedValue::GenerateToolTip(uint32_t depth, std::string & tooltip) const {
-    Do_GenerateToolTip(*this, depth, tooltip);
-}
 
-// Linux XP2 RVA 0x2814330
-void TrackedValue::Do_GenerateToolTip(const TrackedValue & value, uint32_t depth, std::string & tooltip) const {
-    for (const auto & step : value.Steps()) {
-        Localization::String text(std::get<1>(step));
-        text << std::get<0>(step).Value().AsFloat();
-        text.NameArgument(text.GetArgumentCount(), "Value");
-        if (text.toUTF8()) {
-            if (tooltip.size() > 0) tooltip.append("[NEWLINE]");
-            for (uint32_t i = 0; i < depth; ++i) tooltip.append(" ");
-            if (depth > 0) tooltip.append("[ICON_Bullet]");
-            const char* pszText = text.toUTF8();
-            tooltip.append(pszText);
-        }
-        Do_GenerateToolTip(std::get<0>(step), depth + 1, tooltip);
-    }
-}
+
+
+

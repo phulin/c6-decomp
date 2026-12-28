@@ -60,10 +60,7 @@ void ResolutionUnitOperationTarget::GetPossibleResolutionTargetStringsForUI(Play
     }
 }
 
-// Linux XP2 RVA 0x2c61820
-void ResolutionUnitOperationTarget::SubmitTarget(PlayerTypes player, const UnitOperationTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5ef40
 void ResolutionUnitOperationTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -112,10 +109,7 @@ int ResolutionUnitOperationTarget::GetChosenTargetIndices(::Types::StaticArray<u
     return Definitions::GetUnitOperationDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61850
-uint ResolutionUnitOperationTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_Operation);
-}
+
 
 // Linux XP2 RVA 0x2c5f210
 ::Serialization::OStream& ResolutionUnitOperationTarget::Write(::Serialization::OStream& saveTo) const {

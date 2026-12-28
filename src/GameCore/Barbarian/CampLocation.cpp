@@ -17,13 +17,7 @@ namespace GameCore::Barbarian {
 
 
 
-// Linux XP2 RVA 0x2833270
-AutoVariableString CampLocation::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_iPlotIndex=%i", m_iPlotIndex);
-    return text;
-}
+
 
 } // namespace GameCore::Barbarian
 

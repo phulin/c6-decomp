@@ -52,9 +52,7 @@
 #include <EASTL/sort.h>
 
 
-// Linux XP2 RVA 0x2a04e90
-void GameCore::Game::NationalParks::DoTurn() {
-}
+
 
 namespace GameCore::Game {
 
@@ -671,5 +669,5 @@ bool GameCore::Game::NationalParks::RestoreVisualState(Component::VisualStateSeq
 #include "AutoVariableBodies.hpp"
 
 namespace GameCore::Game {
-NationalParks::~NationalParks() = default;
+
 }

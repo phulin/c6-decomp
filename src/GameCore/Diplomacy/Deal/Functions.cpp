@@ -8,18 +8,6 @@
 
 namespace GameCore::Diplomacy::Deal {
 
-// Linux XP2 RVA 0x2c75a60
-void Test() {
-    const auto localPlayer = Game::GetInstance().GetLocalPlayer();
-    const auto otherPlayer = static_cast<PlayerTypes>(1);
-    auto* deal = Manager::GetWorkingDeal(Direction::OUTGOING, localPlayer, otherPlayer);
-    if (!deal) return;
 
-    deal->ClearItems();
-    auto* item = deal->AddItem(Item::Types::GOLD);
-    if (item) item->SetAmount(100);
-    Manager::SendWorkingDeal(ProposalAction::PROPOSED, localPlayer, otherPlayer,
-                             ProposalAction::NONE, nullptr);
-}
 
 } // namespace GameCore::Diplomacy::Deal

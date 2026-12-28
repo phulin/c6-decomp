@@ -73,15 +73,9 @@ void UnitOperation::SetFromBufferBody(Serialization::IStream& kStream) {
     Serialization::EnumFromStream(kStream, m_eInsertMode);
 }
 
-// Linux XP2 RVA 0x2d28cc0
-const char * UnitOperation::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d28d90
-BaseMessage* UnitOperation::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_UnitOperation.h",
-                29, 51, 0) UnitOperation();
-}
+
+
 
 } // namespace GameCore::Messages
 

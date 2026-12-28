@@ -139,9 +139,7 @@
 
 namespace GameCore { extern YieldTypes YIELD_GOLD, YIELD_FAITH; }
 
-// Linux XP2 RVA 0x2bea950
-void GameCore::Rules::Improvements::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Improvements {
 
@@ -154,20 +152,17 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bea8e0
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xd23c514a; }
 
-// Linux XP2 RVA 0x2bec1b0
-uint Instance::GetID() const { return 0xd23c514a; }
+
 
 } // namespace GameCore::Rules::Improvements
 
 namespace GameCore::Rules::Improvements {
 
-// Linux XP2 RVA 0x2bea8f0
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 } // namespace GameCore::Rules::Improvements
 
-// Linux XP2 RVA 0x2bea930
-void GameCore::Rules::Improvements::Instance::Write(::Serialization::OStream &) {}
+
 
 
 
@@ -475,36 +470,7 @@ void GameCore::Rules::Improvements::Instance::ExecuteImprovementCaptures(
     }
 }
 
-// Linux XP2 RVA 0x2bebd00
-void GameCore::Rules::Improvements::Instance::HandleImprovementVisUpdates(
-    const GameCore::Map::Plot::Instance * pkPlot, int iIncrementValue) {
-    if (!pkPlot) return;
-    if (pkPlot->GetImprovementType() == GameCore::ImprovementTypes(-1)) return;
-    const GameCore::Definition::ImprovementReference improvementDef =
-        GameCore::Definitions::GetImprovementDefinitions().At(
-            static_cast<uint>(pkPlot->GetImprovementType()));
-    if (!improvementDef) return;
-    const GameCore::Definition::Property * pProp = improvementDef->FindProperty(0x1f3a39fa);
-    if (!pProp) return;
-    if (static_cast<int>(*pProp) <= 0) return;
-    GameCore::Map::Instance * pkMap = GameCore::Context::Globals::EditMap();
-    if (!pkMap) return;
-    GameCore::Map::Plot::Instance * pkPlotNonConst = pkMap->EditPlot(pkPlot->GetLocation());
-    if (!pkPlotNonConst) return;
-    const Data::TypedVariant * pState = pkPlot->GetImprovement().GetProperties().FindVariant(0xd4c291d2);
-    int iOldValue = 0;
-    if (pState) iOldValue = static_cast<int>(*pState);
-    pkPlotNonConst->EditImprovement().EditProperties().SetVariant(
-        0xd4c291d2, iOldValue + iIncrementValue < 0 ? 0 : iOldValue + iIncrementValue);
-    if (iOldValue != 0 && iOldValue + iIncrementValue == 0) {
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x30ae2a3d, 0xb973bf06), pkPlot->GetLocation());
-    }
-    if (iOldValue == 0 && iOldValue + iIncrementValue != 0) {
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0x30ae2a3d, 0x6461324a), pkPlot->GetLocation());
-    }
-}
+
 
 namespace GameCore::Rules::Improvements {
 

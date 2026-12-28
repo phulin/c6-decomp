@@ -59,10 +59,7 @@ void ResolutionGovernorTarget::GetPossibleResolutionTargetStringsForUI(PlayerTyp
     }
 }
 
-// Linux XP2 RVA 0x2c61720
-void ResolutionGovernorTarget::SubmitTarget(PlayerTypes player, const GovernorTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5d380
 void ResolutionGovernorTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionGovernorTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 
     return Definitions::GetGovernorDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61750
-uint ResolutionGovernorTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_governor);
-}
+
 
 // Linux XP2 RVA 0x2c5d650
 ::Serialization::OStream& ResolutionGovernorTarget::Write(::Serialization::OStream& saveTo) const {

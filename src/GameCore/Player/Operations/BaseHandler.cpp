@@ -14,9 +14,7 @@ bool GameCore::Player::Operations::BaseHandler::Deactivate() {
     return true;
 }
 
-// Linux XP2 RVA 0x2b56090
-void GameCore::Player::Operations::BaseHandler::Start() {
-}
+
 
 namespace GameCore::Player::Operations {
 
@@ -56,9 +54,6 @@ bool BaseHandler::Read(::Serialization::IStream & loadFrom) {
     return true;
 }
 
-// Linux XP2 RVA 0x2b56070
-Types::TypeHash BaseHandler::GetType() const {
-    return m_eOperationType;
-}
+
 
 } // namespace GameCore::Player::Operations

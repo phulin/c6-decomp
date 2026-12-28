@@ -22,19 +22,9 @@ void CityPower::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c7c3b0
-unsigned int CityPower::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c7c3c0
-unsigned int CityPower::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -90,5 +80,5 @@ bool CityPower::IsFullyPowered() const {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-CityPower::~CityPower() = default;
+
 }

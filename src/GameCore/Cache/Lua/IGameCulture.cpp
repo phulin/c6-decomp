@@ -7,11 +7,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x278b360
-const char * IGameCulture::GetTypeName() { return "CacheGameCulture"; }
 
-// Linux XP2 RVA 0x278b500
-void IGameCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x278b370
 void IGameCulture::PushMethods(lua_State* L, int t) {

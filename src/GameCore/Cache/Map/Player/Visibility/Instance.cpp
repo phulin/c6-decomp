@@ -11,10 +11,7 @@
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
-// Linux XP2 RVA 0x2799f40
-bool Instance::IsRevealed(uint uiPlotIndex) const {
-    return m_pbRevealed[uiPlotIndex];
-}
+
 
 // Linux XP2 RVA 0x27f49d0
 Instance::Layer::~Layer() {
@@ -117,16 +114,9 @@ uint Instance::Layer::GetIndex() const {
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
-// Linux XP2 RVA 0x27f5f40
-GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType Instance::GetVisibilityCount(uint uiPlotIndex) const {
-    return m_pkPlotVisibilityLayer->GetCount(uiPlotIndex);
-}
 
-// Linux XP2 RVA 0x2c91930
-GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType Instance::GetVisibilityCount(uint uiPlotIndex, uint uiLayerID) const {
-    const auto* layer = FindLayer(uiLayerID);
-    return layer ? layer->GetCount(uiPlotIndex) : 0;
-}
+
+
 
 // Linux XP2 RVA 0x2799700
 GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType Instance::Layer::GetCount(uint uiPlotIndex) const {
@@ -180,11 +170,7 @@ void Instance::Update(const GameCore::Map::Player::Visibility::Instance * pkVisi
         FillLayerCache(pkVisibility, group, i, m_aLayers[i].m_pCount, m_uiPlotCount);
 }
 
-// Linux XP2 RVA 0x27aa890
-const Instance::Layer::EntryType* Instance::GetLayerEntry(uint uiPlotIndex, uint uiLayerID) const {
-    const auto* layer = FindLayer(uiLayerID);
-    return layer ? layer->GetEntry(uiPlotIndex) : nullptr;
-}
+
 
 } // namespace GameCore::Cache::Map::Player::Visibility
 
@@ -210,19 +196,10 @@ bool Instance::IsLayerVisible(int iX, int iY, uint uiLayerID) const {
     return IsLayerVisible(iX + (iY * m_uiGridWidth), uiLayerID);
 }
 
-// Linux XP2 RVA 0x27aa840
-bool Instance::IsVisible(const GameCore::PlotCoord & kCoord) const {
-    return m_pkPlotVisibilityLayer->GetCount((m_uiGridWidth * kCoord.y) + kCoord.x) > 0;
-}
 
-// Linux XP2 RVA 0x2799370
-bool Instance::IsVisible(int iX, int iY) const {
-    return m_pkPlotVisibilityLayer->GetCount(iX + (iY * m_uiGridWidth)) > 0;
-}
 
-// Linux XP2 RVA 0x2799f20
-bool Instance::IsVisible(uint uiPlotIndex) const {
-    return m_pkPlotVisibilityLayer->GetCount(uiPlotIndex) > 0;
-}
+
+
+
 
 } // namespace GameCore::Cache::Map::Player::Visibility

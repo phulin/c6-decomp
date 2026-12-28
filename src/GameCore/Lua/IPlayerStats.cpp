@@ -8,13 +8,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cdc610
-void IPlayerStats::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cdc9d0
-int32 IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion(lua_State * L) {
-    return BasicLuaMethod(L, &Player::Stats::GetNumMyCitiesFollowingSpecificReligion);
-}
+
+
 
 // Linux XP2 RVA 0x2cdc5a0
 void IPlayerStats::Register(lua_State* L) {
@@ -51,25 +47,13 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "UpdateMaxBombardStrengthTrained");
 }
 
-// Linux XP2 RVA 0x2cdc9e0
-int32 IPlayerStats::lGetNumBeliefsInReligion(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Stats::GetNumBeliefsInReligion);
-}
 
-// Linux XP2 RVA 0x2cdc9f0
-int32 IPlayerStats::lUpdateMaxMeleeStrengthTrained(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Stats::UpdateMaxMeleeStrengthTrained);
-}
 
-// Linux XP2 RVA 0x2cdca00
-int32 IPlayerStats::lUpdateMaxRangedStrengthTrained(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Stats::UpdateMaxRangedStrengthTrained);
-}
 
-// Linux XP2 RVA 0x2cdca10
-int32 IPlayerStats::lUpdateMaxBombardStrengthTrained(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Stats::UpdateMaxBombardStrengthTrained);
-}
+
+
+
+
 
 // Linux XP2 RVA 0x2cdc820
 int32 IPlayerStats::lGetNumCitiesFollowingReligion(lua_State* L) {

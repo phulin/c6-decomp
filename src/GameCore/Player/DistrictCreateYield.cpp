@@ -6,14 +6,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2ae4850
-AutoVariableString DistrictCreateYield::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eDistrict=%i, m_eYield=%i , m_iAmount=%i, m_eImprovementType=%i",
-        m_eDistrict, m_eYield, m_iAmount, m_eImprovement);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

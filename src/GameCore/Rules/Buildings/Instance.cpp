@@ -5,9 +5,7 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Buildings/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2bd3fe0
-void GameCore::Rules::Buildings::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Buildings {
 
@@ -21,13 +19,11 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2bd3f70
 bool Instance::IsFinalKindOf(uint type) const { return type == 0x216c57b7; }
 
-// Linux XP2 RVA 0x2bd4040
-uint Instance::GetID() const { return 0x216c57b7; }
+
 
 } // namespace GameCore::Rules::Buildings
 
-// Linux XP2 RVA 0x2bd3fc0
-void GameCore::Rules::Buildings::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Buildings {
 
@@ -45,8 +41,7 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2bd3f40
 Instance& Get() { return *ms_pkInstance; }
 
-// Linux XP2 RVA 0x2bd3f80
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2bd3fb0
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }

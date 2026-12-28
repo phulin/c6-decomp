@@ -40,12 +40,7 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281a7c0
-GameCore::City::Commands::ManageCitizen * ManageCitizen::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_ManageCitizen.cpp",
-        25, 51, 0) ManageCitizen();
-}
+
 
 // Linux XP2 RVA 0x281ac10
 ManageCitizen::ClassParameters::ClassParameters() : eDirective(0) {}
@@ -74,10 +69,7 @@ void ManageCitizen::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x281a800
-ManageCitizen::ManageCitizen() {
-    m_uiCommandTypeHash = Types::MANAGE;
-}
+
 
 // Linux XP2 RVA 0x281a990
 bool ManageCitizen::CanStart(const GameCore::City::Instance* pkCity, const GameCore::District::Instance* pkDistrict, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
@@ -100,15 +92,9 @@ bool ManageCitizen::UpdatesEndTurnBlockingState() const {
     return false;
 }
 
-// Linux XP2 RVA 0x281ad10
-ManageCitizen::ClassParameters* ManageCitizen::EditParameters(SharedParameters::Instance* pkParameters) const {
-    return static_cast<ClassParameters*>(pkParameters);
-}
 
-// Linux XP2 RVA 0x281ad20
-const ManageCitizen::ClassParameters* ManageCitizen::GetParameters(const SharedParameters::Instance* pkParameters) const {
-    return static_cast<const ClassParameters*>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x281ab30
 void ManageCitizen::SetParameters(const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {
@@ -117,15 +103,7 @@ void ManageCitizen::SetParameters(const GameCore::PlotCoord& kLocation, SharedPa
     parameters->SetAsLocation(kLocation);
 }
 
-// Linux XP2 RVA 0x281ab60
-bool ManageCitizen::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkRequest) {
-    const auto* handler = static_cast<const ManageCitizen*>(Manager::Get().GetHandlerFromHash(Types::MANAGE));
-    if (!handler) return false;
-    pkRequest->eCommand = handler->GetType();
-    pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(kLocation, pkRequest->pkParameters.get());
-    return true;
-}
+
 
 // Linux XP2 RVA 0x281a9d0
 void ManageCitizen::Start(GameCore::City::Instance* city, District::Instance* district, const Command& request) {

@@ -204,17 +204,9 @@ namespace GameCore::District {
 
 
 
-// Linux XP2 RVA 0x29218c0
-int Instance::GetAdjacencyYieldModifier(GameCore::YieldTypes eYield) const {
-    return m_aYieldAdjacencyModifiers.get()[int(eYield)];
-}
 
-// Linux XP2 RVA 0x291f2d0
-void Instance::SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue) {
-    const int index = static_cast<int>(eClass);
-    if (index < 0 || index >= static_cast<int>(m_aGreatPersonPointChanges.get().size())) return;
-    m_aGreatPersonPointChanges.edit()[index] = xValue;
-}
+
+
 
 // Linux XP2 RVA 0x291f320
 void Instance::ChangeGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xChange) {
@@ -280,10 +272,7 @@ int Instance::GetTourismAdjacencyYieldModifier(GameCore::YieldTypes eYield) cons
 
 
 
-// Linux XP2 RVA 0x2002ca0
-bool Instance::HasWalls() const {
-    return GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) < GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER);
-}
+
 
 
 
@@ -308,10 +297,7 @@ GameCore::PlayerTypes Instance::GetOwner() const {
     return GetPlot()->GetOwner();
 }
 
-// Linux XP2 RVA 0x291e680
-bool Instance::IsBarbarian() const {
-    return Context::Globals::GetPlayer(GetOwner()).IsBarbarian();
-}
+
 
 // Linux XP2 RVA 0x291e730
 GameCore::IDType Instance::GetCityID() const {
@@ -323,11 +309,7 @@ bool Instance::IsSpecialty() const {
     return Rules::Economic::Get().IsSpecialtyDistrict(GetType());
 }
 
-// Linux XP2 RVA 0x291f1a0
-void Instance::AddAppealYieldChange(GameCore::YieldTypes eYield, int iRequiredAppeal, int iYieldChange) {
-    const AppealYieldChange row{eYield, iRequiredAppeal, iYieldChange};
-    m_aAppealYieldChanges.edit().push_back(row);
-}
+
 
 // Linux XP2 RVA 0x291f5a0
 int Instance::GetAirSlots() const {
@@ -453,15 +435,9 @@ void Instance::SetCity(GameCore::City::Instance * pCity) {
     m_iCityID = pCity->GetID();
 }
 
-// Linux XP2 RVA 0x2920ae0
-void Instance::SetCityID(GameCore::IDType idCity) {
-    m_iCityID = idCity;
-}
 
-// Linux XP2 RVA 0x2921a40
-void Instance::SetLastTurnDamaged(int iTurn) {
-    m_iLastTurnDamaged = iTurn;
-}
+
+
 
 
 
@@ -657,17 +633,7 @@ void Instance::RemoveYieldAdjacencyBonusMirror(GameCore::YieldTypes eYieldToMirr
     }
 }
 
-// Linux XP2 RVA 0x291f1d0
-void Instance::RemoveAppealYieldChange(GameCore::YieldTypes eYield, int iRequiredAppeal, int iYieldChange) {
-    auto it = eastl::find_if(m_aAppealYieldChanges.edit().begin(), m_aAppealYieldChanges.edit().end(),
-        [eYield, iRequiredAppeal, iYieldChange](const AppealYieldChange& row) {
-            return row.m_eYield == eYield && row.m_iRequiredAppeal == iRequiredAppeal &&
-                row.m_iYieldChange == iYieldChange;
-        });
-    if (it != m_aAppealYieldChanges.edit().end())
-        if (it != m_aAppealYieldChanges.edit().end())
-            m_aAppealYieldChanges.edit().erase(it);
-}
+
 
 // Linux XP2 RVA 0x291f4e0
 int Instance::GetAllCalculatedTourismAdjacencyYieldModifier() const {

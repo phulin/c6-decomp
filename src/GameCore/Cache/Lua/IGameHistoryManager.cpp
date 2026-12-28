@@ -8,11 +8,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27900c0
-void IGameHistoryManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2792c60
-const char * IGameHistoryManager::GetTypeName() { return "CacheGameHistoryManager"; }
+
+
 
 // Linux XP2 RVA 0x2790050
 void IGameHistoryManager::Register(lua_State* L) {
@@ -43,15 +41,9 @@ void IGameHistoryManager::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x2792010
-int32 IGameHistoryManager::lGetMomentCount(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::History::Manager::GetMomentCount);
-}
 
-// Linux XP2 RVA 0x2792000
-int32 IGameHistoryManager::lGetMomentType(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Game::History::Manager::GetMomentType);
-}
+
+
 
 } // namespace GameCore::Cache::Lua
 

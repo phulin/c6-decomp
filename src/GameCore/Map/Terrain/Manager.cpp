@@ -62,9 +62,7 @@
 #include "GameCore/Definition/Discussion.hpp"
 #include "au/GameCore/Map/Terrain/Manager.cpp.h"
 
-// Linux XP2 RVA 0x2df0110
-void GameCore::Map::Terrain::Manager::Uninitialize() {
-}
+
 
 namespace GameCore::Map::Terrain {
 
@@ -233,30 +231,18 @@ const GameCore::Map::Terrain::Manager & Terrain::Manager::Get() {
     return *static_cast<const Terrain::Manager*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2deda40
-const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance * pkParent) {
-    return *static_cast<const Terrain::Manager*>(pkParent->GetComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2deda60
-const GameCore::Map::Terrain::Manager & Terrain::Manager::Get(const GameCore::Map::IInstance & kParent) {
-    return *static_cast<const Terrain::Manager*>(kParent.GetComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2deda80
 GameCore::Map::Terrain::Manager & Terrain::Manager::Edit() {
     return *static_cast<Terrain::Manager*>(Map::EditInstance().EditComponentByIndex(ms_uiComponentIndex));
 }
 
-// Linux XP2 RVA 0x2dedaa0
-GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstance * pkParent) {
-    return *static_cast<Terrain::Manager*>(pkParent->EditComponentByIndex(ms_uiComponentIndex));
-}
 
-// Linux XP2 RVA 0x2dedac0
-GameCore::Map::Terrain::Manager & Terrain::Manager::Edit(GameCore::Map::IInstance & kParent) {
-    return *static_cast<Terrain::Manager*>(kParent.EditComponentByIndex(ms_uiComponentIndex));
-}
+
+
 
 // Linux XP2 RVA 0x2df0100
 void Terrain::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
@@ -274,10 +260,6 @@ void Terrain::Manager::RegisterComponent(
 
 namespace GameCore::Map::Terrain {
 
-// Linux XP2 RVA 0x2df2770
-const XP2::Map::Instance & Manager::GetParent() const {
-    return *static_cast<const XP2::Map::Instance*>(m_pkParent);
-}
 
 
 
@@ -287,21 +269,10 @@ const XP2::Map::Instance & Manager::GetParent() const {
 
 
 
-// Linux XP2 RVA 0x2df1220
-bool Manager::IsDesertInGame(NamedDesertTypes eDesert) const {
-    auto current = m_aDeserts.get().begin();
-    for (; current != m_aDeserts.get().end(); ++current)
-        if (current->m_eDesert == eDesert) return true;
-    return false;
-}
 
-// Linux XP2 RVA 0x2df1380
-bool Manager::IsMountainInGame(NamedMountainTypes eMountain) const {
-    auto current = m_aMountainRanges.get().begin();
-    for (; current != m_aMountainRanges.get().end(); ++current)
-        if (current->m_eMountainRange == eMountain) return true;
-    return false;
-}
+
+
+
 
 // Linux XP2 RVA 0x2df1280
 static bool IsNameUsable(

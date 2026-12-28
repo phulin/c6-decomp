@@ -260,11 +260,9 @@ Manager* Manager::CreateComponent() {
 // Linux XP2 RVA 0x27300d0
 void Manager::Initialize(GameCore::Game::IInstance* pkParent) { m_pkParent = pkParent; }
 
-// Linux XP2 RVA 0x27300e0
-void Manager::Uninitialize() {}
 
-// Linux XP2 RVA 0x27300f0
-void Manager::Reset() {}
+
+
 
 // Linux XP2 RVA 0x2730100
 void Manager::InitializeCache(bool) { Manager::UpdateCache(false, false); }
@@ -287,5 +285,5 @@ Manager::Manager() {}
 }
 
 namespace GameCore::Cache::Game::Climate {
-Manager::~Manager() {}
+
 }

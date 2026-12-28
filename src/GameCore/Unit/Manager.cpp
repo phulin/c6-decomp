@@ -46,9 +46,7 @@
 #include "Platform/Memory.hpp"
 #include "au/GameCore/Unit/Manager.cpp.h"
 
-// Linux XP2 RVA 0x26aee70
-void GameCore::Unit::Manager::Uninitialize() {
-}
+
 
 namespace GameCore::Unit {
 
@@ -671,9 +669,9 @@ uint Manager::ms_uiComponentID;
 } // namespace GameCore::Unit
 
 namespace GameCore::Unit {
-Manager::Manager() = default;
+
 }
 
 namespace GameCore::Unit {
-Manager::~Manager() = default;
+
 }

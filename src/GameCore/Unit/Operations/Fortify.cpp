@@ -27,22 +27,11 @@ void Fortify::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d9de20
-Fortify * Fortify::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.cpp",
-        21, 51, 0) Fortify();
-}
 
-// Linux XP2 RVA 0x2d9de60
-UnitOperationTypes Fortify::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2d9de90
-Fortify::Fortify() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2d9dec0
 bool Fortify::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {

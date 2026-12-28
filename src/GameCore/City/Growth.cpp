@@ -8,10 +8,7 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x288c5d0
-GameCore::City::Instance & Growth::EditCity() {
-    return *m_pCity;
-}
+
 
 } // namespace GameCore::City
 
@@ -84,9 +81,7 @@ GameCore::City::Instance & Growth::EditCity() {
 
 namespace GameCore { extern YieldTypes YIELD_FOOD; }
 
-// Linux XP2 RVA 0x288a2a0
-void GameCore::City::Growth::DoFoundCity() {
-}
+
 
 namespace GameCore::City {
 
@@ -127,13 +122,7 @@ FeatureAppealModifierArray::const_iterator Growth::FindFeatureAppealModifier(Gam
     return it;
 }
 
-// Linux XP2 RVA 0x288c110
-FeatureAppealModifierArray::iterator Growth::FindUpdateFeatureAppealModifier(GameCore::FeatureTypes eFeature) {
-    auto it = m_aFeatureAppealModifiers.end();
-    it = m_aFeatureAppealModifiers.begin();
-    while (it != m_aFeatureAppealModifiers.end() && it->m_eFeature != eFeature) ++it;
-    return it;
-}
+
 
 // Linux XP2 RVA 0x288ae70
 GameCore::FixedPoint Growth::GetHappinessGrowthModifier() const {
@@ -203,11 +192,9 @@ GameCore::HappinessTypes Growth::GetHappiness() const {
 
 
 
-// Linux XP2 RVA 0x288c7a0
-int GameCore::City::Growth::GetAmenitiesFromReligionAmenitiesFollowers() const { return m_iAmenitiesFromReligionFollowers; }
 
-// Linux XP2 RVA 0x288c7b0
-int GameCore::City::Growth::GetAmenitiesFromReligionMinimumFollowers() const { return m_iAmenitiesFromReligionMinimumFollowers; }
+
+
 
 namespace GameCore::City {
 
@@ -755,32 +742,13 @@ void Growth::RemoveFeatureAppealModifier(GameCore::FeatureTypes eFeature) {
     }
 }
 
-// Linux XP2 RVA 0x288c1c0
-void Growth::BroadcastPopulationChange() {
-    GameCore::Reporting::Event::Send(
-        0x10419f1fu, GetCity().GetComponentID(), GetCity().GetPopulation());
-}
 
-// Linux XP2 RVA 0x288c670
-bool Growth::GetNoFreshWaterHousing() const {
-    return m_iNoFreshWaterHousing > 0;
-}
 
-// Linux XP2 RVA 0x288c720
-bool Growth::GetAddAmenityPerAdjacentLuxury() const {
-    return m_iAddAmenityPerAdjacentLuxury > 0;
-}
 
-// Linux XP2 RVA 0x288c230
-AutoVariableString Growth::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("m_xFood=%i, m_iOtherGrowthModifier=%i",
-        m_xFood.AsInt(), (m_xOtherGrowthModifier * 100).AsInt());
-    text += ", m_aFeatureAppealModifiers=";
-    text << m_aFeatureAppealModifiers;
-    return text;
-}
+
+
+
+
 
 } // namespace GameCore::City
 

@@ -5,6 +5,7 @@
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetRevealed.hpp"
+#include "au/GameCore/WorldBuilder/Map/CommandSetRevealed.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -13,10 +14,7 @@ const char * CommandSetRevealed::GetName() const {
     return "Set Revealed";
 }
 
-// Linux XP2 RVA 0x2d62300
-uint CommandSetRevealed::GetType() const {
-    return 0x346b06fc;
-}
+
 
 } // namespace GameCore::WorldBuilder::Map
 

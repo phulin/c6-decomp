@@ -9,13 +9,9 @@
 #include "GameCore/PlotCoordXY.inl"
 #include "au/GameCore/Map/CityContainer.cpp.h"
 
-// Linux XP2 RVA 0x2a41620
-void GameCore::Map::CityContainer::Uninitialize() {
-}
 
-// Linux XP2 RVA 0x2a41820
-void GameCore::Map::CityContainer::Clear() {
-}
+
+
 
 namespace GameCore::Map {
 
@@ -26,26 +22,20 @@ CityContainer::CityContainer(GameCore::Map::IInstance * parent)
     m_uiHeight = 0;
 }
 
-// Linux XP2 RVA 0x2a41610
-void CityContainer::Initialize(uint width, uint height) {
-    m_uiWidth = width;
-    m_uiHeight = height;
-}
-
-} // namespace GameCore::Map
-
-namespace GameCore::Map {
 
 
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2a41800
-void CityContainer::AddCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {}
 
-// Linux XP2 RVA 0x2a41810
-void CityContainer::RemoveCity(const GameCore::Player::ComponentID & kInfo, const GameCore::PlotCoord & kLocation) {}
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+
+
+
 
 } // namespace GameCore::Map
 
@@ -102,5 +92,5 @@ const GameCore::Map::Plot::CityAttributes& CityContainer::GetCityAttributes(cons
 } // namespace GameCore::Map
 
 namespace GameCore::Map {
-CityContainer::~CityContainer() = default;
+
 }

@@ -19,19 +19,9 @@ void GameSummary::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c891c0
-unsigned int GameSummary::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c891d0
-unsigned int GameSummary::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -61,7 +51,7 @@ void * GameSummary::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-GameSummary::~GameSummary() = default;
+
 }
 
 namespace GameCore::Exports {

@@ -7,9 +7,7 @@
 #include "GameCore/Rules/Era/Shared/Instance.hpp"
 #include "au/GameCore/Cache/Game/Eras.cpp.h"
 
-// Linux XP2 RVA 0x274aad0
-void GameCore::Cache::Game::Eras::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::Game {
 namespace Reflection = GameCore::GameEras::Reflection;
@@ -228,20 +226,11 @@ void Eras::Update(const GameCore::Cache::GameEras::EventStream::Entry & kEventEn
     m_kValues = kEventEntry.m_kValues;
 }
 
-// Linux XP2 RVA 0x274ab80
-GameCore::EraTypes Eras::GetCurrentEra() const {
-    return m_kValues.m_kVariants.m_eCurrentEra;
-}
 
-// Linux XP2 RVA 0x274ab90
-int Eras::GetCurrentEraStartTurn() const {
-    return m_kValues.m_kVariants.m_iCurrentEraStartTurn;
-}
 
-// Linux XP2 RVA 0x274aba0
-int Eras::GetCurrentEraMinimumEndTurn() const {
-    return m_kValues.m_kVariants.m_iCurrentEraMinimumEndTurn;
-}
+
+
+
 
 // Linux XP2 RVA 0x274abb0
 int Eras::GetCurrentEraMaximumEndTurn() const {
@@ -365,21 +354,9 @@ int Eras::GetPlayerCurrentEraScorePerCivicBoost(GameCore::PlayerTypes ePlayer) c
     return v.m_akCurrentPlayerScores[index].iEraScorePerCivicBoost;
 }
 
-// Linux XP2 RVA 0x274af00
-int Eras::GetPlayerCurrentEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
-    const auto& v = m_kValues.m_kVariants;
-    const int index = static_cast<int>(ePlayer);
-    if (index < 0 || index >= static_cast<int>(v.m_akCurrentPlayerScores.size())) return 0;
-    return v.m_akCurrentPlayerScores[index].iEraScorePerCurrentTech;
-}
 
-// Linux XP2 RVA 0x274af40
-int Eras::GetPlayerCurrentEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer) const {
-    const auto& v = m_kValues.m_kVariants;
-    const int index = static_cast<int>(ePlayer);
-    if (index < 0 || index >= static_cast<int>(v.m_akCurrentPlayerScores.size())) return 0;
-    return v.m_akCurrentPlayerScores[index].iEraScorePerCurrentCivic;
-}
+
+
 
 // Linux XP2 RVA 0x274af80
 int Eras::GetPlayerCurrentEraScorePerCityReligionConversion(GameCore::PlayerTypes ePlayer) const {
@@ -509,13 +486,7 @@ int Eras::GetPlayerCurrentEraScorePerNonBarbarianUnitKilledByGDR(GameCore::Playe
     return v.m_akCurrentPlayerScores[index].iEraScorePerNonBarbarianUnitKilledByGDR;
 }
 
-// Linux XP2 RVA 0x274b380
-int Eras::GetPlayerCurrentEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const {
-    const auto& v = m_kValues.m_kVariants;
-    const int index = static_cast<int>(ePlayer);
-    if (index < 0 || index >= static_cast<int>(v.m_akPreviousPlayerScores.size())) return 0;
-    return v.m_akCurrentPlayerScores[index].iEraScorePerUnitPromotionEarned;
-}
+
 
 // Linux XP2 RVA 0x274b3c0
 void Eras::GetPlayerPreviousEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int, eastl::allocator> & vScores) const {
@@ -542,21 +513,9 @@ int Eras::GetPlayerPreviousEraScorePerCivicBoost(GameCore::PlayerTypes ePlayer) 
     return v.m_akPreviousPlayerScores[index].iEraScorePerCivicBoost;
 }
 
-// Linux XP2 RVA 0x274b490
-int Eras::GetPlayerPreviousEraScorePerCurrentTech(GameCore::PlayerTypes ePlayer) const {
-    const auto& v = m_kValues.m_kVariants;
-    const int index = static_cast<int>(ePlayer);
-    if (index < 0 || index >= static_cast<int>(v.m_akPreviousPlayerScores.size())) return 0;
-    return v.m_akPreviousPlayerScores[index].iEraScorePerCurrentTech;
-}
 
-// Linux XP2 RVA 0x274b4d0
-int Eras::GetPlayerPreviousEraScorePerCurrentCivic(GameCore::PlayerTypes ePlayer) const {
-    const auto& v = m_kValues.m_kVariants;
-    const int index = static_cast<int>(ePlayer);
-    if (index < 0 || index >= static_cast<int>(v.m_akPreviousPlayerScores.size())) return 0;
-    return v.m_akPreviousPlayerScores[index].iEraScorePerCurrentCivic;
-}
+
+
 
 // Linux XP2 RVA 0x274b510
 int Eras::GetPlayerPreviousEraScorePerCityReligionConversion(GameCore::PlayerTypes ePlayer) const {
@@ -686,13 +645,7 @@ int Eras::GetPlayerPreviousEraScorePerNonBarbarianUnitKilledByGDR(GameCore::Play
     return v.m_akPreviousPlayerScores[index].iEraScorePerNonBarbarianUnitKilledByGDR;
 }
 
-// Linux XP2 RVA 0x274b910
-int Eras::GetPlayerPreviousEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer) const {
-    const auto& v = m_kValues.m_kVariants;
-    const int index = static_cast<int>(ePlayer);
-    if (index < 0 || index >= static_cast<int>(v.m_akPreviousPlayerScores.size())) return 0;
-    return v.m_akPreviousPlayerScores[index].iEraScorePerUnitPromotionEarned;
-}
+
 
 // Linux XP2 RVA 0x274b950
 void Eras::GetPlayerPreviousPreviousEraScores(GameCore::PlayerTypes ePlayer, eastl::vector<int, eastl::allocator> & vScores) const {

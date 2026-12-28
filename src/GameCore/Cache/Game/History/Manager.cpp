@@ -26,8 +26,7 @@ void Manager::Fill(const GameCore::Game::History::Manager* pkGame, Values& kValu
     }
 }
 
-// Linux XP2 RVA 0x275de00
-void Manager::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x275de10
 void Manager::Update(const GameCore::Game::History::Manager* pkGame, bool, bool bSyncCheck) {

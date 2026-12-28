@@ -1,6 +1,7 @@
 #include "GameCore/TechTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Player/CommandSetTech.hpp"
+#include "au/GameCore/WorldBuilder/Player/CommandSetTech.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -9,10 +10,7 @@ const char * CommandSetTech::GetName() const {
     return "Set Player Tech";
 }
 
-// Linux XP2 RVA 0x2d6e940
-uint CommandSetTech::GetType() const {
-    return 0xc85771f4;
-}
+
 
 } // namespace GameCore::WorldBuilder::Player
 

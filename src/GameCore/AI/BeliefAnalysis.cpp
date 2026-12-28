@@ -106,14 +106,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x2171f70
-AutoVariableString BeliefAnalysis::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("Belief %d, Player %d, Taken: %d, Value %3.1f",
-        m_belief, m_player, m_isTaken, m_expectedBonusValue.AsFloat());
-    return text;
-}
+
 
 } // namespace GameCore::AI
 

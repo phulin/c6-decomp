@@ -8,11 +8,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x276e040
-void IAiDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x276e7d0
-const char * IAiDiplomacy::GetTypeName() { return "CacheAiDiplomacy"; }
+
+
 
 // Linux XP2 RVA 0x276dfd0
 void IAiDiplomacy::Register(lua_State* L) {
@@ -49,34 +47,16 @@ void IAiDiplomacy::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x276e370
-int32 IAiDiplomacy::lGetDiplomaticScore(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::AI::Diplomatic::GetDiplomaticScore);
-}
 
-// Linux XP2 RVA 0x276e380
-int32 IAiDiplomacy::lGetDiplomaticStateIndex(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::AI::Diplomatic::GetDiplomaticStateIndex);
-}
 
-// Linux XP2 RVA 0x276e390
-int32 IAiDiplomacy::lGetThreatFrom(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::AI::Diplomatic::GetThreatFrom);
-}
 
-// Linux XP2 RVA 0x276e3b0
-int32 IAiDiplomacy::lGetThreatString(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::AI::Diplomatic::GetThreatString);
-}
 
-// Linux XP2 RVA 0x276e3a0
-int32 IAiDiplomacy::lGetTrustFrom(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::AI::Diplomatic::GetTrustFrom);
-}
 
-// Linux XP2 RVA 0x276e3c0
-int32 IAiDiplomacy::lGetTrustString(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::AI::Diplomatic::GetTrustString);
-}
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

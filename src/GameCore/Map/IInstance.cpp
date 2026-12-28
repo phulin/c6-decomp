@@ -44,9 +44,7 @@
 #include "String/Functions.hpp"
 #include "au/GameCore/Map/IInstance.cpp.h"
 
-// Linux XP2 RVA 0x2a44510
-void GameCore::Map::IInstance::RegisterComponents() {
-}
+
 
 namespace GameCore::Map {
 
@@ -424,14 +422,7 @@ bool IInstance::FindSecondContinent(GameCore::Map::Plot::Instance * pPlot, int i
     return false;
 }
 
-// Linux XP2 RVA 0x2a45890
-bool IInstance::AreSameArea(const GameCore::PlotCoord & coord1, const GameCore::PlotCoord & coord2) const {
-    const auto * first = GetPlot(coord1);
-    const auto * second = GetPlot(coord2);
-    const auto * firstArea = first->GetArea();
-    const auto * secondArea = second->GetArea();
-    return firstArea->GetID() == secondArea->GetID();
-}
+
 
 // Linux XP2 RVA 0x2a458f0
 bool IInstance::IsNearContinent(const GameCore::Map::Plot::Instance * pkPlot,
@@ -453,10 +444,7 @@ namespace GameCore::Map {
 
 
 
-// Linux XP2 RVA 0x2bd7bd0
-GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) {
-    return EditAdjacentPlot(kLocation.x, kLocation.y, eDirection);
-}
+
 
 } // namespace GameCore::Map
 
@@ -464,124 +452,33 @@ namespace GameCore::Map {
 
 
 
-// Linux XP2 RVA 0x243d0b0
-GameCore::Map::Plot::Instance * IInstance::EditPlotFromDelta(GameCore::PlotCoord kLoc, int iDX, int iDY) {
-    const int hx = Hexspace::PlotXToX(kLoc.x, kLoc.y) + iDX;
-    const int y = kLoc.y + iDY;
-    const int x = Hexspace::XToPlotX(hx, y);
-    return EditPlot(x, y);
-}
 
 
 
-// Linux XP2 RVA 0x242d640
-GameCore::Map::Plot::Instance * IInstance::EditPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) {
-    const int dx = std::abs(iDX);
-    const int dy = std::abs(iDY);
-    const int distance = (iDX ^ iDY) >= 0 ? dx + dy : std::max(dx, dy);
-    if (distance > iRange) return nullptr;
-    return EditPlotFromDelta(kLoc, iDX, iDY);
-}
-
-// Linux XP2 RVA 0x2103f20
-const GameCore::Map::Plot::Instance * IInstance::GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord kLoc, int iDX, int iDY, int iRange) const {
-    const int dx = std::abs(iDX);
-    const int dy = std::abs(iDY);
-    const int distance = (iDX ^ iDY) >= 0 ? dx + dy : std::max(dx, dy);
-    if (distance > iRange) return nullptr;
-    return GetPlotFromDelta(kLoc, iDX, iDY);
-}
-
-// Linux XP2 RVA 0x2bd7ae0
-GameCore::Map::Plot::Instance * IInstance::EditAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) {
-    if (eDirection != DirectionTypes::NO_DIRECTION) {
-        const int start = Hexspace::PlotXToX(iX, iY);
-        const int hx = start + Hexspace::Direction::X(eDirection);
-        const int y = iY + Hexspace::Direction::Y(eDirection);
-        const int x = Hexspace::XToPlotX(hx, y);
-        return EditPlot(x, y);
-    }
-    return EditPlot(iX, iY);
-}
-
-// Linux XP2 RVA 0x1fe6bb0
-const GameCore::Map::Plot::Instance * IInstance::GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const {
-    if (eDirection == DirectionTypes::NO_DIRECTION) return GetPlot(iX, iY);
-    const int start = Hexspace::PlotXToX(iX, iY);
-    const int hx = start + Hexspace::Direction::X(eDirection);
-    const int y = iY + Hexspace::Direction::Y(eDirection);
-    const int x = Hexspace::XToPlotX(hx, y);
-    return GetPlot(x, y);
-}
-
-// Linux XP2 RVA 0x1fe2450
-const GameCore::Map::Plot::Instance * IInstance::GetAdjacentPlot(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
-    return GetAdjacentPlot(kLocation.x, kLocation.y, eDirection);
-}
-
-// Linux XP2 RVA 0x2426a30
-GameCore::PlotCoord IInstance::GetAdjacentPlotLocation(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const {
-    if (eDirection == DirectionTypes::NO_DIRECTION) return kLocation;
-    const int start = Hexspace::PlotXToX(kLocation.x, kLocation.y);
-    const int hx = start + Hexspace::Direction::X(eDirection);
-    const int y = kLocation.y + Hexspace::Direction::Y(eDirection);
-    const int x = Hexspace::XToPlotX(hx, y);
-    return PlotCoord{CoordRange(x, GetGridWidth(), IsWrapX()), CoordRange(y, GetGridHeight(), IsWrapY())};
-}
-
-// Linux XP2 RVA 0x2d61480
-int IInstance::GetAdjacentPlotIndex(int iIndex, GameCore::DirectionTypes eDirection) const {
-    if (eDirection == DirectionTypes::NO_DIRECTION) return iIndex;
-    auto location = GetPlotXY(iIndex);
-    location = GetAdjacentPlotLocation(location, eDirection);
-    return GetPlotIndex(location);
-}
 
 
 
-// Linux XP2 RVA 0x21a38c0
-int IInstance::GetPlotDistance(int iSourceIndex, int iDestIndex) const {
-    const auto source = GetPlotXY(iSourceIndex);
-    const auto dest = GetPlotXY(iDestIndex);
-    return GetPlotDistance(source.x, source.y, dest.x, dest.y);
-}
 
-// Linux XP2 RVA 0x26b0ee0
-GameCore::DirectionTypes IInstance::GetDirectionToPlot(int iSourceX, int iSourceY, int iDestX, int iDestY) const {
-    const int x1 = Hexspace::PlotXToX(iSourceX, iSourceY);
-    const int x2 = Hexspace::PlotXToX(iDestX, iDestY);
-    const int dx = WrapCoordDifference(x2 - x1, GetGridWidth(), IsWrapX());
-    using D = DirectionTypes;
-    const int yDifference = iDestY - iSourceY;
-    D direction;
-    if (yDifference > 0) direction = dx < 0 ? D::DIRECTION_NORTHWEST : D::DIRECTION_NORTHEAST;
-    else if (yDifference != 0) direction = dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
-    else if (dx > 0) direction = D::DIRECTION_EAST;
-    else direction = dx < 0 ? D::DIRECTION_WEST : D::NO_DIRECTION;
-    return direction;
-}
 
-// Linux XP2 RVA 0x285f8a0
-GameCore::DirectionTypes IInstance::GetDirectionToPlot(const GameCore::PlotCoord & kSource, const GameCore::PlotCoord & kDest) const {
-    const int x1 = Hexspace::PlotXToX(kSource.x, kSource.y);
-    const int x2 = Hexspace::PlotXToX(kDest.x, kDest.y);
-    const int dx = WrapCoordDifference(x2 - x1, GetGridWidth(), IsWrapX());
-    using D = DirectionTypes;
-    const int yDifference = kDest.y - kSource.y;
-    D direction;
-    if (yDifference > 0) direction = dx < 0 ? D::DIRECTION_NORTHWEST : D::DIRECTION_NORTHEAST;
-    else if (yDifference != 0) direction = dx > 0 ? D::DIRECTION_SOUTHEAST : D::DIRECTION_SOUTHWEST;
-    else if (dx > 0) direction = D::DIRECTION_EAST;
-    else direction = dx < 0 ? D::DIRECTION_WEST : D::NO_DIRECTION;
-    return direction;
-}
 
-// Linux XP2 RVA 0x2d613f0
-GameCore::DirectionTypes IInstance::GetDirectionToPlot(int iSource, int iDest) const {
-    const auto source = GetPlotXY(iSource);
-    const auto dest = GetPlotXY(iDest);
-    return GetDirectionToPlot(source, dest);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Map
 

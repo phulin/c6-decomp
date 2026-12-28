@@ -59,10 +59,7 @@ void ResolutionDistrictTarget::GetPossibleResolutionTargetStringsForUI(PlayerTyp
     }
 }
 
-// Linux XP2 RVA 0x2c61560
-void ResolutionDistrictTarget::SubmitTarget(PlayerTypes player, const DistrictTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5a2f0
 void ResolutionDistrictTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -112,10 +109,7 @@ int ResolutionDistrictTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 
     return Definitions::GetDistrictDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61590
-uint ResolutionDistrictTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_district);
-}
+
 
 // Linux XP2 RVA 0x2c5a5c0
 ::Serialization::OStream& ResolutionDistrictTarget::Write(::Serialization::OStream& saveTo) const {

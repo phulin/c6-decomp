@@ -16,13 +16,6 @@ void Builder::SetRevealed(PlayerTypes ePlayer, int iPlot, bool bRevealed) {
     visibility.SetGroupRevealed(COMBINED, iPlot, bRevealed);
 }
 
-// Linux XP2 RVA 0x2a4fe30
-int Builder::ChangeVisibilityCount(PlayerTypes ePlayer, int iPlot, int iDelta) {
-    auto& manager = Map::EditInstance().GetPlayerVisibility();
-    if (!manager.IsValid(ePlayer)) return 0;
-    auto& visibility = manager.EditVisibility(ePlayer);
-    visibility.ChangeGroupVisibilityCount(EXPLICIT, iPlot, iDelta);
-    return visibility.ChangeGroupVisibilityCount(COMBINED, iPlot, iDelta);
-}
+
 
 } // namespace GameCore::Map::Player::Visibility

@@ -25,19 +25,9 @@ void CityBuildQueue::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c7acc0
-unsigned int CityBuildQueue::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c7acd0
-unsigned int CityBuildQueue::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -244,11 +234,9 @@ GameCore::ProjectTypes CityBuildQueue::GetCurrentProductionProject() const {
         : m_pkCacheBuildQueue->GetCurrentProductionProject();
 }
 
-// Linux XP2 RVA 0x2c7aaa0
-void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Constants1 *) {}
 
-// Linux XP2 RVA 0x2c7aab0
-void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Variants1 *, bool) {}
+
+
 
 // Linux XP2 RVA 0x2c7aac0
 unsigned int CityBuildQueue::GetConstructionLocationListSize() const {
@@ -335,5 +323,5 @@ void CityBuildQueue::GetProjectsCost(int * pkBuffer, unsigned int uiBufferSize) 
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-CityBuildQueue::~CityBuildQueue() = default;
+
 }

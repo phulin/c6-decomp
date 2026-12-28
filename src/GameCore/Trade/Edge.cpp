@@ -97,8 +97,7 @@ Edge::Edge(const GameCore::Trade::Edge& rhs)
 
 
 
-// Linux XP2 RVA 0x2bf9100
-GameCore::Trade::Edge & Edge::operator=(const GameCore::Trade::Edge & other) { return Assign(other); }
+
 
 } // namespace GameCore::Trade
 
@@ -108,10 +107,7 @@ namespace GameCore::Trade {
 
 
 
-// Linux XP2 RVA 0x2bf91c0
-bool Edge::IsValid() const {
-    return m_iID != -1 && m_kFromVertex.get().IsValid() && m_kToVertex.get().IsValid();
-}
+
 
 // Linux XP2 RVA 0x2bf92f0
 void Edge::Initialize(int iID, const Vertex & fromVertex, const Vertex & toVertex) {

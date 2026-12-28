@@ -13,15 +13,9 @@
 
 namespace GameCore::City {
 
-// Linux XP2 RVA 0x28720e0
-GameCore::City::Instance & Combat::EditCity() {
-    return *m_pkCity;
-}
 
-// Linux XP2 RVA 0x28720f0
-const GameCore::City::Instance & Combat::GetCity() const {
-    return *m_pkCity;
-}
+
+
 
 } // namespace GameCore::City
 
@@ -29,10 +23,7 @@ const GameCore::City::Instance & Combat::GetCity() const {
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 
-// Linux XP2 RVA 0x2872100
-int GameCore::City::Combat::GetHitPointsModifier() const {
-    return m_iHitPointsModifier;
-}
+
 
 
 
@@ -176,15 +167,7 @@ void Combat::SetSiegeProtection(bool bProtected) {
 
 
 
-// Linux XP2 RVA 0x2872030
-AutoVariableString Combat::toString() const {
-    AutoVariableString text;
-    text.reserve(0x80);
-    text.sprintf("m_iOuterDefenseStrengthModifier=%i, m_iInnerDefenseStrengthModifier=%i, m_iRangedStrikeStrengthModifier=%i, m_bSiegeProtection=%i",
-        m_iOuterDefenseStrengthModifier, m_iInnerDefenseStrengthModifier,
-        m_iRangedStrikeStrengthModifier, m_bSiegeProtection);
-    return text;
-}
+
 
 } // namespace GameCore::City
 

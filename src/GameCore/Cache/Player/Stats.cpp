@@ -15,9 +15,7 @@
 #include "Localization/String.hpp"
 #include "au/GameCore/Cache/Player/Stats.cpp.h"
 
-// Linux XP2 RVA 0x27ea510
-void GameCore::Cache::Player::Stats::Uninitialize() {
-}
+
 
 namespace GameCore::Cache::Player {
 

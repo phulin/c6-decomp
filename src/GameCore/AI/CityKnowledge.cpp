@@ -58,10 +58,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x1ffe870
-int CityKnowledge::GetNumDistricts() const {
-    return int(std::count(m_cityDistricts.begin(), m_cityDistricts.end(), 1));
-}
+
 
 // Linux XP2 RVA 0x1ffeab0
 void CityKnowledge::LogCityKnowledge(int gameTurn, PlayerTypes owner, Interfaces::ILogFile1* log) const {

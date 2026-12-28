@@ -63,55 +63,25 @@ void IDistrict::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetProperty");
 }
 
-// Linux XP2 RVA 0x2cabf40
-int32 IDistrict::lGetX(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::GetX);
-}
 
-// Linux XP2 RVA 0x2cabf50
-int32 IDistrict::lGetY(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::GetY);
-}
 
-// Linux XP2 RVA 0x2cabf60
-int32 IDistrict::lGetID(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::GetID);
-}
 
-// Linux XP2 RVA 0x2cabf70
-int32 IDistrict::lIsComplete(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::IsComplete);
-}
 
-// Linux XP2 RVA 0x2cabf80
-int32 IDistrict::lIsPillaged(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::IsPillaged);
-}
 
-// Linux XP2 RVA 0x2cabf90
-int32 IDistrict::lGetOwner(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::GetOwner);
-}
 
-// Linux XP2 RVA 0x2cabfa0
-int32 IDistrict::lGetType(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::GetType);
-}
 
-// Linux XP2 RVA 0x2cabfb0
-int32 IDistrict::lGetDamage(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::GetDamage);
-}
 
-// Linux XP2 RVA 0x2cabfc0
-int32 IDistrict::lSetDamage(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::SetDamage);
-}
 
-// Linux XP2 RVA 0x2cabfd0
-int32 IDistrict::lChangeDamage(lua_State* L) {
-    return BasicLuaMethod(L, &District::Instance::ChangeDamage);
-}
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cabe80
 int32 IDistrict::lGetProperty(lua_State* L) {
@@ -142,15 +112,9 @@ int32 IDistrict::lGetCity(lua_State* L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cabfe0
-int32 IDistrict::lGetMaxDamage(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::District::Instance::GetMaxDamage);
-}
 
-// Linux XP2 RVA 0x2cabff0
-int32 IDistrict::lGetYield(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::District::Instance::GetYield);
-}
+
+
 
 } // namespace GameCore::Lua
 

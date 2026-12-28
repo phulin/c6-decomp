@@ -13,8 +13,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd88e0
-void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2cd8870
 void IPlayerDiplomacy::Register(lua_State* L) {
@@ -81,95 +80,41 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetHasEmbassyAt");
 }
 
-// Linux XP2 RVA 0x2cd8fc0
-int32 IPlayerDiplomacy::lIsAtWarWith(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::IsAtWarWith);
-}
 
-// Linux XP2 RVA 0x2cd8fd0
-int32 IPlayerDiplomacy::lIsAtWarWithHumans(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::IsAtWarWithHumans);
-}
 
-// Linux XP2 RVA 0x2cd8ff0
-int32 IPlayerDiplomacy::lMakePeaceWith(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::MakePeaceWith);
-}
 
-// Linux XP2 RVA 0x2cd9000
-int32 IPlayerDiplomacy::lHasMet(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::HasMet);
-}
 
-// Linux XP2 RVA 0x2cd9010
-int32 IPlayerDiplomacy::lGetMetTurn(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::GetMetTurn);
-}
 
-// Linux XP2 RVA 0x2cd9020
-int32 IPlayerDiplomacy::lHasAllied(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::HasAllied);
-}
 
-// Linux XP2 RVA 0x2cd9030
-int32 IPlayerDiplomacy::lSetHasAllied(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::SetHasAllied);
-}
 
-// Linux XP2 RVA 0x2cd9040
-int32 IPlayerDiplomacy::lHasDeclaredFriendship(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::HasDeclaredFriendship);
-}
 
-// Linux XP2 RVA 0x2cd9050
-int32 IPlayerDiplomacy::lSetHasDeclaredFriendship(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::SetHasDeclaredFriendship);
-}
 
-// Linux XP2 RVA 0x2cd9060
-int32 IPlayerDiplomacy::lSetPermanentAlliance(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::SetPermanentAlliance);
-}
 
-// Linux XP2 RVA 0x2cd9070
-int32 IPlayerDiplomacy::lGetVisibilityOn(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::GetVisibilityOn);
-}
 
-// Linux XP2 RVA 0x2cd9080
-int32 IPlayerDiplomacy::lSetVisibilityOn(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::SetVisibilityOn);
-}
 
-// Linux XP2 RVA 0x2cd90a0
-int32 IPlayerDiplomacy::lRecheckVisibilityOnAll(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::RecheckVisibilityOnAll);
-}
 
-// Linux XP2 RVA 0x2cd90b0
-int32 IPlayerDiplomacy::lRecheckVisibilityOn(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::RecheckVisibilityOn);
-}
 
-// Linux XP2 RVA 0x2cd90f0
-int32 IPlayerDiplomacy::lHasDelegationAt(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::HasDelegationAt);
-}
 
-// Linux XP2 RVA 0x2cd9100
-int32 IPlayerDiplomacy::lSetHasDelegationAt(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::SetHasDelegationAt);
-}
 
-// Linux XP2 RVA 0x2cd9110
-int32 IPlayerDiplomacy::lHasEmbassyAt(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::HasEmbassyAt);
-}
 
-// Linux XP2 RVA 0x2cd9120
-int32 IPlayerDiplomacy::lSetHasEmbassyAt(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Diplomacy::SetHasEmbassyAt);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cd8e80
 int32 IPlayerDiplomacy::lCanMakePeaceWith(lua_State* L) {
@@ -194,24 +139,12 @@ int32 IPlayerDiplomacy::lSetHasMet(lua_State* L) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd8fe0
-int32 IPlayerDiplomacy::lDeclareWarOn(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::DeclareWarOn);
-}
 
-// Linux XP2 RVA 0x2cd9090
-int32 IPlayerDiplomacy::lIsVisibilitySourceActive(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::IsVisibilitySourceActive);
-}
 
-// Linux XP2 RVA 0x2cd90d0
-int32 IPlayerDiplomacy::lSendKudoTo(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::SendKudoTo);
-}
 
-// Linux XP2 RVA 0x2cd90e0
-int32 IPlayerDiplomacy::lSendWarningTo(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::SendWarningTo);
-}
+
+
+
+
 
 } // namespace GameCore::Lua

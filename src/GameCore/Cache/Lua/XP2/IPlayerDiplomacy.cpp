@@ -5,6 +5,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP2/IPlayerDiplomacy.cpp.h"
 
 namespace GameCore::Cache::Lua::XP2 {
 
@@ -30,10 +31,7 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// Linux XP2 RVA 0x28139e0
-int32 IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::CalcFavorPerTurnFromAlliances);
-}
+
 
 } // namespace GameCore::Cache::Lua::XP2
 

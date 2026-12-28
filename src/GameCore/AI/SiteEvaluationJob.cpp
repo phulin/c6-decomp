@@ -52,14 +52,7 @@ AutoVariableString& operator<<(AutoVariableString& saveTo, const GameCore::AI::S
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x21922f0
-AutoVariableString SiteEvaluationJob::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("Player %d, Region %d, %s good spot %d %d", m_playerId, m_regionId,
-                 m_hasGoodSpot ? "Has" : "Does not have", m_settleSpot.x, m_settleSpot.y);
-    return text;
-}
+
 
 // Linux XP2 RVA 0x2192860
 SiteEvaluationJob::SiteEvaluationJob()
@@ -72,20 +65,9 @@ SiteEvaluationJob::~SiteEvaluationJob() {
     Reset();
 }
 
-// Linux XP2 RVA 0x2192900
-void SiteEvaluationJob::Reset() {
-    m_results.clear();
-    m_scanSize = 0;
-    m_regionId = static_cast<IDType>(-1);
-    m_hasGoodSpot = false;
-    m_completed = false;
-}
 
-// Linux XP2 RVA 0x2192950
-void SiteEvaluationJob::ResetTurn() {
-    m_hasGoodSpot = false;
-    m_completed = false;
-}
+
+
 
 // Linux XP2 RVA 0x2192960
 void SiteEvaluationJob::Initialize(PlayerTypes owner, IDType regionId) {

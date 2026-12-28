@@ -205,22 +205,10 @@ void ProposeDealEvaluator::TakeAction(
     }
 }
 
-// Linux XP2 RVA 0x2092f70
-GameCore::FixedPoint ProposeDealEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &,
-    const GameCore::Player::Instance &,
-    int &,
-    unsigned int &,
-    GameCore::AI::DealDirection) {
-    return FixedPoint(0);
-}
 
-// Linux XP2 RVA 0x2092f50
-GameCore::FixedPoint ProposeDealEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
-    return FixedPoint(0);
-}
 
-// Linux XP2 RVA 0x2092f60
-void ProposeDealEvaluator::PrepareAction(GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+
+
 
 } // namespace GameCore::AI

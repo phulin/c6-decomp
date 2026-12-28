@@ -17,10 +17,7 @@ namespace GameCore::Map::Route::Portal {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2bcf3e0
-const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetEntrancePlot() const {
-    return Map::GetInstance().GetPlot(m_iEntrancePlotIndex);
-}
+
 
 
 
@@ -50,10 +47,7 @@ bool Route::Portal::Instance::HasExitAt(const GameCore::PlotCoord & kLocation) c
     return HasExitAt(Map::GetInstance().GetPlotIndex(kLocation));
 }
 
-// Linux XP2 RVA 0x2ccab90
-int Route::Portal::Instance::GetExitPlotIndex(uint uiExitIndex) const {
-    return m_aExitPlots[uiExitIndex];
-}
+
 
 // Linux XP2 RVA 0x2bcf4b0
 GameCore::PlotCoord Route::Portal::Instance::GetExitPlotLocation(uint uiIndex) const {
@@ -61,11 +55,7 @@ GameCore::PlotCoord Route::Portal::Instance::GetExitPlotLocation(uint uiIndex) c
     return PlotCoord();
 }
 
-// Linux XP2 RVA 0x2bcf510
-const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetExitPlot(uint uiExitIndex) const {
-    if (uiExitIndex >= m_aExitPlots.size()) return nullptr;
-    return Map::GetInstance().GetPlot(m_aExitPlots[uiExitIndex]);
-}
+
 
 // Linux XP2 RVA 0x2bcf570
 void Route::Portal::Instance::AddExitAt(int iExitPlotIndex) {
@@ -85,24 +75,11 @@ void Route::Portal::Instance::AddExitAt(const GameCore::PlotCoord & kLocation) {
     AddExitAt(Map::GetInstance().GetPlotIndex(kLocation));
 }
 
-// Linux XP2 RVA 0x2bcf630
-void Route::Portal::Instance::RemoveExitAt(int iExitPlotIndex) {
-    for (auto it = m_aExitPlots.begin(); it != m_aExitPlots.end(); ++it) {
-        if (*it != iExitPlotIndex) continue;
-        m_aExitPlots.erase(it);
-        return;
-    }
-}
 
-// Linux XP2 RVA 0x2bcf680
-void Route::Portal::Instance::RemoveExitAt(int iX, int iY) {
-    RemoveExitAt(Map::GetInstance().GetPlotIndex(iX, iY));
-}
 
-// Linux XP2 RVA 0x2bcf6b0
-void Route::Portal::Instance::RemoveExitAt(const GameCore::PlotCoord & kLocation) {
-    RemoveExitAt(Map::GetInstance().GetPlotIndex(kLocation));
-}
+
+
+
 
 // Linux XP2 RVA 0x2bcf6e0
 bool Route::Portal::Instance::AddSourceAt(int iSourcePlot) {
@@ -143,19 +120,10 @@ bool Route::Portal::Instance::RemoveSourceAt(const GameCore::PlotCoord & kLocati
     return RemoveSourceAt(Map::GetInstance().GetPlotIndex(kLocation));
 }
 
-// Linux XP2 RVA 0x2bcf8b0
-bool Route::Portal::Instance::HasSourceAt(int iSourcePlot) const {
-    return std::find(m_aSourcePlots.begin(), m_aSourcePlots.end(), iSourcePlot) != m_aSourcePlots.end();
-}
 
-// Linux XP2 RVA 0x2bcf900
-bool Route::Portal::Instance::HasSourceAt(int iX, int iY) const {
-    return HasSourceAt(Map::GetInstance().GetPlotIndex(iX, iY));
-}
 
-// Linux XP2 RVA 0x2bcf930
-bool Route::Portal::Instance::HasSourceAt(const GameCore::PlotCoord & kLocation) const {
-    return HasSourceAt(Map::GetInstance().GetPlotIndex(kLocation));
-}
+
+
+
 
 } // namespace GameCore::Map

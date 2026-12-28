@@ -37,17 +37,11 @@ GameCore::City::Operations::Manager* GameCore::City::Operations::Manager::Create
         28, 51, 0) Manager();
 }
 
-// Linux XP2 RVA 0x2822d80
-void GameCore::City::Operations::Manager::Reset() {
-}
 
-// Linux XP2 RVA 0x2822d90
-void GameCore::City::Operations::Manager::RegisterOperations() {
-}
 
-// Linux XP2 RVA 0x2822da0
-void GameCore::City::Operations::Manager::UnregisterOperations() {
-}
+
+
+
 
 namespace GameCore::City::Operations {
 

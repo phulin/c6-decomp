@@ -7,6 +7,7 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/WorldBuilder/Map/CommandSetImprovement.hpp"
+#include "au/GameCore/WorldBuilder/Map/CommandSetImprovement.cpp.h"
 
 namespace GameCore::WorldBuilder::Map {
 
@@ -15,10 +16,7 @@ const char * CommandSetImprovement::GetName() const {
     return "Change Improvement";
 }
 
-// Linux XP2 RVA 0x2d62210
-uint CommandSetImprovement::GetType() const {
-    return 0xa4f6b604;
-}
+
 
 } // namespace GameCore::WorldBuilder::Map
 

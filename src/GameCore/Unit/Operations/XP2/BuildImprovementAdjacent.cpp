@@ -100,22 +100,11 @@ void BuildImprovementAdjacent::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2dc3ae0
-BuildImprovementAdjacent * BuildImprovementAdjacent::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildImprovementAdjacent.cpp",
-        49, 51, 0) BuildImprovementAdjacent();
-}
 
-// Linux XP2 RVA 0x2dc3b20
-UnitOperationTypes BuildImprovementAdjacent::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2dc3cc0
-BuildImprovementAdjacent::BuildImprovementAdjacent() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2dc3b50
 bool BuildImprovementAdjacent::ClassParameters::Write(Serialization::OStream & saveTo) const {
@@ -525,17 +514,9 @@ SharedParameters::InstanceRef BuildImprovementAdjacent::MakeParameters() const {
         556, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2dc5280
-BuildImprovementAdjacent::ClassParameters * BuildImprovementAdjacent::EditParameters(
-    SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2dc5290
-const BuildImprovementAdjacent::ClassParameters * BuildImprovementAdjacent::GetParameters(
-    const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 } // namespace GameCore::Unit::Operations::XP2
 

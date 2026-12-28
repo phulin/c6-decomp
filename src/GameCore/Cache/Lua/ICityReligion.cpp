@@ -16,8 +16,7 @@ namespace GameCore::Cache::Lua {
 
 
 
-// Linux XP2 RVA 0x277efd0
-void ICityReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x277ef60
 void ICityReligion::Register(lua_State* L) {
@@ -101,34 +100,16 @@ int32 ICityReligion::lGetReligiousPressureSources(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x277f4c0
-int32 ICityReligion::lGetMajorityReligion(lua_State* L) {
-    return BasicLuaMethod(L, &City::Religion::GetMajorityReligion);
-}
 
-// Linux XP2 RVA 0x277f4d0
-int32 ICityReligion::lGetActivePantheon(lua_State* L) {
-    return BasicLuaMethod(L, &City::Religion::GetActivePantheon);
-}
 
-// Linux XP2 RVA 0x277f4e0
-int32 ICityReligion::lGetPressureFromCity(lua_State* L) {
-    return BasicLuaMethod(L, &City::Religion::GetPressureFromCity);
-}
 
-// Linux XP2 RVA 0x277f4f0
-int32 ICityReligion::lGetTotalPressureOnCity(lua_State* L) {
-    return BasicLuaMethod(L, &City::Religion::GetTotalPressureOnCity);
-}
 
-// Linux XP2 RVA 0x277f500
-int32 ICityReligion::lGetNextReligion(lua_State* L) {
-    return BasicLuaMethod(L, &City::Religion::GetNextReligion);
-}
 
-// Linux XP2 RVA 0x277f510
-int32 ICityReligion::lGetTurnsToNextReligion(lua_State* L) {
-    return BasicLuaMethod(L, &City::Religion::GetTurnsToNextReligion);
-}
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

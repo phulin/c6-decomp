@@ -20,11 +20,6 @@ namespace GameCore::Game::Climate {
 
 
 
-// Linux XP2 RVA 0x273bf50
-OneOff::OneOff(const OneOff&) = default;
-
-// Linux XP2 RVA 0x2732250
-OneOff::OneOff(OneOff&&) = default;
 
 
 
@@ -32,14 +27,10 @@ OneOff::OneOff(OneOff&&) = default;
 
 
 
-// Linux XP2 RVA 0x29751d0
-AutoVariableString OneOff::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eEventType=%i, m_iStartTurn=%i, m_eSeverity=%i, m_szName=%s",
-        m_eEventType, m_iStartTurn, m_eSeverity, m_szName.c_str());
-    return text;
-}
+
+
+
+
 
 } // namespace GameCore::Game::Climate
 

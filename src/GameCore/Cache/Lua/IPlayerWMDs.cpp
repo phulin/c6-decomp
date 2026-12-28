@@ -10,11 +10,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279e9d0
-const char * IPlayerWMDs::GetTypeName() { return "CachePlayerWMDs"; }
 
-// Linux XP2 RVA 0x27aabf0
-void IPlayerWMDs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x27aab80
 void IPlayerWMDs::Register(lua_State* L) {

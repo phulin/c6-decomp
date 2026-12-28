@@ -50,12 +50,7 @@
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d91830
-GameCore::Unit::Commands::Upgrade * Upgrade::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Upgrade.cpp",
-        34, 51, 0) Upgrade();
-}
+
 
 // Linux XP2 RVA 0x2d917b0
 void Upgrade::Register() {
@@ -166,13 +161,7 @@ GameCore::UnitCommandTypes Upgrade::GetCommandType() {
     return Manager::Get().GetHandlerIDFromHash(Types::UPGRADE);
 }
 
-// Linux XP2 RVA 0x2d91f10
-bool Upgrade::MakeRequests(const GameCore::PlotCoord& kLocation, Request* request) {
-    request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::UPGRADE);
-    Manager::Get().MakeParameters(request);
-    EditParameters(request->pkParameters)->SetAsLocation(kLocation);
-    return true;
-}
+
 
 
 

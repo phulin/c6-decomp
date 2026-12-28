@@ -19,10 +19,7 @@
 
 namespace GameCore::FreeCities {
 
-// Linux XP2 RVA 0x2cead50
-const GameCore::Player::Instance& Manager::GetPlayer() const {
-    return *m_player;
-}
+
 
 } // namespace GameCore::FreeCities
 
@@ -127,15 +124,7 @@ void Manager::Reset() {
     m_player = nullptr;
 }
 
-// Linux XP2 RVA 0x294e100
-void Manager::UninitializeSignals() {
-    m_cityTransferredHandle.Unsubscribe();
-    m_improvementPillagedHandle.Unsubscribe();
-    m_buildingPillagedHandle.Unsubscribe();
-    m_districtPillagedHandle.Unsubscribe();
-    m_combatOccurredHandle.Unsubscribe();
-    m_cityLocationHandle.Unsubscribe();
-}
+
 
 // Linux XP2 RVA 0x294e170
 void Manager::InitializePlayer(GameCore::Player::Instance* freeCitiesPlayer) {

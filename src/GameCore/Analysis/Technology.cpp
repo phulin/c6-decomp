@@ -40,13 +40,7 @@ void Technology::FindFullResearchPath(GameCore::TechTypes target, TechPath& tech
     eastl::reverse(techPath.begin(), techPath.end());
 }
 
-// Linux XP2 RVA 0x21e56b0
-int Technology::ComputeScienceCost(const TechPath& techPath) const {
-    const auto& techs = GameCore::Game::Techs::Get();
-    int total = 0;
-    for (auto id : techPath) total += techs.GetTechCost(id, true);
-    return total;
-}
+
 
 // Linux XP2 RVA 0x21e5710
 Technology::GraphSearchNode::GraphSearchNode()

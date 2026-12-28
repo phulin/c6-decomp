@@ -27,13 +27,9 @@
 #include "Platform/Memory.hpp"
 #include "au/GameCore/City/Commands/Manager.cpp.h"
 
-// Linux XP2 RVA 0x281afb0
-void GameCore::City::Commands::Manager::Reset() {
-}
 
-// Linux XP2 RVA 0x281afc0
-void GameCore::City::Commands::Manager::RegisterCommands() {
-}
+
+
 
 namespace GameCore::City::Commands {
 

@@ -27,10 +27,7 @@ bool IsEnabled() {
     return ms_bEnabled;
 }
 
-// Linux XP2 RVA 0x2d49190
-bool IsSuspended() {
-    return Context::Globals::IsUnserializing();
-}
+
 
 // Linux XP2 RVA 0x2d491a0
 void AddID(const Player::ComponentID& id, ParameterMap& parameters) {

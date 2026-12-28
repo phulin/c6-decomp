@@ -22,9 +22,7 @@ OStream& operator<<(OStream&, const GameCore::Reporting::Notification::PlayerNot
 IStream& operator>>(IStream&, GameCore::Reporting::Notification::PlayerNotifications&);
 }
 
-// Linux XP2 RVA 0x2d2ef30
-void GameCore::Reporting::Notification::Manager::Reset() {
-}
+
 
 namespace GameCore::Reporting::Notification {
 
@@ -58,12 +56,7 @@ void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponen
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x2d2ed00
-Manager* Manager::CreateComponent() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Notifications/Notification_Manager.cpp",
-        46, 51, 0) Manager();
-}
+
 
 
 // Linux XP2 RVA 0x2d2ee00
@@ -93,15 +86,9 @@ bool Manager::IsInitialized() const {
     return m_apPlayerNotifications.size() != 0;
 }
 
-// Linux XP2 RVA 0x2d2ef60
-void Manager::RegisterNotifications() {
-    Instance::RegisterDefault();
-}
 
-// Linux XP2 RVA 0x2d2ef70
-void Manager::UnregisterNotifications() {
-    Instance::UnregisterDefault();
-}
+
+
 
 // Linux XP2 RVA 0x2d2f000
 bool Manager::AcceptsNotifications(PlayerTypes ePlayer) const {
@@ -249,10 +236,7 @@ bool Manager::Write(Serialization::OStream& writeTo) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d2fa90
-PlayerNotifications& Manager::EditPlayerNotifications(PlayerTypes ePlayer) {
-    return *m_apPlayerNotifications[uint(ePlayer)];
-}
+
 
 // Linux XP2 RVA 0x2d2ef80
 PlayerNotifications* Manager::CreatePlayerNotification() {

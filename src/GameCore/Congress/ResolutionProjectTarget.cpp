@@ -59,10 +59,7 @@ void ResolutionProjectTarget::GetPossibleResolutionTargetStringsForUI(PlayerType
     }
 }
 
-// Linux XP2 RVA 0x2c61620
-void ResolutionProjectTarget::SubmitTarget(PlayerTypes player, const ProjectTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5b7c0
 void ResolutionProjectTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionProjectTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 6
     return Definitions::GetProjectDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61650
-uint ResolutionProjectTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_project);
-}
+
 
 // Linux XP2 RVA 0x2c5ba90
 ::Serialization::OStream& ResolutionProjectTarget::Write(::Serialization::OStream& saveTo) const {

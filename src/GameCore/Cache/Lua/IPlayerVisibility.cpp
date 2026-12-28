@@ -10,14 +10,13 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/IPlayerVisibility.cpp.h"
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27aa470
-void IPlayerVisibility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x27aa910
-const char * IPlayerVisibility::GetTypeName() { return "CachePlayerVisibility"; }
+
+
 
 // Linux XP2 RVA 0x27aa0e0
 void IPlayerVisibility::PushMethods(lua_State* L, int t) {

@@ -97,14 +97,7 @@ ValueChangeHandler* Manager::FindValueHandler(GameCore::Player::ComponentID::Typ
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2d5a450
-Manager::ValueHandlerMap* Manager::GetValueHandlerMap(GameCore::Player::ComponentID::Type eComponentType) {
-    switch (static_cast<int>(eComponentType)) {
-    case 2: return &m_kCityValueHandlers;
-    case 3: return &m_kDistrictValueHandlers;
-    default: return nullptr;
-    }
-}
+
 
 // Linux XP2 RVA 0x2d5a470
 Manager& Manager::GetInstance() { return WorldBuilder::Manager::GetInstance().GetCityManager(); }

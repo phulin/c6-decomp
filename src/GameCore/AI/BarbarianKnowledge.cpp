@@ -10,10 +10,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x1fff4b0
-void BarbarianKnowledge::IncrementTurn() {
-    m_turnsSinceObservation = int(unsigned(m_turnsSinceObservation) + 1);
-}
+
 
 
 

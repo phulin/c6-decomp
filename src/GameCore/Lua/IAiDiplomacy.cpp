@@ -7,11 +7,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2c9f640
-void IAiDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2c9f9a0
-const char * IAiDiplomacy::GetTypeName() { return "AiDiplomacy"; }
+
+
 
 // Linux XP2 RVA 0x2c9f3e0
 void IAiDiplomacy::PushMethods(lua_State* L, int t) {
@@ -33,14 +31,8 @@ void IAiDiplomacy::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2c9f680
-int32 IAiDiplomacy::lGetTradeWithHuman(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Diplomatic::GetTradeWithHuman);
-}
 
-// Linux XP2 RVA 0x2c9f690
-int32 IAiDiplomacy::lSetTradeWithHuman(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::AI::Diplomatic::SetTradeWithHuman);
-}
+
+
 
 } // namespace GameCore::Lua

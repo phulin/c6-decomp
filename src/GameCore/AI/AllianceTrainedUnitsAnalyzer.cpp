@@ -18,7 +18,6 @@ bool AllianceTrainedUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & 
     return true;
 }
 
-// Linux XP2 RVA 0x20bc130
-void AllianceTrainedUnitsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
 
 } // namespace GameCore::AI

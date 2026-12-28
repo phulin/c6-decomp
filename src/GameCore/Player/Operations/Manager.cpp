@@ -105,11 +105,7 @@ const char* Manager::GetKeyNameOrNumber(uint uiKey, char* pszBuffer, uint uiBuff
     return szName;
 }
 
-// Linux XP2 RVA 0x2b56970
-const char * Manager::GetSafeKeyName(uint uiKey) {
-    const char * name = GetKeyName(uiKey);
-    return name ? name : "Unknown";
-}
+
 
 // Linux XP2 RVA 0x2b59510
 void Manager::RegisterHandler(Types::TypeHash eType, CreateHandlerFunc kFunc) {

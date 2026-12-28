@@ -61,10 +61,7 @@ void ResolutionReligionTarget::GetPossibleResolutionTargetStringsForUI(PlayerTyp
     }
 }
 
-// Linux XP2 RVA 0x2c61490
-void ResolutionReligionTarget::SubmitTarget(PlayerTypes player, const ReligionTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c58e20
 void ResolutionReligionTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -113,10 +110,7 @@ int ResolutionReligionTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 
     return Definitions::GetReligionDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c614d0
-uint ResolutionReligionTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_religion);
-}
+
 
 // Linux XP2 RVA 0x2c59130
 ::Serialization::OStream& ResolutionReligionTarget::Write(::Serialization::OStream& saveTo) const {

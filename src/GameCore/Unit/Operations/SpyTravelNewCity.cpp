@@ -39,22 +39,11 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2db58f0
-void SpyTravelNewCity::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2db5920
-SpyTravelNewCity * SpyTravelNewCity::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyTravelNewCity.cpp",
-        36, 51, 0) SpyTravelNewCity();
-}
 
-// Linux XP2 RVA 0x2db5990
-UnitOperationTypes SpyTravelNewCity::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
+
+
+
 
 // Linux XP2 RVA 0x2db59c0
 SpyTravelNewCity::SpyTravelNewCity() {
@@ -231,14 +220,8 @@ bool SpyTravelNewCity::MakeRequest(const PlotCoord & kWhere, Request * pkRequest
     return false;
 }
 
-// Linux XP2 RVA 0x2db6390
-SpyTravelNewCity::ClassParameters * SpyTravelNewCity::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2db63a0
-const SpyTravelNewCity::ClassParameters * SpyTravelNewCity::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 } // namespace GameCore::Unit::Operations

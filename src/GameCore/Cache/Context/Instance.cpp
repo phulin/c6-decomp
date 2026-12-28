@@ -56,10 +56,7 @@ const GameCore::Cache::Game::Instance& Instance::GetGame() const { return *m_pkG
 // Linux XP2 RVA 0x27223c0
 GameCore::Cache::Game::Instance& Instance::EditGame() { return *m_pkGame; }
 
-// Linux XP2 RVA 0x2722670
-void Instance::RegisterComponents(uint uiParentComponentType) {
-    return;
-}
+
 
 // Linux XP2 RVA 0x2722680
 const Instance& GetInstance() { return *ms_pkInstance; }

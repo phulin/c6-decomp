@@ -17,16 +17,9 @@ namespace GameCore::Utilities {
 eastl::hash_map<uint, AliasArray> ms_KeyAliasMap;
 extern const AliasArray ms_kEmptyAliasArray{};
 
-// Linux XP2 RVA 0x2d577e0
-uint MakeHash(const char16 * pszString) {
-    return GetLazyHasher().CalcString(
-        reinterpret_cast<const unsigned short *>(pszString), UINT32_MAX);
-}
 
-// Linux XP2 RVA 0x2d57800
-uint MakeHash(const wchar_t * pszString) {
-    return GetLazyHasher().CalcString(reinterpret_cast<const uint32_t *>(pszString), UINT32_MAX);
-}
+
+
 
 // Linux XP2 RVA 0x2d57890
 void MakeShuffledArray(int * piShuffle, int iNum, GameCore::Random & rand_wincompatible) {
@@ -36,12 +29,7 @@ void MakeShuffledArray(int * piShuffle, int iNum, GameCore::Random & rand_wincom
     ShuffleArray<int>(piShuffle, iNum, rand_wincompatible);
 }
 
-// Linux XP2 RVA 0x2d578f0
-int ClampToInt(int64 iNum) {
-    if (iNum > INT_MAX) return INT_MAX;
-    if (iNum < -INT_MAX) return -INT_MAX;
-    return static_cast<int>(iNum);
-}
+
 
 // Linux XP2 RVA 0x2d57930
 int ScaleByPercentageClamped(int iNum, int iMultiplier) {
@@ -121,8 +109,7 @@ uint GetNumberOrHash(const Data::TypedVariant * pkVariant) {
     return MakeHash(static_cast<const char *>(*pkVariant));
 }
 
-// Linux XP2 RVA 0x2d57820
-uint GetChecksumSeed() { return UINT32_MAX; }
+
 
 // Linux XP2 RVA 0x2d57830
 uint MakeChecksum(const void * data, uint size, uint seed) {
@@ -147,14 +134,7 @@ float Range(float fNum, float fLow, float fHigh) {
     return fNum > fHigh ? fHigh : fNum;
 }
 
-// Linux XP2 RVA 0x2d57910
-int ClampToPositveInt(int64 iNum) {
-    if (iNum <= std::numeric_limits<int>::max()) {
-        if (iNum <= 0) return 0;
-        return static_cast<int>(iNum);
-    }
-    return std::numeric_limits<int>::max();
-}
+
 
 // Linux XP2 RVA 0x2d57bf0
 const AliasArray& GetAliasArray(uint uiParamType) {

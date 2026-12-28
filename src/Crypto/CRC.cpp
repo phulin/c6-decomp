@@ -1,4 +1,5 @@
 #include "Crypto/CRC.hpp"
+#include "au/Crypto/CRC.cpp.h"
 
 namespace Crypto {
 
@@ -34,5 +35,5 @@ unsigned int CRC::CalcString(const char* text, unsigned int seed) const {
 } // namespace Crypto
 
 namespace Crypto {
-CRC::~CRC() = default;
+
 }

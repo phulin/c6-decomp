@@ -27,22 +27,14 @@
 
 namespace GameCore::Unit::Commands {
 
-// Linux XP2 RVA 0x2d7eff0
-GameCore::Unit::Commands::Cancel * Cancel::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Cancel.cpp",
-        16, 51, 0) Cancel();
-}
+
 
 // Linux XP2 RVA 0x2d7ef70
 void Cancel::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d7f030
-Cancel::Cancel() {
-    m_uiCommandTypeHash = Types::CANCEL;
-}
+
 
 // Linux XP2 RVA 0x2d7f050
 bool Cancel::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* kResults) {
@@ -58,11 +50,6 @@ void Cancel::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     BaseHandler::Start(pkUnit, kCommand);
 }
 
-// Linux XP2 RVA 0x2d7f0c0
-Request Cancel::MakeRequest() {
-    Request request;
-    request.eCommand = Manager::Get().GetHandlerIDFromHash(Types::CANCEL);
-    return request;
-}
+
 
 } // namespace GameCore::Unit::Commands

@@ -46,15 +46,9 @@ GameTurnComplete::GameTurnComplete()
 GameTurnComplete::GameTurnComplete(GameCore::PlayerTypes ePlayer)
     : BaseMessage(HashValue, GetInstanceName()), m_ePlayer(ePlayer) {}
 
-// Linux XP2 RVA 0x2d23350
-const char * GameTurnComplete::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d23380
-BaseMessage* GameTurnComplete::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GameTurnComplete.h",
-                28, 51, 0) GameTurnComplete();
-}
+
+
 
 } // namespace GameCore::Messages
 
@@ -83,8 +77,7 @@ void GameCore::Messages::GameTurnComplete::SetFromBufferBody(Serialization::IStr
     Serialization::EnumFromStream(kStream, m_ePlayer);
 }
 
-// Linux XP2 RVA 0x2d232a0
-void GameCore::Messages::GameTurnComplete::Init(GameCore::PlayerTypes value) { this->m_ePlayer = value; }
+
 
 namespace GameCore::Messages {
 

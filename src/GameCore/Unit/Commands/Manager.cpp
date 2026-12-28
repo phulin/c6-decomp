@@ -18,13 +18,9 @@
 #include "Platform/Memory.hpp"
 #include "au/GameCore/Unit/Commands/Manager.cpp.h"
 
-// Linux XP2 RVA 0x2d8b5d0
-void GameCore::Unit::Commands::Manager::Reset() {
-}
 
-// Linux XP2 RVA 0x2d8b5e0
-void GameCore::Unit::Commands::Manager::RegisterCommands() {
-}
+
+
 
 namespace GameCore::Unit::Commands {
 
@@ -47,12 +43,7 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x2d8b480
-Manager* Manager::CreateComponent() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.cpp",
-        30, 51, 0) Manager();
-}
+
 
 // Linux XP2 RVA 0x2d8b590
 void Manager::Initialize(GameCore::Game::IInstance* pkParent) {

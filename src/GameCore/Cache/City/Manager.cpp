@@ -154,15 +154,9 @@ namespace GameCore::Cache::City {
 
 namespace GameCore::Cache::City {
 
-// Linux XP2 RVA 0x271c3f0
-const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(const GameCore::PlotCoord & kLocation) {
-    return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(kLocation));
-}
 
-// Linux XP2 RVA 0x271c3c0
-const GameCore::Cache::Map::Plot::CityAttributes & Manager::GetAttributes(int x, int y) {
-    return GetAttributes(GameCore::Cache::Context::GetMap().GetPlotIndex(x, y));
-}
+
+
 
 // Linux XP2 RVA 0x271c1f0
 const GameCore::Cache::District::Instance * Manager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {

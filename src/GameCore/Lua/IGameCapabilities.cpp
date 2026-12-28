@@ -8,18 +8,14 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ce9ad0
-const char * IGameCapabilities::GetInstanceName() { return "GameCapabilities"; }
+
 
 // Linux XP2 RVA 0x2d3e7f0
 void IGameCapabilities::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lHasCapability, "HasCapability");
 }
 
-// Linux XP2 RVA 0x2d3e7e0
-Game::Capabilities::Manager* IGameCapabilities::GetInstance(lua_State*, int) {
-    return const_cast<Game::Capabilities::Manager*>(&Game::Capabilities::Get());
-}
+
 
 // Linux XP2 RVA 0x2d3e810
 int32 IGameCapabilities::lHasCapability(lua_State* L) {

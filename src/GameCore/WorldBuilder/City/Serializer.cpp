@@ -62,11 +62,7 @@ bool ReadCityAttributes(IDatabasePtr pkDatabase) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d5c530
-bool ApplyDistrictAttribute(Database::IDatabaseQuery1* pQuery, GameCore::District::Instance*) {
-    pQuery->GetText(1);
-    return true;
-}
+
 
 // Linux XP2 RVA 0x2d5c550
 bool ReadDistrictAttributes(IDatabasePtr pkDatabase) {
@@ -170,11 +166,7 @@ bool Serializer::Read(IDatabasePtr pkDatabase) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d5cad0
-GameCore::City::Instance* Serializer::SerializedIDToCityInstance(int id) {
-    if (id >= 0) return GameCore::City::CManager::EditCityAt(static_cast<uint>(id));
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2d5cb70
 bool Serializer::GetRemappingList(IDatabasePtr, Player::Remapping::RemapList&) {

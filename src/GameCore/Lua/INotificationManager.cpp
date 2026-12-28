@@ -38,8 +38,7 @@ void INotificationManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lSendNotification, "SendNotification");
 }
 
-// Linux XP2 RVA 0x2ce98d0
-const char * INotificationManager::GetInstanceName() { return "NotificationManager"; }
+
 
 } // namespace GameCore::Lua
 

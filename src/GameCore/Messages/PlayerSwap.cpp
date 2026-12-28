@@ -130,15 +130,9 @@ void PlayerSwap::SetFromBufferBody(Serialization::IStream& kStream) {
     Serialization::EnumFromStream(kStream, m_secondPlayer);
 }
 
-// Linux XP2 RVA 0x2d27a00
-const char * PlayerSwap::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d27a30
-BaseMessage* PlayerSwap::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSwap.h",
-                29, 51, 0) PlayerSwap();
-}
+
+
 
 } // namespace GameCore::Messages
 

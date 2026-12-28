@@ -38,10 +38,7 @@ GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
 
 
 
-// Linux XP2 RVA 0x290b8e0
-::Database::IDatabaseConnection1 * Globals::GetConfigurationDatabase() {
-    return GetContext()->GetConfigurationDatabase();
-}
+
 
 // Linux XP2 RVA 0x290b8f0
 ::Database::IDatabaseConnection1 * Globals::GetGameplayDatabase() {

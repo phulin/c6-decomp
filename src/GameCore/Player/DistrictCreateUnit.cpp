@@ -7,13 +7,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2ae48b0
-AutoVariableString DistrictCreateUnit::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eDistrict=%i, m_eYm_eUnitTypeHashield=%i", m_eDistrict, m_eUnitTypeHash);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

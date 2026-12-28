@@ -773,10 +773,7 @@ GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) {
     return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
 }
 
-// Linux XP2 RVA 0x21613f0
-const GameCore::PlotCoord & OperationTeam::GetUnitListLocation(uint list) const {
-    return m_memberStorageLocation[list < m_memberStorageLocation.size() ? list : 0];
-}
+
 
 
 

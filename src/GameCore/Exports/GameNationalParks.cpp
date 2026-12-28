@@ -25,19 +25,9 @@ void GameNationalParks::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c88a80
-unsigned int GameNationalParks::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c88a90
-unsigned int GameNationalParks::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -67,7 +57,7 @@ void * GameNationalParks::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-GameNationalParks::~GameNationalParks() = default;
+
 }
 
 namespace GameCore::Exports {

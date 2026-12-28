@@ -4,14 +4,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2af54f0
-AutoVariableString CounterSpyYieldAward::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eYieldType=%i, m_iAmount=%i, m_iPerXLevel=%i",
-        m_eYieldType, m_iAmount, m_iPerXLevel);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

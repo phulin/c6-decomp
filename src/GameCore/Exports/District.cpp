@@ -33,19 +33,9 @@ void District::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c85ae0
-unsigned int District::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c85af0
-unsigned int District::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -75,7 +65,7 @@ void * District::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-District::~District() = default;
+
 }
 
 namespace GameCore::Exports {

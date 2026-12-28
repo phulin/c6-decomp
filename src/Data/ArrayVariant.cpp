@@ -26,64 +26,25 @@ namespace Data {
 
 
 
-// Linux XP2 RVA 0x2d40380
-void ArrayVariant::Set(bool value) {
-    m_uiElementSize = 0;
-    m_uiElementCount = 0;
-    m_bValue = value;
-}
-
-// Linux XP2 RVA 0x206fd70
-void ArrayVariant::Set(int32 value) {
-    m_uiElementSize = 0;
-    m_uiElementCount = 0;
-    m_iValue = value;
-}
-
-// Linux XP2 RVA 0x28ec5b0
-void ArrayVariant::Set(uint32 value) {
-    m_uiElementSize = 0;
-    m_uiElementCount = 0;
-    m_uiValue = value;
-}
 
 
 
 
 
-// Linux XP2 RVA 0x2d4d020
-void ArrayVariant::SetFlags(ElementFlags flags) {
-    m_uiElementCount |= static_cast<uint>(flags) & static_cast<uint>(ElementFlags::FlagsMask);
-}
 
-// Linux XP2 RVA 0x2d4d000
-void ArrayVariant::Set(uint size, uint count, void* buffer, uint flags) {
-    m_uiElementSize = size;
-    m_uiElementCount = count;
-    m_pBuffer = buffer;
-    SetFlags(static_cast<ElementFlags>(flags | static_cast<uint>(ElementFlags::ValueIsArray)));
-}
 
-// Linux XP2 RVA 0x28ec5c0
-void ArrayVariant::Set(float value) {
-    m_uiElementSize = 0;
-    m_uiElementCount = 0;
-    m_fValue = value;
-}
 
-// Linux XP2 RVA 0x2d4cf20
-void ArrayVariant::Set(int64 value) {
-    m_uiElementSize = 0;
-    m_uiElementCount = static_cast<uint>(ElementFlags::ValueIsLong);
-    m_ilValue = value;
-}
 
-// Linux XP2 RVA 0x2d4cf40
-void ArrayVariant::Set(uint64 value) {
-    m_uiElementSize = 0;
-    m_uiElementCount = static_cast<uint>(ElementFlags::ValueIsLong);
-    m_uilValue = value;
-}
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2d4cf60
 void ArrayVariant::Set(const char* value, uint flags) {

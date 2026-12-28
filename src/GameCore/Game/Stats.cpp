@@ -26,9 +26,7 @@
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "au/GameCore/Game/Stats.cpp.h"
 
-// Linux XP2 RVA 0x2a1c010
-void GameCore::Game::Stats::DoTurn() {
-}
+
 
 namespace GameCore::Game {
 
@@ -77,32 +75,21 @@ void Stats::RegisterComponent(const char * pszComponentID, GameCore::Game::Creat
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x2a1c4d0
-GameCore::Game::Instance & Stats::EditParent() {
-    return *static_cast<Game::Instance*>(m_pkParent);
-}
+
 
 } // namespace GameCore::Game
 
-// Linux XP2 RVA 0x2c88de0
-int GameCore::Game::Stats::GetTotalAlliancesFormed() const { return m_TotalAlliancesFormed.get(); }
 
-// Linux XP2 RVA 0x2c88df0
-int GameCore::Game::Stats::GetTotalEmergencyAlliances() const { return m_TotalEmergencyAlliancesFormed.get(); }
 
-// Linux XP2 RVA 0x2c88e00
-int GameCore::Game::Stats::GetTotalFreeCities() const { return m_TotalFreeCities.get(); }
 
-// Linux XP2 RVA 0x2c88e10
-int GameCore::Game::Stats::GetSmallestEmergencyAllianceSize() const { return m_SmallestEmergencyAllianceSize.get(); }
 
-// Linux XP2 RVA 0x2c88e20
-int GameCore::Game::Stats::GetLargestEmergencyAllianceSize() const { return m_LargestEmergencyAllianceSize.get(); }
 
-// Linux XP2 RVA 0x2c88e30
-float GameCore::Game::Stats::GetAverageEmergencyAllianceSize() const {
-    return m_AverageEmergencyAllianceSize.get();
-}
+
+
+
+
+
+
 
 
 
@@ -132,10 +119,7 @@ void Stats::Reset() {
     m_NumUnitsKilled.edit() = 0;
 }
 
-// Linux XP2 RVA 0x2a1c020
-void Stats::UnitConstructed(const Unit::Instance* unit) {
-    if (unit) IncrementNumUnitsConstructed(unit->GetType());
-}
+
 
 // Linux XP2 RVA 0x2a1be80
 void Stats::OnBuildingConstructed(City::Instance*, BuildingTypes building, int plotIndex, bool original) {

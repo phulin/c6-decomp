@@ -112,70 +112,31 @@ failed:
     return result;
 }
 
-// Linux XP2 RVA 0x2cb3cc0
-int32 IGame::lGetCurrentGameTurn(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::GetCurrentGameTurn);
-}
 
-// Linux XP2 RVA 0x2cb3cd0
-int32 IGame::lSetCurrentGameTurn(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::SetCurrentGameTurn);
-}
 
-// Linux XP2 RVA 0x2cb3ce0
-int32 IGame::lGetLocalPlayer(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::GetLocalPlayer);
-}
 
-// Linux XP2 RVA 0x2cb3cf0
-int32 IGame::lGetLocalObserver(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::GetLocalObserver);
-}
 
-// Linux XP2 RVA 0x2cb3d00
-int32 IGame::lObserverCanSeePlayer(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::ObserverCanSeePlayer);
-}
 
-// Linux XP2 RVA 0x2cb3d10
-int32 IGame::lGetRandomSeed(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::GetRandomSeed);
-}
 
-// Linux XP2 RVA 0x2cb3d20
-int32 IGame::lSetRandomSeed(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::SetRandomSeed);
-}
 
-// Linux XP2 RVA 0x2cb3d30
-int32 IGame::lIsAllowStrategicCommands(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::IsAllowStrategicCommands);
-}
 
-// Linux XP2 RVA 0x2cb3d40
-int32 IGame::lIsAllowTacticalCommands(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::IsAllowTacticalCommands);
-}
 
-// Linux XP2 RVA 0x2cb3d50
-int32 IGame::lGetCurrentTurnPhase(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::GetCurrentTurnPhase);
-}
 
-// Linux XP2 RVA 0x2cb3d60
-int32 IGame::lGetCurrentTurnPhaseName(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::GetCurrentTurnPhaseName);
-}
 
-// Linux XP2 RVA 0x2cb3d70
-int32 IGame::lGetCurrentTurnSegment(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::GetCurrentTurnSegment);
-}
 
-// Linux XP2 RVA 0x2cb3d80
-int32 IGame::lGetCurrentTurnSegmentName(lua_State* L) {
-    return BasicLuaMethod(L, &Game::Instance::GetCurrentTurnSegmentName);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cb2790
 Game::Instance* IGame::GetInstance(lua_State*, int) {

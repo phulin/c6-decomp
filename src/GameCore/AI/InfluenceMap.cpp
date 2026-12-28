@@ -267,13 +267,7 @@ int InfluenceMap::GetInfluence(const GameCore::PlotCoord & plot) const {
     return GetInfluence(Context::Globals::GetMap()->GetPlotIndex(plot));
 }
 
-// Linux XP2 RVA 0x2141de0
-int InfluenceMap::GetReligiousInfluence(int index) const {
-    const unsigned size = m_religiousInfluence.get().size();
-    if (index >= 0 && size > 0 && index < m_religiousInfluence.get().size())
-        return m_religiousInfluence.get()[index];
-    return 0;
-}
+
 
 // Linux XP2 RVA 0x2141e30
 const Map::Plot::Instance* InfluenceMap::GetSafestMovePlotFor(Unit::Instance* unit, FixedPointT<8>,

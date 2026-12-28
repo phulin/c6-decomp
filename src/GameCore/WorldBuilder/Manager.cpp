@@ -164,10 +164,7 @@ GameCore::WorldBuilder::Manager & Manager::GetInstance() {
 
 
 
-// Linux XP2 RVA 0x2d420a0
-GameCore::WorldBuilder::Command::Manager & Manager::GetCommandManager() {
-    return m_kCommandManager;
-}
+
 
 // Linux XP2 RVA 0x2d5e160
 void Manager::SetID(::Types::GUID & kID) {
@@ -194,10 +191,7 @@ void Manager::ShutdownGame() {
     Platform::ClearGUID(m_ID);
 }
 
-// Linux XP2 RVA 0x2d5e1f0
-void Manager::StartupGame() {
-    return;
-}
+
 
 
 

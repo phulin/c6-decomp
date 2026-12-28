@@ -59,9 +59,7 @@ extern AiTargetType TARGET_DISASTER_CAPABLE;
 
 
 
-// Linux XP2 RVA 0x216fde0
-void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
-}
+
 
 namespace GameCore::AI::Operation {
 
@@ -92,12 +90,7 @@ void OperationEvaluator::ShutdownGame() {
 
 
 
-// Linux XP2 RVA 0x216fec0
-void OperationEvaluator::Reset() {
-    m_operation = nullptr;
-    m_enemy = nullptr;
-    m_operationBackupId = UINT32_MAX;
-}
+
 
 } // namespace GameCore::AI::Operation
 

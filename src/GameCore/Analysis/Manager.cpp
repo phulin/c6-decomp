@@ -60,11 +60,7 @@ void Manager::Uninitialize() {
     UnsubscribeFromSignals();
 }
 
-// Linux XP2 RVA 0x21e1ac0
-void Manager::UnsubscribeFromSignals() {
-    if (auto* game = Context::Globals::EditGame())
-        game->GetSignals().OnPlayerTurnStarted.Unsubscribe(m_onPlayerTurnStarted);
-}
+
 
 // Linux XP2 RVA 0x21e1900
 void Manager::Initialize() {
@@ -85,11 +81,9 @@ void Manager::OnPlayerTurnStarted(const GameCore::Player::Instance * player) {
     RunPlayerEconomyAnalysis(player);
 }
 
-// Linux XP2 RVA 0x21e39e0
-const GameCore::Analysis::Technology & Manager::GetTechnology() const { return m_Technology; }
 
-// Linux XP2 RVA 0x21e3a40
-const GameCore::Analysis::Civic & Manager::GetCivic() const { return m_Civic; }
+
+
 
 // Linux XP2 RVA 0x21e2e10
 void Manager::RunPlayerEconomyAnalysis(const GameCore::Player::Instance * player) {

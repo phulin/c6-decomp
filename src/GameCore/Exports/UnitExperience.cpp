@@ -19,19 +19,9 @@ void UnitExperience::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c940d0
-unsigned int UnitExperience::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c940e0
-unsigned int UnitExperience::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -61,7 +51,7 @@ void * UnitExperience::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-UnitExperience::~UnitExperience() = default;
+
 }
 
 namespace GameCore::Exports {

@@ -23,19 +23,9 @@ void PlayerTrade::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c90d80
-unsigned int PlayerTrade::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c90d90
-unsigned int PlayerTrade::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -65,7 +55,7 @@ void * PlayerTrade::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-PlayerTrade::~PlayerTrade() = default;
+
 }
 
 namespace GameCore::Exports {

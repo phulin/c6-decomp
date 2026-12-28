@@ -1,4 +1,5 @@
 #include "GameCore/WorldBuilder/City/CommandSetPlotOwner.hpp"
+#include "au/GameCore/WorldBuilder/City/CommandSetPlotOwner.cpp.h"
 
 namespace GameCore::WorldBuilder::City {
 
@@ -7,10 +8,7 @@ const char * CommandSetPlotOwner::GetName() const {
     return "City Plot Owner";
 }
 
-// Linux XP2 RVA 0x2d5a8a0
-uint CommandSetPlotOwner::GetType() const {
-    return 0xd148249e;
-}
+
 
 // Linux XP2 RVA 0x2d58bb0
 bool CommandSetPlotOwner::Redo() {

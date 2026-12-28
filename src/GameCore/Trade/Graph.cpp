@@ -332,15 +332,9 @@ const Route * Graph::GetRoute(Player::CityID fromCity, Player::CityID toCity) co
     return GetRoute(Vertex(fromCity), Vertex(toCity));
 }
 
-// Linux XP2 RVA 0x2bfb9d0
-int Graph::CountRouteToCityStarts(Player::CityID fromCity, Player::CityID toCity) const {
-    return CountRouteStarts(Vertex(fromCity), Vertex(toCity));
-}
 
-// Linux XP2 RVA 0x2bfba60
-int Graph::CountRouteToCityCompletions(Player::CityID fromCity, Player::CityID toCity) const {
-    return CountRouteCompletions(Vertex(fromCity), Vertex(toCity));
-}
+
+
 
 // Linux XP2 RVA 0x2bfbaf0
 void Graph::AddPathToCity(Player::CityID fromCity, Player::CityID toCity, const PlotIndexArray & pathPlots) {
@@ -609,10 +603,7 @@ FixedPoint Graph::CountIncomingRoutesYield(Vertex toVertex, YieldTypes yield) co
     return total;
 }
 
-// Linux XP2 RVA 0x2bfc670
-void Graph::WaitForJobs() {
-    m_kJobs.Wait(nullptr, 0);
-}
+
 
 // Linux XP2 RVA 0x2bfc610
 void Graph::SubmitJob(Platform::Job & job, const char * pszJobName) {

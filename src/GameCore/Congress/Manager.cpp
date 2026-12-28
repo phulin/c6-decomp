@@ -152,8 +152,7 @@ void Manager::Initialize(Game::IInstance* parent) {
     m_LastResolutionsOfTypes.edit().Reset();
 }
 
-// Linux XP2 RVA 0x2c4a520
-Game::Instance* Manager::EditParent() { return static_cast<Game::Instance*>(m_pkParent); }
+
 
 // Linux XP2 RVA 0x2c4a590
 void Manager::Uninitialize() {
@@ -169,8 +168,7 @@ void Manager::Reset() {
     Initialize(parent);
 }
 
-// Linux XP2 RVA 0x2c4a5f0
-const Game::Instance* Manager::GetParent() const { return static_cast<const Game::Instance*>(m_pkParent); }
+
 
 
 
@@ -673,10 +671,7 @@ const char* Manager::GetResolutionTypeString(ResolutionTypes type) const {
     return Resolution(Types::GetIndex(type)).GetResolutionTypeString();
 }
 
-// Linux XP2 RVA 0x2c4c480
-void Manager::FindResolutionOptions() {
-    for (auto& entry : m_Resolutions.edit()) entry.FindResolutionOptions();
-}
+
 
 // Linux XP2 RVA 0x2c4b400
 const Emergency::Instance* Manager::DiscussionToEmergency(DiscussionTypes type, PlayerTypes receiver) const {

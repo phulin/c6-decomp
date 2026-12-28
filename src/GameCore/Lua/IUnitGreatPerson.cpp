@@ -12,8 +12,7 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ce4790
-void IUnitGreatPerson::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2ce4660
 void IUnitGreatPerson::PushMethods(lua_State* L, int t) {
@@ -27,20 +26,11 @@ void IUnitGreatPerson::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetIndividualHash");
 }
 
-// Linux XP2 RVA 0x2ce47a0
-int32 IUnitGreatPerson::lGetIndividual(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Unit::GreatPerson::GetIndividual);
-}
 
-// Linux XP2 RVA 0x2ce47b0
-int32 IUnitGreatPerson::lGetClass(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Unit::GreatPerson::GetClass);
-}
 
-// Linux XP2 RVA 0x2ce47c0
-int32 IUnitGreatPerson::lGetActionCharges(lua_State* L) {
-    return BasicLuaMethod(L, &GameCore::Unit::GreatPerson::GetActionCharges);
-}
+
+
+
 
 // Linux XP2 RVA 0x2ce4720
 int32 IUnitGreatPerson::lGetIndividualHash(lua_State* L) {

@@ -19,10 +19,7 @@ namespace GameCore::AI {
 
 
 
-// Linux XP2 RVA 0x21a8ce0
-TargetList::TargetList(GameCore::AI::TargetList && rhs) {
-    *this = std::move(rhs);
-}
+
 
 
 
@@ -43,14 +40,7 @@ GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList 
     return *this;
 }
 
-// Linux XP2 RVA 0x21a8680
-AutoVariableString TargetList::toString() const {
-    AutoVariableString text;
-    text.reserve(0x40);
-    text.sprintf("%d targets: ", m_targets.size());
-    text << m_targets;
-    return text;
-}
+
 
 } // namespace GameCore::AI
 

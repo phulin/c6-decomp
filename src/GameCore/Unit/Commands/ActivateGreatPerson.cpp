@@ -54,17 +54,9 @@ void ActivateGreatPerson::Register() {
     Manager{}.Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d7c1e0
-ActivateGreatPerson* ActivateGreatPerson::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.cpp",
-        38, 51, 0) ActivateGreatPerson();
-}
 
-// Linux XP2 RVA 0x2d7c220
-ActivateGreatPerson::ActivateGreatPerson() {
-    m_uiCommandTypeHash = Types::ACTIVATE_GREAT_PERSON;
-}
+
+
 
 // Linux XP2 RVA 0x2d7c240
 bool ActivateGreatPerson::CanStart(const GameCore::Unit::Instance* pkUnit,

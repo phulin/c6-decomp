@@ -38,8 +38,6 @@ Results::Results()
 
 
 
-// Linux XP2 RVA 0x28e3e10
-void GameCore::Combat::Results::SetDefenderCaptured(bool value) { this->m_bDefenderCaptured = value; }
 
 
 
@@ -47,8 +45,8 @@ void GameCore::Combat::Results::SetDefenderCaptured(bool value) { this->m_bDefen
 
 
 
-// Linux XP2 RVA 0x28e3e20
-void GameCore::Combat::Results::SetWMDStrikeRange(int value) { this->m_iWMDStrikeRange = value; }
+
+
 
 
 
@@ -66,57 +64,11 @@ void GameCore::Combat::Results::SetWMDStrikeRange(int value) { this->m_iWMDStrik
 
 namespace GameCore::Combat {
 
-// Linux XP2 RVA 0x28e3120
-void Results::Clear() {
-    m_kTargetLocation.SetInvalid();
-    m_kAltSourceLocation.SetInvalid();
-    m_eCombatType = CombatTypes::NO_COMBAT;
-    m_eDefenseType = DefenseTypes::NO_DEFENSE;
-    m_bAttackerAdvances = m_bDefenderRetaliates = false;
-    m_bDefenderCaptured = m_bLocationPillaged = false;
-    m_eWMDType = WMDTypes::NO_WMD;
-    m_bVisualize = m_bAttackedAdvancedVis = false;
-    m_iWMDStrikeRange = 0;
-    m_eWMDStatus = WMD_NONE;
-    for (int i = 0; i < MEMBER_COUNT; ++i) {
-        m_pUnits[i] = nullptr;
-        m_pDistricts[i] = nullptr;
-        m_kCombatMembers[i].Clear();
-    }
-    m_iDamageMemberCount = 0;
-}
 
-// Linux XP2 RVA 0x28e3000
-Results& Results::operator=(const Results& rhs) {
-    m_kTargetLocation = rhs.m_kTargetLocation;
-    m_kAltSourceLocation = rhs.m_kAltSourceLocation;
-    m_eCombatType = rhs.m_eCombatType;
-    m_bAttackerAdvances = rhs.m_bAttackerAdvances;
-    m_bDefenderCaptured = rhs.m_bDefenderCaptured;
-    m_bLocationPillaged = rhs.m_bLocationPillaged;
-    m_bDefenderRetaliates = rhs.m_bDefenderRetaliates;
-    m_bVisualize = rhs.m_bVisualize;
-    m_bAttackedAdvancedVis = rhs.m_bAttackedAdvancedVis;
-    m_eWMDType = rhs.m_eWMDType;
-    m_iWMDStrikeRange = rhs.m_iWMDStrikeRange;
-    m_eWMDStatus = rhs.m_eWMDStatus;
-    m_eDefenseType = rhs.m_eDefenseType;
-    for (int i = 0; i < MEMBER_COUNT; ++i) {
-        m_pUnits[i] = rhs.m_pUnits[i];
-        m_pDistricts[i] = rhs.m_pDistricts[i];
-        m_kCombatMembers[i] = rhs.m_kCombatMembers[i];
-    }
-    m_iDamageMemberCount = rhs.m_iDamageMemberCount;
-    for (int i = 0; i < m_iDamageMemberCount; ++i)
-        m_kDamageMembers[i] = rhs.m_kDamageMembers[i];
-    return *this;
-}
 
-// Linux XP2 RVA 0x28e3290
-void Results::SetDamageMemberCount(int iDamageMemberCount) {
-    m_iDamageMemberCount = iDamageMemberCount > MAX_DAMAGE_MEMBER_COUNT
-        ? MAX_DAMAGE_MEMBER_COUNT : iDamageMemberCount;
-}
+
+
+
 
 
 
@@ -152,13 +104,9 @@ PlotCoord Results::GetLocation(CombatMemberTypes memberType) const {
     return PlotCoord();
 }
 
-// Linux XP2 RVA 0x28e3df0
-void Results::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kTargetLocation = *pkLocation; }
 
-// Linux XP2 RVA 0x28e3e00
-void Results::SetAltSourceLocation(const PlotCoord* pkLocation) {
-    if (pkLocation) m_kAltSourceLocation = *pkLocation;
-}
+
+
 
 // Linux XP2 RVA 0x28e32b0
 CombatVersusTypes Results::GetVersusType() const {
@@ -175,42 +123,19 @@ CombatVersusTypes Results::GetVersusType() const {
     return CombatVersusTypes::COMBAT_VS_UNKNOWN;
 }
 
-// Linux XP2 RVA 0x28e39c0
-const char* Results::GetMemberTypeName(CombatMemberTypes eMemberType) const {
-    const auto* member = GetCombatMember(eMemberType);
-    if (!member || !member->IsValid()) return "Unknown";
-    if (member->IsUnit()) {
-        if (const auto* unit = Unit::CManager::GetUnit(member->GetUnitID()))
-            return Types::GetName(unit->GetType());
-    } else if (member->IsDistrict()) {
-        if (const auto* district = City::CManager::GetDistrict(member->GetDistrictID()))
-            return Types::GetName(district->GetType());
-    }
-    return "Unknown";
-}
 
 
 
 
 
-// Linux XP2 RVA 0x28e3b60
-const char* Results::GetDefenseName(DefenseTypes eType) {
-    switch (eType) {
-    case DefenseTypes::NO_DEFENSE: return "NO_DEFENSE";
-    case DefenseTypes::DISTRICT_DEFENSE_OUTER: return "DISTRICT_DEFENSE_OUTER";
-    case DefenseTypes::DISTRICT_DEFENSE_GARRISON: return "DISTRICT_DEFENSE_GARRISON";
-    default: return "Unknown";
-    }
-}
 
-// Linux XP2 RVA 0x28e3ab0
-const char* Results::GetCombatName() const { return GetCombatName(m_eCombatType); }
 
-// Linux XP2 RVA 0x28e3b50
-const char* Results::GetDefenseName() const { return GetDefenseName(m_eDefenseType); }
 
-// Linux XP2 RVA 0x28e3ba0
-const char* Results::GetCombatVsName() const { return GetCombatVsName(GetVersusType()); }
+
+
+
+
+
 
 
 

@@ -51,22 +51,13 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/City/Operations/BaseHandler.cpp.h"
 
-// Linux XP2 RVA 0x28216c0
-uint GameCore::City::Operations::BaseHandler::GetHash() const {
-    return m_uiOperationTypeHash;
-}
+
 
 namespace GameCore::City::Operations {
 
-// Linux XP2 RVA 0x28216d0
-GameCore::SharedParameters::Instance * BaseHandler::EditParameters(GameCore::SharedParameters::Instance * p) const {
-    return p;
-}
 
-// Linux XP2 RVA 0x28216e0
-const GameCore::SharedParameters::Instance * BaseHandler::GetParameters(const GameCore::SharedParameters::Instance * p) const {
-    return p;
-}
+
+
 
 } // namespace GameCore::City::Operations
 
@@ -74,14 +65,7 @@ namespace GameCore::City::Operations {
 
 
 
-// Linux XP2 RVA 0x28215f0
-void BaseHandler::Start(GameCore::City::Instance * pkCity, const Request &) {
-    if (pkCity->GetOwner() != GameCore::Context::Globals::GetLocalPlayer()) return;
-    const GameCore::Reporting::Event::Type event(0xee1daddcu);
-    const auto cityID = pkCity->GetComponentID();
-    const int operationType = static_cast<int>(GetHash());
-    GameCore::Reporting::Event::Send(event, cityID, operationType, 0);
-}
+
 
 // Linux XP2 RVA 0x28215e0
 void BaseHandler::Register(CityOperationTypes eRegistration) {
@@ -99,9 +83,6 @@ bool BaseHandler::MakeRequest(const ::Data::TypedVariantMap & kParameters, Reque
 
 
 
-// Linux XP2 RVA 0x28216b0
-CityOperationTypes BaseHandler::GetType() const {
-    return m_eOperationType;
-}
+
 
 } // namespace GameCore::City::Operations

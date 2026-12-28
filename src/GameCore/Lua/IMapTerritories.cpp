@@ -17,8 +17,7 @@ void IMapTerritories::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetCount, "GetCount");
 }
 
-// Linux XP2 RVA 0x2ce9e50
-const char * IMapTerritories::GetInstanceName() { return "Territories"; }
+
 
 } // namespace GameCore::Lua
 

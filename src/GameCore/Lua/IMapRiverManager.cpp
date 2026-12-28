@@ -3,7 +3,19 @@
 #include "lua_State.hpp"
 #include "au/GameCore/Lua/IMapRiverManager.cpp.h"
 
+#include "GameCore/Scripting/Manager.hpp"
+#include "GameCore/Map/River/RiverDataModel.hpp"
+#include "GameCore/Cache/Map/River/Manager.hpp"
+#include "GameCore/Cache/Map/River/RiverDataModel.hpp"
+
 namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccb9c0
+static const Map::River::IRiverDataModel & GetRiverModel(lua_State * L) {
+    if (Scripting::Manager::GetInstance().IsGameCoreState(L)) return Map::River::Manager::Get().GetRiverModel();
+    return Cache::Map::River::Manager::Get().GetRiverModel();
+}
+
 
 // Linux XP2 RVA 0x2ccaeb0
 void IMapRiverManager::RegisterMembers(lua_State * L) {
@@ -27,7 +39,6 @@ void IMapRiverManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetRiverByID, "GetRiverByID");
 }
 
-// Linux XP2 RVA 0x2ce9c50
-const char * IMapRiverManager::GetInstanceName() { return "RiverManager"; }
+
 
 } // namespace GameCore::Lua

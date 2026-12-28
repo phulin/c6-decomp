@@ -6,8 +6,7 @@ namespace GameCore::Diplomacy::Deal::Item {
 // Linux XP2 RVA 0x3c0052c
 uint Gold::ms_uiTypeHash = 0x05eb0df7;
 
-// Linux XP2 RVA 0x2c70ee0
-uint Gold::GetType() const { return ms_uiTypeHash; }
+
 
 // Linux XP2 RVA 0x2c70d30
 int Gold::GetAmount() const { return m_iAmount; }
@@ -18,8 +17,7 @@ void Gold::SetAmount(int iAmount) { m_iAmount = iAmount; }
 // Linux XP2 RVA 0x2c70be0
 Types Gold::GetValueCategory() const { return Types::GOLD; }
 
-// Linux XP2 RVA 0x2c75f30
-uint Gold::TranslateValueType(uint uiForSubType, uint eValueType) { return eValueType; }
+
 
 
 

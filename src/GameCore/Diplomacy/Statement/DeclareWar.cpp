@@ -116,9 +116,7 @@ void DeclareWar::Register() {
     Manager::Register(Types::Type::DECLARE_JOINT_IDEOLOGICAL_WAR, &DeclareWar::Create);
 }
 
-// Linux XP2 RVA 0x2918e80
-DeclareWar::DeclareWar(Types::Type eType)
-    : Instance(eType) {}
+
 
 // Linux XP2 RVA 0x2919040
 bool DeclareWar::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {

@@ -48,10 +48,7 @@
 namespace GameCore::Game::History {
 
 
-// Linux XP2 RVA 0x29ed4f0
-void IHistoricMomentDispatcher::Shutdown() {
-    for (auto& handle : m_Handles) handle.Unsubscribe();
-}
+
 
 
 
@@ -89,50 +86,36 @@ bool IHistoricMomentDispatcher::HasMomentWithActionPlot(
     return false;
 }
 
-// Linux XP2 RVA 0x29ed810
-InquisitionLaunchedMomentDispatcher::~InquisitionLaunchedMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed830
-NationalParkCreatedDispatcher::~NationalParkCreatedDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed870
-RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed890
-ReligionFoundedMomentDispatcher::~ReligionFoundedMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed550
-ResourceMonopolyGained::~ResourceMonopolyGained() = default;
 
-// Linux XP2 RVA 0x29ed8b0
-RiverFloodMitigated::~RiverFloodMitigated() = default;
 
-// Linux XP2 RVA 0x29ed8f0
-TechCompletedMomentDispatcher::~TechCompletedMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed910
-TradingPostChangedDispatcher::~TradingPostChangedDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed950
-UnitArmyFormedMomentDispatcher::~UnitArmyFormedMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed970
-UnitCorpsFormedMomentDispatcher::~UnitCorpsFormedMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed990
-UnitCreatedMomentDispatcher::~UnitCreatedMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed9b0
-UnitTourismBombMomentDispatcher::~UnitTourismBombMomentDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed9d0
-WorldCongressResolutionBidSuccessful::~WorldCongressResolutionBidSuccessful() = default;
 
-// Linux XP2 RVA 0x29ed9f0
-WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSuccessful() = default;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Game::History
 
 namespace GameCore::Game::History {
-IHistoricMomentDispatcher::~IHistoricMomentDispatcher() = default;
+
 }

@@ -11,8 +11,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2d200
-GovernorOpportunity::GovernorOpportunity() : Instance(Notifications::Types::NOTIFICATION_GOVERNOR_OPPORTUNITY_AVAILABLE) {}
+
 
 // Linux XP2 RVA 0x2d2d2b0
 bool GovernorOpportunity::IsValidForPhase() const {

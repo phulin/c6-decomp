@@ -63,29 +63,18 @@ static bool IsReadyToSelect(Unit::Instance * pkUnit) {
 
 
 
-// Linux XP2 RVA 0x2d95650
-uint BaseHandler::GetHash() const {
-    return m_uiOperationTypeHash;
-}
 
-// Linux XP2 RVA 0x2d95670
-bool BaseHandler::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
-    kCallerData.bDone = true;
-    return false;
-}
 
-// Linux XP2 RVA 0x2d95690
-void BaseHandler::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {}
+
+
+
 
 // Linux XP2 RVA 0x2d956a0
 bool BaseHandler::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
     return false;
 }
 
-// Linux XP2 RVA 0x2d956b0
-int BaseHandler::CalculateTimer(Unit::Instance * pkUnit, const Node & kNode, int iBaseTime, int iSteps) {
-    return iBaseTime;
-}
+
 
 // Linux XP2 RVA 0x2d956c0
 bool BaseHandler::CheckInsert(Unit::Instance * pkUnit, Request & kRequest) {
@@ -97,15 +86,9 @@ const Map::Plot::Instance * BaseHandler::GetTargetPlot(Unit::Instance * pkUnit, 
     return nullptr;
 }
 
-// Linux XP2 RVA 0x2d95d10
-SharedParameters::Instance * BaseHandler::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return pkParameters;
-}
 
-// Linux XP2 RVA 0x2d95d20
-const SharedParameters::Instance * BaseHandler::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return pkParameters;
-}
+
+
 
 // Linux XP2 RVA 0x2d964c0
 bool BaseHandler::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
@@ -173,10 +156,7 @@ void BaseHandler::Register(UnitOperationTypes eRegistration) {
     m_eOperationType = eRegistration;
 }
 
-// Linux XP2 RVA 0x2d964a0
-bool BaseHandler::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
-    return false;
-}
+
 
 // Linux XP2 RVA 0x2d964b0
 bool BaseHandler::CheckAutoStart(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {

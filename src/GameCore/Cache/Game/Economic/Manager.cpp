@@ -12,11 +12,7 @@ namespace GameCore::Cache::Game::Economic {
 
 
 
-// Linux XP2 RVA 0x2747e50
-void Manager::Initialize(const GameCore::Game::Economic::Manager* pkParent, bool) {
-    m_pkParent = pkParent;
-    Update(pkParent, false, false);
-}
+
 
 
 

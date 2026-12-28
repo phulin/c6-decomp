@@ -8,11 +8,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27997c0
-const char * IMapPlotUnitList::GetTypeName() { return "CachePlotUnitList"; }
 
-// Linux XP2 RVA 0x2799fc0
-void IMapPlotUnitList::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x2799f50
 void IMapPlotUnitList::Register(lua_State* L) {

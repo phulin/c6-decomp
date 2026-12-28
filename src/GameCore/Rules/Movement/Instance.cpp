@@ -59,9 +59,7 @@
 #include <algorithm>
 #include <functional>
 
-// Linux XP2 RVA 0x2becf00
-void GameCore::Rules::Movement::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Movement {
 
@@ -76,8 +74,7 @@ bool Instance::IsFinalKindOf(uint type) const {
     return type == 0xcd11f644;
 }
 
-// Linux XP2 RVA 0x2bef000
-uint Instance::GetID() const { return 0xcd11f644; }
+
 
 } // namespace GameCore::Rules::Movement
 
@@ -534,13 +531,11 @@ bool Instance::CanDropOnLocation(const GameCore::Unit::Instance* unit, const Gam
 
 namespace GameCore::Rules::Movement {
 
-// Linux XP2 RVA 0x2becea0
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 } // namespace GameCore::Rules::Movement
 
-// Linux XP2 RVA 0x2becee0
-void GameCore::Rules::Movement::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Movement {
 

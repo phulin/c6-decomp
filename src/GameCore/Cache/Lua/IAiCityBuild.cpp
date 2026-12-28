@@ -13,8 +13,7 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x276d120
-void IAiCityBuild::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 
 

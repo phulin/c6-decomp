@@ -19,9 +19,7 @@
 
 namespace GameCore::Player {
 
-GameCore::Player::Instance & Treasury::EditPlayer() {
-    return *m_pPlayer;
-}
+
 
 } // namespace GameCore::Player
 
@@ -718,32 +716,17 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x243b490
-void Treasury::SetUnitUpgradeDiscountPercent(int iNewValue) {
-    m_iUnitUpgradeDiscountPercent.edit() = iNewValue;
-}
-
-// Linux XP2 RVA 0x243b960
-void Treasury::SetMaintDiscountPerUnit(int iNewValue) {
-    m_iMaintDiscountPerUnit.edit() = iNewValue;
-}
-
-// Linux XP2 RVA 0x243ce10
-void Treasury::SetLeviedUnitUpgradeDiscountPercent(int iNewValue) {
-    m_iLeviedUnitUpgradeDiscountPercent.edit() = iNewValue;
-}
 
 
 
-// Linux XP2 RVA 0x2b3d410
-GameCore::FixedPoint Treasury::GetGoldRateChange() const {
-    return m_xGoldRateChange.get();
-}
 
-// Linux XP2 RVA 0x2b9c960
-GameCore::FixedPoint Treasury::GetGoldInterestPercent() const {
-    return m_xGoldInterestPercent.get();
-}
+
+
+
+
+
+
+
 
 
 

@@ -35,10 +35,6 @@ void HandleSignal(PlayerTypes ePlayer, BeliefTypes eBelief) {
     history.HandleMoment(moment);
 }
 
-// Linux XP2 RVA 0x29e23f0
-void UnsubscribeFromSignal(Message::Handle handle) {
-    if (Game::IsInstanced()) Game::GetInstance().GetSignals().OnPantheonFounded.Unsubscribe(handle);
-    handle.clear();
-}
+
 
 } // namespace GameCore::Game::History::OnPantheonFounded

@@ -29,11 +29,7 @@ namespace GameCore::Unit::Commands {
 
 
 
-// Linux XP2 RVA 0x2d858f0
-HeroDestroyDevelopment::HeroDestroyDevelopment() {
-    m_uiCommandTypeHash = Types::DESTROY_DEVELOPMENT;
-    Initialize();
-}
+
 
 // Linux XP2 RVA 0x2d85940
 bool HeroDestroyDevelopment::CanStart(const GameCore::Unit::Instance* pkUnit,
@@ -93,35 +89,6 @@ bool HeroDestroyDevelopment::CanStart(const GameCore::Unit::Instance* pkUnit,
     return canStart || bIsExclusionTest;
 }
 
-// Linux XP2 RVA 0x2d85c00
-void HeroDestroyDevelopment::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
-    if (!pkUnit) return;
 
-    const GameCore::PlotCoord location(pkUnit->GetLocation());
-    if (!location.IsValid()) return;
-
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return;
-
-    const auto* plot = map->GetPlot(location);
-    if (!plot) return;
-
-    auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
-    if (!city) return;
-
-    auto* district = GameCore::City::CManager::EditDistrictAt(plot->GetLocation());
-    if (!district) return;
-
-    GameCore::City::BuildingTypeArray buildings;
-    city->EditBuildings().GetBuildingsAtLocation(plot->GetIndex(), buildings);
-    for (auto building : buildings) city->EditBuildings().RemoveBuilding(building);
-
-    city->EditDistricts().SetPillaged(district->GetType(), district->GetLocation(), true,
-                                      pkUnit->GetOwner(), static_cast<GameCore::CityTransferTypes>(-1));
-    GameCore::Reporting::Event::Send(
-        0x4d091d3d, pkUnit->GetComponentID(),
-        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
-    HeroBaseHandler::Start(pkUnit, kCommand);
-}
 
 } // namespace GameCore::Unit::Commands

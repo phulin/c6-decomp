@@ -6,11 +6,9 @@
 
 namespace GameCore::Diplomacy::Statement {
 
-// Linux XP2 RVA 0x291c060
-void Response::Process(Session::Instance* pkSession) {}
 
-// Linux XP2 RVA 0x291c070
-Action::Types::Type Response::GetActionType() const { return Action::Types::Type::NO_DIPLOMACY_ACTION_TYPE; }
+
+
 
 // Linux XP2 RVA 0x291c080
 bool Response::ActionRequiresResponse() const { return false; }
@@ -38,9 +36,7 @@ Response* Response::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
 // Linux XP2 RVA 0x291c1c0
 void Response::Register() { Manager::Register(Types::Type::RESPONSE, &Response::Create); }
 
-// Linux XP2 RVA 0x291c040
-Response::Response(Types::Type eType)
-    : Instance(eType) {}
+
 
 // Linux XP2 RVA 0x291c0a0
 bool Response::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {

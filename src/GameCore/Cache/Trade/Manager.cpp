@@ -21,17 +21,13 @@ namespace GameCore::Cache::Trade {
 
 
 
-// Linux XP2 RVA 0x27f9340
-void Manager::Initialize(const GameCore::Trade::Manager*, bool) {}
 
-// Linux XP2 RVA 0x27f9350
-void Manager::Fill(const GameCore::Trade::Manager*, TradeManager::Reflection::Constants1*) {}
 
-// Linux XP2 RVA 0x27f9360
-void Manager::Fill(const GameCore::Trade::Manager*, TradeManager::Reflection::Variants1*, bool) {}
 
-// Linux XP2 RVA 0x27f9380
-void Manager::Update(const GameCore::Trade::Manager*, bool, bool) {}
+
+
+
+
 
 // Linux XP2 RVA 0x27f9390
 bool Manager::CanStartRoute(PlayerTypes originCityPlayer, int originCityID, PlayerTypes destinationCityPlayer, int destinationCityID, bool ignoreCapacity) const {
@@ -263,15 +259,14 @@ GameCore::FixedPoint Manager::CalculateYieldFromIncomingRoutes(PlayerTypes origi
     return result;
 }
 
-// Linux XP2 RVA 0x27f9370
-void Manager::Uninitialize() {}
+
 
 } // namespace GameCore::Cache::Trade
 
 namespace GameCore::Cache::Trade {
-Manager::Manager() = default;
+
 }
 
 namespace GameCore::Cache::Trade {
-Manager::~Manager() = default;
+
 }

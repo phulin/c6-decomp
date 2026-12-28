@@ -6,14 +6,7 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x2a81b80
-AutoVariableString CultureBombTrigger::toString() const {
-    AutoVariableString text;
-    text.reserve(0x20);
-    text.sprintf("Building: %d, District: %d, Improvement: %d, CapturesOwnedTerritory: %d",
-        m_eBuilding, m_eDistrict, m_eImprovement, m_bCapturesOwnedTerritory);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

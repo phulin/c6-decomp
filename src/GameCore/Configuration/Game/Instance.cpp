@@ -218,13 +218,7 @@ GameCore::HandicapTypes Instance::GetHandicapType() const {
     return GameCore::HandicapTypes(int(m_pkGameVariants->GetVariant(Key_GameHandicap)));
 }
 
-// Linux XP2 RVA 0x28e4dd0
-bool Instance::IsTeamInUse(GameCore::TeamTypes team) const {
-    for (const auto& player : m_aPlayerConfigurations) {
-        if (player.IsParticipant() && player.GetTeam() == team) return true;
-    }
-    return false;
-}
+
 
 // Linux XP2 RVA 0x28e4e30
 GameCore::RealismSettingTypes Instance::GetRealism() const {
@@ -318,10 +312,7 @@ std::vector<std::pair<const char*, const char*>> Instance::GetEnabledMods() cons
 
 
 
-// Linux XP2 RVA 0x2c7e600
-const Instance::MapType& Instance::GetRootValues() const {
-    return *m_pkRootVariants;
-}
+
 
 // Linux XP2 RVA 0x28e4750
 const char* Instance::GetRuleSet() const {

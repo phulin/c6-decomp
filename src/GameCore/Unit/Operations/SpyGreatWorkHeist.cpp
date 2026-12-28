@@ -54,17 +54,9 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2db00c0
-void SpyGreatWorkHeist::Register() {
-    Manager::Edit().Register(Create());
-}
 
-// Linux XP2 RVA 0x2db00f0
-SpyGreatWorkHeist * SpyGreatWorkHeist::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyGreatWorkHeist.cpp",
-        40, 51, 0) SpyGreatWorkHeist();
-}
+
+
 
 // Linux XP2 RVA 0x2db0160
 UnitOperationTypes SpyGreatWorkHeist::GetOperationType() {

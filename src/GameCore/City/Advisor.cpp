@@ -69,58 +69,13 @@ std::string Advisor::GetAmenityAdvice(const GameCore::City::Instance* pkCity) {
     return advice;
 }
 
-// Linux XP2 RVA 0x284ad20
-std::string Advisor::GetHelpfulBuildings(const GameCore::City::Instance* pkCity, bool bHousing, bool bAmenities) {
-    std::string helpful("");
-    int iCount = 0;
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    for (auto it = buildings.begin(); it != buildings.end(); ++it) {
-        if (!pkCity->GetBuildings().HasBuilding(static_cast<BuildingTypes>((*it)->GetCollectionIndex())) &&
-            pkCity->GetBuildQueue().CanConstruct(static_cast<BuildingTypes>((*it)->GetCollectionIndex()), true, PlotCoord(),
-                                                  nullptr, false, false, false, false, false)) {
-            if ((bHousing && (*it)->GetHousing() > 0) || (bAmenities && (*it)->GetEntertainment() > 0)) {
-            if (iCount > 0) {
-                helpful.append(", ");
-            }
-            Localization::String name = Localization::Lookup((*it)->GetName());
-            helpful.append(name.toUTF8());
-            ++iCount;
-            }
-        }
-    }
-    return helpful;
-}
 
-// Linux XP2 RVA 0x284af30
-std::string Advisor::GetHelpfulDistricts(const GameCore::City::Instance* pkCity, bool bHousing, bool bAmenities) {
-    std::string helpful("");
-    int iCount = 0;
-    const auto& districts = Definitions::GetDistrictDefinitions();
-    for (auto it = districts.begin(); it != districts.end(); ++it) {
-        if (!pkCity->GetDistricts().HasDistrict(static_cast<DistrictTypes>((*it)->GetCollectionIndex()), true, false) &&
-            pkCity->GetBuildQueue().CanZone(static_cast<DistrictTypes>((*it)->GetCollectionIndex()), true, PlotCoord(), nullptr)) {
-            if ((bHousing && (*it)->GetHousing() > 0) || (bAmenities && (*it)->GetEntertainment() > 0)) {
-            if (iCount > 0) {
-                helpful.append(", ");
-            }
-            Localization::String name = Localization::Lookup((*it)->GetName());
-            helpful.append(name.toUTF8());
-            ++iCount;
-            }
-        }
-    }
-    return helpful;
-}
 
-// Linux XP2 RVA 0x284b110
-std::string Advisor::GetHelpfulTechs(const GameCore::City::Instance*, bool, bool) {
-    return "";
-}
 
-// Linux XP2 RVA 0x284b150
-std::string Advisor::GetHelpfulCivics(const GameCore::City::Instance*, bool, bool) {
-    return "";
-}
+
+
+
+
 
 // Linux XP2 RVA 0x284b190
 std::string Advisor::GetHousingAdvice(const GameCore::City::Instance* pkCity) {

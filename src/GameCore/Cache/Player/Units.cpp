@@ -26,30 +26,15 @@
 
 namespace GameCore::Cache::Player {
 
-// Linux XP2 RVA 0x278a440
-ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::begin() const {
-    return Begin();
-}
 
-// Linux XP2 RVA 0x278a450
-ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::end() const {
-    return End();
-}
 
-// Linux XP2 RVA 0x278b050
-ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::Begin() const {
-    return m_kUnits.Begin();
-}
 
-// Linux XP2 RVA 0x278b090
-ReflectedIDContainer<GameCore::Cache::Unit::Instance, 8, 16>::const_iterator Units::End() const {
-    return m_kUnits.End();
-}
 
-// Linux XP2 RVA 0x27a9f10
-const GameCore::Cache::Player::Instance * Units::GetParent() const {
-    return m_pkParent;
-}
+
+
+
+
+
 
 // Linux XP2 RVA 0x27f31e0
 Units::Units(GameCore::Cache::Player::Instance * pkParent)
@@ -90,10 +75,7 @@ void Units::Update(const GameCore::Cache::UnitAbility::EventStream::Entry & kEve
     if (auto* unit = m_kUnits.Find(kEventEntry.m_id)) unit->Update(kEventEntry, bUpdateChildObjects);
 }
 
-// Linux XP2 RVA 0x27f3b00
-void Units::Remove(uint uiID) {
-    m_kUnits.Remove(uiID);
-}
+
 
 } // namespace GameCore::Cache::Player
 
@@ -109,20 +91,9 @@ GameCore::Cache::Unit::Instance * Units::Find(GameCore::IDType id) const {
     return m_kUnits.Find(id);
 }
 
-// Linux XP2 RVA 0x27a9e80
-const GameCore::Cache::Player::Units::UnitList & Units::GetList() const {
-    return m_kUnits;
-}
 
-// Linux XP2 RVA 0x27f3970
-uint Units::GetUnitIDs(GameCore::Cache::Player::Units::UnitIDArray & kIDs) const {
-    kIDs.clear();
-    if (m_kUnits.Size()) {
-        for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it)
-            kIDs.push_back((*it).GetID());
-    }
-    return kIDs.size();
-}
+
+
 
 // Linux XP2 RVA 0x27f3a30
 GameCore::Cache::Unit::Instance * Units::GetFirstReadyUnit() const {

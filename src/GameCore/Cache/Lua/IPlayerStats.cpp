@@ -8,11 +8,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279e9f0
-const char * IPlayerStats::GetTypeName() { return "CachePlayerStats"; }
 
-// Linux XP2 RVA 0x27a7c70
-void IPlayerStats::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x27a7c00
 void IPlayerStats::Register(lua_State* L) {
@@ -49,49 +47,22 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x27a7e60
-int32 IPlayerStats::lGetMilitaryStrength(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetMilitaryStrength);
-}
 
-// Linux XP2 RVA 0x27a7e70
-int32 IPlayerStats::lGetMilitaryStrengthWithoutTreasury(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetMilitaryStrengthWithoutTreasury);
-}
 
-// Linux XP2 RVA 0x27a7ec0
-int32 IPlayerStats::lGetNumBuildingsOfType(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetNumBuildingsOfType);
-}
 
-// Linux XP2 RVA 0x27a7e90
-int32 IPlayerStats::lGetNumCitiesFollowingReligion(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetNumCitiesFollowingReligion);
-}
 
-// Linux XP2 RVA 0x27a7e50
-int32 IPlayerStats::lGetNumCivicsCompleted(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetNumCivicsCompleted);
-}
 
-// Linux XP2 RVA 0x27a7e80
-int32 IPlayerStats::lGetNumProjectsAdvanced(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetNumProjectsAdvanced);
-}
 
-// Linux XP2 RVA 0x27a7e40
-int32 IPlayerStats::lGetNumTechsResearched(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetNumTechsResearched);
-}
 
-// Linux XP2 RVA 0x27a7ea0
-int32 IPlayerStats::lGetTourism(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetTourism);
-}
 
-// Linux XP2 RVA 0x27a7eb0
-int32 IPlayerStats::lGetTourismToolTip(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetTourismToolTip);
-}
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

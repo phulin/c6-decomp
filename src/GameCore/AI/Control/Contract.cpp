@@ -439,19 +439,9 @@ void Contract::Write(Serialization::OStream& stream) const {
 
 namespace GameCore::AI::Control {
 
-// Linux XP2 RVA 0x2018d60
-Serialization::OStream& operator<<(Serialization::OStream& out, const Contract::ContractProgress& status) {
-    out << static_cast<int>(status);
-    return out;
-}
 
-// Linux XP2 RVA 0x2018d90
-Serialization::IStream& operator>>(Serialization::IStream& in, Contract::ContractProgress& status) {
-    int value;
-    in >> value;
-    status = static_cast<Contract::ContractProgress>(value);
-    return in;
-}
+
+
 
 } // namespace GameCore::AI::Control
 

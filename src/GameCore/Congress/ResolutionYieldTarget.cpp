@@ -59,10 +59,7 @@ void ResolutionYieldTarget::GetPossibleResolutionTargetStringsForUI(PlayerTypes 
     }
 }
 
-// Linux XP2 RVA 0x2c61760
-void ResolutionYieldTarget::SubmitTarget(PlayerTypes player, const YieldTypes& target) {
-    m_chosenTargets[static_cast<size_t>(player)] = target;
-}
+
 
 // Linux XP2 RVA 0x2c5da70
 void ResolutionYieldTarget::SetFinalTarget(uint eCollectionIndex) {
@@ -111,10 +108,7 @@ int ResolutionYieldTarget::GetChosenTargetIndices(::Types::StaticArray<uint, 64>
     return Definitions::GetYieldDefinitions().GetCount();
 }
 
-// Linux XP2 RVA 0x2c61790
-uint ResolutionYieldTarget::GetFinalTargetIndex() const {
-    return static_cast<uint>(m_yield);
-}
+
 
 // Linux XP2 RVA 0x2c5dd40
 ::Serialization::OStream& ResolutionYieldTarget::Write(::Serialization::OStream& saveTo) const {

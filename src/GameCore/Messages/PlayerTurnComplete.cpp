@@ -59,11 +59,7 @@ PlayerTurnComplete::PlayerTurnComplete(GameCore::PlayerTypes ePlayer, Reason eRe
       m_ePlayer(ePlayer),
       m_eReason(eReason) {}
 
-// Linux XP2 RVA 0x2d27b40
-void PlayerTurnComplete::Init(GameCore::PlayerTypes ePlayer, Reason eReason) {
-    m_ePlayer = ePlayer;
-    m_eReason = eReason;
-}
+
 
 // Linux XP2 RVA 0x2d27b50
 void PlayerTurnComplete::Execute() const {
@@ -204,15 +200,9 @@ void PlayerTurnComplete::SetFromBufferBody(Serialization::IStream& kStream) {
     Serialization::EnumFromStream(kStream, m_eReason);
 }
 
-// Linux XP2 RVA 0x2d28080
-const char * PlayerTurnComplete::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d280f0
-BaseMessage* PlayerTurnComplete::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.h",
-                31, 51, 0) PlayerTurnComplete();
-}
+
+
 
 } // namespace GameCore::Messages
 

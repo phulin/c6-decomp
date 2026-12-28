@@ -4,6 +4,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/WorldBuilder/Player/CommandSetFaith.hpp"
+#include "au/GameCore/WorldBuilder/Player/CommandSetFaith.cpp.h"
 
 namespace GameCore::WorldBuilder::Player {
 
@@ -12,10 +13,7 @@ const char * CommandSetFaith::GetName() const {
     return "Set Player Gold";
 }
 
-// Linux XP2 RVA 0x2d6e9d0
-uint CommandSetFaith::GetType() const {
-    return 0xbbec9e;
-}
+
 
 } // namespace GameCore::WorldBuilder::Player
 

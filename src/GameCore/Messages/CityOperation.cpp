@@ -32,13 +32,7 @@ const char* CityOperation::ms_szIntanceName = "CityOperation";
 // Linux XP2 RVA 0x2d215b0
 CityOperation::CityOperation() : BaseMessage(HashValue, GetInstanceName()) {}
 
-// Linux XP2 RVA 0x2d21610
-CityOperation::CityOperation(
-    const GameCore::Player::ComponentID& kCity,
-    const GameCore::City::Operations::Request& kRequest)
-    : BaseMessage(HashValue, GetInstanceName()) {
-    Init(kCity, kRequest);
-}
+
 
 // Linux XP2 RVA 0x2d21680
 void CityOperation::Init(
@@ -75,15 +69,9 @@ void CityOperation::SetFromBufferBody(Serialization::IStream& kStream) {
     ::operator>>(kStream, m_kRequest);
 }
 
-// Linux XP2 RVA 0x2d21840
-const char * CityOperation::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d218a0
-BaseMessage* CityOperation::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h",
-                28, 51, 0) CityOperation();
-}
+
+
 
 } // namespace GameCore::Messages
 

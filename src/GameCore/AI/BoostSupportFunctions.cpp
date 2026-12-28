@@ -88,15 +88,9 @@ void BoostSupportFunctions::Uninitialize() {
     m_techBoostFunctions.clear();
 }
 
-// Linux XP2 RVA 0x1fcafe0
-bool BoostSupportFunctions::NoCampKnowledge(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
-    return !player.GetTargets().GetKnowledgeBase().NumKnownCamps();
-}
 
-// Linux XP2 RVA 0x1fcab20
-bool BoostSupportFunctions::HasTradeRoute(const GameCore::Definition::Boost &, const GameCore::Player::Instance & player) {
-    return player.GetTrade().CountOutgoingRoutes() < player.GetTrade().GetOutgoingRouteCapacity();
-}
+
+
 
 // Linux XP2 RVA 0x1fcb120
 bool BoostSupportFunctions::NoSpecificResource(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
@@ -208,12 +202,7 @@ bool BoostSupportFunctions::HasUnit(const GameCore::Definition::Boost & boost, c
 namespace GameCore::AI {
 
 
-// Linux XP2 RVA 0x1fcae90
-bool BoostSupportFunctions::NoTechFor(const GameCore::Definition::Boost & boost, const GameCore::Player::Instance & player) {
-    if (!boost.GetBuildingReference()) return true;
-    const auto building = static_cast<BuildingTypes>(boost.GetBuildingReference()->GetCollectionIndex());
-    return !player.GetTechs().HasTechFor(building);
-}
+
 
 } // namespace GameCore::AI
 

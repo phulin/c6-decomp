@@ -29,12 +29,7 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x2819b20
-GameCore::City::Commands::Destroy * Destroy::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_Destroy.cpp",
-        25, 51, 0) Destroy();
-}
+
 
 // Linux XP2 RVA 0x281a4a0
 Destroy::ClassParameters::ClassParameters() : eDirective(0) {}
@@ -67,10 +62,7 @@ bool Destroy::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {
     return true;
 }
 
-// Linux XP2 RVA 0x2819af0
-void Destroy::Register() {
-    Manager::Edit().Register(Create());
-}
+
 
 // Linux XP2 RVA 0x2819b60
 Destroy::Destroy() {
@@ -172,15 +164,9 @@ bool Destroy::UpdatesEndTurnBlockingState() const {
     return true;
 }
 
-// Linux XP2 RVA 0x281a580
-Destroy::ClassParameters* Destroy::EditParameters(SharedParameters::Instance* pkParameters) const {
-    return static_cast<ClassParameters*>(pkParameters);
-}
 
-// Linux XP2 RVA 0x281a590
-const Destroy::ClassParameters* Destroy::GetParameters(const SharedParameters::Instance* pkParameters) const {
-    return static_cast<const ClassParameters*>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x281a1e0
 void Destroy::SetParameters(Destroy::DirectiveTypes directive, SharedParameters::Instance* pkParameters) const {

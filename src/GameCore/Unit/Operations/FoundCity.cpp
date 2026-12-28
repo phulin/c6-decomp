@@ -45,22 +45,11 @@ void FoundCity::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d9e100
-FoundCity * FoundCity::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_FoundCity.cpp",
-        38, 51, 0) FoundCity();
-}
 
-// Linux XP2 RVA 0x2d9e140
-UnitOperationTypes FoundCity::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2d9e170
-FoundCity::FoundCity() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2d9e1a0
 bool FoundCity::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance * pkPlot,

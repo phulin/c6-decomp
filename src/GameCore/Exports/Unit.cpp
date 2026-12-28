@@ -46,19 +46,9 @@ void Unit::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c93d20
-unsigned int Unit::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c93d50
-unsigned int Unit::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -109,7 +99,7 @@ void Unit::GetAbilities(::Types::Vector<GameCore::UnitAbilityTypes, ::Types::Lin
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-Unit::~Unit() = default;
+
 }
 
 namespace GameCore::Exports {

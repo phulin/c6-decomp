@@ -33,22 +33,11 @@ void AutomateExplore::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x2d95dd0
-AutomateExplore * AutomateExplore::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AutomateExplore.cpp",
-        31, 51, 0) AutomateExplore();
-}
 
-// Linux XP2 RVA 0x2d95e10
-UnitOperationTypes AutomateExplore::GetOperationType() {
-    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
-}
 
-// Linux XP2 RVA 0x2d95e40
-AutomateExplore::AutomateExplore() {
-    m_uiOperationTypeHash = GetOperationHash();
-}
+
+
+
 
 // Linux XP2 RVA 0x2d95e70
 bool AutomateExplore::Update(Unit::Instance * pkUnit, const Node &, ProcessingData & kCallerData) {
@@ -153,14 +142,8 @@ SharedParameters::InstanceRef AutomateExplore::MakeParameters() const {
         161, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2d96470
-AutomateExplore::ClassParameters * AutomateExplore::EditParameters(SharedParameters::Instance * pkParameters) const {
-    return static_cast<ClassParameters *>(pkParameters);
-}
 
-// Linux XP2 RVA 0x2d96480
-const AutomateExplore::ClassParameters * AutomateExplore::GetParameters(const SharedParameters::Instance * pkParameters) const {
-    return static_cast<const ClassParameters *>(pkParameters);
-}
+
+
 
 } // namespace GameCore::Unit::Operations

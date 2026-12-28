@@ -29,19 +29,9 @@ void MapCityPlots::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8ad10
-unsigned int MapCityPlots::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8ad20
-unsigned int MapCityPlots::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -71,7 +61,7 @@ void * MapCityPlots::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-MapCityPlots::~MapCityPlots() = default;
+
 }
 
 namespace GameCore::Exports {

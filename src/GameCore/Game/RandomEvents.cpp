@@ -97,9 +97,7 @@
 template const GameCore::Definition::Unit*
 GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(uint32_t) const;
 
-// Linux XP2 RVA 0x2a0f450
-void GameCore::Game::RandomEvents::Uninitialize() {
-}
+
 
 namespace GameCore::Game {
 

@@ -739,14 +739,7 @@ bool GreatPerson::CanActivate(
     return canActivate;
 }
 
-// Linux XP2 RVA 0x2c1b150
-AutoVariableString GreatPerson::toString() const {
-    AutoVariableString text;
-    text.reserve(0x200);
-    text.sprintf("m_eIndividual: %i, m_eClass: %i, m_iActionCharges: %i",
-        m_eIndividual, m_eClass, m_iActionCharges);
-    return text;
-}
+
 
 } // namespace GameCore::Unit
 

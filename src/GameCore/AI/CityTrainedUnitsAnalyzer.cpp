@@ -17,7 +17,6 @@ bool CityTrainedUnitsAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & anal
     return true;
 }
 
-// Linux XP2 RVA 0x20bc4d0
-void CityTrainedUnitsAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
 
 } // namespace GameCore::AI

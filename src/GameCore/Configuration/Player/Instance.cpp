@@ -377,18 +377,7 @@ bool Instance::IsParticipant() const {
     return (static_cast<int>(GetSlotStatus()) | 2) == 3;
 }
 
-// Linux XP2 RVA 0x28ec1c0
-bool Instance::IsPossibleParticipant() const {
-    switch (GetSlotStatus()) {
-    case SlotStatus::SS_OPEN:
-    case SlotStatus::SS_COMPUTER:
-    case SlotStatus::SS_TAKEN:
-    case SlotStatus::SS_CANDIDATE_COMPUTER:
-        return true;
-    default:
-        return false;
-    }
-}
+
 
 // Linux XP2 RVA 0x28ec1e0
 bool Instance::IsAvailable() const {

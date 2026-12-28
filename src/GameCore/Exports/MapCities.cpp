@@ -24,19 +24,9 @@ void MapCities::Destroy() {
     DecrementReference();
 }
 
-// Linux XP2 RVA 0x2c8aab0
-unsigned int MapCities::IncrementReference() {
-    return ++m_uiRefCount;
-}
 
-// Linux XP2 RVA 0x2c8aac0
-unsigned int MapCities::DecrementReference() {
-    if (m_uiRefCount == 1) {
-        delete this;
-        return 0;
-    }
-    return --m_uiRefCount;
-}
+
+
 
 } // namespace GameCore::Exports
 
@@ -66,7 +56,7 @@ void * MapCities::QueryInterface(::Types::GUID guidInterface) {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-MapCities::~MapCities() = default;
+
 }
 
 namespace GameCore::Exports {

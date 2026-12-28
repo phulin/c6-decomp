@@ -15,8 +15,7 @@ namespace GameCore::Cache::Lua {
 
 
 
-// Linux XP2 RVA 0x2775b20
-void ICityBuildings::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
 
 // Linux XP2 RVA 0x2775ab0
 void ICityBuildings::Register(lua_State* L) {
@@ -101,74 +100,28 @@ int32 ICityBuildings::lGetBuildingMaintenance(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2775fc0
-int32 ICityBuildings::lGetBuildingNameOverride(lua_State* L) {
-    auto* buildings = GetInstance(L, 1, true);
-    if (buildings) {
-        const auto building = static_cast<BuildingTypes>(lua_tointeger(L, 2));
-        Localization::String name;
-        if (buildings->GetBuildingNameOverride(building, name)) {
-            const char* text = name.toUTF8();
-            lua_pushstring(L, text);
-            return 1;
-        }
-    }
-    return 0;
-}
 
-// Linux XP2 RVA 0x2776090
-int32 ICityBuildings::lHasBuilding(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::HasBuilding);
-}
 
-// Linux XP2 RVA 0x27760a0
-int32 ICityBuildings::lGetNumGreatWorkSlots(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetNumGreatWorkSlots);
-}
 
-// Linux XP2 RVA 0x27760b0
-int32 ICityBuildings::lGetGreatWorkInSlot(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetGreatWorkInSlot);
-}
 
-// Linux XP2 RVA 0x27760c0
-int32 ICityBuildings::lGetGreatWorkSlotType(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetGreatWorkSlotType);
-}
 
-// Linux XP2 RVA 0x27760d0
-int32 ICityBuildings::lGetGreatWorkTypeFromIndex(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetGreatWorkTypeFromIndex);
-}
 
-// Linux XP2 RVA 0x27760e0
-int32 ICityBuildings::lGetPlayerFromIndex(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetPlayerFromIndex);
-}
 
-// Linux XP2 RVA 0x27760f0
-int32 ICityBuildings::lGetTurnFromIndex(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetTurnFromIndex);
-}
 
-// Linux XP2 RVA 0x2776100
-int32 ICityBuildings::lGetCreatorNameFromIndex(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetCreatorNameFromIndex);
-}
 
-// Linux XP2 RVA 0x2776110
-int32 ICityBuildings::lIsBuildingThemedCorrectly(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::IsBuildingThemedCorrectly);
-}
 
-// Linux XP2 RVA 0x2776120
-int32 ICityBuildings::lGetBuildingYieldFromGreatWorks(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetBuildingYieldFromGreatWorks);
-}
 
-// Linux XP2 RVA 0x2776130
-int32 ICityBuildings::lGetBuildingTourismFromGreatWorks(lua_State* L) {
-    return BasicLuaMethod(L, &City::Buildings::GetBuildingTourismFromGreatWorks);
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::Cache::Lua

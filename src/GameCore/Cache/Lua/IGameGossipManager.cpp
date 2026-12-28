@@ -8,11 +8,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x278b210
-const char * IGameGossipManager::GetTypeName() { return "CacheGameGossipManager"; }
 
-// Linux XP2 RVA 0x278ec00
-void IGameGossipManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x278eb90
 void IGameGossipManager::Register(lua_State* L) {

@@ -91,7 +91,7 @@ int GameClimateManager::GetNumActiveDroughts() const {
 } // namespace GameCore::Exports
 
 namespace GameCore::Exports {
-GameClimateManager::~GameClimateManager() = default;
+
 }
 
 namespace GameCore::Exports {

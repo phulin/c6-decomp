@@ -31,8 +31,7 @@ void Techs::Fill(const GameCore::Game::Techs* pkGame, Values& kValues, bool) {
 // Linux XP2 RVA 0x2769ef0
 bool Techs::Values::operator==(const Values& rhs) const { return m_vActiveTechNodes == rhs.m_vActiveTechNodes; }
 
-// Linux XP2 RVA 0x2769fe0
-void Techs::Uninitialize() {}
+
 
 // Linux XP2 RVA 0x2769ff0
 void Techs::Update(const GameCore::Game::Techs* pkGame, bool, bool bSyncCheck) {

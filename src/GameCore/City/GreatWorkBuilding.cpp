@@ -13,11 +13,6 @@ GreatWorkBuilding::GreatWorkBuilding(const GameCore::City::GreatWorkBuilding& rh
     m_kSlots = rhs.m_kSlots;
 }
 
-// Linux XP2 RVA 0x2863560
-GameCore::City::GreatWorkBuilding& GreatWorkBuilding::operator=(const GameCore::City::GreatWorkBuilding& rhs) {
-    m_eBuilding = rhs.m_eBuilding;
-    m_kSlots = rhs.m_kSlots;
-    return *this;
-}
+
 
 } // namespace GameCore::City

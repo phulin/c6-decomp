@@ -4,6 +4,7 @@
 #include "GameCore/Cache/Lua/XP1/IPlayer.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
+#include "au/GameCore/Cache/Lua/XP1/IPlayer.cpp.h"
 
 namespace GameCore::Cache::Lua::XP1 {
 

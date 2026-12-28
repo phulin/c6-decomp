@@ -58,9 +58,7 @@ void SetEmbassy::Process() {
     }
 }
 
-// Linux XP2 RVA 0x290f3b0
-SetEmbassy::SetEmbassy(Types::Type eType)
-    : Instance(eType), m_bState(false) {}
+
 
 // Linux XP2 RVA 0x290f6b0
 Instance * SetEmbassy::Create(Types::Type eStatementTypeID) {

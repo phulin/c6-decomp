@@ -136,9 +136,7 @@ void Manager::Uninitialize() {
     Reset();
 }
 
-// Linux XP2 RVA 0x2696790
-void Manager::DoTurn() {
-}
+
 
 // Linux XP2 RVA 0x26967b0
 bool Manager::AddChild(const GameCore::Player::ComponentID& kParent,

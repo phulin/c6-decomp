@@ -23,12 +23,6 @@ namespace GameCore::Unit::Commands {
 
 
 
-// Linux XP2 RVA 0x2d7fd20
-DisperseClan* DisperseClan::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DisperseClan.cpp",
-        29, 51, 0) DisperseClan();
-}
 
 
 
@@ -36,59 +30,11 @@ DisperseClan* DisperseClan::Create() {
 
 
 
-// Linux XP2 RVA 0x2d7fe20
-bool DisperseClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
-                            bool bIsExclusionTest, ResultsType* pkResults) {
-    if (!Barbarian::Manager::Get().GetClansManager().IsActive()) return false;
-    if (!pkUnit->CanMove()) return false;
 
-    const GameCore::PlotCoord location(pkUnit->GetLocation());
-    if (!location.IsValid()) return false;
 
-    const auto* map = Context::Globals::GetMap();
-    if (!map) return false;
 
-    const auto* plot = map->GetPlot(location);
-    if (!plot || !pkUnit->IsCombat()) return false;
 
-    const auto improvement = plot->GetImprovementType();
-    if (improvement == static_cast<GameCore::ImprovementTypes>(-1) || improvement != m_eBarbCampImprovement) {
-        if (pkResults) {
-            Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_NOT_ON_CAMP");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
-        }
-        return false;
-    }
 
-    if (pkResults) {
-        const Localization::String text = GetCommandHelpText(pkUnit->GetOwner(), pkUnit);
-        Reporting::AddString(*pkResults, 0xa3540d8du, text);
-    }
-    return true;
-}
 
-// Linux XP2 RVA 0x2d7ff80
-void DisperseClan::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
-    if (!pkUnit) return;
-
-    const GameCore::PlotCoord location(pkUnit->GetLocation());
-    if (!location.IsValid()) return;
-
-    const auto* plot = Context::Globals::GetMap()->GetPlot(location);
-    if (!plot) return;
-
-    plot->GetImprovementType();
-    pkUnit->FinishMoves();
-    Barbarian::Manager::Edit().EditClansManager().ClearCamp(location, pkUnit->GetOwner(), pkUnit);
-    BaseHandler::Start(pkUnit, kCommand);
-}
-
-// Linux XP2 RVA 0x2d80040
-Localization::String DisperseClan::GetCommandHelpText(
-    GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
-    Localization::String text = BaseHandler::GetCommandHelpText(ePlayer, pkUnit);
-    text << static_cast<int>(m_uiXPReward);
-    return text;
-}
 
 } // namespace GameCore::Unit::Commands

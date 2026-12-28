@@ -33,9 +33,7 @@
 #include "Serialization/OStream.hpp"
 #include "au/GameCore/Rules/Diplomacy/Instance.cpp.h"
 
-// Linux XP2 RVA 0x2be2710
-void GameCore::Rules::Diplomacy::Instance::InitializePostLoad() {
-}
+
 
 namespace GameCore::Rules::Diplomacy {
 
@@ -48,13 +46,11 @@ bool Instance::IsKindOf(uint type) const {
 // Linux XP2 RVA 0x2be26a0
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xfc731e25; }
 
-// Linux XP2 RVA 0x2be2b80
-uint Instance::GetID() const { return 0xfc731e25; }
+
 
 } // namespace GameCore::Rules::Diplomacy
 
-// Linux XP2 RVA 0x2be26f0
-void GameCore::Rules::Diplomacy::Instance::Write(::Serialization::OStream &) {}
+
 
 namespace GameCore::Rules::Diplomacy {
 
@@ -73,8 +69,7 @@ IInstance* Create() {
 // Linux XP2 RVA 0x2be2670
 Instance& Get() { return *ms_pkInstance; }
 
-// Linux XP2 RVA 0x2be26b0
-Instance::Instance() : m_uiLastReadVersion(0) {}
+
 
 // Linux XP2 RVA 0x2be26e0
 void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVersion; }

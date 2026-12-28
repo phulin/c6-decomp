@@ -83,10 +83,7 @@ Techs::Techs()
 }
 
 
-// Linux XP2 RVA 0x2a2c8d0
-void Techs::InitializeNewGame() {
-    BuildTechs();
-}
+
 
 // Linux XP2 RVA 0x2a2c8e0
 void Techs::BuildTechs() {
@@ -366,10 +363,7 @@ void Techs::ValidateTechs() {
     }
 }
 
-// Linux XP2 RVA 0x276a2e0
-const TechList& Techs::GetActiveTechs() const {
-    return m_vActiveTechs.get();
-}
+
 
 
 

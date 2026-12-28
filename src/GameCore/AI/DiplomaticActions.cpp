@@ -144,73 +144,9 @@ GameCore::FixedPoint GetActionWorth(const GameCore::Player::Instance & a,
     return worth;
 }
 
-// Linux XP2 RVA 0x20849e0
-GameCore::FixedPoint GetThreatValue(const GameCore::Player::Instance &,
-                                   const GameCore::Player::Instance & b,
-                                   const GameCore::AI::Diplomatic * diplo,
-                                   GameCore::AI::DiplomaticActions action,
-                                   GameCore::AI::DiploActions::ActionScaling scaling,
-                                   bool isPositive) {
-    auto actionFavorability = diplo->GetActionDesirability(action);
-    if (actionFavorability == DiplomaticPreference::NEUTRAL)
-        actionFavorability = diplo->GetPartnerActionPreference(static_cast<PlayerTypes>(b.GetID()), action);
-    if ((actionFavorability == DiplomaticPreference::FAVORED && !isPositive) ||
-        (actionFavorability == DiplomaticPreference::DISFAVORED && isPositive))
-        return FixedPoint{0};
 
-    FixedPoint threat = diplo->GetThreatValue(static_cast<PlayerTypes>(b.GetID()));
-    if (threat == FixedPoint{0}) return FixedPoint{0};
 
-    const int ranking = diplo->GetThreatRanking(static_cast<PlayerTypes>(b.GetID()));
-    const int numMajorsTotal = diplo->GetNumMajorsMet();
-    int cutoff = 1;
-    FixedPoint maxThreatValue{0};
-    FixedPoint threatValue{0};
-    switch (scaling) {
-    case ActionScaling::MINOR:
-        cutoff = static_cast<int>(std::ceil(numMajorsTotal * 0.25f));
-        maxThreatValue = 10;
-        break;
-    case ActionScaling::MODERATE:
-        cutoff = static_cast<int>(std::ceil(numMajorsTotal * 0.5f));
-        maxThreatValue = 20;
-        break;
-    case ActionScaling::MAJOR:
-        cutoff = numMajorsTotal;
-        maxThreatValue = 40;
-        break;
-    }
-    if (cutoff >= ranking)
-        threatValue = maxThreatValue * FixedPoint{cutoff + 1 - ranking} / FixedPoint{cutoff};
-    if (!isPositive) threatValue *= FixedPoint{-1};
-    return threatValue;
-}
 
-// Linux XP2 RVA 0x2084be0
-GameCore::FixedPoint GetTrustValue(const GameCore::Player::Instance &,
-                                  const GameCore::Player::Instance & b,
-                                  const GameCore::AI::Diplomatic * diplo,
-                                  GameCore::AI::DiplomaticActions action,
-                                  GameCore::AI::DiploActions::ActionScaling scaling,
-                                  bool isPositive) {
-    FixedPoint baseTrust = diplo->GetTrustValue(static_cast<PlayerTypes>(b.GetID()));
-    auto actionFavorability = diplo->GetActionDesirability(action);
-    if (actionFavorability == DiplomaticPreference::NEUTRAL)
-        actionFavorability = diplo->GetPartnerActionPreference(static_cast<PlayerTypes>(b.GetID()), action);
-    if ((baseTrust > FixedPoint{0}) == isPositive) {
-        if (actionFavorability == DiplomaticPreference::DISFAVORED) return FixedPoint{0};
-    } else if (actionFavorability == DiplomaticPreference::FAVORED) {
-        return FixedPoint{0};
-    }
-
-    FixedPoint scaleValue{
-        scaling == ActionScaling::MINOR ? 10 : scaling == ActionScaling::MODERATE ? 20 : 40};
-    auto trustValue = baseTrust * FixedPoint{0.02f} * scaleValue;
-    trustValue = std::max(trustValue, -scaleValue);
-    trustValue = std::min(trustValue, scaleValue);
-    if (!isPositive) trustValue *= FixedPoint{-1};
-    return trustValue;
-}
 
 } // namespace GameCore::AI::DiploActions
 
@@ -609,9 +545,7 @@ bool DeclareFriendEvaluator::IsReady(
     return true;
 }
 
-// Linux XP2 RVA 0x2092f30
-void DeclareFriendEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
 
 // Linux XP2 RVA 0x2086890
 void DeclareFriendEvaluator::TakeAction(
@@ -658,13 +592,9 @@ bool DefensivePactEvaluator::IsReady(
         INDEX_DIPLOACTION_DEFENSIVE_PACT, other.GetID(), false, false, false, nullptr, true);
 }
 
-// Linux XP2 RVA 0x20922d0
-void DefensivePactEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x2087ec0
-void DefensivePactEvaluator::TakeAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+
 
 // Linux XP2 RVA 0x20880b0
 bool DemandTributeEvaluator::IsReady(
@@ -674,13 +604,9 @@ bool DemandTributeEvaluator::IsReady(
         INDEX_DIPLOACTION_DEMAND_TRIBUTE, other.GetID(), false, false, false, nullptr, true);
 }
 
-// Linux XP2 RVA 0x2092290
-void DemandTributeEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x2088100
-void DemandTributeEvaluator::TakeAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+
 
 // Linux XP2 RVA 0x2088390
 bool DiplomaticDelegationEvaluator::IsReady(
@@ -700,9 +626,7 @@ bool DiplomaticDelegationEvaluator::IsReady(
     return false;
 }
 
-// Linux XP2 RVA 0x2092ef0
-void DiplomaticDelegationEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
 
 // Linux XP2 RVA 0x20884e0
 void DiplomaticDelegationEvaluator::TakeAction(
@@ -736,9 +660,7 @@ bool DiplomaticEmbassyEvaluator::IsReady(
     return false;
 }
 
-// Linux XP2 RVA 0x2091d30
-void DiplomaticEmbassyEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
 
 // Linux XP2 RVA 0x20888c0
 void DiplomaticEmbassyEvaluator::TakeAction(
@@ -761,13 +683,9 @@ bool MakeAllianceEvaluator::IsReady(
     return false;
 }
 
-// Linux XP2 RVA 0x2092f10
-void MakeAllianceEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x2089950
-void MakeAllianceEvaluator::TakeAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+
 
 // Linux XP2 RVA 0x208a570
 bool OpenBordersEvaluator::IsReady(
@@ -776,13 +694,9 @@ bool OpenBordersEvaluator::IsReady(
     return false;
 }
 
-// Linux XP2 RVA 0x20922b0
-void OpenBordersEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x208a580
-void OpenBordersEvaluator::TakeAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
+
 
 // Linux XP2 RVA 0x208a590
 GameCore::FixedPoint ResearchAgreementEvaluator::Cost(
@@ -819,62 +733,23 @@ bool ResearchAgreementEvaluator::IsReady(
     return false;
 }
 
-// Linux XP2 RVA 0x2092310
-void ResearchAgreementEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x208a6e0
-void ResearchAgreementEvaluator::TakeAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x2091d80
-GameCore::FixedPoint DiplomaticEmbassyEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
 
-// Linux XP2 RVA 0x20922a0
-GameCore::FixedPoint DemandTributeEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
 
-// Linux XP2 RVA 0x20922c0
-GameCore::FixedPoint OpenBordersEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
 
-// Linux XP2 RVA 0x20922e0
-GameCore::FixedPoint DefensivePactEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
 
-// Linux XP2 RVA 0x2092f00
-GameCore::FixedPoint DiplomaticDelegationEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
 
-// Linux XP2 RVA 0x2092f20
-GameCore::FixedPoint MakeAllianceEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
 
-// Linux XP2 RVA 0x2092f40
-GameCore::FixedPoint DeclareFriendEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
+
+
+
+
+
+
+
+
+
 
 } // namespace GameCore::AI
 

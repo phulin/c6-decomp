@@ -222,30 +222,15 @@ namespace GameCore::Player {
 
 
 
-// Linux XP2 RVA 0x243ada0
-int Influence::GetDuplicateFirstTokens() const {
-    return m_iDuplicateFirstTokens.get();
-}
 
-// Linux XP2 RVA 0x243adb0
-int Influence::GetDuplicateTokensWhenRivalGovernment() const {
-    return m_iDuplicateTokensWhenRivalGovernment.get();
-}
 
-// Linux XP2 RVA 0x243adc0
-int Influence::GetDuplicateTokensWhenTradeRouteTo() const {
-    return m_iDuplicateTokensWhenTradeRouteTo.get();
-}
 
-// Linux XP2 RVA 0x243b470
-int Influence::GetTokensOnFirstToMeet() const {
-    return m_iTokensOnFirstToMeet.get();
-}
 
-// Linux XP2 RVA 0x243b480
-int Influence::GetTokensOnTradeRouteStarted() const {
-    return m_iTokensOnTradeRouteStarted.get();
-}
+
+
+
+
+
 
 
 
@@ -301,15 +286,9 @@ void Influence::AddLevyDiscountPercent(int iNewValue) {
     m_aiLevyDiscountPercent.edit().push_back(iNewValue);
 }
 
-// Linux XP2 RVA 0x2b25a60
-void Influence::ChangePointsThreshold(int change) {
-    SetPointsThreshold(GetPointsThreshold() + change);
-}
 
-// Linux XP2 RVA 0x2b25a90
-void Influence::ChangeTokensPerThreshold(int change) {
-    SetTokensPerThreshold(GetTokensPerThreshold() + change);
-}
+
+
 
 } // namespace GameCore::Player
 
@@ -611,15 +590,9 @@ FixedPoint Influence::GetYieldModifierFromTributaries(YieldTypes yield) const {
     return result;
 }
 
-// Linux XP2 RVA 0x2421460
-void Influence::ChangeBasePointsPerTurn(FixedPoint change) {
-    SetBasePointsPerTurn(m_xBasePointsPerTurn.get() + change);
-}
 
-// Linux XP2 RVA 0x2b25800
-void Influence::ChangePointsEarned(FixedPoint change) {
-    SetPointsEarned(GetPointsEarned() + change);
-}
+
+
 
 // Linux XP2 RVA 0x2b216f0
 void Influence::SetBasePointsPerTurn(FixedPoint value) {
@@ -788,29 +761,7 @@ void Influence::DoTurn() {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2b20c20
-void Influence::ManageIndividualLevies() {
-    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToReturn;
-    for (const auto & unit : GetPlayer().GetUnits().GetList()) {
-        if (unit.IsLevied() && !unit.IsDelayedDeath() && unit.GetOriginalOwner() != unit.GetOwner()) {
-            const auto * pLevyTurn = unit.GetDynamicProperties().FindVariant(0xa61b2d8cu);
-            const auto * pLevyDuration = unit.GetDynamicProperties().FindVariant(0x22d3a66au);
-            if (pLevyTurn && pLevyDuration &&
-                static_cast<int>(*pLevyTurn) + static_cast<int>(*pLevyDuration) <=
-                    Context::Globals::GetGame()->GetCurrentGameTurn())
-                unitsToReturn.push_back(unit.GetComponentID());
-        }
-    }
-    for (GameCore::Player::UnitID id : unitsToReturn) {
-        if (auto * unit = Unit::CManager::EditUnit(id)) {
-            if (Context::Globals::IsPlayerAlive(unit->GetOriginalOwner()))
-                Unit::Manager::Edit().ChangeOwner(unit, unit->GetOriginalOwner(), false, true, nullptr);
-            else
-                Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
-        }
-    }
-    Reporting::Event::Send(0xf2f69b23u, int(GetPlayer().GetID()));
-}
+
 
 // Linux XP2 RVA 0x2b20ec0
 void Influence::IncrementLevyTurnCounter() {
@@ -1080,18 +1031,7 @@ void Influence::OnCityLiberated(PlayerTypes liberator, const GameCore::City::Ins
     EditPlayer().EditDiplomacy().MakePeaceWith(liberator, false);
 }
 
-// Linux XP2 RVA 0x2b24160
-void Influence::OnTradeRouteStarted(GameCore::Player::CityID origin,
-                                    GameCore::Player::CityID destination) {
-    if (!origin.IsValid() || !destination.IsValid()) return;
-    auto & owner = Manager::Edit().EditPlayer(origin.GetOwner());
-    auto & recipient = Manager::Edit().EditPlayer(destination.GetOwner());
-    if (owner.GetID() != GetPlayer().GetID() || !owner.GetInfluence().CanGiveInfluence() ||
-        !recipient.GetInfluence().CanReceiveInfluenceFrom(owner.GetID())) return;
-    if (owner.GetInfluence().GetTokensOnTradeRouteStarted() < 0) return;
-    for (int i = 0; i < owner.GetInfluence().GetTokensOnTradeRouteStarted(); ++i)
-        owner.EditInfluence().GiveFreeTokenToPlayer(recipient.GetID());
-}
+
 
 
 

@@ -204,15 +204,8 @@ void ProposeAllianceEvaluator::TakeAction(
     if (opponent.IsHuman()) owner.GetDiplomaticAI().SetTradeWithHuman(false);
 }
 
-// Linux XP2 RVA 0x2093040
-void ProposeAllianceEvaluator::PrepareAction(
-    GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
 
-// Linux XP2 RVA 0x2093090
-GameCore::FixedPoint ProposeAllianceEvaluator::EvaluateDeal(
-    const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, uint &,
-    GameCore::AI::DealDirection) {
-    return 0;
-}
+
+
 
 } // namespace GameCore::AI

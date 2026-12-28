@@ -25,9 +25,7 @@
 #include "lua_State.hpp"
 #include "au/GameCore/Exports/ScriptSystemUtility.cpp.h"
 
-// Linux XP2 RVA 0x2c92c00
-void GameCore::Exports::ScriptSystemUtility::Destroy() {
-}
+
 
 namespace GameCore::Exports {
 

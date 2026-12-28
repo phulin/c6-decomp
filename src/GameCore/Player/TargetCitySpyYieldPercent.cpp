@@ -4,13 +4,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2af5550
-AutoVariableString TargetCitySpyYieldPercent::toString() const {
-    AutoVariableString text;
-    text.reserve(0x100);
-    text.sprintf("m_eYieldType=%i, m_iPercent=%i", m_eYieldType, m_iPercent);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

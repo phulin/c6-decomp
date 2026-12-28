@@ -48,9 +48,7 @@ void GameCore::Cache::City::EventStream::Manager::Initialize() {
     RegisterEvents();
 }
 
-// Linux XP2 RVA 0x27169a0
-void GameCore::Cache::City::EventStream::Manager::UnregisterEvents() {
-}
+
 
 namespace GameCore::Cache::City::EventStream {
 

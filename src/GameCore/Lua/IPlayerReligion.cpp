@@ -11,13 +11,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cdbf10
-void IPlayerReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cdbf60
-int32 IPlayerReligion::lHasLaunchedInquisition(lua_State * L) {
-    return BasicLuaMethod(L, &Player::Religion::HasLaunchedInquisition);
-}
+
+
 
 // Linux XP2 RVA 0x2cdbca0
 void IPlayerReligion::PushMethods(lua_State* L, int t) {
@@ -45,45 +41,21 @@ void IPlayerReligion::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "ChangeNumBeliefsEarned");
 }
 
-// Linux XP2 RVA 0x2cdbf20
-int32 IPlayerReligion::lGetFaithYield(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Religion::GetFaithYield);
-}
 
-// Linux XP2 RVA 0x2cdbf30
-int32 IPlayerReligion::lGetFaithBalance(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Religion::GetFaithBalance);
-}
 
-// Linux XP2 RVA 0x2cdbf40
-int32 IPlayerReligion::lSetFaithBalance(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Religion::SetFaithBalance);
-}
 
-// Linux XP2 RVA 0x2cdbf50
-int32 IPlayerReligion::lChangeFaithBalance(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Religion::ChangeFaithBalance);
-}
 
-// Linux XP2 RVA 0x2cdbf70
-int32 IPlayerReligion::lGetPantheon(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Religion::GetPantheon);
-}
 
-// Linux XP2 RVA 0x2cdbf80
-int32 IPlayerReligion::lCanCreatePantheon(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Religion::CanCreatePantheon);
-}
 
-// Linux XP2 RVA 0x2cdbf90
-int32 IPlayerReligion::lGetReligionInMajorityOfCities(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Religion::GetReligionInMajorityOfCities);
-}
 
-// Linux XP2 RVA 0x2cdbfa0
-int32 IPlayerReligion::lGetReligionTypeCreated(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Religion::GetReligionTypeCreated);
-}
+
+
+
+
+
+
+
+
 
 // Linux XP2 RVA 0x2cdbed0
 int32 IPlayerReligion::lChangeNumBeliefsEarned(lua_State* L) {

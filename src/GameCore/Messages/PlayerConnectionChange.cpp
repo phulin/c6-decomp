@@ -178,13 +178,7 @@ void PlayerConnectionChange::Execute() const {
     }
 }
 
-// Linux XP2 RVA 0x2d26ac0
-void PlayerConnectionChange::TriggerAIUpdate() const {
-    if (GameCore::Game::Processor::IsNewTurn()) {
-        return;
-    }
-    GameCore::Game::GetInstance().Update();
-}
+
 
 // Linux XP2 RVA 0x2d26ae0
 void PlayerConnectionChange::PutInBufferBody(
@@ -202,15 +196,9 @@ void PlayerConnectionChange::SetFromBufferBody(
     kStream >> m_bkicked;
 }
 
-// Linux XP2 RVA 0x2d26b90
-const char * PlayerConnectionChange::GetInstanceName() { return ms_szIntanceName; }
 
-// Linux XP2 RVA 0x2d26bc0
-BaseMessage* PlayerConnectionChange::CreateMessage() {
-    return new (Platform::GetMemBlockType(),
-                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerConnect.h",
-                33, 51, 0) PlayerConnectionChange();
-}
+
+
 
 } // namespace GameCore::Messages
 

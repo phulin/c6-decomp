@@ -19,10 +19,7 @@ bool IsEnabled() {
     return ms_bEnabled;
 }
 
-// Linux XP2 RVA 0x2d4c320
-bool IsSuspended() {
-    return Context::Globals::IsUnserializing();
-}
+
 
 // Linux XP2 RVA 0x2d4c330
 void Send(uint parentEventId, PlayerTypes player, Localization::String& message) {

@@ -41,11 +41,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279b3f0
-void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x279b920
-const char * IPlayer::GetTypeName() { return "CachePlayer"; }
+
+
 
 // Linux XP2 RVA 0x279a5a0
 void IPlayer::PushMethods(lua_State* L, int t) {

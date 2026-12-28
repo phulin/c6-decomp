@@ -349,10 +349,7 @@ int Stats::GetMaxMeleeStrengthTrained() const {
     return m_iMaxMeleeStrengthTrained.get();
 }
 
-// Linux XP2 RVA 0x2b81aa0
-int Stats::GetMaxBombardStrengthTrained() const {
-    return m_iMaxBombardStrengthTrained.get();
-}
+
 
 // Linux XP2 RVA 0x2b835d0
 int Stats::GetTotalCitiesLostToDisloyalty() const {
@@ -509,8 +506,7 @@ int Stats::GetMetOtherPlayerParkConstructedCount(GameCore::PlayerTypes otherPlay
     return m_aNationalParkCounts.get()[static_cast<size_t>(otherPlayer)];
 }
 
-// Linux XP2 RVA 0x2b84940
-void Stats::OnPlayerPlacedFeature(GameCore::Map::Plot::Instance * pPlot, GameCore::FeatureTypes placedFeatureType) {}
+
 
 // Linux XP2 RVA 0x2b849e0
 int Stats::GetMetOtherPlayerPlacedForestCount(GameCore::PlayerTypes otherPlayer) const {
@@ -532,10 +528,7 @@ void Stats::AddWonderLostPlot(int iPlotIndex) {
     m_aiWondersLostPlots.edit().push_back(iPlotIndex);
 }
 
-// Linux XP2 RVA 0x2b85320
-const GameCore::Player::Instance & Stats::GetPlayer() const {
-    return *m_pPlayer;
-}
+
 
 
 
@@ -630,27 +623,14 @@ void Stats::UpdateMaxRangedStrengthTrained(int iNewUnitStrength) {
     if (iNewUnitStrength > m_iMaxRangedStrengthTrained.get()) m_iMaxRangedStrengthTrained = iNewUnitStrength;
 }
 
-// Linux XP2 RVA 0x2b81c50
-void Stats::IncrementNumUnitsConstructed(UnitTypes eUnit) {
-    const auto index = static_cast<uint>(eUnit);
-    if (index >= Definitions::GetUnitDefinitions().GetCount()) return;
-    auto& count = m_aiNumUnitsConstructed.edit()[index];
-    count = static_cast<int>(static_cast<uint>(count) + 1);
-}
+
 
 // Linux XP2 RVA 0x2b826f0
 void Stats::ProjectAdvanced(ProjectTypes eProject) {
     IncrementNumProjectsAdvanced(eProject);
 }
 
-// Linux XP2 RVA 0x2b82700
-void Stats::IncrementNumProjectsAdvanced(ProjectTypes eProject) {
-    const int index = static_cast<int>(eProject);
-    if (index < 0) return;
-    if (index >= static_cast<int>(m_aiNumProjectsAdvanced.get().size())) return;
-    auto& count = m_aiNumProjectsAdvanced.edit()[static_cast<uint>(index)];
-    count = static_cast<int>(static_cast<uint>(count) + 1);
-}
+
 
 // Linux XP2 RVA 0x2b83580
 FixedPoint Stats::GetTourism() const {
@@ -770,17 +750,7 @@ int Stats::GetNumArmy() const {
     return count;
 }
 
-// Linux XP2 RVA 0x2b81730
-int Stats::GetNumFleet() const {
-    int count = 0;
-    for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if (it->GetDomain() != DomainTypes::DOMAIN_SEA) continue;
-        if (!it->IsCombat() || it->IsDelayedDeath()) continue;
-        if (it->GetMilitaryFormation() != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) continue;
-        ++count;
-    }
-    return count;
-}
+
 
 // Linux XP2 RVA 0x2b81850
 int Stats::GetNumArmada() const {
@@ -1230,12 +1200,7 @@ void Stats::OnPlayerPlacedForest(GameCore::Map::Plot::Instance* pPlot, GameCore:
     ++m_aPlacedForestCounts.edit()[static_cast<size_t>(owner)];
 }
 
-// Linux XP2 RVA 0x2b84a00
-void Stats::OnPlayerBuiltWMD(GameCore::Player::Instance* builder, int count) {
-    if (GetPlayer().GetID() == builder->GetID()) return;
-    if (!GetPlayer().GetDiplomacy().HasMet(builder->GetID())) return;
-    m_aKnownWMDCounts.edit()[static_cast<size_t>(builder->GetID())] += count;
-}
+
 
 // Linux XP2 RVA 0x2b84ab0
 void Stats::OnPlayerClearedBanditCamp(GameCore::ImprovementTypes impType, const GameCore::Unit::Instance* pUnit) {

@@ -23,9 +23,6 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "CalcFavorPerTurnFromTradePartners");
 }
 
-// Linux XP2 RVA 0x2cebd30
-int32 IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State* L) {
-    return BasicLuaMethod(L, &Player::Trade::CalcFavorPerTurnFromTradePartners);
-}
+
 
 } // namespace GameCore::Lua::XP2

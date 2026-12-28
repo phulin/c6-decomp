@@ -30,8 +30,7 @@
 
 namespace GameCore::Quests::Logic {
 
-// Linux XP2 RVA 0x2c9a540
-void ZoneDistrictType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+
 
 // Linux XP2 RVA 0x2c9a060
 void ZoneDistrictType::GetName(const Quests::QuestData & kQuestData, String::Basic & sText) const {

@@ -27,9 +27,6 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
 
 namespace GameCore::Lua::XP2 {
 
-// Linux XP2 RVA 0x2cebbe0
-int32 IPlayerStats::lChangeScienceVictoryPoints(lua_State * L) {
-    return BasicLuaMethod(L, &GameCore::Player::Stats::ChangeScienceVictoryPoints);
-}
+
 
 } // namespace GameCore::Lua::XP2

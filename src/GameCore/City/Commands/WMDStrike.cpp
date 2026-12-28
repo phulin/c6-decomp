@@ -49,12 +49,7 @@ namespace GameCore::City::Commands {
 
 static const int CurrentVersion = 1;
 
-// Linux XP2 RVA 0x281f1b0
-GameCore::City::Commands::WMDStrike * WMDStrike::Create() {
-    return new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_WMDStrike.cpp",
-        35, 51, 0) WMDStrike();
-}
+
 
 // Linux XP2 RVA 0x281fce0
 WMDStrike::ClassParameters::ClassParameters() : eWMDType(WMDTypes::NO_WMD) {}
@@ -188,10 +183,7 @@ void WMDStrike::Register() {
     Manager::Edit().Register(Create());
 }
 
-// Linux XP2 RVA 0x281f1f0
-WMDStrike::WMDStrike() {
-    m_uiCommandTypeHash = Types::WMD_STRIKE;
-}
+
 
 // Linux XP2 RVA 0x281f8c0
 SharedParameters::InstanceRef WMDStrike::MakeParameters() const {
@@ -205,15 +197,9 @@ bool WMDStrike::UpdatesEndTurnBlockingState() const {
     return false;
 }
 
-// Linux XP2 RVA 0x281fde0
-WMDStrike::ClassParameters* WMDStrike::EditParameters(SharedParameters::Instance* pkParameters) const {
-    return static_cast<ClassParameters*>(pkParameters);
-}
 
-// Linux XP2 RVA 0x281fdf0
-const WMDStrike::ClassParameters* WMDStrike::GetParameters(const SharedParameters::Instance* pkParameters) const {
-    return static_cast<const ClassParameters*>(pkParameters);
-}
+
+
 
 // Linux XP2 RVA 0x281f940
 void WMDStrike::SetParameters(const GameCore::PlotCoord& kLocation, SharedParameters::Instance* pkParameters) const {

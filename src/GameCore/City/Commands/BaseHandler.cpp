@@ -19,10 +19,7 @@ namespace GameCore::City::Commands {
 
 
 
-// Linux XP2 RVA 0x2705d30
-uint BaseHandler::GetHash() const {
-    return m_uiCommandTypeHash;
-}
+
 
 // Linux XP2 RVA 0x2819380
 bool BaseHandler::MakeRequest(const ::Data::TypedVariantMap& kParameters, Request* pkRequest) const {

@@ -4,12 +4,7 @@
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2ab8cc0
-AutoVariableString CityWarWeariness::toString() const {
-    AutoVariableString text;
-    text.sprintf("m_cityID=%u, m_iAmenitiesLost=%i", m_cityID, m_iAmenitiesLost);
-    return text;
-}
+
 
 } // namespace GameCore::Player
 

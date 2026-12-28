@@ -10,11 +10,9 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ccaa90
-void IMapAreaPortal::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2ccaba0
-const char * IMapAreaPortal::GetTypeName() { return "MapPortal"; }
+
+
 
 // Linux XP2 RVA 0x2cca7d0
 void IMapAreaPortal::PushMethods(lua_State* L, int t) {

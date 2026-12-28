@@ -57,9 +57,7 @@ void StatementResult::FromVariants(const ::Data::TypedVariantMap& kMap) {
     }
 }
 
-// Linux XP2 RVA 0x2910c20
-StatementResult::StatementResult(Types::Type eType)
-    : Instance(eType) {}
+
 
 // Linux XP2 RVA 0x2910e10
 Instance* StatementResult::Create(Types::Type eStatementTypeID) {

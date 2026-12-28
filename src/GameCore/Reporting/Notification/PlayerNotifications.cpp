@@ -8,12 +8,7 @@
 
 namespace GameCore::Reporting::Notification {
 
-// Linux XP2 RVA 0x2d30cd0
-const Instance* PlayerNotifications::Find(uint uiID) const {
-    for (auto* entry : m_lstNotifications)
-        if (entry->GetID().GetID() == uiID) return entry;
-    return nullptr;
-}
+
 
 // Linux XP2 RVA 0x2d30940
 Instance* PlayerNotifications::Find(uint uiID) {
@@ -90,11 +85,7 @@ bool PlayerNotifications::Dismiss(uint uiID) {
     return false;
 }
 
-// Linux XP2 RVA 0x2d30920
-bool PlayerNotifications::CanUserDismiss(uint uiID) {
-    auto* entry = Find(uiID);
-    return entry && entry->CanUserDismiss();
-}
+
 
 // Linux XP2 RVA 0x2d309f0
 bool PlayerNotifications::Activate(uint uiID, bool bByUser) {
@@ -134,11 +125,7 @@ void PlayerNotifications::DismissExpired() {
         if (!entry->IsDismissed() && entry->IsExpired()) entry->Dismiss();
 }
 
-// Linux XP2 RVA 0x2d30c40
-void PlayerNotifications::ExpireAllSupersededBy(const Instance& kAddedEntry) {
-    for (auto* entry : m_lstNotifications)
-        if (entry != &kAddedEntry) entry->ExpireIfSupersededBy(kAddedEntry);
-}
+
 
 // Linux XP2 RVA 0x2d311e0
 void PlayerNotifications::Cleanup() {

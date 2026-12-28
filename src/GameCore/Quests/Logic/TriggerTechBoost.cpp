@@ -64,8 +64,7 @@ void TriggerTechBoost::SubscribeToSignals_Impl() {
         Message::Slot(this, &TriggerTechBoost::OnTechnologyBoosted));
 }
 
-// Linux XP2 RVA 0x2c99d00
-void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
+
 
 
 

@@ -242,10 +242,7 @@ int32 IUnit::lGetName(lua_State* L) {
     return 1;
 }
 
-// Linux XP2 RVA 0x2ce2ef0
-int32 IUnit::lChangeMovesRemaining(lua_State* L) {
-    return BasicLuaMethod(L, &Unit::Instance::ChangeMovesRemaining);
-}
+
 
 
 

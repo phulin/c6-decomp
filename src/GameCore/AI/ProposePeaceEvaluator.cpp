@@ -37,8 +37,7 @@ extern DiplomaticActions INDEX_DIPLOACTION_MAKE_PEACE;
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2092ed0
-void ProposePeaceEvaluator::PrepareAction(GameCore::Player::Instance &, const GameCore::Player::Instance &) {}
+
 
 } // namespace GameCore::AI
 
@@ -54,10 +53,7 @@ GameCore::FixedPoint ProposePeaceEvaluator::Desirability(const GameCore::Player:
     return PeaceDealValue(owner, other, diplo);
 }
 
-// Linux XP2 RVA 0x2092ee0
-GameCore::FixedPoint ProposePeaceEvaluator::EvaluateDeal(const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, unsigned int &, GameCore::AI::DealDirection) {
-    return FixedPoint(0);
-}
+
 
 // Linux XP2 RVA 0x2087810
 bool ProposePeaceEvaluator::IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, bool) {

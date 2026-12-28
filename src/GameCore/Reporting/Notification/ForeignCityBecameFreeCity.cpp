@@ -11,8 +11,7 @@ namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
 
-// Linux XP2 RVA 0x2d2cb20
-ForeignCityBecameFreeCity::ForeignCityBecameFreeCity() : Instance(Notifications::Types::NOTIFICATION_FOREIGN_CITY_BECAME_FREE_CITY) {}
+
 
 // Linux XP2 RVA 0x2d2cbd0
 void ForeignCityBecameFreeCity::Register() {

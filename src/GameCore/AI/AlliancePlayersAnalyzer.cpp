@@ -18,7 +18,6 @@ bool AlliancePlayersAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analy
     return true;
 }
 
-// Linux XP2 RVA 0x20bc0d0
-void AlliancePlayersAnalyzer::ClearCollection(GameCore::AI::GameModifierAnalysis &) const {}
+
 
 } // namespace GameCore::AI

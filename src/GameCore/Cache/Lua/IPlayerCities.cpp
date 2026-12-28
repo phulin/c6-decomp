@@ -15,11 +15,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x279e980
-const char * IPlayerCities::GetTypeName() { return "CachePlayerCities"; }
 
-// Linux XP2 RVA 0x279ecb0
-void IPlayerCities::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
+
+
 
 // Linux XP2 RVA 0x279ec40
 void IPlayerCities::Register(lua_State* L) {
