@@ -705,30 +705,33 @@ GameCore::FixedPoint ValueManager::DiscountFixedAmount(
         thirdOrder * GameCore::FixedPoint{-0.16667f} +
         secondOrder * GameCore::FixedPoint{0.5f} - firstOrder + GameCore::FixedPoint{1};
     base = std::max(base, GameCore::FixedPoint{0});
-    if (base <= GameCore::FixedPoint{1}) return initial * base;
-    return GameCore::FixedPoint{0};
+    if (base > GameCore::FixedPoint{1}) {
+        return GameCore::FixedPoint{0};
+    }
+    return initial * base;
 }
 
 // Linux XP2 RVA 0x21c4a50
 GameCore::FixedPoint ValueManager::NormalizePseudoYields(
     GameCore::FixedPoint initial, GameCore::PseudoYieldTypes yield,
     const GameCore::Player::Instance * player, GameCore::PlayerTypes opponent) {
-    if (yield == static_cast<GameCore::PseudoYieldTypes>(-1) ||
-        !GameCore::Definitions::GetPseudoYieldDefinitions().At(static_cast<unsigned>(yield)))
-        return GameCore::FixedPoint{0};
-    GameCore::FixedPoint weight{
-        GameCore::Definitions::GetPseudoYieldDefinitions().At(static_cast<unsigned>(yield))->GetDefaultValue()};
-    GameCore::FixedPoint factor{1};
-    if (player) {
-        factor += player->GetGrandStrategicAI().PseudoYieldBonus(yield);
-        const auto diplomatic = player->GetDiplomaticAI().PseudoYieldBonus(yield, opponent);
-        if (factor * diplomatic < GameCore::FixedPoint{0} && diplomatic.Abs() > factor.Abs())
-            factor = factor.IsPositive() ? 0.1f : -0.1f;
-        else
-            factor += diplomatic;
+    if (yield != static_cast<GameCore::PseudoYieldTypes>(-1) ||
+        !GameCore::Definitions::GetPseudoYieldDefinitions().At(static_cast<unsigned>(yield))) {
+        GameCore::FixedPoint weight{
+            GameCore::Definitions::GetPseudoYieldDefinitions().At(static_cast<unsigned>(yield))->GetDefaultValue()};
+        GameCore::FixedPoint factor{1};
+        if (player) {
+            factor += player->GetGrandStrategicAI().PseudoYieldBonus(yield);
+            const auto diplomatic = player->GetDiplomaticAI().PseudoYieldBonus(yield, opponent);
+            if (factor * diplomatic < GameCore::FixedPoint{0} && diplomatic.Abs() > factor.Abs())
+                factor = factor.IsPositive() ? 0.1f : -0.1f;
+            else
+                factor += diplomatic;
+        }
+        initial *= weight * factor;
+        return initial;
     }
-    initial *= weight * factor;
-    return initial;
+    return GameCore::FixedPoint{0};
 }
 
 // Linux XP2 RVA 0x21c4950
@@ -1056,8 +1059,8 @@ GameCore::FixedPoint ValueManager::HousingModifierValue(
             lostFood;
         bonusFood = NormalizeYields(bonusFood, GameCore::YIELD_FOOD, nullptr) *
                     GameCore::FixedPoint{2};
-        value += DiscountIncomeStream(bonusFood, discountRate, std::min(endTurn, nextTurn)) -
-                 DiscountIncomeStream(bonusFood, discountRate, std::max(startTurn, turn));
+        value += DiscountIncomeStream(bonusFood, discountRate, std::min(nextTurn, endTurn)) -
+                 DiscountIncomeStream(bonusFood, discountRate, std::max(turn, startTurn));
         turn = nextTurn;
         lostFood = curLostFood;
         currentPopulation = nextPopulation;
@@ -1454,7 +1457,7 @@ GameCore::FixedPoint ValueManager::TradeRouteValue(
     int numTraders = 0;
     const auto & units = player->GetUnits();
     for (const auto & unit : units)
-        numTraders += unit.GetDefinition()->IsMakeTradeRoute();
+        if (unit.GetDefinition()->IsMakeTradeRoute()) ++numTraders;
     if (numTraders >= player->GetTrade().GetOutgoingRouteCapacity() + extraRoutes)
         return GameCore::FixedPoint{0};
 
@@ -1489,7 +1492,7 @@ GameCore::FixedPoint ValueManager::AllianceValue(
     int opponentThreatLevel = playerDiplomacy.GetThreatRanking(opponent);
     if (myThreatLevel >= 2 && numCurrentAlliances < playerDiplomacy.GetNumMajorsMet() / 3)
         worth *= GameCore::FixedPoint{2};
-    if (currentAllianceLevel >= 2 && myThreatLevel > opponentThreatLevel)
+    if (currentAllianceLevel >= 2 && opponentThreatLevel < myThreatLevel)
         worth *= GameCore::FixedPoint{2};
     else
         worth *= GameCore::FixedPoint{
@@ -1724,7 +1727,7 @@ GameCore::FixedPoint ValueManager::AmenityValue(
     GameCore::FixedPoint income{0};
     const GameCore::AI::CityBuild & cityAi = city.GetCityBuildAI();
 
-    if (newHappiness != currentHappiness) {
+    if (currentHappiness != newHappiness) {
         income = NormalizePseudoYields(
             GameCore::FixedPoint{static_cast<int>(newHappiness) -
                                  static_cast<int>(currentHappiness)},
@@ -1956,9 +1959,8 @@ GameCore::FixedPoint ValueManager::HarvestFeatureValue(
         if (!featureRemove->GetYieldReference()) continue;
         const auto * yieldReference = featureRemove->GetYieldReference();
         const int yieldAmount = featureRemove->GetYield();
-        const int percentResearched = player.GetTechs().GetPercentCompleteAllTechs();
         const int percentCivics = player.GetCulture().GetPercentCompleteAllCivics();
-        const int percentComplete = std::max(percentResearched, percentCivics);
+        const int percentComplete = std::max(player.GetTechs().GetPercentCompleteAllTechs(), percentCivics);
         const int scaledCost = Rules::Economic::Get().ComputeCostEscalation(
             static_cast<GameCore::CostProgressionModels>(1), yieldAmount,
             Context::Globals::GetParameters()->GAME_COST_ESCALATION(), percentComplete, &player);
@@ -2968,7 +2970,7 @@ GameCore::FixedPoint ValueManager::Value(
             int count = 0;
             for (const auto & playerCity : player.GetCities().GetList())
                 count += playerCity.GetCityBuildAI().NumUnimprovedResources(resource);
-            if (count > 0) value += GainResourceValue(player, resource, 1,
+            if (0 < count) value += GainResourceValue(player, resource, 1,
                                                       discountRate, startTurn, endTurn);
         }
     }
@@ -3310,7 +3312,7 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
                     GameCore::FixedPoint{enemyStrength};
             }
 
-            if (melee > 0 && cityDefense >= GameCore::FixedPoint{melee}) {
+            if (0 < melee && cityDefense >= GameCore::FixedPoint{melee}) {
                 value -= NormalizePseudoYields(
                     cityDefense / GameCore::FixedPoint{melee},
                     GameCore::PSEUDOYIELD_CITY_DEFENSES, &player,

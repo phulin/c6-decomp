@@ -591,8 +591,8 @@ GameCore::Map::Plot::Instance * Instance::EditPlot(int iX, int iY) {
     if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
     const int x = CoordRange(iX, GetGridWidth(), IsWrapX());
     const int y = CoordRange(iY, GetGridHeight(), IsWrapY());
-    if (IsPlot(x, y)) return &m_aPlots.edit()[GetPlotIndex(x, y)];
-    return nullptr;
+    if (!IsPlot(x, y)) return nullptr;
+    return &m_aPlots.edit()[GetPlotIndex(x, y)];
 }
 
 // Linux XP2 RVA 0x2a48a30
@@ -677,8 +677,8 @@ void Instance::ChangeNaturalWonderCount(int iChange) {
 // Linux XP2 RVA 0x2a48ae0
 GameCore::Map::Plot::Instance * Instance::EditPlot(const GameCore::PlotCoord & kLocation) {
     if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
-    const int x = CoordRange(kLocation.x, GetGridWidth(), IsWrapX());
     const int y = CoordRange(kLocation.y, GetGridHeight(), IsWrapY());
+    const int x = CoordRange(kLocation.x, GetGridWidth(), IsWrapX());
     if (!IsPlot(x, y)) return nullptr;
     return &m_aPlots.edit()[GetPlotIndex(x, y)];
 }

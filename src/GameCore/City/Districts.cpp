@@ -106,12 +106,14 @@ GameCore::District::Instance * Districts::Find(GameCore::IDType id) const {
 
 // Linux XP2 RVA 0x2885930
 bool Districts::IsComplete(const GameCore::District::Instance * pkDistrict) const {
-    return pkDistrict && pkDistrict->IsComplete();
+    if (pkDistrict) return pkDistrict->IsComplete();
+    return false;
 }
 
 // Linux XP2 RVA 0x2885980
 bool Districts::IsPillaged(const GameCore::District::Instance * pkDistrict) const {
-    return pkDistrict && pkDistrict->IsPillaged();
+    if (pkDistrict) return pkDistrict->IsPillaged();
+    return false;
 }
 
 // Linux XP2 RVA 0x2886100
@@ -150,14 +152,16 @@ int Districts::GetNumAllowedDistricts() const {
 bool Districts::IsComplete(GameCore::DistrictTypes eDistrictType, GameCore::PlotCoord kLocation) const {
     if (GameCore::Types::GetIndex(eDistrictType) == DistrictTypes::NO_DISTRICT) return false;
     const auto* district = GetDistrictAt(kLocation);
-    return district && district->IsComplete();
+    if (district) return district->IsComplete();
+    return false;
 }
 
 // Linux XP2 RVA 0x2885940
 bool Districts::IsPillaged(GameCore::DistrictTypes eDistrictType, GameCore::PlotCoord kLocation) const {
     if (GameCore::Types::GetIndex(eDistrictType) == DistrictTypes::NO_DISTRICT) return false;
     const auto* district = GetDistrictAt(kLocation);
-    return district && IsPillaged(district);
+    if (district) return IsPillaged(district);
+    return false;
 }
 
 // Linux XP2 RVA 0x2886000
@@ -349,11 +353,10 @@ const GameCore::District::Instance * Districts::GetNext(GameCore::DistrictTypes 
 
 // Linux XP2 RVA 0x2886660
 const GameCore::District::Instance * Districts::GetNext(GameCore::DistrictTypes eDistrictType, uint uiWantIndex) const {
-    const auto& owner = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner()).GetDistricts();
     const GameCore::District::Instance* result = nullptr;
     uint matched = 0;
     for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
+        auto* district = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner()).GetDistricts().Find(*it);
         if (district && district->GetType() == eDistrictType) {
             if (matched == uiWantIndex) {
                 result = district;
@@ -403,11 +406,10 @@ GameCore::District::Instance * Districts::EditNext(GameCore::DistrictTypes eDist
 
 // Linux XP2 RVA 0x28868f0
 GameCore::District::Instance * Districts::EditNext(GameCore::DistrictTypes eDistrictType, uint uiWantIndex) {
-    const auto& owner = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner()).GetDistricts();
     GameCore::District::Instance* result = nullptr;
     uint matched = 0;
     for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
+        auto* district = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner()).GetDistricts().Find(*it);
         if (district && district->GetType() == eDistrictType) {
             if (matched == uiWantIndex) {
                 result = district;
@@ -421,14 +423,14 @@ GameCore::District::Instance * Districts::EditNext(GameCore::DistrictTypes eDist
 
 // Linux XP2 RVA 0x2886400
 const GameCore::District::Instance * Districts::GetDistrictByIndex(uint uiIndex) const {
-    if (uiIndex >= m_kDistricts.size()) return nullptr;
-    return GetOwnerDistricts().Find(m_kDistricts.at(uiIndex));
+    if (uiIndex < m_kDistricts.size()) return GetOwnerDistricts().Find(m_kDistricts.at(uiIndex));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2886450
 GameCore::District::Instance * Districts::EditDistrictByIndex(uint uiIndex) {
-    if (uiIndex >= m_kDistricts.size()) return nullptr;
-    return EditOwnerDistricts().Find(m_kDistricts.at(uiIndex));
+    if (uiIndex < m_kDistricts.size()) return EditOwnerDistricts().Find(m_kDistricts.at(uiIndex));
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x28858b0
@@ -490,11 +492,13 @@ bool Districts::AreAllPillaged(GameCore::DistrictTypes eDistrictType) const {
 // Linux XP2 RVA 0x2885230
 GameCore::District::Instance * Districts::EditDistrict(GameCore::DistrictTypes eDistrictType) {
     const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return nullptr;
-    auto& owner = EditOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (district && district->GetType() == index) return district;
+    if (index != DistrictTypes::NO_DISTRICT) {
+        auto& owner = EditOwnerDistricts();
+        for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+            auto* district = owner.Find(*it);
+            if (district && district->GetType() == index) return district;
+        }
+        return nullptr;
     }
     return nullptr;
 }
@@ -502,12 +506,14 @@ GameCore::District::Instance * Districts::EditDistrict(GameCore::DistrictTypes e
 // Linux XP2 RVA 0x28852f0
 const GameCore::District::Instance * Districts::GetDistrict(GameCore::DistrictTypes eDistrictType, bool bAllowReplacements) const {
     const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return nullptr;
-    auto& owner = GetOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (!district || district->GetType() == index ||
-            (bAllowReplacements && Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index))) return district;
+    if (index != DistrictTypes::NO_DISTRICT) {
+        auto& owner = GetOwnerDistricts();
+        for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+            auto* district = owner.Find(*it);
+            if (!district || district->GetType() == index ||
+                (bAllowReplacements && Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index))) return district;
+        }
+        return nullptr;
     }
     return nullptr;
 }
@@ -515,17 +521,19 @@ const GameCore::District::Instance * Districts::GetDistrict(GameCore::DistrictTy
 // Linux XP2 RVA 0x2885790
 bool Districts::HasDistrict(GameCore::DistrictTypes eDistrictType, bool bMustBeComplete, bool bAllowReplacements) const {
     eDistrictType = Types::GetIndex(eDistrictType);
-    if (eDistrictType == DistrictTypes::NO_DISTRICT) return false;
-    auto& owner = GetOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (!district) return false;
-        if (district->GetType() == eDistrictType) {
-            if (!bMustBeComplete || district->IsComplete()) return true;
-        } else if (bAllowReplacements &&
-                   Rules::Districts::Get().AreSameOrReplacement(district->GetType(), eDistrictType)) {
-            if (!bMustBeComplete || district->IsComplete()) return true;
+    if (eDistrictType != DistrictTypes::NO_DISTRICT) {
+        auto& owner = GetOwnerDistricts();
+        for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+            auto* district = owner.Find(*it);
+            if (!district) return false;
+            if (district->GetType() == eDistrictType) {
+                if (!bMustBeComplete || district->IsComplete()) return true;
+            } else if (bAllowReplacements &&
+                       Rules::Districts::Get().AreSameOrReplacement(district->GetType(), eDistrictType)) {
+                if (!bMustBeComplete || district->IsComplete()) return true;
+            }
         }
+        return false;
     }
     return false;
 }
@@ -534,16 +542,18 @@ bool Districts::HasDistrict(GameCore::DistrictTypes eDistrictType, bool bMustBeC
 int Districts::GetNumDistrictsOfType(GameCore::DistrictTypes eDistrictType, bool bMustBeComplete, bool bAllowReplacements) const {
     int count = 0;
     const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return count;
-    auto& owner = GetOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (!district || (bMustBeComplete && !district->IsComplete())) continue;
-        if (district->GetType() == index) {
-            ++count;
-        } else if (bAllowReplacements) {
-            count += Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index);
+    if (index != DistrictTypes::NO_DISTRICT) {
+        auto& owner = GetOwnerDistricts();
+        for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+            auto* district = owner.Find(*it);
+            if (!district || (bMustBeComplete && !district->IsComplete())) continue;
+            if (district->GetType() == index) {
+                ++count;
+            } else if (bAllowReplacements) {
+                count += Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index);
+            }
         }
+        return count;
     }
     return count;
 }
@@ -569,12 +579,14 @@ int Districts::GetNumDistricts(bool bIgnoreInternal, bool bMustBeComplete, bool 
 // Linux XP2 RVA 0x28853c0
 int Districts::GetPrereqDistrictPlotID(GameCore::DistrictTypes eDistrictType) const {
     const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return -1;
-    auto& owner = GetOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (district && district->IsComplete() && Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index))
-            return district->GetPlot()->GetIndex();
+    if (index != DistrictTypes::NO_DISTRICT) {
+        auto& owner = GetOwnerDistricts();
+        for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+            auto* district = owner.Find(*it);
+            if (district && district->IsComplete() && Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index))
+                return district->GetPlot()->GetIndex();
+        }
+        return -1;
     }
     return -1;
 }
@@ -582,12 +594,14 @@ int Districts::GetPrereqDistrictPlotID(GameCore::DistrictTypes eDistrictType) co
 // Linux XP2 RVA 0x2886110
 bool Districts::HasPrereqDistrictAt(GameCore::DistrictTypes eDistrictType, int iPlotIndex) const {
     const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return false;
-    auto& owner = GetOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (district && Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index) &&
-            district->GetPlot()->GetIndex() == iPlotIndex) return true;
+    if (index != DistrictTypes::NO_DISTRICT) {
+        auto& owner = GetOwnerDistricts();
+        for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+            auto* district = owner.Find(*it);
+            if (district && Rules::Districts::Get().AreSameOrReplacement(district->GetType(), index) &&
+                district->GetPlot()->GetIndex() == iPlotIndex) return true;
+        }
+        return false;
     }
     return false;
 }
@@ -595,11 +609,13 @@ bool Districts::HasPrereqDistrictAt(GameCore::DistrictTypes eDistrictType, int i
 // Linux XP2 RVA 0x2885f70
 bool Districts::IsContaminated(GameCore::DistrictTypes eDistrictType) const {
     const auto index = Types::GetIndex(eDistrictType);
-    if (index == DistrictTypes::NO_DISTRICT) return false;
-    auto& owner = GetOwnerDistricts();
-    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
-        auto* district = owner.Find(*it);
-        if (district && district->GetType() == index && IsContaminated(district)) return true;
+    if (index != DistrictTypes::NO_DISTRICT) {
+        auto& owner = GetOwnerDistricts();
+        for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+            auto* district = owner.Find(*it);
+            if (district && district->GetType() == index && IsContaminated(district)) return true;
+        }
+        return false;
     }
     return false;
 }
@@ -611,16 +627,13 @@ bool Districts::IsOccupiedByEnemy(GameCore::DistrictTypes eDistrictType) const {
     const auto* pkDistrict = GetDistrict(index, false);
     if (!pkDistrict) return false;
     auto& movement = Rules::Movement::Get();
-    const auto owner = pkDistrict->GetOwner();
-    return movement.IsOccupiedByEnemy(owner, pkDistrict->GetPlot()->GetIndex(), true);
+    return movement.IsOccupiedByEnemy(pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
 }
 
 // Linux XP2 RVA 0x28860b0
 bool Districts::IsOccupiedByEnemy(const GameCore::District::Instance * pkDistrict) const {
     if (!pkDistrict) return false;
-    auto& movement = Rules::Movement::Get();
-    const auto owner = pkDistrict->GetOwner();
-    return movement.IsOccupiedByEnemy(owner, pkDistrict->GetPlot()->GetIndex(), true);
+    return Rules::Movement::Get().IsOccupiedByEnemy(pkDistrict->GetOwner(), pkDistrict->GetPlot()->GetIndex(), true);
 }
 
 } // namespace GameCore::City
@@ -629,8 +642,7 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x2884e10
 GameCore::District::Instance * Districts::Create(GameCore::PlotCoord kLocation, GameCore::DistrictTypes eDistrictType, bool bComplete, bool bOriginalCompletion) {
-    auto& owner = EditOwnerDistricts();
-    auto* district = owner.Create(kLocation, eDistrictType, m_pCity.edit());
+    auto* district = EditOwnerDistricts().Create(kLocation, eDistrictType, m_pCity.edit());
     if (district) {
         m_kDistricts.push_back(district->GetID());
         CManager::EditAttributes(kLocation).SetDistrict(district->GetID());

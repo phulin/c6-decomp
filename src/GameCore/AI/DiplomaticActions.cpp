@@ -312,11 +312,9 @@ GameCore::FixedPoint DemandTributeEvaluator::Desirability(
     worth += GameCore::FixedPoint{
         diplo->WantsToBefriend(static_cast<GameCore::PlayerTypes>(other.GetID())) ? -10 : 0};
 
-    const int ownerStrength = owner.GetStats().GetMilitaryStrength(
-        static_cast<GameCore::DomainTypes>(-1), true);
-    const int otherStrength = other.GetStats().GetMilitaryStrength(
-        static_cast<GameCore::DomainTypes>(-1), true);
-    if (ownerStrength <= 2 * otherStrength) {
+    if (owner.GetStats().GetMilitaryStrength(
+        static_cast<GameCore::DomainTypes>(-1), true) <= 2 * other.GetStats().GetMilitaryStrength(
+        static_cast<GameCore::DomainTypes>(-1), true)) {
         if (owner.GetEra() == other.GetEra()) return worth;
         if (GameCore::Definitions::GetEraDefinitions()
                 .At(static_cast<unsigned int>(owner.GetEra()))
@@ -411,9 +409,8 @@ GameCore::FixedPoint MakeAllianceEvaluator::Cost(
     cost -= DiploActions::GetTrustValue(
         owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
 
-    const int ownRank = diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID()));
     const int bestThreat = std::min(
-        ownRank, diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID())));
+        diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(owner.GetID())), diplo->GetThreatRanking(static_cast<GameCore::PlayerTypes>(other.GetID())));
     cost -= GameCore::FixedPoint{5 * (diplo->GetNumMajorsMet() + 1 - bestThreat)};
     return cost;
 }
@@ -501,22 +498,22 @@ GameCore::FixedPoint ResearchAgreementEvaluator::EvaluateDeal(
             : static_cast<GameCore::TechTypes>(-1);
     if (direction == GameCore::AI::DealDirection::FROM_B_TO_A) {
         GameCore::FixedPoint cost = Cost(a, b, &a.GetDiplomaticAI());
-        if (tech != static_cast<GameCore::TechTypes>(-1)) {
-            if (!a.GetTechs().CanResearch(tech)) cost += GameCore::FixedPoint(50);
-        } else {
+        if (tech == static_cast<GameCore::TechTypes>(-1)) {
             cost = -GameCore::AI::ValueManager::INVALID_PV;
+        } else {
+            if (!a.GetTechs().CanResearch(tech)) cost += GameCore::FixedPoint(50);
         }
         return cost;
     }
     GameCore::FixedPoint desirability = Desirability(a, b, &a.GetDiplomaticAI());
-    if (tech != static_cast<GameCore::TechTypes>(-1)) {
-        if (!a.GetTechs().CanResearch(tech)) desirability += GameCore::FixedPoint(50);
-    } else {
+    if (tech == static_cast<GameCore::TechTypes>(-1)) {
         const GameCore::TechTypes best = a.GetResearchAI().GetBestResearchAgreementTech(b.GetID());
         if (best != static_cast<GameCore::TechTypes>(-1)) {
             dealData = static_cast<int>(best);
             return desirability + GameCore::FixedPoint(a.GetTechs().CanResearch(best) ? 50 : 0);
         }
+    } else {
+        if (!a.GetTechs().CanResearch(tech)) desirability += GameCore::FixedPoint(50);
     }
     return desirability;
 }
@@ -606,9 +603,8 @@ bool DeclareFriendEvaluator::IsReady(
     if (!owner.GetDiplomacy().IsDiplomaticActionValid(
         INDEX_DIPLOACTION_DECLARE_FRIENDSHIP, other.GetID(), false, false, false, nullptr, true)) return false;
     if (other.IsMajor()) {
-        const int nextOffer = owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
-            Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS();
-        if (nextOffer > Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
+        if (owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
+            Context::Globals::GetParameters()->AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS() > Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
     }
     return true;
 }
@@ -697,11 +693,11 @@ bool DiplomaticDelegationEvaluator::IsReady(
             FixedPoint(Rules::Economic::Get().GetDiplomaticActionCost(definition->GetDiplomaticActionTypeHash())),
             Economic::SAVINGS_TYPE::EXPANSION_SAVING, FixedPoint(0.5f)))
         return false;
-    if (!owner.GetDiplomacy().IsDiplomaticActionValid(
-        INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION, other.GetID(), false, false, false, nullptr, true)) return false;
-    return owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
+    if (owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION, other.GetID(), false, false, false, nullptr, true)) return owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
         Context::Globals::GetParameters()->AI_TURNS_BETWEEN_PEACE_OFFERS() <
         Context::Globals::GetGame()->GetCurrentGameTurn();
+    return false;
 }
 
 // Linux XP2 RVA 0x2092ef0
@@ -733,11 +729,11 @@ bool DiplomaticEmbassyEvaluator::IsReady(
             FixedPoint(Rules::Economic::Get().GetDiplomaticActionCost(definition->GetDiplomaticActionTypeHash())),
             Economic::SAVINGS_TYPE::EXPANSION_SAVING, FixedPoint(0.5f)))
         return false;
-    if (!owner.GetDiplomacy().IsDiplomaticActionValid(
-        INDEX_DIPLOACTION_RESIDENT_EMBASSY, other.GetID(), false, false, false, nullptr, true)) return false;
-    return owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
+    if (owner.GetDiplomacy().IsDiplomaticActionValid(
+        INDEX_DIPLOACTION_RESIDENT_EMBASSY, other.GetID(), false, false, false, nullptr, true)) return owner.GetDiplomacy().GetLastTurnOfferedDeal(other.GetID()) +
         Context::Globals::GetParameters()->AI_TURNS_BETWEEN_PEACE_OFFERS() <
         Context::Globals::GetGame()->GetCurrentGameTurn();
+    return false;
 }
 
 // Linux XP2 RVA 0x2091d30

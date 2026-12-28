@@ -244,9 +244,7 @@ const char* ChooseRailroadTarget::Log(const NodeData& data, ACTION_STATE, const 
 const char* FindAvailableUnitNode::Log(const NodeData& data, ACTION_STATE result, const BehaviorTree&, ::String::Basic& output) {
     const auto& myData = data.FindUnits;
     if (!myData.NeededUnits.Get()) return "";
-    if (myData.NeededUnits.Get()->size() == 0) {
-        output = "Not seeking units";
-    } else {
+    if (myData.NeededUnits.Get()->size() != 0) {
         const uint unit = uint(myData.NeededUnits.Get()->at(0).Item);
         if (result == ACTION_STATE::BT_SUCCESS)
             output = "Found: ";
@@ -256,6 +254,8 @@ const char* FindAvailableUnitNode::Log(const NodeData& data, ACTION_STATE result
             output += Definitions::GetUnitDefinitions().At(unit)->GetUnitType();
         else
             output += "Unknown Type!";
+    } else {
+        output = "Not seeking units";
     }
     return output.c_str();
 }
@@ -309,7 +309,8 @@ const char* HasGreatPersonNode::Log(const NodeData& data, ACTION_STATE result, c
 
 // Linux XP2 RVA 0x26d7030
 const char* UseGreatPersonNode::Log(const NodeData& data, ACTION_STATE, const BehaviorTree&, ::String::Basic&) {
-    return data.UseGreatPerson.GreatPersonClass != GreatPersonClassTypes::NO_GREAT_PERSON_CLASS ? "Used great person" : "No great person used";
+    if (data.UseGreatPerson.GreatPersonClass != GreatPersonClassTypes::NO_GREAT_PERSON_CLASS) return "Used great person";
+    return "No great person used";
 }
 
 // Linux XP2 RVA 0x26d8810
@@ -444,9 +445,7 @@ const char* CheckPlotNode::Log(const NodeData& data, ACTION_STATE, const Behavio
     const auto& myData = data.CheckPlot;
     output = "";
     if (myData.PlotToCheck.Get()) {
-        const int x = myData.PlotToCheck.Get()->x;
-        const int y = myData.PlotToCheck.Get()->y;
-        output.Format("Plot %d %d: %s", x, y,
+        output.Format("Plot %d %d: %s", myData.PlotToCheck.Get()->x, myData.PlotToCheck.Get()->y,
                       myData.BlockingFeature != FeatureTypes::NO_FEATURE
                           ? Definitions::GetFeatureDefinitions().At(uint(myData.BlockingFeature))->GetFeatureType()
                           : "Clear");

@@ -297,41 +297,43 @@ int32 IPlayerManager::lGetAliveBarbarianIDs(lua_State* L) {
 int32 IPlayerManager::lGetProperty(lua_State* L) {
     auto& manager = Player::Manager::GetInstance();
     const int top = lua_gettop(L);
-    if (top < 2) return 0;
+    if (top >= 2) {
+        const auto player = IPlayer::GetPlayerID(L, 1);
+        const auto key = Utility::GetNumberOrHash(L, 2);
+        const Player::PropertyValue* value;
+        if (top != 2) {
+            const auto key2 = Utility::GetNumberOrHash(L, 3);
+            value = manager.FindProperty(player, key, key2);
+        } else {
+            value = manager.FindProperty(player, key);
+        }
+        if (!value) return 0;
 
-    const auto player = IPlayer::GetPlayerID(L, 1);
-    const auto key = Utility::GetNumberOrHash(L, 2);
-    const Player::PropertyValue* value;
-    if (top == 2) {
-        value = manager.FindProperty(player, key);
-    } else {
-        const auto key2 = Utility::GetNumberOrHash(L, 3);
-        value = manager.FindProperty(player, key, key2);
+        Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+        return 1;
     }
-    if (!value) return 0;
-
-    Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cdb8f0
 int32 IPlayerManager::lGetDefaultProperty(lua_State* L) {
     auto& manager = Player::Manager::GetInstance();
     const int top = lua_gettop(L);
-    if (top <= 0) return 0;
+    if (top > 0) {
+        const auto key = Utility::GetNumberOrHash(L, 1);
+        const Player::PropertyValue* value;
+        if (top >= 3) {
+            const auto key2 = Utility::GetNumberOrHash(L, 2);
+            value = manager.FindDefaultProperty(key, key2);
+        } else {
+            value = manager.FindDefaultProperty(key);
+        }
+        if (!value) return 0;
 
-    const auto key = Utility::GetNumberOrHash(L, 1);
-    const Player::PropertyValue* value;
-    if (top >= 3) {
-        const auto key2 = Utility::GetNumberOrHash(L, 2);
-        value = manager.FindDefaultProperty(key, key2);
-    } else {
-        value = manager.FindDefaultProperty(key);
+        Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+        return 1;
     }
-    if (!value) return 0;
-
-    Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cdb990

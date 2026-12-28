@@ -210,7 +210,8 @@ int Districts::GetSpecificDistrictGrantEnvoys(GameCore::DistrictTypes eDistrict)
 
 // Linux XP2 RVA 0x2ae2100
 bool Districts::GetDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict) const {
-    return eDistrict != DistrictTypes::NO_DISTRICT && m_aDistrictCannotBeBuiltAdjacentToCity.get()[static_cast<size_t>(eDistrict)] > 0;
+    if (eDistrict != DistrictTypes::NO_DISTRICT) return m_aDistrictCannotBeBuiltAdjacentToCity.get()[static_cast<size_t>(eDistrict)] > 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2ae1cd0
@@ -418,8 +419,8 @@ GameCore::UnitTypes Districts::GetDistrictCreationUnit(GameCore::DistrictTypes e
         return row.m_eDistrict == eDistrict;
     };
     const auto it = std::find_if(m_aCreationUnits.get().begin(), m_aCreationUnits.get().end(), matches);
-    if (it == m_aCreationUnits.get().end()) return GameCore::UnitTypes(-1);
-    return GameCore::UnitTypes(units.Find(it->m_eUnitTypeHash)->GetCollectionIndex());
+    if (it != m_aCreationUnits.get().end()) return GameCore::UnitTypes(units.Find(it->m_eUnitTypeHash)->GetCollectionIndex());
+    return GameCore::UnitTypes(-1);
 }
 
 // Linux XP2 RVA 0x2ae1f90
@@ -509,19 +510,20 @@ int Districts::GetNumDistrictsOfType(GameCore::DistrictTypes eDistrict,
 // Linux XP2 RVA 0x2ae2620
 bool Districts::CanEverZone(GameCore::DistrictTypes eDistrict) const {
     const int index = static_cast<int>(GameCore::Types::GetIndex(eDistrict));
-    return index >= 0 && m_districtBuildMap.get()[index] == static_cast<GameCore::DistrictTypes>(index);
+    return index >= 0 ? m_districtBuildMap.get()[index] == static_cast<GameCore::DistrictTypes>(index) : false;
 }
 
 // Linux XP2 RVA 0x2ae2660
 GameCore::DistrictTypes Districts::GetBuildDistrict(GameCore::DistrictTypes eDistrict) const {
     const int index = static_cast<int>(GameCore::Types::GetIndex(eDistrict));
-    return index < 0 ? GameCore::DistrictTypes(-1) : m_districtBuildMap.get()[index];
+    if (index >= 0) return m_districtBuildMap.get()[index];
+    return GameCore::DistrictTypes(-1);
 }
 
 // Linux XP2 RVA 0x2ae2690
 bool Districts::HaveTechToZone(GameCore::DistrictTypes eDistrict, GameCore::TechTypes* pMissingTech) const {
-    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
     bool result = true;
+    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
     if (district) {
         const auto* prereq = district->GetPrereqTechReference();
         if (prereq) {
@@ -537,8 +539,8 @@ bool Districts::HaveTechToZone(GameCore::DistrictTypes eDistrict, GameCore::Tech
 
 // Linux XP2 RVA 0x2ae2720
 bool Districts::HaveCivicToZone(GameCore::DistrictTypes eDistrict, GameCore::CivicTypes* pMissingCivic) const {
-    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
     bool result = true;
+    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
     if (district) {
         const auto* prereq = district->GetPrereqCivicReference();
         if (prereq) {
@@ -625,7 +627,7 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
             (FixedPoint(100) - xDistrictProductionRate) / FixedPoint(100);
     }
     iUpdatedCost = Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost);
-    const int iCost = std::max(1, (FixedPoint(iUpdatedCost) * xDistrictProductionEraMultiplier).AsInt());
+    const int iCost = std::max((FixedPoint(iUpdatedCost) * xDistrictProductionEraMultiplier).AsInt(), 1);
     m_aCurrentDistrictCost.edit()[static_cast<size_t>(eDistrict)] = iCost;
     return iCost;
 }
@@ -635,7 +637,7 @@ void Districts::AwardDistrictCreateYield(GameCore::DistrictTypes eDistrict,
     GameCore::ImprovementTypes eOldImprovement, GameCore::Map::Plot::Instance* pkPlot) {
     for (auto it = m_aCreationYields.get().begin(); it != m_aCreationYields.get().end(); ++it) {
         if (it->m_eDistrict == eDistrict) {
-            if (!it->m_bMustReplaceImprovement || it->m_eImprovement == eOldImprovement) {
+            if (!it->m_bMustReplaceImprovement || eOldImprovement == it->m_eImprovement) {
                 int iMultiplier = 1;
                 if (it->m_bYieldBasedOnAppeal) iMultiplier = pkPlot->GetAppeal();
 
@@ -716,9 +718,8 @@ void Districts::OnDistrictConstructed(GameCore::District::Instance* pkDistrict,
             }
             if (eBuilding != GameCore::BuildingTypes(-1)) {
                 auto* city = pkDistrict->EditCity();
-                auto& queue = city->EditBuildQueue();
                 const auto* plot = pkDistrict->GetPlot();
-                queue.CreateBuilding(eBuilding, plot->GetLocation(), 100, true, false);
+                city->EditBuildQueue().CreateBuilding(eBuilding, plot->GetLocation(), 100, true, false);
             }
         }
     } else if (!pkDistrict->IsCityCenter() && GetEnvoysNonSpecialty() > 0) {
@@ -805,8 +806,8 @@ void Districts::SetCanEverZone() {
 bool Districts::HasThisRequiredFeatureForSpecialtyDistrict(
     GameCore::FeatureTypes eFeature, GameCore::DistrictTypes eDistrict) const {
     if (eFeature == GameCore::FeatureTypes(-1)) return false;
-    if (!Rules::Economic::Get().IsSpecialtyDistrict(eDistrict)) return false;
-    return m_aFeatureRequiredForSpecialtyDistricts.get()[static_cast<size_t>(eFeature)] > 0;
+    if (Rules::Economic::Get().IsSpecialtyDistrict(eDistrict)) return m_aFeatureRequiredForSpecialtyDistricts.get()[static_cast<size_t>(eFeature)] > 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2ae27b0
@@ -845,10 +846,9 @@ int Districts::GetReligionHealRate(const GameCore::Map::Plot::Instance* pkPlot) 
         const auto* definition = Definitions::GetDistrictDefinitions().At(
             static_cast<unsigned>(it->GetType()));
         if (definition->IsAllowsHolyCity() && it->IsComplete()) {
-            const auto* map = Context::Globals::GetMap();
             const auto& districtLocation = it->GetLocation();
             const auto plotLocation = pkPlot->GetLocation();
-            if (map->GetPlotDistance(districtLocation, plotLocation) <= 1) {
+            if (Context::Globals::GetMap()->GetPlotDistance(districtLocation, plotLocation) <= 1) {
                 const int faith = it->GetYieldIncludingBuildings(GameCore::YIELD_FAITH);
                 const int healRate = Context::Globals::GetParameters()->RELIGION_HEALING_MULTIPLIER() * faith;
                 if (healRate >= iBestHealRate) iBestHealRate = healRate;
@@ -879,7 +879,8 @@ GameCore::DistrictTypes Districts::GetMilitaryDomainDistrict(GameCore::DomainTyp
 // Linux XP2 RVA 0x2ae2b00
 void Districts::OnBuildingConstructed(GameCore::City::Instance* city,
     GameCore::BuildingTypes building, int, bool originalConstruction) {
-    if (!city || city->GetOwner() != GetPlayer().GetID()) return;
+    if (!city) return;
+    if (city->GetOwner() != GetPlayer().GetID()) return;
     const auto* buildingInfo = Definitions::GetBuildingDefinitions().Find(static_cast<unsigned>(building));
     if (!buildingInfo) return;
     const auto* prereqDistrict = buildingInfo->GetPrereqDistrictReference();

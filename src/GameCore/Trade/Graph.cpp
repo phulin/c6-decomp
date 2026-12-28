@@ -655,16 +655,17 @@ bool Graph::RemoveEdgeByID(int iID) {
 // Linux XP2 RVA 0x2bf9ad0
 void Graph::RemoveRouteByCityPair(Player::CityID fromCity, Player::CityID toCity, CityRouteInfo & removedRoute) {
     auto it = m_kOriginMap.find(Vertex(fromCity));
-    if (!(it != m_kOriginMap.end())) return;
-    Vertex destination(toCity);
-    Edge* edge = nullptr;
-    if (!it->second.Find(destination, &edge) || !edge->m_bHasActiveRoute.get()) return;
-    if (it->first.m_eType != Vertex::VertexTypes::VERTEX_CITY ||
-        destination.m_eType != Vertex::VertexTypes::VERTEX_CITY) return;
-    removedRoute.m_kRoute = edge->m_kMostRecentRoute.get();
-    removedRoute.m_kOriginCity = it->first.AsCityID();
-    removedRoute.m_kDestinationCity = destination.AsCityID();
-    edge->RemoveCurrentRoute();
+    if ((it != m_kOriginMap.end())) {
+        Vertex destination(toCity);
+        Edge* edge = nullptr;
+        if (!it->second.Find(destination, &edge) || !edge->m_bHasActiveRoute.get()) return;
+        if (it->first.m_eType != Vertex::VertexTypes::VERTEX_CITY ||
+            destination.m_eType != Vertex::VertexTypes::VERTEX_CITY) return;
+        removedRoute.m_kRoute = edge->m_kMostRecentRoute.get();
+        removedRoute.m_kOriginCity = it->first.AsCityID();
+        removedRoute.m_kDestinationCity = destination.AsCityID();
+        edge->RemoveCurrentRoute();
+    }
 }
 
 // Linux XP2 RVA 0x2bf9dc0

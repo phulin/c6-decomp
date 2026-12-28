@@ -143,19 +143,18 @@ bool Religion::HasCreatedPantheon() const {
 // Linux XP2 RVA 0x2b60fc0
 bool Religion::HasCreatedReligion() const {
     const GameCore::Game::ReligionData* pReligion = m_pGameReligion->GetReligionCreatedByPlayer(GetPlayer().GetID());
-    return pReligion && pReligion->m_eReligion > GameCore::ReligionTypes(0);
+    if (!pReligion) return false;
+    return pReligion->m_eReligion > GameCore::ReligionTypes(0);
 }
 
 // Linux XP2 RVA 0x2b5fb20
 
 bool Religion::CanCreatePantheon(bool bCheckFaithTotal) const {
-    const auto* kCapabilities = GameCore::Context::Globals::GetContext()->GetCapabilities();
-    if (!kCapabilities->HasCapability(0xb9fc347cu)) return false;
-    if (HasCreatedPantheon()) return false;
+    if (!GameCore::Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xb9fc347cu) || HasCreatedPantheon()) return false;
     if (HasCreatedReligion()) return false;
     if (!m_pGameReligion->CanFoundPantheonThisTurn(GetPlayer().GetID())) return false;
-    if (!bCheckFaithTotal) return true;
-    return !(GetFaithBalance() < GameCore::FixedPoint(m_pGameReligion->GetMinimumFaithNextPantheon()));
+    if (bCheckFaithTotal) return !(GetFaithBalance() < GameCore::FixedPoint(m_pGameReligion->GetMinimumFaithNextPantheon()));
+    return true;
 }
 
 // Linux XP2 RVA 0x2b61020
@@ -332,7 +331,7 @@ GameCore::ReligionTypes Religion::GetReligionInMajorityOfCities() const {
 
     GameCore::ReligionTypes eMostPopular = GameCore::ReligionTypes(-1);
     int iCountMostPopular = 0;
-    for (int iI = 1; iI < iNumReligions; ++iI) {
+    for (int iI = 1; iNumReligions > iI; ++iI) {
         if (aTempCounts[static_cast<uint>(iI)] > iCountMostPopular) {
             iCountMostPopular = aTempCounts[static_cast<uint>(iI)];
             eMostPopular = static_cast<GameCore::ReligionTypes>(iI);
@@ -393,7 +392,7 @@ GameCore::FixedPoint Religion::GetAdjacentCityReligiousPressure(
         xPressure += pkFromCity->GetReligion().GetPressureFromCity();
 
     auto& kTrade = GameCore::Trade::Manager::Get();
-    if (pkFromCity->GetReligion().GetMajorityReligion() == eReligion) {
+    if (eReligion == pkFromCity->GetReligion().GetMajorityReligion()) {
         if (kTrade.HasOutgoingRoute(pkFromCity->GetComponentID(), pkToCity->GetComponentID()))
             xPressure += kTrade.CalculateDestinationReligiousPressureFromPotentialRoute(
                 pkFromCity->GetComponentID(), pkToCity->GetComponentID(), eReligion);
@@ -465,8 +464,9 @@ void Religion::DoReligion() {
     const GameCore::FixedPoint xFaith = GetFaithYield();
     CheckNewPurchases(xFaith);
     ChangeFaithBalance(xFaith);
-    if (!HasCreatedPantheon() && CanCreatePantheon(true) && !GetPlayer().IsHuman())
-        EditPlayer().GetReligiousAI().ChoosePantheon();
+    if (!HasCreatedPantheon()) {
+        if (CanCreatePantheon(true) && !GetPlayer().IsHuman()) EditPlayer().GetReligiousAI().ChoosePantheon();
+    }
     SpreadMyReligion();
     GameCore::Game::Religion::Edit().UpdateNextReligionForCities();
     CheckNotifications();
@@ -484,7 +484,7 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
 
     GameCore::FixedPoint xNewBalance = m_xFaithBalance.get().AddClamped(xFaithIncome, nullptr);
     const uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
-    for (uint i = 0; i < numUnitTypes; ++i) {
+    for (uint i = 0; numUnitTypes > i; ++i) {
         GameCore::UnitTypes eUnit = static_cast<GameCore::UnitTypes>(i);
         if (GameCore::Definitions::GetUnitDefinitions().At(i)->GetReligiousStrength() <= 0 &&
             !GameCore::Definitions::GetUnitDefinitions().At(i)->IsEnabledByReligion()) continue;
@@ -515,7 +515,7 @@ void Religion::CheckNewPurchases(GameCore::FixedPoint xFaithIncome) {
     }
 
     const uint numBuildingTypes = GameCore::Definitions::GetBuildingDefinitions().GetCount();
-    for (uint i = 0; i < numBuildingTypes; ++i) {
+    for (uint i = 0; numBuildingTypes > i; ++i) {
         GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(i);
         if (!GameCore::Definitions::GetBuildingDefinitions().At(i)->IsEnabledByReligion()) continue;
         bool bFoundIt = false;
@@ -641,23 +641,24 @@ void Religion::SpreadReligiousPressure(GameCore::ReligionTypes eWinningReligion,
 // Linux XP2 RVA 0x2b604b0
 int Religion::GetFaithFromPeacefulReligionFounders() const {
     int iReturnValue = m_iFaithPerPeacefulReligionFounder.get();
-    if (iReturnValue <= 0) return iReturnValue;
-
-    int iCount = 0;
-    const auto& players = GameCore::Context::Globals::GetPlayerManager().GetAliveMajors();
-    for (auto* const player : players) {
-        if (player->GetID() != GetPlayer().GetID() &&
-            !GetPlayer().GetDiplomacy().HasMet(player->GetID()))
-            continue;
-        if (player->GetReligion().HasCreatedReligion() && !player->GetDiplomacy().IsAtWarWithAnyMajorCiv())
-            ++iCount;
+    if (0 < iReturnValue) {
+        int iCount = 0;
+        const auto& players = GameCore::Context::Globals::GetPlayerManager().GetAliveMajors();
+        for (auto* const player : players) {
+            if (player->GetID() != GetPlayer().GetID() &&
+                !GetPlayer().GetDiplomacy().HasMet(player->GetID()))
+                continue;
+            if (player->GetReligion().HasCreatedReligion() && !player->GetDiplomacy().IsAtWarWithAnyMajorCiv())
+                ++iCount;
+        }
+        return iReturnValue * iCount;
     }
-    return iReturnValue * iCount;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b610d0
 void Religion::ChangeNumBeliefsEarned(int iNewValue) {
-    m_iNumBeliefsEarned = m_iNumBeliefsEarned.get() + iNewValue;
+    m_iNumBeliefsEarned += iNewValue;
     const GameCore::Game::ReligionData* pReligion =
         m_pGameReligion->GetReligionCreatedByPlayer(GetPlayer().GetID());
     if (pReligion) {
@@ -665,9 +666,9 @@ void Religion::ChangeNumBeliefsEarned(int iNewValue) {
         if (iReligionBeliefs > m_iNumBeliefsEarned.get())
             m_iNumBeliefsEarned = iReligionBeliefs;
         else if (iNewValue > 0)
-            for (int i = 0; i < iNewValue; ++i)
+            for (uint i = 0; i < iNewValue; ++i)
                 m_pPlayer->GetSignals().OnReligiousBeliefAdded.Dispatch();
-    } else if (iNewValue > 0) {
+    } else if (0 < iNewValue) {
         for (int i = 0; i < iNewValue; ++i)
             m_pPlayer->GetSignals().OnReligiousBeliefAdded.Dispatch();
     }
@@ -1003,11 +1004,11 @@ void Religion::OnGreatPersonActivated(GameCore::Unit::Instance* unit,
     if (GetReligiousPressurePerGreatPersonActivated() <= 0) return;
 
     GameCore::ReligionTypes eReligion = GetReligionTypeCreated();
-    if (eReligion == GameCore::ReligionTypes(-1)) {
+    if (eReligion != GameCore::ReligionTypes(-1)) {
+        eReligion = GetReligionTypeCreated();
+    } else {
         if (GetReligionInMajorityOfCities() == GameCore::ReligionTypes(-1)) return;
         eReligion = GetReligionInMajorityOfCities();
-    } else {
-        eReligion = GetReligionTypeCreated();
     }
     if (eReligion == GameCore::ReligionTypes(-1)) return;
 

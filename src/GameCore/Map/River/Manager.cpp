@@ -417,7 +417,7 @@ void Manager::DamageAllStructures(GameCore::NamedRiverTypes eRiver) {
     const auto & aPlots = pkRiver->m_aFloodplainIndices;
     auto itr = aPlots.begin();
     const auto end = aPlots.end();
-    while (itr != end) {
+    while (end != itr) {
         const int iPlotIndex = *itr;
         auto * pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
         if (pkPlot->GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1))
@@ -515,7 +515,7 @@ Instance * Manager::AddRiver(int iRiverID) {
     auto & kModel = EditRiverModel();
     Instance * pkRiver = EditRiverByID(iRiverID);
     if (pkRiver) return pkRiver;
-    if (kModel.m_NextRiverID.get() <= iRiverID) kModel.m_NextRiverID = iRiverID + 1;
+    if (iRiverID >= kModel.m_NextRiverID.get()) kModel.m_NextRiverID = iRiverID + 1;
     pkRiver = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/XP2_Map_River_Manager.cpp",
         0x4c6, 0x33, 0) Instance();
@@ -531,29 +531,31 @@ Instance * Manager::AddRiver(int iRiverID) {
 bool Manager::RemoveRiver(int iRiverID) {
     auto & kModel = EditRiverModel();
     Instance * pkRiver = EditRiverByID(iRiverID);
-    if (!pkRiver) return false;
-    const auto & kPlots = pkRiver->GetPlots();
-    for (int iPlotIndex : kPlots) {
-        if (EditRiverModel().m_aRiverPlots.get().IsAllocated(iPlotIndex)) {
-            auto & kRiverIDs = EditRiverModel().m_aRiverPlots.edit()[iPlotIndex];
-            auto itr = kRiverIDs.begin();
-            const auto end = kRiverIDs.end();
-            while (itr != end && *itr != iRiverID) ++itr;
-            if (itr != kRiverIDs.end()) kRiverIDs.erase(itr);
+    if (pkRiver) {
+        const auto & kPlots = pkRiver->GetPlots();
+        for (int iPlotIndex : kPlots) {
+            if (EditRiverModel().m_aRiverPlots.get().IsAllocated(iPlotIndex)) {
+                auto & kRiverIDs = EditRiverModel().m_aRiverPlots.edit()[iPlotIndex];
+                auto itr = kRiverIDs.begin();
+                const auto end = kRiverIDs.end();
+                while (itr != end && *itr != iRiverID) ++itr;
+                if (itr != kRiverIDs.end()) kRiverIDs.erase(itr);
+            }
         }
-    }
-    auto & aRivers = kModel.m_aRivers;
-    auto it = aRivers.begin();
-    while (it != aRivers.end()) {
-        Instance * pkCurrentRiver = *it;
-        if (pkCurrentRiver->m_iRiverID == iRiverID) {
-            delete pkCurrentRiver;
-            aRivers.erase(it);
-            break;
+        auto & aRivers = kModel.m_aRivers;
+        auto it = aRivers.begin();
+        while (it != aRivers.end()) {
+            Instance * pkCurrentRiver = *it;
+            if (pkCurrentRiver->m_iRiverID == iRiverID) {
+                delete pkCurrentRiver;
+                aRivers.erase(it);
+                break;
+            }
+            ++it;
         }
-        ++it;
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2de7260
@@ -773,7 +775,6 @@ int Manager::PopulatePossibleEvents(
         auto itr = aRivers.begin();
         const auto end = aRivers.end();
         if (itr != end) {
-            const int iOccurrences = static_cast<int>(fOccurrences * 10.0f);
             for (; itr != end; ++itr) {
                 const auto * pkRiver = *itr;
                 if (!pkRiver->IsFloodable()) continue;
@@ -791,10 +792,9 @@ int Manager::PopulatePossibleEvents(
                     static_cast<GameCore::RandomEventSeverityTypes>(iSeverity);
                 pkEventList->push_back(kNewEvent);
                 int iWeight = (iPreviousOccurrences > 0 ? 100 :
-                               iFirstTimeOccurrenceBoost + 100) * iOccurrences / 100;
-                const float fWeight = static_cast<float>(iWeight);
+                               iFirstTimeOccurrenceBoost + 100) * static_cast<int>(fOccurrences * 10.0f) / 100;
                 int iThisClimateBoost = static_cast<int>(
-                    static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * fWeight *
+                    static_cast<float>(pkEvent->GetChanceIncreasePerDegree()) * static_cast<float>(iWeight) *
                     GameCore::Game::Climate::Manager::Get().GetTemperatureChange());
                 iThisClimateBoost /= 100;
                 iWeight += iThisClimateBoost;
@@ -838,8 +838,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
     kThisTurnEvent.m_iUnitsLost += iUnitsLost;
     kThisTurnEvent.m_iFertilityAdded += iFertilityAdded;
     {
-        Localization::String szRiverName = GetRiverName(kEvent.m_eRiver);
-        kThisTurnEvent.m_szName = szRiverName.toUTF8();
+        kThisTurnEvent.m_szName = GetRiverName(kEvent.m_eRiver).toUTF8();
     }
     if (eMitigatingPlayer != static_cast<GameCore::PlayerTypes>(-1)) {
         GameCore::Game::Instance * pkGame = GameCore::Context::Globals::EditGame();
@@ -855,10 +854,9 @@ bool Manager::FloodRiver(GameCore::NamedRiverTypes eRiver,
                          GameCore::RandomEventTypes eEvent,
                          GameCore::PlayerTypes & eMitigatingPlayer,
                          int & iTilesDamaged, int & iPopLost, int & iUnitsLost) {
-    auto & kRandEvts = GameCore::Game::RandomEvents::Edit();
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
     const auto * pkRiver = GetRiver(eRiver);
+    const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
     GameCore::PlotCoord kLocation = GetFloodplainLocation(eRiver);
     int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     bool bMitigated = false;
@@ -896,7 +894,7 @@ bool Manager::FloodRiver(GameCore::NamedRiverTypes eRiver,
                         int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
                             100, "Pillage Improvement Chance");
                         if (iPercentChance > iDiceRoll)
-                            kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
+                            GameCore::Game::RandomEvents::Edit().DealEventDamage(kDamage->GetCollectionIndex(), iPlotIndex,
                                                       allDamageDealt);
                     }
                 }
@@ -917,8 +915,8 @@ void Manager::SpreadYields(GameCore::NamedRiverTypes eRiver,
                            GameCore::RandomEventTypes eEvent, bool bMitigated,
                            int & iFertilityAdded) {
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
     const auto * pkRiver = GetRiver(eRiver);
+    const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
     if (!pEvent || !pkRiver) return;
     const auto & pEventYields = pEvent->GetYieldCollection();
     for (const auto * kYield : pEventYields) {
@@ -940,7 +938,7 @@ void Manager::SpreadYields(GameCore::NamedRiverTypes eRiver,
         for (int iPlotIndex : pkRiver->m_aFloodplainIndices) {
             int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(
                 100, "Boosted Yield Chance");
-            if (iPercentChance <= iDiceRoll) continue;
+            if (iDiceRoll >= iPercentChance) continue;
             GameCore::Map::Plot::Instance * pkPlot =
                 GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
             if (pkPlot->GetFeatureType() != eResultingFeature) continue;
@@ -959,32 +957,33 @@ void Manager::AvoidsRandomEventNotification(int iPlotIndex,
     int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     const GameCore::Map::Plot::Instance * pkPlot =
         GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
-    if (!pkPlot) return;
-    GameCore::PlotCoord kLocation = pkPlot->GetLocation();
-    for (GameCore::Player::Instance * const & kPlayer :
-         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        if (kPlayer->GetID() != pkPlot->GetOwner()) continue;
-        if (!kPlayer->GetAvoidedRandomEvents(eEvent)) continue;
-        Localization::String szMessage;
-        Localization::String szSummary;
-        szMessage = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_EVENT_AVOIDED_MESSAGE"));
-        szSummary = static_cast<const Localization::String &>(
-            Localization::Lookup("LOC_NOTIFICATION_EVENT_AVOIDED_SUMMARY"));
-        szSummary << pEvent->GetName();
-        const auto & kGameConfig =
-            GameCore::Context::Globals::GetContext()->GetConfiguration();
-        szSummary << kGameConfig.GetPlayerConfiguration(static_cast<uint>(kPlayer->GetID()))
-                         .GetCivilizationShortDescription();
-        for (GameCore::Player::Instance * const & pkPlayer :
+    if (pkPlot) {
+        GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+        for (GameCore::Player::Instance * const & kPlayer :
              GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-            if (pkPlayer->GetVisibility().IsRevealed(kLocation))
-                GameCore::Reporting::Notification::Send(
-                    pkPlayer->GetID(), 0x2dbbe750u,
-                    kLocation, szMessage, szSummary);
+            if (kPlayer->GetID() != pkPlot->GetOwner()) continue;
+            if (!kPlayer->GetAvoidedRandomEvents(eEvent)) continue;
+            Localization::String szMessage;
+            Localization::String szSummary;
+            szMessage = static_cast<const Localization::String &>(
+                Localization::Lookup("LOC_NOTIFICATION_EVENT_AVOIDED_MESSAGE"));
+            szSummary = static_cast<const Localization::String &>(
+                Localization::Lookup("LOC_NOTIFICATION_EVENT_AVOIDED_SUMMARY"));
+            szSummary << pEvent->GetName();
+            const auto & kGameConfig =
+                GameCore::Context::Globals::GetContext()->GetConfiguration();
+            szSummary << kGameConfig.GetPlayerConfiguration(static_cast<uint>(kPlayer->GetID()))
+                             .GetCivilizationShortDescription();
+            for (GameCore::Player::Instance * const & pkPlayer :
+                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                if (pkPlayer->GetVisibility().IsRevealed(kLocation))
+                    GameCore::Reporting::Notification::Send(
+                        pkPlayer->GetID(), 0x2dbbe750u,
+                        kLocation, szMessage, szSummary);
+            }
         }
+        (void)gameTurn;
     }
-    (void)gameTurn;
 }
 
 // Linux XP2 RVA 0x2de8600
@@ -993,8 +992,8 @@ void Manager::SendNotification(GameCore::NamedRiverTypes eRiver,
                                int iTilesDamaged, int iPopLost, int iUnitsLost,
                                int iFertilityAdded) {
     const auto & pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
-    const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
     const auto * pkRiver = GetRiver(eRiver);
+    const auto * pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
     GameCore::PlotCoord kLocation = GetFloodplainLocation(eRiver);
     int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (!pEvent || !pkRiver) return;

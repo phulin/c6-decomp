@@ -110,7 +110,8 @@ int Buildings::GetBuildingLocation(GameCore::BuildingTypes eBuilding) const {
 
 // Linux XP2 RVA 0x2864b60
 bool Buildings::IsPillaged(GameCore::BuildingTypes eBuilding) const {
-    return int(eBuilding) >= 0 && int(eBuilding) < int(m_abPillaged.size()) && m_abPillaged[int(eBuilding)];
+    if (int(eBuilding) >= 0 && int(eBuilding) < int(m_abPillaged.size())) return m_abPillaged[int(eBuilding)];
+    return false;
 }
 
 
@@ -151,9 +152,9 @@ void Buildings::Reset() {
     m_aYieldChangeFromFeatures.clear();
     m_aBuildingNameOverrides.clear();
 
-    auto kPrereq = kPrereqs.begin();
     const auto kPrereqsEnd = kPrereqs.end();
-    for (; kPrereq != kPrereqsEnd; ++kPrereq) {
+    auto kPrereq = kPrereqs.begin();
+    for (; kPrereqsEnd != kPrereq; ++kPrereq) {
         if (static_cast<unsigned short>((*kPrereq)->GetNumSupported()) == 0xffff) continue;
         const auto* buildingReference = (*kPrereq)->GetPrereqBuildingReference();
         if (!buildingReference) continue;
@@ -165,8 +166,7 @@ void Buildings::Reset() {
 // Linux XP2 RVA 0x28638e0
 Buildings::Buildings(const Buildings& source) {
     Initialize(const_cast<GameCore::City::Instance*>(source.m_pCity.get()));
-    const auto& kBuildings = Definitions::GetBuildingDefinitions();
-    for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
+    for (int iI = 0; iI < static_cast<int>(Definitions::GetBuildingDefinitions().GetCount()); ++iI) {
         m_aiBuildingLoc[iI] = source.m_aiBuildingLoc[iI];
         m_abPillaged[iI] = source.m_abPillaged[iI];
         m_aeEraCreated[iI] = source.m_aeEraCreated[iI];
@@ -253,7 +253,7 @@ void Buildings::AddGreatWorkSlots(GameCore::BuildingTypes eBuilding) {
 
 // Linux XP2 RVA 0x28642c0
 void Buildings::RemoveBuilding(GameCore::BuildingTypes eBuilding) {
-    if (m_aiBuildingLoc.size() <= static_cast<uint>(eBuilding)) return;
+    if (static_cast<uint>(eBuilding) >= m_aiBuildingLoc.size()) return;
     const auto index = static_cast<int>(eBuilding);
     const short iBuildingLocation = m_aiBuildingLoc[index];
     if (iBuildingLocation == -1) return;
@@ -269,8 +269,7 @@ void Buildings::RemoveBuilding(GameCore::BuildingTypes eBuilding) {
             Game::Fallout::Manager::GetInstance().RemoveNuclearReactor(iBuildingLocation);
     }
 
-    auto& rules = Rules::Cities::Get();
-    rules.OnBuildingRemoved(eBuilding, Map::Get().GetPlotXY(iBuildingLocation), &EditCity(), true);
+    Rules::Cities::Get().OnBuildingRemoved(eBuilding, Map::Get().GetPlotXY(iBuildingLocation), &EditCity(), true);
     SetBuildingLocation(eBuilding, -1);
     m_abPillaged[index] = false;
     m_aeEraCreated[index] = -1;
@@ -489,7 +488,7 @@ int Buildings::GetNumGreatWorks(GameCore::GreatWorkObjectTypes eGreatWorkObjectT
             if (!pkGreatWorkInfo || !pkGreatWorkInfo->GetGreatWorkObjectType()) continue;
             const auto eGreatWorkObjectType = Definition::Utility::NameToGreatWorkObjectType(
                 static_cast<int>(pkGreatWorkInfo->GetGreatWorkObjectTypeHash()));
-            iCount += eGreatWorkObjectType == eGreatWorkObjectTypeFilter;
+            if (eGreatWorkObjectTypeFilter == eGreatWorkObjectType) ++iCount;
         }
     }
     return iCount;
@@ -737,7 +736,7 @@ int Buildings::GetBuildingTourismFromGreatWorks(bool bReligious,
                     for (auto it = info.begin(); it != info.end(); ++it)
                         iDefinitionModifier += (*it)->GetThemingTourismMultiplier();
                     const int iPlayerReplacement = kPlayerCulture.GetAllGreatWorksTourismReplacement();
-                    iModifier += std::max(iDefinitionModifier, iPlayerReplacement);
+                    iModifier += std::max(iPlayerReplacement, iDefinitionModifier);
                 }
             }
             if (bReligious) iModifier += GetCity().GetCulture().GetReligiousTourismModifier() - 100;
@@ -754,13 +753,12 @@ void Buildings::AddGreatWork(GameCore::GreatWorkListIndex iIndex) {
     const auto& greatWorks = Definitions::GetGreatWorkDefinitions();
     for (auto& kBuilding : m_aGreatWorkBuildings) {
         for (auto& kSlot : kBuilding.m_kSlots) {
-            if (kSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
+            if (GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM != kSlot.m_eGreatWorkIndex) continue;
             const auto eGreatWork = kCulture.GetGreatWorks()[static_cast<uint>(iIndex)].m_eType;
-            const auto eSlotType = kSlot.m_eSlotType;
             const auto* pGreatWork = greatWorks.At(static_cast<uint>(eGreatWork));
             const auto eObject = Definition::Utility::NameToGreatWorkObjectType(
                 static_cast<int>(pGreatWork->GetGreatWorkObjectTypeHash()));
-            if (!kCulture.IsValidObjectForSlot(eSlotType, eObject)) continue;
+            if (!kCulture.IsValidObjectForSlot(kSlot.m_eSlotType, eObject)) continue;
             kSlot.m_eGreatWorkIndex = iIndex;
             CheckForThemedBuilding(kBuilding.m_eBuilding);
             return;
@@ -807,14 +805,16 @@ bool Buildings::HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPe
 // Linux XP2 RVA 0x2868500
 int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
     const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-    if (!building ||
+    if (building ||
         !HasBuilding(static_cast<BuildingTypes>(building->GetCollectionIndex())) ||
-        IsPillaged(static_cast<BuildingTypes>(building->GetCollectionIndex()))) return 0;
-    const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetBuildingTypeHash());
-    if (xp2 && xp2->GetCostMultiplierPerTile() > 0 && xp2->GetCostMultiplierPerSeaLevel() > 0)
-        return Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
-            &GetCity(), xp2->GetCostMultiplierPerTile(), xp2->GetCostMultiplierPerSeaLevel());
-    return building->GetMaintenance();
+        IsPillaged(static_cast<BuildingTypes>(building->GetCollectionIndex()))) {
+        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetBuildingTypeHash());
+        if (xp2 && xp2->GetCostMultiplierPerTile() > 0 && xp2->GetCostMultiplierPerSeaLevel() > 0)
+            return Game::Climate::Manager::Get().GetFloodBarrierCostMultiplier(
+                &GetCity(), xp2->GetCostMultiplierPerTile(), xp2->GetCostMultiplierPerSeaLevel());
+        return building->GetMaintenance();
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2867710
@@ -957,12 +957,11 @@ uint Buildings::GetNumWonders() const {
 // Linux XP2 RVA 0x28646f0
 uint Buildings::GetNumBuildingsAtLocation(int iPlotIndex) const {
     const auto& kBuildings = Definitions::GetBuildingDefinitions();
-    const uint uiCount = kBuildings.GetCount();
     int iCount = 0;
-    for (int iI = 0; iI < static_cast<int>(uiCount); ++iI) {
+    for (int iI = 0, n_end = static_cast<int>(kBuildings.GetCount()); iI < n_end; ++iI) {
         const int pID = iI;
         if (HasBuilding(static_cast<BuildingTypes>(pID)))
-            iCount += GetBuildingLocation(static_cast<BuildingTypes>(pID)) == iPlotIndex;
+            if (GetBuildingLocation(static_cast<BuildingTypes>(pID)) == iPlotIndex) ++iCount;
     }
     return iCount;
 }
@@ -1128,13 +1127,15 @@ void Buildings::RemoveYieldChangeCityStates(GameCore::BuildingTypes eBuilding, G
 // Linux XP2 RVA 0x28654c0
 int Buildings::GetYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
     const auto it = FindYieldModifier(Rules::Buildings::Get().GetGenericEquivalent(eBuilding), eYield);
-    return it == m_aYieldModifiers.end() ? 0 : it->m_iModifier;
+    if (it != m_aYieldModifiers.end()) return it->m_iModifier;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2865d10
 int Buildings::GetYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
     const auto it = FindYieldChangeCityStates(eBuilding, eYield);
-    return it == m_aYieldChangesCityStates.end() ? 0 : it->m_iModifier;
+    if (it != m_aYieldChangesCityStates.end()) return it->m_iModifier;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2865570
@@ -1353,7 +1354,7 @@ void Buildings::RemoveAllBuildings() {
     const auto begin = m_aiBuildingLoc.begin();
     const auto end = m_aiBuildingLoc.end();
     int index = 0;
-    for (auto it = begin; it != end; ++it, ++index) RemoveBuilding(BuildingTypes(index));
+    for (auto it = begin; end != it; ++it, ++index) RemoveBuilding(BuildingTypes(index));
 }
 
 } // namespace GameCore::City

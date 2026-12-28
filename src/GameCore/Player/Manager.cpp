@@ -277,14 +277,16 @@ void Manager::UninitializePlayer(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2b51180
 Instance* Manager::InitializePlayer(const InitializationParameters& kParams) {
-    if (!m_Initialized) return nullptr;
-    Instance* player = AllocateInstance(kParams.m_ePlayer);
-    if (!player) return nullptr;
-    player->Initialize(kParams);
-    InitializeLists();
-    Map::Player::Visibility::Manager::GetInstance().InitializePlayer(player->GetID());
-    Reporting::Event::Send(0x237ddda8, static_cast<int>(kParams.m_ePlayer));
-    return player;
+    if (m_Initialized) {
+        Instance* player = AllocateInstance(kParams.m_ePlayer);
+        if (!player) return nullptr;
+        player->Initialize(kParams);
+        InitializeLists();
+        Map::Player::Visibility::Manager::GetInstance().InitializePlayer(player->GetID());
+        Reporting::Event::Send(0x237ddda8, static_cast<int>(kParams.m_ePlayer));
+        return player;
+    }
+    return nullptr;
 }
 
 
@@ -325,7 +327,7 @@ void Manager::SetAsObserver(PlayerTypes ePlayer) {
         Reporting::ConfigurationEvent::Type(0x6d134254, Configuration::Player::Key_SlotStatus), ePlayer,
         Context::Globals::EditContext()->EditConfiguration().EditRootValues());
     Processor::PlayerTypeChanged(ePlayer);
-    if (Context::Globals::GetLocalPlayer() == ePlayer)
+    if (ePlayer == Context::Globals::GetLocalPlayer())
         SetLocalObserverTo(PlayerTypes::OBSERVER_ID);
 }
 
@@ -442,13 +444,11 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
             int secondDistance = 0x7fffffff;
             auto* firstCity = player1.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
             if (firstCity) {
-                const auto* map = Context::Globals::GetMap();
-                firstDistance = map->GetPlotDistance(firstCity->GetLocation(), pkPlot->GetLocation());
+                firstDistance = Context::Globals::GetMap()->GetPlotDistance(firstCity->GetLocation(), pkPlot->GetLocation());
             }
             auto* secondCity = player2.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
             if (secondCity) {
-                const auto* map = Context::Globals::GetMap();
-                secondDistance = map->GetPlotDistance(secondCity->GetLocation(), pkPlot->GetLocation());
+                secondDistance = Context::Globals::GetMap()->GetPlotDistance(secondCity->GetLocation(), pkPlot->GetLocation());
             }
 
             PlotCoord hospitalityLocation;
@@ -537,50 +537,54 @@ const PropertyValue& Manager::GetDefaultProperty(PropertyKey kSection, PropertyK
 
 // Linux XP2 RVA 0x2b52ff0
 uint Manager::RegisterComponent(const char* pszComponentName, CreateComponentFunc kFunc) {
-    if (!pszComponentName) return static_cast<uint>(-1);
-    uint uiComponentID = Utilities::MakeHash(pszComponentName);
-    auto itr = m_kPlayerComponentRegistry.begin();
-    uint uiIndex = 0;
-    for (; itr != m_kPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
-        if (itr->m_uiID == uiComponentID) break;
-    }
-    if (itr != m_kPlayerComponentRegistry.end()) {
-        itr->m_uiID = uiComponentID;
-        itr->m_szID = pszComponentName;
-        itr->m_kCreator = kFunc;
+    if (pszComponentName) {
+        uint uiComponentID = Utilities::MakeHash(pszComponentName);
+        auto itr = m_kPlayerComponentRegistry.begin();
+        uint uiIndex = 0;
+        for (; itr != m_kPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
+            if (itr->m_uiID == uiComponentID) break;
+        }
+        if (itr != m_kPlayerComponentRegistry.end()) {
+            itr->m_uiID = uiComponentID;
+            itr->m_szID = pszComponentName;
+            itr->m_kCreator = kFunc;
+            return uiIndex;
+        }
+        PlayerComponentEntry entry;
+        entry.m_uiID = uiComponentID;
+        entry.m_szID = pszComponentName;
+        entry.m_kCreator = kFunc;
+        uiIndex = static_cast<uint>(m_kPlayerComponentRegistry.size());
+        m_kPlayerComponentRegistry.push_back(std::move(entry));
         return uiIndex;
     }
-    PlayerComponentEntry entry;
-    entry.m_uiID = uiComponentID;
-    entry.m_szID = pszComponentName;
-    entry.m_kCreator = kFunc;
-    uiIndex = static_cast<uint>(m_kPlayerComponentRegistry.size());
-    m_kPlayerComponentRegistry.push_back(std::move(entry));
-    return uiIndex;
+    return static_cast<uint>(-1);
 }
 
 // Linux XP2 RVA 0x2b53120
 uint Manager::RegisterAIComponent(const char* pszComponentName, CreateAIComponentFunc kFunc) {
-    if (!pszComponentName) return static_cast<uint>(-1);
-    uint uiComponentID = Utilities::MakeHash(pszComponentName);
-    auto itr = m_kAIPlayerComponentRegistry.begin();
-    uint uiIndex = 0;
-    for (; itr != m_kAIPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
-        if (itr->m_uiID == uiComponentID) break;
-    }
-    if (itr != m_kAIPlayerComponentRegistry.end()) {
-        itr->m_uiID = uiComponentID;
-        itr->m_szID = pszComponentName;
-        itr->m_kCreator = kFunc;
+    if (pszComponentName) {
+        uint uiComponentID = Utilities::MakeHash(pszComponentName);
+        auto itr = m_kAIPlayerComponentRegistry.begin();
+        uint uiIndex = 0;
+        for (; itr != m_kAIPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
+            if (itr->m_uiID == uiComponentID) break;
+        }
+        if (itr != m_kAIPlayerComponentRegistry.end()) {
+            itr->m_uiID = uiComponentID;
+            itr->m_szID = pszComponentName;
+            itr->m_kCreator = kFunc;
+            return uiIndex;
+        }
+        AIPlayerComponentEntry entry;
+        entry.m_uiID = uiComponentID;
+        entry.m_szID = pszComponentName;
+        entry.m_kCreator = kFunc;
+        uiIndex = static_cast<uint>(m_kAIPlayerComponentRegistry.size());
+        m_kAIPlayerComponentRegistry.push_back(std::move(entry));
         return uiIndex;
     }
-    AIPlayerComponentEntry entry;
-    entry.m_uiID = uiComponentID;
-    entry.m_szID = pszComponentName;
-    entry.m_kCreator = kFunc;
-    uiIndex = static_cast<uint>(m_kAIPlayerComponentRegistry.size());
-    m_kAIPlayerComponentRegistry.push_back(std::move(entry));
-    return uiIndex;
+    return static_cast<uint>(-1);
 }
 
 Manager* Manager::ms_pkInstance;
@@ -681,39 +685,46 @@ void Manager::SetInstance(Manager * pkInstance) {
 
 // Linux XP2 RVA 0x2b52740
 bool Manager::IsAlive(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsAlive();
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsAlive();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b52780
 bool Manager::WasEverAlive(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).WasEverAlive();
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).WasEverAlive();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b527c0
 bool Manager::IsBarbarian(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsBarbarian();
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsBarbarian();
+    return false;
 }
 
 
 
 // Linux XP2 RVA 0x2b52840
 bool Manager::IsMajor(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsMajor();
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsMajor();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b52880
 bool Manager::IsMinor(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsMinor();
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsMinor();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b528c0
 bool Manager::IsHuman(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsHuman();
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsHuman();
+    return false;
 }
 
 // Linux XP2 RVA 0x2b52900
 bool Manager::IsAI(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) && GetPlayer(ePlayer).IsAI();
+    if (IsValid(ePlayer)) return GetPlayer(ePlayer).IsAI();
+    return false;
 }
 
 

@@ -170,7 +170,8 @@ bool Resolution::DidPlayerChooseWinningTarget(PlayerTypes player) const {
     if (m_target && static_cast<uint>(player) < 64) {
         ::Types::StaticArray<uint, 64> hashes;
         m_target->GetChosenTargetIndices(hashes);
-        return m_target->GetFinalTargetIndex() == hashes[static_cast<int>(player)];
+        if (m_target->GetFinalTargetIndex() == hashes[static_cast<int>(player)]) return true;
+        return false;
     }
     return false;
 }
@@ -361,8 +362,7 @@ void Resolution::FindResolutionOptions() {
                 const Data::TypedVariantMap* pValuesVector = *pValuesVariant;
                 if (pValuesVector) {
                     for (const auto& value : *pValuesVector) {
-                        uint32_t hash = value.second;
-                        targetHashes.push_back(hash);
+                        targetHashes.push_back(value.second);
                     }
                 }
             }

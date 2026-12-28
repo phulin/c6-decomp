@@ -224,8 +224,7 @@ int Movement::TestMoveTo(Formation::Instance * formation, const PlotCoord locati
         return 0;
     }
     if (!(modifiers & 0x10)) {
-        const auto & visibility = Context::Globals::GetPlayerVisibility(formation->GetOwner());
-        if (visibility.IsVisible(location)) {
+        if (Context::Globals::GetPlayerVisibility(formation->GetOwner()).IsVisible(location)) {
             if (!Unit::Placement::IsValidLocation(formation, location, 0, nullptr,
                     0x7fffffff, {})) {
                 formation->ClearPathCache();
@@ -235,7 +234,8 @@ int Movement::TestMoveTo(Formation::Instance * formation, const PlotCoord locati
     }
     if (!UpdatePathCache(formation, location, modifiers)) return 0;
     const auto & path = formation->m_kLastPath.get();
-    return path.size() ? path.front().m_iData2 : 0;
+    if (path.size()) return path.front().m_iData2;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2948a30
@@ -253,7 +253,8 @@ int Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray * outputPathList,
                 0x7fffffff, {})) return 0;
     }
     int turns = 0x7fffffff;
-    return GeneratePath(outputPathList, formation, location, modifiers, false, &turns) ? turns : 0;
+    if (!GeneratePath(outputPathList, formation, location, modifiers, false, &turns)) return 0;
+    return turns;
 }
 
 // Linux XP2 RVA 0x2948ce0
@@ -274,10 +275,10 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
     const auto * first = target;
     if (!air) first = formation->GetPathFirstPlot();
     if (!first) return result;
-    bool requeue = false;
     auto & path = formation->m_kLastPath.edit();
+    bool requeue = false;
     uint pathSize = path.size();
-    if (pathSize > 0) {
+    if (0 < pathSize) {
         if (!air && pathSize > 1) {
             if (path[pathSize - 2].GetTurns() > 1) return -1;
         }
@@ -456,10 +457,9 @@ bool Movement::UpdatePathCache(Formation::Instance * formation, const PlotCoord 
 bool Movement::MoveChildren(Formation::Instance * formation, const PlotCoord,
                             const PlotCoord & destination, bool moveComplete) {
     bool bChildMoved = false;
-    const auto * pkMap = Context::Globals::GetMap();
     auto & kPlayer = Context::Globals::GetPlayer(formation->GetOwner());
-    const uint uiCount = formation->GetUnitCount();
-    for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
+    const auto * pkMap = Context::Globals::GetMap();
+    for (uint uiIndex = 0; uiIndex < formation->GetUnitCount(); ++uiIndex) {
         auto * pkParentUnit = kPlayer.GetUnits().Find(formation->GetUnitID(uiIndex));
         if (pkParentUnit) {
             const ObjectPairing::IDArray kChildArray =
@@ -532,7 +532,7 @@ int Movement::PathNodeExtraChildrenCount(GameCore::Pathfinder::WorkingNode * nod
 int Movement::PathNodeGetExtraChildren(GameCore::Pathfinder::WorkingNode * node, int index,
                                        int & x, int & y, GameCore::Pathfinder::Instance *) {
     const auto * portal = Map::Route::Manager::Get().GetPortalAtPlot(node->m_iX, node->m_iY);
-    if (!portal || static_cast<int>(portal->GetExitCount()) <= index) return 0;
+    if (!portal || index >= static_cast<int>(portal->GetExitCount())) return 0;
     const auto location = portal->GetExitPlotLocation(index);
     x = location.x;
     y = location.y;
@@ -557,8 +557,7 @@ int Movement::PathAdd(GameCore::Pathfinder::WorkingNode * parent,
 int Movement::PathNodeAdd(GameCore::Pathfinder::WorkingNode *,
                           GameCore::Pathfinder::WorkingNode * node, int data,
                           const void *, GameCore::Pathfinder::Instance * finder) {
-    if (static_cast<uint>(data) > 1) return 1;
-    if (!(node->m_xData1 > GameCore::FixedPoint(0))) return 1;
+    if (static_cast<uint>(data) > 1 || !(node->m_xData1 > GameCore::FixedPoint(0))) return 1;
     if (finder->IsPathDest(node->m_iX, node->m_iY)) return 1;
     if ((finder->GetInfo() & 4) &&
         !m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY)->IsMountain() &&
@@ -595,7 +594,8 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * parent,
     CalculateMovementPoints(parent, node, pointer, finder);
     if (!parent) return 1;
     const auto & child = node->m_kCostCacheData;
-    if (location == formationLocation || child.bBlockEntry) return 0;
+    if (location == formationLocation) return 0;
+    if (child.bBlockEntry) return 0;
     const PlotCoord fromLocation(parent->m_iX, parent->m_iY);
     const auto * from = m_pkParent->GetPlotUnchecked(fromLocation);
     const bool automated = cache.IsAutomated();
@@ -957,7 +957,8 @@ bool Movement::IsSlowedByZOC(const Formation::Instance * formation,
 bool Movement::IsInZOC(const Formation::Instance * formation) {
     auto * map = Context::Globals::GetMap();
     const auto * plot = map->GetPlot(formation->GetLocation());
-    return plot && IsSlowedByZOC(formation, nullptr, plot, nullptr);
+    if (plot) return IsSlowedByZOC(formation, nullptr, plot, nullptr);
+    return false;
 }
 
 // Linux XP2 RVA 0x2947610
@@ -1042,7 +1043,6 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
     const PlotCoord location(node->m_iX, node->m_iY);
     const auto * plot = m_pkParent->GetPlotUnchecked(location);
     const auto * formation = static_cast<const Formation::Instance *>(pointer);
-    const PlotCoord startLocation = formation->GetLocation();
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     const PlayerTypes owner = cache->GetOwner();
     const auto & units = m_pkParent->GetUnits().GetUnits(location, cache->m_uiLayerID);
@@ -1050,7 +1050,7 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
     nodeCache.bPlotVisibleToTeam = cache->GetPlayerVisibility().IsVisible(
         static_cast<uint>(plot->GetIndex()));
     nodeCache.SetNumFriendlyUnitsOfType(Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) -
-                                        (plot->GetLocation() == startLocation ? 1 : 0));
+                                        (plot->GetLocation() == formation->GetLocation() ? 1 : 0));
     nodeCache.bIsMountain = plot->IsMountain();
     nodeCache.bIsCanyon = plot->IsImpassable() && !plot->IsMountain();
     nodeCache.bIsWater = plot->IsWater();
@@ -1088,8 +1088,7 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
         nodeCache.bContainsVisibleEnemy = Unit::Placement::HasVisibleEnemyUnit(
             formation, units, &defender);
         nodeCache.bContainsVisibleEnemyDefender = defender;
-        const auto feature = plot->GetFeature();
-        const auto featureType = feature.GetType();
+        const auto featureType = plot->GetFeature().GetType();
         if (featureType != static_cast<decltype(featureType)>(-1)) {
             const auto * definition = Definitions::GetFeatureDefinitions().At(static_cast<uint>(featureType));
             if (definition) {
@@ -1168,12 +1167,12 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * paren
         } else {
             ++turns;
             const bool slowed = IsSlowedByZOC(formation, from, to, finalDestination, finder);
-            if (slowed) {
-                zoc = ZOCValue::InZOC;
-                available = cache->GetBaseMoves(static_cast<DomainTypes>(from->IsWater() ? 0 : 2));
-            } else {
+            if (!slowed) {
                 zoc = ZOCValue::NotInZOC;
                 available = cache->GetBaseMoves(static_cast<DomainTypes>(water ? 0 : 2));
+            } else {
+                zoc = ZOCValue::InZOC;
+                available = cache->GetBaseMoves(static_cast<DomainTypes>(from->IsWater() ? 0 : 2));
             }
         }
         if (!fromRevealed && !toRevealed) {

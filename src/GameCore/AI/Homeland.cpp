@@ -315,14 +315,13 @@ void Homeland::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
 
 // Linux XP2 RVA 0x2135640
 void Homeland::AssignMoves() {
-    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     const int release = m_pPlayer->GetTargets().GetReleaseTurn();
     const auto& moves = m_prioritizedMoves.get();
     for (auto it = moves.begin(); it != moves.end(); ++it) {
         m_currentMoves.clear();
         const MoveType currentMove = it->GetType();
         if (currentMove == MOVE_ATTACK_CIVILIANS) PlotUnescortedCivilianAttackMoves();
-        else if (currentMove == MOVE_EXPLORE) PlotExplorerMoves(turn >= release);
+        else if (currentMove == MOVE_EXPLORE) PlotExplorerMoves(GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() >= release);
         else if (currentMove == MOVE_END_TURN) PlotEndTurnMoves();
         else if (currentMove == MOVE_FIRST_TURN_SETTLER) PlotFirstTurnSettlerMoves();
         else if (currentMove == MOVE_GREAT_PERSON) PlotGreatPersonMoves();
@@ -468,14 +467,13 @@ void Homeland::PlotFirstTurnSettlerMoves() {
 // Linux XP2 RVA 0x21377e0
 void Homeland::PlotPlunderTraderMoves() {
     constexpr int TURNS_TO_PILLAGE = 1;
-    const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
     GameCore::Interfaces::ILogFile1* log =
         GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
     HomelandUnit order;
     for (auto it = m_pPlayer->GetTargets().begin(); it != m_pPlayer->GetTargets().end(); ++it) {
         if (it->TargetType != TARGET_TRADER) continue;
         const GameCore::PlotCoord& location = it->Location;
-        const GameCore::Map::Plot::Instance* plot = map->GetPlot(location);
+        const GameCore::Map::Plot::Instance* plot = GameCore::Context::Globals::GetMap()->GetPlot(location);
         (void)plot;
         for (unsigned int& unitId : m_CurrentTurnUnits) {
             GameCore::AI::HomelandUnit* const usedUnit = std::find_if(
@@ -729,8 +727,7 @@ void Homeland::PlotExplorerMoves(bool hasBeenReleased) {
 void Homeland::Write(Serialization::OStream & stream) const {
     unsigned int version = 1;
     stream << version;
-    const GameCore::PlayerTypes owner = m_pPlayer->GetID();
-    stream << owner;
+    stream << m_pPlayer->GetID();
     stream << m_controlId;
     Serialization::EnumToStream(stream, m_additionalPriority.get());
     stream << m_prioritizedMoves;
@@ -1112,7 +1109,7 @@ bool Homeland::IsValidExplorerEndTurnPlot(
     if (storm.GetActiveStormAtPlot(plot->GetIndex())) return false;
     if (unit->GetLocation() == plot->GetLocation()) return false;
     if (!visibility.IsRevealed(plot->GetLocation())) return false;
-    if (plot->IsOwned() && plot->GetOwner() != player->GetID()) {
+    if (plot->IsOwned() && player->GetID() != plot->GetOwner()) {
         if (player->IsAtWarWith(plot->GetOwner())) return released;
         if (!player->GetDiplomacy().HasOpenBordersFrom(plot->GetOwner()) &&
             !player->GetDiplomacy().HasAllied(plot->GetOwner())) return false;
@@ -1153,10 +1150,10 @@ int Homeland::ExpectedNumRevealedTiles(
     GameCore::Unit::Sight::Manager::GetSightPlots(
         player, visRange, origin.x, origin.y, false, false, visiblePlots);
     for (const GameCore::Unit::Sight::PlotEntry & visiblePlot : visiblePlots) {
-        if (visibility.IsRevealed(visiblePlot.m_uiIndex)) {
-            if (!hasRoad && map->GetPlot(visiblePlot.m_uiIndex)->IsRoute()) hasRoad = true;
-        } else {
+        if (!visibility.IsRevealed(visiblePlot.m_uiIndex)) {
             ++numUnrevealedNeighbors;
+        } else {
+            if (!hasRoad && map->GetPlot(visiblePlot.m_uiIndex)->IsRoute()) hasRoad = true;
         }
     }
     return numUnrevealedNeighbors;
@@ -1434,7 +1431,6 @@ void Homeland::PlotFoundNationalPark() {
 // Linux XP2 RVA 0x2137110
 void Homeland::PlotMissionaryMoves() {
     GameCore::AI::HomelandUnit order;
-    const GameCore::AI::Religious & religiousAi = m_pPlayer->GetReligiousAI();
     const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
     GameCore::Interfaces::ILogFile1 * log =
         GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
@@ -1464,7 +1460,7 @@ void Homeland::PlotMissionaryMoves() {
             }
         }
 
-        GameCore::PlotCoord goalLocation = religiousAi.GetBestCityForMissionary(curUnit);
+        GameCore::PlotCoord goalLocation = m_pPlayer->GetReligiousAI().GetBestCityForMissionary(curUnit);
         if (goalLocation.IsValid()) {
             order.SetID(unitId);
             order.SetMarkComplete(true);

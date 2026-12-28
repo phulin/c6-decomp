@@ -21,17 +21,7 @@ template<class T> void C6WriteOther(OStream&, const T&);
 // Linux XP2 RVA 0x2d51030
 template<class T>
 OStream& OStream::operator<<(const T& data) {
-    C6If(C6Bool<std::is_enum<T>::value && std::is_convertible<T, int>::value>(),
-        [&](auto id) { WriteObject(+id(data)); },
-        [&](auto id) { C6If(C6Bool<std::is_enum<T>::value>(),
-            [&](auto id2) { WriteObject(static_cast<std::underlying_type_t<std::decay_t<decltype(id2(data))>>>(data)); },
-            
-#ifdef C6_LENIENT
-            [&](auto id2) { C6If(C6Bool<std::is_arithmetic<T>::value>(), [&](auto id3) { WriteObject(id3(data)); }, [&](auto id3) { C6WriteOther(*this, id3(data)); }); }
-#else
-            [&](auto id2) { WriteObject(id2(data)); }
-#endif
-            ); });
+    Put(data, C6WriteKind<T>());
     return *this;
 }
 

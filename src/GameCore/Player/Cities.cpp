@@ -232,7 +232,7 @@ int Cities::GetNumBuildings(BuildingTypes eBuilding) const {
     CityList::const_iterator it;
     it = Begin();
     while (it != End()) {
-        count += it->GetBuildings().HasBuilding(eBuilding);
+        if (it->GetBuildings().HasBuilding(eBuilding)) ++count;
         ++it;
     }
     return count;
@@ -389,8 +389,7 @@ void Cities::Initialize(GameCore::Player::Instance * pPlayer) {
         m_syncArchive.SetID(uint(-1));
     }
     Reset();
-    auto & signals = GameCore::Game::GetInstance().GetSignals();
-    m_kOnGameStateLocked = signals.OnGameStateLocked.Subscribe(
+    m_kOnGameStateLocked = GameCore::Game::GetInstance().GetSignals().OnGameStateLocked.Subscribe(
         GameCore::Message::Slot(this, &Cities::OnGameStateLocked));
     m_Initialized = true;
 }
@@ -447,12 +446,12 @@ GameCore::City::Instance * Cities::Create(
 
     const auto & kPlayer = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner());
     GameCore::LocalizationString szName;
-    if (kParameters.m_szName.c_str()[0]) {
-        szName = kParameters.m_szName;
-        GameCore::Game::NameManager::Edit().MarkCityNamedAsUsed(szName);
-    } else {
+    if (!kParameters.m_szName.c_str()[0]) {
         GameCore::Game::NameManager::Edit().GenerateCityName(
             kPlayer, kParameters.m_bCapital, kPlacement.m_kWhere, szName);
+    } else {
+        szName = kParameters.m_szName;
+        GameCore::Game::NameManager::Edit().MarkCityNamedAsUsed(szName);
     }
     pkCity->SetName(szName.c_str());
 
@@ -491,9 +490,8 @@ void Cities::AddPalace(GameCore::City::Instance * pCity) {
     for (; bldgIt != kBuildingDefinitions.end(); ++bldgIt) {
         if ((*bldgIt)->IsCapital()) {
             const GameCore::PlotCoord & kPlotCoord = pCity->GetLocation();
-            auto & kBuildQueue = pCity->EditBuildQueue();
             const auto eBuilding = static_cast<GameCore::BuildingTypes>((*bldgIt)->GetCollectionIndex());
-            kBuildQueue.CreateBuilding(eBuilding, kPlotCoord, 100, false, false);
+            pCity->EditBuildQueue().CreateBuilding(eBuilding, kPlotCoord, 100, false, false);
         }
     }
 }
@@ -625,15 +623,15 @@ uint Cities::GetAICitiesCaptured(bool neverHuman) const {
 int Cities::CityPopulationAfterConquest(int oldPopulation) const {
     if (m_iPopulationAfterConquest != 0) {
         const int population = oldPopulation * m_iPopulationAfterConquest.get();
-        return population < 200 ? 1 : static_cast<uint>(population) / 100;
+        return population >= 200 ? static_cast<uint>(population) / 100 : 1;
     }
     const auto loss = GameCore::Context::Globals::GetParameters()->
                           CITY_POPULATION_LOSS_TO_CONQUEST_PERCENTAGE();
     const int population = static_cast<int>((1.0f - loss) * oldPopulation);
-    if (population < 2) return 1;
-    return static_cast<int>((1.0f - GameCore::Context::Globals::GetParameters()->
+    if (population >= 2) return static_cast<int>((1.0f - GameCore::Context::Globals::GetParameters()->
                                                 CITY_POPULATION_LOSS_TO_CONQUEST_PERCENTAGE()) *
                             oldPopulation);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2a5a220

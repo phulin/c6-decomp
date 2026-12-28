@@ -369,7 +369,7 @@ void Techs::SetResearchingTech(const Techs::ResearchQueue& kTechs, Techs::Insert
                 bFrontChanged = kTechs.GetSize() != 0;
             } else if (kTechs.GetSize() == 0) {
                 bFrontChanged = true;
-            } else if (*kTechs.GetAt(0) != *m_kResearchQueue.get().GetAt(0)) {
+            } else if (*m_kResearchQueue.get().GetAt(0) != *kTechs.GetAt(0)) {
                 bFrontChanged = true;
             }
             m_kResearchQueue.edit().Clear();
@@ -418,17 +418,16 @@ void Techs::NotifyIfTechChange() const {
 
 // Linux XP2 RVA 0x2b8ac20
 bool Techs::ChangeCurrentResearchProgress(GameCore::FixedPoint xChange) {
-    const GameCore::TechTypes eResearchingTech = GetResearchingTech();
-    return ChangeResearchProgress(eResearchingTech, xChange);
+    return ChangeResearchProgress(GetResearchingTech(), xChange);
 }
 
 // Linux XP2 RVA 0x2b8ac60
 bool Techs::HasTech(GameCore::TechTypes eTech) const {
     if (eTech == GameCore::TechTypes::NO_TECH) return false;
     const auto& hasTech = m_abHasTech.get();
-    if (hasTech.size() <= static_cast<uint>(eTech)) return false;
-    if (!Game::Techs::Get().HasTech(eTech)) return false;
-    return hasTech[static_cast<std::ptrdiff_t>(eTech)];
+    if (static_cast<uint>(eTech) >= hasTech.size()) return false;
+    if (Game::Techs::Get().HasTech(eTech)) return hasTech[static_cast<std::ptrdiff_t>(eTech)];
+    return false;
 }
 
 // Linux XP2 RVA 0x2b8b0f0
@@ -438,7 +437,7 @@ void Techs::SetTech(GameCore::TechTypes eTech, bool bValue) {
     GameCore::Game::Instance* pGame = Context::Globals::GetGame();
     auto& techResearchedEvent = pGame->GetSignals().OnTechnologyResearched;
     const auto index = static_cast<uint>(eTech);
-    if (Definitions::GetTechnologyDefinitions().GetCount() <= index) return;
+    if (index >= Definitions::GetTechnologyDefinitions().GetCount()) return;
     if (!Game::Techs::Get().HasTech(eTech)) return;
 
     bool bAlreadyHadTech = m_abHasTech.get()[static_cast<std::ptrdiff_t>(eTech)];
@@ -552,7 +551,7 @@ bool Techs::ChangeResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoi
     const auto& kGameTechs = Game::Techs::Get();
     if (eTech == GameCore::TechTypes::NO_TECH || !pkTechInfo || !kGameTechs.HasTech(eTech) ||
         (HasTech(eTech) && !pkTechInfo->IsRepeatable())) {
-        m_xResearchOverflow = m_xResearchOverflow.get() + xChange;
+        m_xResearchOverflow += xChange;
         GameCore::Reporting::Event::Send(
             0xdca96e74u, static_cast<int>(GetPlayer().GetID()));
         return false;
@@ -573,7 +572,7 @@ bool Techs::SetResearchProgress(GameCore::TechTypes eTech, GameCore::FixedPoint 
     m_axResearchProgress.edit()[static_cast<size_t>(eTech)] = iNewValue;
     bool bCompleted = false;
     if (m_axResearchProgress.get()[static_cast<size_t>(eTech)]
-        >= GameCore::FixedPoint(GetResearchCost(eTech))) {
+        >= GetResearchCost(eTech)) {
         SetTech(eTech, true);
         m_axResearchProgress.edit()[static_cast<size_t>(eTech)] = 0;
 
@@ -626,7 +625,7 @@ bool Techs::MoreToResearch() const {
 GameCore::FixedPoint Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
     if (eTech != GameCore::TechTypes::NO_TECH) {
         const auto& progress = m_axResearchProgress.get();
-    if (progress.size() > static_cast<uint>(eTech) && Game::Techs::Get().HasTech(eTech)) {
+    if (static_cast<uint>(eTech) < progress.size() && Game::Techs::Get().HasTech(eTech)) {
             return progress[static_cast<std::ptrdiff_t>(eTech)];
         }
     }
@@ -645,22 +644,25 @@ void Techs::SetScienceRateChange(GameCore::FixedPoint xNewValue) {
 // Linux XP2 RVA 0x2b8b890
 bool Techs::IsResearchingTech(GameCore::TechTypes eTech) {
     const auto& queue = m_kResearchQueue.get();
-    return !queue.IsEmpty() && *queue.Front() == eTech;
+    if (queue.IsEmpty()) return false;
+    return *queue.Front() == eTech;
 }
 
 // Linux XP2 RVA 0x2b8bfb0
 bool Techs::CanResearch(GameCore::TechTypes eTech) const {
     if (eTech == GameCore::TechTypes::NO_TECH) return false;
     const auto* pkTechInfo = Definitions::GetTechnologyDefinitions().At(static_cast<uint>(eTech));
-    if (!pkTechInfo) return false;
-    const auto& kGameTechs = Game::Techs::Get();
-    if (!kGameTechs.HasTech(eTech) || !IsTechRevealed(eTech)) return false;
-    if (HasTech(eTech) && !pkTechInfo->IsRepeatable()) return false;
-    const auto& prerequisites = kGameTechs.GetTechPrerequisites(eTech);
-    for (GameCore::TechTypes ePrereqTech : prerequisites) {
-        if (!HasTech(ePrereqTech)) return false;
+    if (pkTechInfo) {
+        const auto& kGameTechs = Game::Techs::Get();
+        if (!kGameTechs.HasTech(eTech) || !IsTechRevealed(eTech)) return false;
+        if (HasTech(eTech) && !pkTechInfo->IsRepeatable()) return false;
+        const auto& prerequisites = kGameTechs.GetTechPrerequisites(eTech);
+        for (GameCore::TechTypes ePrereqTech : prerequisites) {
+            if (!HasTech(ePrereqTech)) return false;
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2b8c080
@@ -688,9 +690,8 @@ bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
     const auto& kTechDefinitions = Definitions::GetTechnologyDefinitions();
     for (const auto& kBoost : Definitions::GetBoostDefinitions()) {
         if (!kBoost->GetTechnologyReference()) continue;
-        const auto* pszBoostTechnology = kBoost->GetTechnologyType();
         const auto* pkTechnology = kTechDefinitions.At(static_cast<uint>(eTech));
-        if (std::strcmp(pszBoostTechnology, pkTechnology->GetTechnologyType()) == 0) {
+        if (std::strcmp(kBoost->GetTechnologyType(), pkTechnology->GetTechnologyType()) == 0) {
             return GameCore::Boost::Manager::CanTriggerThisBoost(kBoost, m_pPlayer.get());
         }
     }
@@ -703,12 +704,11 @@ void Techs::TriggerBoost(GameCore::TechTypes eTech, GameCore::BoostSource eSourc
     if (!Game::Techs::Get().HasTech(eTech) || HasBoostBeenTriggered(eTech) || HasTech(eTech)) return;
 
     m_abBoostTriggered.edit()[static_cast<std::ptrdiff_t>(eTech)] = true;
-    const auto& technologies = Definitions::GetTechnologyDefinitions();
     const auto& boosts = Definitions::GetBoostDefinitions();
+    const auto& technologies = Definitions::GetTechnologyDefinitions();
     GameCore::FixedPoint xProgress = GetResearchProgress(eTech);
     for (auto it = boosts.begin(); it != boosts.end(); ++it) {
-        if (!(*it)->GetTechnologyReference()) continue;
-        if (std::strcmp((*it)->GetTechnologyType(),
+        if (!(*it)->GetTechnologyReference() || std::strcmp((*it)->GetTechnologyType(),
                         technologies.At(static_cast<uint>(eTech))->GetTechnologyType()) != 0) continue;
 
         GameCore::Reporting::Event::Send(
@@ -755,23 +755,23 @@ void Techs::TriggerBoost(GameCore::TechTypes eTech, GameCore::BoostSource eSourc
 bool Techs::HasBoostBeenTriggered(GameCore::TechTypes eTech) const {
     if (eTech == GameCore::TechTypes::NO_TECH) return false;
     const auto& hasBoost = m_abBoostTriggered.get();
-    if (hasBoost.size() <= static_cast<uint>(eTech)) return false;
-    if (!Game::Techs::Get().HasTech(eTech)) return false;
-    return hasBoost[static_cast<std::ptrdiff_t>(eTech)];
+    if (static_cast<uint>(eTech) >= hasBoost.size()) return false;
+    if (Game::Techs::Get().HasTech(eTech)) return hasBoost[static_cast<std::ptrdiff_t>(eTech)];
+    return false;
 }
 
 // Linux XP2 RVA 0x2b8da30
 void Techs::OnPlayerTechResearched(GameCore::Player::Instance* player, GameCore::TechTypes techType) {
-    if (!player || !player->IsMajor() || HasTech(techType) || GetPlayer().IsMajor() || GetPlayer().IsBarbarian()) return;
-
-    const int numLivingMajors = Manager::GetInstance().GetAliveMajorsCount();
-    const int numNeeded = std::max(1, (numLivingMajors * 50 + 50) / 100);
-    int curCount = 0;
-    for (GameCore::Player::Instance* major : Manager::GetInstance().GetAliveMajors()) {
-        curCount += major->GetTechs().HasTech(techType);
-    }
-    if (curCount >= numNeeded) {
-        SetResearchProgress(techType, GameCore::FixedPoint(GetResearchCost(techType) - 1));
+    if (player && player->IsMajor() && !HasTech(techType) && !GetPlayer().IsMajor() && !GetPlayer().IsBarbarian()) {
+        const int numLivingMajors = Manager::GetInstance().GetAliveMajorsCount();
+        const int numNeeded = std::max(1, (numLivingMajors * 50 + 50) / 100);
+        int curCount = 0;
+        for (GameCore::Player::Instance* major : Manager::GetInstance().GetAliveMajors()) {
+            if (major->GetTechs().HasTech(techType)) ++curCount;
+        }
+        if (curCount >= numNeeded) {
+            SetResearchProgress(techType, GameCore::FixedPoint(GetResearchCost(techType) - 1));
+        }
     }
 }
 
@@ -789,17 +789,16 @@ int Techs::GetTurnsLeft(GameCore::TechTypes eTech, GameCore::FixedPoint xBeakers
 // Linux XP2 RVA 0x2b8c6b0
 void Techs::SetAllTechsByPreviousEra(GameCore::EraTypes eEraType) {
     auto* game = Context::Globals::GetGame();
-    auto& signals = game->GetSignals();
     const auto* era = Definitions::GetEraDefinitions().At(static_cast<uint>(eEraType));
     Definitions::GetEraDefinitions();
     if (era->GetChronologyIndex() < 2) return;
 
     const auto& gameTechs = Game::Techs::Get();
-    auto tech = gameTechs.begin();
     const auto techEnd = gameTechs.end();
+    auto tech = gameTechs.begin();
     if (tech == techEnd) return;
 
-    auto& technologyResearched = signals.OnTechnologyResearched;
+    auto& technologyResearched = game->GetSignals().OnTechnologyResearched;
     for (; tech != techEnd; ++tech) {
         const GameCore::TechTypes eTech = *tech;
         const auto* techInfo = Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(eTech));
@@ -897,8 +896,7 @@ void Techs::GrantRandomTechs(int iNumTechs) {
     for (GameCore::TechTypes eTech : gameTechs) {
         const auto* const tech = Definitions::GetTechnologyDefinitions().Find(static_cast<uint>(eTech));
         if (tech && !HasTech(eTech) && CanResearch(eTech)) {
-            const int weight = 1;
-            technologies.push_back(eTech, weight);
+            technologies.push_back(eTech, 1);
         }
     }
 
@@ -919,7 +917,9 @@ void Techs::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource e
     for (GameCore::TechTypes eTech : gameTechs) {
         const auto* const tech = GameCore::Definitions::GetTechnologyDefinitions().Find(
             static_cast<unsigned int>(eTech));
-        if (!tech || HasTech(eTech) || HasBoostBeenTriggered(eTech)) continue;
+        if (!tech) continue;
+        if (HasTech(eTech)) continue;
+        if (HasBoostBeenTriggered(eTech)) continue;
         if (earliestEra && tech->GetEraReference()->GetChronologyIndex()
             >= earliestEra->GetChronologyIndex()) continue;
         if (!tech->GetBoostCollectionReference().GetCount()) continue;
@@ -957,8 +957,8 @@ GameCore::TechTypes Techs::FindBestTechtoStealFromPlayer(GameCore::PlayerTypes t
     GameCore::TechTypes eReturnValue = GameCore::TechTypes::NO_TECH;
     if (targetPlayer == GameCore::PlayerTypes::NO_PLAYER) return eReturnValue;
 
-    const GameCore::Player::Instance& kSpyingPlayer = GetPlayer();
     const GameCore::Player::Instance& kTargetedPlayer = Context::Globals::GetPlayer(targetPlayer);
+    const GameCore::Player::Instance& kSpyingPlayer = GetPlayer();
     eastl::vector<GameCore::TechTypes> aCriticalBoostsToSteal;
     eastl::vector<GameCore::TechTypes> aNormalBoostsToSteal;
     const auto& kGameTechs = Game::Techs::Get();
@@ -968,7 +968,8 @@ GameCore::TechTypes Techs::FindBestTechtoStealFromPlayer(GameCore::PlayerTypes t
         if (!kTargetedPlayer.GetTechs().HasTech(eTech) &&
             !kTargetedPlayer.GetTechs().HasBoostBeenTriggered(eTech)) continue;
         if (kSpyingPlayer.GetTechs().HasTech(eTech) ||
-            kSpyingPlayer.GetTechs().HasBoostBeenTriggered(eTech) || pkTechInfo->IsRepeatable()) continue;
+            kSpyingPlayer.GetTechs().HasBoostBeenTriggered(eTech)) continue;
+        if (pkTechInfo->IsRepeatable()) continue;
         if (pkTechInfo->IsCritical()) aCriticalBoostsToSteal.push_back(eTech);
         else aNormalBoostsToSteal.push_back(eTech);
     }
@@ -983,7 +984,7 @@ GameCore::TechTypes Techs::FindBestTechtoStealFromPlayer(GameCore::PlayerTypes t
 
 // Linux XP2 RVA 0x2b8d680
 void Techs::SetNumFreeTechBoostOnNewEra(int numBoosts, bool applyImmediately) {
-    m_iNumRandomTechBoostsOnNewEra = m_iNumRandomTechBoostsOnNewEra.get() + numBoosts;
+    m_iNumRandomTechBoostsOnNewEra += numBoosts;
     if (applyImmediately) {
         const auto ePlayerEra = m_pPlayer->GetEra();
         if (numBoosts > 0 && ePlayerEra != GameCore::EraTypes::NO_ERA) {
@@ -995,11 +996,11 @@ void Techs::SetNumFreeTechBoostOnNewEra(int numBoosts, bool applyImmediately) {
 // Linux XP2 RVA 0x2b8d8e0
 int Techs::GetPercentCompleteAllTechs() const {
     const auto& kGameTechs = Game::Techs::Get();
-    const uint uiNumPossible = kGameTechs.GetNumTechs();
     int iPercentComplete = 100;
+    const uint uiNumPossible = kGameTechs.GetNumTechs();
     if (uiNumPossible != 0) {
         int iNumResearched = 0;
-        for (GameCore::TechTypes eTech : kGameTechs) iNumResearched += HasTech(eTech);
+        for (GameCore::TechTypes eTech : kGameTechs) if (HasTech(eTech)) ++iNumResearched;
         if (iNumResearched <= uiNumPossible) {
             iPercentComplete = iNumResearched * 100 / static_cast<int>(uiNumPossible);
         }

@@ -194,7 +194,7 @@ void Trade::OnPlayerEraChanged(GameCore::Player::Instance * player, GameCore::Er
         if (!pkRouteInfo) continue;
         const GameCore::Definition::Era * const pkPrereqEraInfo = pkRouteInfo->GetPrereqEraReference();
         if (!pkPrereqEraInfo) continue;
-        if (pkPrereqEraInfo->GetCollectionIndex() != static_cast<uint32>(era)) continue;
+        if (static_cast<uint32>(era) != pkPrereqEraInfo->GetCollectionIndex()) continue;
 
         GameCore::Map::Instance * pkMap = Context::Globals::EditMap();
         if (!pkMap) continue;
@@ -306,7 +306,7 @@ int Trade::GetRouteRange() const {
 
 // Linux XP2 RVA 0x2b95f10
 void Trade::ChangeImprovedRouteLevel(int iChange) {
-    if (iChange) m_iImprovedRouteLevel = m_iImprovedRouteLevel.get() + iChange;
+    if (iChange) m_iImprovedRouteLevel += iChange;
 }
 
 // Linux XP2 RVA 0x2b95f40
@@ -730,7 +730,7 @@ void Trade::ChangeExtraLandRangeRefuel(int iChange) {
 // Linux XP2 RVA 0x2b96050
 void Trade::ChangeInternationalMajorsTradeDisabledCount(int iDelta) {
     const bool wasDisabled = IsInternationalMajorsTradeDisabled();
-    m_iInternationalMajorsTradeDisabledCount = m_iInternationalMajorsTradeDisabledCount.get() + iDelta;
+    m_iInternationalMajorsTradeDisabledCount += iDelta;
     if (IsInternationalMajorsTradeDisabled() && !wasDisabled)
         GameCore::Trade::Manager::Edit().DisableInternationalMajorsRoutesForPlayer(GetPlayer().GetID());
 }
@@ -738,7 +738,7 @@ void Trade::ChangeInternationalMajorsTradeDisabledCount(int iDelta) {
 // Linux XP2 RVA 0x2b960d0
 void Trade::ChangeInternationalMinorsTradeDisabledCount(int iDelta) {
     const bool wasDisabled = IsInternationalMinorsTradeDisabled();
-    m_iInternationalMinorsTradeDisabledCount = m_iInternationalMinorsTradeDisabledCount.get() + iDelta;
+    m_iInternationalMinorsTradeDisabledCount += iDelta;
     if (IsInternationalMinorsTradeDisabled() && !wasDisabled)
         GameCore::Trade::Manager::Edit().DisableInternationalMinorsRoutesForPlayer(GetPlayer().GetID());
 }
@@ -746,7 +746,7 @@ void Trade::ChangeInternationalMinorsTradeDisabledCount(int iDelta) {
 // Linux XP2 RVA 0x2b96150
 void Trade::ChangeDomesticTradeDisabledCount(int iDelta) {
     const bool wasDisabled = IsDomesticTradeDisabled();
-    m_iDomesticTradeDisabledCount = m_iDomesticTradeDisabledCount.get() + iDelta;
+    m_iDomesticTradeDisabledCount += iDelta;
     if (IsDomesticTradeDisabled() && !wasDisabled)
         GameCore::Trade::Manager::Edit().DisableDomesticRoutesForPlayer(GetPlayer().GetID());
 }

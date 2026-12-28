@@ -296,12 +296,14 @@ bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, PlotIndexAr
 // Linux XP2 RVA 0x2d16210
 bool Builder::GetFeaturePlacementPlotList(const Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature, Builder::FeatureCheckOptions kOptions, PlotIndexArray & aPlots) const {
     aPlots.clear();
-    if (kFeature.eFeature == static_cast<FeatureTypes>(-1)) return false;
-    const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
-    if (!feature) return false;
-    if (feature->GetTiles() >= 2) return GetMultiTileFeaturePlotList(pkPlot, kFeature, kOptions, aPlots);
-    aPlots.push_back(pkPlot->GetIndex());
-    return true;
+    if (kFeature.eFeature != static_cast<FeatureTypes>(-1)) {
+        const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+        if (!feature) return false;
+        if (feature->GetTiles() >= 2) return GetMultiTileFeaturePlotList(pkPlot, kFeature, kOptions, aPlots);
+        aPlots.push_back(pkPlot->GetIndex());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d15eb0
@@ -312,7 +314,8 @@ bool Builder::SetMultiTiledFeatureType(Map::Plot::Instance * pkPlot, Builder::Fe
     feature->GetTiles();
     FeatureCheckOptions options;
     options.eIgnoreExistingFeature = true;
-    return GetMultiTileFeaturePlotList(pkPlot, kFeature, options, plots) && SetMultiTiledFeatureType(plots, kFeature);
+    if (GetMultiTileFeaturePlotList(pkPlot, kFeature, options, plots)) return SetMultiTiledFeatureType(plots, kFeature);
+    return false;
 }
 
 // Linux XP2 RVA 0x2d17390
@@ -473,15 +476,17 @@ bool Builder::CanUnitRemoveFeature(const Map::Plot::Instance * pkPlot, const Uni
 
 // Linux XP2 RVA 0x2d18950
 bool Builder::CanUnitAddFeature(FeatureTypes eFeature, const Map::Plot::Instance * pkPlot, const Unit::Instance * pkUnit, bool bIsExclusionTest, Unit::Operations::ResultsType * pkResults) const {
-    if (!pkPlot || !pkUnit || pkUnit->GetOwner() != pkPlot->GetOwner() ||
-        Manager::Get().IsFlooded(pkPlot->GetIndex())) return false;
-    return CanPlayerAddFeature(eFeature, pkPlot, Context::Globals::GetPlayer(pkUnit->GetOwner()), false, pkResults);
+    if (!pkPlot) return false;
+    if (!pkUnit) return false;
+    if (pkUnit->GetOwner() == pkPlot->GetOwner() ||
+        Manager::Get().IsFlooded(pkPlot->GetIndex())) return CanPlayerAddFeature(eFeature, pkPlot, Context::Globals::GetPlayer(pkUnit->GetOwner()), false, pkResults);
+    return false;
 }
 
 // Linux XP2 RVA 0x2d169c0
 void Builder::SetNEOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
     auto& data = pkPlot->m_kConstants;
-    if (pkPlot->IsNEOfRiver() == bNewValue && data.m_eRiverSWFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsNEOfRiver() == bNewValue && static_cast<int>(eRiverDir) == data.m_eRiverSWFlowDirection) return;
     if (pkPlot->IsNEOfRiver() != bNewValue) {
         data.m_bNEOfRiver = bNewValue;
         pkPlot->UpdateRiverCrossing();
@@ -510,7 +515,7 @@ void Builder::SetNEOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
 // Linux XP2 RVA 0x2d16b50
 void Builder::SetWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
     auto& data = pkPlot->m_kConstants;
-    if (pkPlot->IsWOfRiver() == bNewValue && data.m_eRiverEFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsWOfRiver() == bNewValue && static_cast<int>(eRiverDir) == data.m_eRiverEFlowDirection) return;
     if (pkPlot->IsWOfRiver() != bNewValue) {
         data.m_bWOfRiver = bNewValue;
         pkPlot->UpdateRiverCrossing();
@@ -539,7 +544,7 @@ void Builder::SetWOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
 // Linux XP2 RVA 0x2d16c50
 void Builder::SetNWOfRiver(Map::Plot::Instance * pkPlot, bool bNewValue, FlowDirectionTypes eRiverDir) {
     auto& data = pkPlot->m_kConstants;
-    if (pkPlot->IsNWOfRiver() == bNewValue && data.m_eRiverSEFlowDirection == static_cast<int>(eRiverDir)) return;
+    if (pkPlot->IsNWOfRiver() == bNewValue && static_cast<int>(eRiverDir) == data.m_eRiverSEFlowDirection) return;
     if (pkPlot->IsNWOfRiver() != bNewValue) {
         data.m_bNWOfRiver = bNewValue;
         pkPlot->UpdateRiverCrossing();
@@ -998,46 +1003,49 @@ void Builder::RemoveFeature(Map::Plot::Instance* pkPlot, uint uiMultiTileIndex) 
 // Linux XP2 RVA 0x2d16610
 bool Builder::SetMultiTiledFeatureType(const PlotIndexArray& aPlots, FeatureParam kFeature) {
     const auto* pkFeature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
-    if (!pkFeature) return false;
-    const int iTiles = pkFeature->GetTiles();
-    const int iSize = static_cast<int>(aPlots.size());
-    static_cast<void>(iTiles);
-    static_cast<void>(iSize);
-    auto& kMap = Map::EditInstance();
-    FeatureTypes eOldFeature = static_cast<FeatureTypes>(-1);
-    if (aPlots.size()) {
-        if (auto* pkOldPlot = kMap.EditPlot(aPlots[0]))
-            eOldFeature = pkOldPlot->GetFeatureType();
+    if (pkFeature) {
+        const int iTiles = pkFeature->GetTiles();
+        const int iSize = static_cast<int>(aPlots.size());
+        static_cast<void>(iTiles);
+        static_cast<void>(iSize);
+        auto& kMap = Map::EditInstance();
+        FeatureTypes eOldFeature = static_cast<FeatureTypes>(-1);
+        if (aPlots.size()) {
+            if (auto* pkOldPlot = kMap.EditPlot(aPlots[0]))
+                eOldFeature = pkOldPlot->GetFeatureType();
+        }
+        for (int iIndex : aPlots) {
+            auto* pkNewPlot = kMap.EditPlot(iIndex);
+            RemoveFeature(pkNewPlot, 0);
+            if (kFeature.eFeature != static_cast<FeatureTypes>(-1) && pkFeature->IsLake())
+                SetTerrainType(pkNewPlot, static_cast<TerrainTypes>(15));
+        }
+        kMap.EditFeaturePlots();
+        const uint uiFeatureLayoutIndex = FeaturePlots::AllocateLayout();
+        kMap.EditFeaturePlots();
+        auto* pkLayout = FeaturePlots::EditLayout(uiFeatureLayoutIndex);
+        bool bResult = true;
+        uint uiFeatureSectionIndex = 1;
+        for (int iIndex : aPlots) {
+            auto* pkNewPlot = kMap.EditPlot(iIndex);
+            bResult &= _SetFeatureType(pkNewPlot, kFeature, uiFeatureSectionIndex);
+            ++uiFeatureSectionIndex;
+            pkLayout->Add(iIndex);
+            pkNewPlot->SetFeatureLayoutIndex(uiFeatureLayoutIndex);
+        }
+        Feature::Manager::Edit().OnFeatureChanged(aPlots, kFeature.eFeature, eOldFeature);
+        return bResult;
     }
-    for (int iIndex : aPlots) {
-        auto* pkNewPlot = kMap.EditPlot(iIndex);
-        RemoveFeature(pkNewPlot, 0);
-        if (kFeature.eFeature != static_cast<FeatureTypes>(-1) && pkFeature->IsLake())
-            SetTerrainType(pkNewPlot, static_cast<TerrainTypes>(15));
-    }
-    kMap.EditFeaturePlots();
-    const uint uiFeatureLayoutIndex = FeaturePlots::AllocateLayout();
-    kMap.EditFeaturePlots();
-    auto* pkLayout = FeaturePlots::EditLayout(uiFeatureLayoutIndex);
-    bool bResult = true;
-    uint uiFeatureSectionIndex = 1;
-    for (int iIndex : aPlots) {
-        auto* pkNewPlot = kMap.EditPlot(iIndex);
-        bResult &= _SetFeatureType(pkNewPlot, kFeature, uiFeatureSectionIndex);
-        ++uiFeatureSectionIndex;
-        pkLayout->Add(iIndex);
-        pkNewPlot->SetFeatureLayoutIndex(uiFeatureLayoutIndex);
-    }
-    Feature::Manager::Edit().OnFeatureChanged(aPlots, kFeature.eFeature, eOldFeature);
-    return bResult;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d189f0
 bool Builder::CanPlayerAddFeature(FeatureTypes eFeature, const Map::Plot::Instance* pkPlot,
                                   const GameCore::Player::Instance& kPlayer, bool, Unit::Operations::ResultsType* pkResults) const {
-    if (!pkPlot || !CanHaveFeature(pkPlot, eFeature) ||
-        pkPlot->GetFeatureType() != static_cast<FeatureTypes>(-1) || pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1))
-        return false;
+    if (!pkPlot) return false;
+    if (!CanHaveFeature(pkPlot, eFeature) ||
+        pkPlot->GetFeatureType() != static_cast<FeatureTypes>(-1)) return false;
+    if (pkPlot->GetImprovementType() != static_cast<ImprovementTypes>(-1)) return false;
     const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
     if (!pkFeature) return false;
     const auto* pkAddCivic = pkFeature->GetAddCivicReference();
@@ -1060,16 +1068,18 @@ namespace GameCore::Map::Terrain {
 bool Builder::NaturalWonderDistanceCheck(const Map::Plot::Instance* pkPlot, FeatureTypes eFeature) const {
     const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
     const int iMinNW = pkFeature->GetMinDistanceNW();
-    if (iMinNW <= 0) return true;
-    const auto* pkMap = Context::Globals::GetMap();
-    const PlotCoord kLocation = pkPlot->GetLocation();
-    for (int dY = -iMinNW; iMinNW >= dY; ++dY) {
-        for (int dX = -iMinNW; iMinNW >= dX; ++dX) {
-            const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
-            if (!pkNewPlot || !pkNewPlot->IsNaturalWonder()) continue;
-            const PlotCoord kNewLocation = pkNewPlot->GetLocation();
-            if (pkMap->GetPlotDistance(kLocation, kNewLocation) <= iMinNW) return false;
+    if (iMinNW > 0) {
+        const auto* pkMap = Context::Globals::GetMap();
+        const PlotCoord kLocation = pkPlot->GetLocation();
+        for (int dY = -iMinNW; iMinNW >= dY; ++dY) {
+            for (int dX = -iMinNW; iMinNW >= dX; ++dX) {
+                const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
+                if (!pkNewPlot || !pkNewPlot->IsNaturalWonder()) continue;
+                const PlotCoord kNewLocation = pkNewPlot->GetLocation();
+                if (pkMap->GetPlotDistance(kLocation, kNewLocation) <= iMinNW) return false;
+            }
         }
+        return true;
     }
     return true;
 }

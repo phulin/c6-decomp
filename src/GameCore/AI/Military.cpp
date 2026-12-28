@@ -233,7 +233,7 @@ void Military::EndNonwarOperations() {
 
 // Linux XP2 RVA 0x2148ff0
 void Military::OnPlayerConnectionChanged(GameCore::PlayerTypes player) {
-    if (m_player->GetID() != player) return;
+    if (player != m_player->GetID()) return;
     if (!m_player->IsHuman()) return;
     for (auto& operation : m_activeOperations) operation.Uninitialize();
     m_activeOperations.Clear();
@@ -461,10 +461,9 @@ GameCore::AI::Operation::Operation* Military::StartEmergencyOperation(
                 trigger.Count = 1000;
                 tree->AssignTrigger(trigger);
                 tree->ChangeOwnerName("Emergency Op");
-                tree->SetRecruitPriority(std::min(
-                    static_cast<GameCore::AI::Control::ControlPriority>(
-                        static_cast<int>(tree->GetRecruitPriority()) + 1),
-                    GameCore::AI::Control::ControlPriority::CP_STRATEGIC_PRIORITY));
+                tree->SetRecruitPriority((static_cast<GameCore::AI::Control::ControlPriority>(
+                        static_cast<int>(tree->GetRecruitPriority()) + 1) > GameCore::AI::Control::ControlPriority::CP_STRATEGIC_PRIORITY ? GameCore::AI::Control::ControlPriority::CP_STRATEGIC_PRIORITY : static_cast<GameCore::AI::Control::ControlPriority>(
+                        static_cast<int>(tree->GetRecruitPriority()) + 1)));
             }
 
             if (bestOpDef->OpType >= 0)
@@ -893,10 +892,7 @@ void Military::UpgradeUnits() {
 // Linux XP2 RVA 0x214a100
 GameCore::AI::OffTurnProcessingStatus Military::UpdateOffTurn(
     GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn || !m_player->GetGrandStrategicAI().IsDoneOffTurn())
-        return OffTurnProcessingStatus::NOT_PROCESSED;
-    if (!m_player->GetCultureAI().HasAnalyzedPolicyTree() && !m_player->IsBarbarian())
-        return OffTurnProcessingStatus::NOT_PROCESSED;
+    if (m_doneOffTurn || !m_player->GetGrandStrategicAI().IsDoneOffTurn() || !m_player->GetCultureAI().HasAnalyzedPolicyTree() && !m_player->IsBarbarian()) return OffTurnProcessingStatus::NOT_PROCESSED;
     if (!m_player->IsBarbarian()) {
         AnalyzeForces();
         AnalyzeDefenses();
@@ -999,7 +995,7 @@ void Military::EvaluateNewOps() {
                 GameCore::AI::Operation::OperationEvaluator(m_player),
                 m_allowedOperations.size());
             for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
-                if (m_allowedOperations[j].EnemyType == "WAR")
+                if ("WAR" == m_allowedOperations[j].EnemyType)
                     m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(m_allowedOperations[j], player);
             }
         } else if (m_player->GetDiplomacy().HasAllied(player) ||
@@ -1009,7 +1005,7 @@ void Military::EvaluateNewOps() {
                 GameCore::AI::Operation::OperationEvaluator(m_player),
                 m_allowedOperations.size());
             for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
-                if (m_allowedOperations[j].EnemyType == "ALLY")
+                if ("ALLY" == m_allowedOperations[j].EnemyType)
                     m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(m_allowedOperations[j], player);
             }
         }
@@ -1021,9 +1017,7 @@ void Military::EvaluateNewOps() {
         m_allowedOperations.size());
     for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
         bool applicable = false;
-        if (m_allowedOperations[j].ActiveEmergency.GetLength() == 0) {
-            applicable = m_allowedOperations[j].EnemyType == "NONE";
-        } else {
+        if (m_allowedOperations[j].ActiveEmergency.GetLength() != 0) {
             const GameCore::Definition::EmergencyAlliance* emergencyDefinition =
                 Definitions::GetEmergencyAllianceDefinitions().Find(
                     m_allowedOperations[j].ActiveEmergency.c_str());
@@ -1037,6 +1031,8 @@ void Military::EvaluateNewOps() {
                         m_player->GetID(), emergency);
                 applicable = emergencies.size() != 0;
             }
+        } else {
+            applicable = m_allowedOperations[j].EnemyType == "NONE";
         }
         if (applicable)
             m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(

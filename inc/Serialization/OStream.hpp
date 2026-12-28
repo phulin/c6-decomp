@@ -17,6 +17,7 @@
 #include "uint.hpp"
 #include "word.hpp"
 #include <cstddef>
+#include <type_traits>
 #include "uint64.hpp"
 
 namespace Platform { class MemoryBuffer; }
@@ -28,6 +29,9 @@ namespace Serialization {
 // the Civ6 MemoryOStream table at 0x53cc788. Pure status for slots 2-6
 // is inferred from the lack of corresponding OStream exports. Both Write
 // overloads return 0 or 1 in EAX. Their exact status type is uncertain.
+// 0 number, 1 enum that converts to int, 2 scoped enum, 3 anything else
+template<class T> using C6WriteKind = std::integral_constant<int, std::is_enum<T>::value ? (std::is_convertible<T, int>::value ? 1 : 2) : std::is_arithmetic<T>::value ? 0 : 3>;
+
 class OStream {
 public:
     // XP2 declaration 0x2a46d30
@@ -56,6 +60,14 @@ public:
     OStream& operator<<(const T& kData);
 
 protected:
+    template<class T> __forceinline void Put(const T& data, std::integral_constant<int, 0>) { WriteObject(data); }
+    template<class T> __forceinline void Put(const T& data, std::integral_constant<int, 1>) { WriteObject(+data); }
+    template<class T> __forceinline void Put(const T& data, std::integral_constant<int, 2>) { WriteObject(static_cast<std::underlying_type_t<T>>(data)); }
+#ifdef C6_LENIENT
+    template<class T> __forceinline void Put(const T& data, std::integral_constant<int, 3>) { C6WriteOther(*this, data); }
+#else
+    template<class T> __forceinline void Put(const T& data, std::integral_constant<int, 3>) { WriteObject(data); }
+#endif
     // XP2 declaration 0x1fe7900
     void WriteObject(const bool& value);
     // XP2 declaration 0x1fcdba0
