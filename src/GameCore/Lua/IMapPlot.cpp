@@ -876,3 +876,22 @@ bool IMapPlot::EditPlotInstance(lua_State* L, GameCore::Map::Plot::Instance ** p
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc9830
+int32 IMapPlot::lIsAdjacentToLand(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsAdjacentToLand);
+}
+
+// Linux XP2 RVA 0x2cc9840
+int32 IMapPlot::lIsAdjacentToShallowWater(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsAdjacentToShallowWater);
+}
+
+// Linux XP2 RVA 0x2cc9620
+int32 IMapPlot::lIsShallowWater(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsShallowWater);
+}
+
+} // namespace GameCore::Lua

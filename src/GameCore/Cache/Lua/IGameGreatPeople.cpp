@@ -47,3 +47,37 @@ void IGameGreatPeople::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x278f770
+int32 IGameGreatPeople::lCanPatronizePerson(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::GreatPeople::CanPatronizePerson);
+}
+
+// Linux XP2 RVA 0x278f730
+int32 IGameGreatPeople::lCanRecruitPerson(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::GreatPeople::CanRecruitPerson);
+}
+
+// Linux XP2 RVA 0x278f750
+int32 IGameGreatPeople::lCanRejectPerson(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::GreatPeople::CanRejectPerson);
+}
+
+// Linux XP2 RVA 0x278f760
+int32 IGameGreatPeople::lGetPatronizeCost(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::GreatPeople::GetPatronizeCost);
+}
+
+// Linux XP2 RVA 0x278f720
+int32 IGameGreatPeople::lGetRecruitCost(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::GreatPeople::GetRecruitCost);
+}
+
+// Linux XP2 RVA 0x278f740
+int32 IGameGreatPeople::lGetRejectCost(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::GreatPeople::GetRejectCost);
+}
+
+} // namespace GameCore::Cache::Lua

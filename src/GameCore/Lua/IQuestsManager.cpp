@@ -19,3 +19,12 @@ void IQuestsManager::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cdf650
+int32 IQuestsManager::lHasActiveQuestFromPlayer(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Quests::Manager::HasActiveQuestFromPlayer);
+}
+
+} // namespace GameCore::Lua

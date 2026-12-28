@@ -62,3 +62,57 @@ void IPlayerTechs::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a89d0
+int32 IPlayerTechs::lCanResearch(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::CanResearch);
+}
+
+// Linux XP2 RVA 0x27a8a00
+int32 IPlayerTechs::lCanTriggerBoost(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::CanTriggerBoost);
+}
+
+// Linux XP2 RVA 0x27a89b0
+int32 IPlayerTechs::lGetResearchCost(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::GetResearchCost);
+}
+
+// Linux XP2 RVA 0x27a89c0
+int32 IPlayerTechs::lGetResearchProgress(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::GetResearchProgress);
+}
+
+// Linux XP2 RVA 0x27a89a0
+int32 IPlayerTechs::lGetResearchingTech(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::GetResearchingTech);
+}
+
+// Linux XP2 RVA 0x27a8970
+int32 IPlayerTechs::lGetScienceYield(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::GetScienceYield);
+}
+
+// Linux XP2 RVA 0x27a8980
+int32 IPlayerTechs::lGetScienceYieldToolTip(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::GetScienceYieldToolTip);
+}
+
+// Linux XP2 RVA 0x27a89f0
+int32 IPlayerTechs::lHasBoostBeenTriggered(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::HasBoostBeenTriggered);
+}
+
+// Linux XP2 RVA 0x27a89e0
+int32 IPlayerTechs::lHasTech(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::HasTech);
+}
+
+// Linux XP2 RVA 0x27a8990
+int32 IPlayerTechs::lIsResearchingTech(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Techs::IsResearchingTech);
+}
+
+} // namespace GameCore::Cache::Lua

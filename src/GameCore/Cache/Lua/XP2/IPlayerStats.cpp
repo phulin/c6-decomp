@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Stats.hpp"
 #include "GameCore/Cache/Lua/XP2/IPlayerStats.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -29,6 +30,30 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetScienceVictoryPointsTotalNeeded");
     hks_pushnamedcclosure(L, lGetHasRevivedPlayer, 0, "lGetHasRevivedPlayer", 0);
     lua_setfield(L, t, "GetHasRevivedPlayer");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2814290
+int32 IPlayerStats::lGetHasRevivedPlayer(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetHasRevivedPlayer);
+}
+
+// Linux XP2 RVA 0x2814260
+int32 IPlayerStats::lGetScienceVictoryPoints(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetScienceVictoryPoints);
+}
+
+// Linux XP2 RVA 0x2814270
+int32 IPlayerStats::lGetScienceVictoryPointsPerTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetScienceVictoryPointsPerTurn);
+}
+
+// Linux XP2 RVA 0x2814280
+int32 IPlayerStats::lGetScienceVictoryPointsTotalNeeded(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Stats::GetScienceVictoryPointsTotalNeeded);
 }
 
 } // namespace GameCore::Cache::Lua::XP2

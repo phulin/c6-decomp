@@ -245,3 +245,12 @@ int32 ICity::lAttachModifierByID(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca2170
+int32 ICity::lSetName(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Instance::SetName);
+}
+
+} // namespace GameCore::Lua

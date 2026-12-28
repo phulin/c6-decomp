@@ -30,3 +30,17 @@ void IAiDiplomacy::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2c9f680
+int32 IAiDiplomacy::lGetTradeWithHuman(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::AI::Diplomatic::GetTradeWithHuman);
+}
+
+// Linux XP2 RVA 0x2c9f690
+int32 IAiDiplomacy::lSetTradeWithHuman(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::AI::Diplomatic::SetTradeWithHuman);
+}
+
+} // namespace GameCore::Lua

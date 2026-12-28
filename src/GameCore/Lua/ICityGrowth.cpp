@@ -46,3 +46,72 @@ void ICityGrowth::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca55a0
+int32 ICityGrowth::lGetAmenities(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetAmenities);
+}
+
+// Linux XP2 RVA 0x2ca55d0
+int32 ICityGrowth::lGetAmenitiesFromCivics(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetAmenitiesFromCivics);
+}
+
+// Linux XP2 RVA 0x2ca55c0
+int32 ICityGrowth::lGetAmenitiesFromEntertainment(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetAmenitiesFromEntertainment);
+}
+
+// Linux XP2 RVA 0x2ca55b0
+int32 ICityGrowth::lGetAmenitiesFromLuxuries(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetAmenitiesFromLuxuries);
+}
+
+// Linux XP2 RVA 0x2ca5530
+int32 ICityGrowth::lGetFoodSurplus(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetFoodSurplus);
+}
+
+// Linux XP2 RVA 0x2ca55e0
+int32 ICityGrowth::lGetHappiness(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetHappiness);
+}
+
+// Linux XP2 RVA 0x2ca5540
+int32 ICityGrowth::lGetHousing(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetHousing);
+}
+
+// Linux XP2 RVA 0x2ca5560
+int32 ICityGrowth::lGetHousingFromBuildings(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetHousingFromBuildings);
+}
+
+// Linux XP2 RVA 0x2ca5590
+int32 ICityGrowth::lGetHousingFromCivics(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetHousingFromCivics);
+}
+
+// Linux XP2 RVA 0x2ca5580
+int32 ICityGrowth::lGetHousingFromDistricts(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetHousingFromDistricts);
+}
+
+// Linux XP2 RVA 0x2ca5570
+int32 ICityGrowth::lGetHousingFromImprovements(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetHousingFromImprovements);
+}
+
+// Linux XP2 RVA 0x2ca5550
+int32 ICityGrowth::lGetHousingFromWater(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetHousingFromWater);
+}
+
+// Linux XP2 RVA 0x2ca5520
+int32 ICityGrowth::lGetTurnsUntilGrowth(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Growth::GetTurnsUntilGrowth);
+}
+
+} // namespace GameCore::Lua

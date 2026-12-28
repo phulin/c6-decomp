@@ -76,3 +76,72 @@ void ITradeManager::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27ac660
+int32 ITradeManager::lCalculateDestinationReligiousPressureFromPotentialRoute(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationReligiousPressureFromPotentialRoute);
+}
+
+// Linux XP2 RVA 0x27ac640
+int32 ITradeManager::lCalculateDestinationYieldFromModifiers(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromModifiers);
+}
+
+// Linux XP2 RVA 0x27ac5e0
+int32 ITradeManager::lCalculateDestinationYieldFromPotentialRoute(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPotentialRoute);
+}
+
+// Linux XP2 RVA 0x27ac620
+int32 ITradeManager::lCalculateDestinationYieldFromPath(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromPath);
+}
+
+// Linux XP2 RVA 0x27ac650
+int32 ITradeManager::lCalculateOriginReligiousPressureFromPotentialRoute(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginReligiousPressureFromPotentialRoute);
+}
+
+// Linux XP2 RVA 0x27ac5f0
+int32 ITradeManager::lCalculateOriginYieldFromAttachingResource(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginYieldFromAttachingResource);
+}
+
+// Linux XP2 RVA 0x27ac600
+int32 ITradeManager::lCalculateDestinationYieldFromAttachingResource(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateDestinationYieldFromAttachingResource);
+}
+
+// Linux XP2 RVA 0x27ac630
+int32 ITradeManager::lCalculateOriginYieldFromModifiers(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginYieldFromModifiers);
+}
+
+// Linux XP2 RVA 0x27ac610
+int32 ITradeManager::lCalculateOriginYieldFromPath(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPath);
+}
+
+// Linux XP2 RVA 0x27ac5d0
+int32 ITradeManager::lCalculateOriginYieldFromPotentialRoute(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateOriginYieldFromPotentialRoute);
+}
+
+// Linux XP2 RVA 0x27ac680
+int32 ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateYieldFromIncomingRoutes);
+}
+
+// Linux XP2 RVA 0x27ac670
+int32 ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CalculateYieldFromOutgoingRoutes);
+}
+
+// Linux XP2 RVA 0x27ac5c0
+int32 ITradeManager::lCanStartRouteWithResource(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Trade::Manager::CanStartRouteWithResource);
+}
+
+} // namespace GameCore::Cache::Lua

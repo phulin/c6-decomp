@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Governor/Instance.hpp"
 #include "GameCore/Cache/Lua/XP2/IGovernor.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -19,6 +20,15 @@ void IGovernor::PushMethods(lua_State* L, int t) {
     GameCore::Cache::Lua::IGovernor::PushMethods(L, t);
     hks_pushnamedcclosure(L, lCanAssignToMajorCiv, 0, "lCanAssignToMajorCiv", 0);
     lua_setfield(L, t, "CanAssignToMajorCiv");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2813040
+int32 IGovernor::lCanAssignToMajorCiv(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::CanAssignToMajorCiv);
 }
 
 } // namespace GameCore::Cache::Lua::XP2

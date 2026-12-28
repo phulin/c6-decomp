@@ -25,3 +25,17 @@ void IPlayerGreatPeoplePoints::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cda2a0
+int32 IPlayerGreatPeoplePoints::lCalculatePointsPerTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::GreatPeoplePoints::CalculatePointsPerTurn);
+}
+
+// Linux XP2 RVA 0x2cda290
+int32 IPlayerGreatPeoplePoints::lGetPointsTotal(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::GreatPeoplePoints::GetPointsTotal);
+}
+
+} // namespace GameCore::Lua

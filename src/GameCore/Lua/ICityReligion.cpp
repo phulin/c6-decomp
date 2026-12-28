@@ -94,3 +94,12 @@ int32 ICityReligion::lRemovePressureOneReligion(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca6350
+int32 ICityReligion::lGetActivePantheon(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Religion::GetActivePantheon);
+}
+
+} // namespace GameCore::Lua

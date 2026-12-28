@@ -62,3 +62,92 @@ void IPlayerInfluence::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a54b0
+int32 IPlayerInfluence::lCanGiveInfluence(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::CanGiveInfluence);
+}
+
+// Linux XP2 RVA 0x27a54c0
+int32 IPlayerInfluence::lCanGiveTokensToPlayer(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::CanGiveTokensToPlayer);
+}
+
+// Linux XP2 RVA 0x27a5520
+int32 IPlayerInfluence::lCanLevyMilitary(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::CanLevyMilitary);
+}
+
+// Linux XP2 RVA 0x27a5560
+int32 IPlayerInfluence::lCanReceiveInfluence(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::CanReceiveInfluence);
+}
+
+// Linux XP2 RVA 0x27a5530
+int32 IPlayerInfluence::lGetLevyMilitaryCost(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetLevyMilitaryCost);
+}
+
+// Linux XP2 RVA 0x27a55a0
+int32 IPlayerInfluence::lGetLevyTurnCounter(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetLevyTurnCounter);
+}
+
+// Linux XP2 RVA 0x27a55b0
+int32 IPlayerInfluence::lGetLevyTurnLimit(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetLevyTurnLimit);
+}
+
+// Linux XP2 RVA 0x27a5590
+int32 IPlayerInfluence::lGetMostTokensReceived(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetMostTokensReceived);
+}
+
+// Linux XP2 RVA 0x27a54d0
+int32 IPlayerInfluence::lGetPointsEarned(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetPointsEarned);
+}
+
+// Linux XP2 RVA 0x27a54e0
+int32 IPlayerInfluence::lGetPointsPerTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetPointsPerTurn);
+}
+
+// Linux XP2 RVA 0x27a54f0
+int32 IPlayerInfluence::lGetPointsThreshold(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetPointsThreshold);
+}
+
+// Linux XP2 RVA 0x27a5570
+int32 IPlayerInfluence::lGetSuzerain(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetSuzerain);
+}
+
+// Linux XP2 RVA 0x27a5500
+int32 IPlayerInfluence::lGetTokensPerThreshold(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetTokensPerThreshold);
+}
+
+// Linux XP2 RVA 0x27a5580
+int32 IPlayerInfluence::lGetTokensReceived(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetTokensReceived);
+}
+
+// Linux XP2 RVA 0x27a5510
+int32 IPlayerInfluence::lGetTokensToGive(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::GetTokensToGive);
+}
+
+// Linux XP2 RVA 0x27a5540
+int32 IPlayerInfluence::lIsGivingTokensConsidered(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::IsGivingTokensConsidered);
+}
+
+// Linux XP2 RVA 0x27a5550
+int32 IPlayerInfluence::lSetGivingTokensConsidered(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::SetGivingTokensConsidered);
+}
+
+} // namespace GameCore::Cache::Lua

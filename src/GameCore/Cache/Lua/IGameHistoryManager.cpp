@@ -40,3 +40,17 @@ void IGameHistoryManager::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2792010
+int32 IGameHistoryManager::lGetMomentCount(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::History::Manager::GetMomentCount);
+}
+
+// Linux XP2 RVA 0x2792000
+int32 IGameHistoryManager::lGetMomentType(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::History::Manager::GetMomentType);
+}
+
+} // namespace GameCore::Cache::Lua

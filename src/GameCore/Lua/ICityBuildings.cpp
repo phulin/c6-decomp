@@ -36,3 +36,37 @@ void ICityBuildings::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca4100
+int32 ICityBuildings::lGetBuildingLocation(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Buildings::GetBuildingLocation);
+}
+
+// Linux XP2 RVA 0x2ca4140
+int32 ICityBuildings::lGetBuildingMaintenance(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Buildings::GetBuildingMaintenance);
+}
+
+// Linux XP2 RVA 0x2ca40f0
+int32 ICityBuildings::lHasBuilding(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Buildings::HasBuilding);
+}
+
+// Linux XP2 RVA 0x2ca4120
+int32 ICityBuildings::lIsPillaged(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Buildings::IsPillaged);
+}
+
+// Linux XP2 RVA 0x2ca4110
+int32 ICityBuildings::lRemoveBuilding(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Buildings::RemoveBuilding);
+}
+
+// Linux XP2 RVA 0x2ca4130
+int32 ICityBuildings::lSetPillaged(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::City::Buildings::SetPillaged);
+}
+
+} // namespace GameCore::Lua

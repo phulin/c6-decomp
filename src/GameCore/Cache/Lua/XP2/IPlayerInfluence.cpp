@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Influence.hpp"
 #include "GameCore/Cache/Lua/XP2/IPlayerInfluence.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -19,6 +20,15 @@ void IPlayerInfluence::PushMethods(lua_State* L, int t) {
     GameCore::Cache::Lua::IPlayerInfluence::PushMethods(L, t);
     hks_pushnamedcclosure(L, lIsSuzerainUniqueBonusDisabled, 0, "lIsSuzerainUniqueBonusDisabled", 0);
     lua_setfield(L, t, "IsSuzerainUniqueBonusDisabled");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2813ac0
+int32 IPlayerInfluence::lIsSuzerainUniqueBonusDisabled(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Influence::IsSuzerainUniqueBonusDisabled);
 }
 
 } // namespace GameCore::Cache::Lua::XP2

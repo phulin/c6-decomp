@@ -41,3 +41,62 @@ void IPlayerInfluence::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cda720
+int32 IPlayerInfluence::lCanGiveInfluence(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::CanGiveInfluence);
+}
+
+// Linux XP2 RVA 0x2cda790
+int32 IPlayerInfluence::lCanReceiveInfluence(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::CanReceiveInfluence);
+}
+
+// Linux XP2 RVA 0x2cda780
+int32 IPlayerInfluence::lChangeTokensToGive(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::ChangeTokensToGive);
+}
+
+// Linux XP2 RVA 0x2cda7c0
+int32 IPlayerInfluence::lGetMostTokensReceived(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::GetMostTokensReceived);
+}
+
+// Linux XP2 RVA 0x2cda730
+int32 IPlayerInfluence::lGetPointsEarned(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::GetPointsEarned);
+}
+
+// Linux XP2 RVA 0x2cda740
+int32 IPlayerInfluence::lGetPointsPerTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::GetPointsPerTurn);
+}
+
+// Linux XP2 RVA 0x2cda750
+int32 IPlayerInfluence::lGetPointsThreshold(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::GetPointsThreshold);
+}
+
+// Linux XP2 RVA 0x2cda7a0
+int32 IPlayerInfluence::lGetSuzerain(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::GetSuzerain);
+}
+
+// Linux XP2 RVA 0x2cda760
+int32 IPlayerInfluence::lGetTokensPerThreshold(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::GetTokensPerThreshold);
+}
+
+// Linux XP2 RVA 0x2cda7b0
+int32 IPlayerInfluence::lGetTokensReceived(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::GetTokensReceived);
+}
+
+// Linux XP2 RVA 0x2cda770
+int32 IPlayerInfluence::lGetTokensToGive(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Influence::GetTokensToGive);
+}
+
+} // namespace GameCore::Lua

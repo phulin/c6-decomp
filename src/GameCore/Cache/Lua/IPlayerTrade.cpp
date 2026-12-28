@@ -37,3 +37,27 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a9110
+int32 IPlayerTrade::lGetLandRangeRefuel(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetLandRangeRefuel);
+}
+
+// Linux XP2 RVA 0x27a90f0
+int32 IPlayerTrade::lGetNumOutgoingRoutes(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetNumOutgoingRoutes);
+}
+
+// Linux XP2 RVA 0x27a9100
+int32 IPlayerTrade::lGetOutgoingRouteCapacity(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetOutgoingRouteCapacity);
+}
+
+// Linux XP2 RVA 0x27a9120
+int32 IPlayerTrade::lGetWaterRangeRefuel(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Trade::GetWaterRangeRefuel);
+}
+
+} // namespace GameCore::Cache::Lua

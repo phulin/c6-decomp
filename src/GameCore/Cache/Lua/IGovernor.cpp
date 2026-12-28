@@ -54,3 +54,57 @@ void IGovernor::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27972e0
+int32 IGovernor::lGetID(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::GetID);
+}
+
+// Linux XP2 RVA 0x2797330
+int32 IGovernor::lGetIdentityPressure(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::GetIdentityPressure);
+}
+
+// Linux XP2 RVA 0x2797300
+int32 IGovernor::lGetName(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::GetName);
+}
+
+// Linux XP2 RVA 0x2797370
+int32 IGovernor::lGetNeutralizedTurns(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::GetNeutralizedTurns);
+}
+
+// Linux XP2 RVA 0x27972f0
+int32 IGovernor::lGetOwner(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::GetOwner);
+}
+
+// Linux XP2 RVA 0x2797320
+int32 IGovernor::lGetTurnsOnSite(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::GetTurnsOnSite);
+}
+
+// Linux XP2 RVA 0x2797360
+int32 IGovernor::lGetTurnsToEstablish(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::GetTurnsToEstablish);
+}
+
+// Linux XP2 RVA 0x2797310
+int32 IGovernor::lGetType(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::GetType);
+}
+
+// Linux XP2 RVA 0x2797340
+int32 IGovernor::lIsEstablished(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::IsEstablished);
+}
+
+// Linux XP2 RVA 0x2797350
+int32 IGovernor::lIsGovernCityState(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Governor::Instance::IsGovernCityState);
+}
+
+} // namespace GameCore::Cache::Lua

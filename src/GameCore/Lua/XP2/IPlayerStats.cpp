@@ -1,3 +1,4 @@
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Lua/XP2/IPlayerStats.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -20,6 +21,15 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
     GameCore::Lua::IPlayerStats::PushMethods(L, t);
     hks_pushnamedcclosure(L, lChangeScienceVictoryPoints, 0, "lChangeScienceVictoryPoints", 0);
     lua_setfield(L, t, "ChangeScienceVictoryPoints");
+}
+
+} // namespace GameCore::Lua::XP2
+
+namespace GameCore::Lua::XP2 {
+
+// Linux XP2 RVA 0x2cebbe0
+int32 IPlayerStats::lChangeScienceVictoryPoints(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Stats::ChangeScienceVictoryPoints);
 }
 
 } // namespace GameCore::Lua::XP2

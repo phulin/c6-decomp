@@ -46,3 +46,12 @@ void IPlayerResources::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a7730
+int32 IPlayerResources::lIsResourceVisible(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Resources::IsResourceVisible);
+}
+
+} // namespace GameCore::Cache::Lua

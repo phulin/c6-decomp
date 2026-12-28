@@ -80,3 +80,17 @@ int32 IPlayerTreasury::lGetWMDMaintenance(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cdddf0
+int32 IPlayerTreasury::lGetBuildingMaintenance(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Treasury::GetBuildingMaintenance);
+}
+
+// Linux XP2 RVA 0x2cdde00
+int32 IPlayerTreasury::lGetDistrictMaintenance(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Treasury::GetDistrictMaintenance);
+}
+
+} // namespace GameCore::Lua

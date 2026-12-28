@@ -1,3 +1,4 @@
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Lua/XP2/IPlayerDiplomacy.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -26,6 +27,15 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetFavorPerTurn");
     hks_pushnamedcclosure(L, lCalcFavorPerTurnFromAlliances, 0, "lCalcFavorPerTurnFromAlliances", 0);
     lua_setfield(L, t, "CalcFavorPerTurnFromAlliances");
+}
+
+} // namespace GameCore::Lua::XP2
+
+namespace GameCore::Lua::XP2 {
+
+// Linux XP2 RVA 0x2ceb990
+int32 IPlayerDiplomacy::lCalcFavorPerTurnFromAlliances(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::CalcFavorPerTurnFromAlliances);
 }
 
 } // namespace GameCore::Lua::XP2

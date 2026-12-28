@@ -36,3 +36,12 @@ void IGameFalloutManager::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2786950
+int32 IGameFalloutManager::lGetFalloutDamageOverride(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Fallout::Manager::GetFalloutDamageOverride);
+}
+
+} // namespace GameCore::Cache::Lua

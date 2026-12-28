@@ -72,3 +72,107 @@ void IGameEras::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x278e770
+int32 IGameEras::lGetCurrentEra(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetCurrentEra);
+}
+
+// Linux XP2 RVA 0x278e7a0
+int32 IGameEras::lGetCurrentEraMaximumEndTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetCurrentEraMaximumEndTurn);
+}
+
+// Linux XP2 RVA 0x278e790
+int32 IGameEras::lGetCurrentEraMinimumEndTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetCurrentEraMinimumEndTurn);
+}
+
+// Linux XP2 RVA 0x278e7c0
+int32 IGameEras::lGetCurrentEraNumPlayersAsOrLessAdvanced(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetCurrentEraNumPlayersAsOrLessAdvanced);
+}
+
+// Linux XP2 RVA 0x278e7b0
+int32 IGameEras::lGetCurrentEraNumPlayersMoreAdvanced(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetCurrentEraNumPlayersMoreAdvanced);
+}
+
+// Linux XP2 RVA 0x278e780
+int32 IGameEras::lGetCurrentEraStartTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetCurrentEraStartTurn);
+}
+
+// Linux XP2 RVA 0x278e8a0
+int32 IGameEras::lGetFinalEra(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetFinalEra);
+}
+
+// Linux XP2 RVA 0x278e7d0
+int32 IGameEras::lGetNextEraCountdown(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetNextEraCountdown);
+}
+
+// Linux XP2 RVA 0x278e810
+int32 IGameEras::lGetPlayerCurrentScore(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetPlayerCurrentScore);
+}
+
+// Linux XP2 RVA 0x278e850
+int32 IGameEras::lGetPlayerDarkAgeThreshold(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetPlayerDarkAgeThreshold);
+}
+
+// Linux XP2 RVA 0x278e840
+int32 IGameEras::lGetPlayerGoldenAgeThreshold(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetPlayerGoldenAgeThreshold);
+}
+
+// Linux XP2 RVA 0x278e830
+int32 IGameEras::lGetPlayerNumAllowedCommemorations(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetPlayerNumAllowedCommemorations);
+}
+
+// Linux XP2 RVA 0x278e880
+int32 IGameEras::lGetPlayerPreviousDarkAgeThreshold(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetPlayerPreviousDarkAgeThreshold);
+}
+
+// Linux XP2 RVA 0x278e870
+int32 IGameEras::lGetPlayerPreviousGoldenAgeThreshold(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetPlayerPreviousGoldenAgeThreshold);
+}
+
+// Linux XP2 RVA 0x278e820
+int32 IGameEras::lGetPlayerPreviousScore(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetPlayerPreviousScore);
+}
+
+// Linux XP2 RVA 0x278e860
+int32 IGameEras::lGetPlayerThresholdBaseline(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::GetPlayerThresholdBaseline);
+}
+
+// Linux XP2 RVA 0x278e800
+int32 IGameEras::lHasDarkAge(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::HasDarkAge);
+}
+
+// Linux XP2 RVA 0x278e7e0
+int32 IGameEras::lHasGoldenAge(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::HasGoldenAge);
+}
+
+// Linux XP2 RVA 0x278e7f0
+int32 IGameEras::lHasHeroicGoldenAge(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::HasHeroicGoldenAge);
+}
+
+// Linux XP2 RVA 0x278e890
+int32 IGameEras::lIsPlayerAlwaysAllowedCommemorationQuest(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Eras::IsPlayerAlwaysAllowedCommemorationQuest);
+}
+
+} // namespace GameCore::Cache::Lua

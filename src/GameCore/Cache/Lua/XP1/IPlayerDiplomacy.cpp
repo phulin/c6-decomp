@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Diplomacy.hpp"
 #include "GameCore/Cache/Lua/XP1/IPlayerDiplomacy.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -31,6 +32,40 @@ void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetAlliancePointsPerTurn");
     hks_pushnamedcclosure(L, lGetAlliancePointsTooltip, 0, "lGetAlliancePointsTooltip", 0);
     lua_setfield(L, t, "GetAlliancePointsTooltip");
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280f520
+int32 IPlayerDiplomacy::lGetAllianceLevel(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetAllianceLevel);
+}
+
+// Linux XP2 RVA 0x280f570
+int32 IPlayerDiplomacy::lGetAlliancePointsPerTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetAlliancePointsPerTurn);
+}
+
+// Linux XP2 RVA 0x280f540
+int32 IPlayerDiplomacy::lGetAllianceTurnsThisLevel(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetAllianceTurnsThisLevel);
+}
+
+// Linux XP2 RVA 0x280f550
+int32 IPlayerDiplomacy::lGetAllianceTurnsToNextLevel(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetAllianceTurnsToNextLevel);
+}
+
+// Linux XP2 RVA 0x280f560
+int32 IPlayerDiplomacy::lGetAllianceTurnsUntilExpiration(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetAllianceTurnsUntilExpiration);
+}
+
+// Linux XP2 RVA 0x280f530
+int32 IPlayerDiplomacy::lGetAllianceType(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Diplomacy::GetAllianceType);
 }
 
 } // namespace GameCore::Cache::Lua::XP1

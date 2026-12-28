@@ -40,3 +40,12 @@ int32 IBarbarianTribes::lCreateTribeOfType(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca08d0
+int32 IBarbarianTribes::lCreateSpecificTribe(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Barbarian::Manager::CreateSpecificTribe);
+}
+
+} // namespace GameCore::Lua

@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Cache/Lua/XP1/IPlayerGreatPeoplePoints.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -19,6 +20,15 @@ void IPlayerGreatPeoplePoints::PushMethods(lua_State* L, int t) {
     GameCore::Cache::Lua::IPlayerGreatPeoplePoints::PushMethods(L, t);
     hks_pushnamedcclosure(L, lIsNoPatronageWith, 0, "lIsNoPatronageWith", 0);
     lua_setfield(L, t, "IsNoPatronageWith");
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280f650
+int32 IPlayerGreatPeoplePoints::lIsNoPatronageWith(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::GreatPeoplePoints::IsNoPatronageWith);
 }
 
 } // namespace GameCore::Cache::Lua::XP1

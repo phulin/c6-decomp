@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Game/Fallout/Manager.hpp"
 #include "GameCore/Cache/Lua/XP2/IGameFalloutManager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -25,6 +26,15 @@ void IGameFalloutManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetReactorCount");
     hks_pushnamedcclosure(L, lGetReactorByIndex, 0, "lGetReactorByIndex", 0);
     lua_setfield(L, t, "GetReactorByIndex");
+}
+
+} // namespace GameCore::Cache::Lua::XP2
+
+namespace GameCore::Cache::Lua::XP2 {
+
+// Linux XP2 RVA 0x2812650
+int32 IGameFalloutManager::lGetReactorCount(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Fallout::Manager::GetReactorCount);
 }
 
 } // namespace GameCore::Cache::Lua::XP2

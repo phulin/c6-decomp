@@ -32,3 +32,27 @@ void IUnitRockBand::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b4750
+int32 IUnitRockBand::lGetAlbumSales(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Unit::RockBand::GetAlbumSales);
+}
+
+// Linux XP2 RVA 0x27b4720
+int32 IUnitRockBand::lGetRockBandLevel(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Unit::RockBand::GetRockBandLevel);
+}
+
+// Linux XP2 RVA 0x27b4730
+int32 IUnitRockBand::lIsMaxLevel(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Unit::RockBand::IsMaxLevel);
+}
+
+// Linux XP2 RVA 0x27b4740
+int32 IUnitRockBand::lIsMaxPromotions(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Unit::RockBand::IsMaxPromotions);
+}
+
+} // namespace GameCore::Cache::Lua

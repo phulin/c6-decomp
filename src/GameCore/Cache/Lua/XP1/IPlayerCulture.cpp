@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/Cache/Lua/XP1/IPlayerCulture.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -19,6 +20,15 @@ void IPlayerCulture::PushMethods(lua_State* L, int t) {
     GameCore::Cache::Lua::IPlayerCulture::PushMethods(L, t);
     hks_pushnamedcclosure(L, lGetPolicyToUnlock, 0, "lGetPolicyToUnlock", 0);
     lua_setfield(L, t, "GetPolicyToUnlock");
+}
+
+} // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280f240
+int32 IPlayerCulture::lGetPolicyToUnlock(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Culture::GetPolicyToUnlock);
 }
 
 } // namespace GameCore::Cache::Lua::XP1

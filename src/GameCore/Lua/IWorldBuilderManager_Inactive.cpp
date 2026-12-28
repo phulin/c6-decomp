@@ -19,3 +19,12 @@ void IWorldBuilderManager_Inactive::RegisterMembers(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d42100
+int32 IWorldBuilderManager_Inactive::lIsActive(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::WorldBuilder::Manager::IsActive);
+}
+
+} // namespace GameCore::Lua

@@ -58,3 +58,52 @@ void ICityCulturalIdentity::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27793f0
+int32 ICityCulturalIdentity::lGetConversionOutcome(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::GetConversionOutcome);
+}
+
+// Linux XP2 RVA 0x27793a0
+int32 ICityCulturalIdentity::lGetLoyalty(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::GetLoyalty);
+}
+
+// Linux XP2 RVA 0x2779420
+int32 ICityCulturalIdentity::lGetLoyaltyLevel(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::GetLoyaltyLevel);
+}
+
+// Linux XP2 RVA 0x27793c0
+int32 ICityCulturalIdentity::lGetLoyaltyPerTurn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::GetLoyaltyPerTurn);
+}
+
+// Linux XP2 RVA 0x27793d0
+int32 ICityCulturalIdentity::lGetLoyaltyPerTurnFromIdentityPressureRatio(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio);
+}
+
+// Linux XP2 RVA 0x27793b0
+int32 ICityCulturalIdentity::lGetMaxLoyalty(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::GetMaxLoyalty);
+}
+
+// Linux XP2 RVA 0x27793e0
+int32 ICityCulturalIdentity::lGetPotentialTransferPlayer(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::GetPotentialTransferPlayer);
+}
+
+// Linux XP2 RVA 0x2779400
+int32 ICityCulturalIdentity::lGetTurnsToConversion(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::GetTurnsToConversion);
+}
+
+// Linux XP2 RVA 0x2779410
+int32 ICityCulturalIdentity::lIsAlwaysFullyLoyal(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::CulturalIdentity::IsAlwaysFullyLoyal);
+}
+
+} // namespace GameCore::Cache::Lua

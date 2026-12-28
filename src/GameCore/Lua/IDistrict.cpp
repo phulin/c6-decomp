@@ -135,3 +135,17 @@ int32 IDistrict::lGetCity(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cabfe0
+int32 IDistrict::lGetMaxDamage(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::District::Instance::GetMaxDamage);
+}
+
+// Linux XP2 RVA 0x2cabff0
+int32 IDistrict::lGetYield(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::District::Instance::GetYield);
+}
+
+} // namespace GameCore::Lua

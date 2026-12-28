@@ -191,3 +191,27 @@ int32 IPlayerDiplomacy::lSetHasMet(lua_State* L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd8fe0
+int32 IPlayerDiplomacy::lDeclareWarOn(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::DeclareWarOn);
+}
+
+// Linux XP2 RVA 0x2cd9090
+int32 IPlayerDiplomacy::lIsVisibilitySourceActive(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::IsVisibilitySourceActive);
+}
+
+// Linux XP2 RVA 0x2cd90d0
+int32 IPlayerDiplomacy::lSendKudoTo(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::SendKudoTo);
+}
+
+// Linux XP2 RVA 0x2cd90e0
+int32 IPlayerDiplomacy::lSendWarningTo(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Player::Diplomacy::SendWarningTo);
+}
+
+} // namespace GameCore::Lua

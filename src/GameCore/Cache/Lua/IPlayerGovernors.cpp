@@ -70,3 +70,42 @@ void IPlayerGovernors::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a4440
+int32 IPlayerGovernors::lCanAppoint(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Governors::CanAppoint);
+}
+
+// Linux XP2 RVA 0x27a4450
+int32 IPlayerGovernors::lCanPromote(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Governors::CanPromote);
+}
+
+// Linux XP2 RVA 0x27a4470
+int32 IPlayerGovernors::lGetBaseTurnsUntilEstablished(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Governors::GetBaseTurnsUntilEstablished);
+}
+
+// Linux XP2 RVA 0x27a4430
+int32 IPlayerGovernors::lGetGovernorPoints(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Governors::GetGovernorPoints);
+}
+
+// Linux XP2 RVA 0x27a4460
+int32 IPlayerGovernors::lGetGovernorPointsSpent(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Governors::GetGovernorPointsSpent);
+}
+
+// Linux XP2 RVA 0x27a4480
+int32 IPlayerGovernors::lHasTitleBeenConsidered(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Governors::HasTitleBeenConsidered);
+}
+
+// Linux XP2 RVA 0x27a4490
+int32 IPlayerGovernors::lSetTitleConsidered(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Player::Governors::SetTitleConsidered);
+}
+
+} // namespace GameCore::Cache::Lua

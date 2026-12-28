@@ -46,3 +46,42 @@ void IGameReligion::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27965f0
+int32 IGameReligion::lGetMinimumFaithNextPantheon(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Religion::GetMinimumFaithNextPantheon);
+}
+
+// Linux XP2 RVA 0x2796590
+int32 IGameReligion::lHasBeenFounded(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Religion::HasBeenFounded);
+}
+
+// Linux XP2 RVA 0x27965a0
+int32 IGameReligion::lHasBeliefEachType(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Religion::HasBeliefEachType);
+}
+
+// Linux XP2 RVA 0x27965b0
+int32 IGameReligion::lIsInSomePantheon(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Religion::IsInSomePantheon);
+}
+
+// Linux XP2 RVA 0x27965c0
+int32 IGameReligion::lIsInSomeReligion(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Religion::IsInSomeReligion);
+}
+
+// Linux XP2 RVA 0x27965d0
+int32 IGameReligion::lIsNewTypeForReligion(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Religion::IsNewTypeForReligion);
+}
+
+// Linux XP2 RVA 0x27965e0
+int32 IGameReligion::lIsTooManyForReligion(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::Game::Religion::IsTooManyForReligion);
+}
+
+} // namespace GameCore::Cache::Lua

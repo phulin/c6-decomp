@@ -42,3 +42,37 @@ void ICityPower::PushMethods(lua_State* L, int t) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x277e820
+int32 ICityPower::lGetFreePower(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::Power::GetFreePower);
+}
+
+// Linux XP2 RVA 0x277e850
+int32 ICityPower::lGetMissingPower(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::Power::GetMissingPower);
+}
+
+// Linux XP2 RVA 0x277e840
+int32 ICityPower::lGetRequiredPower(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::Power::GetRequiredPower);
+}
+
+// Linux XP2 RVA 0x277e830
+int32 ICityPower::lGetTemporaryPower(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::Power::GetTemporaryPower);
+}
+
+// Linux XP2 RVA 0x277e860
+int32 ICityPower::lIsFullyPowered(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::Power::IsFullyPowered);
+}
+
+// Linux XP2 RVA 0x277e870
+int32 ICityPower::lIsFullyPoweredByActiveProject(lua_State * L) {
+    return BasicLuaMethod(L, &GameCore::Cache::City::Power::IsFullyPoweredByActiveProject);
+}
+
+} // namespace GameCore::Cache::Lua
