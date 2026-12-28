@@ -63,7 +63,8 @@ void UnitInEnemyTerritory::OnUnitMoved(
 bool UnitInEnemyTerritory::OnInitialize(const RequirementParameters& parameters) {
     const auto& subject = GetSubject();
     if (!subject->QueryInterface<IPlotInterface>() || !subject->TryQueryInterface<IUnitInterface>()) return true;
-    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
         // Linux XP2 RVA 0x24099f0
         [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
             OnUnitMoved(pUnit, from, to);

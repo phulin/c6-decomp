@@ -38,7 +38,8 @@ const char* CityLiberated::GetTypeName() {
 bool CityLiberated::OnInitialize(const RequirementParameters& parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
     m_onlyOwnersCity = arguments.GetBooleanValue("OnlyOwnersCity", true);
-    m_OnCityLiberatedHandle = parameters.GameEffects.GetSignals().OnCityLiberated.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityLiberatedHandle = signals.OnCityLiberated.Subscribe(
         // Linux XP2 RVA 0x2410b20
         [this](GameCore::PlayerTypes eLiberator, const GameCore::City::Instance* city) {
             OnCityLiberated(eLiberator, city);

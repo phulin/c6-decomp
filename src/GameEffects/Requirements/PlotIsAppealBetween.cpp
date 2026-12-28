@@ -35,7 +35,8 @@ bool PlotIsAppealBetween::PlotRequirement_OnInitialize(const GameEffects::Requir
     GameEffects::ArgumentProcessor arguments(parameters);
     m_iMinAppeal = arguments.GetNumericValue("MinimumAppeal", FixedPointT<8>(-1000)).AsInt();
     m_iMaxAppeal = arguments.GetNumericValue("MaximumAppeal", FixedPointT<8>(1000)).AsInt();
-    m_plotAppealEventHandle = parameters.GameEffects.GetSignals().OnPlotAppealChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_plotAppealEventHandle = signals.OnPlotAppealChanged.Subscribe(
         // Linux XP2 RVA 0x2406f50
         [this](const GameCore::Map::Plot::Instance * plot, int) {
             OnPlotAppealChanged(plot);

@@ -42,7 +42,8 @@ CityHasNationalPark::~CityHasNationalPark() {
 
 // Linux XP2 RVA 0x23765b0
 bool CityHasNationalPark::OnInitialize(const RequirementParameters& parameters) {
-    m_OnNationalParkBuiltHandle = parameters.GameEffects.GetSignals().OnNationalParkConstructed.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnNationalParkBuiltHandle = signals.OnNationalParkConstructed.Subscribe(
         // Linux XP2 RVA 0x23fe4d0
         [this](GameCore::PlayerTypes ePlayer, GameCore::PlotCoord kLocation) {
             OnNationalParkBuilt(ePlayer, kLocation);

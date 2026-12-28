@@ -39,7 +39,7 @@ bool PlayerMountainCities::OnInitialize(
     m_bBelowPercentage = args.GetBooleanValue("BelowPercentage", false);
     m_iDistanceToMountain = args.GetNumericValue("DistanceToMountain", FixedPointT<8>(2)).AsInt();
 
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
         // Linux XP2 RVA 0x2415790
         [this](GameCore::City::Instance * const & city, bool) {

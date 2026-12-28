@@ -20,7 +20,8 @@ bool GameClimateLevelAtLeast::OnInitialize(const GameEffects::RequirementParamet
     m_iClimateLevel = args.GetNumericValue("Amount", GameEffects::ArgumentNumeric(0x7fffffff)).AsInt();
     if (m_iClimateLevel == 0x7fffffff) return false;
 
-    m_OnGameTurnStarted = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnStarted = signals.OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x241a440
         [this](unsigned int) {
             OnTurnStarted();

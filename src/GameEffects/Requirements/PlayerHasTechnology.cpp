@@ -53,7 +53,8 @@ bool PlayerHasTechnology::OnInitialize(const GameEffects::RequirementParameters 
 
     if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER &&
         m_Technology != GameCore::TechTypes::NO_TECH) {
-        m_OnTechnologyResearchedEventHandle = parameters.GameEffects.GetSignals().OnTechnologyResearched.Subscribe(
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_OnTechnologyResearchedEventHandle = signals.OnTechnologyResearched.Subscribe(
             // Linux XP2 RVA 0x2403bf0
             [this](GameCore::Player::Instance* player, GameCore::TechTypes tech) {
                 OnTechnologyResearched(player, tech);

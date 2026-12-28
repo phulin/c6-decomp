@@ -39,7 +39,8 @@ const char* EspionageIntrusionDetected::GetTypeName() {
 
 // Linux XP2 RVA 0x23799f0
 bool EspionageIntrusionDetected::OnInitialize(const RequirementParameters& parameters) {
-    m_OnEspionageDetectedHandle = parameters.GameEffects.GetSignals().OnSpyDetected.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnEspionageDetectedHandle = signals.OnSpyDetected.Subscribe(
         // Linux XP2 RVA 0x23ff830
         [this](const GameCore::Player::Instance* pkDetectingPlayer, const GameCore::Player::Instance* pkSpyingPlayer) {
             OnEspionageDetected(pkDetectingPlayer, pkSpyingPlayer);

@@ -43,7 +43,8 @@ GameTurnMaxReached::~GameTurnMaxReached() {
 
 // Linux XP2 RVA 0x237a8a0
 bool GameTurnMaxReached::OnInitialize(const RequirementParameters& parameters) {
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x23ffc90
         [this](GameCore::Player::Instance* const&) {
             OnGameTurnIncremented();

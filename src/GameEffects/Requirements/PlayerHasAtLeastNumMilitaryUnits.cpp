@@ -37,7 +37,7 @@ bool PlayerHasAtLeastNumMilitaryUnits::OnInitialize(
     GameEffects::ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
 
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnUnitCreated = signals.OnUnitCreated.Subscribe(
         [this](GameCore::Unit::Instance * unit, const GameCore::City::Instance *) {
             OnUnitCreatedOrDestroyed(unit);

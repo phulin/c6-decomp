@@ -36,7 +36,8 @@ const char* PlayerIsSameReligion::GetTypeName() {
 
 // Linux XP2 RVA 0x23bf750
 bool PlayerIsSameReligion::OnInitialize(const RequirementParameters& parameters) {
-    m_OnCityConvertedHandle = parameters.GameEffects.GetSignals().OnCityConverted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityConvertedHandle = signals.OnCityConverted.Subscribe(
         // Linux XP2 RVA 0x2415040
         [this](
             const GameCore::Player::Instance* pkConvertingPlayer,

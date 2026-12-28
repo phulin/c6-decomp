@@ -54,7 +54,8 @@ const char* PlotResourceVisible::GetTypeName() {
 
 // Linux XP2 RVA 0x238fc90
 bool PlotResourceVisible::PlotRequirement_OnInitialize(const RequirementParameters& parameters) {
-    m_TileResourceVisibilityChangedEventHandle = parameters.GameEffects.GetSignals().OnTileResourceVisibilityChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_TileResourceVisibilityChangedEventHandle = signals.OnTileResourceVisibilityChanged.Subscribe(
         // Linux XP2 RVA 0x2407740
         [this](GameCore::Player::Instance* const& player, GameCore::ResourceTypes const& eResource) {
             OnTileResourceVisiblityChanged(player, eResource);

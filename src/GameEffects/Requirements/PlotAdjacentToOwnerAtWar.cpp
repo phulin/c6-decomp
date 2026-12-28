@@ -102,18 +102,22 @@ bool PlotAdjacentToOwnerAtWar::OnInitialize(const GameEffects::RequirementParame
     const auto* subjectPlot = subject->QueryInterface<IPlotInterface>();
     if (!contextPlayer || !subjectPlayer || !contextPlot || !subjectPlot) return false;
 
-    auto& signals = parameters.GameEffects.GetSignals();
     const auto* contextUnit = context->TryQueryInterface<IUnitInterface>();
     const auto* subjectUnit = subject->TryQueryInterface<IUnitInterface>();
     if (contextUnit || subjectUnit) {
-        m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnUnitMovedEventHandle = signals_.OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x24173f0
             [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
                    const GameCore::PlotCoord& to) {
                 OnUnitMoved(unit, from, to);
             });
+        }
     }
-    m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnWarDeclaredHandle = signals_.OnWarDeclared.Subscribe(
         // Linux XP2 RVA 0x24174d0
         [this](GameCore::Player::Instance* const& a,
                GameCore::Player::Instance* const& b,
@@ -121,12 +125,16 @@ bool PlotAdjacentToOwnerAtWar::OnInitialize(const GameEffects::RequirementParame
                bool) {
             OnWarDeclared(a, b, warType);
         });
-    m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnPeaceDeclaredHandle = signals_.OnPeaceDeclared.Subscribe(
         // Linux XP2 RVA 0x24175b0
         [this](GameCore::Player::Instance* const& a,
                GameCore::Player::Instance* const& b) {
             OnPeaceDeclared(a, b);
         });
+    }
     return true;
 }
 

@@ -45,7 +45,8 @@ bool CityHasGarrisonUnit::OnInitialize(const GameEffects::RequirementParameters 
         GameCore::Utilities::MakeHash(arguments.GetStringValue("MilitaryFormation", "").c_str()));
 
     if (GetSubject()->TryQueryInterface<GameEffects::ICityInterface>()) {
-        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x240f850
             [this](GameCore::Unit::Instance * unit, const GameCore::PlotCoord & from,
                    const GameCore::PlotCoord & to) {

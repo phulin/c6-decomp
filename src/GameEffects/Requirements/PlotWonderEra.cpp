@@ -59,12 +59,12 @@ bool PlotWonderEra::PlotRequirement_OnInitialize(const GameEffects::RequirementP
         if (era) m_EraAtMostIndex = static_cast<GameCore::EraTypes>(era->GetChronologyIndex());
     }
 
-    auto& signals = parameters.GameEffects.GetSignals();
     const auto onBuildingConstructed =
         // Linux XP2 RVA 0x24079e0
         [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, int, bool) {
             OnBuildingConstructed(city, building);
         };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnBuildingConstructedHandle = signals.OnBuildingConstructed.Subscribe(onBuildingConstructed);
 
     const auto onBuildingDestroyed =

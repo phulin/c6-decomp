@@ -43,7 +43,7 @@ bool CityHasXFeatureType::OnInitialize(const GameEffects::RequirementParameters 
     m_eFeatureType = static_cast<GameCore::FeatureTypes>(args.GetDefinitionIndex(
         "FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
 
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityConqueredHandle = signals.OnCityConquered.Subscribe(
         // Linux XP2 RVA 0x24101f0
         [this](GameCore::PlayerTypes ePlayer, const GameCore::City::Instance * city) {

@@ -38,7 +38,7 @@ bool PlayerCoastalCities::OnInitialize(
     m_iPercentage = args.GetNumericValue("Percentage", FixedPointT<8>(0)).AsInt();
     m_bBelowPercentage = args.GetBooleanValue("BelowPercentage", false);
 
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
         // Linux XP2 RVA 0x2411fb0
         [this](GameCore::City::Instance * const & city, bool) {

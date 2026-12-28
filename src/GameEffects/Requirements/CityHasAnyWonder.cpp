@@ -53,12 +53,13 @@ void CityHasAnyWonder::OnBuildingDestroyed(
 
 // Linux XP2 RVA 0x2375050
 bool CityHasAnyWonder::OnInitialize(const RequirementParameters& parameters) {
-    m_OnBuildingConstructedHandle = parameters.GameEffects.GetSignals().OnBuildingConstructed.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnBuildingConstructedHandle = signals.OnBuildingConstructed.Subscribe(
         // Linux XP2 RVA 0x23fda00
         [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& eBuilding, int, bool) {
             OnBuildingConstructed(city, eBuilding);
         });
-    m_OnBuildingDestroyedHandle = parameters.GameEffects.GetSignals().OnBuildingDestroyed.Subscribe(
+    m_OnBuildingDestroyedHandle = signals.OnBuildingDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fdae0
         [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& eBuilding, int, bool) {
             OnBuildingDestroyed(city, eBuilding);

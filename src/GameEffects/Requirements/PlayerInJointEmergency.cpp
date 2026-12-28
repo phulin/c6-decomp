@@ -29,13 +29,13 @@ bool PlayerInJointEmergency::OnInitialize(const GameEffects::RequirementParamete
     GameEffects::ArgumentProcessor arguments(parameters);
     m_bHostileOnly = arguments.GetBooleanValue("HostileOnly", false);
 
-    auto & signals = parameters.GameEffects.GetSignals();
     const auto onEmergencyStartOrEnd =
         // Linux XP2 RVA 0x241a8a0
         [this](GameCore::PlayerTypes target, GameCore::EmergencyTypes emergency,
                int extra) {
             OnEmergencyStartOrEnd(target, emergency, extra);
         };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnEmergencyStartHandle = signals.OnEmergencyStarted.Subscribe(onEmergencyStartOrEnd);
     m_OnEmergencyEndHandle = signals.OnEmergencyEnded.Subscribe(onEmergencyStartOrEnd);
     return true;

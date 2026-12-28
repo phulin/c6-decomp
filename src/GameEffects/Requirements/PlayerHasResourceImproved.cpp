@@ -32,7 +32,8 @@ bool PlayerHasResourceImproved::OnInitialize(const GameEffects::RequirementParam
     const GameEffects::ArgumentProcessor args(parameters);
     m_ResourceType = GameCore::ResourceTypes(args.GetDefinitionIndex(
         "ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
-    m_OnPlayerResourcesChanged = parameters.GameEffects.GetSignals().OnPlayerResourcesChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerResourcesChanged = signals.OnPlayerResourcesChanged.Subscribe(
         // Linux XP2 RVA 0x241a6e0
         [this](GameCore::Player::Instance * const& player, GameCore::ResourceTypes resource,
                GameCore::ResourceOwnershipTypes, int) {

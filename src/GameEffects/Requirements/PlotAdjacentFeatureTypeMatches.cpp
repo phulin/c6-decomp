@@ -64,11 +64,11 @@ bool PlotAdjacentFeatureTypeMatches::AdjacentPlotRequirement_OnInitialize(
         if (feature) m_CanBeAdded = !feature->IsNaturalWonder();
     }
 
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x2405780
     const auto onFeatureChanged = [this](const GameCore::Map::Plot::Instance*, GameCore::FeatureTypes feature) {
         OnFeaturePlacedOrRemoved(feature);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_FeaturePlacedEventHandle = signals.OnFeaturePlaced.Subscribe(onFeatureChanged);
     m_FeatureRemovedEventHandle = signals.OnFeatureRemoved.Subscribe(onFeatureChanged);
     return true;

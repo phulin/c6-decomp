@@ -49,11 +49,11 @@ bool PlotFeatureTypeMatches::PlotRequirement_OnInitialize(const RequirementParam
         if (feature) m_CanBeAdded = !feature->IsNaturalWonder();
     }
 
-    auto & signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x24063a0
     auto changed = [this](const GameCore::Map::Plot::Instance *, GameCore::FeatureTypes feature) {
         OnFeaturePlacedOrRemoved(feature);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_FeaturePlacedEventHandle = signals.OnFeaturePlaced.Subscribe(changed);
     m_FeatureRemovedEventHandle = signals.OnFeatureRemoved.Subscribe(changed);
     return true;

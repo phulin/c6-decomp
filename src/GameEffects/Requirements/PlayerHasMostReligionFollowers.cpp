@@ -40,7 +40,8 @@ const char* PlayerHasMostReligionFollowers::GetTypeName() {
 
 // Linux XP2 RVA 0x2384320
 bool PlayerHasMostReligionFollowers::OnInitialize(const RequirementParameters& parameters) {
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x24036b0
         [this](const int&) {
             OnGameTurnStarted();

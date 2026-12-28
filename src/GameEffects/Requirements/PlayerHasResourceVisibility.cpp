@@ -45,7 +45,8 @@ bool PlayerHasResourceVisibility::OnInitialize(const RequirementParameters& para
     ArgumentProcessor args(parameters);
     m_ResourceType = GameCore::ResourceTypes(
         args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
-    m_OnPlayerResourceVisibilityChanged = parameters.GameEffects.GetSignals().OnPlayerResourceVisibilityChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerResourceVisibilityChanged = signals.OnPlayerResourceVisibilityChanged.Subscribe(
         // Linux XP2 RVA 0x2403a30
         [this](GameCore::Player::Instance* const& player, GameCore::ResourceTypes resource) {
             OnPlayerResourceVisibilityChanged(player, resource);

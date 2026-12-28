@@ -37,7 +37,8 @@ bool CityTrainedUnits::GetItems(ModifierObjectReferenceList& items) {
 bool CityTrainedUnits::OnInitialize(const CollectionParameters& parameters) {
     auto* owner = GetOwner()->QueryInterface<ICityInterface>();
     if (!owner || !owner->GetCity()) return false;
-    m_OnUnitInitializedEventHandle = parameters.GameEffects.GetSignals().OnUnitInitialized.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitInitializedEventHandle = signals.OnUnitInitialized.Subscribe(
         // Linux XP2 RVA 0x240c370
         [owner, this](const GameCore::Unit::Instance* unit, const GameCore::City::Instance* city) {
             if (city && owner->GetCity() == city) SimpleCollection::AddItem(MakeObject(unit));

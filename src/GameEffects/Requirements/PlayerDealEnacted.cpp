@@ -39,7 +39,8 @@ const char* PlayerDealEnacted::GetTypeName() {
 
 // Linux XP2 RVA 0x237d0f0
 bool PlayerDealEnacted::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnDealEnacted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnDealEnacted.Subscribe(
         // Linux XP2 RVA 0x2400430
         [this](GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance& deal) {
             OnDealEnacted(a, b, deal);

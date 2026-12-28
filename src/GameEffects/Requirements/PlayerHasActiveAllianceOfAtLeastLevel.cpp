@@ -27,7 +27,7 @@ bool PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize(
     GameEffects::ArgumentProcessor arguments(parameters);
     m_Level = arguments.GetNumericValue("Level", FixedPointT<8>(0)).AsInt();
 
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnAllianceEndedHandle = signals.OnAllianceEnded.Subscribe(
         // Linux XP2 RVA 0x2413750
         [this](const GameCore::Player::Instance * player,

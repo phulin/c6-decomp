@@ -47,14 +47,23 @@ bool OpenBorders::OnInitialize(const GameEffects::RequirementParameters& paramet
         GameEffects::PlayerReference granterReference = const_cast<GameCore::Player::Instance*>(granter);
         OnOpenBordersEstablished(receiverReference, granterReference);
     };
-    m_OnEstablishedEventHandle = parameters.GameEffects.GetSignals().OnOpenBordersDeclared.Subscribe(changed);
-    m_OnEndedEventHandle = parameters.GameEffects.GetSignals().OnOpenBordersEnded.Subscribe(changed);
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnEstablishedEventHandle = signals_.OnOpenBordersDeclared.Subscribe(changed);
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnEndedEventHandle = signals_.OnOpenBordersEnded.Subscribe(changed);
+    }
     if (m_gracePeriod > 0) {
-        m_OnOwnerTurnStarted = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnOwnerTurnStarted = signals_.OnPlayerTurnStarted.Subscribe(
             // Linux XP2 RVA 0x23fff70
             [this, owner](GameEffects::PlayerReference player) {
                 if (static_cast<int>(player->GetID()) == owner) OnPlayerTurnStarted(player);
             });
+        }
     }
     return true;
 }

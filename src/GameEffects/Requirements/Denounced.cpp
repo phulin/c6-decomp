@@ -49,13 +49,14 @@ RequirementState Denounced::Test() {
 
 // Linux XP2 RVA 0x2379030
 bool Denounced::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayerDenouncedHandle = parameters.GameEffects.GetSignals().OnPlayerDenounced.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerDenouncedHandle = signals.OnPlayerDenounced.Subscribe(
         // Linux XP2 RVA 0x23ff490
         [this](const GameCore::Player::Instance* denouncer, const GameCore::Player::Instance* denouncee) {
             OnPlayerDenounced(const_cast<GameCore::Player::Instance*>(denouncer),
                 const_cast<GameCore::Player::Instance*>(denouncee));
         });
-    m_OnPlayerDenounceEndedHandle = parameters.GameEffects.GetSignals().OnDenounceEnded.Subscribe(
+    m_OnPlayerDenounceEndedHandle = signals.OnDenounceEnded.Subscribe(
         // Linux XP2 RVA 0x23ff580
         [this](const GameCore::Player::Instance* denouncer, const GameCore::Player::Instance* denouncee) {
             OnPlayerDenounceEnded(const_cast<GameCore::Player::Instance*>(denouncer),

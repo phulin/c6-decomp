@@ -32,7 +32,8 @@ bool PlayerFavorLead::OnInitialize(const GameEffects::RequirementParameters& par
     m_MinimumDelta = std::abs(
         args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(10)).AsInt());
     m_Ratio = args.GetNumericValue("Ratio", GameEffects::ArgumentNumeric(1.3f)).AsFloat();
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x241a600
         [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStart(player);

@@ -46,7 +46,8 @@ const char* PlotAdjacentFriendlyTerritory::GetTypeName() {
 
 // Linux XP2 RVA 0x23c4b00
 bool PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize(const RequirementParameters& parameters) {
-    m_PlotAnnexedEventHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_PlotAnnexedEventHandle = signals.OnPlotAnnexed.Subscribe(
         // Linux XP2 RVA 0x2417150
         [this](
             GameCore::PlayerTypes,

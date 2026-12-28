@@ -33,7 +33,8 @@ void CityHasXPopulation::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool CityHasXPopulation::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     const GameEffects::ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
-    m_OnCityPopulationChangedHandle = parameters.GameEffects.GetSignals().OnCityPopulationChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityPopulationChangedHandle = signals.OnCityPopulationChanged.Subscribe(
         // Linux XP2 RVA 0x2410500
         [this](const GameCore::City::Instance* city, int change) {
             OnCityPopulationChanged(city, change);

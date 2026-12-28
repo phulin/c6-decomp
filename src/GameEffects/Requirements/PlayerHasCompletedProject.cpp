@@ -44,7 +44,8 @@ bool PlayerHasCompletedProject::OnInitialize(const GameEffects::RequirementParam
 
     if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER &&
         m_Project != GameCore::ProjectTypes::NO_PROJECT) {
-        m_OnProjectAdvancedEventHandle = parameters.GameEffects.GetSignals().OnProjectAdvancedInCity.Subscribe(
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_OnProjectAdvancedEventHandle = signals.OnProjectAdvancedInCity.Subscribe(
             // Linux XP2 RVA 0x2401ac0
             [this](GameCore::City::Instance* city, GameCore::ProjectTypes project) {
                 if (city) OnProjectAdvanced(city->GetOwner(), project);

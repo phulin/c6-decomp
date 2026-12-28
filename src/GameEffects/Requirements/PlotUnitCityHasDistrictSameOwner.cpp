@@ -68,8 +68,7 @@ bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(
     bool initialized = false;
     const auto* plot = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
     if (plot && m_eDistrictType != static_cast<GameCore::DistrictTypes>(-1)) {
-        auto& signals = parameters.GameEffects.GetSignals();
-        m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
+        m_OnDistrictConstructedHandle = parameters.GameEffects.GetSignals().OnDistrictConstructed.Subscribe(
             // Linux XP2 RVA 0x2418e50
             [this](const GameCore::District::Instance* district, bool) {
                 OnDistrictUpdated(district);
@@ -78,10 +77,10 @@ bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(
         const auto changed = [this](const GameCore::District::Instance* district) {
             OnDistrictUpdated(district);
         };
-        m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+        m_OnDistrictDestroyedHandle = parameters.GameEffects.GetSignals().OnDistrictDestroyed.Subscribe(changed);
         if (m_bMustBeFunctioning) {
-            m_OnDistrictPillagedHandle = signals.OnDistrictPillaged.Subscribe(changed);
-            m_OnDistrictRepairedHandle = signals.OnDistrictRepaired.Subscribe(changed);
+            m_OnDistrictPillagedHandle = parameters.GameEffects.GetSignals().OnDistrictPillaged.Subscribe(changed);
+            m_OnDistrictRepairedHandle = parameters.GameEffects.GetSignals().OnDistrictRepaired.Subscribe(changed);
         }
         initialized = true;
     }

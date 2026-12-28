@@ -42,7 +42,8 @@ const char* PlayerHasHighestRankInAnyVictory::GetTypeName() {
 
 // Linux XP2 RVA 0x23bdd50
 bool PlayerHasHighestRankInAnyVictory::OnInitialize(const RequirementParameters& parameters) {
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x24146a0
         [this](GameCore::Player::Instance* const&) {
             OnGameTurnIncremented();

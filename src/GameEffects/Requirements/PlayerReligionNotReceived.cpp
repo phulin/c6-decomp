@@ -34,7 +34,8 @@ void PlayerReligionNotReceived::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool PlayerReligionNotReceived::OnInitialize(const RequirementParameters& parameters) {
     ArgumentProcessor args(parameters);
     m_foundingDelay = args.GetNumericValue("FoundingDelay", ArgumentNumeric(0)).AsInt();
-    m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityChangesReligionEventHandle = signals.OnCityChangesReligion.Subscribe(
         // Linux XP2 RVA 0x2404de0
         [this](GameCore::City::Instance* const& city, const GameCore::ReligionTypes& eBefore, const GameCore::ReligionTypes& eAfter) {
             OnCityChangedReligion(city, eBefore, eAfter);

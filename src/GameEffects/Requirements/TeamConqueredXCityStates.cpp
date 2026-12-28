@@ -46,21 +46,30 @@ const char* TeamConqueredXCityStates::GetTypeName() {
 bool TeamConqueredXCityStates::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     const GameEffects::ArgumentProcessor arguments(parameters);
     m_conqueredTriggerCount = arguments.GetNumericValue("CityStatesConquered", GameEffects::ArgumentNumeric(0));
-    m_OnCityConqueredEventHandle = parameters.GameEffects.GetSignals().OnCityConquered.Subscribe(
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnCityConqueredEventHandle = signals_.OnCityConquered.Subscribe(
         // Linux XP2 RVA 0x2407f80
         [this](GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
             OnCityConquered(previousOwner, city);
         });
-    m_OnCityCededEventHandle = parameters.GameEffects.GetSignals().OnCityCeded.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnCityCededEventHandle = signals_.OnCityCeded.Subscribe(
         // Linux XP2 RVA 0x2408060
         [this](GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
             OnCityCeded(previousOwner, city);
         });
-    m_OnCityReturnedEventHandle = parameters.GameEffects.GetSignals().OnCityReturned.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnCityReturnedEventHandle = signals_.OnCityReturned.Subscribe(
         // Linux XP2 RVA 0x2408140
         [this](GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
             OnCityReturned(previousOwner, city);
         });
+    }
     return true;
 }
 

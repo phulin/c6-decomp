@@ -41,11 +41,11 @@ bool PlayerHappinessLead::OnInitialize(const GameEffects::RequirementParameters&
     m_HappinessRatio = args.GetNumericValue(
         "HappinessRatio", GameEffects::ArgumentNumeric(0)).AsFloat();
 
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x24133b0
     auto changed = [this](GameCore::City::Instance* city, GameCore::BuildingTypes, int, bool) {
         if (city) OnCityChanged(city);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnBuildingConstructedHandle = signals.OnBuildingConstructed.Subscribe(changed);
     m_OnBuildingDestroyedHandle = signals.OnBuildingDestroyed.Subscribe(changed);
     // Linux XP2 RVA 0x2413490

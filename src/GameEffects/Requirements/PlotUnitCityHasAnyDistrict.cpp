@@ -60,14 +60,13 @@ bool PlotUnitCityHasAnyDistrict::OnInitialize(const GameEffects::RequirementPara
 
     const auto* unit = subject->TryQueryInterface<IUnitInterface>();
     if (unit) {
-        auto& signals = parameters.GameEffects.GetSignals();
-        m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
+        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x2418bb0
             [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
                    const GameCore::PlotCoord& to) {
                 OnUnitMoved(unit, from, to);
             });
-        m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
+        m_OnDistrictConstructedHandle = parameters.GameEffects.GetSignals().OnDistrictConstructed.Subscribe(
             // Linux XP2 RVA 0x2418c90
             [this](const GameCore::District::Instance* district, bool) {
                 OnDistrictUpdated(district);
@@ -76,10 +75,10 @@ bool PlotUnitCityHasAnyDistrict::OnInitialize(const GameEffects::RequirementPara
         auto changed = [this](const GameCore::District::Instance* district) {
             OnDistrictUpdated(district);
         };
-        m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+        m_OnDistrictDestroyedHandle = parameters.GameEffects.GetSignals().OnDistrictDestroyed.Subscribe(changed);
         if (m_bMustBeFunctioning) {
-            signals.OnDistrictPillaged.Subscribe(changed);
-            signals.OnDistrictRepaired.Subscribe(changed);
+            parameters.GameEffects.GetSignals().OnDistrictPillaged.Subscribe(changed);
+            parameters.GameEffects.GetSignals().OnDistrictRepaired.Subscribe(changed);
         }
     }
     return true;

@@ -42,7 +42,8 @@ void PlayerAttackedContinent::OnWarDeclared(
 
 // Linux XP2 RVA 0x23b7f30
 bool PlayerAttackedContinent::OnInitialize(const RequirementParameters& parameters) {
-    m_OnWarDeclaredHandle = parameters.GameEffects.GetSignals().OnWarDeclared.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
         // Linux XP2 RVA 0x2411df0
         [this](GameCore::Player::Instance* const& a, GameCore::Player::Instance* const& b, GameCore::WarTypes warType, bool) {
             OnWarDeclared(a, b, warType);

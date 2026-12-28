@@ -51,7 +51,8 @@ bool TeamDiplomaticVictory::OnInitialize(const GameEffects::RequirementParameter
     }
     if (m_Team == GameCore::TeamTypes::NO_TEAM) return false;
 
-    m_OnDiplomaticVPEarnedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnDiplomaticVPEarnedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x241aa60
         [this](GameCore::Player::Instance* player) {
             OnDiplomaticVPEarned(player->GetID());

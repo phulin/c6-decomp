@@ -50,7 +50,8 @@ bool PlotPropertyMatches::OnInitialize(const GameEffects::RequirementParameters&
     m_propertyKey = GameCore::Utilities::MakeHash(arguments.GetStringValue("PropertyName", "").c_str());
     m_propertyMinimum = arguments.GetNumericValue("PropertyMinimum", FixedPointT<8>(0)).AsInt();
 
-    m_PlotPropertyChangedEventHandle = parameters.GameEffects.GetSignals().OnPlotPropertyChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_PlotPropertyChangedEventHandle = signals.OnPlotPropertyChanged.Subscribe(
         // Linux XP2 RVA 0x2407140
         [this](GameCore::PlotCoord location, uint key, int changeType) {
             OnPlotPropertyChanged(location, key, changeType);

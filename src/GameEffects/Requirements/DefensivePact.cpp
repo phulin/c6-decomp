@@ -65,8 +65,9 @@ bool DefensivePact::OnInitialize(const RequirementParameters& parameters) {
         OnDefensivePactEstablished(const_cast<GameCore::Player::Instance*>(sender),
                 const_cast<GameCore::Player::Instance*>(sendee));
     };
-    m_OnEstablishedEventHandle = parameters.GameEffects.GetSignals().OnDefensivePactDeclared.Subscribe(changed);
-    m_OnEndedEventHandle = parameters.GameEffects.GetSignals().OnDefensivePactEnded.Subscribe(changed);
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnEstablishedEventHandle = signals.OnDefensivePactDeclared.Subscribe(changed);
+    m_OnEndedEventHandle = signals.OnDefensivePactEnded.Subscribe(changed);
     return true;
 }
 

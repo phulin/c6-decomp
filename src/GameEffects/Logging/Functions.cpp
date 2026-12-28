@@ -82,7 +82,7 @@ void LogMessage(const std::string& message) {
 
 // Linux XP2 RVA 0x2329cb0
 void CannotFindModifierDefinition(const std::string& modifierId) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Cannot find entry for Modifier <" << modifierId << ">.";
         LogWarning(message.str());
@@ -91,7 +91,7 @@ void CannotFindModifierDefinition(const std::string& modifierId) {
 
 // Linux XP2 RVA 0x232a140
 void CannotFindRequirementDefinition(const std::string& requirementId) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Cannot find entry for Requirement <" << requirementId << ">.";
         LogWarning(message.str());
@@ -100,7 +100,7 @@ void CannotFindRequirementDefinition(const std::string& requirementId) {
 
 // Linux XP2 RVA 0x232a5d0
 void CannotFindRequirementSetDefinition(const std::string& requirementSetId) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Cannot find entry for RequirementSet Definition <" << requirementSetId << ">.";
         LogWarning(message.str());

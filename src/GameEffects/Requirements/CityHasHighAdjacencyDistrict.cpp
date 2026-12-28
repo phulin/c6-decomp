@@ -42,7 +42,7 @@ bool CityHasHighAdjacencyDistrict::OnInitialize(const GameEffects::RequirementPa
     m_District = static_cast<GameCore::DistrictTypes>(args.GetDefinitionIndex(
         "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
 
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
         // Linux XP2 RVA 0x240fe70
         [this](const GameCore::District::Instance * district, bool) {

@@ -33,7 +33,8 @@ const char* PlayerIsCloseToVictory::GetTypeName() {
 
 // Linux XP2 RVA 0x2385f90
 bool PlayerIsCloseToVictory::OnInitialize(const RequirementParameters& parameters) {
-    m_OnOwnerTurnStart = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnOwnerTurnStart = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2404180
         [this](GameCore::Player::Instance* a) {
             OnTurnStart(a);

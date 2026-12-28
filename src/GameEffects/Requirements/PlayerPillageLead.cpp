@@ -38,7 +38,8 @@ bool PlayerPillageLead::OnInitialize(const GameEffects::RequirementParameters& p
         args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(5)).AsInt());
     m_Ratio = args.GetNumericValue(
         "Ratio", GameEffects::ArgumentNumeric(1.3f)).AsFloat();
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2416130
         [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStart(player);

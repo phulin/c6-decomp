@@ -40,7 +40,8 @@ PlayerHasDarkAge::~PlayerHasDarkAge() {
 
 // Linux XP2 RVA 0x23bcb10
 bool PlayerHasDarkAge::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayerDarkAgeChanged = parameters.GameEffects.GetSignals().OnPlayerDarkAgeChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerDarkAgeChanged = signals.OnPlayerDarkAgeChanged.Subscribe(
         // Linux XP2 RVA 0x2413ec0
         [this](GameCore::PlayerTypes player, bool active) {
             OnPlayerDarkAgeChanged(player, active);

@@ -66,12 +66,13 @@ void UnitInOwnerTerritory::OnPlotAnnexed(GameCore::Map::Plot::Instance * pkPlot)
 bool UnitInOwnerTerritory::OnInitialize(const RequirementParameters& parameters) {
     const auto& subject = GetSubject();
     if (!subject->QueryInterface<IPlotInterface>() || !subject->TryQueryInterface<IUnitInterface>()) return true;
-    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
         // Linux XP2 RVA 0x2409bb0
         [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
             OnUnitMoved(pUnit, from, to);
         });
-    m_PlotAnnexedEventHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(
+    m_PlotAnnexedEventHandle = signals.OnPlotAnnexed.Subscribe(
         // Linux XP2 RVA 0x2409cb0
         [this](
             GameCore::PlayerTypes,

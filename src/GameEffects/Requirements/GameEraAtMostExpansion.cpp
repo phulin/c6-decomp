@@ -51,7 +51,8 @@ bool GameEraAtMostExpansion::OnInitialize(const GameEffects::RequirementParamete
             static_cast<unsigned>(m_eraDefIndex)))
         m_maxGameEraChronIndex = definition->GetChronologyIndex();
 
-    m_OnGameEraChangedEventHandle = parameters.GameEffects.GetSignals().OnGameEraChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameEraChangedEventHandle = signals.OnGameEraChanged.Subscribe(
         // Linux XP2 RVA 0x2411300
         [this](GameCore::EraTypes oldEra, GameCore::EraTypes era) {
             OnGameEraChanged(oldEra, era);

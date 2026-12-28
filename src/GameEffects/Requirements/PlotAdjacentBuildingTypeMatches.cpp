@@ -69,12 +69,12 @@ bool PlotAdjacentBuildingTypeMatches::AdjacentPlotRequirement_OnInitialize(
         "BuildingType", buildingDefinitions, -1));
     if (m_eBuildingType == static_cast<GameCore::BuildingTypes>(-1)) return false;
 
-    auto& signals = parameters.GameEffects.GetSignals();
     const auto onBuildingChanged =
         // Linux XP2 RVA 0x24055c0
         [this](GameCore::City::Instance*, GameCore::BuildingTypes building, int, bool) {
             OnBuildingChanged(building);
         };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_BuildingConstructedEventHandle = signals.OnBuildingConstructed.Subscribe(onBuildingChanged);
     m_BuildingDestroyedEventHandle = signals.OnBuildingDestroyed.Subscribe(onBuildingChanged);
 

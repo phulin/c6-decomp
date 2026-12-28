@@ -42,7 +42,7 @@ bool CityHasGovernorWithXTitles::OnInitialize(
     const GameEffects::ArgumentProcessor args(parameters);
     m_Established = args.GetBooleanValue("Established", true);
     m_Amount = args.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnGovernorEstablished = signals.OnGovernorEstablished.Subscribe(
         // Linux XP2 RVA 0x240fbd0
         [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {

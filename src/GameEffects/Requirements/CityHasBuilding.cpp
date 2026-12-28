@@ -42,21 +42,30 @@ bool CityHasBuilding::OnInitialize(const GameEffects::RequirementParameters& par
     m_BuildingType = GameCore::BuildingTypes(
         arguments.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
 
-    m_OnBuildingConstructedHandle = parameters.GameEffects.GetSignals().OnBuildingConstructed.Subscribe(
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnBuildingConstructedHandle = signals_.OnBuildingConstructed.Subscribe(
         // Linux XP2 RVA 0x23fdbc0
         [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, int, bool) {
             OnBuildingChanged(city, building);
         });
-    m_OnBuildingDestroyedHandle = parameters.GameEffects.GetSignals().OnBuildingDestroyed.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnBuildingDestroyedHandle = signals_.OnBuildingDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fdca0
         [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, int, bool) {
             OnBuildingChanged(city, building);
         });
-    m_OnBuildingPillagedHandle = parameters.GameEffects.GetSignals().OnBuildingPillageChanged.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnBuildingPillagedHandle = signals_.OnBuildingPillageChanged.Subscribe(
         // Linux XP2 RVA 0x23fdd80
         [this](const GameCore::City::Instance* city, const GameCore::BuildingTypes& building, bool) {
             OnBuildingChanged(city, building);
         });
+    }
     return true;
 }
 

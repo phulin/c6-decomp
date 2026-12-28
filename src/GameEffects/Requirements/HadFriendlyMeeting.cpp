@@ -48,7 +48,8 @@ RequirementState HadFriendlyMeeting::Test() {
 
 // Linux XP2 RVA 0x237aae0
 bool HadFriendlyMeeting::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayersMetHandle = parameters.GameEffects.GetSignals().OnPlayersMet.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayersMetHandle = signals.OnPlayersMet.Subscribe(
         // Linux XP2 RVA 0x23ffd70
         [this](GameCore::Player::Instance* playerA, GameCore::Player::Instance* playerB) {
             OnPlayersMet(playerA, playerB);

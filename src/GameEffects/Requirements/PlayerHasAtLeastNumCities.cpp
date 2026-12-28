@@ -38,12 +38,12 @@ bool PlayerHasAtLeastNumCities::OnInitialize(
     GameEffects::ArgumentProcessor arguments(parameters);
     m_iNumCities = arguments.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
 
-    auto & signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x2413a50
     const auto onCityOccupied = [this](GameCore::PlayerTypes oldOwner,
                                        const GameCore::City::Instance * city) {
         OnCityOccupied(oldOwner, city);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityOccupiedHandle = signals.OnCityOccupied.Subscribe(onCityOccupied);
     m_OnLastCityOccupiedHandle = signals.OnLastCityOccupied.Subscribe(onCityOccupied);
     m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(

@@ -46,11 +46,11 @@ bool AllTeams::GetItems(ModifierObjectReferenceList& items) {
 
 // Linux XP2 RVA 0x233ef60
 bool AllTeams::OnInitialize(const CollectionParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x23fa580
     auto changed = [this](const GameCore::Player::Instance*) {
         OnPlayerRemovedFromOrAddedToGame();
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(changed);
     m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(changed);
     m_OnPlayerRevivedEventHandle = signals.OnPlayerRevived.Subscribe(changed);

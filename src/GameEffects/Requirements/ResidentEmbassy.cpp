@@ -65,8 +65,9 @@ bool ResidentEmbassy::OnInitialize(const RequirementParameters& parameters) {
         OnResidentEmbassyEstablished(const_cast<GameCore::Player::Instance*>(sender),
                 const_cast<GameCore::Player::Instance*>(sendee));
     };
-    m_OnEstablishedEventHandle = parameters.GameEffects.GetSignals().OnEmbassyEstablished.Subscribe(changed);
-    m_OnEndedEventHandle = parameters.GameEffects.GetSignals().OnEmbassyEnded.Subscribe(changed);
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnEstablishedEventHandle = signals.OnEmbassyEstablished.Subscribe(changed);
+    m_OnEndedEventHandle = signals.OnEmbassyEnded.Subscribe(changed);
     return true;
 }
 

@@ -43,7 +43,8 @@ bool CityHasFullLoyalty::OnInitialize(const RequirementParameters& parameters) {
     auto changed = [weak](const GameCore::City::Instance* city) {
         if (const auto self = weak.lock()) self->OnCityLoyaltyScoreChanged(city);
     };
-    m_OnCityLoyaltyScoreChangedHandle = parameters.GameEffects.GetSignals().OnCityLoyaltyScoreChanged.Subscribe(changed);
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityLoyaltyScoreChangedHandle = signals.OnCityLoyaltyScoreChanged.Subscribe(changed);
     return true;
 }
 

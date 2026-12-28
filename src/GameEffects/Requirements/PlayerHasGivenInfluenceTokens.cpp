@@ -29,7 +29,8 @@ void PlayerHasGivenInfluenceTokens::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool PlayerHasGivenInfluenceTokens::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     m_MinimumTokens = args.GetNumericValue("MinimumTokens", 0).AsInt();
-    m_OnPlayerGaveInfluenceTokenEventHandle = parameters.GameEffects.GetSignals().OnPlayerGaveInfluenceToken.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerGaveInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
         [this](GameCore::Player::Instance * const & givingPlayer,
             GameCore::Player::Instance * const & recipientPlayer,
             int,

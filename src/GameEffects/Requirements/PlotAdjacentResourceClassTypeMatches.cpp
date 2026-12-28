@@ -55,10 +55,10 @@ bool PlotAdjacentResourceClassTypeMatches::AdjacentPlotRequirement_OnInitialize(
     GameEffects::ArgumentProcessor arguments(parameters);
     m_ResourceClassType = arguments.GetStringValue("ResourceClassType", "");
 
-    auto& signals = parameters.GameEffects.GetSignals();
     const auto onResourceHarvested = [this](const GameCore::Map::Plot::Instance*, GameCore::ResourceTypes resource) {
         OnResourceHarvested(resource);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_ResourceChangedEventHandle = signals.OnResourceHarvested.Subscribe(onResourceHarvested);
     return true;
 }

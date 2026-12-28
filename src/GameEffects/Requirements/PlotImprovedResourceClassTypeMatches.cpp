@@ -70,13 +70,13 @@ bool PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize(
     GameEffects::ArgumentProcessor args(parameters);
     m_ResourceClassType = args.GetStringValue("ResourceClassType", "");
 
-    auto& signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlotImprovedResourceClassTypeMatches> weak =
         std::static_pointer_cast<PlotImprovedResourceClassTypeMatches>(shared_from_this());
     auto onResourceHarvested = [weak](const GameCore::Map::Plot::Instance* plot,
                                       GameCore::ResourceTypes) {
         if (const auto self = weak.lock()) self->OnResourceChangedConst(plot);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_ResourceHarvestedHandle = signals.OnResourceHarvested.Subscribe(onResourceHarvested);
 
     auto onTileResourceVisibilityChanged =

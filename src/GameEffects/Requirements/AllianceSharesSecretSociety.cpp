@@ -36,11 +36,11 @@ AllianceSharesSecretSociety::~AllianceSharesSecretSociety() {
 
 // Linux XP2 RVA 0x23afdc0
 bool AllianceSharesSecretSociety::OnInitialize(const RequirementParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x240f250
     const auto changed = [this](GameCore::PlayerTypes player, GameCore::SecretSocietyTypes eSecretSociety) {
         OnSecretSocietyChanged(player, eSecretSociety);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnSecretSocietyJoinedHandle = signals.OnPlayerJoinedSecretSociety.Subscribe(changed);
     m_OnSecretSocietyLeftHandle = signals.OnPlayerLeftSecretSociety.Subscribe(changed);
     return true;

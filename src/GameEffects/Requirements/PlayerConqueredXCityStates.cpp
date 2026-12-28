@@ -42,7 +42,8 @@ const char* PlayerConqueredXCityStates::GetTypeName() {
 bool PlayerConqueredXCityStates::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     m_conqueredTriggerCount = args.GetNumericValue("CityStatesConquered", GameEffects::ArgumentNumeric(0));
-    m_OnCityConqueredEventHandle = parameters.GameEffects.GetSignals().OnCityConquered.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityConqueredEventHandle = signals.OnCityConquered.Subscribe(
         // Linux XP2 RVA 0x2400350
         [this](GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
             OnCityConquered(previousOwner, city);

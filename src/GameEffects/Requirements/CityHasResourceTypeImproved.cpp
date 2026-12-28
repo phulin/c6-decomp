@@ -58,18 +58,18 @@ bool CityHasResourceTypeImproved::OnInitialize(const GameEffects::RequirementPar
                GameCore::ResourceOwnershipTypes, int) {
             OnPlayerResourcesChanged(player, resource);
         });
-    m_OnPlotAnnexedHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(
+    m_OnPlotAnnexedHandle = signals.OnPlotAnnexed.Subscribe(
         // Linux XP2 RVA 0x23fe6d0
         [this](GameCore::PlayerTypes, GameCore::City::Instance*, GameCore::Map::Plot::Instance* plot,
                GameCore::Player::CityID) {
             OnPlotChanged(plot);
         });
-    m_OnCityBuiltHandle = parameters.GameEffects.GetSignals().OnCityBuilt.Subscribe(
+    m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
         // Linux XP2 RVA 0x23fe7b0
         [this](GameCore::City::Instance* const& city, bool) {
             OnCityChanged(city);
         });
-    m_OnCityDestroyedHandle = parameters.GameEffects.GetSignals().OnCityDestroyed.Subscribe(
+    m_OnCityDestroyedHandle = signals.OnCityDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fe890
         [this](GameCore::City::Instance* const& city) {
             OnCityChanged(city);

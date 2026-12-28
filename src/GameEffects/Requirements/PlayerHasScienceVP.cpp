@@ -40,7 +40,8 @@ bool PlayerHasScienceVP::OnInitialize(const RequirementParameters& parameters) {
 
     m_PlayerId = view->GetPlayer()->GetID();
     if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER) {
-        m_OnScienceVPEarnedEventHandle = parameters.GameEffects.GetSignals().OnScienceVPChanged.Subscribe(
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_OnScienceVPEarnedEventHandle = signals.OnScienceVPChanged.Subscribe(
             // Linux XP2 RVA 0x241a7c0
             [this](GameCore::PlayerTypes player) {
                 OnScienceVPEarned(player);

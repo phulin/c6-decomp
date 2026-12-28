@@ -48,11 +48,11 @@ bool TeamPlayers::GetItems(ModifierObjectReferenceList& items) {
 
 // Linux XP2 RVA 0x2342d90
 bool TeamPlayers::OnInitialize(const CollectionParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x23fc720
     auto changed = [this](const GameCore::Player::Instance*) {
         OnPlayerRemovedFromOrAddedToGame();
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(changed);
     m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(changed);
     m_OnPlayerRevivedEventHandle = signals.OnPlayerRevived.Subscribe(changed);

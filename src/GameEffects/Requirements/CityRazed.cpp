@@ -50,7 +50,8 @@ RequirementState CityRazed::Test() {
 bool CityRazed::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
     m_onlyOwnersCity = arguments.GetBooleanValue("OnlyOwnersCity", true);
-    m_OnCityRazedHandle = parameters.GameEffects.GetSignals().OnCityRazed.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityRazedHandle = signals.OnCityRazed.Subscribe(
         [this](GameCore::PlayerTypes eOwnerBeforeOccupation, GameCore::City::Instance * city) {
             OnCityRazed(eOwnerBeforeOccupation, city);
         });

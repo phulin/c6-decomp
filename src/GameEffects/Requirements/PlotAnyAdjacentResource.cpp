@@ -23,7 +23,6 @@ void PlotAnyAdjacentResource::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23c5690
 bool PlotAnyAdjacentResource::AdjacentPlotRequirement_OnInitialize(
     const GameEffects::RequirementParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlotAnyAdjacentResource> weak =
         std::static_pointer_cast<PlotAnyAdjacentResource>(shared_from_this());
 
@@ -44,6 +43,7 @@ bool PlotAnyAdjacentResource::AdjacentPlotRequirement_OnInitialize(
             if (auto self = weak.lock()) self->OnResourceChangedConst(plot);
         };
 
+    auto& signals = parameters.GameEffects.GetSignals();
     m_PlotAnnexedHandle = signals.OnPlotAnnexed.Subscribe(plotAnnexed);
     m_ResourceHarvestedHandle = signals.OnResourceHarvested.Subscribe(resourceHarvested);
     m_PlayerResourcesPlotVisibilityChangedHandle =

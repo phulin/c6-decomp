@@ -62,12 +62,12 @@ bool PlayerDistrictThreshold::OnInitialize(const GameEffects::RequirementParamet
     m_iMinNumberDistricts = args.GetNumericValue(
         "MinDistrictsNeeded", FixedPointT<8>(3)).AsInt();
 
-    auto & signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlayerDistrictThreshold> city_built_weak =
         std::static_pointer_cast<PlayerDistrictThreshold>(shared_from_this());
     auto city_built = [city_built_weak](GameCore::City::Instance * city, bool) {
         if (auto self = city_built_weak.lock()) self->OnCityBuilt(city);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityBuilt = signals.OnCityBuilt.Subscribe(city_built);
 
     std::weak_ptr<PlayerDistrictThreshold> city_destroyed_weak =

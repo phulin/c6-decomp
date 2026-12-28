@@ -43,7 +43,8 @@ void PlayerHasEnvoyWithEmergencyPlayer::OnPlayerTurnStart(const GameEffects::Pla
 
 // Linux XP2 RVA 0x23bd060
 bool PlayerHasEnvoyWithEmergencyPlayer::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2414080
         [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStart(player);

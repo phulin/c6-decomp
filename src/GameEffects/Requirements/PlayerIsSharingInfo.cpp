@@ -45,7 +45,6 @@ const char* PlayerIsSharingInfo::GetTypeName() {
 bool PlayerIsSharingInfo::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     m_bSharingInfoWell = args.GetBooleanValue("SharingInfoWell", true);
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x2415200
     const auto callback = [this](const GameCore::Player::Instance* first,
                                  const GameCore::Player::Instance* second) {
@@ -53,6 +52,7 @@ bool PlayerIsSharingInfo::OnInitialize(const GameEffects::RequirementParameters&
         GameEffects::PlayerReference granter = const_cast<GameCore::Player::Instance*>(second);
         OnUpdate(receiver, granter);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnOpenBordersEstablished = signals.OnOpenBordersDeclared.Subscribe(callback);
     m_OnOpenBordersEnded = signals.OnOpenBordersEnded.Subscribe(callback);
     m_OnDelegationEstablished = signals.OnDelegationEstablished.Subscribe(callback);

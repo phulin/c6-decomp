@@ -43,11 +43,11 @@ bool AlliancePlayers::GetItems(ModifierObjectReferenceList& items) {
 
 // Linux XP2 RVA 0x239a0a0
 bool AlliancePlayers::OnInitialize(const CollectionParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x240b4c0
     auto changed = [this](GameCore::Player::Instance* player) {
         OnPlayerRemovedFromOrAddedToGame(player);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(changed);
     m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(changed);
     return true;

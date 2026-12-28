@@ -44,7 +44,8 @@ const char* PlayerHasGoldenHordeVictory::GetTypeName() {
 
 // Linux XP2 RVA 0x23825d0
 bool PlayerHasGoldenHordeVictory::OnInitialize(const RequirementParameters& parameters) {
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2402400
         [this](const int&) {
             OnGameTurnStarted();

@@ -56,7 +56,8 @@ bool PlotNearCapital::PlotRequirement_OnInitialize(const GameEffects::Requiremen
 
     if (!GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()) return false;
 
-    m_PlayerCapitalChanged = parameters.GameEffects.GetSignals().OnCapitalCityChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_PlayerCapitalChanged = signals.OnCapitalCityChanged.Subscribe(
         // Linux XP2 RVA 0x2407030
         [this](const GameCore::City::Instance* city) {
             OnCapitalCityChanged(city);

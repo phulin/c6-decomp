@@ -31,7 +31,8 @@ void PlayerCompetingMinors::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool PlayerCompetingMinors::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     m_PercentCompeting = args.GetNumericValue("PercentCompeting", 0).AsInt();
-    m_OnPlayerGaveInfluenceToken = parameters.GameEffects.GetSignals().OnPlayerGaveInfluenceToken.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerGaveInfluenceToken = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x2412250
         [this](
             GameCore::Player::Instance* const& a,

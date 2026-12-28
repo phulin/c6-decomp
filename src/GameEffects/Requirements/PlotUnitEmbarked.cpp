@@ -43,7 +43,8 @@ const char* PlotUnitEmbarked::GetTypeName() {
 
 // Linux XP2 RVA 0x23c8dc0
 bool PlotUnitEmbarked::PlotRequirement_OnInitialize(const RequirementParameters& parameters) {
-    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
         // Linux XP2 RVA 0x2419010
         [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
             OnUnitMoved(pUnit, from, to);

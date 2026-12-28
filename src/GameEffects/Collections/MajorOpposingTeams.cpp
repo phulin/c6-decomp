@@ -55,11 +55,11 @@ bool MajorOpposingTeams::OnInitialize(const CollectionParameters& parameters) {
     auto* team = owner->QueryInterface<ITeamInterface>();
     if (!team) return false;
     m_eTeam = team->GetTeam();
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x23fb060
     auto changed = [this](const GameCore::Player::Instance* player) {
         OnPlayerRemovedFromOrAddedToGame(player);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(changed);
     m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(changed);
     m_OnPlayerRevivedEventHandle = signals.OnPlayerRevived.Subscribe(changed);

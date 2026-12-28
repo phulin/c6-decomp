@@ -53,22 +53,31 @@ bool PlayerHasFeature::OnInitialize(const GameEffects::RequirementParameters& pa
         "FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
 
     if (m_Feature != GameCore::FeatureTypes::NO_FEATURE && m_PlayerId != GameCore::PlayerTypes::NO_PLAYER) {
-        m_OnFeaturePlacedHandle = parameters.GameEffects.GetSignals().OnFeaturePlaced.Subscribe(
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnFeaturePlacedHandle = signals_.OnFeaturePlaced.Subscribe(
             // Linux XP2 RVA 0x2402120
             [this](GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
                 OnFeatureChanged(plot, feature);
             });
-        m_OnFeatureRemovedHandle = parameters.GameEffects.GetSignals().OnFeatureRemoved.Subscribe(
+        }
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnFeatureRemovedHandle = signals_.OnFeatureRemoved.Subscribe(
             // Linux XP2 RVA 0x2402200
             [this](GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
                 OnFeatureChanged(plot, feature);
             });
-        m_OnPlotAnnexedHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(
+        }
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnPlotAnnexedHandle = signals_.OnPlotAnnexed.Subscribe(
             // Linux XP2 RVA 0x2402300
             [this](GameCore::PlayerTypes, GameCore::City::Instance*, GameCore::Map::Plot::Instance* plot,
                    GameCore::Player::CityID) {
                 OnFeatureChanged(plot, plot->GetFeatureType());
             });
+        }
     }
     return true;
 }

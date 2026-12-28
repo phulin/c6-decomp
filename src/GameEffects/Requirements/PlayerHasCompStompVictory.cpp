@@ -46,16 +46,22 @@ const char* PlayerHasCompStompVictory::GetTypeName() {
 
 // Linux XP2 RVA 0x23806c0
 bool PlayerHasCompStompVictory::OnInitialize(const RequirementParameters& parameters) {
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals_.OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x24017c0
         [this](const int&) {
             OnGameTurnStarted();
         });
-    m_OnCityConqueredEventHandle = parameters.GameEffects.GetSignals().OnCityConquered.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnCityConqueredEventHandle = signals_.OnCityConquered.Subscribe(
         // Linux XP2 RVA 0x24018a0
         [this](GameCore::PlayerTypes, const GameCore::City::Instance*) {
             OnCityConquered();
         });
+    }
     return true;
 }
 

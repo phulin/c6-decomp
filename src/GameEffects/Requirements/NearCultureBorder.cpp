@@ -47,7 +47,8 @@ bool NearCultureBorder::OnInitialize(const GameEffects::RequirementParameters & 
     m_NumberUnits = args.GetNumericValue("NumUnits", GameEffects::ArgumentNumeric(3)).AsInt();
     m_iNumberOfTurnsToIgnoreTroopsAfterLiberation = args.GetNumericValue(
         "TurnsToIgnoreLiberatorTroops", GameEffects::ArgumentNumeric(10)).AsInt();
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x24115a0
         [this](GameCore::Player::Instance * const & player) {
             OnPlayerTurnStart(player);

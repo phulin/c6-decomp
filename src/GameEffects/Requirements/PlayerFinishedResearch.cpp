@@ -39,16 +39,22 @@ bool PlayerFinishedResearch::OnInitialize(const GameEffects::RequirementParamete
     m_TechCivicDifferential = args.GetNumericValue(
         "TechCivicDifferential", FixedPointT<8>(0)).AsInt();
 
-    m_OnTechnologyResearchedHandle = parameters.GameEffects.GetSignals().OnTechnologyResearched.Subscribe(
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnTechnologyResearchedHandle = signals_.OnTechnologyResearched.Subscribe(
         // Linux XP2 RVA 0x2400b30
         [this](GameCore::Player::Instance * player, GameCore::TechTypes tech) {
             if (player) OnTechnologyResearched(player, tech);
         });
-    m_OnCivicCulturevatedHandle = parameters.GameEffects.GetSignals().OnCivicCulturevated.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnCivicCulturevatedHandle = signals_.OnCivicCulturevated.Subscribe(
         // Linux XP2 RVA 0x2400c10
         [this](GameCore::Player::Instance * player, GameCore::CivicTypes civic) {
             if (player) OnCivicCulturevated(player, civic);
         });
+    }
     return true;
 }
 

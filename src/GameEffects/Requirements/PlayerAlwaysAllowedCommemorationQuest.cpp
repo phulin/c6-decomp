@@ -53,7 +53,8 @@ PlayerAlwaysAllowedCommemorationQuest::~PlayerAlwaysAllowedCommemorationQuest() 
 
 // Linux XP2 RVA 0x23b7190
 bool PlayerAlwaysAllowedCommemorationQuest::OnInitialize(const RequirementParameters& parameters) {
-    m_OnCommemorationBegun = parameters.GameEffects.GetSignals().OnCommemorationBegun.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCommemorationBegun = signals.OnCommemorationBegun.Subscribe(
         // Linux XP2 RVA 0x24117d0
         [this](GameCore::CommemorationTypes eCommemoration, GameCore::PlayerTypes ePlayer) {
             OnCommemorationBegun(eCommemoration, ePlayer);

@@ -40,7 +40,8 @@ PlayerHasGoldenAge::~PlayerHasGoldenAge() {
 
 // Linux XP2 RVA 0x23bd560
 bool PlayerHasGoldenAge::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayerGoldenAgeChanged = parameters.GameEffects.GetSignals().OnPlayerGoldenAgeChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerGoldenAgeChanged = signals.OnPlayerGoldenAgeChanged.Subscribe(
         // Linux XP2 RVA 0x2414240
         [this](GameCore::PlayerTypes player, bool active) {
             OnPlayerGoldenAgeChanged(player, active);

@@ -48,7 +48,8 @@ void UnitIsLevied::OnUnitChanged(GameCore::Unit::Instance *) {
 // Linux XP2 RVA 0x23f4390
 bool UnitIsLevied::OnInitialize(const RequirementParameters& parameters) {
     if (!GetSubject()->TryQueryInterface<IUnitInterface>()) return true;
-    m_OnUnitLeviedEventHandle = parameters.GameEffects.GetSignals().OnUnitLevied.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitLeviedEventHandle = signals.OnUnitLevied.Subscribe(
         // Linux XP2 RVA 0x241ab50
         [this](GameCore::Unit::Instance* pUnit) {
             OnUnitChanged(pUnit);

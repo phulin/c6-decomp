@@ -47,10 +47,10 @@ bool UnitPlotHasNationalPark::OnInitialize(const GameEffects::RequirementParamet
     m_MinDistance = arguments.GetNumericValue("MinDistance", FixedPointT<8>(1)).AsInt();
     m_MaxDistance = arguments.GetNumericValue("MaxDistance", FixedPointT<8>(1)).AsInt();
 
-    auto& signals = parameters.GameEffects.GetSignals();
     auto onNationalParkChanged = [this](GameCore::PlayerTypes player, GameCore::PlotCoord plot) {
         OnNationalParkBuiltOrDestroyed(player, plot);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_NationalParkConstructedEventHandle = signals.OnNationalParkConstructed.Subscribe(
         // Linux XP2 RVA 0x241ac60
         onNationalParkChanged);

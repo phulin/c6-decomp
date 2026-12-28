@@ -31,8 +31,9 @@ void PlayerIsAtPeace::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool PlayerIsAtPeace::OnInitialize(const RequirementParameters& parameters) {
     ArgumentProcessor arguments(parameters);
     m_minNumberTurns = arguments.GetNumericValue("Min Turns", -1).AsInt();
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnWarDeclaredHandle = signals_.OnWarDeclared.Subscribe(
         // Linux XP2 RVA 0x2414940
         [this](GameCore::Player::Instance* const& a,
                GameCore::Player::Instance* const& b,
@@ -40,19 +41,29 @@ bool PlayerIsAtPeace::OnInitialize(const RequirementParameters& parameters) {
                bool) {
             OnWarDeclared(a, b, warType);
         });
+    }
     // Linux XP2 RVA 0x2414a20
     const auto changed = [this](GameCore::Player::Instance* const& a,
                                 GameCore::Player::Instance* const& b) {
         OnPeaceDeclared(a, b);
     };
-    m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(changed);
-    m_OnPlayerMetHandle = signals.OnPlayersMet.Subscribe(changed);
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnPeaceDeclaredHandle = signals_.OnPeaceDeclared.Subscribe(changed);
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnPlayerMetHandle = signals_.OnPlayersMet.Subscribe(changed);
+    }
     if (m_minNumberTurns > 0)
-        m_OnPlayerTurnStartedHandle = signals.OnPlayerTurnStarted.Subscribe(
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnPlayerTurnStartedHandle = signals_.OnPlayerTurnStarted.Subscribe(
             // Linux XP2 RVA 0x2414b00
             [this](GameCore::Player::Instance* const& player) {
                 OnTurnStarted(player);
             });
+        }
     return true;
 }
 

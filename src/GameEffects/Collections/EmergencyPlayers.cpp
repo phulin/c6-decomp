@@ -53,11 +53,11 @@ bool EmergencyPlayers::GetItems(ModifierObjectReferenceList& items) {
 
 // Linux XP2 RVA 0x239ce00
 bool EmergencyPlayers::OnInitialize(const CollectionParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x240cb10
     auto changed = [this](GameCore::Player::Instance* player) {
         OnPlayerRemovedFromOrAddedToGame(player);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(changed);
     m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(changed);
     return true;

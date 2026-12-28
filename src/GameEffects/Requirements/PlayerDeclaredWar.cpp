@@ -38,7 +38,7 @@ bool PlayerDeclaredWar::OnInitialize(const GameEffects::RequirementParameters & 
     else if (war == "JOINT_WAR") m_neededWarType = GameCore::WarTypes::JOINT_WAR;
     m_localPlayerWatch = GameCore::PlayerTypes::NO_PLAYER;
 
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
         // Linux XP2 RVA 0x24125d0
         [this](GameCore::Player::Instance * const & a,

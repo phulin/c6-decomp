@@ -40,7 +40,8 @@ PlayerHasSameGovernment::~PlayerHasSameGovernment() {
 
 // Linux XP2 RVA 0x2385140
 bool PlayerHasSameGovernment::OnInitialize(const RequirementParameters& parameters) {
-    m_OnGovernmentChangedEventHandle = parameters.GameEffects.GetSignals().OnGovernmentEnacted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGovernmentChangedEventHandle = signals.OnGovernmentEnacted.Subscribe(
         // Linux XP2 RVA 0x2403b10
         [this](const GameCore::Player::Instance* player, GameCore::GovernmentTypes government) {
             OnGovernmentChanged(player, government);

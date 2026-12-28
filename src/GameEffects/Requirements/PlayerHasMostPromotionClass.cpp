@@ -83,15 +83,16 @@ bool PlayerHasMostPromotionClass::OnInitialize(
     const GameEffects::RequirementParameters & parameters) {
     const GameEffects::ArgumentProcessor arguments(parameters);
     m_promotionClass = arguments.GetStringValue("PromotionClass", "");
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2403410
         [this](const int &) { OnGameTurnStarted(); });
-    m_OnUnitCreatedEventHandle = parameters.GameEffects.GetSignals().OnUnitCreated.Subscribe(
+    m_OnUnitCreatedEventHandle = signals.OnUnitCreated.Subscribe(
         // Linux XP2 RVA 0x24034f0
         [this](GameCore::Unit::Instance * unit, const GameCore::City::Instance *) {
             OnUnitCreatedOrDestroyed(unit);
         });
-    m_OnUnitDestroyedEventHandle = parameters.GameEffects.GetSignals().OnUnitDestroyed.Subscribe(
+    m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(
         // Linux XP2 RVA 0x24035d0
         [this](GameCore::Unit::Instance * unit) { OnUnitCreatedOrDestroyed(unit); });
     return true;

@@ -43,7 +43,6 @@ bool PlotResourceClassTypeMatches::PlotRequirement_OnInitialize(
     GameEffects::ArgumentProcessor arguments(parameters);
     m_ResourceClassType = arguments.GetStringValue("ResourceClassType", "");
 
-    auto & signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlotResourceClassTypeMatches> weak =
         std::static_pointer_cast<PlotResourceClassTypeMatches>(shared_from_this());
     // Linux XP2 RVA 0x2407480
@@ -51,7 +50,7 @@ bool PlotResourceClassTypeMatches::PlotRequirement_OnInitialize(
                                     GameCore::ResourceTypes) {
         if (const auto self = weak.lock()) self->OnResourceChangedConst(plot);
     };
-    m_ResourceHarvestedHandle = signals.OnResourceHarvested.Subscribe(onResourceChanged);
+    m_ResourceHarvestedHandle = parameters.GameEffects.GetSignals().OnResourceHarvested.Subscribe(onResourceChanged);
     return true;
 }
 

@@ -45,7 +45,7 @@ bool CityHasSpecificGovernorPromotion::OnInitialize(
     m_Established = args.GetBooleanValue("Established", true);
     m_eGovernorPromotionType = GameCore::GovernorPromotionTypes(args.GetDefinitionIndex(
         "GovernorPromotionType", GameCore::Definitions::GetGovernorPromotionDefinitions(), UINT32_MAX));
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnGovernorEstablished = signals.OnGovernorEstablished.Subscribe(
         // Linux XP2 RVA 0x2410030
         [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {

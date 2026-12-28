@@ -45,7 +45,8 @@ void PlayerHasCityOnEmergencyPlotContinent::OnPlayerTurnStart(const GameEffects:
 
 // Linux XP2 RVA 0x23bc810
 bool PlayerHasCityOnEmergencyPlotContinent::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2413de0
         [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStart(player);

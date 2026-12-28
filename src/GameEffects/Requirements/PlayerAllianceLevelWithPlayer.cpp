@@ -31,7 +31,7 @@ void PlayerAllianceLevelWithPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool PlayerAllianceLevelWithPlayer::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Level", 0).AsInt();
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnAllianceLevelIncreasedHandle = signals.OnAllianceLeveled.Subscribe(
         // Linux XP2 RVA 0x24116d0
         [this](GameCore::Player::Instance & player, GameCore::Player::Instance & otherPlayer, int newLevel) {

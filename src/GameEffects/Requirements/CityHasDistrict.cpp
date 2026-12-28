@@ -67,8 +67,7 @@ bool CityHasDistrict::OnInitialize(const GameEffects::RequirementParameters& par
     m_bMustBeFunctioning = args.GetBooleanValue("MustBeFunctioning", true);
     if (m_DistrictType == GameCore::DistrictTypes::NO_DISTRICT) return false;
 
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnDistrictBuiltHandle = signals.OnDistrictConstructed.Subscribe(
+    m_OnDistrictBuiltHandle = parameters.GameEffects.GetSignals().OnDistrictConstructed.Subscribe(
         // Linux XP2 RVA 0x240f410
         [this](const GameCore::District::Instance* district, bool) {
             const auto& subject = GetSubject();
@@ -85,10 +84,10 @@ bool CityHasDistrict::OnInitialize(const GameEffects::RequirementParameters& par
         if (!view) return;
         if (view->GetCityComponentId() == district->GetCity()->GetComponentID()) Invalidate();
     };
-    m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+    m_OnDistrictDestroyedHandle = parameters.GameEffects.GetSignals().OnDistrictDestroyed.Subscribe(changed);
     if (m_bMustBeFunctioning) {
-        m_OnDistrictPillagedHandle = signals.OnDistrictPillaged.Subscribe(changed);
-        m_OnDistrictRepairedHandle = signals.OnDistrictRepaired.Subscribe(changed);
+        m_OnDistrictPillagedHandle = parameters.GameEffects.GetSignals().OnDistrictPillaged.Subscribe(changed);
+        m_OnDistrictRepairedHandle = parameters.GameEffects.GetSignals().OnDistrictRepaired.Subscribe(changed);
     }
     return true;
 }

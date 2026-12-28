@@ -51,7 +51,6 @@ const char* PlotHasAnyFeature::GetTypeName() {
 
 // Linux XP2 RVA 0x23c7110
 bool PlotHasAnyFeature::PlotRequirement_OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlotHasAnyFeature> weak =
         std::static_pointer_cast<PlotHasAnyFeature>(shared_from_this());
     auto onFeaturePlaced =
@@ -64,6 +63,7 @@ bool PlotHasAnyFeature::PlotRequirement_OnInitialize(const GameEffects::Requirem
         [weak](const GameCore::Map::Plot::Instance* plot, GameCore::FeatureTypes feature) {
             if (const auto self = weak.lock()) self->OnFeatureChanged(plot, feature);
         };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_FeaturePlacedHandle = signals.OnFeaturePlaced.Subscribe(onFeaturePlaced);
     m_FeatureRemovedHandle = signals.OnFeatureRemoved.Subscribe(onFeatureRemoved);
     return true;

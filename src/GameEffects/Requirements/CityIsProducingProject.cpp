@@ -37,7 +37,8 @@ const char* CityIsProducingProject::GetTypeName() {
 // Linux XP2 RVA 0x23774f0
 bool CityIsProducingProject::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     GameEffects::ArgumentProcessor args(parameters);
-    m_OnTurnBeginsHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnTurnBeginsHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x23fed00
         [this](const GameCore::Player::Instance* player) {
             OnTurnBegins(player->GetID());

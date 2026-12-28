@@ -31,7 +31,8 @@ bool PlayerMeetsScoreThreshold::OnInitialize(const GameEffects::RequirementParam
     m_iScoreLowestDifficulty = arguments.GetNumericValue("ScoreLowestDifficulty", 100).AsInt();
     m_iIncrementPerDifficulty = arguments.GetNumericValue("IncrementPerDifficulty", 100).AsInt();
     m_iExtraIncrementHighestDifficulty = arguments.GetNumericValue("ExtraIncrementHighestDifficulty", 100).AsInt();
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2404960
         [this](GameCore::Player::Instance * const &) {
             OnGameTurnIncremented();

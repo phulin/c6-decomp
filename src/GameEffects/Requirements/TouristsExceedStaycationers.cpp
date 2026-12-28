@@ -32,7 +32,8 @@ const char* TouristsExceedStaycationers::GetTypeName() {
 
 // Linux XP2 RVA 0x2395bb0
 bool TouristsExceedStaycationers::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayerTurnStartedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2409670
         [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStarted(player);

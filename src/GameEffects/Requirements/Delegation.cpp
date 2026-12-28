@@ -64,13 +64,14 @@ RequirementState Delegation::Test() {
 
 // Linux XP2 RVA 0x2378a50
 bool Delegation::OnInitialize(const RequirementParameters& parameters) {
-    m_OnEstablishedEventHandle = parameters.GameEffects.GetSignals().OnDelegationEstablished.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnEstablishedEventHandle = signals.OnDelegationEstablished.Subscribe(
         // Linux XP2 RVA 0x23ff190
         [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
             OnDelegationEstablished(const_cast<GameCore::Player::Instance*>(sender),
                 const_cast<GameCore::Player::Instance*>(sendee));
         });
-    m_OnEndedEventHandle = parameters.GameEffects.GetSignals().OnDelegationEnded.Subscribe(
+    m_OnEndedEventHandle = signals.OnDelegationEnded.Subscribe(
         // Linux XP2 RVA 0x23ff290
         [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
             OnDelegationEstablished(const_cast<GameCore::Player::Instance*>(sender),

@@ -43,7 +43,7 @@ bool PlayerIsSuzerainOfX::OnInitialize(const GameEffects::RequirementParameters 
     const auto leaderType = args.GetDefinitionIndex(
         "LeaderType", GameCore::Definitions::GetLeaderDefinitions(), UINT32_MAX);
     m_eLeaderType = GameCore::LeaderTypes(leaderType);
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerGaveInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x24047a0
         [this](GameCore::Player::Instance * const & givingPlayer,

@@ -41,8 +41,7 @@ bool PlayerIsNotWarmonger::OnInitialize(const GameEffects::RequirementParameters
     const auto onPlayerTurnStarted = [weak](GameCore::Player::Instance* const& player) {
         if (const auto self = weak.lock()) self->OnPlayerTurnStart(player);
     };
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(onPlayerTurnStarted);
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(onPlayerTurnStarted);
     return true;
 }
 

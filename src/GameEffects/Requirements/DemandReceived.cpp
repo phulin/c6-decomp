@@ -63,7 +63,8 @@ RequirementState DemandReceived::Test() {
 
 // Linux XP2 RVA 0x2378d70
 bool DemandReceived::OnInitialize(const RequirementParameters& parameters) {
-    m_OnDemandHandle = parameters.GameEffects.GetSignals().OnDemandReceived.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnDemandHandle = signals.OnDemandReceived.Subscribe(
         // Linux XP2 RVA 0x23ff390
         [this](const GameCore::Player::Instance* sender, const GameCore::Player::Instance* sendee) {
             OnDemandReceived(const_cast<GameCore::Player::Instance*>(sender),

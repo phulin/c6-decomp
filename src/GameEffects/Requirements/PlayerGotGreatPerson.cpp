@@ -42,7 +42,8 @@ bool PlayerGotGreatPerson::OnInitialize(const GameEffects::RequirementParameters
     GameEffects::ArgumentProcessor args(parameters);
     m_GreatPersonRatio = args.GetNumericValue("GreatPersonRatio", FixedPointT<8>(0)).AsFloat();
     m_MinimumDelta = args.GetNumericValue("MinimumDelta", FixedPointT<8>(1)).AsInt();
-    m_OnGreatPersonGainedHandle = parameters.GameEffects.GetSignals().OnGreatPersonCreated.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGreatPersonGainedHandle = signals.OnGreatPersonCreated.Subscribe(
         // Linux XP2 RVA 0x24132d0
         [this](GameCore::Unit::Instance * unit, GameCore::GreatPersonIndividualTypes,
                GameCore::YieldTypes, int) {

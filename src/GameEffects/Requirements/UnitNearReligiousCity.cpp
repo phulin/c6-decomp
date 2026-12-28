@@ -50,23 +50,32 @@ bool UnitNearReligiousCity::OnInitialize(const GameEffects::RequirementParameter
     const auto* plot = subject->QueryInterface<IPlotInterface>();
     const auto* unit = plot ? subject->TryQueryInterface<IUnitInterface>() : nullptr;
     if (unit) {
-        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnUnitMovedEventHandle = signals_.OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x2409d90
             [this](GameCore::Unit::Instance * unit, const GameCore::PlotCoord & from, const GameCore::PlotCoord & to) {
                 OnUnitMoved(unit, from, to);
             });
-        m_OnCityChangesReligionEventHandle = parameters.GameEffects.GetSignals().OnCityChangesReligion.Subscribe(
+        }
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnCityChangesReligionEventHandle = signals_.OnCityChangesReligion.Subscribe(
             // Linux XP2 RVA 0x2409e70
             [this](GameCore::City::Instance * const & city,
                    const GameCore::ReligionTypes & before,
                    const GameCore::ReligionTypes & after) {
                 OnCityChangedReligion(city, before, after);
             });
-        m_OnCityConqueredEventHandle = parameters.GameEffects.GetSignals().OnCityConquered.Subscribe(
+        }
+        {
+        auto& signals_ = parameters.GameEffects.GetSignals();
+        m_OnCityConqueredEventHandle = signals_.OnCityConquered.Subscribe(
             // Linux XP2 RVA 0x2409f50
             [this](GameCore::PlayerTypes, const GameCore::City::Instance * city) {
                 OnCityChanged(city);
             });
+        }
     }
     return true;
 }

@@ -21,7 +21,8 @@ FAutoArchiveClassContainer<ClassType>::FAutoArchiveClassContainer(
 // Linux XP2 RVA 0x2a67ec0
 template<class ClassType>
 const AutoVariableString* FAutoArchiveClassContainerBase<ClassType>::getVariableName(const FAutoVariableBase& var) const {
-    const size_t index = std::find(this->variables.begin(), this->variables.end(), &var) - this->variables.begin();
+    auto pos = std::find(this->variables.begin(), this->variables.end(), &var);
+    const size_t index = pos - this->variables.begin();
     AutoVariableNameMap* names = getNames();
     if (names) {
         AutoVariableNameMap::const_iterator it = names->find(index);
@@ -36,7 +37,8 @@ void FAutoArchiveClassContainerBase<ClassType>::setVariableName(
     const FAutoVariableBase& var, const AutoVariableString& name) {
     AutoVariableNameMap* names = getNames();
     if (names) {
-        const size_t index = std::find(this->variables.begin(), this->variables.end(), &var) - this->variables.begin();
+        auto pos = std::find(this->variables.begin(), this->variables.end(), &var);
+    const size_t index = pos - this->variables.begin();
         AutoVariableNameMap::const_iterator it = names->find(index);
         if (it == names->end()) (*names)[index] = name;
     }

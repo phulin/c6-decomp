@@ -33,7 +33,8 @@ PlayerHasMet::~PlayerHasMet() {
 
 // Linux XP2 RVA 0x23835a0
 bool PlayerHasMet::OnInitialize(const RequirementParameters& parameters) {
-    m_OnHasMetEventHandle = parameters.GameEffects.GetSignals().OnPlayersMet.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnHasMetEventHandle = signals.OnPlayersMet.Subscribe(
         // Linux XP2 RVA 0x2403330
         [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
             OnPlayersMet(a, b);

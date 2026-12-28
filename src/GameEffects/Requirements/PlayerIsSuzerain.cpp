@@ -27,7 +27,7 @@ void PlayerIsSuzerain::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23c0630
 bool PlayerIsSuzerain::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerGaveInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x24153d0
         [this](GameCore::Player::Instance * const & givingPlayer,

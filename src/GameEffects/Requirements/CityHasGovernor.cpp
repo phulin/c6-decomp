@@ -41,7 +41,7 @@ bool CityHasGovernor::OnInitialize(
     const GameEffects::RequirementParameters & parameters) {
     const GameEffects::ArgumentProcessor args(parameters);
     m_Established = args.GetBooleanValue("Established", true);
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnGovernorEstablished = signals.OnGovernorEstablished.Subscribe(
         // Linux XP2 RVA 0x240f930
         [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {

@@ -40,7 +40,7 @@ bool PlayerIsSuzerainXType::OnInitialize(const GameEffects::RequirementParameter
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
     m_eLeaderType = GameCore::LeaderTypes(args.GetDefinitionIndex(
         "LeaderType", GameCore::Definitions::GetLeaderDefinitions(), UINT32_MAX));
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerGaveInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x24156b0
         [this](GameCore::Player::Instance * const & givingPlayer,

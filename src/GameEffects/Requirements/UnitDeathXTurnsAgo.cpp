@@ -46,7 +46,8 @@ bool UnitDeathXTurnsAgo::OnInitialize(const GameEffects::RequirementParameters& 
         m_eScalingType = static_cast<GameCore::GameSpeed_ScalingTypes>(
             GameCore::Utilities::MakeHash(scalingType.c_str()));
     }
-    m_OnTurnProgressed = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnTurnProgressed = signals.OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2409830
         [this](unsigned int) {
             Invalidate();

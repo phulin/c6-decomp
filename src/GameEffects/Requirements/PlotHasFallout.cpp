@@ -60,16 +60,22 @@ void PlotHasFallout::OnFalloutChanged(
 
 // Linux XP2 RVA 0x238d670
 bool PlotHasFallout::OnInitialize(const RequirementParameters& parameters) {
-    m_OnFalloutChangedHandle = parameters.GameEffects.GetSignals().FalloutChanged.Subscribe(
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnFalloutChangedHandle = signals_.FalloutChanged.Subscribe(
         // Linux XP2 RVA 0x2406830
         [this](GameCore::PlotCoord location, int duration, int iPreventsWork) {
             OnFalloutChanged(location, duration, iPreventsWork);
         });
-    m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnUnitMovedEventHandle = signals_.OnUnitMoved.Subscribe(
         // Linux XP2 RVA 0x2406930
         [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
             OnUnitMoved(pUnit, from, to);
         });
+    }
     return true;
 }
 

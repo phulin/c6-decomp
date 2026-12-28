@@ -36,7 +36,6 @@ bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(
     m_eTerrainType = static_cast<GameCore::TerrainTypes>(arguments.GetDefinitionIndex(
         "TerrainType", GameCore::Definitions::GetTerrainDefinitions(), -1));
 
-    auto& signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlotAdjacentTerrainTypeMatches> weak =
         std::static_pointer_cast<PlotAdjacentTerrainTypeMatches>(shared_from_this());
     // Linux XP2 RVA 0x24172d0
@@ -44,7 +43,7 @@ bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(
                                       GameCore::Map::Plot::Instance* plot, GameCore::Player::CityID) {
         if (const auto locked = weak.lock()) locked->OnPlotChanged(plot);
     };
-    m_PlotAnnexedHandle = signals.OnPlotAnnexed.Subscribe(onPlotAnnexed);
+    m_PlotAnnexedHandle = parameters.GameEffects.GetSignals().OnPlotAnnexed.Subscribe(onPlotAnnexed);
     return true;
 }
 

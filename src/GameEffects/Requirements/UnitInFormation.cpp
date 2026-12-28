@@ -52,7 +52,8 @@ void UnitInFormation::OnUnitFormationChanged(const GameCore::Unit::Instance * pU
 // Linux XP2 RVA 0x23973a0
 bool UnitInFormation::OnInitialize(const RequirementParameters& parameters) {
     if (!GetSubject()->TryQueryInterface<IUnitInterface>()) return true;
-    m_OnUnitFormationChangedEventHandle = parameters.GameEffects.GetSignals().OnUnitFormationChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitFormationChangedEventHandle = signals.OnUnitFormationChanged.Subscribe(
         // Linux XP2 RVA 0x2409ad0
         [this](const GameCore::Unit::Instance* pUnit) {
             OnUnitFormationChanged(pUnit);

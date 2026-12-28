@@ -71,17 +71,26 @@ bool TeamHasMostPromotionClass::OnInitialize(const GameEffects::RequirementParam
         const auto * team = subject->QueryInterface<ITeamInterface>();
         if (team) m_team = team->GetTeam();
     }
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals_.OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2408e50
         [this](const int &) { OnGameTurnStarted(); });
-    m_OnUnitCreatedEventHandle = parameters.GameEffects.GetSignals().OnUnitCreated.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnUnitCreatedEventHandle = signals_.OnUnitCreated.Subscribe(
         // Linux XP2 RVA 0x2408f30
         [this](GameCore::Unit::Instance * unit, const GameCore::City::Instance *) {
             OnUnitCreatedOrDestroyed(unit);
         });
-    m_OnUnitDestroyedEventHandle = parameters.GameEffects.GetSignals().OnUnitDestroyed.Subscribe(
+    }
+    {
+    auto& signals_ = parameters.GameEffects.GetSignals();
+    m_OnUnitDestroyedEventHandle = signals_.OnUnitDestroyed.Subscribe(
         // Linux XP2 RVA 0x2409010
         [this](GameCore::Unit::Instance * unit) { OnUnitCreatedOrDestroyed(unit); });
+    }
     return true;
 }
 

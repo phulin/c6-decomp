@@ -42,7 +42,8 @@ CityIsOwnerCapitalContinent::~CityIsOwnerCapitalContinent() {
 // Linux XP2 RVA 0x2377290
 bool CityIsOwnerCapitalContinent::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     ArgumentProcessor arguments(parameters);
-    m_OnCapitalChangedHandle = parameters.GameEffects.GetSignals().OnCapitalCityChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCapitalChangedHandle = signals.OnCapitalCityChanged.Subscribe(
         // Linux XP2 RVA 0x23fec10
         [this](const GameCore::City::Instance* city) {
             OnCapitalChanged(city->GetOwner());

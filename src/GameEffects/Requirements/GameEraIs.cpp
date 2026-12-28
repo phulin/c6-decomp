@@ -38,7 +38,8 @@ bool GameEraIs::OnInitialize(const GameEffects::RequirementParameters & paramete
         static_cast<unsigned>(m_eraDefIndex));
     if (era) m_iGameEraIs = era->GetChronologyIndex();
 
-    m_OnGameEraChangedEventHandle = parameters.GameEffects.GetSignals().OnGameEraChanged.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameEraChangedEventHandle = signals.OnGameEraChanged.Subscribe(
         [this](GameCore::EraTypes oldEra, GameCore::EraTypes newEra) {
             OnGameEraChanged(oldEra, newEra);
         });

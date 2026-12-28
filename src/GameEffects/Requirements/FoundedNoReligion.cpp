@@ -36,7 +36,8 @@ void FoundedNoReligion::OnReligionFounded(GameCore::PlayerTypes, GameCore::Relig
 
 // Linux XP2 RVA 0x2379c30
 bool FoundedNoReligion::OnInitialize(const RequirementParameters& parameters) {
-    m_OnReligionFoundedHandle = parameters.GameEffects.GetSignals().OnReligionFounded.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnReligionFoundedHandle = signals.OnReligionFounded.Subscribe(
         // Linux XP2 RVA 0x23ff910
         [this](GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion) {
             OnReligionFounded(ePlayer, eReligion);

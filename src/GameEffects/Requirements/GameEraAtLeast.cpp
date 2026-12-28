@@ -59,7 +59,8 @@ bool GameEraAtLeast::OnInitialize(const GameEffects::RequirementParameters& para
         static_cast<unsigned>(m_eraDefIndex));
     if (era) m_minGameEraChronIndex = era->GetChronologyIndex();
 
-    m_OnPlayerChangeEraEventHandle = parameters.GameEffects.GetSignals().OnPlayerChangeEra.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerChangeEraEventHandle = signals.OnPlayerChangeEra.Subscribe(
         // Linux XP2 RVA 0x23ffad0
         [this](GameCore::PlayerTypes player, GameCore::EraTypes oldEra, GameCore::EraTypes era) {
             OnPlayerChangeEra(player, oldEra, era);

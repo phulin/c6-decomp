@@ -34,7 +34,8 @@ CultureBombed::~CultureBombed() {
 
 // Linux XP2 RVA 0x2378190
 bool CultureBombed::OnInitialize(const RequirementParameters& parameters) {
-    m_OnCultureBombedHandle = parameters.GameEffects.GetSignals().OnPlotAcquiredFromCultureBomb.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCultureBombedHandle = signals.OnPlotAcquiredFromCultureBomb.Subscribe(
         // Linux XP2 RVA 0x23fedf0
         [this](
             GameCore::PlayerTypes eConqueror,

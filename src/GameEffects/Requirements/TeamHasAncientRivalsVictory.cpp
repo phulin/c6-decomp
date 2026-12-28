@@ -45,7 +45,8 @@ const char* TeamHasAncientRivalsVictory::GetTypeName() {
 
 // Linux XP2 RVA 0x2392c90
 bool TeamHasAncientRivalsVictory::OnInitialize(const RequirementParameters& parameters) {
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2408240
         [this](const int&) {
             OnGameTurnStarted();

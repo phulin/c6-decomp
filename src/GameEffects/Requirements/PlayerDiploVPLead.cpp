@@ -34,7 +34,8 @@ bool PlayerDiploVPLead::OnInitialize(const GameEffects::RequirementParameters & 
     GameEffects::ArgumentProcessor args(parameters);
     m_MinimumDelta = std::abs(args.GetNumericValue("MinimumDelta", 1).AsInt());
     m_Ratio = args.GetNumericValue("Ratio", 1.5f).AsFloat();
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
         [this](GameCore::Player::Instance * const & player) {
             OnPlayerTurnStart(player);
         });

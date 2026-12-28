@@ -39,7 +39,7 @@ void LogTypeInfo(int typeId) {
 
 // Linux XP2 RVA 0x2329600
 void TypeNotInTypesTable(const std::string& type) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "<" << type << "> is missing from the Types table.";
         LogWarning(message.str());
@@ -48,7 +48,7 @@ void TypeNotInTypesTable(const std::string& type) {
 
 // Linux XP2 RVA 0x2329800
 void TypeIsNotExpectedKind(const std::string& type, const std::string& kind) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Expected <" << type << "> to be of kind <" << kind << ">.";
         LogWarning(message.str());
@@ -57,7 +57,7 @@ void TypeIsNotExpectedKind(const std::string& type, const std::string& kind) {
 
 // Linux XP2 RVA 0x23299b0
 void ErrorLoadingModifierDefinitions() {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "There was an error loading modifier definitions.";
         LogWarning(message.str());
@@ -66,7 +66,7 @@ void ErrorLoadingModifierDefinitions() {
 
 // Linux XP2 RVA 0x2329b20
 void LoadedModifierDefinitions(uint count) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Loaded " << count << " modifier definitions.";
         LogMessage(message.str());
@@ -75,7 +75,7 @@ void LoadedModifierDefinitions(uint count) {
 
 // Linux XP2 RVA 0x2329e40
 void ErrorLoadingRequirementDefinitions() {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "There was an error loading Requirement definitions.";
         LogWarning(message.str());
@@ -84,7 +84,7 @@ void ErrorLoadingRequirementDefinitions() {
 
 // Linux XP2 RVA 0x2329fb0
 void LoadedRequirementDefinitions(uint count) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Loaded " << count << " Requirement definitions.";
         LogMessage(message.str());
@@ -93,7 +93,7 @@ void LoadedRequirementDefinitions(uint count) {
 
 // Linux XP2 RVA 0x232a2d0
 void ErrorLoadingRequirementSetDefinitions() {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "There was an error loading RequirementSet definitions.";
         LogWarning(message.str());
@@ -102,7 +102,7 @@ void ErrorLoadingRequirementSetDefinitions() {
 
 // Linux XP2 RVA 0x232a440
 void LoadedRequirementSetDefinitions(uint count) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Loaded " << count << " RequirementSet definitions.";
         LogMessage(message.str());
@@ -112,7 +112,7 @@ void LoadedRequirementSetDefinitions(uint count) {
 // Linux XP2 RVA 0x232a760
 void FailedToCreateRequirement(const RequirementDefinitionReference& definition, const std::string& object,
                                const std::string& reason) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Failed to create Requirement <" << definition->GetId() << "> to <" << object << "> because <" << reason
                 << ">.";
@@ -135,7 +135,7 @@ void FailedToCreateRequirement(const RequirementDefinitionReference& definition,
 // Linux XP2 RVA 0x232aa50
 void FailedToCreateRequirementSet(const RequirementSetDefinitionReference& definition, const std::string& object,
                                   const std::string& reason) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Failed to create RequirementSet <" << definition->GetId() << "> to <" << object << "> because <" << reason
                 << ">.";
@@ -145,7 +145,7 @@ void FailedToCreateRequirementSet(const RequirementSetDefinitionReference& defin
 
 // Linux XP2 RVA 0x232ac30
 void ModifierIsInvalid(const ModifierDefinitionReference& modifierDefinition, const std::string& reason) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "<" << modifierDefinition->GetId() << "> is invalid because <" << reason << ">.";
         LogWarning(message.str());
@@ -167,7 +167,7 @@ void ModifierIsInvalid(const ModifierDefinitionReference& modifierDefinition, co
 // Linux XP2 RVA 0x232af00
 void FailedToAttachModifier(const ModifierDefinitionReference& modifierDefinition, const std::string& object,
                             const std::string& reason) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "Failed to Attach Modifier <" << modifierDefinition->GetId() << "> to <" << object << "> because <" << reason
                 << ">.";
@@ -324,7 +324,7 @@ void FailedToRemoveEffect(const std::string& modifier, const std::string& object
 
 // Linux XP2 RVA 0x232ccb0
 void SavedModifierDiffersFromMostRecent(const std::string& modifier) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "A saved modifier <" << modifier << "> differs from the most recent.";
         LogWarning(message.str());
@@ -333,7 +333,7 @@ void SavedModifierDiffersFromMostRecent(const std::string& modifier) {
 
 // Linux XP2 RVA 0x232ce40
 void SavedModifierNoLongerExists(const std::string& modifier) {
-    if (GetLogPriority() > LogPriority::Quiet) {
+    if (GetLogPriority() >= LogPriority::Minimal) {
         std::stringstream message;
         message << "A saved modifier <" << modifier << "> no longer exists!";
         LogWarning(message.str());

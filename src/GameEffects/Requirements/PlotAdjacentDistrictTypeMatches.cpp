@@ -58,10 +58,10 @@ bool PlotAdjacentDistrictTypeMatches::AdjacentPlotRequirement_OnInitialize(
     m_eDistrictType = static_cast<GameCore::DistrictTypes>(arguments.GetDefinitionIndex(
         "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
 
-    auto& signals = parameters.GameEffects.GetSignals();
     const auto onDistrictBuilt = [this](GameCore::District::Instance* const& district, bool) {
         OnDistrictBuiltOrDestroyed(district);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_DistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(onDistrictBuilt);
     const auto onDistrictDestroyed = [this](GameCore::District::Instance* const& district) {
         OnDistrictBuiltOrDestroyed(district);

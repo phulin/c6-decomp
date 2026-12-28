@@ -61,7 +61,8 @@ const GameCore::Map::Plot::Instance* AttackerPlotRequirement::GetPlot() const {
 bool AttackerPlotRequirement::OnInitialize(const RequirementParameters& parameters) {
     const auto* view = GetSubject()->TryQueryInterface<IProposedCombatInterface>();
     if (view && view->GetCombat()->AttackingUnit) {
-        m_UnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_UnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
             GameCore::Message::Slot(this, &AttackerPlotRequirement::OnUnitMoved));
     }
     return AttackerPlotRequirement_OnInitialize(parameters);

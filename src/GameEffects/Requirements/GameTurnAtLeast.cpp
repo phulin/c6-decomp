@@ -47,7 +47,8 @@ bool GameTurnAtLeast::OnInitialize(const GameEffects::RequirementParameters & pa
         m_MinGameTurn = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
             m_MinGameTurn, GameCore::GameSpeed_ScalingTypes::SCALING_HALF);
     }
-    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGameTurnIncrementedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x23ffbb0
         [this](GameCore::Player::Instance * const &) {
             OnGameTurnIncremented();

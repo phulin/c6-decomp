@@ -39,7 +39,8 @@ bool SpecificLeaderEliminated::OnInitialize(const GameEffects::RequirementParame
     GameEffects::ArgumentProcessor arguments(parameters);
     m_eSpecificLeader = static_cast<GameCore::LeaderTypes>(arguments.GetDefinitionIndex(
         "LeaderType", GameCore::Definitions::GetLeaderDefinitions(), -1));
-    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2407e80
         [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStart(player);

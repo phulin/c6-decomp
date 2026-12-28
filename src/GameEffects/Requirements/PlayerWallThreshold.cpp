@@ -37,13 +37,13 @@ bool PlayerWallThreshold::OnInitialize(const GameEffects::RequirementParameters 
         "AverageWallLevelThreshold", FixedPointT<8>(0)).AsFloat();
     m_bAboveThreshold = arguments.GetBooleanValue("AboveThreshold", true);
 
-    auto & signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlayerWallThreshold> weak1 =
         std::static_pointer_cast<PlayerWallThreshold>(shared_from_this());
     // Linux XP2 RVA 0x24167d0
     auto listener1 = [weak1](GameCore::City::Instance * city, bool) {
         if (auto self = weak1.lock()) self->OnCityBuilt(city);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityBuilt = signals.OnCityBuilt.Subscribe(listener1);
 
     std::weak_ptr<PlayerWallThreshold> weak2 =

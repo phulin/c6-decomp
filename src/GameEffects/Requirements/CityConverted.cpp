@@ -54,7 +54,8 @@ RequirementState CityConverted::Test() {
 
 // Linux XP2 RVA 0x23b0030
 bool CityConverted::OnInitialize(const RequirementParameters& parameters) {
-    m_OnCityConvertedHandle = parameters.GameEffects.GetSignals().OnCityConverted.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnCityConvertedHandle = signals.OnCityConverted.Subscribe(
         // Linux XP2 RVA 0x240f330
         [this](
             const GameCore::Player::Instance* pkConvertingPlayer,

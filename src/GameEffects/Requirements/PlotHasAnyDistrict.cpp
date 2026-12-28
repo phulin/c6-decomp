@@ -51,8 +51,7 @@ bool PlotHasAnyDistrict::PlotRequirement_OnInitialize(
     GameEffects::ArgumentProcessor arguments(parameters);
     m_bMustBeFunctioning = arguments.GetBooleanValue("MustBeFunctioning", true);
 
-    auto& signals = parameters.GameEffects.GetSignals();
-    m_DistrictConstructedEventHandle = signals.OnDistrictConstructed.Subscribe(
+    m_DistrictConstructedEventHandle = parameters.GameEffects.GetSignals().OnDistrictConstructed.Subscribe(
         // Linux XP2 RVA 0x24180d0
         [this](GameCore::District::Instance* const& district, bool) {
             OnDistrictUpdated(district);
@@ -62,10 +61,10 @@ bool PlotHasAnyDistrict::PlotRequirement_OnInitialize(
     const auto changed = [this](GameCore::District::Instance* const& district) {
         OnDistrictUpdated(district);
     };
-    m_DistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+    m_DistrictDestroyedEventHandle = parameters.GameEffects.GetSignals().OnDistrictDestroyed.Subscribe(changed);
     if (m_bMustBeFunctioning) {
-        m_DistrictPillagedEventHandle = signals.OnDistrictPillaged.Subscribe(changed);
-        m_DistrictRepairedEventHandle = signals.OnDistrictRepaired.Subscribe(changed);
+        m_DistrictPillagedEventHandle = parameters.GameEffects.GetSignals().OnDistrictPillaged.Subscribe(changed);
+        m_DistrictRepairedEventHandle = parameters.GameEffects.GetSignals().OnDistrictRepaired.Subscribe(changed);
     }
     return true;
 }

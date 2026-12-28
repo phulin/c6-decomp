@@ -38,13 +38,13 @@ bool PlotImprovementTagMatches::PlotRequirement_OnInitialize(
     GameEffects::ArgumentProcessor arguments(parameters);
     m_Tag = arguments.GetStringValue("Tag", "");
 
-    auto & signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x2406a10
     auto improvementConstructed = [this](
         const GameCore::Map::Plot::Instance * plot,
         const GameCore::ImprovementInitializationParameters & parameters) {
         OnImprovementConstructedOrDestroyed(plot, parameters.m_eType);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_ImprovementConstructedEventHandle = signals.OnImprovementConstructed.Subscribe(improvementConstructed);
 
     // Linux XP2 RVA 0x2406af0

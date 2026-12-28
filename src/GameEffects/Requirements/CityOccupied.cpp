@@ -43,12 +43,12 @@ bool CityOccupied::OnInitialize(const RequirementParameters& parameters) {
     ArgumentProcessor arguments(parameters);
     m_onlyOwnersCity = arguments.GetBooleanValue("OnlyOwnersCity", true);
 
-    auto& signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x2410c00
     const auto onCityOccupied = [this](GameCore::PlayerTypes previousOwner,
                                        const GameCore::City::Instance* city) {
         OnCityOccupied(previousOwner, city);
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityOccupiedHandle = signals.OnCityOccupied.Subscribe(onCityOccupied);
     m_OnLastCityOccupiedHandle = signals.OnLastCityOccupied.Subscribe(onCityOccupied);
     m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(

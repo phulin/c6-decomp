@@ -44,7 +44,8 @@ void PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken(
 
 // Linux XP2 RVA 0x23c1720
 bool PlayerNotCompetingMinors::OnInitialize(const RequirementParameters& parameters) {
-    m_OnPlayerGaveInfluenceToken = parameters.GameEffects.GetSignals().OnPlayerGaveInfluenceToken.Subscribe(
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerGaveInfluenceToken = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x2415a30
         [this](
             GameCore::Player::Instance* const& a,

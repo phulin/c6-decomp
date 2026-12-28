@@ -44,7 +44,7 @@ bool CityHasXTerrainType::OnInitialize(const GameEffects::RequirementParameters 
     m_eTerrainType = static_cast<GameCore::TerrainTypes>(args.GetDefinitionIndex(
         "TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
 
-    auto & signals = parameters.GameEffects.GetSignals();
+    auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityConqueredHandle = signals.OnCityConquered.Subscribe(
         // Linux XP2 RVA 0x24107a0
         [this](GameCore::PlayerTypes ePlayer, const GameCore::City::Instance * city) {

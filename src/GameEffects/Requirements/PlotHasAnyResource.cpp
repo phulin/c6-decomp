@@ -43,7 +43,6 @@ void PlotHasAnyResource::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23c7550
 bool PlotHasAnyResource::PlotRequirement_OnInitialize(
     const GameEffects::RequirementParameters& parameters) {
-    auto& signals = parameters.GameEffects.GetSignals();
     std::weak_ptr<PlotHasAnyResource> weak =
         std::static_pointer_cast<PlotHasAnyResource>(shared_from_this());
 
@@ -65,6 +64,7 @@ bool PlotHasAnyResource::PlotRequirement_OnInitialize(
             if (const auto self = weak.lock()) self->OnResourceChangedConst(plot);
         };
 
+    auto& signals = parameters.GameEffects.GetSignals();
     m_PlotAnnexedHandle = signals.OnPlotAnnexed.Subscribe(annexed);
     m_ResourceHarvestedHandle = signals.OnResourceHarvested.Subscribe(harvested);
     m_PlayerResourcesPlotVisibilityChangedHandle =

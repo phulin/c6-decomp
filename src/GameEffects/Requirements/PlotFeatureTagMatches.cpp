@@ -59,11 +59,11 @@ bool PlotFeatureTagMatches::PlotRequirement_OnInitialize(const GameEffects::Requ
     GameEffects::ArgumentProcessor arguments(parameters);
     m_Tag = arguments.GetStringValue("Tag", "");
 
-    auto & signals = parameters.GameEffects.GetSignals();
     // Linux XP2 RVA 0x24062c0
     auto featureChanged = [this](const GameCore::Map::Plot::Instance *, GameCore::FeatureTypes) {
         OnFeaturePlacedOrRemoved();
     };
+    auto& signals = parameters.GameEffects.GetSignals();
     m_FeaturePlacedEventHandle = signals.OnFeaturePlaced.Subscribe(featureChanged);
     m_FeatureRemovedEventHandle = signals.OnFeatureRemoved.Subscribe(featureChanged);
     return true;
