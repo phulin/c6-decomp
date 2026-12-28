@@ -76,3 +76,22 @@ GameCore::FixedPoint PlayerGreatPeoplePoints::GetPointsTotal(uint uiGreatPersonC
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8fb70
+void PlayerGreatPeoplePoints::ChangePointsTotal(uint uiGreatPersonClass, GameCore::FixedPoint xChange) {
+
+}
+
+// Linux XP2 RVA 0x2c8fbb0
+void PlayerGreatPeoplePoints::FillCache(GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 * pkBuffer) {
+
+}
+
+// Linux XP2 RVA 0x2c8fb60
+void PlayerGreatPeoplePoints::SetPointsTotal(uint uiGreatPersonClass, GameCore::FixedPoint xValue) {
+
+}
+
+} // namespace GameCore::Exports

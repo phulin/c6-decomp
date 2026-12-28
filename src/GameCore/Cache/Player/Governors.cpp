@@ -175,3 +175,15 @@ bool Governors::HasGovernor(GameCore::HashID eGovernorHash) const {
 }
 
 } // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27d7c00
+const GameCore::Cache::Governor::Instance * Governors::GetAssignedGovernor(GameCore::Cache::City::Instance * pkCity) const {
+    for (GameCore::Cache::Governor::Instance * it2 = const_cast<GameCore::Cache::Governor::Instance *>(m_kValues.m_aPlayerGovernors.begin()); it2 != m_kValues.m_aPlayerGovernors.end(); ++it2) {
+        if (it2->GetAssignedCityID() == pkCity->GetComponentID()) return it2;
+    }
+    return nullptr;
+}
+
+} // namespace GameCore::Cache::Player

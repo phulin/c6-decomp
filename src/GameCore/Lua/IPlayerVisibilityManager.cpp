@@ -1,3 +1,4 @@
+#include "GameCore/Map/Player/Visibility/Functions.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/IPlayerVisibility.hpp"
 #include "GameCore/Lua/Functions.hpp"
@@ -40,6 +41,15 @@ int32 IPlayerVisibilityManager::lIsVisibleToNonOwner(lua_State * L) {
     auto* instance = GameCore::Lua::IUnit::GetInstance(L, 2, true);
     lua_pushboolean(L, !instance || GetInstance(L, 1)->IsVisibleToNonOwner(instance));
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cdf270
+GameCore::Map::Player::Visibility::Manager * IPlayerVisibilityManager::GetInstance(lua_State * arg1, int arg2) {
+    return &GameCore::Map::Player::Visibility::Manager::GetInstance();
 }
 
 } // namespace GameCore::Lua

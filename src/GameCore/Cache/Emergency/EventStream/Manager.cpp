@@ -1,3 +1,9 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 #include "GameCore/Cache/Emergency/Manager.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
@@ -155,6 +161,29 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x43b572fb, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Emergency::EventStream::Manager::OnEmergencyAvailable), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Emergency::EventStream::Manager::OnEmergencyCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x34b2426d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Emergency::EventStream::Manager::OnEmergencyAvailable), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Emergency::EventStream::Manager::OnEmergencyCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x11c07b90, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Emergency::EventStream::Manager::OnEmergencyAvailable), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Emergency::EventStream::Manager::OnEmergencyCacheUpdate));
+}
+
+} // namespace GameCore::Cache::Emergency::EventStream
+
+namespace GameCore::Cache::Emergency::EventStream {
+
+// Linux XP2 RVA 0x2728e00
+void Manager::Destroy(GameCore::Cache::Emergency::EventStream::Type eType, uint uiID) {
+    if (eType != static_cast<GameCore::Cache::Emergency::EventStream::Type>(346174108)) {
+        if (eType == static_cast<GameCore::Cache::Emergency::EventStream::Type>(-524931893)) {
+            GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Emergency::EventStream::InstanceEntry>, 384> >(ms_aInstanceEventInstances, uiID);
+            return;
+        }
+        return;
+    }
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Emergency::EventStream::ManagerEntry>, 1024> >(ms_aManagerEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x2728ed0
+void Manager::PublishManagerCacheUpdate(uint hEvent) {
+    const auto addManager = AddManager(false);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x14a2329c, addManager));
 }
 
 } // namespace GameCore::Cache::Emergency::EventStream

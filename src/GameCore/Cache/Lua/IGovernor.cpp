@@ -1,3 +1,5 @@
+#include "Lua/Details/Functions.hpp"
+#include "auto/GameCore/Pathfinder/Instance.inl"
 #include "GameCore/Cache/Lua/ICity.hpp"
 #include "GameCore/Cache/Lua/Functions.hpp"
 #include "auto/GameCore/HashID.inl"
@@ -95,6 +97,16 @@ int32 IGovernor::lGetAssignedCity(lua_State * L) {
 int32 IGovernor::lHasPromotion(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushboolean(L, instance->HasPromotion(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27971f0
+int32 IGovernor::lGetComponentID(lua_State * L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetComponentID());
     return 1;
 }
 

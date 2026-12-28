@@ -737,3 +737,12 @@ namespace GameCore::Player {
 } // namespace GameCore::Player
 
 #include "AutoVariableBodies.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b99a40
+Treasury::~Treasury() {
+
+}
+
+} // namespace GameCore::Player

@@ -1,3 +1,4 @@
+#include "GameCore/Game/Functions.hpp"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #include "auto/Types/Functions.inl"
 #include "GameCore/Interfaces/ICvUnknown.hpp"
@@ -63,6 +64,16 @@ void * GameStats::QueryInterface(::Types::GUID guidInterface) {
         return this;
     }
     return nullptr;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88db0
+unsigned int GameStats::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
 }
 
 } // namespace GameCore::Exports

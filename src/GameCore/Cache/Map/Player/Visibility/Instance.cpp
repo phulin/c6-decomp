@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Map/Functions.hpp"
 #include "GameCore/Functions.hpp"
 #include "Types/Vector.inl"
 #include <cstring>
@@ -202,5 +203,51 @@ bool Instance::IsLayerVisible(uint uiPlotIndex, uint uiLayerID) const {
 }
 
 
+
+} // namespace GameCore::Cache::Map::Player::Visibility
+
+namespace GameCore::Cache::Map::Player::Visibility {
+
+// Linux XP2 RVA 0x27f5030
+GameCore::Cache::Map::Player::Visibility::Instance::Layer * Instance::FindLayer(uint uiLayerID) {
+    GameCore::Cache::Map::Player::Visibility::Instance::Layer * it2 = m_aLayers.begin();
+    while (it2 != m_aLayers.end()) {
+        if (it2->m_id == uiLayerID) return it2;
+        ++it2;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2799390
+bool Instance::IsRevealed(int iX, int iY) const {
+    return m_pbRevealed[(iY * m_uiGridWidth) + iX];
+}
+
+// Linux XP2 RVA 0x27aa860
+bool Instance::IsRevealed(const GameCore::PlotCoord & kCoord) const {
+    return m_pbRevealed[(m_uiGridWidth * kCoord.y) + kCoord.x];
+}
+
+// Linux XP2 RVA 0x2c91890
+bool Instance::IsValid(GameCore::PlotCoord kLocation) const {
+    if (kLocation.x < m_uiGridWidth) return kLocation.y < m_uiGridHeight;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c918d0
+bool Instance::IsValid(int iX, int iY) const {
+    if (m_uiGridWidth > iX) return m_uiGridHeight > iY;
+    return false;
+}
+
+// Linux XP2 RVA 0x2c91900
+bool Instance::IsValid(uint uiPlotIndex) const {
+    return (m_uiGridHeight * m_uiGridWidth) > uiPlotIndex;
+}
+
+// Linux XP2 RVA 0x27bdae0
+void Instance::SetRevealed(uint uiPlotIndex, bool bState) {
+    m_pbRevealed[uiPlotIndex] = bState;
+}
 
 } // namespace GameCore::Cache::Map::Player::Visibility

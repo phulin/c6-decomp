@@ -58,3 +58,17 @@ int32 IPlayer::lGetGovernors(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280ed50
+int32 IPlayer::lGetCivilianLoyalty(lua_State * L) {
+    auto* playerInstance = GetPlayerInstance(L);
+    if (playerInstance) {
+        lua_pushnumber(L, static_cast<double>(playerInstance->GetCivilianLoyalty().AsFloat()));
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua::XP1

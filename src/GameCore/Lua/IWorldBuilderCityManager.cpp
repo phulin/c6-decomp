@@ -355,3 +355,89 @@ int32 IWorldBuilderCityManager::lRemoveBuilding(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d3f720
+int32 IWorldBuilderCityManager::lGetCityValue(lua_State * L) {
+    GameCore::WorldBuilder::ValueEntry * result;
+    auto cityID = GameCore::Lua::Utility::GetCityID(L, 2, 1, nullptr);
+    if (cityID.IsValid()) {
+        GetInstance(L, 1, true);
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        if (lua_gettop(L) >= 4) {
+            result = const_cast<GameCore::WorldBuilder::ValueEntry *>((lua_isstring(L, 4) != 0 ? &GameCore::WorldBuilder::City::Manager::GetInstance().GetCityValue(cityID, numberOrHash, lua_tostring(L, 4)) : &GameCore::WorldBuilder::City::Manager::GetInstance().GetCityValue(cityID, numberOrHash)));
+        } else {
+            auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+            result = const_cast<GameCore::WorldBuilder::ValueEntry *>(&instance.GetCityValue(cityID, numberOrHash));
+        }
+        auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+        scriptSystem->PushDataVariantValue(L, result->GetValue());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d3f930
+int32 IWorldBuilderCityManager::lGetDistrictValue(lua_State * L) {
+    GameCore::WorldBuilder::ValueEntry * result;
+    GetInstance(L, 1, true);
+    auto districtID = GameCore::Lua::Utility::GetDistrictID(L, 2, 1, nullptr);
+    if (districtID.IsValid()) {
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        if (lua_gettop(L) >= 4) {
+            result = const_cast<GameCore::WorldBuilder::ValueEntry *>((lua_isstring(L, 4) != 0 ? &GameCore::WorldBuilder::City::Manager::GetInstance().GetDistrictValue(districtID, numberOrHash, lua_tostring(L, 4)) : &GameCore::WorldBuilder::City::Manager::GetInstance().GetDistrictValue(districtID, numberOrHash)));
+        } else {
+            auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+            result = const_cast<GameCore::WorldBuilder::ValueEntry *>(&instance.GetDistrictValue(districtID, numberOrHash));
+        }
+        auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+        scriptSystem->PushDataVariantValue(L, result->GetValue());
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d3f820
+int32 IWorldBuilderCityManager::lSetCityValue(lua_State * L) {
+    GetInstance(L, 1, true);
+    auto cityID = GameCore::Lua::Utility::GetCityID(L, 2, 1, nullptr);
+    if (cityID.IsValid()) {
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        GameCore::WorldBuilder::ValueEntry valueEntry;
+        if (lua_isnumber(L, 4) != 0) {
+            valueEntry.SetValue(Data::TypedVariant(lua_tointeger(L, 4)));
+        } else {
+            valueEntry.SetValue(lua_tostring(L, 4));
+        }
+        auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+        instance.SetCityValue(cityID, numberOrHash, std::move(valueEntry));
+        return 0;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d3fa20
+int32 IWorldBuilderCityManager::lSetDistrictValue(lua_State * L) {
+    GetInstance(L, 1, true);
+    auto districtID = GameCore::Lua::Utility::GetDistrictID(L, 2, 1, nullptr);
+    if (districtID.IsValid()) {
+        const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 3);
+        GameCore::WorldBuilder::ValueEntry valueEntry;
+        if (lua_isboolean(L, 4) != 0) {
+            valueEntry.SetValue(Data::TypedVariant(lua_toboolean(L, 4)));
+        } else {
+            if (lua_isnumber(L, 4) != 0) {
+                valueEntry.SetValue(Data::TypedVariant(lua_tointeger(L, 4)));
+            } else {
+                valueEntry.SetValue(lua_tostring(L, 4));
+            }
+        }
+        auto& instance = GameCore::WorldBuilder::City::Manager::GetInstance();
+        instance.SetDistrictValue(districtID, numberOrHash, std::move(valueEntry));
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua

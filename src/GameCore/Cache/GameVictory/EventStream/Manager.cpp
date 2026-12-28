@@ -1,3 +1,6 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
 #include "auto/GameCore/Game/Instance.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Cache/Game/VictoryManager.hpp"
@@ -109,6 +112,15 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x6c4dc5c4, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameVictory::EventStream::Manager::OnPlayerChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameVictory::EventStream::Manager::OnCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xa0a8f479, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameVictory::EventStream::Manager::OnPlayerChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameVictory::EventStream::Manager::OnCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x7ecbee7d, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameVictory::EventStream::Manager::OnPlayerChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameVictory::EventStream::Manager::OnCacheUpdate));
+}
+
+} // namespace GameCore::Cache::GameVictory::EventStream
+
+namespace GameCore::Cache::GameVictory::EventStream {
+
+// Linux XP2 RVA 0x276b4f0
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameVictory::EventStream::Entry>, 640> >(ms_aEventInstances, uiID);
 }
 
 } // namespace GameCore::Cache::GameVictory::EventStream

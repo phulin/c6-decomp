@@ -322,3 +322,43 @@ bool PlayerCulture::RequestEnactPolicy(GameCore::HashID ePolicyHash, int iSlotIn
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8e9f0
+void PlayerCulture::GetBoostList(bool * pkBuffer, uint uiBufferSize) const {
+    const auto boostListSize = GetBoostListSize();
+    if ((boostListSize <= uiBufferSize ? GetBoostListSize() : uiBufferSize) != 0) memcpy(pkBuffer, &(m_pkCachePlayerCulture ? &m_pkCachePlayerCulture->m_kValues.m_abBoostTriggered : &m_pkPlayerCulture->m_abBoostTriggered.get())->front(), (boostListSize <= uiBufferSize ? GetBoostListSize() : uiBufferSize));
+}
+
+// Linux XP2 RVA 0x2c8e9d0
+uint PlayerCulture::GetBoostListSize() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->m_kValues.m_abBoostTriggered.size();
+    return m_pkPlayerCulture->m_uiCivicArraySize.get();
+}
+
+// Linux XP2 RVA 0x2c8e8f0
+void PlayerCulture::GetCivicList(bool * pkBuffer, uint uiBufferSize) const {
+    const auto civicListSize = GetCivicListSize();
+    if ((civicListSize <= uiBufferSize ? GetCivicListSize() : uiBufferSize) != 0) memcpy(pkBuffer, &(m_pkCachePlayerCulture ? &m_pkCachePlayerCulture->m_kValues.m_abHasCivic : &m_pkPlayerCulture->m_abHasCivic.get())->front(), (civicListSize <= uiBufferSize ? GetCivicListSize() : uiBufferSize));
+}
+
+// Linux XP2 RVA 0x2c8e8d0
+uint PlayerCulture::GetCivicListSize() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->m_kValues.m_abHasCivic.size();
+    return m_pkPlayerCulture->m_uiCivicArraySize.get();
+}
+
+// Linux XP2 RVA 0x2c8e970
+void PlayerCulture::GetCivicProgressList(GameCore::FixedPoint * pkBuffer, uint uiBufferSize) const {
+    const auto civicProgressListSize = GetCivicProgressListSize();
+    if ((civicProgressListSize <= uiBufferSize ? GetCivicProgressListSize() : uiBufferSize) != 0) memcpy(pkBuffer, &(m_pkCachePlayerCulture ? &m_pkCachePlayerCulture->m_kValues.m_axCulturalProgress : &m_pkPlayerCulture->m_axCulturalProgress.get())->front(), (civicProgressListSize <= uiBufferSize ? GetCivicProgressListSize() : uiBufferSize) << 2);
+}
+
+// Linux XP2 RVA 0x2c8e950
+uint PlayerCulture::GetCivicProgressListSize() const {
+    if (m_pkCachePlayerCulture) return m_pkCachePlayerCulture->m_kValues.m_axCulturalProgress.size();
+    return m_pkPlayerCulture->m_uiCivicArraySize.get();
+}
+
+} // namespace GameCore::Exports

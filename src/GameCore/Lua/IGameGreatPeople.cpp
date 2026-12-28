@@ -125,3 +125,34 @@ int32 IGameGreatPeople::lCreatePerson(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cbd540
+int32 IGameGreatPeople::lGetTimeline(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_createtable(L, instance->m_vPresentTimeline.get().size(), 0);
+    auto* begin2 = instance->m_vPresentTimeline.get().begin();
+    auto* end2 = instance->m_vPresentTimeline.get().end();
+    int i2 = 1;
+    GameCore::Game::GreatPeople::TimelineEntry * it2 = const_cast<GameCore::Game::GreatPeople::TimelineEntry *>(begin2);
+    while (it2 != end2) {
+        lua_createtable(L, 0, 5);
+        lua_pushinteger(L, static_cast<int>(it2->m_eIndividual));
+        lua_setfield(L, -2, "Individual");
+        lua_pushinteger(L, static_cast<int>(it2->m_eClass));
+        lua_setfield(L, -2, "Class");
+        lua_pushinteger(L, static_cast<int>(it2->m_eEra));
+        lua_setfield(L, -2, "Era");
+        lua_pushinteger(L, it2->m_iCost);
+        lua_setfield(L, -2, "Cost");
+        lua_pushinteger(L, static_cast<int>(it2->m_eClaimant));
+        lua_setfield(L, -2, "Claimant");
+        lua_rawseti(L, -2, i2);
+        ++i2;
+        ++it2;
+    }
+    return 1;
+}
+
+} // namespace GameCore::Lua

@@ -1,3 +1,4 @@
+#include "GameCore/GameSummary/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -53,6 +54,15 @@ bool TurnDataProvider::IsValidPlayer(const GameCore::Player::Instance & player) 
     const auto minor = player.IsMinor();
     if ((includeMajors & major) == 0 && (includeMajors & major) == 0) return !(((major | (!includeTrivial)) | minor));
     return true;
+}
+
+} // namespace GameCore::GameSummary
+
+namespace GameCore::GameSummary {
+
+// Linux XP2 RVA 0x2d34660
+GameCore::GameSummary::Instance & TurnDataProvider::GetGameSummary() {
+    return *m_GameSummary;
 }
 
 } // namespace GameCore::GameSummary

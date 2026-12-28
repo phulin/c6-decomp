@@ -1,3 +1,7 @@
+#include "GameCore/ResourceTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/WorldBuilder/Map/BaseCommand.hpp"
+#include "GameCore/WorldBuilder/Map/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -50,6 +54,16 @@ bool CommandSetResource::Undo() {
         return true;
     }
     return false;
+}
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5f290
+CommandSetResource::CommandSetResource(GameCore::ResourceTypes eResourceType, int iAmount, GameCore::Map::Plot::Instance * pkPlot) : GameCore::WorldBuilder::Map::BaseCommand(static_cast<GameCore::WorldBuilder::Map::BaseCommand::Type>(3), pkPlot) {
+    m_eResourceType = eResourceType;
+    m_iAmount = iAmount;
 }
 
 } // namespace GameCore::WorldBuilder::Map

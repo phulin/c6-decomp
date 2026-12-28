@@ -1,3 +1,8 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Cache/Game/GreatPeople.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
@@ -98,6 +103,20 @@ void Manager::Process(uint uiID) {
         greatPeople.Update(value.data.m_kValues.m_vkPresentTimeline, value.data.m_kValues.m_vkPastTimeline);
         Destroy(uiID);
     }
+}
+
+} // namespace GameCore::Cache::GameGreatPeople::EventStream
+
+namespace GameCore::Cache::GameGreatPeople::EventStream {
+
+// Linux XP2 RVA 0x2759340
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameGreatPeople::EventStream::Entry>, 1280> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x2759180
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x49ebbfc5, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameGreatPeople::EventStream::Manager::OnGreatPeopleTimelineChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameGreatPeople::EventStream::Manager::OnGameGreatPeopleCacheUpdate));
 }
 
 } // namespace GameCore::Cache::GameGreatPeople::EventStream

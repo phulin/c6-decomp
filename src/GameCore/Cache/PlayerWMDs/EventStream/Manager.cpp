@@ -1,3 +1,11 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "auto/GameCore/Player/Instance.inl"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/Functions.hpp"
@@ -102,6 +110,27 @@ void Manager::Process(uint uiID) {
         wMDs.Update(value.data);
         Destroy(uiID);
     }
+}
+
+} // namespace GameCore::Cache::PlayerWMDs::EventStream
+
+namespace GameCore::Cache::PlayerWMDs::EventStream {
+
+// Linux XP2 RVA 0x27f65e0
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerWMDs::EventStream::Entry>, 768> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27f6630
+void Manager::PublishUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer));
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x4e19834f, add));
+}
+
+// Linux XP2 RVA 0x27f63d0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x23f12549, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerWMDs::EventStream::Manager::OnWMDCountChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerWMDs::EventStream::Manager::OnCacheUpdate));
 }
 
 } // namespace GameCore::Cache::PlayerWMDs::EventStream

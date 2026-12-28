@@ -1,3 +1,6 @@
+#include "auto/GameEffects/GreatPersonIndividualReference.inl"
+#include "auto/GameCore/City/Districts.inl"
+#include "auto/GameCore/City/Operations/Build.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "Lua/Table.inl"
 #include "Lua/Table.hpp"
@@ -195,6 +198,32 @@ int32 IMapFeatureManager::lIsVolcanoErupting(lua_State * L) {
         return 1;
     }
     lua_pushboolean(L, 0);
+    return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc64e0
+int32 IMapFeatureManager::lGetNamedVolcanoes(lua_State * L) {
+    auto& featureManager = GetFeatureManager(L);
+    const auto numVolcanoes = featureManager.GetNumVolcanoes();
+    auto create = ::Lua::Table::Create(L, numVolcanoes, 0);
+    for (int i2 = 0; i2 < numVolcanoes; ++i2) {
+        const auto volcanoTypeAtIndex = featureManager.GetVolcanoTypeAtIndex(i2);
+        if (volcanoTypeAtIndex != static_cast<GameCore::NamedVolcanoTypes>(-1)) {
+            auto volcanoLocation = featureManager.GetVolcanoLocation(volcanoTypeAtIndex);
+            auto volcanoName = featureManager.GetVolcanoName(volcanoTypeAtIndex);
+            auto create2 = ::Lua::Table::Create(L, 0, 4);
+            create2["Name"] = volcanoName.toUTF8();
+            create2["TypeID"] = static_cast<int>(volcanoTypeAtIndex);
+            create2["PlotX"] = volcanoLocation.x;
+            create2["PlotY"] = volcanoLocation.y;
+            create.SetField<::Lua::Table>(1, create2);
+        }
+    }
+    create.Push();
     return 1;
 }
 

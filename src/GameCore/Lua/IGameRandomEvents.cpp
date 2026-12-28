@@ -1,3 +1,4 @@
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/Player/ComponentIDValue.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Context/EngineUtilityAccess.inl"
@@ -53,6 +54,15 @@ int32 IGameRandomEvents::lGetCurrentAffectedCities(lua_State * L) {
     }
     GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cbe0c0
+GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(lua_State * arg1, int arg2) {
+    return &GameCore::Game::RandomEvents::Edit();
 }
 
 } // namespace GameCore::Lua

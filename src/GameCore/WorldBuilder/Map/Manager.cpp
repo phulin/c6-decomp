@@ -1,3 +1,4 @@
+#include "auto/GameCore/Map/Instance.inl"
 #include "auto/GameCore/Map/IInstance.inl"
 #include "auto/GameCore/Lua/Args/Handle.inl"
 #include "auto/GameCore/Map/Functions.inl"
@@ -243,6 +244,19 @@ bool Manager::SetRevealed(bool bRevealed, GameCore::PlayerTypes ePlayer, const G
     auto& visibility = GameCore::Map::GetInstance().GetPlayerVisibility().GetVisibility(ePlayer);
     if (ePlayer > static_cast<GameCore::PlayerTypes>(63) || visibility.GetVisibilityCount(kLocation) > 0 || visibility.IsRevealed(kLocation) == bRevealed) return false;
     return GameCore::WorldBuilder::Command::Manager::GetInstance().Do<GameCore::WorldBuilder::Map::CommandSetRevealed, bool&, GameCore::PlayerTypes&, GameCore::PlotCoord const&>(bRevealed, ePlayer, kLocation);
+}
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5ed20
+void Manager::OnContinentTypeEdited(int iPlotID, GameCore::ContinentTypes eContinentType) {
+    GameCore::Lua::Args::Handle handle;
+    (handle.operator->())->Push(iPlotID);
+    (handle.operator->())->Push(static_cast<int>(eContinentType));
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    scriptSystem->SendLuaEvent(static_cast<GameCore::Interfaces::IScriptSystem1::EventTarget>(2), "WorldBuilder_ContinentTypeEdited", handle.get());
 }
 
 } // namespace GameCore::WorldBuilder::Map

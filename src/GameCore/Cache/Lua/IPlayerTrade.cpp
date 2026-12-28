@@ -1,3 +1,6 @@
+#include "GameCore/YieldTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Cache/Player/Functions.hpp"
 #include "GameCore/Cache/Lua/IPlayerTrade.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Trade.hpp"
@@ -46,5 +49,14 @@ namespace GameCore::Cache::Lua {
 
 
 
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a9130
+int32 IPlayerTrade::lGetInternationalYieldModifier(lua_State * L) {
+    return BasicLuaMethod<FixedPointT<8u>, GameCore::YieldTypes>(L, &GameCore::Cache::Player::Trade::GetInternationalYieldModifier);
+}
 
 } // namespace GameCore::Cache::Lua

@@ -1,3 +1,5 @@
+#include "GameCore/CultureTypes.hpp"
+#include "GameCore/GenderTypes.hpp"
 #include "GameCore/Exports/UnitExperience.hpp"
 #include "auto/GameCore/Unit/Operations/BaseHandler.inl"
 #include "auto/GameCore/Cache/Unit/Instance.inl"
@@ -246,6 +248,35 @@ GameCore::Interfaces::IUnitExperience1 * Unit::GetExperience() {
 // Linux XP2 RVA 0x2c93cb0
 void Unit::Push(lua_State * L) const {
     GameCore::Cache::Lua::IUnit::Push(L, const_cast<GameCore::Cache::Unit::Instance *>(m_pkCacheUnit));
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c93910
+GameCore::CultureTypes Unit::GetCulture() const {
+    return static_cast<GameCore::CultureTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2c93900
+GameCore::GenderTypes Unit::GetGender() const {
+    return static_cast<GameCore::GenderTypes>(-1);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c93c40
+void Unit::GetOperationParams(::Data::TypedVariantMap & kParams) const {
+    if (m_pkUnit) {
+        auto& operationQueue = m_pkUnit->GetOperationQueue();
+        if (operationQueue.GetSize() != 0) {
+            auto* front = operationQueue.Front();
+            if (front && front->pkParameters) front->pkParameters->Write(kParams);
+        }
+    }
 }
 
 } // namespace GameCore::Exports

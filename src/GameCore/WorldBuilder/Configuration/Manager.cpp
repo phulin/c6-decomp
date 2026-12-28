@@ -1,3 +1,4 @@
+#include "auto/GameCore/WorldBuilder/ValueEntry.inl"
 #include "GameCore/Functions.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
@@ -73,6 +74,18 @@ namespace GameCore::WorldBuilder::Configuration {
 // Linux XP2 RVA 0x2d5dc60
 GameCore::WorldBuilder::Configuration::Manager & Manager::GetInstance() {
     return GameCore::WorldBuilder::Manager::GetInstance().GetConfigurationManager();
+}
+
+} // namespace GameCore::WorldBuilder::Configuration
+
+namespace GameCore::WorldBuilder::Configuration {
+
+// Linux XP2 RVA 0x2d5daa0
+void Manager::SetMapValue(uint uiType, const char * pszName, ::Data::TypedVariant && kValue) {
+    GameCore::WorldBuilder::ValueEntry valueEntry;
+    valueEntry.SetName(pszName);
+    valueEntry.SetValue(kValue);
+    SetMapValue(uiType, std::move(valueEntry));
 }
 
 } // namespace GameCore::WorldBuilder::Configuration

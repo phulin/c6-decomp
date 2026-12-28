@@ -1,3 +1,12 @@
+#include "auto/GameCore/Pathfinder/ResultNode.inl"
+#include "GameCore/Map/PlotIndex.inl"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Unit/MovementNodeArray.hpp"
+#include "GameCore/Unit/MovementObstacles.hpp"
+#include "GameCore/Unit/MovementNode.hpp"
+#include "auto/GameCore/AI/Governors.inl"
+#include "auto/GameCore/Boost/Manager.inl"
+#include "auto/GameCore/ScopedRandom.inl"
 #include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Unit/IInstanceComponentID.inl"
@@ -267,6 +276,33 @@ int32 IUnitManager::lWakeUnit(lua_State * L) {
     auto* instance = GameCore::Lua::IUnit::GetInstance(L, 1, true);
     auto& value = GameCore::Unit::Operations::Manager::Edit();
     value.SetAutomateType(instance, static_cast<GameCore::UnitAutomateTypes>(1797587246));
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ce5110
+int32 IUnitManager::lGetUnit(lua_State * L) {
+    const auto value = lua_gettop(L);
+    if (value > 0) {
+        GameCore::Player::ComponentID componentID;
+        const auto value2 = ::Lua::Details::Get(L, &componentID, 1);
+        if (value == 2 && !value2) {
+            componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
+            componentID.SetID(lua_tointeger(L, 2));
+        }
+        if (componentID.IsValid()) {
+            auto* unit = GameCore::Unit::CManager::EditUnit(componentID);
+            if (unit) {
+                GameCore::Lua::IUnit::Push(L, unit);
+                return 1;
+            }
+            return 0;
+        }
+        return 0;
+    }
     return 0;
 }
 

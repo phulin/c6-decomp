@@ -1,3 +1,5 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "auto/GameCore/Unit/IInstance.inl"
 #include "GameCore/Cache/Unit/EventStream/Command.hpp"
 #include "GameCore/Unit/Functions.hpp"
@@ -243,6 +245,33 @@ void Manager::PublishCreate(uint hEvent, const GameCore::Player::ComponentID & k
     GameCore::Cache::UnitTrade::EventStream::Manager::PublishUpdate(0xf210a56c, kID);
     GameCore::Cache::UnitRockBand::EventStream::Manager::PublishUpdate(0xe9615c9b, kID);
     GameCore::Cache::UnitAbility::EventStream::Manager::PublishUpdate(0xa96df790, kID);
+}
+
+} // namespace GameCore::Cache::Unit::EventStream
+
+namespace GameCore::Cache::Unit::EventStream {
+
+// Linux XP2 RVA 0x27ff410
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Unit::EventStream::Entry>, 4992> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27ff990
+void Manager::PublishDestroy(uint hEvent, const GameCore::Player::ComponentID & kID) {
+    const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(1), GameCore::Unit::CManager::GetUnit(kID), 0, C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));
+}
+
+// Linux XP2 RVA 0x27ff860
+void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
+    if (kID.IsValid()) {
+        const auto add = Add(static_cast<GameCore::Cache::Unit::EventStream::Command>(2), GameCore::Unit::CManager::GetUnit(kID), 0, C6_CACHE_FULL);
+        if (add != 0xffffffff) {
+            auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+            engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x15d11e18, add));
+        }
+    }
 }
 
 } // namespace GameCore::Cache::Unit::EventStream

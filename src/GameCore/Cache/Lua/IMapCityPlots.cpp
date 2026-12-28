@@ -147,3 +147,40 @@ int32 IMapCityPlots::lGetWorkingCity(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2799ca0
+int32 IMapCityPlots::lGetVisiblePurchasedPlots(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    const auto localPlayer = GameCore::Cache::Context::GetLocalPlayer();
+    if (static_cast<int>(localPlayer) >= 0) {
+        auto& map = GameCore::Cache::Context::GetMap();
+        auto& playerVisibility = map.GetPlayerVisibility(localPlayer);
+        auto* instance2 = GameCore::Cache::Lua::ICity::GetInstance(L, 2, false);
+        if (instance2) {
+            eastl::vector<int, eastl::allocator> vector;
+            instance->GetPurchasedPlots(instance2->GetComponentID(), vector);
+            if (vector.size() != 0) {
+                lua_createtable(L, vector.size(), 0);
+                for (int i2 = 0; i2 < vector.size(); ++i2) {
+                    if (!playerVisibility.IsVisible(vector[i2])) {
+                        if (playerVisibility.IsRevealed(vector[i2])) {
+                            lua_pushinteger(L, vector[i2]);
+                            lua_rawseti(L, -2, i2 + 1);
+                        }
+                    } else {
+                        lua_pushinteger(L, vector[i2]);
+                        lua_rawseti(L, -2, i2 + 1);
+                    }
+                }
+                return 1;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua

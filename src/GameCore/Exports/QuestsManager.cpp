@@ -1,3 +1,4 @@
+#include "GameCore/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -59,6 +60,20 @@ namespace GameCore::Exports {
 // Linux XP2 RVA 0x2c92ac0
 bool QuestsManager::HasActiveQuestFromPlayer(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest) {
     return m_pkQuestsManager->HasActiveQuestFromPlayer(eActor, eFromPlayer, eQuest);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c92ad0
+void QuestsManager::FillCache(GameCore::QuestsManager::Reflection::Constants1 * pkData) {
+
+}
+
+// Linux XP2 RVA 0x2c92ae0
+void QuestsManager::FillCache(GameCore::QuestsManager::Reflection::Variants1 * pkData, bool bOnlyChanged) {
+
 }
 
 } // namespace GameCore::Exports

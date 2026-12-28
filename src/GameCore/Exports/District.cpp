@@ -1,3 +1,7 @@
+#include "GameCore/District/InstanceLocation.inl"
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "GameCore/DistrictTypes.hpp"
 #include "GameCore/FixedPoint.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/YieldTypes.hpp"
@@ -158,6 +162,22 @@ namespace GameCore::Exports {
 // Linux XP2 RVA 0x2c85a90
 void District::Push(lua_State * L) const {
     GameCore::Cache::Lua::IDistrict::Push(L, const_cast<GameCore::Cache::District::Instance *>(m_pkCacheDistrict));
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85950
+GameCore::PlotCoord District::GetLocation() const {
+    if (m_pkDistrict) return m_pkDistrict->GetLocation();
+    return m_pkCacheDistrict->GetLocation();
+}
+
+// Linux XP2 RVA 0x2c85930
+GameCore::DistrictTypes District::GetType() const {
+    if (m_pkDistrict) return m_pkDistrict->GetType();
+    return m_pkCacheDistrict->GetType();
 }
 
 } // namespace GameCore::Exports

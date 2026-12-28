@@ -1,3 +1,7 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Map/Plot/CityAttributesWorking.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Map/Plot/CityAttributesWonder.inl"
@@ -178,5 +182,14 @@ namespace GameCore::Map::Plot {
 
 
 
+
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x2a42630
+void CityAttributes::SetWorkingCity(GameCore::PlayerTypes ePlayer, GameCore::Player::ComponentID::IDType idValue) {
+    m_kValues.m_idWorkingCity = static_cast<GameCore::Player::ComponentID::IDType>(idValue);
+}
 
 } // namespace GameCore::Map::Plot

@@ -59,3 +59,18 @@ void * UnitOperations::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c943a0
+unsigned int UnitOperations::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+// Linux XP2 RVA 0x2c942a0
+UnitOperations::UnitOperations() {
+    m_uiRefCount = 1;
+}
+
+} // namespace GameCore::Exports

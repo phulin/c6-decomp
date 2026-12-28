@@ -396,3 +396,13 @@ const GameCore::Interfaces::IPlayerUnits1 * Player::GetUnits() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8d190
+unsigned int Player::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

@@ -77,3 +77,13 @@ void Manager::Update(const GameCore::Cache::ObjectPairing::EventStream::Entry & 
 }
 
 } // namespace GameCore::Cache::ObjectPairing
+
+namespace GameCore::Cache::ObjectPairing {
+
+// Linux XP2 RVA 0x27c46c0
+void Manager::Update(const GameCore::ObjectPairing::Manager * pkPairingManager, bool bUpdateChildObjects, bool bSyncCheck) {
+    m_ChildLists = pkPairingManager->m_ChildLists.get();
+    m_Parents = pkPairingManager->m_Parents.get();
+}
+
+} // namespace GameCore::Cache::ObjectPairing

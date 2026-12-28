@@ -68,3 +68,13 @@ void * MapImprovement::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8b7b0
+unsigned int MapImprovement::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

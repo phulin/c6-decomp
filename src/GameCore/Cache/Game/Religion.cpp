@@ -1,3 +1,10 @@
+#include "auto/GameCore/Definition/Religion.inl"
+#include "GameCore/Definition/Religion.inl"
+#include "Localization/String.hpp"
+#include "GameCore/ReligionTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/BeliefTypes.hpp"
 #include "EASTL/vector.h"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/Religion.hpp"
@@ -91,6 +98,53 @@ bool Religion::IsNewTypeForReligion(GameCore::BeliefTypes eBelief, GameCore::Rel
 // Linux XP2 RVA 0x2767070
 bool Religion::IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const {
     return GameCore::Game::Religion::Get().IsTooManyForReligion(eBelief, eReligion);
+}
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x2766ea0
+Localization::String Religion::GetName(GameCore::ReligionTypes eReligion) const {
+    if (eReligion != static_cast<GameCore::ReligionTypes>(-1)) {
+        auto& religionDefinitions = GameCore::Definitions::GetReligionDefinitions();
+        if (religionDefinitions.At(static_cast<unsigned int>(eReligion))->IsRequiresCustomName()) {
+            const auto size2 = m_kValues.m_Religions.size();
+            if (size2 != 0) {
+                int i2 = 0;
+                do {
+                    auto& value = m_kValues.m_Religions[i2];
+                    if (value.m_eReligion == eReligion) return Localization::String(value.m_szCustomName.c_str());
+                    ++i2;
+                } while (i2 < size2);
+                return Localization::Lookup(religionDefinitions.At(static_cast<unsigned int>(eReligion))->GetName());
+            }
+            return Localization::Lookup(religionDefinitions.At(static_cast<unsigned int>(eReligion))->GetName());
+        }
+        return Localization::Lookup(religionDefinitions.At(static_cast<unsigned int>(eReligion))->GetName());
+    }
+    return Localization::String();
+}
+
+// Linux XP2 RVA 0x2766fc0
+bool Religion::IsInSomeReligion(GameCore::BeliefTypes eBelief) const {
+    GameCore::BeliefTypes * result;
+    for (auto& religion : m_kValues.m_Religions) {
+        auto* begin2 = religion.m_Beliefs.begin();
+        auto* end2 = religion.m_Beliefs.end();
+        if (begin2 != end2) {
+            GameCore::BeliefTypes * it2 = const_cast<GameCore::BeliefTypes *>(begin2);
+            do {
+                if (*it2 == eBelief) break;
+                ++it2;
+            } while (end2 != it2);
+            result = it2;
+        } else {
+            result = const_cast<GameCore::BeliefTypes *>(begin2);
+        }
+        if (result != religion.m_Beliefs.end()) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Cache::Game

@@ -1,3 +1,4 @@
+#include "GameCore/GovernmentBonusTypes.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "auto/GameCore/Cache/Player/Instance.inl"
 #include "GameCore/Types/Functions.hpp"
@@ -490,6 +491,30 @@ bool Culture::IsPolicyUnlocked(GameCore::HashID ePolicyHash) const {
     auto& culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
     if (indexT == static_cast<GameCore::PolicyTypes>(-1) || (culture.DoesLockExist(indexT) && !culture.IsPolicyUnlocked(indexT))) return false;
     return true;
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x27caff0
+int Culture::GetIncrementingBonus(GameCore::GovernmentBonusTypes eBonus) const {
+    return 0;
+}
+
+// Linux XP2 RVA 0x27cb010
+int Culture::GetIncrementingBonusIncrement(GameCore::GovernmentBonusTypes eBonus) const {
+    return 0;
+}
+
+// Linux XP2 RVA 0x27cb000
+int Culture::GetIncrementingBonusInterval(GameCore::GovernmentBonusTypes eBonus) const {
+    return 1;
+}
+
+// Linux XP2 RVA 0x27cb020
+int Culture::GetIncrementingBonusTurnsUntilNext(GameCore::GovernmentBonusTypes eBonus) const {
+    return 1;
 }
 
 } // namespace GameCore::Cache::Player

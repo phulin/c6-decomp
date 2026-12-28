@@ -131,3 +131,30 @@ int32 ICityManager::lGetDistrictAt(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x277c430
+int32 ICityManager::lGetCity(lua_State * L) {
+    const auto value = lua_gettop(L);
+    if (value > 0) {
+        GameCore::Player::ComponentID componentID;
+        const auto value2 = ::Lua::Details::Get(L, &componentID, 1);
+        if (value == 2 && !value2) {
+            componentID.SetPlayer(static_cast<GameCore::PlayerTypes>(lua_tointeger(L, 1)));
+            componentID.SetID(lua_tointeger(L, 2));
+        }
+        if (componentID.IsValid()) {
+            auto* city = GameCore::Cache::City::Manager::GetCity(componentID);
+            if (city) {
+                GameCore::Cache::Lua::ICity::Push(L, const_cast<GameCore::Cache::City::Instance *>(city));
+                return 1;
+            }
+            return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua

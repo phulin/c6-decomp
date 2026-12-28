@@ -187,3 +187,115 @@ int32 IPlayerManager::lGetWasEverAliveMajorIDs(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a5ba0
+int32 IPlayerManager::lGetAlive(lua_State * L) {
+    auto& instance = GameCore::Cache::Player::Manager::GetInstance();
+    lua_createtable(L, instance.GetAlive().size(), 0);
+    auto& alive = instance.GetAlive();
+    auto* begin2 = alive.begin();
+    auto* end2 = alive.end();
+    GameCore::Cache::Player::Instance* * it2 = const_cast<GameCore::Cache::Player::Instance **>(begin2);
+    int i2 = 1;
+    while (end2 != it2) {
+        GameCore::Cache::Lua::IPlayer::PushPlayer(L, (*it2)->GetID());
+        lua_rawseti(L, -2, i2);
+        ++it2;
+        ++i2;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a6230
+int32 IPlayerManager::lGetAliveBarbarians(lua_State * L) {
+    auto& instance = GameCore::Cache::Player::Manager::GetInstance();
+    lua_createtable(L, instance.GetAliveBarbarians().size(), 0);
+    auto& aliveBarbarians = instance.GetAliveBarbarians();
+    auto* begin2 = aliveBarbarians.begin();
+    auto* end2 = aliveBarbarians.end();
+    GameCore::Cache::Player::Instance* * it2 = const_cast<GameCore::Cache::Player::Instance **>(begin2);
+    int i2 = 1;
+    while (end2 != it2) {
+        GameCore::Cache::Lua::IPlayer::PushPlayer(L, (*it2)->GetID());
+        lua_rawseti(L, -2, i2);
+        ++it2;
+        ++i2;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a5e40
+int32 IPlayerManager::lGetAliveMajors(lua_State * L) {
+    auto& instance = GameCore::Cache::Player::Manager::GetInstance();
+    lua_createtable(L, instance.GetAliveMajors().size(), 0);
+    auto& aliveMajors = instance.GetAliveMajors();
+    auto* begin2 = aliveMajors.begin();
+    auto* end2 = aliveMajors.end();
+    GameCore::Cache::Player::Instance* * it2 = const_cast<GameCore::Cache::Player::Instance **>(begin2);
+    int i2 = 1;
+    while (end2 != it2) {
+        GameCore::Cache::Lua::IPlayer::PushPlayer(L, (*it2)->GetID());
+        lua_rawseti(L, -2, i2);
+        ++it2;
+        ++i2;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a60e0
+int32 IPlayerManager::lGetAliveMinors(lua_State * L) {
+    auto& instance = GameCore::Cache::Player::Manager::GetInstance();
+    lua_createtable(L, instance.GetAliveMinors().size(), 0);
+    auto& aliveMinors = instance.GetAliveMinors();
+    auto* begin2 = aliveMinors.begin();
+    auto* end2 = aliveMinors.end();
+    GameCore::Cache::Player::Instance* * it2 = const_cast<GameCore::Cache::Player::Instance **>(begin2);
+    int i2 = 1;
+    while (end2 != it2) {
+        GameCore::Cache::Lua::IPlayer::PushPlayer(L, (*it2)->GetID());
+        lua_rawseti(L, -2, i2);
+        ++it2;
+        ++i2;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a5cf0
+int32 IPlayerManager::lGetWasEverAlive(lua_State * L) {
+    auto& instance = GameCore::Cache::Player::Manager::GetInstance();
+    lua_createtable(L, instance.GetWasEverAlive().size(), 0);
+    auto& wasEverAlive = instance.GetWasEverAlive();
+    auto* begin2 = wasEverAlive.begin();
+    auto* end2 = wasEverAlive.end();
+    GameCore::Cache::Player::Instance* * it2 = const_cast<GameCore::Cache::Player::Instance **>(begin2);
+    int i2 = 1;
+    while (end2 != it2) {
+        GameCore::Cache::Lua::IPlayer::PushPlayer(L, (*it2)->GetID());
+        lua_rawseti(L, -2, i2);
+        ++it2;
+        ++i2;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x27a5f90
+int32 IPlayerManager::lGetWasEverAliveMajors(lua_State * L) {
+    auto& instance = GameCore::Cache::Player::Manager::GetInstance();
+    lua_createtable(L, instance.GetWasEverAliveMajors().size(), 0);
+    auto& wasEverAliveMajors = instance.GetWasEverAliveMajors();
+    auto* begin2 = wasEverAliveMajors.begin();
+    auto* end2 = wasEverAliveMajors.end();
+    GameCore::Cache::Player::Instance* * it2 = const_cast<GameCore::Cache::Player::Instance **>(begin2);
+    int i2 = 1;
+    while (end2 != it2) {
+        GameCore::Cache::Lua::IPlayer::PushPlayer(L, (*it2)->GetID());
+        lua_rawseti(L, -2, i2);
+        ++it2;
+        ++i2;
+    }
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

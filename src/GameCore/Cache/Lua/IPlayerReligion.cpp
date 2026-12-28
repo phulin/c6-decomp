@@ -1,3 +1,4 @@
+#include "auto/GameCore/Pathfinder/Instance.inl"
 #include "Lua/Details/Functions.hpp"
 #include "GameCore/Cache/Lua/Utility/Functions.hpp"
 #include "GameCore/MilitaryFormationTypes.hpp"
@@ -93,6 +94,16 @@ namespace GameCore::Cache::Lua {
 int32 IPlayerReligion::lCanAfford(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushboolean(L, instance->CanAfford(lua_tointeger(L, 2), GameCore::Cache::Lua::Utility::GetTypeHash(L, 3), static_cast<GameCore::MilitaryFormationTypes>((lua_isnumber(L, 4) != 0 ? lua_tointeger(L, 4) : 0))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a6960
+int32 IPlayerReligion::lGetHolyCityID(lua_State * L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetHolyCityID());
     return 1;
 }
 

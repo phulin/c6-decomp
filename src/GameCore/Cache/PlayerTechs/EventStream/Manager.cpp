@@ -1,3 +1,10 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 #include "auto/GameAttribute.inl"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/Instance.inl"
@@ -185,6 +192,22 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x6e63a083, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xf16721cf, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x8953f126, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnResearchChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTechs::EventStream::Manager::OnPlayerTechCacheUpdate));
+}
+
+} // namespace GameCore::Cache::PlayerTechs::EventStream
+
+namespace GameCore::Cache::PlayerTechs::EventStream {
+
+// Linux XP2 RVA 0x27ed500
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTechs::EventStream::Entry>, 4736> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27ed650
+void Manager::PublishUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x3a22caec, add));
 }
 
 } // namespace GameCore::Cache::PlayerTechs::EventStream

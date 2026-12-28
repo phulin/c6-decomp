@@ -1,3 +1,8 @@
+#include "auto/GameCore/Game/Techs.inl"
+#include "GameCore/Game/Functions.hpp"
+#include "auto/GameCore/Types/Functions.inl"
+#include "GameCore/Cache/Game/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/TechTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "EASTL/vector.h"
@@ -73,6 +78,15 @@ namespace GameCore::Cache::Game {
 // Linux XP2 RVA 0x276a070
 bool Techs::HasTech(GameCore::TechTypes eTech) const {
     return GetTechNode(eTech);
+}
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x276a0d0
+uint Techs::GetNumTechs() const {
+    return GameCore::Game::Techs::Get().GetNumTechs();
 }
 
 } // namespace GameCore::Cache::Game

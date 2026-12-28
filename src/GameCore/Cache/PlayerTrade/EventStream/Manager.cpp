@@ -1,3 +1,9 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Functions.hpp"
@@ -111,6 +117,22 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x5d706996, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xa5423bfe, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x39a17bf7, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnTradeChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerTrade::EventStream::Manager::OnPlayerTradeCacheUpdate));
+}
+
+} // namespace GameCore::Cache::PlayerTrade::EventStream
+
+namespace GameCore::Cache::PlayerTrade::EventStream {
+
+// Linux XP2 RVA 0x27ef300
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerTrade::EventStream::Entry>, 1280> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27ef350
+void Manager::PublishTradeCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xac098bf9, add));
 }
 
 } // namespace GameCore::Cache::PlayerTrade::EventStream

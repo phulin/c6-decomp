@@ -1,3 +1,8 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Unit/GreatPersonAccess.inl"
 #include "GameCore/Unit/IInstanceID.inl"
 #include "GameCore/Unit/IInstance.inl"
@@ -120,6 +125,20 @@ void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & k
     const auto add = Add(GameCore::Unit::CManager::GetUnit(kID), C6_CACHE_FULL);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x7f23f62e, add));
+}
+
+} // namespace GameCore::Cache::UnitGreatPerson::EventStream
+
+namespace GameCore::Cache::UnitGreatPerson::EventStream {
+
+// Linux XP2 RVA 0x28037a0
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::UnitGreatPerson::EventStream::Entry>, 896> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x28035b0
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x9c3482f5, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::UnitGreatPerson::EventStream::Manager::OnUnitGreatPersonChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::UnitGreatPerson::EventStream::Manager::OnUnitGreatPersonCacheUpdate));
 }
 
 } // namespace GameCore::Cache::UnitGreatPerson::EventStream

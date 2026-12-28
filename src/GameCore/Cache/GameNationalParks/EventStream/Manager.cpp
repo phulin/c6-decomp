@@ -1,3 +1,6 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Cache/Game/NationalParks.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
@@ -106,6 +109,15 @@ void Manager::Process(uint uiID) {
 void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0xbe698d56, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameNationalParks::EventStream::Manager::OnNationalParksChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameNationalParks::EventStream::Manager::OnGameNationalParksCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x6359a82c, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameNationalParks::EventStream::Manager::OnNationalParksChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameNationalParks::EventStream::Manager::OnGameNationalParksCacheUpdate));
+}
+
+} // namespace GameCore::Cache::GameNationalParks::EventStream
+
+namespace GameCore::Cache::GameNationalParks::EventStream {
+
+// Linux XP2 RVA 0x2765570
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameNationalParks::EventStream::Entry>, 768> >(ms_aEventInstances, uiID);
 }
 
 } // namespace GameCore::Cache::GameNationalParks::EventStream

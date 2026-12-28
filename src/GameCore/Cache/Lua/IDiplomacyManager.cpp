@@ -163,3 +163,13 @@ int32 IDiplomacyManager::lRequestSession(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27813b0
+int32 IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
+    lua_pushboolean(L, GameCore::Cache::Diplomacy::Manager::FindOpenSession(lua_tointeger(L, 1)) != nullptr);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua

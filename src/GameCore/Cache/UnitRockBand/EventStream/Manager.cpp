@@ -1,3 +1,6 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
 #include "auto/GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/IInstanceID.inl"
 #include "GameCore/Unit/IInstance.inl"
@@ -132,6 +135,15 @@ void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & k
         auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
         engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xd1cca6fc, add));
     }
+}
+
+} // namespace GameCore::Cache::UnitRockBand::EventStream
+
+namespace GameCore::Cache::UnitRockBand::EventStream {
+
+// Linux XP2 RVA 0x2808470
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::UnitRockBand::EventStream::Entry>, 640> >(ms_aEventInstances, uiID);
 }
 
 } // namespace GameCore::Cache::UnitRockBand::EventStream

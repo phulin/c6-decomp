@@ -1,3 +1,6 @@
+#include "auto/GameEffects/GreatPersonIndividualReference.inl"
+#include "auto/GameCore/City/Districts.inl"
+#include "auto/GameCore/City/Operations/Build.inl"
 #include "Lua/Table.inl"
 #include "GameCore/GameHistoryManager/Reflection/Moment1.hpp"
 #include "GameCore/Functions.hpp"
@@ -69,6 +72,36 @@ namespace GameCore::Cache::Lua {
 int32 IGameHistoryManager::lGetMomentData(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     ExposeMomentData(L, instance->GetMoment(lua_tointeger(L, 2))).Push();
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2790270
+int32 IGameHistoryManager::lGetAllMomentsData(lua_State * L) {
+    auto create = ::Lua::Table::Create(L, 0, 0);
+    auto* instance = GetInstance(L, 1, true);
+    const auto value = luaL_optinteger(L, 2, -1);
+    const auto value2 = luaL_optinteger(L, 3, 0);
+    auto* allMoments = instance->GetAllMoments();
+    auto* begin2 = allMoments->begin();
+    auto* end2 = allMoments->end();
+    for (GameCore::GameHistoryManager::Reflection::Moment1 * it2 = const_cast<GameCore::GameHistoryManager::Reflection::Moment1 *>(begin2); end2 != it2; ++it2) {
+        auto& momentDefinitions = GameCore::Definitions::GetMomentDefinitions();
+        auto* value3 = momentDefinitions.Find(static_cast<unsigned int>(it2->m_eTypeHash));
+        if (value3) {
+            if (value != -1) {
+                if (static_cast<int>(it2->m_eActingPlayerID) == static_cast<int>(value)) {
+                    if (value3->GetInterestLevel() >= value2) create[1] = ExposeMomentData(L, it2);
+                }
+            } else {
+                if (value3->GetInterestLevel() >= value2) create[1] = ExposeMomentData(L, it2);
+            }
+        }
+    }
+    create.Push();
     return 1;
 }
 

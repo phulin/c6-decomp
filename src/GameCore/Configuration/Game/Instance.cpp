@@ -1,3 +1,4 @@
+#include "GameCore/Configuration/Game/Functions.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -461,6 +462,17 @@ void Instance::AllocateMap() {
                             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp",
                             448, 51, 0) MapType;
     m_bOwnsValues = true;
+}
+
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Configuration::Game {
+
+// Linux XP2 RVA 0x28e45f0
+Instance::Instance(GameCore::Configuration::Game::Instance::MapType * pkVariants, bool bOwnsValues) {
+    m_pkRootVariants = pkVariants;
+    m_bOwnsValues = bOwnsValues;
+    Initialize();
 }
 
 } // namespace GameCore::Configuration::Game

@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Functions.hpp"
 #include "auto/GameCore/Cache/Player/Techs.inl"
 #include "GameCore/TechTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -134,6 +135,15 @@ int32 IPlayerTechs::lGetResearchQueue(lua_State * L) {
         ++it2;
     }
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a8a10
+int32 IPlayerTechs::lIsTechRevealed(lua_State * L) {
+    return BasicLuaMethod<bool, GameCore::TechTypes>(L, &GameCore::Cache::Player::Techs::IsTechRevealed);
 }
 
 } // namespace GameCore::Cache::Lua

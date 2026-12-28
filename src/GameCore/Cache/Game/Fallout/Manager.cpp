@@ -96,3 +96,12 @@ bool Manager::HasFallout(int iPlotID) {
 }
 
 } // namespace GameCore::Cache::Game::Fallout
+
+namespace GameCore::Cache::Game::Fallout {
+
+// Linux XP2 RVA 0x2812660
+int Manager::GetReactorCount() const {
+    return m_kValues.m_aNuclearReactors.size();
+}
+
+} // namespace GameCore::Cache::Game::Fallout

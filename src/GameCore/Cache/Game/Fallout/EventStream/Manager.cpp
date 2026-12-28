@@ -1,3 +1,10 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 #include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
 #include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
 #include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
@@ -144,6 +151,36 @@ void Manager::ProcessReactor(uint uiID) {
 void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x8e5e1e95, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnFalloutChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnFalloutCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x686fdce3, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnReactorChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::Game::Fallout::EventStream::Manager::OnReactorCacheUpdate));
+}
+
+} // namespace GameCore::Cache::Game::Fallout::EventStream
+
+namespace GameCore::Cache::Game::Fallout::EventStream {
+
+// Linux XP2 RVA 0x2753130
+void Manager::Destroy(GameCore::Cache::Game::Fallout::EventStream::Type eType, uint uiID) {
+    if (eType != static_cast<GameCore::Cache::Game::Fallout::EventStream::Type>(-207943433)) {
+        if (eType == static_cast<GameCore::Cache::Game::Fallout::EventStream::Type>(-539973141)) {
+            GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Fallout::EventStream::FalloutEntry>, 512> >(ms_aFalloutEventInstances, uiID);
+            return;
+        }
+        return;
+    }
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Game::Fallout::EventStream::ReactorEntry>, 384> >(ms_aReactorEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x2753290
+void Manager::PublishFalloutUpdate(uint hEvent, int iPlotID, int iFalloutTurnsRemaining, bool bPreventWork) {
+    const auto addFalloutEntry = AddFalloutEntry(iPlotID, iFalloutTurnsRemaining, bPreventWork);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xdfd0a9eb, addFalloutEntry));
+}
+
+// Linux XP2 RVA 0x27532e0
+void Manager::PublishReactorUpdate(uint hEvent, int iPlotID) {
+    const auto addReactorEntry = AddReactorEntry(iPlotID);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xf39b08f7, addReactorEntry));
 }
 
 } // namespace GameCore::Cache::Game::Fallout::EventStream

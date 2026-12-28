@@ -66,3 +66,13 @@ const GameCore::Interfaces::IFeatureLayout1 * MapFeature::GetFeatureLayout() con
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8af50
+unsigned int MapFeature::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

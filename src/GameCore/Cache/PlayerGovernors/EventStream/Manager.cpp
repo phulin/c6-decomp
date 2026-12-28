@@ -1,3 +1,9 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/Functions.hpp"
 #include "GameCore/Cache/Player/Governors.hpp"
@@ -139,6 +145,22 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0xcb6c9e05, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerGovernors::EventStream::Manager::OnGovernorChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerGovernors::EventStream::Manager::OnPlayerGovernorsCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x8c6b2399, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerGovernors::EventStream::Manager::OnGovernorPromoted), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerGovernors::EventStream::Manager::OnPlayerGovernorsCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xfcfe6900, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerGovernors::EventStream::Manager::OnGovernorEjected), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerGovernors::EventStream::Manager::OnPlayerGovernorsCacheUpdate));
+}
+
+} // namespace GameCore::Cache::PlayerGovernors::EventStream
+
+namespace GameCore::Cache::PlayerGovernors::EventStream {
+
+// Linux XP2 RVA 0x27d9200
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerGovernors::EventStream::Entry>, 1152> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27d92a0
+void Manager::PublishUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xab584394, add));
 }
 
 } // namespace GameCore::Cache::PlayerGovernors::EventStream

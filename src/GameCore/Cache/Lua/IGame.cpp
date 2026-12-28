@@ -1,3 +1,8 @@
+#include "GameCore/Cache/Lua/IBarbarians.hpp"
+#include "GameCore/Cache/Lua/IGameCulture.hpp"
+#include "GameCore/Cache/Lua/IGameEconomicManager.hpp"
+#include "GameCore/Cache/Lua/IGameHeroesManager.hpp"
+#include "GameCore/Cache/Lua/IGameTechs.hpp"
 #include "auto/GameCore/Cache/Map/Instance.inl"
 #include "GameCore/IntRange.hpp"
 #include "auto/GameCore/Cache/Game/Instance.inl"
@@ -408,6 +413,40 @@ int32 IGame::lGetUnitNameSuffix(lua_State * L) {
         result2 = 0;
     }
     lua_pushinteger(L, result2);
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2788520
+int32 IGame::lGetBarbarianManager(lua_State * L) {
+    GameCore::Cache::Lua::IBarbarians::Push(L, const_cast<GameCore::Cache::Barbarian::Manager *>(&GetInstance(L, 1)->GetBarbarianManager()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2788490
+int32 IGame::lGetCulture(lua_State * L) {
+    GameCore::Cache::Lua::IGameCulture::Push(L, const_cast<GameCore::Cache::Game::Culture *>(&GetInstance(L, 1)->GetCulture()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27884f0
+int32 IGame::lGetEconomicManager(lua_State * L) {
+    GameCore::Cache::Lua::IGameEconomicManager::Push(L, const_cast<GameCore::Cache::Game::Economic::Manager *>(&GetInstance(L, 1)->GetEconomicManager()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x27884c0
+int32 IGame::lGetHeroesManager(lua_State * L) {
+    GameCore::Cache::Lua::IGameHeroesManager::Push(L, const_cast<GameCore::Cache::Game::HeroesManager *>(&GetInstance(L, 1)->GetHeroesManager()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2788460
+int32 IGame::lGetTechs(lua_State * L) {
+    GameCore::Cache::Lua::IGameTechs::Push(L, const_cast<GameCore::Cache::Game::Techs *>(&GetInstance(L, 1)->GetTechs()));
     return 1;
 }
 

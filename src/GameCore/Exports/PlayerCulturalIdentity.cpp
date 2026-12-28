@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Functions.hpp"
 #include "auto/GameCore/Player/Cities.inl"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/InstanceID.inl"
@@ -36,6 +38,16 @@ void * PlayerCulturalIdentity::QueryInterface(::Types::GUID guidInterface) {
         return this;
     }
     return nullptr;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8e1b0
+unsigned int PlayerCulturalIdentity::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
 }
 
 } // namespace GameCore::Exports

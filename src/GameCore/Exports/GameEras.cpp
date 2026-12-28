@@ -1,3 +1,4 @@
+#include "GameCore/Game/Functions.hpp"
 #include "auto/Types/Functions.inl"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #include "GameCore/Interfaces/ICvUnknown.hpp"
@@ -47,6 +48,16 @@ void * GameEras::QueryInterface(::Types::GUID guidInterface) {
         return this;
     }
     return nullptr;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c882d0
+unsigned int GameEras::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
 }
 
 } // namespace GameCore::Exports

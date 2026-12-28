@@ -16,3 +16,12 @@ const char * BlockCommand::GetName() const {
 
 
 } // namespace GameCore::WorldBuilder::Command
+
+namespace GameCore::WorldBuilder::Command {
+
+// Linux XP2 RVA 0x2d5d600
+bool BlockCommand::IsClosed() const {
+    return m_bIsClosed;
+}
+
+} // namespace GameCore::WorldBuilder::Command

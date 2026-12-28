@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "auto/GameCore/Pathfinder/Instance.inl"
 #include "auto/GameCore/City/Placement.inl"
 #include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Map/Plot/Instance.inl"
@@ -222,6 +224,273 @@ int32 IMap::lGetUnitsAt(lua_State * L) {
             return 1;
         }
         return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x2798500
+int32 IMap::lGetContinentPlots(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
+    lua_createtable(L, plotCount, 0);
+    int i2 = 1;
+    int i3 = 0;
+    while (plotCount != i3) {
+        auto& map = GameCore::Cache::Context::GetMap();
+        const auto continentType = map.GetPlotByIndex(i3)->GetContinentType();
+        if (static_cast<int>(continentType) == static_cast<int>(value)) {
+            lua_pushinteger(L, i3);
+            lua_rawseti(L, -2, i2);
+        }
+        i2 = (static_cast<int>(continentType) == static_cast<int>(value) ? i2 + 1 : i2);
+        ++i3;
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2798820
+int32 IMap::lGetContinentPlotsAppeal(lua_State * L) {
+    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
+    const auto localPlayer = GameCore::Cache::Context::GetLocalPlayer();
+    if (static_cast<int>(localPlayer) >= 0) {
+        auto& map = GameCore::Cache::Context::GetMap();
+        auto& playerVisibility = map.GetPlayerVisibility(localPlayer);
+        lua_createtable(L, plotCount, 0);
+        lua_createtable(L, plotCount, 0);
+        lua_createtable(L, plotCount, 0);
+        lua_createtable(L, plotCount, 0);
+        lua_createtable(L, plotCount, 0);
+        for (int i2 = 0; plotCount != i2; ++i2) {
+            auto& map2 = GameCore::Cache::Context::GetMap();
+            auto* plotByIndex = map2.GetPlotByIndex(i2);
+            const auto x = plotByIndex->GetX();
+            const auto y = plotByIndex->GetY();
+            if (!playerVisibility.IsVisible(x, y)) {
+                if (playerVisibility.IsRevealed(x, y) && static_cast<int>(plotByIndex->GetContinentType()) >= 0) {
+                    const auto appeal = plotByIndex->GetAppeal();
+                    if (appeal >= 4) {
+                        lua_pushinteger(L, i2);
+                        lua_rawseti(L, -6, 1);
+                    } else {
+                        if (appeal >= 2) {
+                            lua_pushinteger(L, i2);
+                            lua_rawseti(L, -5, 1);
+                        } else {
+                            if (appeal >= -1) {
+                                lua_pushinteger(L, i2);
+                                lua_rawseti(L, -4, 1);
+                            } else {
+                                lua_pushinteger(L, i2);
+                                if (appeal >= -3) {
+                                    lua_rawseti(L, -3, 1);
+                                } else {
+                                    lua_rawseti(L, -2, 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (static_cast<int>(plotByIndex->GetContinentType()) >= 0) {
+                    const auto appeal2 = plotByIndex->GetAppeal();
+                    if (appeal2 >= 4) {
+                        lua_pushinteger(L, i2);
+                        lua_rawseti(L, -6, 1);
+                    } else {
+                        if (appeal2 >= 2) {
+                            lua_pushinteger(L, i2);
+                            lua_rawseti(L, -5, 1);
+                        } else {
+                            if (appeal2 >= -1) {
+                                lua_pushinteger(L, i2);
+                                lua_rawseti(L, -4, 1);
+                            } else {
+                                lua_pushinteger(L, i2);
+                                if (appeal2 >= -3) {
+                                    lua_rawseti(L, -3, 1);
+                                } else {
+                                    lua_rawseti(L, -2, 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return 5;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x27985b0
+int32 IMap::lGetContinentPlotsWaterAvailability(lua_State * L) {
+    GameCore::Definitions::GetContinentDefinitions().GetCount();
+    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
+    const auto localPlayer = GameCore::Cache::Context::GetLocalPlayer();
+    if (static_cast<int>(localPlayer) >= 0) {
+        auto& map = GameCore::Cache::Context::GetMap();
+        auto& playerVisibility = map.GetPlayerVisibility(localPlayer);
+        lua_createtable(L, plotCount, 0);
+        lua_createtable(L, plotCount, 0);
+        lua_createtable(L, plotCount, 0);
+        lua_createtable(L, plotCount, 0);
+        for (int i2 = 0; plotCount != i2; ++i2) {
+            auto& map2 = GameCore::Cache::Context::GetMap();
+            auto* plotByIndex = map2.GetPlotByIndex(i2);
+            const auto x = plotByIndex->GetX();
+            const auto y = plotByIndex->GetY();
+            if (!playerVisibility.IsVisible(x, y)) {
+                if (playerVisibility.IsRevealed(x, y) && static_cast<int>(plotByIndex->GetContinentType()) >= 0) {
+                    if (plotByIndex->IsValidFoundLocation()) {
+                        if (plotByIndex->IsFreshWater()) {
+                            lua_pushinteger(L, i2);
+                            lua_rawseti(L, -5, 1);
+                        } else {
+                            const auto coastalLand = plotByIndex->IsCoastalLand(-1);
+                            lua_pushinteger(L, i2);
+                            if (coastalLand) {
+                                lua_rawseti(L, -4, 1);
+                            } else {
+                                lua_rawseti(L, -3, 1);
+                            }
+                        }
+                    } else {
+                        if (plotByIndex->GetOwner() == localPlayer) {
+                            if (GameCore::City::Placement::IsValidFoundLocation(localPlayer, plotByIndex->GetX(), plotByIndex->GetY()) != static_cast<GameCore::City::Placement::PLACEMENT_RESULT>(1)) {
+                                lua_pushinteger(L, i2);
+                                lua_rawseti(L, -2, 1);
+                            } else {
+                                if (plotByIndex->IsFreshWater()) {
+                                    lua_pushinteger(L, i2);
+                                    lua_rawseti(L, -5, 1);
+                                } else {
+                                    const auto coastalLand2 = plotByIndex->IsCoastalLand(-1);
+                                    lua_pushinteger(L, i2);
+                                    if (coastalLand2) {
+                                        lua_rawseti(L, -4, 1);
+                                    } else {
+                                        lua_rawseti(L, -3, 1);
+                                    }
+                                }
+                            }
+                        } else {
+                            lua_pushinteger(L, i2);
+                            lua_rawseti(L, -2, 1);
+                        }
+                    }
+                }
+            } else {
+                if (static_cast<int>(plotByIndex->GetContinentType()) >= 0) {
+                    if (plotByIndex->IsValidFoundLocation()) {
+                        if (plotByIndex->IsFreshWater()) {
+                            lua_pushinteger(L, i2);
+                            lua_rawseti(L, -5, 1);
+                        } else {
+                            const auto coastalLand3 = plotByIndex->IsCoastalLand(-1);
+                            lua_pushinteger(L, i2);
+                            if (coastalLand3) {
+                                lua_rawseti(L, -4, 1);
+                            } else {
+                                lua_rawseti(L, -3, 1);
+                            }
+                        }
+                    } else {
+                        if (plotByIndex->GetOwner() == localPlayer) {
+                            if (GameCore::City::Placement::IsValidFoundLocation(localPlayer, plotByIndex->GetX(), plotByIndex->GetY()) != static_cast<GameCore::City::Placement::PLACEMENT_RESULT>(1)) {
+                                lua_pushinteger(L, i2);
+                                lua_rawseti(L, -2, 1);
+                            } else {
+                                if (plotByIndex->IsFreshWater()) {
+                                    lua_pushinteger(L, i2);
+                                    lua_rawseti(L, -5, 1);
+                                } else {
+                                    const auto coastalLand4 = plotByIndex->IsCoastalLand(-1);
+                                    lua_pushinteger(L, i2);
+                                    if (coastalLand4) {
+                                        lua_rawseti(L, -4, 1);
+                                    } else {
+                                        lua_rawseti(L, -3, 1);
+                                    }
+                                }
+                            }
+                        } else {
+                            lua_pushinteger(L, i2);
+                            lua_rawseti(L, -2, 1);
+                        }
+                    }
+                }
+            }
+        }
+        return 4;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2798430
+int32 IMap::lGetContinentsInUse(lua_State * L) {
+    int result;
+    const auto count = GameCore::Definitions::GetContinentDefinitions().GetCount();
+    lua_createtable(L, count, 0);
+    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
+    if (count > 0) {
+        int i2 = 0;
+        int i3 = 1;
+        do {
+            if (plotCount > 0) {
+                int i4 = i3;
+                int i5 = 0;
+                do {
+                    auto& map = GameCore::Cache::Context::GetMap();
+                    const auto continentType = map.GetPlotByIndex(i5)->GetContinentType();
+                    if (static_cast<int>(continentType) == static_cast<int>(i2)) {
+                        lua_pushinteger(L, i2);
+                        lua_rawseti(L, -2, i4);
+                    }
+                    i4 = (static_cast<int>(continentType) == static_cast<int>(i2) ? i4 + 1 : i4);
+                    i5 = (static_cast<int>(continentType) == static_cast<int>(i2) ? plotCount : i5) + 1;
+                } while (i5 < plotCount);
+                result = i4;
+            } else {
+                result = i3;
+            }
+            ++i2;
+            i3 = result;
+        } while (i2 != count);
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2798a80
+int32 IMap::lGetVisibleContinentPlots(lua_State * L) {
+    const auto value = lua_tointeger(L, 1);
+    const auto plotCount = GameCore::Cache::Context::GetMap().GetPlotCount();
+    const auto localPlayer = GameCore::Cache::Context::GetLocalPlayer();
+    if (static_cast<int>(localPlayer) >= 0) {
+        auto& map = GameCore::Cache::Context::GetMap();
+        auto& playerVisibility = map.GetPlayerVisibility(localPlayer);
+        lua_createtable(L, plotCount, 0);
+        for (int i2 = 0; plotCount != i2; ++i2) {
+            auto& map2 = GameCore::Cache::Context::GetMap();
+            auto* plotByIndex = map2.GetPlotByIndex(i2);
+            const auto x = plotByIndex->GetX();
+            const auto y = plotByIndex->GetY();
+            if (!playerVisibility.IsVisible(x, y)) {
+                if (playerVisibility.IsRevealed(x, y) && static_cast<int>(plotByIndex->GetContinentType()) == static_cast<int>(value)) {
+                    lua_pushinteger(L, i2);
+                    lua_rawseti(L, -2, 1);
+                }
+            } else {
+                if (static_cast<int>(plotByIndex->GetContinentType()) == static_cast<int>(value)) {
+                    lua_pushinteger(L, i2);
+                    lua_rawseti(L, -2, 1);
+                }
+            }
+        }
+        return 1;
     }
     return 0;
 }

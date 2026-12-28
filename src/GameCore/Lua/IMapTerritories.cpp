@@ -1,3 +1,4 @@
+#include "GameCore/Map/Functions.hpp"
 #include "auto/GameCore/Map/Territory/Container.inl"
 #include "GameCore/Lua/IMapTerritory.hpp"
 #include "GameCore/Lua/Functions.hpp"
@@ -73,6 +74,15 @@ int32 IMapTerritories::lGetTerritoryAt(lua_State * L) {
         return 0;
     }
     return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cceac0
+GameCore::Map::Territory::Container * IMapTerritories::GetInstance(lua_State * arg1, int arg2) {
+    return &GameCore::Map::Territory::Container::Edit();
 }
 
 } // namespace GameCore::Lua

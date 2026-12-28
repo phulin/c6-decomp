@@ -1,3 +1,4 @@
+#include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Player/Manager.inl"
 #include "auto/GameCore/Configuration/Game/Instance.inl"
 #include "auto/GameCore/Reporting/ConfigurationEvent/Type.inl"
@@ -73,6 +74,15 @@ bool CommandUninitialize::Undo() {
         return false;
     }
     return false;
+}
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d6ceb0
+CommandUninitialize::CommandUninitialize(GameCore::PlayerTypes ePlayer) : GameCore::WorldBuilder::Player::CommandInitializeBase(ePlayer) {
+
 }
 
 } // namespace GameCore::WorldBuilder::Player

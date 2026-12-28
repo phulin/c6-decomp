@@ -1,3 +1,12 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Player/Functions.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
 #include "GameCore/Unit/IInstance.inl"
 #include "auto/GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/IInstanceID.inl"
@@ -111,6 +120,25 @@ void Manager::Process(uint uiID) {
 void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x981a9186, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::UnitArchaeology::EventStream::Manager::OnUnitArchaeologyChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::UnitArchaeology::EventStream::Manager::OnUnitArchaeologyCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x9d4424f5, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::UnitArchaeology::EventStream::Manager::OnUnitArchaeologyChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::UnitArchaeology::EventStream::Manager::OnUnitArchaeologyCacheUpdate));
+}
+
+} // namespace GameCore::Cache::UnitArchaeology::EventStream
+
+namespace GameCore::Cache::UnitArchaeology::EventStream {
+
+// Linux XP2 RVA 0x27fd0d0
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::UnitArchaeology::EventStream::Entry>, 768> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27fd0f0
+void Manager::PublishUpdate(uint hEvent, const GameCore::Player::ComponentID & kID) {
+    auto* unit = GameCore::Unit::CManager::GetUnit(kID);
+    if (unit) {
+        const auto add = Add(unit, C6_CACHE_FULL);
+        auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+        engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x397e135b, add));
+    }
 }
 
 } // namespace GameCore::Cache::UnitArchaeology::EventStream

@@ -76,3 +76,14 @@ GameCore::Cache::City::Instance * Instance::GetAssignedCity() const {
 }
 
 } // namespace GameCore::Cache::Governor
+
+namespace GameCore::Cache::Governor {
+
+// Linux XP2 RVA 0x276cfe0
+bool Instance::HasPromotion(GameCore::HashID ePromotionHash) const {
+    const auto indexT = GameCore::Types::GetIndexT<GameCore::GovernorPromotionTypes>(ePromotionHash);
+    if (static_cast<int>(indexT) < m_abHasPromotion.size()) return m_abHasPromotion[static_cast<size_t>(indexT)];
+    return false;
+}
+
+} // namespace GameCore::Cache::Governor

@@ -1,3 +1,8 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/Functions.hpp"
@@ -103,6 +108,20 @@ void Manager::OnPlayerTurnActivated(uint hEvent, const GameCore::Events::EventDa
     const auto add = Add(&GameCore::Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(pkEventData->iData1)), C6_CACHE_FULL);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x914ba068, add));
+}
+
+} // namespace GameCore::Cache::PlayerInfluenceMap::EventStream
+
+namespace GameCore::Cache::PlayerInfluenceMap::EventStream {
+
+// Linux XP2 RVA 0x27dec10
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerInfluenceMap::EventStream::Entry>, 768> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27dea30
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x8953f126, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerInfluenceMap::EventStream::Manager::OnPlayerTurnActivated), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerInfluenceMap::EventStream::Manager::OnPlayerInfluenceMapCacheUpdate));
 }
 
 } // namespace GameCore::Cache::PlayerInfluenceMap::EventStream

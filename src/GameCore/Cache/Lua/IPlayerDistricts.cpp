@@ -64,3 +64,15 @@ int32 IPlayerDistricts::lGetCount(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a36e0
+int32 IPlayerDistricts::lMembers(lua_State * L) {
+    lua_pushvalue(L, -10003);
+    lua_pushvalue(L, 1);
+    lua_pushinteger(L, 0);
+    return 3;
+}
+
+} // namespace GameCore::Cache::Lua

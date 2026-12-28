@@ -34,3 +34,13 @@ int32 IMapPlotUnitList::lUnits(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cca450
+int32 IMapPlotUnitList::lGetCount(lua_State * L) {
+    lua_pushinteger(L, GetInstance(L, 1, true)->size());
+    return 1;
+}
+
+} // namespace GameCore::Lua

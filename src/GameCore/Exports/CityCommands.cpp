@@ -105,3 +105,18 @@ void * CityCommands::QueryInterface(::Types::GUID guidInterface) {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7b270
+CityCommands::CityCommands() {
+    m_uiRefCount = 1;
+}
+
+// Linux XP2 RVA 0x2c7b590
+unsigned int CityCommands::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports

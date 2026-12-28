@@ -57,3 +57,32 @@ int32 ICity::lGetAssignedGovernor(lua_State * L) {
 }
 
 } // namespace GameCore::Cache::Lua::XP1
+
+namespace GameCore::Cache::Lua::XP1 {
+
+// Linux XP2 RVA 0x280da60
+int32 ICity::lGetAllAssignedGovernors(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        lua_createtable(L, 0, 0);
+        auto& aliveMajors = GameCore::Cache::Player::Manager::GetInstance().GetAliveMajors();
+        auto* begin2 = aliveMajors.begin();
+        auto* end2 = aliveMajors.end();
+        int i2 = 1;
+        GameCore::Cache::Player::Instance* * it2 = const_cast<GameCore::Cache::Player::Instance **>(begin2);
+        while (end2 != it2) {
+            auto& governors = (*it2)->GetGovernors();
+            auto* assignedGovernor = governors.GetAssignedGovernor(instance);
+            if (assignedGovernor) {
+                GameCore::Cache::Lua::IGovernor::Push(L, const_cast<GameCore::Cache::Governor::Instance *>(assignedGovernor));
+                lua_rawseti(L, -2, i2);
+            }
+            i2 = (assignedGovernor ? i2 + 1 : i2);
+            ++it2;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua::XP1

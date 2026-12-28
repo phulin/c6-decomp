@@ -1,3 +1,4 @@
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/PlayerTypes.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/WarTypes.hpp"
@@ -159,6 +160,15 @@ int32 IPlayerDiplomacy::lCanDeclareWarOn(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     lua_pushboolean(L, instance->CanDeclareWarOn(static_cast<GameCore::PlayerTypes>((lua_isnumber(L, 2) != 0 ? lua_tointeger(L, 2) : -1)), static_cast<GameCore::WarTypes>((lua_isnumber(L, 3) != 0 ? lua_tointeger(L, 3) : 1133958949)), (lua_isboolean(L, 4) != 0 ? lua_toboolean(L, 4) : 0), lua_isnumber(L, 5) == 0 || lua_tointeger(L, 5) != 0, -1, nullptr));
     return 1;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cd90c0
+int32 IPlayerDiplomacy::lNeverMakePeaceWith(lua_State * L) {
+    return BasicLuaMethod<GameCore::PlayerTypes>(L, &GameCore::Player::Diplomacy::NeverMakePeaceWith);
 }
 
 } // namespace GameCore::Lua

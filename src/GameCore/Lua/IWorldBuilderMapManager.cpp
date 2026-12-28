@@ -484,3 +484,86 @@ int32 IWorldBuilderMapManager::lSetImprovementPillaged(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d438c0
+int32 IWorldBuilderMapManager::lGetContinentPlots(lua_State * L) {
+    int result;
+    int result2;
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) == 2 && lua_isnumber(L, 2) != 0) {
+        const auto value = lua_tointeger(L, 2);
+        auto& instance = GameCore::Map::GetInstance();
+        const auto plotCount = instance.GetPlotCount();
+        lua_createtable(L, (((plotCount >> 31) >> 30) + plotCount * 1) >> 2, 0);
+        int i2 = 1;
+        int i3 = 0;
+        while (plotCount != i3) {
+            auto* plot = instance.GetPlot(i3);
+            if (static_cast<int>(plot->GetContinentType()) == static_cast<int>(value)) {
+                if (plot->IsWater()) {
+                    const auto lake = plot->IsLake();
+                    if (lake) {
+                        lua_pushinteger(L, i3);
+                        lua_rawseti(L, -2, i2);
+                    }
+                    result = (lake ? i2 + 1 : i2);
+                } else {
+                    lua_pushinteger(L, i3);
+                    lua_rawseti(L, -2, i2);
+                    result = i2 + 1;
+                }
+                result2 = result;
+            } else {
+                result2 = i2;
+            }
+            i2 = result2;
+            ++i3;
+        }
+        return 1;
+    }
+    lua_pushnil(L);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d42670
+int32 IWorldBuilderMapManager::lSetTerrainType(lua_State * L) {
+    int result;
+    int result2;
+    int result3;
+    GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2) {
+        GameCore::PlotCoord plotCoord;
+        int intValue;
+        if (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 2, 1, &intValue)) {
+            const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, intValue);
+            auto& instance = GameCore::WorldBuilder::Map::Manager::GetInstance();
+            if (instance.SetTerrain(static_cast<GameCore::TerrainTypes>(numberOrHash), plotCoord)) {
+                auto& instance2 = GameCore::Map::EditInstance();
+                auto* plot = instance2.EditPlot(plotCoord);
+                if (plot && static_cast<int>(plot->GetResourceType()) >= 0) {
+                    const auto resourceType = plot->GetResourceType();
+                    auto& resourceBuilder = GameCore::Map::GetInstance().GetResourceBuilder();
+                    if (!resourceBuilder.CanHaveResource(plot, resourceType, true)) {
+                        auto& instance3 = GameCore::WorldBuilder::Map::Manager::GetInstance();
+                        instance3.SetResource(static_cast<GameCore::ResourceTypes>(-1), 0, plotCoord);
+                    }
+                }
+                result = 1;
+            } else {
+                result = 0;
+            }
+            result2 = result;
+        } else {
+            result2 = 0;
+        }
+        result3 = result2;
+    } else {
+        result3 = 0;
+    }
+    lua_pushboolean(L, result3);
+    return 1;
+}
+
+} // namespace GameCore::Lua

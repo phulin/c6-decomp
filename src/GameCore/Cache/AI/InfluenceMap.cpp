@@ -1,3 +1,4 @@
+#include "GameCore/Functions.hpp"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/AI/InfluenceMap.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
@@ -38,3 +39,12 @@ InfluenceMap::~InfluenceMap() = default;
 
 void GameCore::Cache::AI::InfluenceMap::Uninitialize() {
 }
+
+namespace GameCore::Cache::AI {
+
+// Linux XP2 RVA 0x27088d0
+int InfluenceMap::Find(GameCore::PlotCoord plot) const {
+    return 0;
+}
+
+} // namespace GameCore::Cache::AI

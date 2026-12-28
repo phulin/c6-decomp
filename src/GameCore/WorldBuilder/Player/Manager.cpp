@@ -241,3 +241,60 @@ void Manager::Uninitialize() {
 }
 
 } // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d6cd60
+void Manager::OnPlayerAdded() {
+    GameCore::Context::Globals::GetScriptSystem()->SendLuaEvent(static_cast<GameCore::Interfaces::IScriptSystem1::EventTarget>(2), "WorldBuilder_PlayerAdded", nullptr);
+}
+
+// Linux XP2 RVA 0x2d6d150
+void Manager::OnPlayerEdited(GameCore::PlayerTypes ePlayer) {
+    GameCore::Lua::Args::Handle handle;
+    (handle.operator->())->Push(static_cast<int>(ePlayer));
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    scriptSystem->SendLuaEvent(static_cast<GameCore::Interfaces::IScriptSystem1::EventTarget>(2), "WorldBuilder_PlayerEdited", handle.get());
+}
+
+// Linux XP2 RVA 0x2d6ce30
+void Manager::OnPlayerRemoved(GameCore::PlayerTypes ePlayer) {
+    GameCore::Lua::Args::Handle handle;
+    (handle.operator->())->Push(static_cast<int>(ePlayer));
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    scriptSystem->SendLuaEvent(static_cast<GameCore::Interfaces::IScriptSystem1::EventTarget>(2), "WorldBuilder_PlayerRemoved", handle.get());
+}
+
+// Linux XP2 RVA 0x2d6dc00
+void Manager::OnStartPosChanged(int iPlot) {
+    GameCore::Lua::Args::Handle handle;
+    (handle.operator->())->Push(iPlot);
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    scriptSystem->SendLuaEvent(static_cast<GameCore::Interfaces::IScriptSystem1::EventTarget>(2), "WorldBuilder_StartPositionChanged", handle.get());
+}
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d6d680
+void Manager::OnPlayerCivicEdited(GameCore::PlayerTypes ePlayer, GameCore::CivicTypes eCivic, int iProgress) {
+    GameCore::Lua::Args::Handle handle;
+    (handle.operator->())->Push(static_cast<int>(ePlayer));
+    (handle.operator->())->Push(static_cast<int>(eCivic));
+    (handle.operator->())->Push(iProgress);
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    scriptSystem->SendLuaEvent(static_cast<GameCore::Interfaces::IScriptSystem1::EventTarget>(2), "WorldBuilder_PlayerCivicEdited", handle.get());
+}
+
+// Linux XP2 RVA 0x2d6d470
+void Manager::OnPlayerTechEdited(GameCore::PlayerTypes ePlayer, GameCore::TechTypes eTech, int iProgress) {
+    GameCore::Lua::Args::Handle handle;
+    (handle.operator->())->Push(static_cast<int>(ePlayer));
+    (handle.operator->())->Push(static_cast<int>(eTech));
+    (handle.operator->())->Push(iProgress);
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    scriptSystem->SendLuaEvent(static_cast<GameCore::Interfaces::IScriptSystem1::EventTarget>(2), "WorldBuilder_PlayerTechEdited", handle.get());
+}
+
+} // namespace GameCore::WorldBuilder::Player

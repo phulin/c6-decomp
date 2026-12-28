@@ -1,3 +1,6 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
 #include "auto/GameCore/Map/Instance.inl"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/City/InstanceYieldAccess.inl"
@@ -153,6 +156,15 @@ void Manager::OnBuildingChanged(uint hEvent, const GameCore::Events::EventData1 
     const auto add = Add(GameCore::City::CManager::GetCity(pkEventData->kCity1), C6_CACHE_FULL);
     auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
     engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x658f2ca0, add));
+}
+
+} // namespace GameCore::Cache::CityBuildings::EventStream
+
+namespace GameCore::Cache::CityBuildings::EventStream {
+
+// Linux XP2 RVA 0x270e8d0
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::CityBuildings::EventStream::Entry>, 1280> >(ms_aEventInstances, uiID);
 }
 
 } // namespace GameCore::Cache::CityBuildings::EventStream

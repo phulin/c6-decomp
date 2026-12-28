@@ -357,3 +357,13 @@ int32 ICity::lGetPlot(lua_State * L) {
 }
 
 } // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca19f0
+int32 ICity::lGetLocation(lua_State * L) {
+    ::Lua::Details::Push(L, GetInstance(L, 1, true)->GetLocation());
+    return 1;
+}
+
+} // namespace GameCore::Lua

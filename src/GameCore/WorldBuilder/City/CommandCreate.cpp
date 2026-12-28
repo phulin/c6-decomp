@@ -1,3 +1,9 @@
+#include "GameCore/PlotCoordDefault.inl"
+#include "GameCore/PlotCoordXY.inl"
+#include "auto/GameCore/City/IInstance.inl"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/WorldBuilder/City/BaseCommand.hpp"
+#include "GameCore/WorldBuilder/City/Functions.hpp"
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/City/Functions.hpp"
 #include "GameCore/WorldBuilder/City/CommandCreate.hpp"
@@ -42,6 +48,18 @@ bool CommandCreate::Undo() {
         return true;
     }
     return false;
+}
+
+} // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d58760
+CommandCreate::CommandCreate(GameCore::City::Instance * pkCity) : GameCore::WorldBuilder::City::BaseCommand(pkCity) {
+    if (pkCity) {
+        m_kLocation = pkCity->GetLocation();
+        m_szName = pkCity->GetName();
+    }
 }
 
 } // namespace GameCore::WorldBuilder::City

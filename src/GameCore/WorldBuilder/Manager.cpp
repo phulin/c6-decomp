@@ -1,3 +1,4 @@
+#include "GameCore/WorldBuilder/Configuration/Manager.hpp"
 #include "GameCore/WorldBuilder/IDatabasePtr.hpp"
 #include "GameCore/WorldBuilder/Map/Functions.hpp"
 #include "GameCore/WorldBuilder/Mod/Functions.hpp"
@@ -260,6 +261,20 @@ namespace GameCore::WorldBuilder {
 
 void Manager::StartupGame() {
     return;
+}
+
+} // namespace GameCore::WorldBuilder
+
+namespace GameCore::WorldBuilder {
+
+// Linux XP2 RVA 0x2d420b0
+void Manager::ClearVisibilityPreviewPlayer() {
+    SetVisibilityPreviewPlayer(static_cast<GameCore::PlayerTypes>(-1));
+}
+
+// Linux XP2 RVA 0x2d42090
+GameCore::WorldBuilder::Configuration::Manager & Manager::GetConfigurationManager() {
+    return m_kConfigurationManager;
 }
 
 } // namespace GameCore::WorldBuilder

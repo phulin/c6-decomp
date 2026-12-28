@@ -281,3 +281,47 @@ void Manager::PublishCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
 }
 
 } // namespace GameCore::Cache::Player::EventStream
+
+namespace GameCore::Cache::Player::EventStream {
+
+// Linux XP2 RVA 0x27d2b50
+void Manager::PublishInitializationCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer, bool bState) {
+    const auto addInitialization = AddInitialization(ePlayer, bState, false);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xf11ec265, addInitialization));
+}
+
+// Linux XP2 RVA 0x27d2b00
+void Manager::PublishManagerCacheUpdate(uint hEvent) {
+    const auto addManager = AddManager(false);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x76713d68, addManager));
+}
+
+} // namespace GameCore::Cache::Player::EventStream
+
+namespace GameCore::Cache::Player::EventStream {
+
+// Linux XP2 RVA 0x27d2960
+void Manager::OnPlayerAliveChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventVariantMap) {
+        const auto value = pkEventVariantMap->GetVariant(0xf06a2af2);
+        PublishCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>((int)value));
+        GameCore::Cache::PlayerDiplomacy::EventStream::Manager::PublishUpdate(0x3b09d4be, static_cast<GameCore::PlayerTypes>((int)value));
+        GameCore::Cache::PlayerCulture::EventStream::Manager::PublishUpdate(0x8953f126, static_cast<GameCore::PlayerTypes>((int)value));
+    }
+}
+
+// Linux XP2 RVA 0x27d29d0
+void Manager::OnPlayerPropertyChanged(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    if (pkEventVariantMap) PublishCacheUpdate(hEvent, static_cast<GameCore::PlayerTypes>((int)pkEventVariantMap->GetVariant(0xf06a2af2)));
+}
+
+// Linux XP2 RVA 0x27d2a10
+void Manager::OnTeamVictorious(uint hEvent, const GameCore::Events::EventData1 * pkEventData, const ::Data::TypedVariantMap * pkEventVariantMap) {
+    for (auto& playerManager : GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+        if (static_cast<int>(playerManager->GetTeam()) == pkEventData->iData1) PublishCacheUpdate(hEvent, playerManager->GetID());
+    }
+}
+
+} // namespace GameCore::Cache::Player::EventStream

@@ -1,3 +1,7 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/LeaderTypes.hpp"
+#include "GameCore/CivilizationLevelTypes.hpp"
+#include "GameCore/WorldBuilder/Player/BaseCommand.hpp"
 #include "auto/GameCore/Context/Globals.inl"
 #include "auto/GameCore/Context/Instance.inl"
 #include "GameCore/Configuration/Game/Instance.inl"
@@ -71,6 +75,17 @@ bool CommandSetLeader::Redo() {
         return true;
     }
     return false;
+}
+
+} // namespace GameCore::WorldBuilder::Player
+
+namespace GameCore::WorldBuilder::Player {
+
+// Linux XP2 RVA 0x2d6cfd0
+CommandSetLeader::CommandSetLeader(GameCore::PlayerTypes ePlayer, GameCore::LeaderTypes eLeader, GameCore::CivilizationTypes eCiv, GameCore::CivilizationLevelTypes eCivLevel) : GameCore::WorldBuilder::Player::BaseCommand(ePlayer) {
+    m_eLeader = eLeader;
+    m_eCiv = eCiv;
+    m_eCivLevel = eCivLevel;
 }
 
 } // namespace GameCore::WorldBuilder::Player

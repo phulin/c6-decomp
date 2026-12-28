@@ -308,3 +308,34 @@ GameCore::PlayerTypes Game::GetPlayerProcessingAutomation() const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c85d40
+Game::Game(const GameCore::Cache::Game::Instance * pkGame) {
+    m_pkGame = nullptr;
+    m_pkCacheGame = pkGame;
+    m_uiRefCount = 1;
+}
+
+// Linux XP2 RVA 0x2c86ab0
+unsigned int Game::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c862f0
+void Game::InitializeCache(bool bInitailizeChildObjects) {
+    if (m_pkCacheGame) const_cast<GameCore::Cache::Game::Instance *>(m_pkCacheGame)->Initialize(GameCore::Context::Globals::GetGame(), bInitailizeChildObjects);
+}
+
+// Linux XP2 RVA 0x2c86320
+void Game::UninitializeCache() {
+    if (m_pkCacheGame) const_cast<GameCore::Cache::Game::Instance *>(m_pkCacheGame)->Uninitialize();
+}
+
+} // namespace GameCore::Exports

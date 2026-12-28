@@ -1,3 +1,5 @@
+#include "GameCore/Notifications/Group/Types.hpp"
+#include "GameCore/PlotCoordOperations.inl"
 #include "GameCore/Context/Configuration.inl"
 #include "auto/GameCore/Definition/Notification.inl"
 #include "GameCore/Functions.hpp"
@@ -475,6 +477,30 @@ bool Instance::IsVisibleInUI() const {
     auto* value = GameCore::Definitions::GetNotificationDefinitions().Find(static_cast<unsigned int>(m_eType));
     if (value) return value->IsVisibleInUI();
     return true;
+}
+
+} // namespace GameCore::Reporting::Notification
+
+namespace GameCore::Reporting::Notification {
+
+// Linux XP2 RVA 0x2cd0490
+int Instance::GetExpireTurn() const {
+    return m_iExpireOnTurnDelta + m_iAddedOnTurn;
+}
+
+// Linux XP2 RVA 0x2cd04f0
+GameCore::Notifications::Group::Types Instance::GetGroup() const {
+    return m_eGroup;
+}
+
+// Linux XP2 RVA 0x2cd0640
+bool Instance::IsAutoNotify() const {
+    return m_bIsAutoNotify;
+}
+
+// Linux XP2 RVA 0x2cd0650
+bool Instance::IsLocationValid() const {
+    return m_kLocation.IsValid();
 }
 
 } // namespace GameCore::Reporting::Notification

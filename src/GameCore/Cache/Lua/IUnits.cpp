@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Map/Functions.hpp"
+#include "auto/GameCore/Map/UnitContainer.inl"
 #include "auto/GameCore/Cache/Map/Instance.inl"
 #include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/PlotCoordDefault.inl"
@@ -77,6 +79,15 @@ int32 IUnits::lGetUnitCountInPlot(lua_State * L) {
     GameCore::PlotCoord plotCoord;
     lua_pushinteger(L, (GameCore::Cache::Lua::Utility::GetPlotLocation(L, &plotCoord, 1, 0, nullptr) ? GameCore::Cache::Context::GetMap().GetUnits().GetUnitCount(plotCoord) : 0));
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27b4be0
+GameCore::Cache::Map::UnitContainer * IUnits::GetInstance(lua_State * arg1, int arg2) {
+    return const_cast<GameCore::Cache::Map::UnitContainer *>(&GameCore::Cache::Context::GetMap().GetUnits());
 }
 
 } // namespace GameCore::Cache::Lua

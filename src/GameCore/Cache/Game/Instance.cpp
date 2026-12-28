@@ -1,3 +1,11 @@
+#include "GameCore/TurnPhaseTypes.hpp"
+#include "GameCore/TurnSegmentTypes.hpp"
+#include "GameCore/Cache/Game/Gossip/Manager.hpp"
+#include "auto/GameCore/Game/Culture.inl"
+#include "GameCore/GreatWorkTypes.hpp"
+#include "GameCore/GreatWorkListIndex.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/PlayerTypes.hpp"
 #include "auto/Data/TypedVariantMap.inl"
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Functions.hpp"
@@ -310,6 +318,51 @@ namespace GameCore::Cache::Game {
 
 GameCore::Cache::Context::Instance & Instance::EditParent() {
     return *m_pkParent;
+}
+
+} // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x27638f0
+GameCore::TurnPhaseTypes Instance::GetCurrentTurnPhase() const {
+    return static_cast<GameCore::TurnPhaseTypes>(GameCore::Phase::Processor::GetCurrentPhase());
+}
+
+// Linux XP2 RVA 0x2763900
+const char * Instance::GetCurrentTurnPhaseName() const {
+    return GameCore::Phase::Processor::GetPhaseName();
+}
+
+// Linux XP2 RVA 0x2763920
+GameCore::TurnSegmentTypes Instance::GetCurrentTurnSegment() const {
+    return GameCore::Phase::Processor::GetCurrentTurnSegment();
+}
+
+// Linux XP2 RVA 0x2763930
+const char * Instance::GetCurrentTurnSegmentName() const {
+    return GameCore::Phase::Processor::GetCurrentTurnSegmentName();
+}
+
+// Linux XP2 RVA 0x2789240
+const GameCore::Cache::Game::Gossip::Manager & Instance::GetGossipManager() const {
+    return m_kGossipManager;
+}
+
+// Linux XP2 RVA 0x27638c0
+GameCore::GreatWorkTypes Instance::GetGreatWorkTypeFromIndex(GameCore::GreatWorkListIndex iIndex) const {
+    if (iIndex != static_cast<GameCore::GreatWorkListIndex>(-1)) return GameCore::Game::Culture::Get().GetGreatWorks()[static_cast<unsigned int>(iIndex)].m_eType;
+    return static_cast<GameCore::GreatWorkTypes>(-1);
+}
+
+// Linux XP2 RVA 0x27638a0
+bool Instance::IsAllowStrategicCommands(GameCore::PlayerTypes ePlayer) {
+    return GameCore::Phase::Processor::IsAllowStrategicCommands(ePlayer);
+}
+
+// Linux XP2 RVA 0x27638b0
+bool Instance::IsAllowTacticalCommands(GameCore::PlayerTypes ePlayer) {
+    return GameCore::Phase::Processor::IsAllowTacticalCommands(ePlayer);
 }
 
 } // namespace GameCore::Cache::Game

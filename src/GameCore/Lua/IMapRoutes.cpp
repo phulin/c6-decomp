@@ -1,3 +1,4 @@
+#include "GameCore/Map/Functions.hpp"
 #include "auto/GameCore/Map/Route/Manager.inl"
 #include "GameCore/Lua/IMapAreaPortal.hpp"
 #include "GameCore/Lua/Functions.hpp"
@@ -56,6 +57,15 @@ int32 IMapRoutes::lGetIndexedPortal(lua_State * L) {
         return 1;
     }
     return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ccc6d0
+GameCore::Map::Route::Manager * IMapRoutes::GetInstance(lua_State * arg1, int arg2) {
+    return &GameCore::Map::Route::Manager::Edit();
 }
 
 } // namespace GameCore::Lua

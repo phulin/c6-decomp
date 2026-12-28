@@ -584,3 +584,12 @@ AutoVariableString & operator<<(AutoVariableString & saveTo, const GameCore::Con
     saveTo.append_sprintf("Congress Resolution");
     return saveTo;
 }
+
+namespace GameCore::Congress {
+
+// Linux XP2 RVA 0x2c58460
+void Resolution::GetChosenTargetsForUI(::Types::StaticArray<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>, 64> & output) const {
+    m_target->GetChosenTargetNames(output);
+}
+
+} // namespace GameCore::Congress

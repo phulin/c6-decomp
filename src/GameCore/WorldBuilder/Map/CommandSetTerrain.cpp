@@ -1,3 +1,7 @@
+#include "GameCore/TerrainTypes.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/ContinentTypes.hpp"
+#include "GameCore/WorldBuilder/Map/BaseCommand.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "auto/GameCore/Map/Plot/Instance.inl"
@@ -63,6 +67,16 @@ bool CommandSetTerrain::Undo() {
         return true;
     }
     return false;
+}
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5ebf0
+CommandSetTerrain::CommandSetTerrain(GameCore::TerrainTypes eTerrainType, GameCore::ContinentTypes eContinentType, GameCore::Map::Plot::Instance * pkPlot) : GameCore::WorldBuilder::Map::BaseCommand(static_cast<GameCore::WorldBuilder::Map::BaseCommand::Type>(0), pkPlot) {
+    m_eTerrainType = eTerrainType;
+    m_eContinentType = eContinentType;
 }
 
 } // namespace GameCore::WorldBuilder::Map

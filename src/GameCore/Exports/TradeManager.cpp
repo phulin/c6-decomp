@@ -168,3 +168,17 @@ bool TradeManager::CanStartRouteWithResource(GameCore::PlayerTypes originCityPla
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c935e0
+void TradeManager::FillCache(GameCore::TradeManager::Reflection::Constants1 * pkData) const {
+
+}
+
+// Linux XP2 RVA 0x2c935f0
+void TradeManager::FillCache(GameCore::TradeManager::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
+
+}
+
+} // namespace GameCore::Exports

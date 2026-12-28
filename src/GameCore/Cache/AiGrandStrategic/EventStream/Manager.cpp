@@ -1,3 +1,6 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
 #include "auto/GameCore/Player/Instance.inl"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/Instance.inl"
@@ -128,6 +131,15 @@ void Manager::PublishUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
             engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x873f4784, add));
         }
     }
+}
+
+} // namespace GameCore::Cache::AiGrandStrategic::EventStream
+
+namespace GameCore::Cache::AiGrandStrategic::EventStream {
+
+// Linux XP2 RVA 0x2706c40
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::AiGrandStrategic::EventStream::Entry>, 2688> >(ms_aEventInstances, uiID);
 }
 
 } // namespace GameCore::Cache::AiGrandStrategic::EventStream

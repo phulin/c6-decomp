@@ -1,3 +1,5 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "auto/Data/TypedVariant.inl"
 #include "auto/GameCore/Map/Instance.inl"
 #include "auto/GameCore/Cache/Map/Terrain/Manager.inl"
@@ -127,6 +129,15 @@ void Manager::PublishMapPlotCacheUpdate(uint hEvent, GameCore::Cache::Map::Terra
             engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x8c98e5fd, add));
         }
     }
+}
+
+} // namespace GameCore::Cache::Map::Terrain::EventStream
+
+namespace GameCore::Cache::Map::Terrain::EventStream {
+
+// Linux XP2 RVA 0x2815a40
+void Manager::Destroy(GameCore::Cache::Map::Terrain::EventStream::Type eType, uint uiID) {
+    if (eType == static_cast<GameCore::Cache::Map::Terrain::EventStream::Type>(-1936136707)) GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::Map::Terrain::EventStream::CoastalLowLandEntry>, 896> >(ms_aPlotEventInstances, uiID);
 }
 
 } // namespace GameCore::Cache::Map::Terrain::EventStream

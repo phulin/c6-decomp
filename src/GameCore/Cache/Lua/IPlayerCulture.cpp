@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Player/Functions.hpp"
 #include "auto/GameCore/Cache/Player/Culture.inl"
 #include "auto/GameCore/HashID.inl"
 #include "GameCore/HashID.hpp"
@@ -384,6 +385,31 @@ int32 IPlayerCulture::lGetCivicQueue(lua_State * L) {
         ++i2;
     }
     return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a0070
+int32 IPlayerCulture::lIsPolicyActive(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    lua_pushboolean(L, instance->IsPolicyActive(GameCore::HashID(GameCore::Cache::Lua::Utility::GetTypeHash(L, 2))));
+    return 1;
+}
+
+} // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27a0e70
+int32 IPlayerCulture::lIsCivicRevealed(lua_State * L) {
+    return BasicLuaMethod<bool, GameCore::CivicTypes>(L, &GameCore::Cache::Player::Culture::IsCivicRevealed);
+}
+
+// Linux XP2 RVA 0x27a0e50
+int32 IPlayerCulture::lIsDominantOver(lua_State * L) {
+    return BasicLuaMethod<bool, GameCore::PlayerTypes>(L, &GameCore::Cache::Player::Culture::IsDominantOver);
 }
 
 } // namespace GameCore::Cache::Lua

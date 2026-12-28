@@ -85,3 +85,20 @@ void InfluenceMap::FillCells(short * cellData, uint mapSize) const {
 }
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c898c0
+unsigned int InfluenceMap::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+// Linux XP2 RVA 0x2c896a0
+InfluenceMap::InfluenceMap(const GameCore::Cache::AI::InfluenceMap * pkInfluenceMap) {
+    m_pkInfluenceMap = nullptr;
+    m_pkCacheInfluenceMap = pkInfluenceMap;
+    m_uiRefCount = 1;
+}
+
+} // namespace GameCore::Exports

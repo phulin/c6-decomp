@@ -1,3 +1,5 @@
+#include "auto/GameCore/Pathfinder/Instance.inl"
+#include "auto/GameCore/Cache/Map/Plot/Instance.inl"
 #include "GameCore/FixedPoint.hpp"
 #include "GameCore/YieldTypes.hpp"
 #include "GameCore/Interfaces/IPlot1.hpp"
@@ -398,6 +400,30 @@ const GameCore::Interfaces::IFeatureLayout1 * Plot::GetFeatureLayout() const {
         return nullptr;
     }
     return nullptr;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c925c0
+bool Plot::IsForcedWorkedState() const {
+    if (m_pkPlot) return m_pkPlot->IsForcedWorkedState();
+    return m_pkCachePlot->IsForcedWorkedState();
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c92960
+void Plot::ClearCachedProperties(uint hKey) {
+    if (m_pkCachePlot) const_cast<GameCore::Cache::Map::Plot::Instance *>(m_pkCachePlot)->ClearCachedProperties(hKey);
+}
+
+// Linux XP2 RVA 0x2c92950
+void Plot::SetCachedProperties(uint hKey, const GameCore::Interfaces::IPlot1::PropertyMap & kMap) {
+    if (m_pkCachePlot) const_cast<GameCore::Cache::Map::Plot::Instance *>(m_pkCachePlot)->SetCachedProperties(hKey, kMap);
 }
 
 } // namespace GameCore::Exports

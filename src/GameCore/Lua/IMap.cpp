@@ -1,3 +1,4 @@
+#include "GameCore/Map/Functions.hpp"
 #include "auto/GameCore/Map/Instance.inl"
 #include "auto/GameCore/City/Placement.inl"
 #include "GameCore/Definition/Project.hpp"
@@ -352,6 +353,134 @@ int32 IMap::lGetUnitsAt(lua_State * L) {
         return 0;
     }
     return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc3280
+GameCore::Map::Instance * IMap::GetInstance(lua_State * arg1, int arg2) {
+    return GameCore::Context::Globals::EditMap();
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc4430
+int32 IMap::lGetContinentPlotsAppeal(lua_State * L) {
+    const auto plotCount = GameCore::Context::Globals::GetMap()->GetPlotCount();
+    const auto localPlayer = GameCore::Context::Globals::GetLocalPlayer();
+    auto* map = GameCore::Context::Globals::GetMap();
+    auto& playerVisibility = map->GetPlayerVisibility(localPlayer);
+    lua_createtable(L, plotCount, 0);
+    lua_createtable(L, plotCount, 0);
+    lua_createtable(L, plotCount, 0);
+    lua_createtable(L, plotCount, 0);
+    lua_createtable(L, plotCount, 0);
+    if (static_cast<int>(localPlayer) >= 0) {
+        for (int i2 = 0; plotCount != i2; ++i2) {
+            auto* map2 = GameCore::Context::Globals::GetMap();
+            auto* plot = map2->GetPlot(i2);
+            const auto x = plot->GetX();
+            const auto y = plot->GetY();
+            if (!playerVisibility.IsVisible(x, y)) {
+                if (playerVisibility.IsRevealed(x, y) && static_cast<int>(plot->GetContinentType()) >= 0) {
+                    const auto appeal = plot->GetAppeal();
+                    if (appeal >= 4) {
+                        lua_pushinteger(L, i2);
+                        lua_rawseti(L, -6, 1);
+                    } else {
+                        if (appeal >= 2) {
+                            lua_pushinteger(L, i2);
+                            lua_rawseti(L, -5, 1);
+                        } else {
+                            if (appeal >= -1) {
+                                lua_pushinteger(L, i2);
+                                lua_rawseti(L, -4, 1);
+                            } else {
+                                lua_pushinteger(L, i2);
+                                if (appeal >= -3) {
+                                    lua_rawseti(L, -3, 1);
+                                } else {
+                                    lua_rawseti(L, -2, 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (static_cast<int>(plot->GetContinentType()) >= 0) {
+                    const auto appeal2 = plot->GetAppeal();
+                    if (appeal2 >= 4) {
+                        lua_pushinteger(L, i2);
+                        lua_rawseti(L, -6, 1);
+                    } else {
+                        if (appeal2 >= 2) {
+                            lua_pushinteger(L, i2);
+                            lua_rawseti(L, -5, 1);
+                        } else {
+                            if (appeal2 >= -1) {
+                                lua_pushinteger(L, i2);
+                                lua_rawseti(L, -4, 1);
+                            } else {
+                                lua_pushinteger(L, i2);
+                                if (appeal2 >= -3) {
+                                    lua_rawseti(L, -3, 1);
+                                } else {
+                                    lua_rawseti(L, -2, 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return 5;
+    }
+    return 5;
+}
+
+// Linux XP2 RVA 0x2cc4200
+int32 IMap::lGetContinentPlotsWaterAvailability(lua_State * L) {
+    const auto plotCount = GameCore::Context::Globals::GetMap()->GetPlotCount();
+    const auto localPlayer = GameCore::Context::Globals::GetLocalPlayer();
+    auto* map = GameCore::Context::Globals::GetMap();
+    auto& playerVisibility = map->GetPlayerVisibility(localPlayer);
+    lua_createtable(L, plotCount, 0);
+    lua_createtable(L, plotCount, 0);
+    lua_createtable(L, plotCount, 0);
+    lua_createtable(L, plotCount, 0);
+    if (static_cast<int>(localPlayer) >= 0) {
+        for (int i2 = 0; plotCount != i2; ++i2) {
+            auto* map2 = GameCore::Context::Globals::GetMap();
+            auto* plot = map2->GetPlot(i2);
+            const auto x = plot->GetX();
+            const auto y = plot->GetY();
+            if (playerVisibility.IsVisible(x, y) && playerVisibility.IsRevealed(x, y) && static_cast<int>(plot->GetContinentType()) >= 0) {
+                if (GameCore::City::Placement::IsValidFoundLocation(static_cast<GameCore::PlayerTypes>(-1), x, y) == static_cast<GameCore::City::Placement::PLACEMENT_RESULT>(1)) {
+                    if (plot->IsFreshWater()) {
+                        lua_pushinteger(L, i2);
+                        lua_rawseti(L, -5, 1);
+                    } else {
+                        const auto coastalLand = plot->IsCoastalLand(-1);
+                        lua_pushinteger(L, i2);
+                        if (coastalLand) {
+                            lua_rawseti(L, -4, 1);
+                        } else {
+                            lua_rawseti(L, -3, 1);
+                        }
+                    }
+                } else {
+                    lua_pushinteger(L, i2);
+                    lua_rawseti(L, -2, 1);
+                }
+            }
+        }
+        return 4;
+    }
+    return 4;
 }
 
 } // namespace GameCore::Lua

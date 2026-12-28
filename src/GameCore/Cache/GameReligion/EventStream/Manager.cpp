@@ -1,3 +1,6 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Cache/Game/Religion.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
@@ -107,6 +110,15 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x565abe26, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameReligion::EventStream::Manager::OnReligionChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameReligion::EventStream::Manager::OnGameReligionCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x314df199, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameReligion::EventStream::Manager::OnReligionChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameReligion::EventStream::Manager::OnGameReligionCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x486d648e, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameReligion::EventStream::Manager::OnReligionChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameReligion::EventStream::Manager::OnGameReligionCacheUpdate));
+}
+
+} // namespace GameCore::Cache::GameReligion::EventStream
+
+namespace GameCore::Cache::GameReligion::EventStream {
+
+// Linux XP2 RVA 0x2768760
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameReligion::EventStream::Entry>, 768> >(ms_aEventInstances, uiID);
 }
 
 } // namespace GameCore::Cache::GameReligion::EventStream

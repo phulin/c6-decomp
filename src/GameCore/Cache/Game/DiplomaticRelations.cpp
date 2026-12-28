@@ -75,3 +75,17 @@ int DiplomaticRelations::GetNumGrievanceLogEntries() const {
 }
 
 } // namespace GameCore::Cache::Game
+
+namespace GameCore::Cache::Game {
+
+// Linux XP2 RVA 0x27473e0
+int DiplomaticRelations::GetDenounceTimeLimit() {
+    return m_kValues.m_vkGameSpeedCache.m_iDenounce;
+}
+
+// Linux XP2 RVA 0x27473d0
+int DiplomaticRelations::GetMinPeaceDuration() {
+    return m_kValues.m_vkGameSpeedCache.m_iMin_War_or_Peace;
+}
+
+} // namespace GameCore::Cache::Game

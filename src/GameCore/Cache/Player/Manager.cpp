@@ -1,3 +1,5 @@
+#include "GameCore/Cache/Player/List.hpp"
+#include "GameCore/Cache/Player/IDList.hpp"
 #include "auto/GameCore/Player/Manager.inl"
 #include "GameCore/Player/ManagerLocalPlayer.inl"
 #include "GameCore/PlayerTypes.hpp"
@@ -135,6 +137,70 @@ void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEn
     m_eLocalPlayer = kEventData.m_eLocalPlayer;
     m_eLocalObserver = kEventData.m_eLocalObserver;
     UpdateLists();
+}
+
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Cache::Player {
+
+// Linux XP2 RVA 0x278a430
+const GameCore::Cache::Player::List & Manager::GetAlive() const {
+    return m_aAlivePlayers;
+}
+
+// Linux XP2 RVA 0x27a64f0
+const GameCore::Cache::Player::IDList & Manager::GetAliveBarbarianIDs() const {
+    return m_aAliveBarbarianCivIDs;
+}
+
+// Linux XP2 RVA 0x27a65a0
+int Manager::GetAliveBarbariansCount() const {
+    return m_aAliveBarbarianCivs.size();
+}
+
+// Linux XP2 RVA 0x2717a60
+const GameCore::Cache::Player::IDList & Manager::GetAliveIDs() const {
+    return m_aAlivePlayerIDs;
+}
+
+// Linux XP2 RVA 0x27a6490
+const GameCore::Cache::Player::IDList & Manager::GetAliveMajorIDs() const {
+    return m_aAliveMajorCivIDs;
+}
+
+// Linux XP2 RVA 0x27a6570
+int Manager::GetAliveMajorsCount() const {
+    return m_aAliveMajorCivs.size();
+}
+
+// Linux XP2 RVA 0x27a64d0
+const GameCore::Cache::Player::IDList & Manager::GetAliveMinorIDs() const {
+    return m_aAliveMinorCivIDs;
+}
+
+// Linux XP2 RVA 0x27a6590
+int Manager::GetAliveMinorsCount() const {
+    return m_aAliveMinorCivs.size();
+}
+
+// Linux XP2 RVA 0x27a6560
+int Manager::GetWasEverAliveCount() const {
+    return m_aWasEverAlivePlayerIDs.size();
+}
+
+// Linux XP2 RVA 0x27a3090
+const GameCore::Cache::Player::IDList & Manager::GetWasEverAliveIDs() const {
+    return m_aWasEverAlivePlayerIDs;
+}
+
+// Linux XP2 RVA 0x27a64b0
+const GameCore::Cache::Player::IDList & Manager::GetWasEverAliveMajorIDs() const {
+    return m_aWasEverAliveMajorCivIDs;
+}
+
+// Linux XP2 RVA 0x27a6580
+int Manager::GetWasEverAliveMajorsCount() const {
+    return m_aWasEverAliveMajorCivs.size();
 }
 
 } // namespace GameCore::Cache::Player

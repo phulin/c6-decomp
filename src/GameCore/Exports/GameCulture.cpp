@@ -1,3 +1,4 @@
+#include "GameCore/Cache/Game/Functions.hpp"
 #include "auto/Types/Functions.inl"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #include "GameCore/Interfaces/ICvUnknown.hpp"
@@ -56,6 +57,23 @@ void * GameCulture::QueryInterface(::Types::GUID guidInterface) {
         return this;
     }
     return nullptr;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c87ef0
+GameCulture::GameCulture(const GameCore::Cache::Game::Culture & kCacheGameCulture) {
+    m_uiRefCount = 1;
+    m_pkGameCulture = nullptr;
+    m_pkCacheGameCulture = &kCacheGameCulture;
+}
+
+// Linux XP2 RVA 0x2c88190
+unsigned int GameCulture::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
 }
 
 } // namespace GameCore::Exports

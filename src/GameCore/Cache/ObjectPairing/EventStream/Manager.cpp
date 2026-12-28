@@ -1,3 +1,12 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Functions.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
 #include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
@@ -128,6 +137,31 @@ void Manager::Process(uint uiID) {
         objectPairingManager.Update(value.data, true);
         Destroy(uiID);
     }
+}
+
+} // namespace GameCore::Cache::ObjectPairing::EventStream
+
+namespace GameCore::Cache::ObjectPairing::EventStream {
+
+// Linux XP2 RVA 0x27c4e00
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::ObjectPairing::EventStream::Entry>, 640> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27c4ef0
+void Manager::Publish(uint hEvent, uint eType, const GameCore::Player::ComponentID & kParent, const GameCore::Player::ComponentID & kChild) {
+    if (kChild.IsValid()) {
+        const auto add = Add(eType, kParent, kChild);
+        if (add != 0xffffffff) {
+            auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+            engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0x65f98bc8, add));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x27c4c10
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x65f98bc8, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::ObjectPairing::EventStream::Manager::OnObjectPairingEvent), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::ObjectPairing::EventStream::Manager::OnCacheUpdate));
 }
 
 } // namespace GameCore::Cache::ObjectPairing::EventStream

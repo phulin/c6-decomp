@@ -1,3 +1,4 @@
+#include "GameCore/Functions.hpp"
 #include "GameCore/Exports/Context.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -83,6 +84,20 @@ int GameGreatPeople::GetRecruitCost(GameCore::PlayerTypes ePlayer, GameCore::Gre
 // Linux XP2 RVA 0x2c883f0
 int GameGreatPeople::GetRejectCost(GameCore::PlayerTypes ePlayer, GameCore::GreatPersonIndividualTypes eIndividual) {
     return m_pkGameGreatPeople->GetRejectCost(ePlayer, eIndividual);
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c88440
+void GameGreatPeople::GetTimeline(GameCore::GameGreatPeople::Reflection::TimelineEntry1 * pkBuffer, uint uiBufferSize) {
+
+}
+
+// Linux XP2 RVA 0x2c88430
+uint GameGreatPeople::GetTimelineSize() {
+    return 0;
 }
 
 } // namespace GameCore::Exports

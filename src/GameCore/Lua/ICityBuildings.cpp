@@ -1,3 +1,4 @@
+#include "Localization/String.hpp"
 #include "GameCore/City/Buildings.inl"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/Functions.hpp"
@@ -74,6 +75,25 @@ int32 ICityBuildings::lSetBuildingLocation(lua_State * L) {
         if (GameCore::Lua::Utility::GetPlotIndex(L, &intValue, 3, 0, nullptr)) {
             instance->SetBuildingLocation(static_cast<GameCore::BuildingTypes>(value), intValue);
             return 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2ca4030
+int32 ICityBuildings::lGetBuildingNameOverride(lua_State * L) {
+    auto* instance = GetInstance(L, 1, true);
+    if (instance) {
+        const auto value = lua_tointeger(L, 2);
+        Localization::String string;
+        if (instance->GetBuildingNameOverride(static_cast<GameCore::BuildingTypes>(value), string)) {
+            lua_pushstring(L, string.toUTF8());
+            return 1;
         }
         return 0;
     }

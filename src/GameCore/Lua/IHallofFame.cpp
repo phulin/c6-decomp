@@ -1,3 +1,4 @@
+#include "auto/GameCore/Game/Instance.inl"
 #include "auto/GameCore/GameSummary/Instance.inl"
 #include "GameCore/Optional.hpp"
 #include "auto/GameCore/Player/Manager.inl"
@@ -183,6 +184,17 @@ int32 IHallofFame::lSetDataSetValue(lua_State * L) {
         return 0;
     }
     return 0;
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cc1560
+GameCore::GameSummary::Instance * IHallofFame::EditInstance() {
+    auto* game = GameCore::Context::Globals::GetGame();
+    if (game) return &game->EditGameSummary();
+    return nullptr;
 }
 
 } // namespace GameCore::Lua

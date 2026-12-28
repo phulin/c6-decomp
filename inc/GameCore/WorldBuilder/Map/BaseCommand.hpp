@@ -1,4 +1,11 @@
 #pragma once
+namespace GameCore::WorldBuilder::Map { class CommandSetTerrain; }
+namespace GameCore::WorldBuilder::Map { class CommandSetRoute; }
+namespace GameCore::WorldBuilder::Map { class CommandSetRevealed; }
+namespace GameCore::WorldBuilder::Map { class CommandSetResource; }
+namespace GameCore::WorldBuilder::Map { class CommandSetImprovement; }
+namespace GameCore::WorldBuilder::Map { class CommandEditRiver; }
+namespace GameCore::WorldBuilder::Map { class CommandEditCliff; }
 
 #include "Libraries.hpp"
 
@@ -10,6 +17,13 @@ namespace GameCore { struct PlotCoord; }
 namespace GameCore::WorldBuilder::Map {
 
 class BaseCommand : public GameCore::WorldBuilder::Command::Instance {
+    friend class ::GameCore::WorldBuilder::Map::CommandSetTerrain;
+    friend class ::GameCore::WorldBuilder::Map::CommandSetRoute;
+    friend class ::GameCore::WorldBuilder::Map::CommandSetRevealed;
+    friend class ::GameCore::WorldBuilder::Map::CommandSetResource;
+    friend class ::GameCore::WorldBuilder::Map::CommandSetImprovement;
+    friend class ::GameCore::WorldBuilder::Map::CommandEditRiver;
+    friend class ::GameCore::WorldBuilder::Map::CommandEditCliff;
     enum Type { CHANGE_TERRAIN = 0, CHANGE_IMPROVEMENT = 1, CHANGE_FEATURE = 2, CHANGE_RESOURCE = 3, CHANGE_ROUTE = 4, CHANGE_RIVER = 5, CHANGE_CLIFF = 6, CHANGE_REVEALED = 7, };
 protected:
     GameCore::WorldBuilder::Map::BaseCommand::Type m_eCommandType;

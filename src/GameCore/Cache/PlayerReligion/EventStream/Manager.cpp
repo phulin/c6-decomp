@@ -1,3 +1,6 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
 #include "auto/GameCore/Cache/System/EventStream/EntryStatus.inl"
 #include "GameCore/Cache/System/EventStream/EntryStatusList.hpp"
 #include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
@@ -176,6 +179,15 @@ void Manager::RegisterEvents() {
     GameCore::Cache::Dispatcher::Register(0x6e63a083, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0xf16721cf, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
     GameCore::Cache::Dispatcher::Register(0x8953f126, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnFaithChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerReligion::EventStream::Manager::OnPlayerReligionCacheUpdate));
+}
+
+} // namespace GameCore::Cache::PlayerReligion::EventStream
+
+namespace GameCore::Cache::PlayerReligion::EventStream {
+
+// Linux XP2 RVA 0x27e62f0
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerReligion::EventStream::Entry>, 2688> >(ms_aEventInstances, uiID);
 }
 
 } // namespace GameCore::Cache::PlayerReligion::EventStream

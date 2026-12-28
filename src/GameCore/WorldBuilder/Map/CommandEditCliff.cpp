@@ -1,3 +1,6 @@
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/WorldBuilder/Map/BaseCommand.hpp"
+#include "GameCore/WorldBuilder/Map/Functions.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/DirectionTypes.hpp"
 #include "GameCore/Functions.hpp"
@@ -54,6 +57,16 @@ bool CommandEditCliff::Redo() {
         return true;
     }
     return false;
+}
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5fcf0
+CommandEditCliff::CommandEditCliff(bool bAdd, GameCore::DirectionTypes eSide, GameCore::Map::Plot::Instance * pkPlot) : GameCore::WorldBuilder::Map::BaseCommand(static_cast<GameCore::WorldBuilder::Map::BaseCommand::Type>(6), pkPlot) {
+    m_eSide = eSide;
+    m_bAdd = bAdd;
 }
 
 } // namespace GameCore::WorldBuilder::Map

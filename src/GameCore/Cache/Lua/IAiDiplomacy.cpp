@@ -60,3 +60,17 @@ namespace GameCore::Cache::Lua {
 
 
 } // namespace GameCore::Cache::Lua
+
+namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x276e330
+int32 IAiDiplomacy::lGetDealItemDesirability(lua_State * L) {
+    return 0;
+}
+
+// Linux XP2 RVA 0x276e340
+int32 IAiDiplomacy::lGetDealItemDesirabilityString(lua_State * L) {
+    return 0;
+}
+
+} // namespace GameCore::Cache::Lua

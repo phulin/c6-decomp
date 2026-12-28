@@ -1,3 +1,5 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/Functions.hpp"
 #include "GameCore/Game/Autoplay/Manager.hpp"
 
 #include "GameCore/Context/Globals.hpp"
@@ -180,5 +182,29 @@ void Manager::SetDisableAssertsForAutoplay(bool bState) {
 namespace GameCore::Game::Autoplay {
 
 void Manager::Uninitialize() {}
+
+} // namespace GameCore::Game::Autoplay
+
+namespace GameCore::Game::Autoplay {
+
+// Linux XP2 RVA 0x2ca07e0
+bool Manager::GetDisableAssertsForAutoplay() {
+    return m_bDisableAssertsWhileActive;
+}
+
+// Linux XP2 RVA 0x2ca07d0
+GameCore::PlayerTypes Manager::GetObserveAsPlayer() {
+    return m_eLocalObserveAs;
+}
+
+// Linux XP2 RVA 0x2ca07c0
+GameCore::PlayerTypes Manager::GetReturnAsPlayer() {
+    return m_eLocalPlayerResumeAs;
+}
+
+// Linux XP2 RVA 0x2ca07b0
+int Manager::GetTurns() {
+    return m_iTurns;
+}
 
 } // namespace GameCore::Game::Autoplay

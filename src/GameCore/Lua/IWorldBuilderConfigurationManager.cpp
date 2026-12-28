@@ -1,3 +1,12 @@
+#include "GameCore/WorldBuilder/ValueEntry.inl"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/WorldBuilder/ValueEntry.hpp"
+#include "GameCore/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "auto/Data/TypedVariant.inl"
+#include "auto/GameCore/WorldBuilder/ValueEntry.inl"
+#include "Data/TypedVariant.hpp"
 #include "GameCore/Lua/IWorldBuilderConfigurationManager.hpp"
 #include "GameCore/WorldBuilder/Configuration/Manager.hpp"
 #include "lua_State.hpp"
@@ -19,6 +28,44 @@ void IWorldBuilderConfigurationManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetMapValue");
     hks_pushnamedcclosure(L, lSetMapValue, 0, "lSetMapValue", 0);
     lua_setfield(L, t, "SetMapValue");
+}
+
+} // namespace GameCore::Lua
+
+namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2d40720
+int32 IWorldBuilderConfigurationManager::lGetMapValue(lua_State * L) {
+    GameCore::WorldBuilder::ValueEntry * result;
+    GetInstance(L, 1, true);
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 1);
+    if (lua_gettop(L) >= 2) {
+        result = const_cast<GameCore::WorldBuilder::ValueEntry *>((lua_isstring(L, 2) != 0 ? &GameCore::WorldBuilder::Configuration::Manager::GetInstance().GetMapValue(numberOrHash, lua_tostring(L, 4)) : &GameCore::WorldBuilder::Configuration::Manager::GetInstance().GetMapValue(numberOrHash)));
+    } else {
+        auto& instance = GameCore::WorldBuilder::Configuration::Manager::GetInstance();
+        result = const_cast<GameCore::WorldBuilder::ValueEntry *>(&instance.GetMapValue(numberOrHash));
+    }
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    scriptSystem->PushDataVariantValue(L, result->GetValue());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d407e0
+int32 IWorldBuilderConfigurationManager::lSetMapValue(lua_State * L) {
+    GetInstance(L, 1, true);
+    const auto numberOrHash = GameCore::Lua::Utility::GetNumberOrHash(L, 2);
+    if (lua_gettop(L) >= 3) {
+        GameCore::WorldBuilder::ValueEntry valueEntry;
+        if (lua_isnumber(L, 3) != 0) {
+            valueEntry.SetValue(Data::TypedVariant(lua_tointeger(L, 3)));
+        } else {
+            valueEntry.SetValue(lua_tostring(L, 3));
+        }
+        auto& instance = GameCore::WorldBuilder::Configuration::Manager::GetInstance();
+        instance.SetMapValue(numberOrHash, std::move(valueEntry));
+        return 0;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

@@ -184,3 +184,23 @@ void Manager::SetPlotOwner(const GameCore::PlotCoord & kLocation, const GameCore
 }
 
 } // namespace GameCore::WorldBuilder::City
+
+namespace GameCore::WorldBuilder::City {
+
+// Linux XP2 RVA 0x2d59de0
+void Manager::SetDistrictValue(const GameCore::Player::DistrictID & kDistrict, uint uiType, GameCore::WorldBuilder::ValueEntry && kValue) {
+    if (GameCore::City::CManager::EditDistrict(kDistrict)) {
+        auto* valueHandler = FindValueHandler(static_cast<GameCore::Player::ComponentID::Type>(3), uiType);
+        if (valueHandler) valueHandler->Set(kDistrict, uiType, std::move(kValue));
+    }
+}
+
+// Linux XP2 RVA 0x2d59d60
+void Manager::SetDistrictValue(const GameCore::Player::DistrictID & kDistrict, uint uiType, const char * pszName, ::Data::TypedVariant && kValue) {
+    GameCore::WorldBuilder::ValueEntry valueEntry;
+    valueEntry.SetName(pszName);
+    valueEntry.SetValue(kValue);
+    SetDistrictValue(kDistrict, uiType, std::move(valueEntry));
+}
+
+} // namespace GameCore::WorldBuilder::City

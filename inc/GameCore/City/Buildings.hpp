@@ -1,4 +1,5 @@
 #pragma once
+namespace GameCore::Rules::Cities::Shared { class Instance; }
 
 #include "Libraries.hpp"
 
@@ -46,6 +47,7 @@ Serialization::IStream & operator>>(Serialization::IStream &, GameCore::City::Bu
 namespace GameCore::City {
 
 class Buildings {
+    friend class ::GameCore::Rules::Cities::Shared::Instance;
     friend ::Serialization::OStream & ::Serialization::operator<<(::Serialization::OStream &, const GameCore::City::Buildings &);
     friend ::Serialization::IStream & ::Serialization::operator>>(::Serialization::IStream &, GameCore::City::Buildings &);
     friend class GameCore::Cache::City::Buildings;

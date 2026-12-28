@@ -1,3 +1,7 @@
+#include "GameCore/PlayerTypes.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/WorldBuilder/Map/BaseCommand.hpp"
+#include "GameCore/WorldBuilder/Map/Functions.hpp"
 #include "auto/GameCore/Map/Player/Visibility/Instance.inl"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Player/Visibility/Builder.hpp"
@@ -44,6 +48,16 @@ bool CommandSetRevealed::Redo() {
     GameCore::Map::Player::Visibility::Builder::SetRevealed(m_ePlayer, m_iPlotIndex, m_bRevealed);
     GameCore::WorldBuilder::Manager::GetInstance().OnVisibilityChanged(m_ePlayer, m_iPlotIndex, m_bRevealed);
     return true;
+}
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5fdf0
+CommandSetRevealed::CommandSetRevealed(bool bRevealed, GameCore::PlayerTypes ePlayer, const GameCore::PlotCoord & kLocation) : GameCore::WorldBuilder::Map::BaseCommand(static_cast<GameCore::WorldBuilder::Map::BaseCommand::Type>(7), kLocation) {
+    m_ePlayer = ePlayer;
+    m_bRevealed = bRevealed;
 }
 
 } // namespace GameCore::WorldBuilder::Map

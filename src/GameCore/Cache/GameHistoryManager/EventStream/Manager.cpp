@@ -1,3 +1,8 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Cache/Game/History/Manager.hpp"
 #include "GameCore/Cache/Game/Functions.hpp"
@@ -132,6 +137,27 @@ void Manager::Process(GameCore::Cache::GameHistoryManager::EventStream::Type eTy
         historyManager2.Update(value2.data.m_kValues);
         Destroy(eType, uiID);
     }
+}
+
+} // namespace GameCore::Cache::GameHistoryManager::EventStream
+
+namespace GameCore::Cache::GameHistoryManager::EventStream {
+
+// Linux XP2 RVA 0x275fd00
+void Manager::Destroy(GameCore::Cache::GameHistoryManager::EventStream::Type eType, uint uiID) {
+    if (eType != static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1510104096)) {
+        if (eType == static_cast<GameCore::Cache::GameHistoryManager::EventStream::Type>(-1274143871)) {
+            GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::RebuildEntry>, 768> >(ms_aRebuildEventInstances, uiID);
+            return;
+        }
+        return;
+    }
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::GameHistoryManager::EventStream::MomentEntry>, 1536> >(ms_aMomentEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x275fa10
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x4710f1a4, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::GameHistoryManager::EventStream::Manager::OnGameHistoryMomentRecorded), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::GameHistoryManager::EventStream::Manager::OnGameHistoryCacheUpdate));
 }
 
 } // namespace GameCore::Cache::GameHistoryManager::EventStream

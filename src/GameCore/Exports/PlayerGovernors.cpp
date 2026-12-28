@@ -1,3 +1,5 @@
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Functions.hpp"
 #include "auto/Types/Functions.inl"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #include "GameCore/Interfaces/ICvUnknown.hpp"
@@ -31,6 +33,16 @@ void * PlayerGovernors::QueryInterface(::Types::GUID guidInterface) {
         return this;
     }
     return nullptr;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8f9e0
+unsigned int PlayerGovernors::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
 }
 
 } // namespace GameCore::Exports

@@ -1,3 +1,5 @@
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Globals.hpp"
 #include "auto/Types/Functions.inl"
 #include "auto/GameCore/Interfaces/ICvUnknown.inl"
 #include "GameCore/Interfaces/ICvUnknown.hpp"
@@ -69,6 +71,23 @@ void * WorldBuilder::QueryInterface(::Types::GUID guidInterface) {
         return this;
     }
     return nullptr;
+}
+
+} // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c94780
+unsigned int WorldBuilder::IncrementReference() {
+    m_uiRefCount = m_uiRefCount + 1;
+    return m_uiRefCount + 1;
+}
+
+// Linux XP2 RVA 0x2c94580
+WorldBuilder::WorldBuilder(GameCore::WorldBuilder::Manager * pkManager) {
+    m_pkManager = pkManager;
+    m_uiRefCount = 1;
+    if (pkManager && GameCore::Context::Globals::GetEngineUtility()) GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
 }
 
 } // namespace GameCore::Exports

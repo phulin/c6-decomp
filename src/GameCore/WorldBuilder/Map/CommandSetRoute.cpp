@@ -1,3 +1,6 @@
+#include "GameCore/RouteTypes.hpp"
+#include "GameCore/WorldBuilder/Map/BaseCommand.hpp"
+#include "GameCore/WorldBuilder/Map/Functions.hpp"
 #include "auto/GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/RouteType.inl"
 #include "GameCore/Map/Functions.hpp"
@@ -52,6 +55,16 @@ bool CommandSetRoute::Redo() {
         return true;
     }
     return false;
+}
+
+} // namespace GameCore::WorldBuilder::Map
+
+namespace GameCore::WorldBuilder::Map {
+
+// Linux XP2 RVA 0x2d5f380
+CommandSetRoute::CommandSetRoute(GameCore::RouteTypes eRoute, bool bPillaged, GameCore::Map::Plot::Instance * pkPlot) : GameCore::WorldBuilder::Map::BaseCommand(static_cast<GameCore::WorldBuilder::Map::BaseCommand::Type>(4), pkPlot) {
+    m_eRouteType = eRoute;
+    m_bPillaged = bPillaged;
 }
 
 } // namespace GameCore::WorldBuilder::Map

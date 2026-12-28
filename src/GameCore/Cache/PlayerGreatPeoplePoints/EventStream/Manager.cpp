@@ -1,3 +1,12 @@
+#include "GameCore/Cache/EventStreamPolicy.hpp"
+#include "GameCore/Cache/KeyedBlockContainer.hpp"
+#include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
+#include "auto/GameCore/Events/CacheEventStreamID.inl"
+#include "GameCore/Context/EngineUtilityAccess.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Events/CacheEventStreamID.hpp"
+#include "fastdelegate/FastDelegate3.hpp"
+#include "fastdelegate/FastDelegate1.hpp"
 #include "auto/GameCore/Player/Instance.inl"
 #include "GameCore/Player/InstanceID.inl"
 #include "GameCore/Player/Functions.hpp"
@@ -102,6 +111,27 @@ void Manager::Process(uint uiID) {
         greatPeoplePoints.Update(value.data, true);
         Destroy(uiID);
     }
+}
+
+} // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream
+
+namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream {
+
+// Linux XP2 RVA 0x27db260
+void Manager::Destroy(uint uiID) {
+    GameCore::Cache::EventStreamPolicy::FreeNode<GameCore::Cache::KeyedBlockContainer<GameCore::Cache::BlockAllocatorEventStreamNodePolicy<GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry>, 1152> >(ms_aEventInstances, uiID);
+}
+
+// Linux XP2 RVA 0x27db2b0
+void Manager::PublishGreatPeoplePointsCacheUpdate(uint hEvent, GameCore::PlayerTypes ePlayer) {
+    const auto add = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
+    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
+    engineUtility->SendCacheUpdate(hEvent, GameCore::Events::CacheEventStreamID(0xd8e21d4e, add));
+}
+
+// Linux XP2 RVA 0x27db080
+void Manager::RegisterEvents() {
+    GameCore::Cache::Dispatcher::Register(0x884c48ce, fastdelegate::FastDelegate3<unsigned int, GameCore::Events::EventData1 const*, Data::TypedVariantMap const*, void>(GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Manager::OnGreatPeoplePointsChanged), fastdelegate::FastDelegate1<GameCore::Events::CacheEventData const&, void>(GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Manager::OnPlayerGreatPeoplePointsCacheUpdate));
 }
 
 } // namespace GameCore::Cache::PlayerGreatPeoplePoints::EventStream
