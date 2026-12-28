@@ -178,7 +178,8 @@ int Eras::GetPlayerPreviousScore(GameCore::PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2996920
 bool Eras::HasActiveCommemoration(GameCore::PlayerTypes ePlayer, GameCore::CommemorationTypes eCommemoration) const {
     const int iPlayer = static_cast<int>(ePlayer);
-    if (iPlayer == -1 || eCommemoration == static_cast<GameCore::CommemorationTypes>(-1)) return false;
+    if (iPlayer == -1) return false;
+    if (eCommemoration == static_cast<GameCore::CommemorationTypes>(-1)) return false;
     if (iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return false;
     const auto& vActive = m_vCurrentChoices.get()[iPlayer].vActiveCommemorations;
     for (GameCore::CommemorationTypes eActiveCommemoration : vActive) {
@@ -285,7 +286,7 @@ bool Eras::HasHeroicGoldenAge(GameCore::PlayerTypes ePlayer) const {
 void Eras::SetGoldenAge(GameCore::PlayerTypes ePlayer, bool bIsGoldenAge) {
     const int iPlayer = static_cast<int>(ePlayer);
     if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentGoldenAges.get().size())) return;
-    if (HasGoldenAge(ePlayer) == bIsGoldenAge) return;
+    if (bIsGoldenAge == HasGoldenAge(ePlayer)) return;
     m_vCurrentGoldenAges.edit()[iPlayer] = bIsGoldenAge;
     if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
         pkGame->GetSignals().OnPlayerGoldenAgeChanged.Dispatch(ePlayer, bIsGoldenAge);
@@ -295,7 +296,7 @@ void Eras::SetGoldenAge(GameCore::PlayerTypes ePlayer, bool bIsGoldenAge) {
 void Eras::SetDarkAge(GameCore::PlayerTypes ePlayer, bool bIsDarkAge) {
     const int iPlayer = static_cast<int>(ePlayer);
     if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentGoldenAges.get().size())) return;
-    if (HasDarkAge(ePlayer) == bIsDarkAge) return;
+    if (bIsDarkAge == HasDarkAge(ePlayer)) return;
     m_vCurrentDarkAges.edit()[iPlayer] = bIsDarkAge;
     if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
         pkGame->GetSignals().OnPlayerDarkAgeChanged.Dispatch(ePlayer, bIsDarkAge);
@@ -435,15 +436,17 @@ void Eras::UnsubscribeFromSignals() {
 
 // Linux XP2 RVA 0x2996610
 int Eras::GetCurrentEraNumPlayersMoreAdvanced() const {
-    if (GetCurrentEra() == EraTypes::NO_ERA) return 0;
-    int count = 0;
-    for (const auto* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
-        if (!player) continue;
-        const auto era = player->GetEra();
-        if (GetCurrentEra() != era && Rules::Era::Get().GetMaxEra(GetCurrentEra(), era) == era)
-            ++count;
+    if (GetCurrentEra() != EraTypes::NO_ERA) {
+        int count = 0;
+        for (const auto* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+            if (!player) continue;
+            const auto era = player->GetEra();
+            if (GetCurrentEra() != era && Rules::Era::Get().GetMaxEra(GetCurrentEra(), era) == era)
+                ++count;
+        }
+        return count;
     }
-    return count;
+    return 0;
 }
 
 // Linux XP2 RVA 0x29966c0
@@ -616,8 +619,7 @@ bool Eras::HasDarkAge(GameCore::PlayerTypes ePlayer) const {
 int Eras::GetPlayerNumAllowedCommemorations(GameCore::PlayerTypes ePlayer) const {
     const int index = static_cast<int>(ePlayer);
     const auto& values = m_vCurrentChoices.get();
-    if (index == -1 || index >= static_cast<int>(values.size())) return 0;
-    return values[index].iNumAllowedCommemorations;
+    return index == -1 || index >= static_cast<int>(values.size()) ? 0 : values[index].iNumAllowedCommemorations;
 }
 
 // Linux XP2 RVA 0x2996b70
@@ -997,8 +999,7 @@ int Eras::GetCurrentEraMinimumEndTurn() const {
         if (era) {
             const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
             if (xp1 && xp1->GetGameEraMinimumTurns().IsValid()) {
-                const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
-                endTurn = GetCurrentEraStartTurn() + duration;
+                endTurn = GetCurrentEraStartTurn() + Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
             }
         }
     }
@@ -1007,20 +1008,22 @@ int Eras::GetCurrentEraMinimumEndTurn() const {
 
 // Linux XP2 RVA 0x29964f0
 int Eras::GetCurrentEraMaximumEndTurn() const {
-    if (!GetParent()) return 0x7fffffff;
-    if (GetCurrentEraStartTurn() >= 0) {
-        GetParent()->GetCurrentGameTurn();
-        GetCurrentEraStartTurn();
-        const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
-        if (era) {
-            const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
-            if (xp1 && xp1->GetGameEraMaximumTurns().IsValid()) {
-                const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMaximumTurns().Get());
-                return GetCurrentEraStartTurn() + duration;
+    if (GetParent()) {
+        if (GetCurrentEraStartTurn() >= 0) {
+            GetParent()->GetCurrentGameTurn();
+            GetCurrentEraStartTurn();
+            const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
+            if (era) {
+                const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
+                if (xp1 && xp1->GetGameEraMaximumTurns().IsValid()) {
+                    const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMaximumTurns().Get());
+                    return GetCurrentEraStartTurn() + duration;
+                }
             }
         }
+        return GetParent()->GetGameEndTurn();
     }
-    return GetParent()->GetGameEndTurn();
+    return 0x7fffffff;
 }
 
 // Linux XP2 RVA 0x2998b70

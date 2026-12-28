@@ -244,10 +244,9 @@ void Manager::SequesterCarbon(GameCore::PlayerTypes ePlayer, int iAmount) {
         m_kValues.EditValues().m_aCarbonSequestered.edit().push_back(kCarbon);
     }
     if (!GameCore::Context::Globals::IsGenerating()) {
-        GameCore::Reporting::Event::Type kEvent(0xaef5f54f);
         GameCore::Reporting::Value kPlayer(0xf06a2af2, static_cast<int>(ePlayer));
         GameCore::Reporting::Value kAmount(0x55762793, iAmount);
-        GameCore::Reporting::Event::Send(kEvent, kPlayer, kAmount);
+        GameCore::Reporting::Event::Send(0xaef5f54f, kPlayer, kAmount);
     }
 }
 
@@ -676,11 +675,10 @@ void Manager::MoveActiveStorms() {
         const int iDuration = pkEvent->GetDuration();
         const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         const int iElapsedTurns = iTurn + 1 - pkStorm->m_iStartTurn;
-        const int iTurnStrength = iElapsedTurns >= iDuration ? 50 : 100;
         int iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
         while (iMoveToPlot != -1) {
             pkStorm->m_iCurrentPlot = iMoveToPlot;
-            ApplyStormEffects(*pkStorm, iTurnStrength, iTilesDamaged, iPopLost,
+            ApplyStormEffects(*pkStorm, (iElapsedTurns >= iDuration ? 50 : 100), iTilesDamaged, iPopLost,
                               iUnitsLost, iFertilityAdded);
             aMovesMade.push_back(iMoveToPlot);
             iMoveToPlot = GetNextStormPlot(kEvent, pkStorm->m_iCurrentPlot, iMovementPoints);
@@ -1105,7 +1103,7 @@ void Manager::ApplyStormEffects(GameCore::Game::Climate::Storm & kStorm, int iTu
                     iPercentChance = pkDamage->GetCoastalLowlandPercentage().Get();
                 }
                 const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Pillage Improvement Chance");
-                if (iPercentChance > iDiceRoll) {
+                if (iDiceRoll < iPercentChance) {
                     kRandomEvents.DealEventDamage(pkDamage->GetCollectionIndex(), iPlotIndex, allDamageDealt);
                 }
             }
@@ -1200,7 +1198,7 @@ void Manager::ApplyDroughtEffects(GameCore::Game::Climate::Drought & kDrought, i
             }
             const int iPercentChance = pkDamage->GetPercentage();
             const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Pillage Improvement Chance");
-            if (iPercentChance > iDiceRoll) {
+            if (iDiceRoll < iPercentChance) {
                 kRandomEvents.DealEventDamage(pkDamage->GetCollectionIndex(), iPlotIndex, allDamageDealt);
             }
         }
@@ -1251,7 +1249,7 @@ void Manager::ApplyOneOffEffects(const GameCore::Game::Climate::OneOff & kOneOff
                 if (pkYieldInfo) {
                     const auto eYield = static_cast<GameCore::YieldTypes>(pkYieldInfo->GetCollectionIndex());
                     const int iDiceRoll = GameCore::Context::Globals::GetGame()->GetRandNum(100, "Boosted Yield Chance");
-                    if (iPercentChance >= iDiceRoll) {
+                    if (iDiceRoll <= iPercentChance) {
                         GameCore::Map::Plot::Instance * const pkPlot =
                             GameCore::Context::Globals::EditMap()->EditPlot(iPlotIndex);
                         if (pkYield->IsReplaceFeature()) {
@@ -1508,12 +1506,10 @@ bool Manager::IsFeatureValid(GameCore::RandomEventTypes eEventType, GameCore::Fe
 // Linux XP2 RVA 0x296ece0
 bool Manager::IsValidDroughtTile(GameCore::RandomEventTypes eEventType,
                                  const GameCore::Map::Plot::Instance * pkCandidatePlot) const {
-    if (pkCandidatePlot->GetFeatureType() != static_cast<GameCore::FeatureTypes>(-1) ||
-        pkCandidatePlot->IsRiver() || pkCandidatePlot->IsCoastalLand(-1) ||
-        !IsTerrainValid(eEventType, pkCandidatePlot->GetTerrainType())) {
-        return false;
-    }
-    return !GetStormModel().HasHexSufferedStorm(pkCandidatePlot->GetIndex());
+    if (pkCandidatePlot->GetFeatureType() == static_cast<GameCore::FeatureTypes>(-1) ||
+        pkCandidatePlot->IsRiver() && !pkCandidatePlot->IsCoastalLand(-1) ||
+        !IsTerrainValid(eEventType, pkCandidatePlot->GetTerrainType())) return !GetStormModel().HasHexSufferedStorm(pkCandidatePlot->GetIndex());
+    return false;
 }
 
 // Linux XP2 RVA 0x296f7c0
@@ -1521,13 +1517,8 @@ bool Manager::IsValidOneOffTile(GameCore::RandomEventTypes eEventType,
                                 const GameCore::Map::Plot::Instance * pkCandidatePlot) const {
     const GameCore::Definition::RandomEvent * pkEvent =
         GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint>(eEventType));
-    if (pkEvent == nullptr) {
-        return false;
-    }
-    if (pkEvent->IsAvoidTerritory() &&
-        pkCandidatePlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
-        return false;
-    }
+    if (pkEvent == nullptr || pkEvent->IsAvoidTerritory() &&
+        pkCandidatePlot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) return false;
     if (pkEvent->IsTargetCities() && !pkCandidatePlot->GetCityAttributes().IsCity()) {
         return false;
     }
@@ -1869,12 +1860,11 @@ int Manager::GetNextStormPlot(GameCore::Game::PossibleEvent & kEvent,
     int iStormLatitude = pkMap->GetPlotLatitude(pkPlot->GetX(), pkPlot->GetY());
     const auto & pWinds = GameCore::Definitions::GetPrevailingWindDefinitions();
     for (auto * const & kWind : pWinds) {
-        GameCore::DirectionTypes eDirection = GameCore::Definition::Utility::NameToDirectionType(
-            GameCore::Utilities::MakeHash(kWind->GetDirectionType()));
         if (kWind->GetMinimumLatitude() <= iStormLatitude &&
             kWind->GetMaximumLatitude() >= iStormLatitude) {
             const GameCore::Map::Plot::Instance * pkMoveTo =
-                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), eDirection);
+                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), GameCore::Definition::Utility::NameToDirectionType(
+            GameCore::Utilities::MakeHash(kWind->GetDirectionType())));
             if (pkMoveTo != nullptr) {
                 kPotentialMovePlots.push_back(pkMoveTo->GetIndex(), kWind->GetWeight());
             }
@@ -1889,7 +1879,7 @@ int Manager::GetNextStormPlot(GameCore::Game::PossibleEvent & kEvent,
         if (!IsTerrainValid(kEvent, pkMap->GetPlot(iMoveToLocation)->GetTerrainType())) {
             iMoveCost = 2;
         }
-        if (iMovesRemaining < iMoveCost) {
+        if (iMoveCost > iMovesRemaining) {
             return -1;
         }
         iMovesRemaining -= iMoveCost;

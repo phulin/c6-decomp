@@ -317,10 +317,10 @@ bool CityBuild::DoTurn(GameCore::AI::Control::ControlPriority priority) {
         const GameCore::City::BuildQueue& queue = m_pCity->GetBuildQueue();
         if (queue.Front()) {
             if (static_cast<int>(m_cityThreat.get()) == -1) return true;
-        } else {
-            QueueNextBuild();
-            if (static_cast<int>(m_cityThreat.get()) == -1) return true;
         }
+        QueueNextBuild();
+        if (static_cast<int>(m_cityThreat.get()) == -1) return true;
+    
         {
             GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
             GameCore::UnitTypes bestUnit = GetBestUnitToBuild(GameCore::DomainTypes(-1));
@@ -479,109 +479,110 @@ const GameCore::Map::Plot::Instance* CityBuild::GetBestLocationFor(
 // Linux XP2 RVA 0x1fd9590
 void CityBuild::QueueNextBuild() {
     const GameCore::Player::Instance& owner = Context::Globals::GetPlayer(m_pCity->GetOwner());
-    if (owner.IsHuman()) return;
-    GameCore::City::BuildQueue& kQueue = m_pCity->EditBuildQueue();
-    if (kQueue.Front()) return;
-    GameCore::AI::Control::Manager& controlManager =
-        Context::Globals::GetPlayer(m_pCity->GetOwner()).GetAiControlManager();
-    (void)controlManager;
-    m_managedWorkingContract.edit().Release();
-    GameCore::Interfaces::ILogFile1* log =
-        Context::Globals::GetLogging()->GetLogFile(AI_CITY_BUILD_LOGGING);
-
-    for (GameCore::AI::Control::Handle& contract : m_managedContracts.edit()) {
-        if (contract == nullptr || contract->GetProgress() !=
-            GameCore::AI::Control::Contract::ContractProgress::CP_ACCEPTED ||
-            !contract->Validate(*this)) {
-            if (contract != nullptr && log) contract->LogContract(log, *this);
-            contract.Release();
-            continue;
-        }
-        contract->Update(*this);
-        if (m_managedWorkingContract.get() == nullptr ||
-            contract->GetPresentValue() > m_managedWorkingContract.get()->GetPresentValue()) {
-            m_managedWorkingContract = contract;
-        }
-    }
-    m_managedContracts.edit().erase(
-        std::remove(m_managedContracts.edit().begin(), m_managedContracts.edit().end(), nullptr),
-        m_managedContracts.edit().end());
-
-    GameCore::City::Operations::Request request;
-    GameCore::FixedPoint bestBuildingValue(0);
-    GameCore::FixedPoint bestProjectValue(0);
-    GameCore::FixedPoint bestUnitValue(0);
-    GameCore::BuildingTypes bestBuilding = static_cast<GameCore::BuildingTypes>(-1);
-    GameCore::ProjectTypes bestProject = static_cast<GameCore::ProjectTypes>(-1);
-    GameCore::UnitTypes bestUnit = static_cast<GameCore::UnitTypes>(-1);
-    if (!(owner.GetMilitaryAI().IsOnWarFooting() ||
-          (IsUnderThreat() && (m_pCity->GetDistrict().GetDamage(
-              GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) != 0 || m_underAttack.get())))) {
-        bestBuilding = GetBestBuilding(bestBuildingValue, true, false);
-        bestProject = GetBestProject(bestProjectValue);
-        bestUnit = GetBestUnit(bestUnitValue, true, false);
-    } else {
-        bestBuilding = GetBestBuilding(bestBuildingValue, true, true);
-        bestUnit = GetBestUnit(bestUnitValue, true, true);
-    }
-    if (m_managedWorkingContract.get() != nullptr &&
-        m_managedWorkingContract.get()->GetPresentValue() >= bestUnitValue - GameCore::FixedPoint(1) &&
-        m_managedWorkingContract.get()->GetPresentValue() >= bestProjectValue) {
-        if (m_managedWorkingContract.edit()->Execute(*this)) return;
+    if (!owner.IsHuman()) {
+        GameCore::City::BuildQueue& kQueue = m_pCity->EditBuildQueue();
+        if (kQueue.Front()) return;
+        GameCore::AI::Control::Manager& controlManager =
+            Context::Globals::GetPlayer(m_pCity->GetOwner()).GetAiControlManager();
+        (void)controlManager;
         m_managedWorkingContract.edit().Release();
-    } else {
-        m_managedWorkingContract.edit().Release();
-    }
-    const char* cityName = m_pCity->GetName();
+        GameCore::Interfaces::ILogFile1* log =
+            Context::Globals::GetLogging()->GetLogFile(AI_CITY_BUILD_LOGGING);
 
-    if (bestBuilding != GameCore::BuildingTypes(-1) &&
-        bestBuildingValue >= bestUnitValue && bestBuildingValue >= bestProjectValue) {
-        if (BuildBuilding(bestBuilding, bestBuildingValue, GameCore::PlotCoord())) {
+        for (GameCore::AI::Control::Handle& contract : m_managedContracts.edit()) {
+            if (contract == nullptr || contract->GetProgress() !=
+                GameCore::AI::Control::Contract::ContractProgress::CP_ACCEPTED ||
+                !contract->Validate(*this)) {
+                if (contract != nullptr && log) contract->LogContract(log, *this);
+                contract.Release();
+                continue;
+            }
+            contract->Update(*this);
+            if (m_managedWorkingContract.get() == nullptr ||
+                contract->GetPresentValue() > m_managedWorkingContract.get()->GetPresentValue()) {
+                m_managedWorkingContract = contract;
+            }
+        }
+        m_managedContracts.edit().erase(
+            std::remove(m_managedContracts.edit().begin(), m_managedContracts.edit().end(), nullptr),
+            m_managedContracts.edit().end());
+
+        GameCore::City::Operations::Request request;
+        GameCore::FixedPoint bestBuildingValue(0);
+        GameCore::FixedPoint bestProjectValue(0);
+        GameCore::FixedPoint bestUnitValue(0);
+        GameCore::BuildingTypes bestBuilding = static_cast<GameCore::BuildingTypes>(-1);
+        GameCore::ProjectTypes bestProject = static_cast<GameCore::ProjectTypes>(-1);
+        GameCore::UnitTypes bestUnit = static_cast<GameCore::UnitTypes>(-1);
+        if (!(owner.GetMilitaryAI().IsOnWarFooting() ||
+              (IsUnderThreat() && (m_pCity->GetDistrict().GetDamage(
+                  GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) != 0 || m_underAttack.get())))) {
+            bestBuilding = GetBestBuilding(bestBuildingValue, true, false);
+            bestProject = GetBestProject(bestProjectValue);
+            bestUnit = GetBestUnit(bestUnitValue, true, false);
+        } else {
+            bestBuilding = GetBestBuilding(bestBuildingValue, true, true);
+            bestUnit = GetBestUnit(bestUnitValue, true, true);
+        }
+        if (m_managedWorkingContract.get() != nullptr &&
+            m_managedWorkingContract.get()->GetPresentValue() >= bestUnitValue - GameCore::FixedPoint(1) &&
+            m_managedWorkingContract.get()->GetPresentValue() >= bestProjectValue) {
+            if (m_managedWorkingContract.edit()->Execute(*this)) return;
+            m_managedWorkingContract.edit().Release();
+        } else {
+            m_managedWorkingContract.edit().Release();
+        }
+        const char* cityName = m_pCity->GetName();
+
+        if (bestBuilding != GameCore::BuildingTypes(-1) &&
+            bestBuildingValue >= bestUnitValue && bestBuildingValue >= bestProjectValue) {
+            if (BuildBuilding(bestBuilding, bestBuildingValue, GameCore::PlotCoord())) {
+                if (log) {
+                    log->Message("%d, %d, %s, , , %s, %s, , , Value %3.1f",
+                        Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(), cityName,
+                        Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(bestBuilding))->GetBuildingType(),
+                        "Default Specialization", bestBuildingValue.AsFloat());
+                }
+                return;
+            }
+        } else if (bestUnit != GameCore::UnitTypes(-1) && bestUnitValue >= bestProjectValue) {
+            if (BuildUnit(bestUnit, bestUnitValue)) {
+                if (log) {
+                    log->Message("%d, %d, %s, , , %s, %s, , , Value %3.1f",
+                        Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(), cityName,
+                        Definitions::GetUnitDefinitions().At(static_cast<unsigned>(bestUnit))->GetUnitType(),
+                        "Default Specialization", bestUnitValue.AsFloat());
+                }
+                return;
+            }
+        } else if (bestProject != GameCore::ProjectTypes(-1) && BuildProject(bestProject, bestProjectValue)) {
             if (log) {
                 log->Message("%d, %d, %s, , , %s, %s, , , Value %3.1f",
                     Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(), cityName,
-                    Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(bestBuilding))->GetBuildingType(),
-                    "Default Specialization", bestBuildingValue.AsFloat());
+                    Definitions::GetProjectDefinitions().At(static_cast<unsigned>(bestProject))->GetProjectType(),
+                        "Default Specialization", bestProjectValue.AsFloat());
             }
             return;
         }
-    } else if (bestUnit != GameCore::UnitTypes(-1) && bestUnitValue >= bestProjectValue) {
-        if (BuildUnit(bestUnit, bestUnitValue)) {
-            if (log) {
-                log->Message("%d, %d, %s, , , %s, %s, , , Value %3.1f",
-                    Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(), cityName,
-                    Definitions::GetUnitDefinitions().At(static_cast<unsigned>(bestUnit))->GetUnitType(),
-                    "Default Specialization", bestUnitValue.AsFloat());
-            }
-            return;
-        }
-    } else if (bestProject != GameCore::ProjectTypes(-1) && BuildProject(bestProject, bestProjectValue)) {
-        if (log) {
-            log->Message("%d, %d, %s, , , %s, %s, , , Value %3.1f",
-                Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(), cityName,
-                Definitions::GetProjectDefinitions().At(static_cast<unsigned>(bestProject))->GetProjectType(),
-                    "Default Specialization", bestProjectValue.AsFloat());
-        }
-        return;
-    }
 
-    GameCore::UnitTypes bestUnitFallback = GetBestUnitToBuild(GameCore::DomainTypes(-1));
-    if (bestUnitFallback != GameCore::UnitTypes(-1) && owner.IsMajor()) {
-        GameCore::MilitaryFormationTypes bestFormation = m_pCity->GetBuildQueue().GetBestFormationFor(bestUnitFallback);
-        GameCore::City::Operations::Build::MakeRequest(bestUnitFallback, bestFormation, &request);
-        GameCore::City::Operations::Manager::Edit().Add(
-            m_pCity, request, GameCore::City::Operations::Request::USE_REQUEST);
-        if (log) {
+        GameCore::UnitTypes bestUnitFallback = GetBestUnitToBuild(GameCore::DomainTypes(-1));
+        if (bestUnitFallback != GameCore::UnitTypes(-1) && owner.IsMajor()) {
+            GameCore::MilitaryFormationTypes bestFormation = m_pCity->GetBuildQueue().GetBestFormationFor(bestUnitFallback);
+            GameCore::City::Operations::Build::MakeRequest(bestUnitFallback, bestFormation, &request);
+            GameCore::City::Operations::Manager::Edit().Add(
+                m_pCity, request, GameCore::City::Operations::Request::USE_REQUEST);
+            if (log) {
+                log->Message("%d, %d, %s, , , %s, %s",
+                    Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(), cityName,
+                    Definitions::GetUnitDefinitions().At(static_cast<unsigned>(
+                        GameCore::City::Operations::Build::GetParameters(request)->GetUnitType()))->GetUnitType(),
+                    "Generic Offense");
+            }
+        } else if (log) {
             log->Message("%d, %d, %s, , , %s, %s",
                 Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(), cityName,
-                Definitions::GetUnitDefinitions().At(static_cast<unsigned>(
-                    GameCore::City::Operations::Build::GetParameters(request)->GetUnitType()))->GetUnitType(),
-                "Generic Offense");
+                "NO BUILDS AT ALL (maybe city was nuked?)", "Generic Offense");
         }
-    } else if (log) {
-        log->Message("%d, %d, %s, , , %s, %s",
-            Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetOwner(), cityName,
-            "NO BUILDS AT ALL (maybe city was nuked?)", "Generic Offense");
     }
 }
 
@@ -720,9 +721,8 @@ void CityBuild::InitializePlotAnalyzers() {
     const GameCore::Player::Instance& player =
         Context::Globals::GetPlayer(m_pCity->GetOwner());
     const GameCore::CivilizationLevelTypes civLevel = player.GetLevel();
-    const auto& civLevels = Definitions::GetCivilizationLevelDefinitions();
     const GameCore::Definition::CivilizationLevel* const& civLevelInfo =
-        civLevels.Find(static_cast<uint32_t>(civLevel));
+        Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint32_t>(civLevel));
     if (!civLevelInfo) return;
     int dataIndex = 0;
     for (int i = 0; i < fullRing; ++i) {
@@ -1248,8 +1248,6 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
         cityOwner->GetTargets().GetKnowledgeBase();
     const GameCore::District::Instance& district = m_pCity->GetDistrict();
     GameCore::FixedPoint cityStrength = district.GetDefenseStrength(true);
-    bool cityWounded = district.GetDamage(
-        GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0;
     m_underAttack = false;
 
     GameCore::AI::CivKnowledge::ArmyInfo armyInfo;
@@ -1267,7 +1265,8 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
             int rangeNeeded = Player::Manager::GetInstance().GetPlayer(player).IsMajor() ? 5 : 3;
             const int CLOSE_RANGE = 5;
             if (!((opponent.IsMajor() || opponent.IsBarbarian() || atWar) &&
-                  (cityWounded || !cityOwner->GetMilitaryAI().HasActiveOperationAgainst(
+                  ((district.GetDamage(
+        GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) || !cityOwner->GetMilitaryAI().HasActiveOperationAgainst(
                       player, false, m_pCity->GetLocation(), CLOSE_RANGE)))) {
                 continue;
             }
@@ -1383,7 +1382,7 @@ bool CityBuild::DefensiveBuildsOnly() const {
 GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::UnitTypes unit) const {
     if (!m_plotEvaluations.size()) return ValueManager::INVALID_PV;
     GameCore::FixedPoint value(0);
-    if (unit != GameCore::UnitTypes(-1))
+    if (GameCore::UnitTypes(-1) != unit)
         value = m_plotEvaluations[0].GetEvaluation().UnitPresentValue[static_cast<int>(unit)];
     return value;
 }
@@ -1446,13 +1445,15 @@ bool CityBuild::IsReserved(const GameCore::PlotCoord& location) const {
 
 // Linux XP2 RVA 0x1fd7dd0
 bool CityBuild::ReceiveContract(GameCore::AI::Control::Handle& contract) {
-    if (!contract->Validate(*this)) return false;
-    m_managedContracts.edit().push_back(contract);
-    contract->LogContract(Context::Globals::GetLogging()->GetLogFile(AI_CITY_BUILD_LOGGING), *this);
-    if (contract->GetPresentValue() > m_defaultBuildPresentValue.get() &&
-        m_pCity->GetTurnCityFounded() + 1 >= GameCore::Game::GetInstance().GetCurrentGameTurn())
-        m_pCity->EditBuildQueue().Clear();
-    return true;
+    if (contract->Validate(*this)) {
+        m_managedContracts.edit().push_back(contract);
+        contract->LogContract(Context::Globals::GetLogging()->GetLogFile(AI_CITY_BUILD_LOGGING), *this);
+        if (contract->GetPresentValue() > m_defaultBuildPresentValue.get() &&
+            m_pCity->GetTurnCityFounded() + 1 >= GameCore::Game::GetInstance().GetCurrentGameTurn())
+            m_pCity->EditBuildQueue().Clear();
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x1fda530
@@ -1699,7 +1700,8 @@ const GameCore::Map::Plot::Instance* CityBuild::GetBestLocationFor(
         bestLocation = info.Location;
         bestValue = info.ImprovementPresentValue[index];
     }
-    return bestLocation.IsValid() ? Context::Globals::GetMap()->GetPlot(bestLocation) : nullptr;
+    if (bestLocation.IsValid()) return Context::Globals::GetMap()->GetPlot(bestLocation);
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x1fdf600
@@ -1730,24 +1732,26 @@ int CityBuild::TryReservePlot(const GameCore::PlotCoord& location, GameCore::IDT
 // Linux XP2 RVA 0x1fd8cb0
 GameCore::AI::OffTurnProcessingStatus CityBuild::DoOffTurn(
         GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn.get()) return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
-    const GameCore::Player::Instance& playerOwner =
-        GameCore::Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
-    if (!playerOwner.GetResearchAI().HasAnalyzedTechTree() ||
-        !playerOwner.GetCultureAI().HasAnalyzedPolicyTree() ||
-        !playerOwner.GetDiplomaticAI().HasAnalyzedDiplomaticRelations())
-        return GameCore::AI::OffTurnProcessingStatus::PROCESSED_CONTINUE;
-    m_doneOffTurn = true;
-    m_buildingEvaluations.edit();
-    m_districtEvaluations.edit();
-    m_improvementEvaluations.edit();
-    m_unitEvaluations.edit();
-    m_projectEvaluations.edit();
-    m_cityTrade.edit().Update();
-    GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
-    globalAi.SubmitJob(m_threadedEvaluator, "City Analysis");
-    globalAi.RunJobs();
-    return shouldContinue();
+    if (!m_doneOffTurn.get()) {
+        const GameCore::Player::Instance& playerOwner =
+            GameCore::Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
+        if (!playerOwner.GetResearchAI().HasAnalyzedTechTree() ||
+            !playerOwner.GetCultureAI().HasAnalyzedPolicyTree() ||
+            !playerOwner.GetDiplomaticAI().HasAnalyzedDiplomaticRelations())
+            return GameCore::AI::OffTurnProcessingStatus::PROCESSED_CONTINUE;
+        m_doneOffTurn = true;
+        m_buildingEvaluations.edit();
+        m_districtEvaluations.edit();
+        m_improvementEvaluations.edit();
+        m_unitEvaluations.edit();
+        m_projectEvaluations.edit();
+        m_cityTrade.edit().Update();
+        GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+        globalAi.SubmitJob(m_threadedEvaluator, "City Analysis");
+        globalAi.RunJobs();
+        return shouldContinue();
+    }
+    return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
 }
 
 // Linux XP2 RVA 0x1fdb640
@@ -1758,9 +1762,8 @@ void CityBuild::CheckForThreat() {
         return;
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
     GameCore::AI::Military& military = player.GetMilitaryAI();
-    const uint operationHash = GameCore::Utilities::MakeHash(m_eventHandles.get().at(5).c_str());
     GameCore::AI::Operation::Operation* operation =
-        military.StartMilitaryOperation(operationHash, m_pCity->GetLocation(), true);
+        military.StartMilitaryOperation(GameCore::Utilities::MakeHash(m_eventHandles.get().at(5).c_str()), m_pCity->GetLocation(), true);
     if (!operation) return;
     operation->SetTargetAndRallyPoints(m_pCity->GetLocation(), m_pCity->GetLocation());
     m_eventTrees.edit()[5] = operation->GetTreeManagerId();
@@ -1834,9 +1837,8 @@ void CityBuild::CheckForImprovement() {
     trigger.City = m_pCity;
     ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> cityName;
     cityName.Format("City %s", m_pCity->GetName());
-    GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
     GameCore::AI::BehaviorTree::BehaviorTree* tree =
-        treeManager.CreateOneUseBehaviorTree(m_eventHandles.get().at(3).c_str(), cityName.c_str());
+        player.GetBehaviorTreeManager().CreateOneUseBehaviorTree(m_eventHandles.get().at(3).c_str(), cityName.c_str());
     if (tree) {
         tree->AddToAiControl(player, m_priority.get());
         m_eventTrees.edit()[3] = tree->GetTreeId();
@@ -1871,9 +1873,8 @@ void CityBuild::CheckForDistrict() {
     trigger.Civic = civicNeeded;
     ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> cityName;
     cityName.Format("City %s", m_pCity->GetName());
-    GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
     GameCore::AI::BehaviorTree::BehaviorTree* tree =
-        treeManager.CreateOneUseBehaviorTree(m_eventHandles.get().at(2).c_str(), cityName.c_str());
+        player.GetBehaviorTreeManager().CreateOneUseBehaviorTree(m_eventHandles.get().at(2).c_str(), cityName.c_str());
     if (tree) {
         tree->AddToAiControl(player, m_priority.get());
         m_eventTrees.edit()[2] = tree->GetTreeId();
@@ -1991,23 +1992,23 @@ void CityBuild::CheckForUnitOrBuilding() {
         if (!player.GetCulture().HasCivicsFor(bestUnit))
             civic = GameCore::CivicTypes(definition->GetPrereqCivicReference()->GetCollectionIndex());
     }
-    if (bestUnit == GameCore::UnitTypes(-1) && bestBuilding == GameCore::BuildingTypes(-1)) return;
-
-    GameCore::AI::GameModifierAnalysis trigger;
-    trigger.Unit1 = bestUnit;
-    trigger.Building = bestBuilding;
-    trigger.City = m_pCity;
-    trigger.Civic = civic;
-    trigger.Technology = technology;
-    String::Basic cityName;
-    cityName.Format("City %s", m_pCity->GetName());
-    GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
-    GameCore::AI::BehaviorTree::BehaviorTree* tree =
-        treeManager.CreateOneUseBehaviorTree(m_eventHandles.get().at(1).c_str(), cityName.c_str());
-    if (!tree) return;
-    tree->AddToAiControl(player, m_priority.get());
-    m_eventTrees.edit()[1] = tree->GetTreeId();
-    tree->AssignTrigger(trigger);
+    if (bestUnit != GameCore::UnitTypes(-1) || bestBuilding != GameCore::BuildingTypes(-1)) {
+        GameCore::AI::GameModifierAnalysis trigger;
+        trigger.Unit1 = bestUnit;
+        trigger.Building = bestBuilding;
+        trigger.City = m_pCity;
+        trigger.Civic = civic;
+        trigger.Technology = technology;
+        String::Basic cityName;
+        cityName.Format("City %s", m_pCity->GetName());
+        GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
+        GameCore::AI::BehaviorTree::BehaviorTree* tree =
+            treeManager.CreateOneUseBehaviorTree(m_eventHandles.get().at(1).c_str(), cityName.c_str());
+        if (!tree) return;
+        tree->AddToAiControl(player, m_priority.get());
+        m_eventTrees.edit()[1] = tree->GetTreeId();
+        tree->AssignTrigger(trigger);
+    }
 }
 
 // Linux XP2 RVA 0x1fdcbe0
@@ -2124,7 +2125,7 @@ void CityBuild::GetBestImprovements(int numBestImprovements, GameCore::FixedPoin
             GameCore::ImprovementTypes bestImprovement = static_cast<GameCore::ImprovementTypes>(-1);
             const GameCore::Map::Plot::Instance* const mapPlot =
                 Context::Globals::GetMap()->GetPlot(info.Location);
-            for (uint i = 0; i < numImprovements; ++i) {
+            for (uint i = 0; numImprovements > i; ++i) {
                 const GameCore::ImprovementTypes improvement =
                     static_cast<GameCore::ImprovementTypes>(i);
                 if (info.ImprovementPresentValue[i] > bestCurrentScore &&

@@ -82,9 +82,8 @@ int IPlayer::pRegister(lua_State* L) {
     }
 
     lua_getglobal(L, "Teams");
-    const bool missingTeams = lua_isnil(L, -1);
     lua_pop(L, 1);
-    if (!missingTeams) return 0;
+    if (!lua_isnil(L, -1)) return 0;
 
     lua_createtable(L, 0, 0);
     lua_pushvalue(L, -1);

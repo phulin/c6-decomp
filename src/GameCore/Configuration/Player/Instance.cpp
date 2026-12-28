@@ -120,13 +120,13 @@ void Instance::Initialize(GameCore::Configuration::Game::Instance* pkParentManag
         key = Utilities::MakeHash("NO_PLAYER");
     }
     auto* value = m_pkParent->FindVariant(key);
-    if (value) {
-        m_pkVariants = static_cast<Data::TypedVariantMap*>(*value);
-    } else {
+    if (!value) {
         m_pkVariants = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp",
             0x36, 0x33, 0) Data::TypedVariantMap;
         m_pkParent->SetVariant(key, m_pkVariants);
+    } else {
+        m_pkVariants = static_cast<Data::TypedVariantMap*>(*value);
     }
 }
 
@@ -173,11 +173,13 @@ void Instance::UnInitialize() {
 
 // Linux XP2 RVA 0x28eb070
 const char* Instance::GetCivilizationTypeName(bool bReturnUnresolvedTypes) const {
-    if (!bReturnUnresolvedTypes) return m_pkVariants->GetVariant(Key_CivilizationTypeName);
-    const auto* value = m_pkVariants->FindVariant(Key_CivilizationTypeName);
-    if (!value) return "UNDEFINED";
-    const char* name = value->GetAs<char>();
-    return name && *name ? name : "RANDOM";
+    if (bReturnUnresolvedTypes) {
+        const auto* value = m_pkVariants->FindVariant(Key_CivilizationTypeName);
+        if (!value) return "UNDEFINED";
+        const char* name = value->GetAs<char>();
+        return name && *name ? name : "RANDOM";
+    }
+    return m_pkVariants->GetVariant(Key_CivilizationTypeName);
 }
 
 // Linux XP2 RVA 0x28eb1d0
@@ -207,7 +209,8 @@ CivilizationLevelTypes Instance::GetCivilizationLevelTypeID() const {
 // Linux XP2 RVA 0x28eb710
 LeaderTypes Instance::GetLeaderTypeID() const {
     const auto* value = m_pkVariants->FindVariant(Key_LeaderTypeID);
-    return value ? LeaderTypes(int(*value)) : LeaderTypes(0);
+    if (value) return LeaderTypes(int(*value));
+    return LeaderTypes(0);
 }
 
 // Linux XP2 RVA 0x28eb2f0
@@ -217,17 +220,20 @@ const char* Instance::GetCivilizationLevelTypeName() const {
 
 // Linux XP2 RVA 0x28eb740
 const char* Instance::GetLeaderTypeName(bool bReturnUnresolvedTypes) const {
-    if (!bReturnUnresolvedTypes) return m_pkVariants->GetVariant(Key_LeaderTypeName);
-    const auto* value = m_pkVariants->FindVariant(Key_LeaderTypeName);
-    if (!value) return "UNDEFINED";
-    const char* name = value->GetAs<char>();
-    return name && *name ? name : "RANDOM";
+    if (bReturnUnresolvedTypes) {
+        const auto* value = m_pkVariants->FindVariant(Key_LeaderTypeName);
+        if (!value) return "UNDEFINED";
+        const char* name = value->GetAs<char>();
+        return name && *name ? name : "RANDOM";
+    }
+    return m_pkVariants->GetVariant(Key_LeaderTypeName);
 }
 
 // Linux XP2 RVA 0x28ebc70
 const char* Instance::GetLeaderName() const {
     const char* name = m_pkVariants->GetVariant(Key_LeaderName);
-    return name && *name ? name : GetCivilizationShortDescription();
+    if (name && *name) return name;
+    return GetCivilizationShortDescription();
 }
 
 // Linux XP2 RVA 0x28ebcb0
@@ -275,7 +281,8 @@ void Instance::SetHandicapTypeID(HandicapTypes eHandicap) {
 const char* Instance::GetSlotName() const {
     switch (GetSlotStatus()) {
     case SlotStatus::SS_OPEN:
-        return IsHumanRequired() ? "LOC_SLOTTYPE_HUMANREQ" : "LOC_SLOTTYPE_OPEN";
+        if (IsHumanRequired()) return "LOC_SLOTTYPE_HUMANREQ";
+        return "LOC_SLOTTYPE_OPEN";
     case SlotStatus::SS_COMPUTER:
     case SlotStatus::SS_CANDIDATE_COMPUTER:
         return "LOC_SLOTTYPE_AI";
@@ -338,16 +345,19 @@ EraTypes Instance::GetStartingEraTypeID() const {
 // Linux XP2 RVA 0x28ec020
 PlayerColorTypes Instance::GetColor() const {
     const auto* color = m_pkVariants->FindVariant(Key_PlayerColorType);
-    return color ? PlayerColorTypes(int(*color)) : PlayerColorTypes::PLAYER_COLOR_UNDEFINED;
+    if (color) return PlayerColorTypes(int(*color));
+    return PlayerColorTypes::PLAYER_COLOR_UNDEFINED;
 }
 
 // Linux XP2 RVA 0x28ec0b0
 const char* Instance::GetStartingEraTypeName(bool bReturnUnresolvedTypes) const {
-    if (!bReturnUnresolvedTypes) return m_pkVariants->GetVariant(Key_StartingEraTypeName);
-    const auto* value = m_pkVariants->FindVariant(Key_StartingEraTypeName);
-    if (!value) return "UNDEFINED";
-    const char* name = value->GetAs<char>();
-    return name && *name ? name : "DEFAULT";
+    if (bReturnUnresolvedTypes) {
+        const auto* value = m_pkVariants->FindVariant(Key_StartingEraTypeName);
+        if (!value) return "UNDEFINED";
+        const char* name = value->GetAs<char>();
+        return name && *name ? name : "DEFAULT";
+    }
+    return m_pkVariants->GetVariant(Key_StartingEraTypeName);
 }
 
 // Linux XP2 RVA 0x28ebea0
@@ -358,7 +368,8 @@ bool Instance::IsHumanRequired() const {
 // Linux XP2 RVA 0x28ec130
 PlotCoord Instance::GetStartingPosition() const {
     const auto* position = m_pkVariants->GetVariant(Key_StartingPosition).GetAs<PlotCoord>();
-    return position ? *position : PlotCoord();
+    if (position) return *position;
+    return PlotCoord();
 }
 
 // Linux XP2 RVA 0x28ec1a0
@@ -387,12 +398,14 @@ bool Instance::IsAvailable() const {
 
 // Linux XP2 RVA 0x28ec230
 bool Instance::IsHuman() const {
-    return GetSlotStatus() == SlotStatus::SS_TAKEN;
+    if (GetSlotStatus() == SlotStatus::SS_TAKEN) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28ec220
 bool Instance::IsObserver() const {
-    return GetSlotStatus() == SlotStatus::SS_OBSERVER;
+    if (GetSlotStatus() == SlotStatus::SS_OBSERVER) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28ec2a0
@@ -412,12 +425,14 @@ void Instance::SetAlive(bool bIsAlive) {
 
 // Linux XP2 RVA 0x28ec350
 bool Instance::IsMinor() const {
-    return GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
+    if (GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28eb9c0
 bool Instance::IsMajor() const {
-    return GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV;
+    if (GetCivilizationLevelTypeID() == CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x28ec110

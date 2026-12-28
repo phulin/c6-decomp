@@ -612,15 +612,17 @@ bool Instance::ChangeAttacksRemaining(int iDelta) {
     const int iOldValue = m_iAttacksRemaining.get();
     int iNewAttacksRemaining = iOldValue + iDelta;
     if (iNewAttacksRemaining < 0) iNewAttacksRemaining = 0;
-    if (iNewAttacksRemaining == iOldValue) return false;
-    m_iAttacksRemaining = iNewAttacksRemaining;
-    Reporting::Event::Send(0x35597c21u, GetComponentID(), m_iAttacksRemaining.get());
-    return true;
+    if (iNewAttacksRemaining != iOldValue) {
+        m_iAttacksRemaining = iNewAttacksRemaining;
+        Reporting::Event::Send(0x35597c21u, GetComponentID(), m_iAttacksRemaining.get());
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c27eb0
 void Instance::SetAttacksRemaining(int iNewAttacksRemaining) {
-    if (m_iAttacksRemaining.get() == iNewAttacksRemaining) return;
+    if (iNewAttacksRemaining == m_iAttacksRemaining.get()) return;
     m_iAttacksRemaining = iNewAttacksRemaining;
     Reporting::Event::Send(0x35597c21u, GetComponentID(), m_iAttacksRemaining.get());
 }
@@ -657,9 +659,8 @@ bool Instance::CanEmbark() const {
 
 // Linux XP2 RVA 0x2c27b50
 bool Instance::HasMoved() const {
-    const GameCore::FixedPoint xMovesRemaining = GetMovesRemaining();
     const GameCore::FixedPoint xMaxMoves(GetMaxMoves());
-    return xMovesRemaining < xMaxMoves;
+    return GetMovesRemaining() < xMaxMoves;
 }
 
 // Linux XP2 RVA 0x2c281e0
@@ -671,8 +672,7 @@ int Instance::GetFormationUnitCount() const {
 
 // Linux XP2 RVA 0x2c28320
 bool Instance::IsReadyToAutomate() const {
-    if (!CanMove()) return false;
-    return !HasPendingOperations();
+    return CanMove() && !HasPendingOperations();
 }
 
 // Linux XP2 RVA 0x2c28340
@@ -755,8 +755,8 @@ int Instance::GetBonusPointsPerKill(GameCore::GreatPersonClassTypes eClass) cons
 // Linux XP2 RVA 0x2c291b0
 int Instance::GetAirSlots() const {
     const GameCore::Definition::Unit* pUnitDef = GetDefinition();
-    if (!pUnitDef) return 0;
-    return pUnitDef->GetAirSlots() + m_iAirSlotModifier.get();
+    if (pUnitDef) return pUnitDef->GetAirSlots() + m_iAirSlotModifier.get();
+    return 0;
 }
 
 // Linux XP2 RVA 0x2c293b0
@@ -770,8 +770,8 @@ bool Instance::HasAbility(GameCore::UnitAbilityTypes eAbility) const {
 // Linux XP2 RVA 0x2c29680
 bool Instance::HasBypassWallsPromotionClass(GameCore::UnitPromotionClassTypes ePromotionClass) const {
     const auto* pDefinition = Definitions::GetUnitPromotionClassDefinitions().Find(static_cast<uint>(ePromotionClass));
-    if (!pDefinition) return false;
-    return m_aiBypassWallsPromotionClass.get().Find(pDefinition->GetTypeHash());
+    if (pDefinition) return m_aiBypassWallsPromotionClass.get().Find(pDefinition->GetTypeHash());
+    return false;
 }
 
 // Linux XP2 RVA 0x2c296d0
@@ -782,8 +782,8 @@ bool Instance::HasAnyBypassWallsPromotionClass() const {
 // Linux XP2 RVA 0x2c29770
 bool Instance::HasEnableWallAttackPromotionClass(GameCore::UnitPromotionClassTypes ePromotionClass) const {
     const auto* pDefinition = Definitions::GetUnitPromotionClassDefinitions().Find(static_cast<uint>(ePromotionClass));
-    if (!pDefinition) return false;
-    return m_aiEnableWallAttackPromotionClass.get().Find(pDefinition->GetTypeHash());
+    if (pDefinition) return m_aiEnableWallAttackPromotionClass.get().Find(pDefinition->GetTypeHash());
+    return false;
 }
 
 // Linux XP2 RVA 0x2c297c0
@@ -794,8 +794,8 @@ bool Instance::HasAnyEnableWallAttackPromotionClass() const {
 // Linux XP2 RVA 0x2c297e0
 bool Instance::IsOperationDisabled(GameCore::UnitOperationTypes eOperation) const {
     const int index = Definitions::GetUnitOperationDefinitions().FindIndex(static_cast<uint>(eOperation));
-    if (!m_kOperationsDisabled.get().IsValidIndex(index)) return false;
-    return m_kOperationsDisabled.get()[index];
+    if (m_kOperationsDisabled.get().IsValidIndex(index)) return m_kOperationsDisabled.get()[index];
+    return false;
 }
 
 // Linux XP2 RVA 0x2c29830
@@ -1010,34 +1010,38 @@ void Instance::PostAutoArchiveCreate() {
 // Linux XP2 RVA 0x2c28d20
 const char* Instance::GetName() const {
     const auto* definition = GetDefinition();
-    if (!definition) return "Unknown Unit";
-    if (IsGreatPerson()) {
-        if (const auto* individual = GetGreatPerson().GetIndividualDefinition()) return individual->GetName();
+    if (definition) {
+        if (IsGreatPerson()) {
+            if (const auto* individual = GetGreatPerson().GetIndividualDefinition()) return individual->GetName();
+        }
+        const char* veteran = GetExperience().GetVeteranName().c_str();
+        return *veteran ? veteran : definition->GetName();
     }
-    const char* veteran = GetExperience().GetVeteranName().c_str();
-    return *veteran ? veteran : definition->GetName();
+    return "Unknown Unit";
 }
 
 // Linux XP2 RVA 0x2c291e0
 bool Instance::CanHaveAbility(GameCore::UnitAbilityTypes eAbility) const {
     const GameCore::Definition::Unit*const pkDefinition = GetDefinition();
-    if (!pkDefinition) return false;
-    const int iAbility = static_cast<int>(Types::GetIndex(eAbility));
-    if (iAbility == -1) return false;
-    const auto*const pkAbility = Definitions::GetUnitAbilityDefinitions().At(iAbility);
-    if (pkAbility) {
-        const char* pUnitTypeName = pkDefinition->GetTypeName();
-        const uint abilityType = pkAbility->GetTypeHash();
-        const auto* const pkTags = Context::Globals::GetTags();
-        if (pkTags->HasTag(abilityType, "CLASS_ALL_UNITS")) return true;
-        if (pkTags->HasTag(abilityType, "CLASS_ALL_COMBAT_UNITS") &&
-            (pkDefinition->GetCombat() > 0 || pkDefinition->GetRangedCombat() > 0 ||
-             pkDefinition->GetBombard() > 0)) return true;
+    if (pkDefinition) {
+        const int iAbility = static_cast<int>(Types::GetIndex(eAbility));
+        if (iAbility == -1) return false;
+        const auto*const pkAbility = Definitions::GetUnitAbilityDefinitions().At(iAbility);
+        if (pkAbility) {
+            const char* pUnitTypeName = pkDefinition->GetTypeName();
+            const uint abilityType = pkAbility->GetTypeHash();
+            const auto* const pkTags = Context::Globals::GetTags();
+            if (pkTags->HasTag(abilityType, "CLASS_ALL_UNITS")) return true;
+            if (pkTags->HasTag(abilityType, "CLASS_ALL_COMBAT_UNITS") &&
+                (pkDefinition->GetCombat() > 0 || pkDefinition->GetRangedCombat() > 0 ||
+                 pkDefinition->GetBombard() > 0)) return true;
 
-        auto unitTags = pkTags->GetTypeTags(pUnitTypeName);
-        for (auto itr = unitTags.begin(); itr != unitTags.end(); ++itr) {
-            if (pkTags->HasTag(abilityType, *itr)) return true;
+            auto unitTags = pkTags->GetTypeTags(pUnitTypeName);
+            for (auto itr = unitTags.begin(); itr != unitTags.end(); ++itr) {
+                if (pkTags->HasTag(abilityType, *itr)) return true;
+            }
         }
+        return false;
     }
     return false;
 }
@@ -1170,8 +1174,8 @@ int GameCore::Unit::Instance::GetOperationTimer() const { return m_iOperationTim
 // Linux XP2 RVA 0x2c27600
 int GameCore::Unit::Instance::GetMaxDamage() const {
     const Data::TypedVariant* pkValue = GetDynamicProperties().FindVariant(0x7d3fc711u);
-    if (pkValue) return *pkValue;
-    return GameCore::Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+    if (!pkValue) return GameCore::Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+    return *pkValue;
 }
 
 

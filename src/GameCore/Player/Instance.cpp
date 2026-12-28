@@ -532,7 +532,7 @@ void Instance::OnPlayerDefeated(GameCore::PlayerTypes player, GameCore::DefeatTy
 
 // Linux XP2 RVA 0x2b301a0
 void Instance::OnPlayerLevyMilitary(GameCore::PlayerTypes player1, GameCore::PlayerTypes player2) {
-    if (m_iModifiedLevyTokens.get() > 0 && m_id.get() == player1) {
+    if (m_iModifiedLevyTokens.get() > 0 && player1 == m_id.get()) {
         for (int i = 0; i < m_iModifiedLevyTokens.get(); ++i) {
             m_pkInfluence->GiveFreeTokenToPlayer(player2);
         }
@@ -541,7 +541,7 @@ void Instance::OnPlayerLevyMilitary(GameCore::PlayerTypes player1, GameCore::Pla
 
 // Linux XP2 RVA 0x2b301f0
 void Instance::OnPlayerGoldenAgeChanged(GameCore::PlayerTypes player, bool bStarted) {
-    if (m_iGoldenAgeAddTradeRoute.get() > 0 && bStarted && m_id.get() == player) {
+    if (m_iGoldenAgeAddTradeRoute.get() > 0 && bStarted && player == m_id.get()) {
         m_pkTrade->ChangeOutgoingRouteCapacity(m_iGoldenAgeAddTradeRoute.get());
     }
 }
@@ -570,11 +570,12 @@ void Instance::OnCityFoundedNewContinent(GameCore::City::Instance* city,
 // Linux XP2 RVA 0x2b30340
 void Instance::OnDistrictConstructed(GameCore::District::Instance* district, bool bFirst) {
     if (!district || district->GetOwner() != m_id.get() || !bFirst) return;
-    if (GetDistrictAddNavalUnitsArray().size() == 0) return;
-    if (!GetDistrictAddNavalUnits(district->GetType())) return;
-    const auto unit = GetStats().GetBestUnitOfDomain(GameCore::DomainTypes(0));
-    GameCore::City::Manager::CreateUnit(district->EditCity(), unit, district->GetLocation(),
-                                        GameCore::MilitaryFormationTypes(0), false);
+    if (GetDistrictAddNavalUnitsArray().size() != 0) {
+        if (!GetDistrictAddNavalUnits(district->GetType())) return;
+        const auto unit = GetStats().GetBestUnitOfDomain(GameCore::DomainTypes(0));
+        GameCore::City::Manager::CreateUnit(district->EditCity(), unit, district->GetLocation(),
+                                            GameCore::MilitaryFormationTypes(0), false);
+    }
 }
 
 // Linux XP2 RVA 0x2b30400
@@ -985,7 +986,7 @@ GameCore::EraTypes Instance::GetEra() const {
 // Linux XP2 RVA 0x2b31a00
 GameCore::DiplomaticVisibilityTypes Instance::GetVisibilityForAgenda(GameCore::AgendaTypes agenda) const {
     const auto &agendas = m_aPlayerAgendas.get();
-    for (size_t i = 0; i < agendas.size(); ++i) {
+    for (uint i = 0; i < agendas.size(); ++i) {
         if (agendas.at(i) == agenda) return m_aAgendaVisibilities.get().at(i);
     }
     return DiplomaticVisibilityTypes::NO_VISIBILITY;
@@ -1017,8 +1018,9 @@ bool Instance::HasFoundAnyNewContinent() const {
 // Linux XP2 RVA 0x2b31dd0
 bool Instance::HasFoundContinent(GameCore::ContinentTypes eContinentType) const {
     const int index = static_cast<int>(eContinentType);
-    return eContinentType != ContinentTypes::NO_CONTINENT &&
-           static_cast<unsigned>(index) < m_abRevealedContinents.get().size() && m_abRevealedContinents.get()[index];
+    if (eContinentType != ContinentTypes::NO_CONTINENT &&
+           static_cast<unsigned>(index) < m_abRevealedContinents.get().size()) return m_abRevealedContinents.get()[index];
+    return false;
 }
 
 // Linux XP2 RVA 0x2b31e10
@@ -1031,8 +1033,9 @@ void Instance::SetHasFoundContinent(GameCore::ContinentTypes eContinentType, boo
 // Linux XP2 RVA 0x2b31e60
 bool Instance::GetRevealedFeature(GameCore::FeatureTypes eFeatureType) const {
     const int index = static_cast<int>(eFeatureType);
-    return eFeatureType != FeatureTypes::NO_FEATURE &&
-           static_cast<unsigned>(index) < m_abRevealedFeatures.get().size() && m_abRevealedFeatures.get()[index];
+    if (eFeatureType != FeatureTypes::NO_FEATURE &&
+           static_cast<unsigned>(index) < m_abRevealedFeatures.get().size()) return m_abRevealedFeatures.get()[index];
+    return false;
 }
 
 // Linux XP2 RVA 0x2b31ea0
@@ -1133,8 +1136,8 @@ void Instance::ChangeRandomEventModifiedDamageOpposingPlayer(int iDelta, GameCor
 int Instance::GetRandomEventModifiedDamageOpposingPlayer(GameCore::RandomEventTypes eRandomEvent) const {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return 0;
     const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
-    return static_cast<unsigned>(index) < m_aRandomEventModifiedDamageOpposingPlayer.get().size()
-        ? m_aRandomEventModifiedDamageOpposingPlayer.get()[index] : 0;
+    if (static_cast<unsigned>(index) >= m_aRandomEventModifiedDamageOpposingPlayer.get().size()) return 0;
+    return m_aRandomEventModifiedDamageOpposingPlayer.get()[index];
 }
 
 // Linux XP2 RVA 0x2b32640
@@ -1154,7 +1157,7 @@ void Instance::RemoveDistrictAddNavalUnits(GameCore::DistrictTypes eDistrict) {
     const auto &values = m_aDistrictAddNavalUnit.get();
     const int count = static_cast<int>(values.size());
     for (int i = 0; i < count; ++i) {
-        if (values[i] != eDistrict) continue;
+        if (eDistrict != values[i]) continue;
         // XP2 removes the last element after finding a match.
         m_aDistrictAddNavalUnit.edit().pop_back();
         return;
@@ -1193,7 +1196,7 @@ int Instance::GetFavor() const {
 // Linux XP2 RVA 0x2b32e50
 void Instance::ChangeCO2GenerationReduction(GameCore::ResourceUsageType eUsageType, int iDiscount) {
     const int index = static_cast<int>(eUsageType);
-    if (static_cast<unsigned>(index) < static_cast<unsigned>(ResourceUsageType::NUM_RESOURCE_USAGE_TYPES))
+    if (index >= 0 && index < static_cast<int>(static_cast<unsigned>(ResourceUsageType::NUM_RESOURCE_USAGE_TYPES)))
         m_aCO2GenerationReductions.edit()[index] += iDiscount;
 }
 
@@ -1254,7 +1257,8 @@ const Configuration::Player::Instance & Instance::GetConfiguration() const {
 
 // Linux XP2 RVA 0x2b316e0
 bool Instance::IsTurnActiveComplete() const {
-    return IsTurnActive() && !Processor::NeedsTurnActivateUpdate(*this);
+    if (IsTurnActive()) return !Processor::NeedsTurnActivateUpdate(*this);
+    return false;
 }
 
 // Linux XP2 RVA 0x2b31760

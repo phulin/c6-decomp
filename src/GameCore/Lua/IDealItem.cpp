@@ -38,8 +38,8 @@ int32 IDealItem::lSetValueType(lua_State* L) {
 int32 IDealItem::lIsValid(lua_State* L) {
     auto* item = GetInstance(L, 1, true);
     const bool hasDeal = lua_gettop(L) >= 2 && CheckScopedInstanceType(L, 2, IDeal::GetTypeName());
-    auto* deal = hasDeal ? IDeal::GetInstance(L, 2, true) : nullptr;
     const int index = hasDeal ? 3 : 2;
+    auto* deal = hasDeal ? IDeal::GetInstance(L, 2, true) : nullptr;
     const bool details = lua_gettop(L) >= index && lua_toboolean(L, index);
     if (details) {
         Data::TypedVariantMap results;
@@ -76,18 +76,20 @@ int32 IDealItem::lGetParameterValue(lua_State* L) {
 // Linux XP2 RVA 0x2caab30
 int32 IDealItem::lSetParameterValue(lua_State* L) {
     auto* item = GetInstance(L, 1, true);
-    if (!item) return 0;
-    auto& parameters = item->EditParameters();
-    if (lua_gettop(L) < 3) return 0;
-    const unsigned key = Utility::GetNumberOrHash(L, 2);
-    if (!key) return 0;
-    if (lua_isnil(L, 3)) {
-        parameters.RemoveVariant(key);
-    } else {
-        auto* value = parameters.CreateVariant(key, Data::VariantValueType::dvt_None,
-                                               Data::VariantModifierType::dvt_NoModifiers);
-        Context::Globals::GetScriptSystem()->ToVariantValue(
-            L, value, parameters.GetManager(), 3);
+    if (item) {
+        auto& parameters = item->EditParameters();
+        if (lua_gettop(L) < 3) return 0;
+        const unsigned key = Utility::GetNumberOrHash(L, 2);
+        if (!key) return 0;
+        if (lua_isnil(L, 3)) {
+            parameters.RemoveVariant(key);
+        } else {
+            auto* value = parameters.CreateVariant(key, Data::VariantValueType::dvt_None,
+                                                   Data::VariantModifierType::dvt_NoModifiers);
+            Context::Globals::GetScriptSystem()->ToVariantValue(
+                L, value, parameters.GetManager(), 3);
+        }
+        return 0;
     }
     return 0;
 }

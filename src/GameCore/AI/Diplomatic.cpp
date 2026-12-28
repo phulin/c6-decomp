@@ -560,7 +560,6 @@ void Diplomatic::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTy
     const auto * map = Context::Globals::GetMap();
     switch (static_cast<std::uint32_t>(promise)) {
     case 0xfadf5055u: {
-        const int incursionDistance = Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION();
         const auto & units = m_pPlayer->GetUnits();
         for (const auto& unit : units) {
             if (!unit.GetDefinition()->IsFoundCity()) continue;
@@ -570,7 +569,7 @@ void Diplomatic::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTy
             if (!operationGoal.IsValid()) continue;
             for (const auto& cityKnowledge : m_pPlayer->GetTargets().GetKnowledgeBase().GetKnownCities()) {
                 if (static_cast<int>(cityKnowledge.GetOwner()) == targetPlayer &&
-                    map->GetPlotDistance(cityKnowledge.GetLocation(), operationGoal) <= incursionDistance)
+                    map->GetPlotDistance(cityKnowledge.GetLocation(), operationGoal) <= Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION())
                     behaviorTree->MarkForDestroy();
             }
         }
@@ -955,7 +954,7 @@ void Diplomatic::LogActionScores() {
 
 // Linux XP2 RVA 0x206f9d0
 bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {
-    return m_bestPotentialFriend.get() == player;
+    return player == m_bestPotentialFriend.get();
 }
 
 
@@ -1012,8 +1011,8 @@ GameCore::AI::DiplomaticPreference Diplomatic::GetPartnerActionPreference(GameCo
 
 // Linux XP2 RVA 0x2063290
 GameCore::FixedPoint Diplomatic::GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
-    if (action == static_cast<DiplomaticActions>(-1)) return FixedPoint{0};
-    return m_partnerActionWorth.get().at(static_cast<int>(opponent))[static_cast<int>(action)];
+    if (action != static_cast<DiplomaticActions>(-1)) return m_partnerActionWorth.get().at(static_cast<int>(opponent))[static_cast<int>(action)];
+    return FixedPoint{0};
 }
 
 
@@ -1051,36 +1050,36 @@ GameCore::AI::CityDisposition Diplomatic::DisposeOfRebelledCity(
 
 // Linux XP2 RVA 0x2062070
 void Diplomatic::OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    if (m_pPlayer == first) {
+    if (first == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(static_cast<DiplomaticTriggers>(2));
-    } else if (m_pPlayer == second) {
+    } else if (second == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(static_cast<DiplomaticTriggers>(2));
     }
 }
 
 // Linux XP2 RVA 0x20620f0
 void Diplomatic::OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    if (m_pPlayer == first) {
+    if (first == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(static_cast<DiplomaticTriggers>(3));
-    } else if (m_pPlayer == second) {
+    } else if (second == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(static_cast<DiplomaticTriggers>(3));
     }
 }
 
 // Linux XP2 RVA 0x2062230
 void Diplomatic::OnDeclaredFriendEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    if (m_pPlayer == first) {
+    if (first == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(static_cast<DiplomaticTriggers>(5));
-    } else if (m_pPlayer == second) {
+    } else if (second == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(static_cast<DiplomaticTriggers>(5));
     }
 }
 
 // Linux XP2 RVA 0x20622b0
 void Diplomatic::OnAlliance(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int) {
-    if (m_pPlayer == first) {
+    if (first == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(static_cast<DiplomaticTriggers>(6));
-    } else if (m_pPlayer == second) {
+    } else if (second == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(static_cast<DiplomaticTriggers>(6));
     }
 }
@@ -1126,10 +1125,10 @@ GameCore::AI::DiplomaticActions Diplomatic::ConvertDealActionToDiplomaticAction(
 
 // Linux XP2 RVA 0x2061ef0
 void Diplomatic::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second) {
-    if (m_pPlayer == first) {
+    if (first == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(static_cast<DiplomaticTriggers>(1));
         m_pPlayer->GetMilitaryAI().EndOperationsAgainst(second->GetID());
-    } else if (m_pPlayer == second) {
+    } else if (second == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(static_cast<DiplomaticTriggers>(1));
         m_pPlayer->GetMilitaryAI().EndOperationsAgainst(first->GetID());
     }
@@ -1137,10 +1136,10 @@ void Diplomatic::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Pla
 
 // Linux XP2 RVA 0x2062170
 void Diplomatic::OnDeclaredFriend(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    if (m_pPlayer == first) {
+    if (first == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(static_cast<DiplomaticTriggers>(4));
         m_pPlayer->GetMilitaryAI().EndOperationsAgainst(second->GetID());
-    } else if (m_pPlayer == second) {
+    } else if (second == m_pPlayer) {
         m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(static_cast<DiplomaticTriggers>(4));
         m_pPlayer->GetMilitaryAI().EndOperationsAgainst(first->GetID());
     }
@@ -1158,12 +1157,12 @@ void Diplomatic::OnAllianceEnded(const GameCore::Player::Instance * first, const
 
 // Linux XP2 RVA 0x2061e30
 void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar) {
-    if (m_pPlayer == first) {
+    if (first == m_pPlayer) {
         const auto opponent = second->GetID();
         m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(static_cast<DiplomaticTriggers>(0));
         m_pPlayer->GetMilitaryAI().EndNonwarOperations();
         m_pPlayer->GetMilitaryAI().PrepareForWarWith(opponent, false);
-    } else if (m_pPlayer == second) {
+    } else if (second == m_pPlayer) {
         const auto opponent = first->GetID();
         m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(static_cast<DiplomaticTriggers>(0));
         m_pPlayer->GetMilitaryAI().EndNonwarOperations();
@@ -1227,9 +1226,9 @@ void Diplomatic::SetPartnerActionPreference(GameCore::PlayerTypes opponent, Game
         break;
     case DiplomaticPreference::NEUTRAL:
         if (m_partnerActionPreference.get().at(i)[j] > 0)
-            m_partnerActionPreference.edit()[i][j] = std::max(0, m_partnerActionPreference.edit()[i][j] - 1);
+            m_partnerActionPreference.edit()[i][j] = std::max(m_partnerActionPreference.edit()[i][j] - 1, 0);
         else
-            m_partnerActionPreference.edit()[i][j] = std::min(0, m_partnerActionPreference.edit()[i][j] + 1);
+            m_partnerActionPreference.edit()[i][j] = std::min(m_partnerActionPreference.edit()[i][j] + 1, 0);
         break;
     }
 }
@@ -1603,35 +1602,36 @@ GameCore::FixedPoint Diplomatic::EvaluateDeal(const GameCore::Diplomacy::Deal::I
 
 // Linux XP2 RVA 0x2060b70
 GameCore::AI::OffTurnProcessingStatus Diplomatic::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
-    if (m_doneOffTurn.get()) return OffTurnProcessingStatus::NOT_PROCESSED;
-    if (!m_pPlayer->GetMilitaryAI().HasAnalyzedForces())
-        return OffTurnProcessingStatus::PROCESSED_CONTINUE;
-    if (!m_diploActionEvaluator.get().IsReady()) {
-        std::copy(m_baseDiploScores.edit().begin(), m_baseDiploScores.edit().end(),
-                  m_diplomaticScores.edit().begin());
-        for (const auto playerId : Player::Manager::GetInstance().GetAliveIDs()) {
-            const int id = static_cast<int>(playerId);
-            m_diplomaticScores.edit()[id] += m_pPlayer->GetDiplomacy().GetBlackboard().GetDiplomaticModifier(
-                playerId, static_cast<DiplomaticVisibilityTypes>(-1));
-            if (Player::Manager::GetInstance().IsMinor(playerId))
-                m_pPlayer->IsMajor();
-            for (int access = 0; access < 5; ++access) {
-                m_visibleScores.edit()[access][id] =
-                    m_pPlayer->GetDiplomacy().GetBlackboard().GetDiplomaticModifier(
-                        playerId, static_cast<DiplomaticVisibilityTypes>(access));
+    if (!m_doneOffTurn.get()) {
+        if (!m_pPlayer->GetMilitaryAI().HasAnalyzedForces())
+            return OffTurnProcessingStatus::PROCESSED_CONTINUE;
+        if (!m_diploActionEvaluator.get().IsReady()) {
+            std::copy(m_baseDiploScores.edit().begin(), m_baseDiploScores.edit().end(),
+                      m_diplomaticScores.edit().begin());
+            for (const auto playerId : Player::Manager::GetInstance().GetAliveIDs()) {
+                const int id = static_cast<int>(playerId);
+                m_diplomaticScores.edit()[id] += m_pPlayer->GetDiplomacy().GetBlackboard().GetDiplomaticModifier(
+                    playerId, static_cast<DiplomaticVisibilityTypes>(-1));
+                if (Player::Manager::GetInstance().IsMinor(playerId))
+                    m_pPlayer->IsMajor();
+                for (int access = 0; access < 5; ++access) {
+                    m_visibleScores.edit()[access][id] =
+                        m_pPlayer->GetDiplomacy().GetBlackboard().GetDiplomaticModifier(
+                            playerId, static_cast<DiplomaticVisibilityTypes>(access));
+                }
             }
+            CalculateThreatAndTrust();
+            for (auto& state : m_diplomaticStates.edit()) state.UpdateScore(this);
         }
-        CalculateThreatAndTrust();
-        for (auto& state : m_diplomaticStates.edit()) state.UpdateScore(this);
+        m_doneOffTurn = true;
+        return shouldContinue();
     }
-    const auto result = shouldContinue();
-    m_doneOffTurn = true;
-    return result;
+    return OffTurnProcessingStatus::NOT_PROCESSED;
 }
 
 // Linux XP2 RVA 0x2061510
 void Diplomatic::ReinitializeStates(const GameCore::Player::Instance * revivedPlayer) {
-    if (m_pPlayer == revivedPlayer) {
+    if (revivedPlayer == m_pPlayer) {
         for (const auto& other : Player::Manager::GetInstance().GetAliveIDs()) {
             if (Player::Manager::GetInstance().GetPlayer(other).IsBarbarian()) continue;
             if (m_pPlayer->GetDiplomacy().HasMet(other)) {
@@ -1643,8 +1643,7 @@ void Diplomatic::ReinitializeStates(const GameCore::Player::Instance * revivedPl
                     for (const auto& enemyId : Player::Manager::GetInstance().GetAliveIDs()) {
                         if (Player::Manager::GetInstance().GetPlayer(enemyId).IsBarbarian()) continue;
                         if (world.IsAtWar(other, enemyId)) {
-                            const auto warType = world.GetWarType(other, enemyId);
-                            m_pPlayer->EditDiplomacy().IndividualDeclareWarOn(enemyId, warType, true, false);
+                            m_pPlayer->EditDiplomacy().IndividualDeclareWarOn(enemyId, world.GetWarType(other, enemyId), true, false);
                         }
                     }
                 }
@@ -2875,8 +2874,8 @@ bool Diplomatic::WillUseNukesAgainst(GameCore::PlayerTypes enemy) const {
         preference = GetPartnerActionPreference(enemy, INDEX_DIPLOACTION_USE_NUCLEAR_WEAPON);
     if (preference == DiplomaticPreference(1)) return true;
     if (preference == DiplomaticPreference(-1)) return false;
-    if (m_pPlayer->GetDiplomacy().NukesUsedAgainstMe(enemy) > 0) return true;
-    return m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(enemy).CurrentWarScore() < FixedPoint(0);
+    if (m_pPlayer->GetDiplomacy().NukesUsedAgainstMe(enemy) <= 0) { if (m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(enemy).CurrentWarScore() < FixedPoint(0)) return true; return false; }
+    return true;
 }
 
 // Linux XP2 RVA 0x2063e00

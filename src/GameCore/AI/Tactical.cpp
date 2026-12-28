@@ -1266,7 +1266,7 @@ void Tactical::PlotAirRebaseMoves() {
             unit->GetMovesRemaining() > FixedPointT<8u>(0)) {
             bool mustRebase = false;
             PlotCoord preferredRebase;
-            if (unit->GetDamage() >= unit->GetMaxDamage() * 0.5f) {
+            if (unit->GetMaxDamage() * 0.5f <= unit->GetDamage()) {
                 mustRebase = true;
             }
             eastl::vector<uint, eastl::allocator> targetPlots;
@@ -1576,7 +1576,6 @@ void Tactical::ExecuteCampDefense(const PlotCoord& campLocation) {
 void Tactical::PlotWanderNearCityMoves() {
     const Map::Instance* const& map = Context::Globals::GetMap();
     const Player::Units& units = m_pPlayer->GetUnits();
-    const InfluenceMap& influence = m_pPlayer->GetInfluenceMap();
     const Map::Player::Visibility::Instance& visibility =
         Context::Globals::GetPlayerVisibility(m_pPlayer->GetID());
     Random::RandomNumberDelegate random = fastdelegate::MakeDelegate(
@@ -1613,7 +1612,7 @@ void Tactical::PlotWanderNearCityMoves() {
                         if (Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false))
                             continue;
 
-                        int weight = influence.GetInfluence(move.ReachablePosition) == 0 ? 2 : 1;
+                        int weight = m_pPlayer->GetInfluenceMap().GetInfluence(move.ReachablePosition) == 0 ? 2 : 1;
                         if (plotUnits.size()) weight += 3;
                         if (!visibility.IsRevealed(move.ReachablePosition) || plotUnits.size()) weight *= 2;
                         targets.push_back(move.ReachablePosition, weight);
@@ -2628,11 +2627,11 @@ void Tactical::ExecuteMakeFormationMoves() {
         if (!unit || !pairUnit || unit->IsDelayedDeath() || pairUnit->IsDelayedDeath()) continue;
 
         Unit::Commands::Request request;
-        if (unit->GetMilitaryFormation() != static_cast<GameCore::MilitaryFormationTypes>(0)) {
-            Unit::Commands::FormArmy::MakeRequests(
+        if (unit->GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(0)) {
+            Unit::Commands::FormCorps::MakeRequests(
                 m_pPlayer->GetID(), tacUnit.GetAuxIntData(), &request);
         } else {
-            Unit::Commands::FormCorps::MakeRequests(
+            Unit::Commands::FormArmy::MakeRequests(
                 m_pPlayer->GetID(), tacUnit.GetAuxIntData(), &request);
         }
         if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {

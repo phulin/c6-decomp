@@ -430,7 +430,7 @@ void DiplomaticRelations::DecayGrievanceScore(GameCore::PlayerTypes a, GameCore:
     auto & holder = GetSymmetricDeal(a, b, m_grievanceHolder.edit());
     const int iDelta = ComputeGrievanceChangePerTurn(a, b, nullptr);
     const int newValue = grievance.Value + iDelta;
-    grievance.Value = newValue < 0 ? 0 : newValue;
+    grievance.Value = std::max(0, newValue);
     if (newValue <= 0) holder.Value = static_cast<GameCore::PlayerTypes>(-1);
 }
 
@@ -1088,7 +1088,7 @@ void DiplomaticRelations::GetAllianceTypeLevelEffectText(
 // Linux XP2 RVA 0x2986760
 int DiplomaticRelations::GetLastTurnPlayerWasOfferedDeal(GameCore::PlayerTypes player) const {
     for (GameCore::Player::Instance *const other : GameCore::Player::Manager::Get().GetAliveMajors()) {
-        if (other->GetID() != player)
+        if (player != other->GetID())
             (void)other->GetDiplomacy().GetLastTurnOfferedDeal(player);
     }
     return 0;
@@ -1381,8 +1381,8 @@ void DiplomaticRelations::LogTeamWarDeclaration(const Player::Instance* initiato
     auto* log = Context::Globals::GetLogging()->GetLogFile(0xb9fc3e2eu);
     if (!log || !log->IsEnabled()) return;
     const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const float mayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
     const ::String::Basic war = GetWarTypeString(warType);
+    const float mayhem = Context::Globals::GetGame()->GetGlobalAi().GetMayhemTracker().GetMayhem();
     ::String::Basic line("");
     line.Format("%d, %d, Team %d, %s %s, %s, %6.1f", turn, initiator->GetID(), eTargetTeam,
                 "Individual Declaring War on Team", start ? "START" : "END", war.c_str(), mayhem);

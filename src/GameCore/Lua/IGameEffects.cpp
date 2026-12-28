@@ -224,9 +224,11 @@ int32_t IGameEffects::lGetModifierArgumentString(lua_State* L) {
             }
         }
     });
-    if (value.empty()) return 0;
-    lua_pushstring(L, value.c_str());
-    return 1;
+    if (!value.empty()) {
+        lua_pushstring(L, value.c_str());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb8580
@@ -330,15 +332,17 @@ int32_t IGameEffects::lGetModifierSubjects(lua_State* L) {
             }
         }
     });
-    if (subjects.size() == 0) return 0;
-    lua_createtable(L, static_cast<int>(subjects.size()), 0);
-    const int top = lua_gettop(L);
-    int index = 1;
-    for (const auto& subject : subjects) {
-        lua_pushinteger(L, subject);
-        lua_rawseti(L, top, index++);
+    if (subjects.size() != 0) {
+        lua_createtable(L, static_cast<int>(subjects.size()), 0);
+        const int top = lua_gettop(L);
+        int index = 1;
+        for (const auto& subject : subjects) {
+            lua_pushinteger(L, subject);
+            lua_rawseti(L, top, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb8840
@@ -379,15 +383,17 @@ int32_t IGameEffects::lGetModifierTrackedObjects(lua_State* L) {
             }
         }
     });
-    if (objects.size() < 2) return 0;
-    lua_createtable(L, static_cast<int>(objects.size()), 0);
-    const int top = lua_gettop(L);
-    int index = 1;
-    for (const auto& object : objects) {
-        lua_pushinteger(L, object);
-        lua_rawseti(L, top, index++);
+    if (objects.size() >= 2) {
+        lua_createtable(L, static_cast<int>(objects.size()), 0);
+        const int top = lua_gettop(L);
+        int index = 1;
+        for (const auto& object : objects) {
+            lua_pushinteger(L, object);
+            lua_rawseti(L, top, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb89b0
@@ -505,9 +511,11 @@ int32_t IGameEffects::lGetObjectName(lua_State* L) {
             if (object) value = object->GetName();
         }
     });
-    if (value.empty()) return 0;
-    lua_pushstring(L, value.c_str());
-    return 1;
+    if (!value.empty()) {
+        lua_pushstring(L, value.c_str());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb8e10
@@ -540,9 +548,11 @@ int32_t IGameEffects::lGetObjectType(lua_State* L) {
             if (object) value = object->GetTypeName();
         }
     });
-    if (value.empty()) return 0;
-    lua_pushstring(L, value.c_str());
-    return 1;
+    if (!value.empty()) {
+        lua_pushstring(L, value.c_str());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9000
@@ -561,9 +571,11 @@ int32_t IGameEffects::lGetObjectsPlayerId(lua_State* L) {
             }
         }
     });
-    if (playerId == -1) return 0;
-    lua_pushinteger(L, playerId);
-    return 1;
+    if (playerId != -1) {
+        lua_pushinteger(L, playerId);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb8e80
@@ -579,9 +591,11 @@ int32_t IGameEffects::lGetObjectString(lua_State* L) {
             if (object) value = object->ToString();
         }
     });
-    if (value.empty()) return 0;
-    lua_pushstring(L, value.c_str());
-    return 1;
+    if (!value.empty()) {
+        lua_pushstring(L, value.c_str());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9070
@@ -611,15 +625,17 @@ int32_t IGameEffects::lGetRequirements(lua_State* L) {
                 });
         }
     });
-    if (requirements.size() == 0) return 0;
-    lua_createtable(L, static_cast<int>(requirements.size()), 0);
-    const int top = lua_gettop(L);
-    int index = 1;
-    for (const auto& requirement : requirements) {
-        lua_pushinteger(L, requirement);
-        lua_rawseti(L, top, index++);
+    if (requirements.size() != 0) {
+        lua_createtable(L, static_cast<int>(requirements.size()), 0);
+        const int top = lua_gettop(L);
+        int index = 1;
+        for (const auto& requirement : requirements) {
+            lua_pushinteger(L, requirement);
+            lua_rawseti(L, top, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9170
@@ -746,9 +762,11 @@ int32_t IGameEffects::lGetRequirementState(lua_State* L) {
             }
         }
     });
-    if (state.empty()) return 0;
-    lua_pushstring(L, state.c_str());
-    return 1;
+    if (!state.empty()) {
+        lua_pushstring(L, state.c_str());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9690
@@ -772,15 +790,17 @@ int32_t IGameEffects::lGetRequirementInnerRequirements(lua_State* L) {
             }
         }
     });
-    if (requirements.size() == 0) return 0;
-    lua_createtable(L, static_cast<int>(requirements.size()), 0);
-    const int top = lua_gettop(L);
-    int index = 1;
-    for (const auto& requirement : requirements) {
-        lua_pushinteger(L, requirement);
-        lua_rawseti(L, top, index++);
+    if (requirements.size() != 0) {
+        lua_createtable(L, static_cast<int>(requirements.size()), 0);
+        const int top = lua_gettop(L);
+        int index = 1;
+        for (const auto& requirement : requirements) {
+            lua_pushinteger(L, requirement);
+            lua_rawseti(L, top, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9790
@@ -802,15 +822,17 @@ int32_t IGameEffects::lGetRequirementInnerRequirementSets(lua_State* L) {
             }
         }
     });
-    if (requirementSets.size() == 0) return 0;
-    lua_createtable(L, static_cast<int>(requirementSets.size()), 0);
-    const int top = lua_gettop(L);
-    int index = 1;
-    for (const auto& requirementSet : requirementSets) {
-        lua_pushinteger(L, requirementSet);
-        lua_rawseti(L, top, index++);
+    if (requirementSets.size() != 0) {
+        lua_createtable(L, static_cast<int>(requirementSets.size()), 0);
+        const int top = lua_gettop(L);
+        int index = 1;
+        for (const auto& requirementSet : requirementSets) {
+            lua_pushinteger(L, requirementSet);
+            lua_rawseti(L, top, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9890
@@ -913,15 +935,17 @@ int32_t IGameEffects::lGetRequirementSets(lua_State* L) {
                 });
         }
     });
-    if (requirementSets.size() == 0) return 0;
-    lua_createtable(L, static_cast<int>(requirementSets.size()), 0);
-    const int top = lua_gettop(L);
-    int index = 1;
-    for (const auto& requirementSet : requirementSets) {
-        lua_pushinteger(L, requirementSet);
-        lua_rawseti(L, top, index++);
+    if (requirementSets.size() != 0) {
+        lua_createtable(L, static_cast<int>(requirementSets.size()), 0);
+        const int top = lua_gettop(L);
+        int index = 1;
+        for (const auto& requirementSet : requirementSets) {
+            lua_pushinteger(L, requirementSet);
+            lua_rawseti(L, top, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cb9c50
@@ -949,11 +973,10 @@ int32_t IGameEffects::lGetRequirementSetDefinition(lua_State* L) {
         const auto& members = definition->GetRequirements();
         PushLiteralKey(L, "Requirements", 12, 0xd862f97f);
         lua_createtable(L, static_cast<int>(members.size()), 0);
-        const int requirementsTop = lua_gettop(L);
         int index = 1;
         for (const auto& member : members) {
             lua_pushstring(L, member.c_str());
-            lua_rawseti(L, requirementsTop, index++);
+            lua_rawseti(L, lua_gettop(L), index++);
         }
         lua_rawset(L, top);
         return 1;
@@ -1039,9 +1062,11 @@ int32_t IGameEffects::lGetRequirementSetState(lua_State* L) {
             }
         }
     });
-    if (state.empty()) return 0;
-    lua_pushstring(L, state.c_str());
-    return 1;
+    if (!state.empty()) {
+        lua_pushstring(L, state.c_str());
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cba070
@@ -1065,15 +1090,17 @@ int32_t IGameEffects::lGetRequirementSetInnerRequirements(lua_State* L) {
             }
         }
     });
-    if (requirements.size() == 0) return 0;
-    lua_createtable(L, static_cast<int>(requirements.size()), 0);
-    const int top = lua_gettop(L);
-    int index = 1;
-    for (const auto& requirement : requirements) {
-        lua_pushinteger(L, requirement);
-        lua_rawseti(L, top, index++);
+    if (requirements.size() != 0) {
+        lua_createtable(L, static_cast<int>(requirements.size()), 0);
+        const int top = lua_gettop(L);
+        int index = 1;
+        for (const auto& requirement : requirements) {
+            lua_pushinteger(L, requirement);
+            lua_rawseti(L, top, index++);
+        }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 } // namespace GameCore::Lua

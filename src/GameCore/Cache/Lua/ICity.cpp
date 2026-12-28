@@ -150,9 +150,11 @@ int32 ICity::lGetProperty(lua_State* L) {
     }
 
     const Data::TypedVariant* value = properties.FindVariant(key);
-    if (!value) return 0;
-    GameCore::Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
-    return 1;
+    if (value) {
+        GameCore::Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x27717a0

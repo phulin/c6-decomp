@@ -266,12 +266,11 @@ void Units::AddUnlimitedPromotionChoiceUnitType(UnitTypes eUnit) {
 
 // Linux XP2 RVA 0x2ba62e0
 void Units::RemoveUnlimitedPromotionChoiceUnitType(UnitTypes eUnit) {
-    if (!UnitTypeReceievesUnlimitedPromotionChoices(eUnit)) return;
-    auto& types = m_kUnlimitedPromotionChoiceUnitTypes;
-    auto& entries = types.edit();
-    auto first = types.edit().begin();
-    auto removed = eastl::remove(first, types.edit().end(), eUnit);
-    entries.erase(removed, types.edit().end());
+    if (UnitTypeReceievesUnlimitedPromotionChoices(eUnit)) {
+        auto& types = m_kUnlimitedPromotionChoiceUnitTypes;
+        auto removed = eastl::remove(types.edit().begin(), types.edit().end(), eUnit);
+        types.edit().erase(removed, types.edit().end());
+    }
 }
 
 // Linux XP2 RVA 0x2ba6680
@@ -363,8 +362,7 @@ void Units::AssignBasePromotions(Unit::Instance* pkUnit) {
 // Linux XP2 RVA 0x2ba6270
 bool Units::UnitTypeReceievesUnlimitedPromotionChoices(UnitTypes eUnit) {
     auto& types = m_kUnlimitedPromotionChoiceUnitTypes;
-    auto first = types.edit().begin();
-    auto found = eastl::find(first, types.edit().end(), eUnit);
+    auto found = eastl::find(types.edit().begin(), types.edit().end(), eUnit);
     return found != types.edit().end();
 }
 
@@ -473,7 +471,7 @@ int Units::GetResourceCost(UnitTypes eUnit, MilitaryFormationTypes eMilitaryForm
 int Units::GetNumUnitsFromCity(UnitTypes eUnitType, IDType cityID) const {
     int count = 0;
     for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) {
-        if (it->GetType() == eUnitType && it->GetArchaeology().GetHomeCityID() == cityID) ++count;
+        if (it->GetType() == eUnitType && cityID == it->GetArchaeology().GetHomeCityID()) ++count;
     }
     return count;
 }
@@ -766,15 +764,15 @@ void Units::InitializeResourceCosts() {
 // Linux XP2 RVA 0x2ba5b60
 int Units::RecomputeResourceCost(UnitTypes eUnit) {
     const int index = static_cast<int>(eUnit);
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(index));
     int resourceCost = 0;
+    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(index));
     if (unit->GetStrategicResource()) {
         const auto* xp2 = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
         if (xp2) {
             const int baseCost = xp2->GetResourceCost();
             const int adjustedCost = Rules::Economic::Get().AdjustForGameSpeed(baseCost);
-            if (baseCost <= 0) resourceCost = adjustedCost;
-            else resourceCost = adjustedCost > 0 ? adjustedCost : 1;
+            if (baseCost > 0) resourceCost = adjustedCost > 0 ? adjustedCost : 1;
+            else resourceCost = adjustedCost;
         }
     }
     m_aiCurrentUnitResourceCost.edit()[static_cast<unsigned long long>(index)] = resourceCost;
@@ -826,10 +824,9 @@ int Units::RecomputeCost(UnitTypes eUnit) {
 void Units::SetCanEverTrain() {
     const auto& units = Definitions::GetUnitDefinitions();
     m_unitBuildMap.edit().clear();
-    auto& buildMap = m_unitBuildMap.edit();
     const uint unitCount = units.GetCount();
     const UnitTypes noUnit = static_cast<UnitTypes>(-1);
-    buildMap.resize(unitCount, noUnit);
+    m_unitBuildMap.edit().resize(unitCount, noUnit);
 
     const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
     const auto& playerConfiguration = configuration.GetPlayerConfiguration(
@@ -949,9 +946,8 @@ Unit::Instance* Units::Find(UnitTypes type) const {
 // Linux XP2 RVA 0x2ba5c70
 bool Units::CanEmbark(UnitTypes eUnit) const {
     if (m_pkParent->IsBarbarian()) return false;
-    if (Context::Globals::GetParameters()->UNLOCK_EMBARKATION() || HasEmbarkUnitPass(eUnit)) {
-        return true;
-    }
+    if (Context::Globals::GetParameters()->UNLOCK_EMBARKATION()) return true;
+    if (HasEmbarkUnitPass(eUnit)) return true;
 
     const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
     if (!unit) return false;
@@ -982,13 +978,13 @@ int Units::GetNumUnitsOfPromotionClass(const char* promotionClass) const {
         if (!it->IsDelayedDeath() && unitPromotionClass &&
             Platform::strcmp(unitPromotionClass, promotionClass) == 0) {
             const MilitaryFormationTypes formationType = it->GetMilitaryFormation();
-            if (formationType != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
+            if (formationType == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
+                count += 2;
+            } else {
                 if (formationType == MilitaryFormationTypes::ARMY_MILITARY_FORMATION)
                     count += 3;
                 else
                     count += 1;
-            } else {
-                count += 2;
             }
         }
     }
@@ -1045,8 +1041,7 @@ void Units::ChangeExtraUnitCopyTag(std::string sTag, int iChange) {
     for (auto it = units.begin(); it != units.end(); ++it) {
         const uint unitHash = (*it)->GetTypeHash();
         const int unitIndex = static_cast<int>((*it)->GetCollectionIndex());
-        auto* tags = Context::Globals::GetTags();
-        if (tags->HasTag(unitHash, sTag)) {
+        if (Context::Globals::GetTags()->HasTag(unitHash, sTag)) {
             m_aiExtraUnitCopy.edit()[unitIndex] += iChange;
         }
     }
@@ -1150,7 +1145,7 @@ void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
         }
         eastl::sort(selected.begin(), selected.end(),
                     [](RandomPromotionSelection a, RandomPromotionSelection b) {
-                        return a.m_iTimesSelected < b.m_iTimesSelected;
+                        return b.m_iTimesSelected > a.m_iTimesSelected;
                     });
 
         for (uint i = 0; promotions.size() < static_cast<uint>(numChoices) &&
@@ -1238,7 +1233,7 @@ void Units::DoTurnActivate() {
             const ResourceTypes eFuelType = static_cast<ResourceTypes>(i);
             const int availableFuel = kPlayerResources.GetResourceAmount(
                 eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-            if (iFuelDemand > availableFuel) {
+            if (availableFuel < iFuelDemand) {
                 kPlayerResources.ChangeResourceAmount(
                     eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -availableFuel);
                 Game::Climate::Manager::Edit().ConsumeResource(

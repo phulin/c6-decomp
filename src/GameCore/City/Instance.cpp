@@ -761,8 +761,7 @@ GameCore::FixedPoint Instance::GetYieldFromTiles(GameCore::YieldTypes eYield) co
         auto it = yieldDefinitions.begin();
         const auto end = yieldDefinitions.end();
         for (; it != end; ++it) {
-            const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
-            const auto* pImproveDef = improvementDefinitions.Find((*it)->GetImprovementTypeHash());
+            const auto* pImproveDef = Definitions::GetImprovementDefinitions().Find((*it)->GetImprovementTypeHash());
             if (!pImproveDef) continue;
             const auto& improvements = Context::Globals::GetPlayer(GetOwner()).GetImprovements();
             const auto& improvementPlots = improvements.GetImprovementPlots();

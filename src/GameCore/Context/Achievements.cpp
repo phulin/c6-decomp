@@ -2258,9 +2258,9 @@ void Achievements::OnCapitalCityChanged(const City::Instance* pkCity) {
         static_cast<uint>(pkCity->GetOwner()));
     const auto continent = static_cast<uint>(plot->GetContinentType());
     const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(configuration.GetLeaderTypeID()));
-    if (Platform::strcmp("LEADER_DIDO", leader->GetLeaderType()) != 0) return;
+    if (0 != Platform::strcmp("LEADER_DIDO", leader->GetLeaderType())) return;
     bool seen = false;
-    for (uint i = 0; i < 5; ++i) {
+    for (uint i = 0; 5 > i; ++i) {
         if (m_DidoMoveContinents[i] == continent) {
             seen = true;
             break;
@@ -3344,7 +3344,7 @@ void Achievements::OnCityReligionChanged(PlayerTypes, Player::Instance& pPlayer2
 // Linux XP2 RVA 0x2900ce0
 void Achievements::OnAllianceLeveled(Player::Instance& pPlayer1, Player::Instance& pPlayer2, int iLevel) {
     if (!IsRegularGame() || !CanUnlockAchievements()) return;
-    if (Globals::GetParameters()->ALLIANCE_LEVEL_COUNT() != iLevel) return;
+    if (iLevel != Globals::GetParameters()->ALLIANCE_LEVEL_COUNT()) return;
     const auto& configuration = m_Context->GetConfiguration();
     const auto& first = configuration.GetPlayerConfiguration(static_cast<uint>(pPlayer1.GetID()));
     const auto* firstLeader = Definitions::GetLeaderDefinitions().Find(static_cast<uint>(first.GetLeaderTypeID()));
@@ -3530,8 +3530,7 @@ void Achievements::OnRandomEventDamage(RandomEventTypes, const Game::PlayerRando
     if (!CanUnlockAchievements()) return;
     const auto* map = Globals::GetMap();
     for (const auto& plot : damages.GetDistrictsPillaged()) {
-        Player::ComponentID district = map->GetCities().GetDistrict(static_cast<uint>(plot));
-        const auto pillaged = m_DistrictsPillagedByRandomEvents.emplace(district, 1);
+        const auto pillaged = m_DistrictsPillagedByRandomEvents.emplace(map->GetCities().GetDistrict(static_cast<uint>(plot)), 1);
         if (!pillaged.second) ++pillaged.first->second;
         if (pillaged.first->second >= 3) UnlockAchievement(pillaged.first->first.GetOwner(), "VSV_ACHIEVEMENT_35");
     }

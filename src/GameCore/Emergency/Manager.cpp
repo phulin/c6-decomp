@@ -125,13 +125,15 @@ void Manager::DetachScoreListeners() {
 // Linux XP2 RVA 0x292ebc0
 const Instance * Manager::GetEmergency(const GameEffects::EmergencyReference emergency) const {
     const auto& c6b0 = emergency; auto& target = std::get<0>(c6b0); (void)target; auto& type = std::get<1>(c6b0); (void)type; auto& turn = std::get<2>(c6b0); (void)turn;
-    return turn == -1 ? GetEmergency(target, type) : GetEmergency(target, type, turn);
+    if (turn == -1) return GetEmergency(target, type);
+    return GetEmergency(target, type, turn);
 }
 
 // Linux XP2 RVA 0x292ea00
 Instance * Manager::EditEmergency(const GameEffects::EmergencyReference emergency) {
     const auto& c6b1 = emergency; auto& target = std::get<0>(c6b1); (void)target; auto& type = std::get<1>(c6b1); (void)type; auto& turn = std::get<2>(c6b1); (void)turn;
-    return turn == -1 ? EditEmergency(target, type) : EditEmergency(target, type, turn);
+    if (turn == -1) return EditEmergency(target, type);
+    return EditEmergency(target, type, turn);
 }
 
 // Linux XP2 RVA 0x2933560
@@ -204,8 +206,9 @@ void Manager::EditPlayersEmergencies(::Types::Vector<Instance *, ::Types::Linear
 ::Types::Vector<const Instance *, ::Types::LinearAlloc::Default<1, 0> > Manager::GetPlayersCompletedEmergencies(PlayerTypes eMember, EmergencyTypes eEmergency) const {
     EmergencyItemConstReferences result;
     for (const auto& entry : m_Emergencies) {
-        if (entry.GetType() == eEmergency && entry.ContainsPlayerID(eMember) && entry.bComplete)
-            result.push_back(&entry);
+        if (entry.GetType() == eEmergency) {
+            if (entry.ContainsPlayerID(eMember) && entry.bComplete) result.push_back(&entry);
+        }
     }
     return result;
 }
@@ -238,7 +241,7 @@ bool Instance::IsGoalCompleted() const {
 
 // Linux XP2 RVA 0x292eca0
 bool Instance::ContainsPlayerID(PlayerTypes playerID) const {
-    if (eTarget == playerID) return true;
+    if (playerID == eTarget) return true;
     for (auto member : m_Members) if (member == playerID) return true;
     return false;
 }
@@ -758,23 +761,23 @@ void Manager::ApplyFunctionToMatchingEmergencies(
 
 // Linux XP2 RVA 0x2931de0
 void Manager::ChangePlayerScore(PlayerTypes ePlayer, PlayerTypes eTarget, EmergencyTypes eEmergency, int amount) {
-    const size_t playerIndex = static_cast<size_t>(ePlayer);
     for (auto & emergency : m_Emergencies) {
         if (emergency.bComplete || emergency.iEndingTurn == -1 ||
             emergency.eEmergencyType != static_cast<EmergencyTypes>(Types::GetIndex(eEmergency)) ||
             !emergency.ContainsPlayerID(ePlayer) || emergency.eTarget == ePlayer || emergency.eTarget != eTarget) continue;
-        emergency.m_PlayerScores[playerIndex] += amount;
+        emergency.m_PlayerScores[static_cast<size_t>(ePlayer)] += amount;
     }
 }
 
 // Linux XP2 RVA 0x2931ee0
 void Manager::ChangePlayerScore(PlayerTypes ePlayer, EmergencyTypes eEmergency, int amount) {
-    const size_t playerIndex = static_cast<size_t>(ePlayer);
     for (auto & emergency : m_Emergencies) {
-        if (emergency.bComplete || emergency.iEndingTurn == -1 ||
+        if (emergency.bComplete) continue;
+        if (emergency.iEndingTurn == -1 ||
             emergency.eEmergencyType != static_cast<EmergencyTypes>(Types::GetIndex(eEmergency)) ||
-            !emergency.ContainsPlayerID(ePlayer) || emergency.eTarget == ePlayer) continue;
-        emergency.m_PlayerScores[playerIndex] += amount;
+            !emergency.ContainsPlayerID(ePlayer)) continue;
+        if (emergency.eTarget == ePlayer) continue;
+        emergency.m_PlayerScores[static_cast<size_t>(ePlayer)] += amount;
     }
 }
 
@@ -1449,7 +1452,7 @@ void Manager::CheckAidRequestStart(PlayerTypes eDamagedPlayer, uint numTiles, ui
     auto & playerManager = Player::Manager::GetInstance();
     if (!playerManager.IsMajor(eDamagedPlayer) || !playerManager.IsAlive(eDamagedPlayer)) return;
     const double damage = static_cast<double>(numTiles) * 0.5 + numPop + numUnits;
-    if (Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_AID_DAMAGE_MIN() > damage) return;
+    if (damage < Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_AID_DAMAGE_MIN()) return;
     StartEmergency(eDamagedPlayer, kEmergency, [eDamagedPlayer](Instance * emergency) {
         emergency->m_Data.resize(1);
         emergency->m_Data[0] = static_cast<uint>(eDamagedPlayer);
@@ -1461,8 +1464,7 @@ void Manager::CheckAidRequestStart(PlayerTypes eDamagedPlayer, uint numTiles, ui
 void Manager::CheckMilitaryAidStart(Player::Instance * pTarget, Player::Instance * pDefender,
         const Definition::EmergencyAllianceReference & kEmergency, WarTypes) {
     if (!pTarget->IsMajor() || !pDefender->IsMajor()) return;
-    const int grievances = pDefender->GetDiplomacy().GetGrievancesFromPlayer(pTarget->GetID());
-    if (grievances < Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_MILITARY_AID_GRIEVANCES_MIN()) return;
+    if (pDefender->GetDiplomacy().GetGrievancesFromPlayer(pTarget->GetID()) < Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_MILITARY_AID_GRIEVANCES_MIN()) return;
     const PlayerTypes target = pDefender->GetID();
     StartEmergency(target, kEmergency, [pDefender](Instance * emergency) {
         emergency->m_Data.resize(1);
@@ -1566,12 +1568,12 @@ void Manager::OnPlayerTurnStarted(Player::Instance * pPlayer) {
     if (!pPlayer || !pPlayer->IsHuman()) return;
     for (const auto & signal : m_EmergencySignals) {
         if (signal.ePlayer != pPlayer->GetID()) continue;
-        if (signal.eEvent == static_cast<Events::EventTypes>(0x5a1081ff)) {
-            Reporting::Event::Send(0x5a1081ff,
-                static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
+        if (signal.eEvent != static_cast<Events::EventTypes>(0x5a1081ff)) {
             Reporting::Event::Send(0x219c09b6,
                 static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
         } else {
+            Reporting::Event::Send(0x5a1081ff,
+                static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
             Reporting::Event::Send(0x219c09b6,
                 static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
         }
@@ -1634,8 +1636,7 @@ void Manager::ScoreOnAttackedEnemyCity(const Combat::Results & kResults,
     if (static_cast<uint>(kResults.GetVersusType()) != 0xc2f3d823) return;
     if (!kResults.GetDistrict(Combat::MEMBER_DEFENDER)->IsCityCenter()) return;
     const auto attacker = kResults.GetUnit(Combat::MEMBER_ATTACKER)->GetOwner();
-    const auto target = kResults.GetDistrict(Combat::MEMBER_DEFENDER)->GetOwner();
-    ChangePlayerScore(attacker, target, static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+    ChangePlayerScore(attacker, kResults.GetDistrict(Combat::MEMBER_DEFENDER)->GetOwner(), static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
         kScoreSource->GetScoreAmount());
 }
 
@@ -1733,7 +1734,7 @@ void Manager::ScoreOnGoldPerTurn(PlayerTypes eSender, PlayerTypes eTarget,
             if (kEmergency.iEndingTurn == -1) continue;
             if (kEmergency.eEmergencyType != emergencyType) continue;
             if (!kEmergency.ContainsPlayerID(eSender)) continue;
-            if (kEmergency.eTarget == eSender) continue;
+            if (eSender == kEmergency.eTarget) continue;
             if (kEmergency.eTarget != eTarget) continue;
             turnsRemaining = kEmergency.GetTurnsRemaining();
         }
@@ -1752,7 +1753,7 @@ void Manager::ScoreOnGoldPerTurnReneged(PlayerTypes eSender, PlayerTypes eTarget
         const Definition::EmergencyScoreSourceReference & kScoreSource) {
     if (dealItem.GetFromPlayer() != eSender) return;
     if (dealItem.GetToPlayer() != eTarget) return;
-    if (dealItem.GetType() != static_cast<uint>(Diplomacy::Deal::Item::Types::GOLD)) return;
+    if (static_cast<uint>(Diplomacy::Deal::Item::Types::GOLD) != dealItem.GetType()) return;
     if (dealItem.GetDuration() <= 0) return;
     int turnsRemaining = 0;
     const auto emergencyType = static_cast<EmergencyTypes>(Types::GetIndex(
@@ -1785,9 +1786,8 @@ void Manager::ScoreOnGoldFromDeal(PlayerTypes, PlayerTypes,
         const auto fromPlayer = dealItem->GetFromPlayer();
         const auto toPlayer = dealItem->GetToPlayer();
         const auto emergencyType = static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash());
-        const int amount = dealItem->GetAmount();
         ChangePlayerScore(fromPlayer, toPlayer, emergencyType,
-            amount * kScoreSource->GetScoreAmount());
+            dealItem->GetAmount() * kScoreSource->GetScoreAmount());
     }
 }
 
@@ -1795,10 +1795,7 @@ void Manager::ScoreOnGoldFromDeal(PlayerTypes, PlayerTypes,
 void Manager::ScoreOnFavorPerTurn(const Definition::EmergencyScoreSourceReference & kScoreSource) {
     for (auto * pkPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
         if (pkPlayer->GetStats().GetNewFavor() > 0) {
-            const auto playerID = pkPlayer->GetID();
-            const auto emergencyType = static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash());
-            const int scoreAmount = kScoreSource->GetScoreAmount();
-            ChangePlayerScore(playerID, emergencyType, scoreAmount * pkPlayer->GetStats().GetNewFavor());
+            ChangePlayerScore(pkPlayer->GetID(), static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()), kScoreSource->GetScoreAmount() * pkPlayer->GetStats().GetNewFavor());
         }
     }
 }
