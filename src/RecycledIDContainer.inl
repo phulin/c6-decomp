@@ -70,10 +70,12 @@ const T* RecycledIDContainer<T, N, B>::BeginIndex(int* i) const {
 // Linux XP2 RVA 0x2a5d360
 template<class T, unsigned N, unsigned B>
 const T* RecycledIDContainer<T, N, B>::NextIndex(int* i) const {
-    while (*i <= GetLastIndex()) {
+    for (; *i < GetLastIndex() + 1; ++*i) {
         auto* object = GetAtIndex(*i);
-        ++*i;
-        if (object) return object;
+        if (object) {
+            ++*i;
+            return object;
+        }
     }
     return nullptr;
 }
@@ -88,10 +90,12 @@ T* RecycledIDContainer<T, N, B>::BeginIndex(int* i) {
 // Linux XP2 RVA 0x2d1f8f0
 template<class T, unsigned N, unsigned B>
 T* RecycledIDContainer<T, N, B>::NextIndex(int* i) {
-    while (*i <= GetLastIndex()) {
+    for (; *i < GetLastIndex() + 1; ++*i) {
         auto* object = GetAtIndex(*i);
-        ++*i;
-        if (object) return object;
+        if (object) {
+            ++*i;
+            return object;
+        }
     }
     return nullptr;
 }

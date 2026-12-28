@@ -176,11 +176,11 @@ namespace GameCore::Cache::Lua {
 
 // Linux XP2 RVA 0x279b450
 const GameCore::Cache::Player::Instance * IPlayer::GetPlayerInstance(lua_State * L) {
-    auto* instance = GetInstance(L, 1, true);
-    auto& instance2 = GameCore::Cache::Player::Manager::GetInstance();
-    if (instance && instance2.IsValid(instance->m_id)) {
-        auto& instance3 = GameCore::Cache::Player::Manager::GetInstance();
-        return &instance3.GetPlayer(instance->m_id);
+    const auto* player = GetInstance(L, 1, true);
+    if (player) {
+        const GameCore::PlayerTypes ePlayer = player->m_id;
+        if (GameCore::Cache::Player::Manager::GetInstance().IsValid(ePlayer))
+            return &GameCore::Cache::Player::Manager::GetInstance().GetPlayer(ePlayer);
     }
     return nullptr;
 }
@@ -199,7 +199,7 @@ int32 IPlayer::lCanUnreadyTurn(lua_State * L) {
 
 // Linux XP2 RVA 0x279b2a0
 int32 IPlayer::lGetAgendaTypes(lua_State * L) {
-    Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1u, 0u> > vector(GetPlayerInstance(L)->GetAgendas());
+    ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1u, 0u> > vector(GetPlayerInstance(L)->GetAgendas());
     lua_createtable(L, vector.size(), 0);
     GameCore::Cache::Player::Manager::GetInstance();
     auto* begin2 = vector.begin();

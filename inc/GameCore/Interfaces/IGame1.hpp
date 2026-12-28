@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types/guid_t.hpp"
+
 #include "Libraries.hpp"
 
 namespace Data { class TypedVariantMap; }
@@ -65,5 +67,15 @@ public:
     virtual void FillCache(GameCore::Game::Reflection::Constants1 *) const = 0;
     virtual void FillCache(GameCore::Game::Reflection::Variants1 *, bool) const = 0;
 };
+
+} // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+
+// Linux XP2 RVA 0x2c86a90
+inline ::Types::GUID IGame1::GetInterfaceId() {
+    static const ::Types::GUID id = {0xc20575a9, 0xda08, 0x4ec3, {0xaf, 0xb2, 0xf1, 0x6a, 0xe2, 0xbc, 0x34, 0xbd}};
+    return id;
+}
 
 } // namespace GameCore::Interfaces

@@ -42,7 +42,7 @@ namespace GameCore::Cache::Lua {
 int32 IPlayerImprovements::lGetImprovementPlots(lua_State * L) {
     auto* instance = GetInstance(L, 1, true);
     if (instance) {
-        Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > vector;
+        ::Types::Vector<int, ::Types::LinearAlloc::Default<1u, 0u> > vector;
         instance->GetImprovementPlots(vector);
         lua_createtable(L, vector.size(), 0);
         auto* begin2 = vector.begin();

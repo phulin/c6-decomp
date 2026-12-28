@@ -42,7 +42,7 @@ const char * Manager::GetName() const {
 void Manager::PublishUpdate(unsigned int hEvent, const GameCore::Player::ComponentID & kID) {
     const auto * pkCity = GameCore::City::CManager::GetCity(kID);
     if (pkCity) {
-        const auto id = Add(pkCity, false);
+        const auto id = Add(pkCity, C6_CACHE_FULL);
         GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
             hEvent, GameCore::Events::CacheEventStreamID(0x878f03af, id));
     }

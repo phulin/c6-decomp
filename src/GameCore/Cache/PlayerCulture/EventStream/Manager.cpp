@@ -44,7 +44,7 @@ namespace GameCore::Cache::PlayerCulture::EventStream {
 void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
     auto* player = GameCore::Player::Manager::GetInstance().EditValidPlayer(ePlayer);
     if (!player) return;
-    const auto id = Add(player, false);
+    const auto id = Add(player, C6_CACHE_FULL);
     if (id == ~0u) return;
     GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
         hEvent, GameCore::Events::CacheEventStreamID(0x3afc843a, id));

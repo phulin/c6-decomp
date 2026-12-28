@@ -180,7 +180,7 @@ int32 IUnitManager::lGetReachableMovement(lua_State * L) {
     auto* instance = GameCore::Cache::Lua::IUnit::GetInstance(L, 1, true);
     if (instance) {
         const auto value = lua_gettop(L);
-        Types::Vector<GameCore::Unit::Movement::PlotEntryWithTurns, Types::LinearAlloc::DefaultInline<GameCore::Unit::Movement::PlotEntryWithTurns, 256u, 51u, 0u> > vector;
+        ::Types::Vector<GameCore::Unit::Movement::PlotEntryWithTurns, ::Types::LinearAlloc::DefaultInline<GameCore::Unit::Movement::PlotEntryWithTurns, 256u, 51u, 0u> > vector;
         GameCore::Cache::Unit::Manager::GetReachableMovement(instance->GetComponentID(), (value >= 2 ? lua_tointeger(L, 2) : 1), vector);
         if (vector.size() != 0) {
             lua_createtable(L, vector.size(), 0);

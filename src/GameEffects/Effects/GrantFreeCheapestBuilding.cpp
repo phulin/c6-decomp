@@ -59,7 +59,7 @@ bool GrantFreeCheapestBuilding::Initialize(const GameEffects::EffectParameters &
 
 // Linux XP2 RVA 0x236a4c0
 bool GrantFreeCheapestBuilding::Apply(GameEffects::CityReference city) {
-    Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> > freeBuildings;
+    ::Types::Vector<GameCore::BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > freeBuildings;
     for (int i = 0; i < m_Amount; ++i) {
         int iCheapestCost = -1;
         GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(-1);

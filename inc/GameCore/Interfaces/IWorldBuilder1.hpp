@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types/guid_t.hpp"
+
 #include "Libraries.hpp"
 
 namespace Database { class IDatabaseConnection1; }
@@ -23,5 +25,15 @@ public:
     virtual bool WriteToSerializationDatabase() = 0;
     virtual void CloseSerializationDatabase() = 0;
 };
+
+} // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+
+// Linux XP2 RVA 0x2c94760
+inline ::Types::GUID IWorldBuilder1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x17f82b60, 0xe7a, 0x4c16, {0xa3, 0x0a, 0xaa, 0x83, 0x86, 0x6d, 0x6b, 0xa8}};
+    return id;
+}
 
 } // namespace GameCore::Interfaces

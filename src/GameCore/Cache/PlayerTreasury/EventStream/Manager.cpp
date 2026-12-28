@@ -91,7 +91,7 @@ namespace GameCore::Cache::PlayerTreasury::EventStream {
 
 // Linux XP2 RVA 0x27f1a20
 void Manager::PublishUpdate(uint hEvent, PlayerTypes ePlayer) {
-    const auto id = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), false);
+    const auto id = Add(&GameCore::Context::Globals::GetPlayer(ePlayer), C6_CACHE_FULL);
     GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
         hEvent, GameCore::Events::CacheEventStreamID(0xcdf04e2f, id));
 }

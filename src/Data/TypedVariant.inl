@@ -34,18 +34,16 @@ const T* TypedVariant::GetAs() const {
 
 // Linux XP2 RVA 0x206f270
 inline TypedVariant::operator unsigned int() const {
-    uint32 value = 0;
     if (!IsArray()) {
         if (m_type.GetType() == VariantValueType::dvt_Bool
             || m_type.GetType() == VariantValueType::dvt_char8
             || m_type.GetType() == VariantValueType::dvt_UInt32
             || m_type.GetType() == VariantValueType::dvt_Int32
             || m_type.GetType() == VariantValueType::dvt_UInt64
-            || m_type.GetType() == VariantValueType::dvt_Int64) {
-            std::memcpy(&value, &m_value, sizeof(value));
-        }
+            || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_uiValue;
     }
-    return value;
+    return 0;
 }
 
 // Linux XP2 RVA 0x28e3e40

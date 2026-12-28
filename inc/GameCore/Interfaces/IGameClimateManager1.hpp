@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types/guid_t.hpp"
+
 #include "Libraries.hpp"
 
 namespace GameCore { class DroughtID; }
@@ -66,5 +68,15 @@ public:
     virtual int GetClimateChangeFromRealism() const = 0;
     virtual int GetClimateChangeFromTemperature() const = 0;
 };
+
+} // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+
+// Linux XP2 RVA 0x2c86b60
+inline ::Types::GUID IGameClimateManager1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x39c4854f, 0x5137, 0x40b5, {0xac, 0xa8, 0x1b, 0xd9, 0xf7, 0xd7, 0xfe, 0x89}};
+    return id;
+}
 
 } // namespace GameCore::Interfaces

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types/guid_t.hpp"
+
 #include "Libraries.hpp"
 
 #include "GameCore/CivicTypes.hpp"
@@ -20,5 +22,15 @@ public:
     virtual int GetActiveCivics(GameCore::Interfaces::CivicList *) const = 0;
     virtual int GetCivicPrerequisites(GameCore::CivicTypes, GameCore::Interfaces::CivicList *) const = 0;
 };
+
+} // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+
+// Linux XP2 RVA 0x2c86b40
+inline ::Types::GUID IGameCulture1::GetInterfaceId() {
+    static const ::Types::GUID id = {0xce708324, 0xe3ae, 0x47a8, {0xac, 0x39, 0x6a, 0x32, 0x97, 0xb2, 0x77, 0xcd}};
+    return id;
+}
 
 } // namespace GameCore::Interfaces

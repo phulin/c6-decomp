@@ -79,8 +79,8 @@ void RegionEvaluator<T, U>::Reset() { m_hasCompleted = false; }
 // Linux XP2 RVA 0x283c780
 template<class T, class U>
 void RegionEvaluator<T, U>::Execute(uint32) {
-    std::fill(m_evaluations.begin(), m_evaluations.end(), T{});
     m_hasPositiveEval = false;
+    std::fill(m_evaluations.begin(), m_evaluations.end(), T{});
     if (m_regionId != IDType(-1) && m_evaluator) {
         unsigned next = 0;
         for (int i = 0; i < Context::Globals::GetMap()->GetPlotCount(); ++i) {

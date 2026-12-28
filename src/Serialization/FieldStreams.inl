@@ -34,15 +34,14 @@ IStream& operator>>(IStream&, String::BasicT<A, E>&);
 // Linux XP2 RVA 0x2dd87f0
 template<class T, class Default>
 IStream& ReadVersioned(IStream& stream, T& field, int version, int&& required, Default&& fallback) {
-    if (version >= required) {
-        stream >> field;
-    } else C6If(C6Bool<std::is_enum<std::decay_t<Default>>::value &&
+    if (version < required) C6If(C6Bool<std::is_enum<std::decay_t<Default>>::value &&
                          !std::is_assignable<T&, Default&&>::value>(), [&](auto id) {
         // XP2 0x29aa7d0 converts the scoped default to the archived integer.
         id(field) = static_cast<std::underlying_type_t<std::decay_t<decltype(id(fallback))>>>(fallback);
     }, [&](auto id) {
         id(field) = std::forward<Default>(fallback);
     });
+    else stream >> field;
     return stream;
 }
 

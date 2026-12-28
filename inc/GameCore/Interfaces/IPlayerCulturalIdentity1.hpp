@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types/guid_t.hpp"
+
 #include "Libraries.hpp"
 
 #include "GameCore/Interfaces/ICvUnknown.hpp"
@@ -21,5 +23,15 @@ public:
     virtual int GetMaxLoyaltyPerTurn() const = 0;
     virtual float GetAverageLoyaltyPerTurn() const = 0;
 };
+
+} // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+
+// Linux XP2 RVA 0x2c8d1a0
+inline ::Types::GUID IPlayerCulturalIdentity1::GetInterfaceId() {
+    static const ::Types::GUID id = {0xbda53cc8, 0x8ac1, 0x483c, {0x9c, 0x2c, 0xa4, 0x37, 0x78, 0xd5, 0x26, 0xf7}};
+    return id;
+}
 
 } // namespace GameCore::Interfaces

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types/guid_t.hpp"
+
 #include "Libraries.hpp"
 
 namespace GameCore::Interfaces { class IInfluenceMap1; }
@@ -80,5 +82,15 @@ public:
     virtual void FillCache(GameCore::Player::Reflection::Variants1 *, bool) const = 0;
     virtual void Push(lua_State *) const = 0;
 };
+
+} // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+
+// Linux XP2 RVA 0x2c8d170
+inline ::Types::GUID IPlayer1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x40e29452, 0x498a, 0x4998, {0xbb, 0x3e, 0x5f, 0x6d, 0xf5, 0xb7, 0xd9, 0xf8}};
+    return id;
+}
 
 } // namespace GameCore::Interfaces

@@ -39,12 +39,12 @@ void Feature::Instance::SetDirection(GameCore::DirectionTypes eDirection) {
 
 // Linux XP2 RVA 0x293b3c0
 const GameCore::Map::Feature::Instance::PropertyMap & Feature::Instance::GetProperties() const {
-    return m_pkOwner->GetDynamicProperties(Properties::Feature);
+    return m_pkOwner->GetDynamicProperties(GameCore::Map::Properties::Feature);
 }
 
 // Linux XP2 RVA 0x293b420
 GameCore::Map::Feature::Instance::PropertyMap & Feature::Instance::EditProperties() {
-    return m_pkOwner->EditDynamicProperties(Properties::Feature);
+    return m_pkOwner->EditDynamicProperties(GameCore::Map::Properties::Feature);
 }
 
 } // namespace GameCore::Map

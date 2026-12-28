@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types/guid_t.hpp"
+
 #include "Libraries.hpp"
 
 #include "GameCore/Interfaces/ICvUnknown.hpp"
@@ -34,5 +36,15 @@ public:
     virtual int GetPopulationLostByVolcanos() const = 0;
     virtual int GetUnitsKilledByVolcanos() const = 0;
 };
+
+} // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+
+// Linux XP2 RVA 0x2c8d1e0
+inline ::Types::GUID IPlayerStats1::GetInterfaceId() {
+    static const ::Types::GUID id = {0xb7623efe, 0xd754, 0x4771, {0x87, 0x7d, 0x27, 0x6b, 0xd3, 0xf1, 0x2a, 0x51}};
+    return id;
+}
 
 } // namespace GameCore::Interfaces

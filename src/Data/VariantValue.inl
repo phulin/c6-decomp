@@ -12,18 +12,16 @@ inline ArrayVariant::operator bool() const { return m_bValue; }
 
 // Linux XP2 RVA 0x206f0d0
 inline TypedVariant::operator int() const {
-    int32 value = 0;
     if (!IsArray()) {
         if (m_type.GetType() == VariantValueType::dvt_Bool
             || m_type.GetType() == VariantValueType::dvt_char8
             || m_type.GetType() == VariantValueType::dvt_UInt32
             || m_type.GetType() == VariantValueType::dvt_Int32
             || m_type.GetType() == VariantValueType::dvt_UInt64
-            || m_type.GetType() == VariantValueType::dvt_Int64) {
-            std::memcpy(&value, &m_value, sizeof(value));
-        }
+            || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_iValue;
     }
-    return value;
+    return 0;
 }
 
 } // namespace Data

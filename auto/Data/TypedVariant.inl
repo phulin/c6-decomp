@@ -89,62 +89,32 @@ inline bool TypedVariant::IsArray() const {
 }
 namespace Data {
 inline TypedVariant::operator bool() const {
-    if (IsArray()) {
-        return false;
-    }
-    if (m_type.GetType() == VariantValueType::dvt_Bool
-        || m_type.GetType() == VariantValueType::dvt_char8) {
-        unsigned char value = 0;
-        std::memcpy(&value, &m_value, sizeof(value));
-        return value != 0;
-    }
-    if (m_type.GetType() == VariantValueType::dvt_UInt32
-        || m_type.GetType() == VariantValueType::dvt_Int32) {
-        int32 value = 0;
-        std::memcpy(&value, &m_value, sizeof(value));
-        return value != 0;
-    }
-    if (m_type.GetType() == VariantValueType::dvt_UInt64
-        || m_type.GetType() == VariantValueType::dvt_Int64) {
-        uint64 value = 0;
-        std::memcpy(&value, &m_value, sizeof(value));
-        return value != 0;
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_Bool || m_type.GetType() == VariantValueType::dvt_char8)
+            return m_value.m_bValue;
+        else if (m_type.GetType() == VariantValueType::dvt_UInt32 || m_type.GetType() == VariantValueType::dvt_Int32)
+            return m_value.m_iValue != 0;
+        else if (m_type.GetType() == VariantValueType::dvt_UInt64 || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_ilValue != 0;
     }
     return false;
 }
 }
 namespace Data {
 inline TypedVariant::operator float() const {
-    float value = 0.0f;
-    if (IsArray()) {
-        return value;
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_Float)
+            return m_value.m_fValue;
+        else if (m_type.GetType() == VariantValueType::dvt_Bool || m_type.GetType() == VariantValueType::dvt_char8 || m_type.GetType() == VariantValueType::dvt_UInt32)
+            return static_cast<float>(m_value.m_uiValue);
+        else if (m_type.GetType() == VariantValueType::dvt_Int32)
+            return static_cast<float>(m_value.m_iValue);
+        else if (m_type.GetType() == VariantValueType::dvt_UInt64)
+            return static_cast<float>(m_value.m_uilValue);
+        else if (m_type.GetType() == VariantValueType::dvt_Int64)
+            return static_cast<float>(m_value.m_ilValue);
     }
-    if (m_type.GetType() == VariantValueType::dvt_Float) {
-        return m_value.m_fValue;
-    }
-    if (m_type.GetType() == VariantValueType::dvt_Bool
-        || m_type.GetType() == VariantValueType::dvt_char8
-        || m_type.GetType() == VariantValueType::dvt_UInt32) {
-        uint32 integer = 0;
-        std::memcpy(&integer, &m_value, sizeof(integer));
-        return static_cast<float>(integer);
-    }
-    if (m_type.GetType() == VariantValueType::dvt_Int32) {
-        int32 integer = 0;
-        std::memcpy(&integer, &m_value, sizeof(integer));
-        return static_cast<float>(integer);
-    }
-    if (m_type.GetType() == VariantValueType::dvt_UInt64) {
-        uint64 integer = 0;
-        std::memcpy(&integer, &m_value, sizeof(integer));
-        return static_cast<float>(integer);
-    }
-    if (m_type.GetType() == VariantValueType::dvt_Int64) {
-        int64 integer = 0;
-        std::memcpy(&integer, &m_value, sizeof(integer));
-        return static_cast<float>(integer);
-    }
-    return value;
+    return 0.0f;
 }
 }
 namespace Data {
@@ -183,43 +153,23 @@ inline TypedVariant::operator const TypedVariantVectorMap*() const {
 }
 namespace Data {
 inline TypedVariant::operator uint64() const {
-    uint64 value = 0;
     if (!IsArray()) {
-        if (m_type.GetType() == VariantValueType::dvt_UInt64
-            || m_type.GetType() == VariantValueType::dvt_Int64) {
-            std::memcpy(&value, &m_value, sizeof(value));
-            return value;
-        }
-        if (m_type.GetType() == VariantValueType::dvt_Bool
-            || m_type.GetType() == VariantValueType::dvt_char8
-            || m_type.GetType() == VariantValueType::dvt_UInt32
-            || m_type.GetType() == VariantValueType::dvt_Int32) {
-            uint32 integer = 0;
-            std::memcpy(&integer, &m_value, sizeof(integer));
-            return integer;
-        }
+        if (m_type.GetType() == VariantValueType::dvt_UInt64 || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_uilValue;
+        else if (m_type.GetType() == VariantValueType::dvt_Bool || m_type.GetType() == VariantValueType::dvt_char8 || m_type.GetType() == VariantValueType::dvt_UInt32 || m_type.GetType() == VariantValueType::dvt_Int32)
+            return m_value.m_uiValue;
     }
-    return value;
+    return 0;
 }
 }
 namespace Data {
 inline TypedVariant::operator int64() const {
-    int64 value = 0;
     if (!IsArray()) {
-        if (m_type.GetType() == VariantValueType::dvt_UInt64
-            || m_type.GetType() == VariantValueType::dvt_Int64) {
-            std::memcpy(&value, &m_value, sizeof(value));
-            return value;
-        }
-        if (m_type.GetType() == VariantValueType::dvt_Bool
-            || m_type.GetType() == VariantValueType::dvt_char8
-            || m_type.GetType() == VariantValueType::dvt_UInt32
-            || m_type.GetType() == VariantValueType::dvt_Int32) {
-            int32 integer = 0;
-            std::memcpy(&integer, &m_value, sizeof(integer));
-            return integer;
-        }
+        if (m_type.GetType() == VariantValueType::dvt_UInt64 || m_type.GetType() == VariantValueType::dvt_Int64)
+            return m_value.m_ilValue;
+        else if (m_type.GetType() == VariantValueType::dvt_Bool || m_type.GetType() == VariantValueType::dvt_char8 || m_type.GetType() == VariantValueType::dvt_UInt32 || m_type.GetType() == VariantValueType::dvt_Int32)
+            return m_value.m_iValue;
     }
-    return value;
+    return 0;
 }
 }

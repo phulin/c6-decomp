@@ -13,8 +13,10 @@ uint RecycledIDContainer<T, N, B>::BeginFreeEntryIndex() const { return m_uiHead
 // Linux XP2 RVA 0x2a5d3f0
 template<class T, unsigned N, unsigned B>
 uint RecycledIDContainer<T, N, B>::NextFreeEntryIndex(uint i) const {
-    if (i == InvalidID) return InvalidID;
-    const uint block = i / N;
-    const uint offset = i % N;
-    return m_kBlocks[block]->m_aEntries[offset].m_uiPrev;
+    if (i != InvalidID) {
+        const uint block = i / N;
+        const uint offset = i - block * N;
+        return m_kBlocks[block]->m_aEntries[offset].m_uiPrev;
+    }
+    return InvalidID;
 }

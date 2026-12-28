@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Types/guid_t.hpp"
+
 #include "Libraries.hpp"
 
 namespace Data { class TypedVariant; }
@@ -128,5 +130,15 @@ public:
     virtual bool LoadMessageRecorderState(::Serialization::IStream &) = 0;
     virtual void WriteHistoryLog() = 0;
 };
+
+} // namespace GameCore::Interfaces
+
+namespace GameCore::Interfaces {
+
+// Linux XP2 RVA 0x2c7e540
+inline ::Types::GUID IContext1::GetInterfaceId() {
+    static const ::Types::GUID id = {0x18f5e4e8, 0xef60, 0x4c8d, {0xbb, 0x1b, 0x38, 0x34, 0xcc, 0x57, 0x10, 0x31}};
+    return id;
+}
 
 } // namespace GameCore::Interfaces
